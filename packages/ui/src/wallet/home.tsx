@@ -5,15 +5,16 @@ import { activity } from '@stillmine/core/read/activity'
 import { type Held, holdings, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
 import { notesFor } from '@stillmine/core/read/view'
-import { WHY } from '@stillmine/core/words'
+import { CHANGING, changeStopped, mayLeave, STANDS, WHY } from '@stillmine/core/words'
 import { type CSSProperties, type RefObject, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ArrowDown, ArrowUp, ChevronDown, ChevronRight, ShieldTick } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useLanding } from './landing.ts'
 import { brief, cents, dollars, fromWhom, Ghost, Logo, places, Unread, Wrong } from './pieces.tsx'
+import { trouble } from './protection/says.ts'
 import { Happened } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
 import { Tips } from './tips.tsx'
@@ -56,6 +57,7 @@ export function HomePage({
   // On the first money ever, the good news gets its moment and the warning follows it.
   const warn = rows?.opened && rows.oldKey && rows.coins.some((c) => toUnits(c.amount) > 0n) && !news?.first
   const xlm = list?.find((h) => h.id === 'native')
+  const ask = useAsk(!!rows?.opened && !rows.oldKey && !news?.first)
 
   const all = activity(actions, rows?.history?.rows ?? [], around.now)
   const items = [...all.now, ...all.months.flatMap((m) => m.items)]
@@ -90,6 +92,8 @@ export function HomePage({
             </span>
           ) : old ? (
             <span key="old">{old}</span>
+          ) : top && !top.oldKey && ask?.unsure ? (
+            <span key="unsure">{but.slice(3) || ' '}</span>
           ) : top && !top.oldKey ? (
             <span key="safe" className="wl-safe">
               <ShieldTick size={18} /> Quantum-safe
@@ -108,7 +112,11 @@ export function HomePage({
       </section>
 
       <div className="wl-do">
-        <Button quiet={!top || empty} disabled={!top || empty || !around.online} onClick={() => go('/send')}>
+        <Button
+          quiet={!top || empty || ask?.cut}
+          disabled={!top || empty || !around.online || ask?.cut}
+          onClick={() => go('/send')}
+        >
           <ArrowUp size={20} /> Send
         </Button>
         <Button quiet={!empty} onClick={() => go('/receive')}>
@@ -116,6 +124,16 @@ export function HomePage({
         </Button>
       </div>
 
+      {!warn && ask && (
+        <Link href={ask.to} className="wl-ask" data-calm={ask.calm || undefined}>
+          {ask.calm ? <ShieldTick size={20} /> : <AlertCircle size={20} />}
+          <span>
+            {ask.title}
+            <small>{ask.text}</small>
+          </span>
+          <ChevronRight size={20} />
+        </Link>
+      )}
       {warn && (
         <Link href="/bring" className={`wl-ask ${late ? 'wl-late' : ''}`}>
           <AlertCircle size={20} />
@@ -128,7 +146,7 @@ export function HomePage({
       )}
 
       {/* One thing at a time: a warning comes before any tip, and so does the first money. */}
-      {rows?.opened && !warn && !old && !news?.first && <Tips late={late} />}
+      {rows?.opened && !warn && !ask && !old && !news?.first && <Tips late={late} />}
 
       <section className="wl-coins" aria-label="Your coins">
         {empty ? (
@@ -185,6 +203,60 @@ export function HomePage({
       )}
     </main>
   )
+}
+
+interface Ask {
+  title: string
+  text: string
+  to: string
+  calm?: boolean
+  /** "Quantum-safe" isn't said over this. */
+  unsure?: boolean
+  /** This device can't open the wallet anymore. */
+  cut?: boolean
+}
+/** What the wallet itself needs from them, the most pressing first. `ready`: there's money, and it's settled. */
+function useAsk(ready: boolean): Ask | undefined {
+  const { change } = useWallet()
+  const { words, key } = useSaved()
+  // It takes Stellar's whole library, so it waits until Home has been seen.
+  const seen = useWaited(4_000)
+  const { data: h } = useHealth(ready && seen && !change)
+  if (change) {
+    const says = CHANGING[change.want.kind](change.want)
+    if (change.stopped)
+      return {
+        title: changeStopped(change.stopped, mayLeave(change)).title,
+        text: says.doing,
+        to: '/protection',
+        unsure: change.stopped.open,
+      }
+    // Before our server has it, or when it's away, closing the wallet would stop it.
+    const stay = change.alone || change.step === 'reading' || change.step === 'storing'
+    return change.step === 'done'
+      ? { title: says.done, text: 'See it', to: '/protection', calm: true }
+      : {
+          title: says.doing,
+          text: stay ? 'Keep this open' : 'It finishes by itself',
+          to: '/protection',
+          calm: true,
+        }
+  }
+  if (h && h.stands !== 'left' && !h.keys.includes(key))
+    return {
+      ...{ title: 'This device was removed', text: 'It can’t open this wallet', to: '/protection' },
+      ...{ unsure: true, cut: true },
+    }
+  const wrong = trouble(h) ?? (h?.stands === 'left' ? STANDS.left : undefined)
+  if (h && wrong)
+    return { title: wrong.title, text: wrong.fix, to: '/protection', unsure: h.stands !== 'renews' }
+  if (ready && !words)
+    return {
+      title: 'Save your backup words',
+      text: 'The way back if you lose your passkey',
+      to: '/protection/words',
+    }
+  return undefined
 }
 
 /** Digits roll like a counter coming to rest. */

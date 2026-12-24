@@ -85,7 +85,7 @@ export async function dryRun(
   return answer
 }
 
-/** Builds and signs the transaction that carries a call. `number` is the paying account's next one. */
+/** Builds and signs the transaction that carries a call. `number` is the paying account's next one. `from`: that account, when the key isn't its own. */
 export async function carry(
   stellar: Stellar,
   payer: Keypair,
@@ -93,9 +93,10 @@ export async function carry(
   call: Tree,
   approved: xdr.SorobanAuthorizationEntry[] = [],
   seconds = 120,
+  from = payer.publicKey(),
 ): Promise<Transaction> {
-  const answer = await dryRun(stellar, payer.publicKey(), call, approved)
-  const t = new TransactionBuilder(new Account(payer.publicKey(), (number - 1n).toString()), {
+  const answer = await dryRun(stellar, from, call, approved)
+  const t = new TransactionBuilder(new Account(from, (number - 1n).toString()), {
     fee: INCLUSION,
     networkPassphrase: stellar.network.passphrase,
   })
@@ -105,6 +106,18 @@ export async function carry(
     .build()
   t.sign(payer)
   return t
+}
+
+/**
+ * What `payFor` may cost for this one, in smallest units. What a contract may use is written inside the transaction,
+ * and whoever pays the fee pays that too, whatever the fee beside it says. Nothing if it can't be paid for at all.
+ */
+export function mostFor(inner: Transaction): bigint | undefined {
+  const { ext } = (inner.toEnvelope().value as { tx: xdr.Transaction }).tx
+  const inside = ext.type === 'sorobanData' ? ext.value.resourceFee : 0n
+  const [each, steps] = [BigInt(MOST_FEE), BigInt(inner.operations.length)]
+  if (inside < 0n || BigInt(inner.fee) > inside + each * steps) return undefined
+  return inside + each * (steps + 1n)
 }
 
 /** Pays the fee for a transaction that already has its approvals, such as an opening or a renewal. */
@@ -125,13 +138,20 @@ export interface Landed {
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
+/** Sent again after this long without an answer. */
+const AGAIN = 12_000
+
 /** Sends and follows until Stellar has decided. Sending the same transaction twice is harmless. */
 export async function send(
   stellar: Stellar,
   t: Transaction | FeeBumpTransaction,
   every = 500,
 ): Promise<Landed> {
-  const sent = await stellar.ask((s) => s.sendTransaction(t))
+  let sent = await stellar.ask((s) => s.sendTransaction(t))
+  for (let i = 0; sent.status === 'TRY_AGAIN_LATER' && i < 10; i++) {
+    await wait(1_000)
+    sent = await stellar.ask((s) => s.sendTransaction(t))
+  }
   if (sent.status === 'ERROR') throw new Refused(JSON.stringify(sent.errorResult?.toJson() ?? 'refused'))
   if (sent.status === 'TRY_AGAIN_LATER') throw new Error('Stellar is busy')
   for (let i = 0; i < 120_000 / every; i++) {
@@ -145,6 +165,9 @@ export async function send(
       }
     if (seen.status === 'FAILED') throw new Refused(JSON.stringify(seen.resultXdr.toJson()))
     await wait(every)
+    // On a busy day Stellar can forget one it said yes to.
+    if ((i + 1) % Math.ceil(AGAIN / every) === 0)
+      await stellar.ask((s) => s.sendTransaction(t)).catch(() => undefined)
   }
   throw new Error('No answer from Stellar in two minutes')
 }

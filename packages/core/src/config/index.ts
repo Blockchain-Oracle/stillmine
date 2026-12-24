@@ -39,7 +39,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     passphrase: 'Test SDF Network ; September 2015',
     horizon: 'https://horizon-testnet.stellar.org',
     rpc: ['https://soroban-testnet.stellar.org'],
-    factory: 'CAS4Q4UM24E57YMINYBWNTSNUPNGDCVNAYPIALQAD5JXTYNIIYGWPOF5',
+    factory: 'CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3',
     explorer: 'https://stellar.expert/explorer/testnet',
     friendbot: 'https://friendbot.stellar.org',
   },
@@ -56,14 +56,16 @@ export const OURS: readonly string[] = ['GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNH
  * Made with `node prove/rob.ts make`, 2026-12-24.
  */
 export const ROB_ME = {
-  owner: 'GCVBDWX36SKBUQGECN2OSY6BQMYT25WXTUEBTUHTD7PK6LYOP4K35BBR',
-  words: 'build hip erase unhappy tape floor ghost crew bone puzzle move february',
+  owner: 'GCCFGLBSASX5TGOR2NKBBIPHV66YPPO5JKWDPJDJ2HQ26F7J5L2RSZRL',
+  words: 'camp mind join unveil exhibit blue alter hip soon crucial vague side',
 } as const
 
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
-  'e1640c27c26b71e98fb6d722d2f99440eb54eb37e4d724038f1c496df9cddf7c',
+  '7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e',
 ]
+/** Fingerprint of the factory that was reviewed. It makes every guard, so nothing else goes on mainnet. */
+export const FACTORY_CODE = 'a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235'
 
 /** Milliseconds, unless the name says otherwise. The states these belong to are in the flow and read folders. */
 export const TIME = {
@@ -92,6 +94,8 @@ export const TIME = {
   making: 25_000,
   /** With an address they already had it's under a minute, and more if there's a lot to end. */
   bringing: 90_000,
+  /** How long a new device can be let in with one link. */
+  pairing: 15 * 60_000,
   /** The same payment twice within this time asks first. */
   same: 600_000,
 } as const
@@ -176,14 +180,18 @@ export const LOCK_LIFE = 130_000
 
 /** Renewals waiting at any time. With the first permission they cover more than two years. */
 export const RENEWALS = 4
+/** What a locked address has agreed to: the renewals, an opening, and a spare for when that one fails. */
+export const PAPERS = RENEWALS + 2
 /** What making an address quantum-safe sets aside: Stellar's half XLM for each paper it agrees to, and our own spare. */
-export const SET_ASIDE = BigInt(RENEWALS + 1) * RESERVE.each + RESERVE.change
+export const SET_ASIDE = BigInt(PAPERS) * RESERVE.each + RESERVE.change
 
 /** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
 export const HISTORY = { rows: 20, operations: 60 } as const
 
 /** Our own server. Set at build time for a local or temporary one. */
 export const API = 'https://api.stillmine.xyz'
+/** The wallet on the web. Where a link to let a new device in leads, from the extension and the phone too. */
+export const WEB = 'https://stillmine.xyz/app'
 
 /** Every place a page of ours may talk to. The website's and the extension's security policies are made from this. */
 export const REACHES: readonly string[] = [

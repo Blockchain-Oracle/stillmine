@@ -1,9 +1,12 @@
 /** Asking Stellar. One question, a time limit, and the next public address if the first gives no answer. */
-import { Address, rpc, xdr } from '@stellar/stellar-sdk'
+
+import { sha256 } from '@noble/hashes/sha2.js'
+import { Address, rpc, StrKey, xdr } from '@stellar/stellar-sdk'
 import { type Network, TIME } from '../config/index.ts'
+import { nameFrom } from '../keys/derive.ts'
 import type { Tree } from './guard.ts'
-import type { Safe } from './safe.ts'
-import { address, choice, hex, read, struct } from './value.ts'
+import type { Reader, Safe } from './safe.ts'
+import { address, bytes, choice, fromHex, hex, read, struct } from './value.ts'
 
 export type Ask = <T>(question: (server: rpc.Server) => Promise<T>) => Promise<T>
 
@@ -51,7 +54,7 @@ export interface GuardState {
   owner?: string
   /** Fingerprints, in hex. */
   keys: string[]
-  /** The live safe first, then the next one if a change is under way. */
+  /** The one that was live at the last change, then what was stored since. Only the account knows which counts. */
   safes: Safe[]
   /** The block this was read at. */
   block: number
@@ -83,7 +86,36 @@ export async function readGuard(stellar: Stellar, guard: string): Promise<GuardS
   return made ? state : undefined
 }
 
-function readSafe(value: xdr.ScVal): Safe {
+/** The guards a key was ever added to, from the factory's public list. Each has to be asked if it still has the key. */
+export async function readListed(stellar: Stellar, key: string): Promise<string[]> {
+  const slot = ledgerKey(stellar.network.factory, choice('Guards', bytes(fromHex(key))), 'persistent')
+  const { entries } = await stellar.ask((s) => s.getLedgerEntries(slot))
+  return entries.flatMap((e) => (e.val.type === 'contractData' ? read<string[]>(e.val.value.val) : []))
+}
+
+/**
+ * The key each of these seals to, as the guard has it. Whoever answers could put its own there, so each has to fit its
+ * name. Fails if one is missing or doesn't: nobody may be left out, or let in, by accident.
+ */
+export async function readReaders(stellar: Stellar, guard: string, names: string[]): Promise<Reader[]> {
+  const slot = (name: string) => ledgerKey(guard, choice('Reader', bytes(fromHex(name))), 'persistent')
+  const { entries } = await stellar.ask((s) => s.getLedgerEntries(...names.map(slot)))
+  const found = new Map(
+    entries.flatMap((e) => {
+      if (e.val.type !== 'contractData') return []
+      const [, name] = read<[string, Uint8Array]>(e.val.value.key)
+      const { key, to } = read<{ key: Uint8Array; to: Uint8Array }>(e.val.value.val)
+      return nameFrom(key, sha256(to)) === hex(name) ? [[hex(name), to] as const] : []
+    }),
+  )
+  return names.map((key) => {
+    const to = found.get(key)
+    if (!to) throw new Error(`Nothing to seal to for ${key}`)
+    return { key, to }
+  })
+}
+
+export function readSafe(value: xdr.ScVal): Safe {
   if (value.type !== 'scvMap') throw new Error('Not a safe')
   const field = (name: string) => value.value?.find((e) => read<string>(e.key) === name)?.val as xdr.ScVal
   const secrets = field('secrets')
@@ -105,30 +137,44 @@ export interface AccountState {
   /** The old key's weight. Zero means off for good. */
   oldKey: number
   thresholds: [low: number, medium: number, high: number]
-  signers: { kind: 'key' | 'approved' | 'other'; id: string; weight: number }[]
+  /** `id` is hex, except for a payload, which goes by its P… name. */
+  signers: { kind: 'key' | 'approved' | 'hash' | 'payload'; id: string; weight: number }[]
   /** Smallest units of XLM. */
   xlm: bigint
+  /** XLM promised in offers. */
+  offered: bigint
+  /** What Stellar holds half an XLM for, each: papers and keys it agreed to, coins, offers. */
+  things: number
+}
+
+function signer(k: xdr.SignerKey): Pick<AccountState['signers'][number], 'kind' | 'id'> {
+  switch (k.type) {
+    case 'signerKeyTypeEd25519':
+      return { kind: 'key', id: hex(k.value.toBytes()) }
+    case 'signerKeyTypePreAuthTx':
+      return { kind: 'approved', id: hex(k.value.toBytes()) }
+    case 'signerKeyTypeHashX':
+      return { kind: 'hash', id: hex(k.value.toBytes()) }
+    case 'signerKeyTypeEd25519SignedPayload':
+      return { kind: 'payload', id: StrKey.encodeSignedPayload(k.value.toXdr()) }
+  }
 }
 
 /** A normal Stellar account: who can sign for it, and its number. */
 export async function readAccount(stellar: Stellar, who: string): Promise<AccountState> {
   const a = await stellar.ask((s) => s.getAccountEntry(who))
   const [old, low, medium, high] = a.thresholds.toBytes() as unknown as [number, number, number, number]
+  const promises = a.ext.type === 'v1' ? a.ext.value : undefined
+  const more = promises?.ext.type === 'v2' ? promises.ext.value : undefined
+  const [sponsoring, sponsored] = [more?.numSponsoring ?? 0, more?.numSponsored ?? 0]
   return {
     sequence: a.seqNum,
     oldKey: old,
     thresholds: [low, medium, high],
-    signers: a.signers.map(({ key: k, weight }) => ({
-      kind:
-        k.type === 'signerKeyTypeEd25519'
-          ? 'key'
-          : k.type === 'signerKeyTypePreAuthTx'
-            ? 'approved'
-            : 'other',
-      id: 'toBytes' in k.value ? hex(k.value.toBytes()) : '',
-      weight,
-    })),
+    signers: a.signers.map(({ key, weight }) => ({ ...signer(key), weight })),
     xlm: a.balance,
+    offered: promises?.liabilities.selling ?? 0n,
+    things: a.numSubEntries + sponsoring - sponsored,
   }
 }
 

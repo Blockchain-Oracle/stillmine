@@ -2,8 +2,11 @@ import { type NetworkId, TIME } from '@stillmine/core/config'
 import { accountQuery, QUERY_DEFAULTS, SAVED_SHAPE } from '@stillmine/core/read/query'
 import type { Around } from '@stillmine/core/read/view'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-import { onlineManager, QueryClient, useQuery } from '@tanstack/react-query'
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
+import { defaultShouldDehydrateQuery, onlineManager, QueryClient, useQuery } from '@tanstack/react-query'
+import {
+  type PersistQueryClientOptions,
+  PersistQueryClientProvider,
+} from '@tanstack/react-query-persist-client'
 import { createStore, del, get, set } from 'idb-keyval'
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 
@@ -20,7 +23,13 @@ const persister = createAsyncStoragePersister({
     removeItem: (k) => del(k, store),
   },
 })
-const persistOptions = { persister, buster: SAVED_SHAPE, maxAge: Number.POSITIVE_INFINITY }
+const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
+  persister,
+  buster: SAVED_SHAPE,
+  maxAge: Number.POSITIVE_INFINITY,
+  // What somebody searched for is nobody's business tomorrow, and it's long.
+  dehydrateOptions: { shouldDehydrateQuery: (q) => !q.meta?.passing && defaultShouldDehydrateQuery(q) },
+}
 
 export const DataProvider = ({ children }: { children: ReactNode }) => (
   <PersistQueryClientProvider client={client} persistOptions={persistOptions}>

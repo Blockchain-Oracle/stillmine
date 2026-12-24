@@ -1,23 +1,28 @@
 import { createHash } from 'node:crypto'
 import { upgradeWebSocket } from '@hono/node-server'
 import { isAddress } from '@stillmine/core/address'
+import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { Job } from '@stillmine/core/flow'
 import { type Home, readHistory, readHome } from '@stillmine/core/read/home'
+import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
+import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { live } from './live.ts'
 import { type Served, serveNetwork } from './network.ts'
+import { Pairs } from './pairs.ts'
 import { recordPermissions } from './permissions.ts'
 import { settings } from './settings.ts'
-import { jobs, permissions } from './store.ts'
+import { jobs, papers, permissions } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
 const ORIGINS = (process.env.ORIGINS ?? LOCAL).split(',')
 
+const pairs = new Pairs()
 export const app = new Hono()
 
 app.use(cors({ origin: ORIGINS, maxAge: 86_400 }))
@@ -100,6 +105,69 @@ app.post('/:network/lock', body, async (c) => {
   if (!text(guard, 56) || !text(lock, 20_000) || !texts(renewals, 4, 20_000))
     return c.json({ error: 'shape' }, 400)
   return c.json(await s.wallets.lock({ guard, lock, renewals }))
+})
+/** The most papers a change can have: a way in, its spare, its steps, an end and four renewals. */
+app.post('/:network/changes', bodyLimit({ maxSize: 600_000 }), async (c) => {
+  const s = on(c)
+  if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
+  const p = await json<ChangePapers>(c)
+  const maybe = (v: unknown) => v === undefined || text(v, 20_000)
+  if (
+    !text(p.guard, 56) ||
+    !text(p.closing, 20_000) ||
+    !maybe(p.opening) ||
+    !maybe(p.spare) ||
+    !texts(p.middle, MOST_MIDDLE, 20_000) ||
+    !texts(p.renewals, 4, 20_000)
+  )
+    return c.json({ error: 'shape' }, 400)
+  const { guard, opening, spare, middle, closing, renewals } = p
+  return c.json(await s.changes.take({ guard, opening, spare, middle, closing, renewals }))
+})
+app.get('/:network/changes/:id', (c) => {
+  const told = on(c)?.changes.told(c.req.param('id'))
+  return told ? c.json(told) : c.json({ error: 'unknown' }, 404)
+})
+/** Only the device that made a change knows its number. */
+app.post('/:network/changes/:id/off', (c) => {
+  on(c)?.changes.callOff(c.req.param('id'))
+  return c.json({ ok: true })
+})
+app.post('/:network/pairs/:place', body, async (c) => {
+  if (!on(c)?.ready) return c.json({ error: 'closed' }, 503)
+  const place = c.req.param('place')
+  const { key, to, proof, mark, on: device } = await json<PairedCode>(c)
+  const fits = [key, to, proof, mark].every((v) => text(v, 8_000) && /^[0-9a-f]+$/.test(v))
+  const named = device === undefined || (text(device, 24) && /^[A-Za-z0-9 ]+$/.test(device))
+  if (!/^[0-9a-f]{32}$/.test(place) || !fits || !named) return c.json({ error: 'shape' }, 400)
+  const code = { key, to, proof, mark, ...(device && { on: device }) } as PairedCode
+  const left = pairs.leave(`${c.req.param('network')} ${place}`, code, visitor(c))
+  return left === 'full' ? c.json({ error: 'full' }, 429) : c.json({ ok: left }, left ? 200 : 409)
+})
+app.get('/:network/pairs/:place', (c) => {
+  const code = pairs.at(`${c.req.param('network')} ${c.req.param('place')}`)
+  return code ? c.json(code) : c.json({ error: 'unknown' }, 404)
+})
+/** Makes sure a coin has a contract, and that it's awake. */
+app.post('/:network/coins', body, async (c) => {
+  const s = on(c)
+  if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
+  const { coin } = await json<{ coin: string }>(c)
+  const [code = '', issuer = ''] = text(coin, 70) ? coin.split(':') : []
+  if (!/^[a-zA-Z0-9]{1,12}$/.test(code) || !isAddress(issuer)) return c.json({ error: 'shape' }, 400)
+  return c.json(await s.keeper.ready(`${code}:${issuer}`, visitor(c)))
+})
+/** Every safe we've seen a guard take. A stolen device can push the live one out of the guard, and it's public anyway. */
+app.get('/:network/safes/:guard', (c) => {
+  const seen = jobs.storing(c.req.param('network') as NetworkId, c.req.param('guard'))
+  return c.json(seen.flatMap((j) => safeIn(j.kind, j.call)?.toXdr('base64') ?? []))
+})
+/** The renewals waiting for an address, for anyone who wants to keep or send them without us. */
+app.get('/:network/renewals/:address', (c) => {
+  const address = c.req.param('address')
+  if (!on(c) || !isAddress(address)) return c.json({ error: 'address' }, 400)
+  const list = papers.waiting(c.req.param('network') as NetworkId, address)
+  return c.json(list.map(({ hash, starts, envelope }) => ({ hash, starts, envelope })))
 })
 app.post('/:network/test-money', body, async (c) => {
   const s = on(c)

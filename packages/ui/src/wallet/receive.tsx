@@ -1,9 +1,9 @@
 import { FIRST_COINS } from '@stillmine/core/config'
-import { useMemo, useState } from 'react'
-import { encode } from 'uqr'
+import { useState } from 'react'
 import { ArrowDown } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useHome, useNews, useSaved } from './bindings.tsx'
+import { Code } from './code.tsx'
 import { Page } from './frame.tsx'
 import { brief, CopyButton, fromWhom, Whole } from './pieces.tsx'
 
@@ -34,7 +34,7 @@ export function ReceivePage() {
           `Only send ${list.format(codes)} here, on Stellar.`
         )}
       </p>
-      <Code text={owner} />
+      <Code text={owner} name="Code for your address" />
       <p className="mx-auto max-w-72 text-center">
         <Whole of={owner} />
       </p>
@@ -48,21 +48,5 @@ export function ReceivePage() {
         )}
       </div>
     </Page>
-  )
-}
-
-/** Always dark on light, in the dark theme too: some cameras can't read the reverse. */
-function Code({ text }: { text: string }) {
-  const { path, size } = useMemo(() => {
-    const { data, size } = encode(text, { ecc: 'M', border: 0 })
-    const path = data.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ''))).join('')
-    return { path, size }
-  }, [text])
-  return (
-    <div className="wl-code" role="img" aria-label="Code for your address">
-      <svg viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" aria-hidden="true">
-        <path d={path} fill="currentColor" />
-      </svg>
-    </div>
   )
 }

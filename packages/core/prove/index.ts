@@ -12,7 +12,7 @@ import {
   send,
   strongKey,
 } from '../src/chain/index.ts'
-import { NETWORKS } from '../src/config/index.ts'
+import { NETWORKS, PAPERS } from '../src/config/index.ts'
 import { fund, log, must, net, ONE, Payer, Person, refused, stellar } from './kit.ts'
 import { make, pay, prepare, reopen } from './wallet.ts'
 
@@ -64,12 +64,17 @@ async function T5() {
   log('T5', 'opened', open.hash)
 
   const app = appKey(change.secret)
-  const acts = during(w.owner, numberOf(change.open) + 1n, net.passphrase)
+  const lets = during(w.owner, numberOf(change.open) + 1n, net.passphrase)
+    .addOperation(Operation.setOptions({ signer: { ed25519PublicKey: app.publicKey(), weight: 1 } }))
+    .build()
+  lets.sign(strongKey(change.secret, 'first'))
+  await payer.waiting(lets)
+  const acts = during(w.owner, numberOf(change.open) + 2n, net.passphrase)
     .addOperation(Operation.payment({ destination: shop.publicKey(), asset: Asset.native(), amount: '3' }))
     .build()
   acts.sign(app)
   log('T4', 'an app acts with the weak key', (await payer.waiting(acts)).hash)
-  const greedy = during(w.owner, numberOf(change.open) + 2n, net.passphrase)
+  const greedy = during(w.owner, numberOf(change.open) + 3n, net.passphrase)
     .addOperation(
       Operation.setOptions({ signer: { ed25519PublicKey: Keypair.random().publicKey(), weight: 2 } }),
     )
@@ -82,7 +87,7 @@ async function T5() {
   log('T5', 'closed without it', closed.hash)
   const account = await readAccount(stellar, w.owner)
   must('no one-time keys left', !account.signers.some((s) => s.kind === 'key' && s.weight > 0))
-  must('five agreed transactions again', account.signers.filter((s) => s.kind === 'approved').length === 5)
+  must('all six papers again', account.signers.filter((s) => s.kind === 'approved').length === PAPERS)
 
   const second = await prepare(w, payer, laptop, [phone.reader, laptop.reader])
   await payer.waiting(second.open)
@@ -99,7 +104,7 @@ async function T6() {
   const w = await make('T6', factory, payer, phone, [stolen])
   await pay(w, payer, stolen, shop.publicKey(), ONE)
   const { secret } = await reopen(w, stolen)
-  const change = await prepare(w, payer, phone, [phone.reader], { remove: stolen.name })
+  const change = await prepare(w, payer, phone, [phone.reader], { stay: [phone.name] })
   await payer.waiting(change.open)
   const closed = await payer.waiting(change.close)
   log('T6', 'device removed and the account re-closed', closed.hash)
@@ -116,25 +121,28 @@ async function T6() {
   const old = during(w.owner, account.sequence + 1n, net.passphrase)
     .addOperation(Operation.payment({ destination: shop.publicKey(), asset: Asset.native(), amount: '1' }))
     .build()
-  old.sign(strongKey(secret))
+  old.sign(strongKey(secret, 'first'))
   await refused('the old one-time key', payer.waiting(old))
   log('T6', 'removed device refused three ways: paying, the next safe, the old one-time key')
 }
 
-/** A renewal needs no key, only its block. One coin that can't renew doesn't stop the others. */
+/** A renewal needs no key, only its block. Three wallets, because what one costs has a little chance in it. */
 async function T9() {
   const payer = new Payer(await fund())
-  const me = new Person()
-  // The factory isn't a coin, so it has no permission to give.
-  const w = await make('T9', factory, payer, me, [], undefined, 14)
-  const first = w.renewals[0]
-  if (!first) throw new Error('No renewal')
-  const early = await refused('a renewal before its block', payer.waiting(first.transaction))
+  const wallets = await Promise.all(
+    [1, 2, 3].map(() => make('T9', factory, payer, new Person(), [], undefined, 14)),
+  )
+  const firsts = wallets.flatMap((w) => w.renewals.slice(0, 1))
+  const early = await refused(
+    'a renewal before its block',
+    payer.waiting((firsts[2] ?? firsts[0])?.transaction as never),
+  )
   log('T9', `too early is refused: ${early.message.match(/tx\w+/i)?.[0]}`)
-  while ((await stellar.ask((s) => s.getLatestLedger())).sequence < first.from)
+  const last = Math.max(...firsts.map((r) => r.from))
+  while ((await stellar.ask((s) => s.getLatestLedger())).sequence < last)
     await new Promise((d) => setTimeout(d, 700))
-  const renewed = await payer.waiting(first.transaction)
-  log('T9', `renewed by its block alone, ${Number(renewed.fee) / 1e7} XLM`, renewed.hash)
+  const renewed = await Promise.all(firsts.map((r) => payer.waiting(r.transaction)))
+  for (const r of renewed) log('T9', `renewed by its block alone, ${Number(r.fee) / 1e7} XLM`, r.hash)
 }
 
 const all = { T1, T5, T6, T9 }

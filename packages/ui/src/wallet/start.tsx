@@ -8,6 +8,7 @@ import { AlertCircle, FaceId, Lock, ShieldTick, Wallet } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
 import { Title } from './frame.tsx'
+import { ROB } from './link.ts'
 import { Around, canTake, Mark, usePasskey } from './outside.tsx'
 import { CopyButton, Fact, Facts, Logo, OFFLINE, Step, type StepIs, TextButton, Wrong } from './pieces.tsx'
 
@@ -36,8 +37,8 @@ export function Start() {
         <Title className="wl-title !mt-5">Once more, to be sure</Title>
         <p className="wl-say">
           {brings
-            ? 'This passkey becomes the only key to your address. If it’s deleted, nothing opens it, not even your old words.'
-            : 'This passkey is the only key to your wallet. If it’s deleted, nothing opens it.'}
+            ? 'Until you save backup words, this passkey is the only key to your address. Your old words stop working.'
+            : 'Until you save backup words, this passkey is the only key to your wallet.'}
         </p>
         <div className="wl-foot">
           <Wrong>{problem}</Wrong>
@@ -122,8 +123,7 @@ export function Start() {
           onClick={() =>
             ask('open', async () => {
               const is = await wallet.open(FIRST_NETWORK)
-              if (is === 'none')
-                say('That passkey has no Stillmine wallet. Try another one, or create a wallet.')
+              if (is === 'none') say('That passkey has no Stillmine wallet.')
               if (is === 'unfinished')
                 say(
                   'That wallet was never finished. Finish it where you started, or bring your address in again.',
@@ -132,6 +132,9 @@ export function Start() {
           }
         >
           Open my Stillmine wallet {busy !== 'open' && <FaceId size={18} />}
+        </TextButton>
+        <TextButton disabled={!!busy || never} onClick={() => go('/bring')}>
+          Use my backup words
         </TextButton>
       </div>
     </Around>
@@ -362,7 +365,7 @@ export function Made({ onEnter }: { onEnter: () => void }) {
       ) : (
         <p className="wl-say">
           {made?.brought
-            ? 'Your wallet is quantum-safe. Your old key is off, and this passkey is now the only key, so keep it safe.'
+            ? 'Your old key is off. Until you save backup words, this passkey is the only key.'
             : 'Only your passkey can move this money.'}
         </p>
       )}
@@ -374,7 +377,7 @@ export function Made({ onEnter }: { onEnter: () => void }) {
       <div className="wl-foot">
         <Button onClick={onEnter}>Open my wallet</Button>
         {made?.brought && !check && network.friendbot && (
-          <a href="/rob" target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
+          <a href={ROB} target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
             See a thief try the old key
           </a>
         )}

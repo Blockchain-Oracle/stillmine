@@ -1,4 +1,5 @@
 /** Small parts the wallet's screens share. */
+import { TIME, USDC } from '@stillmine/core/config'
 import { DECIMALS, showUnits } from '@stillmine/core/money'
 import { called } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -6,8 +7,11 @@ import { AlertCircle, Check, CheckCircle } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
+import { useWaited } from './bindings.tsx'
 
-/** Real logos for the coins we know. Anything else shows its first letter, never a borrowed picture. */
+const DOLLARS: string[] = Object.values(USDC)
+
+/** Real logos for the coins we know. Anything else shows its first letter, so a copied name never gets the real picture. */
 export function Logo({ id, code, big }: { id: string; code: string; big?: boolean }) {
   const size = big ? 'wl-big' : ''
   if (id === 'native')
@@ -16,13 +20,17 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
         <img src={xlm} alt="" />
       </span>
     )
-  if (code === 'USDC')
+  if (DOLLARS.includes(id))
     return (
       <span className={`wl-logo ${size}`}>
         <img src={usdc} alt="" />
       </span>
     )
-  return <span className={`wl-logo wl-letter ${size}`}>{code.slice(0, 1)}</span>
+  return (
+    <span className={`wl-logo wl-letter ${size}`} aria-hidden="true">
+      {code.slice(0, 1)}
+    </span>
+  )
 }
 
 /** Whole cents, always down, so no screen shows more than there is. The crumb undoes what binary loses. */
@@ -102,6 +110,16 @@ export const Wrong = ({ children }: { children?: ReactNode }) =>
     </p>
   ) : null
 
+/** Under a button that waits for Stellar, once that takes longer than it should. */
+export const Slow = ({ busy, children }: { busy: boolean; children: ReactNode }) =>
+  busy ? <Late>{children}</Late> : null
+const Late = ({ children }: { children: ReactNode }) =>
+  useWaited(TIME.slow) ? (
+    <p role="status" className="wl-say">
+      Taking longer than usual. {children}
+    </p>
+  ) : null
+
 export const TextButton = ({
   children,
   onClick,
@@ -120,7 +138,15 @@ export const TextButton = ({
 )
 
 /** `half`: it shares its line with another button. */
-export function CopyButton({ text, half }: { text: string; half?: boolean }) {
+export function CopyButton({
+  text,
+  half,
+  what = 'address',
+}: {
+  text: string
+  half?: boolean
+  what?: string
+}) {
   const [copied, setCopied] = useState(0)
   const [refused, setRefused] = useState(false)
   useEffect(() => {
@@ -142,7 +168,7 @@ export function CopyButton({ text, half }: { text: string; half?: boolean }) {
       <Wrong>{refused && 'Couldn’t copy. Select it instead.'}</Wrong>
       <Button onClick={copy}>
         {!!copied && <CheckCircle size={20} />}
-        <span aria-live="polite">{copied ? 'Copied' : half ? 'Copy' : 'Copy address'}</span>
+        <span aria-live="polite">{copied ? 'Copied' : half ? 'Copy' : `Copy ${what}`}</span>
       </Button>
     </>
   )
@@ -173,7 +199,16 @@ export const Unread = ({
 )
 
 /** Holds the place of a row that's still loading. */
-export const Ghost = ({ name, mark }: { name: number; mark: 'wl-logo' | 'wl-mark' }) => (
+export const Ghost = ({
+  name,
+  mark,
+  plain,
+}: {
+  name: number
+  mark: 'wl-logo' | 'wl-mark'
+  /** A row with nothing at its end. */
+  plain?: boolean
+}) => (
   <span className="wl-row" aria-hidden="true">
     <span className={mark}>
       <span className="ghost wl-round" />
@@ -182,10 +217,12 @@ export const Ghost = ({ name, mark }: { name: number; mark: 'wl-logo' | 'wl-mark
       <span className="ghost" style={{ width: name, height: 16 }} />
       {name > 100 && <span className="ghost" style={{ width: 88, height: 12 }} />}
     </span>
-    <span className="wl-ghosts wl-end">
-      <span className="ghost" style={{ width: 72, height: 16 }} />
-      {mark === 'wl-logo' && <span className="ghost" style={{ width: 56, height: 12 }} />}
-    </span>
+    {!plain && (
+      <span className="wl-ghosts wl-end">
+        <span className="ghost" style={{ width: 72, height: 16 }} />
+        {mark === 'wl-logo' && <span className="ghost" style={{ width: 56, height: 12 }} />}
+      </span>
+    )}
   </span>
 )
 

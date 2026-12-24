@@ -13,7 +13,9 @@
     "./read/home": "./src/read/home.ts",
     "./read/arrivals": "./src/read/arrivals.ts",
     "./read/query": "./src/read/query.ts",
+    "./read/assets": "./src/read/assets.ts",
     "./read/view": "./src/read/view.ts",
+    "./keys/words": "./src/keys/words.ts",
     "./keys/check": "./src/keys/check.ts",
     "./keys/passkey": "./src/keys/passkey.ts",
     "./address": "./src/address.ts",
@@ -30,6 +32,8 @@
     "./make": "./src/make/index.ts",
     "./send": "./src/send/index.ts",
     "./send/check": "./src/send/check.ts",
+    "./change": "./src/change/index.ts",
+    "./change/steps": "./src/change/steps.ts",
     "./chain": "./src/chain/index.ts",
     "./chain/trial": "./src/chain/trial.ts"
   },
@@ -40,6 +44,8 @@
     "prove:crash": "node prove/crash.ts",
     "prove:rob": "node prove/rob.ts",
     "prove:bring": "node prove/bring.ts",
+    "prove:change": "node prove/change.ts",
+    "prove:wallet": "node prove/wallet-app.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {

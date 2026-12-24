@@ -13,7 +13,17 @@ import { ago, called, FIX, ON_ITS_WAY, passkeyProblem, short, WHY } from '@still
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle, ChevronRight, FaceId } from '../icons.tsx'
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  CheckCircle,
+  ChevronRight,
+  FaceId,
+  Lock,
+  Plus,
+  ShieldTick,
+} from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
@@ -523,6 +533,10 @@ function Account({ close }: In) {
   const { name, owner, place } = useSaved()
   const { data: home } = useHome()
   const [, go] = useLocation()
+  const to = (page: string) => {
+    close()
+    go(page)
+  }
   return (
     <>
       <SheetTitle>{name}</SheetTitle>
@@ -531,10 +545,29 @@ function Account({ close }: In) {
           {short(owner)}
         </Fact>
         <Fact name="Network">{place.friendbot ? 'Test network' : 'Stellar'}</Fact>
-        <Fact name="Old key">{!home ? '—' : home.oldKey ? 'Still on' : 'Off for good'}</Fact>
-        <Fact name="Opens with">Your passkey</Fact>
       </Facts>
-      <div className="wl-dock mt-2 grid gap-2 pt-3">
+      <ul>
+        <li>
+          <button type="button" className="wl-row" onClick={() => to('/protection')}>
+            <span className="wl-mark">{home?.oldKey ? <Lock size={22} /> : <ShieldTick size={22} />}</span>
+            <span className="wl-name">
+              Protection
+              <small>{!home ? ' ' : home.oldKey ? 'Your old key still works' : 'Backup, devices'}</small>
+            </span>
+            <ChevronRight size={20} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="wl-row" onClick={() => to('/protection/coin')}>
+            <span className="wl-mark">
+              <Plus size={22} />
+            </span>
+            <span className="wl-name">Add a coin</span>
+            <ChevronRight size={20} />
+          </button>
+        </li>
+      </ul>
+      <div className="mt-2 grid gap-2 pt-3">
         <CopyButton text={owner} />
         <a
           href={`${place.explorer}/account/${owner}`}
@@ -544,14 +577,7 @@ function Account({ close }: In) {
         >
           See the public record
         </a>
-        <TextButton
-          onClick={() => {
-            close()
-            go('/bring')
-          }}
-        >
-          Use another Stellar address
-        </TextButton>
+        <TextButton onClick={() => to('/bring')}>Use another Stellar address</TextButton>
         <TextButton
           onClick={() => {
             close()

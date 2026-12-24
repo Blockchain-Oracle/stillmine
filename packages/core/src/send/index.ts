@@ -18,7 +18,7 @@ import {
 import { fromHex, hex } from '../chain/value.ts'
 import { BLOCKS } from '../config/index.ts'
 import type { Job, Proof, Send } from '../flow/action.ts'
-import type { KeyPair } from '../keys/derive.ts'
+import type { Keys } from '../keys/derive.ts'
 
 export * from './check.ts'
 
@@ -54,7 +54,7 @@ export function approve(
   stellar: Stellar,
   p: Pick<Prepared, 'tree' | 'number'>,
   guard: string,
-  key: KeyPair,
+  keys: Keys,
   newest: number,
 ): Job {
   const { passphrase, id } = stellar.network
@@ -64,7 +64,7 @@ export function approve(
     id: random,
     network: id,
     call: base64(hostFunction(p.tree)),
-    approvals: [base64(withQuantumKey(a, key, passphrase))],
+    approvals: [base64(withQuantumKey(a, keys, passphrase))],
     proof: { by: 'mark', guard, made: p.number.made, random, until: a.until },
   }
 }

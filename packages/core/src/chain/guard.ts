@@ -69,11 +69,11 @@ const grant = (g: Grant) =>
 const newKey = (k: NewKey) => struct({ key: bytes(k.key), proof: bytes(k.proof), to: bytes(k.to) })
 export const numberValue = (n: ActionNumber) => struct({ made: u32(n.made), random: bytes(n.random) })
 
-/** Exactly what the owner's account agrees to when it gives or renews permissions: nothing but these. */
-const permissions = (guard: string, owner: string, grants: Grant[], until: number): Tree[] =>
+/** Exactly what the owner's account agrees to when it gives, renews or ends permissions: nothing but these. */
+const permissions = (guard: string, owner: string, grants: Grant[], until: number, amount = MOST): Tree[] =>
   grants.map((g) =>
     'coin' in g
-      ? leaf(g.coin, 'approve', [address(owner), address(guard), i128(MOST), u32(until)])
+      ? leaf(g.coin, 'approve', [address(owner), address(guard), i128(amount), u32(until)])
       : leaf(g.collection, 'approve_for_all', [address(owner), address(guard), u32(until)]),
   )
 
@@ -89,7 +89,8 @@ export const guardCalls = (guard: string) => ({
     grants: Grant[]
     until: number
     safe: xdr.ScVal
-    to: Uint8Array
+    /** The key this guard was made for: sha256 of the one that signs, and the one that secrets go to. */
+    me: { key: Uint8Array; to: Uint8Array }
     others: NewKey[]
   }) {
     const call = leaf(guard, 'protect', [
@@ -97,7 +98,7 @@ export const guardCalls = (guard: string) => ({
       list(p.grants.map(grant)),
       u32(p.until),
       p.safe,
-      bytes(p.to),
+      struct({ key: bytes(p.me.key), to: bytes(p.me.to) }),
       list(p.others.map(newKey)),
     ])
     // The same call twice: the guard's key agrees to it alone, the owner also to the permissions inside.
@@ -106,6 +107,11 @@ export const guardCalls = (guard: string) => ({
   renew: (owner: string, grants: Grant[], until: number): Tree => ({
     ...leaf(guard, 'renew', [list(grants.map(grant)), u32(until)]),
     inside: permissions(guard, owner, grants, until),
+  }),
+  /** Takes every permission back at once, for someone who leaves. */
+  release: (owner: string, grants: Grant[]): Tree => ({
+    ...leaf(guard, 'release', [list(grants.map(grant))]),
+    inside: permissions(guard, owner, grants, 0, 0n),
   }),
   /** `inside` holds what other contracts ask of the guard, such as a swap taking its coins. */
   run: (n: ActionNumber, coins: Coin[], calls: Call[], inside: Tree[] = []): Tree => ({
@@ -126,8 +132,9 @@ export const guardCalls = (guard: string) => ({
       newKey(key),
       byHash(Object.fromEntries(Object.entries(secrets).map(([id, s]) => [id, bytes(s)]))),
     ]),
-  removeKey: (key: string, live: string, next: xdr.ScVal) =>
-    leaf(guard, 'remove_key', [bytes(fromHex(key)), bytes(fromHex(live)), next]),
+  /** Everyone else is off the list, also whoever joined a moment ago. */
+  keepOnly: (stay: string[], live: string, next: xdr.ScVal) =>
+    leaf(guard, 'keep_only', [list(stay.map((k) => bytes(fromHex(k)))), bytes(fromHex(live)), next]),
   upgrade: (code: string) => leaf(guard, 'upgrade', [bytes(fromHex(code))]),
   done: (n: ActionNumber) => leaf(guard, 'done', [numberValue(n)]),
 })

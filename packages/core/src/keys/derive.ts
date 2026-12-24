@@ -4,7 +4,7 @@
  */
 import { hkdf } from '@noble/hashes/hkdf.js'
 import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
+import { bytesToHex, concatBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 
@@ -45,7 +45,7 @@ export const signingKey = (secret: Uint8Array) => make(secret, SIGN, 32, (s) => 
 /** The key that opens what this wallet sealed for itself. */
 export const sealingKey = (secret: Uint8Array) => make(secret, SEAL, 64, (s) => ml_kem768.keygen(s))
 
-/** What a signature is for. The guard refuses one made for the other. Same words as in `contracts/common`. */
+/** What a signature is for. One made for one thing is refused for any other. Also in `contracts/common`. */
 export const PURPOSE = {
   /** Approves an action. */
   approve: 'stillmine/approve/v1',
@@ -60,12 +60,26 @@ export const sign = (message: Uint8Array, key: KeyPair, purpose: Purpose) =>
 export const verify = (signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array, purpose: Purpose) =>
   ml_dsa65.verify(signature, message, publicKey, { context: utf8ToBytes(PURPOSE[purpose]) })
 
-/** How a guard and the factory know a key: sha256 of the public one. */
-export const fingerprint = (publicKey: Uint8Array) => bytesToHex(sha256(publicKey))
+/** Both keys of one device, or of backup words. */
+export interface Keys {
+  signing: KeyPair
+  sealing: KeyPair
+}
+
+/**
+ * How a guard and the factory know a device: one name over both its keys, given as sha256 of each. So nobody can keep
+ * the name and swap the key that secrets are sealed to. The same sum as in `contracts/common`.
+ */
+export const nameFrom = (signing: Uint8Array, sealing: Uint8Array) =>
+  bytesToHex(sha256(concatBytes(signing, sealing)))
+/** From the public keys themselves. */
+export const nameOfPublic = (signing: Uint8Array, sealing: Uint8Array) =>
+  nameFrom(sha256(signing), sha256(sealing))
+export const nameOf = (k: Keys) => nameOfPublic(k.signing.publicKey, k.sealing.publicKey)
 
 /** Twelve letters that tell two keys apart. Made from the public key, so it's safe to show. */
 export const shortName = (publicKey: Uint8Array) =>
-  fingerprint(publicKey)
+  bytesToHex(sha256(publicKey))
     .slice(0, 12)
     .replace(/(.{4})(?=.)/g, '$1 ')
 

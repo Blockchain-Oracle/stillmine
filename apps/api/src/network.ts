@@ -5,7 +5,9 @@ import { Blocks } from './carry/blocks.ts'
 import { Jobs, reportOf } from './carry/jobs.ts'
 import { Ours } from './carry/ours.ts'
 import { Pool } from './carry/pool.ts'
+import { Changes } from './changes.ts'
 import { incoming } from './incoming.ts'
+import { Keeper } from './keeper.ts'
 import { live } from './live.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
@@ -18,6 +20,8 @@ export interface Served {
   blocks: Blocks
   jobs: Jobs
   wallets: Wallets
+  changes: Changes
+  keeper: Keeper
   money?: TestMoney
   /** False while its accounts are still being opened. */
   ready: boolean
@@ -36,20 +40,24 @@ export function serveNetwork(settings: Settings): Served {
   const stellar = connect(NETWORKS[network])
   const blocks = new Blocks(stellar)
   const pool = new Pool(stellar, settings.secret, settings.carriers)
-  const ours = new Ours(stellar, pool, blocks)
+  const ours = new Ours(stellar, pool, blocks, settings)
   const wallets = new Wallets(ours, settings)
+  const carried = new Jobs({
+    stellar,
+    settings,
+    pool,
+    blocks,
+    ours,
+    guardOf: wallets.guardOf,
+    tell: (r) => live.tell({ type: 'action', network, owner: r.owner, id: r.id, report: reportOf(r) }),
+  })
   const served: Served = {
     stellar,
     blocks,
     wallets,
-    jobs: new Jobs({
-      stellar,
-      settings,
-      pool,
-      blocks,
-      guardOf: wallets.guardOf,
-      tell: (r) => live.tell({ type: 'action', network, owner: r.owner, id: r.id, report: reportOf(r) }),
-    }),
+    jobs: carried,
+    changes: new Changes({ ours, wallets, settings }),
+    keeper: new Keeper({ ours, wallets, settings }),
     money: NETWORKS[network].friendbot ? new TestMoney(ours) : undefined,
     ready: false,
   }
@@ -66,11 +74,13 @@ export function serveNetwork(settings: Settings): Served {
     await served.money?.stock()
     await pool.ready(busy)
     served.ready = true
+    served.keeper.start()
     if (served.money) keepRobMe(served.money)
     log('ready', { network, carriers: settings.carriers, unfinished: left.length })
   }
   served.jobs.resume(left)
   void wallets.resume()
+  served.changes.resume()
   const attempt = () =>
     start().catch((e) => {
       log('not-ready', { network, why: String(e?.message ?? e).slice(0, 200) })

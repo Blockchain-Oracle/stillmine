@@ -162,6 +162,11 @@
 .wl-ask span {
   flex: 1;
 }
+/* News, not a warning. */
+.wl-ask[data-calm] {
+  background: var(--color-fill);
+  color: var(--color-ink);
+}
 .wl-ask small {
   display: block;
   font-size: 14px;
@@ -1042,6 +1047,83 @@ button.wl-text {
   color: var(--color-soft);
 }
 
+/* ---- Protection ---- */
+.wl-say + .wl-wrong,
+.wl-field + ul + .wl-wrong {
+  margin-top: 16px;
+}
+.wl-end {
+  flex: none;
+  font-size: 14px;
+  color: var(--color-soft);
+}
+button:not(:disabled) > .wl-end {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.wl-row:disabled {
+  cursor: default;
+}
+.wl-ask:disabled {
+  opacity: 0.6;
+}
+/* Read down one column and then the other, the way people copy a list onto paper. */
+.wl-written {
+  display: grid;
+  grid-template-rows: repeat(12, auto);
+  grid-auto-flow: column;
+  gap: clamp(4px, 1.1dvh, 10px) 24px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  background: var(--color-fill);
+  user-select: none;
+}
+.wl-written span {
+  display: inline-block;
+  width: 30px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-soft);
+}
+.wl-word-n {
+  align-items: center;
+  margin-top: 12px;
+}
+.wl-three {
+  margin-top: 8px;
+}
+.wl-word-n span {
+  flex: none;
+  width: 72px;
+  color: var(--color-soft);
+}
+.wl-word-n input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.wl-word-n small {
+  flex: none;
+  font-size: 15px;
+}
+.wl-word-n:has([aria-invalid="true"]),
+.wl-word-n:has([aria-invalid="true"]) span {
+  color: var(--color-ask-ink);
+  background: var(--color-ask);
+}
+/* Compared by eye with another screen, so nothing else is this big. */
+.wl-same-code {
+  margin-block: clamp(20px, 6dvh, 48px) 20px;
+  font-size: min(38px, 9.4cqw);
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ---- First-time tips ---- */
 .wl-tip {
   --opens: 140px;
@@ -1083,11 +1165,21 @@ button.wl-text {
 /* A small phone: the mark goes before any word does. */
 @container (max-height: 600px) {
   .wl-page > .wl-badge,
-  .wl-page:has(.wl-wrong) > .wl-pair {
+  .wl-page > .wl-pair {
     display: none;
   }
-  .wl-page:has(.wl-wrong) > .wl-hello {
+  .wl-page > .wl-hello {
     margin-top: auto;
+  }
+  /* All 24 have to be in sight at once. Nobody may say they wrote down words they never saw. */
+  .wl-written {
+    gap: 1px 16px;
+    margin-top: 10px;
+    padding: 10px 16px;
+    line-height: 21px;
+  }
+  .wl-say:has(+ .wl-written) {
+    line-height: 20px;
   }
   .wl-loot {
     padding-block: 0 8px;
@@ -1128,6 +1220,28 @@ button.wl-text {
   }
   .wl-amount {
     margin-top: 8px;
+  }
+  /* Three short words side by side, so the button stays over the keyboard. */
+  .wl-three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wl-word-n {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    margin-top: 0;
+    padding: 8px 12px;
+  }
+  .wl-word-n span {
+    width: auto;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .wl-word-n small {
+    font-size: 13px;
+    line-height: 18px;
   }
   .wl-under {
     min-height: 28px;
@@ -1174,7 +1288,8 @@ button.wl-text {
     display: none;
   }
   /* The code never gets too small to scan. The page scrolls instead, buttons and all. */
-  .wl-code ~ .wl-foot {
+  .wl-code ~ .wl-foot,
+  .wl-written ~ .wl-foot {
     position: static;
   }
   /* The button and any message stay in sight. The quiet choice under it comes with scrolling. */

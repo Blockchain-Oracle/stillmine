@@ -6,22 +6,48 @@ import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
 import { NETWORKS, type NetworkId, TIME, USDC } from '../config/index.ts'
 import { type Action, again, begin, isRunning, type Reason, type Send } from '../flow/action.ts'
 import { type Engine, engine, type Judge, type Store } from '../flow/engine.ts'
-import { fingerprint, sealingKey, signingKey, wipe } from '../keys/derive.ts'
+import { type Keys, nameOf as keyName, sealingKey, signingKey, wipe } from '../keys/derive.ts'
 import { PasskeyError, type Passkeys } from '../keys/passkey.ts'
 import type { Agreed, Making, Step } from '../make/index.ts'
 import type { Account } from '../read/index.ts'
 import type { Prepared } from '../send/index.ts'
 import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
+import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
+
+export {
+  type ChangeNow,
+  type Fresh,
+  type Health,
+  LinkOver,
+  LinkUsed,
+  type NewDevice,
+  type Want,
+} from './devices.ts'
 
 export interface Saved {
   network: NetworkId
   owner: string
   guard: string
   name: string
-  /** Which passkey opens it, and the fingerprint its key must have. Both public. */
+  /** Which passkey opens it, and the name its keys must have. Both public. */
   passkey: string
   key: string
+  /** What its other keys are, for the ones this device saw. */
+  keys?: Record<string, KeyNote>
+  /** Missing: nobody wrote down backup words yet. `unknown`: it has keys this device knows nothing about. */
+  words?: 'saved' | 'unknown'
+}
+
+/** What this device knows about one of its wallet's keys. */
+export interface KeyNote {
+  is: 'passkey' | 'words'
+  /** When it was added. 0: before this device. */
+  at: number
+  /** The device it's on: "iPhone", "Chrome on Mac". */
+  on?: string
+  /** This device's own, until it moved to a new passkey. */
+  old?: boolean
 }
 
 /** What this device remembers between visits. */
@@ -31,6 +57,8 @@ export interface Kept {
   current?: string
   /** One that isn't finished. Its old key inside is sealed to the passkey. */
   making?: Making & { passkey: string; key: string; step?: Step }
+  /** A change that's running, or one whose end nobody has seen. */
+  changing?: Changing
   /** When someone last used it. */
   used: number
 }
@@ -56,6 +84,8 @@ export interface State {
   ends?: number
   /** Just finished. `still`: old permissions that appeared in the last moment. Missing if that couldn't be read. */
   made?: { brought: boolean; still?: Permission[] }
+  /** A change to the wallet itself: a key, a coin, or leaving. */
+  change?: ChangeNow
   actions: readonly Action[]
   /** The live line is up. */
   live: boolean
@@ -73,7 +103,7 @@ export class WouldFail extends Error {
   }
 }
 
-export interface Wallet {
+export interface Wallet extends Devices {
   get(): State
   watch(changed: () => void): () => void
   onReceived(f: (m: Received) => void): () => void
@@ -150,6 +180,7 @@ export function createWallet(p: {
   const forget = () => {
     for (const a of typed?.all ?? []) a.secret.fill(0)
     typed = undefined
+    more.forget()
   }
   /** The last dry run. Its number is good for one payment, so approving it empties this. */
   let ready: { key: string; at: number; answer: Promise<Prepared> } | undefined
@@ -192,7 +223,6 @@ export function createWallet(p: {
     const { id: passkey, secret } = await passkeys.read(id)
     return keysFrom(passkey, secret, must, use)
   }
-  type Keys = { signing: ReturnType<typeof signingKey>; sealing: ReturnType<typeof sealingKey> }
   async function keysFrom<T>(
     passkey: string,
     secret: Uint8Array,
@@ -202,7 +232,7 @@ export function createWallet(p: {
     const signing = signingKey(secret)
     const sealing = sealingKey(secret)
     try {
-      if (must && fingerprint(signing.publicKey) !== must) throw new PasskeyError('wrong-passkey')
+      if (must && keyName({ signing, sealing }) !== must) throw new PasskeyError('wrong-passkey')
       return await use({ signing, sealing }, passkey)
     } finally {
       wipe(secret, signing, sealing)
@@ -218,7 +248,7 @@ export function createWallet(p: {
       current: w.owner,
       used: Date.now(),
     }))
-    set({ ...NOT_MAKING, phase: 'open', wallet: w, made, actions: [] })
+    set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, made, actions: [] })
     listen()
   }
   const listen = () => {
@@ -233,7 +263,14 @@ export function createWallet(p: {
     })
     line.watch([{ network: w.network, address: w.owner }])
     void actions.resume().then(() => set({ actions: mine() }))
+    more.load()
   }
+
+  const more = devices({
+    ...{ passkeys, server, set, stored, chain, withKeys, show },
+    get: () => state,
+    nameOf: (owner) => nameOf(owner),
+  })
 
   /** `number`: another try of a payment that already has one. "already" means that one has paid. */
   async function dryRun(w: Saved, what: Send, number?: Prepared['number']): Promise<Prepared | 'already'> {
@@ -348,6 +385,7 @@ export function createWallet(p: {
   const dropMaking = () => stored.change(({ making: _, ...rest }) => rest)
 
   return {
+    ...more,
     get: () => state,
     watch(changed) {
       watchers.add(changed)
@@ -373,7 +411,7 @@ export function createWallet(p: {
       const brings = typed?.network === network ? typed.yes?.owner : undefined
       // Someone with several addresses has to be able to tell their passkeys apart.
       const { id, secret } = await passkeys.create(brings ? `Stillmine …${brings.slice(-4)}` : 'Stillmine')
-      const key = await keysFrom(id, secret, undefined, (k) => fingerprint(k.signing.publicKey))
+      const key = await keysFrom(id, secret, undefined, keyName)
       fresh = { network, passkey: id, key }
       set({ phase: 'checking-key', brings })
     },
@@ -464,10 +502,14 @@ export function createWallet(p: {
         const [{ find }, { stellar }] = await Promise.all([import('../make/index.ts'), chain(network)])
         const found = await find(stellar, keys)
         if (!found) return 'none'
-        const { owner, guard, done } = found
+        const { owner, guard, done, alone } = found
         if (!done) return 'unfinished'
-        const key = fingerprint(keys.signing.publicKey)
-        await show({ network, owner, guard, name: nameOf(owner), passkey, key })
+        const key = keyName(keys)
+        const before = stored.get().wallets.find((w) => w.owner === owner)
+        await show({
+          ...(before ?? (!alone && { words: 'unknown' as const })),
+          ...{ network, owner, guard, name: nameOf(owner), passkey, key },
+        })
         return 'open'
       })
     },
@@ -515,7 +557,7 @@ export function createWallet(p: {
       // Asked for while the person looks at the prompt, so it costs no time.
       const newest = block(stellar).catch(() => prepared.block)
       const job = await withKeys(w.passkey, w.key, async (k) =>
-        approve(stellar, prepared, w.guard, k.signing, Math.max(prepared.block, await newest)),
+        approve(stellar, prepared, w.guard, k, Math.max(prepared.block, await newest)),
       )
       ready = undefined
       await actions.start(begin({ network: w.network, owner: w.owner, what: prepared.what, job }, Date.now()))
@@ -530,9 +572,7 @@ export function createWallet(p: {
       ])
       const ready = await dryRun(w, a.what, numberIn(a.job.proof))
       if (ready === 'already') return actions.heard(a.id, { type: 'already' })
-      const job = await withKeys(w.passkey, w.key, (k) =>
-        approve(stellar, ready, w.guard, k.signing, ready.block),
-      )
+      const job = await withKeys(w.passkey, w.key, (k) => approve(stellar, ready, w.guard, k, ready.block))
       await actions.start(again(a, job, Date.now()))
     },
   }

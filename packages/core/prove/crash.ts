@@ -2,37 +2,16 @@
  * Kills our own server at the worst moments of a real payment. The wallet must still tell the truth, and nobody may
  * be paid twice. It starts a server of its own, with its own account. `pnpm prove:crash`
  */
-import { type ChildProcess, spawn } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { Keypair } from '@stellar/stellar-sdk'
 import { judge, readAccount } from '../src/chain/index.ts'
 import { type Action, begin as beginAction, engine } from '../src/flow/index.ts'
 import { begin, finish } from '../src/make/index.ts'
 import { approve, prepareSend } from '../src/send/index.ts'
-import { liveLine, ourServer } from '../src/server/index.ts'
+import { liveLine } from '../src/server/index.ts'
+import { house } from './house.ts'
 import { fund, log, must, ONE, Person, stellar } from './kit.ts'
 
-const port = 8791
-const api = join(import.meta.dirname, '../../../apps/api')
-const env = {
-  ...process.env,
-  PORT: String(port),
-  DATA: join(mkdtempSync(join(tmpdir(), 'stillmine-')), 'crash.db'),
-  TESTNET_SECRET: Keypair.random().secret(),
-}
-const server = ourServer(`http://localhost:${port}`)
+const { url, server, up, kill } = house(8791)
 const pause = (ms: number) => new Promise((d) => setTimeout(d, ms))
-
-let child: ChildProcess
-async function up() {
-  child = spawn(process.execPath, ['src/index.ts'], { cwd: api, env, stdio: 'ignore' })
-  while (!(await server.ready().catch(() => ({ testnet: false }))).testnet) await pause(200)
-}
-/** No goodbye: what a power cut does. */
-const kill = () => child.kill('SIGKILL')
-process.on('exit', () => child?.kill('SIGKILL'))
 
 const me = new Person()
 const [shop] = await Promise.all([fund(), up()])
@@ -49,7 +28,7 @@ const e = engine({
   store: { all: async () => [], save: async () => {} },
 })
 // The live line, as the wallet has it. Without it, the steps in between can pass unseen.
-const line = liveLine(`http://localhost:${port}`, {
+const line = liveLine(url, {
   message: (m) => m.type === 'action' && e.heard(m.id, m.report),
   open: () => {},
 })
@@ -59,7 +38,7 @@ const now = (id: string) => e.list().find((a) => a.id === id) as Action
 async function start(units: bigint) {
   const what = { kind: 'send', coin: { id: 'native', code: 'XLM' }, amount: units.toString(), to } as const
   const ready = await prepareSend(stellar, { ...making, what })
-  const job = approve(stellar, ready, making.guard, me.signing, ready.block)
+  const job = approve(stellar, ready, making.guard, me, ready.block)
   await e.start(beginAction({ network: 'testnet', owner: making.owner, what, job }, Date.now()))
   return job.id
 }

@@ -1,5 +1,5 @@
 //! Everything a guard is told, remembers and answers.
-use common::{Fingerprint, PublicKey, Signature};
+use common::{Fingerprint, PublicKey, SealingKey, Signature};
 use soroban_sdk::{
     contracterror, contractevent, contracttype, Address, Bytes, BytesN, Map, Symbol, Val, Vec,
 };
@@ -27,6 +27,10 @@ pub enum Refusal {
     /// The action's number was made too long ago, or too far ahead.
     OldNumber = 11,
     NoSuchSafe = 12,
+    /// The keys shown aren't the ones this guard was made for.
+    NotItsKeys = 13,
+    /// A safe or a secret isn't the size of a real one.
+    WrongSize = 14,
 }
 
 /// Something the owner lets the guard move.
@@ -76,12 +80,14 @@ pub struct Call {
     pub args: Vec<Val>,
 }
 
-/// The signature on every approval. It brings its public key along.
+/// The signature on every approval. It brings along what its name is made of.
 #[contracttype]
 #[derive(Clone)]
 pub struct Approval {
     pub key: PublicKey,
     pub signature: Signature,
+    /// sha256 of its ML-KEM key.
+    pub to: BytesN<32>,
 }
 
 /// The one way to change the owner's account later, locked so that only this wallet's keys can read it.
@@ -101,10 +107,19 @@ pub struct Safe {
 #[derive(Clone)]
 pub struct NewKey {
     pub key: PublicKey,
-    /// Its own signature over the guard's address, so nobody adds a key that doesn't work or isn't theirs.
+    /// Its own signature over the guard's address and `to`, so nobody adds a key that doesn't work, isn't theirs, or
+    /// has someone else reading its secrets.
     pub proof: Signature,
-    /// Its ML-KEM-768 key, so other devices can seal secrets to it.
-    pub to: BytesN<1184>,
+    pub to: SealingKey,
+}
+
+/// What a name is made of, so whoever seals a secret can check first whom it's for.
+#[contracttype]
+#[derive(Clone)]
+pub struct Reader {
+    /// sha256 of its ML-DSA key.
+    pub key: BytesN<32>,
+    pub to: SealingKey,
 }
 
 #[contracttype]
@@ -114,10 +129,9 @@ pub(crate) enum Slot {
     Born,
     Keys,
     Owner,
-    /// The live safe and, during a change, the next one.
+    /// The live safe and the ones stored after it. During a change nobody can be sure which of them counts.
     Safes,
-    /// A key's ML-KEM key.
-    To(Fingerprint),
+    Reader(Fingerprint),
     /// Kept for a day.
     Done(Number),
 }

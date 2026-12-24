@@ -6,11 +6,13 @@ import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
 import { STOP, short, typedProblem } from '@stillmine/core/words'
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ArrowDown, ChevronRight, FaceId, ShieldTick, Wallet } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
+import { NewKey } from './newkey.tsx'
 import { Around, canTake, Mark, usePasskey } from './outside.tsx'
 import { brief, CopyButton, exact, Fact, Facts, OFFLINE, TextButton, Wrong } from './pieces.tsx'
 import { useTyped, WordsField } from './words-field.tsx'
@@ -21,6 +23,10 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
   const typing = useTyped()
   const [accounts, setAccounts] = useState<Account[]>()
   const [owner, setOwner] = useState<string>()
+  /** The wallet these words are a backup key of. */
+  const [ours, setOurs] = useState<string>()
+  const passkey = usePasskey()
+  const [, go] = useLocation()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string>()
 
@@ -40,7 +46,15 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
     setBusy(true)
     setProblem(undefined)
     try {
-      const all = await wallet.bring(FIRST_NETWORK, typed)
+      // 24 words can be an old wallet's, or our own backup words. They look the same, so both are asked.
+      const [all, found] = await Promise.all([
+        wallet.bring(FIRST_NETWORK, typed),
+        typed.is === 'words' ? wallet.whose(FIRST_NETWORK, typed.words) : undefined,
+      ])
+      if (found?.done) {
+        setBusy(false)
+        return setOurs(found.owner)
+      }
       const xlm = (a: Account) => toUnits(a.coins.find((c) => c.id === 'native')?.amount ?? '0')
       all.sort((a, b) => (xlm(a) < xlm(b) ? 1 : -1))
       setAccounts(all)
@@ -51,6 +65,23 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
     setBusy(false)
   }
 
+  if (ours)
+    return (
+      <NewKey
+        title="Found your wallet"
+        owner={ours}
+        busy={!!passkey.busy}
+        problem={online ? passkey.problem : OFFLINE}
+        onBack={() => setOurs(undefined)}
+        ask={passkey.ask}
+        onReady={(fresh) =>
+          passkey.ask('new-key', async () => {
+            await wallet.restore(fresh)
+            go('/', { replace: true })
+          })
+        }
+      />
+    )
   if (owner)
     return (
       <Changes
@@ -115,7 +146,7 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
   return (
     <Around onBack={onBack}>
       <Title>Bring in your wallet</Title>
-      <p className="wl-say">Type its 12 or 24 recovery words, or its secret key.</p>
+      <p className="wl-say">Type its recovery words, its secret key, or your Stillmine backup words.</p>
       <form onSubmit={find} className="contents" autoComplete="off">
         <WordsField of={typing} wrong={online ? problem : OFFLINE} onEnter={find}>
           <p>

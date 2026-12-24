@@ -1,6 +1,9 @@
 /** The whole life of a wallet, in the order the app does it. */
-import type { Keypair, Transaction } from '@stellar/stellar-sdk'
+import { sha256 } from '@noble/hashes/sha2.js'
+import { concatBytes } from '@noble/hashes/utils.js'
+import { Asset, type Keypair, Operation, type Transaction, TransactionBuilder } from '@stellar/stellar-sdk'
 import {
+  type AccountState,
   approval,
   block,
   closing,
@@ -18,7 +21,7 @@ import {
   newSecret,
   notReady,
   numberOf,
-  opening,
+  openings,
   openSafe,
   payment,
   type Reader,
@@ -27,10 +30,12 @@ import {
   readGuard,
   renewals,
   safeValue,
+  signedFor,
+  strongKey,
   withOldKey,
 } from '../src/chain/index.ts'
-import { address } from '../src/chain/value.ts'
-import { BLOCKS } from '../src/config/index.ts'
+import { address, hex } from '../src/chain/value.ts'
+import { BLOCKS, PAPERS } from '../src/config/index.ts'
 import { sign } from '../src/keys/derive.ts'
 import { fund, log, must, net, type Payer, type Person, stellar, XLM } from './kit.ts'
 
@@ -46,7 +51,7 @@ export interface Wallet {
 /** A key's own yes to joining a guard. */
 export const joins = (p: Person, guard: string): NewKey => ({
   key: p.signing.publicKey,
-  proof: sign(address(guard).toXdr(), p.signing, 'belong'),
+  proof: sign(concatBytes(address(guard).toXdr(), sha256(p.sealing.publicKey)), p.signing, 'belong'),
   to: p.sealing.publicKey,
 })
 
@@ -58,6 +63,8 @@ export async function make(
   others: Person[] = [],
   grants: Grant[] = [{ coin: XLM }],
   every?: number,
+  /** Makes the first way in one that fails. Nothing we know of does that by itself anymore. */
+  spoil = false,
 ): Promise<Wallet> {
   const oldKey = await fund()
   const owner = oldKey.publicKey()
@@ -68,7 +75,15 @@ export async function make(
   const [account, now] = await Promise.all([readAccount(stellar, owner), block(stellar)])
   const base = account.sequence + 1n
   const secret = newSecret()
-  const first = opening(owner, base, secret, net.passphrase)
+  const ways = openings(owner, base, secret, net.passphrase)
+  if (spoil) {
+    const t = TransactionBuilder.cloneFrom(ways.first, { fee: '200000', networkPassphrase: net.passphrase })
+    ways.first = t
+      .addOperation(
+        Operation.payment({ destination: payer.key.publicKey(), asset: Asset.native(), amount: '900000000' }),
+      )
+      .build()
+  }
   const until = leaseEnd(now)
   const { guard: mine, owner: theirs } = guardCalls(guard).protect({
     owner,
@@ -76,12 +91,12 @@ export async function make(
     until,
     safe: safeValue(
       makeSafe(
-        first,
+        ways,
         secret,
         [me, ...others].map((p) => p.reader),
       ),
     ),
-    to: me.sealing.publicKey,
+    me: { key: sha256(me.signing.publicKey), to: me.sealing.publicKey },
     others: others.map((p) => joins(p, guard)),
   })
   const protectedBy = await payer.call(mine, [
@@ -97,7 +112,7 @@ export async function make(
     sealing: me.sealing,
     grants: grants.filter((g) => 'coin' in g && g.coin === XLM),
     until,
-    opening: first,
+    ways,
   })
   must(`ready to lock (${wrong.join(', ')})`, wrong.length === 0)
   const waiting = await renewals(stellar, { owner, guard, grants, base, block: now, every })
@@ -105,7 +120,7 @@ export async function make(
     owner,
     number: base,
     renewals: waiting.map((r) => r.transaction),
-    opening: first,
+    ways,
     accept: [],
     passphrase: net.passphrase,
   })
@@ -114,7 +129,7 @@ export async function make(
   log(who, `old key off, ${Number(locked.fee) / 1e7} XLM`, locked.hash)
   const after = await readAccount(stellar, owner)
   must('old key at zero', after.oldKey === 0)
-  must('five agreed transactions', after.signers.filter((s) => s.kind === 'approved').length === 5)
+  must('four renewals and two ways in', after.signers.filter((s) => s.kind === 'approved').length === PAPERS)
   return { owner, oldKey, guard, grants, renewals: waiting }
 }
 
@@ -131,6 +146,12 @@ export async function pay(
   return { number: n, landed: await payer.call(tree, [await by.approve(w.guard, tree)]) }
 }
 
+/** The account as the first way in leaves it, for signing what comes next. */
+const openedBy = (secret: Uint8Array) =>
+  ({
+    signers: [{ kind: 'key', id: hex(strongKey(secret, 'first').rawPublicKey()), weight: 2 }],
+  }) as AccountState
+
 /** What a device needs for a change, with nothing but its passkey. */
 export async function reopen(w: Wallet, by: Person) {
   const [state, account] = await Promise.all([readGuard(stellar, w.guard), readAccount(stellar, w.owner)])
@@ -146,26 +167,28 @@ export async function prepare(
   payer: Payer,
   by: Person,
   readers: Reader[],
-  store: 'save' | { remove: string } = 'save',
+  store: 'save' | { stay: string[] } = 'save',
+  every?: number,
 ): Promise<{ open: Transaction; close: Transaction; secret: Uint8Array; waiting: Renewal[] }> {
-  const { secret, opening: open, account } = await reopen(w, by)
+  const { secret, ways, account } = await reopen(w, by)
+  const open = ways.first
   const base = closingNumber(numberOf(open))
   const nextSecret = newSecret()
-  const next = opening(w.owner, base, nextSecret, net.passphrase)
+  const next = openings(w.owner, base, nextSecret, net.passphrase)
   const safe = safeValue(makeSafe(next, nextSecret, readers))
   const live = Array.from(open.hash(), (b) => b.toString(16).padStart(2, '0')).join('')
   const calls = guardCalls(w.guard)
-  const tree = store === 'save' ? calls.save(live, safe) : calls.removeKey(store.remove, live, safe)
+  const tree = store === 'save' ? calls.save(live, safe) : calls.keepOnly(store.stay, live, safe)
   await payer.call(tree, [await by.approve(w.guard, tree)])
-  const waiting = await renewals(stellar, { ...w, base, block: await block(stellar) })
+  const waiting = await renewals(stellar, { ...w, base, every, block: await block(stellar) })
   const close = closing({
     owner: w.owner,
-    opening: open,
+    ways,
     secret,
     account,
     renewals: waiting.map((r) => r.transaction),
     next,
     passphrase: net.passphrase,
   })
-  return { open, close, secret, waiting }
+  return { open, close: signedFor(close, openedBy(secret)), secret, waiting }
 }

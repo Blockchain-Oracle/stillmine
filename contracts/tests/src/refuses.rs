@@ -1,11 +1,12 @@
 use crate::world::{guard::Refusal, Signer::*, *};
 use soroban_sdk::{
     auth::{Context, ContractContext},
+    map,
     testutils::Address as _,
     token::TokenClient,
     vec,
     xdr::{ScErrorCode, ScErrorType, ToXdr},
-    Address, BytesN, Error, IntoVal, Map, Symbol, Val, Vec,
+    Address, Bytes, BytesN, Error, IntoVal, Map, Symbol, Val, Vec,
 };
 
 fn stranger(w: &World) -> Address {
@@ -45,7 +46,8 @@ fn the_check_gives_its_reason() {
         vec![env, Context::Contract(ContractContext { contract: contract.clone(), fn_name, args: vec![env] })]
     };
     let check = |key: &Person, signer: &Person, purpose: &[u8], calls: Vec<Context>| {
-        let approval = Approval { key: key.public(env), signature: signer.sign(env, &message, purpose) };
+        let to = sha256(env, key.mailbox(env).as_ref());
+        let approval = Approval { key: key.public(env), signature: signer.sign(env, &message, purpose), to };
         env.try_invoke_contract_check_auth::<Error>(
             &w.guard,
             &BytesN::from_array(env, &message),
@@ -195,7 +197,10 @@ fn nobody_starts_without_a_way_back_for_every_key() {
     // The backup words can find the wallet by themselves, and spend from it.
     let found = factory::Client::new(env, &w.factory).find(&words.fingerprint(env));
     assert_eq!(found, vec![env, w.guard.clone()]);
-    assert!(guard.to(&words.fingerprint(env)).is_some() && guard.to(&w.ada.fingerprint(env)).is_some());
+    for who in [&words, &w.ada] {
+        let r = guard.reader(&who.fingerprint(env)).unwrap();
+        assert_eq!((r.key, r.to), (who.reader(env).key, who.mailbox(env)));
+    }
     w.pay(Quantum(&words), &stranger(&w), XLM).unwrap();
 }
 
@@ -228,14 +233,59 @@ fn the_live_safe_is_never_lost() {
     assert_eq!(save(&w, &w.ada, 1, w.safe(2, &[])), Err(says(Refusal::SecretForEach)));
     assert_eq!(ids(), [w.hash(1)]);
 
-    // A change that stops halfway and starts over never drops the safe that's still live.
+    // Two devices at it in the same moment: neither pushes the other's out, nor the one that's live.
     save(&w, &w.ada, 1, w.safe(2, &readers)).unwrap();
     assert_eq!(ids(), [w.hash(1), w.hash(2)]);
     save(&w, &w.ada, 1, w.safe(3, &readers)).unwrap();
-    assert_eq!(ids(), [w.hash(1), w.hash(3)]);
-    // The account was closed with number 3, so that one is live now.
-    save(&w, &w.ada, 3, w.safe(4, &readers)).unwrap();
-    assert_eq!(ids(), [w.hash(3), w.hash(4)]);
+    assert_eq!(ids(), [w.hash(1), w.hash(2), w.hash(3)]);
+    save(&w, &w.ada, 1, w.safe(3, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(1), w.hash(2), w.hash(3)]);
+    // There's room for so many. The live one always stays, then the newest.
+    save(&w, &w.ada, 1, w.safe(4, &readers)).unwrap();
+    save(&w, &w.ada, 1, w.safe(5, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(1), w.hash(3), w.hash(4), w.hash(5)]);
+    // The account was closed with number 4, so that one is live now, and what came before is no use to anyone.
+    save(&w, &w.ada, 4, w.safe(6, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(4), w.hash(5), w.hash(6)]);
+}
+
+#[test]
+fn nothing_oversized_gets_in() {
+    let w = World::new();
+    let env = &w.env;
+    let phone = Person::new(2);
+    let big = Safe { opening: Bytes::from_array(env, &[7; 2_049]), ..w.safe(2, &[&w.ada]) };
+    assert_eq!(save(&w, &w.ada, 1, big), Err(says(Refusal::WrongSize)));
+    let mut long = w.safe(2, &[&w.ada]);
+    long.secrets.set(w.ada.fingerprint(env), Bytes::from_array(env, &[7; 1_137]));
+    assert_eq!(save(&w, &w.ada, 1, long), Err(says(Refusal::WrongSize)));
+    let args: Vec<Val> =
+        (phone.joins(env, &w.guard), map![env, (w.hash(1), Bytes::from_array(env, &[7; 1_137]))])
+            .into_val(env);
+    w.approve(&[(Quantum(&w.ada), &w.guard, "add_key", args.clone(), std::vec![])]);
+    assert_eq!(w.call::<()>(&w.guard, "add_key", args), Err(says(Refusal::WrongSize)));
+}
+
+#[test]
+fn a_full_guard_fits() {
+    let w = World::new();
+    let env = &w.env;
+    let mut all = std::vec![Person::new(1)];
+    for n in 2..=10 {
+        let new = Person::new(n);
+        add(&w, &w.ada, &new.joins(env, &w.guard), &[1]).unwrap();
+        all.push(new);
+    }
+    let eleventh = Person::new(11);
+    assert_eq!(add(&w, &w.ada, &eleventh.joins(env, &w.guard), &[1]), Err(says(Refusal::TooManyKeys)));
+    let everyone: std::vec::Vec<&Person> = all.iter().collect();
+    for n in 2..=5 {
+        let largest = Safe { opening: Bytes::from_array(env, &[n; 2_048]), ..w.safe(n, &everyone) };
+        save(&w, &w.ada, 1, largest).unwrap();
+    }
+    // Stellar takes nothing over 64 KB.
+    let kept = guard::Client::new(env, &w.guard).safes().to_xdr(env).len();
+    assert!(kept < 60_000, "{kept}");
 }
 
 #[test]
@@ -313,10 +363,14 @@ fn add(w: &World, signer: &Person, new: &NewKey, safes: &[u8]) -> Result<(), Err
     w.call(&w.guard, "add_key", args)
 }
 
-fn remove(w: &World, signer: &Person, gone: &Person, live: u8, next: Safe) -> Result<(), Error> {
-    let args: Vec<Val> = (gone.fingerprint(&w.env), w.hash(live), next).into_val(&w.env);
-    w.approve(&[(Quantum(signer), &w.guard, "remove_key", args.clone(), std::vec![])]);
-    w.call(&w.guard, "remove_key", args)
+fn keep_only(w: &World, signer: &Person, stay: &[&Person], live: u8, next: Safe) -> Result<(), Error> {
+    let mut names = Vec::new(&w.env);
+    for p in stay {
+        names.push_back(p.fingerprint(&w.env));
+    }
+    let args: Vec<Val> = (names, w.hash(live), next).into_val(&w.env);
+    w.approve(&[(Quantum(signer), &w.guard, "keep_only", args.clone(), std::vec![])]);
+    w.call(&w.guard, "keep_only", args)
 }
 
 #[test]
@@ -335,7 +389,7 @@ fn a_key_joins_only_if_both_sides_agree() {
 
     // Someone copies the proof off the network and lists it first. That changes nothing.
     let new = phone.joins(env, &w.guard);
-    factory.list(&w.ada.fingerprint(env), &0, &new.key, &new.proof);
+    factory.list(&w.ada.fingerprint(env), &0, &new.key, &sha256(env, new.to.as_ref()), &new.proof);
     add(&w, &w.ada, &new, &[1]).unwrap();
     assert_eq!(factory.find(&phone.fingerprint(env)), vec![env, w.guard.clone()]);
     assert_eq!(add(&w, &w.ada, &new, &[1]), Err(says(Refusal::KeyTwice)));
@@ -366,26 +420,99 @@ fn a_removed_key_is_really_gone() {
     let env = &w.env;
     let (phone, to) = (Person::new(2), stranger(&w));
     let guard = guard::Client::new(env, &w.guard);
-    assert_eq!(remove(&w, &w.ada, &w.ada, 1, w.safe(2, &[])), Err(says(Refusal::LastKey)));
+    assert_eq!(keep_only(&w, &w.ada, &[], 1, w.safe(2, &[])), Err(says(Refusal::LastKey)));
     add(&w, &w.ada, &phone.joins(env, &w.guard), &[1]).unwrap();
 
     // The next safe must open for everyone who stays, and not for the one leaving.
     let everyone = [&w.ada, &phone];
     for readers in [&[] as &[&Person], &everyone[..1], &everyone] {
-        let r = remove(&w, &phone, &w.ada, 1, w.safe(2, readers));
+        let r = keep_only(&w, &phone, &[&phone], 1, w.safe(2, readers));
         assert_eq!(r, Err(says(Refusal::SecretForEach)));
     }
-    let nobody = remove(&w, &phone, &Person::new(3), 1, w.safe(2, &everyone));
-    assert_eq!(nobody, Err(says(Refusal::UnknownKey)));
-    assert_eq!(remove(&w, &phone, &w.ada, 9, w.safe(2, &[&phone])), Err(says(Refusal::NoSuchSafe)));
+    let new = Person::new(3);
+    let both = w.safe(2, &[&phone, &new]);
+    assert_eq!(keep_only(&w, &phone, &[&phone, &new], 1, both), Err(says(Refusal::UnknownKey)));
+    let twice = keep_only(&w, &phone, &[&phone, &phone], 1, w.safe(2, &[&phone]));
+    assert_eq!(twice, Err(says(Refusal::UnknownKey)));
+    let r = keep_only(&w, &phone, &[&phone], 9, w.safe(2, &[&phone]));
+    assert_eq!(r, Err(says(Refusal::NoSuchSafe)));
 
-    remove(&w, &phone, &w.ada, 1, w.safe(2, &[&phone])).unwrap();
+    keep_only(&w, &phone, &[&phone], 1, w.safe(2, &[&phone])).unwrap();
     assert_eq!(guard.keys(), vec![env, phone.fingerprint(env)]);
-    assert_eq!(guard.to(&w.ada.fingerprint(env)), None);
+    assert!(guard.reader(&w.ada.fingerprint(env)).is_none());
     let next = guard.safes().last_unchecked();
     assert_eq!(next.secrets.keys(), vec![env, phone.fingerprint(env)]);
     assert_eq!(w.pay(Quantum(&w.ada), &to, XLM), Err(not_approved()));
     w.pay(Quantum(&phone), &to, XLM).unwrap();
+}
+
+#[test]
+fn a_thief_cant_stay_under_another_name() {
+    let w = World::new();
+    let env = &w.env;
+    let (words, thief) = (Person::new(2), Person::new(66));
+    add(&w, &w.ada, &words.joins(env, &w.guard), &[1]).unwrap();
+    add(&w, &w.ada, &thief.joins(env, &w.guard), &[1]).unwrap();
+
+    // The thief puts the words back with the proof everyone has seen, but with secrets going to the thief.
+    keep_only(&w, &thief, &[&w.ada, &thief], 1, w.safe(2, &[&w.ada, &thief])).unwrap();
+    let swapped = NewKey { to: thief.mailbox(env), ..words.joins(env, &w.guard) };
+    assert!(add(&w, &thief, &swapped, &[1, 2]).is_err());
+    // Not even the words' own keys can be shown with another name.
+    add(&w, &thief, &words.joins(env, &w.guard), &[1, 2]).unwrap();
+
+    // Another key added a moment before being cut off goes too.
+    add(&w, &thief, &Person::new(67).joins(env, &w.guard), &[1, 2]).unwrap();
+    let stay = [&w.ada, &words];
+    keep_only(&w, &w.ada, &stay, 1, w.safe(3, &stay)).unwrap();
+    let guard = guard::Client::new(env, &w.guard);
+    assert_eq!(guard.keys(), vec![env, w.ada.fingerprint(env), words.fingerprint(env)]);
+    assert_eq!(guard.safes().last_unchecked().secrets.len(), 2);
+}
+
+#[test]
+fn a_guard_starts_only_with_its_own_keys() {
+    let w = World::before_start();
+    let env = &w.env;
+    factory::Client::new(env, &w.factory).create(&w.ada.fingerprint(env), &0);
+    let grants = Vec::<Grant>::new(env);
+    let me = Reader { to: Person::new(66).mailbox(env), ..w.ada.reader(env) };
+    let args: Vec<Val> =
+        (w.owner.clone(), grants, w.until(), w.safe(1, &[&w.ada]), me, Vec::<NewKey>::new(env)).into_val(env);
+    w.approve(&[
+        (Quantum(&w.ada), &w.guard, "protect", args.clone(), std::vec![]),
+        (Owner(&w.owner), &w.guard, "protect", args.clone(), std::vec![]),
+    ]);
+    assert_eq!(w.call::<Vec<Grant>>(&w.guard, "protect", args), Err(says(Refusal::NotItsKeys)));
+}
+
+#[test]
+fn whoever_leaves_takes_every_permission_back() {
+    let w = World::new();
+    let env = &w.env;
+    let to = stranger(&w);
+    let bad = Grant::Coin(env.register(BadCoin, ()));
+    let grants = vec![env, Grant::Coin(w.coin.clone()), bad.clone(), Grant::Coin(w.other.clone())];
+    let args: Vec<Val> = (grants.clone(),).into_val(env);
+    let release = || w.call::<Vec<Grant>>(&w.guard, "release", args.clone());
+
+    // Only the account itself can, not even the guard's own key.
+    w.approve(&[(Quantum(&w.ada), &w.guard, "release", args.clone(), std::vec![])]);
+    assert_eq!(release(), Err(not_approved()));
+    w.pay(Quantum(&w.ada), &to, XLM).unwrap();
+
+    let inside = [&w.coin, &bad_coin(&bad), &w.other]
+        .map(|c| (c.clone(), "approve", (w.owner.clone(), w.guard.clone(), 0i128, 0u32).into_val(env)));
+    w.approve(&[(Owner(&w.owner), &w.guard, "release", args.clone(), inside.to_vec())]);
+    assert_eq!(release().unwrap(), vec![env, bad]);
+    assert!(w.pay(Quantum(&w.ada), &to, XLM).is_err());
+    assert_eq!(w.balance(&w.coin, &to), XLM);
+}
+
+fn bad_coin(g: &Grant) -> Address {
+    match g {
+        Grant::Coin(c) | Grant::Collection(c) => c.clone(),
+    }
 }
 
 #[test]
@@ -395,9 +522,10 @@ fn nobody_lists_another_persons_key() {
     let (victim, thief) = (Person::new(2), Person::new(66));
     let factory = factory::Client::new(env, &w.factory);
     let fake = NewKey { key: victim.public(env), ..thief.joins(env, &w.guard) };
-    assert!(factory.try_list(&w.ada.fingerprint(env), &0, &fake.key, &fake.proof).is_err());
+    let to = |k: &NewKey| sha256(env, k.to.as_ref());
+    assert!(factory.try_list(&w.ada.fingerprint(env), &0, &fake.key, &to(&fake), &fake.proof).is_err());
     let real = victim.joins(env, &w.guard);
-    let no_guard = factory.try_list(&w.ada.fingerprint(env), &1, &real.key, &real.proof);
+    let no_guard = factory.try_list(&w.ada.fingerprint(env), &1, &real.key, &to(&real), &real.proof);
     assert!(matches!(no_guard, Err(Ok(factory::Refusal::NoSuchGuard))));
     assert_eq!(factory.find(&victim.fingerprint(env)).len(), 0);
 }

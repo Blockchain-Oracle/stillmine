@@ -48,18 +48,44 @@ export function Title({ children, className = 'wl-title' }: { children: string; 
   )
 }
 
-/** `back` is where the arrow goes. A page with tabs has none. */
-export function Page({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
+/** `back` is where the arrow goes. A page with tabs has none. `mark` is the picture over its name. */
+export function Page({
+  title,
+  back,
+  mark,
+  asks,
+  children,
+}: {
+  title: string
+  back?: string | (() => void)
+  mark?: ReactNode
+  /** The mark is a warning. */
+  asks?: boolean
+  children: ReactNode
+}) {
+  const arrow = <ArrowLeft size={24} />
   return (
     <main className="wl-page">
-      {back !== undefined && (
+      {(back !== undefined || mark) && (
         <header className="wl-head">
-          <Link href={back} aria-label="Back" className="wl-back">
-            <ArrowLeft size={24} />
-          </Link>
+          {typeof back === 'string' && (
+            <Link href={back} aria-label="Back" className="wl-back">
+              {arrow}
+            </Link>
+          )}
+          {typeof back === 'function' && (
+            <button type="button" onClick={back} aria-label="Back" className="wl-back">
+              {arrow}
+            </button>
+          )}
         </header>
       )}
-      <Title>{title}</Title>
+      {mark && (
+        <span className="wl-badge mt-6" data-asks={asks || undefined}>
+          {mark}
+        </span>
+      )}
+      <Title className={mark ? 'wl-title !mt-5' : undefined}>{title}</Title>
       {children}
     </main>
   )

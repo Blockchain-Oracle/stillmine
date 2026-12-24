@@ -54,7 +54,7 @@ async function pay(to: string, units: bigint, opens = false) {
   const t = Date.now()
   const ready = await prepareSend(stellar, { ...making, what })
   const reviewed = Date.now() - t
-  const job = approve(stellar, ready, making.guard, me.signing, ready.block)
+  const job = approve(stellar, ready, making.guard, me, ready.block)
   const at = Date.now()
   const seen: string[] = []
   const stop = e.watch(() => {

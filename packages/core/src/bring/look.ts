@@ -9,7 +9,7 @@ import type { Tree } from '../chain/guard.ts'
 import { dryRun, Refused } from '../chain/send.ts'
 import { block, ledgerKey, type Stellar } from '../chain/stellar.ts'
 import { address, i128, u32 } from '../chain/value.ts'
-import { BRING, LENDING, MOST_COINS, type Network, RENEWALS, RESERVE, TIME, USDC } from '../config/index.ts'
+import { BRING, LENDING, MOST_COINS, type Network, PAPERS, RESERVE, TIME, USDC } from '../config/index.ts'
 import { toUnits } from '../money.ts'
 import { get, ReadError } from '../read/index.ts'
 import { type Given, givenFilter, inEvent, type Signed, signedIn } from './given.ts'
@@ -178,8 +178,6 @@ const VAULTS = {
   GCVHEKSRASJBD6O2Z532LWH4N2ZLCBVDLLTLKSYCSMBLOYTNMEEGUARD: 'StellarGuard',
 } as const
 
-/** What a lock adds to an address: the waiting renewals and one opening. */
-const PAPERS = BigInt(RENEWALS + 1)
 /** The most each step of putting it in order costs. A coin's first contract is the dear one: 0.095 XLM on mainnet. */
 const COST = { bare: 1_500_000n, other: 500_000n }
 const ROWS = 200
@@ -248,7 +246,7 @@ export async function look(
   const things = BigInt(raw.subentry_count - offers.length + raw.num_sponsoring - raw.num_sponsored)
   const small = permissions.length + pools.length + (offers.length ? 1 : 0) + (waiting.length ? 1 : 0)
   const cost = BigInt(kept.filter((c) => c.bare).length) * COST.bare + BigInt(small) * COST.other
-  const need = (2n + things + PAPERS) * RESERVE.each + RESERVE.change + cost
+  const need = (2n + things + BigInt(PAPERS)) * RESERVE.each + RESERVE.change + cost
   const has = raw.balances.some((b) => idOf(b) === USDC[network.id])
   const fits = kept.length < MOST_COINS && xlm >= need + RESERVE.each
   const time = (from: number) => Date.now() - (newest - from) * TIME.block
@@ -288,7 +286,7 @@ function stopOf(
   const others = raw.signers.filter((s) => s.key !== owner && s.weight > 0)
   if (mine === 0) {
     // A key can be switched off for many reasons. Only this exact shape is ours.
-    const ours = others.length === RENEWALS + 1 && others.every((s) => s.type === 'preauth_tx')
+    const ours = others.length === PAPERS && others.every((s) => s.type === 'preauth_tx')
     return { stop: ours ? 'safe' : 'off' }
   }
   const shared = others.map((s) => VAULTS[s.key as keyof typeof VAULTS]).find(Boolean)
@@ -455,6 +453,29 @@ async function loggedThisWeek(stellar: Stellar, owner: string, newest: number): 
     },
   )
   return found.flat()
+}
+
+/**
+ * Everyone but our guard who may take something from a locked wallet. It was put in order before it was locked, so
+ * these came from somebody who had it open. `given`: what our server wrote down.
+ */
+export async function outsiders(
+  stellar: Stellar,
+  owner: string,
+  p: { guard: string; coins: string[]; given: Given[] },
+): Promise<Permission[]> {
+  const { network } = stellar
+  const newest = await block(stellar)
+  const url = `${network.horizon}/accounts/${owner}/transactions?limit=${ROWS}&order=desc`
+  const [logged, last] = await Promise.all([
+    loggedThisWeek(stellar, owner, newest),
+    read<Page<RawTransaction>>(url),
+  ])
+  const signed = last._embedded.records.flatMap((t) => signedIn(t.envelope_xdr, owner).given)
+  const held = new Map(p.coins.map((id) => [coinContract(id, network.passphrase), id.split(':')[0] ?? id]))
+  const told = [...logged, ...p.given].filter((g) => held.has(g.contract))
+  const all = once([...signed, ...told].filter((g) => g.to !== p.guard))
+  return standing(stellar, owner, all, held, newest, new Set(all.map(permissionId)))
 }
 
 const call = (contract: string, name: string, args: xdr.ScVal[]): Tree => ({

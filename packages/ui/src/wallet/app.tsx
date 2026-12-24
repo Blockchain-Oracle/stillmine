@@ -16,6 +16,7 @@ import {
 import { Frame, Sheet, Tabs, Toast } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
+import { useLink } from './link.ts'
 import { exact } from './pieces.tsx'
 import { ReceivePage } from './receive.tsx'
 import { AmountPage, WhoPage } from './send.tsx'
@@ -25,6 +26,9 @@ import { Locked, Made, Start } from './start.tsx'
 export { browserWallet } from './bindings.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
+const Join = lazy(() => import('./join.tsx'))
+const Protection = lazy(() => import('./protection/index.tsx'))
+const MustSave = lazy(() => import('./protection/words.tsx').then((m) => ({ default: m.WordsPage })))
 
 /** `sheet`: open with this already showing. Only the page of states uses it. */
 export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) => (
@@ -41,6 +45,7 @@ function Now({ sheet }: { sheet?: Showing }) {
   const [last, setLast] = useState(phase)
   const [made, setMade] = useState<'just' | 'entered'>()
   const [, go] = useLocation()
+  const link = useLink()
   if (phase !== last) {
     setLast(phase)
     if (last === 'making' && phase === 'open') setMade('just')
@@ -54,6 +59,13 @@ function Now({ sheet }: { sheet?: Showing }) {
   }, [wallet])
 
   if (phase === 'starting') return null
+  // Making a wallet isn't stopped for it. The link still works a quarter of an hour later.
+  if (link && phase !== 'making' && phase !== 'checking-key')
+    return (
+      <Suspense>
+        <Join key={link} link={link} />
+      </Suspense>
+    )
   if (phase === 'locked') return <Locked />
   if (phase !== 'open' || !saved) return <Start />
   if (made === 'just')
@@ -64,6 +76,13 @@ function Now({ sheet }: { sheet?: Showing }) {
           setMade('entered')
         }}
       />
+    )
+  // With real money, nobody gets an address to send to before there's a way back to it.
+  if (saved.network === 'mainnet' && !saved.words)
+    return (
+      <Suspense>
+        <MustSave must />
+      </Suspense>
     )
   return <Open key={saved.owner} isNew={made === 'entered' && !how?.brought} first={sheet} />
 }
@@ -130,6 +149,11 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/bring">
           <Suspense>
             <Bring onBack={() => go('/')} />
+          </Suspense>
+        </Route>
+        <Route path="/protection/:page?">
+          <Suspense>
+            <Protection />
           </Suspense>
         </Route>
         <Route>

@@ -19,11 +19,14 @@ import type { Settings } from '../settings.ts'
 import { jobs, type Row } from '../store.ts'
 import { known, NotAllowed } from './allowed.ts'
 import type { Blocks } from './blocks.ts'
+import type { Ours } from './ours.ts'
 import type { Pool } from './pool.ts'
 
 /** Seconds our own transaction lives. Then it's certain it can't land, and the same approval gets a new one. */
 const LIFE = 45
 const MINUTE = 60_000
+/** What still goes out on a day that got too dear: letting a device in, or cutting one off. */
+const SAFETY = ['save', 'keep-only', 'add-key']
 const DAY = 1_440 * MINUTE
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -47,6 +50,7 @@ export class Jobs {
   private readonly settings: Settings
   private readonly pool: Pool
   private readonly blocks: Blocks
+  private readonly ours: Ours
   private readonly guardOf: (guard: string) => Promise<{ owner?: string } | undefined>
   private readonly tell: (r: Row) => void
 
@@ -55,6 +59,7 @@ export class Jobs {
     settings: Settings
     pool: Pool
     blocks: Blocks
+    ours: Ours
     guardOf: (guard: string) => Promise<{ owner?: string } | undefined>
     tell: (r: Row) => void
   }) {
@@ -62,6 +67,7 @@ export class Jobs {
     this.settings = p.settings
     this.pool = p.pool
     this.blocks = p.blocks
+    this.ours = p.ours
     this.guardOf = p.guardOf
     this.tell = p.tell
   }
@@ -88,7 +94,8 @@ export class Jobs {
     const { minute, day } = this.settings.acts
     if (
       jobs.since(network, k.guard, now - MINUTE) >= minute ||
-      jobs.since(network, k.guard, now - DAY) >= day
+      jobs.since(network, k.guard, now - DAY) >= day ||
+      (this.ours.tight && !SAFETY.includes(k.kind))
     )
       return { type: 'refused', public: false, reason: { code: 'limit' } }
 
@@ -245,6 +252,7 @@ export class Jobs {
       balances: balancesAfter(outcome.resultMetaXdr, r.owner),
       fee: Number(outcome.resultXdr.feeCharged),
     })
+    this.ours.paid(outcome.resultXdr.feeCharged)
     log('done', {
       network: r.network,
       kind: r.kind,

@@ -22,7 +22,7 @@ pub mod guard {
 pub mod factory {
     soroban_sdk::contractimport!(file = "../target/wasm32v1-none/release/factory.wasm");
 }
-pub use guard::{Approval, Call, Coin, Grant, NewKey, Number, Safe};
+pub use guard::{Approval, Call, Coin, Grant, NewKey, Number, Reader, Safe};
 
 pub const APPROVE: &[u8] = b"stillmine/approve/v1";
 pub const BELONG: &[u8] = b"stillmine/belong/v1";
@@ -40,8 +40,19 @@ impl Person {
         let bytes: [u8; 1952] = self.0.verifying_key().to_bytes().into();
         BytesN::from_array(env, &bytes)
     }
+    /// Everyone's own ML-KEM key. The contracts only hash and keep it, so any bytes do.
+    pub fn mailbox(&self, env: &Env) -> BytesN<1184> {
+        let mut bytes = [9; 1184];
+        bytes[..32].copy_from_slice(&self.0.to_seed());
+        BytesN::from_array(env, &bytes)
+    }
+    pub fn reader(&self, env: &Env) -> Reader {
+        Reader { key: sha256(env, self.public(env).as_ref()), to: self.mailbox(env) }
+    }
     pub fn fingerprint(&self, env: &Env) -> BytesN<32> {
-        env.crypto().sha256(self.public(env).as_ref()).to_bytes()
+        let mut both = Bytes::from(sha256(env, self.public(env).as_ref()));
+        both.append(&sha256(env, self.mailbox(env).as_ref()).into());
+        sha256(env, &both)
     }
     pub fn sign(&self, env: &Env, message: &[u8], purpose: &[u8]) -> BytesN<3309> {
         let bytes: [u8; 3309] =
@@ -49,9 +60,9 @@ impl Person {
         BytesN::from_array(env, &bytes)
     }
     pub fn joins(&self, env: &Env, guard: &Address) -> NewKey {
-        let mut message = std::vec![0; guard.clone().to_xdr(env).len() as usize];
-        guard.clone().to_xdr(env).copy_into_slice(&mut message);
-        NewKey { key: self.public(env), proof: self.sign(env, &message, BELONG), to: mailbox(env) }
+        let mut message: std::vec::Vec<u8> = guard.clone().to_xdr(env).iter().collect();
+        message.extend(sha256(env, self.mailbox(env).as_ref()).to_array());
+        NewKey { key: self.public(env), proof: self.sign(env, &message, BELONG), to: self.mailbox(env) }
     }
 }
 
@@ -86,9 +97,8 @@ impl Shop {
     }
 }
 
-/// An ML-KEM key. The guard only keeps it, so any bytes do.
-pub fn mailbox(env: &Env) -> BytesN<1184> {
-    BytesN::from_array(env, &[9; 1184])
+pub fn sha256(env: &Env, bytes: &Bytes) -> BytesN<32> {
+    env.crypto().sha256(bytes).to_bytes()
 }
 
 /// A sealed secret, as long as a real one.
@@ -187,7 +197,7 @@ impl World {
         let env = &self.env;
         let grants = vec![env, Grant::Coin(self.coin.clone()), Grant::Coin(self.other.clone())];
         let inside = self.approvals(owner, &grants, self.until());
-        ((owner.clone(), grants, self.until(), safe, mailbox(env), others).into_val(env), inside)
+        ((owner.clone(), grants, self.until(), safe, self.ada.reader(env), others).into_val(env), inside)
     }
 
     /// The nested permissions an owner signs for.
@@ -276,15 +286,11 @@ impl World {
         );
         let (address, signature) = match signer {
             Signer::Owner(a) => ((*a).clone(), ScVal::Void),
-            Signer::Quantum(p) => {
-                (self.guard.clone(), self.signature(p.public(env), p.sign(env, &payload, APPROVE)))
-            }
+            Signer::Quantum(p) => (self.guard.clone(), self.signature(p, p.sign(env, &payload, APPROVE))),
             Signer::Mixed(says, signs) => {
-                (self.guard.clone(), self.signature(says.public(env), signs.sign(env, &payload, APPROVE)))
+                (self.guard.clone(), self.signature(says, signs.sign(env, &payload, APPROVE)))
             }
-            Signer::WrongPurpose(p) => {
-                (self.guard.clone(), self.signature(p.public(env), p.sign(env, &payload, BELONG)))
-            }
+            Signer::WrongPurpose(p) => (self.guard.clone(), self.signature(p, p.sign(env, &payload, BELONG))),
         };
         SorobanAuthorizationEntry {
             credentials: SorobanCredentials::Address(SorobanAddressCredentials {
@@ -297,8 +303,10 @@ impl World {
         }
     }
 
-    fn signature(&self, key: BytesN<1952>, signature: BytesN<3309>) -> ScVal {
-        let v: Val = Approval { key, signature }.into_val(&self.env);
+    fn signature(&self, says: &Person, signature: BytesN<3309>) -> ScVal {
+        let (key, to) = (says.public(&self.env), says.reader(&self.env).to);
+        let to = sha256(&self.env, to.as_ref());
+        let v: Val = Approval { key, signature, to }.into_val(&self.env);
         ScVal::try_from_val(&self.env, &v).unwrap()
     }
 

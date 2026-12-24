@@ -2,10 +2,11 @@
 
 import type { Stop } from '../bring/look.ts'
 import type { Typed } from '../bring/words.ts'
+import type { Want } from '../change/index.ts'
 import { OURS } from '../config/index.ts'
 import type { Look, Reason, ReasonCode } from '../flow/action.ts'
 import type { PasskeyProblem } from '../keys/passkey.ts'
-import { fromUnits } from '../money.ts'
+import { fromUnits, showUnits } from '../money.ts'
 import type { SendProblem } from '../send/check.ts'
 
 /** Beside "Why", after something didn't go through. */
@@ -30,7 +31,7 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   'opens-with-more': 'Send at least 1 XLM to open it.',
   'not-accepted': 'Send XLM, or ask them to add this coin.',
   blocked: 'Send another coin, or ask its issuer.',
-  'key-removed': 'Use a device that still has a key to this wallet.',
+  'key-removed': 'Use another device, or your backup words.',
   busy: 'Try again in a minute.',
   limit: 'Try again in a minute.',
 }
@@ -50,6 +51,95 @@ export const stopped = ({ code }: Partial<Reason> = {}) =>
       : code === 'not-allowed'
         ? 'This passkey already has a wallet. Start again, then open it.'
         : 'Nothing is lost. Carry on from here.'
+
+const nameOf = (coin: string) => (coin === 'native' ? 'XLM' : (coin.split(':')[0] ?? coin))
+
+/** A change to the wallet itself, while it runs and once it's done. */
+export const CHANGING: Record<Want['kind'], (w: Want) => { doing: string; done: string; note: string }> = {
+  renew: (w) => {
+    const heals = 'heals' in w ? w.heals : undefined
+    if (heals === 'loose')
+      return { doing: 'Shutting them out', done: 'They’re out', note: 'Only your keys open this wallet.' }
+    if (heals === 'leaving')
+      return { doing: 'Calling it off', done: 'You’re staying', note: 'Those new words open nothing.' }
+    if (heals === 'open') return { doing: 'Closing it', done: 'It’s closed', note: 'Nothing else changed.' }
+    return { doing: 'Renewing', done: 'Renewed', note: 'It renews by itself from here.' }
+  },
+  coin: (w) => {
+    const code = nameOf('coin' in w ? w.coin : '')
+    return { doing: `Adding ${code}`, done: `${code} added`, note: `This address can hold ${code} now.` }
+  },
+  remove: (w) => {
+    const { was, keys } = { was: undefined, keys: [], ...w }
+    if (was === 'words')
+      return {
+        doing: 'Switching off the old words',
+        done: 'Old words are off',
+        note: 'They don’t open this wallet anymore.',
+      }
+    const many = keys.length > 1
+    return {
+      doing: `Cutting ${many ? 'them' : 'it'} off`,
+      done: 'Cut off',
+      note: `${was === 'passkey' ? 'The old passkey' : many ? 'They' : 'It'} can’t open this wallet anymore.`,
+    }
+  },
+  leave: () => ({
+    doing: 'Handing it over',
+    done: 'Your address has left',
+    note: 'Your new words open it now, in a wallet that takes extra signers. This device forgets it.',
+  }),
+}
+
+/** What's wrong with a wallet, and what the one button for it says. */
+export const STANDS: Record<'open' | 'loose' | 'renews' | 'left', { title: string; fix: string }> = {
+  open: { title: 'A change isn’t finished', fix: 'Finish it' },
+  loose: { title: 'Someone may still have a way in', fix: 'Shut them out' },
+  /** Said with the day, where there is one. */
+  renews: { title: 'Sending stops soon', fix: 'Renew now' },
+  left: { title: 'This address has left', fix: 'A normal key opens it now, not Stillmine' },
+}
+
+/** A goodbye was signed and not finished, or calling it off didn't work yet. */
+export const mayLeave = ({ want, id }: { want: Want; id?: string }) =>
+  want.kind === 'leave' ? !!id : want.kind === 'renew' && want.heals === 'leaving'
+
+/**
+ * Why a change to the wallet stopped. `open`: Stellar shows it halfway, and it has to be finished. `leaving`: papers that
+ * hand the address over are signed, and work until the account changes.
+ */
+export function changeStopped(
+  { code, detail, open }: Reason & { open?: boolean },
+  leaving = false,
+): {
+  title: string
+  text: string
+  /** Trying again can't help. */
+  over?: boolean
+} {
+  if (open)
+    return {
+      title: 'Finish this now',
+      text: 'The last change stopped halfway. Finish it, so nobody else can get in.',
+    }
+  if (code === 'busy' && detail === 'other-window') return { title: ELSEWHERE.title, text: ELSEWHERE.text }
+  if (code === 'key-removed') return { title: 'This device was removed', text: `${FIX[code]}`, over: true }
+  if (leaving && code !== 'too-little')
+    return {
+      title: 'It may still happen',
+      text: 'Keep your new words. Your address could still go over to them.',
+    }
+  if (code === 'too-little') {
+    const more = detail && /^[0-9]+$/.test(detail) ? showUnits(BigInt(detail), 'en-US') : undefined
+    return {
+      title: more ? `It needs ${more} XLM more` : 'It needs a little more XLM',
+      text: `Stellar sets it aside. It stays yours.${leaving ? ' Keep your new words until this is done.' : ''}`,
+    }
+  }
+  if (code === 'busy')
+    return { title: 'It didn’t finish', text: 'Stellar didn’t answer in time. Nothing is lost.' }
+  return { title: 'Nothing changed', text: `${WHY[code]}.${FIX[code] ? ` ${FIX[code]}` : ''}` }
+}
 
 /** Why an address they already have can't be done. Nothing on it was changed. */
 export const STOP: Record<Stop, { title: string; text: string }> = {
@@ -264,7 +354,17 @@ export const PASSKEY: Record<PasskeyProblem, string> = {
   failed: 'That didn’t work. Try again.',
 }
 
-export type Asked = 'make' | 'protect' | 'open' | 'unlock' | 'pay' | 'carry-on' | 'undo'
+export type Asked =
+  | 'make'
+  | 'protect'
+  | 'open'
+  | 'unlock'
+  | 'pay'
+  | 'carry-on'
+  | 'undo'
+  | 'change'
+  | 'save-words'
+  | 'new-key'
 
 /** What closing the passkey prompt meant depends on what was being asked. */
 export const passkeyProblem = (p: PasskeyProblem, asked: Asked) => {
@@ -277,6 +377,9 @@ export const passkeyProblem = (p: PasskeyProblem, asked: Asked) => {
     unlock: 'Cancelled. Still locked.',
     pay: 'Cancelled. Nothing was sent.',
     'carry-on': 'Cancelled. Nothing changed.',
+    change: 'Cancelled. Nothing changed.',
+    'save-words': 'Cancelled. The words don’t work yet.',
+    'new-key': 'Cancelled. No passkey was made.',
   }[asked]
 }
 

@@ -72,6 +72,20 @@ export function useHome() {
   })
 }
 
+/** How it stands with this wallet's keys and permissions. Anyone could look this up, so it needs no passkey. */
+export function useHealth(when: boolean | 'always' = true) {
+  const { wallet } = useAroundWallet()
+  const { network, owner } = useSaved()
+  return useQuery({
+    queryKey: [network, owner, 'health'],
+    queryFn: () => wallet.health(),
+    enabled: !!when,
+    // Someone may have been cut off since. The last answer is only there to draw the page at once.
+    staleTime: 5_000,
+    refetchOnMount: when === 'always' ? 'always' : true,
+  })
+}
+
 /** How long money that just arrived is news on Home. */
 export const NEWS = 7_000
 
@@ -81,7 +95,7 @@ export const NEWS = 7_000
  */
 export function useKeepFresh() {
   const { wallet } = useAroundWallet()
-  const { actions, wallet: saved } = useWallet()
+  const { actions, wallet: saved, change } = useWallet()
   const cache = useQueryClient()
   const done = useRef(new Set<string>())
   const owner = saved?.owner
@@ -94,6 +108,12 @@ export function useKeepFresh() {
       if (a.state === 'done') settle(cache, a)
     }
   }, [actions, cache])
+
+  const changed = change?.step === 'done' ? change.at : undefined
+  useEffect(() => {
+    if (!changed) return
+    for (const what of ['health', 'home']) void cache.invalidateQueries({ queryKey: [network, owner, what] })
+  }, [changed, network, owner, cache])
 
   useEffect(
     () =>

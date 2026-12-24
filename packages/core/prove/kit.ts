@@ -1,5 +1,5 @@
 /** Shared by the testnet proofs: money, a paying account, and a log that shows every transaction. */
-import { Asset, Keypair, type xdr } from '@stellar/stellar-sdk'
+import { Asset, Keypair, type Transaction, type xdr } from '@stellar/stellar-sdk'
 import {
   type Approval,
   approval,
@@ -13,7 +13,7 @@ import {
   withQuantumKey,
 } from '../src/chain/index.ts'
 import { BLOCKS, NETWORKS } from '../src/config/index.ts'
-import { fingerprint, type KeyPair, sealingKey, signingKey } from '../src/keys/derive.ts'
+import { type KeyPair, nameOf, sealingKey, signingKey } from '../src/keys/derive.ts'
 
 export const net = NETWORKS.testnet
 export const stellar = connect(net)
@@ -49,6 +49,9 @@ export class Payer {
   }
   call = (call: Tree, approved: xdr.SorobanAuthorizationEntry[] = []) =>
     this.next(async (n) => send(stellar, await carry(stellar, this.key, n, call, approved)))
+  /** Anything else it signs itself. */
+  make = (build: (number: bigint) => Promise<Transaction>) =>
+    this.next(async (n) => send(stellar, await build(n)))
   /** Fee payment needs none of our own numbers. */
   waiting = (t: Parameters<typeof payFor>[2]) => send(stellar, payFor(stellar, this.key, t))
 }
@@ -61,14 +64,14 @@ export class Person {
   constructor(secret = crypto.getRandomValues(new Uint8Array(32))) {
     this.signing = signingKey(secret)
     this.sealing = sealingKey(secret)
-    this.name = fingerprint(this.signing.publicKey)
+    this.name = nameOf(this)
   }
   get reader() {
     return { key: this.name, to: this.sealing.publicKey }
   }
   async approve(guard: string, tree: Tree, until?: number) {
     const a: Approval = approval(guard, tree, until ?? (await block(stellar)) + BLOCKS.approval)
-    return withQuantumKey(a, this.signing, net.passphrase)
+    return withQuantumKey(a, this, net.passphrase)
   }
 }
 

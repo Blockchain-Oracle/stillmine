@@ -2,8 +2,10 @@
  * What a person says yes to. The wallet writes it itself and never signs one it was handed: a lying connection or a
  * hostile coin could have put more inside.
  */
+
+import { sha256 } from '@noble/hashes/sha2.js'
 import { Address, buildAuthorizationEntryPreimage, hash, type Keypair, xdr } from '@stellar/stellar-sdk'
-import { type KeyPair, sign } from '../keys/derive.ts'
+import { type Keys, sign } from '../keys/derive.ts'
 import type { Tree } from './guard.ts'
 import { bytes, hex, list, random, struct } from './value.ts'
 
@@ -52,10 +54,14 @@ export const entry = (a: Approval, signature: xdr.ScVal = xdr.ScVal.scvVoid()) =
 export const payload = (a: Approval, passphrase: string) =>
   hash(buildAuthorizationEntryPreimage(entry(a), a.until, passphrase).toXdr())
 
-export const withQuantumKey = (a: Approval, key: KeyPair, passphrase: string) =>
+export const withQuantumKey = (a: Approval, { signing, sealing }: Keys, passphrase: string) =>
   entry(
     a,
-    struct({ key: bytes(key.publicKey), signature: bytes(sign(payload(a, passphrase), key, 'approve')) }),
+    struct({
+      key: bytes(signing.publicKey),
+      signature: bytes(sign(payload(a, passphrase), signing, 'approve')),
+      to: bytes(sha256(sealing.publicKey)),
+    }),
   )
 
 /** For the address's old key, once, while it's being switched off. */

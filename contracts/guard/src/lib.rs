@@ -7,7 +7,7 @@
 #![no_std]
 mod types;
 
-use common::{FactoryClient, Fingerprint, PublicKey, APPROVE};
+use common::{name, FactoryClient, Fingerprint, APPROVE};
 use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
     contract, contractimpl,
@@ -23,8 +23,13 @@ pub use types::*;
 const DAY: u32 = 17_280;
 /// Every use keeps the guard itself alive this long.
 const KEEP: u32 = 120 * DAY;
-/// More devices than anyone has, and few enough to check quickly.
-const MOST_KEYS: u32 = 16;
+/// More devices than anyone has. Every safe holds a secret for each, and Stellar lets a guard keep 64 KB of them.
+const MOST_KEYS: u32 = 10;
+const MOST_SAFES: u32 = 4;
+/// Without a limit, a stolen device could store something so big that nothing fits beside it anymore.
+const MOST_OPENING: u32 = 2_048;
+/// What sealing 32 bytes to one ML-KEM-768 key always comes to.
+const SECRET: u32 = 1_136;
 
 #[contract]
 pub struct Guard;
@@ -39,14 +44,14 @@ impl Guard {
     }
 
     /// Once, before the old key goes off: remembers the owner for good, takes its permissions, keeps the first safe.
-    /// `to` is the first key's ML-KEM key. Gives back the permissions that failed, so the wallet can stop in time.
+    /// `me` is the key it was made for. Gives back the permissions that failed, so the wallet can stop in time.
     pub fn protect(
         env: Env,
         owner: Address,
         grants: Vec<Grant>,
         until: u32,
         safe: Safe,
-        to: BytesN<1184>,
+        me: Reader,
         others: Vec<NewKey>,
     ) -> Result<Vec<Grant>, Refusal> {
         env.current_contract_address().require_auth();
@@ -56,13 +61,17 @@ impl Guard {
             return Err(Refusal::AlreadyProtected);
         }
         store.set(&Slot::Owner, &owner);
-        env.storage().persistent().set(&Slot::To(keys(&env).first_unchecked()), &to);
+        let first = keys(&env).first_unchecked();
+        if name(&env, &me.key, &sha256(&env, me.to.as_ref())) != first {
+            return Err(Refusal::NotItsKeys);
+        }
+        env.storage().persistent().set(&Slot::Reader(first), &me);
         for new in others.iter() {
             join(&env, new)?;
         }
         readable_by_all(&env, &safe)?;
         env.storage().persistent().set(&Slot::Safes, &vec![&env, safe]);
-        Ok(allow(&env, &owner, grants, until))
+        Ok(allow(&env, &owner, grants, i128::MAX, until))
     }
 
     /// Permissions again, or for a new coin. Either a transaction the owner approved long ago, or its one-time key.
@@ -71,7 +80,14 @@ impl Guard {
         let owner = owner(&env)?;
         owner.require_auth();
         keep_alive(&env);
-        Ok(allow(&env, &owner, grants, until))
+        Ok(allow(&env, &owner, grants, i128::MAX, until))
+    }
+
+    /// Takes permissions back, all at once, for someone who leaves. Gives back the ones that wouldn't end.
+    pub fn release(env: Env, grants: Vec<Grant>) -> Result<Vec<Grant>, Refusal> {
+        let owner = owner(&env)?;
+        owner.require_auth();
+        Ok(allow(&env, &owner, grants, 0, 0))
     }
 
     /// One action, approved once: take coins from the owner, use them, hand everything back.
@@ -122,8 +138,8 @@ impl Guard {
         Ok(left)
     }
 
-    /// Stores the next safe. Always before the live one, named by its id, is opened. The live one stays until the
-    /// change after this one, because until the account is closed again nobody can be sure which of the two counts.
+    /// Stores the next safe. Always before the live one, named by its id, is opened. The live one stays, and so does
+    /// everything stored after it: two devices can be at it in the same moment, and only the account knows who won.
     pub fn save(env: Env, live: BytesN<32>, next: Safe) -> Result<(), Refusal> {
         env.current_contract_address().require_auth();
         save(&env, live, next)
@@ -137,6 +153,9 @@ impl Guard {
         for i in 0..safes.len() {
             let mut safe = safes.get_unchecked(i);
             let secret = secrets.get(safe.id.clone()).ok_or(Refusal::SecretForEach)?;
+            if secret.len() != SECRET {
+                return Err(Refusal::WrongSize);
+            }
             safe.secrets.set(key.clone(), secret);
             safes.set(i, safe);
         }
@@ -144,21 +163,30 @@ impl Guard {
         Ok(())
     }
 
-    /// Stops a key at once. It still knows the live safe's secret, so the next safe comes with it, sealed only for
-    /// those who stay. The wallet then opens and closes the account, and what the removed key knows is worthless.
-    pub fn remove_key(env: Env, key: Fingerprint, live: BytesN<32>, next: Safe) -> Result<(), Refusal> {
+    /// Stops every key but these, at once. It says who stays and not who goes, so a thief who adds one more key in the
+    /// same moment loses that one too. Whoever goes still knows the live safe's secret, so the next safe comes with it,
+    /// sealed only for those who stay. The wallet then opens and closes the account, and what they know is worthless.
+    pub fn keep_only(env: Env, stay: Vec<Fingerprint>, live: BytesN<32>, next: Safe) -> Result<(), Refusal> {
         env.current_contract_address().require_auth();
-        let mut keys = keys(&env);
-        let at = keys.first_index_of(&key).ok_or(Refusal::UnknownKey)?;
-        if keys.len() == 1 {
+        let before = keys(&env);
+        if stay.is_empty() {
             return Err(Refusal::LastKey);
         }
-        keys.remove(at);
+        // In the order they came, each once, whatever order they're named in.
+        let mut keys = Vec::new(&env);
+        for key in before.iter() {
+            if stay.contains(&key) {
+                keys.push_back(key);
+            } else {
+                env.storage().persistent().remove(&Slot::Reader(key.clone()));
+                KeyRemoved { key }.publish(&env);
+            }
+        }
+        if keys.len() != stay.len() {
+            return Err(Refusal::UnknownKey);
+        }
         env.storage().instance().set(&Slot::Keys, &keys);
-        env.storage().persistent().remove(&Slot::To(key.clone()));
-        save(&env, live, next)?;
-        KeyRemoved { key }.publish(&env);
-        Ok(())
+        save(&env, live, next)
     }
 
     /// New code for this one guard. Asks the owner's account too, which only answers during an opening, because the
@@ -187,9 +215,9 @@ impl Guard {
         safes(&env).unwrap_or(Vec::new(&env))
     }
 
-    /// The ML-KEM key to seal a secret to, for one of this guard's keys.
-    pub fn to(env: Env, key: Fingerprint) -> Option<BytesN<1184>> {
-        env.storage().persistent().get(&Slot::To(key))
+    /// What to seal a secret to, for one of this guard's keys.
+    pub fn reader(env: Env, key: Fingerprint) -> Option<Reader> {
+        env.storage().persistent().get(&Slot::Reader(key))
     }
 }
 
@@ -210,7 +238,7 @@ impl CustomAccountInterface for Guard {
             Some(Context::Contract(call)) if call.contract == env.current_contract_address() => {}
             _ => return Err(Refusal::NotOurs),
         }
-        if !keys(&env).contains(fingerprint(&env, &approval.key)) {
+        if !keys(&env).contains(name(&env, &sha256(&env, approval.key.as_ref()), &approval.to)) {
             return Err(Refusal::UnknownKey);
         }
         let message = Bytes::from(payload.to_bytes());
@@ -232,8 +260,8 @@ fn safes(env: &Env) -> Result<Vec<Safe>, Refusal> {
     env.storage().persistent().get(&Slot::Safes).ok_or(Refusal::NotProtected)
 }
 
-fn fingerprint(env: &Env, key: &PublicKey) -> Fingerprint {
-    env.crypto().sha256(key.as_ref()).to_bytes()
+fn sha256(env: &Env, bytes: &Bytes) -> BytesN<32> {
+    env.crypto().sha256(bytes).to_bytes()
 }
 
 /// Only this guard's own record. Its code is shared by every guard and costs far more to keep, so our server pays for
@@ -242,14 +270,15 @@ fn keep_alive(env: &Env) {
     env.deployer().extend_ttl_for_contract_instance(env.current_contract_address(), KEEP / 4, KEEP);
 }
 
-/// Lets the guard move each coin and collection. One that refuses is skipped and named, so it can't stop the others.
-fn allow(env: &Env, owner: &Address, grants: Vec<Grant>, until: u32) -> Vec<Grant> {
+/// Lets the guard move this much of each coin, and every collection, until a block. Nothing until 0 ends it. One that
+/// refuses is skipped and named, so it can't stop the others.
+fn allow(env: &Env, owner: &Address, grants: Vec<Grant>, amount: i128, until: u32) -> Vec<Grant> {
     let me = env.current_contract_address();
     let mut failed = Vec::new(env);
     for grant in grants.iter() {
         let (contract, function, args) = match &grant {
             Grant::Coin(coin) => {
-                (coin, Symbol::new(env, "approve"), (owner, &me, i128::MAX, until).into_val(env))
+                (coin, Symbol::new(env, "approve"), (owner, &me, amount, until).into_val(env))
             }
             Grant::Collection(collection) => {
                 (collection, Symbol::new(env, "approve_for_all"), (owner, &me, until).into_val(env))
@@ -265,7 +294,8 @@ fn allow(env: &Env, owner: &Address, grants: Vec<Grant>, until: u32) -> Vec<Gran
 /// Puts a key on the list. The factory checks that the key agreed, and writes it down so the key can find its way here.
 fn join(env: &Env, new: NewKey) -> Result<Fingerprint, Refusal> {
     let store = env.storage().instance();
-    let (mut keys, key) = (keys(env), fingerprint(env, &new.key));
+    let (signing, to) = (sha256(env, new.key.as_ref()), sha256(env, new.to.as_ref()));
+    let (mut keys, key) = (keys(env), name(env, &signing, &to));
     if keys.contains(&key) {
         return Err(Refusal::KeyTwice);
     }
@@ -274,19 +304,28 @@ fn join(env: &Env, new: NewKey) -> Result<Fingerprint, Refusal> {
     }
     let factory: Address = store.get(&Slot::Factory).unwrap();
     let (first, number): (Fingerprint, u32) = store.get(&Slot::Born).unwrap();
-    FactoryClient::new(env, &factory).list(&first, &number, &new.key, &new.proof);
+    FactoryClient::new(env, &factory).list(&first, &number, &new.key, &to, &new.proof);
 
     keys.push_back(key.clone());
     store.set(&Slot::Keys, &keys);
-    env.storage().persistent().set(&Slot::To(key.clone()), &new.to);
+    env.storage().persistent().set(&Slot::Reader(key.clone()), &Reader { key: signing, to: new.to });
     KeyAdded { key: key.clone() }.publish(env);
     Ok(key)
 }
 
 fn save(env: &Env, live: BytesN<32>, next: Safe) -> Result<(), Refusal> {
     readable_by_all(env, &next)?;
-    let live = safes(env)?.iter().find(|s| s.id == live).ok_or(Refusal::NoSuchSafe)?;
-    env.storage().persistent().set(&Slot::Safes, &vec![env, live, next]);
+    let safes = safes(env)?;
+    let live = safes.iter().position(|s| s.id == live).ok_or(Refusal::NoSuchSafe)? as u32;
+    let mut kept = vec![env, safes.get_unchecked(live)];
+    for i in (live + 1).max((safes.len() + 2).saturating_sub(MOST_SAFES))..safes.len() {
+        let safe = safes.get_unchecked(i);
+        if safe.id != next.id {
+            kept.push_back(safe);
+        }
+    }
+    kept.push_back(next);
+    env.storage().persistent().set(&Slot::Safes, &kept);
     Ok(())
 }
 
@@ -294,6 +333,9 @@ fn readable_by_all(env: &Env, safe: &Safe) -> Result<(), Refusal> {
     let keys = keys(env);
     if safe.secrets.len() != keys.len() || !keys.iter().all(|k| safe.secrets.contains_key(k)) {
         return Err(Refusal::SecretForEach);
+    }
+    if safe.opening.len() > MOST_OPENING || safe.secrets.values().iter().any(|s| s.len() != SECRET) {
+        return Err(Refusal::WrongSize);
     }
     Ok(())
 }

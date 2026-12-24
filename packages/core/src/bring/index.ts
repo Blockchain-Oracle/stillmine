@@ -16,6 +16,14 @@ export interface Opened extends Account {
   secret: Uint8Array
 }
 
+/** The first address behind words, whether or not anyone ever opened it. */
+export async function addressBehind(words: string): Promise<string> {
+  const [secret] = await secretsOf(words, 1)
+  const address = Keypair.fromRawEd25519Seed(secret as Uint8Array<ArrayBuffer>).publicKey()
+  secret?.fill(0)
+  return address
+}
+
 /** Every address behind these words that's been opened. */
 export async function openedBy(network: Network, typed: Secret, signal?: AbortSignal): Promise<Opened[]> {
   const secrets =

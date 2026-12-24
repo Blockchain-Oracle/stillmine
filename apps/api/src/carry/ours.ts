@@ -10,6 +10,8 @@ import {
 } from '@stellar/stellar-sdk'
 import { payFor, type Stellar } from '@stillmine/core/chain'
 import { log } from '../log.ts'
+import type { Settings } from '../settings.ts'
+import { spent } from '../store.ts'
 import type { Blocks } from './blocks.ts'
 import type { Carrier, Pool } from './pool.ts'
 
@@ -21,7 +23,9 @@ export class Ours {
   readonly stellar: Stellar
   readonly pool: Pool
   readonly blocks: Blocks
-  constructor(stellar: Stellar, pool: Pool, blocks: Blocks) {
+  private readonly settings: Settings
+  constructor(stellar: Stellar, pool: Pool, blocks: Blocks, settings: Settings) {
+    this.settings = settings
     this.stellar = stellar
     this.pool = pool
     this.blocks = blocks
@@ -44,7 +48,22 @@ export class Ours {
     const dies = Number(inner.timeBounds?.maxTime) || Math.floor(Date.now() / 1000) + LIFE
     const outcome = await this.blocks.settled(hash, dies)
     if (outcome === 'dead') return 'Its time ran out'
+    this.paid(outcome.resultXdr.feeCharged)
     return outcome.status === 'SUCCESS' ? undefined : JSON.stringify(outcome.resultXdr.toJson())
+  }
+
+  /** Counts what we paid, and says so once when a day gets dear. Someone may be at it. */
+  paid(units: bigint) {
+    const { network, spends } = this.settings
+    const most = (spends * 8n) / 10n
+    const before = spent.today(network)
+    spent.add(network, units)
+    if (before < most && before + units >= most) log('spending-a-lot', { network, xlm: Number(before) / 1e7 })
+  }
+
+  /** There's nothing left for today but what keeps a wallet safe. */
+  get tight() {
+    return spent.today(this.settings.network) >= this.settings.spends
   }
 
   /** Builds it on a free account, as many times as needed. The main account pays. */

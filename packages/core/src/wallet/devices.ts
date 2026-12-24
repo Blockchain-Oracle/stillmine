@@ -1,0 +1,508 @@
+/**
+ * What an open wallet can change about itself: its keys, its coins, its permissions, or leaving. And how a new device
+ * gets in, from another one or from backup words. The hard part is in `change`; this asks for the passkey, writes down
+ * what's running, and says where it is.
+ */
+import type { Transaction } from '@stellar/stellar-sdk'
+import type { DeviceCode, Health, Pairing, Step, Want } from '../change/index.ts'
+import { type NetworkId, TIME } from '../config/index.ts'
+import type { Reason } from '../flow/action.ts'
+import { type Keys, nameOf, nameOfPublic, sealingKey, signingKey, wipe } from '../keys/derive.ts'
+import type { Passkeys } from '../keys/passkey.ts'
+import type { OurServer } from '../server/index.ts'
+import type { Kept, KeyNote, Saved, State } from './index.ts'
+
+export type { Health, Want } from '../change/index.ts'
+
+/** A change to this wallet, from the moment it's handed over until they've seen how it ended. */
+export interface Changing {
+  owner: string
+  want: Want
+  at: number
+  /** Which one it is, for our server. Missing until everything is signed. */
+  id?: string
+}
+
+export interface ChangeNow extends Changing {
+  step: Step
+  /** Our server isn't doing it, so this device has to stay open. */
+  alone?: boolean
+  /** It didn't work out. `open`: it's halfway, and only a key of this wallet can finish it. */
+  stopped?: Reason & { open?: boolean }
+}
+
+/** A passkey made a moment ago, for a wallet that's already there. */
+export interface Fresh {
+  passkey: string
+  key: string
+}
+
+export interface Devices {
+  /** What anyone can see about this wallet: its keys, how long its permissions last, whether something's wrong. */
+  health(): Promise<Health>
+  /** Asks for the passkey, then runs to the end. Closing the wallet after "handed over" doesn't stop it. */
+  change(want: Want): Promise<void>
+  /** They've seen how the last change ended. After leaving, this device forgets the wallet. */
+  seen(): Promise<void>
+  /** This device forgets the wallet. On Stellar nothing changes. */
+  forgetWallet(): Promise<void>
+  /** Adds 24 words as a key of their own. */
+  saveWords(words: string): Promise<void>
+  /** What a new device needs to ask to be let in. `on`: this device, in plain words. */
+  invite(on?: string): Promise<Pairing>
+  /** Waits for the new device's code. Nothing once the link's time is up, or `signal` ends it. `there`: is our server? */
+  code(p: Pairing, signal: AbortSignal, there?: (is: boolean) => void): Promise<NewDevice | undefined>
+  letIn(code: NewDevice): Promise<void>
+  /** Whose wallet a link opens, as Stellar says it. */
+  linked(p: Pairing): Promise<string | undefined>
+  /** A new passkey on this device, for the wallet at `owner`. It's worth nothing until one of these three. */
+  makeKey(owner: string): Promise<Fresh>
+  /** On the new device: hands its code over, says its letters, and waits until it's in. */
+  join(
+    p: Pairing,
+    fresh: Fresh,
+    letters: (l: string) => Promise<void>,
+    signal: AbortSignal,
+    on?: string,
+  ): Promise<void>
+  /** Whose words these are, if they're backup words of ours. They stay in memory until `forget`. */
+  whose(network: NetworkId, words: string): Promise<{ owner: string; done: boolean } | undefined>
+  /** Lets this device in with those words. */
+  restore(fresh: Fresh): Promise<void>
+  /** This device moves to its new passkey. The old one still works until it's removed. */
+  replace(fresh: Fresh): Promise<void>
+  /** The renewals that wait for this wallet, as a file anyone can send from. Only those Stellar says it agreed to. */
+  renewals(): Promise<string>
+}
+export type NewDevice = DeviceCode & { on?: string }
+
+/** What this needs from the wallet it belongs to. */
+interface Inside {
+  passkeys: Passkeys
+  server: OurServer
+  get(): State
+  set(next: Partial<State>): void
+  stored: { get(): Kept; change(f: (k: Kept) => Kept): Promise<unknown> }
+  chain(
+    network: NetworkId,
+  ): Promise<typeof import('../chain/index.ts') & { stellar: import('../chain/index.ts').Stellar }>
+  withKeys<T>(
+    id: string | undefined,
+    must: string | undefined,
+    use: (k: Keys, passkey: string) => Promise<T> | T,
+  ): Promise<T>
+  show(w: Saved): Promise<void>
+  nameOf(owner: string): string
+}
+
+const CHANGING = 'stillmine-changing'
+const PACE = 1_500
+/** How long Stellar may show nothing of a change before we say it didn't work, by what our server says about it. */
+const SURE = { stopped: 0, unknown: 6_000, closed: 45_000, silent: 60_000 }
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const engine = () => import('../change/index.ts')
+
+export function devices(p: Inside): Devices & { load(): void; forget(): void } {
+  const { passkeys, server } = p
+  /** Backup words someone typed on a new device, opened up. Never written anywhere. */
+  let typed: { network: NetworkId; owner: string; guard: string; secret: Uint8Array } | undefined
+
+  const forget = () => {
+    typed?.secret.fill(0)
+    typed = undefined
+  }
+  const here = () => {
+    const w = p.get().wallet
+    if (!w) throw new Error('No wallet')
+    return w
+  }
+  const locked = ({ network, owner, guard }: Saved) => ({ network, owner, guard })
+  const patch = (owner: string, more: Partial<Saved>) =>
+    p.stored.change((k) => ({
+      ...k,
+      wallets: k.wallets.map((w) => (w.owner === owner ? { ...w, ...more } : w)),
+    }))
+  const know = async (w: Saved, more: Partial<Saved>) => {
+    await patch(w.owner, more)
+    if (p.get().wallet?.owner === w.owner) p.set({ wallet: { ...here(), ...more } })
+  }
+  const named = (w: Saved, key: string, is: KeyNote['is'], more: Partial<KeyNote> = {}) => ({
+    ...w.keys,
+    [key]: { is, at: Date.now(), ...more },
+  })
+  /** Clears it, unless another window is in the middle of its own. */
+  const over = (at?: number) =>
+    p.stored.change(({ changing, ...k }) => (changing && changing.at !== at ? { ...k, changing } : k))
+
+  const note = (changing: Changing | undefined) =>
+    p.stored.change(({ changing: _, ...k }) => (changing ? { ...k, changing } : k))
+
+  /** One at a time on this device. On Stellar two can meet, and the engine sorts that out. */
+  async function alone<T>(work: () => Promise<T>): Promise<T> {
+    const locks = globalThis.navigator?.locks
+    const { Unfinished } = await import('../make/index.ts')
+    if (!locks) return work()
+    return locks.request(CHANGING, { ifAvailable: true }, (mine) => {
+      if (!mine) throw new Unfinished({ code: 'busy', detail: 'other-window' })
+      return work()
+    })
+  }
+
+  const health = async (w = here()) => {
+    const [c, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
+    return c.health(stellar, server, locked(w))
+  }
+
+  async function add(w: Saved, by: Keys, code: DeviceCode) {
+    const [{ addKey }, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
+    await addKey({ stellar, server, keys: by, wallet: locked(w), add: code })
+  }
+
+  /** It ended while nobody was looking, or while this device was off. Stellar says how. */
+  async function follow(c: Changing) {
+    const w = here()
+    // "It finishes by itself" only once our server says it has it.
+    p.set({ change: { ...c, step: 'reading' } })
+    const mine = () => p.get().change?.at === c.at
+    const { achieved } = await engine()
+    // Our server reads the newest block, and Stellar's public list runs a few behind. So one look proves nothing.
+    let since = Date.now()
+    while (mine()) {
+      const told = c.id ? await server.changed(w.network, c.id).catch(() => 'silent' as const) : undefined
+      const state = told === 'silent' ? told : (told?.state ?? 'unknown')
+      if (state === 'running') {
+        since = Date.now()
+        if (p.get().change?.step === 'reading') p.set({ change: { ...c, step: 'changing' } })
+      } else {
+        const h = await health(w).catch(() => undefined)
+        if (h && mine()) {
+          if (h.stands === 'left') return hasLeft(w, c)
+          if (achieved(c.want, h, c.at)) return finished(w, c)
+          if (Date.now() - since > SURE[state]) {
+            const reason = told !== 'silent' ? told?.reason : undefined
+            return p.set({
+              change: {
+                ...c,
+                step: 'changing',
+                stopped: { ...(reason ?? { code: 'busy' }), open: h.stands === 'open' },
+              },
+            })
+          }
+        }
+      }
+      await wait(PACE)
+    }
+  }
+
+  async function finished(w: Saved, c: Changing) {
+    if (c.want.kind === 'remove') {
+      const { keys: gone } = c.want
+      const all = Object.entries(w.keys ?? {})
+      const stay = all.filter(([k]) => !gone.includes(k))
+      const words = stay.length < all.length && !stay.some(([, k]) => k.is === 'words')
+      await know(w, {
+        keys: Object.fromEntries(stay),
+        ...(words && w.words === 'saved' && { words: undefined }),
+      })
+    }
+    // Leaving stays written down until they've read it: this device still has to forget the wallet.
+    if (c.want.kind !== 'leave') await over(c.at)
+    p.set({ change: { ...c, step: 'done' } })
+  }
+
+  /** Whatever was being done, the address is someone's normal key now. Maybe a goodbye that was called off too late. */
+  async function hasLeft(w: Saved, { id: _, ...c }: Changing) {
+    const left: Changing = c.want.kind === 'leave' ? c : { ...c, want: { kind: 'leave', to: '' } }
+    await note(left)
+    await finished(w, left)
+  }
+
+  async function forgetWallet() {
+    const owner = p.get().wallet?.owner
+    await p.stored.change(({ current: _, ...k }) => ({
+      ...k,
+      wallets: k.wallets.filter((w) => w.owner !== owner),
+    }))
+    p.set({ phase: 'none', wallet: undefined, change: undefined, actions: [] })
+  }
+
+  return {
+    load() {
+      const c = p.stored.get().changing
+      if (c && c.owner === p.get().wallet?.owner && p.get().change?.at !== c.at) void follow(c)
+    },
+    forget,
+    async health() {
+      const w = here()
+      const h = await health(w)
+      if (w.words !== 'saved' && h.keys.some((k) => w.keys?.[k]?.is === 'words'))
+        await know(w, { words: 'saved' })
+      return h
+    },
+
+    async change(asked) {
+      const w = here()
+      // What this device added itself counts as seen, even if it isn't on Stellar's list yet. Unless nothing else stays.
+      const known = asked.kind === 'remove' && !asked.rest ? Object.keys(w.keys ?? {}) : []
+      const want: Want =
+        asked.kind === 'remove' ? { ...asked, keep: [...new Set([w.key, ...known, ...asked.keep])] } : asked
+      const [{ change }, { Unfinished }, { stellar }] = await Promise.all([
+        engine(),
+        import('../make/index.ts'),
+        p.chain(w.network),
+      ])
+      if (want.kind === 'renew' && want.off) await server.callOff(w.network, want.off).catch(() => undefined)
+      // Trying a goodbye again: the papers of the first one still work, so its number stays until there are new ones.
+      const last = p.get().change
+      const id = want.kind === 'leave' && last?.want.kind === 'leave' ? last.id : undefined
+      let c: Changing = { owner: w.owner, want, at: Date.now(), ...(id && { id }) }
+      await alone(() =>
+        p.withKeys(w.passkey, w.key, async (keys) => {
+          p.set({ change: { ...c, step: 'reading' } })
+          try {
+            await change({
+              stellar,
+              server,
+              keys,
+              wallet: locked(w),
+              want,
+              step: (step, alone) =>
+                step !== 'done' && p.set({ change: { ...c, step, ...(alone && { alone }) } }),
+              keep: async (id) => {
+                c = { ...c, id }
+                await note(c)
+              },
+            })
+            await finished(w, c)
+          } catch (e) {
+            const reason: Reason = e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) }
+            const h = await health(w).catch(() => undefined)
+            if (h?.stands === 'left') return hasLeft(w, c)
+            p.set({ change: { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } } })
+          }
+        }),
+      )
+    },
+
+    async seen() {
+      const c = p.get().change
+      await over(c?.at)
+      p.set({ change: undefined })
+      if (c?.want.kind === 'leave' && c.step === 'done') await forgetWallet()
+    },
+    forgetWallet,
+
+    async saveWords(words) {
+      const w = here()
+      const [{ deviceCode }, { secretIn }] = await Promise.all([engine(), import('../keys/words.ts')])
+      const secret = secretIn(words)
+      if (!secret) throw new Error('Not 24 words')
+      const theirs = keysOf(secret)
+      try {
+        const code = deviceCode(theirs, w.guard)
+        const key = nameOf(theirs)
+        // Named first: if this page is closed now, the next look at Stellar still knows what this key is.
+        await know(w, { keys: named(w, key, 'words') })
+        await p.withKeys(w.passkey, w.key, (by) => add(w, by, code))
+        await know(w, { words: 'saved' })
+      } finally {
+        wipe(secret, theirs.signing, theirs.sealing)
+      }
+    },
+
+    async invite(on) {
+      const w = here()
+      // This one first, so it's never the one left out.
+      const known = { [w.key]: { is: 'passkey' as const, at: 0, ...(on && { on }) }, ...w.keys }
+      return (await engine()).newPairing(
+        w.network,
+        w.guard,
+        Object.entries(known).map(([key, k]) => ({ ...k, key })),
+      )
+    },
+
+    async code(pairing, signal, there) {
+      const { meetingPlace, openCode } = await engine()
+      const ends = Date.now() + TIME.pairing
+      while (!signal.aborted && Date.now() < ends) {
+        const c = await server.codeAt(pairing.network, meetingPlace(pairing)).then(
+          (x) => {
+            there?.(true)
+            return x
+          },
+          () => void there?.(false),
+        )
+        const code = c && openCode(pairing, c)
+        if (code) return code
+        await wait(PACE)
+      }
+      return undefined
+    },
+
+    async letIn(code) {
+      const w = here()
+      const { on, ...key } = code
+      await know(w, { keys: named(w, nameOfPublic(key.key, key.to), 'passkey', { ...(on && { on }) }) })
+      await p.withKeys(w.passkey, w.key, (by) => add(w, by, key))
+    },
+
+    async linked({ network, guard }) {
+      const { stellar, readGuard } = await p.chain(network)
+      return (await readGuard(stellar, guard))?.owner
+    },
+
+    async makeKey(owner) {
+      const { id, secret } = await passkeys.create(`Stillmine …${owner.slice(-4)}`)
+      const keys = keysOf(secret)
+      const key = nameOf(keys)
+      wipe(secret, keys.signing, keys.sealing)
+      return { passkey: id, key }
+    },
+
+    async join(pairing, fresh, letters, signal, on) {
+      const { network, guard } = pairing
+      const [c, { stellar, readGuard }] = await Promise.all([engine(), p.chain(network)])
+      let same = Promise.resolve()
+      const wallet = await p.withKeys(fresh.passkey, fresh.key, async (keys): Promise<Saved | undefined> => {
+        const code = c.deviceCode(keys, guard)
+        if (!(await server.leaveCode(network, c.meetingPlace(pairing), c.packCode(pairing, code, on))))
+          throw new LinkUsed()
+        same = letters(c.letters(guard, code))
+        const ends = Date.now() + TIME.pairing
+        while (!signal.aborted) {
+          if (Date.now() > ends) throw new LinkOver()
+          const state = await readGuard(stellar, guard).catch(() => undefined)
+          if (state?.owner && state.keys.includes(fresh.key)) {
+            // In the list isn't enough: it has to be able to change the wallet too.
+            await c.standing({ stellar, server, keys, wallet: { network, guard, owner: state.owner } })
+            const { owner } = state
+            const notes = Object.fromEntries(
+              (pairing.known ?? []).flatMap(({ key, at = 0, ...rest }): [string, KeyNote][] => {
+                const whole = state.keys.find((k) => k.startsWith(key))
+                return whole ? [[whole, { ...rest, at }]] : []
+              }),
+            )
+            const words = Object.values(notes).some((k) => k.is === 'words')
+            // Fewer known than there are: one of the others may be backup words.
+            const all = state.keys.every((k) => k === fresh.key || k in notes)
+            return {
+              ...{ network, owner, guard, name: p.nameOf(owner), ...fresh, keys: notes },
+              ...((words || !all) && { words: words ? ('saved' as const) : ('unknown' as const) }),
+            }
+          }
+          await wait(PACE)
+        }
+        return undefined
+      })
+      if (!wallet) return
+      // Whoever made the link can open this wallet too, so it only becomes theirs once they've said it is.
+      await Promise.race([same, stopped(signal)])
+      if (!signal.aborted) await p.show(wallet)
+    },
+
+    async whose(network, words) {
+      forget()
+      const secret = (await import('../keys/words.ts')).secretIn(words)
+      if (!secret) return undefined
+      const keys = keysOf(secret)
+      try {
+        const [{ find }, { stellar }] = await Promise.all([import('../make/index.ts'), p.chain(network)])
+        const found = await find(stellar, keys)
+        if (!found) return undefined
+        typed = { network, owner: found.owner, guard: found.guard, secret: Uint8Array.from(secret) }
+        return { owner: found.owner, done: found.done }
+      } finally {
+        wipe(secret, keys.signing, keys.sealing)
+      }
+    },
+
+    async restore(fresh) {
+      if (!typed) throw new Error('What was typed is gone')
+      const { network, owner, guard, secret } = typed
+      const { deviceCode } = await engine()
+      const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, guard))
+      const words = keysOf(secret)
+      const key = nameOf(words)
+      const w: Saved = {
+        ...{ network, owner, guard, name: p.nameOf(owner), ...fresh },
+        words: 'saved',
+        keys: { [key]: { is: 'words', at: 0 } },
+      }
+      try {
+        await add(w, words, code)
+      } finally {
+        wipe(words.signing, words.sealing)
+      }
+      forget()
+      await p.show(w)
+    },
+
+    async replace(fresh) {
+      const w = here()
+      const { deviceCode } = await engine()
+      const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, w.guard))
+      await p.withKeys(w.passkey, w.key, (by) => add(w, by, code))
+      await know(w, { ...fresh, keys: named(here(), w.key, 'passkey', { old: true }) })
+    },
+
+    async renewals() {
+      const w = here()
+      const [{ TransactionBuilder }, { stellar, readAccount, block }] = await Promise.all([
+        import('@stellar/stellar-sdk'),
+        p.chain(w.network),
+      ])
+      const [list, account, now] = await Promise.all([
+        server.renewals(w.network, w.owner),
+        readAccount(stellar, w.owner),
+        block(stellar),
+      ])
+      // Only the account's own word counts, and the day written in the paper itself.
+      const agreed = new Set(account.signers.map((s) => s.id))
+      const real = list.flatMap(({ envelope }) => {
+        const t = TransactionBuilder.fromXdr(envelope, stellar.network.passphrase) as Transaction
+        // Stellar refuses one that somebody signed, and its hash doesn't show it.
+        t.signatures.splice(0)
+        const id = Array.from(t.hash(), (b) => b.toString(16).padStart(2, '0')).join('')
+        const starts = t.ledgerBounds?.minLedger
+        // Each counts once, however often our server sends it.
+        return starts && agreed.delete(id) ? [{ envelope: t.toXdr(), starts }] : []
+      })
+      // Everything it agreed to is a renewal, but for the two ways to change it.
+      if (!real.length || agreed.size > 2) throw new Error('Some of them are missing')
+      return JSON.stringify(
+        {
+          what: 'Renewals for a Stillmine wallet. Anyone can send one to Stellar once its day has come, with any tool that submits a signed transaction. Any change to the wallet replaces them all.',
+          address: w.owner,
+          network: stellar.network.passphrase,
+          saved: new Date().toISOString(),
+          renewals: real.map((r) => ({
+            from: new Date(Date.now() + Math.max(0, r.starts - now) * TIME.block).toISOString().slice(0, 10),
+            block: r.starts,
+            transaction: r.envelope,
+          })),
+        },
+        null,
+        2,
+      )
+    },
+  }
+}
+
+const stopped = (signal: AbortSignal) =>
+  new Promise<void>((done) =>
+    signal.aborted ? done() : signal.addEventListener('abort', () => done(), { once: true }),
+  )
+
+/** Somebody else already answered this link. */
+export class LinkUsed extends Error {
+  override name = 'LinkUsed'
+}
+/** Nobody let this device in while the link lasted. */
+export class LinkOver extends Error {
+  override name = 'LinkOver'
+}
+
+const keysOf = (secret: Uint8Array): Keys => ({
+  signing: signingKey(secret),
+  sealing: sealingKey(secret),
+})

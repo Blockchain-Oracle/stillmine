@@ -1,6 +1,6 @@
 //! Makes guards, and helps a key find its own. No admin and no upgrade: this code can never change.
 #![no_std]
-use common::{Fingerprint, PublicKey, Signature, BELONG};
+use common::{name, Fingerprint, PublicKey, Signature, BELONG};
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, xdr::ToXdr, Address, Bytes, BytesN,
     ContractExecutable, Env, Vec,
@@ -48,23 +48,26 @@ impl Factory {
         env.deployer().with_current_contract(salt(&env, &first, number)).deployed_address()
     }
 
-    /// Writes down that a key belongs to a guard. The key itself must say so. The check is here and not in the
-    /// guard, because a guard can be given new code by its owner, and new code could lie.
+    /// Writes down that a key belongs to a guard. The key itself must say so, and say which key secrets go to: `to` is
+    /// that one's sha256. The check is here and not in the guard, because a guard can be given new code by its owner,
+    /// and new code could lie.
     pub fn list(
         env: Env,
         first: Fingerprint,
         number: u32,
         key: PublicKey,
+        to: BytesN<32>,
         proof: Signature,
     ) -> Result<(), Refusal> {
         let guard = Self::address(env.clone(), first, number);
         if !guard.exists() {
             return Err(Refusal::NoSuchGuard);
         }
-        let message = guard.clone().to_xdr(&env);
+        let mut message = guard.clone().to_xdr(&env);
+        message.append(&to.clone().into());
         env.crypto().ml_dsa_65_verify(&key, &message, &proof, &Bytes::from_slice(&env, BELONG));
 
-        let slot = Slot::Guards(env.crypto().sha256(key.as_ref()).to_bytes());
+        let slot = Slot::Guards(name(&env, &env.crypto().sha256(key.as_ref()).to_bytes(), &to));
         let mut guards = guards(&env, &slot);
         // Listing twice is fine. Anyone can copy a proof and send it first, and that must not get in the way.
         if !guards.contains(&guard) {
