@@ -28,3 +28,23 @@ jobs:
       - run: pnpm build
       - run: pnpm size
       - run: pnpm secrets
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      # Reads rust-toolchain.toml, so this is the compiler we build with too.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: contracts
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+      - run: cargo fmt --all --check
+      # The tests run against the compiled contracts, so these come first.
+      - run: stellar contract build
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test -p tests

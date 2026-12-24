@@ -2,7 +2,8 @@ import type { ExpoConfig } from 'expo/config'
 
 /** The website the passkeys belong to. Kept as text: Expo reads this file before our packages are built. */
 const HOME = 'stillmine.xyz'
-const inter = (weight: string) => `./node_modules/@expo-google-fonts/inter/${weight}`
+const WEIGHTS = { 400: '400Regular', 500: '500Medium', 600: '600SemiBold' }
+const inter = (name: string) => `./node_modules/@expo-google-fonts/inter/${name}/Inter_${name}.ttf`
 
 const config: ExpoConfig = {
   name: 'Stillmine',
@@ -36,7 +37,19 @@ const config: ExpoConfig = {
     [
       'expo-font',
       {
-        fonts: ['500Medium', '600SemiBold', '400Regular'].map((w) => inter(`${w}/Inter_${w}.ttf`)),
+        ios: { fonts: Object.values(WEIGHTS).map(inter) },
+        // Android doesn't read the family from the files, so it's told which weight is which.
+        android: {
+          fonts: [
+            {
+              fontFamily: 'Inter',
+              fontDefinitions: Object.entries(WEIGHTS).map(([weight, name]) => ({
+                path: inter(name),
+                weight: Number(weight),
+              })),
+            },
+          ],
+        },
       },
     ],
     [

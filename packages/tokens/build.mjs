@@ -47,6 +47,7 @@ writeFileSync(
 ${scale}
   --font-sans: "Inter";
   --font-mono: "Menlo";
+  --font-mono-android: "monospace";
 }
 
 @layer theme {

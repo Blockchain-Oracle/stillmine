@@ -25,6 +25,7 @@
   --radius-sheet: 24px;
   --font-sans: "Inter";
   --font-mono: "Menlo";
+  --font-mono-android: "monospace";
 }
 
 @layer theme {

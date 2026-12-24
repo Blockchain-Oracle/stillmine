@@ -1,0 +1,425 @@
+use crate::world::{guard::Refusal, Signer::*, *};
+use soroban_sdk::{
+    auth::{Context, ContractContext},
+    testutils::Address as _,
+    token::TokenClient,
+    vec,
+    xdr::{ScErrorCode, ScErrorType, ToXdr},
+    Address, BytesN, Error, IntoVal, Map, Symbol, Val, Vec,
+};
+
+fn stranger(w: &World) -> Address {
+    Address::generate(&w.env)
+}
+
+#[test]
+fn the_owner_pays_from_the_same_address() {
+    let w = World::new();
+    let friend = stranger(&w);
+    w.pay(Quantum(&w.ada), &friend, 20 * XLM).unwrap();
+    assert_eq!(w.balance(&w.coin, &friend), 20 * XLM);
+    assert_eq!(w.balance(&w.coin, &w.owner), 980 * XLM);
+}
+
+#[test]
+fn only_a_listed_key_can_pay() {
+    let w = World::new();
+    let (thief, to) = (Person::new(66), stranger(&w));
+    for signer in
+        [Quantum(&thief), Mixed(&w.ada, &thief), Mixed(&thief, &w.ada), WrongPurpose(&w.ada), Owner(&w.owner)]
+    {
+        assert_eq!(w.pay(signer, &to, XLM), Err(not_approved()));
+    }
+    assert_eq!(w.balance(&w.coin, &to), 0);
+    // The same payment, signed properly, goes through.
+    w.pay(Quantum(&w.ada), &to, XLM).unwrap();
+}
+
+#[test]
+fn the_check_gives_its_reason() {
+    let w = World::new();
+    let env = &w.env;
+    let (thief, message) = (Person::new(66), [5u8; 32]);
+    let at = |contract: &Address| {
+        let fn_name = Symbol::new(env, "run");
+        vec![env, Context::Contract(ContractContext { contract: contract.clone(), fn_name, args: vec![env] })]
+    };
+    let check = |key: &Person, signer: &Person, purpose: &[u8], calls: Vec<Context>| {
+        let approval = Approval { key: key.public(env), signature: signer.sign(env, &message, purpose) };
+        env.try_invoke_contract_check_auth::<Error>(
+            &w.guard,
+            &BytesN::from_array(env, &message),
+            approval.into_val(env),
+            &calls,
+        )
+    };
+    let bad_signature = Err(Ok(Error::from_type_and_code(ScErrorType::Crypto, ScErrorCode::InvalidInput)));
+    assert_eq!(check(&w.ada, &w.ada, APPROVE, at(&w.guard)), Ok(()));
+    assert_eq!(check(&thief, &thief, APPROVE, at(&w.guard)), Err(Ok(says(Refusal::UnknownKey))));
+    assert_eq!(check(&w.ada, &w.ada, APPROVE, at(&w.coin)), Err(Ok(says(Refusal::NotOurs))));
+    assert_eq!(check(&w.ada, &w.ada, APPROVE, vec![env]), Err(Ok(says(Refusal::NotOurs))));
+    let mut inside_out = at(&w.coin);
+    inside_out.append(&at(&w.guard));
+    assert_eq!(check(&w.ada, &w.ada, APPROVE, inside_out), Err(Ok(says(Refusal::NotOurs))));
+    assert_eq!(check(&w.ada, &thief, APPROVE, at(&w.guard)), bad_signature);
+    assert_eq!(check(&w.ada, &w.ada, BELONG, at(&w.guard)), bad_signature);
+}
+
+/// The most blocks between making a number and using it.
+const HALF_A_DAY: u32 = 8_640;
+
+#[test]
+fn one_number_pays_once() {
+    let w = World::new();
+    let (to, number) = (stranger(&w), w.number());
+    w.pay_as(Quantum(&w.ada), &number, &to, XLM).unwrap();
+    // The same approval sent again.
+    let coins = Vec::<Coin>::new(&w.env);
+    let args: Vec<Val> = (number.clone(), coins, vec![&w.env, w.send(&to, XLM)]).into_val(&w.env);
+    assert_eq!(w.call::<Vec<i128>>(&w.guard, "run", args), Err(says(Refusal::AlreadyDone)));
+    // Then new approvals for the same action, until the number itself is too old.
+    for blocks in [0, 1, HALF_A_DAY - 1, HALF_A_DAY] {
+        w.later(blocks);
+        assert_eq!(w.pay_as(Quantum(&w.ada), &number, &to, XLM), Err(says(Refusal::AlreadyDone)));
+    }
+    w.later(1);
+    assert_eq!(w.pay_as(Quantum(&w.ada), &number, &to, XLM), Err(says(Refusal::OldNumber)));
+    assert_eq!(w.balance(&w.coin, &to), XLM);
+}
+
+#[test]
+fn a_number_never_outlives_its_mark() {
+    let w = World::new();
+    let to = stranger(&w);
+    // Made as far ahead as the guard allows, so its mark has the longest to last.
+    let mut number = w.number();
+    number.made += HALF_A_DAY + 1;
+    assert_eq!(w.pay_as(Quantum(&w.ada), &number, &to, XLM), Err(says(Refusal::OldNumber)));
+    number.made -= 1;
+    w.pay_as(Quantum(&w.ada), &number, &to, XLM).unwrap();
+    w.later(2 * HALF_A_DAY);
+    assert_eq!(w.pay_as(Quantum(&w.ada), &number, &to, XLM), Err(says(Refusal::AlreadyDone)));
+    w.later(1);
+    assert_eq!(w.pay_as(Quantum(&w.ada), &number, &to, XLM), Err(says(Refusal::OldNumber)));
+    assert_eq!(w.balance(&w.coin, &to), XLM);
+}
+
+#[test]
+fn a_mark_tells_two_tries_apart() {
+    let w = World::new();
+    let env = &w.env;
+    let (to, number) = (stranger(&w), w.number());
+    w.pay_as(Quantum(&w.ada), &number, &to, XLM).unwrap();
+    let hash = |amount: i128| {
+        let what: Val = (Vec::<Coin>::new(env), vec![env, w.send(&to, amount)]).into_val(env);
+        env.crypto().sha256(&what.to_xdr(env)).to_bytes()
+    };
+    let happened = guard::Client::new(env, &w.guard).done(&number).unwrap();
+    assert_eq!(happened.block, env.ledger().sequence());
+    assert_eq!(happened.what, hash(XLM));
+    assert_ne!(happened.what, hash(2 * XLM));
+}
+
+#[test]
+fn an_approval_must_start_at_the_guard() {
+    let w = World::new();
+    let to = stranger(&w);
+    // Ada signs a bare transfer, as a trick site might ask.
+    let args: Vec<Val> = (w.guard.clone(), w.owner.clone(), to.clone(), XLM).into_val(&w.env);
+    w.approve(&[(Quantum(&w.ada), &w.coin, "transfer_from", args.clone(), std::vec![])]);
+    assert_eq!(w.call::<()>(&w.coin, "transfer_from", args), Err(not_approved()));
+    assert_eq!(w.balance(&w.coin, &to), 0);
+}
+
+#[test]
+fn a_changed_payment_is_refused() {
+    let w = World::new();
+    let (friend, thief) = (stranger(&w), stranger(&w));
+    let number = w.number();
+    let args = |to: &Address| -> Vec<Val> {
+        (number.clone(), Vec::<Coin>::new(&w.env), vec![&w.env, w.send(to, XLM)]).into_val(&w.env)
+    };
+    w.approve(&[(Quantum(&w.ada), &w.guard, "run", args(&friend), std::vec![])]);
+    assert_eq!(w.call::<Vec<i128>>(&w.guard, "run", args(&thief)), Err(not_approved()));
+    w.approve(&[(Quantum(&w.ada), &w.guard, "run", args(&friend), std::vec![])]);
+    w.call::<Vec<i128>>(&w.guard, "run", args(&friend)).unwrap();
+}
+
+#[test]
+fn a_stranger_making_the_guard_first_gains_nothing() {
+    let w = World::before_start();
+    let factory = factory::Client::new(&w.env, &w.factory);
+    assert_eq!(factory.create(&w.ada.fingerprint(&w.env), &0), w.guard);
+    assert_eq!(factory.create(&w.ada.fingerprint(&w.env), &0), w.guard);
+    let thief = w.env.register(Agrees, ());
+    assert_eq!(w.start(&thief, &Person::new(66)), Err(not_approved()));
+    assert_eq!(w.start(&w.owner, &w.ada).unwrap().len(), 0);
+    // Even Ada's key can't move the guard to another address afterwards.
+    assert_eq!(w.start(&thief, &w.ada), Err(says(Refusal::AlreadyProtected)));
+    assert_eq!(guard::Client::new(&w.env, &w.guard).owner(), Some(w.owner.clone()));
+}
+
+#[test]
+fn protecting_needs_both_keys() {
+    let w = World::before_start();
+    let env = &w.env;
+    factory::Client::new(env, &w.factory).create(&w.ada.fingerprint(env), &0);
+    let (args, inside) = w.protect(&w.owner, w.safe(1, &[&w.ada]), Vec::new(env));
+    let protect = || w.call::<Vec<Grant>>(&w.guard, "protect", args.clone());
+
+    w.approve(&[(Quantum(&w.ada), &w.guard, "protect", args.clone(), std::vec![])]);
+    assert_eq!(protect(), Err(not_approved()));
+    w.approve(&[(Owner(&w.owner), &w.guard, "protect", args.clone(), inside.clone())]);
+    assert_eq!(protect(), Err(not_approved()));
+    w.approve(&[
+        (Quantum(&w.ada), &w.guard, "protect", args.clone(), std::vec![]),
+        (Owner(&w.owner), &w.guard, "protect", args.clone(), inside),
+    ]);
+    assert_eq!(protect().unwrap().len(), 0);
+}
+
+#[test]
+fn nobody_starts_without_a_way_back_for_every_key() {
+    let w = World::before_start();
+    let env = &w.env;
+    let words = Person::new(3);
+    let others = vec![env, words.joins(env, &w.guard)];
+    let guard = guard::Client::new(env, &w.guard);
+    for readers in [&[] as &[&Person], &[&w.ada], &[&words], &[&w.ada, &words, &Person::new(4)]] {
+        let r = w.start_with(&w.owner, &w.ada, w.safe(1, readers), others.clone());
+        assert_eq!(r, Err(says(Refusal::SecretForEach)));
+        assert_eq!(guard.owner(), None);
+    }
+    w.start_with(&w.owner, &w.ada, w.safe(1, &[&w.ada, &words]), others).unwrap();
+    assert_eq!(guard.keys().len(), 2);
+    // The backup words can find the wallet by themselves, and spend from it.
+    let found = factory::Client::new(env, &w.factory).find(&words.fingerprint(env));
+    assert_eq!(found, vec![env, w.guard.clone()]);
+    assert!(guard.to(&words.fingerprint(env)).is_some() && guard.to(&w.ada.fingerprint(env)).is_some());
+    w.pay(Quantum(&words), &stranger(&w), XLM).unwrap();
+}
+
+#[test]
+fn an_unprotected_guard_does_nothing() {
+    let w = World::before_start();
+    let env = &w.env;
+    factory::Client::new(env, &w.factory).create(&w.ada.fingerprint(env), &0);
+    assert_eq!(w.pay(Quantum(&w.ada), &stranger(&w), XLM), Err(says(Refusal::NotProtected)));
+    assert_eq!(save(&w, &w.ada, 1, w.safe(2, &[&w.ada])), Err(says(Refusal::NotProtected)));
+    let args: Vec<Val> = (Vec::<Grant>::new(env), w.until()).into_val(env);
+    assert_eq!(w.call::<Vec<Grant>>(&w.guard, "renew", args), Err(says(Refusal::NotProtected)));
+}
+
+fn save(w: &World, signer: &Person, live: u8, next: Safe) -> Result<(), Error> {
+    let args: Vec<Val> = (w.hash(live), next).into_val(&w.env);
+    w.approve(&[(Quantum(signer), &w.guard, "save", args.clone(), std::vec![])]);
+    w.call(&w.guard, "save", args)
+}
+
+#[test]
+fn the_live_safe_is_never_lost() {
+    let w = World::new();
+    let guard = guard::Client::new(&w.env, &w.guard);
+    let ids = || guard.safes().iter().map(|s| s.id).collect::<std::vec::Vec<_>>();
+    let readers = [&w.ada];
+
+    assert_eq!(save(&w, &Person::new(66), 1, w.safe(2, &readers)), Err(not_approved()));
+    assert_eq!(save(&w, &w.ada, 9, w.safe(2, &readers)), Err(says(Refusal::NoSuchSafe)));
+    assert_eq!(save(&w, &w.ada, 1, w.safe(2, &[])), Err(says(Refusal::SecretForEach)));
+    assert_eq!(ids(), [w.hash(1)]);
+
+    // A change that stops halfway and starts over never drops the safe that's still live.
+    save(&w, &w.ada, 1, w.safe(2, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(1), w.hash(2)]);
+    save(&w, &w.ada, 1, w.safe(3, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(1), w.hash(3)]);
+    // The account was closed with number 3, so that one is live now.
+    save(&w, &w.ada, 3, w.safe(4, &readers)).unwrap();
+    assert_eq!(ids(), [w.hash(3), w.hash(4)]);
+}
+
+#[test]
+fn renewing_skips_a_bad_coin_and_names_it() {
+    let w = World::new();
+    let env = &w.env;
+    w.later(2_800_000);
+    let bad = Grant::Coin(env.register(BadCoin, ()));
+    let grants = vec![env, Grant::Coin(w.coin.clone()), bad.clone(), Grant::Coin(w.other.clone())];
+    let args: Vec<Val> = (grants.clone(), w.until()).into_val(env);
+
+    // Not signed by the owner: refused, even with the guard's own key.
+    w.approve(&[(Quantum(&w.ada), &w.guard, "renew", args.clone(), std::vec![])]);
+    assert_eq!(w.call::<Vec<Grant>>(&w.guard, "renew", args.clone()), Err(not_approved()));
+
+    w.approve(&[(
+        Owner(&w.owner),
+        &w.guard,
+        "renew",
+        args.clone(),
+        w.approvals(&w.owner, &grants, w.until()),
+    )]);
+    assert_eq!(w.call::<Vec<Grant>>(&w.guard, "renew", args).unwrap(), vec![env, bad]);
+    w.later(2_000_000);
+    w.pay(Quantum(&w.ada), &stranger(&w), XLM).unwrap();
+}
+
+#[test]
+fn less_than_promised_moves_nothing() {
+    let w = World::new();
+    let env = &w.env;
+    let shop = env.register(Shop, ());
+    env.mock_all_auths();
+    soroban_sdk::token::StellarAssetClient::new(env, &w.other).mint(&shop, &(1_000 * XLM));
+    env.set_auths(&[]);
+    let swap = |number: &Number, least: i128| {
+        let paid: Vec<Val> = (w.guard.clone(), shop.clone(), 100 * XLM).into_val(env);
+        let args = (w.guard.clone(), w.coin.clone(), 100 * XLM, w.other.clone(), 48 * XLM).into_val(env);
+        w.run(
+            Quantum(&w.ada),
+            number,
+            vec![
+                env,
+                Coin { coin: w.other.clone(), take: 0, least },
+                Coin { coin: w.coin.clone(), take: 110 * XLM, least: 0 },
+            ],
+            vec![env, Call { contract: shop.clone(), function: Symbol::new(env, "swap"), args }],
+            std::vec![(w.coin.clone(), "transfer", paid)],
+        )
+    };
+    // Money that was already in the guard doesn't count as earned.
+    w.pay(Quantum(&w.ada), &w.guard, 5 * XLM).unwrap();
+    env.mock_all_auths();
+    TokenClient::new(env, &w.other).transfer(&w.owner, &w.guard, &(7 * XLM));
+    env.set_auths(&[]);
+
+    let number = w.number();
+    assert_eq!(swap(&number, 49 * XLM), Err(says(Refusal::TooLittle)));
+    assert_eq!(w.balance(&w.coin, &w.owner), 995 * XLM);
+    assert_eq!(guard::Client::new(env, &w.guard).done(&number), None);
+    // What the shop didn't take comes back, and so does what was lying around.
+    assert_eq!(swap(&number, 48 * XLM).unwrap(), vec![env, 48 * XLM, 10 * XLM]);
+    assert_eq!(w.balance(&w.coin, &w.owner), 900 * XLM);
+    assert_eq!(w.balance(&w.other, &w.owner), 1_048 * XLM);
+    assert_eq!((w.balance(&w.coin, &w.guard), w.balance(&w.other, &w.guard)), (0, 0));
+}
+
+fn add(w: &World, signer: &Person, new: &NewKey, safes: &[u8]) -> Result<(), Error> {
+    let mut secrets = Map::new(&w.env);
+    for n in safes {
+        secrets.set(w.hash(*n), secret(&w.env));
+    }
+    let args: Vec<Val> = (new.clone(), secrets).into_val(&w.env);
+    w.approve(&[(Quantum(signer), &w.guard, "add_key", args.clone(), std::vec![])]);
+    w.call(&w.guard, "add_key", args)
+}
+
+fn remove(w: &World, signer: &Person, gone: &Person, live: u8, next: Safe) -> Result<(), Error> {
+    let args: Vec<Val> = (gone.fingerprint(&w.env), w.hash(live), next).into_val(&w.env);
+    w.approve(&[(Quantum(signer), &w.guard, "remove_key", args.clone(), std::vec![])]);
+    w.call(&w.guard, "remove_key", args)
+}
+
+#[test]
+fn a_key_joins_only_if_both_sides_agree() {
+    let w = World::new();
+    let env = &w.env;
+    let (phone, thief, to) = (Person::new(2), Person::new(66), stranger(&w));
+    let factory = factory::Client::new(env, &w.factory);
+
+    assert_eq!(add(&w, &thief, &thief.joins(env, &w.guard), &[1]), Err(not_approved()));
+    let elsewhere = NewKey { proof: phone.joins(env, &w.factory).proof, ..phone.joins(env, &w.guard) };
+    assert!(add(&w, &w.ada, &elsewhere, &[1]).is_err(), "a key that agreed to another guard");
+    let borrowed = NewKey { key: thief.public(env), ..phone.joins(env, &w.guard) };
+    assert!(add(&w, &w.ada, &borrowed, &[1]).is_err(), "a key that never agreed");
+    assert_eq!(factory.find(&phone.fingerprint(env)).len(), 0);
+
+    // Someone copies the proof off the network and lists it first. That changes nothing.
+    let new = phone.joins(env, &w.guard);
+    factory.list(&w.ada.fingerprint(env), &0, &new.key, &new.proof);
+    add(&w, &w.ada, &new, &[1]).unwrap();
+    assert_eq!(factory.find(&phone.fingerprint(env)), vec![env, w.guard.clone()]);
+    assert_eq!(add(&w, &w.ada, &new, &[1]), Err(says(Refusal::KeyTwice)));
+    w.pay(Quantum(&phone), &to, XLM).unwrap();
+}
+
+#[test]
+fn a_new_key_can_read_every_safe() {
+    let w = World::new();
+    let env = &w.env;
+    let phone = Person::new(2);
+    let guard = guard::Client::new(env, &w.guard);
+    save(&w, &w.ada, 1, w.safe(2, &[&w.ada])).unwrap();
+    for safes in [&[] as &[u8], &[1], &[2], &[2, 3]] {
+        let r = add(&w, &w.ada, &phone.joins(env, &w.guard), safes);
+        assert_eq!(r, Err(says(Refusal::SecretForEach)));
+    }
+    add(&w, &w.ada, &phone.joins(env, &w.guard), &[1, 2]).unwrap();
+    for safe in guard.safes() {
+        assert!(safe.secrets.contains_key(phone.fingerprint(env)));
+        assert!(safe.secrets.contains_key(w.ada.fingerprint(env)));
+    }
+}
+
+#[test]
+fn a_removed_key_is_really_gone() {
+    let w = World::new();
+    let env = &w.env;
+    let (phone, to) = (Person::new(2), stranger(&w));
+    let guard = guard::Client::new(env, &w.guard);
+    assert_eq!(remove(&w, &w.ada, &w.ada, 1, w.safe(2, &[])), Err(says(Refusal::LastKey)));
+    add(&w, &w.ada, &phone.joins(env, &w.guard), &[1]).unwrap();
+
+    // The next safe must open for everyone who stays, and not for the one leaving.
+    let everyone = [&w.ada, &phone];
+    for readers in [&[] as &[&Person], &everyone[..1], &everyone] {
+        let r = remove(&w, &phone, &w.ada, 1, w.safe(2, readers));
+        assert_eq!(r, Err(says(Refusal::SecretForEach)));
+    }
+    let nobody = remove(&w, &phone, &Person::new(3), 1, w.safe(2, &everyone));
+    assert_eq!(nobody, Err(says(Refusal::UnknownKey)));
+    assert_eq!(remove(&w, &phone, &w.ada, 9, w.safe(2, &[&phone])), Err(says(Refusal::NoSuchSafe)));
+
+    remove(&w, &phone, &w.ada, 1, w.safe(2, &[&phone])).unwrap();
+    assert_eq!(guard.keys(), vec![env, phone.fingerprint(env)]);
+    assert_eq!(guard.to(&w.ada.fingerprint(env)), None);
+    let next = guard.safes().last_unchecked();
+    assert_eq!(next.secrets.keys(), vec![env, phone.fingerprint(env)]);
+    assert_eq!(w.pay(Quantum(&w.ada), &to, XLM), Err(not_approved()));
+    w.pay(Quantum(&phone), &to, XLM).unwrap();
+}
+
+#[test]
+fn nobody_lists_another_persons_key() {
+    let w = World::new();
+    let env = &w.env;
+    let (victim, thief) = (Person::new(2), Person::new(66));
+    let factory = factory::Client::new(env, &w.factory);
+    let fake = NewKey { key: victim.public(env), ..thief.joins(env, &w.guard) };
+    assert!(factory.try_list(&w.ada.fingerprint(env), &0, &fake.key, &fake.proof).is_err());
+    let real = victim.joins(env, &w.guard);
+    let no_guard = factory.try_list(&w.ada.fingerprint(env), &1, &real.key, &real.proof);
+    assert!(matches!(no_guard, Err(Ok(factory::Refusal::NoSuchGuard))));
+    assert_eq!(factory.find(&victim.fingerprint(env)).len(), 0);
+}
+
+#[test]
+fn new_code_needs_the_guards_key_and_the_account() {
+    let w = World::new();
+    let env = &w.env;
+    let code = env.deployer().upload_contract_wasm(factory::WASM);
+    let args: Vec<Val> = (code,).into_val(env);
+    let upgrade = |signers: std::vec::Vec<Signer>| {
+        let asked: std::vec::Vec<Approved> =
+            signers.into_iter().map(|s| (s, &w.guard, "upgrade", args.clone(), std::vec![])).collect();
+        w.approve(&asked);
+        w.call::<()>(&w.guard, "upgrade", args.clone())
+    };
+    let thief = Person::new(66);
+    assert_eq!(upgrade(std::vec![Quantum(&thief), Owner(&w.owner)]), Err(not_approved()));
+    assert_eq!(upgrade(std::vec![Owner(&w.owner)]), Err(not_approved()));
+    assert_eq!(upgrade(std::vec![Quantum(&w.ada)]), Err(not_approved()));
+    let again: Vec<Val> = (w.factory.clone(), thief.fingerprint(env), 0u32).into_val(env);
+    assert!(w.call::<()>(&w.guard, "__constructor", again).is_err());
+    assert_eq!(guard::Client::new(env, &w.guard).keys(), vec![env, w.ada.fingerprint(env)]);
+    upgrade(std::vec![Quantum(&w.ada), Owner(&w.owner)]).unwrap();
+}

@@ -33,7 +33,7 @@ interface TextProps {
 export const Text = ({ size = 'body', tone = 'ink', center, lines, mono, children }: TextProps) => (
   <Plain
     {...(lines && { numberOfLines: lines })}
-    className={`${mono ? 'font-mono' : 'font-sans'} tabular-nums ${SIZES[size]} ${TONES[tone]} ${center ? 'text-center' : ''}`}
+    className={`${mono ? 'font-mono android:font-mono-android' : 'font-sans'} tabular-nums ${SIZES[size]} ${TONES[tone]} ${center ? 'text-center' : ''}`}
   >
     {children}
   </Plain>
