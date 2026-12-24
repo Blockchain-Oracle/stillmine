@@ -4,6 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js'
 import { Address, rpc, StrKey, xdr } from '@stellar/stellar-sdk'
 import { type Network, TIME } from '../config/index.ts'
 import { nameFrom } from '../keys/derive.ts'
+import { hasOwnServers, reach } from '../reach.ts'
 import type { Tree } from './guard.ts'
 import type { Reader, Safe } from './safe.ts'
 import { address, bytes, choice, fromHex, hex, read, struct } from './value.ts'
@@ -16,7 +17,14 @@ export interface Stellar {
 }
 
 export function connect(network: Network): Stellar {
-  const servers = network.rpc.map((url) => new rpc.Server(url, { timeout: TIME.request }))
+  const servers = network.rpc.map((url) => {
+    const server = new rpc.Server(url, {
+      timeout: TIME.request,
+      allowHttp: url.startsWith('http://localhost'),
+    })
+    if (hasOwnServers(network.id)) Object.assign(server.httpClient, { post: asking })
+    return server
+  })
   let best = 0
   return {
     network,
@@ -37,6 +45,16 @@ export function connect(network: Network): Stellar {
       throw first
     },
   }
+}
+
+/** What Stellar's library sends, through whatever may reach a server that isn't one of ours. */
+async function asking(url: string, body: unknown) {
+  const r = await reach(url, {
+    ...{ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+    signal: AbortSignal.timeout(TIME.request),
+  })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  return { data: await r.json(), status: r.status }
 }
 
 export const ledgerKey = (contract: string, name: xdr.ScVal, kind: 'persistent' | 'temporary') =>
@@ -84,6 +102,16 @@ export async function readGuard(stellar: Stellar, guard: string): Promise<GuardS
     }
   }
   return made ? state : undefined
+}
+
+/** What runs at a contract's address: its code's fingerprint, "coin" for Stellar's own coins, or nothing. */
+export async function codeOf(stellar: Stellar, contract: string): Promise<string | undefined> {
+  const self = ledgerKey(contract, xdr.ScVal.scvLedgerKeyContractInstance(), 'persistent')
+  const { entries } = await stellar.ask((s) => s.getLedgerEntries(self))
+  const value = entries[0]?.val.type === 'contractData' ? entries[0].val.value.val : undefined
+  if (value?.type !== 'scvContractInstance') return undefined
+  const { executable } = value.value
+  return executable.type === 'contractExecutableWasm' ? hex(executable.value.toBytes()) : 'coin'
 }
 
 /** The guards a key was ever added to, from the factory's public list. Each has to be asked if it still has the key. */
@@ -162,7 +190,13 @@ function signer(k: xdr.SignerKey): Pick<AccountState['signers'][number], 'kind' 
 
 /** A normal Stellar account: who can sign for it, and its number. */
 export async function readAccount(stellar: Stellar, who: string): Promise<AccountState> {
-  const a = await stellar.ask((s) => s.getAccountEntry(who))
+  const look = () => stellar.ask((s) => s.getAccountEntry(who))
+  // One of their servers can be a few blocks behind, and not know a new address yet.
+  const a = await look().catch(async (e) => {
+    if (!/not found/i.test(String(e?.message))) throw e
+    await new Promise((done) => setTimeout(done, TIME.seen))
+    return look()
+  })
   const [old, low, medium, high] = a.thresholds.toBytes() as unknown as [number, number, number, number]
   const promises = a.ext.type === 'v1' ? a.ext.value : undefined
   const more = promises?.ext.type === 'v2' ? promises.ext.value : undefined

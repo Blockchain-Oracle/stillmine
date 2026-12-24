@@ -7,6 +7,7 @@ import { judge } from '../src/chain/index.ts'
 import { type Action, begin as beginAction, engine, look } from '../src/flow/index.ts'
 import { begin, finish, protectedNow } from '../src/make/index.ts'
 import { approve, prepareSend } from '../src/send/index.ts'
+import { goOn } from '../src/send/onward.ts'
 import { liveLine, ourServer } from '../src/server/index.ts'
 import { log, must, ONE, Person, stellar } from './kit.ts'
 
@@ -25,6 +26,7 @@ const kept = new Map<string, Action>()
 const e = engine({
   server,
   judge: (_, proof, until) => judge(stellar, proof, until),
+  goOn: (a) => goOn(stellar, a),
   store: {
     all: async () => [...kept.values()],
     save: async (a) => void kept.set(a.id, a),

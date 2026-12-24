@@ -1,4 +1,7 @@
 /** Turns Stellar's public history into rows a person understands. */
+import type { Item } from '../flow/action.ts'
+import { fromUnits, toUnits } from '../money.ts'
+import { coinOf, filled, memoOf, type Story } from './helpers.ts'
 
 export interface Row {
   /** Where it stands in the history. */
@@ -9,6 +12,8 @@ export interface Row {
   kind:
     | 'sent'
     | 'received'
+    /** A collectible somebody else moved: a sale, or a permission given long ago. */
+    | 'left'
     | 'opened'
     | 'protected'
     | 'coin-added'
@@ -23,15 +28,33 @@ export interface Row {
     /** Money that was waiting for this address. */
     | 'picked-up'
     | 'pool'
+    /** Meant for an exchange that didn't take it, so it came back. */
+    | 'back'
     | 'app'
   coin?: { id: string; code: string }
   /** Exact decimal text. */
   amount?: string
+  /** A collectible, instead of a coin. */
+  item?: Pick<Item, 'collection' | 'id' | 'number' | 'name'> & {
+    /** Nobody here asked for it. Its name and picture could be an advert, or worse. */
+    strange?: boolean
+  }
+  /** Only our server says so: Stellar couldn't be asked, or it's older than its log. It's shown, and never as news. */
+  unsure?: true
+  /** When it landed, by this device's clock, as Stellar's own log has it. Missing if that wasn't asked. */
+  landed?: number
   /** The other side. */
   who?: string
+  memo?: string
+  /** It's still at the one-time address that pays an exchange. Its number lets the passkey fetch it back. */
+  halfway?: { address: string; number: string }
+  /** The one-time address it went through. It's the sender an exchange sees. */
+  through?: string
+  /** What Stellar charged, in XLM, and who paid that. */
+  fee?: { xlm: string; by: string }
 }
 
-interface Moved {
+export interface Moved {
   asset_type: string
   asset_code?: string
   asset_issuer?: string
@@ -46,23 +69,51 @@ export interface Operation extends Partial<Moved> {
   created_at: string
   transaction_hash: string
   account?: string
+  /** Who signed for it. */
+  source_account?: string
+  /** Where a closed address left everything. */
+  into?: string
+  to_muxed?: string
   funder?: string
   starting_balance?: string
   master_key_weight?: number
   asset_balance_changes?: Moved[]
   /** What a contract was called with, in Stellar's own bytes: the contract, the function, then its arguments. */
   parameters?: { value: string }[]
+  transaction?: { memo?: string; memo_type: string; fee_charged: string; fee_account: string }
 }
 
-const coinOf = (m: Partial<Moved>) =>
-  m.asset_type === 'native'
-    ? { id: 'native', code: 'XLM' }
-    : { id: `${m.asset_code}:${m.asset_issuer}`, code: m.asset_code ?? '' }
+/** What had to be asked for on the side: one-time addresses, and what closed addresses brought. */
+export interface Aside {
+  stories: ReadonlyMap<string, Story>
+  merged: ReadonlyMap<string, string>
+}
+export const NOTHING_ASIDE: Aside = { stories: new Map(), merged: new Map() }
 
-type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'>
+/** Addresses that may have been one-time ones of theirs, and the operations that closed any address into theirs. */
+export function toAsk(operations: Operation[], me: string) {
+  const closed = operations.filter((o) => o.type === 'account_merge' && o.into === me && o.account)
+  const used = operations.flatMap((o) => filled(o, me)?.address ?? [])
+  return { addresses: [...new Set([...closed.map((o) => o.account as string), ...used])], closed }
+}
+
+type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
+  Partial<Pick<Row, 'hash' | 'memo' | 'halfway' | 'through'>>
+
+function throughHelper(
+  { address, money, number }: NonNullable<ReturnType<typeof filled>>,
+  s: Story | undefined,
+): Part {
+  const part = { coin: coinOf(money), amount: money.amount }
+  if (!s || s.end === 'open') return { ...part, kind: 'sent', halfway: { address, number } }
+  if (s.end === 'back') return { ...part, kind: 'back', hash: s.hash }
+  return { ...part, kind: 'sent', who: s.to, memo: s.memo, hash: s.hash, through: address }
+}
 
 function moved(m: Partial<Moved>, me: string): Part | undefined {
   if (m.from === m.to || (m.from !== me && m.to !== me)) return undefined
+  // Stellar lets anyone move nothing from anyone to anyone. It's how a thief gets into a list of people you've paid.
+  if (!m.amount || toUnits(m.amount) <= 0n) return undefined
   const out = m.from === me
   return { kind: out ? 'sent' : 'received', coin: coinOf(m), amount: m.amount, who: out ? m.to : m.from }
 }
@@ -71,16 +122,28 @@ function moved(m: Partial<Moved>, me: string): Part | undefined {
 const APPROVE = 'AAAADwAAAAdhcHByb3ZlAA=='
 const ZERO = 'AAAACgAAAAAAAAAAAAAAAAAAAAA='
 
-function parts(o: Operation, me: string): Part[] {
+function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (o.type === 'create_account') {
     const coin = { id: 'native', code: 'XLM' }
     return o.account === me
       ? [{ kind: 'opened', coin, amount: o.starting_balance, who: o.funder }]
       : [{ kind: 'sent', coin, amount: o.starting_balance, who: o.account }]
   }
+  if (o.type === 'account_merge') {
+    const coin = { id: 'native', code: 'XLM' }
+    if (o.into !== me) return [{ kind: 'sent', coin, who: o.into }]
+    // The one-time address coming home. Its own row says what it was for. Money it got after that was a refund.
+    const s = aside.stories.get(o.account ?? '')
+    if (s && (!s.closed || s.closed === o.transaction_hash)) return []
+    return [{ kind: 'received', coin, amount: aside.merged.get(o.id), who: o.account }]
+  }
   if (o.type === 'invoke_host_function') {
+    const used = filled(o, me)
+    if (used) return [throughHelper(used, aside.stories.get(used.address))]
     const found = (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])
     if (found.length) return found
+    // Someone else's call that moved nothing of ours isn't part of this history.
+    if (o.source_account !== me && o.asset_balance_changes?.length) return []
     const [, name, , , amount] = o.parameters ?? []
     if (name?.value !== APPROVE) return [{ kind: 'app' }]
     return [{ kind: amount?.value === ZERO ? 'ended' : 'allowed' }]
@@ -92,6 +155,8 @@ function parts(o: Operation, me: string): Part[] {
   if (o.type.startsWith('liquidity_pool_')) return [{ kind: 'pool' }]
   if (o.type.startsWith('path_payment_') && o.from === me && o.to === me)
     return [{ kind: 'swapped', coin: coinOf(o), amount: o.amount }]
+  // Coming back from a one-time address, or the speck it had left. The payment's own row tells it.
+  if (o.to === me && aside.stories.has(o.from ?? '')) return []
   const m = moved(o, me)
   return [m ?? { kind: 'app' }]
 }
@@ -100,6 +165,7 @@ function parts(o: Operation, me: string): Part[] {
 const SAYS_MOST: Row['kind'][] = [
   'protected',
   'sent',
+  'back',
   'received',
   'opened',
   'coin-added',
@@ -114,19 +180,30 @@ const SAYS_MOST: Row['kind'][] = [
   'app',
 ]
 
+export function byTransaction(operations: Operation[]): Operation[][] {
+  const by = new Map<string, Operation[]>()
+  for (const o of operations) by.set(o.transaction_hash, [...(by.get(o.transaction_hash) ?? []), o])
+  return [...by.values()]
+}
+
 /** Newest first, as Stellar gives them. One row per transaction, or one per coin that moved in it. */
-export function rowsFrom(operations: Operation[], me: string): Row[] {
-  const byHash = new Map<string, Operation[]>()
-  for (const o of operations) byHash.set(o.transaction_hash, [...(byHash.get(o.transaction_hash) ?? []), o])
-  return [...byHash.values()].flatMap((list) => {
+export function rowsFrom(operations: Operation[], me: string, aside = NOTHING_ASIDE): Row[] {
+  return byTransaction(operations).flatMap((list) => {
     const first = list[0] as Operation
-    const all = list.flatMap((o) => parts(o, me))
+    const all = list.flatMap((o) => parts(o, me, aside))
     const kind = SAYS_MOST.find((k) => all.some((p) => p.kind === k))
-    const base = { hash: first.transaction_hash, at: Date.parse(first.created_at) }
+    const { transaction: t } = first
+    const memo = memoOf(first)
+    const base = {
+      hash: first.transaction_hash,
+      at: Date.parse(first.created_at),
+      ...(memo && { memo }),
+      ...(t && { fee: { xlm: fromUnits(BigInt(t.fee_charged)), by: t.fee_account } }),
+    }
     const rows = kind === 'sent' || kind === 'received' ? all.filter((p) => p.amount) : []
     return (rows.length ? rows : all.filter((p) => p.kind === kind).slice(0, 1)).map((p, n) => ({
-      ...p,
       ...base,
+      ...(Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)) as Part),
       id: n ? `${first.paging_token}-${n}` : first.paging_token,
     }))
   })

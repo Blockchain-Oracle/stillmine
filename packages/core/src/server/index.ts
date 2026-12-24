@@ -2,9 +2,13 @@
 import type { Known } from '../bring/look.ts'
 import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
-import type { Job, Reason } from '../flow/action.ts'
+import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
+import type { Rates } from '../prefs/index.ts'
+import type { Collectibles } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
+import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
+import type { Point, Span } from '../read/price.ts'
 
 export * from './live.ts'
 
@@ -53,6 +57,30 @@ export interface OurServer extends Server {
   /** `from`: the oldest block that's still news to this wallet. */
   home(network: NetworkId, address: string, from?: number, signal?: AbortSignal): Promise<Home>
   history(network: NetworkId, address: string, before?: string, signal?: AbortSignal): Promise<History>
+  /** Who an address is, if the public lists say. Fails if they can't be asked, which isn't the same as nobody. */
+  known(address: string): Promise<KnownAddress | undefined>
+  /** The coins wallets put on their lists, with whose they are. */
+  coins(): Promise<ListedCoin[]>
+  /** What a dollar buys in other money. */
+  rates(): Promise<Rates>
+  chart(network: NetworkId, coin: string, span: Span, signal?: AbortSignal): Promise<Point[]>
+  /** In dollars, at a moment. */
+  worth(network: NetworkId, coin: string, at: number): Promise<number | undefined>
+  /** `guard`: whose wallet this is, for a server that has never met it. Stellar says if it's true. */
+  collectibles(
+    network: NetworkId,
+    w: { owner: string; guard: string },
+    signal?: AbortSignal,
+  ): Promise<Collectibles>
+  /** One from before our server was watching, or one they decided to keep. Says how many of theirs it found. */
+  findCollectible(
+    network: NetworkId,
+    w: { owner: string; guard: string },
+    p: { collection: string; number?: string },
+  ): Promise<number>
+  /** Links to pictures it fetches for us, so whoever hosts them never learns who looked. */
+  logo(network: NetworkId, coin: string): string
+  picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
 }
@@ -87,6 +115,10 @@ export function ourServer(base: string): OurServer {
       const r = await ask(`/${network}/actions/${id}`)
       return r.status === 404 ? undefined : good<Report>(r)
     },
+    choose: async (network, id, body) => {
+      const r = await ask(`/${network}/actions/${id}/way`, { body })
+      if (!r.ok) throw new Error(`Our server said ${r.status}`)
+    },
     open: async (network, body) => told(await ask(`/${network}/wallets`, { body })),
     lock: async (network, body) => told(await ask(`/${network}/lock`, { body, ms: SLOW })),
     change: async (network, body) => told(await ask(`/${network}/changes`, { body, ms: SLOW })),
@@ -113,6 +145,25 @@ export function ourServer(base: string): OurServer {
       good(await ask(`/${network}/home/${address}?from=${from}`, { signal })),
     history: async (network, address, before, signal) =>
       good(await ask(`/${network}/history/${address}${before ? `?before=${before}` : ''}`, { signal })),
+    known: async (address) =>
+      (await good<Record<string, KnownAddress>>(await ask(`/known/${nearby(address)}`)))[address],
+    coins: async () => good(await ask('/coins')),
+    rates: async () => good(await ask('/rates')),
+    chart: async (network, coin, span, signal) =>
+      good(await ask(`/${network}/chart?coin=${coin}&span=${span}`, { ms: SLOW, signal })),
+    worth: async (network, coin, at) =>
+      (await good<{ usd?: number }>(await ask(`/${network}/worth?coin=${coin}&at=${at}`))).usd,
+    collectibles: async (network, w, signal) =>
+      good(await ask(`/${network}/collectibles/${w.owner}?guard=${w.guard}`, { ms: SLOW, signal })),
+    findCollectible: async (network, { owner, guard }, body) =>
+      (
+        await good<{ found: number }>(
+          await ask(`/${network}/collectibles/${owner}`, { body: { ...body, guard }, ms: SLOW }),
+        )
+      ).found,
+    logo: (network, coin) => `${base}/${network}/logo/${coin}`,
+    picture: (network, { collection, id }) =>
+      `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
     ready: async () =>
       (await good<{ networks: Partial<Record<NetworkId, boolean>> }>(await ask('/health'))).networks,
   }

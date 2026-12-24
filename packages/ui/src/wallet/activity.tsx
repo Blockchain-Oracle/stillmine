@@ -1,56 +1,106 @@
-import { activity } from '@stillmine/core/read/activity'
+/** Everything that happened, newest first, back to the first one ever. */
+import { accountOf } from '@stillmine/core/address'
+import { isPaid } from '@stillmine/core/people'
+import { activity, FILTERS, type Filter, type Item } from '@stillmine/core/read/activity'
 import { notesFor } from '@stillmine/core/read/view'
-import type { ReactNode } from 'react'
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { Button } from '../parts.tsx'
-import { useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
+import { Button, Spinner } from '../parts.tsx'
+import { useHome, useWaited, useWallet } from './bindings.tsx'
 import { Page } from './frame.tsx'
-import { Ghost, Unread } from './pieces.tsx'
-import { Happened } from './rows.tsx'
+import { useHistory } from './history.ts'
+import { NeedsYou, useNeeds } from './home.tsx'
+import { Ghost, Net, Unread, Words } from './pieces.tsx'
+import { Rows } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
+
+const NAMES: Record<Filter, string> = {
+  all: 'All',
+  sent: 'Sent',
+  received: 'Received',
+  swaps: 'Swaps',
+  security: 'Security',
+}
+const NONE: Record<Filter, string> = {
+  all: 'Nothing here yet',
+  sent: 'Nothing sent yet',
+  received: 'Nothing received yet',
+  swaps: 'No swaps yet',
+  security: 'No security changes yet',
+}
+/** Pages read by themselves while nothing on them fits. Then they decide whether to go on. */
+const BY_ITSELF = 5
 
 export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   const q = useHome()
-  const { actions } = useWallet()
-  const { owner, place } = useSaved()
+  const { actions, people, wallets } = useWallet()
+  const { pages, older, is } = useHistory()
   const around = useAround()
-  const { now, online } = around
+  const { online } = around
   const waited = useWaited(2_000)
   const [, go] = useLocation()
-  const history = q.data?.history
-  const { now: running, months } = activity(actions, history?.rows ?? [], now)
-  const nothing = !running.length && !months.length
+  const [filter, setFilter] = useState<Filter>('all')
+  const [strangers, setStrangers] = useState(false)
+  // The time only matters for "Today", so a list of a thousand isn't sorted again every few seconds.
+  const now = Math.floor(around.now / 60_000) * 60_000
+  const known = useMemo(
+    () =>
+      new Set([
+        ...(pages?.rows ?? []).flatMap((r) => (isPaid(r) ? [r.who] : [])),
+        ...[...people.map((p) => p.address), ...wallets.map((w) => w.owner)].map(accountOf),
+      ]),
+    [pages, people, wallets],
+  )
+  const prices = q.data?.prices
+  const list = useMemo(
+    () => activity(actions, pages?.rows ?? [], { now, filter, known, strangers, ...(prices && { prices }) }),
+    [actions, pages, now, filter, known, strangers, prices],
+  )
+  const count = list.months.reduce((n, m) => n + m.items.length, 0)
+  const nothing = !list.now.length && !count
+  const all = useNeeds(q.data)
+  // What finishes by itself needs nobody.
+  const needs = all.ask?.calm ? { ...all, ask: undefined } : all
+  const isStuck = (i: Item) => i.from === 'here' && i.action.state === 'halfway' && !!i.action.stuck
+  const stuck = list.now.filter(isStuck)
+  const going = list.now.filter((i) => !isStuck(i))
   const unread = !q.data && (q.isError || !online)
   /** The list may be missing the very payment they came to look for. */
   const old =
     (q.isError || !online || waited ? notesFor(q, around)[0] : undefined) ??
-    (history?.behind ? 'Couldn’t load the newest ones' : undefined)
+    (q.data?.history?.behind ? 'Couldn’t load the newest ones' : undefined)
 
   return (
-    <Page title="Activity">
+    <Page title="Activity" end={<Net />}>
+      {pages && pages.rows.length > 0 && (
+        <Words name="Show" all={FILTERS.map((f) => [f, NAMES[f]] as const)} now={filter} onPick={setFilter} />
+      )}
       {old && (
         <p className="wl-say" role="status">
           {old}
         </p>
       )}
-      {running.length > 0 && (
-        <Group name="On its way">
-          {running.map((i) => (
-            <li key={i.id}>
-              <Happened item={i} show={show} />
-            </li>
-          ))}
-        </Group>
+      {(stuck.length > 0 || (filter === 'all' && (needs.left || needs.warn || needs.ask))) && (
+        <section className="wl-latest" aria-label="Needs you">
+          <h2>Needs you</h2>
+          {stuck.length > 0 && <Rows items={stuck} show={show} />}
+          {filter === 'all' && <NeedsYou needs={needs} />}
+        </section>
       )}
-      {months.map((m) => (
-        <Group key={m.name} name={m.name}>
-          {m.items.map((i) => (
-            <li key={i.id}>
-              <Happened item={i} show={show} />
-            </li>
-          ))}
-        </Group>
+      {going.length > 0 && <Group name="On its way" items={going} show={show} />}
+      {list.tiny > 0 && (
+        <button
+          type="button"
+          className="wl-extra"
+          aria-expanded={strangers}
+          onClick={() => setStrangers(!strangers)}
+        >
+          {list.tiny} likely spam · {strangers ? 'Hide' : 'Show'}
+        </button>
+      )}
+      {list.months.map((m) => (
+        <Group key={m.name} name={m.name} items={m.items} show={show} />
       ))}
       {!q.data && !unread && (
         <div className="wl-latest" role="status" aria-label="Loading your activity">
@@ -64,44 +114,96 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
         </div>
       )}
       {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
-      {q.data && !history && (
-        <div className="wl-broken">
-          <h2>Couldn’t load your activity</h2>
-          <p>Your money is fine. This is only the list.</p>
+      {q.data && !pages && (
+        <Broken title="Couldn’t load your activity" text="Your money is fine. This is only the list.">
           <Button className="mt-4 !h-12 !w-auto" busy={q.isFetching} onClick={() => q.refetch()}>
             Try again
           </Button>
-        </div>
+        </Broken>
       )}
-      {history && nothing && (
-        <div className="wl-broken">
-          <h2>Nothing here yet</h2>
-          <p>Money you send and receive shows here.</p>
-          <Button className="mt-4 !h-12 !w-auto" onClick={() => go('/receive', { state: '/activity' })}>
-            Receive
-          </Button>
-        </div>
-      )}
-      {history?.more && (
-        <a
-          href={`${place.explorer}/account/${owner}`}
-          target="_blank"
-          rel="noreferrer"
-          className="wl-text mt-2 grid place-items-center"
-        >
-          See older ones on the public record
-        </a>
-      )}
+      {pages &&
+        nothing &&
+        !pages.more &&
+        (filter === 'all' ? (
+          <Broken title={NONE.all} text="Money you send and receive shows here.">
+            <Button className="mt-4 !h-12 !w-auto" onClick={() => go('/receive', { state: '/activity' })}>
+              Receive
+            </Button>
+          </Broken>
+        ) : (
+          <Broken title={NONE[filter]} />
+        ))}
+      {pages?.more && <Older key={filter} older={older} is={is} count={count} online={online} />}
     </Page>
   )
 }
 
-const Group = ({ name, children }: { name: string; children: ReactNode }) => (
+/** Reads the next page before they reach the end of this one. */
+function Older({
+  older,
+  is,
+  count,
+  online,
+}: {
+  older: () => Promise<void>
+  is: 'idle' | 'busy' | 'failed'
+  count: number
+  online: boolean
+}) {
+  const end = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  const empty = useRef({ count, pages: 0 })
+  useEffect(() => {
+    if (!end.current) return
+    const seen = new IntersectionObserver(([e]) => setNear(!!e?.isIntersecting), { rootMargin: '600px' })
+    seen.observe(end.current)
+    return () => seen.disconnect()
+  }, [])
+  if (empty.current.count !== count) empty.current = { count, pages: 0 }
+  const tired = empty.current.pages >= BY_ITSELF
+  useEffect(() => {
+    if (!near || is !== 'idle' || !online || tired) return
+    empty.current.pages++
+    void older()
+  }, [near, is, online, tired, older])
+  return (
+    <div ref={end} className="wl-older">
+      {is === 'failed' || tired ? (
+        <button
+          type="button"
+          className="wl-text"
+          onClick={() => {
+            empty.current.pages = 0
+            void older()
+          }}
+        >
+          {is === 'failed' ? 'Couldn’t load older ones. Try again' : 'Look further back'}
+        </button>
+      ) : (
+        online && (
+          <span role="status" aria-label="Loading older ones">
+            <Spinner />
+          </span>
+        )
+      )}
+    </div>
+  )
+}
+
+const Broken = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => (
+  <div className="wl-broken">
+    <h2>{title}</h2>
+    {text && <p>{text}</p>}
+    {children}
+  </div>
+)
+
+const Group = memo(({ name, items, show }: { name: string; items: Item[]; show: (s: Showing) => void }) => (
   <section className="wl-latest" aria-label={name}>
     <h2>{name}</h2>
-    <ul>{children}</ul>
+    <Rows items={items} show={show} many />
   </section>
-)
+))
 
 /** A tab whose screens aren't built yet says so, and nothing more. */
 export const NotYet = ({ title, back, children }: { title: string; back?: string; children: string }) => (

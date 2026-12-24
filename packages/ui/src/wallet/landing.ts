@@ -10,6 +10,8 @@ import { useInside } from './frame.tsx'
 const FALL = 560
 /** Payments final in the same block reach us a moment apart. */
 const GATHER = 150
+/** Stellar's public record can run this far behind. */
+const LATE = 120_000
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -42,6 +44,8 @@ export const beforeFirst = (h: Home): Home => ({
   coins: h.coins.map((c) => ({ ...c, amount: '0' })),
   history: h.history && { rows: h.history.rows.filter((r) => r.kind !== 'opened') },
 })
+
+const openedIn = (h?: Home) => !!h?.history?.rows.some((r) => r.kind === 'opened')
 
 /**
  * What Home draws. `seen` is what this person last saw, kept above the screens: money that came while they were on
@@ -131,7 +135,8 @@ export function useLanding(fresh: Home | undefined, seen: RefObject<Home | undef
       await watched()
       const next = newest.current
       if (!next || next === seen.current || gone.current) return
-      const came = arrivals(seen.current, next)
+      // What landed long before the last look isn't falling now. It's only drawn.
+      const came = arrivals(seen.current, next, (seen.current?.read ?? 0) - LATE)
       seen.current = next
       for (const a of came) await land(a, next)
       if (came.length) return
@@ -153,7 +158,9 @@ export function useLanding(fresh: Home | undefined, seen: RefObject<Home | undef
     return () => clearTimeout(id)
   }, [news])
 
-  return { top, rows, news, late }
+  /** The money that opened this wallet hasn't landed yet, or is still the news. Nothing else is said until then. */
+  const first = !!news?.first || (openedIn(fresh) && !openedIn(rows))
+  return { top, rows, news, first, late }
 }
 
 /** The row takes the weight, and the ones under it feel it a little less each. */

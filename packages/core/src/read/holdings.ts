@@ -1,5 +1,5 @@
 /** What Home lists: each coin with what it's worth and how much of it can leave right now. */
-import { type Action, isRunning } from '../flow/action.ts'
+import { type Action, takes } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { freeXlm, type Holding } from '../send/check.ts'
 import type { Home } from './home.ts'
@@ -20,13 +20,9 @@ export interface Held extends Holding {
 const NAMES: Record<string, string> = { native: 'Stellar Lumens' }
 
 export function holdings(home: Home, actions: readonly Action[]): Held[] {
-  const running = actions.filter(isRunning)
   return home.coins.map((c) => {
     const units = toUnits(c.amount)
-    const leaving = running.reduce(
-      (sum, a) => (a.what.coin.id === c.id ? sum + BigInt(a.what.amount) : sum),
-      0n,
-    )
+    const leaving = actions.reduce((sum, a) => sum + takes(a, c.id), 0n)
     const most = c.id === 'native' ? freeXlm(units, home.things, toUnits(home.offered)) : units
     const price = home.prices[c.id]
     return {

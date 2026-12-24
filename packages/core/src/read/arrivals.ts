@@ -19,18 +19,24 @@ export interface Arrival {
   first?: boolean
 }
 
+/** One transaction can bring several coins. */
+export const paymentId = (r: Row) => `${r.hash} ${r.coin?.id ?? ''}`
 export const cameIn = (r: Row) => r.kind === 'received' || r.kind === 'opened'
 
-/** One for each coin. Nothing when either history couldn't be read: better no news than old news. */
-export function arrivals(before: Home | undefined, now: Home): Arrival[] {
+/**
+ * One for each coin. Nothing when either history couldn't be read: better no news than old news. `since`: only what
+ * landed after this. A payment that somebody kept from us for hours isn't the one a customer just made.
+ */
+export function arrivals(before: Home | undefined, now: Home, since = 0): Arrival[] {
   if (!before?.history || !now.history || before.address !== now.address) return []
-  const known = new Set(before.history.rows.map((r) => r.hash))
+  const known = new Set(before.history.rows.flatMap((r) => (r.unsure ? [] : [paymentId(r)])))
   const by = new Map<string, Arrival>()
   for (const r of now.history.rows) {
-    if (!cameIn(r) || !r.coin || !r.amount || toUnits(r.amount) === 0n || known.has(r.hash)) continue
+    if (!cameIn(r) || !r.coin || !r.amount || toUnits(r.amount) === 0n || known.has(paymentId(r))) continue
+    if (r.unsure || (r.landed !== undefined && r.landed < since)) continue
     const had = by.get(r.coin.id)
     by.set(r.coin.id, {
-      hashes: [...(had?.hashes ?? []), r.hash],
+      hashes: [...new Set([...(had?.hashes ?? []), r.hash])],
       coin: r.coin.id,
       code: r.coin.code,
       amount: had ? fromUnits(toUnits(had.amount) + toUnits(r.amount)) : r.amount,
@@ -47,17 +53,25 @@ const LIVE = 'live-'
 const LIVE_FOR = 60_000
 
 /** Shows a payment in the moment we hear of it, without waiting for the next answer. */
-export function withReceived(h: Home, m: Extract<LiveMessage, { type: 'received' }>, now: number): Home {
-  if (h.history?.rows.some((r) => r.hash === m.hash)) return h
+export function withReceived(
+  h: Home,
+  m: Extract<LiveMessage, { type: 'received' }>,
+  now: number,
+  /** When Stellar says it landed, by this device's clock. */
+  landed?: number,
+): Home {
+  const has = h.history?.rows.find((r) => r.hash === m.hash && r.coin?.id === m.coin)
+  if (has && !has.unsure) return h
   const amount = fromUnits(BigInt(m.units))
   const row: Row = {
-    id: `${LIVE}${m.hash}`,
+    id: `${LIVE}${m.hash}-${m.coin}`,
     hash: m.hash,
     at: now,
     kind: 'received',
     coin: { id: m.coin, code: m.coin === 'native' ? 'XLM' : (m.coin.split(':')[0] ?? m.coin) },
     amount,
     who: m.from,
+    ...(landed !== undefined && { landed }),
   }
   return {
     ...h,
@@ -68,7 +82,7 @@ export function withReceived(h: Home, m: Extract<LiveMessage, { type: 'received'
         c.id === m.coin ? { ...c, amount: fromUnits(toUnits(c.amount) + BigInt(m.units)) } : c,
       ),
     }),
-    ...(h.history && { history: { ...h.history, rows: [row, ...h.history.rows] } }),
+    ...(h.history && { history: { ...h.history, rows: [row, ...h.history.rows.filter((r) => r !== has)] } }),
   }
 }
 

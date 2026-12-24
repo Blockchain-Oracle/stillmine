@@ -386,6 +386,9 @@ importers:
       idb-keyval:
         specifier: 6.3.0
         version: 6.3.0
+      qr:
+        specifier: 0.7.2
+        version: 0.7.2
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -4689,6 +4692,10 @@ packages:
     resolution: {integrity: sha512-yIxoJ54RdTqyfdLrc+8mswCmEeh9x/03JrtF8Ney8zjzKplKgg4fdTs3hRP33IcWImak98yAHSI8ZBVAflsDNg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
+
+  qr@0.7.2:
+    resolution: {integrity: sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==}
+    engines: {node: '>= 20.19.0'}
 
   quansync@0.2.11:
     resolution: {integrity: sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA==}
@@ -10221,6 +10228,8 @@ snapshots:
       '@topcli/prompts': 4.0.0
       cac: 7.1.1
       tasuku: 2.3.0
+
+  qr@0.7.2: {}
 
   quansync@0.2.11: {}
 

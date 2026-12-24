@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Account, Keypair, MuxedAccount } from '@stellar/stellar-sdk'
+import { NETWORKS } from '../config/index.ts'
+import type { Row } from '../read/rows.ts'
+import { compared, looksLike, recentPeople } from './index.ts'
+import { type Ask, readLink, reallyBy, toLink, toPage } from './links.ts'
+import { lookUp, tomlValue } from './names.ts'
+
+const a = Keypair.random().publicKey()
+const issuer = Keypair.random().publicKey()
+const ask = (text: string) => {
+  const l = readLink(text)
+  return l?.kind === 'ask' ? l.ask : l
+}
+
+test('a code we make says the same when it’s read', () => {
+  const full: Ask = {
+    ...{ to: a, coin: `USDC:${issuer}`, amount: '12.5', network: 'testnet', note: 'Rent & food, 50%' },
+    memo: { kind: 'text', value: 'Ada’s 42' },
+  }
+  assert.deepEqual(ask(toLink(full)), full)
+  assert.deepEqual(ask(toPage('https://example.com', full)), full)
+  const hash: Ask = {
+    to: a,
+    coin: 'native',
+    network: 'mainnet',
+    memo: { kind: 'hash', value: 'ab'.repeat(32) },
+  }
+  assert.deepEqual(ask(toLink(hash)), hash)
+  assert.deepEqual(ask(`  ${a} `), { to: a })
+})
+
+test('no network named means the real one', () => {
+  assert.equal((ask(`web+stellar:pay?destination=${a}`) as Ask).network, 'mainnet')
+})
+
+test('what a link may not do', () => {
+  const pay = `web+stellar:pay?destination=${a}`
+  const many = new MuxedAccount(new Account(a, '0'), '7').accountId()
+  const why = (t: string) => {
+    const l = readLink(t)
+    return l?.kind === 'no' ? l.why : l?.kind
+  }
+  assert.equal(why('web+stellar:tx?xdr=AAAA'), 'transaction')
+  assert.equal(why(`${pay}&callback=url%3Ahttps%3A%2F%2Fx.com`), 'sends-back')
+  assert.equal(why(`${pay}&network_passphrase=Other`), 'network')
+  assert.equal(why(`${pay}&destination=${issuer}`), 'broken')
+  assert.equal(why(`${pay}&amount=-5`), 'broken')
+  assert.equal(why(`${pay}&amount=0`), 'broken')
+  assert.equal(why(`${pay}&asset_code=USDC`), 'broken')
+  assert.equal(why(`${pay}&memo=x&memo_type=MEMO_RETURN`), 'broken')
+  assert.equal(why(`${pay}&memo=twelve&memo_type=MEMO_ID`), 'broken')
+  assert.equal(why(`web+stellar:pay?destination=${many}&memo=5&memo_type=MEMO_ID`), 'broken')
+  assert.equal(why(`${pay}&origin_domain=example.com`), 'broken')
+  assert.equal(why(`${pay}&msg=%E0%A4%A`), 'broken')
+  assert.equal(readLink('hello'), undefined)
+  assert.equal(readLink('https://example.com/#/pricing'), undefined)
+})
+
+test('a signed link is checked with the key on that site', async () => {
+  const key = Keypair.random()
+  const text = `web+stellar:pay?destination=${a}&origin_domain=shop.example.com`
+  const payload = Buffer.concat([
+    Buffer.alloc(35),
+    Buffer.from([4]),
+    Buffer.from(`stellar.sep.7 - URI Scheme${text}`),
+  ])
+  const whole = `${text}&signature=${encodeURIComponent(Buffer.from(key.sign(payload)).toString('base64'))}`
+  const l = readLink(whole)
+  assert.ok(l?.kind === 'ask' && l.signed)
+  const site = (k: string) => async (url: string) => {
+    assert.equal(url, 'https://shop.example.com/.well-known/stellar.toml')
+    return `URI_REQUEST_SIGNING_KEY="${k}"`
+  }
+  assert.equal(await reallyBy(l.signed, site(key.publicKey())), true)
+  assert.equal(await reallyBy(l.signed, site(issuer)), false)
+  const changed = readLink(whole.replace(a, issuer))
+  assert.ok(changed?.kind === 'ask' && changed.signed)
+  assert.equal(await reallyBy(changed.signed, site(key.publicKey())), false)
+  assert.equal(ask(`${whole}&amount=5`) && readLink(`${whole}&amount=5`)?.kind, 'no')
+})
+
+test('a name is looked up on its own site', async () => {
+  const pages: Record<string, string> = {
+    'https://example.com/.well-known/stellar.toml': `# hi\nFEDERATION_SERVER = "https://api.example.com/fed?x=1"\n[[CURRENCIES]]\nFEDERATION_SERVER="https://evil.com"`,
+    'https://api.example.com/fed?x=1&q=ada%2B1*Example.com&type=name': JSON.stringify({
+      ...{ account_id: a, memo_type: 'id', memo: 42 },
+    }),
+  }
+  const outside = async (u: string) => pages[u] ?? assert.fail(u)
+  assert.deepEqual(await lookUp('ada+1*Example.com', outside), {
+    address: a,
+    memo: { kind: 'id', value: '42' },
+  })
+  await assert.rejects(lookUp('ada*nowhere', outside))
+  assert.equal(tomlValue('[A]\nX="1"', 'X'), undefined)
+})
+
+test('an address made to look like one you know', () => {
+  const twin = `${a.slice(0, 5)}${'A'.repeat(46)}${a.slice(-5)}`
+  assert.equal(looksLike(twin, [issuer, a]), a)
+  assert.equal(looksLike(a, [twin, a]), undefined)
+  assert.equal(looksLike(issuer, [a]), undefined)
+  const c = compared(a, twin)
+  assert.deepEqual([c[0]?.same, c[5]?.same, c.at(-1)?.same], [true, false, true])
+})
+
+test('recent people are the ones paid, newest first, once each', () => {
+  const row = (kind: Row['kind'], who: string, at: number, more = {}): Row => ({
+    ...{ id: String(at), hash: String(at), kind, who, at },
+    ...more,
+  })
+  const rows = [
+    row('received', 'THIEF', 9),
+    row('sent', 'B', 8, { memo: '7' }),
+    row('sent', 'HELPER', 7, { halfway: { address: 'X', number: '1' } }),
+    row('sent', 'C', 6),
+    row('sent', 'B', 5),
+    row('sent', 'ME', 4),
+    // What a stranger's own collection says about them, and a payment of nothing.
+    row('sent', 'FAKE', 3, { item: { collection: 'C', id: '1', number: '1' } }),
+    row('sent', 'FAKE', 2, { amount: '0.0000000' }),
+  ]
+  assert.deepEqual(recentPeople(rows, 'ME'), [
+    { address: 'B', at: 8, memo: '7' },
+    { address: 'C', at: 6 },
+  ])
+  assert.ok(NETWORKS.testnet)
+})

@@ -1,22 +1,37 @@
 import { createHash } from 'node:crypto'
 import { upgradeWebSocket } from '@hono/node-server'
-import { isAddress } from '@stillmine/core/address'
+import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
-import type { Job } from '@stillmine/core/flow'
-import { type Home, readHistory, readHome } from '@stillmine/core/read/home'
+import type { Job, Onward, Way } from '@stillmine/core/flow'
+import { type History, type Home, readHistory, readHome } from '@stillmine/core/read/home'
+import { readChart, readWorth, realCoin, SPANS, type Span } from '@stillmine/core/read/price'
 import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
+import { routePath } from 'hono/route'
 import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
+import { leftovers } from './carry/leftover.ts'
+import { often, placesOf, shares } from './limits.ts'
 import { live } from './live.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
 import { recordPermissions } from './permissions.ts'
+import {
+  gather,
+  isListed,
+  knownAddress,
+  knownNear,
+  listedCoins,
+  logo,
+  rates,
+  trouble,
+  WARM,
+} from './public.ts'
 import { settings } from './settings.ts'
-import { jobs, papers, permissions } from './store.ts'
+import { jobs, papers, permissions, wallets } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
@@ -34,12 +49,17 @@ app.use(async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff')
 })
 app.onError((e, c) => {
-  console.error(JSON.stringify({ at: 'error', path: c.req.path, message: e.message }))
+  // Which question, never whose: a path holds somebody's address.
+  console.error(JSON.stringify({ at: 'error', path: routePath(c, -1), message: e.message }))
   return c.json({ error: 'server' }, 500)
 })
 
 // Both networks, open or not: a permission can live for half a year, so the sooner this starts the better.
 for (const network of Object.values(NETWORKS)) void recordPermissions(network)
+
+gather(() => {
+  for (const coin of WARM) void readChart(coin, '1Y').catch(() => undefined)
+})
 
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s)]))
 
@@ -60,12 +80,41 @@ const text = (v: unknown, max: number): v is string =>
 const texts = (v: unknown, count: number, max: number): v is string[] =>
   Array.isArray(v) && v.length <= count && v.every((x) => text(x, max))
 const on = (c: Context) => served.get(c.req.param('network') as NetworkId)
+/** Whatever stands in front of a live server says where someone is. If it doesn't, they all share one place. */
+const cameFrom = (c: Context): string[] => {
+  const ip = c.req.header('x-real-ip')
+  return ip ? placesOf(ip) : process.env.NODE_ENV === 'production' ? ['nowhere'] : []
+}
 /** Enough to count someone's new wallets, never enough to say who they are. */
-const visitor = (c: Context) =>
-  createHash('sha256')
-    .update(`${settings[0]?.secret} ${c.req.header('x-real-ip') ?? 'local'}`)
-    .digest('hex')
-    .slice(0, 16)
+const visitor = (c: Context) => {
+  const places = cameFrom(c)
+  return (places.length ? places : ['local']).map((place) =>
+    createHash('sha256').update(`${settings[0]?.secret} ${place}`).digest('hex').slice(0, 16),
+  )
+}
+/** What costs us a question to Stellar or to somebody else, for every one we're asked. */
+app.use('/:network/actions', often(120, cameFrom))
+app.use('/:network/actions/*', often(600, cameFrom))
+app.use('/:network/wallets', often(20, cameFrom))
+app.use('/:network/coins', often(30, cameFrom))
+app.use('/:network/permissions/*', often(60, cameFrom))
+app.use('/:network/pairs/*', often(300, cameFrom))
+app.use('/:network/safes/*', often(120, cameFrom))
+app.use('/:network/renewals/*', often(120, cameFrom))
+app.use('/proof', often(20, cameFrom))
+app.use('/:network/home/*', often(240, cameFrom))
+app.use('/:network/history/*', often(240, cameFrom))
+app.use('/:network/collectibles/*', often(300, cameFrom))
+app.use('/:network/picture/*', often(600, cameFrom))
+app.use('/:network/logo/*', often(600, cameFrom))
+app.use('/:network/chart', often(300, cameFrom))
+app.use('/:network/worth', often(300, cameFrom))
+app.use('/:network/changes', often(60, cameFrom))
+app.use('/:network/lock', often(60, cameFrom))
+app.use('/:network/test-money', often(60, cameFrom))
+app.use('/trip/*', often(60, cameFrom))
+/** Every one asks Stellar about up to fifty things. */
+const finds = often(20, cameFrom)
 const NOT_HERE = { type: 'refused', public: false, reason: { code: 'busy' } } as const
 
 app.post('/:network/actions', body, async (c) => {
@@ -74,7 +123,27 @@ app.post('/:network/actions', body, async (c) => {
   const j = await json<Job>(c)
   if (!text(j.id, 32) || !text(j.call, 100_000) || !texts(j.approvals, 2, 30_000) || !j.proof)
     return c.json({ error: 'shape' }, 400)
+  if (j.onward && !isOnward(j.onward)) return c.json({ error: 'shape' }, 400)
   return c.json(await s.jobs.take({ ...(j as Job), network: c.req.param('network') as NetworkId }))
+})
+const isOnward = (o: Partial<Onward>): o is Onward =>
+  text(o.helper, 56) &&
+  text(o.coin, 70) &&
+  text(o.amount, 20) &&
+  text(o.to, 69) &&
+  text(o.word, 32) &&
+  o.word.length === 32 &&
+  Number.isSafeInteger(o.from) &&
+  !!o.papers &&
+  Object.values(o.papers).length <= 4 &&
+  Object.values(o.papers).every((p) => texts(p, 60, 90)) &&
+  (o.memo === undefined || (['id', 'text', 'hash'].includes(o.memo.kind) && text(o.memo.value, 64)))
+/** For money an exchange wouldn't take: try once more, or give it back. */
+app.post('/:network/actions/:id/way', body, async (c) => {
+  const { way, word } = await json<{ way: Way; word: string }>(c)
+  if ((way !== 'finish' && way !== 'back') || !text(word, 32)) return c.json({ error: 'shape' }, 400)
+  const chosen = on(c)?.jobs.choose(c.req.param('id'), word, way)
+  return chosen ? c.json({ ok: true }) : c.json({ error: 'unknown' }, 404)
 })
 app.get('/:network/actions/:id', (c) => {
   const r = jobs.get(c.req.param('network') as NetworkId, c.req.param('id'))
@@ -176,19 +245,54 @@ app.post('/:network/test-money', body, async (c) => {
   return text(address, 56) ? c.json(await s.money.give(address)) : c.json({ error: 'shape' }, 400)
 })
 
+const asks = { mainnet: shares(600, 90, 60), testnet: shares(600, 300, 120) }
+const mayAsk = (network: NetworkId, address: string) =>
+  asks[network](
+    wallets.guardsOf(network, address).some((g) => wallets.isOurs(network, g)),
+    address,
+  )
+
 /** One answer per address at a time, shared by everyone who asks within a block. */
 const homes = new Map<string, { at: number; answer: Promise<Home> }>()
+/** Everyone in it that the public lists know. */
+const named = (h: History): History => {
+  const names = h.rows.flatMap(({ who }) => {
+    const known = who && knownAddress(accountOf(who))
+    return known ? [[who, known] as const] : []
+  })
+  return names.length ? { ...h, names: Object.fromEntries(names) } : h
+}
+const whole = (network: NetworkId, h: History, owner: string, before?: string) =>
+  named(served.get(network)?.collected.history(h, owner, before) ?? h)
 app.get('/:network/home/:address', async (c) => {
   const network = NETWORKS[c.req.param('network') as NetworkId]
   const address = c.req.param('address')
   if (!network || !isAddress(address)) return c.json({ error: 'address' }, 400)
   const name = `${network.id} ${address}`
-  const kept = homes.get(name)
-  // Someone whose own payment just landed asks for at least that block.
+  // Someone whose own payment just landed asks for at least that block. Anyone can say so, so it only gets them
+  // another look twice a second.
   const least = Number(c.req.query('from') ?? 0)
-  if (kept && Date.now() - kept.at < 1_500 && (await kept.answer.catch(() => undefined))?.block)
-    if (((await kept.answer).block ?? 0) >= least) return c.json(await kept.answer)
-  const answer = readHome(network, address)
+  for (let kept = homes.get(name); kept && Date.now() - kept.at < 1_500; kept = homes.get(name)) {
+    const h = await kept.answer.catch(() => undefined)
+    if (h && h.block >= least) return c.json(h)
+    if (homes.get(name) !== kept) continue
+    if (Date.now() - kept.at >= 500) break
+    await new Promise((done) => setTimeout(done, 500 - (Date.now() - kept.at)))
+  }
+  if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
+  const line = on(c)?.stellar
+  const answer = Promise.all([
+    readHome(network, address, undefined, (coin) => isListed(network.id, coin)),
+    line ? leftovers(line, network.id, address).catch(() => []) : [],
+  ]).then(([h, left]) => {
+    const says = trouble(network.id)
+    return {
+      ...h,
+      ...(h.history && { history: whole(network.id, h.history, address) }),
+      ...(says && { trouble: says }),
+      ...(left.length && { leftovers: left }),
+    }
+  })
   homes.set(name, { at: Date.now(), answer })
   if (homes.size > 2_000) homes.delete(homes.keys().next().value as string)
   answer.catch(() => homes.delete(name))
@@ -199,26 +303,140 @@ app.get('/:network/history/:address', async (c) => {
   const before = c.req.query('before')
   if (!network || !isAddress(c.req.param('address')) || (before && !/^\d{1,20}$/.test(before)))
     return c.json({ error: 'address' }, 400)
-  return c.json(await readHistory(network, c.req.param('address'), before))
+  const address = c.req.param('address')
+  if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
+  return c.json(whole(network.id, await readHistory(network, address, before), address, before))
 })
 
+/** A coin as Stellar writes it: "native", or "CODE:ISSUER". */
+const isCoin = (v: unknown): v is string =>
+  v === 'native' ||
+  (text(v, 70) && /^[a-zA-Z0-9]{1,12}$/.test(v.split(':')[0] ?? '') && isAddress(v.split(':')[1] ?? ''))
+const minutes = (n: number) => `public, max-age=${n * 60}`
+
+app.get('/:network/chart', async (c) => {
+  const [coin, span] = [c.req.query('coin'), c.req.query('span') as Span]
+  if (!isCoin(coin) || !SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
+  const network = c.req.param('network') as NetworkId
+  const real = realCoin(network, coin)
+  c.header('Cache-Control', minutes(span === '1D' ? 2 : 15))
+  return c.json(real && (real === 'native' || isListed(network, coin)) ? await readChart(real, span) : [])
+})
+app.get('/:network/worth', async (c) => {
+  const [coin, at] = [c.req.query('coin'), Number(c.req.query('at'))]
+  if (!isCoin(coin) || !(at > 0 && at <= Date.now())) return c.json({ error: 'shape' }, 400)
+  const network = c.req.param('network') as NetworkId
+  const real = realCoin(network, coin)
+  c.header('Cache-Control', minutes(60))
+  return c.json({
+    usd: real && (real === 'native' || isListed(network, coin)) && (await readWorth(real, at)),
+  })
+})
+/** Known addresses whose fingerprint starts with these two letters. The wallet finds the one it means by itself. */
+app.get('/known/:two', (c) => {
+  const two = c.req.param('two')
+  if (!/^[0-9a-f]{2}$/.test(two)) return c.json({ error: 'shape' }, 400)
+  const list = knownNear(two)
+  if (!list) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', minutes(360))
+  return c.json(list)
+})
+app.get('/coins', (c) => {
+  c.header('Cache-Control', minutes(60))
+  return c.json(listedCoins())
+})
+app.get('/rates', (c) => {
+  const r = rates()
+  if (!r) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', minutes(60))
+  return c.json(r)
+})
+/** Only for wallets we carry. Reading a week of Stellar's log and keeping it for just any address would never end. */
+app.get('/:network/collectibles/:address', async (c) => {
+  const address = c.req.param('address')
+  const guard = c.req.query('guard')
+  const s = served.get(c.req.param('network') as NetworkId)
+  if (!s || !isAddress(address) || (guard && !isContract(guard))) return c.json({ error: 'address' }, 400)
+  return c.json((await s.collected.meet(address, guard)) ? await s.collected.list(address) : { items: [] })
+})
+/** One that came before we were watching, or that they want to keep. */
+app.post('/:network/collectibles/:address', finds, body, async (c) => {
+  const address = c.req.param('address')
+  const s = served.get(c.req.param('network') as NetworkId)
+  const { collection, number, guard } = await json<{ collection: string; number?: string; guard: string }>(c)
+  if (!s || !isAddress(address) || !text(collection, 56) || !isContract(collection))
+    return c.json({ error: 'address' }, 400)
+  if (guard !== undefined && !(text(guard, 56) && isContract(guard))) return c.json({ error: 'address' }, 400)
+  if (number !== undefined && !/^\d{1,39}$/.test(number)) return c.json({ error: 'shape' }, 400)
+  if (!(await s.collected.meet(address, guard))) return c.json({ found: 0 })
+  return c.json({ found: await s.collected.find(address, collection, number) })
+})
+/** `id`: its number in Stellar's own bytes, in the letters a link can have. */
+app.get('/:network/picture/:collection/:id', async (c) => {
+  const s = served.get(c.req.param('network') as NetworkId)
+  const id = Buffer.from(c.req.param('id'), 'base64url').toString('base64')
+  const p = await s?.collected.picture(c.req.param('collection'), id).catch(() => undefined)
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+app.get('/:network/logo/:coin', async (c) => {
+  const coin = c.req.param('coin')
+  if (!isCoin(coin)) return c.json({ error: 'shape' }, 400)
+  const p = await logo(c.req.param('network') as NetworkId, coin).catch(() => undefined)
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+/** Drawn inside a page, never run: a drawing can hold a script. */
+const picture = (c: Context, p: { type: string; body: Buffer }) => {
+  c.header('Cache-Control', 'public, max-age=604800')
+  c.header('Cross-Origin-Resource-Policy', 'cross-origin')
+  return c.body(new Uint8Array(p.body), 200, { 'Content-Type': p.type })
+}
+
+/** Lines one place may hold open, and all of them together. */
+const LINES = { each: 60, all: 20_000 }
+const held = new Map<string, number>()
+let lines = 0
+/** What a wallet says when it opens, when it changes, and to keep the line awake, is a few a minute. */
+const SAYS = 60
 app.get(
   '/live',
-  upgradeWebSocket(() => ({
-    onMessage(e, ws) {
-      if (typeof e.data !== 'string') return
-      try {
-        const m = JSON.parse(e.data) as { watch?: unknown }
-        if (m.watch) for (const n of live.watch(ws, m.watch)) served.get(n)?.blocks.wake()
-        // Said back to anything, so a phone notices a dead line and a browser keeps its background awake.
-        ws.send('{"type":"here"}')
-      } catch {
-        ws.close(1003)
-      }
-    },
-    onClose: (_, ws) => live.leave(ws),
-    onError: (_, ws) => live.leave(ws),
-  })),
+  often(120, cameFrom),
+  upgradeWebSocket((c) => {
+    const [place = ''] = cameFrom(c)
+    let here = false
+    let said = 0
+    const since = Date.now()
+    const leave = () => {
+      if (!here) return
+      here = false
+      lines--
+      const left = (held.get(place) ?? 1) - 1
+      if (left) held.set(place, left)
+      else held.delete(place)
+    }
+    return {
+      onOpen(_, ws) {
+        const mine = held.get(place) ?? 0
+        if (lines >= LINES.all || (place && mine >= LINES.each)) return ws.close(1013)
+        here = true
+        lines++
+        held.set(place, mine + 1)
+      },
+      onMessage(e, ws) {
+        if (typeof e.data !== 'string' || !here) return
+        if (++said > SAYS * (1 + (Date.now() - since) / 60_000)) return ws.close(1008)
+        try {
+          const m = JSON.parse(e.data) as { watch?: unknown }
+          if (m.watch) for (const n of live.watch(ws, m.watch)) served.get(n)?.blocks.wake()
+          // Said back to anything, so a phone notices a dead line and a browser keeps its background awake.
+          ws.send('{"type":"here"}')
+        } catch {
+          ws.close(1003)
+        }
+      },
+      onClose: (_, ws) => [leave(), live.leave(ws)],
+      onError: (_, ws) => [leave(), live.leave(ws)],
+    }
+  }),
 )
 
 /** How long our server waits for Stellar. The app times the whole trip and compares. */
@@ -256,14 +474,16 @@ const isProof = (v: Partial<Proof> | null): v is Proof =>
 /** The last results of the passkey check from every device. Public letters only, kept until the next restart. */
 const proofs: (Proof & { at: string })[] = []
 
-app.get('/proof', (c) => c.json(proofs))
-app.post('/proof', bodyLimit({ maxSize: 1_024 }), async (c) => {
-  const v = (await c.req.json().catch(() => null)) as Partial<Proof> | null
-  if (!isProof(v)) return c.json({ error: 'shape' }, 400)
-  const { surface, did, passkey, signing, sealing, ms } = v
-  const row = { at: new Date().toISOString(), surface, did, passkey, signing, sealing, ms }
-  proofs.unshift(row)
-  proofs.length = Math.min(proofs.length, 100)
-  console.log(JSON.stringify({ ...row, at: 'proof', time: row.at }))
-  return c.json({ ok: true })
-})
+// Only while there's no real money here.
+if (!served.has('mainnet')) app.get('/proof', (c) => c.json(proofs))
+if (!served.has('mainnet'))
+  app.post('/proof', bodyLimit({ maxSize: 1_024 }), async (c) => {
+    const v = (await c.req.json().catch(() => null)) as Partial<Proof> | null
+    if (!isProof(v)) return c.json({ error: 'shape' }, 400)
+    const { surface, did, passkey, signing, sealing, ms } = v
+    const row = { at: new Date().toISOString(), surface, did, passkey, signing, sealing, ms }
+    proofs.unshift(row)
+    proofs.length = Math.min(proofs.length, 100)
+    console.log(JSON.stringify({ ...row, at: 'proof', time: row.at }))
+    return c.json({ ok: true })
+  })

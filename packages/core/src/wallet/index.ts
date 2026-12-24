@@ -3,14 +3,27 @@
  * this says. It holds no secret: every payment asks the passkey again, and the bytes are wiped right after.
  */
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
-import { NETWORKS, type NetworkId, TIME, USDC } from '../config/index.ts'
-import { type Action, again, begin, isRunning, type Reason, type Send } from '../flow/action.ts'
-import { type Engine, engine, type Judge, type Store } from '../flow/engine.ts'
+import { FIRST_NETWORK, NETWORKS, type NetworkId, TIME, USDC } from '../config/index.ts'
+import {
+  type Action,
+  again,
+  begin,
+  isRunning,
+  needsHelper,
+  type Reason,
+  type Way,
+  type What,
+} from '../flow/action.ts'
+import { type Engine, engine, type GoOn, type Judge, type Store } from '../flow/engine.ts'
 import { type Keys, nameOf as keyName, sealingKey, signingKey, wipe } from '../keys/derive.ts'
 import { PasskeyError, type Passkeys } from '../keys/passkey.ts'
-import type { Agreed, Making, Step } from '../make/index.ts'
+import type { Agreed, Deposit, Making, Step } from '../make/index.ts'
+import type { Person } from '../people/index.ts'
+import { type Prefs, withDefaults } from '../prefs/index.ts'
+import { hasOwnServers, placeOf, setServers } from '../reach.ts'
 import type { Account } from '../read/index.ts'
 import type { Prepared } from '../send/index.ts'
+import type { Stranded } from '../send/onward.ts'
 import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
@@ -53,15 +66,20 @@ export interface KeyNote {
 /** What this device remembers between visits. */
 export interface Kept {
   wallets: Saved[]
-  /** The owner's address of the one on screen. */
+  /** The one on screen, by `walletId`. */
   current?: string
+  prefs?: Partial<Prefs>
+  people?: Person[]
   /** One that isn't finished. Its old key inside is sealed to the passkey. */
-  making?: Making & { passkey: string; key: string; step?: Step }
-  /** A change that's running, or one whose end nobody has seen. */
-  changing?: Changing
+  making?: Making & { passkey: string; key: string; step?: Step; waits?: Reason }
+  /** Changes that are running, or whose end nobody has seen. One for each wallet, by `walletId`. */
+  changes?: Record<string, Changing>
   /** When someone last used it. */
   used: number
 }
+
+/** One address can have a wallet on both networks, so it takes both to name one. */
+export const walletId = (w: Pick<Saved, 'network' | 'owner'>) => `${w.network} ${w.owner}`
 
 export interface Keep {
   read(): Promise<Kept | undefined>
@@ -73,6 +91,15 @@ export type Phase = 'starting' | 'none' | 'checking-key' | 'making' | 'stopped' 
 export interface State {
   phase: Phase
   wallet?: Saved
+  /** Every wallet on this device. */
+  wallets: readonly Saved[]
+  prefs: Prefs
+  /** People they saved, on every network. */
+  people: readonly Person[]
+  /** Where a new wallet goes, and what the first page is about. */
+  network: NetworkId
+  /** Making or opening another one, with wallets to go back to. */
+  adding?: boolean
   /** While it's being made: where it is, and since when. */
   step?: Step
   since?: number
@@ -80,6 +107,8 @@ export interface State {
   stopped?: Reason
   /** An address they already had, from the moment they agreed until it's finished. */
   brings?: string
+  /** The address of a new wallet that waits for XLM of its owner's own. */
+  waits?: string
   /** Something that was handed over can still land until then, so it can't be undone before. */
   ends?: number
   /** Just finished. `still`: old permissions that appeared in the last moment. Missing if that couldn't be read. */
@@ -106,13 +135,16 @@ export class WouldFail extends Error {
 export interface Wallet extends Devices {
   get(): State
   watch(changed: () => void): () => void
-  onReceived(f: (m: Received) => void): () => void
+  /** `sure`: Stellar says so too. If not, it's only a reason to look again. */
+  onReceived(f: (m: Received, landed?: number) => void): () => void
   start(): Promise<void>
   /** Makes a new passkey. Then `confirmKey` must read it a second, separate time. */
   create(network: NetworkId): Promise<void>
   confirmKey(): Promise<void>
   /** Picks up a wallet that wasn't finished. */
   carryOn(): Promise<void>
+  /** What's on the address that `waits`. Nothing until the first payment is there. */
+  deposit(): Promise<Deposit | undefined>
   /** Every address behind their old words or key. The secrets stay here, in memory, until `forget` or the end. */
   bring(network: NetworkId, typed: Secret): Promise<Account[]>
   /** Everything on one of those addresses. */
@@ -131,30 +163,54 @@ export interface Wallet extends Devices {
    * "too-early": something can still land.
    */
   undo(): Promise<'undone' | 'off' | 'too-early' | 'elsewhere'>
-  /** Opens the wallet a passkey already has, on this network. "unfinished": its old key still works. */
+  /**
+   * Opens the wallet a passkey already has, on this network, or carries on with a new one it never finished.
+   * "unfinished": an address they brought, whose own words are still its key.
+   */
   open(network: NetworkId): Promise<'open' | 'unfinished' | 'none'>
   unlock(): Promise<void>
   lock(): Promise<void>
   /** Someone is using it, so it stays open. */
   used(): void
+  /** Shows another wallet of this device. What the last one was doing carries on. */
+  pick(w: Pick<Saved, 'network' | 'owner'>): Promise<void>
+  /** The first page again, for one more wallet. */
+  add(network?: NetworkId): void
+  /** Back to the wallet they came from. */
+  back(): Promise<void>
+  rename(name: string): Promise<void>
+  /** Changes what they chose. A function gets what's there now, which another window may have changed. */
+  prefer(change: Partial<Prefs> | ((p: Prefs) => Partial<Prefs>)): Promise<void>
+  /** Saves someone, or changes them: one address has one name on each network. */
+  savePerson(p: Person): Promise<void>
+  forgetPerson(p: Pick<Person, 'network' | 'address'>): Promise<void>
   /**
    * The dry run. Asking again for the same payment gives the same answer for a while, so a screen can ask while
    * someone is still typing. Fails with `WouldFail` if Stellar would refuse it.
    */
-  prepare(what: Send): Promise<Prepared>
+  prepare(what: What): Promise<Prepared>
   /** Asks for the passkey, then hands it over. Comes back with the action's number. */
   pay(p: Prepared): Promise<string>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
   retry(a: Action): Promise<void>
+  /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
+  choose(a: Action, way: Way): Promise<void>
+  /** Fetches back a payment only the public record still knows about. `false`: another device sent it. */
+  fetchBack(s: Stranded): Promise<boolean>
 }
 
 /** Held by the one window that's making or undoing a wallet. */
 const MAKING = 'stillmine-making'
+/** Reasons a new wallet waits for its owner's own XLM: nobody gives it any, or it has too little. */
+const wantsMoney = ({ code, detail }: Reason) =>
+  code === 'too-little' || detail === 'none-left' || detail === 'none-today'
+
 const NOT_MAKING = {
   step: undefined,
   since: undefined,
   stopped: undefined,
   brings: undefined,
+  waits: undefined,
   ends: undefined,
   made: undefined,
 } satisfies Partial<State>
@@ -168,7 +224,10 @@ export function createWallet(p: {
 }): Wallet {
   const { passkeys, server } = p
   const stored = shared(p.keep)
-  let state: State = { phase: 'starting', actions: [], live: false }
+  let state: State = {
+    ...{ phase: 'starting', actions: [], live: false },
+    ...{ wallets: [], people: [], prefs: withDefaults(), network: FIRST_NETWORK },
+  }
   let line: LiveLine | undefined
   /** The new passkey, until it has been read twice. */
   let fresh: { network: NetworkId; passkey: string; key: string } | undefined
@@ -185,34 +244,53 @@ export function createWallet(p: {
   /** The last dry run. Its number is good for one payment, so approving it empties this. */
   let ready: { key: string; at: number; answer: Promise<Prepared> } | undefined
   const watchers = new Set<() => void>()
-  const receivers = new Set<(m: Received) => void>()
+  const receivers = new Set<(m: Received, landed?: number) => void>()
 
   const set = (next: Partial<State>) => {
-    state = { ...state, ...next }
+    const { wallets, people = [], prefs } = stored.get()
+    const wallet = 'wallet' in next ? next.wallet : state.wallet
+    const network = wallet?.network ?? state.network
+    state = { ...state, wallets, people, prefs: prefsOf(prefs), network, ...next }
     for (const w of watchers) w()
   }
   const write = (next: Partial<Kept>) => stored.change((k) => ({ ...k, ...next }))
   /** Adds to what's known about the wallet being made. */
   const note = (more: Partial<NonNullable<Kept['making']>>) =>
     stored.change((k) => (k.making ? { ...k, making: { ...k.making, ...more } } : k))
-  /** Stellar's library is large, so it only loads when something needs it. */
-  const chain = async (network: NetworkId) => {
+  /**
+   * Stellar's library is large, so it only loads when something needs it. `mine`: through the person's own server, if
+   * they have one. Anything that decides how a payment ended, or changes the wallet, asks the public ones.
+   */
+  const chain = async (network: NetworkId, mine = false) => {
     const c = await import('../chain/index.ts')
-    return { ...c, stellar: connected(network, c.connect) }
+    const own = mine && hasOwnServers(network)
+    const place = own ? placeOf(network) : NETWORKS[network]
+    const name = `${network} ${own ? place.rpc[0] : ''}`
+    const stellar = lines.get(name) ?? c.connect(place)
+    lines.set(name, stellar)
+    return { ...c, stellar }
   }
-  const lines = new Map<NetworkId, ReturnType<typeof import('../chain/index.ts').connect>>()
-  const connected = (network: NetworkId, connect: typeof import('../chain/index.ts').connect) => {
-    const s = lines.get(network) ?? connect(NETWORKS[network])
-    lines.set(network, s)
-    return s
+  const lines = new Map<string, ReturnType<typeof import('../chain/index.ts').connect>>()
+  /** The last answer, with the person's servers put to use. The same object while nothing changed. */
+  let read: { from?: Partial<Prefs>; prefs: Prefs } = { prefs: withDefaults() }
+  function prefsOf(from?: Partial<Prefs>): Prefs {
+    if (read.from === from) return read.prefs
+    read = { from, prefs: withDefaults(from) }
+    for (const n of Object.keys(NETWORKS) as NetworkId[]) setServers(n, read.prefs.servers?.[n])
+    return read.prefs
   }
-  const judge: Judge = async (network, proof, until) => {
+  const judge: Judge = async (network, proof, until, quick) => {
     const c = await chain(network)
-    return c.judge(c.stellar, proof, until)
+    return c.judge(c.stellar, proof, until, quick)
   }
-  const actions: Engine = engine({ server, judge, store: p.store })
+  const goOn: GoOn = async (a) => {
+    const [o, { stellar }] = await Promise.all([import('../send/onward.ts'), chain(a.network)])
+    return o.goOn(stellar, a)
+  }
+  const actions: Engine = engine({ server, judge, goOn, store: p.store })
   actions.watch(() => set({ actions: mine() }))
-  const mine = () => actions.list().filter((a) => a.owner === state.wallet?.owner)
+  const mine = () =>
+    actions.list().filter((a) => a.owner === state.wallet?.owner && a.network === state.wallet.network)
 
   /** Reads the passkey, and hands its keys to `use`. They're wiped whatever happens. */
   async function withKeys<T>(
@@ -243,25 +321,43 @@ export function createWallet(p: {
     await stored.change(({ making, ...k }) => ({
       ...k,
       // Another window may be halfway with another address.
-      ...(making && making.owner !== w.owner && { making }),
-      wallets: [w, ...k.wallets.filter((x) => x.owner !== w.owner)],
-      current: w.owner,
+      ...(making && walletId(making) !== walletId(w) && { making }),
+      // It keeps its place in the list. A new one goes last.
+      wallets: k.wallets.some((x) => walletId(x) === walletId(w))
+        ? k.wallets.map((x) => (walletId(x) === walletId(w) ? w : x))
+        : [...k.wallets, w],
+      current: walletId(w),
       used: Date.now(),
     }))
-    set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, made, actions: [] })
+    set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, made, actions: [], adding: false })
     listen()
   }
+  /** Our server hears it first, but someone may hand over goods for it. */
+  const reallyCame = async (m: Received): Promise<{ m: Received; landed?: number }> => {
+    const [{ cameAt }, { stellar }] = await Promise.all([import('../read/came.ts'), chain(m.network, true)])
+    for (let i = 0; i < 4; i++) {
+      if (i) await new Promise((next) => setTimeout(next, TIME.seen))
+      const c = await cameAt(stellar, { ...m, to: m.owner }).catch(() => undefined)
+      if (c) return { m: { ...m, units: String(c.units), from: c.from }, landed: c.landed }
+    }
+    return { m }
+  }
   const listen = () => {
-    const w = state.wallet
+    const { wallet: w, wallets } = state
     if (!w) return
     line ??= liveLine(p.base, {
       message: (m) => {
         if (m.type === 'action') actions.heard(m.id, m.report)
-        else for (const f of receivers) f(m)
+        else
+          void reallyCame(m).then((r) => {
+            for (const f of receivers) f(r.m, r.landed)
+          })
       },
       open: (live) => set({ live }),
     })
-    line.watch([{ network: w.network, address: w.owner }])
+    // The others too: what they were doing carries on, and money may come. The one on screen first, as there's a limit.
+    const others = wallets.filter((x) => walletId(x) !== walletId(w))
+    line.watch([w, ...others].map((x) => ({ network: x.network, address: x.owner })))
     void actions.resume().then(() => set({ actions: mine() }))
     more.load()
   }
@@ -270,17 +366,19 @@ export function createWallet(p: {
     ...{ passkeys, server, set, stored, chain, withKeys, show },
     get: () => state,
     nameOf: (owner) => nameOf(owner),
+    again: () => load(),
   })
 
   /** `number`: another try of a payment that already has one. "already" means that one has paid. */
-  async function dryRun(w: Saved, what: Send, number?: Prepared['number']): Promise<Prepared | 'already'> {
-    const [{ prepareSend }, c] = await Promise.all([import('../send/index.ts'), chain(w.network)])
+  async function dryRun(w: Saved, what: What, number?: Prepared['number']): Promise<Prepared | 'already'> {
+    const [{ prepareSend }, c] = await Promise.all([import('../send/index.ts'), chain(w.network, true)])
     try {
       return await prepareSend(c.stellar, { guard: w.guard, owner: w.owner, what, ...(number && { number }) })
     } catch (e) {
       if (e instanceof c.Unexpected) throw new WouldFail({ code: 'unexpected', detail: e.message })
       if (!(e instanceof c.Refused)) throw e
-      const why = c.whyRefused(e, w.guard, [c.coinContract(what.coin.id, c.stellar.network.passphrase)])
+      const coins = what.kind === 'send' ? [c.coinContract(what.coin.id, c.stellar.network.passphrase)] : []
+      const why = c.whyRefused(e, w.guard, coins, needsHelper(what))
       if (why === 'already') return why
       throw new WouldFail(why)
     }
@@ -289,7 +387,10 @@ export function createWallet(p: {
   /** The name it has, or the next one. */
   const nameOf = (owner: string) => {
     const { wallets } = stored.get()
-    return wallets.find((w) => w.owner === owner)?.name ?? `Account ${wallets.length + 1}`
+    const had = wallets.find((w) => w.owner === owner)?.name
+    if (had) return had
+    for (let n = wallets.length + 1; ; n++)
+      if (!wallets.some((w) => w.name === `Account ${n}`)) return `Account ${n}`
   }
 
   /** Two windows making or undoing the same wallet would work against each other, so only one may. */
@@ -331,7 +432,11 @@ export function createWallet(p: {
     if (!m) return
     const brings = m.brought && m.owner
     const first = brings ? 'cleaning' : 'opening'
-    set({ phase: 'making', step: m.step ?? first, since: Date.now(), stopped: undefined, brings })
+    set({
+      ...{ phase: 'making', step: m.step ?? first, since: Date.now(), brings },
+      ...{ stopped: undefined, waits: undefined },
+    })
+    await note({ waits: undefined })
     const reach = (step: Step) => {
       if (state.step === step) return
       set({ step })
@@ -361,15 +466,24 @@ export function createWallet(p: {
       )
     } catch (e) {
       const { Unfinished } = await import('../make/index.ts')
-      set({ phase: 'stopped', stopped: e instanceof Unfinished ? e.reason : undefined })
+      const why = e instanceof Unfinished ? e.reason : undefined
+      // Remembered, so the address is there again next time without asking for the passkey first.
+      const waits = !brings && !!why && wantsMoney(why)
+      if (waits) await note({ waits: why })
+      set({ phase: 'stopped', stopped: why, waits: waits ? m.owner : undefined })
     }
   }
 
   /** What this device kept, and where that leaves us. */
   async function load() {
     const kept = await stored.read()
-    const wallet = kept.wallets.find((w) => w.owner === kept.current)
-    const idle = Date.now() - kept.used > TIME.lock
+    const { current = '' } = kept
+    const wallet =
+      kept.wallets.find((w) => walletId(w) === current) ??
+      // As it was written before there could be several.
+      kept.wallets.find((w) => w.owner === current) ??
+      kept.wallets[0]
+    const idle = Date.now() - kept.used > withDefaults(kept.prefs).lock
     const { making } = kept
     set({
       ...NOT_MAKING,
@@ -378,11 +492,30 @@ export function createWallet(p: {
       step: making?.step,
       ends: making?.ends,
       brings: making?.brought && making.owner,
+      stopped: making?.waits,
+      waits: making?.waits && making.owner,
+      change: undefined,
+      adding: false,
+      network: wallet?.network ?? withDefaults(kept.prefs).network ?? FIRST_NETWORK,
     })
     listen()
   }
+  /** Back in front of them. Another window may have changed a setting, locked it or removed this wallet. */
+  async function comeBack() {
+    if (state.phase !== 'open') return
+    const { wallets, used } = await stored.read()
+    const w = state.wallet
+    if (used === 0 || !w || !wallets.some((x) => walletId(x) === walletId(w))) await load()
+    else set({})
+  }
 
   const dropMaking = () => stored.change(({ making: _, ...rest }) => rest)
+  /** The first page, for another passkey. With a way back if there's a wallet. */
+  const first = (network = state.network) =>
+    set({
+      ...{ ...NOT_MAKING, change: undefined, phase: 'none', wallet: undefined, actions: [], network },
+      adding: stored.get().wallets.length > 0,
+    })
 
   return {
     ...more,
@@ -401,8 +534,10 @@ export function createWallet(p: {
       await load()
       const held = await globalThis.navigator?.locks?.query()
       if (stored.get().making && held?.held?.some((l) => l.name === MAKING)) void elsewhere()
+      const page = globalThis.document
+      page?.addEventListener('visibilitychange', () => !page.hidden && void comeBack().catch(() => undefined))
       setInterval(() => {
-        const unused = Date.now() - stored.get().used > TIME.lock
+        const unused = Date.now() - stored.get().used > state.prefs.lock
         if (state.phase === 'open' && unused && !state.actions.some(isRunning)) set({ phase: 'locked' })
       }, 15_000)
     },
@@ -474,11 +609,18 @@ export function createWallet(p: {
       if (m) await withKeys(m.passkey, m.key, (keys) => alone(() => make(keys)))
     },
 
+    async deposit() {
+      const m = stored.get().making
+      if (!m) return undefined
+      const [{ deposited }, { stellar }] = await Promise.all([import('../make/index.ts'), chain(m.network)])
+      return deposited(stellar, m.owner)
+    },
+
     async startOver() {
       drop()
       await alone(async () => {
         await dropMaking()
-        set({ ...NOT_MAKING, phase: 'none' })
+        first()
       })
     },
 
@@ -491,7 +633,7 @@ export function createWallet(p: {
           const how = await undo({ stellar, keys, making: stored.get().making ?? m })
           if (how !== 'undone') return how
           await dropMaking()
-          set({ ...NOT_MAKING, phase: 'none' })
+          first(m.network)
           return how
         }),
       )
@@ -499,15 +641,25 @@ export function createWallet(p: {
 
     async open(network) {
       return withKeys(undefined, undefined, async (keys, passkey) => {
-        const [{ find }, { stellar }] = await Promise.all([import('../make/index.ts'), chain(network)])
+        const [{ find, halfMade }, { stellar }] = await Promise.all([
+          import('../make/index.ts'),
+          chain(network),
+        ])
         const found = await find(stellar, keys)
-        if (!found) return 'none'
-        const { owner, guard, done, alone } = found
-        if (!done) return 'unfinished'
         const key = keyName(keys)
-        const before = stored.get().wallets.find((w) => w.owner === owner)
+        if (!found?.done) {
+          const making = await halfMade(stellar, keys)
+          if (!making) return found ? 'unfinished' : 'none'
+          await alone(async () => {
+            await write({ making: { ...making, passkey, key } })
+            await make(keys)
+          })
+          return 'open'
+        }
+        const { owner, guard, alone: single } = found
+        const before = stored.get().wallets.find((w) => w.owner === owner && w.network === network)
         await show({
-          ...(before ?? (!alone && { words: 'unknown' as const })),
+          ...(before ?? (!single && { words: 'unknown' as const })),
           ...{ network, owner, guard, name: nameOf(owner), passkey, key },
         })
         return 'open'
@@ -531,9 +683,56 @@ export function createWallet(p: {
       if (state.phase === 'open' && Date.now() - stored.get().used > 30_000) void write({ used: Date.now() })
     },
 
+    async pick(which) {
+      const w = stored.get().wallets.find((x) => walletId(x) === walletId(which))
+      if (!w || state.phase === 'locked') return
+      ready = undefined
+      drop()
+      await write({ current: walletId(w), used: Date.now() })
+      set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, actions: [], adding: false })
+      listen()
+    },
+    add: (network) => first(network),
+    async back() {
+      drop()
+      await load()
+    },
+    async rename(name) {
+      const w = state.wallet as Saved
+      const said = name.trim().slice(0, 40)
+      if (!said) return
+      await stored.change((k) => ({
+        ...k,
+        wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, name: said } : x)),
+      }))
+      set({ wallet: { ...w, name: said } })
+    },
+    async prefer(change) {
+      await stored.change((k) => {
+        const now = withDefaults(k.prefs)
+        return { ...k, prefs: { ...now, ...(typeof change === 'function' ? change(now) : change) } }
+      })
+      set({})
+    },
+    async savePerson(p) {
+      const other = (x: Person) => x.network !== p.network || x.address !== p.address
+      await stored.change((k) => ({
+        ...k,
+        people: [...(k.people ?? []).filter(other), p].sort((a, b) => a.name.localeCompare(b.name)),
+      }))
+      set({})
+    },
+    async forgetPerson(p) {
+      await stored.change((k) => ({
+        ...k,
+        people: (k.people ?? []).filter((x) => x.network !== p.network || x.address !== p.address),
+      }))
+      set({})
+    },
+
     prepare(what) {
       const w = state.wallet as Saved
-      const key = [w.network, w.owner, what.coin.id, what.amount, what.to].join()
+      const key = JSON.stringify([w.network, w.owner, what])
       if (ready?.key === key && Date.now() - ready.at < TIME.prepared) return ready.answer
       const answer = dryRun(w, what).then((p) => {
         // A new number can't have been used. If the guard ever says so, nothing is signed.
@@ -550,15 +749,18 @@ export function createWallet(p: {
 
     async pay(prepared) {
       const w = state.wallet as Saved
-      const [{ approve }, { stellar, block }] = await Promise.all([
+      const [{ approve, approveHelped }, { stellar, block }] = await Promise.all([
         import('../send/index.ts'),
-        chain(w.network),
+        chain(w.network, true),
       ])
       // Asked for while the person looks at the prompt, so it costs no time.
       const newest = block(stellar).catch(() => prepared.block)
-      const job = await withKeys(w.passkey, w.key, async (k) =>
-        approve(stellar, prepared, w.guard, k, Math.max(prepared.block, await newest)),
-      )
+      const job = await withKeys(w.passkey, w.key, async (k) => {
+        const now = Math.max(prepared.block, await newest)
+        return needsHelper(prepared.what)
+          ? approveHelped(stellar, prepared, w, k, now)
+          : approve(stellar, prepared, w.guard, k, now)
+      })
       ready = undefined
       await actions.start(begin({ network: w.network, owner: w.owner, what: prepared.what, job }, Date.now()))
       return job.id
@@ -566,14 +768,43 @@ export function createWallet(p: {
 
     async retry(a) {
       const w = state.wallet as Saved
-      const [{ approve, numberIn }, { stellar }] = await Promise.all([
+      const [{ approve, approveHelped, numberIn }, { stellar }] = await Promise.all([
         import('../send/index.ts'),
         chain(w.network),
       ])
       const ready = await dryRun(w, a.what, numberIn(a.job.proof))
-      if (ready === 'already') return actions.heard(a.id, { type: 'already' })
-      const job = await withKeys(w.passkey, w.key, (k) => approve(stellar, ready, w.guard, k, ready.block))
+      if (ready === 'already') return actions.saw(a.id, { type: 'already' })
+      const job = await withKeys(w.passkey, w.key, (k) =>
+        needsHelper(a.what)
+          ? approveHelped(stellar, ready, w, k, ready.block)
+          : approve(stellar, ready, w.guard, k, ready.block),
+      )
       await actions.start(again(a, job, Date.now()))
+    },
+
+    async choose(a, way) {
+      const o = a.job.onward
+      if (!a.byHand || !o) return actions.choose(a.id, way)
+      const w = state.wallet as Saved
+      const [{ byHand }, { stellar }] = await Promise.all([import('../send/onward.ts'), chain(w.network)])
+      const end = await withKeys(w.passkey, w.key, (k) =>
+        byHand(stellar, a.owner, { ...o, number: a.id }, k, way),
+      )
+      if (end) actions.saw(a.id, end)
+    },
+
+    async fetchBack(s) {
+      const w = state.wallet as Saved
+      const [{ byHand }, { helperKey }, { stellar }] = await Promise.all([
+        import('../send/onward.ts'),
+        import('../send/index.ts'),
+        chain(w.network),
+      ])
+      return withKeys(w.passkey, w.key, async (k) => {
+        if (helperKey(k, s.number).publicKey() !== s.helper) return false
+        await byHand(stellar, w.owner, s, k, 'back')
+        return true
+      })
     },
   }
 }

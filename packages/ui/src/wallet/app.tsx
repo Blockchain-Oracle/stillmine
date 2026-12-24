@@ -1,10 +1,12 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
 import { type Action, isRunning } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
+import { walletId } from '@stillmine/core/wallet'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { ActivityPage, NotYet } from './activity.tsx'
+import { ArrivedPage, AskPage } from './ask.tsx'
 import {
   type Around,
   useAroundWallet,
@@ -12,14 +14,18 @@ import {
   useKeepFresh,
   useWallet,
   WalletProvider,
+  WithPictures,
 } from './bindings.tsx'
+import { CoinPage } from './coin.tsx'
 import { Frame, Sheet, Tabs, Toast } from './frame.tsx'
 import { HomePage } from './home.tsx'
+import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
-import { useLink } from './link.ts'
-import { exact } from './pieces.tsx'
+import { useAsked, useLink } from './link.ts'
+import { PeoplePage, PersonPage } from './people.tsx'
+import { sum } from './pieces.tsx'
 import { ReceivePage } from './receive.tsx'
-import { AmountPage, WhoPage } from './send.tsx'
+import { AmountPage, MemoPage, WhoPage } from './send.tsx'
 import { SheetFor, type Showing } from './sheets.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
@@ -28,6 +34,7 @@ export { browserWallet } from './bindings.tsx'
 const Bring = lazy(() => import('./bring.tsx'))
 const Join = lazy(() => import('./join.tsx'))
 const Protection = lazy(() => import('./protection/index.tsx'))
+const Settings = lazy(() => import('./settings.tsx'))
 const MustSave = lazy(() => import('./protection/words.tsx').then((m) => ({ default: m.WordsPage })))
 
 /** `sheet`: open with this already showing. Only the page of states uses it. */
@@ -84,10 +91,22 @@ function Now({ sheet }: { sheet?: Showing }) {
         <MustSave must />
       </Suspense>
     )
-  return <Open key={saved.owner} isNew={made === 'entered' && !how?.brought} first={sheet} />
+  return (
+    <WithPictures key={walletId(saved)}>
+      <Open isNew={made === 'entered' && !how?.brought} first={sheet} />
+    </WithPictures>
+  )
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
+/** A collectible's number may have anything in it. The router may have read it already. */
+const plain = (t: string) => {
+  try {
+    return decodeURIComponent(t)
+  } catch {
+    return t
+  }
+}
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
 
@@ -102,6 +121,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   )
   const [held, setHeld] = useState(false)
   const [ended, setEnded] = useState<Action>()
+  const asked = useAsked()
   const seen = useRef<Home>(undefined)
   if (isNew && data && !seen.current) seen.current = beforeFirst(data)
 
@@ -126,17 +146,38 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
     return () => clearTimeout(id)
   }, [ended])
 
+  // Never over something they're about to approve: it waits until that's closed.
+  if (asked && !sheet) return <ArrivedPage link={asked} />
   return (
     <>
       <Switch>
         <Route path="/">
           <HomePage seen={seen} show={show} />
         </Route>
-        <Route path="/send" component={WhoPage} />
+        <Route path="/send">
+          <WhoPage show={show} />
+        </Route>
+        <Route path="/send/memo" component={MemoPage} />
         <Route path="/send/amount">
           <AmountPage show={show} />
         </Route>
         <Route path="/receive" component={ReceivePage} />
+        <Route path="/receive/ask" component={AskPage} />
+        <Route path="/coin/:id">{(p) => <CoinPage id={p.id} show={show} />}</Route>
+        <Route path="/items/find" component={FindItemPage} />
+        <Route path="/item/:collection/:number">
+          {(p) => <ItemPage collection={p.collection} number={plain(p.number)} />}
+        </Route>
+        <Route path="/item/:collection/:number/allow">
+          {(p) => <AllowPage collection={p.collection} number={plain(p.number)} />}
+        </Route>
+        <Route path="/people" component={PeoplePage} />
+        <Route path="/people/:address">{(p) => <PersonPage key={p.address} address={p.address} />}</Route>
+        <Route path="/settings/:page?">
+          <Suspense>
+            <Settings />
+          </Suspense>
+        </Route>
         <Route path="/activity">
           <ActivityPage show={show} />
         </Route>
@@ -165,8 +206,10 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Toast onOpen={() => show({ kind: 'action', id: ended.id })} onClose={() => setEnded(undefined)}>
           {ended.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
           {ended.state === 'done'
-            ? `Sent ${exact(ended.what.amount)} ${ended.what.coin.code}`
-            : `${exact(ended.what.amount)} ${ended.what.coin.code} didn’t go through`}
+            ? ended.back
+              ? `${sum(ended.what)} came back. They didn’t take it.`
+              : `Sent ${sum(ended.what)}`
+            : `${sum(ended.what)} didn’t go through`}
         </Toast>
       )}
       <Sheet open={!!sheet?.open} held={held} onClose={close} onClosed={() => setSheet(undefined)}>

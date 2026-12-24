@@ -15,6 +15,10 @@ import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 const SALT = 'stillmine.xyz'
 const SIGN = 'stillmine/sign/ml-dsa-65/v1'
 const SEAL = 'stillmine/seal/ml-kem-768/v1'
+/** For the one-time address that pays an exchange. Money rests there for seconds, and only this can fetch it back. */
+const HELPER = 'stillmine/helper/ed25519/v1'
+/** For the first key of a new address. It works until the wallet is locked, and never again. */
+const FIRST = 'stillmine/first/ed25519/v1'
 
 export interface KeyPair {
   publicKey: Uint8Array
@@ -44,6 +48,20 @@ export const signingKey = (secret: Uint8Array) => make(secret, SIGN, 32, (s) => 
 
 /** The key that opens what this wallet sealed for itself. */
 export const sealingKey = (secret: Uint8Array) => make(secret, SEAL, 64, (s) => ml_kem768.keygen(s))
+
+/**
+ * The secret of a one-time address, from the sealing key and the payment's own number. The number is public, so this
+ * device's passkey alone can make it again, even if everything else is lost.
+ */
+export const helperSeed = (sealing: KeyPair, number: string) =>
+  part(sealing.secretKey, `${HELPER}/${number}`, 32)
+
+/**
+ * The secret of a new address, on one network. Somebody may have sent money there before the wallet was finished, so
+ * their passkey has to find it again when the browser has forgotten everything.
+ */
+export const firstSeed = (sealing: KeyPair, passphrase: string) =>
+  part(sealing.secretKey, `${FIRST}/${passphrase}`, 32)
 
 /** What a signature is for. One made for one thing is refused for any other. Also in `contracts/common`. */
 export const PURPOSE = {

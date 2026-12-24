@@ -70,6 +70,8 @@ export async function dryRun(
   payer: string,
   call: Tree,
   approved: xdr.SorobanAuthorizationEntry[] = [],
+  /** Someone deeper inside the call has to agree too, not only who it's made to. */
+  deeper = false,
 ) {
   const draft = new TransactionBuilder(new Account(payer, '0'), {
     fee: INCLUSION,
@@ -79,13 +81,20 @@ export async function dryRun(
     .setTimeout(0)
     .build()
   const answer = await stellar.ask((s) =>
-    s.simulateTransaction(draft, undefined, approved.length ? 'enforce' : 'record'),
+    s.simulateTransaction(
+      draft,
+      undefined,
+      approved.length ? 'enforce' : deeper ? 'record_allow_nonroot' : 'record',
+    ),
   )
   if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error, answer.events)
   return answer
 }
 
-/** Builds and signs the transaction that carries a call. `number` is the paying account's next one. `from`: that account, when the key isn't its own. */
+/**
+ * Builds and signs the transaction that carries a call. `number` is the paying account's next one. `from`: that account,
+ * when the key isn't its own. `most`: what it may cost, in smallest units.
+ */
 export async function carry(
   stellar: Stellar,
   payer: Keypair,
@@ -94,8 +103,10 @@ export async function carry(
   approved: xdr.SorobanAuthorizationEntry[] = [],
   seconds = 120,
   from = payer.publicKey(),
+  most?: bigint,
 ): Promise<Transaction> {
   const answer = await dryRun(stellar, from, call, approved)
+  if (most !== undefined && BigInt(answer.minResourceFee) > most) throw new Refused('It costs too much')
   const t = new TransactionBuilder(new Account(from, (number - 1n).toString()), {
     fee: INCLUSION,
     networkPassphrase: stellar.network.passphrase,

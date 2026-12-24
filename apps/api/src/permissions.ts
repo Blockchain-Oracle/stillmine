@@ -3,8 +3,9 @@
  * given: it takes knowing who they went to. Stellar's own log tells, but forgets after a week, and a permission can
  * live for half a year. A wallet asks for this before it switches an old key off.
  */
+import { scValToNative } from '@stellar/stellar-sdk'
 import { givenFilter, inEvent } from '@stillmine/core/bring'
-import { connect } from '@stillmine/core/chain'
+import { asset, connect } from '@stillmine/core/chain'
 import { BRING, type Network } from '@stillmine/core/config'
 import { log } from './log.ts'
 import { permissions } from './store.ts'
@@ -13,8 +14,19 @@ const PACE = 30_000
 const ROWS = 1_000
 /** The oldest block a server still promises may be gone by the time we ask for it. */
 const MARGIN = 50
+/** Which item, in Stellar's own bytes. A real one is a number. */
+const LONGEST = 100
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const blockOf = (cursor: string) => Number(BigInt(cursor.split('-')[0] ?? 0) >> 32n)
+
+/** A coin on Stellar's own system says its name in every event, and only its own contract can have that name's address. */
+function isOf(contract: string, name: unknown, passphrase: string) {
+  try {
+    return typeof name === 'string' && asset(name).contractId(passphrase) === contract
+  } catch {
+    return false
+  }
+}
 
 export async function recordPermissions(network: Network) {
   const stellar = connect(network)
@@ -37,7 +49,10 @@ export async function recordPermissions(network: Network) {
         )
         const given = page.events.flatMap((e) => {
           const g = inEvent(e)
-          return g?.from.startsWith('G') ? [{ ...g, block: e.ledger }] : []
+          if (!g?.from.startsWith('G') || (g.item?.length ?? 0) > LONGEST) return []
+          const name = e.topic[3]
+          const sure = !!name && isOf(String(e.contractId), scValToNative(name), network.passphrase)
+          return [{ ...g, sure, block: e.ledger }]
         })
         cursor = page.cursor
         // A full page can end in the middle of a block, so that block isn't finished yet.

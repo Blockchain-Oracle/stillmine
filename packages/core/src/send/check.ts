@@ -1,15 +1,14 @@
 /** What can be said while someone is still typing. No network, no waiting. */
-import { isAddress } from '../address.ts'
+import { accountOf, isAddress, isContract, isMany } from '../address.ts'
 import { RESERVE, TIME } from '../config/index.ts'
-import { type Action, isRunning, type Send } from '../flow/action.ts'
+import { type Action, isRunning, keepsFor, type Memo, needsHelper, type Send } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
+import type { KnownAddress } from '../read/known.ts'
 import type { Row } from '../read/rows.ts'
 
 export type SendProblem =
   | 'no-address'
   | 'bad-address'
-  /** A real Stellar address of a kind we can't pay yet: a contract's, or one with a number inside. */
-  | 'other-kind'
   | 'own-address'
   | 'no-amount'
   | 'bad-amount'
@@ -23,6 +22,23 @@ export type SendProblem =
   | 'must-open-first'
   | 'cannot-receive'
   | 'needs-memo'
+  /** Longer than Stellar has room for. */
+  | 'bad-memo'
+  /** Both an address with a number inside and a memo. Exchanges only look at one. */
+  | 'two-memos'
+  /** The one-time address that carries a memo borrows a little XLM, and it isn't there. */
+  | 'needs-xlm'
+  /** Nothing is there: money sent to a contract that doesn't exist is gone. */
+  | 'no-contract'
+  /** This wallet's own guard, or a coin itself. Money sent there is stuck. */
+  | 'would-be-stuck'
+  /** An exchange only pays out from there. */
+  | 'only-sends'
+  | 'retired'
+  /** People reported it. */
+  | 'fraud'
+  /** It holds money for many people, or nobody could find out. They have to say whether they were given a memo. */
+  | 'ask-memo'
 
 export interface Holding {
   id: string
@@ -66,15 +82,26 @@ export function checkTyped(p: {
   amount: string
   from: string
   coin: Holding
+  memo?: Memo
+  /** XLM that can leave. For what a one-time address borrows. */
+  xlm?: bigint
 }): SendProblem | undefined {
   if (!p.to) return 'no-address'
-  if (!isAddress(p.to)) return /^[CM][A-Z2-7]{55,}$/.test(p.to) ? 'other-kind' : 'bad-address'
-  if (p.to === p.from) return 'own-address'
+  if (!isAddress(p.to) && !isMany(p.to) && !isContract(p.to)) return 'bad-address'
+  if (accountOf(p.to) === p.from) return 'own-address'
+  if (p.memo && isMany(p.to)) return 'two-memos'
   if (!p.amount) return 'no-amount'
   const units = parseAmount(p.amount)
   if (units === undefined) return 'bad-amount'
   if (units === 0n) return 'no-amount'
   if (units > p.coin.units) return 'too-much'
+  const what = { coin: { id: p.coin.id, code: '' }, to: p.to, ...(p.memo && { memo: p.memo }) }
+  const borrows = keepsFor({ kind: 'send', amount: '0', ...what })
+  if (
+    borrows &&
+    (p.coin.id === 'native' ? units <= p.coin.free && units + borrows > p.coin.free : borrows > (p.xlm ?? 0n))
+  )
+    return 'needs-xlm'
   if (units > p.coin.free) return units <= p.coin.free + (p.coin.leaving ?? 0n) ? 'on-its-way' : 'kept-back'
   return undefined
 }
@@ -84,11 +111,32 @@ export interface Receiver {
   /** Coins it accepts. */
   coins: string[]
   memo: boolean
+  /** Who the public lists say it is. `unknown`: they couldn't be read. */
+  known?: KnownAddress | 'unknown'
+  /** For a contract's address: whether anything is there, and if it's one that never gives money back. */
+  contract?: 'fine' | 'missing' | 'stuck'
 }
 
+const STOPS = { sends: 'only-sends', retired: 'retired', fraud: 'fraud' } as const
+
 /** After looking the receiver up. */
-export function checkReceiver(r: Receiver, coin: string, units: bigint): SendProblem | undefined {
-  if (r.memo) return 'needs-memo'
+export function checkReceiver(
+  r: Receiver,
+  coin: string,
+  units: bigint,
+  what?: Pick<Send, 'to' | 'memo'>,
+  /** What the person was told and answered: they have no memo, or want to pay all the same. */
+  said: { noMemo?: boolean; sure?: boolean } = {},
+): SendProblem | undefined {
+  if (r.contract)
+    return r.contract === 'fine' ? undefined : r.contract === 'missing' ? 'no-contract' : 'would-be-stuck'
+  const helped = what && needsHelper(what)
+  const known = r.known === 'unknown' ? undefined : r.known
+  if (known?.stop && !said.sure) return STOPS[known.stop]
+  if ((r.memo || known?.memo === 'must') && !helped) return 'needs-memo'
+  if ((r.known === 'unknown' || known?.memo === 'ask') && !helped && !said.noMemo) return 'ask-memo'
+  // A memo goes by an ordinary payment, and those can't open an address.
+  if (helped && !r.opened) return 'must-open-first'
   if (coin === 'native') return !r.opened && units < RESERVE.opens ? 'opens-with-more' : undefined
   if (!r.opened) return 'must-open-first'
   return r.coins.includes(coin) ? undefined : 'cannot-receive'
@@ -105,8 +153,11 @@ export function sentLately(
   const same = actions.filter(
     (a) =>
       a.state !== 'failed' &&
+      a.what.kind === 'send' &&
       a.what.to === what.to &&
       a.what.coin.id === what.coin.id &&
+      a.what.memo?.value === what.memo?.value &&
+      !a.back &&
       BigInt(a.what.amount) === units,
   )
   const running = same.filter(isRunning)
@@ -118,6 +169,7 @@ export function sentLately(
         (r) =>
           r.kind === 'sent' &&
           r.who === what.to &&
+          (!what.memo || r.memo === what.memo.value) &&
           r.coin?.id === what.coin.id &&
           r.amount !== undefined &&
           toUnits(r.amount) === units,
@@ -125,4 +177,21 @@ export function sentLately(
       .map((r) => r.at),
   ].filter((at) => now - at < TIME.same)
   return times.length ? { at: Math.max(...times), running: false } : undefined
+}
+
+/** What Stellar has room for, as text. */
+const MEMO_BYTES = 28
+const LARGEST = 2n ** 64n - 1n
+
+/**
+ * The memo as it will travel. Digits can go as a number or as text, and some exchanges only read one of them. `kind`:
+ * which one this exchange gets from everyone else. Text if nobody knows, as nearly everywhere (25 of 26, 2026-12-24).
+ */
+export function memoFrom(typed: string, kind?: 'id' | 'text'): Memo | undefined | 'bad-memo' {
+  const value = typed.trim()
+  if (!value) return undefined
+  const digits = /^\d{1,20}$/.test(value) && BigInt(value) <= LARGEST
+  if (digits && kind === 'id') return { kind: 'id', value: BigInt(value).toString() }
+  if (/^[0-9a-f]{64}$/i.test(value)) return { kind: 'hash', value: value.toLowerCase() }
+  return new TextEncoder().encode(value).length <= MEMO_BYTES ? { kind: 'text', value } : 'bad-memo'
 }

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["common", "factory", "guard", "tests"]
+exclude = ["collection", "liar"]
 
 [workspace.package]
 version = "1.0.0"

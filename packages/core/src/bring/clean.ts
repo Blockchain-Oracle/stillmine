@@ -15,6 +15,7 @@ import { asOwner } from '../chain/approval.ts'
 import { asset } from '../chain/coin.ts'
 import { carry, Refused, send } from '../chain/send.ts'
 import { block, readAccount, type Stellar } from '../chain/stellar.ts'
+import { DEAREST } from '../config/index.ts'
 import { type Found, takeBack } from './look.ts'
 
 /** What has to be done. What can't be was named before the person agreed. */
@@ -117,6 +118,10 @@ export async function clean(
   for (const p of permissions)
     await attempt(async () => {
       const tree = takeBack(owner, p, await block(stellar))
-      return send(stellar, await carry(stellar, oldKey, await next(), tree, [asOwner(tree)], 60))
+      // It's a stranger's contract, and it says itself what it costs. Too dear, and the permission stays, and is said.
+      return send(
+        stellar,
+        await carry(stellar, oldKey, await next(), tree, [asOwner(tree)], 60, undefined, DEAREST),
+      )
     })
 }

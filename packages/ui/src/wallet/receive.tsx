@@ -1,11 +1,12 @@
 import { FIRST_COINS } from '@stillmine/core/config'
 import { useState } from 'react'
+import { useLocation } from 'wouter'
 import { ArrowDown } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useHome, useNews, useSaved } from './bindings.tsx'
+import { useCalled, useHome, useNews, useSaved } from './bindings.tsx'
 import { Code } from './code.tsx'
 import { Page } from './frame.tsx'
-import { brief, CopyButton, fromWhom, Whole } from './pieces.tsx'
+import { brief, CopyButton, fromWhom, TextButton, Whole } from './pieces.tsx'
 
 const list = new Intl.ListFormat('en-US')
 
@@ -14,6 +15,8 @@ export function ReceivePage() {
   const { owner, network, place } = useSaved()
   const { data } = useHome()
   const news = useNews()
+  const called = useCalled()
+  const [, go] = useLocation()
   // Anything the address hasn't added is refused by Stellar, so only what it holds is promised.
   const codes = data?.opened
     ? data.coins.map((c) => c.code)
@@ -26,7 +29,7 @@ export function ReceivePage() {
       <p className="wl-say" role="status">
         {news ? (
           <span className="wl-news flex items-center gap-1.5">
-            <ArrowDown size={18} />+{brief(news.amount)} {news.code} from {fromWhom(news)}
+            <ArrowDown size={18} />+{brief(news.amount)} {news.code} from {fromWhom(news, called)}
           </span>
         ) : place.friendbot ? (
           'Test money only, on Stellar’s test network.'
@@ -45,6 +48,11 @@ export function ReceivePage() {
           <Button quiet onClick={() => void navigator.share({ text: owner }).catch(() => undefined)}>
             Share
           </Button>
+        )}
+        {data?.opened && (
+          <span className={share ? 'col-span-2 grid' : 'grid'}>
+            <TextButton onClick={() => go('/receive/ask')}>Ask for an amount</TextButton>
+          </span>
         )}
       </div>
     </Page>

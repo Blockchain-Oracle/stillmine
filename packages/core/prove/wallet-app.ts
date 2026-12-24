@@ -193,7 +193,7 @@ async function coins() {
     'the second coin is in',
     (await again.w.health()).coins.some((c) => c.id === second && c.until > 0),
   )
-  must('nothing left to follow', !again.kept()?.changing)
+  must('nothing left to follow', !Object.keys(again.kept()?.changes ?? {}).length)
   await running
   log('W', 'closed halfway, opened again: it shows the end')
 

@@ -41,3 +41,15 @@ test('The lock names the whole transaction it’s part of', () => {
   const lock = op('a', 'set_options', { master_key_weight: 0 })
   assert.deepEqual(kinds(op('a', 'set_options'), lock, op('a', 'set_options')), ['protected'])
 })
+
+test('a payment of nothing, written by a stranger, is no row at all', () => {
+  const asset = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
+  const op = (amount: string, source: string) =>
+    ({
+      ...{ id: '1', paging_token: '1', type: 'invoke_host_function', transaction_hash: 'h' },
+      ...{ created_at: '2026-12-24T10:00:00Z', source_account: source },
+      asset_balance_changes: [{ ...asset, from: 'ME', to: 'THIEF', amount }],
+    }) as Operation
+  assert.deepEqual(rowsFrom([op('0.0000000', 'THIEF')], 'ME'), [])
+  assert.equal(rowsFrom([op('1.0000000', 'CARRIER')], 'ME')[0]?.kind, 'sent')
+})

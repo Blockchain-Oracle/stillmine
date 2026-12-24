@@ -54,13 +54,19 @@ export class Blocks {
     this.turning = true
     let seen = 0
     let told = 0
+    let telling = false
     while (this.waiting.size || this.listener?.wanted()) {
       try {
         const { sequence } = await this.stellar.ask((s) => s.getLatestLedger())
         this.saw(sequence)
-        if (this.listener?.wanted() && sequence > told) {
-          await this.listener.block(told ? told + 1 : sequence, sequence)
+        if (this.listener?.wanted() && sequence > told && !telling) {
+          telling = true
+          const from = told ? told + 1 : sequence
           told = sequence
+          // Beside the payments, never before them: how many people are looking mustn't make anyone's payment wait.
+          void this.listener.block(from, sequence).finally(() => {
+            telling = false
+          })
         }
         if (sequence > seen) {
           const all = [...this.waiting].map(([hash, w]) => this.look(hash, w, sequence))

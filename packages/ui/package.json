@@ -28,6 +28,7 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "catalog:",
     "idb-keyval": "6.3.0",
+    "qr": "0.7.2",
     "react": "catalog:",
     "react-dom": "catalog:",
     "uqr": "0.1.3",

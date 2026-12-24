@@ -1,7 +1,7 @@
 /** Bringing in an address someone already has: its words, which address it is, and what will change on it. */
 import type { Found, Place } from '@stillmine/core/bring'
 import { readTyped } from '@stillmine/core/bring/words'
-import { FIRST_NETWORK, MOST_COINS, NETWORKS, RESERVE, SET_ASIDE, TIME } from '@stillmine/core/config'
+import { MOST_COINS, NETWORKS, RESERVE, SET_ASIDE, TIME } from '@stillmine/core/config'
 import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
 import { STOP, short, typedProblem } from '@stillmine/core/words'
@@ -10,7 +10,7 @@ import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ArrowDown, ChevronRight, FaceId, ShieldTick, Wallet } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useWaited } from './bindings.tsx'
+import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
 import { NewKey } from './newkey.tsx'
 import { Around, canTake, Mark, usePasskey } from './outside.tsx'
@@ -19,6 +19,7 @@ import { useTyped, WordsField } from './words-field.tsx'
 
 export default function Bring({ onBack, onCreate }: { onBack: () => void; onCreate?: () => void }) {
   const { wallet } = useAroundWallet()
+  const network = useNetwork()
   const { online } = useAround()
   const typing = useTyped()
   const [accounts, setAccounts] = useState<Account[]>()
@@ -48,8 +49,8 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
     try {
       // 24 words can be an old wallet's, or our own backup words. They look the same, so both are asked.
       const [all, found] = await Promise.all([
-        wallet.bring(FIRST_NETWORK, typed),
-        typed.is === 'words' ? wallet.whose(FIRST_NETWORK, typed.words) : undefined,
+        wallet.bring(network, typed),
+        typed.is === 'words' ? wallet.whose(network, typed.words) : undefined,
       ])
       if (found?.done) {
         setBusy(false)
@@ -102,7 +103,7 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
         </Mark>
         <Title className="wl-title !mt-5">No wallet found</Title>
         <p className="wl-say">
-          {NETWORKS[FIRST_NETWORK].friendbot && 'This is the test network, so real money doesn’t show here. '}
+          {NETWORKS[network].friendbot && 'This is the test network, so real money doesn’t show here. '}
           {typing.typed.is === 'secret'
             ? 'Nobody has sent anything to this key’s address.'
             : 'If you know there’s one, use its secret key instead. It starts with S.'}
@@ -178,6 +179,7 @@ const CANT: Found['stop'][] = ['off', 'limits', 'makes-a-coin']
 
 function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBack: () => void }) {
   const { wallet } = useAroundWallet()
+  const network = useNetwork()
   const { online } = useAround()
   const { busy, problem, ask, say } = usePasskey()
   const [turn, setTurn] = useState(0)
@@ -197,7 +199,7 @@ function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBa
   const again = () => setTurn((n) => n + 1)
   const open = () =>
     void ask('open', async () => {
-      const is = await wallet.open(FIRST_NETWORK)
+      const is = await wallet.open(network)
       if (is === 'unfinished') say('That wallet was never finished. Finish it where you started.')
       if (is === 'none') say('That passkey is for another wallet. Try the one you made for this address.')
     })
@@ -287,7 +289,7 @@ function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBa
       onAgree={(what) =>
         ask('protect', async () => {
           wallet.agree(owner, what)
-          await wallet.create(FIRST_NETWORK)
+          await wallet.create(network)
         })
       }
     />
@@ -392,7 +394,7 @@ function Agree({
   ]
   const aside = SET_ASIDE + (dollars ? RESERVE.each : 0n)
   const { end, seen, down } = useWhole()
-  const test = NETWORKS[FIRST_NETWORK].friendbot
+  const test = NETWORKS[useNetwork()].friendbot
 
   return (
     <Around onBack={busy ? undefined : onBack}>

@@ -3,6 +3,7 @@
  * Every answer carries the block it was true at, so an older answer can never replace a newer one.
  */
 import { type Network, TIME } from '../config/index.ts'
+import { reach } from '../reach.ts'
 
 export interface Coin {
   /** "native", or "CODE:ISSUER". */
@@ -17,6 +18,10 @@ export interface Account {
   address: string
   /** The block this was true at. */
   block: number
+  /** When this device asked, by its own clock. */
+  read?: number
+  /** The last block Stellar itself told this device about, and when. Our server's numbers are held against it. */
+  sure?: { block: number; at: number }
   /** False until someone sends this address its first XLM. */
   opened: boolean
   coins: Coin[]
@@ -28,6 +33,8 @@ export interface Account {
   offered: string
   /** It says money without a memo gets lost there (SEP-29). Exchanges do. */
   memo: boolean
+  /** The number of its last transaction, so this answer can be held against another one. */
+  sequence?: string
 }
 
 export type ReadProblem = 'offline' | 'busy' | 'refused'
@@ -41,6 +48,7 @@ export class ReadError extends Error {
 }
 
 interface HorizonAccount {
+  sequence: string
   last_modified_ledger: number
   subentry_count: number
   num_sponsoring: number
@@ -62,7 +70,7 @@ export async function get(url: string, signal?: AbortSignal): Promise<Response> 
   const id = setTimeout(stop, TIME.request)
   signal?.addEventListener('abort', stop)
   try {
-    return await fetch(url, { signal: timer.signal, headers: { accept: 'application/json' } })
+    return await reach(url, { signal: timer.signal, headers: { accept: 'application/json' } })
   } catch (e) {
     if (signal?.aborted) throw e
     throw new ReadError(timer.signal.aborted ? 'busy' : 'offline', String(e))
@@ -97,6 +105,7 @@ export async function readAccount(network: Network, address: string, signal?: Ab
     things: a.subentry_count + a.num_sponsoring - a.num_sponsored,
     offered: a.balances.find((b) => b.asset_type === 'native')?.selling_liabilities ?? '0',
     memo: a.data?.['config.memo_required'] === 'MQ==',
+    sequence: a.sequence,
   }
 }
 

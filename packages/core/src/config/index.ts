@@ -88,6 +88,10 @@ export const TIME = {
   follow: 5_000,
   /** Asking Stellar itself, at most this often. */
   judge: 2_500,
+  /** Our server says it's done: how soon to look at Stellar again when a slower server of theirs hasn't seen it yet. */
+  seen: 500,
+  /** Its public record runs a second or two behind. How often to look for something that's surely coming. */
+  record: 1_000,
   /** "Try again" keeps the action's number, and is offered for this long. */
   retry: 1_800_000,
   /** Making a wallet takes about 15 seconds. Past this, we say it's slow. */
@@ -123,11 +127,52 @@ export const RESERVE = {
   opens: 10_000_000n,
 } as const
 
+/**
+ * What a one-time address gets beside the money, in smallest units: 1 XLM to exist, half more for a coin, and a bit for
+ * its own fee if it has to send by itself. All of it comes home. History knows a payment to an exchange by these two
+ * numbers, so an old payment would read wrong if they ever changed.
+ */
+export const HELPER = {
+  xlm: 11_000_000n,
+  coin: 16_000_000n,
+  /** Offered for a place in a block, for each step it takes. */
+  fee: 100_000,
+  /** Papers beyond the blocks its money can land in, for when one is refused. */
+  spare: 8,
+  /** Blocks. The exchange can be paid for about an hour. After that the money can only go home, which it does. */
+  lasts: 744,
+} as const
+
 /** Circle's own dollar, on both networks. */
 export const USDC = {
   mainnet: 'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
   testnet: 'USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
 } as const
+
+/** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
+/** The most one call on a stranger's contract may cost the person, in smallest units. A usual one costs a tenth of it. */
+export const DEAREST = 5_000_000n
+
+export const MARKET = {
+  /** Dollars that changed hands in the last day of trading. Less, and nobody can say what it's worth. */
+  least: 1_000,
+  /** Dollars of the newest trades a price is made of, so a tiny one at a silly price changes nothing. */
+  enough: 250,
+  /** Milliseconds. A coin nobody bought for a week has no price. */
+  old: 604_800_000,
+  /** Prices asked for at once. */
+  most: 40,
+  same: {
+    [USDC.testnet]: USDC.mainnet,
+    'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO':
+      'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+  } as Record<string, string>,
+} as const
+
+/** Our own collection on the test network, where anyone can have one made. `prove/stones.ts` puts it there. */
+export const STONES: Partial<Record<NetworkId, string>> = {
+  testnet: 'CBY4UBOCRBXIFPSGU2SGDLZXCNYP2PUP3IGSFQ4HYCFM7OICS3THPS7D',
+}
 
 /** What a new wallet can hold from its first minute. */
 export const FIRST_COINS: Record<NetworkId, readonly string[]> = {
@@ -184,6 +229,8 @@ export const RENEWALS = 4
 export const PAPERS = RENEWALS + 2
 /** What making an address quantum-safe sets aside: Stellar's half XLM for each paper it agrees to, and our own spare. */
 export const SET_ASIDE = BigInt(PAPERS) * RESERVE.each + RESERVE.change
+/** The least a new wallet can be finished with, in smallest units: the address itself, room for dollars, and that. */
+export const FINISHES = 3n * RESERVE.each + SET_ASIDE
 
 /** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
 export const HISTORY = { rows: 20, operations: 60 } as const

@@ -6,6 +6,7 @@ import { judge, readAccount } from '../src/chain/index.ts'
 import { type Action, begin as beginAction, engine } from '../src/flow/index.ts'
 import { begin, finish } from '../src/make/index.ts'
 import { approve, prepareSend } from '../src/send/index.ts'
+import { goOn } from '../src/send/onward.ts'
 import { liveLine } from '../src/server/index.ts'
 import { house } from './house.ts'
 import { fund, log, must, ONE, Person, stellar } from './kit.ts'
@@ -25,6 +26,7 @@ const before = await held()
 const e = engine({
   server,
   judge: (_, proof, until) => judge(stellar, proof, until),
+  goOn: (a) => goOn(stellar, a),
   store: { all: async () => [], save: async () => {} },
 })
 // The live line, as the wallet has it. Without it, the steps in between can pass unseen.

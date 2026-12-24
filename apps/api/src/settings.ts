@@ -3,6 +3,18 @@ import { BLOCKS, NETWORKS, type NetworkId } from '@stillmine/core/config'
 
 const env = process.env
 
+/** What we pay in a day for one kind of thing, in smallest units. */
+export interface Budget {
+  all: bigint
+  /** For one wallet, and what's left of that once half the day's money is gone. */
+  each: bigint
+  late: bigint
+  /** Once most of it is gone: enough for whoever has hardly asked for anything, so a crowd can't stop everyone. */
+  last: bigint
+  /** All wallets together that weren't made through us. */
+  strangers: bigint
+}
+
 export interface Settings {
   network: NetworkId
   /** Pays the fees, and gives new wallets their first XLM. */
@@ -11,8 +23,12 @@ export interface Settings {
   carriers: number
   /** What a new wallet gets, in smallest units. Stellar holds most of it for the wallet's own keys. */
   gift: bigint
+  /** The most we give away like that in all, ever. After it, only addresses that have their own XLM are opened. */
+  gifts: bigint
   /** New wallets we open per visitor and per day, all visitors together. */
   opens: { each: number; all: number }
+  /** The same for an address that has its XLM already. We only make its guard, so these never run out with the others. */
+  own: { each: number; all: number }
   /** Actions we carry for one wallet. */
   acts: { minute: number; day: number }
   /**
@@ -29,11 +45,22 @@ export interface Settings {
   look: number
   /** The fewest blocks between two renewals of one wallet. Ours are 160 days apart. */
   apart: number
+  /** One isn't sent while every permission it renews lasts longer than this many blocks. */
+  soon: number
   /** The most one action may cost us, and how much more for each coin a new wallet brings. */
   most: bigint
   each: bigint
-  /** The most all of it may cost us in a day. Past it, only what keeps a wallet safe still goes out. */
-  spends: bigint
+  /**
+   * What payments may cost us in a day. One costs about 0.04 XLM, and 0.07 at most. Past it nothing else stops: a day of
+   * gifts, changes or renewals never uses up what people pay with, and paying never uses up what keeps a wallet safe.
+   */
+  pays: Budget
+  /** Letting a device in and cutting one off, the same way. They go on when payments have stopped. */
+  safety: Budget
+  /** Making wallets, until their address is locked. Each coin somebody brings adds a little to `each`. */
+  starts: Budget
+  /** Renewals, and waking what they need. One left out is tried again later: there are 13 days for it. */
+  renewals: Pick<Budget, 'all' | 'strangers'>
 }
 
 const XLM = 10_000_000
@@ -45,8 +72,11 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   testnet: {
     carriers: 50,
     gift: 100_000_000n,
+    // In whole XLM. Only the proof of a wallet that opens with its owner's own takes them all away.
+    gifts: BigInt(env.GIFTS ?? 100_000_000) * 10_000_000n,
     // `pnpm dev` raises the first: there, every visitor is the same computer.
     opens: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
+    own: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     acts: { minute: 20, day: 500 },
     changes: { each: Number(env.CHANGES ?? 50) * XLM, all: 2_000 * XLM },
     coins: { each: Number(env.COINS ?? 20), all: 500 },
@@ -55,15 +85,35 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     look: Number(env.LOOK ?? 60_000),
     // Only the proof of a renewal shortens it, on a server of its own.
     apart: Number(env.APART ?? BLOCKS.renewal / 2),
+    soon: Number(env.SOON ?? BLOCKS.renewal / 2),
     most: 20_000_000n,
     each: 2_000_000n,
-    spends: 200_000_000_000n,
+    pays: {
+      ...{ all: 200_000_000_000n, each: 1_000_000_000n, late: 200_000_000n, last: 20_000_000n },
+      strangers: 50_000_000_000n,
+    },
+    safety: {
+      ...{ all: 200_000_000_000n, each: 200_000_000n, late: 100_000_000n, last: 20_000_000n },
+      strangers: BigInt(env.SAFETY ?? 5_000_000_000),
+    },
+    starts: {
+      all: 200_000_000_000n,
+      each: 100_000_000n,
+      late: 100_000_000n,
+      last: 20_000_000n,
+      strangers: 0n,
+    },
+    renewals: { all: 50_000_000_000n, strangers: 5_000_000_000n },
   },
   mainnet: {
     carriers: 10,
     // Stellar holds 4.5 of it for what a locked wallet keeps, and one stays aside for changes.
     gift: 60_000_000n,
-    opens: { each: 2, all: 25 },
+    // 25 wallets. `MAINNET_GIFTS` is in whole XLM.
+    gifts: BigInt(env.MAINNET_GIFTS ?? 150) * 10_000_000n,
+    // Whoever makes one can walk off with its XLM, so this is also the most that can be carried away in a day.
+    opens: { each: 2, all: Number(env.MAINNET_OPENS ?? 25) },
+    own: { each: 5, all: 200 },
     acts: { minute: 6, day: 60 },
     changes: { each: 5 * XLM, all: 50 * XLM },
     coins: { each: 3, all: 20 },
@@ -72,10 +122,26 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     wakes: 2,
     look: 60_000,
     apart: BLOCKS.renewal / 2,
+    soon: BLOCKS.renewal / 2,
     most: 5_000_000n,
     each: 2_000_000n,
-    // Every new wallet we'd open in a day, and 100 XLM of fees. Changes can use half of those.
-    spends: 2_500_000_000n,
+    pays: {
+      all: 1_000_000_000n,
+      each: 30_000_000n,
+      late: 5_000_000n,
+      last: 1_000_000n,
+      strangers: 300_000_000n,
+    },
+    // One costs about 0.05 XLM. A wallet does a few in its life.
+    safety: {
+      all: 600_000_000n,
+      each: 10_000_000n,
+      late: 3_000_000n,
+      last: 1_000_000n,
+      strangers: 150_000_000n,
+    },
+    starts: { all: 200_000_000n, each: 2_500_000n, late: 2_500_000n, last: 1_500_000n, strangers: 0n },
+    renewals: { all: 300_000_000n, strangers: 100_000_000n },
   },
 }
 

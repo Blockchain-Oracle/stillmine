@@ -2,25 +2,39 @@
  * Everything Home shows, in one answer. Our server runs this and keeps the answer for a moment, so a wallet asks once.
  * If our server is down, the wallet runs the same code itself.
  */
-import { HISTORY, NETWORKS, type Network, USDC } from '../config/index.ts'
+import { HISTORY, MARKET, type Network, USDC } from '../config/index.ts'
+import { mergedAmount, story } from './helpers.ts'
 import { type Account, get, ReadError, readAccount } from './index.ts'
-import { type Operation, type Row, rowsFrom } from './rows.ts'
+import type { KnownAddress } from './known.ts'
+import { type Price, readPrices } from './price.ts'
+import { type Aside, byTransaction, type Operation, type Row, rowsFrom, toAsk } from './rows.ts'
 
-/** In dollars. `day` is the change over a day, as a part of one. */
-export interface Price {
-  usd: number
-  day: number
-}
+export type { Price } from './price.ts'
 export interface History {
   rows: Row[]
   /** Where the next, older page starts. Missing when this was the last one. */
   more?: string
   /** Saved from before: the newest couldn't be read. */
   behind?: boolean
+  /** Everyone in it that the public lists know, by address. */
+  names?: Record<string, KnownAddress>
+}
+/** Money at a one-time address that has done its work: a refund, or what a speck kept there. */
+export interface Leftover {
+  helper: string
+  /** The payment it was for. The passkey makes its key again from this. */
+  number: string
+  coin: string
+  /** Smallest units. */
+  xlm: string
 }
 export interface Home extends Account {
   /** By coin id. A coin nobody trades has none. */
   prices: Record<string, Price>
+  /** Stellar itself is slow or down, in a sentence. Only our server can tell. */
+  trouble?: string
+  /** Only our server remembers every address to look at. */
+  leftovers?: Leftover[]
   /** Missing when only the history couldn't be read. That never hides the balance. */
   history?: History
 }
@@ -33,7 +47,7 @@ export async function readHistory(
 ): Promise<History> {
   const from = before ? `&cursor=${before}` : ''
   const r = await get(
-    `${network.horizon}/accounts/${address}/operations?order=desc&limit=${HISTORY.operations}${from}`,
+    `${network.horizon}/accounts/${address}/operations?order=desc&limit=${HISTORY.operations}&join=transactions${from}`,
     signal,
   )
   if (r.status === 404) return { rows: [] }
@@ -41,46 +55,52 @@ export async function readHistory(
   const { _embedded } = (await r.json()) as { _embedded: { records: Operation[] } }
   const operations = _embedded.records
   const full = operations.length === HISTORY.operations
-  const rows = rowsFrom(operations, address)
+  const aside = await asked(network, operations, address, signal)
+  const all = byTransaction(operations)
   // The last transaction may go on into the next page, so it's left for that page to tell whole.
-  const last = full && rows.length > 1 ? rows.pop() : undefined
-  const shown = rows.slice(0, HISTORY.rows)
-  const end = shown.at(-1)
-  if (!last && shown.length === rows.length) return { rows: shown }
-  const oldest = operations.filter((o) => o.transaction_hash === end?.hash).at(-1)
-  return { rows: shown, more: oldest?.paging_token }
+  const whole = full && all.length > 1 ? all.slice(0, -1) : all
+  const rows: Row[] = []
+  let told = 0
+  while (told < whole.length && rows.length < HISTORY.rows)
+    rows.push(...rowsFrom(whole[told++] ?? [], address, aside))
+  const more = full || told < all.length ? whole[told - 1]?.at(-1)?.paging_token : undefined
+  return { rows, ...(more && { more }) }
 }
 
-/** What people paid for it on Stellar's own mainnet market in the last hours. */
-export async function readPrice(coin: string, signal?: AbortSignal): Promise<Price | undefined> {
-  if (coin === USDC.mainnet) return { usd: 1, day: 0 }
-  if (coin !== 'native') return undefined
-  const [code, issuer] = USDC.mainnet.split(':')
-  const r = await get(
-    `${NETWORKS.mainnet.horizon}/trade_aggregations?base_asset_type=native&counter_asset_type=credit_alphanum4&counter_asset_code=${code}&counter_asset_issuer=${issuer}&resolution=3600000&order=desc&limit=25`,
-    signal,
+/** Fails if one can't be asked: a payment shown wrong is worse than a page that says it's old. */
+async function asked(network: Network, all: Operation[], me: string, signal?: AbortSignal): Promise<Aside> {
+  const { addresses, closed } = toAsk(all, me)
+  const found = await Promise.all(
+    addresses.map(async (a) => [a, await story(network, a, me, signal)] as const),
   )
-  if (!r.ok) return undefined
-  const { _embedded } = (await r.json()) as { _embedded: { records: { close: string }[] } }
-  const usd = Number(_embedded.records[0]?.close)
-  const then = Number(_embedded.records.at(-1)?.close)
-  return usd > 0 ? { usd, day: then > 0 ? usd / then - 1 : 0 } : undefined
+  const stories = new Map(found.flatMap(([a, s]) => (s ? [[a, s] as const] : [])))
+  const others = closed.filter((o) => {
+    const s = stories.get(o.account ?? '')
+    return !s || (s.closed && s.closed !== o.transaction_hash)
+  })
+  const merged = await Promise.all(
+    others.map(async (o) => [o.id, await mergedAmount(network, o.id, signal)] as const),
+  )
+  return { stories, merged: new Map(merged) }
 }
 
-/** Test money borrows the real coin's price, and every screen says it's a test network. */
-export async function readPrices(network: Network, signal?: AbortSignal): Promise<Record<string, Price>> {
-  const [xlm, usdc] = await Promise.all([
-    readPrice('native', signal).catch(() => undefined),
-    readPrice(USDC.mainnet, signal),
-  ])
-  return { ...(xlm && { native: xlm }), ...(usdc && { [USDC[network.id]]: usdc }) }
-}
-
-export async function readHome(network: Network, address: string, signal?: AbortSignal): Promise<Home> {
-  const [account, history, prices] = await Promise.all([
+/**
+ * `listed`: whether big wallets list a coin. A maker can trade a coin with themselves until it looks dear and then give
+ * some away, so one that nobody lists has no price here. Only our server has the lists.
+ */
+export async function readHome(
+  network: Network,
+  address: string,
+  signal?: AbortSignal,
+  listed = (coin: string) => coin in MARKET.same,
+): Promise<Home> {
+  // Nearly everyone holds these two, so they're on their way before we know.
+  const usual = readPrices(network.id, ['native', USDC[network.id]], signal)
+  const [account, history] = await Promise.all([
     readAccount(network, address, signal),
     readHistory(network, address, undefined, signal).catch(() => undefined),
-    readPrices(network, signal),
   ])
+  const others = account.coins.filter((c) => Number(c.amount) > 0 && listed(c.id)).map((c) => c.id)
+  const prices = { ...(await usual), ...(await readPrices(network.id, others, signal)) }
   return { ...account, prices, history }
 }

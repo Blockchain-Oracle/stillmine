@@ -13,13 +13,13 @@ import {
   signedFor,
 } from '@stillmine/core/chain'
 import { type End, next, type Paper, type Parts } from '@stillmine/core/change/steps'
-import type { Reason } from '@stillmine/core/flow'
+import { type Reason, TODAY } from '@stillmine/core/flow'
 import type { Answer, Changed, ChangePapers } from '@stillmine/core/server'
 import { agreedTo, costOf, NotAllowed, readChange } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { type ChangeRow, changes, papers } from './store.ts'
+import { type ChangeRow, changes, papers, spent, wallets } from './store.ts'
 import { type Wallets, waiting } from './wallets.ts'
 
 const DAY = 86_400_000
@@ -50,7 +50,8 @@ export class Changes {
     let read: Parts
     let most: number
     try {
-      read = readChange(p, owner, stellar.network.passphrase, this.settings.apart)
+      const when = { apart: this.settings.apart, newest: await this.ours.blocks.now() }
+      read = readChange(p, owner, stellar.network.passphrase, when)
       const [account, guard] = await Promise.all([readAccount(stellar, owner), readGuard(stellar, p.guard)])
       // The device did it without us. We only keep the renewals, so that part still happens by itself.
       if (read.renewals.length && read.after.every((id) => account.signers.some((s) => s.id === id))) {
@@ -71,7 +72,7 @@ export class Changes {
     // spent: one change can carry many steps, and many can be asked for at once.
     const { each, all } = changes.since(network, p.guard, Date.now() - DAY)
     const may = this.settings.changes
-    if (each + most > may.each || all + most > may.all || this.ours.tight) return refuse('limit')
+    if (each + most > may.each || all + most > may.all) return refuse('limit', TODAY)
     const row: ChangeRow = {
       network,
       id: read.id,
@@ -103,7 +104,11 @@ export class Changes {
     const { passphrase } = this.ours.stellar.network
     for (const row of changes.running(this.settings.network))
       try {
-        if (row.papers) void this.run(row, readChange(row.papers, row.owner, passphrase, this.settings.apart))
+        if (row.papers)
+          void this.run(
+            row,
+            readChange(row.papers, row.owner, passphrase, { apart: this.settings.apart, newest: 0 }),
+          )
       } catch (e) {
         // One we can't read must not keep the server down, with everyone else's in it. Their device has to know.
         log('change-unread', { network: row.network, id: row.id, why: String(e) })
@@ -113,10 +118,12 @@ export class Changes {
 
   private end(row: ChangeRow, state: 'closed' | 'stopped', reason?: Reason) {
     this.off.delete(row.id)
-    changes.save({ ...row, papers: undefined, state, reason })
+    // What it really cost, in place of what was held back for it. One that was called off gives it all back.
+    const most = Number(spent.by(row.network, 'change', row.guard, row.made - 1))
+    changes.save({ ...row, papers: undefined, state, reason, most })
     const why = reason && [reason.code, reason.detail].filter(Boolean).join(' ')
-    const held = row.most / 1e7
-    log('change', { network: row.network, state, held, ms: Date.now() - row.made, ...(why && { why }) })
+    const [held, cost] = [row.most / 1e7, most / 1e7]
+    log('change', { network: row.network, state, held, cost, ms: Date.now() - row.made, ...(why && { why }) })
     void this.wallets.settle(row.owner)
   }
 
@@ -144,8 +151,10 @@ export class Changes {
     let tried = 0
     let began = false
     const over = (why: End) => {
-      if (why === 'over') this.end(row, 'closed')
-      else this.end(row, 'stopped', WHY[why])
+      if (why === 'over') {
+        if (parts.leaves) wallets.left(row.network, row.guard)
+        this.end(row, 'closed')
+      } else this.end(row, 'stopped', WHY[why])
       return true as const
     }
     for (let failures = 0; ; await wait(PACE)) {
@@ -171,7 +180,7 @@ export class Changes {
         this.end(row, 'stopped', { code: 'busy' })
         return true
       }
-      const why = await this.land(n.paper, account)
+      const why = await this.land(n.paper, account, row.guard)
       if (n.as === 'opening') {
         tried = Date.now()
         began ||= !why
@@ -182,9 +191,13 @@ export class Changes {
     }
   }
 
-  private async land({ transaction, hash }: Paper, account: AccountState) {
+  private async land({ transaction, hash }: Paper, account: AccountState, guard: string) {
     const { stellar, pool } = this.ours
-    const why = await this.ours.land(payFor(stellar, pool.main, signedFor(transaction, account)))
+    const why = await this.ours.land(
+      payFor(stellar, pool.main, signedFor(transaction, account)),
+      'change',
+      guard,
+    )
     if (why) log('change-step', { hash, why })
     return why
   }

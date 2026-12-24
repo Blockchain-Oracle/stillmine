@@ -1,19 +1,23 @@
 /** Small parts the wallet's screens share. */
 import { TIME, USDC } from '@stillmine/core/config'
+import type { Item, What } from '@stillmine/core/flow'
 import { DECIMALS, showUnits } from '@stillmine/core/money'
-import { called } from '@stillmine/core/words'
+import { compared } from '@stillmine/core/people'
 import { type ReactNode, useEffect, useState } from 'react'
-import { AlertCircle, Check, CheckCircle } from '../icons.tsx'
+import { Link } from 'wouter'
+import { AlertCircle, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
-import { useWaited } from './bindings.tsx'
+import { type Called, useAroundWallet, usePicture, useSaved, useWaited, useWallet } from './bindings.tsx'
 
 const DOLLARS: string[] = Object.values(USDC)
 
-/** Real logos for the coins we know. Anything else shows its first letter, so a copied name never gets the real picture. */
+/** Real logos for coins on the public lists. Anything else shows its first letter, so a copied name never gets the real picture. */
 export function Logo({ id, code, big }: { id: string; code: string; big?: boolean }) {
   const size = big ? 'wl-big' : ''
+  const picture = usePicture(id)
+  const [failed, setFailed] = useState<string>()
   if (id === 'native')
     return (
       <span className={`wl-logo wl-xlm ${size}`}>
@@ -26,17 +30,47 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
         <img src={usdc} alt="" />
       </span>
     )
+  if (picture && failed !== picture)
+    return (
+      <span className={`wl-logo ${size}`}>
+        <img src={picture} alt="" loading="lazy" onError={() => setFailed(picture)} />
+      </span>
+    )
+  return <Letter of={code} big={big} />
+}
+export const Letter = ({ of, big }: { of: string; big?: boolean }) => (
+  <span className={`wl-logo wl-letter ${big ? 'wl-big' : ''}`} aria-hidden="true">
+    {[...of][0]?.toUpperCase()}
+  </span>
+)
+
+/** A collectible's picture, through our server, so whoever hosts it never learns who looked. */
+export function Thumb({
+  item: i,
+  big,
+}: {
+  /** `picture`: our server knows whether there is one. A receipt doesn't, so it asks. */
+  item: Pick<Item, 'collection' | 'id' | 'name' | 'number'> & { picture?: boolean }
+  big?: boolean
+}) {
+  const { server } = useAroundWallet()
+  const { network } = useSaved()
+  const [failed, setFailed] = useState(i.picture === false)
   return (
-    <span className={`wl-logo wl-letter ${size}`} aria-hidden="true">
-      {code.slice(0, 1)}
+    <span className={`wl-thumb ${big ? 'wl-big' : ''}`}>
+      {failed ? (
+        <span aria-hidden="true">{itemName(i)}</span>
+      ) : (
+        <img src={server.picture(network, i)} alt="" loading="lazy" onError={() => setFailed(true)} />
+      )}
     </span>
   )
 }
-
-/** Whole cents, always down, so no screen shows more than there is. The crumb undoes what binary loses. */
-export const cents = (usd: number) => Math.floor(usd * 100 + 1e-6) / 100
-export const dollars = (usd: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents(usd))
+/** Anyone can name one anything, so it's cut where a real name would have ended. */
+export const itemName = (i: Pick<Item, 'name' | 'number'>) => (i.name?.trim() || `#${i.number}`).slice(0, 60)
+/** What leaves, in words: "5 XLM", or a collectible's name. */
+export const sum = (w: What) =>
+  w.kind === 'give' ? itemName(w.item) : `${exact(w.amount)}\u00a0${w.coin.code}`
 
 /** Enough to recognise it, rounded down so it never shows more than there is. The receipt has every digit. */
 export const places = (n: number) => (n >= 1e9 ? 1 : n >= 1e4 ? 0 : n > 0 && n < 0.01 ? DECIMALS : 2)
@@ -65,12 +99,53 @@ export const Whole = ({ of }: { of: string }) => (
   </span>
 )
 
+/** Two addresses in the same groups of four. What differs stands out, because the ends are made to match. */
+export function Compared({ known, knownAs, other }: { known: string; knownAs: string; other: string }) {
+  const groups = compared(known, other)
+  const line = (name: string, whole: string, side: 'a' | 'b') => (
+    <div>
+      <dt>{name}</dt>
+      <dd>
+        <span aria-hidden="true">
+          {groups.map((g, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: an address never changes places
+            <span key={i} data-other={!g.same || undefined}>
+              {g[side]}
+            </span>
+          ))}
+        </span>
+        <span className="sr-only">{whole}</span>
+      </dd>
+    </div>
+  )
+  return (
+    <dl className="wl-compared">
+      {line(knownAs, known, 'a')}
+      {line('The new one', other, 'b')}
+    </dl>
+  )
+}
+
 export const Facts = ({ children }: { children: ReactNode }) => <dl className="wl-facts">{children}</dl>
 /** `whole` shows an address in full underneath. */
-export const Fact = ({ name, whole, children }: { name: string; whole?: string; children: ReactNode }) => (
+export const Fact = ({
+  name,
+  whole,
+  copies,
+  children,
+}: {
+  name: string
+  whole?: string
+  /** With a button that copies it. */
+  copies?: boolean
+  children: ReactNode
+}) => (
   <div>
     <dt>{name}</dt>
-    <dd>{children}</dd>
+    <dd>
+      {children}
+      {copies && whole && <CopyMark text={whole} />}
+    </dd>
     {whole && (
       <dd className="wl-under-it">
         <Whole of={whole} />
@@ -78,6 +153,18 @@ export const Fact = ({ name, whole, children }: { name: string; whole?: string; 
     )}
   </div>
 )
+
+function CopyMark({ text }: { text: string }) {
+  const { copy, is } = useCopy()
+  return (
+    <button type="button" className="wl-copy" aria-label="Copy the address" onClick={() => void copy(text)}>
+      {is === 'copied' ? <Check size={16} /> : <Copy size={16} />}
+      <span className="sr-only" role="status">
+        {is === 'copied' ? 'Copied' : is === 'refused' ? 'Couldn’t copy' : ''}
+      </span>
+    </button>
+  )
+}
 
 export type StepIs = 'done' | 'now' | 'later' | 'stopped'
 const SAYS: Record<StepIs, string> = { done: 'Done', now: 'Happening now', later: 'Next', stopped: 'Stopped' }
@@ -168,7 +255,9 @@ export function CopyButton({
       <Wrong>{refused && 'Couldn’t copy. Select it instead.'}</Wrong>
       <Button onClick={copy}>
         {!!copied && <CheckCircle size={20} />}
-        <span aria-live="polite">{copied ? 'Copied' : half ? 'Copy' : `Copy ${what}`}</span>
+        <span aria-live="polite">
+          {copied ? 'Copied' : half && what === 'address' ? 'Copy' : `Copy ${what}`}
+        </span>
       </Button>
     </>
   )
@@ -183,20 +272,146 @@ export const Unread = ({
   online: boolean
   busy: boolean
   onAgain: () => void
+}) => {
+  const { network } = useSaved()
+  const { prefs } = useWallet()
+  const own = online && !!prefs.servers?.[network]
+  return (
+    <div className="wl-broken">
+      <h2>{own ? 'Your server isn’t answering' : online ? 'Couldn’t reach Stellar' : 'You’re offline'}</h2>
+      <p>
+        <span>Your money is fine.</span>{' '}
+        <span>{online ? 'We just couldn’t read it.' : 'It shows by itself when you’re back online.'}</span>
+      </p>
+      {online && (
+        <Button className="mt-4 !h-12 !w-auto" busy={busy} onClick={onAgain}>
+          Try again
+        </Button>
+      )}
+      {own && (
+        <Link href="/settings/network" className="wl-extra">
+          Go back to ours
+        </Link>
+      )}
+    </div>
+  )
+}
+
+/** A row that opens another page. `end`: what's chosen there now. */
+export const Go = ({
+  to,
+  mark,
+  note,
+  end,
+  children,
+}: {
+  to: string
+  mark?: ReactNode
+  note?: ReactNode
+  end?: ReactNode
+  children: ReactNode
 }) => (
-  <div className="wl-broken">
-    <h2>{online ? 'Couldn’t reach Stellar' : 'You’re offline'}</h2>
-    <p>
-      <span>Your money is fine.</span>{' '}
-      <span>{online ? 'We just couldn’t read it.' : 'It shows by itself when you’re back online.'}</span>
-    </p>
-    {online && (
-      <Button className="mt-4 !h-12 !w-auto" busy={busy} onClick={onAgain}>
-        Try again
-      </Button>
-    )}
-  </div>
+  <li>
+    <Link href={to} className="wl-row">
+      {mark && <span className="wl-mark">{mark}</span>}
+      <span className="wl-name">
+        {children}
+        {note !== undefined && <small>{note}</small>}
+      </span>
+      {end && <span className="wl-picked">{end}</span>}
+      <ChevronRight size={20} />
+    </Link>
+  </li>
 )
+
+/** One of a few words, like tabs: the coins or the collectibles, a day or a year. */
+export const Words = <T extends string>({
+  name,
+  all,
+  now,
+  onPick,
+}: {
+  name: string
+  all: readonly (readonly [T, string])[]
+  now: T
+  onPick: (t: T) => void
+}) => (
+  <fieldset className="wl-filter" aria-label={name}>
+    {all.map(([id, word]) => (
+      <button
+        key={id}
+        type="button"
+        aria-pressed={id === now}
+        onClick={(e) => {
+          e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })
+          onPick(id)
+        }}
+      >
+        {word}
+      </button>
+    ))}
+  </fieldset>
+)
+
+/** Said beside anything a stranger sent. */
+export const UNASKED = 'You didn’t ask for this one. Don’t follow what it says.'
+
+/** Which money this is, on every page that talks about money. Real money needs no label. */
+export const Net = () => (useSaved().place.friendbot ? <span className="wl-net">Test money</span> : null)
+
+/** A field's name. It's the placeholder until something is typed, and then it stays beside it. */
+export const Tag = ({ children, on }: { children: string; on: boolean }) => (
+  <span className={on ? 'wl-tag' : 'sr-only'}>{children}</span>
+)
+
+/** Up to four quick things in a row, each a round mark with one word. */
+export const Rounds = ({ children }: { children: ReactNode }) => <div className="wl-rounds">{children}</div>
+export const Round = ({
+  mark,
+  children,
+  onPress,
+  href,
+}: {
+  mark: ReactNode
+  children: string
+  onPress?: () => void
+  /** Somewhere outside the wallet. */
+  href?: string
+}) => {
+  const inside = (
+    <>
+      <span>{mark}</span>
+      <span aria-live="polite">{children}</span>
+    </>
+  )
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer">
+      {inside}
+    </a>
+  ) : (
+    <button type="button" onClick={onPress}>
+      {inside}
+    </button>
+  )
+}
+
+/** Copies, and says so for a moment. */
+export function useCopy() {
+  const [is, setIs] = useState<'copied' | 'refused'>()
+  useEffect(() => {
+    if (!is) return
+    const id = setTimeout(() => setIs(undefined), 2_000)
+    return () => clearTimeout(id)
+  }, [is])
+  return {
+    is,
+    copy: (text: string) =>
+      navigator.clipboard.writeText(text).then(
+        () => setIs('copied'),
+        () => setIs('refused'),
+      ),
+  }
+}
 
 /** Holds the place of a row that's still loading. */
 export const Ghost = ({
@@ -227,5 +442,5 @@ export const Ghost = ({
 )
 
 /** Money from one address, or from several at once. */
-export const fromWhom = (a: { hashes: string[]; from: string }) =>
-  a.hashes.length > 1 ? `${a.hashes.length} payments` : called(a.from)
+export const fromWhom = (a: { hashes: string[]; from: string }, name: Called) =>
+  a.hashes.length > 1 ? `${a.hashes.length} payments` : name(a.from)

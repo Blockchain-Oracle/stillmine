@@ -1,0 +1,105 @@
+/** Reads a square code with the camera. Nothing it sees is kept or sent anywhere. */
+import { useEffect, useRef, useState } from 'react'
+import { XClose } from '../icons.tsx'
+import { Page } from './frame.tsx'
+import { Wrong } from './pieces.tsx'
+
+/** Chrome has its own reader, on some systems. */
+type Reader = (video: HTMLVideoElement) => Promise<string | undefined>
+interface Detector {
+  detect(from: HTMLVideoElement): Promise<{ rawValue: string }[]>
+}
+declare const BarcodeDetector:
+  | { new (p: { formats: string[] }): Detector; getSupportedFormats(): Promise<string[]> }
+  | undefined
+
+const EVERY = 150
+/** Big enough to read an address, small enough to be quick. */
+const WIDE = 640
+
+async function reader(): Promise<Reader> {
+  if (
+    typeof BarcodeDetector !== 'undefined' &&
+    (await BarcodeDetector.getSupportedFormats()).includes('qr_code')
+  ) {
+    const own = new BarcodeDetector({ formats: ['qr_code'] })
+    return async (video) => (await own.detect(video))[0]?.rawValue
+  }
+  const { default: decode } = await import('qr/decode.js')
+  const canvas = document.createElement('canvas')
+  const c = canvas.getContext('2d', { willReadFrequently: true })
+  return async (video) => {
+    if (!c || !video.videoWidth) return undefined
+    canvas.width = WIDE
+    canvas.height = Math.round((video.videoHeight / video.videoWidth) * WIDE)
+    c.drawImage(video, 0, 0, canvas.width, canvas.height)
+    try {
+      return decode(c.getImageData(0, 0, canvas.width, canvas.height))
+    } catch {
+      // No code in this picture.
+      return undefined
+    }
+  }
+}
+
+export default function Scan({ onFound, onClose }: { onFound: (text: string) => void; onClose: () => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [problem, setProblem] = useState<string>()
+  const found = useRef(onFound)
+  found.current = onFound
+
+  useEffect(() => {
+    let over = false
+    let stream: MediaStream | undefined
+    let timer: ReturnType<typeof setTimeout>
+    const start = async () => {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      const el = video.current
+      if (over || !el) return stop()
+      el.srcObject = stream
+      await el.play()
+      const read = await reader()
+      const look = async () => {
+        const text = await read(el).catch(() => undefined)
+        if (over) return
+        if (text) {
+          navigator.vibrate?.(12)
+          return found.current(text)
+        }
+        timer = setTimeout(look, EVERY)
+      }
+      void look()
+    }
+    const stop = () => {
+      for (const t of stream?.getTracks() ?? []) t.stop()
+    }
+    start().catch((e: Error) => {
+      if (over) return
+      setProblem(
+        e.name === 'NotAllowedError'
+          ? 'Stillmine can’t use the camera. Allow it in your browser, or paste the address.'
+          : 'There’s no camera here. Paste the address instead.',
+      )
+    })
+    return () => {
+      over = true
+      clearTimeout(timer)
+      stop()
+    }
+  }, [])
+
+  return (
+    <Page title="Scan a code" back={onClose}>
+      <div className="wl-camera">
+        {problem ? (
+          <Wrong>{problem}</Wrong>
+        ) : (
+          <video ref={video} playsInline muted aria-label="What your camera sees" />
+        )}
+      </div>
+      <button type="button" className="wl-shut" aria-label="Close the camera" onClick={onClose}>
+        <XClose size={22} />
+      </button>
+    </Page>
+  )
+}

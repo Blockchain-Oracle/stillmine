@@ -9,7 +9,7 @@ import { choice, fromHex, read, symbol } from './value.ts'
 const numberFrom = (p: Proof & { by: 'mark' }): ActionNumber => ({ made: p.made, random: fromHex(p.random) })
 
 /** One answer holds both the block and the missing mark, so nothing can slip in between. */
-export async function judge(stellar: Stellar, proof: Proof, until: number): Promise<Event> {
+export async function judge(stellar: Stellar, proof: Proof, until: number, quick = false): Promise<Event> {
   if (proof.by === 'approval') {
     const { entries, latestLedger } = await stellar.ask((s) =>
       s.getLedgerEntries(nonceKey(proof.who, BigInt(proof.nonce))),
@@ -26,6 +26,7 @@ export async function judge(stellar: Stellar, proof: Proof, until: number): Prom
   if (found?.val.type === 'contractData') {
     const { block } = read<{ block: number }>(found.val.value.val)
     // The record's link is a nicety. The payment is certain without it.
+    if (quick) return { type: 'happened', block }
     const event = await findDone(stellar, proof.guard, number, block, block + 1).catch(() => undefined)
     return { type: 'happened', block, hash: event?.txHash }
   }

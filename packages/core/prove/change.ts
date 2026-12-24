@@ -1,7 +1,7 @@
 /**
  * Changes locked wallets through our own server on Stellar's test network, and breaks things at the worst moment.
  * `pnpm prove:change`, or some of: keys, coin, renewals, asleep, wakes, server, alone, both, spare,
- * bare, thief, behind, liar, swapped, gone, two, leave, goodbye, greedy, over, sleepy
+ * bare, thief, lent, behind, liar, swapped, gone, two, leave, goodbye, greedy, over, sleepy, burned
  */
 import {
   Account,
@@ -15,6 +15,7 @@ import {
   xdr,
 } from '@stellar/stellar-sdk'
 import {
+  approval,
   asOwner,
   block,
   carry,
@@ -22,29 +23,47 @@ import {
   contractKey,
   does,
   during,
+  fair,
+  findWay,
+  guardCalls,
   hex,
   leaseEnd,
+  openSafe,
   payFor,
   readAccount,
   readGuard,
   readPermissions,
   rest,
   type Stellar,
+  sealTo,
   send,
   signedFor,
   strongKey,
   strongKeys,
+  type Tree,
+  toJob,
   touches,
   renewals as waitingRenewals,
   wake,
+  withQuantumKey,
 } from '../src/chain/index.ts'
-import { addKey, change, deviceCode, type Locked, standing, type Want } from '../src/change/index.ts'
-import { PAPERS, RESERVE, USDC } from '../src/config/index.ts'
+import {
+  achieved,
+  addKey,
+  change,
+  deviceCode,
+  health,
+  type Locked,
+  standing,
+  type Want,
+} from '../src/change/index.ts'
+import { DEAREST, PAPERS, RESERVE, USDC } from '../src/config/index.ts'
 import { begin, finish, protectedNow } from '../src/make/index.ts'
 import { approve, prepareSend } from '../src/send/index.ts'
 import type { ChangePapers, OurServer } from '../src/server/index.ts'
 import { house } from './house.ts'
 import { fund, log, must, net, ONE, Payer, Person, stellar, XLM } from './kit.ts'
+import { act, deployLiar } from './liar.ts'
 import { make, prepare, reopen } from './wallet.ts'
 
 /** Two halves can run side by side: give the second another number. */
@@ -202,7 +221,7 @@ async function sleeping() {
 
 /** The server renews with nobody there, but never more often than a wallet can need. */
 async function renewals() {
-  const own = house(PORT + 4, { LOOK: '4000', APART: '12', RENEWS: '1' })
+  const own = house(PORT + 4, { LOOK: '4000', APART: '12', SOON: '9999999', RENEWS: '1' })
   await own.up()
   const me = new Person()
   const w = await wallet('N', own.server, me)
@@ -462,6 +481,136 @@ async function thief() {
   log('R', 'and it ended closed, with only our papers on it')
 }
 
+/**
+ * The same thief, and cleverer: he lets himself take XLM and a coin the wallet doesn't have yet, and two contracts of
+ * his own that cost a lot to take back. Then the window closes halfway through cutting him off.
+ */
+async function lent() {
+  const { server } = main
+  const [phone, stolen] = [new Person(), new Person()]
+  const [w, his] = await Promise.all([wallet('I', server, phone), fund()])
+  await addKey({ stellar, server, keys: phone, wallet: w, add: deviceCode(stolen, w.guard) })
+  const later = new Asset('LATER', his.publicKey())
+  const liars = [await deployLiar(his), await deployLiar(his)]
+  await act(his, Operation.createStellarAssetContract({ asset: later }))
+  const coin = later.contractId(net.passphrase)
+  const mayTake = async (of: string) =>
+    (await readPermissions(stellar, [of], w.owner, his.publicKey()))[0]?.amount ?? 0n
+
+  const { ways, secret } = await reopen({ ...w, ...wait1 }, stolen)
+  await send(stellar, payFor(stellar, payer.key, ways.first))
+  const account = await readAccount(stellar, w.owner)
+  const during = { ...w, ways, secret, account, ...net }
+  const lets = (contract: string, amount: bigint): Tree => ({
+    ...{ contract, function: 'approve' },
+    args: [
+      new Address(w.owner).toScVal(),
+      new Address(his.publicKey()).toScVal(),
+      nativeToScVal(amount, { type: 'i128' }),
+      xdr.ScVal.scvU32(lease),
+    ],
+    inside: [],
+  })
+  // The dear ones first, so they stand in front.
+  const tricks = [...liars.map((l) => lets(l, FAT)), lets(coin, 900n * ONE), lets(XLM, 900n * ONE)]
+  for (const [at, call] of tricks.entries()) {
+    const t = await does(stellar, { ...during, call, at })
+    await send(stellar, payFor(stellar, payer.key, signedFor(t, account)))
+  }
+  must('he may take both coins', (await mayTake(XLM)) > 0n && (await mayTake(coin)) > 0n)
+  const back = await fair(stellar, w.owner, lets(liars[0] as string, 0n))
+  log(
+    'I',
+    `the thief may take two coins, and each of his own costs ${Number(back?.data.resourceFee) / 1e7} XLM`,
+  )
+  must('one fits what we spend on such things, two don’t', !!back && back.data.resourceFee * 2n > DEAREST)
+
+  const want: Want = { kind: 'remove', keys: [stolen.name], keep: [phone.name] }
+  const began = Date.now()
+  let changesMade = 0
+  const keep = () => {
+    if (changesMade++) throw new Error('window closed')
+  }
+  await change({ stellar, server, keys: phone, wallet: w, want, keep }).then(
+    () => must('it stopped halfway', false),
+    (e) => must(`it stopped halfway (${e.message})`, e.message === 'window closed'),
+  )
+  await sound(w)
+  const half = await health(stellar, server, w)
+  must('and says he can still take something', half.stands === 'loose' && !half.lent)
+  must('so it doesn’t count as done', !achieved(want, half, began))
+  log('I', 'cut off, and the wallet still says that he may take coins')
+
+  await changes('I', server, phone, w, { kind: 'renew' })
+  must('he may take neither coin', (await mayTake(XLM)) === 0n && (await mayTake(coin)) === 0n)
+  const whole = await health(stellar, server, w)
+  must('what’s left is only his own contract’s word', whole.stands === 'loose' && whole.lent === true)
+  must('and cutting him off counts as done', achieved(want, whole, began))
+  // Even one given in the last moment before the coin is added.
+  await changes('I', server, phone, w, { kind: 'coin', coin: `LATER:${his.publicKey()}` })
+  must('nor the new coin, once it’s there', (await mayTake(coin)) === 0n)
+  await sound(w)
+}
+/** Hundreds of bytes. They cost more than half of what we spend on strangers' contracts in one change. */
+const FAT = 8n
+
+/**
+ * A change stops after it stored its next safe, somebody joins and reads that safe, and is cut off again. Whatever they
+ * read must open nothing. First with somebody let in the careless way, by a program that shares every stored safe.
+ */
+async function burned() {
+  const { server } = main
+  const [me, ...thieves] = [new Person(), new Person(), new Person()]
+  const w = await wallet('B', server, me)
+  const deaf = { ...server, change: async () => ({ ok: false, reason: { code: 'busy' } }) as const }
+  const stops = async () => {
+    const want = { kind: 'renew' } as const
+    const step = (s: string) => {
+      if (s === 'opening') throw new Error('halt')
+    }
+    await change({ stellar, server: deaf, keys: me, wallet: w, want, step }).then(
+      () => must('it stopped', false),
+      (e) => must('it stopped after storing', e.message === 'halt'),
+    )
+    return ((await readGuard(stellar, w.guard))?.safes ?? []).at(-1)?.id
+  }
+  const careless = async (who: Person) => {
+    const state = await readGuard(stellar, w.guard)
+    const secrets = Object.fromEntries(
+      (state?.safes ?? []).map((s) => [
+        s.id,
+        sealTo(who.sealing.publicKey, openSafe(s, me.name, me.sealing, net.passphrase).secret, s.id),
+      ]),
+    )
+    const tree = guardCalls(w.guard).addKey(deviceCode(who, w.guard), secrets)
+    const a = approval(w.guard, tree, (state?.block ?? 0) + 24)
+    const job = toJob(stellar, a, [withQuantumKey(a, me, net.passphrase)])
+    let r = await server.hand(job)
+    while (r.type === 'taken' || r.type === 'sent') {
+      await pause(500)
+      r = (await server.ask('testnet', job.id)) ?? r
+    }
+    must('let in carelessly', r.type === 'happened')
+  }
+  const kinds = [
+    careless,
+    (who: Person) => addKey({ stellar, server, keys: me, wallet: w, add: deviceCode(who, w.guard) }),
+  ]
+  for (const [i, letIn] of kinds.entries()) {
+    const thief = thieves[i] as Person
+    const left = await stops()
+    await letIn(thief)
+    const read = (await readGuard(stellar, w.guard))?.safes ?? []
+    must('they read every safe', read.length > 0 && read.every((s) => thief.name in s.secrets))
+    await changes('B', server, me, w, { kind: 'remove', keys: [thief.name], keep: [me.name] })
+    await sound(w)
+    const { signers } = await readAccount(stellar, w.owner)
+    must('the safe that was left isn’t the one in use', !signers.some((s) => s.id === left))
+    must('nothing they read opens it', !findWay(read, signers, thief.name, thief.sealing, net.passphrase))
+  }
+  must('and it still pays', (await pays(server, w, me)).type === 'happened')
+}
+
 /** Someone who can unlock the lost phone lets their own device in with it, before the owner cuts the phone off. */
 async function behind() {
   const { server } = main
@@ -489,7 +638,13 @@ async function goodbye() {
   let id = ''
   const papers = await new Promise<ChangePapers>((got) => {
     // It never hears back, so it never does anything itself either.
-    const deaf: OurServer = { ...server, change: (_, p) => (got(p), new Promise(() => {})) }
+    const deaf: OurServer = {
+      ...server,
+      change: (_, p) => {
+        got(p)
+        return new Promise(() => {})
+      },
+    }
     void change({
       ...{ stellar, server: deaf, keys: me, wallet: w },
       want: { kind: 'leave', to: Keypair.random().publicKey() },
@@ -750,7 +905,7 @@ async function wakes() {
 async function sleepy() {
   const [one, two] = (await sleeping()).slice(-5)
   if (!one || !two) return log('Y', 'no sleeping coins on testnet right now: not proven')
-  const own = house(PORT + 7, { LOOK: '4000', APART: '6', RENEWS: '9', WAKES: '1' })
+  const own = house(PORT + 7, { LOOK: '4000', APART: '6', SOON: '9999999', RENEWS: '9', WAKES: '1' })
   await own.up()
   const me = new Person()
   const w = await make('Y', net.factory, payer, me)
@@ -839,6 +994,7 @@ const all = {
   spare,
   bare,
   thief,
+  lent,
   behind,
   liar,
   swapped,
@@ -849,6 +1005,7 @@ const all = {
   greedy,
   over,
   sleepy,
+  burned,
 }
 const only = process.argv.slice(2)
 const runs = Object.entries(all).filter(([name]) => !only.length || only.includes(name))

@@ -1,29 +1,33 @@
 /** Sending a coin: a dry run while the person reads the review, then one approval. Loads Stellar's library. */
-import type { xdr } from '@stellar/stellar-sdk'
+import { Keypair, type xdr } from '@stellar/stellar-sdk'
 import {
   type ActionNumber,
   approval,
   block,
   coinContract,
   dryRun,
+  fills,
+  gift,
   guardCalls,
   hostFunction,
   newNumber,
   onlyThese,
   payment,
   type Stellar,
+  signPapers,
   type Tree,
+  withOldKey,
   withQuantumKey,
 } from '../chain/index.ts'
-import { fromHex, hex } from '../chain/value.ts'
+import { fromHex, hex, random } from '../chain/value.ts'
 import { BLOCKS } from '../config/index.ts'
-import type { Job, Proof, Send } from '../flow/action.ts'
-import type { Keys } from '../keys/derive.ts'
+import { type Job, needsHelper, type Proof, type Send, type What } from '../flow/action.ts'
+import { helperSeed, type Keys } from '../keys/derive.ts'
 
 export * from './check.ts'
 
 export interface Prepared {
-  what: Send
+  what: What
   tree: Tree
   number: ActionNumber
   /** The newest block when this was checked. */
@@ -34,19 +38,79 @@ export interface Prepared {
 /** `number` is kept when this is another try of the same payment. */
 export async function prepareSend(
   stellar: Stellar,
-  p: { guard: string; owner: string; what: Send; number?: ActionNumber },
+  p: { guard: string; owner: string; what: What; number?: ActionNumber },
 ): Promise<Prepared> {
   const { what } = p
   const number = p.number ?? newNumber(await block(stellar))
-  const coin = coinContract(what.coin.id, stellar.network.passphrase)
-  const tree = guardCalls(p.guard).run(
-    number,
-    [],
-    [payment({ coin, guard: p.guard, owner: p.owner, to: what.to, amount: BigInt(what.amount) })],
-  )
+  if (what.kind === 'send' && needsHelper(what)) return prepareHelped(stellar, { ...p, what, number })
+  const { guard, owner } = p
+  const call =
+    what.kind === 'give'
+      ? gift({ item: what.item, guard, owner, to: what.to })
+      : payment({
+          coin: coinContract(what.coin.id, stellar.network.passphrase),
+          ...{ guard, owner, to: what.to, amount: BigInt(what.amount) },
+        })
+  const tree = guardCalls(guard).run(number, [], [call])
   const dry = await dryRun(stellar, p.owner, tree)
   onlyThese(dry.result?.auth ?? [], [{ by: p.guard, tree }])
   return { what, tree, number, block: dry.latestLedger, at: Date.now() }
+}
+
+/** The real one-time address needs the passkey, so a stand-in tries it out. Stellar treats every new address alike. */
+async function prepareHelped(
+  stellar: Stellar,
+  p: { guard: string; owner: string; what: Send; number: ActionNumber },
+): Promise<Prepared> {
+  const { what, number, guard, owner } = p
+  const helper = Keypair.random().publicKey()
+  const { tree, room } = fills({ guard, owner, helper, what }, number, stellar.network.passphrase)
+  const dry = await dryRun(stellar, owner, tree, [], !!room)
+  onlyThese(dry.result?.auth ?? [], [{ by: guard, tree }, ...(room ? [{ by: helper, tree: room }] : [])])
+  return { what, tree, number, block: dry.latestLedger, at: Date.now() }
+}
+
+/** The key of a payment's one-time address. The same every time it's asked for. */
+export function helperKey(keys: Keys, number: string): Keypair {
+  const seed = helperSeed(keys.sealing, number)
+  try {
+    return Keypair.fromRawEd25519Seed(seed)
+  } finally {
+    seed.fill(0)
+  }
+}
+
+/** The same for a payment through a one-time address: that one agrees too, and signs all it will ever do. */
+export function approveHelped(
+  stellar: Stellar,
+  p: Pick<Prepared, 'what' | 'number'>,
+  { guard, owner }: { guard: string; owner: string },
+  keys: Keys,
+  newest: number,
+): Job {
+  const { passphrase } = stellar.network
+  const { what, number } = p
+  if (what.kind !== 'send') throw new Error('Only money goes through a one-time address')
+  const key = helperKey(keys, hex(number.random))
+  const helper = key.publicKey()
+  const { tree, room } = fills({ guard, owner, helper, what }, number, passphrase)
+  const job = approve(stellar, { tree, number }, guard, keys, newest)
+  const errand = {
+    helper,
+    coin: what.coin.id,
+    amount: what.amount,
+    to: what.to,
+    ...(what.memo && { memo: what.memo }),
+  }
+  const papers = signPapers({ ...errand, owner }, key, newest, passphrase)
+  return {
+    ...job,
+    approvals: [
+      ...job.approvals,
+      ...(room ? [base64(withOldKey(approval(helper, room, job.proof.until), key, passphrase))] : []),
+    ],
+    onward: { ...errand, ...papers, word: hex(random(16)) },
+  }
 }
 
 /** After Face ID. What comes out can be carried by anyone and changed by nobody. */
@@ -57,15 +121,15 @@ export function approve(
   keys: Keys,
   newest: number,
 ): Job {
-  const { passphrase, id } = stellar.network
+  const { passphrase, id: network } = stellar.network
   const a = approval(guard, p.tree, newest + BLOCKS.approval)
-  const random = hex(p.number.random)
+  const id = hex(p.number.random)
   return {
-    id: random,
-    network: id,
+    id,
+    network,
     call: base64(hostFunction(p.tree)),
     approvals: [base64(withQuantumKey(a, keys, passphrase))],
-    proof: { by: 'mark', guard, made: p.number.made, random, until: a.until },
+    proof: { by: 'mark', guard, made: p.number.made, random: id, until: a.until },
   }
 }
 

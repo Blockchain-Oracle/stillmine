@@ -8,7 +8,7 @@ import { Button } from '../../parts.tsx'
 import { useAroundWallet } from '../bindings.tsx'
 import { Page } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { OFFLINE, TextButton, Wrong } from '../pieces.tsx'
+import { Net, OFFLINE, TextButton, Wrong } from '../pieces.tsx'
 import { useNewWords, Written } from './written.tsx'
 
 export function LeavePage() {
@@ -58,7 +58,7 @@ export function LeavePage() {
       </Page>
     )
   return (
-    <Page title="Leave Stillmine" back="/protection">
+    <Page title="Leave Stillmine" back="/protection" end={<Net />}>
       <p className="wl-say">
         Only wallets with extra signers can open this address afterwards. Sending the money is easier.
       </p>

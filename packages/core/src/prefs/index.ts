@@ -1,0 +1,82 @@
+/** What somebody chose. Kept with their wallets on this device, and shared by every window that's open. */
+import type { NetworkId } from '../config/index.ts'
+import type { Servers } from '../reach.ts'
+
+export interface Prefs {
+  /** What amounts are also shown in. The coin's own amount is always there too. */
+  currency: Currency
+  theme: 'device' | 'light' | 'dark'
+  /** Unused this long, it locks itself. Milliseconds. */
+  lock: number
+  /** `network coin`. */
+  hiddenCoins: string[]
+  /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
+  keptItems: string[]
+  hiddenItems: string[]
+  /** The test network or the real one, when there's no wallet on screen to say. */
+  network?: NetworkId
+  servers?: Partial<Record<NetworkId, Servers>>
+}
+
+const [MINUTE, HOUR] = [60_000, 3_600_000]
+export const LOCKS = [MINUTE, 15 * MINUTE, HOUR, 12 * HOUR] as const
+
+/** The ones every source of ours has, so one of them going missing can't lose a currency. Checked 2026-12-24. */
+export const CURRENCIES = [
+  ...(['USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR', 'INR', 'BRL', 'MXN'] as const),
+  ...(['ARS', 'PHP', 'IDR', 'TRY', 'JPY', 'CNY', 'CAD', 'AUD', 'CHF', 'AED'] as const),
+] as const
+export type Currency = (typeof CURRENCIES)[number]
+
+export const PREFS: Prefs = {
+  currency: 'USD',
+  theme: 'device',
+  lock: 12 * HOUR,
+  hiddenCoins: [],
+  keptItems: [],
+  hiddenItems: [],
+}
+/** Missing ones, and ones from an older version, become what a new wallet has. */
+export function withDefaults(p: Partial<Prefs> = {}): Prefs {
+  const all = { ...PREFS, ...p }
+  return {
+    ...all,
+    currency: CURRENCIES.includes(all.currency) ? all.currency : PREFS.currency,
+    lock: (LOCKS as readonly number[]).includes(all.lock) ? all.lock : PREFS.lock,
+  }
+}
+
+/** What one dollar buys, from daily reference rates. */
+export interface Rates {
+  /** The day they're from, as `2026-12-24`. */
+  day: string
+  /** Whose they are, to say where they're shown. */
+  by: string
+  of: Partial<Record<Currency, number>>
+}
+
+/** Several currencies share this sign. Only dollars may look like dollars. */
+const SHARES = new Set(['ARS', 'MXN', 'CAD', 'AUD'])
+/**
+ * Dollars, in the money they chose. Whole cents, always down, so nothing shows more than there is. In dollars when the
+ * rate is missing, never a guess.
+ */
+export function showMoney(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
+  const { value, format } = moneyIn(usd, currency, rates)
+  return new Intl.NumberFormat(locale, format).format(value)
+}
+export function moneyIn(usd: number, currency: Currency = 'USD', rates?: Rates) {
+  const rate = currency === 'USD' ? 1 : rates?.of[currency]
+  const used = rate ? currency : 'USD'
+  const format: Intl.NumberFormatOptions = {
+    ...{ style: 'currency', currency: used },
+    currencyDisplay: SHARES.has(used) ? 'code' : 'narrowSymbol',
+  }
+  const { maximumFractionDigits: places = 2 } = new Intl.NumberFormat('en-US', format).resolvedOptions()
+  const step = 10 ** places
+  // The crumb undoes what binary loses.
+  return { value: Math.floor(usd * (rate ?? 1) * step + 1e-6) / step, format, used }
+}
+
+/** The network a new wallet goes on, and which names its settings use. */
+export const inNetwork = (network: NetworkId, ...rest: string[]) => [network, ...rest].join(' ')

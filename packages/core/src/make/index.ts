@@ -45,9 +45,18 @@ import {
   withQuantumKey,
 } from '../chain/index.ts'
 import { fromHex, hex } from '../chain/value.ts'
-import { BLOCKS, FIRST_COINS, LOCK_LIFE, type NetworkId, PAPERS, RENEWALS, TIME } from '../config/index.ts'
+import {
+  BLOCKS,
+  FINISHES,
+  FIRST_COINS,
+  LOCK_LIFE,
+  type NetworkId,
+  PAPERS,
+  RENEWALS,
+  TIME,
+} from '../config/index.ts'
 import type { Job, Reason } from '../flow/action.ts'
-import { type Keys, nameOf } from '../keys/derive.ts'
+import { firstSeed, type Keys, nameOf } from '../keys/derive.ts'
 import type { OurServer } from '../server/index.ts'
 
 /** Kept on the device until the wallet is finished. Useless to anyone without the passkey. */
@@ -100,7 +109,8 @@ export function begin(
   now: number,
   brought?: Agreed & { secret: Uint8Array },
 ): Making {
-  const old = brought ? Keypair.fromRawEd25519Seed(Uint8Array.from(brought.secret)) : Keypair.random()
+  const seed = brought ? Uint8Array.from(brought.secret) : firstSeed(keys.sealing, stellar.network.passphrase)
+  const old = Keypair.fromRawEd25519Seed(seed)
   return {
     network: stellar.network.id,
     owner: old.publicKey(),
@@ -111,6 +121,24 @@ export function begin(
       brought: { coins: brought.coins, stays: brought.stays, leave: brought.leave },
     }),
   }
+}
+
+/** What's on a new address its owner opens with money of their own. Nothing until the first payment is there. */
+export async function deposited(stellar: Stellar, owner: string): Promise<Deposit | undefined> {
+  const account = await accountOf(stellar, owner)
+  return account && { units: account.xlm, missing: shortOf(account) }
+}
+export interface Deposit {
+  /** All of these are smallest units of XLM. */
+  units: bigint
+  missing: bigint
+}
+const shortOf = ({ xlm }: AccountState) => (xlm < FINISHES ? FINISHES - xlm : 0n)
+
+/** One this key started here and never finished, though its address already has money. It can be finished from here. */
+export async function halfMade(stellar: Stellar, keys: Keys): Promise<Making | undefined> {
+  const making = begin(stellar, keys, Date.now())
+  return (await accountOf(stellar, making.owner))?.oldKey ? making : undefined
 }
 
 /**
@@ -237,6 +265,8 @@ export async function finish(p: {
       if (!account.signers.some((x) => x.id === id))
         throw new Unfinished({ code: 'not-allowed', detail: 'off' })
       hand('save the live one', (n) => saveAgain(n, account.sequence), now)
+    } else if (!brought && account && shortOf(account) > 0n) {
+      throw new Unfinished({ code: 'too-little', detail: shortOf(account).toString() })
     } else if (!state || !account) {
       // Our server has to be able to do this before the address spends anything of its own.
       p.step?.(brought ? 'cleaning' : 'opening')

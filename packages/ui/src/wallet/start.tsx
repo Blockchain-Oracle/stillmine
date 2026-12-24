@@ -1,19 +1,19 @@
 /** From nothing to a quantum-safe wallet, on one page whose words change. */
-import { FIRST_NETWORK, NETWORKS, TIME, USDC } from '@stillmine/core/config'
+import { NETWORKS, TIME, USDC } from '@stillmine/core/config'
 import { ELSEWHERE, short, stopped, stoppedBringing } from '@stillmine/core/words'
 import { lazy, Suspense, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, FaceId, Lock, ShieldTick, Wallet } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
 import { Title } from './frame.tsx'
-import { ROB } from './link.ts'
+import { ROB, useAsked } from './link.ts'
 import { Around, canTake, Mark, usePasskey } from './outside.tsx'
 import { CopyButton, Fact, Facts, Logo, OFFLINE, Step, type StepIs, TextButton, Wrong } from './pieces.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
-const network = NETWORKS[FIRST_NETWORK]
+const Deposit = lazy(() => import('./deposit.tsx'))
 
 /** Which step of the list is happening, for a new wallet and for an address they already had. */
 const NEW = ['opening', 'protecting']
@@ -21,7 +21,7 @@ const BROUGHT = ['cleaning', 'protecting', 'locking']
 
 export function Start() {
   const { wallet } = useAroundWallet()
-  const { phase, wallet: before, brings } = useWallet()
+  const { phase, wallet: before, brings, waits, network, adding } = useWallet()
   const { busy, problem, ask, say } = usePasskey()
   const [at, go] = useLocation()
   const [undone, setUndone] = useState<string>()
@@ -58,6 +58,12 @@ export function Start() {
       </Around>
     )
   if (phase === 'making') return <Making />
+  if (phase === 'stopped' && waits)
+    return (
+      <Suspense>
+        <Deposit address={waits} />
+      </Suspense>
+    )
   if (phase === 'stopped')
     return (
       <Stopped
@@ -96,10 +102,10 @@ export function Start() {
     )
 
   return (
-    <Around onBack={before && (() => void wallet.lock())}>
+    <Around onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}>
       <span className="wl-pair" aria-hidden="true">
         <Logo id="native" code="XLM" />
-        <Logo id={USDC[FIRST_NETWORK]} code="USDC" />
+        <Logo id={USDC[network]} code="USDC" />
       </span>
       <Title className="wl-hello">Keep your Stellar address. Make it quantum-safe.</Title>
       <div className="wl-foot !mt-0">
@@ -112,7 +118,7 @@ export function Start() {
           busy={busy === 'make'}
           disabled={!!busy || never}
           onClick={() =>
-            ask('make', () => wallet.create(FIRST_NETWORK)).then((why) => setNever(why === 'unsupported'))
+            ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
           }
         >
           Create a new wallet {busy !== 'make' && <FaceId size={20} />}
@@ -122,7 +128,7 @@ export function Start() {
           disabled={!!busy}
           onClick={() =>
             ask('open', async () => {
-              const is = await wallet.open(FIRST_NETWORK)
+              const is = await wallet.open(network)
               if (is === 'none') say('That passkey has no Stillmine wallet.')
               if (is === 'unfinished')
                 say(
@@ -340,6 +346,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
 
 /** Shown once, when the wallet is finished. */
 export function Made({ onEnter }: { onEnter: () => void }) {
+  const test = NETWORKS[useNetwork()].friendbot
   const { owner } = useSaved()
   const { made } = useWallet()
   // Read while they look at this, so the first money lands the moment they go in.
@@ -376,7 +383,7 @@ export function Made({ onEnter }: { onEnter: () => void }) {
       </Facts>
       <div className="wl-foot">
         <Button onClick={onEnter}>Open my wallet</Button>
-        {made?.brought && !check && network.friendbot && (
+        {made?.brought && !check && test && (
           <a href={ROB} target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
             See a thief try the old key
           </a>
@@ -389,13 +396,16 @@ export function Made({ onEnter }: { onEnter: () => void }) {
 export function Locked() {
   const { wallet } = useAroundWallet()
   const { busy, problem, ask } = usePasskey()
+  const asked = useAsked()
   return (
     <Around>
       <Mark>
         <Lock size={26} />
       </Mark>
       <Title className="wl-title !mt-5">Stillmine is locked</Title>
-      <p className="wl-say">Your money is where you left it.</p>
+      <p className="wl-say">
+        {asked ? 'Unlock to see the payment you opened.' : 'Your money is where you left it.'}
+      </p>
       <div className="wl-foot">
         <Wrong>{problem}</Wrong>
         <Button busy={!!busy} onClick={() => ask('unlock', () => wallet.unlock())}>

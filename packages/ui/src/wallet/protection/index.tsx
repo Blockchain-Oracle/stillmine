@@ -1,6 +1,6 @@
 /** Everything that keeps this wallet safe, and its way out. One chunk, because all of it needs Stellar's library. */
 import { FIX, STANDS } from '@stillmine/core/words'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { Link, Redirect, useLocation, useParams } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { AlertCircle, ArrowRight, ChevronRight, ClockRewind, Key, Lock, ShieldTick } from '../../icons.tsx'
@@ -9,7 +9,7 @@ import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bin
 import { Page } from '../frame.tsx'
 import { ROB } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
-import { OFFLINE, TextButton, Wrong } from '../pieces.tsx'
+import { Go, OFFLINE, TextButton, Wrong } from '../pieces.tsx'
 import { ChangingPage } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
@@ -42,29 +42,6 @@ export default function Protection() {
       return <Redirect to="/protection" replace />
   }
 }
-
-const Go = ({
-  to,
-  mark,
-  note,
-  children,
-}: {
-  to: string
-  mark: ReactNode
-  note?: ReactNode
-  children: string
-}) => (
-  <li>
-    <Link href={to} className="wl-row">
-      <span className="wl-mark">{mark}</span>
-      <span className="wl-name">
-        {children}
-        {note !== undefined && <small>{note}</small>}
-      </span>
-      <ChevronRight size={20} />
-    </Link>
-  </li>
-)
 
 function Hub() {
   const { wallet } = useAroundWallet()

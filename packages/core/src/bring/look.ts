@@ -6,10 +6,21 @@ import { Address, scValToNative, xdr } from '@stellar/stellar-sdk'
 import { asOwner } from '../chain/approval.ts'
 import { coinContract } from '../chain/coin.ts'
 import type { Tree } from '../chain/guard.ts'
+import { mayGive } from '../chain/items.ts'
 import { dryRun, Refused } from '../chain/send.ts'
-import { block, ledgerKey, type Stellar } from '../chain/stellar.ts'
+import { block, codeOf as kindOf, ledgerKey, type Stellar } from '../chain/stellar.ts'
 import { address, i128, u32 } from '../chain/value.ts'
-import { BRING, LENDING, MOST_COINS, type Network, PAPERS, RESERVE, TIME, USDC } from '../config/index.ts'
+import {
+  BRING,
+  DEAREST,
+  LENDING,
+  MOST_COINS,
+  type Network,
+  PAPERS,
+  RESERVE,
+  TIME,
+  USDC,
+} from '../config/index.ts'
 import { toUnits } from '../money.ts'
 import { get, ReadError } from '../read/index.ts'
 import { type Given, givenFilter, inEvent, type Signed, signedIn } from './given.ts'
@@ -22,10 +33,12 @@ export interface Permission extends Given {
   /** Smallest units. Missing for "as much as they like", and for collections. */
   amount?: bigint
   /**
-   * It stays. `refuses`: its own contract won't take it back. `silent`: it won't say whether it still works.
+   * It stays. `refuses`: its own contract won't take it back, or asks a fortune for it. `silent`: it won't say whether it still works.
    * `stranger`: only that contract says so. This address never signed for it, so we don't spend anything on it.
    */
   stays?: 'refuses' | 'silent' | 'stranger'
+  /** On a coin of Stellar's own, whether the address holds it or not: what arrives later could be taken too. */
+  real?: true
 }
 /** The same permission, whoever tells us about it. */
 export const permissionId = (g: Given) => [g.contract, g.to, g.of, g.item].join()
@@ -232,7 +245,10 @@ export async function look(
   const ours = (known?.guards ?? []).flatMap((to) =>
     [...contracts.keys()].map((contract): Given => ({ contract, to, of: 'coin' })),
   )
-  const told = [...logged, ...(known?.given ?? [])]
+  // Somebody may be flooding the log to hide one. Then it takes somebody who saw everything as it happened.
+  if (!logged.whole && !(known?.since && known.since <= newest - BRING.week))
+    throw new ReadError('busy', 'Too much in the log')
+  const told = [...logged.given, ...(known?.given ?? [])]
   const certain = [...signed.given, ...ours, ...told.filter((g) => contracts.has(g.contract))]
   const strangers = told.filter((g) => !contracts.has(g.contract))
   const sure = new Set(certain.map(permissionId))
@@ -425,11 +441,21 @@ async function signedSince(network: Network, owner: string, newest: number, sign
 /** Where a block starts in Stellar's history. */
 const at = (n: number) => BigInt(n) << 32n
 
-/** Stellar's log also shows permissions sent inside somebody else's transaction, but only for a week. */
-async function loggedThisWeek(stellar: Stellar, owner: string, newest: number): Promise<Given[]> {
+/**
+ * Stellar's log also shows permissions sent inside somebody else's transaction, but only for a week. Any contract can
+ * announce that this address gave one, a million times. So this stops after a while, and says so: what our server
+ * writes down can't be flooded, as it knows a real coin's word.
+ */
+async function loggedThisWeek(
+  stellar: Stellar,
+  owner: string,
+  newest: number,
+): Promise<{ given: Given[]; whole: boolean }> {
   const filters = givenFilter(address(owner))
   const SPAN = 10_000
   const MOST = 100
+  const PAGES = 5
+  let whole = true
   const starts = Array.from({ length: BRING.week / SPAN }, (_, i) => newest - (i + 1) * SPAN + 1)
   const found = await each(
     starts.filter((s) => s > 0),
@@ -437,7 +463,7 @@ async function loggedThisWeek(stellar: Stellar, owner: string, newest: number): 
       const all: Given[] = []
       const end = startLedger + SPAN
       let cursor: string | undefined
-      for (;;) {
+      for (let n = 1; ; n++) {
         const page = await stellar.ask((s) =>
           s.getEvents(
             cursor ? { filters, cursor, limit: MOST } : { filters, startLedger, endLedger: end, limit: MOST },
@@ -448,11 +474,15 @@ async function loggedThisWeek(stellar: Stellar, owner: string, newest: number): 
           if (g?.from === owner) all.push(g)
         }
         if (page.events.length < MOST || (page.events.at(-1)?.ledger ?? end) >= end) return all
+        if (n >= PAGES) {
+          whole = false
+          return all
+        }
         cursor = page.cursor
       }
     },
   )
-  return found.flat()
+  return { given: found.flat(), whole }
 }
 
 /**
@@ -462,20 +492,47 @@ async function loggedThisWeek(stellar: Stellar, owner: string, newest: number): 
 export async function outsiders(
   stellar: Stellar,
   owner: string,
-  p: { guard: string; coins: string[]; given: Given[] },
+  p: { guard: string; coins: string[]; given?: Given[] },
 ): Promise<Permission[]> {
   const { network } = stellar
   const newest = await block(stellar)
-  const url = `${network.horizon}/accounts/${owner}/transactions?limit=${ROWS}&order=desc`
-  const [logged, last] = await Promise.all([
-    loggedThisWeek(stellar, owner, newest),
-    read<Page<RawTransaction>>(url),
-  ])
-  const signed = last._embedded.records.flatMap((t) => signedIn(t.envelope_xdr, owner).given)
   const held = new Map(p.coins.map((id) => [coinContract(id, network.passphrase), id.split(':')[0] ?? id]))
-  const told = [...logged, ...p.given].filter((g) => held.has(g.contract))
-  const all = once([...signed, ...told].filter((g) => g.to !== p.guard))
-  return standing(stellar, owner, all, held, newest, new Set(all.map(permissionId)))
+  const [logged, signed] = await Promise.all([
+    loggedThisWeek(stellar, owner, newest).catch((e) => {
+      // Cutting off a stolen phone can't wait for this one, if our server has seen everything.
+      if (!p.given) throw e
+      return { given: [], whole: false }
+    }),
+    // All of it: a hundred tiny payments cost nothing, and would push the one that matters off the last page.
+    signedSince(network, owner, newest),
+  ])
+  if (!logged.whole && !p.given) throw new ReadError('busy', 'Too much in the log')
+  const told = [...logged.given, ...(p.given ?? [])].filter((g) => held.has(g.contract))
+  const all = once([...signed.given, ...told].filter((g) => g.to !== p.guard))
+  const found = await standing(stellar, owner, all, held, newest, new Set(all.map(permissionId)))
+  return each(found, async (g) => {
+    const real = held.has(g.contract) || (g.of === 'coin' && (await kindOf(stellar, g.contract)) === 'coin')
+    return real ? { ...g, real } : g
+  })
+}
+
+/** Collections that our own guard may send from. Someone who leaves takes that back too. */
+export async function collectionsOf(
+  stellar: Stellar,
+  { owner, guard, given }: { owner: string; guard: string; given: Given[] },
+): Promise<string[]> {
+  const newest = await block(stellar)
+  const [logged, signed] = await Promise.all([
+    loggedThisWeek(stellar, owner, newest),
+    signedSince(stellar.network, owner, newest),
+  ])
+  const all = [...signed.given, ...logged.given, ...given].filter(
+    (g) => g.of === 'collection' && g.to === guard,
+  )
+  const found = await each([...new Set(all.map((g) => g.contract))], async (c) =>
+    (await mayGive(stellar, owner, guard, c)) ? c : undefined,
+  )
+  return found.filter((c) => c !== undefined)
 }
 
 const call = (contract: string, name: string, args: xdr.ScVal[]): Tree => ({
@@ -631,8 +688,8 @@ const codeOf = (stellar: Stellar, owner: string, contract: string) =>
 
 const refuses = async (stellar: Stellar, owner: string, tree: Tree) => {
   try {
-    await dryRun(stellar, owner, tree, [asOwner(tree)])
-    return false
+    const { minResourceFee } = await dryRun(stellar, owner, tree, [asOwner(tree)])
+    return BigInt(minResourceFee) > DEAREST
   } catch (e) {
     if (e instanceof Refused) return true
     throw e

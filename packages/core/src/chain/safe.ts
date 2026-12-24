@@ -75,11 +75,15 @@ export const nextSecret = (
   sealing: KeyPair,
   { owner, number, passphrase }: Place,
   readers: readonly string[],
+  /** How many before this one have been read by someone who shouldn't. */
+  spoiled = 0,
 ) =>
   hkdf(
     sha256,
     sealing.secretKey,
-    utf8ToBytes(`${passphrase} ${owner} ${number} ${[...readers].sort().join(' ')}`),
+    utf8ToBytes(
+      `${passphrase} ${owner} ${number} ${[...readers].sort().join(' ')}${spoiled ? ` ${spoiled}` : ''}`,
+    ),
     utf8ToBytes(LABEL.next),
     32,
   )

@@ -7,13 +7,15 @@ import {
   again,
   begin,
   canClose,
+  changesSoon,
   type Event,
   type Job,
   look,
   type ReasonCode,
+  TODAY,
   wayOn,
 } from './action.ts'
-import { engine, type Judge, type Server } from './engine.ts'
+import { engine, type GoOn, type Judge, type Server } from './engine.ts'
 
 const job = (n = 1, until = 124): Job => ({
   id: 'a1',
@@ -97,15 +99,16 @@ test('another try keeps the number and waits for the last approval of all', () =
 })
 
 /** A clock that jumps, a server and a Stellar that do as they're told. */
-function world(p: { server?: Partial<Server>; judge?: Judge; saved?: Action[] }) {
+function world(p: { server?: Partial<Server>; judge?: Judge; goOn?: GoOn; saved?: Action[] }) {
   let clock = 0
   const kept = new Map((p.saved ?? []).map((a) => [a.id, a]))
   const silent = async () => {
     throw new Error('no answer')
   }
   const e = engine({
-    server: { hand: silent, ask: silent, ...p.server },
+    server: { hand: silent, ask: silent, choose: silent, ...p.server },
     judge: p.judge ?? silent,
+    goOn: p.goOn ?? silent,
     store: {
       all: async () => [...kept.values()],
       save: async (a) => void kept.set(a.id, JSON.parse(JSON.stringify(a))),
@@ -146,7 +149,7 @@ test('a wallet closed in the middle picks it up from what it saved', async () =>
   const saved = [...first.kept.values()]
   assert.equal(canClose(saved[0] as Action), true)
 
-  const second = world({ saved, server: { ask: async () => landed } })
+  const second = world({ saved, server: { ask: async () => landed }, judge: async () => landed })
   await second.e.resume()
   assert.equal((await second.until('done')).end?.hash, 'h')
   second.e.stop()
@@ -165,12 +168,29 @@ test('the server never answers and nothing reached Stellar: failed only once the
 test('a message on the live line is heard while it waits', async () => {
   const w = world({
     server: { hand: async () => sent, ask: async () => undefined },
-    judge: async () => notYet,
+    judge: async () => (said ? { type: 'happened', block: 110 } : notYet),
   })
+  const balances = [{ id: 'native', units: '5' }]
+  let said = false
   await w.e.start(start())
   await w.until('waiting')
-  w.e.heard('a1', landed)
-  await w.until('done')
+  said = true
+  w.e.heard('a1', { ...landed, balances })
+  const { end } = await w.until('done')
+  assert.deepEqual([end?.hash, end?.balances], ['h', balances])
+  w.e.stop()
+})
+
+test('our server says it was paid and Stellar never saw it: it’s never shown as paid', async () => {
+  const states = new Set<string>()
+  const w: ReturnType<typeof world> = world({
+    server: { hand: async () => landed, ask: async () => landed },
+    judge: async () => ({ type: 'not-seen', over: w.time() > 120_000 }),
+  })
+  w.e.watch(() => void states.add(w.e.list()[0]?.state ?? ''))
+  await w.e.start(start())
+  await w.until('failed')
+  assert.equal(states.has('done'), false)
   w.e.stop()
 })
 
@@ -185,13 +205,47 @@ test('a retry that hears "already done" reopens the first try and finds it, neve
   assert.equal((await w.until('done')).end?.block, 110)
 })
 
+test('our server says an exchange was paid: this device sees it on Stellar before it says so', async () => {
+  const errand = { helper: 'H', coin: 'native', amount: '10', to: 'G', from: 100, papers: {}, word: 'w' }
+  const a: Action = { ...start(), job: { ...job(), onward: errand } }
+  const says: Event = { type: 'ended', way: 'finish', block: 112, hash: 'made-up' }
+  let paid = false
+  let looked = 0
+  const w = world({
+    server: { hand: async () => says, ask: async () => says },
+    goOn: async () => (++looked && paid ? { type: 'ended', way: 'finish', hash: 'real' } : undefined),
+  })
+  await w.e.start(a)
+  await w.until('halfway')
+  w.e.heard('a1', says)
+  while (looked < 30) await new Promise((done) => setImmediate(done))
+  assert.equal(w.e.list()[0]?.state, 'halfway')
+  paid = true
+  assert.equal((await w.until('done')).end?.hash, 'real')
+  w.e.stop()
+})
+
 test('trying again is only offered when it could work', () => {
   const no = (code: ReasonCode, public_ = true) =>
     run(start(), { type: 'refused', public: public_, reason: { code } }, never)
   assert.equal(wayOn(no('busy'), TIME.retry - 1), 'retry')
   assert.equal(wayOn(no('busy'), TIME.retry), 'again')
   assert.equal(wayOn(run(start(), never), 1), 'retry')
+  const day = run(
+    start(),
+    { type: 'refused', public: false, reason: { code: 'limit', detail: TODAY } },
+    never,
+  )
+  assert.deepEqual(
+    [wayOn(day, 1), wayOn(day, TIME.retry), wayOn(day, 86_400_000)],
+    [undefined, undefined, 'again'],
+  )
   assert.equal(wayOn(no('not-accepted'), 1), 'change')
+  // Only our server says it never went out. The first can still land, so a second number has to wait.
+  const early = run(start(), { type: 'refused', public: false, reason: { code: 'not-accepted' } }, notYet)
+  assert.deepEqual([early.state, wayOn(early, 1), changesSoon(early)], ['failed', undefined, true])
+  const over = run(early, never)
+  assert.deepEqual([wayOn(over, 1), changesSoon(over)], ['change', false])
   assert.equal(wayOn(no('key-removed'), 1), undefined)
   assert.equal(wayOn(start(), 1), undefined)
 })

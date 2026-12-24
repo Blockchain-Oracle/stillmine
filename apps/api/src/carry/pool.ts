@@ -21,9 +21,13 @@ export class Pool {
   private readonly all: Keypair[]
   private free: Carrier[] = []
   private queue: ((c: Carrier) => void)[] = []
+  /** People whose wallet wasn't made through us. Anyone can make a hundred, so a few accounts are never theirs. */
+  private others: ((c: Carrier) => void)[] = []
+  private readonly kept: number
 
   constructor(stellar: Stellar, secret: string, count: number) {
     this.stellar = stellar
+    this.kept = Math.ceil(count * 0.3)
     this.main = Keypair.fromSecret(secret)
     const seed = this.main.rawSecretKey()
     this.all = Array.from({ length: count }, (_, n) =>
@@ -73,18 +77,18 @@ export class Pool {
   }
 
   /** The next free one. When all are busy, first come, first served. */
-  take(): Promise<Carrier> {
-    const c = this.free.shift()
-    return c ? Promise.resolve(c) : new Promise((done) => this.queue.push(done))
+  take(ours = true): Promise<Carrier> {
+    const c = ours || this.free.length > this.kept ? this.free.shift() : undefined
+    return c ? Promise.resolve(c) : new Promise((done) => (ours ? this.queue : this.others).push(done))
   }
 
   /** How many people are ahead of a new one. */
   get line() {
-    return this.queue.length
+    return this.queue.length + this.others.length
   }
 
   private put(c: Carrier) {
-    const next = this.queue.shift()
+    const next = this.queue.shift() ?? (this.free.length >= this.kept ? this.others.shift() : undefined)
     if (next) next(c)
     else this.free.push(c)
   }

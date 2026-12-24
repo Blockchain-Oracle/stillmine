@@ -16,14 +16,16 @@ const COIN: Record<number, Reason['code']> = {
   14: 'opens-with-more',
 }
 
-export function whyRefused(e: Refused, guard: string, coins: string[]): Reason | 'already' {
+/** `helped`: it was going through a one-time address. */
+export function whyRefused(e: Refused, guard: string, coins: string[], helped = false): Reason | 'already' {
   const reason = (code: Reason['code']): Reason => ({ code, detail: e.detail.slice(0, 600) })
   // Only our own guard can say "already done". Another contract's number one means something else.
   if (e.by === guard && e.code === ALREADY_DONE) return 'already'
   if (/Error\(Auth, ExistingValue\)/.test(e.detail)) return 'already'
   if (e.code !== undefined && e.by) {
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
-    return reason((coins.includes(e.by) && COIN[e.code]) || 'other')
+    const code = (coins.includes(e.by) && COIN[e.code]) || 'other'
+    return reason(helped && code === 'blocked' ? 'each-holder' : code)
   }
   return reason(/Error\(Auth, InvalidInput\)/.test(e.detail) ? 'too-old' : 'other')
 }

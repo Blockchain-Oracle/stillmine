@@ -1,11 +1,12 @@
 /** What the pages outside an open wallet share: their frame, their mark, and asking for the passkey. */
 import type { Permission } from '@stillmine/core/bring'
-import { FIRST_NETWORK, NETWORKS } from '@stillmine/core/config'
+import { NETWORKS } from '@stillmine/core/config'
 import type { Reason } from '@stillmine/core/flow'
 import { PasskeyError, type PasskeyProblem } from '@stillmine/core/keys/passkey'
-import { type Asked, FIX, passkeyProblem, short, WHY } from '@stillmine/core/words'
+import { type Asked, fixOf, passkeyProblem, short, whyOf } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
 import { ArrowLeft } from '../icons.tsx'
+import { useNetwork } from './bindings.tsx'
 import { exact } from './pieces.tsx'
 
 /** Runs something that asks for the passkey, and says what went wrong in its own words. */
@@ -21,12 +22,12 @@ export function usePasskey() {
       await work()
     } catch (e) {
       const why = e instanceof PasskeyError ? e.problem : undefined
-      const { code } = (e as { reason?: Reason }).reason ?? {}
+      const { reason } = e as { reason?: Reason }
       setProblem(
         why
           ? passkeyProblem(why, asked)
-          : code
-            ? `${WHY[code]}. ${FIX[code] ?? ''}`.trim()
+          : reason
+            ? `${whyOf(reason)}. ${fixOf(reason) ?? ''}`.trim()
             : 'Couldn’t reach Stellar. Try again.',
       )
       return why
@@ -56,7 +57,7 @@ export const Around = ({
         </button>
       )}
       {(name || !onBack) && <span className="mr-auto font-semibold">{name ?? 'Stillmine'}</span>}
-      {NETWORKS[FIRST_NETWORK].friendbot && <span className="wl-net">Test money</span>}
+      {NETWORKS[useNetwork()].friendbot && <span className="wl-net">Test money</span>}
     </header>
     {children}
   </main>

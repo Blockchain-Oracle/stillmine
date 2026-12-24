@@ -3,7 +3,16 @@
  * server is slow, silent or says no. Saved before the first request, so a closed wallet picks up where it was.
  */
 import { TIME } from '../config/index.ts'
-import { type Action, after, type Event, isRunning, type Job, needsLastLook, type Proof } from './action.ts'
+import {
+  type Action,
+  after,
+  type Event,
+  isRunning,
+  type Job,
+  needsLastLook,
+  type Proof,
+  type Way,
+} from './action.ts'
 
 /** Our server's word on a job. It can jump ahead: "happened" may be the first thing heard. */
 export type Report = Event
@@ -12,10 +21,23 @@ export interface Server {
   /** Safe to repeat. The answer is wherever the job is by now. */
   hand(job: Job): Promise<Report>
   ask(network: Action['network'], id: string): Promise<Report | undefined>
+  /** What to do with money an exchange wouldn't take. */
+  choose(network: Action['network'], id: string, p: { way: Way; word: string }): Promise<void>
 }
 
-/** Stellar itself, asked without our server. */
-export type Judge = (network: Action['network'], proof: Proof, until: number) => Promise<Event>
+/**
+ * The second half of a payment through a one-time address, without our server: looks how it stands on Stellar, and
+ * sends the next paper itself if it has to. Safe to do beside our server: only one paper can ever count.
+ */
+export type GoOn = (a: Action) => Promise<Event | undefined>
+
+/** Stellar itself, asked without our server. `quick`: only whether it happened, without looking for its record. */
+export type Judge = (
+  network: Action['network'],
+  proof: Proof,
+  until: number,
+  quick?: boolean,
+) => Promise<Event>
 
 export interface Store {
   all(): Promise<Action[]>
@@ -27,16 +49,26 @@ export interface Engine {
   start(a: Action): Promise<void>
   /** Carries on with everything unfinished. Call it when the wallet opens. */
   resume(): Promise<void>
-  /** News from anywhere else, such as the live line. Followed again if it had been let go. */
+  /** Our server's word, from the live line. Followed again if it had been let go. */
   heard(id: string, r: Report): void
+  /** What this device found out from Stellar by itself. */
+  saw(id: string, e: Event): void
+  /** For a payment an exchange wouldn't take: try it again, or bring it back. */
+  choose(id: string, way: Way): Promise<void>
   list(): readonly Action[]
   watch(changed: () => void): () => void
   stop(): void
 }
 
+/** Looks in quick order for an end that's surely there. After these, no faster than any other question. */
+const LOOKS = 20
+
+const choice = (a: Action, way: Way) => ({ way, word: a.job.onward?.word ?? '' })
+
 export function engine(p: {
   server: Server
   judge: Judge
+  goOn: GoOn
   store: Store
   now?: () => number
   sleep?: (ms: number) => Promise<void>
@@ -61,6 +93,29 @@ export function engine(p: {
     const next = after(before, e, now())
     if (next !== before) await put(next)
   }
+  /** Payments our server says happened. */
+  const claims = new Map<string, Event>()
+  /** Payments our server says are over, and how often we've looked for that ourselves. */
+  const over = new Map<string, number>()
+  /**
+   * Our server's word. That something was paid is what people act on: they hand over goods, or forget about it. So this
+   * device sees it on Stellar first. What our server adds, like the new balances, is only used beside that.
+   */
+  const told = async (id: string, e: Event) => {
+    const a = find(id)
+    if (e.type === 'happened' && a && !a.job.onward) {
+      const { end } = a
+      if (a.state === 'done')
+        return tell(id, { ...e, ...(end && { block: end.block }), hash: end?.hash ?? e.hash })
+      claims.set(id, e)
+      if (!isRunning(a)) return tell(id, { type: 'already' })
+      return tell(id, e.hash ? { type: 'sent', hash: e.hash } : { type: 'taken' })
+    }
+    if (e.type !== 'ended' || !a?.job.onward || a.state === 'done') return tell(id, e)
+    over.set(id, 0)
+    // It can be the first thing we hear. Then at least the money has left.
+    if (a.state !== 'halfway') await tell(id, { type: 'happened', block: 0 })
+  }
   /** Waits, but not longer than it takes for news to arrive. */
   const rest = (id: string, ms: number) =>
     Promise.race([
@@ -71,9 +126,9 @@ export function engine(p: {
     ])
 
   /** A server or Stellar that doesn't answer is never news about the money. */
-  const quietly = async (question: () => Promise<Event | undefined>, id: string) => {
+  const quietly = async (question: () => Promise<Event | undefined>, id: string, hear = tell) => {
     const answer = await question().catch(() => undefined)
-    if (answer) await tell(id, answer)
+    if (answer) await hear(id, answer)
     return answer !== undefined
   }
 
@@ -90,27 +145,59 @@ export function engine(p: {
           continue
         }
         if (!isRunning(a)) break
+        if (a.state === 'halfway') {
+          if (a.way) await p.server.choose(network, id, choice(a, a.way)).catch(() => undefined)
+          const heard = over.has(id) || (await quietly(() => p.server.ask(network, id), id, told))
+          const looks = over.get(id)
+          const b = find(id)
+          if (b?.state !== 'halfway') continue
+          const late = !heard || now() - b.since >= TIME.still
+          if (looks !== undefined || (late && now() - asked >= TIME.judge)) {
+            asked = now()
+            if (looks !== undefined) over.set(id, looks + 1)
+            await quietly(() => p.goOn(b), id)
+          }
+          if (find(id)?.state === 'halfway')
+            await rest(id, (looks ?? LOOKS) < LOOKS ? TIME.record : b.stuck ? TIME.refresh : TIME.follow)
+          continue
+        }
         const heard =
-          a.state === 'handing'
-            ? await quietly(() => p.server.hand(job), id)
-            : await quietly(() => p.server.ask(network, id), id)
+          claims.has(id) ||
+          (a.state === 'handing'
+            ? await quietly(() => p.server.hand(job), id, told)
+            : await quietly(() => p.server.ask(network, id), id, told))
         const b = find(id)
         if (!b || !isRunning(b)) continue
         // Stellar decides when someone said no, when our server is silent, or when it's taking long.
-        const doubt = b.state === 'checking' || !heard || now() - b.since >= TIME.still
-        if (doubt && now() - asked >= TIME.judge) {
+        const claim = claims.get(id)
+        const doubt = claim || b.state === 'checking' || !heard || now() - b.since >= TIME.still
+        if (doubt && now() - asked >= (claim ? TIME.seen : TIME.judge)) {
           asked = now()
-          await quietly(() => p.judge(network, b.job.proof, until), id)
+          await quietly(() => p.judge(network, b.job.proof, until, !!claim), id)
+          if (claim && find(id)?.state === 'done') {
+            await told(id, claim)
+            // The link to its record came from our server. Stellar's own takes its place as soon as it's there.
+            void quietly(() => p.judge(network, b.job.proof, until), id)
+          }
         }
         const c = find(id)
         if (!c || !isRunning(c)) continue
-        await rest(id, c.state === 'waiting' ? TIME.follow : TIME.judge)
+        await rest(id, claims.has(id) ? TIME.seen : c.state === 'waiting' ? TIME.follow : TIME.judge)
       }
     } finally {
       running.delete(id)
       wakers.delete(id)
+      over.delete(id)
+      claims.delete(id)
     }
   }
+  /** Something came in from outside: take it in, and carry on with it now. */
+  const news = (hear: typeof tell) => (id: string, e: Event) =>
+    void hear(id, e).then(() => {
+      wakers.get(id)?.()
+      const a = find(id)
+      if (a && isRunning(a)) void carry(id)
+    })
 
   return {
     async start(a) {
@@ -124,12 +211,12 @@ export function engine(p: {
       for (const w of watchers) w()
       for (const a of actions) if (isRunning(a) || needsLastLook(a)) void carry(a.id)
     },
-    heard(id, r) {
-      void tell(id, r).then(() => {
-        wakers.get(id)?.()
-        const a = find(id)
-        if (a && isRunning(a)) void carry(id)
-      })
+    heard: news(told),
+    saw: news(tell),
+    async choose(id, way) {
+      await tell(id, { type: 'chosen', way })
+      wakers.get(id)?.()
+      void carry(id)
     },
     list: () => actions,
     watch(changed) {

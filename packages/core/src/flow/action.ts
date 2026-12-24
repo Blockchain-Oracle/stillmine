@@ -8,7 +8,7 @@
  * Two rules carry the weight. "It happened" beats everything, even an earlier "failed". "It didn't happen" is only
  * believed from Stellar itself, after every approval given for the action has ended.
  */
-import { type NetworkId, TIME } from '../config/index.ts'
+import { HELPER, type NetworkId, TIME } from '../config/index.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
 export type Proof =
@@ -16,6 +16,34 @@ export type Proof =
   | { by: 'mark'; guard: string; made: number; random: string; until: number }
   /** Stellar writes down each approval it has accepted. For the few calls that carry no number. */
   | { by: 'approval'; who: string; nonce: string; until: number }
+
+/** What an exchange needs to know whose money it is. A hash is 64 letters of hex. */
+export interface Memo {
+  kind: 'id' | 'text' | 'hash'
+  value: string
+}
+
+/** What a one-time address does with the money: pay who it's for, or give it back. */
+export type Way = 'finish' | 'back'
+
+/**
+ * Our payments can't carry a memo. So the money goes to a one-time address first, and that one pays the exchange and
+ * closes. Everything it will ever do was signed before the money left: one paper for each block it could arrive in.
+ */
+export interface Onward {
+  helper: string
+  /** "native", or "CODE:ISSUER". */
+  coin: string
+  amount: string
+  to: string
+  memo?: Memo
+  /** The first paper is for this block. */
+  from: number
+  /** Signatures only, in base64. Whoever holds them writes the papers itself, so nothing can hide in one. */
+  papers: Partial<Record<Way | 'pay' | 'give', string[]>>
+  /** The action's number is public once it lands. Whoever wants to choose for this one has to know this too. */
+  word: string
+}
 
 /** What our server is asked to carry. It holds a finished approval, so carrying it twice changes nothing. */
 export interface Job {
@@ -25,6 +53,7 @@ export interface Job {
   call: string
   approvals: string[]
   proof: Proof
+  onward?: Onward
 }
 
 /** What the person asked for, in the words a row and a receipt need. Amounts are in the coin's smallest unit. */
@@ -35,8 +64,30 @@ export interface Send {
   to: string
   /** The address is new, and this payment opens it. */
   opens?: boolean
+  memo?: Memo
 }
-export type What = Send
+/** One collectible. */
+export interface Item {
+  collection: string
+  /** Its number, in Stellar's own bytes. */
+  id: string
+  /** The same, as people read it. */
+  number: string
+  name?: string
+  /** The guard has it itself. Missing: it's at their own address. */
+  held?: 'guard'
+}
+/** Handing over a collectible. */
+export interface Give {
+  kind: 'give'
+  item: Item
+  to: string
+}
+export type What = Send | Give
+
+/** It goes through a one-time address: it has a memo, or an address with a number inside. */
+export const needsHelper = (w: Pick<Send, 'to' | 'memo'> | Give): boolean =>
+  !('item' in w) && (!!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
 export interface Reason {
@@ -48,6 +99,8 @@ export type ReasonCode =
   | 'opens-with-more'
   | 'not-accepted'
   | 'blocked'
+  /** Its maker decides who may hold it, and a one-time address was never asked about. */
+  | 'each-holder'
   | 'too-old'
   | 'not-allowed'
   | 'key-removed'
@@ -86,7 +139,8 @@ export interface Action {
   /** When it was first approved, and when the present step began. */
   at: number
   since: number
-  state: 'handing' | 'waiting' | 'checking' | 'done' | 'failed'
+  /** `halfway`: at the one-time address, on its way to the exchange or back. */
+  state: 'handing' | 'waiting' | 'checking' | 'halfway' | 'done' | 'failed'
   /** Our server has passed it to Stellar. */
   sent?: string
   /** Somebody said no. Not final until the state says failed. */
@@ -97,6 +151,16 @@ export interface Action {
   already?: boolean
   /** Failed, and every approval has ended too: nothing can change it anymore. */
   final?: boolean
+  /** When it reached the one-time address. */
+  mid?: Ending
+  /** The exchange wouldn't take it. Nothing is lost: it waits for a choice, and goes home after an hour. */
+  stuck?: Reason
+  /** What the person chose then. */
+  way?: Way
+  /** No paper signed ahead can work anymore. The passkey still can. */
+  byHand?: boolean
+  /** It ended back where it came from. */
+  back?: boolean
   end?: Ending
 }
 
@@ -105,6 +169,10 @@ export type Event =
   | { type: 'taken' }
   | { type: 'sent'; hash: string }
   | ({ type: 'happened' } & Ending)
+  /** The one-time address paid who it was for, or gave it back, and closed. */
+  | ({ type: 'ended'; way: Way } & Partial<Ending>)
+  | { type: 'stuck'; reason: Reason; byHand?: boolean }
+  | { type: 'chosen'; way: Way }
   /** `public`: it was in a block, so anyone could send the same approval again until it ends. */
   | { type: 'refused'; reason: Reason; public: boolean }
   /** The guard says this number was already carried out: it paid. The wallet goes to look it up. */
@@ -140,6 +208,11 @@ export const isRunning = (a: Action) => a.state !== 'done' && a.state !== 'faile
 export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 
 export function after(a: Action, e: Event, now: number): Action {
+  if (a.job.onward && a.state !== 'done') {
+    const step = onward(a, e, now)
+    if (step) return step
+  }
+  if (e.type === 'ended' || e.type === 'stuck' || e.type === 'chosen') return a
   if (e.type === 'happened') {
     const { type: _, ...found } = e
     // Stellar's mark gives the block, our server the balances and the record. Whichever comes second fills in.
@@ -174,6 +247,44 @@ export function after(a: Action, e: Event, now: number): Action {
   }
 }
 
+/** The second half of a payment through a one-time address. Nothing when the ordinary rules apply. */
+function onward(a: Action, e: Event, now: number): Action | undefined {
+  const { no: _no, early: _early, final: _final, stuck, ...rest } = a
+  if (e.type === 'ended') {
+    const { type: _, way, ...found } = e
+    const end = { block: 0, ...definite(found) } as Ending
+    return { ...rest, state: 'done', since: now, end, ...(way === 'back' && { back: true }) }
+  }
+  const here = a.state === 'halfway'
+  if (e.type === 'happened') {
+    const { type: _, ...found } = e
+    const mid = { ...a.mid, ...definite(found) } as Ending
+    if (!here) return { ...rest, state: 'halfway', since: now, mid }
+    return JSON.stringify(mid) === JSON.stringify(a.mid) ? a : { ...a, mid }
+  }
+  if (e.type === 'stuck') {
+    // An answer from before the person chose changes nothing.
+    if (!e.byHand && (stuck || (here && a.way === 'back'))) return a
+    if (a.byHand) return a
+    const { way: _, ...undecided } = rest
+    return { ...undecided, state: 'halfway', since: now, stuck: e.reason, ...(e.byHand && { byHand: true }) }
+  }
+  if (e.type === 'chosen') return here && !a.byHand ? { ...rest, since: now, way: e.way } : a
+  return here ? a : undefined
+}
+
+/** What it will take of a coin when it lands, in smallest units. After that the balance itself shows it. */
+export function takes(a: Action, coin: string): bigint {
+  if (!isRunning(a) || a.state === 'halfway') return 0n
+  const { what } = a
+  if (what.kind === 'give') return 0n
+  const money = what.coin.id === coin ? BigInt(what.amount) : 0n
+  return coin === 'native' ? money + keepsFor(what) : money
+}
+/** XLM the one-time address borrows. All of it comes home. */
+export const keepsFor = (w: Send): bigint =>
+  needsHelper(w) ? (w.coin.id === 'native' ? HELPER.xlm : HELPER.coin) : 0n
+
 const definite = <T extends object>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
 
@@ -189,12 +300,17 @@ export type Look =
   | 'confirming'
   | 'slow'
   | 'still'
+  /** At the one-time address, on its way to the exchange or back. */
+  | 'passing'
+  /** The exchange wouldn't take it. Their choice. */
+  | 'stuck'
   | 'done'
   | 'failed'
 
 export function look(a: Action, now: number, online = true): Look {
   if (a.state === 'done' || a.state === 'failed') return a.state
   const waited = now - a.since
+  if (a.state === 'halfway') return a.stuck ? 'stuck' : waited >= TIME.still ? 'still' : 'passing'
   if (a.state === 'handing') return !online ? 'offline' : waited >= TIME.slow ? 'unsent' : 'handing'
   if (a.state === 'checking' && !a.early) return 'still'
   if (!online) return 'away'
@@ -208,19 +324,34 @@ export const canClose = (a: Action) => a.state !== 'handing'
 
 /** These can pass by themselves. For any other reason the same payment would be refused again. */
 const MAY_PASS: readonly ReasonCode[] = ['busy', 'limit', 'too-old', 'other']
+/** Beside a limit that only a new day lifts. */
+export const TODAY = 'Enough for today'
+const DAY = 86_400_000
 /** The person can fix these by changing the payment. */
-const CHANGES: readonly ReasonCode[] = ['too-little', 'opens-with-more', 'not-accepted', 'blocked']
+const CHANGES: readonly ReasonCode[] = [
+  'too-little',
+  'opens-with-more',
+  'not-accepted',
+  'blocked',
+  'each-holder',
+]
 
 /** Why it failed. With no reason given, nobody carried it in time. */
 export const whyFailed = (a: Action): ReasonCode => a.no?.code ?? 'too-old'
 
 /**
  * What to offer after a failure. Trying again keeps the number, so it's only offered well inside the time the guard
- * still knows it. Later the same payment is a new one.
+ * still knows it. Later the same payment is a new one, and so is a changed one. Neither is offered while the first can
+ * still land: only our server says it never sent that, and if it lied, both would be paid.
  */
 export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | undefined {
   if (a.state !== 'failed') return undefined
   const why = whyFailed(a)
-  if (MAY_PASS.includes(why)) return now - a.at < TIME.retry ? 'retry' : 'again'
-  return CHANGES.includes(why) ? 'change' : undefined
+  if (a.no?.detail === TODAY && now - a.at < DAY) return undefined
+  if (MAY_PASS.includes(why) && now - a.at < TIME.retry) return 'retry'
+  if (!a.final) return undefined
+  return MAY_PASS.includes(why) ? 'again' : CHANGES.includes(why) ? 'change' : undefined
 }
+
+/** It can be changed, but not yet. */
+export const changesSoon = (a: Action) => needsLastLook(a) && CHANGES.includes(whyFailed(a))

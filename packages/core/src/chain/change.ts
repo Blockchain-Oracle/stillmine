@@ -23,8 +23,8 @@ import {
   TransactionBuilder,
   xdr,
 } from '@stellar/stellar-sdk'
-import { BLOCKS, RENEWALS } from '../config/index.ts'
-import { asOwner, onlyThese } from './approval.ts'
+import { BLOCKS, DEAREST, RENEWALS } from '../config/index.ts'
+import { asOwner, onlyThese, Unexpected } from './approval.ts'
 import { canSleep } from './awake.ts'
 import { type Grant, guardCalls, type Tree } from './guard.ts'
 import { appKey, strongKey, strongKeys, type WayIn, type Ways, wayMark } from './safe.ts'
@@ -73,6 +73,9 @@ const LOCKED = Operation.setOptions({
 })
 export const LIMITS = [WEAK, WEAK, STRONG] as const
 
+/** The number these ways were made for: where the account stands once the change that brings them is done. */
+export const madeAt = ({ first }: Ways): bigint => BigInt(first.sequence) - TO_OPENING
+
 /**
  * `base` is the account's number once it's locked or closed. A transaction that fails is used up all the same, and so
  * are the renewals before it. Without a second way in, one failure would lock the money away for good. One key comes
@@ -111,12 +114,15 @@ async function dryRenew(stellar: Stellar, p: Permits) {
   return dryStep(stellar, p.owner, trial)
 }
 
+/** The contract itself said no. */
+class Fails extends Error {}
+
 async function dryStep(stellar: Stellar, owner: string, call: Tree) {
   const draft = waiting(owner, 1n, 0n, stellar.network.passphrase)
     .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: [] }))
     .build()
   const dry = await stellar.ask((s) => s.simulateTransaction(draft))
-  if (rpc.Api.isSimulationError(dry)) throw new Error(`${call.function}: ${dry.error}`)
+  if (rpc.Api.isSimulationError(dry)) throw new Fails(`${call.function}: ${dry.error}`)
   onlyThese(dry.result?.auth ?? [], [{ by: owner, tree: call }], owner)
   return dry.transactionData.build()
 }
@@ -337,6 +343,29 @@ export async function permits(
 /** One call of the account's own, such as ending a permission. */
 export const does = async (stellar: Stellar, p: During & { call: Tree; at: number }): Promise<Transaction> =>
   callStep(p, p.call, soon(await dryStep(stellar, p.owner, p.call)))
+
+/** A call on a stranger's contract, with what it may use. */
+export interface Fair {
+  call: Tree
+  data: xdr.SorobanTransactionData
+}
+/**
+ * Nothing if it doesn't work or costs more than it should, as the address may have to pay for it. What's weighed here is
+ * what gets signed: a contract that gets dearer a moment later only makes its own step fail.
+ */
+export const fair = (stellar: Stellar, owner: string, call: Tree): Promise<Fair | undefined> =>
+  dryStep(stellar, owner, call).then(
+    (d) => {
+      const data = soon(d)
+      return data.resourceFee <= DEAREST ? { call, data } : undefined
+    },
+    (e) => {
+      if (e instanceof Fails || e instanceof Unexpected) return undefined
+      throw e
+    },
+  )
+export const asWeighed = (p: During & { at: number }, { call, data }: Fair): Transaction =>
+  callStep(p, call, data)
 
 /** The strong key's own transactions during a change, such as accepting a new coin. */
 export const during = (owner: string, number: bigint, passphrase: string) =>

@@ -11,12 +11,24 @@ import {
 import { payFor, type Stellar } from '@stillmine/core/chain'
 import { log } from '../log.ts'
 import type { Settings } from '../settings.ts'
-import { spent } from '../store.ts'
+import { type Cost, spent, wallets } from '../store.ts'
 import type { Blocks } from './blocks.ts'
 import type { Carrier, Pool } from './pool.ts'
 
 const LIFE = 45
 const TRIES = 3
+/** What one action costs, a little on the high side. */
+const TYPICAL = 500_000n
+/** Bringing one coin along, the same way. */
+const PER_COIN = 500_000n
+/** What `payFor` offers for a place in a block: 0.02 XLM for each of two steps. */
+const PLACE = 400_000n
+
+interface Held {
+  what: Cost
+  guard: string
+  units: bigint
+}
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export class Ours {
@@ -32,7 +44,7 @@ export class Ours {
   }
 
   /** Sends and follows. Says why it didn't work, and nothing once it's in a block and did. */
-  async land(t: Transaction | FeeBumpTransaction): Promise<string | undefined> {
+  async land(t: Transaction | FeeBumpTransaction, what: Cost, guard?: string): Promise<string | undefined> {
     const hash = Array.from(t.hash(), (b) => b.toString(16).padStart(2, '0')).join('')
     const inner = 'innerTransaction' in t ? t.innerTransaction : t
     for (let i = 0; ; i++) {
@@ -48,31 +60,76 @@ export class Ours {
     const dies = Number(inner.timeBounds?.maxTime) || Math.floor(Date.now() / 1000) + LIFE
     const outcome = await this.blocks.settled(hash, dies)
     if (outcome === 'dead') return 'Its time ran out'
-    this.paid(outcome.resultXdr.feeCharged)
+    this.paid(what, outcome.resultXdr.feeCharged, guard)
     return outcome.status === 'SUCCESS' ? undefined : JSON.stringify(outcome.resultXdr.toJson())
   }
 
-  /** Counts what we paid, and says so once when a day gets dear. Someone may be at it. */
-  paid(units: bigint) {
-    const { network, spends } = this.settings
-    const most = (spends * 8n) / 10n
-    const before = spent.today(network)
-    spent.add(network, units)
-    if (before < most && before + units >= most) log('spending-a-lot', { network, xlm: Number(before) / 1e7 })
+  /** Counts what we paid, for what, and for which wallet. Says so once when a day gets dear: someone may be at it. */
+  paid(what: Cost, units: bigint, guard?: string) {
+    const { network, gift, opens, pays, safety } = this.settings
+    const day = { pay: pays.all, gift: gift * BigInt(opens.all), safety: safety.all }
+    const most = ((day[what as keyof typeof day] ?? pays.all) * 7n) / 10n
+    const before = spent.today(network, what)
+    spent.add(network, what, units, guard)
+    if (before < most && before + units >= most)
+      log('spending-a-lot', { network, on: what, xlm: Number(before + units) / 1e7 })
   }
 
-  /** There's nothing left for today but what keeps a wallet safe. */
-  get tight() {
-    return spent.today(this.settings.network) >= this.settings.spends
+  /** Whose money it is. Until its address is locked, a wallet lives on what we set aside for making it. */
+  kindOf(safety: boolean, guard: string): Cost {
+    if (wallets.isNew(this.settings.network, guard)) return 'setup'
+    return safety ? 'safety' : 'pay'
+  }
+
+  /**
+   * Whether this wallet may still cost us something today. The more of the day's money is gone, the less each gets, so
+   * a few can't stop everyone. What's under way counts too, or a hundred at once would all still see an empty day.
+   * `id`: this action's own, and `units` what it would cost, once we know.
+   */
+  may(what: Cost, guard: string, { id = '', units = 1n, gives = 0 } = {}): boolean {
+    const { network, pays, safety, starts } = this.settings
+    const day = what === 'setup' ? starts : what === 'safety' ? safety : pays
+    const under = [...this.held].flatMap(([other, h]) => (h.what === what && other !== id ? [h] : []))
+    const sum = (some: Held[]) => some.reduce((n, h) => n + h.units, units)
+    const all = spent.today(network, what) + sum(under)
+    if (all > day.all) return false
+    // Somebody who brings many coins costs more, and may have to do it twice. Not once the day is half gone: then the
+    // rest is for everyone else who is just starting.
+    const coins =
+      what === 'setup' && all * 2n <= day.all ? Math.max(gives, wallets.coinsOf(network, guard)) : 0
+    const more = 2n * PER_COIN * BigInt(coins)
+    const most = (all * 5n > day.all * 4n ? day.last : all * 2n > day.all ? day.late : day.each) + more
+    if (spent.by(network, what, guard) + sum(under.filter((h) => h.guard === guard)) > most) return false
+    if (what === 'setup' || this.isOurs(guard)) return true
+    return spent.byStrangers(network, what) + sum(under.filter((h) => !this.isOurs(h.guard))) <= day.strangers
+  }
+  private readonly held = new Map<string, Held>()
+  /** One we said yes to. It counts from now until it's over: a usual price at first, its own as soon as we know it. */
+  hold = (id: string, what: Cost, guard: string, units = TYPICAL) =>
+    void this.held.set(id, { what, guard, units })
+  free = (id: string) => void this.held.delete(id)
+  /** What it's likely to cost, from what we offer for it. Stellar hardly ever takes the part for a place in a block. */
+  priceOf = (t: FeeBumpTransaction) => {
+    const units = BigInt(t.fee) - PLACE
+    return units > 0n ? units : 0n
+  }
+
+  isOurs = (guard: string) => wallets.isOurs(this.settings.network, guard)
+  /** The accounts kept back are for our own who haven't asked for much today, and for whoever is just starting. */
+  comesFirst(guard: string): boolean {
+    const { network, pays } = this.settings
+    return (
+      wallets.isNew(network, guard) || (this.isOurs(guard) && spent.by(network, 'pay', guard) < pays.late)
+    )
   }
 
   /** Builds it on a free account, as many times as needed. The main account pays. */
-  async carry(build: (c: Carrier) => Promise<Transaction>): Promise<boolean> {
+  async carry(what: Cost, build: (c: Carrier) => Promise<Transaction>, guard?: string): Promise<boolean> {
     for (let i = 0; i < TRIES; i++) {
       const c = await this.pool.take()
       try {
         const inner = await build(c)
-        if (!(await this.land(payFor(this.stellar, this.pool.main, inner)))) return true
+        if (!(await this.land(payFor(this.stellar, this.pool.main, inner), what, guard))) return true
       } catch (e) {
         log('ours-stopped', { why: String(e) })
       } finally {
@@ -84,7 +141,7 @@ export class Ours {
 
   /** Classic operations by our main account, such as opening an address or paying one. */
   fromMain = (...operations: xdr.Operation[]) =>
-    this.carry(async (c) => {
+    this.carry('gift', async (c) => {
       const t = new TransactionBuilder(new Account(c.key.publicKey(), (c.next - 1n).toString()), {
         fee: '10000',
         networkPassphrase: this.stellar.network.passphrase,

@@ -3,8 +3,8 @@
 import type { Stop } from '../bring/look.ts'
 import type { Typed } from '../bring/words.ts'
 import type { Want } from '../change/index.ts'
-import { OURS } from '../config/index.ts'
-import type { Look, Reason, ReasonCode } from '../flow/action.ts'
+import { HELPER, OURS } from '../config/index.ts'
+import { type Look, type Reason, type ReasonCode, TODAY } from '../flow/action.ts'
 import type { PasskeyProblem } from '../keys/passkey.ts'
 import { fromUnits, showUnits } from '../money.ts'
 import type { SendProblem } from '../send/check.ts'
@@ -15,6 +15,7 @@ export const WHY: Record<ReasonCode, string> = {
   'opens-with-more': 'New addresses need 1 XLM',
   'not-accepted': 'They can’t receive this coin',
   blocked: 'This coin’s issuer blocked it',
+  'each-holder': 'This coin can’t go with a memo',
   'too-old': 'It waited too long',
   'not-allowed': 'This wallet can’t do that',
   'key-removed': 'This device was removed',
@@ -31,10 +32,17 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   'opens-with-more': 'Send at least 1 XLM to open it.',
   'not-accepted': 'Send XLM, or ask them to add this coin.',
   blocked: 'Send another coin, or ask its issuer.',
+  'each-holder': 'Send another coin.',
   'key-removed': 'Use another device, or your backup words.',
   busy: 'Try again in a minute.',
   limit: 'Try again in a minute.',
 }
+
+/** The same two, for a reason that says more than its kind. */
+export const whyOf = ({ code, detail }: Reason) =>
+  code === 'limit' && detail === TODAY ? 'Today’s limit is reached' : WHY[code]
+export const fixOf = ({ code, detail }: Reason) =>
+  code === 'limit' && detail === TODAY ? 'Try again tomorrow.' : FIX[code]
 
 /** Shown until the other window is done. Then this one carries on by itself. */
 export const ELSEWHERE = {
@@ -42,10 +50,16 @@ export const ELSEWHERE = {
   text: 'It’s being done there. You can close this one, or wait here.',
 }
 
+/** Why a new wallet needs its owner's own XLM. */
+export const FREE = {
+  ever: 'We’ve run out of free XLM.',
+  today: 'Today’s free XLM is gone.',
+}
+
 /** Why making a wallet stopped. Whatever it was, nothing is lost. */
 export const stopped = ({ code }: Partial<Reason> = {}) =>
   code === 'limit'
-    ? 'That’s every new wallet we can open for you today. Carry on tomorrow.'
+    ? 'That’s all we can do for today. Nothing is lost. Carry on tomorrow.'
     : code === 'busy'
       ? 'We didn’t get an answer in time. Nothing is lost.'
       : code === 'not-allowed'
@@ -69,6 +83,11 @@ export const CHANGING: Record<Want['kind'], (w: Want) => { doing: string; done: 
     const code = nameOf('coin' in w ? w.coin : '')
     return { doing: `Adding ${code}`, done: `${code} added`, note: `This address can hold ${code} now.` }
   },
+  collection: () => ({
+    doing: 'Allowing this collection',
+    done: 'You can send these now',
+    note: 'Any of this collection, for half a year.',
+  }),
   remove: (w) => {
     const { was, keys } = { was: undefined, keys: [], ...w }
     if (was === 'words')
@@ -138,7 +157,8 @@ export function changeStopped(
   }
   if (code === 'busy')
     return { title: 'It didn’t finish', text: 'Stellar didn’t answer in time. Nothing is lost.' }
-  return { title: 'Nothing changed', text: `${WHY[code]}.${FIX[code] ? ` ${FIX[code]}` : ''}` }
+  const fix = fixOf({ code, detail })
+  return { title: 'Nothing changed', text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
 }
 
 /** Why an address they already have can't be done. Nothing on it was changed. */
@@ -269,15 +289,24 @@ export const ON_ITS_WAY: Record<Look, { title: string; note?: string }> = {
     title: 'Still checking',
     note: 'Stellar hasn’t answered yet. Don’t send it again until we know. You can close this.',
   },
+  passing: { title: 'Sending', note: 'One more step, about 5 seconds. You can close this.' },
+  stuck: {
+    title: 'They didn’t take it',
+    note: 'It’s still yours. It comes back by itself within the hour.',
+  },
   done: { title: 'Sent' },
   failed: { title: 'Didn’t go through' },
 }
+
+/** A payment through a one-time address takes two blocks more. */
+export const TWO_STEPS = 'Takes about 15 seconds. You can close this.'
 
 /** On the button while something is missing, and under the field when something is wrong. */
 export function sendProblem(
   p: SendProblem,
   coin: string,
-): { button: string; field?: 'to' | 'amount'; text?: string } {
+  borrows: bigint = HELPER.coin,
+): { button: string; field?: 'to' | 'amount' | 'memo'; text?: string } {
   switch (p) {
     case 'no-address':
       return { button: 'Add an address' }
@@ -286,12 +315,6 @@ export function sendProblem(
         button: 'Check the address',
         field: 'to',
         text: 'That isn’t a Stellar address. Check for a missing or wrong letter.',
-      }
-    case 'other-kind':
-      return {
-        button: 'Can’t send there yet',
-        field: 'to',
-        text: 'Stillmine can only pay addresses that start with G for now.',
       }
     case 'own-address':
       return { button: 'Use another address', field: 'to', text: 'That’s this wallet’s own address.' }
@@ -331,9 +354,64 @@ export function sendProblem(
       }
     case 'needs-memo':
       return {
-        button: 'Can’t send there yet',
+        button: 'Add the memo',
+        field: 'memo',
+        text: 'Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours.',
+      }
+    case 'bad-memo':
+      return {
+        button: 'Check the memo',
+        field: 'memo',
+        text: 'That’s too long. A memo has 28 letters at most.',
+      }
+    case 'two-memos':
+      return {
+        button: 'Remove the memo',
+        field: 'memo',
+        text: 'This address already has the number inside. It doesn’t need a memo.',
+      }
+    case 'needs-xlm':
+      return {
+        // Sending less leaves some over. With another coin there's nothing to lower, so they need to get some.
+        button: coin === 'XLM' ? 'Not enough XLM' : 'Add XLM',
+        field: 'amount',
+        text: `Exchanges need ${showUnits(borrows, 'en-US')} XLM to spare. ${coin === 'XLM' ? 'Use Max for the most you can send.' : 'It all comes back.'}`,
+      }
+    case 'no-contract':
+      return {
+        button: 'Check the address',
         field: 'to',
-        text: 'It needs a memo, the number that says the money is yours. Stillmine can’t add one yet.',
+        text: 'Nothing is there. Money sent to it would be lost.',
+      }
+    case 'would-be-stuck':
+      return {
+        button: 'Use another address',
+        field: 'to',
+        text: 'Money sent there could never come back out.',
+      }
+    case 'only-sends':
+      return {
+        button: 'Use another address',
+        field: 'to',
+        text: 'This exchange only pays out from here. Use the deposit address it shows you.',
+      }
+    case 'retired':
+      return {
+        button: 'Use another address',
+        field: 'to',
+        text: 'No longer used. Money sent here may be lost.',
+      }
+    case 'fraud':
+      return {
+        button: 'Use another address',
+        field: 'to',
+        text: 'People have reported this address for fraud.',
+      }
+    case 'ask-memo':
+      return {
+        button: 'Did they give you a memo?',
+        field: 'memo',
+        text: 'If they did, your money needs it to find you.',
       }
     case 'cannot-receive':
       return {

@@ -10,22 +10,23 @@ import {
   payFor,
   readAccount,
   readCall,
+  readPermissions,
   rest,
   type Stellar,
   shared,
   touches,
   wake,
 } from '@stillmine/core/chain'
+import { TODAY } from '@stillmine/core/flow'
 import type { Answer } from '@stillmine/core/server'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { type Paper, papers, wallets } from './store.ts'
+import { type Paper, papers, perVisitor, spent, wallets } from './store.ts'
 import type { Wallets } from './wallets.ts'
 
 const MINUTE = 60_000
-const DAY = 1_440 * MINUTE
-const WEEK = 7 * DAY
+const WEEK = 7 * 1_440 * MINUTE
 /** Blocks until another look at one that would have failed: about an hour. */
 const AGAIN = 720
 const AT_ONCE = 5
@@ -88,18 +89,39 @@ export class Keeper {
     const who = `renew ${p.owner}`
     const { each: sent } = wallets.openedSince(p.network, who, Date.now() - WEEK)
     if (sent >= this.settings.renews) return this.later(p, 'Enough for one week')
+    // The first of these is ours, if any is. Waiting a day does no harm: a permission outlives its renewal by thirteen.
+    const guards = wallets.guardsOf(p.network, p.owner)
+    const guard = guards.find(this.ours.isOurs) ?? guards[0] ?? p.owner
+    const { renewals } = this.settings
+    if (spent.today(p.network, 'renewal') >= renewals.all) return this.later(p, 'Enough for today')
+    if (!this.ours.isOurs(guard) && spent.byStrangers(p.network, 'renewal') >= renewals.strangers)
+      return this.later(p, 'Enough for strangers today')
     const t = TransactionBuilder.fromXdr(p.envelope, stellar.network.passphrase) as Transaction
+    if (!(await this.needed(t, p.owner))) return this.later(p, 'Its permissions last for months')
     const things = touches(t)
     const { most, each } = this.settings
-    await this.wakeAll(things, { most: most + each * BigInt(things.length), owner: p.owner })
+    await this.wakeAll(things, { most: most + each * BigInt(things.length), owner: p.owner, guard })
     const why = await wouldFail(stellar, t)
     if (why) return this.later(p, why)
     wallets.opened(p.network, who)
-    const no = await this.ours.land(payFor(stellar, pool.main, t))
+    const no = await this.ours.land(payFor(stellar, pool.main, t), 'renewal', guard)
     log('renewed', { network: p.network, hash: p.hash, landed: !no, ...(no && { why: no }) })
     // If it can still be sent, it isn't tried again a minute later.
     if (no) papers.later(p, (await this.ours.blocks.now()) + AGAIN)
     await this.wallets.settle(p.owner)
+  }
+
+  /** Anyone can write one that's due at once. It's only worth paying for when a permission is about to end. */
+  private async needed(t: Transaction, owner: string) {
+    const [only] = t.operations
+    if (only?.type !== 'invokeHostFunction') return false
+    const call = readCall(only.func)
+    const coins = (scValToNative(call.args[0] as xdr.ScVal) as [string, string][]).map(([, of]) => of)
+    const [now, stand] = await Promise.all([
+      this.ours.blocks.now(),
+      readPermissions(this.ours.stellar, coins, owner, call.contract),
+    ])
+    return stand.some((s) => s.amount <= 0n || s.until - now < this.settings.soon)
   }
 
   /**
@@ -108,7 +130,7 @@ export class Keeper {
    */
   private async wakeAll(
     keys: xdr.LedgerKey[],
-    { soon, most, owner }: { soon?: number; most?: bigint; owner?: string } = {},
+    { soon, most, owner, guard }: { soon?: number; most?: bigint; owner?: string; guard?: string } = {},
   ) {
     const { stellar } = this.ours
     const { asleep, tired } = await rest(stellar, keys, soon)
@@ -123,14 +145,18 @@ export class Keeper {
       if (most !== undefined && BigInt((await t).fee) > most) throw new Error('Costs too much to wake')
       return t
     }
-    if (asleep.length && !(await this.ours.carry((c) => within(wake(stellar, c.key, c.next, asleep)))))
+    if (
+      asleep.length &&
+      !(await this.ours.carry('renewal', (c) => within(wake(stellar, c.key, c.next, asleep)), guard))
+    )
       throw new Error('Could not wake its contracts')
-    if (tired.length) await this.ours.carry((c) => within(keepAwake(stellar, c.key, c.next, tired)))
+    if (tired.length)
+      await this.ours.carry('renewal', (c) => within(keepAwake(stellar, c.key, c.next, tired)), guard)
     if (asleep.length || tired.length) log('woken', { asleep: asleep.length, tired: tired.length })
   }
 
   /** Before a wallet can add a coin, the coin's contract has to exist and be awake. Two who ask at once wait for one. */
-  ready(coin: string, visitor: string): Promise<Answer> {
+  ready(coin: string, visitor: string[]): Promise<Answer> {
     const same = this.readying.get(coin)
     if (same) return same
     const mine = this.make(coin, visitor).finally(() => this.readying.delete(coin))
@@ -138,7 +164,7 @@ export class Keeper {
     return mine
   }
 
-  private async make(coin: string, visitor: string): Promise<Answer> {
+  private async make(coin: string, visitor: string[]): Promise<Answer> {
     const { network, coins, most } = this.settings
     const { stellar } = this.ours
     const key = contractKey(coin, stellar.network.passphrase)
@@ -156,16 +182,14 @@ export class Keeper {
       if (!found) return { ok: false, reason: { code: 'not-accepted', detail: 'No such coin' } }
     }
     // Everything past here costs us. Looked up and counted in one go, so asking many times at once gets nobody more.
-    const who = `coin ${visitor}`
-    const { each, all } = wallets.openedSince(network, who, Date.now() - DAY)
-    if (each >= coins.each || all >= coins.all || this.ours.tight)
-      return { ok: false, reason: { code: 'limit' } }
-    wallets.opened(network, who)
+    if (!perVisitor.may(network, 'coin', visitor, coins))
+      return { ok: false, reason: { code: 'limit', detail: TODAY } }
+    perVisitor.add(network, 'coin', visitor)
     if (entries.length) {
       await this.wakeAll([key], { most })
       return { ok: true }
     }
-    const made = await this.ours.carry((c) => makeContract(stellar, c.key, c.next, coin))
+    const made = await this.ours.carry('setup', (c) => makeContract(stellar, c.key, c.next, coin))
     log('coin', { network, coin, made })
     return made ? { ok: true } : { ok: false, reason: { code: 'busy' } }
   }

@@ -24,7 +24,8 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
   const says = CHANGING[c.want.kind](c.want)
   const close = () => {
     const left = c.want.kind === 'leave' && c.step === 'done'
-    void wallet.seen().then(() => go(left || c.want.kind === 'coin' ? '/' : '/protection'))
+    const home = left || c.want.kind === 'coin' || c.want.kind === 'collection'
+    void wallet.seen().then(() => go(home ? '/' : '/protection'))
   }
 
   if (c.step === 'done')

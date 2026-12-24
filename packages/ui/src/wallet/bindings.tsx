@@ -3,14 +3,32 @@ import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { type Action, isRunning } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
+import { moneyIn, showMoney } from '@stillmine/core/prefs'
+import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
 import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arrivals'
 import type { Home } from '@stillmine/core/read/home'
+import type { ListedCoin } from '@stillmine/core/read/known'
+import { realCoin } from '@stillmine/core/read/price'
 import { homeQuery } from '@stillmine/core/read/query'
+import type { Receiver } from '@stillmine/core/send/check'
 import { type OurServer, ourServer } from '@stillmine/core/server'
-import { createWallet, type Saved, type State, type Wallet } from '@stillmine/core/wallet'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, type ReactNode, use, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createWallet, type Saved, type State, type Wallet, walletId } from '@stillmine/core/wallet'
+import { called, short } from '@stillmine/core/words'
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { throughFrame } from '../reach.ts'
+import { setTheme } from '../theme.ts'
 import { browserActions, browserKeep } from './keep.ts'
 
 export interface Around {
@@ -21,8 +39,10 @@ const Context = createContext<Around | undefined>(undefined)
 
 /** Made once, before the first render. */
 export function browserWallet(base: string, passkeys: Passkeys): Around {
+  reachWith(throughFrame)
   const server = ourServer(base)
   const wallet = createWallet({ keep: browserKeep, store: browserActions, passkeys, server, base })
+  wallet.watch(() => wallet.get().phase !== 'starting' && setTheme(wallet.get().prefs.theme))
   void wallet.start()
   return { server, wallet }
 }
@@ -42,11 +62,99 @@ export function useWallet(): State {
   return useSyncExternalStore(wallet.watch, wallet.get)
 }
 
+const none = () => () => undefined
+/** The network a page is about, wallet or no wallet. The thief's page has none, and is always on the test network. */
+export function useNetwork(): NetworkId {
+  const v = use(Context)
+  return useSyncExternalStore(v?.wallet.watch ?? none, () => v?.wallet.get().network ?? 'testnet')
+}
+
 /** The wallet on screen. Only for screens that show when there is one. */
-export function useSaved(): Saved & { place: (typeof NETWORKS)[NetworkId] } {
+export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[NetworkId] } {
   const { wallet } = useWallet()
   if (!wallet) throw new Error('No wallet')
-  return { ...wallet, place: NETWORKS[wallet.network] }
+  return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
+}
+
+const HOUR = 3_600_000
+/** Dollars, in the money they chose. */
+export function useMoney() {
+  const { server } = useAroundWallet()
+  const { currency } = useWallet().prefs
+  const { data: rates } = useQuery({
+    ...{ queryKey: ['rates'], queryFn: () => server.rates(), enabled: currency !== 'USD' },
+    ...{ staleTime: HOUR, refetchInterval: HOUR },
+  })
+  return useMemo(
+    () => ({
+      currency,
+      rates,
+      money: (usd: number) => showMoney(usd, currency, rates),
+      parts: (usd: number) => moneyIn(usd, currency, rates),
+    }),
+    [currency, rates],
+  )
+}
+
+/** The coins that big wallets list, by their mainnet name. Kept for a day: it's how a real logo is told from a copy. */
+export function useListed(when = true): ReadonlyMap<string, ListedCoin> {
+  const { server } = useAroundWallet()
+  const { data } = useQuery({
+    ...{ queryKey: ['listed'], queryFn: () => server.coins(), enabled: when },
+    ...{ staleTime: 24 * HOUR, refetchInterval: false },
+  })
+  return useMemo(() => new Map(data?.map((c) => [c.id, c])), [data])
+}
+/** Whether our guard and server work on a network. Undefined while nobody has said. */
+export function useOpenOn(network: NetworkId): boolean | undefined {
+  const { server } = useAroundWallet()
+  const { data } = useQuery({ queryKey: ['ready'], queryFn: () => server.ready(), refetchInterval: false })
+  // A network it doesn't serve isn't in its answer at all.
+  return data && data[network] === true
+}
+
+type Picture = (coin: string) => string | undefined
+const Pictures = createContext<Picture>(() => undefined)
+export const usePicture = (coin: string) => use(Pictures)(coin)
+export function WithPictures({ children }: { children: ReactNode }) {
+  const { server } = useAroundWallet()
+  const { network } = useSaved()
+  const listed = useListed()
+  const picture = useCallback(
+    (coin: string) => {
+      const real = realCoin(network, coin)
+      return real && listed.get(real)?.logo ? server.logo(network, coin) : undefined
+    },
+    [listed, network, server],
+  )
+  return <Pictures value={picture}>{children}</Pictures>
+}
+
+export type Called = (address: string) => string
+/** What an address is called: a name they gave it, their own wallet, a known exchange, or its first and last letters. */
+export function useCalled(): Called {
+  const { people, wallets, wallet } = useWallet()
+  const { data } = useHome()
+  const names = data?.history?.names
+  return useMemo(() => {
+    const here = <T extends { network: NetworkId }>(x: T) => x.network === wallet?.network
+    const known = new Map<string, string>([
+      ...Object.entries(names ?? {}).map(([a, k]) => [a, k.name] as const),
+      ...wallets.filter(here).map((w) => [w.owner, w.name] as const),
+      ...people.filter(here).map((p) => [p.address, p.name] as const),
+    ])
+    return (address) => known.get(address) ?? called(address)
+  }, [people, wallets, wallet?.network, names])
+}
+
+/** The same, with what the public lists said when this address was looked up to be paid. */
+export function useNameOf(address: string): string {
+  const { network } = useSaved()
+  const called = useCalled()
+  const { data } = useQuery<Receiver>({ queryKey: [network, address, 'receiver'], queryFn: skipToken })
+  const known = data?.known === 'unknown' ? undefined : data?.known?.name
+  const name = called(address)
+  return name === short(address) ? (known ?? name) : name
 }
 
 /** A clock for words that change while someone watches. */
@@ -66,7 +174,7 @@ export function useHome() {
   const cache = useQueryClient()
   const key = [network, owner, 'home']
   return useQuery({
-    ...homeQuery(server, network, owner, () => cache.getQueryData<Home>(key)?.block ?? 0),
+    ...homeQuery(server, network, owner, () => cache.getQueryData<Home>(key)),
     // The live line says when something changed. This is only for the day it's silently wrong.
     refetchInterval: live ? TIME.refresh * 2 : TIME.refresh,
   })
@@ -117,10 +225,11 @@ export function useKeepFresh() {
 
   useEffect(
     () =>
-      wallet.onReceived((m) => {
+      wallet.onReceived((m, landed) => {
         if (m.owner !== owner || m.network !== network) return
         const key = [m.network, m.owner, 'home']
-        cache.setQueryData<Home>(key, (h) => h && withReceived(h, m, Date.now()))
+        if (landed !== undefined)
+          cache.setQueryData<Home>(key, (h) => h && withReceived(h, m, Date.now(), landed))
         void cache.invalidateQueries({ queryKey: key })
       }),
     [wallet, owner, network, cache],
@@ -137,14 +246,21 @@ export function useWaited(ms: number): boolean {
   return waited
 }
 
-/** Money that arrives while this screen is open. It stays until they leave: they may be looking at another tab. */
-export function useNews(): Arrival | undefined {
+/** Paid while the page was still opening counts. */
+const JUST = 60_000
+/**
+ * Money that arrives while this screen is open. It stays until they leave: they may be looking at another tab.
+ * `is`: which money they're waiting for.
+ */
+export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | undefined {
   const { data } = useHome()
   const before = useRef(data)
+  const [opened] = useState(Date.now)
   const [news, setNews] = useState<Arrival>()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new answer can bring money
   useEffect(() => {
     if (!data) return
-    const [came] = arrivals(before.current, data)
+    const came = arrivals(before.current, data, opened - JUST).find(is)
     before.current = data
     if (came) setNews(came)
   }, [data])

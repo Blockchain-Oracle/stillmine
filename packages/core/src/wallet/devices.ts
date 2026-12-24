@@ -10,7 +10,7 @@ import type { Reason } from '../flow/action.ts'
 import { type Keys, nameOf, nameOfPublic, sealingKey, signingKey, wipe } from '../keys/derive.ts'
 import type { Passkeys } from '../keys/passkey.ts'
 import type { OurServer } from '../server/index.ts'
-import type { Kept, KeyNote, Saved, State } from './index.ts'
+import { type Kept, type KeyNote, type Saved, type State, walletId } from './index.ts'
 
 export type { Health, Want } from '../change/index.ts'
 
@@ -39,7 +39,8 @@ export interface Fresh {
 
 export interface Devices {
   /** What anyone can see about this wallet: its keys, how long its permissions last, whether something's wrong. */
-  health(): Promise<Health>
+  /** `want`: also whether a collection already lets this wallet send. */
+  health(want?: Want): Promise<Health>
   /** Asks for the passkey, then runs to the end. Closing the wallet after "handed over" doesn't stop it. */
   change(want: Want): Promise<void>
   /** They've seen how the last change ended. After leaving, this device forgets the wallet. */
@@ -93,6 +94,8 @@ interface Inside {
   ): Promise<T>
   show(w: Saved): Promise<void>
   nameOf(owner: string): string
+  /** Reads what this device keeps again, and shows the next wallet, or the first page. */
+  again(): Promise<void>
 }
 
 const CHANGING = 'stillmine-changing'
@@ -117,25 +120,35 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     return w
   }
   const locked = ({ network, owner, guard }: Saved) => ({ network, owner, guard })
-  const patch = (owner: string, more: Partial<Saved>) =>
-    p.stored.change((k) => ({
-      ...k,
-      wallets: k.wallets.map((w) => (w.owner === owner ? { ...w, ...more } : w)),
-    }))
+  /** Still the one on screen. They may have picked another while this one was busy. */
+  const shown = (w: Saved) => {
+    const now = p.get().wallet
+    return !!now && walletId(now) === walletId(w)
+  }
+  /** What a wallet's change is doing, if that's the wallet they're looking at. */
+  const put = (w: Saved, change: ChangeNow | undefined) => {
+    if (shown(w)) p.set({ change })
+  }
   const know = async (w: Saved, more: Partial<Saved>) => {
-    await patch(w.owner, more)
-    if (p.get().wallet?.owner === w.owner) p.set({ wallet: { ...here(), ...more } })
+    await p.stored.change((k) => ({
+      ...k,
+      wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, ...more } : x)),
+    }))
+    if (shown(w)) p.set({ wallet: { ...here(), ...more } })
   }
   const named = (w: Saved, key: string, is: KeyNote['is'], more: Partial<KeyNote> = {}) => ({
     ...w.keys,
     [key]: { is, at: Date.now(), ...more },
   })
   /** Clears it, unless another window is in the middle of its own. */
-  const over = (at?: number) =>
-    p.stored.change(({ changing, ...k }) => (changing && changing.at !== at ? { ...k, changing } : k))
+  const over = (w: Saved, at?: number) =>
+    p.stored.change((k) => {
+      const { [walletId(w)]: mine, ...changes } = k.changes ?? {}
+      return mine && mine.at !== at ? k : { ...k, changes }
+    })
 
-  const note = (changing: Changing | undefined) =>
-    p.stored.change(({ changing: _, ...k }) => (changing ? { ...k, changing } : k))
+  const note = (w: Saved, c: Changing) =>
+    p.stored.change((k) => ({ ...k, changes: { ...k.changes, [walletId(w)]: c } }))
 
   /** One at a time on this device. On Stellar two can meet, and the engine sorts that out. */
   async function alone<T>(work: () => Promise<T>): Promise<T> {
@@ -148,9 +161,9 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     })
   }
 
-  const health = async (w = here()) => {
+  const health = async (w = here(), want?: Want) => {
     const [c, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
-    return c.health(stellar, server, locked(w))
+    return c.health(stellar, server, locked(w), want)
   }
 
   async function add(w: Saved, by: Keys, code: DeviceCode) {
@@ -162,30 +175,36 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
   async function follow(c: Changing) {
     const w = here()
     // "It finishes by itself" only once our server says it has it.
-    p.set({ change: { ...c, step: 'reading' } })
-    const mine = () => p.get().change?.at === c.at
+    put(w, { ...c, step: 'reading' })
+    const mine = () => shown(w) && p.get().change?.at === c.at
     const { achieved } = await engine()
     // Our server reads the newest block, and Stellar's public list runs a few behind. So one look proves nothing.
     let since = Date.now()
+    let once = false
     while (mine()) {
       const told = c.id ? await server.changed(w.network, c.id).catch(() => 'silent' as const) : undefined
       const state = told === 'silent' ? told : (told?.state ?? 'unknown')
       if (state === 'running') {
         since = Date.now()
-        if (p.get().change?.step === 'reading') p.set({ change: { ...c, step: 'changing' } })
+        if (mine() && p.get().change?.step === 'reading') put(w, { ...c, step: 'changing' })
       } else {
-        const h = await health(w).catch(() => undefined)
+        const h = await health(w, c.want).catch(() => undefined)
         if (h && mine()) {
           if (h.stands === 'left') return hasLeft(w, c)
-          if (achieved(c.want, h, c.at)) return finished(w, c)
+          if (achieved(c.want, h, c.at)) {
+            // Whoever was cut off had until the block before. Looked at twice, a block apart, before it's called done.
+            if (c.want.kind !== 'remove' || once) return finished(w, c)
+            once = true
+            await wait(TIME.block)
+            continue
+          }
+          once = false
           if (Date.now() - since > SURE[state]) {
             const reason = told !== 'silent' ? told?.reason : undefined
-            return p.set({
-              change: {
-                ...c,
-                step: 'changing',
-                stopped: { ...(reason ?? { code: 'busy' }), open: h.stands === 'open' },
-              },
+            return put(w, {
+              ...c,
+              step: 'changing',
+              stopped: { ...(reason ?? { code: 'busy' }), open: h.stands === 'open' },
             })
           }
         }
@@ -206,35 +225,36 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       })
     }
     // Leaving stays written down until they've read it: this device still has to forget the wallet.
-    if (c.want.kind !== 'leave') await over(c.at)
-    p.set({ change: { ...c, step: 'done' } })
+    if (c.want.kind !== 'leave') await over(w, c.at)
+    put(w, { ...c, step: 'done' })
   }
 
   /** Whatever was being done, the address is someone's normal key now. Maybe a goodbye that was called off too late. */
   async function hasLeft(w: Saved, { id: _, ...c }: Changing) {
     const left: Changing = c.want.kind === 'leave' ? c : { ...c, want: { kind: 'leave', to: '' } }
-    await note(left)
+    await note(w, left)
     await finished(w, left)
   }
 
   async function forgetWallet() {
-    const owner = p.get().wallet?.owner
+    const w = here()
     await p.stored.change(({ current: _, ...k }) => ({
       ...k,
-      wallets: k.wallets.filter((w) => w.owner !== owner),
+      wallets: k.wallets.filter((x) => walletId(x) !== walletId(w)),
     }))
-    p.set({ phase: 'none', wallet: undefined, change: undefined, actions: [] })
+    await p.again()
   }
 
   return {
     load() {
-      const c = p.stored.get().changing
-      if (c && c.owner === p.get().wallet?.owner && p.get().change?.at !== c.at) void follow(c)
+      const w = p.get().wallet
+      const c = w && p.stored.get().changes?.[walletId(w)]
+      if (c && p.get().change?.at !== c.at) void follow(c)
     },
     forget,
-    async health() {
+    async health(want) {
       const w = here()
-      const h = await health(w)
+      const h = await health(w, want)
       if (w.words !== 'saved' && h.keys.some((k) => w.keys?.[k]?.is === 'words'))
         await know(w, { words: 'saved' })
       return h
@@ -258,7 +278,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       let c: Changing = { owner: w.owner, want, at: Date.now(), ...(id && { id }) }
       await alone(() =>
         p.withKeys(w.passkey, w.key, async (keys) => {
-          p.set({ change: { ...c, step: 'reading' } })
+          put(w, { ...c, step: 'reading' })
           try {
             await change({
               stellar,
@@ -266,11 +286,10 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
               keys,
               wallet: locked(w),
               want,
-              step: (step, alone) =>
-                step !== 'done' && p.set({ change: { ...c, step, ...(alone && { alone }) } }),
+              step: (step, alone) => step !== 'done' && put(w, { ...c, step, ...(alone && { alone }) }),
               keep: async (id) => {
                 c = { ...c, id }
-                await note(c)
+                await note(w, c)
               },
             })
             await finished(w, c)
@@ -278,7 +297,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             const reason: Reason = e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) }
             const h = await health(w).catch(() => undefined)
             if (h?.stands === 'left') return hasLeft(w, c)
-            p.set({ change: { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } } })
+            put(w, { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } })
           }
         }),
       )
@@ -286,7 +305,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
     async seen() {
       const c = p.get().change
-      await over(c?.at)
+      await over(here(), c?.at)
       p.set({ change: undefined })
       if (c?.want.kind === 'leave' && c.step === 'done') await forgetWallet()
     },

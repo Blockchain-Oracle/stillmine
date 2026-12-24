@@ -54,6 +54,7 @@ export function Page({
   back,
   mark,
   asks,
+  end,
   children,
 }: {
   title: string
@@ -61,12 +62,15 @@ export function Page({
   mark?: ReactNode
   /** The mark is a warning. */
   asks?: boolean
+  /** Across from the arrow, or from the title when there's no arrow. */
+  end?: ReactNode
   children: ReactNode
 }) {
   const arrow = <ArrowLeft size={24} />
+  const head = back !== undefined || !!mark
   return (
     <main className="wl-page">
-      {(back !== undefined || mark) && (
+      {head && (
         <header className="wl-head">
           {typeof back === 'string' && (
             <Link href={back} aria-label="Back" className="wl-back">
@@ -78,6 +82,7 @@ export function Page({
               {arrow}
             </button>
           )}
+          {end}
         </header>
       )}
       {mark && (
@@ -85,7 +90,14 @@ export function Page({
           {mark}
         </span>
       )}
-      <Title className={mark ? 'wl-title !mt-5' : undefined}>{title}</Title>
+      {end && !head ? (
+        <div className="flex items-center">
+          <Title>{title}</Title>
+          {end}
+        </div>
+      ) : (
+        <Title className={mark ? 'wl-title !mt-5' : undefined}>{title}</Title>
+      )}
       {children}
     </main>
   )

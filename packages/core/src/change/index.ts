@@ -12,26 +12,33 @@ import { pbkdf2 } from '@noble/hashes/pbkdf2.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { concatBytes } from '@noble/hashes/utils.js'
 import { StrKey, type Transaction, xdr } from '@stellar/stellar-sdk'
-import { outsiders, takeBack } from '../bring/look.ts'
+import { collectionsOf, outsiders, permissionId, takeBack } from '../bring/look.ts'
 import {
   type AccountState,
   accepts,
+  allowsAll,
   approval,
   asset,
+  asWeighed,
   carry,
   closing,
   coinContract,
   type During,
   does,
   dryRun,
+  type Fair,
+  fair,
   findWay,
   type Grant,
   type GuardState,
   guardCalls,
   handOver,
   LIMITS,
+  leaseEnd,
   liveSafe,
+  madeAt,
   makeSafe,
+  mayGive,
   type NewKey,
   nextSecret,
   openings,
@@ -54,10 +61,11 @@ import {
   type Tree,
   toJob,
   type Way,
+  type Ways,
   withQuantumKey,
 } from '../chain/index.ts'
 import { address, hex } from '../chain/value.ts'
-import { BLOCKS, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
+import { BLOCKS, DEAREST, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
 import type { Job } from '../flow/action.ts'
 import { type Keys, nameOf, nameOfPublic, sign, verify } from '../keys/derive.ts'
 import { Unfinished } from '../make/index.ts'
@@ -79,6 +87,8 @@ export type Want =
   | { kind: 'renew'; heals?: 'open' | 'loose' | 'leaving'; off?: string }
   /** Be able to receive one more coin. "CODE:ISSUER". */
   | { kind: 'coin'; coin: string }
+  /** Let the guard send from this collection. Renewals don't carry it, so it's asked again after half a year. */
+  | { kind: 'collection'; collection: string }
   /**
    * Cut off devices, or old words. `keep`: every key the person saw and left alone. One that isn't in it joined behind
    * their back, maybe from the very device they lost, so it goes too. `was`: what `keys` were, if not devices.
@@ -106,8 +116,14 @@ const QUIET = 20_000
 const HAND_IN = 6_000
 /** With no progress for this long, it stops and says so. Our server may still finish it. */
 const PATIENCE = 90_000
+/** How often the history is asked again while it's behind, about once a second. Cutting off a thief waits for less. */
+const BEHIND = 25
+const HURRY = 3
 /** Someone else changing the same wallet can get in the way this often before we say so. */
 const TIMES = 3
+/** Permissions taken back in one change, and how many changes in a row that may take. */
+const MOST_ENDS = 20
+const ROUNDS = 8
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const stop = (code: Unfinished['reason']['code'], detail: string) => new Unfinished({ code, detail })
 
@@ -118,19 +134,43 @@ interface Seen {
   way: Way
   /** Permissions somebody gave to strangers while the account was open. */
   given: Awaited<ReturnType<typeof outsiders>>
+  /** A coin may be missing: the history was still behind when we couldn't wait any longer. */
+  behind: boolean
 }
 
-async function see({ stellar, server, keys, wallet, seen = [] }: Asked): Promise<Seen> {
+/**
+ * The account, and the coins it has at that same moment. Its coins come from Stellar's history, which can be a few
+ * blocks behind. A coin that's missing there would keep our guard's permission when someone leaves, or never have it
+ * renewed. So the two answers have to tell the same story.
+ */
+async function accountWithCoins(stellar: Stellar, owner: string, hurry = false) {
+  for (let i = 0; ; i++) {
+    const [account, held] = await Promise.all([
+      readAccount(stellar, owner),
+      readCoins(stellar.network, owner),
+    ])
+    if (held.sequence === account.sequence.toString() && held.things === account.things)
+      return { account, held, behind: false }
+    if (hurry && i >= HURRY) return { account, held, behind: true }
+    if (i >= BEHIND) throw stop('busy', 'behind')
+    await wait(TIME.record)
+  }
+}
+
+async function see(p: Asked, want?: Want): Promise<Seen> {
+  const { stellar, server, keys, wallet, seen = [] } = p
+  const hurry = want?.kind === 'remove'
   const { passphrase } = stellar.network
-  const [state, account, held] = await Promise.all([
+  const [state, { account, held, behind }] = await Promise.all([
     readGuard(stellar, wallet.guard),
-    readAccount(stellar, wallet.owner),
-    readCoins(stellar.network, wallet.owner),
+    accountWithCoins(stellar, wallet.owner, hurry),
   ])
   if (state?.owner !== wallet.owner) throw stop('not-allowed', 'no-guard')
   const me = nameOf(keys)
   if (!state.keys.includes(me)) throw stop('key-removed', 'not-listed')
   const coins = held.coins.map((c) => c.id)
+  // Whoever may take a coin before it's added can take it after.
+  const soon = want?.kind === 'coin' ? [want.coin] : []
   const look = (safes: Safe[]) => findWay(safes, account.signers, me, keys.sealing, passphrase)
   /** The one this device made itself, worked out again, for when it's in nobody's hands anymore. */
   const mine = () => {
@@ -141,29 +181,30 @@ async function see({ stellar, server, keys, wallet, seen = [] }: Asked): Promise
   }
   const [others, given] = await Promise.all([
     look([...state.safes, ...seen]) ? [] : server.safes(wallet.network, wallet.guard).catch(() => []),
-    strangers(stellar, server, wallet, coins),
+    strangers(stellar, server, wallet, [...coins, ...soon]),
   ])
   const way =
     look([...state.safes, ...seen]) ??
     look([...others.map((x) => readSafe(xdr.ScVal.fromXdr(x, 'base64'))), mine()])
   // A wallet that was never locked has none either.
   if (!way) throw stop('not-allowed', 'no-way-in')
-  return { state, account, coins, way, given }
+  return { state, account, coins, way, given, behind }
 }
 
-/** Who else may take its coins. Only an open account can have said so, so there should be nobody. */
+/**
+ * Who else may take its coins. Only an open account can have said so, so there should be nobody. One that can't be taken
+ * back is only on a coin this address doesn't have, so it's nothing to act on.
+ */
 const strangers = async (
   stellar: Stellar,
   server: OurServer,
   { network, owner, guard }: Locked,
   coins: string[],
-) =>
-  outsiders(stellar, owner, {
-    guard,
-    coins,
-    // It has seen everything. Stellar's own log goes back a week, which is plenty for what happened just now.
-    given: (await server.permissions(network, owner).catch(() => undefined))?.given ?? [],
-  })
+) => {
+  // It has seen everything. Stellar's own log goes back a week, which is plenty for what happened just now.
+  const given = (await server.permissions(network, owner).catch(() => undefined))?.given
+  return (await outsiders(stellar, owner, { guard, coins, given })).filter((g) => !g.stays)
+}
 
 /**
  * How it stands, for a screen that only looks. `open`: a change was left unfinished, and any key can finish it.
@@ -184,6 +225,10 @@ export interface Health {
   /** `renews`: permission for a coin runs out soon, so the waiting renewals didn't do their work. */
   stands: 'fine' | 'open' | 'loose' | 'renews' | 'left'
   coins: { id: string; until: number }[]
+  /** It's `loose` only because of something that isn't a coin of Stellar's own. The account itself is shut. */
+  lent?: true
+  /** Whether it may send from the collection somebody asked about. */
+  gives?: boolean
   /** When the first of its permissions ends, as a time. Missing if it has none. */
   ends?: number
 }
@@ -191,7 +236,12 @@ export interface Health {
 /** With this little left, somebody should look. The last renewal came 13 days before the end. */
 const LATE = 10 * 86_400_000
 
-export async function health(stellar: Stellar, server: OurServer, wallet: Locked): Promise<Health> {
+export async function health(
+  stellar: Stellar,
+  server: OurServer,
+  wallet: Locked,
+  want?: Want,
+): Promise<Health> {
   const { owner, guard } = wallet
   const [state, account, held] = await Promise.all([
     readGuard(stellar, guard),
@@ -200,7 +250,7 @@ export async function health(stellar: Stellar, server: OurServer, wallet: Locked
   ])
   if (!state) throw stop('not-allowed', 'no-guard')
   const ids = held.coins.map((c) => c.id)
-  const [now, given] = await Promise.all([
+  const [now, given, gives] = await Promise.all([
     readPermissions(
       stellar,
       ids.map((id) => coinContract(id, stellar.network.passphrase)),
@@ -208,25 +258,29 @@ export async function health(stellar: Stellar, server: OurServer, wallet: Locked
       guard,
     ),
     strangers(stellar, server, wallet, ids),
+    want?.kind === 'collection' ? mayGive(stellar, owner, guard, want.collection) : undefined,
   ])
   const coins = ids.map((id, i) => ({ id, until: (now[i]?.amount ?? 0n) > 0n ? (now[i]?.until ?? 0) : 0 }))
   const first = Math.min(...coins.map((c) => c.until))
   const ends = first > state.block ? Date.now() + (first - state.block) * TIME.block : undefined
   const on = account.signers.filter((s) => s.weight > 0)
   const live = liveSafe(state.safes, on)
+  const closed = !!live && Object.keys(live.secrets).every((k) => state.keys.includes(k)) && shut(account)
   const stands = on.some((s) => s.kind === 'key')
     ? account.thresholds.every((t) => t === 0)
       ? 'left'
       : 'open'
-    : !live ||
-        !Object.keys(live.secrets).every((k) => state.keys.includes(k)) ||
-        !shut(account) ||
-        given.length
+    : !closed || given.length
       ? 'loose'
       : !ends || ends - Date.now() < LATE
         ? 'renews'
         : 'fine'
-  return { keys: state.keys, stands, coins, ...(ends && { ends }) }
+  return {
+    ...{ keys: state.keys, stands, coins },
+    ...(stands === 'loose' && closed && !given.some((g) => g.real) && { lent: true as const }),
+    ...(gives !== undefined && { gives }),
+    ...(ends && { ends }),
+  }
 }
 
 /** Whether Stellar shows what somebody wanted at `at`. */
@@ -234,13 +288,16 @@ export const achieved = (want: Want, h: Health, at: number) =>
   want.kind === 'leave'
     ? h.stands === 'left'
     : h.stands !== 'open' &&
-      h.stands !== 'loose' &&
+      // A device that's cut off is out, whatever a stranger's contract still says.
+      (h.stands !== 'loose' || (want.kind === 'remove' && !!h.lent)) &&
       (want.kind === 'remove'
         ? h.keys.every((k) => want.keep.includes(k) && !want.keys.includes(k))
         : want.kind === 'coin'
           ? h.coins.some((c) => c.id === want.coin && c.until > 0)
-          : // A permission given after that ends later than one given before it could.
-            (h.ends ?? 0) > at + (BLOCKS.lease - BLOCKS.approval * 2) * TIME.block)
+          : want.kind === 'collection'
+            ? h.gives === true
+            : // A permission given after that ends later than one given before it could.
+              (h.ends ?? 0) > at + (BLOCKS.lease - BLOCKS.approval * 2) * TIME.block)
 
 /** Nothing can sign for it but papers it agreed to. */
 const shut = (a: AccountState) =>
@@ -263,8 +320,13 @@ export async function change(p: Asking): Promise<void> {
   p.step?.('reading')
   let why: End | 'open' = 'open'
   let { want } = p
-  for (let i = 0; i < TIMES; i++) {
-    const seen = await see(p)
+  /** What we already took back, or couldn't. A stranger's contract can say it's still there for ever. */
+  const tried = new Set<string>()
+  for (let [i, round] = [0, 0]; i < TIMES && round < ROUNDS; round++) {
+    const seen = await see(p, want)
+    // After leaving nobody can take anything back. So when there's too much for one change, that goes first.
+    const crowd = seen.given.filter((g) => g.real).length > MOST_ENDS
+    const doing: Want = want.kind === 'leave' && crowd ? { kind: 'renew' } : want
     const coins = want.kind === 'coin' && !seen.coins.includes(want.coin) ? 1 : 0
     const missing = lacks(seen.account, want.kind === 'leave' ? 1 : PAPERS, coins)
     if (missing > 0n) throw stop('too-little', missing.toString())
@@ -273,21 +335,41 @@ export async function change(p: Asking): Promise<void> {
       const a = await p.server.coin(p.wallet.network, want.coin).catch(() => undefined)
       if (a && !a.ok) throw new Unfinished(a.reason)
     }
-    const made = await papers({ ...p, want }, seen)
+    const made = await papers({ ...p, want: doing }, seen)
     await p.keep?.(made.parts.id)
     why = await run(p, made)
     if (why === 'over') {
-      if (want.kind === 'leave' || !(await strangers(p.stellar, p.server, p.wallet, seen.coins)).length)
+      for (const id of made.ends) tried.add(id)
+      // He had until the block before this one, and the server that's asked next may not have it yet.
+      if (want.kind === 'remove') await wait(TIME.block)
+      const ids = want.kind === 'coin' ? [...seen.coins, want.coin] : seen.coins
+      const left = doing.kind === 'leave' ? [] : await strangers(p.stellar, p.server, p.wallet, ids)
+      const real = left.some((g) => g.real)
+      // What a stranger's contract keeps saying can't hold anyone up for ever.
+      const more = left.some((g) => !tried.has(permissionId(g))) && round < TIMES - 1
+      if (doing === want && !seen.behind && !real && !more) {
+        if (p.want.kind === 'collection' && !(await allowed(p, p.want.collection)))
+          throw stop('not-allowed', 'collection')
         return p.step?.('done')
-      // Whoever was cut off used the moment it was open to let someone take coins later. One more takes that back.
-      want = { kind: 'renew' }
+      }
+      // Whoever was cut off used the moment it was open to let someone take coins later. One more takes that back, and
+      // brings in a coin we didn't know of yet.
+      if (doing === want) want = { kind: 'renew' }
       why = 'strangers'
       continue
     }
     if (why === 'too-little') throw stop('too-little', '')
+    i++
     // Someone else's hand was in it. Everything is read and signed again, from where Stellar says it stands now.
   }
   throw stop('busy', why)
+}
+
+/** What Stellar says can be a few seconds behind. */
+async function allowed({ stellar, wallet }: Asking, collection: string) {
+  for (let i = 0; i < 8; i++, await wait(1_000))
+    if (await mayGive(stellar, wallet.owner, wallet.guard, collection).catch(() => false)) return true
+  return false
 }
 
 interface Made {
@@ -296,13 +378,15 @@ interface Made {
   /** What stores the next safe, and that safe's name. Missing when someone's leaving. */
   store?: { tree: Tree; id: string }
   secret: Uint8Array
+  /** Strangers' permissions it takes back, and those it can't. One that has to wait for another change isn't in it. */
+  ends: string[]
 }
 
 const paper = (transaction: Transaction): Paper => ({ transaction, hash: hex(transaction.hash()) })
 
 /** Everything this change will ever need, signed. Nothing has happened yet when this comes back. */
 async function papers(p: Asking, { state, account, coins, way, given }: Seen): Promise<Made> {
-  const { stellar, keys, wallet, want } = p
+  const { stellar, server, keys, wallet, want } = p
   const { passphrase } = stellar.network
   const { owner, guard } = wallet
   const { secret, ways } = way
@@ -316,6 +400,7 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
   const now = await readPermissions(stellar, contracts, owner, guard)
   const strong = strongKeys(secret).map((k) => hex(k.rawPublicKey()))
   const base = room(during).closing
+  const ended: string[] = []
   const whole = (
     middle: Transaction[],
     close: Transaction,
@@ -347,14 +432,36 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
       closing: close.toXdr(),
       renewals: waiting.map((t) => t.toXdr()),
     }
-    return { papers, parts, secret }
+    return { papers, parts, secret, ends: ended }
   }
 
   const calls = guardCalls(guard)
-  // What a stranger was allowed goes first. One that can't be taken back is only on a coin this address doesn't have.
-  const ends = given.filter((g) => !g.stays).map((g) => takeBack(owner, g, state.block))
-  const inOrder = (list: Tree[], from = 0) =>
-    Promise.all(list.map((call, i) => does(stellar, { ...during, call, at: from + i })))
+  // What a stranger was allowed goes first.
+  const inOrder = (list: (Tree | Fair)[]) =>
+    Promise.all(
+      list.map((x, at) =>
+        'data' in x ? asWeighed({ ...during, at }, x) : does(stellar, { ...during, call: x, at }),
+      ),
+    )
+  /** One on a stranger's own contract is only worth a little: nobody can take a real coin with it. */
+  const ends = async () => {
+    const real = given.filter((g) => g.real).slice(0, MOST_ENDS)
+    const strange: Fair[] = []
+    let left = DEAREST
+    const others = given.filter((g) => !g.real).slice(0, MOST_ENDS)
+    const weighed = await Promise.all(
+      others.map(async (g) => [g, await fair(stellar, owner, takeBack(owner, g, state.block))] as const),
+    )
+    for (const [g, f] of weighed) {
+      if (f && (f.data.resourceFee > left || real.length + strange.length >= MOST_ENDS)) continue
+      ended.push(permissionId(g))
+      if (!f) continue
+      left -= f.data.resourceFee
+      strange.push(f)
+    }
+    ended.push(...real.map(permissionId))
+    return [...real.map((g) => takeBack(owner, g, state.block)), ...strange]
+  }
 
   if (want.kind === 'leave') {
     const live = contracts.filter((_, i) => (now[i]?.amount ?? 0n) > 0n)
@@ -363,7 +470,20 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
       live.map((coin) => ({ coin })),
     )
     // Twice, under two numbers. Nobody may leave while our guard can still move their coins.
-    const middle = await inOrder([...ends, ...(live.length ? [release, release] : [])])
+    const known = await server.permissions(wallet.network, owner).catch(() => undefined)
+    const sends = await collectionsOf(stellar, { owner, guard, given: known?.given ?? [] })
+    // One that asks a fortune, or refuses, can't keep them here. Our guard only ever moves it for their own passkey.
+    const back = await Promise.all(
+      sends.map(async (collection) => {
+        const back = await fair(stellar, owner, allowsAll({ collection, owner, guard, until: 0 }))
+        return back ? [back] : []
+      }),
+    )
+    const middle = await inOrder([
+      ...(await ends()),
+      ...back.flat(),
+      ...(live.length ? [release, release] : []),
+    ])
     const to = hex(StrKey.decodeEd25519PublicKey(want.to))
     return whole(middle, handOver({ ...during, to: want.to }), [to], { releases: live })
   }
@@ -374,9 +494,16 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
   const permit = { owner, guard, grants: all.map((coin): Grant => ({ coin })), block: state.block }
   // Cutting someone off has nothing in the middle: they may be racing us, and every block counts.
   const gives = want.kind !== 'remove'
-  const middle = gives ? await inOrder(ends) : []
+  const middle = gives ? await inOrder(await ends()) : []
   if (adds) middle.push(accepts({ ...during, at: middle.length, coin: asset(adds) }))
   if (gives) middle.push(await permits(stellar, { ...during, ...permit, at: middle.length }))
+  // Last, and on its own: a stranger's code can't get in the way of the wallet's own permissions.
+  if (want.kind === 'collection') {
+    const call = allowsAll({ collection: want.collection, owner, guard, until: leaseEnd(state.block) })
+    const lets = await fair(stellar, owner, call)
+    if (!lets) throw stop('not-allowed', 'too-dear')
+    middle.push(asWeighed({ ...during, at: middle.length }, lets))
+  }
 
   const stays = (k: string) =>
     want.kind !== 'remove' || k === me || (want.keep.includes(k) && !want.keys.includes(k))
@@ -394,9 +521,18 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
         (BLOCKS.lease - BLOCKS.renewal),
     }),
   ])
-  const fresh = nextSecret(keys.sealing, { owner, number: base, passphrase }, stay)
-  const nextWays = openings(owner, base, fresh, passphrase)
-  const safe = makeSafe(nextWays, fresh, readers)
+  // The same change tried again makes the same safe, and finds it stored. But one that somebody else can read by now is
+  // no use against them: then it's another.
+  const make = (n: number): { nextWays: Ways; safe: Safe } => {
+    const fresh = nextSecret(keys.sealing, { owner, number: base, passphrase }, stay, n)
+    const nextWays = openings(owner, base, fresh, passphrase)
+    const safe = makeSafe(nextWays, fresh, readers)
+    const there = state.safes.find((s) => s.id === safe.id)
+    return !there || Object.keys(there.secrets).every((k) => stay.includes(k))
+      ? { nextWays, safe }
+      : make(n + 1)
+  }
+  const { nextWays, safe } = make(0)
   // The guard keeps the one named here and what came after it. Ours, unless somebody pushed it out.
   const from = state.safes.find((s) => s.id === way.safe.id) ?? (state.safes[0] as Safe)
   // If they're off the list already, only the door they know is left to change.
@@ -551,16 +687,20 @@ export async function addKey(p: Asked & { add: DeviceCode }): Promise<void> {
   const me = nameOf(keys)
   let renewed = false
   for (let i = 0; i < TIMES + 2; i++) {
-    const { state } = await see(p)
+    const { state, account } = await see(p)
     if (state.keys.includes(name)) return
     let secrets: Record<string, Uint8Array>
     try {
-      secrets = Object.fromEntries(
-        state.safes.map((s) => [
-          s.id,
-          sealTo(add.to, openSafe(s, me, keys.sealing, passphrase).secret, s.id),
-        ]),
-      )
+      const all = state.safes.map((s) => ({ id: s.id, ...openSafe(s, me, keys.sealing, passphrase) }))
+      // A change that stopped left a safe behind for a number that's still to come. Whoever joins now would read it,
+      // and the next change could make the same one again. So that change is finished before anyone joins.
+      if (all.some((s) => madeAt(s.ways) > account.sequence)) {
+        if (renewed) await wait(1_000)
+        else await change({ ...p, want: { kind: 'renew' } })
+        renewed = true
+        continue
+      }
+      secrets = Object.fromEntries(all.map((s) => [s.id, sealTo(add.to, s.secret, s.id)]))
     } catch (e) {
       // The guard wants one for each safe, and somebody stored one we can't read. A change replaces it.
       if (renewed) throw e

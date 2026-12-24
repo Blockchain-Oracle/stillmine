@@ -16,6 +16,8 @@ export function house(port: number, more: Record<string, string> = {}) {
     PORT: String(port),
     DATA: join(mkdtempSync(join(tmpdir(), 'stillmine-')), 'proof.db'),
     TESTNET_SECRET: Keypair.random().secret(),
+    // A proof has no use for the public lists, and whoever keeps them shouldn't pay for it.
+    GATHER: 'off',
     ...more,
   }
   const server = ourServer(url)

@@ -8,6 +8,7 @@ import {
   nativeToScVal,
   Operation,
   SorobanDataBuilder,
+  scValToNative,
   Transaction,
   TransactionBuilder,
   xdr,
@@ -17,6 +18,7 @@ import {
   accepts,
   appKey,
   approval,
+  approvalNumber,
   asOwner,
   asset,
   closing,
@@ -37,9 +39,12 @@ import {
   strongKey,
   strongKeys,
   type Tree,
+  withOldKey,
+  withQuantumKey,
 } from '@stillmine/core/chain'
 import { MOST_COINS, NETWORKS, RENEWALS, USDC } from '@stillmine/core/config'
 import type { Job } from '@stillmine/core/flow'
+import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
 import type { ChangePapers } from '@stillmine/core/server'
 import { agreedTo, costOf, known, NotAllowed, readChange, readLock } from './allowed.ts'
 
@@ -48,20 +53,47 @@ const NOW = 1_000
 const at = (first: string) => guardAddress(net.factory, first.repeat(64), 0, net.passphrase)
 const guard = at('a')
 const stranger = at('b')
-const owner = Keypair.random().publicKey()
-const to = Keypair.random().publicKey()
+const [ownerKey, toKey] = [Keypair.random(), Keypair.random()]
+const owner = ownerKey.publicKey()
+const to = toKey.publicKey()
+const device = (n: number): Keys => {
+  const secret = new Uint8Array(32).fill(n)
+  return { signing: signingKey(secret), sealing: sealingKey(secret) }
+}
+const [mine, thief] = [device(1), device(2)]
 const coin = coinContract('native', net.passphrase)
 
-const job = (tree: Tree, by = guard, until = NOW + 24): Job => ({
-  id: '0'.repeat(32),
-  network: 'testnet',
-  call: hostFunction(tree).toXdr('base64'),
-  approvals: [entry(approval(by, tree, until)).toXdr('base64')],
-  proof: { by: 'mark', guard, made: NOW, random: '', until },
-})
+/** Signed for real: an address with its own key, a guard with this device's. */
+const job = (tree: Tree, by = guard, until = NOW + 24, keys = mine): Job => {
+  const a = approval(by, tree, until)
+  const old = [ownerKey, toKey].find((k) => k.publicKey() === by)
+  const [number] = tree.args.map((x) => scValToNative(x) as { random?: Uint8Array })
+  return {
+    id: number?.random ? hex(number.random) : approvalNumber(a, net.passphrase),
+    network: 'testnet',
+    call: hostFunction(tree).toXdr('base64'),
+    approvals: [
+      (old ? withOldKey(a, old, net.passphrase) : withQuantumKey(a, keys, net.passphrase)).toXdr('base64'),
+    ],
+    proof: { by: 'mark', guard, made: NOW, random: '', until },
+  }
+}
 const pays = (p = {}) => payment({ coin, guard, owner, to, amount: 1n, ...p })
 const run = (...calls: Tree[]) => guardCalls(guard).run(newNumber(NOW), [], calls)
-const read = (j: Job) => known(j, net, NOW, async (g) => (g === guard ? { owner } : undefined))
+const read = (j: Job, asked: () => void = () => undefined) =>
+  known(j, net, NOW, {
+    of: async (g) => {
+      asked()
+      return g === guard ? { owner } : undefined
+    },
+    holds: async (g, key) => g === guard && key === nameOf(mine),
+    open: async () => !off,
+    coin: async (c) => c === coin,
+  })
+/** The wallet's old key, once it's locked. */
+let off = false
+/** For the reason the test is about, not because it wasn't signed. */
+const forWhatItSays = (e: unknown) => e instanceof NotAllowed && !/signed|number|key of/.test(e.message)
 
 test('a payment from the wallet’s own address is known', async () => {
   const k = await read(job(run(pays())))
@@ -89,7 +121,66 @@ const refused: [string, () => Job][] = [
   ],
   ['bytes that mean nothing', () => ({ ...job(run(pays())), call: 'AAAA' })],
 ]
-for (const [what, make] of refused) test(`refuses ${what}`, () => assert.rejects(read(make()), NotAllowed))
+for (const [what, make] of refused) test(`refuses ${what}`, () => assert.rejects(read(make()), forWhatItSays))
+
+test('nobody can ask in someone else’s name, and trying doesn’t make us ask Stellar', async () => {
+  const good = job(run(pays()))
+  const bare = { ...good, approvals: [entry(approval(guard, run(pays()), NOW + 24)).toXdr('base64')] }
+  // Really signed by them, but for another payment, or some time ago. Both are public on Stellar.
+  const other = { ...job(run(pays({ amount: 5n }))), id: good.id, call: good.call }
+  const old = job(run(pays()), guard, NOW - 1)
+  const again = job(guardCalls(guard).renew(owner, [{ coin }], leaseEnd(NOW)), owner)
+  const [front = '', back = ''] = [good.approvals[0]?.slice(0, 4_000), good.approvals[0]?.slice(4_004)]
+  const spoiled = { ...good, approvals: [`${front}AAAA${back}`] }
+  const twice = { ...again, id: 'e'.repeat(32) }
+  for (const [what, j] of Object.entries({ bare, spoiled, other, old, twice })) {
+    let asked = 0
+    await assert.rejects(
+      read(j, () => asked++),
+      NotAllowed,
+      what,
+    )
+    assert.equal(asked, 0, what)
+  }
+  // A real signature, by a key the wallet doesn't have.
+  await assert.rejects(read(job(run(pays()), guard, NOW + 24, thief)), { code: 'key-removed' })
+  await assert.rejects(read({ ...good, id: 'f'.repeat(32) }), /number/)
+})
+
+test('an old approval beside a fresh one counts for nothing, wherever it stands', async () => {
+  const theirs = run(pays({ to: toKey.publicKey(), amount: 9n }))
+  const made = job(theirs)
+  const fresh = withOldKey(approval(to, theirs, NOW + 24), toKey, net.passphrase).toXdr('base64')
+  const [old = ''] = job(run(pays()), guard, NOW - 1).approvals
+  const [other = ''] = job(run(pays({ amount: 5n }))).approvals
+  for (const approvals of [
+    [fresh, old],
+    [old, fresh],
+    [fresh, other],
+    [other, fresh],
+    [fresh, fresh],
+    [fresh],
+  ])
+    await assert.rejects(read({ ...made, approvals }), NotAllowed)
+})
+test('once an old key is off, what it signs doesn’t count', async () => {
+  const again = job(guardCalls(guard).renew(owner, [{ coin }], leaseEnd(NOW)), owner)
+  await read(again)
+  off = true
+  await assert.rejects(read(again), /switched off/)
+  off = false
+})
+test('only coins on Stellar’s own system, and no room for padding', async () => {
+  await assert.rejects(read(job(run(pays({ coin: stranger })))), /Not a coin/)
+  const number = newNumber(NOW)
+  const tree = guardCalls(guard).run(number, [], [pays()])
+  const [first] = tree.args
+  const fat = xdr.ScVal.scvMap([
+    ...((first?.type === 'scvMap' && first.value) || []),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol('zz'), val: xdr.ScVal.scvString('x'.repeat(9_000)) }),
+  ])
+  await assert.rejects(read(job({ ...tree, args: [fat, ...tree.args.slice(1)] })), /action number/)
+})
 
 test('the old key can give a guard its permissions again, and nobody else can', async () => {
   const again = (o: string) => guardCalls(guard).renew(o, [{ coin }], leaseEnd(NOW))
@@ -97,6 +188,21 @@ test('the old key can give a guard its permissions again, and nobody else can', 
   assert.deepEqual([k.kind, k.owner, k.gives], ['renew', owner, 1])
   await assert.rejects(read(job(again(owner))), NotAllowed)
   await assert.rejects(read(job(again(to), to)), NotAllowed)
+})
+
+test('permissions are only for real coins, and no more than a wallet can hold', async () => {
+  const gives = (coins: string[]) =>
+    job(
+      guardCalls(guard).renew(
+        owner,
+        coins.map((c) => ({ coin: c })),
+        leaseEnd(NOW),
+      ),
+      owner,
+    )
+  assert.equal((await read(gives(Array(MOST_COINS).fill(coin)))).gives, MOST_COINS)
+  await assert.rejects(read(gives(Array(MOST_COINS + 1).fill(coin))), /Too many/)
+  await assert.rejects(read(gives([coin, stranger])), /Not a coin/)
 })
 
 /** A real last act of an old key, with nothing sent anywhere. */
@@ -119,7 +225,7 @@ const waits = (
   by = guard,
   name: 'renew' | 'upgrade' = 'renew',
   {
-    start = NOW + i * APART,
+    start = NOW + (i + 1) * APART,
     more = [],
     coins = 1,
   }: { start?: number; more?: xdr.LedgerKey[]; coins?: number } = {},
@@ -149,7 +255,7 @@ const hands = (l: string, renewals: Transaction[], account = on, g = guard) =>
     { guard: g, owner: me, lock: l, renewals: renewals.map((r) => r.toXdr()) },
     account,
     net.passphrase,
-    APART,
+    { apart: APART, newest: NOW },
   )
 
 test('the old key’s own last act is taken, with its four renewals', () =>
@@ -169,6 +275,7 @@ const wakes = each(() => ({ more: [instance(stranger)] }))
 const wakesCode = each(() => ({ more: [codeKey('7'.repeat(64))] }))
 const rushed = each((i) => ({ start: NOW + i }))
 const dayless = each((i) => ({ start: i * APART }))
+const early = each((i) => ({ start: NOW + i * APART }))
 const crowded = Array.from({ length: RENEWALS }, (_, i) =>
   waits(i, me, guard, 'renew', { coins: MOST_COINS + 1 }),
 )
@@ -190,9 +297,40 @@ for (const [what, list, why] of [
   ['has us wake a stranger’s code', wakesCode, /something else/],
   ['makes every renewal due at once', rushed, /too soon/],
   ['has a renewal with no day', dayless, /too soon/],
+  ['has a renewal that’s due today', early, /too soon/],
   ['names more coins than a wallet can hold', crowded, /Too many/],
 ] as const)
   test(`refuses a last act that ${what}`, () => assert.throws(() => hands(last(list), list), why))
+
+test('refuses a last act that leaves another key on', () => {
+  const other = Keypair.random()
+  const id = hex(other.rawPublicKey())
+  assert.throws(
+    () => hands(last(four), four, { ...on, signers: [{ kind: 'key', id, weight: 1 }] }),
+    /Another key/,
+  )
+  const t = TransactionBuilder.fromXDR(last(four), net.passphrase) as Transaction
+  const adds = new TransactionBuilder(new Account(me, '7'), {
+    fee: '1000',
+    networkPassphrase: net.passphrase,
+  }).addOperation(Operation.setOptions({ signer: { ed25519PublicKey: other.publicKey(), weight: 1 } }))
+  for (const o of (t.toEnvelope().value as { tx: xdr.Transaction }).tx.operations) adds.addOperation(o)
+  const both = adds.setTimeout(60).build()
+  both.sign(old)
+  assert.throws(() => hands(both.toXdr(), four), /somebody else in/)
+  // Off, and then on again.
+  const back = new TransactionBuilder(new Account(me, '7'), {
+    fee: '1000',
+    networkPassphrase: net.passphrase,
+  })
+  for (const o of (t.toEnvelope().value as { tx: xdr.Transaction }).tx.operations) back.addOperation(o)
+  const on_ = back
+    .addOperation(Operation.setOptions({ masterWeight: 1 }))
+    .setTimeout(60)
+    .build()
+  on_.sign(old)
+  assert.throws(() => hands(on_.toXdr(), four), /on again/)
+})
 
 /** A real change of a locked wallet: a coin added, with everything signed the way the app signs it. */
 const secret = new Uint8Array(32).fill(3)
@@ -219,7 +357,7 @@ const whole = (p: Partial<ChangePapers> = {}): ChangePapers => ({
   ...p,
 })
 const takes = (p?: Partial<ChangePapers>, account = locked) => {
-  const r = readChange(whole(p), me, net.passphrase, APART)
+  const r = readChange(whole(p), me, net.passphrase, { apart: APART, newest: NOW })
   agreedTo(r, account)
   return r
 }
@@ -290,6 +428,49 @@ test('someone leaving takes back what our guard may move, and it says which coin
 })
 test('a stranger’s permission may be ended on the way', () =>
   assert.equal(takes({ middle: [called(allows(stranger, 0n))] }).middle.length, 1))
+/** Collectibles: the one that's sent, and the collection's permission for it. */
+const stones = stranger
+const number = (n: number) => nativeToScVal(n, { type: 'u32' })
+const gives = (from: string, by = guard, id: xdr.ScVal = number(0)) => ({
+  ...{ contract: stones, function: 'transfer_from', inside: [] },
+  args: [new Address(by).toScVal(), new Address(from).toScVal(), new Address(to).toScVal(), id],
+})
+const own = (from = guard, id: xdr.ScVal = number(7)) => ({
+  ...{ contract: stones, function: 'transfer', inside: [] },
+  args: [new Address(from).toScVal(), new Address(to).toScVal(), id],
+})
+test('one collectible goes out, even number 0, from them or from their guard', async () => {
+  for (const call of [gives(owner), own()]) {
+    const k = await read(job(run(call)))
+    assert.deepEqual([k.kind, k.coins], ['send', []])
+  }
+})
+for (const [what, ...list] of [
+  ['someone else’s collectible', gives(to)],
+  ['another guard’s collectible', own(stranger)],
+  ['a collectible sent by another guard', gives(owner, stranger)],
+  ['two collectibles at once', gives(owner), own()],
+  ['a collectible hidden behind a payment', pays(), gives(owner)],
+  ['a permission dressed as a collectible', { ...own(), function: 'approve' }],
+] as [string, ...Tree[]][])
+  test(`refuses ${what}`, () => assert.rejects(read(job(run(...list))), forWhatItSays))
+
+const lets = (by = guard, until = 9_000, from = me) => ({
+  ...{ contract: stones, function: 'approve_for_all', inside: [] },
+  args: [new Address(from).toScVal(), new Address(by).toScVal(), number(until)],
+})
+test('one collection may let our guard send, and only our guard', () => {
+  assert.equal(takes({ middle: [called(lets())] }).middle.length, 1)
+  assert.throws(() => takes({ middle: [called(lets(stranger))] }), NotAllowed)
+  assert.throws(() => takes({ middle: [called(lets()), called(lets(), undefined, '201')] }), NotAllowed)
+  assert.throws(() => takes({ middle: [dear(called(lets()), 9_000_000n)] }), NotAllowed)
+})
+test('any collection’s permission may be taken back', () =>
+  assert.equal(
+    takes({ middle: [called(lets(guard, 0)), called(lets(stranger, 0), undefined, '201')] }).middle.length,
+    2,
+  ))
+
 /** What a contract may use, as written inside. The fee beside it can say anything. */
 const dear = (envelope: string, resourceFee: bigint, fee = '100') => {
   const t = new Transaction(envelope, net.passphrase)
@@ -420,7 +601,11 @@ const refusedChanges: [string, () => unknown][] = [
     'has a step that only works through one of the two ways in',
     () => takes({ middle: [called(allows(stranger, 0n), strongKeys(secret).slice(0, 1))] }),
   ],
-  ['is another address’s', () => readChange(whole(), to, net.passphrase, APART)],
+  ['is another address’s', () => readChange(whole(), to, net.passphrase, { apart: APART, newest: NOW })],
+  [
+    'has a renewal from long ago',
+    () => readChange(whole(), me, net.passphrase, { apart: APART, newest: NOW + 3 * APART }),
+  ],
   ['comes after the way in is used up', () => takes({}, { ...locked, signers: [] })],
   ['can’t be read', () => takes({ closing: 'AAAA' })],
 ]

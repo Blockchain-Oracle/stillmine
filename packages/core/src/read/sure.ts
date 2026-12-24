@@ -1,0 +1,169 @@
+/**
+ * Our server draws Home, because it's quickest. But people hand over goods when their balance goes up. So when its
+ * answer says there's more than before, this device asks Stellar too, and nobody sees the good news until it's true.
+ */
+import { accountOf } from '../address.ts'
+import { TIME } from '../config/index.ts'
+import { toUnits } from '../money.ts'
+import { cameIn, paymentId } from './arrivals.ts'
+import type { Came } from './came.ts'
+import type { History, Home } from './home.ts'
+import type { Account } from './index.ts'
+import type { Row } from './rows.ts'
+
+/** What Stellar itself answers. */
+export interface Source {
+  account: () => Promise<Account>
+  /** What came in since then. `since`: older than this it couldn't look. */
+  came: (since: number) => Promise<{ all: Came[]; whole: boolean; since: number }>
+  /** Its public record: slower, and goes back much further. */
+  record: () => Promise<History>
+}
+
+const DAY = 86_400_000
+/** One that couldn't be checked is looked up again for this long. */
+const LATELY = 600_000
+/** Its public record runs a second or two behind the block. */
+const LOOKS = 8
+const AGAIN = 2
+
+export async function sure(
+  before: Home | undefined,
+  now: Home,
+  stellar: Source,
+  wait = pause,
+): Promise<Home> {
+  const [money, history] = await Promise.all([
+    amounts(before, now, stellar, wait),
+    rows(before, now, stellar, wait),
+  ])
+  const { sure } = before ?? {}
+  return { ...now, ...(sure && { sure }), ...money, ...(history && { history }) }
+}
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/** Whether there's more of anything than there was. */
+export const rose = (was: Account | undefined, now: Account) =>
+  now.coins.some((c) => toUnits(c.amount) > toUnits(was?.coins.find((x) => x.id === c.id)?.amount ?? '0'))
+
+/**
+ * The last block there can be by now. One number from far ahead would make every later answer look old, and so would
+ * many small steps. So it's counted from what Stellar said itself, and Stellar is asked again now and then.
+ */
+const furthest = ({ block, at }: { block: number; at: number }) =>
+  block + Math.ceil(Math.max(0, Date.now() - at) / QUICKEST) + SLACK
+const QUICKEST = 4_000
+const SLACK = 60
+const HOUR = 3_600_000
+
+/** Nothing to change when it's true, or when Stellar can't be reached at all. */
+async function amounts(before: Home | undefined, now: Home, stellar: Source, wait: typeof pause) {
+  // On the first look there's nothing to hold its block number against, so Stellar's own is asked for.
+  const far = !before?.sure || now.block > furthest(before.sure)
+  const early = far || Math.abs(Date.now() - (before?.sure?.at ?? 0)) > HOUR
+  if (!rose(before, now) && !early) return undefined
+  let seen: Account | undefined
+  for (let i = 0; i < LOOKS; i++) {
+    if (i) await wait(TIME.record)
+    seen = (await stellar.account().catch(() => undefined)) ?? seen
+    if (!seen && i > 1) return far ? { block: before?.block ?? 0 } : undefined
+    if (seen && before && far) return told(seen)
+    if (seen && !rose(seen, now))
+      return { block: Math.min(now.block, seen.block + SLACK), sure: { block: seen.block, at: Date.now() } }
+    if (seen && (seen.block >= now.block || now.block > seen.block + SLACK)) break
+  }
+  return seen && told(seen)
+}
+const told = (a: Account): Account => ({ ...a, sure: { block: a.block, at: Date.now() } })
+
+/** One transaction can pay the same address several times. What Stellar shows is compared with all of it, by coin. */
+interface Paid {
+  key: string
+  hash: string
+  coin: string
+  at: number
+  units: bigint
+  rows: Row[]
+}
+const isMoney = (r: Row) => cameIn(r) && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
+function together(rows: Row[]): Map<string, Paid> {
+  const by = new Map<string, Paid>()
+  for (const r of rows.filter(isMoney)) {
+    const key = paymentId(r)
+    const had = by.get(key) ?? { key, hash: r.hash, coin: r.coin?.id ?? '', at: r.at, units: 0n, rows: [] }
+    by.set(key, { ...had, units: had.units + toUnits(r.amount ?? '0'), rows: [...had.rows, r] })
+  }
+  return by
+}
+
+/**
+ * Without the payments Stellar never heard of. One that can't be checked stays in the list, marked, because a list with
+ * holes would be wrong too. It's looked up again for a while, and it only becomes news once Stellar shows it.
+ */
+async function rows(before: Home | undefined, now: Home, stellar: Source, wait: typeof pause) {
+  const { history } = now
+  const had = before?.history?.rows
+  if (!history) return undefined
+  const clock = Date.now()
+  const was = together(had ?? [])
+  const all = together(history.rows)
+  const settled = (p: Paid) => {
+    const b = was.get(p.key)
+    return !!b && b.units >= p.units && !(b.rows.some((r) => r.unsure) && clock - p.at < LATELY)
+  }
+  let open = [...all.values()].filter((p) => !settled(p) && (had || p.at > clock - DAY))
+  const real = new Map<string, Came[]>()
+  const unsure = new Set<string>()
+  const made = new Set<string>()
+  for (let i = 0; i < AGAIN && open.length; i++) {
+    if (i) await wait(TIME.record)
+    const came = await stellar.came(Math.min(...open.map((p) => p.at))).catch(() => undefined)
+    open = open.filter((p) => {
+      const its = came?.all.filter((c) => c.hash === p.hash && c.coin === p.coin) ?? []
+      const shown = its.length > 0 && its.reduce((sum, c) => sum + c.units, 0n) >= p.units
+      const searched = !!came?.whole && p.at >= came.since
+      made.delete(p.key)
+      unsure.delete(p.key)
+      if (shown) real.set(p.key, its)
+      else if (searched) made.add(p.key)
+      else unsure.add(p.key)
+      return !shown && (searched || !came)
+    })
+  }
+  // What's older than Stellar's log is in its public record.
+  const older = new Map<string, Paid>()
+  const record = unsure.size ? await stellar.record().catch(() => undefined) : undefined
+  if (record) {
+    const there = together(record.rows)
+    const reach = record.more ? (record.rows.at(-1)?.at ?? Number.POSITIVE_INFINITY) : 0
+    for (const key of [...unsure]) {
+      const [mine, its] = [all.get(key), there.get(key)]
+      const shown = !!mine && !!its && its.units >= mine.units
+      if (!shown && !(mine && mine.at > reach && clock - mine.at > LATELY)) continue
+      unsure.delete(key)
+      if (shown && its) older.set(key, its)
+      else made.add(key)
+    }
+  }
+  const kept = history.rows
+    .filter((r) => !isMoney(r) || !made.has(paymentId(r)))
+    .map((r): Row => {
+      if (!isMoney(r)) return r
+      const key = paymentId(r)
+      const its = real.get(key)
+      if (its) return { ...r, who: whoPaid(r, its), landed: its[0]?.landed }
+      const then = older.get(key)
+      if (then) return { ...r, who: then.rows[0]?.who, landed: then.at }
+      if (unsure.has(key)) return { ...r, unsure: true }
+      const mine = was.get(key)?.rows
+      const b = mine?.find((x) => x.id === r.id) ?? mine?.[0]
+      if (b?.landed !== undefined) return { ...r, who: b.who, landed: b.landed }
+      return b?.unsure ? { ...r, unsure: true } : r
+    })
+  return { ...history, rows: kept }
+}
+/** Our server names who it's from. That name only stands if Stellar has it too. */
+const whoPaid = (r: Row, its: Came[]) =>
+  r.who && its.some((c) => c.from === accountOf(r.who ?? ''))
+    ? r.who
+    : (its.find((c) => c.units === toUnits(r.amount ?? '0')) ?? its[0])?.from
