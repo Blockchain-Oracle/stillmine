@@ -14,7 +14,8 @@
     "./read/view": "./src/read/view.ts",
     "./keys/check": "./src/keys/check.ts",
     "./keys/passkey": "./src/keys/passkey.ts",
-    "./address": "./src/address.ts"
+    "./address": "./src/address.ts",
+    "./chain/trial": "./src/chain/trial.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -23,7 +24,8 @@
   "dependencies": {
     "@noble/hashes": "catalog:",
     "@noble/post-quantum": "catalog:",
-    "@simplewebauthn/browser": "14.2.0"
+    "@simplewebauthn/browser": "14.2.0",
+    "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
     "typescript": "catalog:"

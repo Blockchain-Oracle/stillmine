@@ -8,6 +8,7 @@ import { Balance } from './balance'
 import { DataProvider } from './data'
 import { Mark, Text } from './parts'
 import { Proof } from './proof'
+import { Trial } from './trial'
 
 /** An account we locked while testing: its old key has no say left. The same one the website opens with. */
 const LOCKED = 'GDOLK63EHVEXVAY6TWZ7EHCEVORMTZ5WHCCACSCMX3MJVXBDVFUAZH72'
@@ -52,6 +53,7 @@ function Check() {
             <Balance key={network} network={network} address={LOCKED} />
           </View>
           <Proof />
+          {network === 'testnet' && <Trial to={LOCKED} />}
         </ScrollView>
       </SafeAreaView>
     </View>
