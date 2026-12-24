@@ -4,6 +4,7 @@
  */
 import {
   Account,
+  Address,
   type FeeBumpTransaction,
   type Keypair,
   Operation,
@@ -18,15 +19,32 @@ import { hostFunction, type Stellar } from './stellar.ts'
 /** Stellar said no, before or after sending. `detail` keeps its own words for "See details". */
 export class Refused extends Error {
   override name = 'Refused'
-  /** The guard's own number, when it was the guard that said no. */
-  code?: number
   detail: string
-  constructor(detail: string) {
-    const code = detail.match(/Error\(Contract, #(\d+)\)/)?.[1]
+  /** The contract that said no, and its own number for why. Every contract counts from one, so never read one alone. */
+  by?: string
+  code?: number
+  constructor(detail: string, events: xdr.DiagnosticEvent[] = []) {
     super(detail.split('\n')[0]?.slice(0, 200) ?? 'Refused')
     this.detail = detail
-    if (code) this.code = Number(code)
+    const first = firstError(events)
+    if (first) {
+      this.by = first.by
+      this.code = first.code
+    }
   }
+}
+
+/** The error that started it. Later ones are only its echo in the contracts that called. */
+function firstError(events: xdr.DiagnosticEvent[]) {
+  for (const { event } of events) {
+    const { topics } = event.body.value
+    const [name, why] = topics
+    if (!event.contractId || name?.type !== 'scvSymbol' || String(name.value) !== 'error') continue
+    if (why?.type === 'scvError' && why.value.type === 'sceContract')
+      return { by: Address.contract(event.contractId.toBytes()).toString(), code: Number(why.value.value) }
+    return undefined
+  }
+  return undefined
 }
 
 /** Offered for a place in a block. Stellar charges what the block costs, usually far less. */
@@ -51,7 +69,7 @@ export async function dryRun(
   const answer = await stellar.ask((s) =>
     s.simulateTransaction(draft, undefined, approved.length ? 'enforce' : 'record'),
   )
-  if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error)
+  if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error, answer.events)
   return answer
 }
 
@@ -62,6 +80,7 @@ export async function carry(
   number: bigint,
   call: Tree,
   approved: xdr.SorobanAuthorizationEntry[] = [],
+  seconds = 120,
 ): Promise<Transaction> {
   const answer = await dryRun(stellar, payer.publicKey(), call, approved)
   const t = new TransactionBuilder(new Account(payer.publicKey(), (number - 1n).toString()), {
@@ -70,7 +89,7 @@ export async function carry(
   })
     .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: approved }))
     .setSorobanData(answer.transactionData.build())
-    .setTimeout(120)
+    .setTimeout(seconds)
     .build()
   t.sign(payer)
   return t

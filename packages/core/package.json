@@ -10,17 +10,29 @@
     "./keys": "./src/keys/index.ts",
     "./keys/web": "./src/keys/web.ts",
     "./money": "./src/money.ts",
+    "./read/home": "./src/read/home.ts",
     "./read/query": "./src/read/query.ts",
     "./read/view": "./src/read/view.ts",
     "./keys/check": "./src/keys/check.ts",
     "./keys/passkey": "./src/keys/passkey.ts",
     "./address": "./src/address.ts",
+    "./flow": "./src/flow/index.ts",
+    "./server": "./src/server/index.ts",
+    "./wallet": "./src/wallet/index.ts",
+    "./words": "./src/words/index.ts",
+    "./read/activity": "./src/read/activity.ts",
+    "./read/rows": "./src/read/rows.ts",
+    "./make": "./src/make/index.ts",
+    "./send": "./src/send/index.ts",
+    "./send/check": "./src/send/check.ts",
     "./chain": "./src/chain/index.ts",
     "./chain/trial": "./src/chain/trial.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p prove",
     "prove": "node prove/index.ts",
+    "prove:server": "node prove/server.ts",
+    "prove:crash": "node prove/crash.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
@@ -28,7 +40,7 @@
     "@noble/hashes": "catalog:",
     "@noble/post-quantum": "catalog:",
     "@simplewebauthn/browser": "14.2.0",
-    "@stellar/stellar-sdk": "17.5.0"
+    "@stellar/stellar-sdk": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -1,12 +1,22 @@
 import { serve } from '@hono/node-server'
+import { WebSocketServer } from 'ws'
 import { app } from './app.ts'
+import { log } from './log.ts'
+import { close } from './store.ts'
 
 const port = Number(process.env.PORT ?? 8787)
-const server = serve({ fetch: app.fetch, port }, () => console.log(JSON.stringify({ at: 'start', port })))
+/** A wallet only ever says which addresses it shows. Anything longer isn't from us. */
+const socket = new WebSocketServer({ noServer: true, maxPayload: 4_096 })
+const server = serve({ fetch: app.fetch, port, websocket: { server: socket } }, () => log('start', { port }))
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.once(signal, () => {
-    server.close(() => process.exit(0))
+    const end = () => {
+      close()
+      process.exit(0)
+    }
+    for (const line of socket.clients) line.close(1012)
+    server.close(end)
     // A phone holding a connection open must not hold up a new version.
-    setTimeout(() => process.exit(0), 8_000).unref()
+    setTimeout(end, 8_000).unref()
   })

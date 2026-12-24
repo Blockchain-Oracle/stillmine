@@ -45,6 +45,11 @@ export const NETWORKS: Record<NetworkId, Network> = {
   },
 }
 
+/** Fingerprints of every guard version we've released. Our server pays for these and no others. */
+export const GUARD_CODES: readonly string[] = [
+  'e1640c27c26b71e98fb6d722d2f99440eb54eb37e4d724038f1c496df9cddf7c',
+]
+
 /** Milliseconds, unless the name says otherwise. The states these belong to are in the flow and read folders. */
 export const TIME = {
   /** Stellar closes a block about this often. */
@@ -55,6 +60,21 @@ export const TIME = {
   refresh: 30_000,
   /** A balance older than this says when it was read. */
   old: 60_000,
+  /** Unused this long, it locks itself. */
+  lock: 900_000,
+  /** A dry run older than this is done again before asking for Face ID. */
+  prepared: 30_000,
+  /** On the same step this long: "longer than usual", then "still checking". */
+  slow: 10_000,
+  still: 20_000,
+  /** Asking our server about a running action when the live line is down. */
+  follow: 5_000,
+  /** Asking Stellar itself, at most this often. */
+  judge: 2_500,
+  /** "Try again" keeps the action's number, and is offered for this long. */
+  retry: 1_800_000,
+  /** The same payment twice within this time asks first. */
+  same: 600_000,
 } as const
 
 /** Stellar's own clock: blocks, one about every five seconds. */
@@ -63,14 +83,40 @@ export const BLOCKS = {
   approval: 24,
   /** An action's number works this long after it was made. The guard enforces it. */
   number: 8_640,
+  /** Stellar remembers a used approval at least this long after it ended. The shorter of the two networks. */
+  nonceKept: 600,
   /** Permission for the guard to move coins: 173 days. Stellar's most is 180. */
   lease: 3_000_000,
   /** Days between one waiting renewal and the next: 160. */
   renewal: 2_764_800,
 } as const
 
+/** XLM a wallet can't spend, in smallest units. Stellar holds half an XLM for each thing an address keeps. */
+export const RESERVE = {
+  each: 5_000_000n,
+  /** Kept aside by us, so a locked wallet can always afford a change: adding a device, a coin, new words. */
+  change: 10_000_000n,
+  /** The least that opens an address nobody has used. */
+  opens: 10_000_000n,
+} as const
+
+/** Circle's own dollar, on both networks. */
+export const USDC = {
+  mainnet: 'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+  testnet: 'USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+} as const
+
+/** What a new wallet can hold from its first minute. */
+export const FIRST_COINS: Record<NetworkId, readonly string[]> = {
+  mainnet: ['native', USDC.mainnet],
+  testnet: ['native', USDC.testnet],
+}
+
 /** Renewals waiting at any time. With the first permission they cover more than two years. */
 export const RENEWALS = 4
+
+/** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
+export const HISTORY = { rows: 20, operations: 60 } as const
 
 /** Our own server. Set at build time for a local or temporary one. */
 export const API = 'https://api.stillmine.xyz'

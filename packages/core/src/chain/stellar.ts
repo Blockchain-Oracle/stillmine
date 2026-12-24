@@ -36,7 +36,7 @@ export function connect(network: Network): Stellar {
   }
 }
 
-const key = (contract: string, name: xdr.ScVal, kind: 'persistent' | 'temporary') =>
+export const ledgerKey = (contract: string, name: xdr.ScVal, kind: 'persistent' | 'temporary') =>
   xdr.LedgerKey.contractData(
     new xdr.LedgerKeyContractData({
       contract: new Address(contract).toScAddress(),
@@ -46,6 +46,8 @@ const key = (contract: string, name: xdr.ScVal, kind: 'persistent' | 'temporary'
   )
 
 export interface GuardState {
+  /** Fingerprint of the code it runs. */
+  code: string
   owner?: string
   /** Fingerprints, in hex. */
   keys: string[]
@@ -57,16 +59,18 @@ export interface GuardState {
 
 /** What a guard remembers, or nothing if it was never made. */
 export async function readGuard(stellar: Stellar, guard: string): Promise<GuardState | undefined> {
-  const self = key(guard, xdr.ScVal.scvLedgerKeyContractInstance(), 'persistent')
-  const kept = key(guard, choice('Safes'), 'persistent')
+  const self = ledgerKey(guard, xdr.ScVal.scvLedgerKeyContractInstance(), 'persistent')
+  const kept = ledgerKey(guard, choice('Safes'), 'persistent')
   const { entries, latestLedger } = await stellar.ask((s) => s.getLedgerEntries(self, kept))
-  const state: GuardState = { keys: [], safes: [], block: latestLedger }
+  const state: GuardState = { code: '', keys: [], safes: [], block: latestLedger }
   let made = false
   for (const e of entries) {
     if (e.val.type !== 'contractData') continue
     const value = e.val.value.val
     if (value.type === 'scvContractInstance') {
       made = true
+      const { executable } = value.value
+      if (executable.type === 'contractExecutableWasm') state.code = hex(executable.value.toBytes())
       for (const { key: k, val } of value.value.storage ?? []) {
         const [name] = read<string[]>(k)
         if (name === 'Owner') state.owner = read<string>(val)
@@ -131,19 +135,16 @@ export async function readAccount(stellar: Stellar, who: string): Promise<Accoun
 /** How much of a coin the guard may move for its owner, and until which block. For coins on Stellar's own system. */
 export async function readPermission(stellar: Stellar, coin: string, owner: string, guard: string) {
   const name = choice('Allowance', struct({ from: address(owner), spender: address(guard) }))
-  const { entries } = await stellar.ask((s) => s.getLedgerEntries(key(coin, name, 'temporary')))
+  const { entries } = await stellar.ask((s) => s.getLedgerEntries(ledgerKey(coin, name, 'temporary')))
   const e = entries[0]
   if (e?.val.type !== 'contractData') return { amount: 0n, until: 0 }
   const v = read<{ amount: bigint; live_until_ledger: number }>(e.val.value.val)
   return { amount: BigInt(v.amount), until: v.live_until_ledger }
 }
 
-/** Whether an approval was used. Stellar remembers for about an hour on testnet and a day on mainnet. */
-export async function wasUsed(stellar: Stellar, by: string, nonce: bigint): Promise<boolean> {
-  const name = xdr.ScVal.scvLedgerKeyNonce(new xdr.ScNonceKey({ nonce }))
-  const { entries } = await stellar.ask((s) => s.getLedgerEntries(key(by, name, 'temporary')))
-  return entries.length > 0
-}
+/** Where Stellar notes that an approval was used. */
+export const nonceKey = (by: string, nonce: bigint) =>
+  ledgerKey(by, xdr.ScVal.scvLedgerKeyNonce(new xdr.ScNonceKey({ nonce })), 'temporary')
 
 export const block = async (stellar: Stellar) => (await stellar.ask((s) => s.getLatestLedger())).sequence
 
@@ -155,3 +156,15 @@ export const hostFunction = (t: Tree) =>
       args: t.args,
     }),
   )
+
+/** The other way round: what a call says, for anyone who has to decide about one they were handed. */
+export function readCall(f: xdr.HostFunction): Tree {
+  if (f.type !== 'hostFunctionTypeInvokeContract') throw new Error('Not a call')
+  const { contractAddress, functionName, args } = f.value
+  return {
+    contract: Address.fromScAddress(contractAddress).toString(),
+    function: String(functionName),
+    args: [...args],
+    inside: [],
+  }
+}

@@ -4,6 +4,9 @@ packages:
 
 # Only releases at least two weeks old (minutes). An exception needs a reason next to it.
 minimumReleaseAge: 20160
+minimumReleaseAgeExclude:
+  # Released 2026-12-18. Fixes two ways to take a server down (GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525).
+  - ws@8.23.4
 saveExact: true
 
 # Install scripts are off unless listed here.
@@ -26,6 +29,7 @@ catalog:
   "@tanstack/react-query": 5.108.7
   "@tanstack/react-query-persist-client": 5.108.7
   "@tanstack/query-async-storage-persister": 5.108.7
+  "@stellar/stellar-sdk": 17.5.0
   "@noble/post-quantum": 0.8.0
   "@noble/hashes": 2.5.0
   "@noble/ciphers": 2.5.0

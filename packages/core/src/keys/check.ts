@@ -1,21 +1,14 @@
 /** Does one passkey give the same key everywhere? Used by the "what works so far" page on every surface. */
+
+import { PASSKEY } from '../words/index.ts'
 import { type KeyPair, sealingKey, shortName, sign, signingKey, wipe } from './derive.ts'
 import { makesRightKeys, timeKeys } from './known.ts'
-import { PasskeyError, type PasskeyProblem, type Passkeys } from './passkey.ts'
-
-const WORDS: Record<PasskeyProblem, string> = {
-  unsupported: 'This device can’t make a passkey here.',
-  'no-secret': 'This passkey can’t make a safe key. Use your phone, or another passkey.',
-  cancelled: 'Cancelled. Nothing was made.',
-  'no-answer': 'The prompt never came back. Open this in a full tab.',
-  'not-linked': 'Your phone is still checking that this app is ours. Try again in a minute.',
-  failed: 'That didn’t work. Try again.',
-}
+import { PasskeyError, type Passkeys } from './passkey.ts'
 
 /** What to tell the person when a passkey gave no key. */
 export function passkeyWords(e: unknown): string {
-  if (!(e instanceof PasskeyError)) return `${WORDS.failed} (${e instanceof Error ? e.message : e})`
-  return e.problem === 'failed' ? `${WORDS.failed} (${e.message})` : WORDS[e.problem]
+  if (!(e instanceof PasskeyError)) return `${PASSKEY.failed} (${e instanceof Error ? e.message : e})`
+  return e.problem === 'failed' ? `${PASSKEY.failed} (${e.message})` : PASSKEY[e.problem]
 }
 
 export interface PasskeyCheck {

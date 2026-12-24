@@ -12,3 +12,5 @@ design
 .firecrawl
 .claude
 .git
+**/data
+**/.env

@@ -33,3 +33,4 @@ GoogleService-Info.plist
 next-env.d.ts
 apps/mobile/src/generated/*.d.ts
 contracts/target
+apps/api/data/

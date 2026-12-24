@@ -7,15 +7,20 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "build": "vite build",
     "start": "node dist/index.js",
+    "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
+    "@noble/hashes": "catalog:",
+    "@stellar/stellar-sdk": "catalog:",
     "@stillmine/core": "workspace:*",
-    "hono": "4.13.24"
+    "hono": "4.13.24",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/ws": "8.18.2",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

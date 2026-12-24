@@ -13,6 +13,8 @@ export type PasskeyProblem =
   | 'no-answer'
   /** The phone hasn't checked our website yet, so it won't let our app use its passkeys. Passes by itself. */
   | 'not-linked'
+  /** A real passkey, but not the one this wallet belongs to. */
+  | 'wrong-passkey'
   | 'failed'
 
 export class PasskeyError extends Error {

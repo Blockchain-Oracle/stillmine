@@ -67,7 +67,7 @@ const leaf = (contract: string, name: string, args: xdr.ScVal[]): Tree => ({
 const grant = (g: Grant) =>
   'coin' in g ? choice('Coin', address(g.coin)) : choice('Collection', address(g.collection))
 const newKey = (k: NewKey) => struct({ key: bytes(k.key), proof: bytes(k.proof), to: bytes(k.to) })
-const number = (n: ActionNumber) => struct({ made: u32(n.made), random: bytes(n.random) })
+export const numberValue = (n: ActionNumber) => struct({ made: u32(n.made), random: bytes(n.random) })
 
 /** Exactly what the owner's account agrees to when it gives or renews permissions: nothing but these. */
 const permissions = (guard: string, owner: string, grants: Grant[], until: number): Tree[] =>
@@ -110,7 +110,7 @@ export const guardCalls = (guard: string) => ({
   /** `inside` holds what other contracts ask of the guard, such as a swap taking its coins. */
   run: (n: ActionNumber, coins: Coin[], calls: Call[], inside: Tree[] = []): Tree => ({
     ...leaf(guard, 'run', [
-      number(n),
+      numberValue(n),
       list(coins.map((c) => struct({ coin: address(c.coin), take: i128(c.take), least: i128(c.least) }))),
       list(
         calls.map((c) =>
@@ -129,7 +129,7 @@ export const guardCalls = (guard: string) => ({
   removeKey: (key: string, live: string, next: xdr.ScVal) =>
     leaf(guard, 'remove_key', [bytes(fromHex(key)), bytes(fromHex(live)), next]),
   upgrade: (code: string) => leaf(guard, 'upgrade', [bytes(fromHex(code))]),
-  done: (n: ActionNumber) => leaf(guard, 'done', [number(n)]),
+  done: (n: ActionNumber) => leaf(guard, 'done', [numberValue(n)]),
 })
 
 /** The call that pays someone straight from the owner's address. */

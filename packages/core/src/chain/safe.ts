@@ -70,13 +70,19 @@ export function sealTo(to: Uint8Array, secret: Uint8Array, id: string): Uint8Arr
 
 const CIPHER_TEXT = 1088
 
+/** Reads what `sealTo` sealed. Throws for any other key, or if a single bit was changed. */
+export function unseal(sealed: Uint8Array, sealing: KeyPair, id: string): Uint8Array {
+  const shared = ml_kem768.decapsulate(sealed.slice(0, CIPHER_TEXT), sealing.secretKey)
+  const secret = box(part(shared, 'seal'), id).decrypt(sealed.slice(CIPHER_TEXT))
+  shared.fill(0)
+  return secret
+}
+
 /** Reads a safe with one of its keys. Throws if the key can't, or if anything in it was changed. */
 export function openSafe(safe: Safe, key: string, sealing: KeyPair, passphrase: string) {
   const sealed = safe.secrets[key]
   if (!sealed) throw new Error('This safe was not sealed for this key')
-  const shared = ml_kem768.decapsulate(sealed.slice(0, CIPHER_TEXT), sealing.secretKey)
-  const secret = box(part(shared, 'seal'), safe.id).decrypt(sealed.slice(CIPHER_TEXT))
-  shared.fill(0)
+  const secret = unseal(sealed, sealing, safe.id)
   const envelope = box(part(secret, 'lock'), safe.id).decrypt(safe.opening)
   const opening = new Transaction(toBase64(envelope), passphrase)
   if (hex(opening.hash()) !== safe.id) throw new Error('The opening in this safe is not the one it names')
