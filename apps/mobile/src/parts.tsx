@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
 
 const SIZES = {
-  balance: 'text-balance font-semibold',
+  total: 'text-total font-semibold',
   amount: 'text-amount font-medium',
   title: 'text-title font-semibold',
   body: 'text-body font-medium',

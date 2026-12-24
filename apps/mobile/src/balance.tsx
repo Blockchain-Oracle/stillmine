@@ -1,23 +1,13 @@
-import { type NetworkId, TIME } from '@stillmine/core/config'
+import type { NetworkId } from '@stillmine/core/config'
 import { showAmount } from '@stillmine/core/money'
 import { accountView } from '@stillmine/core/read/view'
-import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import { useAccount } from './data'
+import { useAccount, useAround } from './data'
 import { Block, Button, Row, Text } from './parts'
-
-function useNow() {
-  const [now, tick] = useState(Date.now)
-  useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), TIME.block)
-    return () => clearInterval(id)
-  }, [])
-  return now
-}
 
 export function Balance({ network, address }: { network: NetworkId; address: string }) {
   const q = useAccount(network, address)
-  const view = accountView(q, useNow())
+  const view = accountView(q, useAround())
 
   if (view.kind === 'loading')
     return (
@@ -47,7 +37,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
   const amount = showAmount(xlm?.amount ?? '0')
   return (
     <View>
-      <Text size={amount.length > 18 ? 'title' : amount.length > 12 ? 'amount' : 'balance'} center lines={1}>
+      <Text size={amount.length > 18 ? 'title' : amount.length > 12 ? 'amount' : 'total'} center lines={1}>
         {`${amount} XLM`}
       </Text>
       {view.notes.map((n) => (

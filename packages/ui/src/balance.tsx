@@ -1,24 +1,13 @@
-import { type NetworkId, TIME } from '@stillmine/core/config'
+import type { NetworkId } from '@stillmine/core/config'
 import { showAmount } from '@stillmine/core/money'
 import { accountView } from '@stillmine/core/read/view'
-import { useEffect, useState } from 'react'
-import { useAccount } from './data.tsx'
+import { useAccount, useAround } from './data.tsx'
 import { Button, Quiet, Row, Shimmer } from './parts.tsx'
-
-/** The time, moving once a block, so "Updated 10:42" appears without anyone asking. */
-function useNow() {
-  const [now, tick] = useState(Date.now)
-  useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), TIME.block)
-    return () => clearInterval(id)
-  }, [])
-  return now
-}
 
 /** What an address holds. Failed never looks empty. */
 export function Balance({ network, address }: { network: NetworkId; address: string }) {
   const q = useAccount(network, address)
-  const view = accountView(q, useNow())
+  const view = accountView(q, useAround())
 
   if (view.kind === 'loading')
     return (
@@ -42,7 +31,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
     return (
       <div className="grid justify-items-center gap-1 py-14 text-center">
         <p className="text-title">{view.title}</p>
-        <p className="font-normal text-muted">{view.text}</p>
+        <p className="text-balance font-normal text-muted">{view.text}</p>
         {view.retry && (
           <Button quiet className="mt-3 !w-auto" busy={q.isFetching} onClick={() => q.refetch()}>
             Try again
@@ -54,7 +43,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
   const [xlm, ...others] = view.account.coins
   const amount = showAmount(xlm?.amount ?? '0')
   // The big size holds twelve characters on a 320 px screen. Longer amounts step down instead of wrapping.
-  const size = amount.length > 18 ? 'text-title' : amount.length > 12 ? 'text-amount' : 'text-balance'
+  const size = amount.length > 18 ? 'text-title' : amount.length > 12 ? 'text-amount' : 'text-total'
   return (
     <div>
       <p className={`${size} whitespace-nowrap text-center tabular-nums`}>{amount} XLM</p>

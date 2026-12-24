@@ -1,5 +1,5 @@
+import { isAddress } from '@stillmine/core/address'
 import type { NetworkId } from '@stillmine/core/config'
-import { looksLikeAddress } from '@stillmine/core/read'
 import { useState } from 'react'
 import { Balance } from './balance.tsx'
 
@@ -11,7 +11,7 @@ export function CheckAddress() {
   const [network, setNetwork] = useState<NetworkId>('testnet')
   const [text, setText] = useState(LOCKED)
   const address = text.trim()
-  const good = looksLikeAddress(address)
+  const good = isAddress(address)
   return (
     <section className="grid gap-4">
       <div role="tablist" aria-label="Network" className="flex gap-4 text-title">
@@ -44,7 +44,7 @@ export function CheckAddress() {
         <Balance key={`${network}${address}`} network={network} address={address} />
       ) : (
         <p role="alert" className="text-bad">
-          That isn’t a Stellar address. It starts with G and has 56 characters.
+          That isn’t a Stellar address. Check for a missing or wrong letter.
         </p>
       )}
     </section>

@@ -4,9 +4,6 @@
  */
 import { type Network, TIME } from '../config/index.ts'
 
-/** The right shape for a normal address. The checksum is checked before money moves. */
-export const looksLikeAddress = (text: string) => /^G[A-D][A-Z2-7]{54}$/.test(text)
-
 export interface Coin {
   /** "native", or "CODE:ISSUER". */
   id: string

@@ -43,7 +43,7 @@ export const tokens = {
     sweep: '#ffffff14',
   },
   text: {
-    balance: {
+    total: {
       size: 32,
       line: 40,
       weight: 600,

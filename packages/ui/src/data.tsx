@@ -1,10 +1,11 @@
-import type { NetworkId } from '@stillmine/core/config'
+import { type NetworkId, TIME } from '@stillmine/core/config'
 import { accountQuery, QUERY_DEFAULTS, SAVED_SHAPE } from '@stillmine/core/read/query'
+import type { Around } from '@stillmine/core/read/view'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { onlineManager, QueryClient, useQuery } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createStore, del, get, set } from 'idb-keyval'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 
 const client = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
 const store = createStore('stillmine', 'answers')
@@ -25,3 +26,17 @@ export const DataProvider = ({ children }: { children: ReactNode }) => (
 )
 
 export const useAccount = (network: NetworkId, address: string) => useQuery(accountQuery(network, address))
+
+/** The time, moving once a block, and whether there's a connection. Lets "You're offline" show at once. */
+export function useAround(): Around {
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), TIME.block)
+    return () => clearInterval(id)
+  }, [])
+  const online = useSyncExternalStore(
+    (changed) => onlineManager.subscribe(changed),
+    () => onlineManager.isOnline(),
+  )
+  return { now, online }
+}

@@ -17,7 +17,7 @@ export const App = () => (
 const Home = () => (
   <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
     <Mark size={56} />
-    <h1 className="text-balance">Keep your Stellar address. Make it quantum-safe.</h1>
+    <h1 className="max-w-xl text-balance text-total">Keep your Stellar address. Make it quantum-safe.</h1>
     <Link href="/dev" className="text-muted underline underline-offset-4">
       See what works so far
     </Link>

@@ -31,3 +31,4 @@ google-services.json
 GoogleService-Info.plist
 .source/
 next-env.d.ts
+apps/mobile/src/generated/*.d.ts

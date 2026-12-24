@@ -10,6 +10,12 @@ interface Asked {
   dataUpdatedAt: number
 }
 
+/** The clock and the connection, as the device sees them now. */
+export interface Around {
+  now: number
+  online: boolean
+}
+
 export type AccountView =
   | { kind: 'loading' }
   /** Nothing saved and no way to ask. Never drawn as an empty account. */
@@ -18,16 +24,16 @@ export type AccountView =
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
-export function accountView(q: Asked, now: number): AccountView {
+export function accountView(q: Asked, { now, online }: Around): AccountView {
   const offline =
-    q.fetchStatus === 'paused' || (q.error instanceof ReadError && q.error.problem === 'offline')
+    !online || q.fetchStatus === 'paused' || (q.error instanceof ReadError && q.error.problem === 'offline')
   if (!q.data) {
     if (offline)
       return {
         kind: 'missing',
         title: 'You’re offline',
         text: 'This balance hasn’t been loaded on this device before.',
-        retry: q.fetchStatus !== 'paused',
+        retry: online,
       }
     if (q.error)
       return {

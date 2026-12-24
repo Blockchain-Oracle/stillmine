@@ -13,11 +13,12 @@
     "./read/query": "./src/read/query.ts",
     "./read/view": "./src/read/view.ts",
     "./keys/check": "./src/keys/check.ts",
-    "./keys/passkey": "./src/keys/passkey.ts"
+    "./keys/passkey": "./src/keys/passkey.ts",
+    "./address": "./src/address.ts"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "node --test src/**/*.test.ts"
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@noble/hashes": "catalog:",
