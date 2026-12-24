@@ -58,9 +58,10 @@ test('a closing always refills four renewals and the next opening, and removes b
   })
   assert.deepEqual(signers, [
     `${dead} 0`,
+    // Out before the new ones come in: each key an account keeps holds half an XLM.
+    `${appKey(secret).publicKey()} 0`,
     ...renewals.map((r) => `${hex(r.hash())} 1`),
     `${hex(next.hash())} 2`,
-    `${appKey(secret).publicKey()} 0`,
     `${strongKey(secret).publicKey()} 0`,
   ])
   // Forgetting a renewal would slowly kill the wallet, so it can't be built that way.

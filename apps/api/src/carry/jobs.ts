@@ -47,7 +47,7 @@ export class Jobs {
   private readonly settings: Settings
   private readonly pool: Pool
   private readonly blocks: Blocks
-  private readonly ownerOf: (guard: string) => Promise<string | undefined>
+  private readonly guardOf: (guard: string) => Promise<{ owner?: string } | undefined>
   private readonly tell: (r: Row) => void
 
   constructor(p: {
@@ -55,14 +55,14 @@ export class Jobs {
     settings: Settings
     pool: Pool
     blocks: Blocks
-    ownerOf: (guard: string) => Promise<string | undefined>
+    guardOf: (guard: string) => Promise<{ owner?: string } | undefined>
     tell: (r: Row) => void
   }) {
     this.stellar = p.stellar
     this.settings = p.settings
     this.pool = p.pool
     this.blocks = p.blocks
-    this.ownerOf = p.ownerOf
+    this.guardOf = p.guardOf
     this.tell = p.tell
   }
 
@@ -75,7 +75,7 @@ export class Jobs {
 
     let k: Awaited<ReturnType<typeof known>>
     try {
-      k = await known(job, this.stellar.network, await this.blocks.now(), this.ownerOf)
+      k = await known(job, this.stellar.network, await this.blocks.now(), this.guardOf)
     } catch (e) {
       if (!(e instanceof NotAllowed)) throw e
       return { type: 'refused', public: false, reason: { code: 'not-allowed', detail: e.message } }
@@ -153,14 +153,14 @@ export class Jobs {
       },
       this.stellar.network,
       0,
-      async () => r.owner,
+      async () => ({ owner: r.owner }),
     )
     const c = await this.pool.take()
     for (;;) {
       try {
         const inner = await carry(this.stellar, c.key, c.next, k.tree, k.approvals, LIFE)
         const outer = payFor(this.stellar, this.pool.main, inner)
-        if (BigInt(outer.fee) > this.settings.most) {
+        if (BigInt(outer.fee) > this.settings.most + this.settings.each * BigInt(k.gives)) {
           this.refuse(r, {
             type: 'refused',
             public: r.public,

@@ -84,6 +84,10 @@
 .wl-none {
   color: var(--color-soft);
 }
+.wl-line button {
+  font-weight: 600;
+  color: var(--color-ink);
+}
 .wl-line {
   height: 24px;
   margin-top: 14px;
@@ -152,7 +156,7 @@
     opacity: 0;
   }
   to {
-    max-height: 96px;
+    max-height: var(--opens, 96px);
   }
 }
 .wl-ask span {
@@ -434,6 +438,10 @@
   padding-bottom: var(--end);
   background: var(--color-page);
 }
+/* A long page fades out behind the buttons. A line cut through its letters looks broken; a faded one says there's more. */
+.wl-foot {
+  background: linear-gradient(transparent, var(--color-page) 12px);
+}
 .wl-text {
   height: 44px;
   font-size: 16px;
@@ -638,7 +646,7 @@ button.wl-text {
 /* On a short screen the code gives way, never the address: half an address looks like a whole one. */
 .wl-code {
   --room: calc(var(--box) - 372px);
-  --size: min(248px, 100cqw - 48px, var(--room));
+  --size: min(248px, 100cqw - 48px, max(160px, var(--room)));
   width: var(--size);
   margin: 24px auto 20px;
   color: #141413;
@@ -649,8 +657,8 @@ button.wl-text {
 }
 /* Cameras need four squares of light all round, which the page itself gives in the light theme. */
 [data-theme="dark"] .wl-code {
-  --size: min(288px, 100cqw - 48px, var(--room));
-  padding: calc(var(--size) * 0.098);
+  --size: min(288px, 100cqw - 48px, max(160px, var(--room)));
+  padding: calc(var(--size) * 0.109);
   border-radius: 28px;
   background: #fbfbfa;
 }
@@ -725,10 +733,23 @@ button.wl-text {
   color: var(--color-soft);
 }
 .wl-more summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
   padding-block: 8px;
   font-weight: 600;
+  list-style: none;
   cursor: pointer;
+}
+.wl-more summary::-webkit-details-marker {
+  display: none;
+}
+.wl-more summary svg {
+  margin-left: -4px;
+}
+.wl-more[open] summary svg {
+  rotate: 90deg;
 }
 .wl-more p {
   max-height: 120px;
@@ -778,6 +799,10 @@ button.wl-text {
   line-height: 22px;
   background: var(--color-ask);
   color: var(--color-ask-ink);
+}
+.wl-note h2,
+.wl-choice span {
+  text-wrap: balance;
 }
 
 /* ---- A small message, when something finished while you were elsewhere ---- */
@@ -849,13 +874,255 @@ button.wl-text {
   width: 42px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .wl *,
+  .wl button:active,
+  .wl a:active {
+    scale: 1;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---- Bringing in a wallet ---- */
+.wl-words > * {
+  word-break: normal;
+}
+/* The hidden copy sets the height, so it has to be hidden in the same way. */
+.wl-words[data-hidden] > * {
+  -webkit-text-security: disc;
+}
+.wl-offers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wl-offers > span {
+  font-size: 15px;
+  color: var(--color-soft);
+}
+.wl-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  cursor: pointer;
+}
+.wl-choice small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-wrap: balance;
+}
+.wl-more + .wl-choice {
+  margin-top: 8px;
+}
+.wl-choice input {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  appearance: none;
+  cursor: pointer;
+  /* Off has to be seen as well as on. */
+  box-shadow: inset 0 0 0 2px var(--color-soft);
+  background: transparent;
+  transition: background 160ms ease-out;
+}
+.wl-choice input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-soft);
+  transition: translate 160ms ease-out;
+}
+.wl-choice input:checked {
+  box-shadow: none;
+  background: var(--color-ink);
+}
+.wl-choice input:checked::before {
+  background: var(--color-page);
+  translate: 20px 0;
+}
+.wl-stays,
+.wl-first {
+  margin-top: 16px;
+}
+.wl-first {
+  font-size: 15px;
+  line-height: 20px;
+}
+.wl-stays h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.wl-stays ul,
+.wl-more ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.wl-more ul {
+  padding-bottom: 8px;
+}
+
+/* The black button, when it's a link. */
+.wl-black {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  background: var(--color-ink);
+  color: var(--color-page);
+}
+
+/* ---- The thief's page ---- */
+.wl-night {
+  color-scheme: dark;
+  color: var(--color-ink);
+}
+/* The money keeps this one place from page to page. */
+.wl-loot {
+  padding-block: clamp(12px, 5dvh, 40px) clamp(12px, 3dvh, 24px);
+}
+.wl-loot + .wl-title {
+  margin-top: 0;
+}
+.wl-given {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 18px;
+  font-weight: 500;
+  line-height: 26px;
+  background: var(--color-fill);
+  user-select: all;
+}
+.wl-tries {
+  margin-top: 16px;
+}
+.wl-tries li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  min-height: 60px;
+  padding-block: 8px;
+}
+.wl-tries li > span:first-child {
+  flex: 1;
+}
+.wl-tries li[data-is="done"] > span + span {
+  align-self: flex-start;
+}
+.wl-tries li[data-is="later"] {
+  color: var(--color-soft);
+}
+.wl-tries small {
+  flex: 1 0 100%;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+
+/* ---- First-time tips ---- */
+.wl-tip {
+  --opens: 140px;
+  margin-top: 24px;
+}
+.wl-tip h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.wl-tip p {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+.wl-tip footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-soft);
+}
+.wl-tip footer > span {
+  flex: 1;
+}
+.wl-tip footer > button:not(.wl-pill) {
+  height: 36px;
+  padding-inline: 10px;
+  font-weight: 600;
+}
+.wl-tip .wl-pill {
+  color: var(--color-ink);
+}
+
+/* ---- Short screens. Last on purpose: a normal size written after these would win. ---- */
+/* A small phone: the mark goes before any word does. */
+@container (max-height: 600px) {
+  .wl-page > .wl-badge,
+  .wl-page:has(.wl-wrong) > .wl-pair {
+    display: none;
+  }
+  .wl-page:has(.wl-wrong) > .wl-hello {
+    margin-top: auto;
+  }
+  .wl-loot {
+    padding-block: 0 8px;
+  }
+  .wl-loot .wl-line {
+    margin-top: 0;
+  }
+  .wl-given {
+    margin-top: 12px;
+    padding: 12px 16px;
+    line-height: 24px;
+  }
+  .wl-tries {
+    margin-top: 4px;
+  }
+  .wl-tries li {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+  .wl-page:has(> .wl-badge) > .wl-steps,
+  .wl-page:has(> .wl-badge) > .wl-facts {
+    margin-top: 12px;
+  }
+  .wl-page:has(> .wl-badge) > .wl-steps li {
+    height: 40px;
+  }
+}
+
 /* A keyboard is up, or the phone is on its side: the space gives way, never the number, the coin or the button. */
 @container (max-height: 480px) {
   .wl-page {
     --end: 12px;
     padding-top: 8px;
   }
-  .wl-page > .wl-head + .wl-title {
+  .wl-page > .wl-head:has(.wl-back) + .wl-title {
     margin: -37px 0 3px 38px;
     font-size: 20px;
   }
@@ -868,6 +1135,77 @@ button.wl-text {
   }
   .wl-foot {
     padding-top: 12px;
+  }
+  .wl-field {
+    margin-top: 8px;
+  }
+  /* While typing, what's wrong with the words matters more than what the page is for. */
+  .wl-page:has(.wl-words):has(.wl-wrong, .wl-offers) > .wl-say:not(.wl-promise) {
+    display: none;
+  }
+  .wl-words {
+    max-height: max(72px, calc(100cqh - 252px));
+    overflow-y: auto;
+  }
+  .wl-page:has(.wl-promise) .wl-words {
+    max-height: max(72px, calc(100cqh - 306px));
+  }
+  .wl-offers {
+    margin-top: 8px;
+  }
+  .wl-pair {
+    display: none;
+  }
+  .wl-hello {
+    margin-block: auto;
+    font-size: 24px;
+  }
+  /* Only the step that stopped, or none when a message needs the room. The sentence above says the rest. */
+  .wl-page > .wl-steps:has([data-is="stopped"]) > :not([data-is="stopped"]),
+  .wl-page:has(.wl-wrong) > .wl-steps {
+    display: none;
+  }
+  /* Never half an address: whole if it fits, short if it doesn't. */
+  .wl-page:has(> .wl-badge) > .wl-facts {
+    margin-top: 0;
+  }
+  .wl-page:has(> .wl-badge) > .wl-facts:has(~ .wl-foot > :nth-child(3)) .wl-whole,
+  .wl-note ~ .wl-facts .wl-whole {
+    display: none;
+  }
+  /* The code never gets too small to scan. The page scrolls instead, buttons and all. */
+  .wl-code ~ .wl-foot {
+    position: static;
+  }
+  /* The button and any message stay in sight. The quiet choice under it comes with scrolling. */
+  .wl-loot ~ .wl-foot:has(.wl-text) {
+    bottom: calc(-54px - var(--end));
+  }
+  .wl-loot ~ .wl-foot {
+    padding-top: 20px;
+  }
+  /* Drawers do the same: a small mark with the title beside it, so who and how much come first. */
+  .wl-sheet {
+    padding-top: 16px;
+  }
+  .wl-sheet .wl-logo.wl-big,
+  .wl-sheet .wl-badge {
+    width: 32px;
+    height: 32px;
+  }
+  .wl-sheet .wl-big.wl-xlm img {
+    width: 19px;
+  }
+  .wl-sheet .wl-badge svg {
+    width: 18px;
+  }
+  .wl-sheet .wl-big + .wl-title,
+  .wl-sheet .wl-badge + .wl-title,
+  .wl-sheet .wl-badge + div > .wl-title,
+  .wl-sheet :has(> .wl-big) + div > .wl-title {
+    margin: -32px 44px 0;
+    font-size: 20px;
+    line-height: 32px;
   }
 }
 
@@ -885,12 +1223,26 @@ button.wl-text {
     box-shadow: 0 0 0 1px var(--color-hair);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wl *,
-  .wl button:active,
-  .wl a:active {
-    scale: 1;
-    animation: none;
-    transition: none;
+/* Lower than this, two buttons leave no room for a whole address. */
+@container (max-height: 387px) {
+  .wl-page:has(> .wl-badge) > .wl-facts:has(~ .wl-foot > :nth-child(2)) .wl-whole {
+    display: none;
+  }
+}
+
+/* So little is left that even the promise has to go while something is wrong. */
+@container (max-height: 380px) {
+  .wl-page:has(.wl-wrong, .wl-offers) > .wl-promise {
+    display: none;
+  }
+}
+
+/* On its side there's no height to give away around the page. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .wl-stage {
+    --box: var(--tall);
+  }
+  .wl {
+    border-radius: 0;
   }
 }

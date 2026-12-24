@@ -18,6 +18,7 @@ const LABEL = {
   seal: 'stillmine/safe/seal/v1',
   strong: 'stillmine/safe/strong-key/v1',
   app: 'stillmine/safe/app-key/v1',
+  first: 'stillmine/safe/first/v1',
 } as const
 
 const part = (from: Uint8Array, label: keyof typeof LABEL) =>
@@ -41,6 +42,12 @@ export interface Reader {
 }
 
 export const newSecret = () => random(32)
+/**
+ * The first safe's secret, for an address and its number. Worked out from the passkey instead of drawn, so a message
+ * that arrives late can never leave the guard with a safe that nobody can make again.
+ */
+export const firstSecret = (sealing: KeyPair, owner: string, number: bigint) =>
+  hkdf(sha256, sealing.secretKey, utf8ToBytes(`${owner} ${number}`), utf8ToBytes(LABEL.first), 32)
 
 /** Added by the opening. It may change the account, signs only the closing, and is gone after it. */
 export const strongKey = (secret: Uint8Array) => Keypair.fromRawEd25519Seed(part(secret, 'strong'))

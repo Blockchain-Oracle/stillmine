@@ -24,6 +24,9 @@
     "./read/activity": "./src/read/activity.ts",
     "./read/rows": "./src/read/rows.ts",
     "./read/holdings": "./src/read/holdings.ts",
+    "./bring": "./src/bring/index.ts",
+    "./rob": "./src/rob/index.ts",
+    "./bring/words": "./src/bring/words.ts",
     "./make": "./src/make/index.ts",
     "./send": "./src/send/index.ts",
     "./send/check": "./src/send/check.ts",
@@ -35,12 +38,15 @@
     "prove": "node prove/index.ts",
     "prove:server": "node prove/server.ts",
     "prove:crash": "node prove/crash.ts",
+    "prove:rob": "node prove/rob.ts",
+    "prove:bring": "node prove/bring.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@noble/ciphers": "catalog:",
     "@noble/hashes": "catalog:",
     "@noble/post-quantum": "catalog:",
+    "@scure/bip39": "2.5.0",
     "@simplewebauthn/browser": "14.2.0",
     "@stellar/stellar-sdk": "catalog:"
   },

@@ -1,19 +1,18 @@
 /** Opening a new wallet, and switching its old key off. Asked again and again, each does its work once. */
 
-import { Transaction } from '@stellar/stellar-sdk'
 import { isAddress } from '@stillmine/core/address'
-import { carry, factoryCalls, guardAddress, payFor, readGuard } from '@stillmine/core/chain'
-import { GUARD_CODES, RENEWALS } from '@stillmine/core/config'
+import { carry, factoryCalls, guardAddress, payFor, readAccount, readGuard } from '@stillmine/core/chain'
+import { GUARD_CODES } from '@stillmine/core/config'
 import type { Reason } from '@stillmine/core/flow'
+import { NotAllowed, readLock } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { type Waiting, waiting, wallets } from './store.ts'
+import { papers, wallets } from './store.ts'
 
 export type Answer = { ok: true } | { ok: false; reason: Reason }
 const refuse = (code: Reason['code'], detail?: string): Answer => ({ ok: false, reason: { code, detail } })
 const DAY = 86_400_000
-const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 
 export class Wallets {
   private readonly ours: Ours
@@ -24,15 +23,15 @@ export class Wallets {
     this.settings = settings
   }
 
-  /** Whose money a guard protects. Only for guards running our own code. */
-  ownerOf = async (guard: string): Promise<string | undefined> => {
+  /** Whose money a guard protects, as the guard itself says. Nothing for one that isn't running our own code. */
+  guardOf = async (guard: string): Promise<{ owner?: string } | undefined> => {
     const { network } = this.settings
-    const saved = wallets.get(network, guard)
-    if (saved) return saved.owner
+    const known = wallets.ownerOf(network, guard)
+    if (known) return { owner: known }
     const state = await readGuard(this.ours.stellar, guard)
-    if (!state?.owner || !GUARD_CODES.includes(state.code)) return undefined
-    wallets.save({ network, guard, owner: state.owner, first: state.keys[0] ?? '' })
-    return state.owner
+    if (!state || !GUARD_CODES.includes(state.code)) return undefined
+    if (state.owner) wallets.protects(network, guard, state.owner)
+    return { owner: state.owner }
   }
 
   /** The address gets its first XLM and its guard is made, side by side in the same block. */
@@ -65,7 +64,6 @@ export class Wallets {
         if (each >= opens.each || all >= opens.all) return refuse('limit')
         wallets.opened(network, p.visitor)
       }
-      wallets.save({ network, guard, owner: p.owner, first: p.first })
       const make = factoryCalls(factory).create(p.first, 0)
       working = true
       void Promise.all([
@@ -80,51 +78,59 @@ export class Wallets {
     }
   }
 
-  /** The renewals are written down before the old key goes off: after that, they're what keeps the wallet working. */
+  /**
+   * The renewals are written down before the old key goes off: after that, they're what keeps the wallet working.
+   * They only count once the account on Stellar has agreed to them.
+   */
   async lock(p: { guard: string; lock: string; renewals: string[] }): Promise<Answer> {
     const { network } = this.settings
     const { stellar, pool } = this.ours
-    const owner = await this.ownerOf(p.guard)
+    const owner = (await this.guardOf(p.guard))?.owner
     if (!owner) return refuse('not-allowed', 'Not one of our wallets')
-    let lock: Transaction
-    let renewals: Transaction[]
+    let read: ReturnType<typeof readLock>
     try {
-      lock = new Transaction(p.lock, stellar.network.passphrase)
-      renewals = p.renewals.map((r) => new Transaction(r, stellar.network.passphrase))
-    } catch {
-      return refuse('not-allowed', 'Can’t be read')
+      read = readLock({ ...p, owner }, await readAccount(stellar, owner), stellar.network.passphrase)
+    } catch (e) {
+      if (e instanceof NotAllowed) return refuse('not-allowed', e.message)
+      throw e
     }
-    const agreed = new Set<string>()
-    let off = false
-    for (const o of lock.operations) {
-      if (o.type === 'changeTrust') continue
-      if (o.type !== 'setOptions') return refuse('not-allowed', `We don’t send ${o.type}`)
-      if (o.signer && 'preAuthTx' in o.signer && o.signer.preAuthTx)
-        agreed.add(hex(o.signer.preAuthTx as Uint8Array))
-      if (o.masterWeight === 0) off = true
-    }
-    if (lock.source !== owner || !off) return refuse('not-allowed', 'Not a lock for this wallet')
-    if (
-      renewals.length !== RENEWALS ||
-      !renewals.every((r) => r.source === owner && agreed.has(hex(r.hash())))
-    )
-      return refuse('not-allowed', 'Its renewals don’t match')
-
-    const list = renewals.map((r, i): Waiting => {
-      const starts = r.ledgerBounds?.minLedger ?? 0
-      return {
+    const starts = read.renewals.map((r) => r.transaction.ledgerBounds?.minLedger ?? 0)
+    papers.offer(
+      read.renewals.map(({ transaction, hash }, i) => ({
         network,
         owner,
-        number: r.sequence,
+        hash,
+        number: transaction.sequence,
         kind: 'renewal',
-        starts,
-        until: renewals[i + 1]?.ledgerBounds?.minLedger ?? starts,
+        starts: starts[i] ?? 0,
+        until: starts[i + 1] ?? starts[i] ?? 0,
         envelope: p.renewals[i] as string,
-      }
-    })
-    waiting.replace(network, owner, list)
-    const landed = await this.ours.land(payFor(stellar, pool.main, lock))
-    log('locked', { network, landed })
-    return landed ? { ok: true } : refuse('busy')
+      })),
+    )
+    const why = await this.ours.land(payFor(stellar, pool.main, read.lock))
+    log('locked', { network, landed: !why, ...(why && { why }) })
+    await this.settle(owner)
+    if (!why) return { ok: true }
+    return refuse(/LowReserve/i.test(why) ? 'too-little' : 'busy', why)
+  }
+
+  /** Asks the account which renewals it agreed to. Until it answers, all of them are kept. */
+  async settle(owner: string) {
+    try {
+      const { oldKey, signers } = await readAccount(this.ours.stellar, owner)
+      if (oldKey === 0)
+        papers.settle(
+          this.settings.network,
+          owner,
+          signers.map((s) => s.id),
+        )
+    } catch (e) {
+      log('not-settled', { why: String(e) })
+    }
+  }
+
+  /** After a restart: the ones we never heard back about. */
+  async resume() {
+    for (const owner of papers.undecided(this.settings.network, Date.now() - DAY)) await this.settle(owner)
   }
 }

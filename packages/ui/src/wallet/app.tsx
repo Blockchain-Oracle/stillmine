@@ -1,7 +1,7 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
 import { type Action, isRunning } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { ActivityPage, NotYet } from './activity.tsx'
@@ -24,6 +24,8 @@ import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
 
+const Bring = lazy(() => import('./bring.tsx'))
+
 /** `sheet`: open with this already showing. Only the page of states uses it. */
 export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) => (
   <WalletProvider value={value}>
@@ -35,9 +37,10 @@ export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) 
 
 function Now({ sheet }: { sheet?: Showing }) {
   const { wallet } = useAroundWallet()
-  const { phase, wallet: saved } = useWallet()
+  const { phase, wallet: saved, made: how } = useWallet()
   const [last, setLast] = useState(phase)
   const [made, setMade] = useState<'just' | 'entered'>()
+  const [, go] = useLocation()
   if (phase !== last) {
     setLast(phase)
     if (last === 'making' && phase === 'open') setMade('just')
@@ -53,8 +56,16 @@ function Now({ sheet }: { sheet?: Showing }) {
   if (phase === 'starting') return null
   if (phase === 'locked') return <Locked />
   if (phase !== 'open' || !saved) return <Start />
-  if (made === 'just') return <Made onEnter={() => setMade('entered')} />
-  return <Open key={saved.owner} isNew={made === 'entered'} first={sheet} />
+  if (made === 'just')
+    return (
+      <Made
+        onEnter={() => {
+          go('/', { replace: true })
+          setMade('entered')
+        }}
+      />
+    )
+  return <Open key={saved.owner} isNew={made === 'entered' && !how?.brought} first={sheet} />
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
@@ -66,7 +77,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   useKeepFresh()
   const { actions } = useWallet()
   const { data } = useHome()
-  const [at] = useLocation()
+  const [at, go] = useLocation()
   const [sheet, setSheet] = useState<{ showing: Showing; open: boolean } | undefined>(
     first && { showing: first, open: true },
   )
@@ -116,10 +127,10 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/earn">
           <NotYet title="Earn">Not ready yet. This is where you’ll lend your coins and earn on them.</NotYet>
         </Route>
-        <Route path="/protect">
-          <NotYet title="Make it quantum-safe" back="/">
-            Not ready yet. This is where you’ll switch off your old key and keep your address.
-          </NotYet>
+        <Route path="/bring">
+          <Suspense>
+            <Bring onBack={() => go('/')} />
+          </Suspense>
         </Route>
         <Route>
           <Redirect to="/" replace />

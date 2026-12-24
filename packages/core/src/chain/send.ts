@@ -9,6 +9,7 @@ import {
   type Keypair,
   Operation,
   rpc,
+  scValToNative,
   type Transaction,
   TransactionBuilder,
   type xdr,
@@ -23,15 +24,26 @@ export class Refused extends Error {
   /** The contract that said no, and its own number for why. Every contract counts from one, so never read one alone. */
   by?: string
   code?: number
+  /** The reasons in its log, in its own words, first one first. */
+  said: string[]
   constructor(detail: string, events: xdr.DiagnosticEvent[] = []) {
     super(detail.split('\n')[0]?.slice(0, 200) ?? 'Refused')
     this.detail = detail
+    this.said = events.flatMap(reasons)
     const first = firstError(events)
     if (first) {
       this.by = first.by
       this.code = first.code
     }
   }
+}
+
+/** An error's log entry holds a sentence, alone or first in a list. */
+function reasons({ event }: xdr.DiagnosticEvent): string[] {
+  const { topics, data } = event.body.value
+  if (topics[0]?.type !== 'scvSymbol' || String(topics[0].value) !== 'error') return []
+  const said: unknown = scValToNative(data)
+  return [said].flat().filter((x) => typeof x === 'string' && x.includes(' ')) as string[]
 }
 
 /** The error that started it. Later ones are only its echo in the contracts that called. */

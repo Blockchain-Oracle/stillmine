@@ -13,7 +13,7 @@ import { ago, called, FIX, ON_ITS_WAY, passkeyProblem, short, WHY } from '@still
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle, FaceId } from '../icons.tsx'
+import { AlertCircle, ArrowDown, ArrowUp, CheckCircle, ChevronRight, FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
@@ -148,7 +148,7 @@ function Review({ what, show, close, hold }: { what: Send } & In) {
         lately && (
           <p role="status" className="wl-note">
             {lately.running
-              ? 'You’re already sending this, and it isn’t confirmed yet. Send another?'
+              ? 'Already on its way, not confirmed yet. Send another?'
               : `You sent the same amount here ${ago(lately.at, now)}. Send it again?`}
           </p>
         )
@@ -326,7 +326,10 @@ function Following({ id, close, hold }: { id: string } & In) {
       )}
       {a.no?.detail && a.state !== 'done' && (
         <details className="wl-more">
-          <summary>See details</summary>
+          <summary>
+            <ChevronRight size={16} />
+            See details
+          </summary>
           <p>{a.no.detail}</p>
         </details>
       )}
@@ -519,6 +522,7 @@ function Account({ close }: In) {
   const { wallet } = useAroundWallet()
   const { name, owner, place } = useSaved()
   const { data: home } = useHome()
+  const [, go] = useLocation()
   return (
     <>
       <SheetTitle>{name}</SheetTitle>
@@ -540,6 +544,14 @@ function Account({ close }: In) {
         >
           See the public record
         </a>
+        <TextButton
+          onClick={() => {
+            close()
+            go('/bring')
+          }}
+        >
+          Use another Stellar address
+        </TextButton>
         <TextButton
           onClick={() => {
             close()

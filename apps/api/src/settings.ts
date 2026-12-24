@@ -15,8 +15,9 @@ export interface Settings {
   opens: { each: number; all: number }
   /** Actions we carry for one wallet. */
   acts: { minute: number; day: number }
-  /** The most one action may cost us. */
+  /** The most one action may cost us, and how much more for each coin a new wallet brings. */
   most: bigint
+  each: bigint
 }
 
 const secrets: Record<NetworkId, string | undefined> = {
@@ -31,6 +32,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     opens: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     acts: { minute: 20, day: 500 },
     most: 20_000_000n,
+    each: 2_000_000n,
   },
   mainnet: {
     carriers: 10,
@@ -38,6 +40,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     opens: { each: 2, all: 25 },
     acts: { minute: 6, day: 60 },
     most: 5_000_000n,
+    each: 2_000_000n,
   },
 }
 

@@ -91,6 +91,8 @@ export const Step = ({ is, children }: { is: StepIs; children: string }) => (
   </li>
 )
 
+export const OFFLINE = 'You’re offline. Try again when you’re back.'
+
 /** For something that went wrong, right where it did. Read out at once. */
 export const Wrong = ({ children }: { children?: ReactNode }) =>
   children ? (

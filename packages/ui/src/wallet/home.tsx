@@ -16,6 +16,7 @@ import { useLanding } from './landing.ts'
 import { brief, cents, dollars, fromWhom, Ghost, Logo, places, Unread, Wrong } from './pieces.tsx'
 import { Happened } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
+import { Tips } from './tips.tsx'
 
 /** Under this much, a test wallet is offered some more. */
 const LOW = 1_000_000_000n
@@ -116,7 +117,7 @@ export function HomePage({
       </div>
 
       {warn && (
-        <Link href="/protect" className={`wl-ask ${late ? 'wl-late' : ''}`}>
+        <Link href="/bring" className={`wl-ask ${late ? 'wl-late' : ''}`}>
           <AlertCircle size={20} />
           <span>
             Your old key can still move money
@@ -125,6 +126,9 @@ export function HomePage({
           <ChevronRight size={20} />
         </Link>
       )}
+
+      {/* One thing at a time: a warning comes before any tip, and so does the first money. */}
+      {rows?.opened && !warn && !old && !news?.first && <Tips late={late} />}
 
       <section className="wl-coins" aria-label="Your coins">
         {empty ? (

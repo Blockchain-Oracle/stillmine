@@ -10,8 +10,9 @@ import { cors } from 'hono/cors'
 import { reportOf } from './carry/jobs.ts'
 import { live } from './live.ts'
 import { type Served, serveNetwork } from './network.ts'
+import { recordPermissions } from './permissions.ts'
 import { settings } from './settings.ts'
-import { jobs } from './store.ts'
+import { jobs, permissions } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
@@ -31,6 +32,9 @@ app.onError((e, c) => {
   console.error(JSON.stringify({ at: 'error', path: c.req.path, message: e.message }))
   return c.json({ error: 'server' }, 500)
 })
+
+// Both networks, open or not: a permission can live for half a year, so the sooner this starts the better.
+for (const network of Object.values(NETWORKS)) void recordPermissions(network)
 
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s)]))
 
@@ -77,6 +81,17 @@ app.post('/:network/wallets', body, async (c) => {
   const { owner, first } = await json<{ owner: string; first: string }>(c)
   if (!text(owner, 56) || !text(first, 64)) return c.json({ error: 'shape' }, 400)
   return c.json(await s.wallets.open({ owner, first, visitor: visitor(c) }))
+})
+/** Everyone this address has let take its coins, as far as we've written it down. Whether it still works isn't ours to say. */
+app.get('/:network/permissions/:address', (c) => {
+  const network = NETWORKS[c.req.param('network') as NetworkId]
+  const address = c.req.param('address')
+  if (!network || !isAddress(address)) return c.json({ error: 'address' }, 400)
+  return c.json({
+    given: permissions.of(network.id, address),
+    guards: jobs.guards(network.id, address),
+    since: permissions.read(network.id)?.first,
+  })
 })
 app.post('/:network/lock', body, async (c) => {
   const s = on(c)

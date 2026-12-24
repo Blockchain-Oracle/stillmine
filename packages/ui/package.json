@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
     "./wallet": "./src/wallet/app.tsx",
+    "./rob": "./src/wallet/rob.tsx",
     "./wallet/states": "./src/wallet/states.tsx",
     "./proof": "./src/proof.tsx",
     "./check": "./src/check.tsx"

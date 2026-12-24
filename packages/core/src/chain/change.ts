@@ -35,8 +35,9 @@ const WEAK = 1
 
 /** Paid by our server on top of these. High enough that anyone could also send them without us. */
 const FEE = '100000'
-/** The most a renewal may cost, in XLM's smallest unit. What isn't used comes back. */
+/** The most a renewal may cost, in XLM's smallest unit, and for each coin past the first few. The rest comes back. */
 const RENEWAL_FEE = 20_000_000n
+const RENEWAL_FEE_EACH = 1_000_000n
 
 export const closingNumber = (openingNumber: bigint) => openingNumber + TO_CLOSING
 export const numberOf = (t: Transaction) => BigInt(t.sequence)
@@ -93,7 +94,7 @@ export async function renewals(
   const used = dry.transactionData.build().resources
   const data = new SorobanDataBuilder(dry.transactionData.build())
     .setResources(more(used.instructions), more(used.diskReadBytes) + 2_000, more(used.writeBytes) + 2_000)
-    .setResourceFee(RENEWAL_FEE)
+    .setResourceFee(RENEWAL_FEE + BigInt(p.grants.length) * RENEWAL_FEE_EACH)
     .build()
 
   return Array.from({ length: RENEWALS }, (_, i) => {
@@ -157,11 +158,12 @@ export function closing(p: {
   const t = waiting(p.owner, number, numberOf(p.opening), p.passphrase)
   for (const s of p.account.signers)
     if (s.kind === 'approved' && s.id !== live) t.addOperation(agreeTo(fromHex(s.id), 0))
+  // Every key an account keeps holds half an XLM, so the app's key goes before the new ones come.
+  t.addOperation(addKey(appKey(p.secret).publicKey(), 0))
   for (const r of p.renewals) t.addOperation(agreeTo(r.hash(), WEAK))
   const strong = strongKey(p.secret)
   const signed = t
     .addOperation(agreeTo(p.next.hash(), STRONG))
-    .addOperation(addKey(appKey(p.secret).publicKey(), 0))
     .addOperation(addKey(strong.publicKey(), 0))
     .build()
   signed.sign(strong)

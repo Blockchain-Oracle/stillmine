@@ -183,6 +183,8 @@ export type Look =
   | 'offline'
   /** Approved, but our server hasn't answered. It's only on this device, so closing isn't safe to promise. */
   | 'unsent'
+  /** Our server has it, but this device is offline and can't hear how it went. */
+  | 'away'
   | 'waiting'
   | 'confirming'
   | 'slow'
@@ -195,6 +197,7 @@ export function look(a: Action, now: number, online = true): Look {
   const waited = now - a.since
   if (a.state === 'handing') return !online ? 'offline' : waited >= TIME.slow ? 'unsent' : 'handing'
   if (a.state === 'checking' && !a.early) return 'still'
+  if (!online) return 'away'
   if (waited >= TIME.still) return 'still'
   if (waited >= TIME.slow) return 'slow'
   return a.sent ? 'confirming' : 'waiting'

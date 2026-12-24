@@ -49,6 +49,7 @@ test('nobody is told to close it while it is only on their device', () => {
   const a = start()
   assert.equal(look(a, a.since), 'handing')
   assert.equal(look(a, a.since, false), 'offline')
+  assert.equal(look({ ...a, state: 'waiting' }, a.since + 60_000, false), 'away')
   for (const wait of [TIME.slow, TIME.still, 10 * TIME.still]) assert.equal(look(a, a.since + wait), 'unsent')
   assert.equal(canClose(a), false)
 })

@@ -1,4 +1,5 @@
 /** Everything the wallet asks our own server. If it doesn't answer, the wallet asks Stellar itself. */
+import type { Known } from '../bring/look.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
@@ -13,6 +14,8 @@ export interface OurServer extends Server {
   open(network: NetworkId, p: { owner: string; first: string }): Promise<Answer>
   /** Switches the old key off. Answers when Stellar has decided, so it can take a few blocks. */
   lock(network: NetworkId, p: { guard: string; lock: string; renewals: string[] }): Promise<Answer>
+  /** Who it has seen this address give permissions to, and the guards it has made for it. */
+  permissions(network: NetworkId, owner: string): Promise<Known>
   testMoney(network: NetworkId, address: string): Promise<Answer>
   /** `from`: the oldest block that's still news to this wallet. */
   home(network: NetworkId, address: string, from?: number, signal?: AbortSignal): Promise<Home>
@@ -53,6 +56,7 @@ export function ourServer(base: string): OurServer {
     },
     open: async (network, body) => told(await ask(`/${network}/wallets`, { body })),
     lock: async (network, body) => told(await ask(`/${network}/lock`, { body, ms: SLOW })),
+    permissions: async (network, owner) => good<Known>(await ask(`/${network}/permissions/${owner}`)),
     testMoney: async (network, address) =>
       told(await ask(`/${network}/test-money`, { body: { address }, ms: SLOW })),
     home: async (network, address, from = 0, signal) =>

@@ -27,22 +27,24 @@ export class Ours {
     this.blocks = blocks
   }
 
-  /** Sends and follows. True once it's in a block and worked. */
-  async land(t: Transaction | FeeBumpTransaction): Promise<boolean> {
+  /** Sends and follows. Says why it didn't work, and nothing once it's in a block and did. */
+  async land(t: Transaction | FeeBumpTransaction): Promise<string | undefined> {
     const hash = Array.from(t.hash(), (b) => b.toString(16).padStart(2, '0')).join('')
     const inner = 'innerTransaction' in t ? t.innerTransaction : t
     for (let i = 0; ; i++) {
       const a = await this.stellar.ask((s) => s.sendTransaction(t)).catch(() => undefined)
       if (a?.status === 'PENDING' || a?.status === 'DUPLICATE') break
       if (a?.status === 'ERROR' || i > 8) {
-        log('not-accepted', { hash, why: JSON.stringify(a?.errorResult?.toJson() ?? 'no answer') })
-        return false
+        const why = JSON.stringify(a?.errorResult?.toJson() ?? 'no answer')
+        log('not-accepted', { hash, why })
+        return why
       }
       await wait(700)
     }
     const dies = Number(inner.timeBounds?.maxTime) || Math.floor(Date.now() / 1000) + LIFE
     const outcome = await this.blocks.settled(hash, dies)
-    return outcome !== 'dead' && outcome.status === 'SUCCESS'
+    if (outcome === 'dead') return 'Its time ran out'
+    return outcome.status === 'SUCCESS' ? undefined : JSON.stringify(outcome.resultXdr.toJson())
   }
 
   /** Builds it on a free account, as many times as needed. The main account pays. */
@@ -51,7 +53,7 @@ export class Ours {
       const c = await this.pool.take()
       try {
         const inner = await build(c)
-        if (await this.land(payFor(this.stellar, this.pool.main, inner))) return true
+        if (!(await this.land(payFor(this.stellar, this.pool.main, inner)))) return true
       } catch (e) {
         log('ours-stopped', { why: String(e) })
       } finally {

@@ -6,7 +6,7 @@ import type { Transaction } from '@stellar/stellar-sdk'
 import type { KeyPair } from '../keys/derive.ts'
 import { type Grant, MOST } from './guard.ts'
 import { openSafe, strongKey } from './safe.ts'
-import { readGuard, readPermission, type Stellar } from './stellar.ts'
+import { readGuard, readPermissions, type Stellar } from './stellar.ts'
 
 export async function notReady(
   stellar: Stellar,
@@ -23,9 +23,9 @@ export async function notReady(
 ): Promise<string[]> {
   const wrong: string[] = []
   const coins = p.grants.flatMap((g) => ('coin' in g ? [g.coin] : []))
-  const [state, ...allowed] = await Promise.all([
+  const [state, allowed] = await Promise.all([
     readGuard(stellar, p.guard),
-    ...coins.map((c) => readPermission(stellar, c, p.owner, p.guard)),
+    readPermissions(stellar, coins, p.owner, p.guard),
   ])
   if (!state) return ['There is no guard']
   if (state.owner !== p.owner) wrong.push('The guard protects another address')

@@ -132,14 +132,20 @@ export async function readAccount(stellar: Stellar, who: string): Promise<Accoun
   }
 }
 
-/** How much of a coin the guard may move for its owner, and until which block. For coins on Stellar's own system. */
-export async function readPermission(stellar: Stellar, coin: string, owner: string, guard: string) {
+/** How much of each coin the guard may move, and until which block. For coins on Stellar's own system. */
+export async function readPermissions(stellar: Stellar, coins: string[], owner: string, guard: string) {
   const name = choice('Allowance', struct({ from: address(owner), spender: address(guard) }))
-  const { entries } = await stellar.ask((s) => s.getLedgerEntries(ledgerKey(coin, name, 'temporary')))
-  const e = entries[0]
-  if (e?.val.type !== 'contractData') return { amount: 0n, until: 0 }
-  const v = read<{ amount: bigint; live_until_ledger: number }>(e.val.value.val)
-  return { amount: BigInt(v.amount), until: v.live_until_ledger }
+  const keys = coins.map((c) => ledgerKey(c, name, 'temporary'))
+  const { entries } = await stellar.ask((s) => s.getLedgerEntries(...keys))
+  const found = new Map(
+    entries.flatMap((e) => {
+      if (e.val.type !== 'contractData') return []
+      const v = read<{ amount: bigint; live_until_ledger: number }>(e.val.value.val)
+      const coin = Address.fromScAddress(e.val.value.contract).toString()
+      return [[coin, { amount: BigInt(v.amount), until: v.live_until_ledger }] as const]
+    }),
+  )
+  return coins.map((c) => found.get(c) ?? { amount: 0n, until: 0 })
 }
 
 /** Where Stellar notes that an approval was used. */

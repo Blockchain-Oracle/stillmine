@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Address, nativeToScVal } from '@stellar/stellar-sdk'
+import { type Operation, rowsFrom } from './rows.ts'
+
+const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
+const op = (hash: string, type: string, more: Partial<Operation> = {}): Operation => ({
+  id: hash,
+  paging_token: hash,
+  type,
+  created_at: '2026-12-24T12:00:00Z',
+  transaction_hash: hash,
+  ...more,
+})
+const called = (name: string, amount: bigint) => ({
+  parameters: [
+    new Address(ME).toScVal(),
+    nativeToScVal(name, { type: 'symbol' }),
+    new Address(ME).toScVal(),
+    new Address(ME).toScVal(),
+    nativeToScVal(amount, { type: 'i128' }),
+    nativeToScVal(9, { type: 'u32' }),
+  ].map((v) => ({ value: v.toXdr('base64') })),
+})
+const kinds = (...o: Operation[]) => rowsFrom(o, ME).map((r) => r.kind)
+
+test('A permission given and a permission ended are told apart, from Stellar’s own bytes', () => {
+  assert.deepEqual(kinds(op('a', 'invoke_host_function', called('approve', 0n))), ['ended'])
+  assert.deepEqual(kinds(op('a', 'invoke_host_function', called('approve', 5n))), ['allowed'])
+  assert.deepEqual(kinds(op('a', 'invoke_host_function', called('deposit', 0n))), ['app'])
+})
+
+test('An offer isn’t money moving, and swapping your own coins isn’t a payment', () => {
+  assert.deepEqual(kinds(op('a', 'manage_sell_offer', { amount: '100.0000000' })), ['offer'])
+  assert.deepEqual(kinds(op('a', 'manage_buy_offer', { amount: '0.0000000' })), ['offer-ended'])
+  const swap = { from: ME, to: ME, amount: '50.0000000', asset_type: 'credit_alphanum4', asset_code: 'USDC' }
+  assert.deepEqual(kinds(op('a', 'path_payment_strict_receive', swap)), ['swapped'])
+})
+
+test('The lock names the whole transaction it’s part of', () => {
+  const lock = op('a', 'set_options', { master_key_weight: 0 })
+  assert.deepEqual(kinds(op('a', 'set_options'), lock, op('a', 'set_options')), ['protected'])
+})

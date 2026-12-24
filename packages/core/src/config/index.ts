@@ -51,6 +51,15 @@ export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : '
 /** Our own accounts, which open wallets and give test money. Shown by our name, never as a stranger's address. */
 export const OURS: readonly string[] = ['GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M']
 
+/**
+ * The wallet anyone may try to rob, on the test network. Its old words are published on purpose: they open nothing.
+ * Made with `node prove/rob.ts make`, 2026-12-24.
+ */
+export const ROB_ME = {
+  owner: 'GCVBDWX36SKBUQGECN2OSY6BQMYT25WXTUEBTUHTD7PK6LYOP4K35BBR',
+  words: 'build hip erase unhappy tape floor ghost crew bone puzzle move february',
+} as const
+
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
   'e1640c27c26b71e98fb6d722d2f99440eb54eb37e4d724038f1c496df9cddf7c',
@@ -81,6 +90,8 @@ export const TIME = {
   retry: 1_800_000,
   /** Making a wallet takes about 15 seconds. Past this, we say it's slow. */
   making: 25_000,
+  /** With an address they already had it's under a minute, and more if there's a lot to end. */
+  bringing: 90_000,
   /** The same payment twice within this time asks first. */
   same: 600_000,
 } as const
@@ -120,8 +131,53 @@ export const FIRST_COINS: Record<NetworkId, readonly string[]> = {
   testnet: ['native', USDC.testnet],
 }
 
+/**
+ * The most coins one permission, and each renewal of it, can carry. 41 worked on testnet, 2026-12-24. Every coin adds
+ * 0.036 XLM to what we pay.
+ */
+export const MOST_COINS = 40
+
+/** Bringing in an address someone already has. */
+export const BRING = {
+  /** One set of words opens many addresses. We look at this many. */
+  addresses: 10,
+  /** Stellar ends every permission after this many blocks at most, so an older one can't work anymore. */
+  oldest: 3_110_400,
+  /** Stellar's own log of what happened goes back a week. */
+  week: 120_000,
+} as const
+
+/**
+ * Where people borrow on Stellar. A loan can't be paid back once the old key is off, so it has to be found first.
+ * `makes` knows the pools it made itself; the listed ones came from elsewhere, or before it. Checked 2026-12-24.
+ */
+export const LENDING: Record<NetworkId, { makes: string; pools: readonly string[] }> = {
+  mainnet: {
+    makes: 'CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU',
+    pools: [
+      'CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO',
+      'CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD',
+      'CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS',
+      'CDVQVKOY2YSXS2IC7KN6MNASSHPAO7UN2UR2ON4OI2SKMFJNVAMDX6DP',
+      'CBP7NO6F7FRDHSOFQBT2L2UWYIZ2PU76JKVRYAQTG3KZSQLYAOKIF2WB',
+    ],
+  },
+  testnet: {
+    makes: 'CDV6RX4CGPCOKGTBFS52V3LMWQGZN3LCQTXF5RVPOOCG4XVMHXQ4NTF6',
+    pools: [
+      'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',
+      'CB3447A446DY3USGWPIDXTNQHF5EX24XDQA2EN6TAZP62JTPBTNOA52Q',
+    ],
+  },
+}
+
+/** The old key's last act can land for this long after it's signed. Milliseconds, with a little to spare. */
+export const LOCK_LIFE = 130_000
+
 /** Renewals waiting at any time. With the first permission they cover more than two years. */
 export const RENEWALS = 4
+/** What making an address quantum-safe sets aside: Stellar's half XLM for each paper it agrees to, and our own spare. */
+export const SET_ASIDE = BigInt(RENEWALS + 1) * RESERVE.each + RESERVE.change
 
 /** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
 export const HISTORY = { rows: 20, operations: 60 } as const

@@ -7,7 +7,7 @@ import type { Row } from '@stillmine/core/read/rows'
 import { clock } from '@stillmine/core/read/view'
 import { ago, called } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
-import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, ShieldTick } from '../icons.tsx'
+import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
 import { brief } from './pieces.tsx'
 import type { Showing } from './sheets.tsx'
@@ -20,6 +20,13 @@ export const SAYS: Record<Row['kind'], string> = {
   protected: 'Made quantum-safe',
   'coin-added': 'Coin added',
   security: 'Security changed',
+  allowed: 'Permission given',
+  ended: 'Permission ended',
+  offer: 'Offer placed',
+  'offer-ended': 'Offer cancelled',
+  swapped: 'Swapped',
+  'picked-up': 'Picked up money',
+  pool: 'Trading pool',
   app: 'Used an app',
 }
 
@@ -39,6 +46,8 @@ export function markOf(r: Row, size: number) {
   if (cameIn(r)) return <ArrowDown size={size} />
   if (r.kind === 'sent') return <ArrowUp size={size} />
   if (r.kind === 'coin-added') return <Plus size={size} />
+  if (r.kind === 'picked-up') return <ArrowDown size={size} />
+  if (['swapped', 'offer', 'offer-ended', 'pool'].includes(r.kind)) return <Repeat size={size} />
   return r.kind === 'app' ? <Globe size={size} /> : <ShieldTick size={size} />
 }
 

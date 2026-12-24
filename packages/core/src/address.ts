@@ -3,6 +3,8 @@
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 /** First byte of a normal account's address. */
 const ACCOUNT = 6 << 3
+/** First byte of a normal account's secret key. */
+const SECRET = 18 << 3
 
 function decode(text: string): Uint8Array {
   const out = new Uint8Array((text.length * 5) >> 3)
@@ -31,9 +33,13 @@ function check(bytes: Uint8Array): number {
   return crc
 }
 
-/** True for a normal Stellar address (G…) with no letter wrong. */
-export function isAddress(text: string): boolean {
-  if (!/^G[A-Z2-7]{55}$/.test(text)) return false
+const right = (text: string, kind: number): boolean => {
   const bytes = decode(text)
-  return bytes[0] === ACCOUNT && check(bytes.subarray(0, 33)) === ((bytes[33] ?? 0) | ((bytes[34] ?? 0) << 8))
+  return bytes[0] === kind && check(bytes.subarray(0, 33)) === ((bytes[33] ?? 0) | ((bytes[34] ?? 0) << 8))
 }
+
+/** True for a normal Stellar address (G…) with no letter wrong. */
+export const isAddress = (text: string) => /^G[A-Z2-7]{55}$/.test(text) && right(text, ACCOUNT)
+
+/** True for a normal Stellar secret key (S…) with no letter wrong. */
+export const isSecret = (text: string) => /^S[A-Z2-7]{55}$/.test(text) && right(text, SECRET)

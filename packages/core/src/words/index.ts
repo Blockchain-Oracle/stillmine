@@ -1,8 +1,11 @@
 /** What the wallet says. One place, so every surface uses the same words. */
 
+import type { Stop } from '../bring/look.ts'
+import type { Typed } from '../bring/words.ts'
 import { OURS } from '../config/index.ts'
-import type { Look, ReasonCode } from '../flow/action.ts'
+import type { Look, Reason, ReasonCode } from '../flow/action.ts'
 import type { PasskeyProblem } from '../keys/passkey.ts'
+import { fromUnits } from '../money.ts'
 import type { SendProblem } from '../send/check.ts'
 
 /** Beside "Why", after something didn't go through. */
@@ -32,8 +35,14 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   limit: 'Try again in a minute.',
 }
 
+/** Shown until the other window is done. Then this one carries on by itself. */
+export const ELSEWHERE = {
+  title: 'Open in another window',
+  text: 'It’s being done there. You can close this one, or wait here.',
+}
+
 /** Why making a wallet stopped. Whatever it was, nothing is lost. */
-export const stopped = (code?: ReasonCode) =>
+export const stopped = ({ code }: Partial<Reason> = {}) =>
   code === 'limit'
     ? 'That’s every new wallet we can open for you today. Carry on tomorrow.'
     : code === 'busy'
@@ -41,6 +50,115 @@ export const stopped = (code?: ReasonCode) =>
       : code === 'not-allowed'
         ? 'This passkey already has a wallet. Start again, then open it.'
         : 'Nothing is lost. Carry on from here.'
+
+/** Why an address they already have can't be done. Nothing on it was changed. */
+export const STOP: Record<Stop, { title: string; text: string }> = {
+  safe: {
+    title: 'Already quantum-safe',
+    text: 'This address has a new key, so the old one doesn’t open it anymore. Its passkey does.',
+  },
+  off: {
+    title: 'This key is switched off',
+    text: 'Another key controls this address now, so this one can’t change it. If you made it quantum-safe before, open it with your passkey.',
+  },
+  signers: {
+    title: 'Someone else signs for it too',
+    text: 'Another key can sign for this address. Remove it in the wallet that added it, then come back.',
+  },
+  limits: {
+    title: 'This key isn’t enough',
+    text: 'The address asks for more than this one key before it changes. We can’t do that yet.',
+  },
+  'makes-a-coin': {
+    title: 'This address makes its own coin',
+    text: 'Switching its key off would stop the coin too. Use an address that only holds your money.',
+  },
+  owes: {
+    title: 'Pay back your loan first',
+    text: 'This address borrowed money on Blend. Without its old key nobody could pay that back. Repay it there, then come back.',
+  },
+}
+
+/** What to say about recovery words or a key as they're typed. `button` is what's missing, in two or three words. */
+export function typedProblem(t: Typed, shown = true): { button: string; text?: string } | undefined {
+  switch (t.is) {
+    case 'nothing':
+      return { button: 'Add your words' }
+    case 'more':
+      // Twelve can be all of them, or half. Pressing the button says it's all of them.
+      if (t.count === 12 && !t.unfinished) return undefined
+      return { button: t.count ? 'Add the rest' : 'Add the whole key' }
+    case 'wrong-word':
+      // Typed as dots, so it isn't written out under them either.
+      return {
+        button: `Check word ${t.at}`,
+        text: `Word ${t.at}${shown ? `, “${t.word}”,` : ''} isn’t a recovery word.`,
+      }
+    case 'wrong-order':
+      return {
+        button: 'Check the order',
+        text: `These are real words, but not in a wallet’s order, or one is wrong.${shown ? '' : ' Press Show to check them.'}`,
+      }
+    case 'too-many':
+      return { button: 'Too many words', text: `That’s ${t.count} words. A wallet has 12 or 24.` }
+    case 'address':
+      return {
+        button: 'Add your words',
+        text: 'That’s the address, which anyone may see. We need its words, or the secret key that starts with S.',
+      }
+    case 'wrong-secret':
+      return {
+        button: 'Check the key',
+        text: 'That isn’t a whole secret key. It starts with S and has 56 letters and numbers.',
+      }
+  }
+}
+
+const STILL_YOURS = 'Your money is safe, and your old words still work.'
+
+/**
+ * Why it stopped halfway with an address they already had. `again`: they have to look at it first. `short`: it needs
+ * XLM, so the address has to be there to copy.
+ */
+export function stoppedBringing(
+  why?: Reason,
+  step?: string,
+): { text: string; again?: boolean; short?: boolean } {
+  const { code, detail } = why ?? {}
+  if (detail === 'changed')
+    return {
+      text: 'Something new is on your address since you looked. Your old words still work. Type them again to see it.',
+      again: true,
+    }
+  if (code === 'too-little') {
+    const more = /^\d+$/.test(detail ?? '')
+      ? `${fromUnits(BigInt(detail as string))} XLM more`
+      : 'a little more XLM'
+    return {
+      text: `Send ${more} to this address, then carry on. Your money is safe, and your old words still work.`,
+      short: true,
+    }
+  }
+  if (detail && detail in STOP) return { text: STOP[detail as Stop].text, again: true }
+  if (code === 'limit')
+    return {
+      text: `We’ve done all we can for today. ${step === 'locking' ? 'Your money is safe.' : STILL_YOURS} Carry on tomorrow.`,
+    }
+  if (detail === 'has-wallet')
+    return {
+      text: 'This passkey already looks after another address. Start again and make a new one.',
+      again: true,
+    }
+  // No reason at all means nothing went wrong: the page was closed, or the computer slept.
+  const what = why ? 'We didn’t get an answer in time.' : 'It closed before it finished.'
+  // Once the last step may be out there, "your old words still work" could already be false.
+  return {
+    text:
+      step === 'locking'
+        ? `${what} We don’t know yet if your old key is off. Your money is safe either way.`
+        : `${what} ${STILL_YOURS}`,
+  }
+}
 
 /** The heading while something is on its way, and the quiet line under its steps. */
 export const ON_ITS_WAY: Record<Look, { title: string; note?: string }> = {
@@ -53,6 +171,7 @@ export const ON_ITS_WAY: Record<Look, { title: string; note?: string }> = {
     title: 'Not sent yet',
     note: 'Our server isn’t answering. Keep this open while we try again.',
   },
+  away: { title: 'Sending', note: 'You’re offline. It carries on without you. You can close this.' },
   waiting: { title: 'Sending', note: 'Takes under 10 seconds. You can close this.' },
   confirming: { title: 'Sending', note: 'Takes under 10 seconds. You can close this.' },
   slow: { title: 'Sending', note: 'Taking longer than usual. You can close this.' },
@@ -124,7 +243,7 @@ export function sendProblem(
       return {
         button: 'Can’t send there yet',
         field: 'to',
-        text: 'This address needs a memo, the number that tells an exchange the money is yours. Stillmine can’t add one yet, and without it the money could be lost.',
+        text: 'It needs a memo, the number that says the money is yours. Stillmine can’t add one yet.',
       }
     case 'cannot-receive':
       return {
@@ -141,15 +260,19 @@ export const PASSKEY: Record<PasskeyProblem, string> = {
   cancelled: 'Cancelled. Nothing was sent.',
   'no-answer': 'The prompt never came back. Open this in a full tab.',
   'not-linked': 'Your phone is still checking that this app is ours. Try again in a minute.',
-  'wrong-passkey': 'This isn’t the passkey for this wallet.',
+  'wrong-passkey': 'This isn’t the passkey for this wallet. Pick the one you made for it.',
   failed: 'That didn’t work. Try again.',
 }
 
+export type Asked = 'make' | 'protect' | 'open' | 'unlock' | 'pay' | 'carry-on' | 'undo'
+
 /** What closing the passkey prompt meant depends on what was being asked. */
-export const passkeyProblem = (p: PasskeyProblem, asked: 'make' | 'open' | 'unlock' | 'pay' | 'carry-on') => {
+export const passkeyProblem = (p: PasskeyProblem, asked: Asked) => {
   if (p !== 'cancelled') return PASSKEY[p]
   return {
     make: 'Cancelled. No wallet was made.',
+    protect: 'Cancelled. Nothing changed on your address.',
+    undo: 'Cancelled. Nothing changed.',
     open: 'Cancelled.',
     unlock: 'Cancelled. Still locked.',
     pay: 'Cancelled. Nothing was sent.',

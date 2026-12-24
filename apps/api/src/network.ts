@@ -23,6 +23,14 @@ export interface Served {
   ready: boolean
 }
 
+const HOUR = 3_600_000
+/** Only where test money exists. A missed turn is made up for an hour later. */
+function keepRobMe(money: TestMoney) {
+  const look = () => void money.keepRobMe().catch(() => undefined)
+  look()
+  setInterval(look, HOUR)
+}
+
 export function serveNetwork(settings: Settings): Served {
   const { network } = settings
   const stellar = connect(NETWORKS[network])
@@ -39,7 +47,7 @@ export function serveNetwork(settings: Settings): Served {
       settings,
       pool,
       blocks,
-      ownerOf: wallets.ownerOf,
+      guardOf: wallets.guardOf,
       tell: (r) => live.tell({ type: 'action', network, owner: r.owner, id: r.id, report: reportOf(r) }),
     }),
     money: NETWORKS[network].friendbot ? new TestMoney(ours) : undefined,
@@ -58,9 +66,11 @@ export function serveNetwork(settings: Settings): Served {
     await served.money?.stock()
     await pool.ready(busy)
     served.ready = true
+    if (served.money) keepRobMe(served.money)
     log('ready', { network, carriers: settings.carriers, unfinished: left.length })
   }
   served.jobs.resume(left)
+  void wallets.resume()
   const attempt = () =>
     start().catch((e) => {
       log('not-ready', { network, why: String(e?.message ?? e).slice(0, 200) })
