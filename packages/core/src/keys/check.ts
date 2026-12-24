@@ -1,6 +1,6 @@
 /** Does one passkey give the same key everywhere? Used by the "what works so far" page on every surface. */
 import { fingerprint, type KeyPair, sealingKey, sign, signingKey, wipe } from './derive.ts'
-import { makesRightKeys } from './known.ts'
+import { makesRightKeys, timeKeys } from './known.ts'
 import { PasskeyError, type PasskeyProblem, type Passkeys } from './passkey.ts'
 
 const WORDS: Record<PasskeyProblem, string> = {
@@ -8,6 +8,7 @@ const WORDS: Record<PasskeyProblem, string> = {
   'no-secret': 'This passkey can’t make a safe key. Use your phone, or another passkey.',
   cancelled: 'Cancelled. Nothing was made.',
   'no-answer': 'The prompt never came back. Open this in a full tab.',
+  'not-linked': 'Your phone is still checking that this app is ours. Try again in a minute.',
   failed: 'That didn’t work. Try again.',
 }
 
@@ -70,3 +71,9 @@ export async function reportCheck(api: string, r: PasskeyCheck): Promise<void> {
   })
   if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
 }
+
+/** One line about this device, before any passkey is asked for. */
+export const deviceWords = () =>
+  makesRightKeys()
+    ? `This device makes the right keys, in ${timeKeys()} ms.`
+    : 'This device makes the wrong keys, so it can’t hold a wallet.'

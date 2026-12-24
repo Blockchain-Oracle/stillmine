@@ -1,6 +1,12 @@
 import { API } from '@stillmine/core/config'
-import { checkPasskey, type PasskeyCheck, passkeyWords, reportCheck } from '@stillmine/core/keys/check'
-import { useState } from 'react'
+import {
+  checkPasskey,
+  deviceWords,
+  type PasskeyCheck,
+  passkeyWords,
+  reportCheck,
+} from '@stillmine/core/keys/check'
+import { useEffect, useState } from 'react'
 import { Platform, View } from 'react-native'
 import { Button, Row, Text } from './parts'
 import { phonePasskeys } from './passkeys'
@@ -12,6 +18,12 @@ export function Proof() {
   const [busy, setBusy] = useState<PasskeyCheck['did']>()
   const [done, setDone] = useState<PasskeyCheck[]>([])
   const [problem, setProblem] = useState<string>()
+  const [device, setDevice] = useState('')
+  // After the first paint: the maths holds the screen while it runs.
+  useEffect(() => {
+    const id = setTimeout(() => setDevice(deviceWords()), 300)
+    return () => clearTimeout(id)
+  }, [])
 
   async function run(did: PasskeyCheck['did']) {
     setBusy(did)
@@ -35,6 +47,9 @@ export function Proof() {
         <Text size="title">One passkey, one key</Text>
         <Text size="plain" tone="muted">
           Make a passkey on one device, then read it on the others. The letters should match.
+        </Text>
+        <Text size="plain" tone="muted">
+          {device}
         </Text>
       </View>
       <View className="flex-row gap-2">

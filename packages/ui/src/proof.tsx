@@ -1,6 +1,12 @@
 import type { Passkeys } from '@stillmine/core/keys'
-import { checkPasskey, type PasskeyCheck, passkeyWords, reportCheck } from '@stillmine/core/keys/check'
-import { useState } from 'react'
+import {
+  checkPasskey,
+  deviceWords,
+  type PasskeyCheck,
+  passkeyWords,
+  reportCheck,
+} from '@stillmine/core/keys/check'
+import { useEffect, useState } from 'react'
 import { Button, Row } from './parts.tsx'
 
 /** Make a passkey on one device, read it on the others, compare the letters. */
@@ -8,6 +14,12 @@ export function Proof({ surface, passkeys, api }: { surface: string; passkeys: P
   const [busy, setBusy] = useState<PasskeyCheck['did']>()
   const [done, setDone] = useState<PasskeyCheck[]>([])
   const [problem, setProblem] = useState<string>()
+  const [device, setDevice] = useState('')
+  // After the first paint: the maths holds the screen while it runs.
+  useEffect(() => {
+    const id = setTimeout(() => setDevice(deviceWords()), 300)
+    return () => clearTimeout(id)
+  }, [])
 
   async function run(did: PasskeyCheck['did']) {
     setBusy(did)
@@ -32,6 +44,7 @@ export function Proof({ surface, passkeys, api }: { surface: string; passkeys: P
         <p className="font-normal text-muted">
           Make a passkey on one device, then read it on the others. The letters should match.
         </p>
+        <p className="min-h-5 font-normal text-muted">{device}</p>
       </header>
       <div className="grid grid-cols-2 gap-2">
         <Button busy={busy === 'made'} disabled={!!busy} onClick={() => run('made')}>

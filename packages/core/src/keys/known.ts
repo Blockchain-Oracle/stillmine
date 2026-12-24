@@ -14,3 +14,17 @@ export function makesRightKeys(): boolean {
     verify(sign(message, signing), message, signing.publicKey)
   )
 }
+
+/** How long making both keys and signing once takes on this device. The middle of five, after one to warm up. */
+export function timeKeys(): number {
+  const message = new Uint8Array(32)
+  const once = () => {
+    const start = performance.now()
+    sealingKey(SECRET)
+    sign(message, signingKey(SECRET))
+    return performance.now() - start
+  }
+  once()
+  const times = Array.from({ length: 5 }, once).sort((a, b) => a - b)
+  return Math.round((times[2] ?? 0) * 10) / 10
+}

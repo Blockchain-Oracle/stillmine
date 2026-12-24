@@ -16,10 +16,13 @@ export function fromUnits(units: bigint, decimals = DECIMALS): string {
   return `${units < 0n ? '-' : ''}${s.slice(0, -decimals)}${part && `.${part}`}`
 }
 
-/** "12345.6" to "12,345.6" in the person's own format. Works on the text, so large amounts keep every digit. */
+/**
+ * "12345.6" to "12,345.6", in the person's own format. The part after the point is copied, never recalculated.
+ * The whole part of any Stellar amount fits a normal number exactly (the largest is 922 billion). iPhones' engine has
+ * no `formatToParts` and can't format a BigInt, so the point is read from a formatted 1.1.
+ */
 export function showAmount(text: string, locale?: string): string {
   const [whole = '0', part] = text.split('.')
   const format = new Intl.NumberFormat(locale)
-  const point = format.formatToParts(1.1).find((p) => p.type === 'decimal')?.value ?? '.'
-  return format.format(BigInt(whole)) + (part ? point + part : '')
+  return format.format(Number(whole)) + (part ? format.format(1.1).charAt(1) + part : '')
 }

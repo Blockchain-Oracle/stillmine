@@ -40,7 +40,9 @@ async function ask<T>(run: () => Promise<T>): Promise<T> {
     return await run()
   } catch (e) {
     const { error = '', message = String(e) } = e as { error?: string; message?: string }
-    throw new PasskeyError(PROBLEMS[error] ?? 'failed', `${error}: ${message}`)
+    // Neither phone gives this its own code. iPhone says "webcredentials association", Android "RP ID cannot be validated".
+    const unlinked = /webcredentials association|rp ?id cannot be validated/i.test(message)
+    throw new PasskeyError(unlinked ? 'not-linked' : (PROBLEMS[error] ?? 'failed'), `${error}: ${message}`)
   }
 }
 

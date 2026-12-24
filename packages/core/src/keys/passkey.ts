@@ -11,6 +11,8 @@ export type PasskeyProblem =
   | 'cancelled'
   /** The prompt never came back. Seen in the browser's side panel. */
   | 'no-answer'
+  /** The phone hasn't checked our website yet, so it won't let our app use its passkeys. Passes by itself. */
+  | 'not-linked'
   | 'failed'
 
 export class PasskeyError extends Error {
