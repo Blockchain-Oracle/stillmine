@@ -45,14 +45,27 @@ export const signingKey = (secret: Uint8Array) => make(secret, SIGN, 32, (s) => 
 /** The key that opens what this wallet sealed for itself. */
 export const sealingKey = (secret: Uint8Array) => make(secret, SEAL, 64, (s) => ml_kem768.keygen(s))
 
-export const sign = (message: Uint8Array, key: KeyPair) => ml_dsa65.sign(message, key.secretKey)
+/** What a signature is for. The guard refuses one made for the other. Same words as in `contracts/common`. */
+export const PURPOSE = {
+  /** Approves an action. */
+  approve: 'stillmine/approve/v1',
+  /** Says "I belong to this guard". */
+  belong: 'stillmine/belong/v1',
+} as const
+export type Purpose = keyof typeof PURPOSE
 
-export const verify = (signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array) =>
-  ml_dsa65.verify(signature, message, publicKey)
+export const sign = (message: Uint8Array, key: KeyPair, purpose: Purpose) =>
+  ml_dsa65.sign(message, key.secretKey, { context: utf8ToBytes(PURPOSE[purpose]) })
+
+export const verify = (signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array, purpose: Purpose) =>
+  ml_dsa65.verify(signature, message, publicKey, { context: utf8ToBytes(PURPOSE[purpose]) })
+
+/** How a guard and the factory know a key: sha256 of the public one. */
+export const fingerprint = (publicKey: Uint8Array) => bytesToHex(sha256(publicKey))
 
 /** Twelve letters that tell two keys apart. Made from the public key, so it's safe to show. */
-export const fingerprint = (publicKey: Uint8Array) =>
-  bytesToHex(sha256(publicKey))
+export const shortName = (publicKey: Uint8Array) =>
+  fingerprint(publicKey)
     .slice(0, 12)
     .replace(/(.{4})(?=.)/g, '$1 ')
 

@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@noble/ciphers':
+      specifier: 2.5.0
+      version: 2.5.0
     '@noble/hashes':
       specifier: 2.5.0
       version: 2.5.0
@@ -308,6 +311,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@noble/ciphers':
+        specifier: 'catalog:'
+        version: 2.5.0
       '@noble/hashes':
         specifier: 'catalog:'
         version: 2.5.0
@@ -321,6 +327,9 @@ importers:
         specifier: 17.5.0
         version: 17.5.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1548,6 +1557,10 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@noble/ciphers@2.5.0':
+    resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
+    engines: {node: '>= 20.19.0'}
 
   '@noble/curves@2.5.0':
     resolution: {integrity: sha512-5PmvPl+TYtKIANX9oGbLxmwjRI2LDwO4jtu5KdHZxm+jVKpRcs8BGlBj3kZjIPkYnVMyEzEzdSXHtsuhcMuidQ==}
@@ -6646,6 +6659,8 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@16.5.1':
     optional: true
+
+  '@noble/ciphers@2.5.0': {}
 
   '@noble/curves@2.5.0':
     dependencies:

@@ -1,5 +1,5 @@
 /** Does one passkey give the same key everywhere? Used by the "what works so far" page on every surface. */
-import { fingerprint, type KeyPair, sealingKey, sign, signingKey, wipe } from './derive.ts'
+import { type KeyPair, sealingKey, shortName, sign, signingKey, wipe } from './derive.ts'
 import { makesRightKeys, timeKeys } from './known.ts'
 import { PasskeyError, type PasskeyProblem, type Passkeys } from './passkey.ts'
 
@@ -46,15 +46,15 @@ export async function checkPasskey(
     kept.push(signing)
     const sealing = sealingKey(secret)
     kept.push(sealing)
-    sign(new Uint8Array(32), signing)
+    sign(new Uint8Array(32), signing, 'approve')
     const ms = Math.round((performance.now() - start) * 10) / 10
     return {
       surface,
       did,
       at: Date.now(),
       passkey: id.slice(0, 8),
-      signing: fingerprint(signing.publicKey),
-      sealing: fingerprint(sealing.publicKey),
+      signing: shortName(signing.publicKey),
+      sealing: shortName(sealing.publicKey),
       ms,
     }
   } finally {

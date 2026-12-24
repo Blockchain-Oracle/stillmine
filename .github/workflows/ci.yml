@@ -43,6 +43,8 @@ jobs:
         with:
           workspaces: contracts
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        with:
+          version: 30.0.1
       - run: cargo fmt --all --check
       # The tests run against the compiled contracts, so these come first.
       - run: stellar contract build

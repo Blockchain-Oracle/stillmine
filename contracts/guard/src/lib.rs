@@ -236,8 +236,10 @@ fn fingerprint(env: &Env, key: &PublicKey) -> Fingerprint {
     env.crypto().sha256(key.as_ref()).to_bytes()
 }
 
+/// Only this guard's own record. Its code is shared by every guard and costs far more to keep, so our server pays for
+/// that, and nobody's payment ever does.
 fn keep_alive(env: &Env) {
-    env.storage().instance().extend_ttl(KEEP / 4, KEEP);
+    env.deployer().extend_ttl_for_contract_instance(env.current_contract_address(), KEEP / 4, KEEP);
 }
 
 /// Lets the guard move each coin and collection. One that refuses is skipped and named, so it can't stop the others.

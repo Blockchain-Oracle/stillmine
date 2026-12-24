@@ -15,19 +15,23 @@
     "./keys/check": "./src/keys/check.ts",
     "./keys/passkey": "./src/keys/passkey.ts",
     "./address": "./src/address.ts",
+    "./chain": "./src/chain/index.ts",
     "./chain/trial": "./src/chain/trial.ts"
   },
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p prove",
+    "prove": "node prove/index.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@noble/ciphers": "catalog:",
     "@noble/hashes": "catalog:",
     "@noble/post-quantum": "catalog:",
     "@simplewebauthn/browser": "14.2.0",
     "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "typescript": "catalog:"
   }
 }

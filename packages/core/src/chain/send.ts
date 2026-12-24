@@ -1,0 +1,119 @@
+/**
+ * The paying side. Someone with a little XLM, usually our server, carries what the owner approved. It pays the fee
+ * and can change nothing: every approval names exactly one action.
+ */
+import {
+  Account,
+  type FeeBumpTransaction,
+  type Keypair,
+  Operation,
+  rpc,
+  type Transaction,
+  TransactionBuilder,
+  type xdr,
+} from '@stellar/stellar-sdk'
+import type { Tree } from './guard.ts'
+import { hostFunction, type Stellar } from './stellar.ts'
+
+/** Stellar said no, before or after sending. `detail` keeps its own words for "See details". */
+export class Refused extends Error {
+  override name = 'Refused'
+  /** The guard's own number, when it was the guard that said no. */
+  code?: number
+  detail: string
+  constructor(detail: string) {
+    const code = detail.match(/Error\(Contract, #(\d+)\)/)?.[1]
+    super(detail.split('\n')[0]?.slice(0, 200) ?? 'Refused')
+    this.detail = detail
+    if (code) this.code = Number(code)
+  }
+}
+
+/** Offered for a place in a block. Stellar charges what the block costs, usually far less. */
+const INCLUSION = '100000'
+/** Per operation, and above anything a waiting transaction offers itself. */
+const MOST_FEE = '200000'
+
+/** A dry run. With approvals it checks them for real; without, it says what must be approved. */
+export async function dryRun(
+  stellar: Stellar,
+  payer: string,
+  call: Tree,
+  approved: xdr.SorobanAuthorizationEntry[] = [],
+) {
+  const draft = new TransactionBuilder(new Account(payer, '0'), {
+    fee: INCLUSION,
+    networkPassphrase: stellar.network.passphrase,
+  })
+    .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: approved }))
+    .setTimeout(0)
+    .build()
+  const answer = await stellar.ask((s) =>
+    s.simulateTransaction(draft, undefined, approved.length ? 'enforce' : 'record'),
+  )
+  if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error)
+  return answer
+}
+
+/** Builds and signs the transaction that carries a call. `number` is the paying account's next one. */
+export async function carry(
+  stellar: Stellar,
+  payer: Keypair,
+  number: bigint,
+  call: Tree,
+  approved: xdr.SorobanAuthorizationEntry[] = [],
+): Promise<Transaction> {
+  const answer = await dryRun(stellar, payer.publicKey(), call, approved)
+  const t = new TransactionBuilder(new Account(payer.publicKey(), (number - 1n).toString()), {
+    fee: INCLUSION,
+    networkPassphrase: stellar.network.passphrase,
+  })
+    .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: approved }))
+    .setSorobanData(answer.transactionData.build())
+    .setTimeout(120)
+    .build()
+  t.sign(payer)
+  return t
+}
+
+/** Pays the fee for a transaction that already has its approvals, such as an opening or a renewal. */
+export function payFor(stellar: Stellar, payer: Keypair, inner: Transaction): FeeBumpTransaction {
+  const t = TransactionBuilder.buildFeeBumpTransaction(payer, MOST_FEE, inner, stellar.network.passphrase)
+  t.sign(payer)
+  return t
+}
+
+export interface Landed {
+  hash: string
+  block: number
+  /** What the contract gave back. */
+  value?: xdr.ScVal
+  /** What it cost, in XLM's smallest unit. */
+  fee: bigint
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** Sends and follows until Stellar has decided. Sending the same transaction twice is harmless. */
+export async function send(
+  stellar: Stellar,
+  t: Transaction | FeeBumpTransaction,
+  every = 500,
+): Promise<Landed> {
+  const sent = await stellar.ask((s) => s.sendTransaction(t))
+  if (sent.status === 'ERROR') throw new Refused(JSON.stringify(sent.errorResult?.toJson() ?? 'refused'))
+  if (sent.status === 'TRY_AGAIN_LATER') throw new Error('Stellar is busy')
+  for (let i = 0; i < 120_000 / every; i++) {
+    const seen = await stellar.ask((s) => s.getTransaction(sent.hash))
+    if (seen.status === 'SUCCESS')
+      return {
+        hash: sent.hash,
+        block: seen.ledger,
+        value: seen.returnValue,
+        fee: BigInt(seen.resultXdr.feeCharged.toString()),
+      }
+    if (seen.status === 'FAILED') throw new Refused(JSON.stringify(seen.resultXdr.toJson()))
+    await wait(every)
+  }
+  throw new Error('No answer from Stellar in two minutes')
+}
