@@ -54,6 +54,8 @@ export type ReasonCode =
   | 'renew'
   | 'busy'
   | 'limit'
+  /** Stellar asked for more than the person did. We stop before the passkey. */
+  | 'unexpected'
   | 'other'
 
 export interface Balance {
@@ -146,6 +148,11 @@ export function after(a: Action, e: Event, now: number): Action {
     return a.state === 'done' ? { ...a, end } : { ...rest, state: 'done', since: now, end }
   }
   if (needsLastLook(a) && e.type === 'not-seen' && e.over) return { ...a, final: true }
+  // Heard while trying a failed one again: the first try did pay. Open again, until Stellar shows it.
+  if (a.state === 'failed' && e.type === 'already') {
+    const { final: _final, early: _early, ...rest } = a
+    return { ...rest, state: 'checking', since: now, already: true }
+  }
   if (!isRunning(a)) return a
   const checking = { state: 'checking', since: a.state === 'checking' ? a.since : now } as const
   switch (e.type) {
@@ -171,21 +178,46 @@ const definite = <T extends object>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
 
 /** What the person sees right now. Time only changes the words, never what's true. */
-export type Look = 'handing' | 'offline' | 'waiting' | 'confirming' | 'slow' | 'still' | 'done' | 'failed'
+export type Look =
+  | 'handing'
+  | 'offline'
+  /** Approved, but our server hasn't answered. It's only on this device, so closing isn't safe to promise. */
+  | 'unsent'
+  | 'waiting'
+  | 'confirming'
+  | 'slow'
+  | 'still'
+  | 'done'
+  | 'failed'
 
 export function look(a: Action, now: number, online = true): Look {
   if (a.state === 'done' || a.state === 'failed') return a.state
   const waited = now - a.since
-  if (a.state === 'handing' && !online) return 'offline'
+  if (a.state === 'handing') return !online ? 'offline' : waited >= TIME.slow ? 'unsent' : 'handing'
   if (a.state === 'checking' && !a.early) return 'still'
   if (waited >= TIME.still) return 'still'
   if (waited >= TIME.slow) return 'slow'
-  if (a.state === 'handing') return 'handing'
   return a.sent ? 'confirming' : 'waiting'
 }
 
 /** Our server has it, so it carries on by itself. */
 export const canClose = (a: Action) => a.state !== 'handing'
 
-/** Well inside the time the guard still knows the number. Later it's a new action, after looking the old one up. */
-export const canRetry = (a: Action, now: number) => a.state === 'failed' && now - a.at < TIME.retry
+/** These can pass by themselves. For any other reason the same payment would be refused again. */
+const MAY_PASS: readonly ReasonCode[] = ['busy', 'limit', 'too-old', 'other']
+/** The person can fix these by changing the payment. */
+const CHANGES: readonly ReasonCode[] = ['too-little', 'opens-with-more', 'not-accepted', 'blocked']
+
+/** Why it failed. With no reason given, nobody carried it in time. */
+export const whyFailed = (a: Action): ReasonCode => a.no?.code ?? 'too-old'
+
+/**
+ * What to offer after a failure. Trying again keeps the number, so it's only offered well inside the time the guard
+ * still knows it. Later the same payment is a new one.
+ */
+export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | undefined {
+  if (a.state !== 'failed') return undefined
+  const why = whyFailed(a)
+  if (MAY_PASS.includes(why)) return now - a.at < TIME.retry ? 'retry' : 'again'
+  return CHANGES.includes(why) ? 'change' : undefined
+}

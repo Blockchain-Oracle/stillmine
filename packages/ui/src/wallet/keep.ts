@@ -1,0 +1,30 @@
+/** What the browser remembers for the wallet. Apart from the saved balances, so clearing those never loses this. */
+import type { Action, Store } from '@stillmine/core/flow'
+import { isRunning, needsLastLook } from '@stillmine/core/flow'
+import type { Keep, Kept } from '@stillmine/core/wallet'
+import { createStore, del, get, set, values } from 'idb-keyval'
+
+const wallet = createStore('stillmine-wallet', 'kept')
+const actions = createStore('stillmine-actions', 'actions')
+
+export const browserKeep: Keep = {
+  read: () => get<Kept>('wallet', wallet),
+  async write(k) {
+    // Ask the browser not to throw this away when the disk gets full. It may say no; nothing here is the only copy.
+    void navigator.storage?.persist?.().catch(() => undefined)
+    await set('wallet', k, wallet)
+  },
+}
+
+/** Settled ones are in Stellar's own history by then, so they don't need to stay. */
+const WEEK = 7 * 24 * 60 * 60 * 1_000
+
+export const browserActions: Store = {
+  async all() {
+    const all = await values<Action>(actions)
+    const old = all.filter((a) => !isRunning(a) && !needsLastLook(a) && Date.now() - a.at > WEEK)
+    await Promise.all(old.map((a) => del(a.id, actions)))
+    return all.filter((a) => !old.includes(a))
+  },
+  save: (a) => set(a.id, a, actions),
+}

@@ -1,0 +1,88 @@
+/**
+ * Money coming in, told by comparing two looks at the same wallet. It doesn't matter whether our live line, a refresh
+ * or a morning after brought the second look: a payment is new exactly once.
+ */
+import { fromUnits, toUnits } from '../money.ts'
+import type { LiveMessage } from '../server/index.ts'
+import type { History, Home } from './home.ts'
+import type { Row } from './rows.ts'
+
+/** Payments seen together land together, so the words and the number always agree. */
+export interface Arrival {
+  hashes: string[]
+  coin: string
+  code: string
+  /** Exact decimal text. */
+  amount: string
+  from: string
+  /** This money opened the wallet. */
+  first?: boolean
+}
+
+export const cameIn = (r: Row) => r.kind === 'received' || r.kind === 'opened'
+
+/** One for each coin. Nothing when either history couldn't be read: better no news than old news. */
+export function arrivals(before: Home | undefined, now: Home): Arrival[] {
+  if (!before?.history || !now.history || before.address !== now.address) return []
+  const known = new Set(before.history.rows.map((r) => r.hash))
+  const by = new Map<string, Arrival>()
+  for (const r of now.history.rows) {
+    if (!cameIn(r) || !r.coin || !r.amount || toUnits(r.amount) === 0n || known.has(r.hash)) continue
+    const had = by.get(r.coin.id)
+    by.set(r.coin.id, {
+      hashes: [...(had?.hashes ?? []), r.hash],
+      coin: r.coin.id,
+      code: r.coin.code,
+      amount: had ? fromUnits(toUnits(had.amount) + toUnits(r.amount)) : r.amount,
+      from: r.who ?? '',
+      ...((had?.first || r.kind === 'opened') && { first: true }),
+    })
+  }
+  return [...by.values()]
+}
+
+/** Marks a row our live line told us about, until Stellar's own history has it. */
+const LIVE = 'live-'
+/** By then the history has it, or it was never there. */
+const LIVE_FOR = 60_000
+
+/** Shows a payment in the moment we hear of it, without waiting for the next answer. */
+export function withReceived(h: Home, m: Extract<LiveMessage, { type: 'received' }>, now: number): Home {
+  if (h.history?.rows.some((r) => r.hash === m.hash)) return h
+  const amount = fromUnits(BigInt(m.units))
+  const row: Row = {
+    id: `${LIVE}${m.hash}`,
+    hash: m.hash,
+    at: now,
+    kind: 'received',
+    coin: { id: m.coin, code: m.coin === 'native' ? 'XLM' : (m.coin.split(':')[0] ?? m.coin) },
+    amount,
+    who: m.from,
+  }
+  return {
+    ...h,
+    // An answer from a later block already counts this money.
+    ...(m.block >= h.block && {
+      block: m.block,
+      coins: h.coins.map((c) =>
+        c.id === m.coin ? { ...c, amount: fromUnits(toUnits(c.amount) + BigInt(m.units)) } : c,
+      ),
+    }),
+    ...(h.history && { history: { ...h.history, rows: [row, ...h.history.rows] } }),
+  }
+}
+
+/** The history runs a second behind the balance, so what the live line told us stays until it catches up. */
+export function newerHistory(
+  before: History | undefined,
+  now: History | undefined,
+  clock: number,
+): History | undefined {
+  if (!now) return before && { ...before, behind: true }
+  if (!before) return now
+  const has = new Set(now.rows.map((r) => r.hash))
+  const early = before.rows.filter(
+    (r) => r.id.startsWith(LIVE) && !has.has(r.hash) && clock - r.at < LIVE_FOR,
+  )
+  return early.length ? { ...now, rows: [...early, ...now.rows] } : now
+}

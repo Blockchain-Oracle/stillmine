@@ -65,7 +65,7 @@ export function Proof() {
         </View>
       </View>
       {problem && (
-        <View accessibilityRole="alert" className="rounded-card bg-bad-bg p-4">
+        <View accessibilityRole="alert" className="rounded-button bg-ask p-4">
           <Text tone="bad">{problem}</Text>
         </View>
       )}

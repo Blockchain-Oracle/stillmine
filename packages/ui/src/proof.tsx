@@ -40,11 +40,11 @@ export function Proof({ surface, passkeys, api }: { surface: string; passkeys: P
   return (
     <section className="grid gap-4">
       <header className="grid gap-1">
-        <h2 className="text-title">One passkey, one key</h2>
-        <p className="font-normal text-muted">
+        <h2 className="text-button">One passkey, one key</h2>
+        <p className="font-normal text-soft">
           Make a passkey on one device, then read it on the others. The letters should match.
         </p>
-        <p className="min-h-5 font-normal text-muted">{device}</p>
+        <p className="min-h-5 font-normal text-soft">{device}</p>
       </header>
       <div className="grid grid-cols-2 gap-2">
         <Button busy={busy === 'made'} disabled={!!busy} onClick={() => run('made')}>
@@ -55,7 +55,7 @@ export function Proof({ surface, passkeys, api }: { surface: string; passkeys: P
         </Button>
       </div>
       {problem && (
-        <p role="alert" className="rounded-card bg-bad-bg p-4 text-bad">
+        <p role="alert" className="rounded-button bg-ask p-4 text-ask-ink">
           {problem}
         </p>
       )}

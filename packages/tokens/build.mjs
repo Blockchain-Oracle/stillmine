@@ -29,7 +29,7 @@ writeFileSync(
 @theme {
 ${vars('light', '  ')}
 ${scale}
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
   --ease-press: cubic-bezier(${t.press.curve.join(', ')});
 }
 

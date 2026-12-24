@@ -7,6 +7,9 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { createStore, del, get, set } from 'idb-keyval'
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 
+// The library assumes there's a connection until it hears otherwise. The device already knows.
+onlineManager.setOnline(navigator.onLine)
+
 const client = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
 const store = createStore('stillmine', 'answers')
 const persister = createAsyncStoragePersister({

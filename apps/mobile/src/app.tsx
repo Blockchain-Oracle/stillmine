@@ -45,7 +45,7 @@ function Check() {
                 </Pressable>
               ))}
             </View>
-            <View className="gap-1 rounded-chip bg-tile p-3">
+            <View className="gap-1 rounded-chip bg-fill p-3">
               <Text size="small" mono lines={1}>
                 {LOCKED}
               </Text>

@@ -1,25 +1,31 @@
-import { Mark } from '@stillmine/ui'
 import { lazy, Suspense } from 'react'
-import { Link, Route, Switch } from 'wouter'
+import { Link, Redirect, Route, Switch } from 'wouter'
 
-const Dev = lazy(() => import('./pages/dev.tsx'))
+const Proof = lazy(() => import('./pages/proof.tsx'))
+const States = import.meta.env.DEV ? lazy(() => import('./pages/states.tsx')) : undefined
+const Wallet = lazy(() => import('./pages/wallet.tsx'))
 
 export const App = () => (
   <Suspense>
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/dev" component={Dev} />
+      <Route path="/app/*?" component={Wallet} />
+      <Route path="/proof" component={Proof} />
+      {States && <Route path="/dev/:name?" component={States} />}
+      <Route path="/look">
+        <Redirect to="/app" replace />
+      </Route>
       <Route component={Missing} />
     </Switch>
   </Suspense>
 )
 
+/** Not the website's design, which isn't drawn yet. */
 const Home = () => (
   <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
-    <Mark size={56} />
-    <h1 className="max-w-xl text-balance text-total">Keep your Stellar address. Make it quantum-safe.</h1>
-    <Link href="/dev" className="text-muted underline underline-offset-4">
-      See what works so far
+    <h1 className="max-w-xl text-balance text-title">Keep your Stellar address. Make it quantum-safe.</h1>
+    <Link href="/app" className="flex h-14 items-center rounded-button bg-ink px-8 text-button text-page">
+      Open the wallet
     </Link>
   </main>
 )
@@ -27,7 +33,7 @@ const Home = () => (
 const Missing = () => (
   <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
     <h1 className="text-title">There’s nothing at this address</h1>
-    <Link href="/" className="text-muted underline underline-offset-4">
+    <Link href="/" className="text-soft underline underline-offset-4">
       Go to the start
     </Link>
   </main>

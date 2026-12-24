@@ -1,6 +1,6 @@
 /** What a screen shows for something read from Stellar. One answer for the website, the extension and the phone. */
 import { TIME } from '../config/index.ts'
-import { type Account, ReadError } from './index.ts'
+import type { Account } from './index.ts'
 
 interface Asked {
   data: Account | undefined
@@ -16,17 +16,38 @@ export interface Around {
   online: boolean
 }
 
+/** The quiet line for something that may be old. Nothing is said while everything is fine. */
+export function notesFor(q: Omit<Asked, 'data'> & { data?: unknown }, { now, online }: Around): string[] {
+  if (!q.data) return []
+  const updated = `Updated ${clock(q.dataUpdatedAt, now)}`
+  // Only the device knows if it's offline. A request that failed could just as well be Stellar's side.
+  if (!online || q.fetchStatus === 'paused') return [`You’re offline. ${updated}`]
+  if (q.error) return [`Couldn’t reach Stellar. ${updated}`]
+  return now - q.dataUpdatedAt > TIME.old ? [updated] : []
+}
+
 export type AccountView =
   | { kind: 'loading' }
   /** Nothing saved and no way to ask. Never drawn as an empty account. */
   | { kind: 'missing'; title: string; text: string; retry: boolean }
   | { kind: 'ready'; account: Account; notes: string[] }
 
-const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+/** On the person's own clock, 24 hours or 12. */
+export const time = (at: number) =>
+  new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+/** The time if it's today, else the day: a time alone would make last week's balance look like this morning's. */
+export const clock = (at: number, now: number) => {
+  const d = new Date(at)
+  if (d.toDateString() === new Date(now).toDateString()) return time(at)
+  const thisYear = d.getFullYear() === new Date(now).getFullYear()
+  return d.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(thisYear ? { day: 'numeric' } : { year: 'numeric' }),
+  })
+}
 
 export function accountView(q: Asked, { now, online }: Around): AccountView {
-  const offline =
-    !online || q.fetchStatus === 'paused' || (q.error instanceof ReadError && q.error.problem === 'offline')
+  const offline = !online || q.fetchStatus === 'paused'
   if (!q.data) {
     if (offline)
       return {
@@ -44,11 +65,7 @@ export function accountView(q: Asked, { now, online }: Around): AccountView {
       }
     return { kind: 'loading' }
   }
-  const updated = `Updated ${clock(q.dataUpdatedAt)}`
-  const notes: string[] = []
-  if (offline) notes.push(`You’re offline. ${updated}`)
-  else if (q.error) notes.push(`Couldn’t reach Stellar. ${updated}`)
-  else if (now - q.dataUpdatedAt > TIME.old) notes.push(updated)
+  const notes = notesFor(q, { now, online })
   if (!q.data.opened) notes.push('Nobody has sent this address any XLM yet. It opens with its first payment.')
   return { kind: 'ready', account: q.data, notes }
 }

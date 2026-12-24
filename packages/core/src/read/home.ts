@@ -15,6 +15,8 @@ export interface History {
   rows: Row[]
   /** Where the next, older page starts. Missing when this was the last one. */
   more?: string
+  /** Saved from before: the newest couldn't be read. */
+  behind?: boolean
 }
 export interface Home extends Account {
   /** By coin id. A coin nobody trades has none. */

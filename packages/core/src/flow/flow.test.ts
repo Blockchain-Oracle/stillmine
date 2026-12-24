@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TIME } from '../config/index.ts'
-import { type Action, after, again, begin, canClose, type Event, type Job, look } from './action.ts'
+import {
+  type Action,
+  after,
+  again,
+  begin,
+  canClose,
+  type Event,
+  type Job,
+  look,
+  type ReasonCode,
+  wayOn,
+} from './action.ts'
 import { engine, type Judge, type Server } from './engine.ts'
 
 const job = (n = 1, until = 124): Job => ({
@@ -32,6 +43,14 @@ test('no answer is never called failed', () => {
   assert.equal(a.state, 'waiting')
   assert.equal(look(a, a.since + TIME.slow), 'slow')
   assert.equal(look(a, a.since + 10 * TIME.still), 'still')
+})
+
+test('nobody is told to close it while it is only on their device', () => {
+  const a = start()
+  assert.equal(look(a, a.since), 'handing')
+  assert.equal(look(a, a.since, false), 'offline')
+  for (const wait of [TIME.slow, TIME.still, 10 * TIME.still]) assert.equal(look(a, a.since + wait), 'unsent')
+  assert.equal(canClose(a), false)
 })
 
 test('refused in a block stays open until its approval has ended', () => {
@@ -152,4 +171,26 @@ test('a message on the live line is heard while it waits', async () => {
   w.e.heard('a1', landed)
   await w.until('done')
   w.e.stop()
+})
+
+test('a retry that hears "already done" reopens the first try and finds it, never "nothing was sent"', async () => {
+  let paid = false
+  const failed = run(start(), sent, busy, never)
+  assert.equal(failed.final, true)
+  const w = world({ saved: [failed], judge: async () => (paid ? landed : never) })
+  await w.e.resume()
+  paid = true
+  w.e.heard('a1', { type: 'already' })
+  assert.equal((await w.until('done')).end?.block, 110)
+})
+
+test('trying again is only offered when it could work', () => {
+  const no = (code: ReasonCode, public_ = true) =>
+    run(start(), { type: 'refused', public: public_, reason: { code } }, never)
+  assert.equal(wayOn(no('busy'), TIME.retry - 1), 'retry')
+  assert.equal(wayOn(no('busy'), TIME.retry), 'again')
+  assert.equal(wayOn(run(start(), never), 1), 'retry')
+  assert.equal(wayOn(no('not-accepted'), 1), 'change')
+  assert.equal(wayOn(no('key-removed'), 1), undefined)
+  assert.equal(wayOn(start(), 1), undefined)
 })

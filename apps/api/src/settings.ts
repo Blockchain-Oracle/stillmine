@@ -27,7 +27,8 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   testnet: {
     carriers: 50,
     gift: 100_000_000n,
-    opens: { each: 20, all: 2_000 },
+    // `pnpm dev` raises the first: there, every visitor is the same computer.
+    opens: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     acts: { minute: 20, day: 500 },
     most: 20_000_000n,
   },

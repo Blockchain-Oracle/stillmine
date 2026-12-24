@@ -45,6 +45,12 @@ export const NETWORKS: Record<NetworkId, Network> = {
   },
 }
 
+/** Where a new wallet is made. Mainnet, from the moment our contracts are there. */
+export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : 'testnet'
+
+/** Our own accounts, which open wallets and give test money. Shown by our name, never as a stranger's address. */
+export const OURS: readonly string[] = ['GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M']
+
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
   'e1640c27c26b71e98fb6d722d2f99440eb54eb37e4d724038f1c496df9cddf7c',
@@ -58,10 +64,10 @@ export const TIME = {
   request: 10_000,
   /** Refresh while a screen is open and the live line is down. */
   refresh: 30_000,
-  /** A balance older than this says when it was read. */
-  old: 60_000,
-  /** Unused this long, it locks itself. */
-  lock: 900_000,
+  /** A balance older than this says when it was read. Longer than any refresh, so the line never flashes. */
+  old: 90_000,
+  /** Unused this long, it locks itself: 12 hours. Every payment asks for the passkey anyway. */
+  lock: 43_200_000,
   /** A dry run older than this is done again before asking for Face ID. */
   prepared: 30_000,
   /** On the same step this long: "longer than usual", then "still checking". */
@@ -73,6 +79,8 @@ export const TIME = {
   judge: 2_500,
   /** "Try again" keeps the action's number, and is offered for this long. */
   retry: 1_800_000,
+  /** Making a wallet takes about 15 seconds. Past this, we say it's slow. */
+  making: 25_000,
   /** The same payment twice within this time asks first. */
   same: 600_000,
 } as const

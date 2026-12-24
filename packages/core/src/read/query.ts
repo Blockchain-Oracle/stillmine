@@ -1,11 +1,12 @@
 /** How every surface asks for and keeps what it read. Plain settings, so core doesn't need the screen library. */
 import { NETWORKS, type NetworkId, TIME } from '../config/index.ts'
 import type { OurServer } from '../server/index.ts'
+import { newerHistory } from './arrivals.ts'
 import { type Home, readHistory, readHome } from './home.ts'
 import { type Account, newer, ReadError, readAccount } from './index.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-export const SAVED_SHAPE = '3'
+export const SAVED_SHAPE = '4'
 
 export const QUERY_DEFAULTS = {
   queries: {
@@ -37,7 +38,8 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
   structuralSharing: (before: unknown, now: unknown) => {
     const [a, b] = [before as Home | undefined, now as Home]
     // A history that couldn't be read this time doesn't wipe the one we have.
-    return newer(a, b.history || !a?.history ? b : { ...b, history: a.history })
+    const history = a?.address === b.address ? newerHistory(a.history, b.history, Date.now()) : b.history
+    return newer(a, { ...b, history })
   },
 })
 

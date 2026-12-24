@@ -15,7 +15,7 @@ export interface Activity {
 
 const month = (at: number, thisYear: number) => {
   const d = new Date(at)
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString('en-US', {
     month: 'long',
     ...(d.getFullYear() !== thisYear && { year: 'numeric' }),
   })

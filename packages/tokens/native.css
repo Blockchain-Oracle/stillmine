@@ -1,28 +1,39 @@
 /* Made by build.mjs from tokens.json. Change that file, then run `pnpm tokens`. */
 @theme {
-  --text-total: 32px;
-  --text-total--line-height: 40px;
-  --text-total--font-weight: 600;
-  --text-total--letter-spacing: -0.64px;
-  --text-amount: 24px;
-  --text-amount--line-height: 29px;
-  --text-amount--font-weight: 500;
-  --text-title: 16px;
-  --text-title--line-height: 24px;
+  --text-balance: 64px;
+  --text-balance--line-height: 64px;
+  --text-balance--font-weight: 600;
+  --text-balance--letter-spacing: -1.28px;
+  --text-title: 28px;
+  --text-title--line-height: 34px;
   --text-title--font-weight: 600;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
+  --text-title--letter-spacing: -0.56px;
+  --text-body: 17px;
+  --text-body--line-height: 24px;
   --text-body--font-weight: 500;
-  --text-button: 14px;
-  --text-button--line-height: 22px;
+  --text-body--letter-spacing: -0.17px;
+  --text-button: 17px;
+  --text-button--line-height: 24px;
   --text-button--font-weight: 600;
-  --text-small: 12px;
-  --text-small--line-height: 18px;
+  --text-button--letter-spacing: -0.17px;
+  --text-line: 16px;
+  --text-line--line-height: 24px;
+  --text-line--font-weight: 500;
+  --text-line--letter-spacing: -0.16px;
+  --text-heading: 15px;
+  --text-heading--line-height: 22px;
+  --text-heading--font-weight: 600;
+  --text-heading--letter-spacing: -0.15px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
   --text-small--font-weight: 500;
+  --text-small--letter-spacing: -0.14px;
+  --text-tab: 12px;
+  --text-tab--line-height: 16px;
+  --text-tab--font-weight: 500;
   --radius-chip: 8px;
-  --radius-card: 16px;
-  --radius-button: 20px;
-  --radius-sheet: 24px;
+  --radius-button: 18px;
+  --radius-sheet: 28px;
   --font-sans: "Inter";
   --font-mono: "Menlo";
   --font-mono-android: "monospace";
@@ -31,47 +42,29 @@
 @layer theme {
   :root {
     @variant light {
-      --color-page: #ffffff;
-      --color-sheet: #fcfcfc;
-      --color-tile: #f8f8f8;
-      --color-card: #f3f3f3;
-      --color-strong: #ededed;
-      --color-line: #e2e2e2;
-      --color-ink: #171717;
-      --color-muted: #6f6f6f;
-      --color-faint: #8f8f8f;
-      --color-on-ink: #ffffff;
-      --color-accent: #30a46c;
-      --color-good: #18794e;
-      --color-good-bg: #ddf3e4;
-      --color-warn: #ad5700;
-      --color-warn-bg: #fff4d5;
-      --color-bad: #cd2b31;
-      --color-bad-bg: #ffefef;
-      --color-bar: #ffffffdb;
-      --color-sweep: #ffffffb8;
+      --color-page: #fbfbfa;
+      --color-ink: #141413;
+      --color-soft: #6b6a67;
+      --color-fill: #f0f0ee;
+      --color-press: #e7e7e4;
+      --color-hair: #e8e8e5;
+      --color-ghost: #dededa;
+      --color-surround: #efefec;
+      --color-ask: #fff3d6;
+      --color-ask-ink: #5b3d00;
     }
 
     @variant dark {
-      --color-page: #000000;
-      --color-sheet: #161616;
-      --color-tile: #161616;
-      --color-card: #232323;
-      --color-strong: #282828;
-      --color-line: #343434;
-      --color-ink: #ededed;
-      --color-muted: #a0a0a0;
-      --color-faint: #707070;
-      --color-on-ink: #171717;
-      --color-accent: #30a46c;
-      --color-good: #4cc38a;
-      --color-good-bg: #113123;
-      --color-warn: #f1a10d;
-      --color-warn-bg: #341c00;
-      --color-bad: #ff6369;
-      --color-bad-bg: #3c181a;
-      --color-bar: #1c1c1ceb;
-      --color-sweep: #ffffff14;
+      --color-page: #111110;
+      --color-ink: #f3f3f1;
+      --color-soft: #a09f9b;
+      --color-fill: #21211f;
+      --color-press: #2b2b29;
+      --color-hair: #262624;
+      --color-ghost: #2a2a28;
+      --color-surround: #000000;
+      --color-ask: #33270c;
+      --color-ask-ink: #ffdf9a;
     }
   }
 }

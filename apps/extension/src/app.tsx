@@ -1,5 +1,5 @@
 import { webPasskeys } from '@stillmine/core/keys/web'
-import { Button, Mark } from '@stillmine/ui'
+import { Button } from '@stillmine/ui'
 import { CheckAddress } from '@stillmine/ui/check'
 import { lazy, Suspense } from 'react'
 
@@ -18,7 +18,7 @@ async function openPanel() {
 export const App = ({ place }: { place: Place }) => (
   <main className="mx-auto grid max-w-md gap-8 p-6">
     <header className="flex items-center justify-between">
-      <Mark />
+      <span className="text-button">Stillmine</span>
       {place === 'Extension popup' && (
         <span className="flex gap-2">
           <Button quiet className="!w-auto" onClick={openPanel}>

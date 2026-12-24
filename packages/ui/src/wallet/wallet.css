@@ -1,0 +1,896 @@
+/* The wallet's look, from context/design/DESIGN.md. Calm, familiar, no colour of our own. What moves is money, a
+   finger's press, or something loading. */
+.wl-stage {
+  /* The height there is. A phone's keyboard makes it less. */
+  --tall: 100dvh;
+  --box: var(--tall);
+  display: flex;
+  height: var(--tall);
+  background: var(--color-surround);
+}
+.wl {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-page);
+  --end: max(24px, env(safe-area-inset-bottom));
+}
+.wl-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px var(--end);
+}
+.wl button,
+.wl a {
+  transition: scale 160ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.wl button:active,
+.wl a:active {
+  scale: 0.97;
+}
+.wl button:disabled:active {
+  scale: 1;
+}
+
+.wl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+}
+.wl-who {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  font-weight: 600;
+}
+.wl-who svg {
+  color: var(--color-soft);
+}
+.wl-net {
+  font-size: 14px;
+  color: var(--color-soft);
+}
+
+.wl-money {
+  padding-block: clamp(20px, 7dvh, 64px) clamp(20px, 4.5dvh, 40px);
+}
+.wl-total {
+  height: 64px;
+  margin-left: -0.03em;
+  font-size: min(64px, calc((100cqw - 48px) / var(--wide, 4)));
+  font-weight: 600;
+  line-height: 64px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wl-total number-flow-react {
+  --number-flow-mask-height: 0.05em;
+  line-height: 1;
+}
+.wl-total .ghost {
+  position: relative;
+  top: 9px;
+  left: 2px;
+}
+.wl-none {
+  color: var(--color-soft);
+}
+.wl-line {
+  height: 24px;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-soft);
+}
+.wl-line > span:not(.ghost) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  animation: wl-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wl-line .ghost {
+  position: relative;
+  top: 4px;
+}
+.wl-line small {
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--color-soft);
+}
+.wl-safe,
+.wl-news {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+@keyframes wl-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.wl-do {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wl-ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  background: var(--color-ask);
+  color: var(--color-ask-ink);
+}
+/* It follows the first money in, so it opens instead of shoving the coins down. */
+.wl-late {
+  overflow: hidden;
+  animation: wl-late 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes wl-late {
+  from {
+    max-height: 0;
+    margin-top: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 96px;
+  }
+}
+.wl-ask span {
+  flex: 1;
+}
+.wl-ask small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.wl-coins {
+  margin-top: clamp(12px, 2.5dvh, 24px);
+}
+.wl-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 68px;
+  text-align: left;
+}
+.wl-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.wl-logo img {
+  width: 100%;
+}
+.wl-xlm {
+  background: #000;
+}
+.wl-xlm img {
+  width: 26px;
+  filter: invert(1);
+}
+[data-theme="dark"] .wl-xlm {
+  background: #fff;
+}
+[data-theme="dark"] .wl-xlm img {
+  filter: none;
+}
+.wl-letter {
+  background: var(--color-fill);
+}
+.wl-fall {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  /* A gap round it, so it stays a coin as it passes the text and the black button. */
+  box-shadow: 0 0 0 4px var(--color-page);
+  will-change: translate;
+}
+.wl-leaving-coin {
+  z-index: 40;
+}
+.wl-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-worth {
+  display: grid;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wl-worth > :first-child {
+  line-height: 24px;
+}
+.wl-worth > :last-child {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+
+/* Quieter than the coins: it answers "where did that come from?" and nothing more. */
+.wl-latest {
+  margin-top: 20px;
+}
+.wl-latest h2 {
+  height: 22px;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.wl-latest .wl-row {
+  height: 60px;
+}
+.wl-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  color: var(--color-soft);
+}
+.wl-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.wl-sum {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wl-fresh {
+  overflow: hidden;
+  animation: wl-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wl-leaving {
+  height: 0;
+  overflow: hidden;
+  animation: wl-close 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes wl-close {
+  from {
+    height: 60px;
+  }
+}
+@keyframes wl-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: 60px;
+  }
+}
+
+.wl-broken {
+  padding-top: 16px;
+}
+.wl-broken h2 {
+  font-weight: 600;
+}
+.wl-broken p {
+  margin-top: 4px;
+  font-size: 16px;
+  text-wrap: balance;
+  color: var(--color-soft);
+}
+.wl-tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-hair);
+}
+.wl-tabs a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-block: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--color-soft);
+}
+.wl-tabs [aria-current] {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+@container (max-width: 340px) {
+  /* The coin's name on the left already says it. */
+  .wl-same {
+    display: none;
+  }
+  /* The arrow already says which way. Still read aloud. */
+  .wl-word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .wl-page {
+    font-size: 16px;
+  }
+  .wl-line {
+    font-size: 15px;
+  }
+  .wl-row {
+    gap: 10px;
+  }
+  .wl-row .wl-logo,
+  .wl-row .wl-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .wl-row .wl-xlm img {
+    width: 22px;
+  }
+}
+
+.wl-round {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.wl-mark .wl-round {
+  width: 18px;
+  height: 18px;
+}
+.wl-ghosts {
+  display: grid;
+  gap: 8px;
+}
+.wl-end {
+  justify-items: end;
+  margin-left: auto;
+}
+.wl-latest h2 .ghost {
+  position: relative;
+  top: 4px;
+}
+.wl-broken p span {
+  display: inline-block;
+}
+
+/* ---- Pages after Home ---- */
+.wl-page {
+  display: flex;
+  flex-direction: column;
+}
+.wl-page > *,
+.wl-page > .contents > * {
+  flex: none;
+}
+.wl-back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -10px;
+  border-radius: 50%;
+}
+.wl-back:hover {
+  background: var(--color-fill);
+}
+.wl-title {
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+.wl-say {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+/* The one thing to press, always in the same place. On a short screen the rest scrolls behind it. */
+.wl-foot {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.wl-foot,
+.wl-dock {
+  position: sticky;
+  bottom: calc(-1 * var(--end));
+  margin-bottom: calc(-1 * var(--end));
+  padding-bottom: var(--end);
+  background: var(--color-page);
+}
+.wl-text {
+  height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.wl-text:hover {
+  color: var(--color-ink);
+}
+button.wl-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.wl-text:disabled,
+.wl-text[aria-busy="true"] {
+  color: var(--color-soft);
+}
+/* Something to put right, said beside it. */
+.wl-wrong {
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.wl-wrong svg {
+  margin-top: 1px;
+}
+.wl-pill {
+  flex: none;
+  height: 36px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--color-press);
+}
+.wl-pill:disabled {
+  color: var(--color-soft);
+}
+
+/* ---- Send ---- */
+.wl-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--color-fill);
+}
+.wl-field:focus-within {
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+/* The words underneath set the height, so a whole address shows and nothing is cut. */
+.wl-grow {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wl-grow > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 24px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.wl-grow > span {
+  visibility: hidden;
+}
+.wl-grow textarea {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  outline: none;
+}
+.wl-grow textarea::placeholder,
+.wl-typed input::placeholder {
+  color: var(--color-soft);
+  opacity: 1;
+}
+.wl-field .wl-pill {
+  margin-block: -6px;
+}
+.wl-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  height: 64px;
+  margin-top: clamp(16px, 6dvh, 56px);
+  font-size: min(64px, calc((100cqw - 58px - var(--code) * 18px) / var(--wide)));
+  font-weight: 600;
+  line-height: 64px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wl-amount > :last-child {
+  font-size: min(28px, 0.8em);
+  color: var(--color-soft);
+}
+.wl-typed {
+  display: grid;
+  min-width: 0.62em;
+}
+.wl-typed > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: pre;
+}
+.wl-typed > span {
+  visibility: hidden;
+}
+/* No width of its own, so the coin's name stays right beside the number. */
+.wl-typed input {
+  width: 0;
+  min-width: calc(100% + 4px);
+  outline: none;
+  caret-color: var(--color-ink);
+}
+.wl-under {
+  min-height: 44px;
+  margin-top: 12px;
+}
+.wl-under > p:not(.wl-wrong) {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-soft);
+}
+
+/* ---- Steps: making a wallet, sending ---- */
+.wl-steps {
+  margin-top: 20px;
+}
+.wl-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+}
+.wl-steps li[data-is="later"] {
+  color: var(--color-soft);
+}
+.wl-steps li > :first-child {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+.wl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ghost);
+}
+
+/* ---- Facts: a name on the left, what it is on the right ---- */
+.wl-facts {
+  margin-top: 16px;
+}
+.wl-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: 24px;
+  padding-block: 10px;
+}
+.wl-facts dt {
+  flex: none;
+  color: var(--color-soft);
+}
+.wl-facts dd {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+/* A whole address gets the full width, so it's two even lines. */
+.wl-facts dd.wl-under-it {
+  flex: 1 0 100%;
+}
+.wl-facts small,
+.wl-whole {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+/* An address in fours, so two can really be compared. */
+.wl-whole {
+  font-variant-numeric: tabular-nums;
+  word-spacing: 1px;
+  text-wrap: balance;
+}
+
+/* ---- Receive ---- */
+/* On a short screen the code gives way, never the address: half an address looks like a whole one. */
+.wl-code {
+  --room: calc(var(--box) - 372px);
+  --size: min(248px, 100cqw - 48px, var(--room));
+  width: var(--size);
+  margin: 24px auto 20px;
+  color: #141413;
+}
+/* A message over the buttons takes some of it too. */
+.wl-page:has(.wl-foot .wl-wrong) .wl-code {
+  --room: calc(var(--box) - 408px);
+}
+/* Cameras need four squares of light all round, which the page itself gives in the light theme. */
+[data-theme="dark"] .wl-code {
+  --size: min(288px, 100cqw - 48px, var(--room));
+  padding: calc(var(--size) * 0.098);
+  border-radius: 28px;
+  background: #fbfbfa;
+}
+
+/* ---- The drawer ---- */
+.wl-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #14141366;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 260ms ease-out;
+}
+[data-theme="dark"] .wl-dim {
+  background: #000000a6;
+}
+.wl-dim[data-starting-style],
+.wl-dim[data-ending-style] {
+  opacity: 0;
+}
+.wl-rail {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.wl-sheet {
+  width: 100%;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 28px 24px var(--end);
+  border-radius: 28px 28px 0 0;
+  outline: none;
+  background: var(--color-page);
+  transform: translateY(var(--drawer-swipe-movement-y, 0));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wl-sheet[data-swiping] {
+  transition: none;
+  user-select: none;
+}
+.wl-sheet[data-starting-style],
+.wl-sheet[data-ending-style] {
+  transform: translateY(100%);
+}
+.wl-sheet .wl-title {
+  margin-top: 16px;
+}
+/* The way out, in the same corner of every drawer. */
+.wl-shut {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-soft);
+}
+.wl-shut:hover {
+  background: var(--color-fill);
+  color: var(--color-ink);
+}
+/* Stellar's own words, for whoever wants them. */
+.wl-more {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.wl-more summary {
+  width: fit-content;
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wl-more p {
+  max-height: 120px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.wl-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-fill);
+}
+.wl-badge[data-asks] {
+  background: var(--color-ask);
+  color: var(--color-ask-ink);
+}
+.wl-sheet .wl-logo.wl-big,
+.wl-fall.wl-big {
+  width: 56px;
+  height: 56px;
+}
+.wl-big.wl-xlm img {
+  width: 33px;
+}
+.wl-both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 12px;
+}
+.wl-foot.wl-both {
+  margin-top: auto;
+}
+/* What just went wrong sits with the buttons, so it's seen on the smallest screen too. */
+.wl-both > .wl-wrong {
+  grid-column: 1 / -1;
+}
+.wl-note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 16px;
+  line-height: 22px;
+  background: var(--color-ask);
+  color: var(--color-ask-ink);
+}
+
+/* ---- A small message, when something finished while you were elsewhere ---- */
+.wl-toast {
+  position: absolute;
+  right: 16px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: var(--color-ink);
+  color: var(--color-page);
+  animation: wl-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wl-toast > :first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  text-align: left;
+  font-weight: 600;
+}
+.wl-toast > :last-child {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.wl-busy {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 16px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+
+/* ---- Start ---- */
+.wl-hello {
+  margin-top: 24px;
+  font-size: min(44px, 12.4cqw);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  outline: none;
+}
+.wl-pair {
+  display: flex;
+  margin-top: auto;
+}
+.wl-pair .wl-logo {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 0 5px var(--color-page);
+}
+.wl-pair .wl-logo + .wl-logo {
+  margin-left: -14px;
+}
+.wl-pair .wl-xlm img {
+  width: 42px;
+}
+
+/* A keyboard is up, or the phone is on its side: the space gives way, never the number, the coin or the button. */
+@container (max-height: 480px) {
+  .wl-page {
+    --end: 12px;
+    padding-top: 8px;
+  }
+  .wl-page > .wl-head + .wl-title {
+    margin: -37px 0 3px 38px;
+    font-size: 20px;
+  }
+  .wl-amount {
+    margin-top: 8px;
+  }
+  .wl-under {
+    min-height: 28px;
+    margin-top: 4px;
+  }
+  .wl-foot {
+    padding-top: 12px;
+  }
+}
+
+@media (min-width: 560px) {
+  .wl-stage {
+    --box: min(780px, var(--tall) - 48px);
+    align-items: center;
+    justify-content: center;
+  }
+  .wl {
+    flex: none;
+    width: 390px;
+    height: var(--box);
+    border-radius: 40px;
+    box-shadow: 0 0 0 1px var(--color-hair);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl *,
+  .wl button:active,
+  .wl a:active {
+    scale: 1;
+    animation: none;
+    transition: none;
+  }
+}

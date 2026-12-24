@@ -17,7 +17,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
           {[0, 1, 2].map((n) => (
             <div
               key={n}
-              className="flex h-14 items-center justify-between border-line border-t first:border-0"
+              className="flex h-14 items-center justify-between border-hair border-t first:border-0"
             >
               <Shimmer className="h-3.5 w-20 rounded-full" />
               <Shimmer className="h-3.5 w-16 rounded-full" />
@@ -30,8 +30,8 @@ export function Balance({ network, address }: { network: NetworkId; address: str
   if (view.kind === 'missing')
     return (
       <div className="grid justify-items-center gap-1 py-14 text-center">
-        <p className="text-title">{view.title}</p>
-        <p className="text-balance font-normal text-muted">{view.text}</p>
+        <p className="text-button">{view.title}</p>
+        <p className="text-balance font-normal text-soft">{view.text}</p>
         {view.retry && (
           <Button quiet className="mt-3 !w-auto" busy={q.isFetching} onClick={() => q.refetch()}>
             Try again
@@ -43,7 +43,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
   const [xlm, ...others] = view.account.coins
   const amount = showAmount(xlm?.amount ?? '0')
   // The big size holds twelve characters on a 320 px screen. Longer amounts step down instead of wrapping.
-  const size = amount.length > 18 ? 'text-title' : amount.length > 12 ? 'text-amount' : 'text-total'
+  const size = amount.length > 18 ? 'text-button' : amount.length > 12 ? 'text-title' : 'text-title'
   return (
     <div>
       <p className={`${size} whitespace-nowrap text-center tabular-nums`}>{amount} XLM</p>

@@ -26,6 +26,8 @@ export interface Account {
   things: number
   /** XLM promised in offers. Exact decimal text. */
   offered: string
+  /** It says money without a memo gets lost there (SEP-29). Exchanges do. */
+  memo: boolean
 }
 
 export type ReadProblem = 'offline' | 'busy' | 'refused'
@@ -51,6 +53,7 @@ interface HorizonAccount {
     balance: string
     selling_liabilities?: string
   }[]
+  data?: Record<string, string>
 }
 
 export async function get(url: string, signal?: AbortSignal): Promise<Response> {
@@ -73,7 +76,7 @@ export async function readAccount(network: Network, address: string, signal?: Ab
   const r = await get(`${network.horizon}/accounts/${address}`, signal)
   const block = Number(r.headers.get('latest-ledger') ?? 0)
   if (r.status === 404)
-    return { address, block, opened: false, coins: [], oldKey: true, things: 0, offered: '0' }
+    return { address, block, opened: false, coins: [], oldKey: true, things: 0, offered: '0', memo: false }
   if (r.status === 429 || r.status >= 500) throw new ReadError('busy', `HTTP ${r.status}`)
   if (!r.ok) throw new ReadError('refused', `HTTP ${r.status}`)
   const a = (await r.json()) as HorizonAccount
@@ -93,6 +96,7 @@ export async function readAccount(network: Network, address: string, signal?: Ab
     oldKey: a.signers.some((s) => s.key === address && s.weight > 0),
     things: a.subentry_count + a.num_sponsoring - a.num_sponsored,
     offered: a.balances.find((b) => b.asset_type === 'native')?.selling_liabilities ?? '0',
+    memo: a.data?.['config.memo_required'] === 'MQ==',
   }
 }
 

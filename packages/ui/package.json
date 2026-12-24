@@ -9,6 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
+    "./wallet": "./src/wallet/app.tsx",
+    "./wallet/states": "./src/wallet/states.tsx",
     "./proof": "./src/proof.tsx",
     "./check": "./src/check.tsx"
   },
@@ -17,7 +19,7 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource-variable/host-grotesk": "5.3.1",
     "@number-flow/react": "0.6.2",
     "@stillmine/core": "workspace:*",
     "@stillmine/tokens": "workspace:*",

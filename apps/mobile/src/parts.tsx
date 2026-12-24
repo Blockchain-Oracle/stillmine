@@ -4,9 +4,9 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
 
 const SIZES = {
-  total: 'text-total font-semibold',
-  amount: 'text-amount font-medium',
-  title: 'text-title font-semibold',
+  total: 'text-title font-semibold',
+  amount: 'text-title font-medium',
+  title: 'text-button font-semibold',
   body: 'text-body font-medium',
   plain: 'text-body font-normal',
   button: 'text-button font-semibold',
@@ -14,10 +14,10 @@ const SIZES = {
 }
 const TONES = {
   ink: 'text-ink',
-  muted: 'text-muted',
-  faint: 'text-faint',
-  bad: 'text-bad',
-  'on-ink': 'text-on-ink',
+  muted: 'text-soft',
+  faint: 'text-soft',
+  bad: 'text-ask-ink',
+  'on-ink': 'text-page',
 }
 
 interface TextProps {
@@ -67,7 +67,7 @@ export function Button({ quiet, busy, disabled, onPress, children }: ButtonProps
       accessibilityState={{ disabled: !!off, busy: !!busy }}
       disabled={!!off}
       onPress={onPress}
-      className={`h-12 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-70 ${quiet ? 'bg-strong' : 'bg-ink'} ${off ? 'opacity-50' : ''}`}
+      className={`h-12 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-70 ${quiet ? 'bg-fill' : 'bg-ink'} ${off ? 'opacity-50' : ''}`}
     >
       {busy && <ActivityIndicator size="small" color={ink} />}
       <Text size="button" tone={quiet ? 'ink' : 'on-ink'}>
@@ -79,7 +79,7 @@ export function Button({ quiet, busy, disabled, onPress, children }: ButtonProps
 
 /** A block in the exact size of what's coming. */
 export const Block = ({ className }: { className: string }) => (
-  <View accessibilityElementsHidden className={`animate-pulse bg-card ${className}`} />
+  <View accessibilityElementsHidden className={`animate-pulse bg-fill ${className}`} />
 )
 
 export const Row = ({ title, note, end }: { title: ReactNode; note?: string | undefined; end?: string }) => (

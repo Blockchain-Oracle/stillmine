@@ -27,7 +27,7 @@ export interface Engine {
   start(a: Action): Promise<void>
   /** Carries on with everything unfinished. Call it when the wallet opens. */
   resume(): Promise<void>
-  /** A message from the live line. */
+  /** News from anywhere else, such as the live line. Followed again if it had been let go. */
   heard(id: string, r: Report): void
   list(): readonly Action[]
   watch(changed: () => void): () => void
@@ -82,14 +82,20 @@ export function engine(p: {
     running.add(id)
     let asked = 0
     try {
-      for (let a = find(id); a && isRunning(a) && !stopped; a = find(id)) {
+      for (let a = find(id); a && !stopped; a = find(id)) {
         const { job, network, until } = a
+        if (needsLastLook(a)) {
+          await rest(id, TIME.refresh)
+          await quietly(() => p.judge(network, job.proof, until), id)
+          continue
+        }
+        if (!isRunning(a)) break
         const heard =
           a.state === 'handing'
             ? await quietly(() => p.server.hand(job), id)
             : await quietly(() => p.server.ask(network, id), id)
         const b = find(id)
-        if (!b || !isRunning(b)) break
+        if (!b || !isRunning(b)) continue
         // Stellar decides when someone said no, when our server is silent, or when it's taking long.
         const doubt = b.state === 'checking' || !heard || now() - b.since >= TIME.still
         if (doubt && now() - asked >= TIME.judge) {
@@ -97,13 +103,8 @@ export function engine(p: {
           await quietly(() => p.judge(network, b.job.proof, until), id)
         }
         const c = find(id)
-        if (!c || !isRunning(c)) break
+        if (!c || !isRunning(c)) continue
         await rest(id, c.state === 'waiting' ? TIME.follow : TIME.judge)
-      }
-      for (let a = find(id); a && needsLastLook(a) && !stopped; a = find(id)) {
-        await rest(id, TIME.refresh)
-        const { network, job, until } = a
-        await quietly(() => p.judge(network, job.proof, until), id)
       }
     } finally {
       running.delete(id)
@@ -124,7 +125,11 @@ export function engine(p: {
       for (const a of actions) if (isRunning(a) || needsLastLook(a)) void carry(a.id)
     },
     heard(id, r) {
-      void tell(id, r).then(() => wakers.get(id)?.())
+      void tell(id, r).then(() => {
+        wakers.get(id)?.()
+        const a = find(id)
+        if (a && isRunning(a)) void carry(id)
+      })
     },
     list: () => actions,
     watch(changed) {
