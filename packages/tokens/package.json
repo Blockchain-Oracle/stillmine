@@ -1,0 +1,14 @@
+{
+  "name": "@stillmine/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./web.css": "./web.css",
+    "./native.css": "./native.css"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

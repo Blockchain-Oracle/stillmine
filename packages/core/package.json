@@ -1,0 +1,25 @@
+{
+  "name": "@stillmine/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./config": "./src/config/index.ts",
+    "./read": "./src/read/index.ts",
+    "./keys": "./src/keys/index.ts",
+    "./keys/web": "./src/keys/web.ts",
+    "./money": "./src/money.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noble/hashes": "catalog:",
+    "@noble/post-quantum": "catalog:",
+    "@simplewebauthn/browser": "14.2.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

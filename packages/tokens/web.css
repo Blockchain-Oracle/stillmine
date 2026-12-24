@@ -1,0 +1,73 @@
+/* Made by build.mjs from tokens.json. Change that file, then run `pnpm tokens`. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-page: #ffffff;
+  --color-sheet: #fcfcfc;
+  --color-tile: #f8f8f8;
+  --color-card: #f3f3f3;
+  --color-strong: #ededed;
+  --color-line: #e2e2e2;
+  --color-ink: #171717;
+  --color-muted: #6f6f6f;
+  --color-faint: #8f8f8f;
+  --color-on-ink: #ffffff;
+  --color-accent: #30a46c;
+  --color-good: #18794e;
+  --color-good-bg: #ddf3e4;
+  --color-warn: #ad5700;
+  --color-warn-bg: #fff4d5;
+  --color-bad: #cd2b31;
+  --color-bad-bg: #ffefef;
+  --color-bar: #ffffffdb;
+  --color-sweep: #ffffffb8;
+  --text-balance: 32px;
+  --text-balance--line-height: 40px;
+  --text-balance--font-weight: 600;
+  --text-balance--letter-spacing: -0.64px;
+  --text-amount: 24px;
+  --text-amount--line-height: 29px;
+  --text-amount--font-weight: 500;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-title--font-weight: 600;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 500;
+  --text-button: 14px;
+  --text-button--line-height: 22px;
+  --text-button--font-weight: 600;
+  --text-small: 12px;
+  --text-small--line-height: 18px;
+  --text-small--font-weight: 500;
+  --radius-chip: 8px;
+  --radius-card: 16px;
+  --radius-button: 20px;
+  --radius-sheet: 24px;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --ease-press: cubic-bezier(0.65, 0.05, 0.36, 1);
+}
+
+@layer theme {
+  [data-theme="dark"] {
+    --color-page: #000000;
+    --color-sheet: #161616;
+    --color-tile: #161616;
+    --color-card: #232323;
+    --color-strong: #282828;
+    --color-line: #343434;
+    --color-ink: #ededed;
+    --color-muted: #a0a0a0;
+    --color-faint: #707070;
+    --color-on-ink: #171717;
+    --color-accent: #30a46c;
+    --color-good: #4cc38a;
+    --color-good-bg: #113123;
+    --color-warn: #f1a10d;
+    --color-warn-bg: #341c00;
+    --color-bad: #ff6369;
+    --color-bad-bg: #3c181a;
+    --color-bar: #1c1c1ceb;
+    --color-sweep: #ffffff14;
+  }
+}

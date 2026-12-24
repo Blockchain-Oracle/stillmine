@@ -1,0 +1,42 @@
+{
+  "name": "@stillmine/extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Keep your Stellar address. Make it quantum-safe.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@stillmine/core": "workspace:*",
+    "@stillmine/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@size-limit/file": "14.3.0",
+    "@tailwindcss/vite": "catalog:",
+    "@types/chrome": "0.3.10",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@wxt-dev/module-react": "1.2.2",
+    "size-limit": "14.3.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "wxt": "0.21.5"
+  },
+  "size-limit": [
+    {
+      "name": "Popup code",
+      "path": ".output/chrome-mv3/chunks/*.js",
+      "limit": "200 kB"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@stillmine/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@stillmine/core": "workspace:*",
+    "@stillmine/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "wouter": "3.13.0"
+  },
+  "devDependencies": {
+    "@size-limit/file": "14.3.0",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.3.1",
+    "size-limit": "14.3.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "size-limit": [
+    {
+      "name": "Code before the first screen",
+      "path": "dist/assets/index-*.js",
+      "limit": "200 kB"
+    }
+  ]
+}

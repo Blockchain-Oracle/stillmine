@@ -1,0 +1,5 @@
+{
+  "extends": ["./.wxt/tsconfig.json", "../../tsconfig.base.json"],
+  "compilerOptions": { "types": ["chrome", "node", "vite/client"] },
+  "include": ["src", "entrypoints", "wxt.config.ts", ".wxt/wxt.d.ts"]
+}

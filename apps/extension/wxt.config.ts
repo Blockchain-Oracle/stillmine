@@ -1,0 +1,35 @@
+import { API, PASSKEY_HOME, REACHES } from '@stillmine/core/config'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'wxt'
+
+/**
+ * The public half of the extension's key. It keeps the extension's ID the same on every machine
+ * (nbkeldmmoioljpbelimaohigkcebomcb), so saved wallets and passkeys keep working.
+ */
+const KEY =
+  'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmRjZP10BhiB6SBaeETFUIZX4i8hxYxVRkePzRPgJ55kaIxEttT2CGC41zAzDxR2tcq3NR3tYP9MZSVFGvL2UzfnyMGpJYSijgqgnP4iFFtmt30ZBH71ComsBobjPloW7Mjrpms2DuTV/GiLL0OGuA5PjzTYQUNZ+roFIsTxjR64Um52me1Qcg67ytt0NrD7ObuIbu1lsBR1KgdHeF0Ixh4RCkFEi9dZj7Z1vMpgxzvMSp3ZCt+FzrzE6mgw8HYy1wExVdGrAGszq7rimOD7u6YggsM7FwPXrOKHSJ0uFRJofYMfV8J48jGO6AyWzekvapHELeKE0KM8cgo48sgzD6QIDAQAB'
+
+const api = process.env.VITE_API ?? API
+
+export default defineConfig({
+  modules: ['@wxt-dev/module-react'],
+  imports: false,
+  vite: () => ({
+    plugins: [tailwindcss()],
+    define: { 'import.meta.env.VITE_API': JSON.stringify(api) },
+    resolve: { dedupe: ['react', 'react-dom', '@tanstack/react-query'] },
+  }),
+  manifest: {
+    name: 'Stillmine',
+    description: 'Keep your Stellar address. Make it quantum-safe.',
+    key: KEY,
+    permissions: ['storage', 'sidePanel'],
+    // Lets the extension use the same passkey as the website.
+    host_permissions: [`https://${PASSKEY_HOME}/*`],
+    content_security_policy: {
+      extension_pages: `script-src 'self'; object-src 'none'; connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES].join(' ')}`,
+    },
+    action: { default_title: 'Stillmine' },
+    icons: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },
+  },
+})

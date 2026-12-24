@@ -1,0 +1,27 @@
+{
+  "name": "stillmine",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @stillmine/web dev",
+    "dev:api": "pnpm --filter @stillmine/api dev",
+    "dev:extension": "pnpm --filter @stillmine/extension dev",
+    "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api build",
+    "tokens": "node packages/tokens/build.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "size": "pnpm -r size",
+    "secrets": "node scripts/secrets.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm size && pnpm secrets"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "typescript": "catalog:"
+  }
+}
