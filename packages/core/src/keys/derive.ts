@@ -8,7 +8,11 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 
-/** Changing either gives every person a different key: never change them. */
+/**
+ * The recipe. The address of a person's guard comes from the first key made with it, and nothing is stored that could
+ * bring an old key back, so changing any of this cuts every wallet off: never change it. `known.ts` proves it hasn't.
+ */
+const SALT = 'stillmine.xyz'
 const SIGN = 'stillmine/sign/ml-dsa-65/v1'
 const SEAL = 'stillmine/seal/ml-kem-768/v1'
 
@@ -18,7 +22,7 @@ export interface KeyPair {
 }
 
 const part = (secret: Uint8Array, label: string, length: number) =>
-  hkdf(sha256, secret, undefined, utf8ToBytes(label), length)
+  hkdf(sha256, secret, utf8ToBytes(SALT), utf8ToBytes(label), length)
 
 function make(
   secret: Uint8Array,
@@ -42,6 +46,9 @@ export const signingKey = (secret: Uint8Array) => make(secret, SIGN, 32, (s) => 
 export const sealingKey = (secret: Uint8Array) => make(secret, SEAL, 64, (s) => ml_kem768.keygen(s))
 
 export const sign = (message: Uint8Array, key: KeyPair) => ml_dsa65.sign(message, key.secretKey)
+
+export const verify = (signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array) =>
+  ml_dsa65.verify(signature, message, publicKey)
 
 /** Twelve letters that tell two keys apart. Made from the public key, so it's safe to show. */
 export const fingerprint = (publicKey: Uint8Array) =>

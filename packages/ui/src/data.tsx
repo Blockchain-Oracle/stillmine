@@ -1,27 +1,12 @@
-import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
-import { type Account, keys, newer, ReadError, readAccount } from '@stillmine/core/read'
+import type { NetworkId } from '@stillmine/core/config'
+import { accountQuery, QUERY_DEFAULTS, SAVED_SHAPE } from '@stillmine/core/read/query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { QueryClient, useQuery } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createStore, del, get, set } from 'idb-keyval'
 import type { ReactNode } from 'react'
 
-/** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-const SHAPE = '1'
-
-const client = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: TIME.block,
-      // Saved answers never expire: after a month away, the last known balance still shows at once, with its date.
-      gcTime: Number.POSITIVE_INFINITY,
-      refetchInterval: TIME.refresh,
-      // "Refused" won't change by asking again. A busy or missing network might.
-      retry: (n, e) => n < 3 && !(e instanceof ReadError && e.problem === 'refused'),
-    },
-  },
-})
-
+const client = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
 const store = createStore('stillmine', 'answers')
 const persister = createAsyncStoragePersister({
   key: 'cache',
@@ -31,21 +16,12 @@ const persister = createAsyncStoragePersister({
     removeItem: (k) => del(k, store),
   },
 })
+const persistOptions = { persister, buster: SAVED_SHAPE, maxAge: Number.POSITIVE_INFINITY }
 
 export const DataProvider = ({ children }: { children: ReactNode }) => (
-  <PersistQueryClientProvider
-    client={client}
-    persistOptions={{ persister, buster: SHAPE, maxAge: Number.POSITIVE_INFINITY }}
-  >
+  <PersistQueryClientProvider client={client} persistOptions={persistOptions}>
     {children}
   </PersistQueryClientProvider>
 )
 
-export function useAccount(network: NetworkId, address: string) {
-  return useQuery({
-    queryKey: keys.account(network, address),
-    queryFn: ({ signal }) => readAccount(NETWORKS[network], address, signal),
-    enabled: address.length > 0,
-    structuralSharing: (before, now) => newer(before as Account | undefined, now as Account),
-  })
-}
+export const useAccount = (network: NetworkId, address: string) => useQuery(accountQuery(network, address))

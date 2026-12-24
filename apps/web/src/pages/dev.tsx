@@ -1,7 +1,7 @@
 import { webPasskeys } from '@stillmine/core/keys/web'
 import { Mark } from '@stillmine/ui'
 import { CheckAddress } from '@stillmine/ui/check'
-import { Proof, sendProof } from '@stillmine/ui/proof'
+import { Proof } from '@stillmine/ui/proof'
 import { Link } from 'wouter'
 
 /** What works so far, on real services. */
@@ -12,7 +12,7 @@ export default function Dev() {
         <Mark />
       </Link>
       <CheckAddress />
-      <Proof surface="Web" passkeys={webPasskeys} report={sendProof(import.meta.env.VITE_API)} />
+      <Proof surface="Web" passkeys={webPasskeys} api={import.meta.env.VITE_API} />
     </main>
   )
 }

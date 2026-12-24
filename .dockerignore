@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.output
+**/.wxt
+**/.next
+**/out
+apps/mobile
+apps/extension
+context
+refs
+design
+.firecrawl
+.claude
+.git

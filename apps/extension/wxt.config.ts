@@ -25,7 +25,8 @@ export default defineConfig({
     key: KEY,
     permissions: ['storage', 'sidePanel'],
     // Lets the extension use the same passkey as the website.
-    host_permissions: [`https://${PASSKEY_HOME}/*`],
+    // Both from the first version: adding one later switches the extension off until each person accepts it.
+    host_permissions: [`https://${PASSKEY_HOME}/*`, `${API}/*`],
     content_security_policy: {
       extension_pages: `script-src 'self'; object-src 'none'; connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES].join(' ')}`,
     },

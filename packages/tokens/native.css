@@ -23,6 +23,8 @@
   --radius-card: 16px;
   --radius-button: 20px;
   --radius-sheet: 24px;
+  --font-sans: "Inter";
+  --font-mono: "Menlo";
 }
 
 @layer theme {

@@ -4,11 +4,19 @@ import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
-const ORIGINS = (process.env.ORIGINS ?? 'http://localhost:5180').split(',')
+const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
+const ORIGINS = (process.env.ORIGINS ?? LOCAL).split(',')
 
 export const app = new Hono()
 
 app.use(cors({ origin: ORIGINS, maxAge: 86_400 }))
+app.use(async (c, next) => {
+  await next()
+  // This address shares its parent with the wallet, so a browser would let it ask for the wallet's passkey. It never may.
+  c.header('Permissions-Policy', 'publickey-credentials-get=(), publickey-credentials-create=()')
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+  c.header('X-Content-Type-Options', 'nosniff')
+})
 app.onError((e, c) => {
   console.error(JSON.stringify({ at: 'error', path: c.req.path, message: e.message }))
   return c.json({ error: 'server' }, 500)

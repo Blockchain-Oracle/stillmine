@@ -9,16 +9,18 @@
   },
   "scripts": {
     "dev": "pnpm --filter @stillmine/web dev",
+    "dev:docs": "pnpm --filter @stillmine/docs dev",
     "dev:api": "pnpm --filter @stillmine/api dev",
     "dev:extension": "pnpm --filter @stillmine/extension dev",
-    "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api build",
+    "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api --filter @stillmine/docs build",
     "tokens": "node packages/tokens/build.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "size": "pnpm -r size",
+    "test": "pnpm -r test",
     "secrets": "node scripts/secrets.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm size && pnpm secrets"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm secrets"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

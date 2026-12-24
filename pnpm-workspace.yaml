@@ -10,6 +10,11 @@ saveExact: true
 allowBuilds:
   esbuild: true
 
+# One React everywhere. Without this, a library that only asks for "a React" brings a second, newer one.
+overrides:
+  react: "catalog:"
+  react-dom: "catalog:"
+
 # One place for versions used by more than one package. React is pinned to the version Expo SDK 58 expects.
 catalog:
   typescript: 6.0.3

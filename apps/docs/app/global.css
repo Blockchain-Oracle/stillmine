@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* The wallet's own colours. */
+:root {
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #171717;
+  --color-fd-card: #f8f8f8;
+  --color-fd-muted: #f3f3f3;
+  --color-fd-muted-foreground: #6f6f6f;
+  --color-fd-border: #e2e2e2;
+  --color-fd-primary: #18794e;
+}
+.dark {
+  --color-fd-background: #000000;
+  --color-fd-foreground: #ededed;
+  --color-fd-card: #161616;
+  --color-fd-muted: #232323;
+  --color-fd-muted-foreground: #a0a0a0;
+  --color-fd-border: #343434;
+  --color-fd-primary: #4cc38a;
+}

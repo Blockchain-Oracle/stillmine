@@ -45,6 +45,8 @@ writeFileSync(
   at('native.css'),
   `${note}@theme {
 ${scale}
+  --font-sans: "Inter";
+  --font-mono: "Menlo";
 }
 
 @layer theme {

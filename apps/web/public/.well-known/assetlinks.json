@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "xyz.stillmine.app",
+      "sha256_cert_fingerprints": [
+        "7B:CF:D4:99:BF:67:2C:F0:DC:A3:65:97:F5:05:5D:45:D1:6B:BE:89:D8:79:32:77:4F:4E:BB:39:4A:C1:8B:F7"
+      ]
+    }
+  }
+]

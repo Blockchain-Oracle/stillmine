@@ -28,7 +28,9 @@ pnpm check          # lint, types, builds, size limits, secret scan
 | `packages/core` | Everything that isn't a screen: networks, reading, keys |
 | `packages/ui` | Screens shared by the website and the extension |
 | `packages/tokens` | Colours, type and spacing, made once for every surface |
-| `apps/web`, `apps/extension`, `apps/api` | The website, the extension and our server |
+| `apps/web`, `apps/extension`, `apps/mobile` | The website, the extension, and the iPhone and Android app |
+| `apps/api`, `apps/docs` | Our server, and the docs |
+| `deploy` | How each one is packed for the server |
 
 ## Earlier work
 

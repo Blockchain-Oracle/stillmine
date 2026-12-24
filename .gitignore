@@ -29,3 +29,5 @@ apps/mobile/android/
 *.jks
 google-services.json
 GoogleService-Info.plist
+.source/
+next-env.d.ts

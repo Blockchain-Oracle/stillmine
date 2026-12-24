@@ -69,7 +69,8 @@ export const webPasskeys: Passkeys = {
     const optionsJSON: PublicKeyCredentialCreationOptionsJSON = {
       challenge: url64(random(32)),
       rp: { id: home(), name: 'Stillmine' },
-      user: { id: url64(random(16)), name, displayName: name },
+      // New every time. A repeated id would replace the older passkey, and its wallet with it.
+      user: { id: url64(random(32)), name, displayName: name },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },
         { type: 'public-key', alg: -257 },

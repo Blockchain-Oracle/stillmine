@@ -3,15 +3,7 @@ import { Button, Mark } from '@stillmine/ui'
 import { CheckAddress } from '@stillmine/ui/check'
 import { lazy, Suspense } from 'react'
 
-const Proof = lazy(async () => {
-  const { Proof: Check, sendProof } = await import('@stillmine/ui/proof')
-  const report = sendProof(import.meta.env.VITE_API)
-  return {
-    default: ({ place }: { place: Place }) => (
-      <Check surface={place} passkeys={webPasskeys} report={report} />
-    ),
-  }
-})
+const Proof = lazy(() => import('@stillmine/ui/proof').then((m) => ({ default: m.Proof })))
 
 export type Place = 'Extension popup' | 'Extension side panel' | 'Extension tab'
 
@@ -40,7 +32,7 @@ export const App = ({ place }: { place: Place }) => (
     </header>
     <CheckAddress />
     <Suspense>
-      <Proof place={place} />
+      <Proof surface={place} passkeys={webPasskeys} api={import.meta.env.VITE_API} />
     </Suspense>
   </main>
 )

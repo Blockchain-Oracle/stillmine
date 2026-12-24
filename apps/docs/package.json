@@ -1,0 +1,30 @@
+{
+  "name": "@stillmine/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 5181",
+    "build": "next build",
+    "postinstall": "fumadocs-mdx",
+    "typecheck": "fumadocs-mdx && next typegen && tsc"
+  },
+  "dependencies": {
+    "@stillmine/tokens": "workspace:*",
+    "fumadocs-core": "16.20.2",
+    "fumadocs-mdx": "15.6.6",
+    "fumadocs-ui": "16.20.2",
+    "next": "16.5.1",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}
