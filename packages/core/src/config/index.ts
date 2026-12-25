@@ -232,6 +232,8 @@ export const PAPERS = RENEWALS + 2
 export const SET_ASIDE = BigInt(PAPERS) * RESERVE.each + RESERVE.change
 /** The least a new wallet can be finished with, in smallest units: the address itself, room for dollars, and that. */
 export const FINISHES = 3n * RESERVE.each + SET_ASIDE
+/** What our server gives a new wallet so that it exists, in smallest units. Anything over it is its owner's own money. */
+export const GIFT: Record<NetworkId, bigint> = { testnet: 100_000_000n, mainnet: 60_000_000n }
 
 /** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
 export const HISTORY = { rows: 20, operations: 60 } as const

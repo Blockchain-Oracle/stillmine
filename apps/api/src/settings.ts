@@ -1,5 +1,5 @@
 /** Everything the server is told from outside, read once. A missing secret switches that network off, honestly. */
-import { BLOCKS, NETWORKS, type NetworkId } from '@stillmine/core/config'
+import { BLOCKS, GIFT, NETWORKS, type NetworkId } from '@stillmine/core/config'
 
 const env = process.env
 
@@ -71,7 +71,7 @@ const secrets: Record<NetworkId, string | undefined> = {
 const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   testnet: {
     carriers: 50,
-    gift: 100_000_000n,
+    gift: GIFT.testnet,
     // In whole XLM. Only the proof of a wallet that opens with its owner's own takes them all away.
     gifts: BigInt(env.GIFTS ?? 100_000_000) * 10_000_000n,
     // `pnpm dev` raises the first: there, every visitor is the same computer.
@@ -108,7 +108,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   mainnet: {
     carriers: 10,
     // Stellar holds 4.5 of it for what a locked wallet keeps, and one stays aside for changes.
-    gift: 60_000_000n,
+    gift: GIFT.mainnet,
     // 25 wallets. `MAINNET_GIFTS` is in whole XLM.
     gifts: BigInt(env.MAINNET_GIFTS ?? 150) * 10_000_000n,
     // Whoever makes one can walk off with its XLM, so this is also the most that can be carried away in a day.

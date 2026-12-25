@@ -1,31 +1,30 @@
 /** Backup words: a second key, on paper, for the day every device is gone. */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
-import { useState } from 'react'
-import { useLocation } from 'wouter'
+import { type ReactNode, useState } from 'react'
+import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved } from '../bindings.tsx'
-import { Page } from '../frame.tsx'
+import { Title } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { offline, SeeRest, Slow, TextButton, Wrong } from '../pieces.tsx'
-import { Paper, Rest } from '../rest.tsx'
 import { useWhole } from '../whole.ts'
-import { Stay, useKeys, Waits } from './keys.tsx'
+import { type Listed, Staying, useKeys } from './keys.tsx'
+import { Own } from './own.tsx'
 import { on } from './says.ts'
-import { useNewWords, Written } from './written.tsx'
+import { Checked, useNewWords, Written } from './written.tsx'
 
-/** `must`: with real money there's no "later". */
-export function WordsPage({ must }: { must?: boolean }) {
-  const { wallet } = useAroundWallet()
+/** `asked`: it came up by itself once their own money was here, or they pressed it on Home. It can wait. */
+export function WordsPage({ asked }: { asked?: boolean }) {
+  const { wallet, site } = useAroundWallet()
   const saved = useSaved()
   const { online } = useAround()
   const { busy, problem, ask } = usePasskey()
   const { all: keys, order, sure, isError, again } = useKeys()
   const [, go] = useLocation()
   const all = useNewWords()
-  const [now, setNow] = useState<'asks' | 'written' | 'checked' | 'saved'>('asks')
+  const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked' | 'saved'>('asks')
   // The ones from before this visit. New ones are added first, so there's never a moment without any.
   const [before] = useState(() => Object.entries(saved.keys ?? {}).filter(([, k]) => k.is === 'words'))
   const old = before.filter(([k]) => !keys || order.includes(k))
@@ -34,33 +33,38 @@ export function WordsPage({ must }: { must?: boolean }) {
     ([k, x]) => x.is === 'words' && !before.some(([b]) => b === k),
   )
   const read = sure && fresh.every(([k]) => order.includes(k))
-  const back = must ? undefined : '/protection'
   const since = old.at(-1)?.[1].at
-  const whole = useWhole(keys?.length)
+  const leave = () => go(asked ? '/' : '/protection')
   const staying = (off: string[]) => keys?.filter((k) => !off.includes(k.key)) ?? []
   const switchOff = (off: string[]) =>
     ask('change', () =>
       wallet.change({ kind: 'remove', keys: off, keep: staying(off).map((k) => k.key), was: 'words' }),
     )
+  const about = { read, isError, again, busy: !!busy, problem }
 
   if (now === 'written' && all)
-    return <Written all={all} back={() => setNow('asks')} onDone={() => setNow('checked')} />
+    return (
+      <Own step={now} onBack={() => setNow('asks')}>
+        <Written
+          all={all}
+          title={t`Write these down`}
+          say={t`On paper, in this order. Whoever has them has your money.`}
+          onDone={() => setNow('checking')}
+        />
+      </Own>
+    )
+  if (now === 'checking' && all)
+    return (
+      <Own step={now} onBack={() => setNow('written')}>
+        <Checked all={all} onDone={() => setNow('checked')} onAgain={() => setNow('written')} />
+      </Own>
+    )
   if (now === 'checked' && all)
     return (
-      <Page
-        out={must}
-        title={t`One last step`}
-        back={busy ? undefined : () => setNow('written')}
-        rest={
-          <Rest>
-            <Paper full />
-          </Rest>
-        }
-      >
-        <p className="wl-say">
-          <Trans>They don’t work until you save them.</Trans>
-        </p>
-        <div className="wl-foot">
+      <Own step={now} onBack={busy ? undefined : () => setNow('written')}>
+        <Title className="sc-title">{t`Save these words`}</Title>
+        <p className="sc-say">{t`They don’t open your wallet until you do.`}</p>
+        <div className="sc-foot">
           <Wrong>{online ? problem : offline()}</Wrong>
           <Slow busy={!!busy}>{t`Keep your paper.`}</Slow>
           <Button
@@ -74,125 +78,130 @@ export function WordsPage({ must }: { must?: boolean }) {
               })
             }
           >
-            {busy ? t`Saving` : t`Save them`} {!busy && <FaceId size={20} />}
+            {!busy && <FaceId size={22} />} {busy ? t`Saving` : t`Save them`}
           </Button>
         </div>
-      </Page>
+      </Own>
     )
   if (now === 'saved')
     return (
-      <Page
-        title={t`Backup words saved`}
-        rest={
-          <Rest>
-            <Paper full />
-          </Rest>
-        }
-      >
-        <p className="wl-say">
-          {old.length
-            ? t`The old ones still work until you switch them off.`
-            : t`Lose everything, and they bring your wallet back.`}
-        </p>
-        {!!old.length && (read ? <Stay list={staying(old.map(([k]) => k))} /> : !isError && <Waits />)}
-        <span ref={whole.end} />
-        <div className="wl-foot">
-          <Wrong>
-            {online ? (problem ?? (!!old.length && isError && t`Couldn’t reach Stellar.`)) : offline()}
-          </Wrong>
-          {old.length ? (
-            <>
-              {isError && online ? (
-                <Button onClick={again}>{t`Try again`}</Button>
-              ) : !whole.seen ? (
-                <SeeRest onClick={whole.down} />
-              ) : (
-                <Button
-                  busy={!!busy || (online && !read)}
-                  disabled={!online || !read}
-                  onClick={() => switchOff(old.map(([k]) => k))}
-                >
-                  {t`Switch off the old ones`} {!busy && read && <FaceId size={20} />}
-                </Button>
-              )}
-              <TextButton disabled={!!busy} onClick={() => go('/protection')}>
-                {t`Not now`}
-              </TextButton>
-            </>
-          ) : (
-            <Button onClick={() => go(must ? '/' : '/protection')}>{t`Done`}</Button>
-          )}
-        </div>
-      </Page>
+      <Own step={now}>
+        <Title className="sc-title">{t`Backup words saved`}</Title>
+        {old.length ? (
+          <OldOnes
+            {...about}
+            say={t`The old ones still work until you switch them off.`}
+            list={staying(old.map(([k]) => k))}
+            does={t`Switch off the old ones`}
+            onOff={() => switchOff(old.map(([k]) => k))}
+          >
+            <TextButton disabled={!!busy} onClick={leave}>{t`Not now`}</TextButton>
+          </OldOnes>
+        ) : (
+          <>
+            <p className="sc-say">
+              {t`If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours.`}
+            </p>
+            <div className="sc-foot">
+              <Button onClick={leave}>{t`Done`}</Button>
+            </div>
+          </>
+        )}
+      </Own>
     )
+  // Somebody went back to the question after answering it.
+  if (asked && saved.words) return <Redirect to="/" replace />
   // They chose "Not now" before, or closed the page. The newest ones stay.
   const sets = order.filter((k) => saved.keys?.[k]?.is === 'words')
   // The guard lists the oldest first. Dates can't tell: a device let in by link only knows the day.
   const replaced = sets.slice(0, -1)
   if (replaced.length)
     return (
-      <Page
-        title={t`Your old words still work`}
-        back={back}
-        rest={
-          <Rest asks>
-            <Paper full />
-          </Rest>
-        }
-      >
-        <p className="wl-say">
-          <Trans>Whoever has them can open this wallet.</Trans>
-        </p>
-        <Stay list={staying(replaced)} />
-        <span ref={whole.end} />
-        <div className="wl-foot">
-          <Wrong>{online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}</Wrong>
-          {isError && online ? (
-            <Button onClick={again}>{t`Try again`}</Button>
-          ) : !whole.seen ? (
-            <SeeRest onClick={whole.down} />
-          ) : (
-            <Button
-              busy={!!busy || (online && !read)}
-              disabled={!online || !read}
-              onClick={() => switchOff(replaced)}
-            >
-              {t`Switch them off`} {!busy && read && <FaceId size={20} />}
-            </Button>
-          )}
+      <Own step="replaced" onBack={leave}>
+        <Title className="sc-title">{t`Your old words still work`}</Title>
+        <OldOnes
+          {...about}
+          say={t`Whoever has them can open this wallet.`}
+          list={staying(replaced)}
+          does={t`Switch them off`}
+          onOff={() => switchOff(replaced)}
+        >
           <TextButton disabled={!!busy || !all} onClick={() => setNow('written')}>
             {t`Make new ones`}
           </TextButton>
-        </div>
-      </Page>
+        </OldOnes>
+      </Own>
     )
-  const unknown = !old.length && saved.words === 'unknown'
+  const first = !old.length && saved.words !== 'unknown'
   return (
-    <Page
-      out={must}
-      title={old.length || unknown ? t`Backup words` : t`Save your backup words`}
-      back={back}
-      rest={
-        <Rest>
-          <Paper full={!!old.length} />
-        </Rest>
-      }
-    >
-      <p className="wl-say">
-        {old.length
-          ? since
-            ? t`Saved on ${on(since)}. Lost or seen by someone? Make new ones.`
-            : t`Saved. Lost or seen by someone? Make new ones.`
-          : unknown
-            ? t`This device can’t tell if you saved any. If you did, they still work.`
-            : t`They open your wallet if you lose your passkey. Get a pen.`}
+    <Own step={now} onBack={asked ? undefined : leave}>
+      <Title className="sc-title">{first ? t`Back up your wallet` : t`Backup words`}</Title>
+      <p className="sc-say">
+        {first && order.length > 1
+          ? t`Only your devices open it. If you lose them all, 24 words on paper bring your money back.`
+          : first
+            ? t`Only your passkey opens it. If you lose that, 24 words on paper bring your money back.`
+            : old.length
+              ? since
+                ? t`Saved on ${on(since)}. Lost or seen by someone? Make new ones.`
+                : t`Saved. Lost or seen by someone? Make new ones.`
+              : t`This device can’t tell if you saved any. If you did, they still work.`}
+        {site && ` ${t`You type them only in our extension or phone app. Neither is out yet.`}`}
       </p>
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Button quiet={!!old.length} disabled={!all} onClick={() => setNow('written')}>
-          {old.length || unknown ? t`Make new ones` : t`Show my words`}
+          {first ? t`Show my words` : t`Make new ones`}
         </Button>
-        {!must && !old.length && <TextButton onClick={() => go('/')}>{t`Later`}</TextButton>}
+        {asked && <TextButton onClick={leave}>{t`Not now`}</TextButton>}
       </div>
-    </Page>
+    </Own>
+  )
+}
+
+/** Words from before still open it. What stays is shown first, and switching them off waits until it was read. */
+function OldOnes({
+  say,
+  list,
+  does,
+  onOff,
+  read,
+  isError,
+  again,
+  busy,
+  problem,
+  children,
+}: {
+  say: string
+  list: Listed[]
+  does: string
+  onOff: () => void
+  read: boolean
+  isError: boolean
+  again: () => void
+  busy: boolean
+  problem?: string
+  children: ReactNode
+}) {
+  const { online } = useAround()
+  const { end, seen, down } = useWhole(list.length)
+  return (
+    <>
+      <p className="sc-say">{say}</p>
+      <Staying list={read ? list : undefined} />
+      <span ref={end} />
+      <div className="sc-foot">
+        <Wrong>{online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}</Wrong>
+        {isError && online ? (
+          <Button onClick={again}>{t`Try again`}</Button>
+        ) : !seen ? (
+          <SeeRest onClick={down} />
+        ) : (
+          <Button busy={busy || (online && !read)} disabled={!online || !read} onClick={onOff}>
+            {!busy && read && <FaceId size={22} />} {does}
+          </Button>
+        )}
+        {children}
+      </div>
+    </>
   )
 }

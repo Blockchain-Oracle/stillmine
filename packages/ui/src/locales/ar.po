@@ -16,6 +16,10 @@ msgstr "، هناك شيء في الطريق"
 msgid "“{0}” can pay it."
 msgstr "يمكن لـ “{0}” دفعه."
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "“{last}” isn’t word {n}."
+msgstr "”{last}“ ليست الكلمة {n}."
+
 #. placeholder {0}: asks.tidy + asks.ends + asks.allow + asks.off
 #. placeholder {1}: by.name
 #. placeholder {2}: by.name
@@ -188,6 +192,8 @@ msgstr "قد تكون {0} ما زالت تفتح عنوانك."
 
 #. placeholder {0}: at + 1
 #. placeholder {1}: TIPS.length
+#. placeholder {1}: asked.length
+#: packages/ui/src/wallet/protection/written.tsx
 #: packages/ui/src/wallet/tips.tsx
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
@@ -743,6 +749,11 @@ msgstr "رجوع"
 msgid "Back in your wallet"
 msgstr "عاد إلى محفظتك"
 
+#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Back up your wallet"
+msgstr "احتفظ بنسخة احتياطية لمحفظتك"
+
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
@@ -855,10 +866,6 @@ msgstr "تغيير"
 msgid "Change not finished"
 msgstr "تغيير لم يكتمل"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check"
-msgstr "تحقق"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Check both"
 msgstr "تحقق من الاثنين"
@@ -888,10 +895,6 @@ msgstr "راجع الترتيب"
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Check the spelling, or paste its maker’s address after it."
 msgstr "راجع التهجئة، أو ألصق عنوان الصانع بعدها."
-
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check three of them"
-msgstr "تحقق من ثلاث منها"
 
 #: packages/core/src/words/index.ts
 msgid "Check word {number}"
@@ -1521,6 +1524,10 @@ msgstr "إن فعلوا، فأموالك تحتاجها لتصل إليك."
 msgid "If they differ, someone else is trying to get in."
 msgstr "إن اختلفا، فهناك من يحاول الدخول."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
+msgstr "إن فقدت مفتاح مرورك، تعيد لك محفظتك. لا يحتاجها أي موقع أبدًا، ولا حتى موقعنا."
+
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "in 24h"
@@ -1804,10 +1811,6 @@ msgstr "اللغة"
 msgid "Last traded"
 msgstr "آخر تداول"
 
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Later"
-msgstr "لاحقًا"
-
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/look.tsx
@@ -1942,10 +1945,6 @@ msgstr "ننظر في عنوانك"
 #: packages/ui/src/wallet/send.tsx
 msgid "Looking up the name"
 msgstr "يُبحث عن الاسم"
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Lose everything, and they bring your wallet back."
-msgstr "إن فقدت كل شيء، فهي تعيد محفظتك."
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Lost that passkey?"
@@ -2282,10 +2281,6 @@ msgstr "لم يُرسل بعد"
 msgid "Not there yet"
 msgstr "لم يصل بعد"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Not this one"
-msgstr "ليست هذه"
-
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Not this wallet"
 msgstr "ليست هذه المحفظة"
@@ -2399,17 +2394,13 @@ msgstr "في الطريق"
 msgid "On its way out"
 msgstr "في طريقه للخروج"
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "على ورق، بهذا الترتيب. من يملكها يملك أموالك."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
 msgstr "على جهازك الآخر، افتح الأجهزة وأنشئ رمزًا جديدًا."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "One last step"
-msgstr "خطوة أخيرة"
 
 #: packages/core/src/words/index.ts
 msgid "One more step, about 5 seconds. You can close this."
@@ -2456,6 +2447,10 @@ msgstr "لن يفتحه إلا هذه الكلمات الجديدة. يتوقف 
 msgid "Only use a server you trust."
 msgstr "استخدم فقط خادمًا تثق به."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
+msgstr "أجهزتك وحدها تفتحها. إن فقدتها كلها، تعيد 24 كلمة على ورق أموالك إليك."
+
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "مفاتيحك وحدها تفتح هذه المحفظة."
@@ -2467,6 +2462,10 @@ msgstr "مفتاح مرورك وحده ينقل هذا المال"
 #: packages/ui/src/wallet/start.tsx
 msgid "Only your passkey can move what’s in it."
 msgstr "مفتاح المرور الخاص بك وحده يمكنه نقل ما فيها."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your passkey opens it. If you lose that, 24 words on paper bring your money back."
+msgstr "مفتاح مرورك وحده يفتحها. إن فقدته، تعيد 24 كلمة على ورق أموالك إليك."
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/asks.tsx
@@ -2772,10 +2771,9 @@ msgstr "احفظ شخصًا، وادفع له باسمه."
 msgid "Save them"
 msgstr "احفظها"
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "Save your backup words"
-msgstr "احفظ كلماتك الاحتياطية"
+msgid "Save these words"
+msgstr "احفظ هذه الكلمات"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Save your backup words in case you lose it."
@@ -3324,10 +3322,6 @@ msgstr "يستغرق أطول من المعتاد. يمكنك إغلاق هذه.
 msgid "Taking longer than usual. Your money is fine."
 msgstr "يستغرق أطول من المعتاد. أموالك بخير."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Tap the word you wrote in each place."
-msgstr "انقر على الكلمة التي كتبتها في كل موضع."
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "Tell us something"
 msgstr "أخبرنا بشيء"
@@ -3575,8 +3569,8 @@ msgid "They don’t open this wallet anymore."
 msgstr "لم تعد تفتح هذه المحفظة."
 
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "They don’t work until you save them."
-msgstr "لا تعمل حتى تحفظها."
+msgid "They don’t open your wallet until you do."
+msgstr "لن تفتح محفظتك قبل أن تحفظها."
 
 #: packages/ui/src/wallet/pay.tsx
 msgid "They have it"
@@ -3597,10 +3591,6 @@ msgstr "متطابقان"
 #: packages/ui/src/wallet/bring.tsx
 msgid "They never leave this device."
 msgstr "لا تغادر هذا الجهاز أبدًا."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "They open your wallet if you lose your passkey. Get a pen."
-msgstr "تفتح محفظتك إن فقدت مفتاح مرورك. أحضر قلمًا."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "They see it from"
@@ -4189,6 +4179,10 @@ msgstr "أي عنوان؟"
 msgid "Which one is lost?"
 msgstr "أيها المفقود؟"
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "Which one is word {n}?"
+msgstr "أيها الكلمة {n}؟"
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
 msgstr "من يستطيع أخذ عملاتك اليوم"
@@ -4227,10 +4221,6 @@ msgstr "بدونها، قد لا تعرف {who} أن المال لك."
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "بدونها، قد لا تعرف المنصة أن المال لك."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Word {n}"
-msgstr "الكلمة {n}"
-
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
 msgstr "الكلمة {number} ليست كلمة استرداد."
@@ -4251,7 +4241,7 @@ msgstr "قيمته يومها"
 msgid "Write it down, in this order. Your backup words stop when you leave."
 msgstr "اكتبها بهذا الترتيب. تتوقف كلماتك الاحتياطية حين تغادر."
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "Write these down"
 msgstr "اكتب هذه"
 
@@ -4337,6 +4327,10 @@ msgstr "أوقفته هنا"
 #: packages/ui/src/wallet/pay.tsx
 msgid "You tried to send"
 msgstr "حاولت إرسال"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "You type them only in our extension or phone app. Neither is out yet."
+msgstr "تكتبها فقط في إضافتنا أو تطبيق الهاتف. ولم يصدر أي منهما بعد."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx

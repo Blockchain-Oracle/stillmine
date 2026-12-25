@@ -159,3 +159,30 @@ export const Stay = ({ list, onCut }: { list: Listed[]; onCut?: (key: string) =>
   )
 }
 export const Waits = () => [132, 120].map((w) => <Ghost key={w} name={w} mark="wl-mark" plain />)
+
+/** The same in the approved look: what still opens the wallet, or its outline until that was read. */
+export const Staying = ({ list }: { list?: Listed[] }) => (
+  <>
+    <h2 className="sc-head">{t`These stay`}</h2>
+    <ul className="sc-list" aria-busy={!list}>
+      {list
+        ? list.map((k) => (
+            <li key={k.key} className="sc-row">
+              <span className="sc-mark">
+                <MarkOf k={k} />
+              </span>
+              <span className="sc-what">
+                <b>{k.name}</b>
+                <small>{k.note}</small>
+              </span>
+            </li>
+          ))
+        : [0, 1].map((n) => (
+            <li key={n} className="sc-row">
+              <span className="ghost sc-mark" />
+              <span className="ghost" style={{ width: 120 - n * 16, height: 16 }} />
+            </li>
+          ))}
+    </ul>
+  </>
+)

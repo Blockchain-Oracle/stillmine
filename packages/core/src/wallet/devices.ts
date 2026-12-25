@@ -49,6 +49,8 @@ export interface Devices {
   forgetWallet(): Promise<void>
   /** Adds 24 words as a key of their own. */
   saveWords(words: string): Promise<void>
+  /** They've seen the page that asks for a backup. It comes up by itself only once. */
+  wordsAsked(): Promise<void>
   /** What a new device needs to ask to be let in. `on`: this device, in plain words. */
   invite(on?: string): Promise<Pairing>
   /** Waits for the new device's code. Nothing once the link's time is up, or `signal` ends it. `there`: is our server? */
@@ -327,6 +329,11 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       } finally {
         wipe(secret, theirs.signing, theirs.sealing)
       }
+    },
+
+    async wordsAsked() {
+      const w = here()
+      if (!w.asked) await know(w, { asked: true })
     },
 
     async invite(on) {

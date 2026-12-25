@@ -46,7 +46,6 @@ const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
-const MustSave = lazy(() => import('./protection/words.tsx').then((m) => ({ default: m.WordsPage })))
 
 /** `sheet`: open with this already showing. Only the page of states uses it. */
 export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) => (
@@ -115,13 +114,6 @@ function Now({ sheet }: { sheet?: Showing }) {
         }}
       />
     )
-  // With real money, nobody gets an address to send to before there's a way back to it.
-  if (saved.network === 'mainnet' && !saved.words)
-    return (
-      <Suspense fallback={<Opening />}>
-        <MustSave must />
-      </Suspense>
-    )
   return (
     <WithPictures key={walletId(saved)}>
       <Open isNew={made === 'entered' && !how?.brought} first={sheet} />
@@ -130,6 +122,8 @@ function Now({ sheet }: { sheet?: Showing }) {
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
+/** Nothing stands beside words that are being written down, on any screen. */
+const ALONE = ['/backup', '/protection/words', '/protection/leave']
 /** A collectible's number may have anything in it. The router may have read it already. */
 const plain = (t: string) => {
   try {
@@ -144,7 +138,7 @@ const GOOD = 5_000
 /** `isNew`: made a moment ago, so its first money still has to land. */
 function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   useKeepFresh()
-  const { actions } = useWallet()
+  const { actions, change } = useWallet()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -185,10 +179,13 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   const place = useRef('/')
   if (TABS.includes(at)) place.current = at
 
+  const busy = actions.some(isRunning)
+  // A link from outside never comes over something they're about to approve: it waits until that's closed.
+  const arrived = asked && !sheet
   const tabs = (
     <Switch location={wide ? place.current : at}>
       <Route path="/">
-        <HomePage seen={seen} show={show} />
+        <HomePage seen={seen} show={show} free={at === '/' && !arrived && !sheet && !busy} />
       </Route>
       <Route path="/activity">
         <ActivityPage show={show} />
@@ -235,6 +232,11 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
             <Bring onBack={() => go('/')} />
           </Suspense>
         </Route>
+        <Route path="/backup">
+          <Suspense fallback={<Opening />}>
+            <Protection asked />
+          </Suspense>
+        </Route>
         <Route path="/protection/:page?">
           <Suspense fallback={<Opening back="/" />}>
             <Protection />
@@ -246,9 +248,6 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
       </Switch>
     </Unbroken>
   )
-  const busy = actions.some(isRunning)
-  // A link from outside never comes over something they're about to approve: it waits until that's closed.
-  const arrived = asked && !sheet
   const quiet = !arrived && TABS.includes(at)
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
@@ -256,7 +255,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   if (arrived && !wide) return <ArrivedPage link={asked} />
   return (
     <>
-      {wide ? (
+      {wide && (arrived || change || !ALONE.includes(at)) ? (
         <Beside
           {...{ name: saved.name, test: !!saved.place.friendbot, busy, place: place.current, quiet }}
           onWallets={() => show({ kind: 'wallets' })}

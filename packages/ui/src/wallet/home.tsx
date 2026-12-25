@@ -6,12 +6,12 @@ import { oneTimeOf } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
-import { type Held, holdings, unpriced, worth } from '@stillmine/core/read/holdings'
+import { type Held, holdings, theirOwn, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData, Leftover } from '@stillmine/core/read/home'
 import { notesFor } from '@stillmine/core/read/view'
 import { locale, ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, STANDS, WHY } from '@stillmine/core/words'
-import { type CSSProperties, type RefObject, useState } from 'react'
+import { type CSSProperties, type RefObject, useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, ShieldTick } from '../icons.tsx'
@@ -57,13 +57,16 @@ const LOW = 1_000_000_000n
 export function HomePage({
   seen,
   show,
+  free,
 }: {
   seen: RefObject<HomeData | undefined>
   show: (s: Showing) => void
+  /** Home is all they're looking at, so a question may come up. */
+  free: boolean
 }) {
   const q = useHome()
   const { actions, prefs } = useWallet()
-  const { place, name, network, guard } = useSaved()
+  const { place, name, network, guard, words } = useSaved()
   const { wallet } = useAroundWallet()
   const called = useCalled()
   const { money } = useMoney()
@@ -100,7 +103,12 @@ export function HomePage({
   // On the first money ever, the good news gets its moment and the warning follows it.
   const xlm = list?.find((h) => h.id === 'native')
   const needs = useNeeds(rows, first)
-  const { ask, warn } = needs
+  const { ask, warn, due } = needs
+  // Once, after the money has landed and been read. Whatever they answer, it won't come up by itself again.
+  const asks = due && free && !news && rows === q.data
+  useEffect(() => {
+    if (asks) void wallet.wordsAsked().then(() => go('/backup'))
+  }, [asks, wallet, go])
 
   const wide = useWide()
   const all = activity(actions, rows?.history?.rows ?? [], { now: around.now, guard })
@@ -210,7 +218,7 @@ export function HomePage({
       <NeedsYou needs={needs} show={show} late={late} />
 
       {/* One thing at a time: a warning comes before any tip, and so does the first money. */}
-      {rows?.opened && !warn && !ask && !old && !first && <Tips late={late} />}
+      {rows?.opened && !warn && !ask && !old && !first && words && <Tips late={late} />}
 
       {/* Its words never change, so they're there from the first moment and nothing under them jumps. */}
       {(rows?.opened || loading) && (
@@ -342,14 +350,19 @@ export function StartedOver() {
 
 /** Everything waiting for the person, on Home and on top of Activity. `first`: the good news goes before it. */
 export function useNeeds(home?: HomeData, first?: boolean) {
-  const { actions } = useWallet()
+  const { actions, change } = useWallet()
+  const { network, words, asked } = useSaved()
   const settled = !!home?.opened && !first
+  const ask = useAsk(settled && !home.oldKey)
+  const { data: h } = useHealth(false)
   return {
     stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
     // One that's still being handled has its own row. This is for money nobody is looking after.
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
     warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
-    ask: useAsk(settled && !home.oldKey),
+    ask,
+    /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
+    due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
   }
 }
 
@@ -429,10 +442,10 @@ interface Ask {
   /** This device can't open the wallet anymore. */
   cut?: boolean
 }
-/** What the wallet itself needs from them, the most pressing first. `ready`: there's money, and it's settled. */
+/** What the wallet itself needs from them, the most pressing first. `ready`: it's on Stellar, and that has settled. */
 function useAsk(ready: boolean): Ask | undefined {
   const { change } = useWallet()
-  const { words, key } = useSaved()
+  const { words, asked, key } = useSaved()
   // It takes Stellar's whole library, so it waits until Home has been seen.
   const seen = useWaited(4_000)
   const { data: h } = useHealth(ready && seen && !change)
@@ -481,11 +494,12 @@ function useAsk(ready: boolean): Ask | undefined {
               ? t`Not quantum-safe`
               : undefined,
     }
-  if (ready && !words)
+  // They were asked on a page of its own, and put it off.
+  if (ready && !words && asked)
     return {
-      title: t`Save your backup words`,
+      title: t`Back up your wallet`,
       text: t`The way back if you lose your passkey`,
-      to: '/protection/words',
+      to: '/backup',
     }
   return undefined
 }

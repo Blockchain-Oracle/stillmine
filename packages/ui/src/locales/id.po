@@ -16,6 +16,10 @@ msgstr ", ada yang sedang berjalan"
 msgid "“{0}” can pay it."
 msgstr "“{0}” bisa membayarnya."
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "“{last}” isn’t word {n}."
+msgstr "“{last}” bukan kata ke-{n}."
+
 #. placeholder {0}: asks.tidy + asks.ends + asks.allow + asks.off
 #. placeholder {1}: by.name
 #. placeholder {2}: by.name
@@ -188,6 +192,8 @@ msgstr "{0} mungkin masih bisa membuka alamat Anda."
 
 #. placeholder {0}: at + 1
 #. placeholder {1}: TIPS.length
+#. placeholder {1}: asked.length
+#: packages/ui/src/wallet/protection/written.tsx
 #: packages/ui/src/wallet/tips.tsx
 msgid "{0} of {1}"
 msgstr "{0} dari {1}"
@@ -743,6 +749,11 @@ msgstr "Kembali"
 msgid "Back in your wallet"
 msgstr "Kembali di dompet Anda"
 
+#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Back up your wallet"
+msgstr "Cadangkan dompet Anda"
+
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
@@ -855,10 +866,6 @@ msgstr "Ubah"
 msgid "Change not finished"
 msgstr "Perubahan belum selesai"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check"
-msgstr "Periksa"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Check both"
 msgstr "Periksa keduanya"
@@ -888,10 +895,6 @@ msgstr "Periksa urutannya"
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Check the spelling, or paste its maker’s address after it."
 msgstr "Periksa ejaannya, atau tempel alamat pembuatnya di belakangnya."
-
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check three of them"
-msgstr "Periksa tiga di antaranya"
 
 #: packages/core/src/words/index.ts
 msgid "Check word {number}"
@@ -1521,6 +1524,10 @@ msgstr "Jika ya, uang Anda memerlukannya untuk sampai ke Anda."
 msgid "If they differ, someone else is trying to get in."
 msgstr "Jika berbeda, ada orang lain yang mencoba masuk."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
+msgstr "Jika kunci sandi Anda hilang, kata ini mengembalikan dompet Anda. Tidak ada situs web yang memerlukannya, termasuk situs kami."
+
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "in 24h"
@@ -1804,10 +1811,6 @@ msgstr "Bahasa"
 msgid "Last traded"
 msgstr "Transaksi terakhir"
 
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Later"
-msgstr "Nanti"
-
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/look.tsx
@@ -1942,10 +1945,6 @@ msgstr "Melihat alamat Anda"
 #: packages/ui/src/wallet/send.tsx
 msgid "Looking up the name"
 msgstr "Mencari namanya"
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Lose everything, and they bring your wallet back."
-msgstr "Jika semuanya hilang, kata ini mengembalikan dompet Anda."
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Lost that passkey?"
@@ -2282,10 +2281,6 @@ msgstr "Belum terkirim"
 msgid "Not there yet"
 msgstr "Belum sampai"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Not this one"
-msgstr "Bukan yang ini"
-
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Not this wallet"
 msgstr "Bukan dompet ini"
@@ -2399,17 +2394,13 @@ msgstr "Dalam perjalanan"
 msgid "On its way out"
 msgstr "Sedang keluar"
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "Di kertas, sesuai urutan. Siapa pun yang punya kata ini punya uang Anda."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
 msgstr "Di perangkat Anda yang lain, buka Perangkat dan buat kode baru."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "One last step"
-msgstr "Satu langkah terakhir"
 
 #: packages/core/src/words/index.ts
 msgid "One more step, about 5 seconds. You can close this."
@@ -2456,6 +2447,10 @@ msgstr "Hanya kata baru ini yang membukanya. Kunci sandi dan kata cadangan Anda 
 msgid "Only use a server you trust."
 msgstr "Pakai hanya server yang Anda percaya."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
+msgstr "Hanya perangkat Anda yang membukanya. Jika semuanya hilang, 24 kata di kertas mengembalikan uang Anda."
+
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "Hanya kunci Anda yang membuka dompet ini."
@@ -2467,6 +2462,10 @@ msgstr "Hanya kunci sandi Anda yang bisa memindahkan uang ini"
 #: packages/ui/src/wallet/start.tsx
 msgid "Only your passkey can move what’s in it."
 msgstr "Hanya kunci sandi Anda yang bisa memindahkan isinya."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your passkey opens it. If you lose that, 24 words on paper bring your money back."
+msgstr "Hanya kunci sandi Anda yang membukanya. Jika hilang, 24 kata di kertas mengembalikan uang Anda."
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/asks.tsx
@@ -2772,10 +2771,9 @@ msgstr "Simpan seseorang, lalu bayar dengan namanya."
 msgid "Save them"
 msgstr "Simpan"
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "Save your backup words"
-msgstr "Simpan kata cadangan Anda"
+msgid "Save these words"
+msgstr "Simpan kata-kata ini"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Save your backup words in case you lose it."
@@ -3324,10 +3322,6 @@ msgstr "Lebih lama dari biasanya. Boleh ditutup."
 msgid "Taking longer than usual. Your money is fine."
 msgstr "Lebih lama dari biasanya. Uang Anda baik-baik saja."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Tap the word you wrote in each place."
-msgstr "Ketuk kata yang Anda tulis di setiap tempat."
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "Tell us something"
 msgstr "Sampaikan sesuatu"
@@ -3575,8 +3569,8 @@ msgid "They don’t open this wallet anymore."
 msgstr "Tidak membuka dompet ini lagi."
 
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "They don’t work until you save them."
-msgstr "Belum aktif sebelum Anda simpan."
+msgid "They don’t open your wallet until you do."
+msgstr "Kata ini belum bisa membuka dompet Anda sebelum disimpan."
 
 #: packages/ui/src/wallet/pay.tsx
 msgid "They have it"
@@ -3597,10 +3591,6 @@ msgstr "Sama"
 #: packages/ui/src/wallet/bring.tsx
 msgid "They never leave this device."
 msgstr "Tidak pernah keluar dari perangkat ini."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "They open your wallet if you lose your passkey. Get a pen."
-msgstr "Kata ini membuka dompet Anda jika kunci sandi hilang. Siapkan pena."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "They see it from"
@@ -4189,6 +4179,10 @@ msgstr "Alamat yang mana?"
 msgid "Which one is lost?"
 msgstr "Mana yang hilang?"
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "Which one is word {n}?"
+msgstr "Yang mana kata ke-{n}?"
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
 msgstr "Siapa yang bisa mengambil koin Anda hari ini"
@@ -4227,10 +4221,6 @@ msgstr "Tanpa itu, {who} mungkin tak tahu uang ini milik Anda."
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "Tanpa itu, bursa mungkin tak tahu uang ini milik Anda."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Word {n}"
-msgstr "Kata {n}"
-
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
 msgstr "Kata {number} bukan kata pemulihan."
@@ -4251,7 +4241,7 @@ msgstr "Nilai hari itu"
 msgid "Write it down, in this order. Your backup words stop when you leave."
 msgstr "Tulis sesuai urutan ini. Kata cadangan Anda berhenti saat Anda pergi."
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "Write these down"
 msgstr "Tulis kata-kata ini"
 
@@ -4337,6 +4327,10 @@ msgstr "Anda menghentikannya di sini"
 #: packages/ui/src/wallet/pay.tsx
 msgid "You tried to send"
 msgstr "Jumlah"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "You type them only in our extension or phone app. Neither is out yet."
+msgstr "Kata itu hanya diketik di ekstensi atau aplikasi ponsel kami. Keduanya belum dirilis."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx

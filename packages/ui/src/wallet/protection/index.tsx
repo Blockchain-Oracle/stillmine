@@ -17,12 +17,15 @@ import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
 import { LeavePage } from './leave.tsx'
+import { useSure } from './own.tsx'
 import { healing, on, trouble } from './says.ts'
 import { WordsPage } from './words.tsx'
 
-export default function Protection() {
+/** `asked`: Home's question about a backup, which can be put off. */
+export default function Protection({ asked }: { asked?: boolean }) {
   const { change } = useWallet()
   const { page } = useParams<{ page?: string }>()
+  if (asked) return change ? <Redirect to="/protection" replace /> : <WordsPage asked />
   if (change) return <ChangingPage key={change.at} change={change} />
   switch (page) {
     case undefined:
@@ -60,7 +63,7 @@ function Hub() {
   const named = h?.keys.every((k) => k === saved.key || saved.keys?.[k])
   const devices = h ? h.keys.length - words : 0
   /** Said only while nothing on this page says otherwise. */
-  const sure = h ? h.stands === 'fine' || h.stands === 'renews' : !isError
+  const sure = useSure()
 
   if (h?.stands === 'left' || cut)
     return (

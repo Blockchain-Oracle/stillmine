@@ -16,6 +16,10 @@ msgstr ", something is on its way"
 msgid "“{0}” can pay it."
 msgstr "“{0}” can pay it."
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "“{last}” isn’t word {n}."
+msgstr "“{last}” isn’t word {n}."
+
 #. placeholder {0}: asks.tidy + asks.ends + asks.allow + asks.off
 #. placeholder {1}: by.name
 #. placeholder {2}: by.name
@@ -188,6 +192,8 @@ msgstr "{0} may still open your address."
 
 #. placeholder {0}: at + 1
 #. placeholder {1}: TIPS.length
+#. placeholder {1}: asked.length
+#: packages/ui/src/wallet/protection/written.tsx
 #: packages/ui/src/wallet/tips.tsx
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
@@ -743,6 +749,11 @@ msgstr "Back"
 msgid "Back in your wallet"
 msgstr "Back in your wallet"
 
+#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Back up your wallet"
+msgstr "Back up your wallet"
+
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
@@ -855,10 +866,6 @@ msgstr "Change it"
 msgid "Change not finished"
 msgstr "Change not finished"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check"
-msgstr "Check"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Check both"
 msgstr "Check both"
@@ -888,10 +895,6 @@ msgstr "Check the order"
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Check the spelling, or paste its maker’s address after it."
 msgstr "Check the spelling, or paste its maker’s address after it."
-
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Check three of them"
-msgstr "Check three of them"
 
 #: packages/core/src/words/index.ts
 msgid "Check word {number}"
@@ -1521,6 +1524,10 @@ msgstr "If they did, your money needs it to find you."
 msgid "If they differ, someone else is trying to get in."
 msgstr "If they differ, someone else is trying to get in."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
+msgstr "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
+
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "in 24h"
@@ -1804,10 +1811,6 @@ msgstr "Language"
 msgid "Last traded"
 msgstr "Last traded"
 
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Later"
-msgstr "Later"
-
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/look.tsx
@@ -1942,10 +1945,6 @@ msgstr "Looking at your address"
 #: packages/ui/src/wallet/send.tsx
 msgid "Looking up the name"
 msgstr "Looking up the name"
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "Lose everything, and they bring your wallet back."
-msgstr "Lose everything, and they bring your wallet back."
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Lost that passkey?"
@@ -2282,10 +2281,6 @@ msgstr "Not sent yet"
 msgid "Not there yet"
 msgstr "Not there yet"
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Not this one"
-msgstr "Not this one"
-
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Not this wallet"
 msgstr "Not this wallet"
@@ -2399,17 +2394,13 @@ msgstr "On its way"
 msgid "On its way out"
 msgstr "On its way out"
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "On paper, in this order. Whoever has them has your money."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
 msgstr "On your other device, open Devices and make a new code."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "One last step"
-msgstr "One last step"
 
 #: packages/core/src/words/index.ts
 msgid "One more step, about 5 seconds. You can close this."
@@ -2456,6 +2447,10 @@ msgstr "Only these new words will open it. Your passkey and backup words stop. I
 msgid "Only use a server you trust."
 msgstr "Only use a server you trust."
 
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
+msgstr "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
+
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "Only your keys open this wallet."
@@ -2467,6 +2462,10 @@ msgstr "Only your passkey can move this money"
 #: packages/ui/src/wallet/start.tsx
 msgid "Only your passkey can move what’s in it."
 msgstr "Only your passkey can move what’s in it."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your passkey opens it. If you lose that, 24 words on paper bring your money back."
+msgstr "Only your passkey opens it. If you lose that, 24 words on paper bring your money back."
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/asks.tsx
@@ -2772,10 +2771,9 @@ msgstr "Save someone, and pay them by name."
 msgid "Save them"
 msgstr "Save them"
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "Save your backup words"
-msgstr "Save your backup words"
+msgid "Save these words"
+msgstr "Save these words"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Save your backup words in case you lose it."
@@ -3324,10 +3322,6 @@ msgstr "Taking longer than usual. You can close this."
 msgid "Taking longer than usual. Your money is fine."
 msgstr "Taking longer than usual. Your money is fine."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Tap the word you wrote in each place."
-msgstr "Tap the word you wrote in each place."
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "Tell us something"
 msgstr "Tell us something"
@@ -3575,8 +3569,8 @@ msgid "They don’t open this wallet anymore."
 msgstr "They don’t open this wallet anymore."
 
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "They don’t work until you save them."
-msgstr "They don’t work until you save them."
+msgid "They don’t open your wallet until you do."
+msgstr "They don’t open your wallet until you do."
 
 #: packages/ui/src/wallet/pay.tsx
 msgid "They have it"
@@ -3597,10 +3591,6 @@ msgstr "They match"
 #: packages/ui/src/wallet/bring.tsx
 msgid "They never leave this device."
 msgstr "They never leave this device."
-
-#: packages/ui/src/wallet/protection/words.tsx
-msgid "They open your wallet if you lose your passkey. Get a pen."
-msgstr "They open your wallet if you lose your passkey. Get a pen."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "They see it from"
@@ -4189,6 +4179,10 @@ msgstr "Which address?"
 msgid "Which one is lost?"
 msgstr "Which one is lost?"
 
+#: packages/ui/src/wallet/protection/written.tsx
+msgid "Which one is word {n}?"
+msgstr "Which one is word {n}?"
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
 msgstr "Who can take your coins today"
@@ -4227,10 +4221,6 @@ msgstr "Without it, {who} may not know the money is yours."
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "Without it, an exchange may not know the money is yours."
 
-#: packages/ui/src/wallet/protection/written.tsx
-msgid "Word {n}"
-msgstr "Word {n}"
-
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
 msgstr "Word {number} isn’t a recovery word."
@@ -4251,7 +4241,7 @@ msgstr "Worth that day"
 msgid "Write it down, in this order. Your backup words stop when you leave."
 msgstr "Write it down, in this order. Your backup words stop when you leave."
 
-#: packages/ui/src/wallet/protection/written.tsx
+#: packages/ui/src/wallet/protection/words.tsx
 msgid "Write these down"
 msgstr "Write these down"
 
@@ -4337,6 +4327,10 @@ msgstr "You stopped it here"
 #: packages/ui/src/wallet/pay.tsx
 msgid "You tried to send"
 msgstr "You tried to send"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "You type them only in our extension or phone app. Neither is out yet."
+msgstr "You type them only in our extension or phone app. Neither is out yet."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx

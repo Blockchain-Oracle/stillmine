@@ -1453,77 +1453,6 @@ button:not(:disabled) > .wl-end {
 .wl-ask:disabled {
   opacity: 0.6;
 }
-/* Read down one column and then the other, the way people copy a list onto paper. */
-.wl-written {
-  display: grid;
-  grid-template-rows: repeat(12, auto);
-  grid-auto-flow: column;
-  gap: clamp(4px, 1.1dvh, 10px) 24px;
-  margin-top: 16px;
-  padding: 16px 20px;
-  border-radius: 18px;
-  font-weight: 600;
-  line-height: 24px;
-  background: var(--color-fill);
-  user-select: none;
-}
-.wl-written span {
-  display: inline-block;
-  width: 30px;
-  font-weight: 500;
-  font-variant-numeric: lining-nums;
-  color: var(--color-soft);
-}
-.wl-word-n {
-  align-items: center;
-  margin-top: 12px;
-}
-/* Four of their own words for one place on the paper. */
-.wl-tap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 18px;
-}
-.wl-tap legend {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: 8px;
-  font-weight: 600;
-}
-.wl-tap button {
-  min-height: 48px;
-  font-weight: 600;
-  border-radius: 16px;
-  background: var(--color-fill);
-}
-.wl-tap button:hover {
-  background: var(--color-press);
-}
-.wl-tap button[aria-pressed="true"] {
-  color: var(--color-page);
-  background: var(--color-ink);
-}
-.wl-word-n span {
-  flex: none;
-  width: 72px;
-  color: var(--color-soft);
-}
-.wl-word-n input {
-  flex: 1;
-  min-width: 0;
-  outline: none;
-}
-.wl-word-n small {
-  flex: none;
-  font-size: 15px;
-}
-.wl-word-n:has([aria-invalid="true"]),
-.wl-word-n:has([aria-invalid="true"]) span {
-  color: var(--color-ask-ink);
-  background: var(--color-ask);
-}
 /* Compared by eye with another screen, so nothing else is this big. */
 .wl-same-code {
   margin-block: clamp(20px, 6dvh, 48px) 20px;
@@ -1635,16 +1564,6 @@ button:not(:disabled) > .wl-end {
   .wl-lead .wl-xlm img {
     width: 24px;
   }
-  /* All 24 have to be in sight at once. Nobody may say they wrote down words they never saw. */
-  .wl-written {
-    gap: 1px 16px;
-    margin-top: 10px;
-    padding: 10px 16px;
-    line-height: 21px;
-  }
-  .wl-say:has(+ .wl-written) {
-    line-height: 20px;
-  }
   /* Drawers: a small mark with the title beside it, so who, how much and when are all in sight. */
   .wl-sheet {
     padding-top: 16px;
@@ -1715,22 +1634,6 @@ button:not(:disabled) > .wl-end {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
-  .wl-word-n {
-    display: grid;
-    align-content: start;
-    gap: 0;
-    margin-top: 0;
-    padding: 8px 12px;
-  }
-  .wl-word-n span {
-    width: auto;
-    font-size: 13px;
-    line-height: 18px;
-  }
-  .wl-word-n small {
-    font-size: 13px;
-    line-height: 18px;
-  }
   .wl-under {
     min-height: 28px;
     margin-top: 4px;
@@ -1778,8 +1681,7 @@ button:not(:disabled) > .wl-end {
     display: none;
   }
   /* The code never gets too small to scan. The page scrolls instead, buttons and all. */
-  .wl-code ~ .wl-foot,
-  .wl-written ~ .wl-foot {
+  .wl-code ~ .wl-foot {
     position: static;
   }
 }
@@ -2497,7 +2399,7 @@ button:not(:disabled) > .wl-end {
 
 /* ---- Arabic, and anything else that runs the other way ----
    Everything above says start and end. What's left here is what doesn't turn with the page, and what has to be told. */
-[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .wl-chart, .wl-written, .wl-letters) {
+[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .wl-chart, .sc-words, .wl-letters) {
   direction: ltr;
 }
 /* An amount and its coin read "12.5 XLM" here too, against the same edge as the rest. */

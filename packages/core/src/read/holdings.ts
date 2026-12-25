@@ -1,4 +1,5 @@
 /** What Home lists: each coin with what it's worth and how much of it can leave right now. */
+import { GIFT, type NetworkId } from '../config/index.ts'
 import { type Action, lends, takes } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { freeXlm, type Holding } from '../send/check.ts'
@@ -56,4 +57,18 @@ export function worth(list: readonly Held[]): number | undefined {
   const priced = list.filter((h) => h.usd !== undefined)
   if (!priced.length && list.some((h) => h.units > 0n)) return undefined
   return priced.reduce((sum, h) => sum + (h.usd ?? 0), 0)
+}
+
+/** Adverts arrive as a few millionths of an XLM. That's nobody's first money. */
+const ADVERT = 100_000n
+/**
+ * There's money here that somebody would miss. A new wallet holds only what our server put in so that it exists; an
+ * address that was somebody's before, or was opened with their own XLM, never got that.
+ */
+export function theirOwn(home: Home, network: NetworkId): boolean {
+  const gift = GIFT[network]
+  // Without its history nobody can tell, so what we may have given isn't counted.
+  const given =
+    home.history?.rows.some((r) => r.kind === 'opened' && toUnits(r.amount ?? '0') === gift) ?? true
+  return home.coins.some((c) => toUnits(c.amount) > (c.id === 'native' ? ADVERT + (given ? gift : 0n) : 0n))
 }

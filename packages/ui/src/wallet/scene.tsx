@@ -4,7 +4,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { locale } from '@stillmine/core/say'
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { AlertCircle, ArrowLeft, Check, Key, Lock, ShieldTick } from '../icons.tsx'
 import { useMoney, useNetwork } from './bindings.tsx'
 import { Title } from './frame.tsx'
@@ -81,6 +81,7 @@ export function Scene({
   held,
   above,
   title,
+  step,
   onBack,
   children,
 }: {
@@ -91,13 +92,20 @@ export function Scene({
   above?: string
   /** Said on the field itself, as big as money, when there's no wallet to show at all. */
   title?: string
+  /** Which part of a way this is. A new one starts at the top of the sheet, however far the last was read. */
+  step?: string
   onBack?: () => void
   children: ReactNode
 }) {
+  const page = useRef<HTMLElement>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: again for every step
+  useLayoutEffect(() => {
+    page.current?.scrollTo(0, 0)
+  }, [step])
   const test = NETWORKS[useNetwork()].friendbot
   const said = state && STATES[state]
   return (
-    <main className="sc" data-lit={state === 'safe' ? 'on' : 'off'}>
+    <main ref={page} className="sc" data-lit={state === 'safe' ? 'on' : 'off'}>
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
         <header className="sc-top">
@@ -130,7 +138,9 @@ export function Scene({
         </div>
       </div>
       <div className="sc-sheet">
-        <div className="sc-work">{children}</div>
+        <div key={step} className="sc-work">
+          {children}
+        </div>
       </div>
     </main>
   )

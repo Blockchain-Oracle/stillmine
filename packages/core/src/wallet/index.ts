@@ -57,6 +57,8 @@ export interface Saved {
   keys?: Record<string, KeyNote>
   /** Missing: nobody wrote down backup words yet. `unknown`: it has keys this device knows nothing about. */
   words?: 'saved' | 'unknown'
+  /** They've been asked for a backup, on a page of its own. From then on it only waits on Home. */
+  asked?: boolean
 }
 
 /** What this device knows about one of its wallet's keys. */
