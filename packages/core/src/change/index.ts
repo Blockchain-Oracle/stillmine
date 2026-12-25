@@ -67,6 +67,7 @@ import {
 import { address, hex } from '../chain/value.ts'
 import { BLOCKS, DEAREST, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
 import type { Job } from '../flow/action.ts'
+import type { Report } from '../flow/engine.ts'
 import { type Keys, nameOf, nameOfPublic, sign, verify } from '../keys/derive.ts'
 import { Unfinished } from '../make/index.ts'
 import { readAccount as readCoins } from '../read/index.ts'
@@ -677,6 +678,30 @@ export const letters = (guard: string, code: DeviceCode) =>
     '$1 ',
   )
 
+type Refused = Extract<Report, { type: 'refused' }>
+/**
+ * Hands an approval over, and waits for how it ends. Only Stellar says that a key is in, or that it's too late for it.
+ * No answer from our server decides nothing: the approval may have arrived. It's the same paper every time, so it's
+ * handed over until somebody has it.
+ */
+export async function decided(p: {
+  hand: () => Promise<Report>
+  ask: () => Promise<Report | undefined>
+  /** `false` only once it can't happen anymore. */
+  isIn: () => Promise<boolean | undefined>
+  pace?: number
+}): Promise<'in' | 'over' | Refused> {
+  let has = false
+  for (;;) {
+    const report: Report | undefined = await (has ? p.ask() : p.hand()).catch(() => undefined)
+    if (report?.type === 'refused') return report
+    has ||= !!report
+    const is = await p.isIn()
+    if (is !== undefined) return is ? 'in' : 'over'
+    await wait(p.pace ?? PACE)
+  }
+}
+
 /** Another device, or backup words. Needs no opening: the new key only gets to read what the others can. */
 export async function addKey(p: Asked & { add: DeviceCode }): Promise<void> {
   const { stellar, server, keys, wallet, add } = p
@@ -685,40 +710,68 @@ export async function addKey(p: Asked & { add: DeviceCode }): Promise<void> {
   const name = nameOfPublic(add.key, add.to)
   if (!verify(add.proof, joins(guard, add.to), add.key, 'belong')) throw stop('not-allowed', 'no-proof')
   const me = nameOf(keys)
-  let renewed = false
-  for (let i = 0; i < TIMES + 2; i++) {
-    const { state, account } = await see(p)
-    if (state.keys.includes(name)) return
-    let secrets: Record<string, Uint8Array>
-    try {
-      const all = state.safes.map((s) => ({ id: s.id, ...openSafe(s, me, keys.sealing, passphrase) }))
-      // A change that stopped left a safe behind for a number that's still to come. Whoever joins now would read it,
-      // and the next change could make the same one again. So that change is finished before anyone joins.
-      if (all.some((s) => madeAt(s.ways) > account.sequence)) {
-        if (renewed) await wait(1_000)
-        else await change({ ...p, want: { kind: 'renew' } })
+  /** The last block in which something we signed can still let it in. */
+  let usable = 0
+  /** Whether Stellar has it in the list. Nothing while that can still change, or can't be read. */
+  const isIn = async () => {
+    const now = await readGuard(stellar, guard).catch(() => undefined)
+    return now?.keys.includes(name) || (now && now.block > usable ? false : undefined)
+  }
+  const tries = async () => {
+    let renewed = false
+    for (let i = 0; i < TIMES + 2; i++) {
+      const { state, account } = await see(p)
+      if (state.keys.includes(name)) return
+      let secrets: Record<string, Uint8Array>
+      try {
+        const all = state.safes.map((s) => ({ id: s.id, ...openSafe(s, me, keys.sealing, passphrase) }))
+        // A change that stopped left a safe behind for a number that's still to come. Whoever joins now would read it,
+        // and the next change could make the same one again. So that change is finished before anyone joins.
+        if (all.some((s) => madeAt(s.ways) > account.sequence)) {
+          if (renewed) await wait(1_000)
+          else await change({ ...p, want: { kind: 'renew' } })
+          renewed = true
+          continue
+        }
+        secrets = Object.fromEntries(all.map((s) => [s.id, sealTo(add.to, s.secret, s.id)]))
+      } catch (e) {
+        // The guard wants one for each safe, and somebody stored one we can't read. A change replaces it.
+        if (renewed) throw e
         renewed = true
+        await change({ ...p, want: { kind: 'renew' } })
         continue
       }
-      secrets = Object.fromEntries(all.map((s) => [s.id, sealTo(add.to, s.secret, s.id)]))
-    } catch (e) {
-      // The guard wants one for each safe, and somebody stored one we can't read. A change replaces it.
-      if (renewed) throw e
-      renewed = true
-      await change({ ...p, want: { kind: 'renew' } })
-      continue
-    }
-    const { job } = approved(stellar, guard, keys, guardCalls(guard).addKey(add, secrets), state.block)
-    let report = await server.hand(job)
-    while (report.type === 'taken' || report.type === 'sent') {
+      const { job } = approved(stellar, guard, keys, guardCalls(guard).addKey(add, secrets), state.block)
+      const before = usable
+      usable = state.block + BLOCKS.approval
+      const end = await decided({
+        hand: () => server.hand(job),
+        ask: () => server.ask(network, job.id),
+        isIn,
+      })
+      if (end === 'in') return
+      if (end === 'over') throw stop('busy', 'not-added')
+      // Nobody else ever saw it, so nobody can use it.
+      if (!end.public) usable = before
+      // Another change can store a new safe in the same moment. Then this one missed it, and goes again.
+      if (i >= TIMES - 1) throw new Unfinished(end.reason)
       await wait(PACE)
-      report = (await server.ask(network, job.id).catch(() => undefined)) ?? report
     }
-    // Another change can store a new safe in the same moment. Then this one missed it, and goes again.
-    if (report.type === 'refused' && i >= TIMES - 1) throw new Unfinished(report.reason)
-    await wait(PACE)
+    throw stop('busy', 'not-added')
   }
-  throw stop('busy', 'not-added')
+  try {
+    await tries()
+  } catch (e) {
+    // Told that it failed, they'd throw away words that open the wallet, or forget a stranger who gets in. So nobody
+    // hears that before it can't happen anymore.
+    while (usable) {
+      const is = await isIn()
+      if (is) return
+      if (is === false) break
+      await wait(PACE)
+    }
+    throw e
+  }
 }
 
 export * from './pair.ts'

@@ -3,10 +3,8 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
-  createContext,
   type MouseEvent,
   type ReactNode,
-  use,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -31,10 +29,6 @@ import { Brand } from './brand.tsx'
 import { aboutMoney } from './draft.ts'
 import { initial } from './pieces.tsx'
 
-const Inside = createContext<HTMLElement | null>(null)
-/** The box everything stays in, so money can fall through it and a drawer never leaves it. */
-export const useInside = () => use(Inside)
-
 /** Room for the tabs at the top, and for lists side by side. A phone on its side is wide too, but has no height for it. */
 const WIDE = '(min-width: 820px) and (min-height: 481px)'
 const onWide = (tell: () => void) => {
@@ -44,7 +38,6 @@ const onWide = (tell: () => void) => {
 }
 export const useWide = () => useSyncExternalStore(onWide, () => matchMedia(WIDE).matches)
 export function Frame({ children }: { children: ReactNode }) {
-  const [el, setEl] = useState<HTMLElement | null>(null)
   const stage = useRef<HTMLDivElement>(null)
   // An iPhone's keyboard covers the page instead of shrinking it, so the page makes room and its button stays in sight.
   useEffect(() => {
@@ -61,9 +54,7 @@ export function Frame({ children }: { children: ReactNode }) {
   }, [])
   return (
     <div className="wl-stage" ref={stage}>
-      <div className="wl" ref={setEl}>
-        <Inside value={el}>{children}</Inside>
-      </div>
+      <div className="wl">{children}</div>
     </div>
   )
 }

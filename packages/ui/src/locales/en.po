@@ -447,6 +447,10 @@ msgstr "A coin that lives in an app ({0})"
 msgid "A device, or your backup words"
 msgstr "A device, or your backup words"
 
+#: packages/ui/src/wallet/protection/keys.tsx
+msgid "A key was added just now. Look at the list again."
+msgstr "A key was added just now. Look at the list again."
+
 #: packages/core/src/words/index.ts
 msgid "A little must stay in the wallet. Use Max."
 msgstr "A little must stay in the wallet. Use Max."
@@ -850,10 +854,6 @@ msgstr "Calling it off"
 msgid "Came back"
 msgstr "Came back"
 
-#: packages/ui/src/wallet/settings.tsx
-msgid "Cancel"
-msgstr "Cancel"
-
 #: packages/core/src/words/index.ts
 msgid "Cancelled."
 msgstr "Cancelled."
@@ -982,7 +982,6 @@ msgid "Clear"
 msgstr "Clear"
 
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/drawer.tsx
 #: packages/ui/src/wallet/join.tsx
 #: packages/ui/src/wallet/pay/following.tsx
 msgid "Close"
@@ -1076,12 +1075,10 @@ msgstr "Continue"
 
 #: packages/ui/src/wallet/pay/receipt.tsx
 #: packages/ui/src/wallet/pieces.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Copied"
 msgstr "Copied"
 
 #: packages/ui/src/wallet/pieces.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Copy"
 msgstr "Copy"
 
@@ -1105,10 +1102,6 @@ msgstr "Copy saved. Save a new one after any change."
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copy the address"
 msgstr "Copy the address"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "Couldn’t"
-msgstr "Couldn’t"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Couldn’t check everything"
@@ -1184,7 +1177,6 @@ msgstr "Couldn’t load the newest ones."
 msgid "Couldn’t load this"
 msgstr "Couldn’t load this"
 
-#: packages/ui/src/wallet/app.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load this."
 msgstr "Couldn’t load this."
@@ -1223,6 +1215,7 @@ msgstr "Couldn’t reach Stellar"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/protection/devices.tsx
+#: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Couldn’t reach Stellar."
 msgstr "Couldn’t reach Stellar."
@@ -1702,10 +1695,6 @@ msgid "It costs you nothing"
 msgstr "It costs you nothing"
 
 #: packages/ui/src/wallet/protection/devices.tsx
-msgid "It could be a lost device. If someone else has it, send your money first."
-msgstr "It could be a lost device. If someone else has it, send your money first."
-
-#: packages/ui/src/wallet/protection/devices.tsx
 msgid "It could be your backup words. If someone else has it, send your money first."
 msgstr "It could be your backup words. If someone else has it, send your money first."
 
@@ -2153,10 +2142,6 @@ msgstr "Making your wallet"
 #: packages/ui/src/wallet/pay/amount.tsx
 msgid "Max"
 msgstr "Max"
-
-#: packages/ui/src/wallet/protection/keys.tsx
-msgid "Maybe a device you lost"
-msgstr "Maybe a device you lost"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/pay/check.tsx
@@ -2800,10 +2785,6 @@ msgstr "Protected. Look at Activity"
 msgid "Protecting your address"
 msgstr "Protecting your address"
 
-#: packages/ui/src/wallet/settings.tsx
-msgid "Protection"
-msgstr "Protection"
-
 #: packages/core/src/words/index.ts
 msgid "Protection needs renewing"
 msgstr "Protection needs renewing"
@@ -2816,10 +2797,6 @@ msgstr "Public, on GitHub"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Put your address in order"
 msgstr "Put your address in order"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "QR code"
-msgstr "QR code"
 
 #: packages/ui/src/wallet/balance.tsx
 #: packages/ui/src/wallet/scene.tsx
@@ -2843,10 +2820,6 @@ msgstr "Received"
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Received {amount}"
 msgstr "Received {amount}"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "Record"
-msgstr "Record"
 
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Refund address"
@@ -2915,6 +2888,7 @@ msgid "Replaced {0}"
 msgstr "Replaced {0}"
 
 #: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/settings.tsx
 msgid "Safety"
 msgstr "Safety"
 
@@ -3239,6 +3213,10 @@ msgstr "Share"
 msgid "Show"
 msgstr "Show"
 
+#: packages/ui/src/wallet/settings.tsx
+msgid "Show {name}"
+msgstr "Show {name}"
+
 #: packages/ui/src/wallet/items.tsx
 msgid "Show it again"
 msgstr "Show it again"
@@ -3516,9 +3494,7 @@ msgstr "Test"
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
-#: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/scene.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Test money"
 msgstr "Test money"
 
@@ -4061,7 +4037,6 @@ msgid "Trading pool"
 msgstr "Trading pool"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/app.tsx
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/items.tsx
@@ -4290,6 +4265,10 @@ msgstr "Wallet"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Wallet opened"
 msgstr "Wallet opened"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Wallets"
+msgstr "Wallets"
 
 #: packages/core/src/words/index.ts
 msgid "We can only make so many a day. Nothing is lost."
@@ -4632,6 +4611,10 @@ msgstr "Your address has left"
 msgid "Your address was used somewhere else meanwhile."
 msgstr "Your address was used somewhere else meanwhile."
 
+#: packages/ui/src/wallet/settings.tsx
+msgid "Your address, for everyone to see"
+msgstr "Your address, for everyone to see"
+
 #: packages/ui/src/wallet/tips.tsx
 msgid "Your backup words do too."
 msgstr "Your backup words do too."
@@ -4765,6 +4748,10 @@ msgstr "Your old words still work"
 #: packages/core/src/words/index.ts
 msgid "Your old words still work. Type them again to see it."
 msgstr "Your old words still work. Type them again to see it."
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "Your own server"
+msgstr "Your own server"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Your passkey opens this wallet"

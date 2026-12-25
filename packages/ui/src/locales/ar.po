@@ -447,6 +447,10 @@ msgstr "عملة تعيش في تطبيق ({0})"
 msgid "A device, or your backup words"
 msgstr "جهاز، أو كلماتك الاحتياطية"
 
+#: packages/ui/src/wallet/protection/keys.tsx
+msgid "A key was added just now. Look at the list again."
+msgstr "أُضيف مفتاح للتو. راجع القائمة مرة أخرى."
+
 #: packages/core/src/words/index.ts
 msgid "A little must stay in the wallet. Use Max."
 msgstr "يجب أن يبقى القليل في المحفظة. استخدم الأقصى."
@@ -850,10 +854,6 @@ msgstr "يُلغى الآن"
 msgid "Came back"
 msgstr "عاد"
 
-#: packages/ui/src/wallet/settings.tsx
-msgid "Cancel"
-msgstr "إلغاء"
-
 #: packages/core/src/words/index.ts
 msgid "Cancelled."
 msgstr "أُلغي."
@@ -982,7 +982,6 @@ msgid "Clear"
 msgstr "مسح"
 
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/drawer.tsx
 #: packages/ui/src/wallet/join.tsx
 #: packages/ui/src/wallet/pay/following.tsx
 msgid "Close"
@@ -1076,12 +1075,10 @@ msgstr "متابعة"
 
 #: packages/ui/src/wallet/pay/receipt.tsx
 #: packages/ui/src/wallet/pieces.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Copied"
 msgstr "نُسخ"
 
 #: packages/ui/src/wallet/pieces.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Copy"
 msgstr "نسخ"
 
@@ -1105,10 +1102,6 @@ msgstr "حُفظت النسخة. احفظ واحدة جديدة بعد أي تغ
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copy the address"
 msgstr "نسخ العنوان"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "Couldn’t"
-msgstr "تعذّر"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Couldn’t check everything"
@@ -1184,7 +1177,6 @@ msgstr "تعذّر تحميل الأحدث."
 msgid "Couldn’t load this"
 msgstr "تعذّر تحميل هذا"
 
-#: packages/ui/src/wallet/app.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load this."
 msgstr "تعذّر تحميل هذا."
@@ -1223,6 +1215,7 @@ msgstr "تعذّر الوصول إلى Stellar"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/protection/devices.tsx
+#: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Couldn’t reach Stellar."
 msgstr "تعذّر الوصول إلى Stellar."
@@ -1702,10 +1695,6 @@ msgid "It costs you nothing"
 msgstr "لا يكلفك شيئًا"
 
 #: packages/ui/src/wallet/protection/devices.tsx
-msgid "It could be a lost device. If someone else has it, send your money first."
-msgstr "قد يكون جهازًا مفقودًا. إن كان مع شخص آخر، فأرسل أموالك أولًا."
-
-#: packages/ui/src/wallet/protection/devices.tsx
 msgid "It could be your backup words. If someone else has it, send your money first."
 msgstr "قد تكون كلماتك الاحتياطية. إن كانت مع شخص آخر، فأرسل أموالك أولًا."
 
@@ -2153,10 +2142,6 @@ msgstr "تُنشأ محفظتك"
 #: packages/ui/src/wallet/pay/amount.tsx
 msgid "Max"
 msgstr "الأقصى"
-
-#: packages/ui/src/wallet/protection/keys.tsx
-msgid "Maybe a device you lost"
-msgstr "ربما جهاز فقدته"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/pay/check.tsx
@@ -2800,10 +2785,6 @@ msgstr "محمي. انظر في النشاط"
 msgid "Protecting your address"
 msgstr "نحمي عنوانك الآن"
 
-#: packages/ui/src/wallet/settings.tsx
-msgid "Protection"
-msgstr "الحماية"
-
 #: packages/core/src/words/index.ts
 msgid "Protection needs renewing"
 msgstr "الحماية بحاجة إلى تجديد"
@@ -2816,10 +2797,6 @@ msgstr "علني، على GitHub"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Put your address in order"
 msgstr "ترتيب عنوانك"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "QR code"
-msgstr "رمز QR"
 
 #: packages/ui/src/wallet/balance.tsx
 #: packages/ui/src/wallet/scene.tsx
@@ -2843,10 +2820,6 @@ msgstr "المستلم"
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Received {amount}"
 msgstr "استلمت {amount}"
-
-#: packages/ui/src/wallet/wallets.tsx
-msgid "Record"
-msgstr "السجل"
 
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Refund address"
@@ -2915,6 +2888,7 @@ msgid "Replaced {0}"
 msgstr "استُبدل {0}"
 
 #: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/settings.tsx
 msgid "Safety"
 msgstr "الأمان"
 
@@ -3239,6 +3213,10 @@ msgstr "مشاركة"
 msgid "Show"
 msgstr "إظهار"
 
+#: packages/ui/src/wallet/settings.tsx
+msgid "Show {name}"
+msgstr "إظهار {name}"
+
 #: packages/ui/src/wallet/items.tsx
 msgid "Show it again"
 msgstr "إظهاره مجددًا"
@@ -3516,9 +3494,7 @@ msgstr "تجريبي"
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
-#: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/scene.tsx
-#: packages/ui/src/wallet/wallets.tsx
 msgid "Test money"
 msgstr "مال تجريبي"
 
@@ -4061,7 +4037,6 @@ msgid "Trading pool"
 msgstr "مجمّع تداول"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/app.tsx
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/items.tsx
@@ -4290,6 +4265,10 @@ msgstr "المحفظة"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Wallet opened"
 msgstr "فُتحت المحفظة"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Wallets"
+msgstr "المحافظ"
 
 #: packages/core/src/words/index.ts
 msgid "We can only make so many a day. Nothing is lost."
@@ -4632,6 +4611,10 @@ msgstr "غادر عنوانك"
 msgid "Your address was used somewhere else meanwhile."
 msgstr "استُخدم عنوانك في مكان آخر أثناء ذلك."
 
+#: packages/ui/src/wallet/settings.tsx
+msgid "Your address, for everyone to see"
+msgstr "عنوانك كما يراه الجميع"
+
 #: packages/ui/src/wallet/tips.tsx
 msgid "Your backup words do too."
 msgstr "وكلماتك الاحتياطية أيضًا."
@@ -4765,6 +4748,10 @@ msgstr "كلماتك القديمة ما زالت تعمل"
 #: packages/core/src/words/index.ts
 msgid "Your old words still work. Type them again to see it."
 msgstr "كلماتك القديمة ما زالت تعمل. اكتبها مجددًا لتراه."
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "Your own server"
+msgstr "خادمك الخاص"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Your passkey opens this wallet"

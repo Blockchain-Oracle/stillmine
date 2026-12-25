@@ -10,7 +10,7 @@ import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { offline, SeeRest, Slow, TextButton, Wrong } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
-import { type Listed, Staying, useKeys } from './keys.tsx'
+import { type Listed, namesOf, Staying, useKeys } from './keys.tsx'
 import { Own } from './own.tsx'
 import { on } from './says.ts'
 import { Checked, useNewWords, Written } from './written.tsx'
@@ -20,8 +20,8 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const { wallet, site } = useAroundWallet()
   const saved = useSaved()
   const { online } = useAround()
-  const { busy, problem, ask } = usePasskey()
-  const { all: keys, order, sure, isError, again } = useKeys()
+  const { busy, problem, ask, say } = usePasskey()
+  const { all: keys, order, sure, isError, again, changed } = useKeys()
   const [, go] = useLocation()
   const here = useWhileHere()
   const back = useBack('/protection')
@@ -29,7 +29,8 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked' | 'saved'>('asks')
   // The ones from before this visit. New ones are added first, so there's never a moment without any.
   const [before] = useState(() => Object.entries(saved.keys ?? {}).filter(([, k]) => k.is === 'words'))
-  const old = before.filter(([k]) => !keys || order.includes(k))
+  // Written down before the passkey is asked for, so until the list is read it only says that they were made.
+  const old = before.filter(([k]) => (keys ? order.includes(k) : saved.words === 'saved'))
   // New words count as read only once they're in the list too.
   const fresh = Object.entries(saved.keys ?? {}).filter(
     ([k, x]) => x.is === 'words' && !before.some(([b]) => b === k),
@@ -39,12 +40,14 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const leave = () => (asked ? go('/') : back())
   const staying = (off: string[]) => keys?.filter((k) => !off.includes(k.key)) ?? []
   const switchOff = (off: string[]) =>
-    ask('change', () =>
-      wallet.change(
+    ask('change', async () => {
+      const no = await changed()
+      if (no) return say(no)
+      await wallet.change(
         { kind: 'remove', keys: off, keep: staying(off).map((k) => k.key), was: 'words' },
         here(),
-      ),
-    )
+      )
+    })
   const about = { read, isError, again, busy: !!busy, problem }
 
   if (now === 'written' && all)
@@ -188,7 +191,7 @@ function OldOnes({
   children: ReactNode
 }) {
   const { online } = useAround()
-  const { end, seen, down } = useWhole(list.length)
+  const { end, seen, down } = useWhole(read ? namesOf(list) : '')
   return (
     <>
       <p className="sc-say">{say}</p>

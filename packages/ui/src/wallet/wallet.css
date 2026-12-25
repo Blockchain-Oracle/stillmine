@@ -142,10 +142,6 @@ ul.wl-whole-lines .wl-row.wl-row {
   line-height: 20px;
   color: var(--color-soft);
 }
-.wl-sum {
-  font-variant-numeric: lining-nums;
-  white-space: nowrap;
-}
 .wl-fresh {
   overflow: hidden;
   animation: wl-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -269,8 +265,7 @@ ul.wl-whole-lines .wl-row.wl-row {
   margin-top: auto;
   padding-top: 20px;
 }
-.wl-foot,
-.wl-dock {
+.wl-foot {
   position: sticky;
   bottom: calc(-1 * var(--end));
   margin-bottom: calc(-1 * var(--end));
@@ -278,8 +273,7 @@ ul.wl-whole-lines .wl-row.wl-row {
   background: var(--color-page);
 }
 /* A long page fades out behind the buttons. A line cut through its letters looks broken; a faded one says there's more. */
-.wl-foot,
-.wl-dock {
+.wl-foot {
   background: linear-gradient(transparent, var(--color-page) var(--fade, 12px));
 }
 .wl-text {
@@ -468,65 +462,6 @@ button.wl-text {
   border-radius: 28px;
   background: #fbfbfa;
 }
-
-/* ---- The drawer ---- */
-.wl-dim {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  background: #14141366;
-  opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity 260ms ease-out;
-}
-[data-theme="dark"] .wl-dim {
-  background: #000000a6;
-}
-.wl-dim[data-starting-style],
-.wl-dim[data-ending-style] {
-  opacity: 0;
-}
-.wl-rail {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-.wl-sheet {
-  width: 100%;
-  max-height: calc(100% - 24px);
-  overflow-y: auto;
-  padding: 28px 24px var(--end);
-  border-radius: 28px 28px 0 0;
-  outline: none;
-  background: var(--color-page);
-  transform: translateY(var(--drawer-swipe-movement-y, 0));
-  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.wl-sheet[data-swiping] {
-  transition: none;
-  user-select: none;
-}
-.wl-sheet[data-starting-style],
-.wl-sheet[data-ending-style] {
-  transform: translateY(100%);
-}
-.wl-sheet .wl-title {
-  margin-top: 16px;
-  overflow-wrap: anywhere;
-}
-/* More below fades out, so a neat last line isn't taken for the end. At the end there's nothing left to fade. */
-.wl-sheet:not(:has(.wl-dock))::after {
-  content: "";
-  position: sticky;
-  bottom: calc(-1 * var(--end));
-  display: block;
-  height: 40px;
-  margin: 0 -24px calc(-1 * var(--end));
-  pointer-events: none;
-  background: linear-gradient(transparent, var(--color-page));
-}
 .wl-copy {
   display: inline-grid;
   place-items: center;
@@ -537,22 +472,6 @@ button.wl-text {
   color: var(--color-soft);
 }
 .wl-copy:hover {
-  color: var(--color-ink);
-}
-/* The way out, in the same corner of every drawer. */
-.wl-shut {
-  position: absolute;
-  top: 16px;
-  inset-inline-end: 14px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--color-soft);
-}
-.wl-shut:hover {
-  background: var(--color-fill);
   color: var(--color-ink);
 }
 /* Stellar's own words, for whoever wants them. */
@@ -587,29 +506,8 @@ button.wl-text {
   overflow-wrap: anywhere;
   user-select: text;
 }
-.wl-sheet .wl-logo.wl-big {
-  width: 56px;
-  height: 56px;
-}
 .wl-big.wl-xlm img {
   width: 33px;
-}
-.wl-both {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 12px;
-}
-.wl-both > button {
-  padding-inline: 12px;
-}
-.wl-foot.wl-both {
-  margin-top: auto;
-}
-/* What just went wrong sits with the buttons, so it's seen on the smallest screen too. */
-.wl-both > .wl-wrong {
-  grid-column: 1 / -1;
 }
 .wl-note {
   margin-top: 16px;
@@ -698,17 +596,17 @@ button.wl-text {
   opacity: 0.75;
 }
 /* What it would cover can be scrolled out from under it. */
-.wl:has(> .wl-toast) > :is(.wl-page:not(:has(.wl-foot, .wl-dock)), .sc:not(:has(.sc-foot))) {
+.wl:has(> .wl-toast) > :is(.wl-page:not(:has(.wl-foot)), .sc:not(:has(.sc-foot))) {
   --end: 96px;
 }
 /* On a page with buttons at the thumb it goes under the page's top line instead, where nothing is pressed,
    and nothing moves: a thumb already on its way to the button must land on the button. */
-.wl:has(> .wl-page :is(.wl-foot, .wl-dock), > .sc .sc-foot) > .wl-toast {
+.wl:has(> .wl-page .wl-foot, > .sc .sc-foot) > .wl-toast {
   top: 60px;
   bottom: auto;
 }
 @container (max-height: 480px) {
-  .wl:has(> .wl-page :is(.wl-foot, .wl-dock), > .sc .sc-foot) > .wl-toast {
+  .wl:has(> .wl-page .wl-foot, > .sc .sc-foot) > .wl-toast {
     top: 4px;
   }
 }
@@ -760,19 +658,6 @@ button.wl-text {
   width: var(--thing);
   height: var(--thing);
   border-radius: calc(var(--thing) * 0.2);
-}
-/* In a drawer it's the size of any other mark there. */
-.wl-sheet .wl-rest {
-  --thing: 56px;
-  margin: 0;
-  padding: 0;
-}
-.wl-sheet .wl-rest[data-ring] .wl-logo {
-  --in: 40px;
-  margin: 8px;
-}
-.wl-sheet .wl-ring {
-  top: 0;
 }
 .wl-rest[data-ring] .wl-logo {
   --in: calc(var(--thing) - 32px);
@@ -1126,36 +1011,6 @@ button:not(:disabled) > .wl-end {
   .wl-lead .wl-xlm img {
     width: 24px;
   }
-  /* Drawers: a small mark with the title beside it, so who, how much and when are all in sight. */
-  .wl-sheet {
-    padding-top: 16px;
-  }
-  .wl-sheet .wl-logo.wl-big {
-    width: 32px;
-    height: 32px;
-  }
-  .wl-sheet .wl-big.wl-xlm img {
-    width: 19px;
-  }
-  .wl-sheet .wl-rest {
-    --thing: 32px;
-  }
-  .wl-sheet .wl-rest[data-ring] .wl-logo {
-    --in: 22px;
-    margin: 5px;
-  }
-  .wl-sheet .wl-rest + :is(.wl-title, div > .wl-title),
-  .wl-sheet .wl-big + .wl-title,
-  .wl-sheet :has(> .wl-big) + div > .wl-title {
-    margin: -32px 44px 0;
-    font-size: 20px;
-    line-height: 32px;
-  }
-  /* An amount that can't stand beside the mark goes under it, whole. It's what they're about to approve. */
-  .wl-sheet .wl-title.wl-title[data-long] {
-    margin: 8px 0 0;
-    line-height: 26px;
-  }
 }
 
 /* A keyboard is up, or the phone is on its side: the space gives way, never the number, the coin or the button. */
@@ -1268,50 +1123,6 @@ button:not(:disabled) > .wl-end {
   flex: none;
   color: var(--color-soft);
 }
-.wl-sum {
-  max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Up to four quick things under a name or an amount. */
-.wl-rounds {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 8px clamp(10px, 6.4cqw, 28px);
-  justify-content: start;
-  margin-top: 20px;
-}
-/* Each starts where the words over it start. */
-.wl-rounds > * {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  text-align: start;
-}
-.wl-rounds > * > :first-child {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--color-fill);
-}
-.wl-rounds > :hover > :first-child {
-  background: var(--color-press);
-}
-@container (max-width: 349px) {
-  .wl-rounds {
-    column-gap: 10px;
-  }
-  .wl-rounds > * {
-    font-size: 13px;
-  }
-}
 
 /* Pictures of collectibles. */
 .wl-thumb {
@@ -1382,51 +1193,6 @@ button:not(:disabled) > .wl-end {
 }
 .wl-compared [data-other] {
   font-weight: 600;
-  color: var(--color-ink);
-}
-
-/* The camera, and the way out of it. */
-/* Settings: short groups, what's chosen on the right. */
-.wl-group {
-  margin-top: 24px;
-}
-.wl-group h2 {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-  color: var(--color-soft);
-}
-.wl-group .wl-row,
-.wl-set {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  height: 52px;
-}
-.wl-set .wl-name {
-  flex: none;
-}
-.wl-set > :is(input, select) {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  text-align: end;
-  text-overflow: ellipsis;
-  color: var(--color-soft);
-  background: none;
-  appearance: none;
-}
-.wl-set select {
-  text-align-last: end;
-  cursor: pointer;
-}
-.wl-set option {
-  color: var(--color-ink);
-  background: var(--color-page);
-}
-.wl-set > :is(input, select):hover,
-.wl-set > :is(input, select):focus {
   color: var(--color-ink);
 }
 
@@ -1537,39 +1303,7 @@ button:not(:disabled) > .wl-end {
     margin-top: 40px;
   }
 }
-/* The wallet's first line, over a tab that isn't Home. */
-.wl-bar {
-  flex: none;
-  align-items: center;
-  width: 100%;
-  height: 84px;
-  padding-inline: max(40px, calc((100cqw - 1240px) / 2));
-}
-.wl-bar .sc-face {
-  color: var(--color-page);
-  background: var(--color-ink);
-}
-.wl-bar + .wl-page .wl-net {
-  display: none;
-}
 @media (min-width: 820px) and (min-height: 481px) {
-  .wl-rail {
-    align-items: center;
-    justify-content: center;
-  }
-  .wl-sheet {
-    width: 440px;
-    max-height: min(720px, 100% - 48px);
-    border-radius: 28px;
-    transition:
-      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 200ms ease-out;
-  }
-  .wl-sheet[data-starting-style],
-  .wl-sheet[data-ending-style] {
-    transform: translateY(12px);
-    opacity: 0;
-  }
   .wl-toast {
     inset-inline-end: auto;
     bottom: 24px;

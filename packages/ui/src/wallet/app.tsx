@@ -4,7 +4,7 @@ import { Trans } from '@lingui/react/macro'
 import { type Action, isRunning, needsLastLook } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
 import { walletId } from '@stillmine/core/wallet'
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
@@ -23,7 +23,7 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { CoinPage } from './coin.tsx'
-import { First, Frame, Opening, Tabs, Toast, useFollow, useWide } from './frame.tsx'
+import { First, Frame, Opening, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
@@ -33,30 +33,28 @@ import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { ReceivePage } from './receive.tsx'
-import type { Showing, Shown } from './sheets.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
 export { browserOutside } from './theirs.ts'
 
-// Asked for as soon as Home is drawn, so it's there before anyone presses.
-const Sheets = lazy(() => import('./sheets.tsx'))
 const Bring = lazy(() => import('./bring.tsx'))
-// The same, because paying starts with a press on Home.
+// These two start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = lazy(paying)
+const picking = () => import('./wallets.tsx')
+const Wallets = lazy(picking)
 const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
 
-/** `sheet`: open with this already showing. Only the page of states uses it. */
-export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) => (
+export const WalletApp = ({ value }: { value: Around }) => (
   <InLanguage>
     <WalletProvider value={value}>
       <Frame>
         <Safe>
-          <Now sheet={sheet} />
+          <Now />
         </Safe>
       </Frame>
     </WalletProvider>
@@ -73,7 +71,7 @@ function Safe({ children }: { children: ReactNode }) {
   )
 }
 
-function Now({ sheet }: { sheet?: Showing }) {
+function Now() {
   const { wallet } = useAroundWallet()
   const { phase, wallet: saved, made: how, looking } = useWallet()
   const [last, setLast] = useState(phase)
@@ -119,35 +117,32 @@ function Now({ sheet }: { sheet?: Showing }) {
     )
   return (
     <WithPictures key={walletId(saved)}>
-      <Open isNew={!!made && !how?.brought} first={sheet} />
+      <Open isNew={!!made && !how?.brought} />
     </WithPictures>
   )
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
+/** A page that comes with its own code. The money is there already, and stays where it is. */
+const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
 
 /** `isNew`: made a moment ago, so its first money still has to land. */
-function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
+function Open({ isNew }: { isNew: boolean }) {
   useKeepFresh()
   const { actions } = useWallet()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
-  const [sheet, setSheet] = useState<Shown | undefined>(first && { showing: first, open: true })
   const [ended, setEnded] = useState<Action>()
   const asked = useAsked()
   const seen = useRef<Home>(undefined)
   if (isNew && data?.history && !seen.current?.history) seen.current = beforeFirst(data)
 
-  const show = useCallback((showing: Showing) => {
-    setEnded(undefined)
-    setSheet({ showing, open: true })
-  }, [])
-  const close = useCallback(() => setSheet((s) => s && { ...s, open: false }), [])
   const follow = useFollow()
-  useEffect(() => void paying(), [])
+  const open = useOpen()
+  useEffect(() => void [paying(), picking()], [])
 
   /** As it stands now: a refusal becomes final two minutes later. */
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
@@ -167,30 +162,23 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   }, [ended])
 
   const wide = useWide()
-  const tab = TABS.includes(at)
   const busy = actions.some(isRunning)
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
   // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
   // A receipt can bring money back, with the passkey.
-  const approves = !!sheet || !!watching || at === '/send/check' || at.startsWith('/activity/')
+  const approves = !!watching || at === '/send/check' || at.startsWith('/activity/')
   const arrived = asked && !asked.later && !approves && !wiped
   const top = (
-    <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => show('wallets')} />
+    <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => open('/wallets')} />
   )
   if (arrived) return <Arrived link={asked.link} />
-  const pay = (
-    <Suspense fallback={<Own step="opening">{null}</Own>}>
-      <Pay />
-    </Suspense>
-  )
+  const pay = soon(<Pay />)
   return (
     <>
-      {/* On Home and Activity it's the first line of the field. */}
-      {wide && tab && at !== '/' && at !== '/activity' && <header className="wl-bar">{top}</header>}
       <Switch>
         <Route path="/">
-          <HomePage seen={seen} free={!asked && !sheet && !busy} {...{ top, isNew }} />
+          <HomePage seen={seen} free={!asked && !busy} {...{ top, isNew }} />
         </Route>
         <Route path="/activity">
           <ActivityPage top={top} />
@@ -198,11 +186,13 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/activity/:id">{pay}</Route>
         <Route path="/swap">
           <NotYet
+            top={top}
             title={t`Swap`}
           >{t`Not ready yet. This is where you’ll trade one coin for another.`}</NotYet>
         </Route>
         <Route path="/earn">
           <NotYet
+            top={top}
             title={t`Earn`}
           >{t`Not ready yet. This is where you’ll lend your coins and earn on them.`}</NotYet>
         </Route>
@@ -224,31 +214,16 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/people/:address/edit">
           {(p) => <PersonPage key={`edit ${p.address}`} address={p.address} edits />}
         </Route>
-        <Route path="/settings/:page?">
-          <Suspense fallback={<Opening back="/" />}>
-            <Settings />
-          </Suspense>
-        </Route>
-        <Route path="/bring">
-          <Suspense fallback={<Opening back="/" />}>
-            <Bring onBack={() => go('/')} />
-          </Suspense>
-        </Route>
-        <Route path="/backup">
-          <Suspense fallback={<Opening />}>
-            <Protection asked />
-          </Suspense>
-        </Route>
-        <Route path="/protection/:page?">
-          <Suspense fallback={<Opening back="/" />}>
-            <Protection />
-          </Suspense>
-        </Route>
+        <Route path="/wallets">{soon(<Wallets />)}</Route>
+        <Route path="/settings/:page?">{soon(<Settings />)}</Route>
+        <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
+        <Route path="/backup">{soon(<Protection asked />)}</Route>
+        <Route path="/protection/:page?">{soon(<Protection />)}</Route>
         <Route>
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {tab && !wide && <Tabs busy={busy} />}
+      {TABS.includes(at) && !wide && <Tabs busy={busy} />}
       {over && (
         <Toast onOpen={() => [setEnded(undefined), follow(over.id)]} onClose={() => setEnded(undefined)}>
           {over.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
@@ -268,25 +243,6 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
           </span>
         </Toast>
       )}
-      <Unbroken
-        instead={
-          sheet?.open && (
-            <Toast onOpen={() => location.reload()} onClose={close}>
-              <AlertCircle size={20} />
-              <span>
-                {t`Couldn’t load this.`}
-                <small>
-                  <Trans>Try again</Trans>
-                </small>
-              </span>
-            </Toast>
-          )
-        }
-      >
-        <Suspense>
-          <Sheets {...{ sheet, close }} onClosed={() => setSheet(undefined)} />
-        </Suspense>
-      </Unbroken>
     </>
   )
 }

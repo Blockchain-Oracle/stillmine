@@ -8,10 +8,11 @@ import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
 import { State, useBalance } from './balance.tsx'
 import { useHome, useKnown, useNews, useSaid, useSaved, useWallet } from './bindings.tsx'
-import { Page, Title, useKept } from './frame.tsx'
+import { Title, useKept } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
 import { Again, Unread, Waiting, Words } from './pieces.tsx'
+import { Own } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
 import { Scene } from './scene.tsx'
 
@@ -246,8 +247,9 @@ const Group = memo(({ name, items, fresh }: { name: string; items: Item[]; fresh
 ))
 
 /** A tab whose screens aren't built yet says so, and nothing more. */
-export const NotYet = ({ title, back, children }: { title: string; back?: string; children: string }) => (
-  <Page title={title} back={back}>
-    <p className="wl-say">{children}</p>
-  </Page>
+export const NotYet = ({ top, title, children }: { top: ReactNode; title: string; children: string }) => (
+  <Own step={title} top={top}>
+    <Title className="sc-title">{title}</Title>
+    <p className="sc-say">{children}</p>
+  </Own>
 )

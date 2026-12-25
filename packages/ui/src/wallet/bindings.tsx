@@ -212,10 +212,11 @@ export function useHome() {
 /** How it stands with this wallet's keys and permissions. Anyone could look this up, so it needs no passkey. */
 export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
-  const { network, owner } = useSaved()
+  const { network, owner, key } = useSaved()
   const { change } = useWallet()
   return useQuery({
-    queryKey: [network, owner, 'health'],
+    // An answer about the passkey this device had before would say that this device was removed.
+    queryKey: [network, owner, 'health', key],
     queryFn: () => wallet.health(),
     // In the middle of a change it's open on purpose. Read then, that would still be said once the change is over.
     enabled: !!when && (!change || change.step === 'done'),

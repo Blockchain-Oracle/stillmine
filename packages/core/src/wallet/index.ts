@@ -673,9 +673,10 @@ export function createWallet(p: {
     if (state.phase !== 'open') return
     const { wallets, used } = await stored.read()
     const w = state.wallet
-    if (used === 0 || !w || !wallets.some((x) => walletId(x) === walletId(w))) await load()
+    const now = w && wallets.find((x) => walletId(x) === walletId(w))
+    if (used === 0 || !now) await load()
     else {
-      set({})
+      set({ wallet: now })
       // A change that another window began is followed here too.
       more.load()
       await actions.resume()

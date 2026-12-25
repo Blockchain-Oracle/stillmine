@@ -1,111 +1,97 @@
-/** The drawer behind the wallet's name: this one's quick things, every other one, and one more. */
+/** Behind the wallet's name: every wallet on this device, one more, and what they chose. */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { holdings, worth } from '@stillmine/core/read/holdings'
-import { homeQuery } from '@stillmine/core/read/query'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
-import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { CheckCircle, Copy, LinkExternal, Plus, QrCode, Settings } from '../icons.tsx'
+import { Check, Plus, Settings } from '../icons.tsx'
 import { useAroundWallet, useMoney, useSaved, useWallet } from './bindings.tsx'
-import { SheetTitle } from './drawer.tsx'
-import { Letter, Round, Rounds, TextButton, useCopy } from './pieces.tsx'
-import type { In } from './sheets.tsx'
+import { Title, useBack, useOpen } from './frame.tsx'
+import { Letter, TextButton } from './pieces.tsx'
+import { Own } from './protection/own.tsx'
+import { useTheirs } from './theirs-money.tsx'
 
-export function Wallets({ close }: In) {
+export default function WalletsPage() {
   const { wallet } = useAroundWallet()
   const { wallets, looking } = useWallet()
-  const { id, name, owner, place } = useSaved()
-  const { copy, is } = useCopy()
+  const { id } = useSaved()
   const [, go] = useLocation()
-  const to = (page: string) => {
-    close()
-    go(page)
-  }
+  const open = useOpen()
+  const back = useBack()
+  const home = () => go('/', { replace: true })
   return (
-    <>
-      <Letter of={name} big />
-      <SheetTitle>{name}</SheetTitle>
-      <p className="wl-say">{[place.friendbot && t`Test money`, short(owner)].filter(Boolean).join(' · ')}</p>
-      <Rounds>
-        <Round mark={<QrCode size={20} />} onPress={() => to('/receive')}>
-          {t`QR code`}
-        </Round>
-        <Round mark={<Copy size={20} />} onPress={() => void copy(owner)}>
-          {is === 'copied' ? t`Copied` : is === 'refused' ? t`Couldn’t` : t`Copy`}
-        </Round>
-        <Round mark={<LinkExternal size={20} />} href={`${place.explorer}/account/${owner}`}>
-          {t`Record`}
-        </Round>
-        <Round mark={<Settings size={20} />} onPress={() => to('/settings')}>
-          {t`Settings`}
-        </Round>
-      </Rounds>
-      <ul className="mt-3">
-        {(wallets.length > 1 ? wallets : []).map((w) => (
+    <Own step="wallets" onBack={back}>
+      <Title className="sc-title">{t`Wallets`}</Title>
+      <ul className="sc-list">
+        {wallets.map((w) => (
           <li key={walletId(w)}>
             <One
               of={w}
               here={walletId(w) === id}
               mixed={wallets.some((x) => x.network !== w.network)}
-              onPress={() => {
-                close()
-                if (walletId(w) !== id) void wallet.pick(w).then(() => go('/', { replace: true }))
-              }}
+              onPress={() => (walletId(w) === id ? back() : void wallet.pick(w).then(home))}
             />
           </li>
         ))}
         {looking && (
-          <li>
-            <button
-              type="button"
-              className="wl-row"
-              onClick={() => {
-                close()
-                void wallet.lookAgain().then(() => go('/', { replace: true }))
-              }}
-            >
-              <Letter of={looking.by.name} />
-              <span className="wl-name">
-                {short(looking.owner)}
-                <small>{t`Not quantum-safe yet`}</small>
-              </span>
-            </button>
-          </li>
+          <Do
+            mark={<Letter of={looking.by.name} />}
+            name={short(looking.owner)}
+            note={t`Not quantum-safe yet`}
+            onPress={() => void wallet.lookAgain().then(home)}
+          />
         )}
-        <li>
-          <button
-            type="button"
-            className="wl-row"
-            onClick={() => {
-              go('/', { replace: true })
-              wallet.add()
-            }}
-          >
-            <span className="wl-mark">
-              <Plus size={22} />
+        <Do
+          mark={
+            <span className="sc-mark">
+              <Plus size={20} />
             </span>
-            <span className="wl-name">
-              <Trans>Add a wallet</Trans>
-            </span>
-          </button>
-        </li>
+          }
+          name={t`Add a wallet`}
+          onPress={() => [home(), wallet.add()]}
+        />
       </ul>
-      <div className="wl-dock grid">
-        <TextButton
-          onClick={() => {
-            close()
-            void wallet.lock()
-          }}
-        >
-          {t`Lock now`}
-        </TextButton>
+      <ul className="sc-list sc-apart">
+        <Do
+          mark={
+            <span className="sc-mark">
+              <Settings size={20} />
+            </span>
+          }
+          name={t`Settings`}
+          onPress={() => open('/settings')}
+        />
+      </ul>
+      <div className="sc-foot">
+        <TextButton onClick={() => void wallet.lock()}>{t`Lock now`}</TextButton>
       </div>
-    </>
+    </Own>
   )
 }
+
+const Do = ({
+  mark,
+  name,
+  note,
+  onPress,
+}: {
+  mark: ReactNode
+  name: string
+  note?: string
+  onPress: () => void
+}) => (
+  <li>
+    <button type="button" className="sc-row" onClick={onPress}>
+      {mark}
+      <span className="sc-what">
+        <b>{name}</b>
+        {note && <small>{note}</small>}
+      </span>
+    </button>
+  </li>
+)
 
 function One({
   of: w,
@@ -119,24 +105,22 @@ function One({
   mixed: boolean
   onPress: () => void
 }) {
-  const { server } = useAroundWallet()
   const { money } = useMoney()
-  const { data } = useQuery(homeQuery(server, w.network, w.owner))
+  const { data } = useTheirs(w)
   const total = data && worth(holdings(data, []))
   const test = NETWORKS[w.network].friendbot
   return (
-    <button type="button" className="wl-row" aria-current={here || undefined} onClick={onPress}>
+    <button type="button" className="sc-row" aria-current={here || undefined} onClick={onPress}>
       <Letter of={w.name} />
-      <span className="wl-name">
-        {w.name}
+      <span className="sc-what">
+        <b>{w.name}</b>
         <small>
-          {/* Which money it is always shows. On a narrow screen the address gives way. */}
-          {mixed ? (test ? t`Test` : t`Real money`) : short(w.owner)}
-          {mixed && <span className="wl-same"> · {short(w.owner)}</span>}
+          {mixed && `${test ? t`Test` : t`Real money`} · `}
+          <span className="whitespace-nowrap">{short(w.owner)}</span>
         </small>
       </span>
-      <span className="wl-sum">{total === undefined ? (data ? '—' : ' ') : money(total)}</span>
-      {here && <CheckCircle size={20} />}
+      {here && <Check size={20} className="flex-none" />}
+      <b>{total === undefined ? (data ? '—' : ' ') : money(total)}</b>
     </button>
   )
 }

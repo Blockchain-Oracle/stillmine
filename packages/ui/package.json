@@ -18,7 +18,6 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
     "@creit.tech/stellar-wallets-kit": "2.8.0",
     "@fontsource-variable/mona-sans": "5.3.1",
     "@lingui/core": "6.12.0",

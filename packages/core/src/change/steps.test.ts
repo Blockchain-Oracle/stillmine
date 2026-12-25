@@ -15,7 +15,7 @@ import { hex } from '../chain/value.ts'
 import { NETWORKS, USDC } from '../config/index.ts'
 import { sealingKey, signingKey } from '../keys/derive.ts'
 import type { OurServer } from '../server/index.ts'
-import { addKey, deviceCode, letters } from './index.ts'
+import { addKey, decided, deviceCode, letters } from './index.ts'
 import { lacks, next, type Parts } from './steps.ts'
 
 type Signer = AccountState['signers'][number]
@@ -162,3 +162,38 @@ test('a code whose way of reading secrets was swapped is refused, and its letter
   )
   assert.ok(factory)
 })
+
+/** Plays one approval: what our server says each time, and what Stellar's list says after it. */
+async function plays(server: ('lost' | 'taken' | 'refused' | 'unknown')[], list: (boolean | undefined)[]) {
+  const asked: string[] = []
+  const say = (what: string) => async () => {
+    asked.push(what)
+    const now = server[Math.min(asked.length, server.length) - 1]
+    if (now === 'lost') throw new Error('No answer')
+    if (now === 'unknown') return undefined as never
+    return now === 'refused'
+      ? { type: 'refused' as const, public: false, reason: { code: 'limit' as const } }
+      : { type: 'taken' as const }
+  }
+  let looks = 0
+  const isIn = async () => list[Math.min(looks++, list.length - 1)]
+  const end = await decided({ hand: say('hand'), ask: say('ask'), isIn, pace: 0 })
+  return [typeof end === 'string' ? end : end.type, asked.join(' ')]
+}
+const ends: [string, Parameters<typeof plays>, string, string][] = [
+  ['a lost answer isn’t a no', [['lost'], [undefined, true]], 'in', 'hand hand'],
+  ['once it has it, it’s only asked', [['taken'], [undefined, undefined, true]], 'in', 'hand ask ask'],
+  [
+    'silence after that changes nothing',
+    [
+      ['taken', 'lost', 'unknown'],
+      [undefined, undefined, true],
+    ],
+    'in',
+    'hand ask ask',
+  ],
+  ['it’s over when its last block is', [['lost'], [undefined, undefined, false]], 'over', 'hand hand hand'],
+  ['a no is a no', [['lost', 'refused'], [undefined]], 'refused', 'hand hand'],
+]
+for (const [what, args, end, asked] of ends)
+  test(`a new key: ${what}`, async () => assert.deepEqual(await plays(...args), [end, asked]))

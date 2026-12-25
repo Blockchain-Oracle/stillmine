@@ -2,19 +2,19 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 /**
  * Nobody says yes to something they weren't shown: whether the end of the page has been in sight.
- * `parts`: what the page waits for, so its end is looked for again once that's there.
+ * `parts`: what's on it, in one word. When that changes, it's another page, and its end has to be in sight again.
  */
-export function useWhole(parts?: unknown) {
+export function useWhole(parts = '') {
   const end = useRef<HTMLSpanElement>(null)
-  const [seen, setSeen] = useState(false)
+  const [saw, setSaw] = useState<string>()
+  const seen = saw === parts
   // Before it's painted, or the button would change its words in front of them.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a longer list has to be looked at again
   useLayoutEffect(() => {
     const at = end.current
     const page = at?.closest('.wl-page, .sc')
     const foot = at?.nextElementSibling
     if (!at || !page || !foot || seen) return
-    const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSeen(true)
+    const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSaw(parts)
     look()
     page.addEventListener('scroll', look, { passive: true })
     const sizes = new ResizeObserver(look)

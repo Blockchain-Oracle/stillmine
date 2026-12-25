@@ -21,7 +21,6 @@ export interface Listed {
 /** This device first, then whatever nobody can name: that's the one to look at. */
 export function listed(h: Health, saved: Saved): Listed[] {
   const rank = { here: 0, other: 1, old: 2, words: 3, device: 4 }
-  const words = h.keys.some((k) => saved.keys?.[k]?.is === 'words')
   const all = h.keys
     .map((key): Listed => {
       const known = saved.keys?.[key]
@@ -33,7 +32,8 @@ export function listed(h: Health, saved: Saved): Listed[] {
       if (!known)
         return {
           ...{ key, is: 'other', name: t`Another key` },
-          note: words ? t`Maybe a device you lost` : t`A device, or your backup words`,
+          // Also when this device knows some words: another one can have saved newer ones.
+          note: t`A device, or your backup words`,
         }
       if (known.is === 'words')
         return {
@@ -63,6 +63,7 @@ export function listed(h: Health, saved: Saved): Listed[] {
     return twin ? { ...k, note: `${k.note} · ${start(k)}` } : k
   })
 }
+export const namesOf = (list: Listed[] = []) => list.map((k) => k.key).join()
 export const others = (all: Listed[]) => all.filter((k) => k.is !== 'here' && k.is !== 'words')
 
 /**
@@ -79,7 +80,19 @@ export function useKeys() {
     sure: !!data && isFetchedAfterMount && !isError,
     isError,
     again: () => void refetch(),
+    changed: () => changed(refetch, data),
   }
+}
+/**
+ * Reads the list once more, right before something is cut off: another device can have let one in since. Says why it
+ * can't go on, if it can't. By then the new one's row is on the page.
+ */
+export async function changed(read: () => Promise<{ data?: Health; isError: boolean }>, seen?: Health) {
+  const now = await read()
+  if (now.isError || !now.data) return t`Couldn’t reach Stellar.`
+  return now.data.keys.every((k) => seen?.keys.includes(k))
+    ? undefined
+    : t`A key was added just now. Look at the list again.`
 }
 
 /** What it looks like, when it's known. A padlock is a key nobody can name. */

@@ -8,7 +8,7 @@ import type { Collectible } from '@stillmine/core/read/collectibles'
 import { short } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Link, Redirect, useLocation } from 'wouter'
+import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { ArrowUp, ChevronRight, FaceId, Plus } from '../icons.tsx'
 import { Button } from '../parts.tsx'
@@ -149,11 +149,11 @@ export function ItemsGrid() {
         </>
       )}
       {hidden.length > 0 && (
-        <Link href="/settings/hidden" className="wl-extra">
+        <button type="button" className="wl-extra" onClick={() => open('/settings/hidden')}>
           <span>
             {plural(hidden.length, { one: '# hidden', other: '# hidden' })} · <u>{t`Show`}</u>
           </span>
-        </Link>
+        </button>
       )}
       <button type="button" className="wl-extra" onClick={() => open('/items/find')}>
         <Plus size={16} /> {t`Add one that’s missing`}
@@ -166,7 +166,7 @@ export function ItemPage({ collection, number }: { collection: string; number: s
   const { wallet, server } = useAroundWallet()
   const { network, id, owner, guard } = useSaved()
   const { online } = useAround()
-  const { data, shown, hidden, stranger, isError, isFetching, refetch } = useSorted()
+  const { data, hidden, stranger, isError, isFetching, refetch } = useSorted()
   const { actions } = useWallet()
   const called = useCalled()
   const follow = useFollow()
@@ -215,7 +215,6 @@ export function ItemPage({ collection, number }: { collection: string; number: s
     )
   const mark = markOf(network, i)
   const away = hidden.includes(i)
-  const known = shown.includes(i)
   /** The picture is here because they opened it. */
   const strange = stranger(i)
   /** Back where it was. A stranger's is still a stranger's. */

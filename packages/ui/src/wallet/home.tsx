@@ -157,12 +157,12 @@ export function HomePage({
                   {away.length > 0 && (
                     <li>
                       {/* The total above still counts them. */}
-                      <Link href="/settings/hidden" className="wl-extra">
+                      <button type="button" className="wl-extra" onClick={() => open('/settings/hidden')}>
                         <Trans>{away.length} hidden</Trans>
                         <span>
                           {!!worth(away) && `· ${money(worth(away) ?? 0)} `}· <u>{t`Show`}</u>
                         </span>
-                      </Link>
+                      </button>
                     </li>
                   )}
                 </ul>

@@ -15,7 +15,7 @@ import { linkFor } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import { CopyButton, offline, SeeRest, Slow, TextButton, Wrong } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
-import { Keys, type Listed, listed, others, Staying, useKeys, Waits } from './keys.tsx'
+import { changed, Keys, type Listed, listed, namesOf, others, Staying, useKeys, Waits } from './keys.tsx'
 import { Own } from './own.tsx'
 
 export function DevicesPage() {
@@ -71,6 +71,7 @@ function Remove({
   sure,
   isError,
   again,
+  changed,
   back,
 }: {
   all: Listed[]
@@ -78,11 +79,11 @@ function Remove({
   sure: boolean
   isError: boolean
   again: () => void
+  changed: () => Promise<string | undefined>
   back: () => void
 }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
-  const { busy, problem, ask } = usePasskey()
+  const { busy, problem, ask, say: tell } = usePasskey()
   const here = useWhileHere()
   const [too, setToo] = useState<string[]>([])
   const gone = one ? all.filter((k) => k.key === one || too.includes(k.key)) : others(all)
@@ -90,8 +91,11 @@ function Remove({
   const [first, ...more] = gone
   const [title, say] = asking(all, gone, !one)
   const cut = () =>
-    ask('change', () =>
-      wallet.change(
+    ask('change', async () => {
+      // When everything goes, a new one goes too. Asking again each time would let a thief hold them up.
+      const no = one && (await changed())
+      if (no) return tell(no)
+      await wallet.change(
         {
           kind: 'remove',
           keys: gone.map((k) => k.key),
@@ -100,8 +104,8 @@ function Remove({
           ...(!more.length && first?.is === 'old' && { was: 'passkey' }),
         },
         here(),
-      ),
-    )
+      )
+    })
   return (
     <Own step="cut" onBack={busy ? undefined : back}>
       <Title className="sc-title">{title}</Title>
@@ -111,7 +115,7 @@ function Remove({
         {...{ isError, again, problem, cut }}
         ready={sure}
         busy={!!busy}
-        parts={stay.length}
+        parts={namesOf(stay)}
         does={more.length ? t`Cut them off` : t`Cut it off`}
       />
     </Own>
@@ -123,13 +127,14 @@ function asking(all: Listed[], gone: Listed[], rest: boolean): [string, string] 
   const [first, ...more] = gone
   const odd = gone.some((k) => k.is === 'other')
   const words = all.some((k) => k.is === 'words')
+  // One that nobody named can be newer words, also when this device knows some.
   if (rest)
     return [
       t`Keep only this passkey?`,
-      words
-        ? t`Your backup words stay too. If someone can unlock a device, send your money first.`
-        : odd
-          ? t`Everything else stops, maybe your backup words too. If someone can unlock a device, send your money first.`
+      odd
+        ? t`Everything else stops, maybe your backup words too. If someone can unlock a device, send your money first.`
+        : words
+          ? t`Your backup words stay too. If someone can unlock a device, send your money first.`
           : t`Everything else stops. If someone can unlock a device, send your money first.`,
     ]
   if (more.length)
@@ -140,9 +145,7 @@ function asking(all: Listed[], gone: Listed[], rest: boolean): [string, string] 
   if (odd)
     return [
       t`Cut off this key?`,
-      words
-        ? t`It could be a lost device. If someone else has it, send your money first.`
-        : t`It could be your backup words. If someone else has it, send your money first.`,
+      t`It could be your backup words. If someone else has it, send your money first.`,
     ]
   return [
     first?.is === 'old'
@@ -173,7 +176,8 @@ function Cut({
   isError: boolean
   again: () => void
   problem?: string | undefined
-  parts: number
+  /** What stays, so a new one has to be in sight too. */
+  parts: string
   does: string
   cut: () => void
 }) {
@@ -359,16 +363,19 @@ function Shared({ back }: { back: () => void }) {
   const { wallet } = useAroundWallet()
   const saved = useSaved()
   const { online } = useAround()
-  const { busy, problem, ask } = usePasskey()
-  const { data, isError, isFetching, refetch } = useHealth(false)
+  const { busy, problem, ask, say } = usePasskey()
   const here = useWhileHere()
   const home = useBack('/protection/devices')
   const [fresh, setFresh] = useState<Fresh>()
   const [moved, setMoved] = useState(false)
+  const { data, isError, isFetching, refetch } = useHealth(moved)
+  /** Keys nobody knows. Whoever has the lost device may have added one of their own. */
+  const [too, setToo] = useState<string[]>([])
   const before = useRef(saved.key)
   // Read after the move, so the new passkey is in it.
   const seen = moved && data?.keys.includes(saved.key) ? listed(data, saved) : undefined
-  const stay = seen?.filter((k) => k.key !== before.current)
+  const gone = [before.current, ...too]
+  const stay = seen?.filter((k) => !gone.includes(k.key))
   // Stellar's list can be a few blocks behind the passkey that was just added, so it's looked at until it shows.
   const behind = moved && !stay && !isFetching && !isError
   useEffect(() => {
@@ -389,27 +396,29 @@ function Shared({ back }: { back: () => void }) {
       <Own step="moved" onBack={busy ? undefined : home}>
         <Title className="sc-title">{t`Now cut off the old one`}</Title>
         <p className="sc-say">{t`If someone can unlock the lost device, send your money first.`}</p>
-        <Staying list={stay} />
+        <Staying list={stay} onCut={(k) => setToo((all) => [...all, k])} />
         <Cut
           isError={isError}
           again={() => void refetch()}
           ready={!!stay && !isError}
           busy={!!busy}
           problem={problem}
-          parts={stay?.length ?? 0}
-          does={t`Cut it off`}
+          parts={namesOf(stay)}
+          does={too.length ? t`Cut them off` : t`Cut it off`}
           cut={() =>
-            ask('change', () =>
-              wallet.change(
+            ask('change', async () => {
+              const no = await changed(refetch, data)
+              if (no) return say(no)
+              await wallet.change(
                 {
                   kind: 'remove',
-                  keys: [before.current],
+                  keys: gone,
                   keep: stay?.map((k) => k.key) ?? [],
-                  was: 'passkey',
+                  ...(!too.length && { was: 'passkey' }),
                 },
                 here(),
-              ),
-            )
+              )
+            })
           }
         />
       </Own>
@@ -427,7 +436,6 @@ function Shared({ back }: { back: () => void }) {
               ask('change', async () => {
                 await wallet.replace(fresh, here())
                 setMoved(true)
-                void refetch()
               })
             }
           >

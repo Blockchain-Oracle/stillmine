@@ -158,14 +158,14 @@
   background: currentColor;
   box-shadow: none;
 }
-:is(.sc-top, .wl-bar):has(> .sc-tabs) {
+.sc-top:has(> .sc-tabs) {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
 }
-:is(.sc-top, .wl-bar) > .sc-who {
+.sc-top > .sc-who {
   justify-self: start;
 }
-:is(.sc-top, .wl-bar) > .sc-tools {
+.sc-top > .sc-tools {
   justify-self: end;
 }
 
@@ -652,6 +652,69 @@ img.sc-logo {
   display: grid;
   place-items: center;
   background: var(--color-fill);
+}
+/* Settings: the name on one side, what's chosen on the other. */
+.sc-set > li > .sc-row {
+  min-height: 52px;
+}
+.sc-set .sc-what b {
+  font-weight: 500;
+}
+.sc-end {
+  flex: 0 1 auto;
+  max-width: 58%;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-soft);
+  background: none;
+}
+input.sc-end {
+  flex: 1;
+  max-width: none;
+  height: 44px;
+  outline: none;
+}
+.sc-row:has(> input.sc-end) > .sc-what {
+  flex: none;
+}
+.sc-row:has(> input.sc-end:focus) {
+  background: var(--color-fill);
+}
+input.sc-end:focus {
+  color: var(--color-ink);
+}
+/* The device's own list, from anywhere on the row. It's there for the finger and the keyboard, and the words are ours. */
+.sc-choice {
+  position: relative;
+}
+.sc-choice:hover {
+  background: var(--color-fill);
+}
+.sc-choice > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+.sc-choice:has(select:focus-visible) {
+  outline: 2px solid var(--color-ink);
+}
+.sc-choice option {
+  color: var(--color-ink);
+  background: var(--color-page);
+}
+/* A line that doesn't break may not make its list wider than the screen. */
+.sc-list > li {
+  min-width: 0;
+}
+/* Not one more of the same. */
+.sc-apart {
+  margin-top: 22px;
 }
 .sc-head {
   margin-top: 22px;

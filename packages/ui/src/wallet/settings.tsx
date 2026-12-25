@@ -1,8 +1,8 @@
-/** What they chose: money, colours, locking, the network, what's hidden. One page of short rows. */
+/** What they chose: money, colours, locking, the network, what's hidden. One page of short rows, and a few behind them. */
 
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { NETWORKS, type NetworkId } from '@stillmine/core/config'
+import type { NetworkId } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { CURRENCIES, type Currency, inNetwork, LOCKS, type Prefs } from '@stillmine/core/prefs'
 import { checkServers, type ServerProblem } from '@stillmine/core/reach'
@@ -12,16 +12,17 @@ import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
+import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
-import { Check, ChevronDown, LinkExternal } from '../icons.tsx'
+import { Check, LinkExternal } from '../icons.tsx'
 import { setLanguage } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } from './bindings.tsx'
-import { Page } from './frame.tsx'
+import { Title, useBack, useFollow, useOpen } from './frame.tsx'
 import { useSorted } from './items.tsx'
 import { site } from './link.ts'
-import { Go, itemName, Letter, Logo, Net, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
-import { Rest } from './rest.tsx'
+import { itemName, Logo, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
+import { Own } from './protection/own.tsx'
 
 export default function SettingsPages() {
   const { page } = useParams<{ page?: string }>()
@@ -40,12 +41,36 @@ export default function SettingsPages() {
 }
 
 const Group = ({ name, children }: { name: string; children: ReactNode }) => (
-  <section className="wl-group" aria-label={name}>
-    <h2>{name}</h2>
-    <ul>{children}</ul>
+  <section aria-label={name}>
+    <h2 className="sc-head">{name}</h2>
+    <ul className="sc-list sc-set">{children}</ul>
   </section>
 )
-/** The device's own list opens, so it works the same with a finger, a keyboard and a screen reader. */
+/** What it's called, and what's chosen there now. */
+const Said = ({ name, now, live }: { name: string; now?: string | undefined; live?: boolean }) => (
+  <>
+    <span className="sc-what">
+      <b>{name}</b>
+    </span>
+    {(now || live) && (
+      <span className="sc-end" role={live ? 'status' : undefined}>
+        {now}
+      </span>
+    )}
+  </>
+)
+/** A row with a page of its own. */
+function Go({ to, name, now }: { to: string; name: string; now?: string | undefined }) {
+  const open = useOpen()
+  return (
+    <li>
+      <button type="button" className="sc-row" onClick={() => open(to)}>
+        <Said {...{ name, now }} />
+      </button>
+    </li>
+  )
+}
+/** The device's own list opens from anywhere on the row, so it works the same with a finger, a keyboard and a screen reader. */
 const Choice = <T extends string>({
   name,
   now,
@@ -58,17 +83,18 @@ const Choice = <T extends string>({
   onPick: (t: T) => void
 }) => (
   <li>
-    <label className="wl-set">
-      <span className="wl-name">{name}</span>
-      <select value={now} onChange={(e) => onPick(e.target.value as T)}>
+    <div className="sc-row sc-choice">
+      <span className="contents" aria-hidden="true">
+        <Said {...{ name }} now={all.find(([id]) => id === now)?.[1]} />
+      </span>
+      <select aria-label={name} value={now} onChange={(e) => onPick(e.target.value as T)}>
         {all.map(([id, word]) => (
           <option key={id} value={id}>
             {word}
           </option>
         ))}
       </select>
-      <ChevronDown size={16} className="-ms-2 flex-none text-soft" />
-    </label>
+    </div>
   </li>
 )
 
@@ -97,7 +123,8 @@ function Settings() {
   const { place, name } = useSaved()
   const { currency, rates } = useMoney()
   const hidden = useHidden()
-  const [, go] = useLocation()
+  const open = useOpen()
+  const back = useBack()
   const [typed, setTyped] = useState(name)
   const [links, setLinks] = useState(false)
   const file = useFile()
@@ -113,41 +140,41 @@ function Settings() {
   }
   const missing = currency !== 'USD' && !rates?.of[currency]
   return (
-    <Page title={t`Settings`} back="/">
+    <Own step="settings" onBack={back}>
+      <Title className="sc-title">{t`Settings`}</Title>
       <Group name={t`This wallet`}>
         <li>
-          <label className="wl-set">
-            <span className="wl-name">
-              <Trans>Name</Trans>
-            </span>
+          <label className="sc-row">
+            <Said name={t`Name`} />
             <input
+              className="sc-end"
               value={typed}
               maxLength={40}
               autoComplete="off"
+              enterKeyHint="done"
               onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
               onBlur={() => (typed.trim() ? void wallet.rename(typed) : setTyped(name))}
             />
           </label>
         </li>
-        <Go to="/protection" end={saved?.words ? undefined : t`Save your words`}>
-          {t`Protection`}
-        </Go>
-        <Go to="/people">{t`People`}</Go>
+        <Go to="/protection" name={t`Safety`} now={saved?.words ? undefined : t`Save your words`} />
+        <Go to="/people" name={t`People`} />
         <li>
-          <button type="button" className="wl-row" disabled={file.is === 'busy'} onClick={file.save}>
-            <span className="wl-name">
-              <Trans>Download my history</Trans>
-            </span>
-            <span className="wl-picked" role="status">
-              {file.is === 'busy'
-                ? plural(file.rows, { one: '# so far', other: '# so far' })
-                : file.is === 'done'
-                  ? t`Saved`
-                  : file.is === 'failed'
-                    ? t`Couldn’t. Try again`
-                    : t`The last year`}
-            </span>
+          <button type="button" className="sc-row" disabled={file.is === 'busy'} onClick={file.save}>
+            <Said
+              live
+              name={t`Download my history`}
+              now={
+                file.is === 'busy'
+                  ? plural(file.rows, { one: '# so far', other: '# so far' })
+                  : file.is === 'done'
+                    ? t`Saved`
+                    : file.is === 'failed'
+                      ? t`Couldn’t. Try again`
+                      : t`The last year`
+              }
+            />
           </button>
         </li>
       </Group>
@@ -178,47 +205,34 @@ function Settings() {
           all={LOCKS.map((ms) => [String(ms), long(ms)] as const)}
           onPick={(ms) => void wallet.prefer({ lock: Number(ms) })}
         />
-        <Go to="/settings/network" end={place.friendbot ? t`Test network` : 'Stellar'}>
-          {t`Network`}
-        </Go>
-        {hidden > 0 && (
-          <Go to="/settings/hidden" end={String(hidden)}>
-            {t`Hidden`}
-          </Go>
-        )}
+        <Go to="/settings/network" name={t`Network`} now={place.friendbot ? t`Test network` : 'Stellar'} />
+        {hidden > 0 && <Go to="/settings/hidden" name={t`Hidden`} now={String(hidden)} />}
         {'registerProtocolHandler' in navigator && (
           <li>
             <button
               type="button"
-              className="wl-row"
+              className="sc-row"
               onClick={() => {
                 // The browser asks them itself. What's in the link stays after the #, so no server hears it.
                 navigator.registerProtocolHandler('web+stellar', `${site}/app#%s`)
                 setLinks(true)
               }}
             >
-              <span className="wl-name">
-                <Trans>Open payment links here</Trans>
-              </span>
               {/* It never tells us what they answered. */}
-              {links && (
-                <span className="wl-picked">
-                  <Trans>Your browser asks</Trans>
-                </span>
-              )}
+              <Said live name={t`Open payment links here`} now={links ? t`Your browser asks` : undefined} />
             </button>
           </li>
         )}
-        <Go to="/settings/about">{t`About`}</Go>
+        <Go to="/settings/about" name={t`About`} />
       </Group>
       {/* At the end of the list, not over it: the rows underneath looked as if they didn't exist. */}
       <div className="mt-6 grid gap-2.5">
         <Button quiet onClick={() => void wallet.lock()}>
           {t`Lock now`}
         </Button>
-        <TextButton onClick={() => go('/settings/remove')}>{t`Remove this wallet`}</TextButton>
+        <TextButton onClick={() => open('/settings/remove')}>{t`Remove this wallet`}</TextButton>
       </div>
-    </Page>
+    </Own>
   )
 }
 
@@ -262,47 +276,47 @@ function HiddenPage() {
   const { prefs } = useWallet()
   const { data: home } = useHome()
   const { hidden, stranger } = useSorted()
+  const back = useBack('/settings')
   const coins = home?.coins.filter((c) => prefs.hiddenCoins.includes(inNetwork(network, c.id))) ?? []
   const show = (list: 'hiddenCoins' | 'hiddenItems', mark: string) =>
     void wallet.prefer((p) => ({ [list]: p[list].filter((x) => x !== mark) }))
   return (
-    <Page title={t`Hidden`} back="/settings" end={<Net />}>
-      {!coins.length && !hidden.length && (
-        <p className="wl-say">
-          <Trans>Nothing is hidden.</Trans>
-        </p>
-      )}
-      <ul className="mt-3">
+    <Own step="hidden" onBack={back}>
+      <Title className="sc-title">{t`Hidden`}</Title>
+      {!coins.length && !hidden.length && <p className="sc-say">{t`Nothing is hidden.`}</p>}
+      <ul className="sc-list">
         {coins.map((c) => (
-          <li key={c.id} className="wl-row">
-            <Logo id={c.id} code={c.code} />
-            <span className="wl-name">{c.code}</span>
-            <button
-              type="button"
-              className="wl-pill"
-              onClick={() => show('hiddenCoins', inNetwork(network, c.id))}
-            >
-              <Trans>Show</Trans>
-            </button>
-          </li>
+          <Away
+            key={c.id}
+            mark={<Logo id={c.id} code={c.code} />}
+            name={c.code}
+            onShow={() => show('hiddenCoins', inNetwork(network, c.id))}
+          />
         ))}
         {hidden.map((i) => (
-          <li key={i.collection + i.id} className="wl-row">
-            <Thumb item={stranger(i) ? { ...i, name: undefined, picture: false } : i} />
-            <span className="wl-name">{stranger(i) ? t`Unknown collectible` : itemName(i)}</span>
-            <button
-              type="button"
-              className="wl-pill"
-              onClick={() => show('hiddenItems', inNetwork(network, i.collection, i.id))}
-            >
-              <Trans>Show</Trans>
-            </button>
-          </li>
+          <Away
+            key={i.collection + i.id}
+            // A stranger's picture and words stay unseen until it's opened.
+            mark={<Thumb item={stranger(i) ? { ...i, name: undefined, picture: false } : i} />}
+            name={stranger(i) ? t`Unknown collectible` : itemName(i)}
+            onShow={() => show('hiddenItems', inNetwork(network, i.collection, i.id))}
+          />
         ))}
       </ul>
-    </Page>
+    </Own>
   )
 }
+const Away = ({ mark, name, onShow }: { mark: ReactNode; name: string; onShow: () => void }) => (
+  <li className="sc-row">
+    {mark}
+    <span className="sc-what">
+      <b>{name}</b>
+    </span>
+    <button type="button" className="wl-pill" aria-label={t`Show ${name}`} onClick={onShow}>
+      {t`Show`}
+    </button>
+  </li>
+)
 
 const SERVER: Record<ServerProblem, string> = {
   get 'not-a-link'() {
@@ -327,11 +341,15 @@ function NetworkPage() {
   const [, go] = useLocation()
   const client = useQueryClient()
   const own = prefs.servers?.[network]
-  const [typing, setTyping] = useState(false)
+  const open = useOpen()
+  const back = useBack('/settings')
+  /** Their own servers have a place in the history, so Back finds the two networks again. */
+  const typing = !!useHistoryState<{ own?: boolean } | null>()?.own
+  const done = () => window.history.back()
   const [typed, setTyped] = useState({ horizon: '', rpc: '' })
   const [is, setIs] = useState<ServerProblem | 'busy'>()
   // Real money opens when our guard is there and has been checked. Nobody gets a wallet that can't work.
-  const open = { mainnet: useOpenOn('mainnet'), testnet: useOpenOn('testnet') }
+  const works = { mainnet: useOpenOn('mainnet'), testnet: useOpenOn('testnet') }
   const pick = (to: NetworkId) => {
     if (to === network) return
     const there = wallets.find((w) => w.network === to)
@@ -342,7 +360,6 @@ function NetworkPage() {
   const use = async (servers?: typeof typed) => {
     await wallet.prefer((p) => ({ servers: { ...p.servers, [network]: servers } }))
     await client.invalidateQueries({ queryKey: [network] })
-    setTyping(false)
     setIs(undefined)
   }
   const check = async () => {
@@ -351,6 +368,7 @@ function NetworkPage() {
     if (typeof found === 'string') return setIs(found)
     if (found.network !== network) return setIs('other-network')
     await use(found.servers)
+    done()
   }
   const field = (name: 'horizon' | 'rpc', says: string) => (
     <label className="wl-field">
@@ -371,32 +389,14 @@ function NetworkPage() {
     </label>
   )
   const all: [NetworkId, string, string][] = [
-    ['mainnet', 'Stellar', open.mainnet === false ? t`Real money. Not open yet` : t`Real money`],
+    ['mainnet', 'Stellar', works.mainnet === false ? t`Real money. Not open yet` : t`Real money`],
     ['testnet', t`Test network`, t`Test money, for trying things`],
   ]
-  return (
-    <Page title={t`Network`} back="/settings">
-      {/* On a small phone the two fields need all the room there is. */}
-      <ul className="mt-3" hidden={typing}>
-        {all.map(([n, name, note]) => (
-          <li key={n}>
-            <button
-              type="button"
-              className="wl-row"
-              aria-pressed={n === network}
-              disabled={n !== network && !open[n]}
-              onClick={() => pick(n)}
-            >
-              <span className="wl-name">
-                {name}
-                <small>{note}</small>
-              </span>
-              {n === network && <Check size={20} />}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {typing ? (
+  if (typing)
+    return (
+      <Own step="own" onBack={done}>
+        <Title className="sc-title">{t`Your own server`}</Title>
+        <p className="sc-say">{t`Only use a server you trust.`}</p>
         <form
           className="contents"
           onSubmit={(e) => {
@@ -404,45 +404,64 @@ function NetworkPage() {
             void check()
           }}
         >
-          {/* Over the fields, where the button can't cover it on a small phone. */}
-          <div className="wl-under mt-3">
-            {!online ? (
-              <Wrong>{offline()}</Wrong>
-            ) : is && is !== 'busy' ? (
-              <Wrong>
-                {SERVER[is]}
-                {is === 'other-network' && place.friendbot && ` ${t`Use a test network one.`}`}
-              </Wrong>
-            ) : (
-              <p>
-                <Trans>Only use a server you trust.</Trans>
-              </p>
-            )}
-          </div>
           {field('horizon', 'Horizon')}
           {field('rpc', 'RPC')}
-          <div className="wl-foot">
+          <div className="sc-foot">
+            <Wrong>
+              {!online
+                ? offline()
+                : is &&
+                  is !== 'busy' &&
+                  [SERVER[is], is === 'other-network' && place.friendbot && t`Use a test network one.`]
+                    .filter(Boolean)
+                    .join(' ')}
+            </Wrong>
             <Button type="submit" busy={is === 'busy'} disabled={!online || !typed.horizon || !typed.rpc}>
               {t`Use these`}
             </Button>
-            <TextButton onClick={() => setTyping(false)}>{t`Cancel`}</TextButton>
           </div>
         </form>
-      ) : own ? (
-        <div className="wl-foot">
-          <p className="wl-say">
-            <Trans>Using {new URL(own.horizon).host}. Stellar’s public servers still check payments.</Trans>
-          </p>
-          <Button quiet onClick={() => void use()}>
-            {t`Go back to ours`}
-          </Button>
-        </div>
-      ) : (
-        <div className="wl-foot">
-          <TextButton onClick={() => setTyping(true)}>{t`Use my own server`}</TextButton>
-        </div>
-      )}
-    </Page>
+      </Own>
+    )
+  return (
+    <Own step="network" onBack={back}>
+      <Title className="sc-title">{t`Network`}</Title>
+      <ul className="sc-list">
+        {all.map(([n, name, note]) => (
+          <li key={n}>
+            <button
+              type="button"
+              className="sc-row"
+              aria-pressed={n === network}
+              disabled={n !== network && !works[n]}
+              onClick={() => pick(n)}
+            >
+              <span className="sc-what">
+                <b>{name}</b>
+                <small>{note}</small>
+              </span>
+              {n === network && <Check size={20} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="sc-foot">
+        {own ? (
+          <>
+            <p className="sc-say text-center">
+              <Trans>Using {new URL(own.horizon).host}. Stellar’s public servers still check payments.</Trans>
+            </p>
+            <Button quiet onClick={() => void use()}>
+              {t`Go back to ours`}
+            </Button>
+          </>
+        ) : (
+          <TextButton onClick={() => open('/settings/network', { own: true })}>
+            {t`Use my own server`}
+          </TextButton>
+        )}
+      </div>
+    </Own>
   )
 }
 
@@ -451,7 +470,11 @@ function RemovePage() {
   const { wallet: saved, actions, change } = useWallet()
   const { name } = useSaved()
   const [, go] = useLocation()
-  const busy = actions.some(isRunning) || !!change
+  const open = useOpen()
+  const follow = useFollow()
+  const back = useBack('/settings')
+  const running = actions.find(isRunning)
+  const busy = !!running || !!change
   const words = saved?.words === 'saved'
   const theirs = actions.some((a) => a.state === 'halfway' && a.stuck) || !!change?.stopped
   const forget = () => {
@@ -460,86 +483,87 @@ function RemovePage() {
   }
   if (busy)
     return (
-      <Page title={t`Something isn’t finished`} back="/settings" rest={<Rest asks />} end={<Net />}>
-        <p className="wl-say">
+      <Own step="busy" onBack={back}>
+        <Title className="sc-title">{t`Something isn’t finished`}</Title>
+        <p className="sc-say">
           {theirs
             ? t`This device still looks after it. Finish it first.`
             : t`This device still looks after it. It finishes by itself in a few minutes.`}
         </p>
-        <div className="wl-foot">
-          <Button onClick={() => go(change ? '/protection' : '/')}>{t`See it`}</Button>
+        <div className="sc-foot">
+          <Button
+            onClick={() => (running && !change ? follow(running.id) : go('/protection'))}
+          >{t`See it`}</Button>
         </div>
-      </Page>
+      </Own>
     )
   return (
-    <Page
-      title={t`Remove ${name}?`}
-      back="/settings"
-      end={<Net />}
-      rest={
-        <Rest asks>
-          <Letter of={name} />
-        </Rest>
-      }
-    >
-      <p className="wl-say">
+    <Own step="remove" onBack={back}>
+      <Title className="sc-title">{t`Remove ${name}?`}</Title>
+      <p className="sc-say">
         {words
           ? t`Only from this device. Your passkey or words open it again.`
           : t`Only from this device. Your passkey is the only way back in.`}
       </p>
-      <div className="wl-foot">
+      <div className="sc-foot">
         {words ? (
           <Button onClick={forget}>{t`Remove it`}</Button>
         ) : (
           <>
-            <Button onClick={() => go('/protection/words')}>{t`Save backup words first`}</Button>
+            <Button onClick={() => open('/protection/words')}>{t`Save backup words first`}</Button>
             <TextButton onClick={forget}>{t`Remove anyway`}</TextButton>
           </>
         )}
       </div>
-    </Page>
+    </Own>
   )
 }
 
 function AboutPage() {
-  const { network } = useSaved()
+  const { place, owner } = useSaved()
   const { rates } = useMoney()
+  const back = useBack('/settings')
   const out = (href: string, name: string, note?: string) => (
     <li>
-      <a href={href} target="_blank" rel="noreferrer" className="wl-row">
-        <span className="wl-name">
-          {name}
+      <a href={href} target="_blank" rel="noreferrer" className="sc-row">
+        <span className="sc-what">
+          <b>{name}</b>
           {note && <small>{note}</small>}
         </span>
-        <LinkExternal size={18} />
+        <LinkExternal size={18} className="flex-none text-soft" />
       </a>
     </li>
   )
   return (
-    <Page title={t`About`} back="/settings">
-      <p className="wl-say">
+    <Own step="about" onBack={back}>
+      <Title className="sc-title">{t`About`}</Title>
+      <p className="sc-say">
         <Trans>
           Your key here is <span className="whitespace-nowrap">quantum-safe</span>. Stellar’s own network
           isn’t yet.
         </Trans>
       </p>
-      <ul className="mt-3">
-        {out('https://github.com/Blockchain-Oracle/stillmine', t`Source code`)}
+      <ul className="sc-list">
+        {out(
+          `${place.explorer}/account/${owner}`,
+          t`Your address, for everyone to see`,
+          t`Stellar’s public record`,
+        )}
+        {out('https://github.com/Blockchain-Oracle/stillmine', t`Source code`, t`Public, on GitHub`)}
         {out(
           'https://github.com/Blockchain-Oracle/stillmine/issues/new',
           t`Tell us something`,
           t`Public, on GitHub`,
         )}
         {out('/credits.txt', t`What it’s made with`, t`Libraries, icons and lists`)}
-        {out(`${NETWORKS[network].explorer}`, t`Stellar’s public record`)}
       </ul>
       {rates && (
-        <p className="wl-say">
+        <p className="sc-say">
           <Trans>
             Exchange rates: {rates.by}, {rates.day}.
           </Trans>
         </p>
       )}
-    </Page>
+    </Own>
   )
 }

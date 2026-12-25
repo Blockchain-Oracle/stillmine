@@ -110,7 +110,7 @@ interface Inside {
 const CHANGING = 'stillmine-changing'
 const PACE = 1_500
 /** How long Stellar may show nothing of a change before we say it didn't work, by what our server says about it. */
-const SURE = { stopped: 0, unknown: 6_000, closed: 45_000, silent: 60_000 }
+const SURE = { stopped: 6_000, unknown: 6_000, closed: 45_000, silent: 60_000 }
 /** How far behind a finished change Stellar's public list may be. */
 const LAG = 20_000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -140,17 +140,25 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
   const put = (w: Saved, change: ChangeNow | undefined) => {
     if (shown(w)) p.set({ change })
   }
-  const know = async (w: Saved, more: Partial<Saved>) => {
+  /** As it's written down now. Another window can have added to it since this one last looked. */
+  const written = (w: Saved) => p.stored.get().wallets.find((x) => walletId(x) === walletId(w))
+  const know = async (w: Saved, more: (now: Saved) => Partial<Saved>) => {
     await p.stored.change((k) => ({
       ...k,
-      wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, ...more } : x)),
+      wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, ...more(x) } : x)),
     }))
-    if (shown(w)) p.set({ wallet: { ...here(), ...more } })
+    fresh()
+    others?.postMessage('')
   }
-  const named = (w: Saved, key: string, is: KeyNote['is'], more: Partial<KeyNote> = {}) => ({
-    ...w.keys,
-    [key]: { is, at: Date.now(), ...more },
-  })
+  /** Shows the open wallet as it's written down. */
+  const fresh = () => {
+    const w = p.get().wallet
+    const now = w && written(w)
+    if (now) p.set({ wallet: now })
+  }
+  const named =
+    (key: string, is: KeyNote['is'], more: Partial<KeyNote> = {}) =>
+    (now: Saved): Partial<Saved> => ({ keys: { ...now.keys, [key]: { is, at: Date.now(), ...more } } })
   /** Clears it, unless another window is in the middle of its own. */
   const over = (w: Saved, at?: number) =>
     p.stored.change((k) => {
@@ -188,6 +196,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
   async function add(w: Saved, by: Keys, code: DeviceCode) {
     const [{ addKey }, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
     await addKey({ stellar, server, keys: by, wallet: locked(w), add: code })
+    ended = Date.now()
   }
 
   /** One more key for this wallet, with this device's passkey. */
@@ -217,8 +226,6 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     // Our server reads the newest block, and Stellar's public list runs a few behind. So one look proves nothing.
     let since = Date.now()
     let once = false
-    /** Another window was at it, so what our server says about it isn't the end of it. */
-    let theirs = false
     while (mine()) {
       const told = c.id ? await server.changed(w.network, c.id).catch(() => 'silent' as const) : undefined
       const state = told === 'silent' ? told : (told?.state ?? 'unknown')
@@ -237,10 +244,9 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             continue
           }
           once = false
-          if (await working()) {
-            since = Date.now()
-            theirs = true
-          } else if (Date.now() - since > (theirs ? Math.max(SURE[state], SURE.unknown) : SURE[state])) {
+          // Another window is at it, so what our server says about it isn't the end of it.
+          if (await working()) since = Date.now()
+          else if (Date.now() - since > SURE[state]) {
             const reason = told !== 'silent' ? told?.reason : undefined
             return put(w, {
               ...c,
@@ -254,18 +260,17 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     }
   }
 
-  /** When a change of this wallet last ended here. */
+  /** When a change of a wallet, or a new key for one, last came through here. */
   let ended = 0
   async function finished(w: Saved, c: Changing) {
     ended = Date.now()
     if (c.want.kind === 'remove') {
       const { keys: gone } = c.want
-      const all = Object.entries(w.keys ?? {})
-      const stay = all.filter(([k]) => !gone.includes(k))
-      const words = stay.length < all.length && !stay.some(([, k]) => k.is === 'words')
-      await know(w, {
-        keys: Object.fromEntries(stay),
-        ...(words && w.words === 'saved' && { words: undefined }),
+      await know(w, (now) => {
+        const all = Object.entries(now.keys ?? {})
+        const stay = all.filter(([k]) => !gone.includes(k))
+        const words = stay.length < all.length && !stay.some(([, k]) => k.is === 'words')
+        return { keys: Object.fromEntries(stay), ...(words && now.words === 'saved' && { words: undefined }) }
       })
     }
     // Leaving stays written down until they've read it: this device still has to forget the wallet.
@@ -295,7 +300,14 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     const c = w && p.stored.get().changes?.[walletId(w)]
     if (c && p.get().change?.at !== c.at) void follow(c)
   }
-  others?.addEventListener('message', () => void p.stored.read().then(load))
+  others?.addEventListener(
+    'message',
+    () =>
+      void p.stored.read().then(() => {
+        fresh()
+        load()
+      }),
+  )
 
   return {
     load,
@@ -303,14 +315,25 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     async health(want) {
       const w = here()
       let h = await health(w, want)
-      // Open on purpose, while another window works on it. And Stellar's public list can be a few blocks behind the change
-      // we just saw finish. Neither is a reason to alarm anyone.
-      while (h.stands === 'open' && (Date.now() - ended < LAG || (await working()))) {
+      /** Stellar's public list can be a few blocks behind what we just saw come through. */
+      const early = () => Date.now() - ended < LAG
+      // Open on purpose, while another window works on it, or too early to say. Neither is a reason to alarm anyone.
+      while (
+        (h.stands === 'open' && (early() || (await working()))) ||
+        (!h.keys.includes(w.key) && early())
+      ) {
         await wait(TIME.block)
         h = await health(w, want)
       }
-      if (w.words !== 'saved' && h.keys.some((k) => w.keys?.[k]?.is === 'words'))
-        await know(w, { words: 'saved' })
+      // Another device can have saved new ones, or cut these off. Paper that opens nothing may not be called saved.
+      const now = written(w)
+      const { keys } = h
+      const words = keys.some((k) => now?.keys?.[k]?.is === 'words')
+        ? ('saved' as const)
+        : keys.every((k) => k === now?.key || now?.keys?.[k])
+          ? undefined
+          : ('unknown' as const)
+      if (now && now.words !== words && !early()) await know(w, () => ({ words }))
       return h
     },
 
@@ -388,9 +411,9 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
         const code = deviceCode(theirs, w.guard)
         const key = nameOf(theirs)
         // Named first: if this page is closed now, the next look at Stellar still knows what this key is.
-        await know(w, { keys: named(w, key, 'words') })
+        await know(w, named(key, 'words'))
         await adds(w, code, page)
-        await know(w, { words: 'saved' })
+        await know(w, () => ({ words: 'saved' }))
       } finally {
         wipe(secret, theirs.signing, theirs.sealing)
       }
@@ -398,7 +421,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
     async wordsAsked() {
       const w = here()
-      if (!w.asked) await know(w, { asked: true })
+      if (!w.asked) await know(w, () => ({ asked: true }))
     },
 
     async invite(on) {
@@ -433,7 +456,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     async letIn(code, page) {
       const w = here()
       const { on, ...key } = code
-      await know(w, { keys: named(w, nameOfPublic(key.key, key.to), 'passkey', { ...(on && { on }) }) })
+      await know(w, named(nameOfPublic(key.key, key.to), 'passkey', { ...(on && { on }) }))
       await adds(w, key, page)
     },
 
@@ -487,6 +510,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       })
       if (!wallet) return
       // Whoever made the link can open this wallet too, so it only becomes theirs once they've said it is.
+      ended = Date.now()
       await Promise.race([same, stopped(signal)])
       if (!signal.aborted) await p.show(wallet)
     },
@@ -532,10 +556,13 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       const w = here()
       const { deviceCode } = await engine()
       const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, w.guard), page)
+      // Named first, like the words: if this page is closed now, it isn't a key nobody knows.
+      await know(w, named(fresh.key, 'passkey'))
       await adds(w, code, page)
-      // As it's written down now. The one on screen may be another wallet by this time.
-      const now = p.stored.get().wallets.find((x) => walletId(x) === walletId(w)) ?? w
-      await know(w, { ...fresh, keys: named(now, w.key, 'passkey', { old: true }) })
+      await know(w, (now) => {
+        const { [fresh.key]: _, ...keys } = named(w.key, 'passkey', { old: true })(now).keys ?? {}
+        return { ...fresh, keys }
+      })
     },
 
     async renewals() {

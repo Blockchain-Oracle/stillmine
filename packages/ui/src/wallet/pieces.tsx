@@ -10,7 +10,7 @@ import type { Held } from '@stillmine/core/read/holdings'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
-import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
+import { AlertCircle, ArrowDown, Check, CheckCircle, Copy } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
@@ -445,33 +445,6 @@ export const Unread = ({
   )
 }
 
-/** A row that opens another page. `end`: what's chosen there now. */
-export const Go = ({
-  to,
-  mark,
-  note,
-  end,
-  children,
-}: {
-  to: string
-  mark?: ReactNode
-  note?: ReactNode
-  end?: ReactNode
-  children: ReactNode
-}) => (
-  <li>
-    <Link href={to} className="wl-row">
-      {mark && <span className="wl-mark">{mark}</span>}
-      <span className="wl-name">
-        {children}
-        {note !== undefined && <small>{note}</small>}
-      </span>
-      {end && <span className="wl-picked">{end}</span>}
-      <ChevronRight size={20} />
-    </Link>
-  </li>
-)
-
 /** One of a few words, like tabs: the coins or the collectibles, a day or a year. */
 export const Words = <T extends string>({
   name,
@@ -504,49 +477,10 @@ export const Words = <T extends string>({
 /** Said beside anything a stranger sent. */
 export const unasked = () => t`You didn’t ask for this one. Don’t follow what it says.`
 
-/** Which money this is, on every page that talks about money. Real money needs no label. */
-export const Net = () =>
-  useSaved().place.friendbot ? (
-    <span className="wl-net">
-      <Trans>Test money</Trans>
-    </span>
-  ) : null
-
 /** A field's name. It's the placeholder until something is typed, and then it stays beside it. */
 export const Tag = ({ children, on }: { children: string; on: boolean }) => (
   <span className={on ? 'wl-tag' : 'sr-only'}>{children}</span>
 )
-
-/** Up to four quick things in a row, each a round mark with one word. */
-export const Rounds = ({ children }: { children: ReactNode }) => <div className="wl-rounds">{children}</div>
-export const Round = ({
-  mark,
-  children,
-  onPress,
-  href,
-}: {
-  mark: ReactNode
-  children: string
-  onPress?: () => void
-  /** Somewhere outside the wallet. */
-  href?: string
-}) => {
-  const inside = (
-    <>
-      <span>{mark}</span>
-      <span aria-live="polite">{children}</span>
-    </>
-  )
-  return href ? (
-    <a href={href} target="_blank" rel="noreferrer">
-      {inside}
-    </a>
-  ) : (
-    <button type="button" onClick={onPress}>
-      {inside}
-    </button>
-  )
-}
 
 /** Copies, and says so for a moment. */
 export function useCopy() {
