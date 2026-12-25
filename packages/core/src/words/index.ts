@@ -586,6 +586,18 @@ export function sendProblem(
         field: 'memo',
         text: say(msg`This address already has the number inside. It doesn’t need a memo.`),
       }
+    case 'not-open':
+      return {
+        button: another(),
+        field: 'to',
+        text: say(msg`Nobody has opened this address. Check it’s right.`),
+      }
+    case 'no-memo-there':
+      return {
+        button: say(msg`Send without the memo`),
+        field: 'memo',
+        text: say(msg`A memo can’t go to this address.`),
+      }
     case 'needs-xlm': {
       const amount = ltr(`${showUnits(borrows, locale())} XLM`)
       return {

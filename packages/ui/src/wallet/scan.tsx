@@ -1,9 +1,8 @@
-/** Reads a square code with the camera. Nothing it sees is kept or sent anywhere. */
+/** Reads a square code with the camera, in the sheet it was asked from. Nothing it sees is kept or sent anywhere. */
 import { t } from '@lingui/core/macro'
 import { useEffect, useRef, useState } from 'react'
-import { XClose } from '../icons.tsx'
-import { Page } from './frame.tsx'
-import { Wrong } from './pieces.tsx'
+import { Button } from '../parts.tsx'
+import { Title } from './frame.tsx'
 
 /** Chrome has its own reader, on some systems. */
 type Reader = (video: HTMLVideoElement) => Promise<string | undefined>
@@ -90,17 +89,20 @@ export default function Scan({ onFound, onClose }: { onFound: (text: string) => 
   }, [])
 
   return (
-    <Page title={t`Scan a code`} back={onClose}>
-      <div className="wl-camera">
-        {problem ? (
-          <Wrong>{problem}</Wrong>
-        ) : (
-          <video ref={video} playsInline muted aria-label={t`What your camera sees`} />
-        )}
-      </div>
-      <button type="button" className="wl-shut" aria-label={t`Close the camera`} onClick={onClose}>
-        <XClose size={22} />
-      </button>
-    </Page>
+    <>
+      <Title className="sc-title">{t`Scan a code`}</Title>
+      {problem ? (
+        <>
+          <p className="sc-say" role="alert">
+            {problem}
+          </p>
+          <div className="sc-foot">
+            <Button onClick={onClose}>{t`Go back`}</Button>
+          </div>
+        </>
+      ) : (
+        <video ref={video} className="sc-camera" playsInline muted aria-label={t`What your camera sees`} />
+      )}
+    </>
   )
 }

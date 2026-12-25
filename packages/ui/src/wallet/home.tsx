@@ -146,7 +146,7 @@ export function HomePage({
         <Unread online={around.online} busy={q.isFetching} onAgain={() => q.refetch()} />
       ) : (
         <>
-          <HomeNeeds {...{ needs, show, first }} home={now} />
+          <HomeNeeds {...{ needs, first }} home={now} />
           <div className="sc-lists">
             <section aria-label={seeing === 'items' ? t`Your collectibles` : t`Your coins`}>
               <Words

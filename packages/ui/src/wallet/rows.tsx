@@ -14,6 +14,7 @@ import { memo, type ReactNode } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
 import { type Called, useCalled, useNameOf, useNow } from './bindings.tsx'
+import { useFollow } from './frame.tsx'
 import { brief, itemName } from './pieces.tsx'
 import type { Showing } from './sheets.tsx'
 
@@ -208,15 +209,16 @@ const same = (a: One, b: One) =>
     : b.item.from === 'stellar' && a.item.row === b.item.row && a.item.stranger === b.item.stranger)
 
 /** Who it's for may only be known from the moment their address was looked up. */
-function Mine({ action: a, now, show, under }: Pick<One, 'now' | 'show' | 'under'> & { action: Action }) {
+function Mine({ action: a, now, under }: Pick<One, 'now' | 'under'> & { action: Action }) {
   const name = useNameOf(a.what.to)
-  return <Line {...mine(a, name, now, under)} onPress={() => show({ kind: 'action', id: a.id })} />
+  const follow = useFollow()
+  return <Line {...mine(a, name, now, under)} onPress={() => follow(a.id)} />
 }
 
 const Happened = memo(
   ({ item: i, called, now, show, under }: One) =>
     i.from === 'here' ? (
-      <Mine {...{ now, show, under }} action={i.action} />
+      <Mine {...{ now, under }} action={i.action} />
     ) : (
       <Line {...past(i, called, now, under)} onPress={() => show({ kind: 'receipt', row: i.row })} />
     ),

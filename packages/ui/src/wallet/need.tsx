@@ -14,11 +14,11 @@ import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, WifiOff } from '../icons.tsx'
 import { useCalled, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
+import { useFollow } from './frame.tsx'
 import { openAsk, useAsked } from './link.ts'
 import { codeOf, exact, Logo, sum } from './pieces.tsx'
 import { trouble } from './protection/says.ts'
 import { Cross } from './scene.tsx'
-import type { Showing } from './sheets.tsx'
 import { useTip } from './tips.tsx'
 
 export interface Need {
@@ -165,7 +165,8 @@ export function useNeeds(home?: Home, first?: boolean) {
 }
 
 /** Money that's still theirs, and isn't where they think: a payment nobody took, or some at a one-time address. */
-function useStray({ stuck, left }: ReturnType<typeof useNeeds>, show: (s: Showing) => void) {
+function useStray({ stuck, left }: ReturnType<typeof useNeeds>) {
+  const follow = useFollow()
   const called = useCalled()
   const { online } = useAround()
   const { busy, problem, elsewhere, bring } = useBringBack()
@@ -174,7 +175,7 @@ function useStray({ stuck, left }: ReturnType<typeof useNeeds>, show: (s: Showin
       id: stuck.id,
       title: t`${called(stuck.what.to)} didn’t take ${sum(stuck.what)}`,
       text: t`It’s still yours. Finish it, or bring it back`,
-      go: () => show({ kind: 'action', id: stuck.id }),
+      go: () => follow(stuck.id),
     }
   if (!left) return undefined
   return {
@@ -215,16 +216,11 @@ function useConnection(): Need | undefined {
 }
 
 /** The one row on Home. Something wrong goes before something waiting. */
-function useNeed(
-  needs: ReturnType<typeof useNeeds>,
-  show: (s: Showing) => void,
-  home?: Home,
-  first?: boolean,
-) {
+function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolean) {
   const called = useCalled()
   const link = useAsked()
   const connection = useConnection()
-  const stray = useStray(needs, show)
+  const stray = useStray(needs)
   const tip = useTip()
   const { ask, warn, backup } = needs
   if (connection) return connection
@@ -259,18 +255,16 @@ function useNeed(
 
 export function HomeNeeds({
   needs,
-  show,
   home,
   first,
 }: {
   needs: ReturnType<typeof useNeeds>
-  show: (s: Showing) => void
   home?: Home
   first?: boolean
 }) {
   const [, go] = useLocation()
   const { brought } = useSaved()
-  const need = useNeed(needs, show, home, first)
+  const need = useNeed(needs, home, first)
   if (need)
     return (
       <Place id={need.id}>
@@ -291,14 +285,8 @@ export function HomeNeeds({
 }
 
 /** What waits for them on top of Activity: only what's wrong, because the rest is on Home. */
-export function ActivityNeeds({
-  needs,
-  show,
-}: {
-  needs: ReturnType<typeof useNeeds>
-  show: (s: Showing) => void
-}) {
-  const stray = useStray(needs, show)
+export function ActivityNeeds({ needs }: { needs: ReturnType<typeof useNeeds> }) {
+  const stray = useStray(needs)
   const need = needs.ask && !needs.ask.calm ? needs.ask : stray
   return (
     <Place id={need?.id}>

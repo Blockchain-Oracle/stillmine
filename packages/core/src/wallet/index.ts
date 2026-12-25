@@ -256,10 +256,15 @@ export interface Wallet extends Devices, OnPhones {
    * someone is still typing. Fails with `WouldFail` if Stellar would refuse it.
    */
   prepare(what: What): Promise<Prepared>
-  /** Asks for the passkey, then hands it over. Comes back with the action's number. */
-  pay(p: Prepared): Promise<string>
+  /** Reads what other windows of this browser have paid since. */
+  catchUp(): Promise<void>
+  /**
+   * Asks for the passkey, then hands it over. Comes back with the action's number. `here`: the page they're on. Once
+   * that ends, nothing is asked, signed or sent any more.
+   */
+  pay(p: Prepared, here?: AbortSignal): Promise<string>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
-  retry(a: Action): Promise<void>
+  retry(a: Action, here?: AbortSignal): Promise<void>
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
   choose(a: Action, way: Way): Promise<void>
   /** Fetches back a payment only the public record still knows about. `false`: another device sent it. */
@@ -388,14 +393,22 @@ export function createWallet(p: {
   const mine = () =>
     actions.list().filter((a) => a.owner === state.wallet?.owner && a.network === state.wallet.network)
 
-  /** Reads the passkey, and hands its keys to `use`. They're wiped whatever happens. */
+  /** Reads the passkey, and hands its keys to `use`. They're wiped whatever happens. `here`: only for a `use` that signs. */
   async function withKeys<T>(
     id: string | undefined,
     must: string | undefined,
     use: (k: Keys, passkey: string) => Promise<T> | T,
+    here?: AbortSignal,
   ): Promise<T> {
-    const { id: passkey, secret } = await passkeys.read(id)
-    return keysFrom(passkey, secret, must, use)
+    const gone = () => {
+      if (here?.aborted) throw new PasskeyError('cancelled')
+    }
+    gone()
+    const { id: passkey, secret } = await passkeys.read(id, here)
+    const made = await keysFrom(passkey, secret, must, use)
+    // They left while it was being signed. What was made is dropped, and nothing has gone anywhere.
+    gone()
+    return made
   }
   async function keysFrom<T>(
     passkey: string,
@@ -661,7 +674,10 @@ export function createWallet(p: {
     const { wallets, used } = await stored.read()
     const w = state.wallet
     if (used === 0 || !w || !wallets.some((x) => walletId(x) === walletId(w))) await load()
-    else set({})
+    else {
+      set({})
+      await actions.resume()
+    }
   }
 
   const dropMaking = () => stored.change(({ making: _, ...rest }) => rest)
@@ -1025,7 +1041,9 @@ export function createWallet(p: {
       return answer
     },
 
-    async pay(prepared) {
+    catchUp: () => actions.resume().catch(() => undefined),
+
+    async pay(prepared, here) {
       const w = state.wallet as Saved
       const [{ approve, approveHelped }, { stellar, block }] = await Promise.all([
         import('../send/index.ts'),
@@ -1033,18 +1051,19 @@ export function createWallet(p: {
       ])
       // Asked for while the person looks at the prompt, so it costs no time.
       const newest = block(stellar).catch(() => prepared.block)
-      const job = await withKeys(w.passkey, w.key, async (k) => {
+      const sign = async (k: Keys) => {
         const now = Math.max(prepared.block, await newest)
         return needsHelper(prepared.what)
           ? approveHelped(stellar, prepared, w, k, now)
           : approve(stellar, prepared, w.guard, k, now)
-      })
+      }
+      const job = await withKeys(w.passkey, w.key, sign, here)
       ready = undefined
       await actions.start(begin({ network: w.network, owner: w.owner, what: prepared.what, job }, Date.now()))
       return job.id
     },
 
-    async retry(a) {
+    async retry(a, here) {
       const w = state.wallet as Saved
       const [{ approve, approveHelped, numberIn }, { stellar }] = await Promise.all([
         import('../send/index.ts'),
@@ -1052,11 +1071,11 @@ export function createWallet(p: {
       ])
       const ready = await dryRun(w, a.what, numberIn(a.job.proof))
       if (ready === 'already') return actions.saw(a.id, { type: 'already' })
-      const job = await withKeys(w.passkey, w.key, (k) =>
+      const sign = (k: Keys) =>
         needsHelper(a.what)
           ? approveHelped(stellar, ready, w, k, ready.block)
-          : approve(stellar, ready, w.guard, k, ready.block),
-      )
+          : approve(stellar, ready, w.guard, k, ready.block)
+      const job = await withKeys(w.passkey, w.key, sign, here)
       await actions.start(again(a, job, Date.now()))
     },
 

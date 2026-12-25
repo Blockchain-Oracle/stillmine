@@ -9,7 +9,7 @@ import { type Point, readChart, readWorth, realCoin, type Span } from './price.t
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-export const SAVED_SHAPE = '6'
+export const SAVED_SHAPE = '7'
 
 export const QUERY_DEFAULTS = {
   queries: {

@@ -163,7 +163,7 @@ export function asFile(rows: readonly Row[]): string {
     ...[new Date(r.at).toISOString(), r.kind],
     r.kind === 'sent' && r.amount ? `-${r.amount}` : r.amount,
     r.item ? (r.item.name ?? r.item.number) : r.coin?.code,
-    ...[r.item?.collection ?? r.coin?.id.split(':')[1], r.who, r.memo, r.hash],
+    ...[r.item?.collection ?? r.coin?.id.split(':')[1], r.who, r.memo?.value, r.hash],
   ])
   return [head, ...lines].map((l) => l.map(cell).join(',')).join('\r\n')
 }

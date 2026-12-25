@@ -1,7 +1,8 @@
 /** The one big number someone types, with the coin beside it. */
 import { t } from '@lingui/core/macro'
-import { point } from '@stillmine/core/say'
+import { locale, point } from '@stillmine/core/say'
 import { cleanAmount } from '@stillmine/core/send/check'
+import { pastedAmount } from '@stillmine/core/send/typing'
 import type { CSSProperties } from 'react'
 
 export function AmountInput({
@@ -37,7 +38,9 @@ export function AmountInput({
           value={shown}
           onChange={(e) =>
             onChange(
-              cleanAmount(e.target.value, (e.nativeEvent as InputEvent).inputType === 'insertFromPaste'),
+              (e.nativeEvent as InputEvent).inputType === 'insertFromPaste'
+                ? pastedAmount(e.target.value, locale())
+                : cleanAmount(e.target.value),
             )
           }
         />

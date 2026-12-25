@@ -48,6 +48,7 @@
     "./send": "./src/send/index.ts",
     "./send/check": "./src/send/check.ts",
     "./send/onward": "./src/send/onward.ts",
+    "./send/typing": "./src/send/typing.ts",
     "./read/helpers": "./src/read/helpers.ts",
     "./read/memo": "./src/read/memo.ts",
     "./read/collectibles": "./src/read/collectibles.ts",

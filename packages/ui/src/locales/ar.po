@@ -87,19 +87,15 @@ msgstr "{0, plural, one {إنهاء إذن قديم} other {إنهاء # أذو�
 msgid "{0} (we can hold {MOST_COINS} coins)"
 msgstr "{0} (نتسع لـ {MOST_COINS} عملة)"
 
-#. placeholder {0}: exact(h.free)
-#. placeholder {1}: h.code
-#: packages/ui/src/wallet/sheets.tsx
-msgid "{0} {1} to spend"
-msgstr "{0} {1} للإنفاق"
-
 #. placeholder {0}: r.coin.code
 #: packages/ui/src/wallet/rows.tsx
 msgid "{0} added"
 msgstr "أُضيفت {0}"
 
+#. placeholder {0}: sum(what)
 #. placeholder {0}: xlm(came.units)
 #: packages/ui/src/wallet/deposit.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "{0} arrived"
 msgstr "وصل {0}"
 
@@ -120,14 +116,14 @@ msgid "{0} can still take {1}"
 msgstr "ما زال بإمكان {0} أخذ {1}"
 
 #. placeholder {0}: theirs.name
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "{0} can’t take collectibles."
 msgstr "{0} لا تقبل المقتنيات."
 
 #. placeholder {0}: d.typed.split('*')[1] ?? ''
 #. placeholder {0}: to.split('*')[1] ?? ''
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
-#: packages/ui/src/wallet/send.tsx
 msgid "{0} didn’t answer."
 msgstr "لم يرد {0}."
 
@@ -150,7 +146,7 @@ msgid "{0} from {1}"
 msgstr "{0} من {1}"
 
 #. placeholder {0}: ltr(`${exact(keepsFor(what as Send))} XLM`)
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "{0} goes along and comes back"
 msgstr "يذهب {0} معه ثم يعود"
 
@@ -230,7 +226,7 @@ msgstr "لم يصل {0} إلى {them}"
 #. placeholder {0}: ltr(`${exact(h.free)} ${h.code}`)
 #. placeholder {0}: ltr(`${exact(mine.free)} ${code}`)
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
 msgid "{0} to spend"
 msgstr "{0} للإنفاق"
 
@@ -251,7 +247,7 @@ msgstr "{0}، استُلم"
 
 #. placeholder {0}: short(to)
 #. placeholder {1}: star.split('*')[1]
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "{0}, says {1}"
 msgstr "{0}، حسب {1}"
 
@@ -260,13 +256,8 @@ msgstr "{0}، حسب {1}"
 msgid "{0}, still yours"
 msgstr "{0}، تبقى لك"
 
-#. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/pay.tsx
-msgid "{0}, to your wallet"
-msgstr "{0}، إلى محفظتك"
-
 #. placeholder {0}: h.name
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
 msgid "{0}. Change coin"
 msgstr "{0}. تغيير العملة"
 
@@ -428,12 +419,11 @@ msgstr "يمكن لـ {who} أخذ أحد مقتنياتك"
 msgid "{who} can take up to {0}"
 msgstr "يمكن لـ {who} أخذ ما يصل إلى {0}"
 
-#. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/pay.tsx
-msgid "{who} didn’t take it. Your {0} is back."
-msgstr "لم يقبله {who}. عاد إليك {0}."
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "{who} didn’t take it"
+msgstr "لم يقبله {who}"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "{who} needs it to know the money is yours. It’s on their deposit page."
 msgstr "تحتاجها {who} لتعرف أن المال لك. تجدها في صفحة الإيداع لديهم."
 
@@ -464,12 +454,12 @@ msgid "A loan in {0}"
 msgstr "قرض في {0}"
 
 #: packages/core/src/words/index.ts
+msgid "A memo can’t go to this address."
+msgstr "لا يمكن إرسال مذكرة إلى هذا العنوان."
+
+#: packages/core/src/words/index.ts
 msgid "a moment ago"
 msgstr "قبل لحظات"
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "A new address. This opens it."
-msgstr "عنوان جديد. هذا يفتحه."
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "A new passkey first"
@@ -539,10 +529,6 @@ msgstr "إضافة مقتنى"
 msgid "Add a device"
 msgstr "إضافة جهاز"
 
-#: packages/ui/src/wallet/send.tsx
-msgid "Add a memo"
-msgstr "إضافة مذكرة"
-
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Add a real-money wallet"
 msgstr "إضافة محفظة بمال حقيقي"
@@ -565,12 +551,17 @@ msgstr "أضفها على أي حال"
 
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/arrived.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
 msgid "Add money"
 msgstr "أضف مالًا"
 
 #: packages/ui/src/wallet/home.tsx
 msgctxt "One or two short words, under a round button"
 msgid "Add money"
+msgstr "إضافة"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "Add one"
 msgstr "إضافة"
 
 #: packages/ui/src/wallet/items.tsx
@@ -582,7 +573,7 @@ msgid "Add someone"
 msgstr "إضافة شخص"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Add the memo"
 msgstr "أضف المذكرة"
 
@@ -620,11 +611,12 @@ msgid "Adding {code}"
 msgstr "تُضاف {code}"
 
 #: packages/ui/src/wallet/arrived.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/people.tsx
 msgid "Address"
 msgstr "العنوان"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Address or name"
 msgstr "عنوان أو اسم"
 
@@ -640,10 +632,6 @@ msgstr "الكل"
 msgid "Allowing this collection"
 msgstr "يُسمح لهذه المجموعة"
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Already on its way, not confirmed yet. Send another?"
-msgstr "في الطريق بالفعل ولم يتأكد. أترسل آخر؟"
-
 #: packages/core/src/words/index.ts
 msgid "Already open in another window"
 msgstr "مفتوحة في نافذة أخرى"
@@ -653,10 +641,11 @@ msgid "Already quantum-safe"
 msgstr "آمن كمّيًا بالفعل"
 
 #: packages/ui/src/wallet/amount.tsx
+#: packages/ui/src/wallet/pay/typed.tsx
 msgid "Amount in {code}"
 msgstr "المبلغ بـ {code}"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "An exchange needs it to know the money is yours. It’s on their deposit page."
 msgstr "تحتاجها منصة التداول لتعرف أن المال لك. تجدها في صفحة الإيداع لديهم."
 
@@ -721,21 +710,25 @@ msgstr "يمكن لأي محفظة Stellar مسح هذا."
 msgid "App"
 msgstr "تطبيق"
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Approved"
-msgstr "تمت الموافقة"
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Approve"
+msgstr "الموافقة"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Arrived"
+msgstr "وصل"
+
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Arrives"
 msgstr "الوصول"
 
-#: packages/ui/src/wallet/pay.tsx
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "As a number"
 msgstr "كرقم"
 
-#: packages/ui/src/wallet/pay.tsx
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "As text"
 msgstr "كنص"
 
@@ -745,7 +738,7 @@ msgid "Ask {0} again"
 msgstr "اسأل {0} مجددًا"
 
 #. placeholder {0}: p.knownAs
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Ask {0} before you pay."
 msgstr "اسأل {0} قبل الدفع."
 
@@ -773,7 +766,7 @@ msgstr "اطلب رابطًا على شبكة Stellar الرئيسية."
 msgid "Ask them for a new one."
 msgstr "اطلب واحدًا جديدًا."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Ask them which coin they take."
 msgstr "اسأل أي عملة يقبلون."
 
@@ -783,7 +776,7 @@ msgstr "اسأل أي عملة يقبلون."
 msgid "Back"
 msgstr "رجوع"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Back in your wallet"
 msgstr "عاد إلى محفظتك"
@@ -807,7 +800,7 @@ msgstr "حُفظت الكلمات الاحتياطية"
 msgid "Before you get any"
 msgstr "قبل أن تصلك"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Bring it back"
 msgstr "استرجعه"
@@ -816,7 +809,7 @@ msgstr "استرجعه"
 msgid "Bring it home"
 msgstr "أعِده إلى محفظتك"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Bringing it back"
 msgstr "يُعاد الآن"
 
@@ -840,7 +833,6 @@ msgstr "يُلغى الآن"
 msgid "Came back"
 msgstr "عاد"
 
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Cancel"
 msgstr "إلغاء"
@@ -873,7 +865,7 @@ msgstr "أُلغي. لم يُرسل شيء."
 msgid "Cancelled. Still locked."
 msgstr "أُلغي. ما زالت مقفلة."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Cancelled. The first one is still on its way."
 msgstr "أُلغي. الأول ما زال في الطريق."
 
@@ -893,17 +885,25 @@ msgstr "تابع غدًا"
 msgid "Carry on, and it asks you for the rest."
 msgstr "تابع، وستطلب منك الباقي."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Change"
 msgstr "تغيير"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Change it"
 msgstr "تغيير"
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Change not finished"
 msgstr "تغيير لم يكتمل"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "Check and pay"
+msgstr "راجع ثم ادفع"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "Check and send"
+msgstr "راجع ثم أرسل"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Check both"
@@ -923,7 +923,7 @@ msgid "Check the key"
 msgstr "راجع المفتاح"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Check the memo"
 msgstr "راجع المذكرة"
 
@@ -952,25 +952,21 @@ msgid "Checked back to {0} for what it signed, and {1} for what others sent."
 msgstr "راجعنا ما وقّعه منذ {0}، وما أرسله الآخرون منذ {1}."
 
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Checking"
 msgstr "جارٍ التحقق"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Clear"
 msgstr "مسح"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/drawer.tsx
 #: packages/ui/src/wallet/join.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/protection/changing.tsx
 msgid "Close"
 msgstr "إغلاق"
-
-#: packages/ui/src/wallet/scan.tsx
-msgid "Close the camera"
-msgstr "إغلاق الكاميرا"
 
 #: packages/ui/src/wallet/frame.tsx
 msgid "Close this message"
@@ -1030,13 +1026,9 @@ msgstr "عنوان المجموعة"
 msgid "Compare it with your other device."
 msgstr "قارنه بجهازك الآخر."
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Confirmed"
-msgstr "تأكد"
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "Confirming"
-msgstr "يتأكد"
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Confirm"
+msgstr "التأكيد"
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/start.tsx
@@ -1058,7 +1050,9 @@ msgstr "اربط محفظتك"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Continue"
 msgstr "متابعة"
 
@@ -1107,7 +1101,8 @@ msgstr "تعذّر فحص كل شيء"
 msgid "Couldn’t check on Stellar."
 msgstr "تعذّر التحقق على Stellar."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Couldn’t check this address."
 msgstr "تعذّر التحقق من هذا العنوان."
 
@@ -1202,14 +1197,14 @@ msgstr "تعذّر الوصول إلى Stellar"
 msgid "Couldn’t reach Stellar."
 msgstr "تعذّر الوصول إلى Stellar."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Couldn’t reach Stellar. Nothing was sent."
 msgstr "تعذّر الوصول إلى Stellar. لم يُرسل شيء."
 
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/bringback.ts
 #: packages/ui/src/wallet/outside.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Couldn’t reach Stellar. Try again."
 msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
 
@@ -1275,13 +1270,17 @@ msgstr "يُقطع وصولهم"
 msgid "Dark"
 msgstr "داكن"
 
+#: packages/ui/src/wallet/pay/typed.tsx
+msgid "Delete"
+msgstr "حذف"
+
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Devices"
 msgstr "الأجهزة"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Did they give you a memo?"
 msgstr "هل أعطوك مذكرة؟"
 
@@ -1294,6 +1293,7 @@ msgid "Didn’t allow this? Move it now."
 msgstr "لم تسمح بهذا؟ انقلها الآن."
 
 #: packages/core/src/words/index.ts
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/rows.tsx
 msgid "Didn’t go through"
 msgstr "لم يكتمل"
@@ -1316,7 +1316,7 @@ msgid "Don’t send money to this address"
 msgstr "لا ترسل أموالًا إلى هذا العنوان"
 
 #: packages/ui/src/wallet/ask.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/protection/changing.tsx
 #: packages/ui/src/wallet/protection/devices.tsx
@@ -1385,7 +1385,8 @@ msgstr "أسعار الصرف: {0}، {1}."
 msgid "Exchanges need {amount} to spare."
 msgstr "تحتاج المنصات إلى {amount} فائضة."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Fee"
 msgstr "الرسوم"
@@ -1399,7 +1400,7 @@ msgid "Find it"
 msgstr "ابحث عنه"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/protection/changing.tsx
 msgid "Finish it"
 msgstr "أكمله"
@@ -1420,7 +1421,7 @@ msgstr "أكمل هذا الآن"
 msgid "First the new passkey, then the one you use now."
 msgstr "مفتاح المرور الجديد أولًا، ثم الذي تستخدمه الآن."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "First time here? Try a small amount first."
 msgstr "أول مرة هنا؟ جرّب مبلغًا صغيرًا."
 
@@ -1436,7 +1437,7 @@ msgstr "نهائيًا"
 msgid "For this address"
 msgstr "لهذا العنوان"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "for your passkey"
 msgstr "مفتاح مرورك"
 
@@ -1483,8 +1484,9 @@ msgstr "اجعله آمنًا كمّيًا"
 
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/items.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
+#: packages/ui/src/wallet/scan.tsx
 #: packages/ui/src/wallet/start.tsx
 msgid "Go back"
 msgstr "رجوع"
@@ -1508,6 +1510,10 @@ msgstr "ساري حتى {0}. نجدده قبل ذلك بكثير، مجانًا.
 msgid "Got it"
 msgstr "فهمت"
 
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Hand it to them"
+msgstr "تسليمه لهم"
+
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Hand your address over?"
 msgstr "تسليم عنوانك؟"
@@ -1515,10 +1521,6 @@ msgstr "تسليم عنوانك؟"
 #: packages/core/src/words/index.ts
 msgid "Handing it over"
 msgstr "يُسلَّم الآن"
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "Handing it to them"
-msgstr "يُسلَّم إليهم"
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Happening now"
@@ -1553,6 +1555,10 @@ msgstr "الرئيسية"
 #: packages/ui/src/wallet/coin.tsx
 msgid "How far back"
 msgstr "منذ متى"
+
+#: packages/ui/src/wallet/pay/amount.tsx
+msgid "How much?"
+msgstr "كم المبلغ؟"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "I don’t have that passkey"
@@ -1602,11 +1608,11 @@ msgstr "إن فقدت مفتاح مرورك، تعيد لك محفظتك. لا �
 msgid "in 24h"
 msgstr "في 24 س"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "In about 15 seconds"
 msgstr "خلال نحو 15 ثانية"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "In under 10 seconds"
 msgstr "في أقل من 10 ثوانٍ"
 
@@ -1622,16 +1628,12 @@ msgstr "إنه يحرس عنوانًا آخر بالفعل. ابدأ من جدي
 msgid "It asks for more than one key before it changes. We can’t do that yet."
 msgstr "يطلب أكثر من مفتاح قبل أن يتغير. لا نستطيع ذلك بعد."
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "It came back"
-msgstr "عاد إليك"
-
 #. placeholder {0}: d.star
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "It came with {0}, so it can’t be changed."
 msgstr "جاءت مع {0}، لذا لا تتغير."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "It came with the link, so it can’t be changed."
 msgstr "جاءت مع الرابط، لذا لا تتغير."
 
@@ -1659,7 +1661,7 @@ msgstr "قد تكون كلماتك الاحتياطية. إن كانت مع شخ
 msgid "It didn’t finish"
 msgstr "لم يكتمل"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "It didn’t move."
 msgstr "لم يتحرك."
 
@@ -1691,7 +1693,7 @@ msgstr "ينقصه القليل من XLM"
 msgid "It never leaves this device."
 msgstr "لا يغادر هذا الجهاز أبدًا."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "It only looks familiar"
 msgstr "يبدو مألوفًا فقط"
 
@@ -1795,6 +1797,10 @@ msgstr "ما زال لك. أكمله، أو استرجعه"
 #: packages/ui/src/wallet/items.tsx
 msgid "It’s still yours. This is only the list."
 msgstr "ما زال لك. هذه القائمة فقط."
+
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "It’s still yours. Your passkey brings it back."
+msgstr "ما زال لك. مفتاح مرورك يعيده."
 
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Its maker can"
@@ -1908,17 +1914,9 @@ msgstr "غادر بهذا العنوان"
 msgid "Leaving isn’t finished"
 msgstr "المغادرة لم تكتمل"
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Leaving your wallet"
-msgstr "يغادر محفظتك"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Left this wallet"
 msgstr "غادر هذه المحفظة"
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "Left your wallet"
-msgstr "غادر محفظتك"
 
 #: packages/ui/src/wallet/asks.tsx
 #: packages/ui/src/wallet/bring.tsx
@@ -1960,6 +1958,7 @@ msgid "Loading your balance"
 msgstr "يُحمَّل رصيدك"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
 msgid "Loading your coins"
 msgstr "تُحمَّل عملاتك"
 
@@ -2020,7 +2019,7 @@ msgstr "جارٍ النظر"
 msgid "Looking at your address"
 msgstr "ننظر في عنوانك"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Looking up the name"
 msgstr "يُبحث عن الاسم"
 
@@ -2086,7 +2085,7 @@ msgstr "إنشاء عنوان Stellar الخاص بك"
 msgid "Making your wallet"
 msgstr "تُنشأ محفظتك"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
 msgid "Max"
 msgstr "الأقصى"
 
@@ -2095,17 +2094,12 @@ msgid "Maybe a device you lost"
 msgstr "ربما جهاز فقدته"
 
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/receipt.tsx
-#: packages/ui/src/wallet/send.tsx
 msgid "Memo"
 msgstr "مذكرة"
-
-#. placeholder {0}: memo.value.slice(0, 20)
-#: packages/ui/src/wallet/send.tsx
-msgid "Memo {0}"
-msgstr "المذكرة {0}"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Memo, if they need one"
@@ -2190,6 +2184,10 @@ msgstr "العناوين الجديدة تحتاج 1 XLM"
 msgid "New to you. Check the address with them first."
 msgstr "جديد عليك. تأكد من العنوان معهم أولًا."
 
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "New. This opens it."
+msgstr "جديد. هذا يفتحه."
+
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/tips.tsx
 msgid "Next"
@@ -2259,6 +2257,10 @@ msgstr "لا مبادلات بعد"
 msgid "No wallet found"
 msgstr "لم نجد محفظة"
 
+#: packages/core/src/words/index.ts
+msgid "Nobody has opened this address. Check it’s right."
+msgstr "لم يفتح أحد هذا العنوان. تأكد من صحته."
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Nobody has sent anything to this key’s address."
 msgstr "لم يرسل أحد شيئًا إلى عنوان هذا المفتاح."
@@ -2267,7 +2269,7 @@ msgstr "لم يرسل أحد شيئًا إلى عنوان هذا المفتاح.
 msgid "Nobody has sent this address any XLM yet. It opens with its first payment."
 msgstr "لم يرسل أحد XLM إلى هذا العنوان بعد. يُفتح مع أول دفعة."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/payee.ts
 msgid "Nobody has that name. Paste their address."
 msgstr "لا أحد بهذا الاسم. ألصق عنوانه."
 
@@ -2275,7 +2277,7 @@ msgstr "لا أحد بهذا الاسم. ألصق عنوانه."
 msgid "Nobody has to be told"
 msgstr "لا حاجة لإخبار أحد"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Nobody has used this address yet, so check it’s right."
 msgstr "لم يستخدم أحد هذا العنوان بعد، فتأكد من صحته."
 
@@ -2287,11 +2289,12 @@ msgstr "لا أحد يملك عملة بهذا الاسم."
 msgid "Nobody we know"
 msgstr "لا أحد نعرفه"
 
+#: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "None"
 msgstr "لا شيء"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "None. We pay it."
 msgstr "لا شيء. ندفعها نحن."
 
@@ -2357,7 +2360,6 @@ msgid "Not saved yet"
 msgstr "لم تُحفظ بعد"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/pay.tsx
 msgid "Not sent yet"
 msgstr "لم يُرسل بعد"
 
@@ -2419,7 +2421,8 @@ msgstr "لم ترسل شيئًا بعد"
 msgid "Nothing there? Switch {0} to {1}, then open it from here again."
 msgstr "لا شيء هناك؟ حوّل {0} إلى {1}، ثم افتحها من هنا مجددًا."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Nothing was sent."
 msgstr "لم يُرسل شيء."
 
@@ -2434,6 +2437,10 @@ msgstr "والآن وافق على جهازك الآخر"
 #: packages/ui/src/wallet/items.tsx
 msgid "Number"
 msgstr "الرقم"
+
+#: packages/ui/src/wallet/pay/typed.tsx
+msgid "Numbers"
+msgstr "الأرقام"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -2614,13 +2621,14 @@ msgstr "خادمنا لا يرد. أبقِ Stillmine مفتوحًا بينما �
 msgid "Paid"
 msgstr "دُفع"
 
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
-#: packages/ui/src/wallet/send.tsx
 #: packages/ui/src/wallet/words-field.tsx
 msgid "Paste"
 msgstr "لصق"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/people.tsx
 msgid "Pay"
 msgstr "دفع"
@@ -2629,6 +2637,15 @@ msgstr "دفع"
 #: packages/ui/src/wallet/need.tsx
 msgid "Pay {0}"
 msgstr "ادفع {0}"
+
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Pay again"
+msgstr "الدفع مجددًا"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "Pay again?"
+msgstr "الدفع مجددًا؟"
 
 #: packages/core/src/words/index.ts
 msgid "Pay back your loan first"
@@ -2644,7 +2661,7 @@ msgstr "ادفع بعملة {0}"
 msgid "Pay in {code}"
 msgstr "الدفع بـ {code}"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Pay the new one"
 msgstr "ادفع إلى الجديد"
 
@@ -2665,7 +2682,7 @@ msgstr "أبلغ أشخاص عن هذا العنوان بالاحتيال."
 msgid "People have reported whoever made this coin for fraud."
 msgstr "أبلغ أشخاص عن صانع هذه العملة بالاحتيال."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "People you’ve paid"
 msgstr "أشخاص دفعت لهم"
 
@@ -2798,7 +2815,7 @@ msgstr "أزل المفتاح الآخر في المحفظة التي أضافت
 msgid "Remove this wallet"
 msgstr "إزالة هذه المحفظة"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Renew it"
 msgstr "جددها"
 
@@ -2827,10 +2844,6 @@ msgstr "تُجدد الآن"
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "Replaced {0}"
 msgstr "استُبدل {0}"
-
-#: packages/ui/src/wallet/send.tsx
-msgid "Review"
-msgstr "مراجعة"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Same address"
@@ -2881,9 +2894,9 @@ msgstr "احفظ هذه الكلمات"
 msgid "Save your words"
 msgstr "احفظ كلماتك"
 
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.tsx
-#: packages/ui/src/wallet/send.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Saved"
 msgstr "محفوظ"
@@ -2920,9 +2933,9 @@ msgid "Scams copy websites to steal words. So backup words are only typed in Sti
 msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب الكلمات الاحتياطية إلا في إضافة Stillmine وتطبيقها، وهما لم يصدرا بعد."
 
 #: packages/ui/src/wallet/frame.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/scan.tsx
-#: packages/ui/src/wallet/send.tsx
 msgid "Scan a code"
 msgstr "مسح رمز"
 
@@ -2954,7 +2967,7 @@ msgstr "عرض النشاط"
 msgid "See all"
 msgstr "عرض الكل"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "See details"
 msgstr "عرض التفاصيل"
 
@@ -2963,7 +2976,7 @@ msgstr "عرض التفاصيل"
 msgid "See it"
 msgstr "عرض"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "See the public record"
 msgstr "عرض السجل العام"
 
@@ -2985,14 +2998,13 @@ msgstr "انظر السبب"
 
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/items.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Send"
 msgstr "إرسال"
 
 #. placeholder {0}: h.code
-#. placeholder {0}: sum(what)
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/pay.tsx
 msgid "Send {0}"
 msgstr "إرسال {0}"
 
@@ -3006,7 +3018,6 @@ msgstr "أرسل {0} أخرى"
 msgid "Send {0} to start"
 msgstr "أرسل {0} للبدء"
 
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Send again"
 msgstr "إرسال مجددًا"
@@ -3056,17 +3067,17 @@ msgstr "أرسل المال أولًا"
 msgid "Send my money instead"
 msgstr "أرسل أموالي بدلًا من ذلك"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Send there anyway"
 msgstr "أرسل إليه على أي حال"
 
-#: packages/ui/src/wallet/sheets.tsx
-msgid "Send which coin?"
-msgstr "أي عملة ترسل؟"
-
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Send without one"
 msgstr "أرسل بدون مذكرة"
+
+#: packages/core/src/words/index.ts
+msgid "Send without the memo"
+msgstr "أرسل بدون المذكرة"
 
 #: packages/core/src/words/index.ts
 msgid "Send XLM first"
@@ -3082,8 +3093,6 @@ msgid "Sending"
 msgstr "يُرسل الآن"
 
 #. placeholder {0}: ltr(`${brief(fromUnits(h.going))} ${h.code}`)
-#. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Sending {0}"
 msgstr "يُرسل {0}"
@@ -3110,10 +3119,6 @@ msgstr "يتوقف الإرسال في {0}. لم ينجح تجديدنا."
 msgid "Sending stops soon"
 msgstr "يتوقف الإرسال قريبًا"
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Sending to Stellar"
-msgstr "يُرسل إلى Stellar"
-
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Sending your money out is easier. Few wallets can open this address after us."
 msgstr "إرسال أموالك إلى الخارج أسهل. قليل من المحافظ يفتح هذا العنوان بعدنا."
@@ -3125,9 +3130,7 @@ msgid "Sent"
 msgstr "المرسل"
 
 #. placeholder {0}: sum(over.what)
-#. placeholder {0}: sum(what)
 #: packages/ui/src/wallet/app.tsx
-#: packages/ui/src/wallet/pay.tsx
 msgid "Sent {0}"
 msgstr "أُرسل {0}"
 
@@ -3139,9 +3142,9 @@ msgstr "أرسلت {amount}"
 msgid "Sent by someone you don’t know"
 msgstr "أرسله شخص لا تعرفه"
 
-#: packages/ui/src/wallet/pay.tsx
-msgid "Sent to Stellar"
-msgstr "أُرسل إلى Stellar"
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Sent to {who}"
+msgstr "أُرسل إلى {who}"
 
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Set aside"
@@ -3402,6 +3405,10 @@ msgstr "إيقاف مفتاحه سيوقف العملة. استخدم عنوان
 msgid "Switching off the old words"
 msgstr "تُوقف الكلمات القديمة"
 
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "Take it out of your wallet"
+msgstr "إخراجه من محفظتك"
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Take my pool money out"
 msgstr "أخرج أموالي من المجمّع"
@@ -3444,7 +3451,6 @@ msgstr "تجريبي"
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/scene.tsx
@@ -3563,6 +3569,10 @@ msgstr "هذا طويل جدًا. المذكرة 28 حرفًا على الأكث
 msgid "The coin’s name"
 msgstr "اسم العملة"
 
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "The first one is still on its way."
+msgstr "الأول ما زال في الطريق."
+
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
 msgstr "توقف التغيير الأخير في المنتصف. أكمله، كي لا يدخل أحد غيرك."
@@ -3603,7 +3613,7 @@ msgstr "لم يعد مفتاح المرور القديم يفتح هذه الم�
 msgid "The old words stop"
 msgstr "الكلمات القديمة تتوقف"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "The one you know"
 msgstr "الذي تعرفه"
 
@@ -3623,7 +3633,7 @@ msgstr "بدأت الشبكة التجريبية من جديد"
 msgid "The way back if you lose your passkey"
 msgstr "طريق العودة إن فقدت مفتاح مرورك"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Their memo"
 msgstr "مذكرتهم"
 
@@ -3664,7 +3674,6 @@ msgid "They can’t receive this coin"
 msgstr "لا يستطيعون استلام هذه العملة"
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/rows.tsx
 msgid "They didn’t take it"
@@ -3682,10 +3691,6 @@ msgstr "لم تعد تفتح هذه المحفظة."
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "They don’t open your wallet until you do."
 msgstr "لن تفتح محفظتك قبل أن تحفظها."
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "They have it"
-msgstr "وصل إليهم"
 
 #: packages/core/src/words/index.ts
 msgid "They haven’t added {coin} yet. Send XLM, or ask them to add it."
@@ -3707,7 +3712,7 @@ msgstr "لا تغادر هذا الجهاز أبدًا."
 msgid "They see it from"
 msgstr "يرونه قادمًا من"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "They told me it changed"
 msgstr "أخبروني أنه تغيّر"
 
@@ -3727,7 +3732,7 @@ msgstr "أصبحوا خارجًا"
 msgid "They’re still yours. This is only the list."
 msgstr "ما زالت لك. هذه القائمة فقط."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Thieves copy both ends."
 msgstr "اللصوص يقلدون البداية والنهاية."
 
@@ -3762,6 +3767,10 @@ msgstr "لم يُحمَّل هذا الرصيد على هذا الجهاز من 
 #: packages/core/src/words/index.ts
 msgid "This browser can’t make a passkey. Use Chrome or Safari."
 msgstr "لا يستطيع هذا المتصفح إنشاء مفتاح مرور. استخدم Chrome أو Safari."
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "This browser can’t save anything right now. Nothing was sent."
+msgstr "لا يستطيع هذا المتصفح حفظ شيء الآن. لم يُرسل شيء."
 
 #: packages/ui/src/wallet/asks.tsx
 msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
@@ -3805,7 +3814,7 @@ msgstr "ما زال هذا الجهاز يرعاه. يكتمل وحده خلال
 msgid "This device was removed"
 msgstr "أُزيل هذا الجهاز"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This exchange can’t take collectibles."
 msgstr "لا تقبل هذه المنصة المقتنيات."
 
@@ -3813,11 +3822,11 @@ msgstr "لا تقبل هذه المنصة المقتنيات."
 msgid "This exchange only pays out from here. Use its deposit address."
 msgstr "هذا العنوان ترسل منه المنصة فقط، ولا تستلم عليه. استخدم عنوان الإيداع لديها."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This is {name}."
 msgstr "هذا {name}."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This is {name}. It needs a memo."
 msgstr "هذا {name}. يحتاج إلى مذكرة."
 
@@ -3825,11 +3834,11 @@ msgstr "هذا {name}. يحتاج إلى مذكرة."
 msgid "This is a different {code}"
 msgstr "هذه {code} مختلفة"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This is an app, not a person. It may not be able to give it back."
 msgstr "هذا تطبيق، لا شخص. قد لا يستطيع إرجاعه."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This is an app, not a person. Only pay it if it asked you to."
 msgstr "هذا تطبيق، لا شخص. لا تدفع إلا إن طلب منك."
 
@@ -3866,7 +3875,7 @@ msgstr "هذا الرابط تالف"
 msgid "this month"
 msgstr "هذا الشهر"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "This name leads somewhere new"
 msgstr "هذا الاسم يقود إلى مكان جديد"
 
@@ -3915,7 +3924,6 @@ msgstr "تلك الكلمات الجديدة لا تفتح شيئًا."
 msgid "Those two are on different networks."
 msgstr "هذان على شبكتين مختلفتين."
 
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/rows.tsx
 msgid "To"
@@ -3930,18 +3938,12 @@ msgstr "إلى"
 msgid "To {0}"
 msgstr "إلى {0}"
 
-#: packages/ui/src/wallet/send.tsx
-msgid "To {name}"
-msgstr "إلى {name}"
-
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
+#: packages/ui/src/wallet/pay/top.tsx
 msgid "To {who}"
 msgstr "إلى {who}"
-
-#. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/pay.tsx
-msgid "To {who}, {0}"
-msgstr "إلى {who}، {0}"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "To put it in order first"
@@ -3983,14 +3985,16 @@ msgstr "مجمّع تداول"
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/following.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/protection/changing.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-#: packages/ui/src/wallet/send.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -4093,7 +4097,7 @@ msgstr "حُدّث {time}"
 msgid "USDC. Half an XLM of that"
 msgstr "USDC. نصف XLM من ذلك"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Use a number"
 msgstr "استخدم رقمًا"
 
@@ -4103,12 +4107,12 @@ msgstr "استخدم واحدًا على الشبكة التجريبية."
 
 #: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/start.tsx
 msgid "Use another address"
 msgstr "استخدم عنوانًا آخر"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Use another coin"
 msgstr "استخدم عملة أخرى"
 
@@ -4140,15 +4144,15 @@ msgstr "استخدام خادمي الخاص"
 msgid "Use numbers, with up to 7 places after the point."
 msgstr "استخدم أرقامًا، بحد أقصى 7 منازل عشرية."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Use text"
 msgstr "استخدم نصًا"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Use the old one"
 msgstr "استخدم القديم"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Use the one I know"
 msgstr "استخدم الذي أعرفه"
 
@@ -4177,7 +4181,7 @@ msgstr "استخدام تطبيق"
 msgid "Using {0}. Stellar’s public servers still check payments."
 msgstr "تستخدم {0}. ما زالت خوادم Stellar العامة تتحقق من المدفوعات."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Waiting"
 msgstr "بانتظار"
 
@@ -4289,13 +4293,17 @@ msgstr "ما ترسله يبقى لك."
 msgid "What your camera sees"
 msgstr "ما تراه كاميرتك"
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "When"
 msgstr "متى"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Which address?"
 msgstr "أي عنوان؟"
+
+#: packages/ui/src/wallet/pay/amount.tsx
+msgid "Which coin?"
+msgstr "أي عملة؟"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Which one is lost?"
@@ -4309,11 +4317,11 @@ msgstr "أيها الكلمة {n}؟"
 msgid "Who can take your coins today"
 msgstr "من يستطيع أخذ عملاتك اليوم"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Who gets it?"
 msgstr "من يستلمه؟"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 msgid "Who’s it for?"
 msgstr "لمن هذا؟"
 
@@ -4326,7 +4334,6 @@ msgstr "من يملكها يستطيع فتح هذه المحفظة."
 msgid "Whoever makes {0} can freeze it or take it back, before and after this."
 msgstr "يمكن لصانع {0} تجميدها أو استردادها، قبل هذا وبعده."
 
-#: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Why"
 msgstr "السبب"
@@ -4335,11 +4342,11 @@ msgstr "السبب"
 msgid "With a new key"
 msgstr "بمفتاح جديد"
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Without it, {who} may not know the money is yours."
 msgstr "بدونها، قد لا تعرف {who} أن المال لك."
 
-#: packages/ui/src/wallet/send.tsx
+#: packages/ui/src/wallet/pay/memo.tsx
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "بدونها، قد لا تعرف المنصة أن المال لك."
 
@@ -4396,10 +4403,6 @@ msgstr "يمكنك إرسال"
 msgid "You can send these now"
 msgstr "يمكنك إرسالها الآن"
 
-#: packages/ui/src/wallet/send.tsx
-msgid "You can send when you’re back online."
-msgstr "يمكنك الإرسال حين يعود اتصالك."
-
 #: packages/ui/src/wallet/arrived.tsx
 msgid "You choose how much."
 msgstr "أنت تختار المبلغ."
@@ -4412,6 +4415,10 @@ msgstr "لم تطلب هذا. لا تتبع ما يقوله."
 msgid "You don’t have {code}"
 msgstr "ليس لديك {code}"
 
+#: packages/ui/src/wallet/pay/amount.tsx
+msgid "You don’t have {code}."
+msgstr "ليس لديك {code}."
+
 #: packages/core/src/words/index.ts
 msgid "You don’t have that much {coin}."
 msgstr "ليس لديك هذا القدر من {coin}."
@@ -4420,14 +4427,13 @@ msgstr "ليس لديك هذا القدر من {coin}."
 msgid "You have"
 msgstr "لديك"
 
-#. placeholder {0}: ltr(`${exact(left.units)} ${what.coin.code}`)
-#: packages/ui/src/wallet/pay.tsx
-msgid "You have {0} left."
-msgstr "بقي لديك {0}."
-
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "You have it"
 msgstr "لديك بالفعل"
+
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "You have left"
+msgstr "المتبقي لديك"
 
 #. placeholder {0}: ltr(`${exact(missing)}\u00a0${code}`)
 #: packages/ui/src/wallet/arrived.tsx
@@ -4438,22 +4444,22 @@ msgstr "ينقصك {0}"
 msgid "You need a test wallet to pay it."
 msgstr "تحتاج محفظة تجريبية لدفعه."
 
+#: packages/ui/src/wallet/pay/following.tsx
+msgid "You paid {who}"
+msgstr "دفعت إلى {who}"
+
+#. placeholder {0}: ago(lately.at, now)
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "You paid the same amount here {0}."
+msgstr "دفعت المبلغ نفسه هنا {0}."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "You said no in {name}. Nothing has changed."
 msgstr "رفضت في {name}. لم يتغير شيء."
 
-#. placeholder {0}: ago(lately.at, now)
-#: packages/ui/src/wallet/pay.tsx
-msgid "You sent the same amount here {0}. Send it again?"
-msgstr "أرسلت المبلغ نفسه إلى هنا {0}. أترسله مجددًا؟"
-
 #: packages/core/src/words/index.ts
 msgid "You stopped it here"
 msgstr "أوقفته هنا"
-
-#: packages/ui/src/wallet/pay.tsx
-msgid "You tried to send"
-msgstr "حاولت إرسال"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "You type them only in our extension or phone app. Neither is out yet."
@@ -4462,8 +4468,10 @@ msgstr "تكتبها فقط في إضافتنا أو تطبيق الهاتف. و
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/need.tsx
+#: packages/ui/src/wallet/pay/amount.tsx
+#: packages/ui/src/wallet/pay/check.tsx
+#: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/pieces.tsx
-#: packages/ui/src/wallet/send.tsx
 msgid "You’re offline"
 msgstr "لا اتصال لديك"
 
@@ -4553,15 +4561,15 @@ msgstr "يصبح مفتاحك آمنًا كمّيًا. شبكة Stellar نفسه
 msgid "Your key here is <0>quantum-safe</0>. Stellar’s own network isn’t yet."
 msgstr "مفتاحك هنا <0>آمن كمّيًا</0>. شبكة Stellar نفسها ليست كذلك بعد."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Your money didn’t move."
 msgstr "لم تتحرك أموالك."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Your money hasn’t moved."
 msgstr "لم تتحرك أموالك."
 
-#: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pay/following.tsx
 msgid "Your money hasn’t moved. We’ll know in two minutes."
 msgstr "لم تتحرك أموالك. سنعرف خلال دقيقتين."
 
@@ -4679,6 +4687,10 @@ msgstr "محفظتك"
 #: packages/ui/src/wallet/start.tsx
 msgid "Your wallet is ready"
 msgstr "محفظتك جاهزة"
+
+#: packages/ui/src/wallet/pay/amount.tsx
+msgid "Yours is another maker’s {code}."
+msgstr "لديك {code} من صانع آخر."
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."

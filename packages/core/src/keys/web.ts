@@ -92,7 +92,7 @@ export const webPasskeys: Passkeys = {
     return secret ? { id: made.id, secret } : webPasskeys.read(made.id)
   },
 
-  async read(id) {
+  async read(id, here) {
     const optionsJSON: PublicKeyCredentialRequestOptionsJSON = {
       challenge: url64(random(32)),
       rpId: home(),
@@ -101,7 +101,12 @@ export const webPasskeys: Passkeys = {
       timeout: PROMPT_MS,
       extensions: extensions(),
     }
-    const answer = await prompt((l) => l.startAuthentication({ optionsJSON }))
+    const answer = await prompt(async (l) => {
+      if (here?.aborted) throw new PasskeyError('cancelled')
+      const close = () => l.WebAuthnAbortService.cancelCeremony()
+      here?.addEventListener('abort', close)
+      return l.startAuthentication({ optionsJSON }).finally(() => here?.removeEventListener('abort', close))
+    })
     const secret = secretFrom(answer.clientExtensionResults)
     if (!secret) throw new PasskeyError('no-secret')
     return { id: answer.id, secret }

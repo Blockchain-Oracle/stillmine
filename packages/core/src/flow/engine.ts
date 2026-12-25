@@ -44,8 +44,13 @@ export interface Store {
   save(a: Action): Promise<void>
 }
 
+/** This device couldn't write it down, so it wasn't started: nothing was sent. */
+export class NotSaved extends Error {
+  override name = 'NotSaved'
+}
+
 export interface Engine {
-  /** Saves it, then starts. Resolves once it's saved: from then on nothing is lost. */
+  /** Saves it, then starts. Resolves once it's saved: from then on nothing is lost. Fails with `NotSaved`. */
   start(a: Action): Promise<void>
   /** Carries on with everything unfinished. Call it when the wallet opens. */
   resume(): Promise<void>
@@ -82,16 +87,18 @@ export function engine(p: {
   const running = new Set<string>()
 
   const find = (id: string) => actions.find((a) => a.id === id)
-  const put = (a: Action) => {
+  const show = (a: Action) => {
     actions = [a, ...actions.filter((x) => x.id !== a.id)].sort((x, y) => y.at - x.at)
     for (const w of watchers) w()
-    return p.store.save(a)
   }
   const tell = async (id: string, e: Event) => {
     const before = find(id)
     if (!before) return
     const next = after(before, e, now())
-    if (next !== before) await put(next)
+    if (next === before) return
+    show(next)
+    // If it can't be saved, an older copy is there. That one is looked up again, so nothing is lost.
+    await p.store.save(next).catch(() => undefined)
   }
   /** Payments our server says happened. */
   const claims = new Map<string, Event>()
@@ -201,7 +208,10 @@ export function engine(p: {
 
   return {
     async start(a) {
-      await put(a)
+      await p.store.save(a).catch(() => {
+        throw new NotSaved()
+      })
+      show(a)
       void carry(a.id)
     },
     async resume() {

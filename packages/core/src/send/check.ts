@@ -26,6 +26,10 @@ export type SendProblem =
   | 'bad-memo'
   /** Both an address with a number inside and a memo. Exchanges only look at one. */
   | 'two-memos'
+  /** An address with a number inside, of an account that isn't there. An exchange would never give one. */
+  | 'not-open'
+  /** A memo goes by an ordinary payment. That can't open an address, and can't pay a contract. */
+  | 'no-memo-there'
   /** The one-time address that carries a memo borrows a little XLM, and it isn't there. */
   | 'needs-xlm'
   /** Nothing is there: money sent to a contract that doesn't exist is gone. */
@@ -63,19 +67,22 @@ export function parseAmount(text: string): bigint | undefined {
   }
 }
 
-/**
- * What's in the amount box, as digits and one point. A comma typed by hand is a point on many keyboards. In pasted
- * text the last mark is the point and the others only group thousands, so "1,234.5" and "1.234,5" are one number.
- */
-export function cleanAmount(text: string, pasted = false): string {
-  let t = text.replace(/[^\d.,]/g, '')
-  if (pasted) {
-    const [dot, comma] = [t.lastIndexOf('.'), t.lastIndexOf(',')]
-    if (dot >= 0 && comma >= 0) t = t.replaceAll(dot > comma ? ',' : '.', '')
-    else if (/(,.*,)|(\..*\.)/.test(t)) t = t.replace(/[.,]/g, '')
-  }
-  return t.replaceAll(',', '.').replace(/^(\d*\.\d*)\..*$/, '$1')
-}
+/** Where other keyboards' digits start: Arabic, Persian and Urdu, Hindi, and the wide ones of Chinese and Japanese. */
+const ZEROS = [0x0660, 0x06f0, 0x0966, 0xff10]
+/** The same text with its digits as 0 to 9. As long as before, so a cursor stays where it is. */
+export const plainDigits = (text: string) =>
+  text.replace(/\p{Nd}/gu, (c) => {
+    const at = c.charCodeAt(0)
+    const zero = ZEROS.find((z) => at >= z && at < z + 10)
+    return zero ? `${at - zero}` : c
+  })
+
+/** What's in the amount box, as digits and one point. A comma typed by hand is a point on many keyboards. */
+export const cleanAmount = (text: string): string =>
+  plainDigits(text)
+    .replace(/[,\u066b]/g, '.')
+    .replace(/[^0-9.]/g, '')
+    .replace(/^(\d*\.\d*)\..*$/, '$1')
 
 export function checkTyped(p: {
   to: string
@@ -90,6 +97,7 @@ export function checkTyped(p: {
   if (!isAddress(p.to) && !isMany(p.to) && !isContract(p.to)) return 'bad-address'
   if (accountOf(p.to) === p.from) return 'own-address'
   if (p.memo && isMany(p.to)) return 'two-memos'
+  if (p.memo && isContract(p.to)) return 'no-memo-there'
   if (!p.amount) return 'no-amount'
   const units = parseAmount(p.amount)
   if (units === undefined) return 'bad-amount'
@@ -135,8 +143,9 @@ export function checkReceiver(
   if (known?.stop && !said.sure) return STOPS[known.stop]
   if ((r.memo || known?.memo === 'must') && !helped) return 'needs-memo'
   if ((r.known === 'unknown' || known?.memo === 'ask') && !helped && !said.noMemo) return 'ask-memo'
-  // A memo goes by an ordinary payment, and those can't open an address.
-  if (helped && !r.opened) return 'must-open-first'
+  if (what?.memo && !r.opened) return 'no-memo-there'
+  // An address with a number inside goes the same way.
+  if (helped && !r.opened) return 'not-open'
   if (coin === 'native') return !r.opened && units < RESERVE.opens ? 'opens-with-more' : undefined
   if (!r.opened) return 'must-open-first'
   return r.coins.includes(coin) ? undefined : 'cannot-receive'
@@ -169,7 +178,7 @@ export function sentLately(
         (r) =>
           r.kind === 'sent' &&
           r.who === what.to &&
-          (!what.memo || r.memo === what.memo.value) &&
+          (!what.memo || r.memo?.value === what.memo.value) &&
           r.coin?.id === what.coin.id &&
           r.amount !== undefined &&
           toUnits(r.amount) === units,
@@ -188,7 +197,9 @@ const LARGEST = 2n ** 64n - 1n
  * which one this exchange gets from everyone else. Text if nobody knows, as nearly everywhere (25 of 26, 2026-12-24).
  */
 export function memoFrom(typed: string, kind?: 'id' | 'text'): Memo | undefined | 'bad-memo' {
-  const value = typed.trim()
+  const plain = plainDigits(typed.trim())
+  // A number is the same number on any keyboard. Words stay as they are.
+  const value = /^\d+$/.test(plain) ? plain : typed.trim()
   if (!value) return undefined
   const digits = /^\d{1,20}$/.test(value) && BigInt(value) <= LARGEST
   if (digits && kind === 'id') return { kind: 'id', value: BigInt(value).toString() }

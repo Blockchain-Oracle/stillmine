@@ -1,17 +1,14 @@
-/** Money that came: which of it is news to this person, and the coin that leaves once a payment is really gone. */
+/** Money that came: which of it is news to this person. */
 import { type Arrival, arrivals, cameIn } from '@stillmine/core/read/arrivals'
 import type { Home } from '@stillmine/core/read/home'
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NEWS } from './bindings.tsx'
 
-/** How long a coin takes to leave, in milliseconds. */
-const FALL = 560
 /** Payments final in the same block reach us a moment apart. */
 const GATHER = 150
 /** Stellar's public record can run this far behind. */
 const LATE = 120_000
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Money that comes while you're in another tab waits, and is news when you're back to see it. */
 const watched = () =>
   new Promise<void>((done) => {
@@ -23,11 +20,8 @@ const watched = () =>
     }
     document.addEventListener('visibilitychange', back)
   })
-const tap = () => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(12)
-
-/** Things really fall: distance grows with the square of time. */
-const falling = (from: number, to: number) =>
-  Array.from({ length: 13 }, (_, i) => ({ translate: `0 ${from + (to - from) * (i / 12) ** 2}px` }))
+/** Felt in the hand, when money has landed or arrived. */
+export const tap = () => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(12)
 
 /** A wallet made a moment ago: nobody has seen any of its money land yet. */
 export const beforeFirst = (h: Home): Home => ({
@@ -97,21 +91,4 @@ export function useLanding(
   }, [told])
 
   return { now, news: told, first: !!told?.first, none: !told && read === fresh }
-}
-
-/** The coin leaves through the top once Stellar says it's gone. */
-export function leave(box: HTMLElement, logo: HTMLElement) {
-  tap()
-  if (still()) return
-  const frame = box.getBoundingClientRect()
-  const from = logo.getBoundingClientRect()
-  const coin = logo.cloneNode(true) as HTMLElement
-  coin.classList.add('wl-fall', 'wl-leaving-coin')
-  coin.style.left = `${from.left - frame.left}px`
-  coin.style.top = `${from.top - frame.top}px`
-  box.append(coin)
-  const done = () => coin.remove()
-  coin
-    .animate(falling(0, -(from.bottom - frame.top + 8)), { duration: FALL, fill: 'both' })
-    .finished.then(done, done)
 }

@@ -56,6 +56,31 @@ export function Frame({ children }: { children: ReactNode }) {
   )
 }
 
+/** Opens a payment's own page. Closing that goes back to where it was opened. */
+export function useFollow() {
+  const [at, go] = useLocation()
+  return (id: string) => go(`/payment/${id}`, { state: at })
+}
+
+/** Ends when they leave this page. Given to whatever asks for a passkey, so that never outlives its page. */
+export function useWhileHere(): () => AbortSignal {
+  const here = useRef(new AbortController())
+  useEffect(() => {
+    if (here.current.signal.aborted) here.current = new AbortController()
+    return () => here.current.abort()
+  }, [])
+  return () => here.current.signal
+}
+
+/** A button on another page opened this one for `what`. Only this once: Back, or a reload, finds the page as it is. */
+export function useFor(what: string): boolean {
+  const [is] = useState(() => window.history.state === what)
+  useEffect(() => {
+    if (is) window.history.replaceState(null, '')
+  }, [is])
+  return is
+}
+
 /** A page's name takes the focus, so a screen reader says where you are. */
 export function Title({ children, className = 'wl-title' }: { children: string; className?: string }) {
   const h = useRef<HTMLHeadingElement>(null)

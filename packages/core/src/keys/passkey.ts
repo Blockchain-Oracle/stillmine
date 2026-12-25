@@ -36,6 +36,6 @@ export interface Passkeys {
   available(): Promise<boolean>
   /** Make a new passkey called `name`, and read its secret. */
   create(name: string): Promise<PasskeySecret>
-  /** Read the secret of one passkey, or let the person pick. */
-  read(id?: string): Promise<PasskeySecret>
+  /** Read the secret of one passkey, or let the person pick. `here`: its end closes the prompt, where that's possible. */
+  read(id?: string, here?: AbortSignal): Promise<PasskeySecret>
 }

@@ -17,7 +17,7 @@ export interface Person {
 
 export interface Recent {
   address: string
-  memo?: string
+  memo?: Memo
   at: number
 }
 

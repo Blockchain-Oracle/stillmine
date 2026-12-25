@@ -15,7 +15,7 @@ import {
   TODAY,
   wayOn,
 } from './action.ts'
-import { engine, type GoOn, type Judge, type Server } from './engine.ts'
+import { engine, type GoOn, type Judge, NotSaved, type Server } from './engine.ts'
 
 const job = (n = 1, until = 124): Job => ({
   id: 'a1',
@@ -99,7 +99,13 @@ test('another try keeps the number and waits for the last approval of all', () =
 })
 
 /** A clock that jumps, a server and a Stellar that do as they're told. */
-function world(p: { server?: Partial<Server>; judge?: Judge; goOn?: GoOn; saved?: Action[] }) {
+function world(p: {
+  server?: Partial<Server>
+  judge?: Judge
+  goOn?: GoOn
+  saved?: Action[]
+  save?: () => Promise<void>
+}) {
   let clock = 0
   const kept = new Map((p.saved ?? []).map((a) => [a.id, a]))
   const silent = async () => {
@@ -111,7 +117,7 @@ function world(p: { server?: Partial<Server>; judge?: Judge; goOn?: GoOn; saved?
     goOn: p.goOn ?? silent,
     store: {
       all: async () => [...kept.values()],
-      save: async (a) => void kept.set(a.id, JSON.parse(JSON.stringify(a))),
+      save: p.save ?? (async (a) => void kept.set(a.id, JSON.parse(JSON.stringify(a)))),
     },
     now: () => clock,
     sleep: async (ms) => {
@@ -128,6 +134,33 @@ function world(p: { server?: Partial<Server>; judge?: Judge; goOn?: GoOn; saved?
   }
   return { e, kept, until, time: () => clock }
 }
+
+test('a payment this device can’t save is never sent, and never listed as if it was', async () => {
+  let handed = 0
+  const w = world({
+    server: { hand: async () => ({ type: 'taken', n: ++handed }) as never },
+    save: async () => {
+      throw new Error('Full')
+    },
+  })
+  await assert.rejects(w.e.start(start()), NotSaved)
+  await new Promise((done) => setImmediate(done))
+  assert.deepEqual([handed, w.e.list().length], [0, 0])
+})
+
+test('a device that stops saving halfway still follows it to its end', async () => {
+  let saves = 0
+  const w = world({
+    server: { hand: async () => ({ type: 'taken' }) },
+    judge: async () => ({ type: 'happened', block: 111 }),
+    save: async () => {
+      if (++saves > 1) throw new Error('Full')
+    },
+  })
+  await w.e.start(start())
+  assert.equal((await w.until('done')).end?.block, 111)
+  w.e.stop()
+})
 
 test('our server dies right after taking it: Stellar alone settles it', async () => {
   let asked = 0

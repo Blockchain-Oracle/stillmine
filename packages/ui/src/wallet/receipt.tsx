@@ -15,18 +15,20 @@ import { AlertCircle, LinkExternal, Plus, Repeat, Share } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useCalled, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
-import { writeWho } from './draft.ts'
+import { withMemo, writeWho } from './draft.ts'
 import { SheetTitle } from './drawer.tsx'
-import { Badge, fullDate, recordOf } from './pay.tsx'
 import {
   exact,
   Fact,
   Facts,
+  fullDate,
   itemName,
   Logo,
+  memoSaid,
   offline,
   Round,
   Rounds,
+  recordOf,
   Thumb,
   unasked,
   useCopy,
@@ -98,7 +100,7 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
     writeWho(id, r.who, {
       ...(came || r.item ? { amount: '' } : { amount: fromUnits(units ?? 0n) }),
       ...{ coin: r.coin?.id ?? 'native', item: undefined },
-      ...(!came && r.memo && { memo: r.memo }),
+      ...(!came && withMemo(r.memo)),
     })
     close()
     go('/send', { state: 'on' })
@@ -119,7 +121,7 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
       ) : r.kind === 'protected' ? (
         <Rest ring={true} />
       ) : (
-        <Badge>{markOf(r, 26)}</Badge>
+        <span className="wl-badge">{markOf(r, 26)}</span>
       )}
       <SheetTitle>{title}</SheetTitle>
       <p className="wl-say">
@@ -160,7 +162,7 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
             {called(r.who)}
           </Fact>
         )}
-        {r.memo && <Fact name={t`Memo`}>{r.memo}</Fact>}
+        {r.memo && (r.memo.kind !== 'hash' || !came) && <Fact name={t`Memo`}>{memoSaid(r.memo)}</Fact>}
         {r.kind === 'app' && <Fact name={t`Money moved`}>{t`None`}</Fact>}
         {r.kind === 'back' && <Fact name={t`Why`}>{t`They didn’t take it`}</Fact>}
         {r.kind === 'left' && (

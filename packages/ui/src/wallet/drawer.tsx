@@ -5,19 +5,17 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { XClose } from '../icons.tsx'
 import { useInside } from './frame.tsx'
 
-/** The one drawer. `held` keeps it open while closing would lose something. */
+/** The one drawer. */
 export function Sheet({
   open,
   onClose,
   onClosed,
-  held,
   children,
 }: {
   open: boolean
   onClose: () => void
   /** After it has slid away, so what was inside doesn't vanish on the way down. */
   onClosed: () => void
-  held?: boolean
   children: ReactNode
 }) {
   const inside = useInside()
@@ -25,7 +23,7 @@ export function Sheet({
   return (
     <Drawer.Root
       open={open}
-      onOpenChange={(next) => !next && !held && onClose()}
+      onOpenChange={(next) => !next && onClose()}
       onOpenChangeComplete={(now) => !now && onClosed()}
     >
       <Drawer.Portal container={inside}>
@@ -33,11 +31,9 @@ export function Sheet({
         <Drawer.Viewport className="wl-rail">
           <Drawer.Popup className="wl-sheet">
             <Drawer.Content>{children}</Drawer.Content>
-            {!held && (
-              <Drawer.Close className="wl-shut" aria-label={t`Close`}>
-                <XClose size={22} />
-              </Drawer.Close>
-            )}
+            <Drawer.Close className="wl-shut" aria-label={t`Close`}>
+              <XClose size={22} />
+            </Drawer.Close>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

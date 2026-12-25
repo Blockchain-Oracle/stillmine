@@ -113,7 +113,7 @@ test('recent people are the ones paid, newest first, once each', () => {
   })
   const rows = [
     row('received', 'THIEF', 9),
-    row('sent', 'B', 8, { memo: '7' }),
+    row('sent', 'B', 8, { memo: { kind: 'id', value: '7' } }),
     row('sent', 'HELPER', 7, { halfway: { address: 'X', number: '1' } }),
     row('sent', 'C', 6),
     row('sent', 'B', 5),
@@ -123,7 +123,7 @@ test('recent people are the ones paid, newest first, once each', () => {
     row('sent', 'FAKE', 2, { amount: '0.0000000' }),
   ]
   assert.deepEqual(recentPeople(rows, 'ME'), [
-    { address: 'B', at: 8, memo: '7' },
+    { address: 'B', at: 8, memo: { kind: 'id', value: '7' } },
     { address: 'C', at: 6 },
   ])
   assert.ok(NETWORKS.testnet)

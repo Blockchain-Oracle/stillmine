@@ -1,6 +1,6 @@
 /** Turns Stellar's public history into rows a person understands. */
 import { contractIn } from '../address.ts'
-import type { Item } from '../flow/action.ts'
+import type { Item, Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
 
@@ -46,7 +46,7 @@ export interface Row {
   landed?: number
   /** The other side. */
   who?: string
-  memo?: string
+  memo?: Memo
   /** It's still at the one-time address that pays an exchange. Its number lets the passkey fetch it back. */
   halfway?: { address: string; number: string }
   /** Quantum-safe before too: this closed it after a change. */

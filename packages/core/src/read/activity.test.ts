@@ -53,7 +53,9 @@ test('filters and one coin’s own list', () => {
 })
 
 test('a file no spreadsheet runs', () => {
-  const text = asFile([row(Date.UTC(2026, 0, 2), { kind: 'sent', memo: '=HYPERLINK("x")', who: 'A,B' })])
+  const text = asFile([
+    row(Date.UTC(2026, 0, 2), { kind: 'sent', memo: { kind: 'text', value: '=HYPERLINK("x")' }, who: 'A,B' }),
+  ])
   const [, line] = text.split('\r\n')
   assert.equal(
     line,

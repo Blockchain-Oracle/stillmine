@@ -24,7 +24,7 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { CoinPage } from './coin.tsx'
-import { First, Frame, Opening, Tabs, Toast, useWide } from './frame.tsx'
+import { First, Frame, Opening, Tabs, Toast, useFollow, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
@@ -32,8 +32,8 @@ import { useAsked, useLink } from './link.ts'
 import { NotHere } from './not-here.tsx'
 import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
+import { Own } from './protection/own.tsx'
 import { ReceivePage } from './receive.tsx'
-import { AmountPage, MemoPage, WhoPage } from './send.tsx'
 import type { Showing, Shown } from './sheets.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
@@ -43,6 +43,9 @@ export { browserOutside } from './theirs.ts'
 // Asked for as soon as Home is drawn, so it's there before anyone presses.
 const Sheets = lazy(() => import('./sheets.tsx'))
 const Bring = lazy(() => import('./bring.tsx'))
+// The same, because paying starts with a press on Home.
+const paying = () => import('./pay/index.tsx')
+const Pay = lazy(paying)
 const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
@@ -142,7 +145,6 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   const { data } = useHome()
   const [at, go] = useLocation()
   const [sheet, setSheet] = useState<Shown | undefined>(first && { showing: first, open: true })
-  const [held, setHeld] = useState(false)
   const [ended, setEnded] = useState<Action>()
   const asked = useAsked()
   const seen = useRef<Home>(undefined)
@@ -153,12 +155,14 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
     setSheet({ showing, open: true })
   }, [])
   const close = useCallback(() => setSheet((s) => s && { ...s, open: false }), [])
+  const follow = useFollow()
+  useEffect(() => void paying(), [])
 
   /** As it stands now: a refusal becomes final two minutes later. */
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
-  // Something finished while its drawer was closed.
+  // Something finished while they were on another page.
   const running = useRef(new Set<string>())
-  const watching = sheet?.open && sheet.showing.kind === 'action' ? sheet.showing.id : undefined
+  const watching = at.startsWith('/payment/') ? at.slice('/payment/'.length) : undefined
   useEffect(() => {
     for (const a of actions) {
       if (isRunning(a)) running.current.add(a.id)
@@ -176,8 +180,8 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   const busy = actions.some(isRunning)
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
-  // A link from outside never comes over something they're about to approve: it waits until that's closed.
-  const arrived = asked && !asked.later && !sheet && !wiped
+  // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
+  const arrived = asked && !asked.later && !sheet && !watching && at !== '/send/check' && !wiped
   const top = (
     <First
       name={saved.name}
@@ -187,6 +191,11 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
     />
   )
   if (arrived) return <Arrived link={asked.link} />
+  const pay = (
+    <Suspense fallback={<Own step="opening">{null}</Own>}>
+      <Pay />
+    </Suspense>
+  )
   return (
     <>
       {/* On Home it's the first line of the field. */}
@@ -208,13 +217,8 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
             title={t`Earn`}
           >{t`Not ready yet. This is where you’ll lend your coins and earn on them.`}</NotYet>
         </Route>
-        <Route path="/send">
-          <WhoPage show={show} />
-        </Route>
-        <Route path="/send/memo" component={MemoPage} />
-        <Route path="/send/amount">
-          <AmountPage show={show} />
-        </Route>
+        <Route path="/send/:step?">{pay}</Route>
+        <Route path="/payment/:id">{pay}</Route>
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
         <Route path="/receive/ask" component={AskPage} />
         <Route path="/add" component={AddPage} />
@@ -254,7 +258,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
       </Switch>
       {tab && !wide && <Tabs busy={busy} />}
       {over && (
-        <Toast onOpen={() => show({ kind: 'action', id: over.id })} onClose={() => setEnded(undefined)}>
+        <Toast onOpen={() => [setEnded(undefined), follow(over.id)]} onClose={() => setEnded(undefined)}>
           {over.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
           <span>
             {over.state === 'done'
@@ -288,7 +292,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         }
       >
         <Suspense>
-          <Sheets {...{ sheet, held, show, close }} hold={setHeld} onClosed={() => setSheet(undefined)} />
+          <Sheets {...{ sheet, close }} onClosed={() => setSheet(undefined)} />
         </Suspense>
       </Unbroken>
     </>

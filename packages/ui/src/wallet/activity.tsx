@@ -119,7 +119,7 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
           {t`Couldn’t load the newest ones.`}
         </Again>
       )}
-      {filter === 'all' && <ActivityNeeds needs={needs} show={show} />}
+      {filter === 'all' && <ActivityNeeds needs={needs} />}
       {going.length > 0 && <Group name={t`On its way`} items={going} show={show} />}
       {list.tiny > 0 && (
         <button

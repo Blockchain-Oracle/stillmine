@@ -4,7 +4,9 @@
  * movements. This finds out what became of each such address, so it reads as the one payment it was, on any device.
  */
 import { HELPER, type Network } from '../config/index.ts'
+import type { Memo } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
+import { fromBase64 } from '../people/names.ts'
 import { get, ReadError } from './index.ts'
 import type { Moved, Operation } from './rows.ts'
 
@@ -15,7 +17,7 @@ export interface Story {
   amount: string
   /** The exchange. Missing while nobody has been paid. */
   to?: string
-  memo?: string
+  memo?: Memo
   /** The transaction that ended it. */
   hash?: string
   /** The one that closed the address, usually the same. Whatever comes from there later was sent to it since. */
@@ -114,10 +116,13 @@ export function read(every: Operation[], address: string, me: string): Story | u
   return home ? { ...base, end: 'back', hash: home.transaction_hash } : { ...base, end: 'open' }
 }
 
-/** As the person typed it. The two kinds made of bytes say nothing to anyone. */
-export const memoOf = (o: Operation): string | undefined => {
+/** With its kind: some exchanges only read one of them, so paying again has to send the same. */
+export const memoOf = (o: Operation): Memo | undefined => {
   const { memo, memo_type: kind } = o.transaction ?? {}
-  return kind === 'id' || kind === 'text' ? memo || undefined : undefined
+  if (!memo) return undefined
+  if (kind === 'id' || kind === 'text') return { kind, value: memo }
+  const value = kind === 'hash' && fromBase64(memo)
+  return value ? { kind: 'hash', value } : undefined
 }
 
 /** What an address brought with it when it was closed into theirs. The operation itself doesn't say. */

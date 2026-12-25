@@ -12,10 +12,11 @@ import { useLocation } from 'wouter'
 import { ArrowUp, QrCode } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useSaved, useWallet } from './bindings.tsx'
-import { writeWho } from './draft.ts'
+import { withMemo, writeWho } from './draft.ts'
 import { Page } from './frame.tsx'
+import { nobody, useReceiver, useStar } from './pay/payee.ts'
 import { copied, Go, Letter, Net, Tag, TextButton, Whole, Wrong } from './pieces.tsx'
-import { nobody, useStar } from './send.tsx'
+import { Own } from './protection/own.tsx'
 
 const Scan = lazy(() => import('./scan.tsx'))
 
@@ -66,7 +67,9 @@ export function PersonPage({ address }: { address: string }) {
   const paid = home?.history?.rows.find((r) => isPaid(r) && r.who === address)
   const [name, setName] = useState(was?.name ?? guess)
   const [to, setTo] = useState(isNew ? '' : address)
-  const [memo, setMemo] = useState(was?.memo?.value ?? paid?.memo ?? '')
+  const had = was?.memo ?? paid?.memo
+  const [memo, setMemo] = useState(had?.value ?? '')
+  const [sent, setSent] = useState(had?.kind)
   const [left, setLeft] = useState(false)
   const [scanning, setScanning] = useState(false)
   const said = meant(to)
@@ -79,8 +82,10 @@ export function PersonPage({ address }: { address: string }) {
       p.address !== was?.address &&
       p.name.toLowerCase() === name.trim().toLowerCase(),
   )
-  const kind = was?.memo?.kind === 'id' ? 'id' : undefined
-  const typed = memoFrom(memo, kind)
+  // As it was sent before or came with their code. For a memo typed here, the way that exchange gets it from everyone.
+  const looked = useReceiver(isPayable(plain) ? plain : '')
+  const kind = sent ?? looked.data?.memoKind
+  const typed = memoFrom(memo, kind === 'hash' ? undefined : kind)
   const problem = star.error
     ? star.error instanceof NoSuchName
       ? nobody()
@@ -115,7 +120,7 @@ export function PersonPage({ address }: { address: string }) {
     if (!was) return
     // A name is looked up again. An address goes straight to the amount.
     if (was.star) writeWho(id, '', { typed: was.star })
-    else writeWho(id, was.address, was.memo && { memo: was.memo.value, kind: was.memo.kind })
+    else writeWho(id, was.address, withMemo(was.memo))
     go('/send', { state: 'on' })
   }
   /** A code can hold a whole request. Only who it pays is saved here. */
@@ -123,19 +128,22 @@ export function PersonPage({ address }: { address: string }) {
     const m = meant(text)
     if (m.is !== 'link' || m.link.kind !== 'ask') return setTo(text.trim())
     setTo(m.link.ask.to)
-    if (m.link.ask.memo) setMemo(m.link.ask.memo.value)
+    setMemo(m.link.ask.memo?.value ?? '')
+    setSent(m.link.ask.memo?.kind)
   }
   if (scanning)
     return (
-      <Suspense>
-        <Scan
-          onClose={() => setScanning(false)}
-          onFound={(text) => {
-            setScanning(false)
-            read(text)
-          }}
-        />
-      </Suspense>
+      <Own step="scan" onBack={() => setScanning(false)}>
+        <Suspense>
+          <Scan
+            onClose={() => setScanning(false)}
+            onFound={(text) => {
+              setScanning(false)
+              read(text)
+            }}
+          />
+        </Suspense>
+      </Own>
     )
   const field = (tag: string, says: string, value: string, set: (t: string) => void, first?: boolean) => (
     <label className="wl-field">

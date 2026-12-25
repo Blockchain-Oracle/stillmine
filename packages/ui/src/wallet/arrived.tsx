@@ -27,10 +27,10 @@ import {
   useSaved,
   useWallet,
 } from './bindings.tsx'
-import { writeWho } from './draft.ts'
+import { withMemo, writeWho } from './draft.ts'
 import { Title } from './frame.tsx'
 import { type Asked, closeAsk, putOff } from './link.ts'
-import { codeOf, exact, Fact, Facts, TextButton, Wrong } from './pieces.tsx'
+import { codeOf, exact, Fact, Facts, memoSaid, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
 import { Coins, Scene } from './scene.tsx'
 
@@ -248,7 +248,7 @@ function Paying({
   const next = () => {
     writeWho(id, ask.to, {
       ...{ coin, amount: ask.amount ?? '', item: undefined },
-      ...(ask.memo && { memo: ask.memo.value, kind: ask.memo.kind, fixed: true }),
+      ...(ask.memo && { ...withMemo(ask.memo), fixed: true }),
     })
     closeAsk()
     // The page that looks an address up goes on by itself when there's nothing to say about it.
@@ -268,7 +268,7 @@ function Paying({
           {null}
         </Fact>
         {theirs}
-        {ask.memo && <Fact name={t`Memo`}>{ask.memo.value}</Fact>}
+        {ask.memo && <Fact name={t`Memo`}>{memoSaid(ask.memo)}</Fact>}
       </Facts>
       <div className="sc-foot">
         <Wrong>{site.isError && t`Couldn’t reach ${signed?.by ?? ''}. Don’t pay yet.`}</Wrong>

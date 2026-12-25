@@ -144,17 +144,6 @@
 .wl-letter {
   background: var(--color-fill);
 }
-.wl-fall {
-  position: absolute;
-  z-index: 5;
-  pointer-events: none;
-  /* A gap round it, so it stays a coin as it passes the text and the black button. */
-  box-shadow: 0 0 0 4px var(--color-page);
-  will-change: translate;
-}
-.wl-leaving-coin {
-  z-index: 40;
-}
 .wl-name {
   flex: 1;
   min-width: 0;
@@ -510,26 +499,6 @@ button.wl-text {
   color: var(--color-soft);
 }
 
-/* ---- Steps: making a wallet, sending ---- */
-.wl-steps {
-  margin-top: 20px;
-}
-.wl-steps li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 44px;
-}
-.wl-steps li[data-is="later"] {
-  color: var(--color-soft);
-}
-.wl-steps li > :first-child {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-}
 .wl-dot {
   width: 8px;
   height: 8px;
@@ -741,8 +710,7 @@ button.wl-text {
   background: var(--color-ask);
   color: var(--color-ask-ink);
 }
-.wl-sheet .wl-logo.wl-big,
-.wl-fall.wl-big {
+.wl-sheet .wl-logo.wl-big {
   width: 56px;
   height: 56px;
 }
@@ -1048,7 +1016,7 @@ button.wl-text {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0 clamp(10px, 4cqw, 18px);
-  font-size: min(26px, 6.2cqw);
+  font-size: min(26px, 5.9cqw);
   font-weight: 600;
   line-height: 1.36;
   letter-spacing: 0;
@@ -1707,25 +1675,6 @@ button:not(:disabled) > .wl-end {
 }
 
 /* The camera, and the way out of it. */
-.wl-camera {
-  display: grid;
-  flex: 1;
-  place-items: center;
-  min-height: 240px;
-  margin-top: 20px;
-  overflow: hidden;
-  border-radius: 24px;
-  background: var(--color-fill);
-}
-.wl-camera video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.wl-camera .wl-wrong {
-  padding: 24px;
-}
-
 /* Settings: short groups, what's chosen on the right. */
 .wl-group {
   margin-top: 24px;

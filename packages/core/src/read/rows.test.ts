@@ -62,3 +62,18 @@ test('a payment of nothing, written by a stranger, is no row at all', () => {
   assert.deepEqual(rowsFrom([op('0.0000000', 'THIEF')], 'ME'), [])
   assert.equal(rowsFrom([op('1.0000000', 'CARRIER')], 'ME')[0]?.kind, 'sent')
 })
+
+test('a memo keeps its kind, so paying again sends the same one', () => {
+  const memo = (memo_type: string, value: string) => {
+    const transaction = { memo: value, memo_type, fee_charged: '100', fee_account: ME }
+    const [r] = rowsFrom(
+      [op('a', 'payment', { from: ME, to: 'B', amount: '5.0', asset_type: 'native', transaction })],
+      ME,
+    )
+    return r?.memo
+  }
+  assert.deepEqual(memo('id', '1048576'), { kind: 'id', value: '1048576' })
+  assert.deepEqual(memo('text', '1048576'), { kind: 'text', value: '1048576' })
+  assert.deepEqual(memo('hash', `${'q6ur'.repeat(10)}q6s=`), { kind: 'hash', value: 'ab'.repeat(32) })
+  assert.equal(memo('none', ''), undefined)
+})

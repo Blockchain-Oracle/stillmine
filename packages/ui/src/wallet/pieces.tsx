@@ -2,8 +2,8 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME, USDC } from '@stillmine/core/config'
-import type { Item, What } from '@stillmine/core/flow'
+import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
+import type { Item, Memo, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
 import type { Held } from '@stillmine/core/read/holdings'
@@ -111,6 +111,11 @@ export const brief = (amount: string) => {
 }
 /** Every digit. For anything about to be signed, or already done. */
 export const exact = (units: bigint | string) => showUnits(units, locale())
+
+export const fullDate = (at: number) =>
+  new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
+/** Its public record, which anyone can read. */
+export const recordOf = (network: NetworkId, hash: string) => `${NETWORKS[network].explorer}/tx/${hash}`
 
 /** What a line about one coin says, wherever coins are listed. */
 export function CoinLine({ of: h }: { of: Held }) {
@@ -270,6 +275,10 @@ export const Step = ({ is, children }: { is: StepIs; children: string }) => (
 )
 
 export const offline = () => t`You’re offline. Try again when you’re back.`
+
+/** A memo made of bytes is long, and nobody reads the middle. */
+export const memoSaid = (m: Memo) =>
+  m.kind === 'hash' ? `${m.value.slice(0, 8)}…${m.value.slice(-8)}` : m.value
 
 /** For something that went wrong, right where it did. Read out at once. */
 export const Wrong = ({ children }: { children?: ReactNode }) =>

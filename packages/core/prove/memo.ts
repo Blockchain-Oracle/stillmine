@@ -165,7 +165,7 @@ const proofs: Record<string, () => Promise<void>> = {
     must(
       `one row in the history: ${JSON.stringify(rows.slice(0, 3))}`,
       mine[0]?.who === shop &&
-        mine[0].memo === '18446744073709551615' &&
+        mine[0].memo?.value === '18446744073709551615' &&
         !mine[0].halfway &&
         rows.filter((r) => r.hash === a.end?.hash).length === 1,
     )

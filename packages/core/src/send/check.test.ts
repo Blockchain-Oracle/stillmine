@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TIME } from '../config/index.ts'
 import type { Action } from '../flow/action.ts'
-import { checkTyped, cleanAmount, sentLately } from './check.ts'
+import { checkReceiver, checkTyped, cleanAmount, memoFrom, sentLately } from './check.ts'
 
 test('an amount never grows or shrinks because of how it was written', () => {
   const typed = {
@@ -14,14 +14,27 @@ test('an amount never grows or shrinks because of how it was written', () => {
     '.5': '.5',
   }
   for (const [text, want] of Object.entries(typed)) assert.equal(cleanAmount(text), want)
-  const pasted = {
-    '1,234.5': '1234.5',
-    '1.234,5': '1234.5',
-    '1,234,567': '1234567',
-    '1.234.567,89 XLM': '1234567.89',
-    '12,5': '12.5',
-  }
-  for (const [text, want] of Object.entries(pasted)) assert.equal(cleanAmount(text, true), want)
+})
+
+test('digits from any keyboard are the same number', () => {
+  for (const text of ['١٢٫٥', '۱۲٫۵', '१२.५', '１２.５', '12,5']) assert.equal(cleanAmount(text), '12.5')
+  // An exchange that gave 1048576 looks for exactly that.
+  assert.deepEqual(memoFrom('١٠٤٨٥٧٦', 'id'), { kind: 'id', value: '1048576' })
+  assert.deepEqual(memoFrom('عيد ١٢'), { kind: 'text', value: 'عيد ١٢' })
+})
+
+test('a memo that can’t go along is said, instead of asking for XLM first', () => {
+  const memo = { kind: 'text', value: 'lunch' } as const
+  const fresh = { opened: false, coins: [], memo: false }
+  assert.equal(checkReceiver(fresh, 'native', 50_0000000n, { to: ANA, memo }), 'no-memo-there')
+  assert.equal(checkReceiver(fresh, 'native', 50_0000000n, { to: ANA }), undefined)
+  assert.equal(checkReceiver(fresh, 'usdc', 50_0000000n, { to: ANA }), 'must-open-first')
+  const inside = 'MA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVAAAAAAAAAAAAAJLK'
+  assert.equal(checkReceiver(fresh, 'native', 50_0000000n, { to: inside }), 'not-open')
+  const app = { to: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC', from: ME, amount: '5' }
+  const coin = { id: 'native', units: 90_0000000n, free: 90_0000000n }
+  assert.equal(checkTyped({ ...app, coin, memo }), 'no-memo-there')
+  assert.equal(checkTyped({ ...app, coin }), undefined)
 })
 
 const ME = 'GCVCY5KIXQ5DEZPWDNM3TJB3E46XVRXIFW5PBG7BJBGAKSY6ON7IJWQM'

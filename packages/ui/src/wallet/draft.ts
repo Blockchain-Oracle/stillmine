@@ -56,6 +56,9 @@ export function writeDraft(wallet: string, change?: Partial<Draft>) {
 export const writeWho = (wallet: string, to: string, more: Partial<Draft> = {}) =>
   writeDraft(wallet, { ...NOBODY, typed: more.star ?? to, to, ...more })
 
+/** A memo that's known goes back in with its kind. Without it, a number could go out as text. */
+export const withMemo = (m?: Memo): Partial<Draft> => (m ? { memo: m.value, kind: m.kind } : {})
+
 /** The memo as it will be sent. `usual`: the kind this exchange gets from everyone else. */
 export const memoIn = (d: Pick<Draft, 'memo' | 'kind'>, usual?: 'id' | 'text') =>
   d.kind === 'hash' && /^[0-9a-f]{64}$/i.test(d.memo)
