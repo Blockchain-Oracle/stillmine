@@ -13,9 +13,9 @@ import { Button, Spinner } from '../parts.tsx'
 import { useAroundWallet, useWallet } from './bindings.tsx'
 import { Code } from './code.tsx'
 import { Title } from './frame.tsx'
-import { Around, usePasskey } from './outside.tsx'
+import { usePasskey } from './outside.tsx'
 import { CopyButton, offline, TextButton, Whole, Wrong } from './pieces.tsx'
-import { Rest } from './rest.tsx'
+import { Coins, Scene } from './scene.tsx'
 
 const ONE = 10_000_000n
 /** What to send: a whole number, and a little over what it needs, because whoever sends it may take a fee from it. */
@@ -35,26 +35,25 @@ export default function Deposit({ address }: { address: string }) {
 
   if (came?.missing === 0n)
     return (
-      <Around>
-        <Rest lands />
-        <Title>{t`${xlm(came.units)} arrived`}</Title>
-        <p className="wl-say" role="status">
+      <Scene state="not-yet" held={<Coins amount={showUnits(came.units, locale())} code="XLM" />}>
+        <Title className="sc-title">{t`${xlm(came.units)} arrived`}</Title>
+        <p className="sc-say" role="status">
           <Trans>Finish now, and only your passkey can move it.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Wrong>{wrong}</Wrong>
           <Button busy={!!busy} disabled={!online} onClick={() => ask('carry-on', () => wallet.carryOn())}>
-            {t`Finish my wallet`} {!busy && <FaceId size={20} />}
+            {!busy && <FaceId size={22} />} {t`Finish my wallet`}
           </Button>
         </div>
-      </Around>
+      </Scene>
     )
   return (
-    <Around>
-      <Title>
+    <Scene state="not-yet" held={came && <Coins amount={showUnits(came.units, locale())} code="XLM" />}>
+      <Title className="sc-title">
         {came ? t`Send ${xlm(asks(came.missing))} more` : t`Send ${xlm(asks(FINISHES))} to start`}
       </Title>
-      <p className="wl-say" role="status">
+      <p className="sc-say" role="status">
         {came
           ? t`${xlm(came.units)} arrived. It all stays yours.`
           : `${FREE[why?.detail === 'none-today' ? 'today' : 'ever']} ${t`What you send stays yours.`}`}
@@ -68,13 +67,13 @@ export default function Deposit({ address }: { address: string }) {
           <Spinner size={16} /> {t`Waiting for your XLM`}
         </p>
       )}
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{wrong}</Wrong>
         <CopyButton text={address} />
         {came === null && !wrong && (
           <TextButton onClick={() => void wallet.startOver()}>{t`Start again`}</TextButton>
         )}
       </div>
-    </Around>
+    </Scene>
   )
 }

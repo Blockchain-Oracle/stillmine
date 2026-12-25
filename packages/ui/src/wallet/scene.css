@@ -1,0 +1,326 @@
+/* Every page in the approved look, from context/design/DESIGN.md: what they have on top, on a field of colour, and the
+   work in a sheet below it. The field is lit only while nobody but its owner can move the money. */
+@property --spread {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+.wl:has(> .sc) {
+  width: 100%;
+  height: var(--tall);
+}
+.sc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sc-field {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 20px 30px;
+  color: var(--color-money);
+  background: linear-gradient(var(--color-off), var(--color-off-low));
+}
+.sc-field :focus-visible {
+  outline-color: currentColor;
+}
+/* It opens from behind what they have and has a soft edge, the way a lamp fills a room. */
+.sc-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    115% 92% at 50% 48%,
+    var(--color-lamp-core),
+    color-mix(in oklab, var(--color-lamp-core), var(--color-lamp) 62%) 26%,
+    var(--color-lamp) 56%,
+    var(--color-lamp-edge)
+  );
+  mask-image: radial-gradient(circle at 50% 48%, #000 calc(var(--spread) - 45%), transparent var(--spread));
+  transition:
+    --spread 0.55s cubic-bezier(0.5, 0, 0.8, 0.4),
+    opacity 0.4s 0.15s;
+}
+[data-lit="on"] > .sc-field > .sc-light {
+  --spread: 190%;
+  opacity: 1;
+  transition:
+    --spread var(--lamp-ms) var(--ease-lamp),
+    opacity 0.14s;
+  @starting-style {
+    --spread: 0%;
+    opacity: 0;
+  }
+}
+
+.sc-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  font-size: 14px;
+}
+.sc-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sc-back {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -10px;
+  place-items: center;
+  border-radius: 50%;
+}
+.sc-back:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.sc-held {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-block: 8px 28px;
+}
+/* Its size follows the page's width, so it never wraps and never moves. */
+.sc-money {
+  font-size: min(76px, 19.6cqw);
+  font-weight: 600;
+  line-height: 1.21;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.sc-money i {
+  font-size: 0.46em;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+/* It's there, but it isn't shown. */
+.sc-money b {
+  margin-inline-start: 0.12em;
+  font-size: 0.72em;
+  font-weight: inherit;
+  letter-spacing: 0.08em;
+  vertical-align: 0.06em;
+}
+.sc-hello {
+  max-width: 11em;
+  font-size: clamp(38px, 12cqw, 76px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.038em;
+  text-align: center;
+  text-wrap: balance;
+  outline: none;
+}
+.sc-held .wl-address {
+  width: min(100%, 340px);
+}
+.sc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-money) 10%, transparent);
+}
+
+.sc-sheet {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: min(336px, 54cqh);
+  margin-top: -30px;
+  padding: 28px 20px var(--end);
+  border-radius: 30px 30px 0 0;
+  background: var(--color-page);
+}
+.sc-work {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  animation: sc-in 320ms var(--ease-press) both;
+}
+@keyframes sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.sc-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+.sc-say {
+  margin-top: 10px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+.sc-foot {
+  display: grid;
+  gap: 10px;
+  /* On a short screen the rest scrolls behind it, so what to press is always in sight. */
+  position: sticky;
+  bottom: calc(-1 * var(--end));
+  margin-top: auto;
+  margin-bottom: calc(-1 * var(--end));
+  padding-top: 22px;
+  padding-bottom: var(--end);
+  background: linear-gradient(transparent, var(--color-page) 18px);
+}
+.sc-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
+  white-space: nowrap;
+}
+
+/* What's really being done, one ring each. A ring draws over the time its step normally takes, stops short, and fills
+   only when the step is over. */
+.sc-steps {
+  display: grid;
+  gap: 2px;
+  margin-block: 14px 10px;
+}
+.sc-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-soft);
+  transition: color 0.2s;
+}
+.sc-steps li:is([data-is="done"], [data-is="now"], [data-is="stopped"]) {
+  color: var(--color-ink);
+}
+.sc-ring {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.sc-ring > svg {
+  position: absolute;
+  inset: 0;
+}
+.sc-ring circle {
+  fill: none;
+  stroke: var(--color-hair);
+  stroke-width: 2.5;
+}
+.sc-ring circle + circle {
+  stroke: var(--color-ink);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  stroke-linecap: round;
+  rotate: -90deg;
+  transform-origin: center;
+}
+[data-is="now"] .sc-ring circle + circle {
+  animation: sc-draw var(--took) cubic-bezier(0.3, 0.5, 0.4, 1) forwards;
+}
+@keyframes sc-draw {
+  to {
+    stroke-dashoffset: 12;
+  }
+}
+.sc-ring > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-page);
+  border-radius: 50%;
+  background: var(--color-ink);
+  scale: 0;
+  transition: scale 0.36s linear(0, 0.5 22%, 0.98 44%, 1.07 58%, 1.02 76%, 1);
+}
+[data-is="done"] .sc-ring > span,
+[data-is="stopped"] .sc-ring > span {
+  scale: 1;
+}
+[data-is="stopped"] .sc-ring > span {
+  color: var(--color-ink);
+  background: var(--color-page);
+}
+
+/* On a computer the same two parts stand wide, and the steps go side by side. */
+@container (min-width: 820px) {
+  .sc-field {
+    padding-inline: max(40px, calc((100cqw - 1240px) / 2));
+    padding-bottom: 40px;
+  }
+  .sc-top {
+    height: 84px;
+  }
+  .sc-money {
+    font-size: clamp(76px, 15cqh, 132px);
+  }
+  .sc-sheet {
+    min-height: min(340px, 48cqh);
+    margin-top: -40px;
+    padding: 36px 40px 40px;
+    border-radius: 40px 40px 0 0;
+  }
+  .sc-foot {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+/* What a keyboard or a phone on its side leaves: the words and the buttons come first. */
+@container (max-height: 480px) {
+  .sc-held {
+    flex-direction: row;
+    padding-block: 0 24px;
+  }
+  .sc-money,
+  .sc-hello {
+    font-size: 38px;
+  }
+  .sc-sheet {
+    min-height: 0;
+    padding-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-light,
+  [data-lit="on"] > .sc-field > .sc-light,
+  .sc-ring > span,
+  .sc-steps li {
+    transition: none;
+  }
+  .sc-work {
+    animation: none;
+  }
+  [data-is="now"] .sc-ring circle + circle {
+    stroke-dashoffset: 50;
+    animation: none;
+  }
+}

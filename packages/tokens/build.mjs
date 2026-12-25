@@ -18,7 +18,8 @@ const scale = [
     `  --text-${k}: ${px(v.size)};`,
     `  --text-${k}--line-height: ${px(v.line)};`,
     `  --text-${k}--font-weight: ${v.weight};`,
-    ...(v.spacing ? [`  --text-${k}--letter-spacing: ${px(v.spacing)};`] : []),
+    // Always said: `text-balance` is also the name of a way to wrap, and lends its spacing to a size that has none.
+    `  --text-${k}--letter-spacing: ${px(v.spacing ?? 0)};`,
   ]),
   ...Object.entries(t.radius).map(([k, v]) => `  --radius-${k}: ${px(v)};`),
 ].join('\n')

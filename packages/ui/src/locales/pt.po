@@ -509,6 +509,10 @@ msgstr "Adicione a chave inteira"
 msgid "Add XLM"
 msgstr "Adicionar XLM"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Add your new key"
+msgstr "Adicionar sua chave nova"
+
 #: packages/core/src/words/index.ts
 msgid "Add your words"
 msgstr "Adicione suas palavras"
@@ -525,10 +529,6 @@ msgstr "Adicionado antes deste dispositivo"
 #: packages/core/src/words/index.ts
 msgid "Adding {code}"
 msgstr "Adicionando {code}"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Adding your new key"
-msgstr "Adicionando sua chave nova"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Address"
@@ -676,6 +676,7 @@ msgstr "Pergunte qual moeda aceitam."
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Back"
 msgstr "Voltar"
 
@@ -1096,7 +1097,6 @@ msgid "Couldn’t. Try again"
 msgstr "Não deu. Tentar de novo"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/start.tsx
 msgid "Create a new wallet"
 msgstr "Criar uma carteira nova"
 
@@ -1214,8 +1214,8 @@ msgid "Earn"
 msgstr "Render"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Ending old permissions"
-msgstr "Encerrando permissões antigas"
+msgid "End old permissions"
+msgstr "Encerrar permissões antigas"
 
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
@@ -1364,6 +1364,10 @@ msgstr "Acontecendo agora"
 msgid "Hidden"
 msgstr "Ocultos"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Hidden until you unlock"
+msgstr "Oculto até você desbloquear"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/words-field.tsx
 msgid "Hide"
@@ -1389,6 +1393,10 @@ msgstr "Desde quando"
 #: packages/ui/src/wallet/start.tsx
 msgid "I don’t have that passkey"
 msgstr "Não tenho essa chave"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "I have a Stellar address"
+msgstr "Já tenho um endereço Stellar"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
@@ -1496,6 +1504,10 @@ msgstr "Termina sozinho"
 msgid "It isn’t here"
 msgstr "Não está aqui"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
+msgstr "Isso cria sua carteira, à prova de quântica desde o primeiro minuto. Não há nada para instalar."
+
 #: packages/core/src/words/index.ts
 msgid "It needs {amount} more"
 msgstr "Faltam {amount}"
@@ -1545,6 +1557,14 @@ msgstr "Parou no meio"
 msgid "It waited too long"
 msgstr "Esperou demais"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key to your wallet, so try it once first."
+msgstr "Ela será a única chave da sua carteira, então teste uma vez antes."
+
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key, and your old words stop working. Try it once first."
+msgstr "Ela será a única chave, e suas palavras antigas param de funcionar. Teste uma vez antes."
+
 #: packages/core/src/words/index.ts
 msgid "It would do more than you asked"
 msgstr "Faria mais do que você pediu"
@@ -1576,10 +1596,6 @@ msgstr "Está bloqueado"
 #: packages/ui/src/wallet/items.tsx
 msgid "It’s not in this wallet"
 msgstr "Não está nesta carteira"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "It’s quantum-safe. The old key is off for good."
-msgstr "É à prova de quântica. A chave antiga está desligada para sempre."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "It’s set aside, and stays yours."
@@ -1672,10 +1688,6 @@ msgstr "Guarde suas palavras antigas"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Keep your paper."
 msgstr "Guarde seu papel."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Keep your Stellar address. Make it quantum-safe."
-msgstr "Seu endereço Stellar, à prova de quântica."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Know there’s one? Use its secret key. It starts with S."
@@ -1773,6 +1785,10 @@ msgstr "Bloquear após"
 msgid "Lock now"
 msgstr "Bloquear agora"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Locked"
+msgstr "Bloqueada"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Locked again"
 msgstr "Bloqueada de novo"
@@ -1849,8 +1865,13 @@ msgid "Make a passkey"
 msgstr "Criar uma chave de acesso"
 
 #: packages/ui/src/wallet/bring.tsx
+#: packages/ui/src/wallet/start.tsx
 msgid "Make it quantum-safe"
 msgstr "Deixar à prova de quântica"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "Make my wallet"
+msgstr "Criar minha carteira"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Make new ones"
@@ -1861,12 +1882,8 @@ msgid "Make the link"
 msgstr "Criar o link"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Making it quantum-safe"
-msgstr "Deixando à prova de quântica"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Making your Stellar address"
-msgstr "Criando seu endereço Stellar"
+msgid "Make your Stellar address"
+msgstr "Criar seu endereço Stellar"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Making your wallet"
@@ -2106,6 +2123,7 @@ msgid "Not quantum-safe"
 msgstr "Não é à prova de quântica"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Not quantum-safe yet"
 msgstr "Ainda não é à prova de quântica"
 
@@ -2321,8 +2339,8 @@ msgid "Only your passkey can move this money"
 msgstr "Só sua chave de acesso pode mover este dinheiro"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Only your passkey can move this money."
-msgstr "Só sua chave de acesso pode mover este dinheiro."
+msgid "Only your passkey can move what’s in it."
+msgstr "Só a sua chave pode mover o que está nela."
 
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/start.tsx
@@ -2456,6 +2474,7 @@ msgid "QR code"
 msgstr "Código QR"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "À prova de quântica"
 
@@ -2960,6 +2979,10 @@ msgstr "Começar de novo"
 msgid "Start again after {free}"
 msgstr "Começar de novo depois das {free}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Start with your face or finger"
+msgstr "Comece com seu rosto ou dedo"
+
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Status"
 msgstr "Situação"
@@ -3096,6 +3119,10 @@ msgstr "Desligar"
 msgid "Switch to {0}"
 msgstr "Mudar para {0}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Switch your old key off"
+msgstr "Desligar sua chave antiga"
+
 #: packages/core/src/words/index.ts
 msgid "Switching its key off would stop the coin. Use an address that only holds money."
 msgstr "Desligar a chave dele pararia a moeda. Use um endereço que só guarda dinheiro."
@@ -3103,10 +3130,6 @@ msgstr "Desligar a chave dele pararia a moeda. Use um endereço que só guarda d
 #: packages/core/src/words/index.ts
 msgid "Switching off the old words"
 msgstr "Desligando as palavras antigas"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Switching off your old key"
-msgstr "Desligando sua chave antiga"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Take my pool money out"
@@ -3150,6 +3173,7 @@ msgstr "Teste"
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/receipt.tsx
+#: packages/ui/src/wallet/scene.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test money"
 msgstr "Dinheiro de teste"
@@ -3547,14 +3571,6 @@ msgstr "Este nome leva a outro lugar"
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "Esta chave já tem uma carteira. Comece de novo e abra-a."
 
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey becomes the only key. Your old words stop working."
-msgstr "Esta chave passa a ser a única. Suas palavras antigas param de funcionar."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey is the only key to your wallet."
-msgstr "Esta chave é a única que abre sua carteira."
-
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "This wallet"
@@ -3785,10 +3801,6 @@ msgstr "Usar minhas palavras de backup"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Use my own server"
 msgstr "Usar meu próprio servidor"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Use my Stellar address"
-msgstr "Usar meu endereço Stellar"
 
 #: packages/core/src/words/index.ts
 msgid "Use numbers, with up to 7 places after the point."
@@ -4202,6 +4214,10 @@ msgstr "Sua chave antiga ainda pode mover dinheiro"
 msgid "Your old key is already off. Carry on to finish."
 msgstr "Sua chave antiga já está desligada. Continue para terminar."
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Your old key is off for good. Only you can move this money."
+msgstr "Sua chave antiga está desligada para sempre. Só você pode mover este dinheiro."
+
 #: packages/core/src/words/index.ts
 msgid "Your old key may be off already. Your money is safe either way."
 msgstr "Sua chave antiga talvez já esteja desligada. Seu dinheiro está seguro de qualquer jeito."
@@ -4248,5 +4264,5 @@ msgid "Your server isn’t answering"
 msgstr "Seu servidor não responde"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Your wallet is quantum-safe"
-msgstr "Sua carteira é à prova de quântica"
+msgid "Your wallet is ready"
+msgstr "Sua carteira está pronta"

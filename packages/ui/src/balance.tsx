@@ -46,7 +46,7 @@ export function Balance({ network, address }: { network: NetworkId; address: str
   const size = amount.length > 18 ? 'text-button' : amount.length > 12 ? 'text-title' : 'text-title'
   return (
     <div>
-      <p className={`${size} whitespace-nowrap text-center tabular-nums`}>{amount} XLM</p>
+      <p className={`${size} whitespace-nowrap text-center lining-nums`}>{amount} XLM</p>
       {view.notes.map((n) => (
         <Quiet key={n}>{n}</Quiet>
       ))}

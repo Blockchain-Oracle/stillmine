@@ -1,4 +1,4 @@
-/** From nothing to a quantum-safe wallet, on one page whose words change. */
+/** From nothing to a quantum-safe wallet. The coin stays where it is, the work goes on under it, and the light comes on. */
 
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -15,9 +15,10 @@ import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } fro
 import { writeDraft } from './draft.ts'
 import { Opening, Title } from './frame.tsx'
 import { useAsked } from './link.ts'
-import { Around, canTake, usePasskey } from './outside.tsx'
-import { CopyButton, exact, Letter, Logo, offline, TextButton, Whole, Wrong } from './pieces.tsx'
-import { BigAddress, Pile, Rest } from './rest.tsx'
+import { canTake, usePasskey } from './outside.tsx'
+import { CopyButton, exact, Letter, Logo, offline, TextButton, Wrong } from './pieces.tsx'
+import { BigAddress, Rest } from './rest.tsx'
+import { Scene, type Step, Steps } from './scene.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
 const Deposit = lazy(() => import('./deposit.tsx'))
@@ -37,18 +38,17 @@ export function Start() {
 
   if (phase === 'checking-key')
     return (
-      <Around>
-        <Rest ring={{ parts: brings ? 4 : 3, done: 0, now: true }} />
-        <Title>{t`Check your new passkey`}</Title>
-        <p className="wl-say">
+      <Scene state="not-yet">
+        <Title className="sc-title">{t`Check your new passkey`}</Title>
+        <p className="sc-say">
           {brings
-            ? t`This passkey becomes the only key. Your old words stop working.`
-            : t`This passkey is the only key to your wallet.`}
+            ? t`It will be the only key, and your old words stop working. Try it once first.`
+            : t`It will be the only key to your wallet, so try it once first.`}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Wrong>{problem}</Wrong>
           <Button busy={!!busy} onClick={() => ask('make', () => wallet.confirmKey())}>
-            {t`Check my passkey`} {!busy && <FaceId size={20} />}
+            {!busy && <FaceId size={22} />} {t`Check my passkey`}
           </Button>
           <TextButton
             disabled={!!busy}
@@ -60,7 +60,7 @@ export function Start() {
             {t`Start again`}
           </TextButton>
         </div>
-      </Around>
+      </Scene>
     )
   if (phase === 'making') return <Making />
   if (phase === 'stopped' && waits)
@@ -80,18 +80,15 @@ export function Start() {
     )
   if (undone)
     return (
-      <Around>
-        <Rest>
-          <BigAddress of={undone} />
-        </Rest>
-        <Title>{t`Your old key still works`}</Title>
-        <p className="wl-say">
+      <Scene state="not-yet" held={<BigAddress of={undone} />}>
+        <Title className="sc-title">{t`Your old key still works`}</Title>
+        <p className="sc-say">
           <Trans>We undid it. Anything already ended stays ended.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={() => setUndone(undefined)}>{t`Done`}</Button>
         </div>
-      </Around>
+      </Scene>
     )
   if (at === '/bring')
     return (
@@ -101,25 +98,28 @@ export function Start() {
     )
 
   return (
-    <Around onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}>
-      <Pile />
-      <Title className="wl-hello">{t`Keep your Stellar address. Make it quantum-safe.`}</Title>
-      <div className="wl-foot">
+    <Scene
+      title={t`Start with your face or finger`}
+      onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}
+    >
+      <p className="sc-say">
+        {t`It makes your wallet, quantum-safe from its first minute. There’s nothing to install.`}
+      </p>
+      <div className="sc-foot">
         <Wrong>{problem}</Wrong>
-        <Button disabled={!!busy || never} onClick={() => go('/bring')}>
-          {t`Use my Stellar address`}
-        </Button>
         <Button
-          quiet
           busy={busy === 'make'}
           disabled={!!busy || never}
           onClick={() =>
             ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
           }
         >
-          {t`Create a new wallet`} {busy !== 'make' && <FaceId size={20} />}
+          {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}
         </Button>
-        <div className="wl-pairs">
+        <Button quiet disabled={!!busy || never} onClick={() => go('/bring')}>
+          {t`I have a Stellar address`}
+        </Button>
+        <div className="sc-pairs">
           <TextButton
             busy={busy === 'open'}
             disabled={!!busy}
@@ -140,45 +140,53 @@ export function Start() {
           )}
         </div>
       </div>
-    </Around>
+    </Scene>
   )
 }
 
-/** The real steps, for as far as they got: the ring's parts, and the words for the one it's on. */
+/** The real steps, for as far as they got. Each says what is done, never that it's done. */
 function useSteps() {
   const { step, brings } = useWallet()
   const order = brings ? BROUGHT : NEW
   // A new wallet's guard and its lock are one step to look at. They take a few seconds together.
   const seen = !brings && (step === 'locking' || step === 'done') ? 'protecting' : (step ?? '')
   const at = step === 'done' ? order.length - 1 : Math.max(0, order.indexOf(seen))
-  const names = brings
-    ? [t`Ending old permissions`, t`Adding your new key`, t`Switching off your old key`]
-    : [t`Making your Stellar address`, t`Making it quantum-safe`]
-  // The passkey is the first part, and it's already there.
-  return { ring: { parts: order.length + 1, done: at + 1 }, now: names[at] ?? '' }
+  const steps: Step[] = brings
+    ? [
+        { name: t`End old permissions`, ms: 12_000 },
+        { name: t`Add your new key`, ms: 16_000 },
+        { name: t`Switch your old key off`, ms: 14_000 },
+      ]
+    : [
+        { name: t`Make your Stellar address`, ms: 8_000 },
+        { name: t`Make it quantum-safe`, ms: 11_000 },
+      ]
+  return { steps, at }
 }
 
 function Making() {
   const { since, brings } = useWallet()
   const { online } = useAround()
-  const { ring, now: doing } = useSteps()
+  const { steps, at } = useSteps()
   const now = useNow()
   const slow = since && now - since > (brings ? TIME.bringing : TIME.making)
   return (
-    <Around>
-      <Rest ring={{ ...ring, now: online }} />
-      <Title>{brings ? t`Protecting your address` : t`Making your wallet`}</Title>
-      <p className="wl-say" role="status">
-        {online ? `${doing}.` : t`You’re offline. It carries on when you’re back.`}
+    <Scene state="not-yet" held={brings && <BigAddress of={brings} />}>
+      <Title className="sc-title">{brings ? t`Protecting your address` : t`Making your wallet`}</Title>
+      <Steps steps={steps} done={at} waits={!online} />
+      <p className="sr-only" role="status">
+        {steps[at]?.name}
       </p>
-      <p className="wl-quietly">
-        {slow
-          ? t`Taking longer than usual. If it closes, you carry on from here.`
-          : brings
-            ? t`About a minute. If it closes, you carry on from here.`
-            : t`About 20 seconds.`}
+      <p className="sc-say" role="status">
+        {!online
+          ? t`You’re offline. It carries on when you’re back.`
+          : slow
+            ? t`Taking longer than usual. If it closes, you carry on from here.`
+            : brings
+              ? t`About a minute. If it closes, you carry on from here.`
+              : t`About 20 seconds.`}
       </p>
-    </Around>
+    </Scene>
   )
 }
 
@@ -186,7 +194,7 @@ function Making() {
 function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again') => void }) {
   const { wallet } = useAroundWallet()
   const { stopped: why, brings, ends, step } = useWallet()
-  const { ring } = useSteps()
+  const { steps, at } = useSteps()
   const { busy, problem, ask, say } = usePasskey()
   /** The passkey didn't answer, so there has to be a way on without it. */
   const [stuck, setStuck] = useState(false)
@@ -225,21 +233,19 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
 
   if (why?.detail === 'other-window')
     return (
-      <Around>
-        <Rest />
-        <Title>{ELSEWHERE.title}</Title>
-        <p className="wl-say" role="status">
+      <Scene>
+        <Title className="sc-title">{ELSEWHERE.title}</Title>
+        <p className="sc-say" role="status">
           {ELSEWHERE.text}
         </p>
-      </Around>
+      </Scene>
     )
 
   if (leaving)
     return (
-      <Around onBack={() => setLeaving(false)}>
-        <Rest asks>{brings && <BigAddress of={brings} />}</Rest>
-        <Title>{t`Lost that passkey?`}</Title>
-        <p className="wl-say">
+      <Scene state="not-yet" held={brings && <BigAddress of={brings} />} onBack={() => setLeaving(false)}>
+        <Title className="sc-title">{t`Lost that passkey?`}</Title>
+        <p className="sc-say">
           {/* Once the last step may be out there, that could already be false. */}
           {step === 'locking' ? (
             <Trans>Your old words may still open your address.</Trans>
@@ -247,7 +253,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
             <Trans>Your old words still open your address.</Trans>
           )}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button
             disabled={!!free}
             onClick={() => {
@@ -258,21 +264,18 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
             {free ? t`Type my words after ${free}` : t`Type my words again`}
           </Button>
         </div>
-      </Around>
+      </Scene>
     )
 
   // Another key controls it, so there's nothing here to finish. If it's one of ours, its passkey opens it.
   if (said.off && brings)
     return (
-      <Around>
-        <Rest asks>
-          <BigAddress of={brings} />
-        </Rest>
-        <Title>{said.title}</Title>
-        <p className="wl-say" role="status">
+      <Scene held={<BigAddress of={brings} />}>
+        <Title className="sc-title">{said.title}</Title>
+        <p className="sc-say" role="status">
           {said.text}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Wrong>{online ? problem : offline()}</Wrong>
           <Button
             busy={busy === 'open'}
@@ -294,23 +297,17 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
             {t`Use another address`}
           </TextButton>
         </div>
-      </Around>
+      </Scene>
     )
 
   return (
-    <Around>
-      {low && brings ? (
-        <Rest asks>
-          <BigAddress of={brings} />
-        </Rest>
-      ) : (
-        <Rest asks ring={{ ...ring, ...(off && { done: ring.parts - 1 }) }} />
-      )}
-      <Title>{said.title}</Title>
-      <p className="wl-say" role="status">
+    <Scene state="not-yet" held={brings && <BigAddress of={brings} />}>
+      <Title className="sc-title">{said.title}</Title>
+      {!low && <Steps steps={steps} done={off ? steps.length - 1 : at} stopped />}
+      <p className="sc-say" role="status">
         {stuck && said.safe ? said.safe : said.text}
       </p>
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{online ? problem : offline()}</Wrong>
         {low && brings && <CopyButton text={brings} />}
         {again ? (
@@ -331,8 +328,8 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
             disabled={!!busy || !online || tomorrow}
             onClick={() => ask('carry-on', () => wallet.carryOn()).then((p) => setStuck(!!p))}
           >
-            {tomorrow ? t`Carry on tomorrow` : t`Carry on`}{' '}
-            {busy !== 'carry-on' && !tomorrow && <FaceId size={20} />}
+            {busy !== 'carry-on' && !tomorrow && <FaceId size={22} />}{' '}
+            {tomorrow ? t`Carry on tomorrow` : t`Carry on`}
           </Button>
         )}
         {brings ? (
@@ -360,7 +357,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
           </TextButton>
         )}
       </div>
-    </Around>
+    </Scene>
   )
 }
 
@@ -375,26 +372,29 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   // Something to act on comes before anything to admire.
   if (!still)
     return (
-      <Around>
-        <Rest asks ring={true} />
-        <Title>{t`Protected. Look at Activity`}</Title>
-        <p className="wl-say">
+      <Scene state="safe" held={<BigAddress of={owner} />}>
+        <Title className="sc-title">{t`Protected. Look at Activity`}</Title>
+        <p className="sc-say">
           <Trans>We couldn’t check for new permissions.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={() => onEnter('/activity')}>{t`Look at Activity`}</Button>
           <TextButton onClick={() => onEnter()}>{t`Open my wallet`}</TextButton>
         </div>
-      </Around>
+      </Scene>
     )
   const [one, ...more] = still
   if (one) {
     const coin = home?.coins.find((c) => c.code === one.code)
     const { code } = one
     return (
-      <Around>
-        <Rest asks>{coin ? <Logo id={coin.id} code={coin.code} /> : code && <Letter of={code} />}</Rest>
-        <Title>
+      <Scene
+        state="safe"
+        held={
+          <Rest asks>{coin ? <Logo id={coin.id} code={coin.code} /> : code && <Letter of={code} />}</Rest>
+        }
+      >
+        <Title className="sc-title">
           {more.length
             ? plural(still.length, { one: '# permission still works', other: '# permissions still work' })
             : one.name && code && one.amount !== undefined
@@ -408,10 +408,10 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
             ))}
           </ul>
         )}
-        <p className="wl-say">
+        <p className="sc-say">
           <Trans>Didn’t allow this? Move it now.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           {coin && code ? (
             <>
               <Button
@@ -428,23 +428,23 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
             <Button onClick={() => onEnter()}>{t`Open my wallet`}</Button>
           )}
         </div>
-      </Around>
+      </Scene>
     )
   }
   return (
-    <Around>
-      <Rest ring={true} />
-      <Title>{made?.brought ? t`Same address. New key.` : t`Your wallet is quantum-safe`}</Title>
-      <p className="wl-say">
+    <Scene state="safe" held={made?.brought && <BigAddress of={owner} />}>
+      <Title className="sc-title">
+        {made?.brought ? t`Same address. New key.` : t`Your wallet is ready`}
+      </Title>
+      <p className="sc-say">
         {made?.brought
-          ? t`It’s quantum-safe. The old key is off for good.`
-          : t`Only your passkey can move this money.`}
+          ? t`Your old key is off for good. Only you can move this money.`
+          : t`Only your passkey can move what’s in it.`}
       </p>
-      <Whole of={owner} />
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Button onClick={() => onEnter()}>{t`Open my wallet`}</Button>
       </div>
-    </Around>
+    </Scene>
   )
 }
 
@@ -455,19 +455,20 @@ export function Locked() {
   const [, go] = useLocation()
   const asked = useAsked()
   return (
-    <Around>
-      <Rest ring={true} />
-      <Title>{asked ? t`Unlock to see the payment` : t`Your money is where you left it`}</Title>
-      <div className="wl-foot">
+    <Scene state="locked">
+      <Title className="sc-title">
+        {asked ? t`Unlock to see the payment` : t`Your money is where you left it`}
+      </Title>
+      <div className="sc-foot">
         <Wrong>{problem}</Wrong>
         <Button
           busy={busy === 'unlock'}
           disabled={!!busy}
           onClick={() => ask('unlock', () => wallet.unlock())}
         >
-          {t`Unlock`} {busy !== 'unlock' && <FaceId size={20} />}
+          {busy !== 'unlock' && <FaceId size={22} />} {t`Unlock`}
         </Button>
-        <div className="wl-pairs">
+        <div className="sc-pairs">
           <TextButton
             busy={busy === 'open'}
             disabled={!!busy}
@@ -489,6 +490,6 @@ export function Locked() {
           </TextButton>
         </div>
       </div>
-    </Around>
+    </Scene>
   )
 }

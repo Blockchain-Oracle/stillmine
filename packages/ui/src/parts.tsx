@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { quiet?: boolean; busy?: boolean }
 
-/** 56 high. `quiet` is the grey one. A disabled one often says what's missing, so its words stay readable. `busy` keeps its size and says so to screen readers. */
+/** 58 high. `quiet` is the grey one. A disabled one often says what's missing, so its words stay readable. `busy` keeps its size and says so to screen readers. */
 export function Button({ quiet, busy, className = '', children, ...rest }: ButtonProps) {
   const look = quiet ? 'bg-fill text-ink hover:bg-press' : 'bg-ink text-page'
   return (
@@ -11,7 +11,7 @@ export function Button({ quiet, busy, className = '', children, ...rest }: Butto
       {...rest}
       disabled={rest.disabled || busy}
       aria-busy={busy || undefined}
-      className={`flex h-14 w-full items-center justify-center gap-2 text-balance rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${look} ${className}`}
+      className={`flex h-14.5 w-full items-center justify-center gap-2.5 text-balance rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${look} ${className}`}
     >
       {busy && <Spinner />}
       {children}
@@ -46,7 +46,7 @@ export function Row({ title, note, end }: { title: ReactNode; note?: ReactNode; 
         <span className="block truncate">{title}</span>
         {note && <span className="block truncate text-small text-soft">{note}</span>}
       </span>
-      {end && <span className="shrink-0 text-right tabular-nums">{end}</span>}
+      {end && <span className="shrink-0 text-right lining-nums">{end}</span>}
     </li>
   )
 }

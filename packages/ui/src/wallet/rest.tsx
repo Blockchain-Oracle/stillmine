@@ -3,13 +3,8 @@
  * a ring that grows is work, a closed ring is quantum-safe, a yellow sign needs the person. It never moves otherwise,
  * because their money hasn't.
  */
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { AlertCircle, Check, XClose } from '../icons.tsx'
-import aqua from '../logos/aqua.svg'
-import eurc from '../logos/eurc.svg'
-import pyusd from '../logos/pyusd.svg'
-import usdc from '../logos/usdc.svg'
-import xlm from '../logos/xlm.svg'
 import { Logo } from './pieces.tsx'
 
 /** `parts` is how many real steps there are, `done` how many are over. */
@@ -114,22 +109,4 @@ export const Device = ({
   <span className="wl-device" data-kind={kind} aria-hidden="true">
     <span>{done ? <Check size={30} /> : off ? <XClose size={30} /> : <i />}</span>
   </span>
-)
-
-const COINS: { is: string; src: string }[] = [
-  { is: 'usdc', src: usdc },
-  { is: 'xlm', src: xlm },
-  { is: 'eurc', src: eurc },
-  { is: 'pyusd', src: pyusd },
-  { is: 'aqua', src: aqua },
-]
-/** The first thing anyone sees: real coins from Stellar come in, one after another, and stay. */
-export const Pile = () => (
-  <div className="wl-pile" aria-hidden="true">
-    {COINS.map(({ is, src }, i) => (
-      <span key={is} className={`wl-logo wl-${is}`} style={{ '--n': i } as CSSProperties}>
-        <img src={src} alt="" />
-      </span>
-    ))}
-  </div>
 )

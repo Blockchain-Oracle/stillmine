@@ -509,6 +509,10 @@ msgstr "Lengkapi kuncinya"
 msgid "Add XLM"
 msgstr "Tambah XLM"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Add your new key"
+msgstr "Tambahkan kunci baru Anda"
+
 #: packages/core/src/words/index.ts
 msgid "Add your words"
 msgstr "Masukkan kata Anda"
@@ -525,10 +529,6 @@ msgstr "Ditambahkan sebelum perangkat ini"
 #: packages/core/src/words/index.ts
 msgid "Adding {code}"
 msgstr "Menambahkan {code}"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Adding your new key"
-msgstr "Menambahkan kunci baru Anda"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Address"
@@ -676,6 +676,7 @@ msgstr "Tanyakan koin apa yang mereka terima."
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Back"
 msgstr "Kembali"
 
@@ -1096,7 +1097,6 @@ msgid "Couldn’t. Try again"
 msgstr "Gagal. Coba lagi"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/start.tsx
 msgid "Create a new wallet"
 msgstr "Buat dompet baru"
 
@@ -1214,8 +1214,8 @@ msgid "Earn"
 msgstr "Hasilkan"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Ending old permissions"
-msgstr "Mengakhiri izin lama"
+msgid "End old permissions"
+msgstr "Akhiri izin lama"
 
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
@@ -1364,6 +1364,10 @@ msgstr "Sedang berlangsung"
 msgid "Hidden"
 msgstr "Disembunyikan"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Hidden until you unlock"
+msgstr "Tersembunyi sampai Anda membuka kunci"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/words-field.tsx
 msgid "Hide"
@@ -1389,6 +1393,10 @@ msgstr "Sejak kapan"
 #: packages/ui/src/wallet/start.tsx
 msgid "I don’t have that passkey"
 msgstr "Saya tidak punya kunci sandi itu"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "I have a Stellar address"
+msgstr "Saya punya alamat Stellar"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
@@ -1496,6 +1504,10 @@ msgstr "Selesai dengan sendirinya"
 msgid "It isn’t here"
 msgstr "Tidak ada di sini"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
+msgstr "Itu membuat dompet Anda, tahan kuantum sejak menit pertama. Tidak perlu memasang apa pun."
+
 #: packages/core/src/words/index.ts
 msgid "It needs {amount} more"
 msgstr "Perlu {amount} lagi"
@@ -1545,6 +1557,14 @@ msgstr "Berhenti di tengah jalan"
 msgid "It waited too long"
 msgstr "Terlalu lama menunggu"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key to your wallet, so try it once first."
+msgstr "Ini akan menjadi satu-satunya kunci dompet Anda, jadi coba sekali dulu."
+
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key, and your old words stop working. Try it once first."
+msgstr "Ini akan menjadi satu-satunya kunci, dan kata-kata lama Anda berhenti berfungsi. Coba sekali dulu."
+
 #: packages/core/src/words/index.ts
 msgid "It would do more than you asked"
 msgstr "Akan melakukan lebih dari yang diminta"
@@ -1576,10 +1596,6 @@ msgstr "Terkunci"
 #: packages/ui/src/wallet/items.tsx
 msgid "It’s not in this wallet"
 msgstr "Tidak ada di dompet ini"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "It’s quantum-safe. The old key is off for good."
-msgstr "Sudah tahan kuantum. Kunci lama mati selamanya."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "It’s set aside, and stays yours."
@@ -1672,10 +1688,6 @@ msgstr "Simpan kata lama Anda"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Keep your paper."
 msgstr "Simpan kertas Anda."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Keep your Stellar address. Make it quantum-safe."
-msgstr "Alamat Stellar yang sama, tahan kuantum."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Know there’s one? Use its secret key. It starts with S."
@@ -1773,6 +1785,10 @@ msgstr "Kunci setelah"
 msgid "Lock now"
 msgstr "Kunci sekarang"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Locked"
+msgstr "Terkunci"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Locked again"
 msgstr "Terkunci lagi"
@@ -1849,8 +1865,13 @@ msgid "Make a passkey"
 msgstr "Buat kunci sandi"
 
 #: packages/ui/src/wallet/bring.tsx
+#: packages/ui/src/wallet/start.tsx
 msgid "Make it quantum-safe"
 msgstr "Jadikan tahan kuantum"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "Make my wallet"
+msgstr "Buat dompet saya"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Make new ones"
@@ -1861,12 +1882,8 @@ msgid "Make the link"
 msgstr "Buat tautan"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Making it quantum-safe"
-msgstr "Menjadikannya tahan kuantum"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Making your Stellar address"
-msgstr "Membuat alamat Stellar Anda"
+msgid "Make your Stellar address"
+msgstr "Buat alamat Stellar Anda"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Making your wallet"
@@ -2106,6 +2123,7 @@ msgid "Not quantum-safe"
 msgstr "Tidak tahan kuantum"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Not quantum-safe yet"
 msgstr "Belum tahan kuantum"
 
@@ -2321,8 +2339,8 @@ msgid "Only your passkey can move this money"
 msgstr "Hanya kunci sandi Anda yang bisa memindahkan uang ini"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Only your passkey can move this money."
-msgstr "Hanya kunci sandi Anda yang bisa memindahkan uang ini."
+msgid "Only your passkey can move what’s in it."
+msgstr "Hanya kunci sandi Anda yang bisa memindahkan isinya."
 
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/start.tsx
@@ -2456,6 +2474,7 @@ msgid "QR code"
 msgstr "Kode QR"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "Tahan kuantum"
 
@@ -2960,6 +2979,10 @@ msgstr "Mulai lagi"
 msgid "Start again after {free}"
 msgstr "Mulai lagi setelah {free}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Start with your face or finger"
+msgstr "Mulai dengan wajah atau jari Anda"
+
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Status"
 msgstr "Status"
@@ -3096,6 +3119,10 @@ msgstr "Matikan"
 msgid "Switch to {0}"
 msgstr "Beralih ke {0}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Switch your old key off"
+msgstr "Matikan kunci lama Anda"
+
 #: packages/core/src/words/index.ts
 msgid "Switching its key off would stop the coin. Use an address that only holds money."
 msgstr "Mematikan kuncinya akan menghentikan koin itu. Pakai alamat yang hanya menyimpan uang."
@@ -3103,10 +3130,6 @@ msgstr "Mematikan kuncinya akan menghentikan koin itu. Pakai alamat yang hanya m
 #: packages/core/src/words/index.ts
 msgid "Switching off the old words"
 msgstr "Mematikan kata lama"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Switching off your old key"
-msgstr "Mematikan kunci lama Anda"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Take my pool money out"
@@ -3150,6 +3173,7 @@ msgstr "Uji"
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/receipt.tsx
+#: packages/ui/src/wallet/scene.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test money"
 msgstr "Uang uji coba"
@@ -3547,14 +3571,6 @@ msgstr "Nama ini mengarah ke tempat baru"
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "Kunci sandi ini sudah punya dompet. Mulai lagi, lalu buka."
 
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey becomes the only key. Your old words stop working."
-msgstr "Kunci sandi ini jadi satu-satunya kunci. Kata lama Anda berhenti berfungsi."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey is the only key to your wallet."
-msgstr "Kunci sandi ini satu-satunya kunci dompet Anda."
-
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "This wallet"
@@ -3785,10 +3801,6 @@ msgstr "Pakai kata cadangan saya"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Use my own server"
 msgstr "Pakai server saya sendiri"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Use my Stellar address"
-msgstr "Pakai alamat Stellar saya"
 
 #: packages/core/src/words/index.ts
 msgid "Use numbers, with up to 7 places after the point."
@@ -4202,6 +4214,10 @@ msgstr "Kunci lama Anda masih bisa memindahkan uang"
 msgid "Your old key is already off. Carry on to finish."
 msgstr "Kunci lama Anda sudah mati. Lanjutkan sampai selesai."
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Your old key is off for good. Only you can move this money."
+msgstr "Kunci lama Anda mati selamanya. Hanya Anda yang bisa memindahkan uang ini."
+
 #: packages/core/src/words/index.ts
 msgid "Your old key may be off already. Your money is safe either way."
 msgstr "Kunci lama Anda mungkin sudah mati. Uang Anda tetap aman."
@@ -4248,5 +4264,5 @@ msgid "Your server isn’t answering"
 msgstr "Server Anda tidak menjawab"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Your wallet is quantum-safe"
-msgstr "Dompet Anda tahan kuantum"
+msgid "Your wallet is ready"
+msgstr "Dompet Anda siap"

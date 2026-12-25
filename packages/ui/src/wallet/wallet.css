@@ -70,7 +70,7 @@
   font-weight: 600;
   line-height: 64px;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
 .wl-total number-flow-react {
@@ -248,7 +248,7 @@
 .wl-worth {
   display: grid;
   text-align: end;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 .wl-worth > :first-child {
   line-height: 24px;
@@ -329,7 +329,7 @@ ul.wl-whole-lines .wl-row.wl-row {
   height: 20px;
 }
 .wl-sum {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
 .wl-fresh {
@@ -582,7 +582,7 @@ button.wl-text {
   font-weight: 600;
   line-height: 64px;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 .wl-amount > :last-child {
   font-size: min(28px, 0.8em);
@@ -684,7 +684,7 @@ button.wl-text {
 }
 /* An address in fours, so two can really be compared. */
 .wl-whole {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   word-spacing: 1px;
   text-wrap: balance;
 }
@@ -1161,7 +1161,7 @@ button.wl-text {
   font-weight: 600;
   line-height: 1.36;
   letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 /* In the gap the last row leaves, so it never covers a letter. */
 .wl-rest:has(.wl-address) .wl-sign {
@@ -1471,7 +1471,7 @@ button:not(:disabled) > .wl-end {
   display: inline-block;
   width: 30px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   color: var(--color-soft);
 }
 .wl-word-n {
@@ -1506,7 +1506,7 @@ button:not(:disabled) > .wl-end {
   font-size: min(38px, 9.4cqw);
   font-weight: 600;
   line-height: 1.25;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
 
@@ -1871,7 +1871,7 @@ button:not(:disabled) > .wl-end {
   font-weight: 600;
   line-height: 48px;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 .wl-chart {
   position: relative;
@@ -1940,7 +1940,7 @@ button:not(:disabled) > .wl-end {
   inset-inline-end: 24px;
   font-size: 14px;
   line-height: 20px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   color: var(--color-soft);
   pointer-events: none;
 }
@@ -2023,7 +2023,7 @@ button:not(:disabled) > .wl-end {
   margin-top: 6px;
   font-size: 15px;
   line-height: 24px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   color: var(--color-soft);
 }
 .wl-compared [data-other] {
@@ -2409,7 +2409,7 @@ button:not(:disabled) > .wl-end {
     flex: none;
     width: 30%;
     text-align: end;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums;
   }
   .wl-each > :last-child {
     font-size: 14px;

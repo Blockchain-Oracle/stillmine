@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "@stillmine/tokens/web.css";
 @import "./wallet/wallet.css";
+@import "./wallet/scene.css";
 @source ".";
 
 @layer base {

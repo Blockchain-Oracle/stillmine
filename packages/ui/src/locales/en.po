@@ -509,6 +509,10 @@ msgstr "Add the whole key"
 msgid "Add XLM"
 msgstr "Add XLM"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Add your new key"
+msgstr "Add your new key"
+
 #: packages/core/src/words/index.ts
 msgid "Add your words"
 msgstr "Add your words"
@@ -525,10 +529,6 @@ msgstr "Added before this device"
 #: packages/core/src/words/index.ts
 msgid "Adding {code}"
 msgstr "Adding {code}"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Adding your new key"
-msgstr "Adding your new key"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Address"
@@ -676,6 +676,7 @@ msgstr "Ask them which coin they take."
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/outside.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Back"
 msgstr "Back"
 
@@ -1096,7 +1097,6 @@ msgid "Couldn’t. Try again"
 msgstr "Couldn’t. Try again"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/start.tsx
 msgid "Create a new wallet"
 msgstr "Create a new wallet"
 
@@ -1214,8 +1214,8 @@ msgid "Earn"
 msgstr "Earn"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Ending old permissions"
-msgstr "Ending old permissions"
+msgid "End old permissions"
+msgstr "End old permissions"
 
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
@@ -1364,6 +1364,10 @@ msgstr "Happening now"
 msgid "Hidden"
 msgstr "Hidden"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Hidden until you unlock"
+msgstr "Hidden until you unlock"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/words-field.tsx
 msgid "Hide"
@@ -1389,6 +1393,10 @@ msgstr "How far back"
 #: packages/ui/src/wallet/start.tsx
 msgid "I don’t have that passkey"
 msgstr "I don’t have that passkey"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "I have a Stellar address"
+msgstr "I have a Stellar address"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
@@ -1496,6 +1504,10 @@ msgstr "It finishes by itself"
 msgid "It isn’t here"
 msgstr "It isn’t here"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
+msgstr "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
+
 #: packages/core/src/words/index.ts
 msgid "It needs {amount} more"
 msgstr "It needs {amount} more"
@@ -1545,6 +1557,14 @@ msgstr "It stopped halfway"
 msgid "It waited too long"
 msgstr "It waited too long"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key to your wallet, so try it once first."
+msgstr "It will be the only key to your wallet, so try it once first."
+
+#: packages/ui/src/wallet/start.tsx
+msgid "It will be the only key, and your old words stop working. Try it once first."
+msgstr "It will be the only key, and your old words stop working. Try it once first."
+
 #: packages/core/src/words/index.ts
 msgid "It would do more than you asked"
 msgstr "It would do more than you asked"
@@ -1576,10 +1596,6 @@ msgstr "It’s locked"
 #: packages/ui/src/wallet/items.tsx
 msgid "It’s not in this wallet"
 msgstr "It’s not in this wallet"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "It’s quantum-safe. The old key is off for good."
-msgstr "It’s quantum-safe. The old key is off for good."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "It’s set aside, and stays yours."
@@ -1672,10 +1688,6 @@ msgstr "Keep your old words"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Keep your paper."
 msgstr "Keep your paper."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Keep your Stellar address. Make it quantum-safe."
-msgstr "Keep your Stellar address. Make it quantum-safe."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Know there’s one? Use its secret key. It starts with S."
@@ -1773,6 +1785,10 @@ msgstr "Lock after"
 msgid "Lock now"
 msgstr "Lock now"
 
+#: packages/ui/src/wallet/scene.tsx
+msgid "Locked"
+msgstr "Locked"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Locked again"
 msgstr "Locked again"
@@ -1849,8 +1865,13 @@ msgid "Make a passkey"
 msgstr "Make a passkey"
 
 #: packages/ui/src/wallet/bring.tsx
+#: packages/ui/src/wallet/start.tsx
 msgid "Make it quantum-safe"
 msgstr "Make it quantum-safe"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "Make my wallet"
+msgstr "Make my wallet"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Make new ones"
@@ -1861,12 +1882,8 @@ msgid "Make the link"
 msgstr "Make the link"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Making it quantum-safe"
-msgstr "Making it quantum-safe"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Making your Stellar address"
-msgstr "Making your Stellar address"
+msgid "Make your Stellar address"
+msgstr "Make your Stellar address"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Making your wallet"
@@ -2106,6 +2123,7 @@ msgid "Not quantum-safe"
 msgstr "Not quantum-safe"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Not quantum-safe yet"
 msgstr "Not quantum-safe yet"
 
@@ -2321,8 +2339,8 @@ msgid "Only your passkey can move this money"
 msgstr "Only your passkey can move this money"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Only your passkey can move this money."
-msgstr "Only your passkey can move this money."
+msgid "Only your passkey can move what’s in it."
+msgstr "Only your passkey can move what’s in it."
 
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/start.tsx
@@ -2456,6 +2474,7 @@ msgid "QR code"
 msgstr "QR code"
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "Quantum-safe"
 
@@ -2960,6 +2979,10 @@ msgstr "Start again"
 msgid "Start again after {free}"
 msgstr "Start again after {free}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Start with your face or finger"
+msgstr "Start with your face or finger"
+
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Status"
 msgstr "Status"
@@ -3096,6 +3119,10 @@ msgstr "Switch them off"
 msgid "Switch to {0}"
 msgstr "Switch to {0}"
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Switch your old key off"
+msgstr "Switch your old key off"
+
 #: packages/core/src/words/index.ts
 msgid "Switching its key off would stop the coin. Use an address that only holds money."
 msgstr "Switching its key off would stop the coin. Use an address that only holds money."
@@ -3103,10 +3130,6 @@ msgstr "Switching its key off would stop the coin. Use an address that only hold
 #: packages/core/src/words/index.ts
 msgid "Switching off the old words"
 msgstr "Switching off the old words"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Switching off your old key"
-msgstr "Switching off your old key"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Take my pool money out"
@@ -3150,6 +3173,7 @@ msgstr "Test"
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/receipt.tsx
+#: packages/ui/src/wallet/scene.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test money"
 msgstr "Test money"
@@ -3547,14 +3571,6 @@ msgstr "This name leads somewhere new"
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "This passkey already has a wallet. Start again, then open it."
 
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey becomes the only key. Your old words stop working."
-msgstr "This passkey becomes the only key. Your old words stop working."
-
-#: packages/ui/src/wallet/start.tsx
-msgid "This passkey is the only key to your wallet."
-msgstr "This passkey is the only key to your wallet."
-
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "This wallet"
@@ -3785,10 +3801,6 @@ msgstr "Use my backup words"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Use my own server"
 msgstr "Use my own server"
-
-#: packages/ui/src/wallet/start.tsx
-msgid "Use my Stellar address"
-msgstr "Use my Stellar address"
 
 #: packages/core/src/words/index.ts
 msgid "Use numbers, with up to 7 places after the point."
@@ -4202,6 +4214,10 @@ msgstr "Your old key can still move money"
 msgid "Your old key is already off. Carry on to finish."
 msgstr "Your old key is already off. Carry on to finish."
 
+#: packages/ui/src/wallet/start.tsx
+msgid "Your old key is off for good. Only you can move this money."
+msgstr "Your old key is off for good. Only you can move this money."
+
 #: packages/core/src/words/index.ts
 msgid "Your old key may be off already. Your money is safe either way."
 msgstr "Your old key may be off already. Your money is safe either way."
@@ -4248,5 +4264,5 @@ msgid "Your server isn’t answering"
 msgstr "Your server isn’t answering"
 
 #: packages/ui/src/wallet/start.tsx
-msgid "Your wallet is quantum-safe"
-msgstr "Your wallet is quantum-safe"
+msgid "Your wallet is ready"
+msgstr "Your wallet is ready"
