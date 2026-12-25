@@ -27,7 +27,7 @@ import { First, Frame, Opening, Tabs, Toast, useFollow, useWide } from './frame.
 import { HomePage } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
-import { useAsked, useLink } from './link.ts'
+import { plain, useAsked, useLink } from './link.ts'
 import { NotHere } from './not-here.tsx'
 import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
@@ -125,14 +125,6 @@ function Now({ sheet }: { sheet?: Showing }) {
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
-/** A collectible's number may have anything in it. The router may have read it already. */
-const plain = (t: string) => {
-  try {
-    return decodeURIComponent(t)
-  } catch {
-    return t
-  }
-}
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
 
@@ -180,14 +172,11 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
   // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
-  const arrived = asked && !asked.later && !sheet && !watching && at !== '/send/check' && !wiped
+  // A receipt can bring money back, with the passkey.
+  const approves = !!sheet || !!watching || at === '/send/check' || at.startsWith('/activity/')
+  const arrived = asked && !asked.later && !approves && !wiped
   const top = (
-    <First
-      name={saved.name}
-      test={!!saved.place.friendbot}
-      busy={busy}
-      onWallets={() => show({ kind: 'wallets' })}
-    />
+    <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => show('wallets')} />
   )
   if (arrived) return <Arrived link={asked.link} />
   const pay = (
@@ -197,15 +186,16 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   )
   return (
     <>
-      {/* On Home it's the first line of the field. */}
-      {wide && tab && at !== '/' && <header className="wl-bar">{top}</header>}
+      {/* On Home and Activity it's the first line of the field. */}
+      {wide && tab && at !== '/' && at !== '/activity' && <header className="wl-bar">{top}</header>}
       <Switch>
         <Route path="/">
-          <HomePage seen={seen} show={show} free={!asked && !sheet && !busy} {...{ top, isNew }} />
+          <HomePage seen={seen} free={!asked && !sheet && !busy} {...{ top, isNew }} />
         </Route>
         <Route path="/activity">
-          <ActivityPage show={show} />
+          <ActivityPage top={top} />
         </Route>
+        <Route path="/activity/:id">{pay}</Route>
         <Route path="/swap">
           <NotYet
             title={t`Swap`}
@@ -221,7 +211,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
         <Route path="/receive/ask/:step?">{pay}</Route>
         <Route path="/add" component={AddPage} />
-        <Route path="/coin/:id">{(p) => <CoinPage id={p.id} show={show} />}</Route>
+        <Route path="/coin/:id">{(p) => <CoinPage id={p.id} />}</Route>
         <Route path="/items/find" component={FindItemPage} />
         <Route path="/item/:collection/:number">
           {(p) => <ItemPage collection={p.collection} number={plain(p.number)} />}

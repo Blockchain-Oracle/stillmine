@@ -552,7 +552,18 @@ a.sc-chip:hover {
 .sc-above + .sc-hello {
   display: grid;
   align-content: center;
+  font-size: clamp(36px, 11.5cqw, 76px);
   min-height: calc(var(--money, min(76px, 19.6cqw)) * 1.21);
+}
+/* Under what's known about something: whom to remember, and where anyone can check it. */
+.wl-facts + .sc-pairs {
+  margin-top: 8px;
+}
+.sc-days + .sc-title {
+  margin-top: 14px;
+}
+.sc .wl-facts dd {
+  overflow-wrap: anywhere;
 }
 .sc .wl-facts dd.wl-under-it {
   text-align: start;
@@ -719,10 +730,10 @@ img.sc-logo {
 }
 
 /* What they hold, and what happened: one under the other, or side by side where there's room. */
-.sc-work:has(> .sc-lists) {
+.sc-work:has(> :is(.sc-lists, .sc-days)) {
   max-width: 560px;
 }
-.sc-sheet:has(.sc-lists) {
+.sc-sheet:has(.sc-lists, .sc-days) {
   padding-top: 20px;
 }
 .sc-lists {
@@ -739,7 +750,7 @@ img.sc-logo {
   min-height: 44px;
   font-weight: 600;
 }
-.sc-lists .wl-filter {
+:is(.sc-lists, .sc-days) .wl-filter {
   margin-top: 0;
 }
 .sc-heads a {
@@ -752,16 +763,24 @@ img.sc-logo {
 .sc-heads a:hover {
   color: var(--color-ink);
 }
-.sc-lists .wl-extra {
+:is(.sc-lists, .sc-days) .wl-extra {
   padding-block: 10px;
 }
+/* What happened, under the day it happened on. */
+.sc-days h2 {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-soft);
+}
 /* A list's lines are all as tall as each other, however long a name is. What was paid is read before to whom. */
-:is(.sc-lists, .wl-latest) .sc-what :is(b, small) {
+:is(.sc-lists, .sc-days, .wl-latest) .sc-what :is(b, small) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.sc-lists, .wl-latest) .sc-row > b:last-child {
+:is(.sc-lists, .sc-days, .wl-latest) .sc-row > b:last-child {
   max-width: 62%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1036,6 +1055,9 @@ img.sc-logo {
 }
 /* The smallest phones, in the languages with the longest words. */
 @container (max-width: 359px) {
+  .wl-facts + .sc-pairs {
+    column-gap: 14px;
+  }
   .sc-from {
     gap: 4px;
   }
@@ -1233,7 +1255,7 @@ img.sc-logo {
 }
 
 /* A name or an amount in Latin letters keeps its beginning when there's no room for all of it. */
-[dir="rtl"] :is(.sc-lists, .wl-latest) .sc-what :is(b, small) {
+[dir="rtl"] :is(.sc-lists, .sc-days, .wl-latest) .sc-what :is(b, small) {
   text-align: right;
   unicode-bidi: plaintext;
 }

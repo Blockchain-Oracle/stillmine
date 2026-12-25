@@ -268,7 +268,7 @@ export interface Wallet extends Devices, OnPhones {
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
   choose(a: Action, way: Way): Promise<void>
   /** Fetches back a payment only the public record still knows about. `false`: another device sent it. */
-  fetchBack(s: Stranded): Promise<boolean>
+  fetchBack(s: Stranded, here?: AbortSignal): Promise<boolean>
 }
 
 /** What their wallet should sign couldn't even be made. That's never the other wallet's doing. */
@@ -1090,18 +1090,19 @@ export function createWallet(p: {
       if (end) actions.saw(a.id, end)
     },
 
-    async fetchBack(s) {
+    async fetchBack(s, here) {
       const w = state.wallet as Saved
       const [{ byHand }, { helperKey }, { stellar }] = await Promise.all([
         import('../send/onward.ts'),
         import('../send/index.ts'),
         chain(w.network),
       ])
-      return withKeys(w.passkey, w.key, async (k) => {
+      const back = async (k: Keys) => {
         if (helperKey(k, s.number).publicKey() !== s.helper) return false
         await byHand(stellar, w.owner, s, k, 'back')
         return true
-      })
+      }
+      return withKeys(w.passkey, w.key, back, here)
     },
   }
 }

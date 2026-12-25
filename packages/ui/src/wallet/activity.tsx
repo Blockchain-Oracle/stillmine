@@ -1,21 +1,19 @@
 /** Everything that happened, newest first, back to the first one ever. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { accountOf } from '@stillmine/core/address'
-import { isPaid } from '@stillmine/core/people'
 import { activity, FILTERS, type Filter, type Item } from '@stillmine/core/read/activity'
-import { notesFor } from '@stillmine/core/read/view'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
-import { useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
-import { Page } from './frame.tsx'
+import { State, useBalance } from './balance.tsx'
+import { useHome, useKnown, useNews, useSaid, useSaved, useWallet } from './bindings.tsx'
+import { Page, Title, useKept } from './frame.tsx'
 import { useHistory } from './history.ts'
-import { ActivityNeeds, useNeeds } from './need.tsx'
-import { Again, Net, Unread, Waiting, Words } from './pieces.tsx'
+import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
+import { Again, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
-import type { Showing } from './sheets.tsx'
+import { Scene } from './scene.tsx'
 
 const NAMES: Record<Filter, string> = {
   get all() {
@@ -54,27 +52,23 @@ const NONE: Record<Filter, string> = {
 /** Pages read by themselves while nothing on them fits. Then they decide whether to go on. */
 const BY_ITSELF = 5
 
-export function ActivityPage({ show }: { show: (s: Showing) => void }) {
+/** `top`: whose wallet this is, and the way to the others. */
+export function ActivityPage({ top }: { top: ReactNode }) {
   const q = useHome()
-  const { actions, people, wallets } = useWallet()
+  const { actions } = useWallet()
   const { guard } = useSaved()
   const { pages, older, is } = useHistory()
   const around = useAround()
   const { online } = around
-  const waited = useWaited(2_000)
   const [, go] = useLocation()
-  const [filter, setFilter] = useState<Filter>('all')
-  const [strangers, setStrangers] = useState(false)
+  const [filter, setFilter] = useKept<Filter>('filter', 'all')
+  const [strangers, setStrangers] = useKept('strangers', false)
+  const news = useNews()
+  /** The news they've seen come in. Picking other words draws the list again, and that isn't news. */
+  const [told, setTold] = useState<typeof news>()
   // The time only matters for "Today", so a list of a thousand isn't sorted again every few seconds.
   const now = Math.floor(around.now / 60_000) * 60_000
-  const known = useMemo(
-    () =>
-      new Set([
-        ...(pages?.rows ?? []).flatMap((r) => (isPaid(r) ? [r.who] : [])),
-        ...[...people.map((p) => p.address), ...wallets.map((w) => w.owner)].map(accountOf),
-      ]),
-    [pages, people, wallets],
-  )
+  const known = useKnown(pages?.rows)
   const prices = q.data?.prices
   const list = useMemo(
     () =>
@@ -91,81 +85,90 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   const count = list.months.reduce((n, m) => n + m.items.length, 0)
   const nothing = !list.now.length && !count
   const needs = useNeeds(q.data)
+  const need = useWrong(needs, q.data)
   /** On top already. */
-  const top = filter === 'all' && (!needs.ask || needs.ask.calm) ? needs.stuck?.id : undefined
-  const going = list.now.filter((i) => i.from !== 'here' || i.action.id !== top)
+  const going = list.now.filter((i) => i.from !== 'here' || i.action.id !== need?.id)
   const unread = !q.data && (q.isError || !online)
-  /** The list may be missing the very payment they came to look for. */
-  const old = q.isError || !online || waited ? notesFor(q, around)[0] : undefined
-  const behind = !old && q.data?.history?.behind
+  const loading = !q.data && !unread
+  /** The money is told first. Until the list has had its turn too, nothing is wrong with it. */
+  const reading = loading || (!!q.data && !pages && q.isFetching)
+  const { above, held } = useBalance(q.data, unread)
+  const { ask } = needs
+  const said = useSaid(news)
+  const fresh = news === told ? undefined : news?.hashes
 
   return (
-    <Page title={t`Activity`} end={<Net />}>
-      {(pages ? pages.rows.length > 0 : !q.data && !unread) && (
-        <Words
-          name={t`Show`}
-          all={FILTERS.map((f) => [f, NAMES[f]] as const)}
-          now={filter}
-          onPick={setFilter}
-        />
-      )}
-      {old && !behind && (
-        <p className="wl-say" role="status">
-          {old}
-        </p>
-      )}
-      {behind && (
-        <Again busy={q.isFetching} onClick={() => void q.refetch()}>
-          {t`Couldn’t load the newest ones.`}
-        </Again>
-      )}
-      {filter === 'all' && <ActivityNeeds needs={needs} />}
-      {going.length > 0 && <Group name={t`On its way`} items={going} show={show} />}
-      {list.tiny > 0 && (
-        <button
-          type="button"
-          className="wl-extra"
-          aria-expanded={strangers}
-          onClick={() => setStrangers(!strangers)}
-        >
-          <Trans>
-            {list.tiny} likely spam · <u>{strangers ? t`Hide` : t`Show`}</u>
-          </Trans>
-        </button>
-      )}
-      {list.months.map((m) => (
-        <Group key={m.name} name={m.name} items={m.items} show={show} />
-      ))}
-      {!q.data && !unread && (
-        <div className="wl-latest">
-          <h2>
-            <span className="ghost" style={{ width: 88, height: 14 }} />
-          </h2>
-          <Waiting label={t`Loading your activity`} of={[132, 120, 126, 110, 138]} />
-        </div>
-      )}
-      {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
-      {q.data && !pages && (
-        <Broken title={t`Couldn’t load your activity`} text={t`Your money is fine. This is only the list.`}>
-          <Button className="mt-4 !h-12 !w-auto" busy={q.isFetching} onClick={() => q.refetch()}>
-            {t`Try again`}
-          </Button>
-        </Broken>
-      )}
-      {pages &&
-        nothing &&
-        !pages.more &&
-        (filter === 'all' ? (
-          <Broken title={NONE.all} text={t`Money you send and receive shows here.`}>
-            <Button className="mt-4 !h-12 !w-auto" onClick={() => go('/receive', { state: '/activity' })}>
-              {t`Receive`}
-            </Button>
-          </Broken>
-        ) : (
-          <Broken title={NONE[filter]} />
+    <Scene
+      state={q.data?.opened && !q.data.oldKey && !ask?.unsure ? 'safe' : undefined}
+      {...{ top, above, held }}
+      chip={<State {...{ loading }} news={said} home={q.data} unsure={ask?.unsure} />}
+    >
+      <Title className="sr-only">{t`Activity`}</Title>
+      <ActivityNeeds need={need} />
+      <div className="sc-days">
+        {(pages ? pages.rows.length > 0 : reading) && (
+          <Words
+            name={t`Show`}
+            all={FILTERS.map((f) => [f, NAMES[f]] as const)}
+            now={filter}
+            onPick={(f) => [setTold(news), setFilter(f)]}
+          />
+        )}
+        {q.data?.history?.behind && !need?.stale && (
+          <Again busy={q.isFetching} onClick={() => void q.refetch()}>
+            {t`Couldn’t load the newest ones.`}
+          </Again>
+        )}
+        {going.length > 0 && <Group name={t`On its way`} items={going} />}
+        {list.tiny > 0 && (
+          <button
+            type="button"
+            className="wl-extra"
+            aria-expanded={strangers}
+            onClick={() => setStrangers(!strangers)}
+          >
+            <Trans>
+              {list.tiny} likely spam · <u>{strangers ? t`Hide` : t`Show`}</u>
+            </Trans>
+          </button>
+        )}
+        {list.months.map((m) => (
+          <Group key={m.name} name={m.name} items={m.items} fresh={fresh} />
         ))}
-      {pages?.more && <Older key={filter} older={older} is={is} count={count} online={online} />}
-    </Page>
+        {reading && (
+          <section>
+            <h2>
+              <span className="ghost" style={{ width: 88, height: 14 }} />
+            </h2>
+            <Waiting label={t`Loading your activity`} of={[132, 120, 126, 110, 138]} />
+          </section>
+        )}
+        {pages?.more && <Older key={filter} older={older} is={is} count={count} online={online} />}
+      </div>
+      {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
+      {q.data && !pages && !reading && (
+        <>
+          <h2 className="sc-title">{t`Couldn’t load your activity`}</h2>
+          <p className="sc-say">{t`Your money is fine. This is only the list.`}</p>
+          <div className="sc-foot">
+            <Button busy={q.isFetching} onClick={() => q.refetch()}>{t`Try again`}</Button>
+          </div>
+        </>
+      )}
+      {pages && nothing && !pages.more && (
+        <>
+          <h2 className="sc-title">{NONE[filter]}</h2>
+          {filter === 'all' && (
+            <>
+              <p className="sc-say">{t`Money you send and receive shows here.`}</p>
+              <div className="sc-foot">
+                <Button onClick={() => go('/receive', { state: '/activity' })}>{t`Get paid`}</Button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </Scene>
   )
 }
 
@@ -230,18 +233,15 @@ function Older({
   )
 }
 
-const Broken = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => (
-  <div className="wl-broken">
-    <h2>{title}</h2>
-    {text && <p>{text}</p>}
-    {children}
-  </div>
-)
-
-const Group = memo(({ name, items, show }: { name: string; items: Item[]; show: (s: Showing) => void }) => (
-  <section className="wl-latest" aria-label={name}>
+/** `fresh`: what landed while they were looking opens its own room. */
+const Group = memo(({ name, items, fresh }: { name: string; items: Item[]; fresh?: string[] }) => (
+  <section aria-label={name}>
     <h2>{name}</h2>
-    <Rows items={items} show={show} many />
+    <Rows
+      items={items}
+      many
+      look={(i) => (i.from === 'stellar' && fresh?.includes(i.row.hash) ? 'wl-fresh' : '')}
+    />
   </section>
 ))
 

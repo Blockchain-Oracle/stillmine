@@ -2,7 +2,17 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { createContext, type ReactNode, use, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  type MouseEvent,
+  type ReactNode,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Link, useLocation } from 'wouter'
 import {
   ArrowLeft,
@@ -56,10 +66,51 @@ export function Frame({ children }: { children: ReactNode }) {
   )
 }
 
-/** Opens a payment's own page. Closing that goes back to the page it was opened on. */
-export function useFollow() {
+/**
+ * What a page keeps with itself, in the browser's own list of pages. A path alone is the page that opened it. Any other
+ * word is a page's own, such as `on` or `check`, and stays as it is.
+ */
+function keeps(): Record<string, unknown> {
+  const s: unknown = window.history.state
+  return s && typeof s === 'object' ? { ...s } : isWord(s) || !s ? {} : { from: s }
+}
+const isWord = (s: unknown) => typeof s === 'string' && !s.startsWith('/')
+const keep = (more: object) => {
+  if (!isWord(window.history.state)) window.history.replaceState({ ...keeps(), ...more }, '')
+}
+/** Back, Forward and a reload find it as it was. Opening the page anew doesn't. */
+export function useKept<T>(name: string, first: T): [T, (v: T) => void] {
+  const [is, set] = useState<T>(() => (keeps()[name] as T | undefined) ?? first)
+  return [is, (v) => [keep({ [name]: v }), set(v)]]
+}
+/** For the part of a page that scrolls. A new `step` starts at its top, and coming back finds it read to the same line. */
+export function useReadTo(step?: string) {
+  const page = useRef<HTMLElement>(null)
+  const [came] = useState(() => ({ step, to: Number(keeps().read) || 0 }))
+  useLayoutEffect(() => {
+    page.current?.scrollTo(0, step === came.step ? came.to : 0)
+  }, [step, came])
+  return page
+}
+
+const reading = () => document.querySelector('.sc, .wl-page')
+/** The tab they're on already only goes back to its top. Opened anew, it would forget what they picked there. */
+const onlyUp = (e: MouseEvent) => {
+  e.preventDefault()
+  reading()?.scrollTo(0, 0)
+}
+
+/** Opens a page about one thing on this one. Back finds this one read to the same line. */
+export function useOpen() {
   const [at, go] = useLocation()
-  return (id: string) => go(`/payment/${id}`, { state: at })
+  return (to: string, more?: object) => {
+    keep({ read: reading()?.scrollTop })
+    go(to, { state: { ...more, from: at } })
+  }
+}
+export function useFollow() {
+  const open = useOpen()
+  return (id: string) => open(`/payment/${id}`)
 }
 
 /** Ends when they leave this page. Given to whatever asks for a passkey, so that never outlives its page. */
@@ -87,10 +138,7 @@ export function useFor(what: string): boolean {
  */
 export function useBack(otherwise = '/'): () => void {
   const [, go] = useLocation()
-  const [named] = useState(() => {
-    const at: unknown = window.history.state
-    return typeof (at && typeof at === 'object' && 'from' in at ? at.from : at) === 'string'
-  })
+  const [named] = useState(() => typeof keeps().from === 'string')
   return () => (named ? window.history.back() : go(otherwise))
 }
 
@@ -132,8 +180,9 @@ export function Page({
 }) {
   const arrow = <ArrowLeft size={24} />
   const head = back !== undefined || !!rest
+  const page = useReadTo()
   return (
-    <main className="wl-page">
+    <main ref={page} className="wl-page">
       {head && (
         <header className="wl-head">
           {typeof back === 'string' && (
@@ -230,7 +279,12 @@ const Line = ({ busy }: { busy: boolean }) => {
   return (
     <nav className="sc-tabs" aria-label={t`Wallet`}>
       {TABS.map(({ to, name }) => (
-        <Link key={to} href={to} aria-current={at === to ? 'page' : undefined}>
+        <Link
+          key={to}
+          href={to}
+          aria-current={at === to ? 'page' : undefined}
+          onClick={at === to ? onlyUp : undefined}
+        >
           {name}
           {busy && to === '/activity' && <Busy />}
         </Link>
@@ -286,7 +340,12 @@ export function Tabs({ busy }: { busy: boolean }) {
         const here = at === to
         const Now = here ? On : Icon
         return (
-          <Link key={to} href={to} aria-current={here ? 'page' : undefined}>
+          <Link
+            key={to}
+            href={to}
+            aria-current={here ? 'page' : undefined}
+            onClick={here ? onlyUp : undefined}
+          >
             <Now size={24} />
             {name}
             {busy && to === '/activity' && <Busy />}

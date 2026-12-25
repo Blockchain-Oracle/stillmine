@@ -161,7 +161,7 @@ export function ItemPage({ collection, number }: { collection: string; number: s
   const { data, shown, hidden, stranger, isError } = useSorted()
   const [, go] = useLocation()
   /** To the tab they came from. */
-  const home = () => go('/', { state: 'items' })
+  const home = () => go('/', { state: { seeing: 'items' } })
   const i = data?.items.find((x) => x.collection === collection && x.number === number)
   const { data: gives } = useAllowed(i)
   if (!data && !isError)

@@ -32,6 +32,8 @@ export interface Need {
   /** What pressing does, when it stays on this page. */
   does?: string
   busy?: boolean
+  /** What's on the page is from before. */
+  stale?: boolean
 }
 
 /** The product's own idea, as a switch. Pressing it only asks: nothing about a key ever changes by one press. */
@@ -227,11 +229,8 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   if (warn) return undefined
   if (ask && !ask.calm) return ask
   if (stray) return stray
-  if (home?.trouble)
-    return {
-      ...{ id: 'trouble', mark: <AlertCircle size={24} />, title: t`Stellar has a problem right now` },
-      text: `${home.trouble} ${t`Your money is safe.`}`,
-    }
+  const problem = troubled(home)
+  if (problem) return problem
   if (ask) return ask
   // It's why they came, so it goes before a backup. Not before anything that's wrong.
   if (link?.later && link.link.kind === 'ask') {
@@ -284,13 +283,24 @@ export function HomeNeeds({
   )
 }
 
-/** What waits for them on top of Activity: only what's wrong, because the rest is on Home. */
-export function ActivityNeeds({ needs }: { needs: ReturnType<typeof useNeeds> }) {
+/** Something that's wrong, the most pressing first. The list may be missing the very payment they came to look for. */
+export function useWrong(needs: ReturnType<typeof useNeeds>, home?: Home): Need | undefined {
+  const old = useConnection()
   const stray = useStray(needs)
-  const need = needs.ask && !needs.ask.calm ? needs.ask : stray
-  return (
-    <Place id={need?.id}>
-      <One of={need ?? { id: '', title: '', text: '' }} />
-    </Place>
-  )
+  if (old) return { ...old, stale: true }
+  return needs.ask && !needs.ask.calm ? needs.ask : (stray ?? troubled(home))
 }
+const troubled = (home?: Home): Need | undefined =>
+  home?.trouble
+    ? {
+        ...{ id: 'trouble', mark: <AlertCircle size={24} />, title: t`Stellar has a problem right now` },
+        text: `${home.trouble} ${t`Your money is safe.`}`,
+      }
+    : undefined
+
+/** What waits for them on top of Activity: only what's wrong, because the rest is on Home. */
+export const ActivityNeeds = ({ need }: { need?: Need }) => (
+  <Place id={need?.id}>
+    <One of={need ?? { id: '', title: '', text: '' }} />
+  </Place>
+)

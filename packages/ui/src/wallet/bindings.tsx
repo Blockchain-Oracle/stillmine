@@ -1,8 +1,10 @@
 /** The wallet, for React. One hook per question a screen can ask. */
+import { accountOf } from '@stillmine/core/address'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
+import { isPaid } from '@stillmine/core/people'
 import { moneyIn, showMoney, showPrice } from '@stillmine/core/prefs'
 import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
@@ -11,6 +13,7 @@ import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
 import { homeQuery } from '@stillmine/core/read/query'
+import type { Row } from '@stillmine/core/read/rows'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type OurServer, ourServer } from '@stillmine/core/server'
@@ -30,6 +33,7 @@ import {
   use,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -280,14 +284,39 @@ export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | und
   const before = useRef(data)
   const [opened] = useState(Date.now)
   const [news, setNews] = useState<Arrival>()
+  // Known before the new answer is on screen, or its line would show for a moment and then open again as news.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new answer can bring money
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!data) return
     const came = arrivals(before.current, data, opened - JUST, oneTimeOf(actions)).find(is)
     before.current = data
     if (came) setNews(came)
   }, [data])
   return news
+}
+
+/** Said for as long as Home says it. Then how the wallet stands matters more again. */
+export function useSaid(news?: Arrival): Arrival | undefined {
+  const [over, setOver] = useState<Arrival>()
+  useEffect(() => {
+    if (!news) return
+    const id = setTimeout(() => setOver(news), NEWS)
+    return () => clearTimeout(id)
+  }, [news])
+  return news === over ? undefined : news
+}
+
+/** Everyone they've paid, saved, or are themselves, as far as the history has been read. Nobody else is known. */
+export function useKnown(rows?: readonly Row[]): ReadonlySet<string> {
+  const { people, wallets } = useWallet()
+  return useMemo(
+    () =>
+      new Set([
+        ...(rows ?? []).flatMap((r) => (isPaid(r) ? [r.who] : [])),
+        ...[...people.map((p) => p.address), ...wallets.map((w) => w.owner)].map(accountOf),
+      ]),
+    [rows, people, wallets],
+  )
 }
 
 /** The new balance shows in the same moment as "Sent". The history follows with the next answer. */

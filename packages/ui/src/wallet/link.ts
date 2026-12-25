@@ -95,3 +95,12 @@ const watch = (f: () => void) => {
 }
 export const useLink = () => useSyncExternalStore(watch, () => device)
 export const useAsked = () => useSyncExternalStore(watch, () => money)
+
+/** Part of a page's address that may have anything in it. The router may have read it already. */
+export function plain(part: string): string {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}

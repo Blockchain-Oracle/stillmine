@@ -1,39 +1,34 @@
 /** Home: what they have on the field, the three things to do with it, and in the sheet what they hold and what happened. */
 
-import { plural, t } from '@lingui/core/macro'
+import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME } from '@stillmine/core/config'
 import { oneTimeOf } from '@stillmine/core/flow'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
-import type { Arrival } from '@stillmine/core/read/arrivals'
-import { holdings, unpriced, worth } from '@stillmine/core/read/holdings'
+import { worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
-import { ltr } from '@stillmine/core/say'
-import { type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { ArrowDown, ArrowUp, type Icon, Key, Plus, ShieldTick } from '../icons.tsx'
+import { ArrowDown, ArrowUp, Plus } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useCalled, useHome, useMoney, useSaved, useWaited, useWallet } from './bindings.tsx'
-import { Title } from './frame.tsx'
+import { State, useBalance } from './balance.tsx'
+import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { Title, useKept } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
 import { HomeNeeds, useNeeds } from './need.tsx'
-import { Again, brief, CoinLine, fromWhom, Unread, Waiting, Words } from './pieces.tsx'
+import { Again, CoinLine, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
-import { Act, Coins, Cross, Money, Scene } from './scene.tsx'
-import type { Showing } from './sheets.tsx'
+import { Act, Scene } from './scene.tsx'
 
 export function HomePage({
   seen,
-  show,
   free,
   top,
   isNew,
 }: {
   seen: RefObject<HomeData | undefined>
-  show: (s: Showing) => void
   /** Home is all they're looking at, so a question may come up. */
   free: boolean
   /** Whose wallet this is, and the way to the others. */
@@ -49,20 +44,16 @@ export function HomePage({
   const around = useAround()
   const [, go] = useLocation()
   const { now, news, first, none: quiet } = useLanding(q.data, seen, oneTimeOf(actions))
-  const [seeing, setSeeing] = useState<'coins' | 'items'>(() =>
-    window.history.state === 'items' ? 'items' : 'coins',
-  )
+  const [seeing, setSeeing] = useKept<'coins' | 'items'>('seeing', 'coins')
 
-  const every = now && holdings(now, actions)
   const isAway = (id: string) => prefs.hiddenCoins.includes(inNetwork(network, id))
-  const away = every?.filter((h) => isAway(h.id)) ?? []
-  const total = every && worth(every)
-  const none = every ? unpriced(every) : 0
   const empty = !!now && !now.opened
   // A wallet here is on Stellar from its first second. Only the test network ever forgets one: it starts over at times.
   const wiped = empty && !!place.friendbot
   const failed = !now && (q.isError || !around.online)
   const loading = !now && !failed
+  const { every, above, held } = useBalance(now, failed)
+  const away = every?.filter((h) => isAway(h.id)) ?? []
 
   const needs = useNeeds(now, first)
   const { ask, due } = needs
@@ -84,31 +75,7 @@ export function HomePage({
   return (
     <Scene
       state={safe ? 'safe' : undefined}
-      top={top}
-      above={
-        !now || empty
-          ? ''
-          : total === undefined
-            ? t`No price right now`
-            : none
-              ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
-              : ''
-      }
-      held={
-        every ? (
-          <Cross of={total === undefined ? 'coins' : money(total)}>
-            {total === undefined ? (
-              <Coins amount={brief(every.find((h) => h.id === 'native')?.amount ?? '0')} code="XLM" />
-            ) : (
-              <Money usd={total} />
-            )}
-          </Cross>
-        ) : failed ? (
-          <p className="sc-money">—</p>
-        ) : (
-          <span className="ghost sc-waits" role="status" aria-label={t`Loading your balance`} />
-        )
-      }
+      {...{ top, above, held }}
       chip={<State {...{ news, loading }} home={now} unsure={ask?.unsure} />}
       acts={
         !wiped && (
@@ -212,8 +179,6 @@ export function HomePage({
                 ) : (
                   <Rows
                     items={latest}
-                    show={show}
-                    keyOf={(i) => (i.from === 'here' ? i.id : `${i.row.hash}${i.row.kind}${i.row.coin?.id}`)}
                     look={(i, n) =>
                       i.from === 'stellar' && isNews(i.row.hash) ? 'wl-fresh' : n > 2 ? 'wl-leaving' : ''
                     }
@@ -228,52 +193,5 @@ export function HomePage({
         </>
       )}
     </Scene>
-  )
-}
-
-/** One line under the number: money that just came, or how the wallet stands. Its room is there before its words are. */
-function State({
-  news,
-  home,
-  unsure,
-  loading,
-}: {
-  news?: Arrival
-  home?: HomeData
-  unsure?: string
-  loading: boolean
-}) {
-  const called = useCalled()
-  // A fresh answer usually takes less than this. Said any sooner, the line would only flicker.
-  const slow = useWaited(TIME.slow) && loading
-  const [Mark, words]: [Icon | undefined, string] = news
-    ? [ArrowDown, t`${ltr(`+${brief(news.amount)} ${news.code}`)} from ${fromWhom(news, called)}`]
-    : slow
-      ? [undefined, t`Still trying to reach Stellar`]
-      : !home?.opened
-        ? [undefined, '']
-        : home.oldKey
-          ? [Key, t`Not quantum-safe yet`]
-          : unsure
-            ? [undefined, unsure]
-            : [ShieldTick, t`Quantum-safe`]
-  const inside = (
-    <>
-      {Mark && <Mark size={18} />}
-      {words && <span>{words}</span>}
-    </>
-  )
-  return (
-    <div role="status">
-      <Cross of={words}>
-        {home?.opened && !news ? (
-          <Link href="/protection" className="sc-chip">
-            {inside}
-          </Link>
-        ) : (
-          <span className="sc-chip">{inside}</span>
-        )}
-      </Cross>
-    </div>
   )
 }

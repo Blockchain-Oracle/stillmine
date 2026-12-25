@@ -22,7 +22,6 @@ import { Page } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { Again, changed, exact, Fact, Facts, Logo, Net, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
-import type { Showing } from './sheets.tsx'
 
 const HOUR = 3_600_000
 const SAID: Record<Span, string> = {
@@ -42,16 +41,16 @@ const SAID: Record<Span, string> = {
 /** A few of its last ones. The rest is in Activity. */
 const LAST = 5
 
-export function CoinPage({ id, show }: { id: string; show: (s: Showing) => void }) {
+export function CoinPage({ id }: { id: string }) {
   const { actions, prefs } = useWallet()
   const { data: home } = useHome()
   const h = home && holdings(home, actions).find((x) => x.id === id)
   if (!home) return null
   if (!h) return <Redirect to="/" replace />
-  return <One key={id} coin={h} hidden={prefs.hiddenCoins} show={show} />
+  return <One key={id} coin={h} hidden={prefs.hiddenCoins} />
 }
 
-function One({ coin: h, hidden, show }: { coin: Held; hidden: string[]; show: (s: Showing) => void }) {
+function One({ coin: h, hidden }: { coin: Held; hidden: string[] }) {
   const { wallet } = useAroundWallet()
   const { id: mine, network, guard } = useSaved()
   const { actions } = useWallet()
@@ -112,7 +111,7 @@ function One({ coin: h, hidden, show }: { coin: Held; hidden: string[]; show: (s
           <h2>
             <Trans>Latest</Trans>
           </h2>
-          <Rows items={last} show={show} />
+          <Rows items={last} />
         </section>
       )}
       {h.id !== 'native' && (

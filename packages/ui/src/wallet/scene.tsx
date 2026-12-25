@@ -7,7 +7,7 @@ import { locale } from '@stillmine/core/say'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, Check, type Icon, Key, Lock, ShieldTick } from '../icons.tsx'
 import { useMoney, useNetwork } from './bindings.tsx'
-import { Title } from './frame.tsx'
+import { Title, useReadTo } from './frame.tsx'
 
 interface Said {
   of: string
@@ -152,11 +152,7 @@ export function Scene({
   acts?: ReactNode
   children: ReactNode
 }) {
-  const page = useRef<HTMLElement>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: again for every step
-  useLayoutEffect(() => {
-    page.current?.scrollTo(0, 0)
-  }, [step])
+  const page = useReadTo(step)
   // From one lit page to the next it's simply on. It comes on once, when Stellar says so.
   const [already, setAlready] = useState(lit)
   useLayoutEffect(() => {

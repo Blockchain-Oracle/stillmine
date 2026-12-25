@@ -13,10 +13,9 @@ import { ago, ON_ITS_WAY } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
-import { type Called, useCalled, useNameOf, useNow } from './bindings.tsx'
-import { useFollow } from './frame.tsx'
+import { type Called, useCalled, useNameOf, useNow, useSaved } from './bindings.tsx'
+import { useFollow, useOpen } from './frame.tsx'
 import { brief, itemName } from './pieces.tsx'
-import type { Showing } from './sheets.tsx'
 
 /** What a row is called when it isn't money going to or from someone. */
 export const SAYS: Record<Row['kind'], string> = {
@@ -196,12 +195,10 @@ interface One {
   item: Item
   called: Called
   now: number
-  show: (s: Showing) => void
   under?: boolean
 }
 /** After two days a line says its date, which the clock can't change. So an old one is drawn once. */
 const same = (a: One, b: One) =>
-  a.show === b.show &&
   a.called === b.called &&
   (a.now === b.now || a.now - a.item.at > 2 * DAY) &&
   (a.item.from === 'here'
@@ -215,38 +212,54 @@ function Mine({ action: a, now, under }: Pick<One, 'now' | 'under'> & { action: 
   return <Line {...mine(a, name, now, under)} onPress={() => follow(a.id)} />
 }
 
+function Past({ item: i, called, now, under }: One & { item: Extract<Item, { from: 'stellar' }> }) {
+  const open = useOpen()
+  const { id: of } = useSaved()
+  // The row goes along: it may be on a page of the history that a reload doesn't bring back.
+  const receipt = () => open(`/activity/${encodeURIComponent(i.id)}`, { row: i.row, of })
+  return <Line {...past(i, called, now, under)} onPress={receipt} />
+}
+
 const Happened = memo(
-  ({ item: i, called, now, show, under }: One) =>
-    i.from === 'here' ? (
-      <Mine {...{ now, under }} action={i.action} />
-    ) : (
-      <Line {...past(i, called, now, under)} onPress={() => show({ kind: 'receipt', row: i.row })} />
-    ),
+  ({ item, ...rest }: One) =>
+    item.from === 'here' ? <Mine {...rest} action={item.action} /> : <Past {...rest} item={item} />,
   same,
 )
+
+/** The money that opened a wallet is only money coming in, until Stellar's own history says what it did. */
+export const kindOf = (r: Row) => (cameIn(r) ? 'came' : r.kind)
+/**
+ * What our live line told us gets another id once Stellar's own history has it, and it's still the same line. One
+ * transaction can pay twice, so the second one is told apart.
+ */
+function withKeys(items: Item[]): [string, Item][] {
+  const times = new Map<string, number>()
+  return items.map((i) => {
+    const id = i.from === 'here' ? i.id : `${i.row.hash} ${kindOf(i.row)} ${i.row.coin?.id ?? ''}`
+    const n = (times.get(id) ?? 0) + 1
+    times.set(id, n)
+    return [`${id} ${n}`, i]
+  })
+}
 
 /** A list of them, however long. Names are looked up once for all of it, not by every line. */
 export function Rows({
   items,
-  show,
   many,
-  keyOf = (i) => i.id,
   look,
 }: {
   items: Item[]
-  show: (s: Showing) => void
   /** Long enough that lines out of sight shouldn't be laid out. Each has its day over it. */
   many?: boolean
-  keyOf?: (i: Item) => string
   look?: (i: Item, n: number) => string
 }) {
   const called = useCalled()
   const now = useNow(10_000)
   return (
     <ul className={many ? 'wl-many' : undefined}>
-      {items.map((i, n) => (
-        <li key={keyOf(i)} className={look?.(i, n)}>
-          <Happened item={i} called={called} now={now} show={show} under={many} />
+      {withKeys(items).map(([key, i], n) => (
+        <li key={key} className={look?.(i, n)}>
+          <Happened item={i} called={called} now={now} under={many} />
         </li>
       ))}
     </ul>

@@ -490,9 +490,6 @@ button.wl-text {
   text-align: end;
   text-wrap: balance;
 }
-.wl-sheet .wl-facts > div {
-  padding-block: 8px;
-}
 /* A whole address gets the full width, so it's two even lines. */
 .wl-facts dd.wl-under-it {
   flex: 1 0 100%;
@@ -657,18 +654,6 @@ button.wl-text {
   overflow-y: auto;
   overflow-wrap: anywhere;
   user-select: text;
-}
-.wl-badge {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-fill);
-}
-.wl-badge[data-asks] {
-  background: var(--color-ask);
-  color: var(--color-ask-ink);
 }
 .wl-sheet .wl-logo.wl-big {
   width: 56px;
@@ -921,18 +906,6 @@ button.wl-text {
   box-shadow: 0 0 0 5px var(--color-page);
   background: var(--color-ask);
   color: var(--color-ask-ink);
-}
-.wl-stuck {
-  position: relative;
-  display: grid;
-  width: fit-content;
-}
-.wl-stuck .wl-sign {
-  inset-inline-end: -8px;
-  bottom: -6px;
-  width: 28px;
-  height: 28px;
-  box-shadow: 0 0 0 3px var(--color-page);
 }
 .wl-address > span:first-child {
   display: grid;
@@ -1232,24 +1205,12 @@ button:not(:disabled) > .wl-end {
   .wl-sheet {
     padding-top: 16px;
   }
-  .wl-sheet .wl-logo.wl-big,
-  .wl-sheet .wl-badge,
-  .wl-sheet .wl-thumb.wl-big {
+  .wl-sheet .wl-logo.wl-big {
     width: 32px;
     height: 32px;
   }
   .wl-sheet .wl-big.wl-xlm img {
     width: 19px;
-  }
-  .wl-sheet .wl-badge svg {
-    width: 18px;
-  }
-  .wl-sheet .wl-stuck .wl-sign {
-    width: 18px;
-    height: 18px;
-  }
-  .wl-sheet .wl-stuck .wl-sign svg {
-    width: 12px;
   }
   .wl-sheet .wl-rest {
     --thing: 32px;
@@ -1258,11 +1219,8 @@ button:not(:disabled) > .wl-end {
     --in: 22px;
     margin: 5px;
   }
-  .wl-sheet :is(.wl-stuck, .wl-rest) + :is(.wl-title, div > .wl-title),
-  .wl-sheet .wl-stuck + div > .wl-title,
+  .wl-sheet .wl-rest + :is(.wl-title, div > .wl-title),
   .wl-sheet .wl-big + .wl-title,
-  .wl-sheet .wl-badge + .wl-title,
-  .wl-sheet .wl-badge + div > .wl-title,
   .wl-sheet :has(> .wl-big) + div > .wl-title {
     margin: -32px 44px 0;
     font-size: 20px;
@@ -1563,10 +1521,6 @@ button:not(:disabled) > .wl-end {
   padding: 0;
   border-radius: 20px;
   font-size: 15px;
-}
-.wl-sheet .wl-thumb.wl-big {
-  width: 56px;
-  height: 56px;
 }
 
 /* Two addresses that were made to look the same. The groups that differ are the ones to read. */
