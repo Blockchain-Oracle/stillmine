@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server'
 import { WebSocketServer } from 'ws'
 import { app } from './app.ts'
 import { log } from './log.ts'
+import { closePhones } from './phone/store.ts'
 import { close } from './store.ts'
 
 const port = Number(process.env.PORT ?? 8787)
@@ -13,6 +14,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.once(signal, () => {
     const end = () => {
       close()
+      closePhones()
       process.exit(0)
     }
     for (const line of socket.clients) line.close(1012)

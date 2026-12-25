@@ -13,7 +13,7 @@ A Stellar wallet for the browser, iPhone, Android and the web. Your address stay
 
 ## Run it
 
-Node 22.13 or newer, and pnpm 11.
+Node 24.5 or newer, and pnpm 11.
 
 ```bash
 pnpm install
@@ -39,3 +39,5 @@ Stillmine is new code, started on 24 December 2026. How the passkey is asked for
 ## Licence
 
 [MIT](LICENSE)
+
+Connecting a wallet on a phone uses WalletConnect, under [its own licence](LICENSES/walletconnect.md). Portions © 2025 Reown, Inc. All Rights Reserved.

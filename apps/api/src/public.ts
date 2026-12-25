@@ -11,10 +11,11 @@ import { MARKET, NETWORKS, type NetworkId, USDC } from '@stillmine/core/config'
 import { CURRENCIES, type Currency, type Rates } from '@stillmine/core/prefs'
 import { type KnownAddress, type ListedCoin, meaning, nearby } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
+import type { PhoneApp } from '@stillmine/core/server'
 import { gate, gates } from './limits.ts'
 import { log } from './log.ts'
 import { type Fetched, fromAnywhere, pictureType } from './outside.ts'
-import { FILE } from './settings.ts'
+import { CHAINS, FILE, PHONES } from './settings.ts'
 
 const HOUR = 3_600_000
 const db = new DatabaseSync(FILE)
@@ -25,6 +26,9 @@ db.exec(`
   create table if not exists listed (id text primary key, coin text not null, icon text, place integer not null);
   create table if not exists gathered (what text primary key, at integer not null);
   create table if not exists rates (said text not null);
+  create table if not exists apps (
+    id text primary key, name text not null, link text not null, logo text, chains text not null, place integer not null
+  );
 `)
 
 // Files made before this was kept. The lists are read again at once, as we can't say who chose what.
@@ -334,6 +338,78 @@ export const logo = (network: NetworkId, coin: string) => {
   return pictures.get(`logo ${real}`, async () => (iconOf.get(real)?.icon as string | null) ?? undefined)
 }
 
+/** WalletConnect's own list of wallets, with what opens each one on a phone. */
+const APPS = 'https://explorer-api.walletconnect.com/v3/wallets'
+/** Made for Stellar, and what most of its people have. The others keep the order that list has them in. */
+const STELLARS = ['Varial', 'LOBSTR']
+interface InApps {
+  id: string
+  name: string
+  chains?: string[]
+  image_url?: { md?: string }
+  app?: { ios?: string | null; android?: string | null }
+  mobile?: { native?: string | null; universal?: string | null }
+}
+async function phoneApps() {
+  const { listings } = await ask<{ listings: Record<string, InApps> }>(
+    `${APPS}?projectId=${PHONES.project}&entries=100&page=1&chains=${CHAINS.mainnet}`,
+  )
+  const all = Object.values(listings).flatMap((a) => {
+    // A web address says nothing about whether an app opens there. Many only lead to the maker's front page.
+    const link = a.mobile?.native && opens(a.mobile.native) ? a.mobile.native : undefined
+    const name = String(a.name)
+      .trim()
+      .slice(0, 40)
+      .replace(/ Wallet$/, '')
+    return link && /^[0-9a-f]{64}$/.test(a.id) && (a.app?.ios || a.app?.android)
+      ? [{ id: a.id, name, link, logo: a.image_url?.md ?? null, on: (a.chains ?? []).join(' ') }]
+      : []
+  })
+  if (all.length < 2) throw new Error('Too short to be true')
+  const place = (name: string) => (STELLARS.indexOf(name) + 1 || STELLARS.length + 1) - 1
+  all.sort((a, b) => place(a.name) - place(b.name))
+  db.exec('begin')
+  try {
+    db.exec('delete from apps')
+    const put = db.prepare('insert into apps (id, name, link, logo, chains, place) values (?, ?, ?, ?, ?, ?)')
+    all.forEach((a, i) => void put.run(a.id, a.name, a.link, a.logo, a.on, i))
+    db.exec('commit')
+  } catch (e) {
+    db.exec('rollback')
+    throw e
+  }
+  return all.length
+}
+/** An app's own scheme, or a page of its own that opens it. Anything else in there could be made to run on our page. */
+const opens = (link: string) =>
+  /^(?!(javascript|data|vbscript|blob|file|https?|about):)[a-z][a-z0-9+.-]*:\/\/[a-z0-9./-]*$/i.test(link) ||
+  /^https:\/\/[a-z0-9.-]+(\/[a-z0-9./-]*)?$/i.test(link)
+const appLogo = db.prepare('select logo from apps where id = ?')
+const appsOn = db.prepare('select id, name, link, chains from apps order by place')
+export const listedApps = (network: NetworkId): PhoneApp[] =>
+  appsOn
+    .all()
+    .filter((a) => String(a.chains).split(' ').includes(CHAINS[network]))
+    .map((a) => {
+      const [id, name, link] = [String(a.id), String(a.name), String(a.link)]
+      return { id, name, link, ...(STELLARS.includes(name) && { known: true }) }
+    })
+
+/**
+ * The app on that list a connected wallet says it is, by what opens it. Its word for it is only worth its own link: one
+ * with somebody else's name still opens itself.
+ */
+export const appBehind = (network: NetworkId, name: string, links: (string | undefined)[]) => {
+  const place = (l: string) => {
+    const [scheme = '', rest = ''] = l.toLowerCase().split('://')
+    return scheme === 'https' ? rest.split('/')[0] : scheme
+  }
+  const own = links.find((l): l is string => !!l && opens(l))
+  const all = listedApps(network)
+  const app = own ? all.find((a) => place(a.link) === place(own)) : all.find((a) => a.name === name)
+  return { app: app?.id, link: app?.link ?? own }
+}
+
 /** The wallets our page can connect, and where each one's logo is. Nothing else is fetched by this name. */
 const WALLETS: Record<string, string> = {
   ...Object.fromEntries(
@@ -344,10 +420,10 @@ const WALLETS: Record<string, string> = {
   ),
   onekey: 'https://uni.onekey-asset.com/static/logo/onekey.png',
 }
-export const walletLogo = (id: string) =>
-  pictures.get(`wallet ${id in WALLETS ? id : ''}`, async () =>
-    Object.hasOwn(WALLETS, id) ? WALLETS[id] : undefined,
-  )
+export const walletLogo = (id: string) => {
+  const at = Object.hasOwn(WALLETS, id) ? WALLETS[id] : (appLogo.get(id)?.logo as string | undefined)
+  return pictures.get(`wallet ${at ? id : ''}`, async () => at)
+}
 
 /**
  * Said when Stellar itself is slow or down, so nobody thinks it's them or us. It goes between "Stellar has a problem
@@ -401,6 +477,7 @@ export function gather(also: () => void) {
   daily('who', directory)
   daily('lists', lists)
   daily('rates', gatherRates)
+  if (PHONES.project) daily('apps', phoneApps)
   for (const network of Object.keys(NETWORKS) as NetworkId[]) {
     const turn = () => void look(network).catch(() => undefined)
     turn()

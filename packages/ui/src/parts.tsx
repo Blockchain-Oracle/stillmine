@@ -3,21 +3,41 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { quiet?: boolean; busy?: boolean }
 
 /** 58 high. `quiet` is the grey one. A disabled one often says what's missing, so its words stay readable. `busy` keeps its size and says so to screen readers. */
+/** The look of everything big that's pressed. */
+const pressed = (quiet?: boolean) =>
+  `flex h-14.5 w-full items-center justify-center gap-2.5 text-balance rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${
+    quiet ? 'bg-fill text-ink hover:bg-press' : 'bg-ink text-page'
+  }`
+
 export function Button({ quiet, busy, className = '', children, ...rest }: ButtonProps) {
-  const look = quiet ? 'bg-fill text-ink hover:bg-press' : 'bg-ink text-page'
   return (
     <button
       type="button"
       {...rest}
       disabled={rest.disabled || busy}
       aria-busy={busy || undefined}
-      className={`flex h-14.5 w-full items-center justify-center gap-2.5 text-balance rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${look} ${className}`}
+      className={`${pressed(quiet)} ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${className}`}
     >
       {busy && <Spinner />}
       {children}
     </button>
   )
 }
+
+/** One that opens another app. A phone only lets a real link do that. */
+export const ButtonLink = ({
+  href,
+  onClick,
+  children,
+}: {
+  href: string
+  onClick?: () => void
+  children: ReactNode
+}) => (
+  <a href={href} onClick={onClick} className={pressed()}>
+    {children}
+  </a>
+)
 
 export const Spinner = ({ size = 18 }: { size?: number }) => (
   <span

@@ -31,3 +31,5 @@ export function deviceName(kept: string): string {
   return on ? t`${named} on ${on}` : named
 }
 export const deviceKind = (kept: string) => (/ on /.test(kept) ? 'laptop' : 'phone')
+/** Whether an app can be opened from here. */
+export const inHand = () => deviceKind(thisDevice()) === 'phone'

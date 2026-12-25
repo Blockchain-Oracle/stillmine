@@ -5,7 +5,7 @@
  * closing the wallet halfway, or losing the network, only means carrying on. Loads Stellar's library.
  */
 import { sha256 } from '@noble/hashes/sha2.js'
-import { Keypair, type Transaction } from '@stellar/stellar-sdk'
+import { Keypair, scValToNative, type Transaction, xdr } from '@stellar/stellar-sdk'
 import { clean, type Found, isClean, look, type Permission, permissionId, standing } from '../bring/index.ts'
 import {
   type AccountState,
@@ -16,6 +16,7 @@ import {
   block,
   coinContract,
   draft,
+  type Fingerprints,
   firstSecret,
   type Grant,
   type GuardState,
@@ -29,9 +30,11 @@ import {
   makeSafe,
   notReady,
   type OldKey,
+  ofOwner,
   openings,
   openSafe,
   readAccount,
+  readCall,
   readGuard,
   readListed,
   readPermissions,
@@ -44,7 +47,6 @@ import {
   toJob,
   unseal,
   WAYS,
-  type Ways,
   withOldKey,
   withQuantumKey,
 } from '../chain/index.ts'
@@ -63,6 +65,9 @@ import {
 import type { Job, Reason } from '../flow/action.ts'
 import { firstSeed, type Keys, nameOf } from '../keys/derive.ts'
 import type { OurServer } from '../server/index.ts'
+import type { Handed } from './handed.ts'
+
+export type { Handed, Print } from './handed.ts'
 
 /** Kept on the device until the wallet is finished. Useless to anyone without the passkey. */
 export interface Making {
@@ -88,6 +93,10 @@ export interface Making {
 export interface Theirs {
   id: string
   name: string
+  /** On their phone, reached through our server: the number our server knows that connection by. Only this device has it. */
+  phone?: string
+  /** What opens it, when it's an app on this same phone. */
+  link?: string
 }
 
 export interface Agreed {
@@ -190,6 +199,16 @@ export async function find(
   return all.find((w) => w?.done) ?? all.find((w) => !!w)
 }
 
+/** Everything the new key has to do itself, or what it did beforehand. */
+type Hands = Keys | Handed
+const isHere = (keys: Hands): keys is Keys => 'signing' in keys
+/** On our server, when what was handed over doesn't fit anymore. The device makes it again, with its passkey. */
+const here = (keys: Hands): Keys => {
+  if (isHere(keys)) return keys
+  throw new Unfinished({ code: 'not-allowed', detail: 'come-back' })
+}
+const nameIn = (keys: Hands) => (isHere(keys) ? nameOf(keys) : keys.me)
+
 /** What came of it. `still`: permissions given in the very last moment. Missing when that couldn't be read. */
 export interface Finished {
   still?: Permission[]
@@ -197,8 +216,8 @@ export interface Finished {
 
 export async function finish(p: {
   stellar: Stellar
-  server: OurServer
-  keys: Keys
+  server: Pick<OurServer, 'hand' | 'ask' | 'open' | 'allow' | 'lock' | 'coin' | 'permissions'>
+  keys: Hands
   making: Making
   step?: (s: Step) => void
   /** Writes down `ends`. Nothing is handed over before that's done. */
@@ -208,7 +227,7 @@ export async function finish(p: {
 }): Promise<Finished> {
   const { stellar, server, keys, making } = p
   const { network, owner, guard, brought } = making
-  const me = nameOf(keys)
+  const me = nameIn(keys)
   const { passphrase } = stellar.network
   const coins = brought?.coins ?? FIRST_COINS[network]
   const grants: Grant[] = coins.map((id) => ({ coin: coinContract(id, passphrase) }))
@@ -262,11 +281,12 @@ export async function finish(p: {
   /** Hands over a job. Its approval is public until it ends, so it can still happen after we stop listening. */
   const hand = (what: string, job: (now: Now) => Job, now: Now) =>
     once(what, async () => {
+      const its = job(now)
       await ends(Date.now() + (BLOCKS.approval + 2) * TIME.block)
-      return carried(server, job(now))
+      return carried(server, its)
     })
   /** The same yes from their own wallet: a transaction of the address itself, which our server pays for. */
-  const allow = (what: string, say: (now: Now) => { mine?: Tree; theirs: Tree }, now: Now) =>
+  const allow = (what: string, say: (now: Now) => Order, now: Now) =>
     once(what, async () => {
       const signed = await oldKey.sign(() => permission(now, say), 'allow')
       await ends(Date.now() + THEIRS.life)
@@ -396,9 +416,9 @@ export async function finish(p: {
 }
 
 /** The address's old key: the one they typed, unsealed, or the one in their own wallet. */
-function oldKeyOf({ keys, making, theirs }: { keys: Keys; making: Making; theirs?: OldKey }): OldKey {
-  if (making.old)
-    return heldKey(Keypair.fromRawEd25519Seed(unseal(fromHex(making.old), keys.sealing, nameOf(keys))))
+function oldKeyOf({ keys, making, theirs }: { keys?: Hands; making: Making; theirs?: OldKey }): OldKey {
+  if (making.old && keys)
+    return heldKey(Keypair.fromRawEd25519Seed(unseal(fromHex(making.old), here(keys).sealing, nameIn(keys))))
   if (theirs?.address === making.owner) return theirs
   throw new Unfinished({ code: 'not-allowed', detail: 'their-wallet' })
 }
@@ -422,7 +442,8 @@ function asAgreed(found: Found, { coins, stays }: Agreed, passphrase: string) {
  */
 export async function undo(p: {
   stellar: Stellar
-  keys: Keys
+  /** Only needed when the old key is sealed to it. */
+  keys?: Keys
   making: Making
   theirs?: OldKey
 }): Promise<'undone' | 'off' | 'too-early'> {
@@ -468,28 +489,31 @@ const accountOf = (stellar: Stellar, owner: string) =>
     throw e
   })
 
-interface Now {
+export interface Now {
   stellar: Stellar
   guard: string
   owner: string
   grants: Grant[]
-  keys: Keys
-  oldKey: OldKey
+  keys: Hands
+  /** Missing for what the new key does alone. */
+  oldKey?: OldKey
   state: GuardState
   account: AccountState
 }
 
+type Mine = Pick<Now, 'stellar' | 'owner' | 'keys'>
 /** The way back in, for the number the account will have once it's locked. The same every time it's asked. */
-function firstWays({ stellar, owner, keys }: Now, base: bigint) {
+function firstWays({ stellar, owner, keys }: Mine, base: bigint) {
   const { passphrase } = stellar.network
-  const secret = firstSecret(keys.sealing, { owner, number: base, passphrase })
+  const secret = firstSecret(here(keys).sealing, { owner, number: base, passphrase })
   return { secret, ways: openings(owner, base, secret, passphrase) }
 }
 
 /** Sealed for this wallet's own key. */
-function newSafe(now: Now, base: bigint) {
+export function newSafe(now: Mine, base: bigint): Safe {
   const { secret, ways } = firstWays(now, base)
-  return safeValue(makeSafe(ways, secret, [{ key: nameOf(now.keys), to: now.keys.sealing.publicKey }]))
+  const { sealing } = here(now.keys)
+  return makeSafe(ways, secret, [{ key: nameIn(now.keys), to: sealing.publicKey }])
 }
 
 /** The guard may move every coin, for long enough that the first renewal finds the permission still standing. */
@@ -502,18 +526,41 @@ async function permitted({ stellar, owner, guard, grants, state }: Now): Promise
 const lasts = (block: number) => block + BLOCKS.renewal + 17_280
 
 /** The guard learns whom it protects, may move the coins, and keeps the sealed way back in. */
-function protects(now: Now): { mine: Tree; theirs: Tree } {
-  const { guard, owner, grants, keys, state, oldKey } = now
+export function firstOrder(
+  { guard, owner, grants, keys }: Pick<Now, 'guard' | 'owner' | 'grants' | 'keys'>,
+  safe: Safe,
+  block: number,
+): { mine: Tree; theirs: Tree } {
+  const { signing, sealing } = here(keys)
   const calls = guardCalls(guard).protect({
     owner,
     grants,
-    until: leaseEnd(state.block),
-    // A transaction of the address's own uses up one of its numbers.
-    safe: newSafe(now, now.account.sequence + (oldKey.theirs ? 2n : 1n)),
-    me: { key: sha256(keys.signing.publicKey), to: keys.sealing.publicKey },
+    until: leaseEnd(block),
+    safe: safeValue(safe),
+    me: { key: sha256(signing.publicKey), to: sealing.publicKey },
     others: [],
   })
   return { mine: calls.guard, theirs: calls.owner }
+}
+interface Order {
+  mine?: Tree
+  theirs: Tree
+  /** The new key's yes, when it was given beforehand. */
+  signed?: xdr.SorobanAuthorizationEntry
+}
+function protects(now: Now): Order {
+  const { keys, owner, grants, account, state, oldKey } = now
+  // A transaction of the address's own uses up one of its numbers.
+  const base = account.sequence + (oldKey?.theirs ? 2n : 1n)
+  if (isHere(keys)) return firstOrder(now, newSafe(now, base), state.block)
+  const order = keys.ready.find((r) => r.base === base.toString())?.order
+  if (!order) throw new Unfinished({ code: 'not-allowed', detail: 'come-back' })
+  const signed = xdr.SorobanAuthorizationEntry.fromXdr(order, 'base64')
+  const { function: f } = signed.rootInvocation
+  if (f.type !== 'sorobanAuthorizedFunctionTypeContractFn') throw new Error('Not an order')
+  const mine = readCall(xdr.HostFunction.hostFunctionTypeInvokeContract(f.value))
+  const until = Number(scValToNative(mine.args[2] as xdr.ScVal))
+  return { mine, theirs: ofOwner(mine, { owner, grants, until }), signed }
 }
 const protect = (now: Now): Job => job(now, protects(now))
 const renews = ({ guard, owner, grants, state }: Now): Tree =>
@@ -523,25 +570,28 @@ const renews = ({ guard, owner, grants, state }: Now): Tree =>
  * For the address's own wallet to sign: it comes from the address itself, so signing it is the address's yes. The new
  * key's yes is already inside. Read again each time it's made, as it may be a while since the last one.
  */
-async function permission(
-  before: Now,
-  say: (now: Now) => { mine?: Tree; theirs: Tree },
-): Promise<Transaction> {
+async function permission(before: Now, say: (now: Now) => Order): Promise<Transaction> {
   const { stellar, guard, owner, keys } = before
   const [state, account] = await Promise.all([readGuard(stellar, guard), readAccount(stellar, owner)])
   const now = { ...before, state: state ?? before.state, account }
-  const { mine, theirs } = say(now)
-  const byNew = mine && approval(guard, mine, now.state.block + THEIRS.blocks)
-  const approved = [
-    ...(byNew ? [withQuantumKey(byNew, keys, stellar.network.passphrase)] : []),
-    asOwner(theirs),
-  ]
+  const { mine, theirs, signed } = say(now)
+  const byNew =
+    signed ??
+    (mine &&
+      withQuantumKey(
+        approval(guard, mine, now.state.block + THEIRS.blocks),
+        here(keys),
+        stellar.network.passphrase,
+      ))
+  const approved = [...(byNew ? [byNew] : []), asOwner(theirs)]
   return draft(stellar, owner, account.sequence + 1n, mine ?? theirs, approved, THEIRS.seconds)
 }
 
 /** The guard keeps the safe it has until the next change, so nothing is lost if this doesn't arrive. */
-const saveAgain = (now: Now, base: bigint): Job =>
-  job(now, { mine: guardCalls(now.guard).save((now.state.safes[0] as Safe).id, newSafe(now, base)) })
+export const saveAgain = (now: Now, base: bigint): Job =>
+  job(now, {
+    mine: guardCalls(now.guard).save((now.state.safes[0] as Safe).id, safeValue(newSafe(now, base))),
+  })
 
 const renewAgain = (now: Now): Job => job(now, { theirs: renews(now) })
 
@@ -553,15 +603,18 @@ function job(
   const { passphrase } = stellar.network
   const until = state.block + BLOCKS.approval
   const byNew = mine && approval(guard, mine, until)
-  const held = 'key' in oldKey ? (oldKey.key as Keypair) : undefined
+  const held = oldKey && 'key' in oldKey ? (oldKey.key as Keypair) : undefined
   const byOld = theirs && held && approval(owner, theirs, until)
   return toJob(stellar, (byNew ?? byOld) as Approval, [
-    byNew && withQuantumKey(byNew, keys, passphrase),
+    byNew && withQuantumKey(byNew, here(keys), passphrase),
     byOld && withOldKey(byOld, held, passphrase),
   ])
 }
 
-async function carried(server: OurServer, job: Job): Promise<Reason | undefined> {
+export async function carried(
+  server: Pick<OurServer, 'hand' | 'ask'>,
+  job: Job,
+): Promise<Reason | undefined> {
   let report = await server.hand(job)
   while (report.type === 'taken' || report.type === 'sent') {
     await wait(PACE)
@@ -571,8 +624,19 @@ async function carried(server: OurServer, job: Job): Promise<Reason | undefined>
 }
 
 /** The stored way back in that fits the number the account will really have once it's locked. */
-function wayBack({ stellar, owner, keys, state, account }: Now) {
+export function wayBack({
+  stellar,
+  owner,
+  keys,
+  state,
+  account,
+}: Pick<Now, 'stellar' | 'owner' | 'keys' | 'state' | 'account'>): Fingerprints | undefined {
   const { passphrase } = stellar.network
+  if (!isHere(keys)) {
+    const its = keys.ready.find((r) => r.base === (account.sequence + 1n).toString())
+    if (!its || !state.safes.some((s) => s.id === its.first)) return undefined
+    return { first: { hash: () => fromHex(its.first) }, spare: { hash: () => fromHex(its.spare) } }
+  }
   const me = nameOf(keys)
   for (const safe of state.safes) {
     const found = openSafe(safe, me, keys.sealing, passphrase)
@@ -587,7 +651,12 @@ function wayBack({ stellar, owner, keys, state, account }: Now) {
  * be made again, so `still` looks once more at what they agreed to. The one that comes back brings its own renewals: an
  * earlier one may still have been open there.
  */
-async function agree(now: Now, ways: Ways, accept: string[], still: () => Promise<void>) {
+async function agree(
+  now: Now & { oldKey: OldKey },
+  ways: Fingerprints,
+  accept: string[],
+  still: () => Promise<void>,
+) {
   const made = new Map<string, string[]>()
   const signed = await now.oldKey.sign(async () => {
     if (made.size) await still()
@@ -598,16 +667,16 @@ async function agree(now: Now, ways: Ways, accept: string[], still: () => Promis
   return { lock: signed.toXdr(), renewals: made.get(hex(signed.hash())) ?? [] }
 }
 async function lastAct(
-  { stellar, guard, owner, grants, keys, oldKey, state, account }: Now,
-  ways: Ways,
+  { stellar, guard, owner, grants, keys, oldKey, state, account }: Now & { oldKey: OldKey },
+  ways: Fingerprints,
   accept: string[],
 ) {
   const base = account.sequence + 1n
   const wrong = await notReady(stellar, {
     guard,
     owner,
-    keys: [nameOf(keys)],
-    sealing: keys.sealing,
+    keys: [nameIn(keys)],
+    ...(isHere(keys) && { sealing: keys.sealing }),
     grants,
     // The permissions must still stand when the first renewal comes.
     until: lasts(state.block),

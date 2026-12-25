@@ -7,7 +7,7 @@
  */
 import type { ModuleInterface } from '@creit.tech/stellar-wallets-kit/types'
 import { NETWORKS } from '@stillmine/core/config'
-import { type Outside, TheirsError, type TheirTrouble } from '@stillmine/core/wallet'
+import { type Outside, TheirsError, troubleOf } from '@stillmine/core/wallet'
 
 const load = async (): Promise<ModuleInterface[]> => {
   const [varial, rabet, hana, klever, onekey, bitget] = await Promise.all([
@@ -42,14 +42,6 @@ const ANSWERS = 1_000
 const within = <T>(work: Promise<T>, late: T): Promise<T> =>
   Promise.race([work.catch(() => late), new Promise<T>((done) => setTimeout(() => done(late), ANSWERS))])
 
-/** The numbers are Stellar's own standard for wallets (SEP-43). Not every wallet uses them, so its words count too. */
-const REFUSED = -4
-function troubleOf(e: unknown): TheirTrouble {
-  const { code, message = '' } = (e ?? {}) as { code?: number; message?: string }
-  if (code === REFUSED || /reject|declin|denied|cancel|refus/i.test(String(message))) return 'refused'
-  if (/not (connected|installed|available|found)/i.test(String(message))) return 'gone'
-  return 'silent'
-}
 const asTheirs = (e: unknown) =>
   e instanceof TheirsError ? e : new TheirsError(troubleOf(e), String((e as Error)?.message ?? e))
 

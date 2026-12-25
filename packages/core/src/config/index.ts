@@ -218,6 +218,8 @@ export const THEIRS = {
   seconds: 600,
   /** The new key's part has to last as long. */
   blocks: 130,
+  /** Or longer, when our server asks them for one yes after another and the new key's part was made before the first. */
+  ahead: 240,
   /** Milliseconds, with a little to spare. */
   life: 610_000,
   /** Built longer ago than this, it's built again before it's shown to them. */

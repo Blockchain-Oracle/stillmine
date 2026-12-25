@@ -1,4 +1,5 @@
 /** What has to go before an old key can, and how often its owner will be asked. Light enough for a page to use. */
+import type { Asked } from '../chain/oldkey.ts'
 import type { Found } from './look.ts'
 
 /** What has to be done. What can't be was named before the person agreed. */
@@ -23,3 +24,10 @@ export const asksOf = (f: Pick<Found, 'offers' | 'permissions' | 'coins' | 'wait
 }
 export const yesses = (...p: Parameters<typeof asksOf>) =>
   Object.values(asksOf(...p)).reduce((sum, n) => sum + n, 0)
+
+/** Which one this is, of all they were told about. After a break the count starts again, but the last two stay the last. */
+export function turnOf(why: Asked, count: number, all = 0) {
+  const after = why === 'allow' ? 1 : why === 'clean' || why === 'end' ? 2 : 0
+  const of = Math.max(all, count + after)
+  return { nth: after < 2 ? of - after : count, of }
+}

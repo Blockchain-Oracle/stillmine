@@ -9,7 +9,7 @@ import { MOST_COINS, NETWORKS, RESERVE, SET_ASIDE, TIME } from '@stillmine/core/
 import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
 import { day, listed, ltr } from '@stillmine/core/say'
-import type { TheirWallet } from '@stillmine/core/wallet'
+import type { Looking as Connected } from '@stillmine/core/wallet'
 import { STOP, short, typedProblem } from '@stillmine/core/words'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
@@ -204,7 +204,7 @@ export function Changes({
   owner: string
   /** Its words were typed here. Otherwise a key was, or it's still in the wallet they connected. */
   words: boolean
-  by?: TheirWallet
+  by?: Connected['by']
   /** The other addresses the same words still open. */
   others: string[]
   onBack: () => void
@@ -387,7 +387,7 @@ function Agree({
 }: {
   found: Found
   words: boolean
-  by?: TheirWallet
+  by?: Connected['by']
   others: string[]
   its: Its
   onBack: () => void
@@ -585,7 +585,7 @@ function Agree({
 }
 
 /** Their wallet shows every one of these the same way, so what each does is said here, before the first. */
-const WillAsk = ({ by, asks }: { by: TheirWallet; asks: ReturnType<typeof asksOf> }) => (
+const WillAsk = ({ by, asks }: { by: Connected['by']; asks: ReturnType<typeof asksOf> }) => (
   <>
     <h2 className="sc-head">
       {plural(asks.tidy + asks.ends + asks.allow + asks.off, {
@@ -607,7 +607,8 @@ const WillAsk = ({ by, asks }: { by: TheirWallet; asks: ReturnType<typeof asksOf
       <li>{t`Switch the old key off. It may warn you about this one`}</li>
     </ol>
     <p className="sc-say">
-      <Trans>They look alike there. If it ever asks for something else, say no.</Trans>
+      <Trans>They look alike there. If it ever asks for something else, say no.</Trans>{' '}
+      {by.phone && t`Stay in ${by.name} until the last one.`}
     </p>
   </>
 )

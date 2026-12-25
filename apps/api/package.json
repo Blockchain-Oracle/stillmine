@@ -15,6 +15,7 @@
     "@noble/hashes": "catalog:",
     "@stellar/stellar-sdk": "catalog:",
     "@stillmine/core": "workspace:*",
+    "@walletconnect/sign-client": "2.26.1",
     "hono": "4.13.24",
     "ws": "8.23.4"
   },

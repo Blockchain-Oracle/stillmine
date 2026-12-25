@@ -18,12 +18,14 @@ import { often, placesOf, shares } from './limits.ts'
 import { live } from './live.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
-import { recordPermissions } from './permissions.ts'
+import { letIn, recordPermissions } from './permissions.ts'
+import { Phones, taskFrom } from './phone/index.ts'
 import {
   gather,
   isListed,
   knownAddress,
   knownNear,
+  listedApps,
   listedCoins,
   logo,
   rates,
@@ -31,8 +33,8 @@ import {
   WARM,
   walletLogo,
 } from './public.ts'
-import { settings } from './settings.ts'
-import { jobs, papers, permissions, wallets } from './store.ts'
+import { PHONES, settings } from './settings.ts'
+import { jobs, papers, wallets } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
@@ -63,6 +65,9 @@ gather(() => {
 })
 
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s)]))
+
+const phones = new Phones(served)
+phones.resume()
 
 /** Which networks we can carry actions on right now. The wallet says so before anyone presses anything. */
 app.get('/health', (c) =>
@@ -115,6 +120,9 @@ app.use('/:network/changes', often(60, cameFrom))
 app.use('/:network/lock', often(60, cameFrom))
 app.use('/:network/allow', often(60, cameFrom))
 app.use('/:network/test-money', often(60, cameFrom))
+app.use('/:network/phones', often(20, cameFrom))
+app.use('/:network/phone', often(240, cameFrom))
+app.use('/:network/phone/*', often(60, cameFrom))
 app.use('/trip/*', often(60, cameFrom))
 /** Every one asks Stellar about up to fifty things. */
 const finds = often(20, cameFrom)
@@ -159,16 +167,11 @@ app.post('/:network/wallets', body, async (c) => {
   if (!text(owner, 56) || !text(first, 64)) return c.json({ error: 'shape' }, 400)
   return c.json(await s.wallets.open({ owner, first, visitor: visitor(c) }))
 })
-/** Everyone this address has let take its coins, as far as we've written it down. Whether it still works isn't ours to say. */
 app.get('/:network/permissions/:address', (c) => {
   const network = NETWORKS[c.req.param('network') as NetworkId]
   const address = c.req.param('address')
   if (!network || !isAddress(address)) return c.json({ error: 'address' }, 400)
-  return c.json({
-    given: permissions.of(network.id, address),
-    guards: jobs.guards(network.id, address),
-    since: permissions.read(network.id)?.first,
-  })
+  return c.json(letIn(network.id, address))
 })
 app.post('/:network/allow', body, async (c) => {
   const s = on(c)
@@ -226,6 +229,42 @@ app.post('/:network/pairs/:place', body, async (c) => {
 app.get('/:network/pairs/:place', (c) => {
   const code = pairs.at(`${c.req.param('network')} ${c.req.param('place')}`)
   return code ? c.json(code) : c.json({ error: 'unknown' }, 404)
+})
+/** Wallets on phones. The number of a connection is as good as a key to it, so it's never in an address. */
+app.get('/:network/phone-apps', (c) => {
+  c.header('Cache-Control', 'public, max-age=3600')
+  return c.json(PHONES.project && on(c) ? listedApps(c.req.param('network') as NetworkId) : [])
+})
+app.post('/:network/phones', async (c) => {
+  if (!on(c)?.ready || !PHONES.project) return c.json({ error: 'closed' }, 503)
+  const phone = await phones.start(c.req.param('network') as NetworkId, visitor(c)).catch(() => undefined)
+  if (phone === 'full') return c.json({ error: 'full' }, 429)
+  return phone ? c.json(phone) : c.json({ error: 'busy' }, 502)
+})
+const numberOf = (c: Context) => {
+  const n = c.req.header('x-phone') ?? ''
+  return /^[0-9a-f]{32}$/.test(n) ? n : undefined
+}
+app.get('/:network/phone', async (c) => {
+  const n = numberOf(c)
+  if (!on(c) || !n) return c.json({ error: 'shape' }, 400)
+  return c.json(await phones.at(c.req.param('network') as NetworkId, n))
+})
+app.post('/:network/phone/:what', body, async (c) => {
+  const n = numberOf(c)
+  const what = c.req.param('what')
+  if (!on(c)?.ready) return c.json({ error: 'closed' }, 503)
+  if (!n) return c.json({ error: 'shape' }, 400)
+  if (what === 'switch' || what === 'undo') {
+    const task = taskFrom(what, await json(c))
+    const took = task ? phones.take(c.req.param('network') as NetworkId, n, task) : 'shape'
+    return took === 'ok' ? c.json({ ok: true }) : c.json({ error: took }, took === 'gone' ? 404 : 400)
+  }
+  if (what === 'again') phones.again(n)
+  else if (what === 'stop') phones.stop(n)
+  else if (what === 'end') await phones.forget(n)
+  else return c.json({ error: 'unknown' }, 404)
+  return c.json({ ok: true })
 })
 /** Makes sure a coin has a contract, and that it's awake. */
 app.post('/:network/coins', body, async (c) => {

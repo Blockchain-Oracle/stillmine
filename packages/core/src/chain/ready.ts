@@ -3,8 +3,9 @@
  * opened with nothing but the wallet's own key. One wrong answer and the old key stays on.
  */
 import type { KeyPair } from '../keys/derive.ts'
+import type { Fingerprints } from './change.ts'
 import { type Grant, MOST } from './guard.ts'
-import { openSafe, strongKey, WAYS, type Ways } from './safe.ts'
+import { openSafe, strongKey, WAYS } from './safe.ts'
 import { readGuard, readPermissions, type Stellar } from './stellar.ts'
 import { hex } from './value.ts'
 
@@ -15,10 +16,11 @@ export async function notReady(
     owner: string
     /** Fingerprints that must be on the list, and no others. The first is this device's. */
     keys: string[]
-    sealing: KeyPair
+    /** Missing on our server. The device opened its own safe before it handed it over. */
+    sealing?: KeyPair
     grants: Grant[]
     until: number
-    ways: Ways
+    ways: Fingerprints
   },
 ): Promise<string[]> {
   const wrong: string[] = []
@@ -36,6 +38,7 @@ export async function notReady(
   const id = hex(p.ways.first.hash())
   const safe = state.safes.find((s) => s.id === id)
   if (!safe) return [...wrong, 'The opening is not in the guard']
+  if (!p.sealing) return wrong
   try {
     const found = openSafe(safe, p.keys[0] as string, p.sealing, stellar.network.passphrase)
     for (const way of WAYS) {

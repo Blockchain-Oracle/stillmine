@@ -4,6 +4,7 @@
  */
 import type { Asked } from '../chain/oldkey.ts'
 import type { NetworkId } from '../config/index.ts'
+import type { Theirs } from '../make/index.ts'
 
 export interface TheirWallet {
   id: string
@@ -25,6 +26,17 @@ export class TheirsError extends Error {
   }
 }
 
+/** The numbers are SEP-43's for a wallet in a browser, then WalletConnect's. Not every wallet uses them, so its words count too. */
+const REFUSED = [-4, 4001, 5000]
+export function troubleOf(e: unknown): TheirTrouble {
+  if (e instanceof TheirsError) return e.trouble
+  const { code, message = '' } = (e ?? {}) as { code?: number; message?: string }
+  if (REFUSED.includes(Number(code)) || /reject|declin|denied|cancel|refus/i.test(String(message)))
+    return 'refused'
+  if (/not (connected|installed|available|found)/i.test(String(message))) return 'gone'
+  return 'silent'
+}
+
 /** How to reach them. Only a website has it: nobody's wallet looks into an extension's own pages. */
 export interface Outside {
   /** The ones that are here now. */
@@ -37,7 +49,7 @@ export interface Outside {
 
 /** One yes we need from their wallet, while it's being waited for. */
 export interface Asks {
-  by: TheirWallet
+  by: Theirs
   why: Asked
   /** Which one this is, and how many there will be. */
   nth: number

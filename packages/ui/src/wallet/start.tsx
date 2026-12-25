@@ -24,6 +24,7 @@ import { MoneyAt } from './theirs-money.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
 const Connect = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectPage })))
+const ConnectAgain = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectAgain })))
 const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAsk })))
 /** The money at the address they're bringing, the same as when they looked at it. */
 const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
@@ -261,6 +262,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
   /** Too late to undo: Stellar already shows the old key as off. */
   const [off, setOff] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [connecting, setConnecting] = useState(false)
   // It has to turn back on by itself when the time comes.
   const now = useNow()
   const free = ends && ends > now ? time(ends + 60_000) : undefined
@@ -300,6 +302,13 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
           <TheyAsk asks={asks} />
         </Suspense>
       </Scene>
+    )
+
+  if (said.connect && by && connecting)
+    return (
+      <Suspense fallback={<Opening />}>
+        <ConnectAgain {...its} by={by} onBack={() => setConnecting(false)} />
+      </Suspense>
     )
 
   if (why?.detail === 'other-window')
@@ -406,6 +415,10 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
                   ? t`Start again after ${free}`
                   : t`Start again`}{' '}
             {!busy && !free && <FaceId size={20} />}
+          </Button>
+        ) : said.connect && by ? (
+          <Button disabled={!!busy || !online} onClick={() => setConnecting(true)}>
+            {t`Connect ${by.name}`}
           </Button>
         ) : (
           <Button

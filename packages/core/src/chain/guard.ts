@@ -77,6 +77,12 @@ const permissions = (guard: string, owner: string, grants: Grant[], until: numbe
       : leaf(g.collection, 'approve_for_all', [address(owner), address(guard), u32(until)]),
   )
 
+/** The same call twice: the guard's key agrees to it alone, the owner also to the permissions inside. */
+export const ofOwner = (call: Tree, p: { owner: string; grants: Grant[]; until: number }): Tree => ({
+  ...call,
+  inside: permissions(call.contract, p.owner, p.grants, p.until),
+})
+
 export const factoryCalls = (factory: string) => ({
   create: (first: string, wallet: number) => leaf(factory, 'create', [bytes(fromHex(first)), u32(wallet)]),
   address: (first: string, wallet: number) => leaf(factory, 'address', [bytes(fromHex(first)), u32(wallet)]),
@@ -101,8 +107,7 @@ export const guardCalls = (guard: string) => ({
       struct({ key: bytes(p.me.key), to: bytes(p.me.to) }),
       list(p.others.map(newKey)),
     ])
-    // The same call twice: the guard's key agrees to it alone, the owner also to the permissions inside.
-    return { guard: call, owner: { ...call, inside: permissions(guard, p.owner, p.grants, p.until) } }
+    return { guard: call, owner: ofOwner(call, p) }
   },
   renew: (owner: string, grants: Grant[], until: number): Tree => ({
     ...leaf(guard, 'renew', [list(grants.map(grant)), u32(until)]),

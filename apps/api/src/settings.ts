@@ -151,3 +151,12 @@ export const settings: Settings[] = (Object.keys(NETWORKS) as NetworkId[]).flatM
 })
 
 export const FILE = env.DATA ?? 'data/stillmine.db'
+
+/** Wallets on phones, through WalletConnect. Without a project number they're off, and everything else works. */
+export const PHONES = {
+  project: env.WALLETCONNECT_PROJECT_ID,
+  /** The website, exactly as people have it open. A wallet shows it, and signs for no other. */
+  site: env.SITE ?? 'https://stillmine.xyz',
+}
+/** Stellar's networks, the way WalletConnect writes them. */
+export const CHAINS: Record<NetworkId, string> = { testnet: 'stellar:testnet', mainnet: 'stellar:pubnet' }

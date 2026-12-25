@@ -327,6 +327,10 @@ msgstr "{minutes, plural, zero {الآن} one {قبل دقيقة} two {قبل د
 msgid "{n, plural, one {{0} holder} other {{1} holders}}"
 msgstr "{n, plural, zero {لا حاملين} one {حامل واحد} two {حاملان} few {{1} حاملين} many {{1} حاملًا} other {{1} حامل}}"
 
+#: packages/core/src/words/index.ts
+msgid "{name} is connected again"
+msgstr "{name} مرتبطة من جديد"
+
 #. placeholder {0}: onNet(network)
 #: packages/ui/src/wallet/connect.tsx
 msgid "{name} is on another network. Switch it to {0}, then try again."
@@ -339,6 +343,10 @@ msgstr "{name} تعرض عنوانًا آخر. ارجع إلى العنوان ا
 #: packages/ui/src/wallet/connect.tsx
 msgid "{name} isn’t answering. Open it, unlock it, then try again."
 msgstr "{name} لا تجيب. افتحها وافتح قفلها ثم حاول مجددًا."
+
+#: packages/core/src/words/index.ts
+msgid "{name} isn’t connected anymore"
+msgstr "لم تعد {name} مرتبطة"
 
 #: packages/ui/src/wallet/asks.tsx
 msgid "{name} may show a fee. We pay it. Your old key still works after this."
@@ -363,6 +371,15 @@ msgstr "{none, plural, zero {كل العملات لها سعر} one {عملة ب
 #: packages/ui/src/wallet/asks.tsx
 msgid "{nth} of {of}"
 msgstr "{nth} من {of}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/asks.tsx
+msgid "{nth} of {of}. Stay in {0} until the last one."
+msgstr "{nth} من {of}. ابقَ في {0} حتى الأخير."
+
+#: packages/ui/src/wallet/asks.tsx
+msgid "{nth} of {of}. The next follows on your phone."
+msgstr "{nth} من {of}. يصل التالي إلى هاتفك."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "{opens, plural, one {It still opens # other address.} other {It still opens # other addresses.}}"
@@ -431,6 +448,10 @@ msgstr "<0>{0}</0> أموالك في أمان."
 msgid "A change isn’t finished"
 msgstr "هناك تغيير لم يكتمل"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "A code your wallet can scan"
+msgstr "رمز يمكن لمحفظتك مسحه"
+
 #. placeholder {0}: short(p.contract)
 #: packages/ui/src/wallet/bring.tsx
 msgid "A coin that lives in an app ({0})"
@@ -472,6 +493,10 @@ msgstr "عنوان لمرة واحدة"
 #: packages/ui/src/wallet/arrived.tsx
 msgid "A real-money one starts empty."
 msgstr "محفظة المال الحقيقي تبدأ فارغة."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "A wallet on your phone"
+msgstr "محفظة على هاتفك"
 
 #: packages/ui/src/wallet/settings.tsx
 msgid "About"
@@ -677,6 +702,14 @@ msgstr "أعطاها صانع آخر الاسم نفسه. اطلب رابطًا 
 msgid "Another passkey"
 msgstr "مفتاح مرور آخر"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "another Stellar wallet"
+msgstr "محفظة Stellar أخرى"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Another wallet"
+msgstr "محفظة أخرى"
+
 #: packages/core/src/words/index.ts
 msgid "Any of this collection, for half a year."
 msgstr "أي مقتنى من هذه المجموعة، لنصف سنة."
@@ -861,6 +894,10 @@ msgstr "متابعة"
 msgid "Carry on tomorrow"
 msgstr "تابع غدًا"
 
+#: packages/core/src/words/index.ts
+msgid "Carry on, and it asks you for the rest."
+msgstr "تابع، وستطلب منك الباقي."
+
 #: packages/ui/src/wallet/pay.tsx
 msgid "Change"
 msgstr "تغيير"
@@ -1006,6 +1043,16 @@ msgstr "تأكد"
 msgid "Confirming"
 msgstr "يتأكد"
 
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/start.tsx
+msgid "Connect {0}"
+msgstr "اربط {0}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/connect.tsx
+msgid "Connect {0} again"
+msgstr "اربط {0} من جديد"
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Connect my wallet"
 msgstr "اربط محفظتي"
@@ -1039,6 +1086,7 @@ msgstr "نسخ العنوان"
 msgid "Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours."
 msgstr "انسخها من صفحة الإيداع في المنصة. بدونها لن يعرفوا أن المال لك."
 
+#: packages/ui/src/wallet/connect.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copy link"
 msgstr "نسخ الرابط"
@@ -1266,6 +1314,10 @@ msgstr "لا تدفع"
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Don’t pay this"
 msgstr "لا تدفع هذا"
+
+#: packages/core/src/words/index.ts
+msgid "Don’t send money to this address"
+msgstr "لا ترسل أموالًا إلى هذا العنوان"
 
 #: packages/ui/src/wallet/ask.tsx
 #: packages/ui/src/wallet/pay.tsx
@@ -1755,6 +1807,10 @@ msgid "Its number, if you know it"
 msgstr "رقمه، إن كنت تعرفه"
 
 #: packages/core/src/words/index.ts
+msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
+msgstr "مفتاحه القديم متوقف، لكن ما حلّ محله ليس ما وافقت عليه. إن فتحه مفتاح مرورك، فانقل أموالك منه."
+
+#: packages/core/src/words/index.ts
 msgid "Its passkey opens it now. The old key doesn’t."
 msgstr "يفتحه الآن مفتاح مروره. أما المفتاح القديم فلا يفتحه."
 
@@ -2141,6 +2197,10 @@ msgstr "التالي"
 msgid "No answer from {name}. Try again."
 msgstr "لا إجابة من {name}. حاول مجددًا."
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "No answer from our server. Trying again."
+msgstr "لا رد من خادمنا. نحاول مجددًا."
+
 #: packages/ui/src/wallet/settings.tsx
 msgid "No answer from there."
 msgstr "لا رد من هناك."
@@ -2352,6 +2412,12 @@ msgstr "لم تستلم شيئًا بعد"
 msgid "Nothing sent yet"
 msgstr "لم ترسل شيئًا بعد"
 
+#. placeholder {0}: app.name
+#. placeholder {1}: onNet(network)
+#: packages/ui/src/wallet/connect.tsx
+msgid "Nothing there? Switch {0} to {1}, then open it from here again."
+msgstr "لا شيء هناك؟ حوّل {0} إلى {1}، ثم افتحها من هنا مجددًا."
+
 #: packages/ui/src/wallet/pay.tsx
 msgid "Nothing was sent."
 msgstr "لم يُرسل شيء."
@@ -2492,6 +2558,7 @@ msgstr "مفتاح مرورك وحده يفتحها. إن فقدته، تعيد 
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/asks.tsx
+#: packages/ui/src/wallet/connect.tsx
 msgid "Open {0}"
 msgstr "افتح {0}"
 
@@ -2519,8 +2586,8 @@ msgid "Open payment links here"
 msgstr "فتح روابط الدفع هنا"
 
 #: packages/ui/src/wallet/connect.tsx
-msgid "Open this page in the browser that has yours. Connecting a wallet on your phone isn’t ready yet."
-msgstr "افتح هذه الصفحة في المتصفح الذي فيه محفظتك. ربط محفظة على هاتفك ليس جاهزًا بعد."
+msgid "Open this page in the browser that has yours."
+msgstr "افتح هذه الصفحة في المتصفح الذي فيه محفظتك."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "Open your wallet here"
@@ -2848,6 +2915,10 @@ msgstr "يُحفظ الآن"
 msgid "Say yes in {0}"
 msgstr "وافق في {0}"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "Say yes there, then come back here."
+msgstr "وافق هناك، ثم عد إلى هنا."
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب الكلمات الاحتياطية إلا في إضافة Stillmine وتطبيقها، وهما لم يصدرا بعد."
@@ -2861,6 +2932,10 @@ msgstr "مسح رمز"
 #: packages/ui/src/wallet/join.tsx
 msgid "Scan the code with your new device instead."
 msgstr "امسح الرمز بجهازك الجديد بدلًا من ذلك."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Scan this with your wallet"
+msgstr "امسح هذا بمحفظتك"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Scan with the new device"
@@ -3175,6 +3250,11 @@ msgstr "ابدأ بوجهك أو إصبعك"
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Status"
 msgstr "الحالة"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/bring.tsx
+msgid "Stay in {0} until the last one."
+msgstr "ابقَ في {0} حتى الأخير."
 
 #: packages/ui/src/wallet/protection/changing.tsx
 msgid "Stay with Stillmine"
@@ -4072,6 +4152,10 @@ msgstr "استخدم القديم"
 msgid "Use the one I know"
 msgstr "استخدم الذي أعرفه"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "Use the scanner in {wallets}. We only see your address."
+msgstr "استخدم الماسح في {wallets}. لا نرى إلا عنوانك."
+
 #: packages/ui/src/wallet/settings.tsx
 msgid "Use these"
 msgstr "استخدم هذه"
@@ -4437,6 +4521,10 @@ msgstr "عنوانك"
 msgid "Your address has left"
 msgstr "غادر عنوانك"
 
+#: packages/core/src/words/index.ts
+msgid "Your address was used somewhere else meanwhile."
+msgstr "استُخدم عنوانك في مكان آخر أثناء ذلك."
+
 #: packages/ui/src/wallet/tips.tsx
 msgid "Your backup words do too."
 msgstr "وكلماتك الاحتياطية أيضًا."
@@ -4497,6 +4585,10 @@ msgstr "مالك في أمان، وما زالت {name} تفتحه."
 #: packages/core/src/words/index.ts
 msgid "Your money is safe."
 msgstr "أموالك في أمان."
+
+#: packages/core/src/words/index.ts
+msgid "Your money is safe. Connect it again to carry on."
+msgstr "أموالك بأمان. اربطها من جديد للمتابعة."
 
 #: packages/core/src/words/index.ts
 msgid "Your money is safe. Your old words still work."
@@ -4580,6 +4672,14 @@ msgstr "حمايتك تتجدد وحدها"
 msgid "Your server isn’t answering"
 msgstr "خادمك لا يرد"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "your wallet"
+msgstr "محفظتك"
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Your wallet is ready"
 msgstr "محفظتك جاهزة"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
+msgstr "محفظتك ليست هنا؟ انسخ الرابط، والصقه حيث تمسح محفظتك الرموز."

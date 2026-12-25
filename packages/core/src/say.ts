@@ -42,6 +42,8 @@ export const ltr = (text: string) => (isRight() ? `\u2066${together(text)}\u2069
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1)
 /** "XLM, USDC, and AQUA". */
 export const listed = (all: string[]) => new Intl.ListFormat(locale(), { type: 'conjunction' }).format(all)
+/** "XLM, USDC, or AQUA". */
+export const either = (all: string[]) => new Intl.ListFormat(locale(), { type: 'disjunction' }).format(all)
 /** The mark before the decimals: 12.5 here, 12,5 there. */
 export const point = () => new Intl.NumberFormat(locale()).format(1.1).charAt(1)
 /** 0.024 to "2.4%". */

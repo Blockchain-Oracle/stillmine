@@ -194,6 +194,34 @@
   color: var(--color-soft);
   text-wrap: pretty;
 }
+.sc-middle {
+  text-align: center;
+  text-wrap: balance;
+}
+.sc-middle > .wl-wrong {
+  justify-content: center;
+  text-align: start;
+}
+/* Its room is there from the start, for whatever has to be said. */
+.sc-first {
+  min-height: 56px;
+}
+.sc-first > .wl-wrong {
+  margin-top: 10px;
+}
+.sc .wl-code {
+  --room: calc(var(--box) - 512px);
+  --size: min(288px, 100cqw - 48px, max(160px, var(--room)));
+  margin-block: 4px 10px;
+}
+.sc:has(.sc-above) .wl-code {
+  --room: calc(var(--box) - 584px);
+  margin-top: 14px;
+}
+.wl-code.ghost {
+  display: block;
+  aspect-ratio: 1;
+}
 .sc-foot {
   display: grid;
   gap: 10px;
@@ -264,7 +292,8 @@
   text-align: start;
   border-radius: 16px;
 }
-button.sc-row:enabled:hover {
+button.sc-row:enabled:hover,
+a.sc-row:hover {
   background: var(--color-fill);
 }
 .sc-row > b:last-child {
@@ -293,6 +322,11 @@ button.sc-row:enabled:hover {
   width: 42px;
   height: 42px;
   border-radius: 50%;
+}
+/* As wide as a logo, so every name starts in one place. */
+.sc-row > .wl-letter {
+  width: 42px;
+  height: 42px;
 }
 img.sc-logo {
   object-fit: cover;
@@ -385,7 +419,7 @@ button.sc-need:enabled:hover {
 .sc-foot > .wl-text {
   justify-self: center;
 }
-.sc-foot button > .sc-logo {
+.sc-foot :is(button, a) > .sc-logo {
   width: 26px;
   height: 26px;
   border-radius: 7px;

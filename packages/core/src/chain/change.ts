@@ -187,21 +187,54 @@ export async function renewals(
     const from = start + i * every
     const until = leaseEnd(from)
     const call = renew(p.owner, p.grants, until)
-    const transaction = waiting(p.owner, p.base + BigInt(i + 1), p.base, stellar.network.passphrase)
-      .setLedgerbounds(from, 0)
-      .setSorobanData(data())
-      .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: [asOwner(call)] }))
-      .build()
-    return { transaction, from, until }
+    const number = p.base + BigInt(i + 1)
+    const { passphrase } = stellar.network
+    return {
+      transaction: renewal(p.owner, number, p.base, passphrase, { from, call, data: data() }),
+      from,
+      until,
+    }
   })
 }
+
+/**
+ * Whether a waiting transaction is a renewal this wallet would have made itself: the same guard's permissions, for the
+ * same coins, and nothing else. It's written again here, and has to come out the same. `base`: see `openings`.
+ */
+export function isRenewal(
+  t: Transaction,
+  p: { owner: string; guard: string; grants: Grant[]; base: bigint },
+): boolean {
+  const { ext } = (t.toEnvelope().value as { tx: xdr.Transaction }).tx
+  if (ext.type !== 'sorobanData' || t.source !== p.owner) return false
+  const from = t.ledgerBounds?.minLedger ?? 0
+  const call = guardCalls(p.guard).renew(p.owner, p.grants, leaseEnd(from))
+  // What it may use is taken from it as it is. Too little only makes that one fail.
+  const same = renewal(p.owner, numberOf(t), p.base, t.networkPassphrase, { from, call, data: ext.value })
+  return hex(same.hash()) === hex(t.hash())
+}
+const renewal = (
+  owner: string,
+  number: bigint,
+  base: bigint,
+  passphrase: string,
+  { from, call, data }: { from: number; call: Tree; data: xdr.SorobanTransactionData },
+) =>
+  waiting(owner, number, base, passphrase)
+    .setLedgerbounds(from, 0)
+    .setSorobanData(data)
+    .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: [asOwner(call)] }))
+    .build()
+
+/** All that agreeing to a paper takes. Whoever has only this can't read it, and can't send it. */
+export type Fingerprints = Record<WayIn, { hash(): Uint8Array }>
 
 /** The old key's last act, all or nothing. `number` is the account's next one. */
 export function lock(p: {
   owner: string
   number: bigint
   renewals: Transaction[]
-  ways: Ways
+  ways: Fingerprints
   /** Coins to be able to receive from now on. */
   accept: Asset[]
   passphrase: string
@@ -221,7 +254,7 @@ export function lock(p: {
     .build()
 }
 
-const agreeToBoth = (t: TransactionBuilder, { first, spare }: Ways) => {
+const agreeToBoth = (t: TransactionBuilder, { first, spare }: Fingerprints) => {
   t.addOperation(agreeTo(first.hash(), STRONG)).addOperation(agreeTo(spare.hash(), STRONG))
 }
 

@@ -121,6 +121,8 @@ export interface Stopped {
   short?: boolean
   /** Another key controls the address now. */
   off?: boolean
+  /** The wallet on their phone has to be connected again. */
+  connect?: boolean
   /** Nothing helps before a new day. */
   tomorrow?: boolean
   /** Only what's sure, for when the page has something newer to say. */
@@ -383,6 +385,33 @@ export function stoppedBringing(why?: Reason, step?: string, by?: string): Stopp
     ? say(msg`Your money is safe, and ${{ name: by }} still opens it.`)
     : say(msg`Your money is safe. Your old words still work.`)
   if (detail === 'stopped') return { title: say(msg`You stopped it here`), text: yours, safe: yours }
+  if (detail === 'disconnected')
+    return {
+      title: say(msg`${{ name: by ?? '' }} isn’t connected anymore`),
+      text: say(msg`Your money is safe. Connect it again to carry on.`),
+      connect: true,
+    }
+  if (detail === 'connected')
+    return {
+      title: say(msg`${{ name: by ?? '' }} is connected again`),
+      text: say(msg`Carry on, and it asks you for the rest.`),
+      safe: yours,
+    }
+  if (detail === 'come-back')
+    return {
+      title: halfway(),
+      text: `${say(msg`Your address was used somewhere else meanwhile.`)} ${yours}`,
+      safe: yours,
+    }
+  // Its old key is off, and what took over isn't what this device agreed to.
+  if (detail === 'not-ours')
+    return {
+      title: say(msg`Don’t send money to this address`),
+      text: say(
+        msg`Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out.`,
+      ),
+      off: true,
+    }
   if (detail === 'changed')
     return {
       title: say(msg`Something new on your address`),

@@ -4,11 +4,11 @@
  * live for half a year. A wallet asks for this before it switches an old key off.
  */
 import { scValToNative } from '@stellar/stellar-sdk'
-import { givenFilter, inEvent } from '@stillmine/core/bring'
+import { givenFilter, inEvent, type Known } from '@stillmine/core/bring'
 import { asset, connect } from '@stillmine/core/chain'
-import { BRING, type Network } from '@stillmine/core/config'
+import { BRING, type Network, type NetworkId } from '@stillmine/core/config'
 import { log } from './log.ts'
-import { permissions } from './store.ts'
+import { jobs, permissions } from './store.ts'
 
 const PACE = 30_000
 const ROWS = 1_000
@@ -71,3 +71,10 @@ export async function recordPermissions(network: Network) {
     await wait(PACE)
   }
 }
+
+/** Everyone this address has let take its coins, as far as we've written it down. Whether it still works isn't ours to say. */
+export const letIn = (network: NetworkId, address: string): Known => ({
+  given: permissions.of(network, address),
+  guards: jobs.guards(network, address),
+  since: permissions.read(network)?.first,
+})

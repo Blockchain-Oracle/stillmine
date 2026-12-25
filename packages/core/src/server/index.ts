@@ -9,8 +9,10 @@ import type { Collectibles } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
 import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
 import type { Point, Span } from '../read/price.ts'
+import type { OnPhone, PhoneApp, Phones } from './phone.ts'
 
 export * from './live.ts'
+export * from './phone.ts'
 
 export type Answer = { ok: true } | { ok: false; reason: Reason }
 
@@ -84,6 +86,8 @@ export interface OurServer extends Server {
   logo(network: NetworkId, coin: string): string
   /** The logo of a wallet somebody can connect. */
   walletLogo(id: string): string
+  /** Wallets on phones. */
+  phones: Phones
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
@@ -93,13 +97,25 @@ export interface OurServer extends Server {
 const SLOW = 60_000
 
 export function ourServer(base: string): OurServer {
-  const ask = async (path: string, p: { body?: unknown; ms?: number; signal?: AbortSignal } = {}) => {
+  const ask = async (
+    path: string,
+    p: {
+      body?: unknown
+      ms?: number
+      signal?: AbortSignal
+      headers?: Record<string, string>
+      /** It still arrives when this page is left right after. */
+      keepalive?: boolean
+    } = {},
+  ) => {
     const limit = AbortSignal.timeout(p.ms ?? TIME.request)
     return fetch(`${base}${path}`, {
       signal: p.signal ? AbortSignal.any([p.signal, limit]) : limit,
+      headers: p.headers,
+      keepalive: p.keepalive,
       ...(p.body !== undefined && {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { ...p.headers, 'content-type': 'application/json' },
         body: JSON.stringify(p.body),
       }),
     })
@@ -112,6 +128,15 @@ export function ourServer(base: string): OurServer {
   const good = async <T>(r: Response): Promise<T> => {
     if (!r.ok) throw new Error(`Our server said ${r.status}`)
     return r.json() as Promise<T>
+  }
+  /** Its number is never in an address, as those are written down along the way. */
+  const phone = (network: NetworkId, number: string, what = '', p: Parameters<typeof ask>[1] = {}) =>
+    ask(`/${network}/phone${what}`, { ...p, headers: { 'x-phone': number } })
+  const tell = (what: string) => async (network: NetworkId, number: string) =>
+    void (await good(await phone(network, number, what, { body: {}, keepalive: true })))
+  const give = (what: string) => async (network: NetworkId, number: string, body: unknown) => {
+    const r = await phone(network, number, what, { body })
+    return r.status !== 404 && !!(await good(r))
   }
   return {
     hand: async (job: Job) => told<Report>(await ask(`/${job.network}/actions`, { body: job })),
@@ -168,6 +193,16 @@ export function ourServer(base: string): OurServer {
       ).found,
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
     walletLogo: (id) => `${base}/wallet-logo/${id}`,
+    phones: {
+      apps: async (network) => good<PhoneApp[]>(await ask(`/${network}/phone-apps`)),
+      start: async (network) => good(await ask(`/${network}/phones`, { body: {} })),
+      at: async (network, number, signal) => good<OnPhone>(await phone(network, number, '', { signal })),
+      switch: give('/switch'),
+      undo: give('/undo'),
+      again: tell('/again'),
+      stop: tell('/stop'),
+      end: tell('/end'),
+    },
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
     ready: async () =>
