@@ -5,6 +5,8 @@ Coins and their logos: the lists of the Stellar Development Foundation, LOBSTR, 
 Exchange rates: Frankfurter, https://frankfurter.dev, and the currency-api of fawazahmed0
 Prices: Stellar's own exchange, through Horizon
 Icons: the Stellar Design System, https://github.com/stellar/stellar-design-system (Apache-2.0)
+Logos of EURC and PYUSD: web3icons, https://github.com/0xa3k5/web3icons (MIT, Copyright (c) 0xa3k5)
+Logo of AQUA: MetaMask contract-metadata, https://github.com/MetaMask/contract-metadata (ISC, Copyright (c) 2020 MetaMask)
 
 The public directory's licence:
 
@@ -29,3 +31,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The licence of the EURC and PYUSD logos is the same MIT text as above, Copyright (c) 0xa3k5.
+
+The AQUA logo's licence:
+
+ISC License
+
+Copyright (c) 2020 MetaMask
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.

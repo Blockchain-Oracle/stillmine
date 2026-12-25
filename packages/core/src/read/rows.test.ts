@@ -42,6 +42,15 @@ test('The lock names the whole transaction it’s part of', () => {
   assert.deepEqual(kinds(op('a', 'set_options'), lock, op('a', 'set_options')), ['protected'])
 })
 
+test('Closing it after a change isn’t the first time it’s made quantum-safe', () => {
+  const lock = op('a', 'set_options', { master_key_weight: 0 })
+  const clear = op('a', 'set_options', { signer_key: 'TBGF', signer_weight: 0 })
+  const add = op('a', 'set_options', { signer_key: 'TBGF', signer_weight: 1 })
+  const old = op('a', 'set_options', { signer_key: 'GBGF', signer_weight: 0 })
+  assert.equal(rowsFrom([add, old, lock], ME)[0]?.again, undefined)
+  assert.equal(rowsFrom([clear, lock, add], ME)[0]?.again, true)
+})
+
 test('a payment of nothing, written by a stranger, is no row at all', () => {
   const asset = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
   const op = (amount: string, source: string) =>

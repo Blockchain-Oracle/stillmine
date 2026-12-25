@@ -73,12 +73,24 @@ export const isMany = (text: string) => /^M[A-Z2-7]{68}$/.test(text) && right(te
 /** True for a contract's address (C…). */
 export const isContract = (text: string) => /^C[A-Z2-7]{55}$/.test(text) && right(text, CONTRACT)
 
+/** The contract a value from Stellar's log stands for, if it is one. */
+export function contractIn(value: string): string | undefined {
+  const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0))
+  // "This is an address", then "of a contract", as Stellar writes them.
+  if (bytes.length !== 40 || bytes[3] !== 18 || bytes[7] !== 1) return undefined
+  return written(CONTRACT, bytes.subarray(8))
+}
+
 /** The account that really gets the money: for M…, the G… inside it. */
 export function accountOf(text: string): string {
   if (!isMany(text)) return text
+  return written(ACCOUNT, decode(text).subarray(1, 33))
+}
+
+function written(kind: number, key: Uint8Array): string {
   const out = new Uint8Array(35)
-  out[0] = ACCOUNT
-  out.set(decode(text).subarray(1, 33), 1)
+  out[0] = kind
+  out.set(key, 1)
   const sum = check(out.subarray(0, 33))
   out[33] = sum & 255
   out[34] = sum >> 8

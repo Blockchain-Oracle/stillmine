@@ -1,4 +1,6 @@
 /** Everything that happened, newest first, back to the first one ever. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { accountOf } from '@stillmine/core/address'
 import { isPaid } from '@stillmine/core/people'
 import { activity, FILTERS, type Filter, type Item } from '@stillmine/core/read/activity'
@@ -7,27 +9,47 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
-import { useHome, useWaited, useWallet } from './bindings.tsx'
+import { useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { Page } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { NeedsYou, useNeeds } from './home.tsx'
-import { Ghost, Net, Unread, Words } from './pieces.tsx'
+import { Again, Ghost, Net, Unread, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
 
 const NAMES: Record<Filter, string> = {
-  all: 'All',
-  sent: 'Sent',
-  received: 'Received',
-  swaps: 'Swaps',
-  security: 'Security',
+  get all() {
+    return t`All`
+  },
+  get sent() {
+    return t`Sent`
+  },
+  get received() {
+    return t`Received`
+  },
+  get swaps() {
+    return t`Swaps`
+  },
+  get security() {
+    return t`Security`
+  },
 }
 const NONE: Record<Filter, string> = {
-  all: 'Nothing here yet',
-  sent: 'Nothing sent yet',
-  received: 'Nothing received yet',
-  swaps: 'No swaps yet',
-  security: 'No security changes yet',
+  get all() {
+    return t`Nothing here yet`
+  },
+  get sent() {
+    return t`Nothing sent yet`
+  },
+  get received() {
+    return t`Nothing received yet`
+  },
+  get swaps() {
+    return t`No swaps yet`
+  },
+  get security() {
+    return t`No security changes yet`
+  },
 }
 /** Pages read by themselves while nothing on them fits. Then they decide whether to go on. */
 const BY_ITSELF = 5
@@ -35,6 +57,7 @@ const BY_ITSELF = 5
 export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   const q = useHome()
   const { actions, people, wallets } = useWallet()
+  const { guard } = useSaved()
   const { pages, older, is } = useHistory()
   const around = useAround()
   const { online } = around
@@ -54,8 +77,16 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   )
   const prices = q.data?.prices
   const list = useMemo(
-    () => activity(actions, pages?.rows ?? [], { now, filter, known, strangers, ...(prices && { prices }) }),
-    [actions, pages, now, filter, known, strangers, prices],
+    () =>
+      activity(actions, pages?.rows ?? [], {
+        now,
+        filter,
+        known,
+        guard,
+        strangers,
+        ...(prices && { prices }),
+      }),
+    [actions, pages, now, filter, known, guard, strangers, prices],
   )
   const count = list.months.reduce((n, m) => n + m.items.length, 0)
   const nothing = !list.now.length && !count
@@ -63,32 +94,42 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   // What finishes by itself needs nobody.
   const needs = all.ask?.calm ? { ...all, ask: undefined } : all
   const isStuck = (i: Item) => i.from === 'here' && i.action.state === 'halfway' && !!i.action.stuck
-  const stuck = list.now.filter(isStuck)
-  const going = list.now.filter((i) => !isStuck(i))
+  /** On top already, with everything else that waits for them. */
+  const going = list.now.filter((i) => filter !== 'all' || !isStuck(i))
   const unread = !q.data && (q.isError || !online)
   /** The list may be missing the very payment they came to look for. */
-  const old =
-    (q.isError || !online || waited ? notesFor(q, around)[0] : undefined) ??
-    (q.data?.history?.behind ? 'Couldn’t load the newest ones' : undefined)
+  const old = q.isError || !online || waited ? notesFor(q, around)[0] : undefined
+  const behind = !old && q.data?.history?.behind
 
   return (
-    <Page title="Activity" end={<Net />}>
-      {pages && pages.rows.length > 0 && (
-        <Words name="Show" all={FILTERS.map((f) => [f, NAMES[f]] as const)} now={filter} onPick={setFilter} />
+    <Page title={t`Activity`} end={<Net />}>
+      {(pages ? pages.rows.length > 0 : !q.data && !unread) && (
+        <Words
+          name={t`Show`}
+          all={FILTERS.map((f) => [f, NAMES[f]] as const)}
+          now={filter}
+          onPick={setFilter}
+        />
       )}
-      {old && (
+      {old && !behind && (
         <p className="wl-say" role="status">
           {old}
         </p>
       )}
-      {(stuck.length > 0 || (filter === 'all' && (needs.left || needs.warn || needs.ask))) && (
-        <section className="wl-latest" aria-label="Needs you">
-          <h2>Needs you</h2>
-          {stuck.length > 0 && <Rows items={stuck} show={show} />}
-          {filter === 'all' && <NeedsYou needs={needs} />}
+      {behind && (
+        <Again busy={q.isFetching} onClick={() => void q.refetch()}>
+          {t`Couldn’t load the newest ones.`}
+        </Again>
+      )}
+      {filter === 'all' && (needs.stuck || needs.left || needs.warn || needs.ask) && (
+        <section className="wl-latest" aria-label={t`Needs you`}>
+          <h2>
+            <Trans>Needs you</Trans>
+          </h2>
+          <NeedsYou needs={needs} show={show} />
         </section>
       )}
-      {going.length > 0 && <Group name="On its way" items={going} show={show} />}
+      {going.length > 0 && <Group name={t`On its way`} items={going} show={show} />}
       {list.tiny > 0 && (
         <button
           type="button"
@@ -96,14 +137,16 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
           aria-expanded={strangers}
           onClick={() => setStrangers(!strangers)}
         >
-          {list.tiny} likely spam · {strangers ? 'Hide' : 'Show'}
+          <Trans>
+            {list.tiny} likely spam · <u>{strangers ? t`Hide` : t`Show`}</u>
+          </Trans>
         </button>
       )}
       {list.months.map((m) => (
         <Group key={m.name} name={m.name} items={m.items} show={show} />
       ))}
       {!q.data && !unread && (
-        <div className="wl-latest" role="status" aria-label="Loading your activity">
+        <div className="wl-latest" role="status" aria-label={t`Loading your activity`}>
           <h2>
             <span className="ghost" style={{ width: 88, height: 14 }} />
           </h2>
@@ -115,9 +158,9 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
       )}
       {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
       {q.data && !pages && (
-        <Broken title="Couldn’t load your activity" text="Your money is fine. This is only the list.">
+        <Broken title={t`Couldn’t load your activity`} text={t`Your money is fine. This is only the list.`}>
           <Button className="mt-4 !h-12 !w-auto" busy={q.isFetching} onClick={() => q.refetch()}>
-            Try again
+            {t`Try again`}
           </Button>
         </Broken>
       )}
@@ -125,9 +168,9 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
         nothing &&
         !pages.more &&
         (filter === 'all' ? (
-          <Broken title={NONE.all} text="Money you send and receive shows here.">
+          <Broken title={NONE.all} text={t`Money you send and receive shows here.`}>
             <Button className="mt-4 !h-12 !w-auto" onClick={() => go('/receive', { state: '/activity' })}>
-              Receive
+              {t`Receive`}
             </Button>
           </Broken>
         ) : (
@@ -168,7 +211,16 @@ function Older({
   }, [near, is, online, tired, older])
   return (
     <div ref={end} className="wl-older">
-      {is === 'failed' || tired ? (
+      {is === 'failed' ? (
+        <Again
+          onClick={() => {
+            empty.current.pages = 0
+            void older()
+          }}
+        >
+          {t`Couldn’t load older ones.`}
+        </Again>
+      ) : tired ? (
         <button
           type="button"
           className="wl-text"
@@ -177,11 +229,11 @@ function Older({
             void older()
           }}
         >
-          {is === 'failed' ? 'Couldn’t load older ones. Try again' : 'Look further back'}
+          {t`Look further back`}
         </button>
       ) : (
         online && (
-          <span role="status" aria-label="Loading older ones">
+          <span role="status" aria-label={t`Loading older ones`}>
             <Spinner />
           </span>
         )

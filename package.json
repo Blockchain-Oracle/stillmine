@@ -13,6 +13,7 @@
     "dev:api": "pnpm --filter @stillmine/api dev",
     "dev:extension": "pnpm --filter @stillmine/extension dev",
     "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api --filter @stillmine/docs build",
+    "words": "lingui extract --clean",
     "tokens": "node packages/tokens/build.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -24,6 +25,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@lingui/cli": "6.12.0",
+    "@lingui/conf": "6.12.0",
+    "@lingui/format-po": "6.12.0",
     "typescript": "catalog:"
   }
 }

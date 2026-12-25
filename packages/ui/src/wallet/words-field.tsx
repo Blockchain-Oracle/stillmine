@@ -1,8 +1,10 @@
 /** Where recovery words or a secret key are typed. Nothing in it is saved, sent, checked for spelling or remembered. */
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { putWord, readTyped } from '@stillmine/core/bring/words'
 import { typedProblem } from '@stillmine/core/words'
 import { type ReactNode, useRef, useState } from 'react'
-import { Wrong } from './pieces.tsx'
+import { copied, Wrong } from './pieces.tsx'
 
 export function useTyped() {
   const [text, setText] = useState('')
@@ -28,13 +30,13 @@ export function WordsField({
 }) {
   const [shown, setShown] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
-  const hint = 'Recovery words or secret key'
+  const hint = t`Words or secret key`
   const put = (next: string) => {
     setText(next)
     field.current?.focus()
   }
-  const paste = async () => {
-    const found = await navigator.clipboard.readText().catch(() => '')
+  const paste = async (at: HTMLElement) => {
+    const found = await copied(at)
     if (!found) return
     put(found)
     // Any other app can read what was copied, so it doesn't stay there.
@@ -79,13 +81,13 @@ export function WordsField({
         </span>
         {text ? (
           <button type="button" className="wl-pill" aria-pressed={shown} onClick={() => setShown(!shown)}>
-            {shown ? 'Hide' : 'Show'}
+            {shown ? t`Hide` : t`Show`}
           </button>
         ) : (
           'clipboard' in navigator &&
           'readText' in navigator.clipboard && (
-            <button type="button" className="wl-pill" onClick={paste}>
-              Paste
+            <button type="button" className="wl-pill" onClick={(e) => paste(e.currentTarget)}>
+              <Trans>Paste</Trans>
             </button>
           )
         )}
@@ -94,13 +96,17 @@ export function WordsField({
         {says ? (
           <Wrong>{says}</Wrong>
         ) : typed.is === 'more' && typed.count ? (
-          <p>{typed.count === 1 ? '1 word' : `${typed.count} words`} so far</p>
+          <p>{plural(typed.count, { one: '# word so far', other: '# words so far' })}</p>
         ) : (
           children
         )}
         {!!offers.length && (
-          <fieldset className="wl-offers" aria-label="Did you mean">
-            {typed.is === 'wrong-word' && <span aria-hidden="true">Did you mean</span>}
+          <fieldset className="wl-offers" aria-label={t`Did you mean`}>
+            {typed.is === 'wrong-word' && (
+              <span aria-hidden="true">
+                <Trans>Did you mean</Trans>
+              </span>
+            )}
             {offers.map(([word, use]) => (
               <button
                 key={word}

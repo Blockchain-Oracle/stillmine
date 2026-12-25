@@ -12,7 +12,7 @@ import {
   readGuard,
 } from '@stillmine/core/chain'
 import { GUARD_CODES, type NetworkId, TIME } from '@stillmine/core/config'
-import type { Reason } from '@stillmine/core/flow'
+import { type Reason, TODAY } from '@stillmine/core/flow'
 import { NotAllowed, readLock } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
@@ -119,9 +119,9 @@ export class Wallets {
       if (!state || !opened) {
         const [what, most] = opened ? (['own', own] as const) : (['wallet', opens] as const)
         if (!perVisitor.may(network, what, p.visitor, most))
-          return refuse('limit', opened ? undefined : 'none-today')
+          return refuse('limit', opened ? TODAY : 'none-today')
         if (!opened && spent.ever(network, 'gift') + gift > gifts) return refuse('limit', 'none-left')
-        if (spent.today(network, 'setup') >= starts.all) return refuse('limit')
+        if (spent.today(network, 'setup') >= starts.all) return refuse('limit', TODAY)
         perVisitor.add(network, what, p.visitor)
         // Counted before it goes, so asking many times at once gets nobody more.
         if (!opened) this.ours.paid('gift', gift)
@@ -163,7 +163,7 @@ export class Wallets {
       throw e
     }
     const who = `lock ${p.guard}`
-    if (wallets.openedSince(network, who, Date.now() - DAY).each >= LOCKS) return refuse('limit')
+    if (wallets.openedSince(network, who, Date.now() - DAY).each >= LOCKS) return refuse('limit', TODAY)
     wallets.opened(network, who)
     papers.offer(waiting(network, owner, read.renewals))
     const why = await this.ours.land(payFor(stellar, pool.main, read.lock), 'setup')

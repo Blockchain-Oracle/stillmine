@@ -45,6 +45,12 @@ test('Payments that came together land together, and only once', () => {
   assert.deepEqual(arrivals(now, now), [])
 })
 
+test('What comes back from their own one-time address isn’t somebody paying them', () => {
+  const [before, now] = [home('10', [row('a', '10')]), home('11.1', [row('b', '1.1'), row('a', '10')])]
+  assert.equal(arrivals(before, now).length, 1)
+  assert.deepEqual(arrivals(before, now, 0, new Set(['GA'])), [])
+})
+
 test('A history that couldn’t be read is never news', () => {
   assert.deepEqual(arrivals(home('10', undefined), home('10', [row('a', '10')])), [])
   assert.deepEqual(arrivals(undefined, home('10', [row('a', '10')])), [])

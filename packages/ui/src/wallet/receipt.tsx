@@ -1,19 +1,22 @@
 /** One thing that happened: the amount, who, when, and proof anyone can check. */
-import { PasskeyError } from '@stillmine/core/keys/passkey'
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { cameIn } from '@stillmine/core/read/arrivals'
 import { worthOn } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
-import { passkeyProblem, short } from '@stillmine/core/words'
+import { ltr } from '@stillmine/core/say'
+import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { LinkExternal, Plus, Repeat, Share } from '../icons.tsx'
+import { AlertCircle, LinkExternal, Plus, Repeat, Share } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useCalled, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { useBringBack } from './bringback.ts'
 import { writeWho } from './draft.ts'
-import { SheetTitle } from './frame.tsx'
+import { SheetTitle } from './drawer.tsx'
 import { Badge, fullDate, recordOf } from './pay.tsx'
 import {
   exact,
@@ -21,14 +24,15 @@ import {
   Facts,
   itemName,
   Logo,
-  OFFLINE,
+  offline,
   Round,
   Rounds,
   Thumb,
-  UNASKED,
+  unasked,
   useCopy,
   Wrong,
 } from './pieces.tsx'
+import { Rest } from './rest.tsx'
 import { markOf, named, SAYS } from './rows.tsx'
 import type { In } from './sheets.tsx'
 
@@ -45,7 +49,7 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
   const amount = r.item
     ? itemName(r.item)
     : units !== undefined
-      ? `${exact(units)} ${r.coin?.code}`
+      ? ltr(`${exact(units)} ${r.coin?.code}`)
       : undefined
   const coin = r.coin?.id
   const { data: then } = useQuery({
@@ -56,12 +60,18 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
   })
   const title = amount
     ? r.halfway
-      ? `${amount} hasn’t arrived`
+      ? t`${amount} hasn’t arrived`
       : r.unsure
-        ? `${amount} isn’t confirmed`
+        ? t`${amount} isn’t confirmed`
         : r.kind === 'back' || r.kind === 'left'
-          ? `${amount} ${r.kind === 'back' ? 'came back' : 'left this wallet'}`
-          : `${r.kind === 'opened' ? 'Received' : SAYS[r.kind]} ${amount}`
+          ? r.kind === 'back'
+            ? t`${amount} came back`
+            : t`${amount} left this wallet`
+          : r.kind === 'sent'
+            ? t`Sent ${amount}`
+            : r.kind === 'received' || r.kind === 'opened'
+              ? t`Received ${amount}`
+              : `${SAYS[r.kind]} · ${amount}`
     : named(r)
   const record = recordOf(network, r.hash)
   const known = people.some((p) => p.network === network && p.address === r.who)
@@ -70,8 +80,12 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
     const them = r.who && short(r.who)
     const said =
       them && r.halfway
-        ? `${amount} to ${them} hasn’t arrived`
-        : `${title}${them ? ` ${came || r.kind === 'back' ? 'from' : 'to'} ${them}` : ''}`
+        ? t`${amount ?? ''} to ${them} hasn’t arrived`
+        : !them
+          ? title
+          : came || r.kind === 'back'
+            ? t`${title} from ${them}`
+            : t`${title} to ${them}`
     const text = `${said}, ${fullDate(r.at)}`
     // Closing the share menu isn't a mistake, so it says nothing.
     if ('share' in navigator) return void navigator.share({ text, url: record }).catch(() => undefined)
@@ -93,24 +107,33 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
     <>
       {r.item ? (
         <Thumb item={{ ...r.item, ...(r.item.strange && { picture: false }) }} big />
-      ) : r.coin && amount ? (
+      ) : r.coin && r.halfway ? (
+        <span className="wl-stuck">
+          <Logo {...r.coin} big />
+          <span className="wl-sign">
+            <AlertCircle size={16} />
+          </span>
+        </span>
+      ) : r.coin ? (
         <Logo {...r.coin} big />
+      ) : r.kind === 'protected' ? (
+        <Rest ring={true} />
       ) : (
         <Badge>{markOf(r, 26)}</Badge>
       )}
       <SheetTitle>{title}</SheetTitle>
       <p className="wl-say">
-        {fullDate(r.at)}
-        {place.friendbot && ' · Test money'}
+        {[fullDate(r.at), place.friendbot && t`Test money`].filter(Boolean).join(' · ')}
       </p>
+      {r.halfway && r.coin && <Halfway row={r} close={close} />}
       <Rounds>
         {/* Until it's settled, sending again would pay twice, and what never came can't be sent back. */}
-        {r.who && !r.item && !r.halfway && !r.unsure && (
+        {r.who && r.kind !== 'app' && !r.item && !r.halfway && !r.unsure && (
           <Round mark={<Repeat size={20} />} onPress={again}>
-            {came ? 'Send back' : 'Send again'}
+            {came ? t`Send back` : t`Send again`}
           </Round>
         )}
-        {r.who && !known && !r.item?.strange && (
+        {r.who && r.kind !== 'app' && !known && !r.item?.strange && (
           <Round
             mark={<Plus size={20} />}
             onPress={() => {
@@ -118,59 +141,63 @@ export function Receipt({ row: r, close }: { row: Row } & In) {
               go(`/people/${r.who}`)
             }}
           >
-            Save
+            {t`Save person`}
           </Round>
         )}
         {!r.unsure && (
           <Round mark={<Share size={20} />} onPress={share}>
-            {is === 'copied' ? 'Copied' : is === 'refused' ? 'Couldn’t' : 'Share'}
+            {is === 'copied' ? t`Copied` : is === 'refused' ? t`Couldn’t` : t`Share`}
           </Round>
         )}
         <Round mark={<LinkExternal size={20} />} href={record}>
-          Public record
+          {t`Record`}
         </Round>
       </Rounds>
-      {r.halfway && r.coin && <Halfway row={r} close={close} />}
-      {r.item?.strange && came && <p className="wl-note">{UNASKED}</p>}
+      {r.item?.strange && came && <p className="wl-note">{unasked()}</p>}
       <Facts>
         {r.who && (
-          <Fact name={came ? 'From' : 'To'} whole={r.who} copies>
+          <Fact name={r.kind === 'app' ? t`App` : came ? t`From` : t`To`} whole={r.who} copies>
             {called(r.who)}
           </Fact>
         )}
-        {r.memo && <Fact name="Memo">{r.memo}</Fact>}
-        {r.kind === 'back' && <Fact name="Why">They didn’t take it</Fact>}
+        {r.memo && <Fact name={t`Memo`}>{r.memo}</Fact>}
+        {r.kind === 'app' && <Fact name={t`Money moved`}>{t`None`}</Fact>}
+        {r.kind === 'back' && <Fact name={t`Why`}>{t`They didn’t take it`}</Fact>}
         {r.kind === 'left' && (
-          <Fact name="Moved by">
-            Not this wallet
-            <small>Often a sale, or an old permission</small>
+          <Fact name={t`Moved by`}>
+            {t`Not this wallet`}
+            <small>
+              <Trans>Often a sale, or an old permission</Trans>
+            </small>
           </Fact>
         )}
-        {r.kind === 'opened' && <Fact name="What it did">Opened this wallet</Fact>}
-        {r.kind === 'protected' && <Fact name="What it did">Only your passkey can move this money</Fact>}
+        {r.kind === 'opened' && <Fact name={t`What it did`}>{t`Opened this wallet`}</Fact>}
+        {r.kind === 'protected' && (
+          <Fact name={t`What it did`}>{t`Only your passkey can move this money`}</Fact>
+        )}
         {!!then && units !== undefined && !r.unsure && (
-          <Fact name="Worth that day">{money(Number(fromUnits(units)) * then)}</Fact>
+          <Fact name={t`Worth that day`}>{money(Number(fromUnits(units)) * then)}</Fact>
         )}
         {r.fee && !came && (
-          <Fact name="Fee">{r.fee.by === owner ? `${exact(toUnits(r.fee.xlm))} XLM` : 'None'}</Fact>
+          <Fact name={t`Fee`}>{r.fee.by === owner ? t`${exact(toUnits(r.fee.xlm))} XLM` : t`None`}</Fact>
         )}
         {!r.halfway && (
-          <Fact name="Status">
+          <Fact name={t`Status`}>
             {r.unsure
-              ? 'Stellar hasn’t confirmed it'
+              ? t`Stellar hasn’t confirmed it`
               : r.kind === 'back'
-                ? 'Back in your wallet'
-                : 'Final on Stellar'}
+                ? t`Back in your wallet`
+                : t`Final on Stellar`}
           </Fact>
         )}
         {/* Their support searches by the sender it saw, and that address is gone by the time anyone asks. */}
         {r.through && (
           <>
-            <Fact name="They see it from" whole={r.through}>
-              A one-time address
+            <Fact name={t`They see it from`} whole={r.through}>
+              {t`A one-time address`}
             </Fact>
-            <Fact name="Refund address" whole={owner} copies>
-              This wallet
+            <Fact name={t`Refund address`} whole={owner} copies>
+              {t`This wallet`}
             </Fact>
           </>
         )}
@@ -193,46 +220,18 @@ function Halfway({ row: r, close }: { row: Row; close: () => void }) {
       <p className="wl-say !mt-0">
         {elsewhere
           ? late
-            ? 'Another device sent this. Bring it back from there.'
-            : 'Another device sent this. It should come back within the hour, or bring it back from there.'
+            ? t`Another device sent this. Bring it back from there.`
+            : t`Another device sent this. It should come back within the hour, or bring it back from there.`
           : late
-            ? 'It’s still at a one-time address of yours.'
-            : 'It’s at a one-time address of yours. It should come back within the hour.'}
+            ? t`It’s still at a one-time address of yours.`
+            : t`It’s at a one-time address of yours. It should come back within the hour.`}
       </p>
-      <Wrong>{online ? problem : OFFLINE}</Wrong>
+      <Wrong>{online ? problem : offline()}</Wrong>
       {!elsewhere && (
         <Button busy={busy} disabled={!online} onClick={() => bring(s).then((ok) => ok && close())}>
-          Bring it back
+          {t`Bring it back`}
         </Button>
       )}
     </div>
   )
-}
-
-/** Fetches money home from a one-time address, with the passkey. */
-export function useBringBack() {
-  const { wallet } = useAroundWallet()
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string>()
-  /** Only the key that made that address can move what's in it. */
-  const [elsewhere, setElsewhere] = useState(false)
-  const bring = async (s: Parameters<typeof wallet.fetchBack>[0]) => {
-    setBusy(true)
-    setProblem(undefined)
-    try {
-      const ok = await wallet.fetchBack(s)
-      if (!ok) setElsewhere(true)
-      return ok
-    } catch (e) {
-      setProblem(
-        e instanceof PasskeyError
-          ? passkeyProblem(e.problem, 'change')
-          : 'Couldn’t reach Stellar. Try again.',
-      )
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { busy, problem, elsewhere, bring }
 }

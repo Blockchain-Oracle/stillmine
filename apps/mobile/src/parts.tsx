@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Text as Plain, Pressable, View } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
+import { ActivityIndicator, Text as Plain, Pressable, useColorScheme, View } from 'react-native'
+import Svg, { Circle, Rect } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
 
 const SIZES = {
@@ -39,15 +39,16 @@ export const Text = ({ size = 'body', tone = 'ink', center, lines, mono, childre
   </Plain>
 )
 
-export const Mark = ({ size = 28 }: { size?: number }) => (
-  <Svg viewBox="0 0 32 32" width={size} height={size} accessibilityElementsHidden>
-    <Circle cx={16} cy={16} r={16} fill="#30a46c" />
-    <Path
-      fill="#fff"
-      d="M16 8.2a4.7 4.7 0 0 0-2.5 8.7l-1.2 5.7c-.1.7.4 1.3 1 1.3h5.4c.7 0 1.2-.6 1-1.3l-1.2-5.7A4.7 4.7 0 0 0 16 8.2Z"
-    />
-  </Svg>
-)
+/** A coin that has come to rest. The same drawing as the web's and every icon. */
+export const Mark = ({ size = 28 }: { size?: number }) => {
+  const dark = useColorScheme() === 'dark'
+  return (
+    <Svg viewBox="0 0 64 64" width={size} height={size} accessibilityElementsHidden>
+      <Rect width={64} height={64} rx={15} fill={dark ? '#f3f3f1' : '#141413'} />
+      <Circle cx={32} cy={39} r={15} fill={dark ? '#111110' : '#fbfbfa'} />
+    </Svg>
+  )
+}
 
 interface ButtonProps {
   quiet?: boolean

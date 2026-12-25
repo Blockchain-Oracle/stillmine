@@ -1,70 +1,154 @@
-/** What the wallet says. One place, so every surface uses the same words. */
+/**
+ * What the wallet says. One place, so every surface uses the same words. Asked for each
+ * time they're shown, so they're always in the language that's on.
+ */
 
+import { msg, plural } from '@lingui/core/runtime-macro'
 import type { Stop } from '../bring/look.ts'
 import type { Typed } from '../bring/words.ts'
 import type { Want } from '../change/index.ts'
 import { HELPER, OURS } from '../config/index.ts'
 import { type Look, type Reason, type ReasonCode, TODAY } from '../flow/action.ts'
 import type { PasskeyProblem } from '../keys/passkey.ts'
-import { fromUnits, showUnits } from '../money.ts'
+import { showUnits } from '../money.ts'
+import { locale, ltr, say } from '../say.ts'
 import type { SendProblem } from '../send/check.ts'
 
 /** Beside "Why", after something didn't go through. */
 export const WHY: Record<ReasonCode, string> = {
-  'too-little': 'Not enough left',
-  'opens-with-more': 'New addresses need 1 XLM',
-  'not-accepted': 'They can’t receive this coin',
-  blocked: 'This coin’s issuer blocked it',
-  'each-holder': 'This coin can’t go with a memo',
-  'too-old': 'It waited too long',
-  'not-allowed': 'This wallet can’t do that',
-  'key-removed': 'This device was removed',
-  renew: 'Protection needs renewing',
-  busy: 'Stellar was too busy',
-  limit: 'Too many in a short time',
-  unexpected: 'It would do more than you asked',
-  other: 'Stellar refused it',
+  get 'too-little'() {
+    return say(msg`Not enough left`)
+  },
+  get 'opens-with-more'() {
+    return say(msg`New addresses need 1 XLM`)
+  },
+  get 'not-accepted'() {
+    return say(msg`They can’t receive this coin`)
+  },
+  get blocked() {
+    return say(msg`This coin’s issuer blocked it`)
+  },
+  get 'each-holder'() {
+    return say(msg`This coin can’t go with a memo`)
+  },
+  get 'too-old'() {
+    return say(msg`It waited too long`)
+  },
+  get 'not-allowed'() {
+    return say(msg`This wallet can’t do that`)
+  },
+  get 'key-removed'() {
+    return say(msg`This device was removed`)
+  },
+  get renew() {
+    return say(msg`Protection needs renewing`)
+  },
+  get busy() {
+    return say(msg`Stellar was too busy`)
+  },
+  get limit() {
+    return say(msg`Too many tries in a short time`)
+  },
+  get unexpected() {
+    return say(msg`It would do more than you asked`)
+  },
+  get other() {
+    return say(msg`Stellar refused it`)
+  },
 }
 
 /** What to do about it, when there's something the person can do. */
 export const FIX: Partial<Record<ReasonCode, string>> = {
-  'too-little': 'Send less, or receive some first.',
-  'opens-with-more': 'Send at least 1 XLM to open it.',
-  'not-accepted': 'Send XLM, or ask them to add this coin.',
-  blocked: 'Send another coin, or ask its issuer.',
-  'each-holder': 'Send another coin.',
-  'key-removed': 'Use another device, or your backup words.',
-  busy: 'Try again in a minute.',
-  limit: 'Try again in a minute.',
+  get 'too-little'() {
+    return say(msg`Send less, or receive some first.`)
+  },
+  get 'opens-with-more'() {
+    return say(msg`Send at least 1 XLM to open it.`)
+  },
+  get 'not-accepted'() {
+    return say(msg`Send XLM, or ask them to add this coin.`)
+  },
+  get blocked() {
+    return say(msg`Send another coin, or ask its issuer.`)
+  },
+  get 'each-holder'() {
+    return say(msg`Send another coin.`)
+  },
+  get 'key-removed'() {
+    return say(msg`Use another device, or your backup words.`)
+  },
+  get busy() {
+    return say(msg`Try again in a minute.`)
+  },
+  get limit() {
+    return say(msg`Try again in a minute.`)
+  },
 }
 
 /** The same two, for a reason that says more than its kind. */
 export const whyOf = ({ code, detail }: Reason) =>
-  code === 'limit' && detail === TODAY ? 'Today’s limit is reached' : WHY[code]
+  code === 'limit' && detail === TODAY ? say(msg`We’ve sent all we can today`) : WHY[code]
 export const fixOf = ({ code, detail }: Reason) =>
-  code === 'limit' && detail === TODAY ? 'Try again tomorrow.' : FIX[code]
+  code === 'limit' && detail === TODAY ? say(msg`Try again tomorrow.`) : FIX[code]
 
 /** Shown until the other window is done. Then this one carries on by itself. */
 export const ELSEWHERE = {
-  title: 'Open in another window',
-  text: 'It’s being done there. You can close this one, or wait here.',
+  get title() {
+    return say(msg`Already open in another window`)
+  },
+  get text() {
+    return say(msg`It’s being done there. You can close this one, or wait here.`)
+  },
 }
 
 /** Why a new wallet needs its owner's own XLM. */
 export const FREE = {
-  ever: 'We’ve run out of free XLM.',
-  today: 'Today’s free XLM is gone.',
+  get ever() {
+    return say(msg`We’ve run out of free XLM.`)
+  },
+  get today() {
+    return say(msg`Today’s free XLM is gone.`)
+  },
 }
 
+/** A page that says why something stopped, and what its button may do. */
+export interface Stopped {
+  title: string
+  text: string
+  /** They have to look at their address first. */
+  again?: boolean
+  /** It needs XLM, so the address has to be there to copy. */
+  short?: boolean
+  /** Another key controls the address now. */
+  off?: boolean
+  /** Nothing helps before a new day. */
+  tomorrow?: boolean
+  /** Only what's sure, for when the page has something newer to say. */
+  safe?: string
+}
+const halfway = () => say(msg`It stopped halfway`)
+const allForToday = () => say(msg`That’s all for today`)
+
 /** Why making a wallet stopped. Whatever it was, nothing is lost. */
-export const stopped = ({ code }: Partial<Reason> = {}) =>
-  code === 'limit'
-    ? 'That’s all we can do for today. Nothing is lost. Carry on tomorrow.'
-    : code === 'busy'
-      ? 'We didn’t get an answer in time. Nothing is lost.'
-      : code === 'not-allowed'
-        ? 'This passkey already has a wallet. Start again, then open it.'
-        : 'Nothing is lost. Carry on from here.'
+export function stopped({ code, detail }: Partial<Reason> = {}): Stopped {
+  if (code === 'limit' && detail === TODAY)
+    return {
+      title: allForToday(),
+      text: say(msg`We can only make so many a day. Nothing is lost.`),
+      tomorrow: true,
+    }
+  return {
+    title: halfway(),
+    text:
+      code === 'limit'
+        ? say(msg`Too many tries in a short time. Nothing is lost.`)
+        : code === 'busy'
+          ? say(msg`We didn’t get an answer in time. Nothing is lost.`)
+          : code === 'not-allowed'
+            ? say(msg`This passkey already has a wallet. Start again, then open it.`)
+            : say(msg`Nothing is lost. Carry on from here.`),
+  }
+}
 
 const nameOf = (coin: string) => (coin === 'native' ? 'XLM' : (coin.split(':')[0] ?? coin))
 
@@ -73,55 +157,98 @@ export const CHANGING: Record<Want['kind'], (w: Want) => { doing: string; done: 
   renew: (w) => {
     const heals = 'heals' in w ? w.heals : undefined
     if (heals === 'loose')
-      return { doing: 'Shutting them out', done: 'They’re out', note: 'Only your keys open this wallet.' }
+      return {
+        doing: say(msg`Shutting them out`),
+        done: say(msg`They’re out`),
+        note: say(msg`Only your keys open this wallet.`),
+      }
     if (heals === 'leaving')
-      return { doing: 'Calling it off', done: 'You’re staying', note: 'Those new words open nothing.' }
-    if (heals === 'open') return { doing: 'Closing it', done: 'It’s closed', note: 'Nothing else changed.' }
-    return { doing: 'Renewing', done: 'Renewed', note: 'It renews by itself from here.' }
+      return {
+        doing: say(msg`Calling it off`),
+        done: say(msg`You’re staying`),
+        note: say(msg`Those new words open nothing.`),
+      }
+    if (heals === 'open')
+      return {
+        doing: say(msg`Locking it`),
+        done: say(msg`It’s locked`),
+        note: say(msg`Nothing else changed.`),
+      }
+    return {
+      doing: say(msg`Renewing`),
+      done: say(msg`Renewed`),
+      note: say(msg`It renews by itself from here.`),
+    }
   },
   coin: (w) => {
     const code = nameOf('coin' in w ? w.coin : '')
-    return { doing: `Adding ${code}`, done: `${code} added`, note: `This address can hold ${code} now.` }
+    return {
+      doing: say(msg`Adding ${{ code }}`),
+      done: say(msg`${{ code }} added`),
+      note: say(msg`This address can hold ${{ code }} now.`),
+    }
   },
   collection: () => ({
-    doing: 'Allowing this collection',
-    done: 'You can send these now',
-    note: 'Any of this collection, for half a year.',
+    doing: say(msg`Allowing this collection`),
+    done: say(msg`You can send these now`),
+    note: say(msg`Any of this collection, for half a year.`),
   }),
   remove: (w) => {
     const { was, keys } = { was: undefined, keys: [], ...w }
     if (was === 'words')
       return {
-        doing: 'Switching off the old words',
-        done: 'Old words are off',
-        note: 'They don’t open this wallet anymore.',
+        doing: say(msg`Switching off the old words`),
+        done: say(msg`Old words are off`),
+        note: say(msg`They don’t open this wallet anymore.`),
       }
     const many = keys.length > 1
     return {
-      doing: `Cutting ${many ? 'them' : 'it'} off`,
-      done: 'Cut off',
-      note: `${was === 'passkey' ? 'The old passkey' : many ? 'They' : 'It'} can’t open this wallet anymore.`,
+      doing: many ? say(msg`Cutting them off`) : say(msg`Cutting it off`),
+      done: many ? say(msg`They’re cut off`) : say(msg`It’s cut off`),
+      note:
+        was === 'passkey'
+          ? say(msg`The old passkey can’t open this wallet anymore.`)
+          : many
+            ? say(msg`They can’t open this wallet anymore.`)
+            : say(msg`It can’t open this wallet anymore.`),
     }
   },
   leave: () => ({
-    doing: 'Handing it over',
-    done: 'Your address has left',
-    note: 'Your new words open it now, in a wallet that takes extra signers. This device forgets it.',
+    doing: say(msg`Handing it over`),
+    done: say(msg`Your address has left`),
+    note: say(msg`Your new words open it now, in a wallet that takes extra signers. This device forgets it.`),
   }),
 }
 
 /** What's wrong with a wallet, and what the one button for it says. */
 export const STANDS: Record<'open' | 'loose' | 'renews' | 'left', { title: string; fix: string }> = {
-  open: { title: 'A change isn’t finished', fix: 'Finish it' },
-  loose: { title: 'Someone may still have a way in', fix: 'Shut them out' },
+  get open() {
+    return { title: say(msg`A change isn’t finished`), fix: say(msg`Finish it`) }
+  },
+  get loose() {
+    return { title: say(msg`Someone may still have a way in`), fix: say(msg`Shut them out`) }
+  },
   /** Said with the day, where there is one. */
-  renews: { title: 'Sending stops soon', fix: 'Renew now' },
-  left: { title: 'This address has left', fix: 'A normal key opens it now, not Stillmine' },
+  get renews() {
+    return { title: say(msg`Sending stops soon`), fix: say(msg`Renew now`) }
+  },
+  get left() {
+    return {
+      title: say(msg`This address has left`),
+      fix: say(msg`A normal key opens it now, not Stillmine`),
+    }
+  },
 }
 
-/** A goodbye was signed and not finished, or calling it off didn't work yet. */
-export const mayLeave = ({ want, id }: { want: Want; id?: string }) =>
-  want.kind === 'leave' ? !!id : want.kind === 'renew' && want.heals === 'leaving'
+/** A goodbye was signed and not finished, or calling it off didn't work yet. Which of the two it is. */
+export const mayLeave = ({ want, id }: { want: Want; id?: string }): 'leaving' | 'staying' | undefined =>
+  want.kind === 'leave'
+    ? id
+      ? 'leaving'
+      : undefined
+    : want.kind === 'renew' && want.heals === 'leaving'
+      ? 'staying'
+      : undefined
 
 /**
  * Why a change to the wallet stopped. `open`: Stellar shows it halfway, and it has to be finished. `leaving`: papers that
@@ -129,7 +256,7 @@ export const mayLeave = ({ want, id }: { want: Want; id?: string }) =>
  */
 export function changeStopped(
   { code, detail, open }: Reason & { open?: boolean },
-  leaving = false,
+  leaving?: 'leaving' | 'staying',
 ): {
   title: string
   text: string
@@ -138,54 +265,71 @@ export function changeStopped(
 } {
   if (open)
     return {
-      title: 'Finish this now',
-      text: 'The last change stopped halfway. Finish it, so nobody else can get in.',
+      title: say(msg`Finish this now`),
+      text: say(msg`The last change stopped halfway. Finish it, so nobody else can get in.`),
     }
   if (code === 'busy' && detail === 'other-window') return { title: ELSEWHERE.title, text: ELSEWHERE.text }
-  if (code === 'key-removed') return { title: 'This device was removed', text: `${FIX[code]}`, over: true }
+  if (code === 'key-removed')
+    return { title: say(msg`This device was removed`), text: `${FIX[code]}`, over: true }
   if (leaving && code !== 'too-little')
     return {
-      title: 'It may still happen',
-      text: 'Keep your new words. Your address could still go over to them.',
+      title: leaving === 'leaving' ? say(msg`Leaving isn’t finished`) : say(msg`Staying isn’t finished`),
+      text: say(msg`Keep your new words. Your address could still go over to them.`),
     }
   if (code === 'too-little') {
-    const more = detail && /^[0-9]+$/.test(detail) ? showUnits(BigInt(detail), 'en-US') : undefined
+    const more = detail && /^[0-9]+$/.test(detail) && ltr(`${showUnits(BigInt(detail), locale())} XLM`)
+    const stays = say(msg`Stellar sets it aside. It stays yours.`)
     return {
-      title: more ? `It needs ${more} XLM more` : 'It needs a little more XLM',
-      text: `Stellar sets it aside. It stays yours.${leaving ? ' Keep your new words until this is done.' : ''}`,
+      title: more ? say(msg`It needs ${{ amount: more }} more`) : say(msg`It needs a little more XLM`),
+      text: leaving ? `${stays} ${say(msg`Keep your new words until this is done.`)}` : stays,
     }
   }
   if (code === 'busy')
-    return { title: 'It didn’t finish', text: 'Stellar didn’t answer in time. Nothing is lost.' }
+    return {
+      title: say(msg`It didn’t finish`),
+      text: say(msg`Stellar didn’t answer in time. Nothing is lost.`),
+    }
   const fix = fixOf({ code, detail })
-  return { title: 'Nothing changed', text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
+  return { title: say(msg`Nothing changed`), text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
 }
 
 /** Why an address they already have can't be done. Nothing on it was changed. */
 export const STOP: Record<Stop, { title: string; text: string }> = {
-  safe: {
-    title: 'Already quantum-safe',
-    text: 'This address has a new key, so the old one doesn’t open it anymore. Its passkey does.',
+  get safe() {
+    return {
+      title: say(msg`Already quantum-safe`),
+      text: say(msg`Its passkey opens it now. The old key doesn’t.`),
+    }
   },
-  off: {
-    title: 'This key is switched off',
-    text: 'Another key controls this address now, so this one can’t change it. If you made it quantum-safe before, open it with your passkey.',
+  get off() {
+    return {
+      title: say(msg`This key is switched off`),
+      text: say(msg`Another key controls it now. If you made it quantum-safe, open it with your passkey.`),
+    }
   },
-  signers: {
-    title: 'Someone else signs for it too',
-    text: 'Another key can sign for this address. Remove it in the wallet that added it, then come back.',
+  get signers() {
+    return {
+      title: say(msg`Someone else signs for it too`),
+      text: say(msg`Remove the other key in the wallet that added it, then come back.`),
+    }
   },
-  limits: {
-    title: 'This key isn’t enough',
-    text: 'The address asks for more than this one key before it changes. We can’t do that yet.',
+  get limits() {
+    return {
+      title: say(msg`This key isn’t enough`),
+      text: say(msg`It asks for more than one key before it changes. We can’t do that yet.`),
+    }
   },
-  'makes-a-coin': {
-    title: 'This address makes its own coin',
-    text: 'Switching its key off would stop the coin too. Use an address that only holds your money.',
+  get 'makes-a-coin'() {
+    return {
+      title: say(msg`This address makes its own coin`),
+      text: say(msg`Switching its key off would stop the coin. Use an address that only holds money.`),
+    }
   },
-  owes: {
-    title: 'Pay back your loan first',
-    text: 'This address borrowed money on Blend. Without its old key nobody could pay that back. Repay it there, then come back.',
+  get owes() {
+    return {
+      title: say(msg`Pay back your loan first`),
+      text: say(msg`It owes money on Blend, and only its old key can pay that back.`),
+    }
   },
 }
 
@@ -193,113 +337,146 @@ export const STOP: Record<Stop, { title: string; text: string }> = {
 export function typedProblem(t: Typed, shown = true): { button: string; text?: string } | undefined {
   switch (t.is) {
     case 'nothing':
-      return { button: 'Add your words' }
+      return { button: say(msg`Add your words`) }
     case 'more':
       // Twelve can be all of them, or half. Pressing the button says it's all of them.
       if (t.count === 12 && !t.unfinished) return undefined
-      return { button: t.count ? 'Add the rest' : 'Add the whole key' }
+      return { button: t.count ? say(msg`Add the rest`) : say(msg`Add the whole key`) }
     case 'wrong-word':
       // Typed as dots, so it isn't written out under them either.
       return {
-        button: `Check word ${t.at}`,
-        text: `Word ${t.at}${shown ? `, “${t.word}”,` : ''} isn’t a recovery word.`,
+        button: say(msg`Check word ${{ number: t.at }}`),
+        text: shown
+          ? say(msg`Word ${{ number: t.at }}, “${{ word: t.word }}”, isn’t a recovery word.`)
+          : say(msg`Word ${{ number: t.at }} isn’t a recovery word.`),
       }
-    case 'wrong-order':
+    case 'wrong-order': {
+      const text = say(msg`These are real words, but not in a wallet’s order, or one is wrong.`)
       return {
-        button: 'Check the order',
-        text: `These are real words, but not in a wallet’s order, or one is wrong.${shown ? '' : ' Press Show to check them.'}`,
+        button: say(msg`Check the order`),
+        text: shown ? text : `${text} ${say(msg`Press Show to check them.`)}`,
       }
+    }
     case 'too-many':
-      return { button: 'Too many words', text: `That’s ${t.count} words. A wallet has 12 or 24.` }
+      return {
+        button: say(msg`Too many words`),
+        text: say(msg`That’s ${{ count: t.count }} words. A wallet has 12 or 24.`),
+      }
     case 'address':
       return {
-        button: 'Add your words',
-        text: 'That’s the address, which anyone may see. We need its words, or the secret key that starts with S.',
+        button: say(msg`Add your words`),
+        text: say(msg`That’s its address. We need its words, or the secret key that starts with S.`),
       }
     case 'wrong-secret':
       return {
-        button: 'Check the key',
-        text: 'That isn’t a whole secret key. It starts with S and has 56 letters and numbers.',
+        button: say(msg`Check the key`),
+        text: say(msg`That isn’t a whole secret key. It starts with S and has 56 letters and numbers.`),
       }
   }
 }
 
-const STILL_YOURS = 'Your money is safe, and your old words still work.'
-
-/**
- * Why it stopped halfway with an address they already had. `again`: they have to look at it first. `short`: it needs
- * XLM, so the address has to be there to copy.
- */
-export function stoppedBringing(
-  why?: Reason,
-  step?: string,
-): { text: string; again?: boolean; short?: boolean } {
+/** Why it stopped halfway with an address they already had. */
+export function stoppedBringing(why?: Reason, step?: string): Stopped {
   const { code, detail } = why ?? {}
+  const yours = say(msg`Your money is safe. Your old words still work.`)
   if (detail === 'changed')
     return {
-      text: 'Something new is on your address since you looked. Your old words still work. Type them again to see it.',
+      title: say(msg`Something new on your address`),
+      text: say(msg`Your old words still work. Type them again to see it.`),
       again: true,
     }
   if (code === 'too-little') {
-    const more = /^\d+$/.test(detail ?? '')
-      ? `${fromUnits(BigInt(detail as string))} XLM more`
-      : 'a little more XLM'
+    const more = /^\d+$/.test(detail ?? '') && ltr(`${showUnits(BigInt(detail as string), locale())} XLM`)
     return {
-      text: `Send ${more} to this address, then carry on. Your money is safe, and your old words still work.`,
+      title: more ? say(msg`Send it ${{ amount: more }} more`) : say(msg`Send it a little more XLM`),
+      text: `${say(msg`Then carry on.`)} ${yours}`,
       short: true,
     }
   }
-  if (detail && detail in STOP) return { text: STOP[detail as Stop].text, again: true }
-  if (code === 'limit')
+  if (detail === 'off') return { ...STOP.off, off: true }
+  if (detail && detail in STOP) return { ...STOP[detail as Stop], again: true }
+  if (code === 'limit' && detail === TODAY)
     return {
-      text: `We’ve done all we can for today. ${step === 'locking' ? 'Your money is safe.' : STILL_YOURS} Carry on tomorrow.`,
+      title: allForToday(),
+      text: step === 'locking' ? say(msg`Your money is safe.`) : yours,
+      tomorrow: true,
     }
   if (detail === 'has-wallet')
     return {
-      text: 'This passkey already looks after another address. Start again and make a new one.',
+      title: say(msg`That passkey is taken`),
+      text: say(msg`It already looks after another address. Start again and make a new one.`),
       again: true,
     }
-  // No reason at all means nothing went wrong: the page was closed, or the computer slept.
-  const what = why ? 'We didn’t get an answer in time.' : 'It closed before it finished.'
   // Once the last step may be out there, "your old words still work" could already be false.
-  return {
-    text:
-      step === 'locking'
-        ? `${what} We don’t know yet if your old key is off. Your money is safe either way.`
-        : `${what} ${STILL_YOURS}`,
-  }
+  if (step === 'locking')
+    return {
+      title: say(msg`We’re not sure it finished`),
+      text: say(msg`Your old key may be off already. Your money is safe either way.`),
+    }
+  // No reason at all means nothing went wrong: the page was closed, or the computer slept.
+  const what = !why
+    ? say(msg`It closed before it finished.`)
+    : code === 'limit'
+      ? say(msg`Too many tries in a short time.`)
+      : say(msg`No answer in time.`)
+  return { title: halfway(), text: `${what} ${yours}`, safe: yours }
 }
 
 /** The heading while something is on its way, and the quiet line under its steps. */
+const sending = (note?: string) => ({ title: say(msg`Sending`), ...(note && { note }) })
 export const ON_ITS_WAY: Record<Look, { title: string; note?: string }> = {
-  handing: { title: 'Sending' },
-  offline: {
-    title: 'Waiting for internet',
-    note: 'Keep this open. It goes out if you’re back online within 2 minutes, or not at all.',
+  get handing() {
+    return sending()
   },
-  unsent: {
-    title: 'Not sent yet',
-    note: 'Our server isn’t answering. Keep this open while we try again.',
+  get offline() {
+    return {
+      title: say(msg`Waiting for internet`),
+      note: say(msg`Keep Stillmine open. Back online within 2 minutes, it goes. After that, it won’t.`),
+    }
   },
-  away: { title: 'Sending', note: 'You’re offline. It carries on without you. You can close this.' },
-  waiting: { title: 'Sending', note: 'Takes under 10 seconds. You can close this.' },
-  confirming: { title: 'Sending', note: 'Takes under 10 seconds. You can close this.' },
-  slow: { title: 'Sending', note: 'Taking longer than usual. You can close this.' },
-  still: {
-    title: 'Still checking',
-    note: 'Stellar hasn’t answered yet. Don’t send it again until we know. You can close this.',
+  get unsent() {
+    return {
+      title: say(msg`Not sent yet`),
+      note: say(msg`Our server isn’t answering. Keep Stillmine open while we try again.`),
+    }
   },
-  passing: { title: 'Sending', note: 'One more step, about 5 seconds. You can close this.' },
-  stuck: {
-    title: 'They didn’t take it',
-    note: 'It’s still yours. It comes back by itself within the hour.',
+  get away() {
+    return sending(say(msg`You’re offline. It carries on without you. You can close this.`))
   },
-  done: { title: 'Sent' },
-  failed: { title: 'Didn’t go through' },
+  get waiting() {
+    return sending(say(msg`Takes under 10 seconds. You can close this.`))
+  },
+  get confirming() {
+    return sending(say(msg`Takes under 10 seconds. You can close this.`))
+  },
+  get slow() {
+    return sending(say(msg`Taking longer than usual. You can close this.`))
+  },
+  get still() {
+    return {
+      title: say(msg`Still checking`),
+      note: say(msg`Stellar hasn’t answered yet. Don’t send it again until we know. You can close this.`),
+    }
+  },
+  get passing() {
+    return sending(say(msg`One more step, about 5 seconds. You can close this.`))
+  },
+  get stuck() {
+    return {
+      title: say(msg`They didn’t take it`),
+      note: say(msg`It’s still yours, and comes back within the hour.`),
+    }
+  },
+  get done() {
+    return { title: say(msg`Sent`) }
+  },
+  get failed() {
+    return { title: say(msg`Didn’t go through`) }
+  },
 }
 
 /** A payment through a one-time address takes two blocks more. */
-export const TWO_STEPS = 'Takes about 15 seconds. You can close this.'
+export const twoSteps = () => say(msg`Takes about 15 seconds. You can close this.`)
 
 /** On the button while something is missing, and under the field when something is wrong. */
 export function sendProblem(
@@ -307,129 +484,149 @@ export function sendProblem(
   coin: string,
   borrows: bigint = HELPER.coin,
 ): { button: string; field?: 'to' | 'amount' | 'memo'; text?: string } {
+  const another = () => say(msg`Use another address`)
+  const notEnough = () => say(msg`Not enough ${{ coin }}`)
   switch (p) {
     case 'no-address':
-      return { button: 'Add an address' }
+      return { button: say(msg`Add an address`) }
     case 'bad-address':
       return {
-        button: 'Check the address',
+        button: say(msg`Check the address`),
         field: 'to',
-        text: 'That isn’t a Stellar address. Check for a missing or wrong letter.',
+        text: say(msg`That isn’t a Stellar address. Check for a missing or wrong letter.`),
       }
     case 'own-address':
-      return { button: 'Use another address', field: 'to', text: 'That’s this wallet’s own address.' }
+      return { button: another(), field: 'to', text: say(msg`That’s this wallet’s own address.`) }
     case 'no-amount':
-      return { button: 'Enter an amount' }
+      return { button: say(msg`Enter an amount`) }
     case 'bad-amount':
       return {
-        button: 'Enter an amount',
+        button: say(msg`Enter an amount`),
         field: 'amount',
-        text: 'Use numbers, with up to 7 places after the point.',
+        text: say(msg`Use numbers, with up to 7 places after the point.`),
       }
     case 'too-much':
-      return { button: `Not enough ${coin}`, field: 'amount', text: `You don’t have that much ${coin}.` }
+      return { button: notEnough(), field: 'amount', text: say(msg`You don’t have that much ${{ coin }}.`) }
     case 'kept-back':
       return {
-        button: `Not enough ${coin}`,
+        button: notEnough(),
         field: 'amount',
-        text: 'A little XLM must stay in the wallet. Use Max for the most you can send.',
+        text: say(msg`A little must stay in the wallet. Use Max.`),
       }
     case 'on-its-way':
       return {
-        button: `Not enough ${coin}`,
+        button: notEnough(),
         field: 'amount',
-        text: `Some of your ${coin} is already on its way out. Use Max for the rest.`,
+        text: say(msg`Some is already on its way. Use Max.`),
       }
     case 'opens-with-more':
       return {
-        button: 'Send at least 1 XLM',
+        button: say(msg`Send at least 1 XLM`),
         field: 'amount',
-        text: 'This address is new. Opening it takes at least 1 XLM.',
+        text: say(msg`This address is new. Opening it takes at least 1 XLM.`),
       }
     case 'must-open-first':
       return {
-        button: 'Send XLM first',
+        button: say(msg`Send XLM first`),
         field: 'to',
-        text: `This address is new. Send it 1 XLM first, then it can add ${coin}.`,
+        text: say(msg`This address is new. Send it 1 XLM first, then it can add ${{ coin }}.`),
       }
     case 'needs-memo':
       return {
-        button: 'Add the memo',
+        button: say(msg`Add the memo`),
         field: 'memo',
-        text: 'Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours.',
+        text: say(
+          msg`Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours.`,
+        ),
       }
     case 'bad-memo':
       return {
-        button: 'Check the memo',
+        button: say(msg`Check the memo`),
         field: 'memo',
-        text: 'That’s too long. A memo has 28 letters at most.',
+        text: say(msg`That’s too long. A memo has 28 letters at most.`),
       }
     case 'two-memos':
       return {
-        button: 'Remove the memo',
+        button: say(msg`Remove the memo`),
         field: 'memo',
-        text: 'This address already has the number inside. It doesn’t need a memo.',
+        text: say(msg`This address already has the number inside. It doesn’t need a memo.`),
       }
-    case 'needs-xlm':
+    case 'needs-xlm': {
+      const amount = ltr(`${showUnits(borrows, locale())} XLM`)
       return {
         // Sending less leaves some over. With another coin there's nothing to lower, so they need to get some.
-        button: coin === 'XLM' ? 'Not enough XLM' : 'Add XLM',
+        button: coin === 'XLM' ? notEnough() : say(msg`Add XLM`),
         field: 'amount',
-        text: `Exchanges need ${showUnits(borrows, 'en-US')} XLM to spare. ${coin === 'XLM' ? 'Use Max for the most you can send.' : 'It all comes back.'}`,
+        text: `${say(msg`Exchanges need ${{ amount }} to spare.`)} ${coin === 'XLM' ? say(msg`Use Max.`) : say(msg`It all comes back.`)}`,
       }
+    }
     case 'no-contract':
       return {
-        button: 'Check the address',
+        button: say(msg`Check the address`),
         field: 'to',
-        text: 'Nothing is there. Money sent to it would be lost.',
+        text: say(msg`Nothing is there. Money sent to it would be lost.`),
       }
     case 'would-be-stuck':
       return {
-        button: 'Use another address',
+        button: another(),
         field: 'to',
-        text: 'Money sent there could never come back out.',
+        text: say(msg`Money sent there could never come back out.`),
       }
     case 'only-sends':
       return {
-        button: 'Use another address',
+        button: another(),
         field: 'to',
-        text: 'This exchange only pays out from here. Use the deposit address it shows you.',
+        text: say(msg`This exchange only pays out from here. Use its deposit address.`),
       }
     case 'retired':
       return {
-        button: 'Use another address',
+        button: another(),
         field: 'to',
-        text: 'No longer used. Money sent here may be lost.',
+        text: say(msg`No longer used. Money sent here may be lost.`),
       }
     case 'fraud':
       return {
-        button: 'Use another address',
+        button: another(),
         field: 'to',
-        text: 'People have reported this address for fraud.',
+        text: say(msg`People have reported this address for fraud.`),
       }
     case 'ask-memo':
       return {
-        button: 'Did they give you a memo?',
+        button: say(msg`Did they give you a memo?`),
         field: 'memo',
-        text: 'If they did, your money needs it to find you.',
+        text: say(msg`If they did, your money needs it to find you.`),
       }
     case 'cannot-receive':
       return {
-        button: `They can’t receive ${coin}`,
+        button: say(msg`They can’t receive ${{ coin }}`),
         field: 'to',
-        text: `They haven’t added ${coin} yet. Send XLM, or ask them to add it.`,
+        text: say(msg`They haven’t added ${{ coin }} yet. Send XLM, or ask them to add it.`),
       }
   }
 }
 
 export const PASSKEY: Record<PasskeyProblem, string> = {
-  unsupported: 'This browser can’t make a passkey. Open Stillmine in Chrome or Safari.',
-  'no-secret': 'That passkey can’t make a safe key. Try again, and save it on your phone instead.',
-  cancelled: 'Cancelled. Nothing was sent.',
-  'no-answer': 'The prompt never came back. Open this in a full tab.',
-  'not-linked': 'Your phone is still checking that this app is ours. Try again in a minute.',
-  'wrong-passkey': 'This isn’t the passkey for this wallet. Pick the one you made for it.',
-  failed: 'That didn’t work. Try again.',
+  get unsupported() {
+    return say(msg`This browser can’t make a passkey. Use Chrome or Safari.`)
+  },
+  get 'no-secret'() {
+    return say(msg`That passkey won’t work. Save it on your phone instead.`)
+  },
+  get cancelled() {
+    return say(msg`Cancelled. Nothing was sent.`)
+  },
+  get 'no-answer'() {
+    return say(msg`The prompt never came back. Open this in a full tab.`)
+  },
+  get 'not-linked'() {
+    return say(msg`Your phone is still checking that this app is ours. Try again in a minute.`)
+  },
+  get 'wrong-passkey'() {
+    return say(msg`This isn’t the passkey for this wallet. Pick the one you made for it.`)
+  },
+  get failed() {
+    return say(msg`That didn’t work. Try again.`)
+  },
 }
 
 export type Asked =
@@ -445,26 +642,34 @@ export type Asked =
   | 'new-key'
 
 /** What closing the passkey prompt meant depends on what was being asked. */
-export const passkeyProblem = (p: PasskeyProblem, asked: Asked) => {
+export const passkeyProblem = (p: PasskeyProblem, asked: Asked): string => {
   if (p !== 'cancelled') return PASSKEY[p]
-  return {
-    make: 'Cancelled. No wallet was made.',
-    protect: 'Cancelled. Nothing changed on your address.',
-    undo: 'Cancelled. Nothing changed.',
-    open: 'Cancelled.',
-    unlock: 'Cancelled. Still locked.',
-    pay: 'Cancelled. Nothing was sent.',
-    'carry-on': 'Cancelled. Nothing changed.',
-    change: 'Cancelled. Nothing changed.',
-    'save-words': 'Cancelled. The words don’t work yet.',
-    'new-key': 'Cancelled. No passkey was made.',
-  }[asked]
+  switch (asked) {
+    case 'make':
+      return say(msg`Cancelled. No wallet was made.`)
+    case 'protect':
+      return say(msg`Cancelled. Nothing changed on your address.`)
+    case 'open':
+      return say(msg`Cancelled.`)
+    case 'unlock':
+      return say(msg`Cancelled. Still locked.`)
+    case 'pay':
+      return PASSKEY.cancelled
+    case 'save-words':
+      return say(msg`Cancelled. The words don’t work yet.`)
+    case 'new-key':
+      return say(msg`Cancelled. No passkey was made.`)
+    default:
+      return say(msg`Cancelled. Nothing changed.`)
+  }
 }
 
 /** "1 minute ago". Only for the last little while. */
 export function ago(at: number, now: number): string {
-  const m = Math.floor((now - at) / 60_000)
-  return m < 1 ? 'a moment ago' : m === 1 ? '1 minute ago' : `${m} minutes ago`
+  const minutes = Math.floor((now - at) / 60_000)
+  return minutes < 1
+    ? say(msg`a moment ago`)
+    : say(plural({ minutes }, { one: '# minute ago', other: '# minutes ago' }))
 }
 
 export const short = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)}`

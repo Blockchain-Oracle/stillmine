@@ -1,11 +1,13 @@
 /** What somebody chose. Kept with their wallets on this device, and shared by every window that's open. */
 import type { NetworkId } from '../config/index.ts'
 import type { Servers } from '../reach.ts'
+import { isLanguage, type Language } from '../say.ts'
 
 export interface Prefs {
   /** What amounts are also shown in. The coin's own amount is always there too. */
   currency: Currency
   theme: 'device' | 'light' | 'dark'
+  language: 'device' | Language
   /** Unused this long, it locks itself. Milliseconds. */
   lock: number
   /** `network coin`. */
@@ -31,6 +33,7 @@ export type Currency = (typeof CURRENCIES)[number]
 export const PREFS: Prefs = {
   currency: 'USD',
   theme: 'device',
+  language: 'device',
   lock: 12 * HOUR,
   hiddenCoins: [],
   keptItems: [],
@@ -42,6 +45,7 @@ export function withDefaults(p: Partial<Prefs> = {}): Prefs {
   return {
     ...all,
     currency: CURRENCIES.includes(all.currency) ? all.currency : PREFS.currency,
+    language: isLanguage(all.language) ? all.language : PREFS.language,
     lock: (LOCKS as readonly number[]).includes(all.lock) ? all.lock : PREFS.lock,
   }
 }
@@ -64,6 +68,16 @@ const SHARES = new Set(['ARS', 'MXN', 'CAD', 'AUD'])
 export function showMoney(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
   const { value, format } = moneyIn(usd, currency, rates)
   return new Intl.NumberFormat(locale, format).format(value)
+}
+/** What one coin costs. Fewer digits for more money, and enough for a coin worth a crumb. */
+export function showPrice(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
+  const { format, used } = moneyIn(usd, currency, rates)
+  const n = usd * (used === 'USD' ? 1 : (rates?.of[used] ?? 1))
+  const digits = n >= 1 ? 2 : n >= 0.01 ? 4 : 7
+  return new Intl.NumberFormat(locale, {
+    ...format,
+    ...{ minimumFractionDigits: Math.min(2, digits), maximumFractionDigits: digits },
+  }).format(n)
 }
 export function moneyIn(usd: number, currency: Currency = 'USD', rates?: Rates) {
   const rate = currency === 'USD' ? 1 : rates?.of[currency]

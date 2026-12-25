@@ -205,6 +205,10 @@ export function again(a: Action, job: Job, now: number): Action {
 export const isRunning = (a: Action) => a.state !== 'done' && a.state !== 'failed'
 
 /** Our server said it never sent this. Believed, but looked at once more when the approval has ended. */
+/** The one-time addresses this wallet's own payments went through. What comes from one is their own money, not a gift. */
+export const oneTimeOf = (actions: readonly Action[]): ReadonlySet<string> =>
+  new Set(actions.flatMap((a) => a.job.onward?.helper ?? []))
+
 export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 
 export function after(a: Action, e: Event, now: number): Action {
@@ -253,7 +257,9 @@ function onward(a: Action, e: Event, now: number): Action | undefined {
   if (e.type === 'ended') {
     const { type: _, way, ...found } = e
     const end = { block: 0, ...definite(found) } as Ending
-    return { ...rest, state: 'done', since: now, end, ...(way === 'back' && { back: true }) }
+    // Why it came back is what they need to know before they try again.
+    const back = way === 'back' && { back: true, ...(stuck && { no: stuck }) }
+    return { ...rest, state: 'done', since: now, end, ...back }
   }
   const here = a.state === 'halfway'
   if (e.type === 'happened') {
@@ -281,6 +287,9 @@ export function takes(a: Action, coin: string): bigint {
   const money = what.coin.id === coin ? BigInt(what.amount) : 0n
   return coin === 'native' ? money + keepsFor(what) : money
 }
+/** The part of that which is only borrowed. */
+export const lends = (a: Action, coin: string): bigint =>
+  coin === 'native' && isRunning(a) && a.state !== 'halfway' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
 /** XLM the one-time address borrows. All of it comes home. */
 export const keepsFor = (w: Send): bigint =>
   needsHelper(w) ? (w.coin.id === 'native' ? HELPER.xlm : HELPER.coin) : 0n

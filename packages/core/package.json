@@ -35,6 +35,8 @@
     "./people/links": "./src/people/links.ts",
     "./wallet": "./src/wallet/index.ts",
     "./words": "./src/words/index.ts",
+    "./say": "./src/say.ts",
+    "./plain": "./src/plain.ts",
     "./read/activity": "./src/read/activity.ts",
     "./read/rows": "./src/read/rows.ts",
     "./read/holdings": "./src/read/holdings.ts",
@@ -70,6 +72,8 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@lingui/core": "6.12.0",
+    "@lingui/message-utils": "6.12.0",
     "@noble/ciphers": "catalog:",
     "@noble/hashes": "catalog:",
     "@noble/post-quantum": "catalog:",

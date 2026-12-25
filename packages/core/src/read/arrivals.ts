@@ -25,15 +25,21 @@ export const cameIn = (r: Row) => r.kind === 'received' || r.kind === 'opened'
 
 /**
  * One for each coin. Nothing when either history couldn't be read: better no news than old news. `since`: only what
- * landed after this. A payment that somebody kept from us for hours isn't the one a customer just made.
+ * landed after this. A payment that somebody kept from us for hours isn't the one a customer just made. `own`: addresses
+ * whose money was theirs all along, like the one-time address a payment to an exchange goes through.
  */
-export function arrivals(before: Home | undefined, now: Home, since = 0): Arrival[] {
+export function arrivals(
+  before: Home | undefined,
+  now: Home,
+  since = 0,
+  own?: ReadonlySet<string>,
+): Arrival[] {
   if (!before?.history || !now.history || before.address !== now.address) return []
   const known = new Set(before.history.rows.flatMap((r) => (r.unsure ? [] : [paymentId(r)])))
   const by = new Map<string, Arrival>()
   for (const r of now.history.rows) {
     if (!cameIn(r) || !r.coin || !r.amount || toUnits(r.amount) === 0n || known.has(paymentId(r))) continue
-    if (r.unsure || (r.landed !== undefined && r.landed < since)) continue
+    if (r.unsure || (r.landed !== undefined && r.landed < since) || own?.has(r.who ?? '')) continue
     const had = by.get(r.coin.id)
     by.set(r.coin.id, {
       hashes: [...new Set([...(had?.hashes ?? []), r.hash])],

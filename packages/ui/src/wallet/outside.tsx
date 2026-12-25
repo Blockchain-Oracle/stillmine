@@ -1,12 +1,18 @@
 /** What the pages outside an open wallet share: their frame, their mark, and asking for the passkey. */
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { Permission } from '@stillmine/core/bring'
 import { NETWORKS } from '@stillmine/core/config'
 import type { Reason } from '@stillmine/core/flow'
 import { PasskeyError, type PasskeyProblem } from '@stillmine/core/keys/passkey'
+import { ltr } from '@stillmine/core/say'
 import { type Asked, fixOf, passkeyProblem, short, whyOf } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
 import { ArrowLeft } from '../icons.tsx'
 import { useNetwork } from './bindings.tsx'
+import { Brand } from './brand.tsx'
+import { usePanel } from './frame.tsx'
 import { exact } from './pieces.tsx'
 
 /** Runs something that asks for the passkey, and says what went wrong in its own words. */
@@ -28,7 +34,7 @@ export function usePasskey() {
           ? passkeyProblem(why, asked)
           : reason
             ? `${whyOf(reason)}. ${fixOf(reason) ?? ''}`.trim()
-            : 'Couldn’t reach Stellar. Try again.',
+            : t`Couldn’t reach Stellar. Try again.`,
       )
       return why
     } finally {
@@ -48,35 +54,36 @@ export const Around = ({
   /** Beside the arrow only when it's given. */
   name?: string
   children: ReactNode
-}) => (
-  <main className="wl-page">
-    <header className="wl-head">
-      {onBack && (
-        <button type="button" onClick={onBack} aria-label="Back" className="wl-back">
-          <ArrowLeft size={24} />
-        </button>
-      )}
-      {(name || !onBack) && <span className="mr-auto font-semibold">{name ?? 'Stillmine'}</span>}
-      {NETWORKS[useNetwork()].friendbot && <span className="wl-net">Test money</span>}
-    </header>
-    {children}
-  </main>
-)
-
-export const Mark = ({ asks, children }: { asks?: boolean; children: ReactNode }) => (
-  <span className="wl-badge mt-10" data-asks={asks || undefined}>
-    {children}
-  </span>
-)
+}) => {
+  const Tag = usePanel().beside ? 'section' : 'main'
+  const test = NETWORKS[useNetwork()].friendbot
+  return (
+    <Tag className="wl-page wl-out">
+      <header className="wl-head">
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label={t`Back`} className="wl-back">
+            <ArrowLeft size={24} />
+          </button>
+        )}
+        {name ? <span className="me-auto font-semibold">{name}</span> : !onBack && <Brand />}
+        {test && (
+          <span className="wl-net">
+            <Trans>Test money</Trans>
+          </span>
+        )}
+      </header>
+      {children}
+    </Tag>
+  )
+}
 
 /** Who can take what, in one line. */
 export const canTake = (p: Permission) => {
-  const what = p.code ?? (p.of === 'coin' ? 'a coin' : 'collectibles')
-  const how =
-    p.of === 'item'
-      ? `one of your ${what}`
-      : p.amount !== undefined
-        ? `up to ${exact(p.amount)} ${what}`
-        : `any of your ${what}`
-  return `${p.name ?? short(p.to)} can take ${how}`
+  const who = p.name ?? short(p.to)
+  const { code } = p
+  if (p.of === 'item')
+    return code ? t`${who} can take one of your ${code}` : t`${who} can take one of your collectibles`
+  if (p.amount !== undefined && code) return t`${who} can take up to ${ltr(`${exact(p.amount)} ${code}`)}`
+  if (code) return t`${who} can take any of your ${code}`
+  return p.of === 'coin' ? t`${who} can take a coin of yours` : t`${who} can take any of your collectibles`
 }

@@ -1,49 +1,87 @@
 /** One line of what happened. The same line in Home's Latest and in Activity, from the moment of approval. */
-import { type Action, isRunning } from '@stillmine/core/flow'
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+import { type Action, isRunning, needsLastLook, wayOn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import type { Item } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
 import type { Row } from '@stillmine/core/read/rows'
 import { clock } from '@stillmine/core/read/view'
-import { ago } from '@stillmine/core/words'
+import { capital, day, ltr } from '@stillmine/core/say'
+import { ago, ON_ITS_WAY } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
-import { type Called, useCalled, useNow } from './bindings.tsx'
+import { type Called, useCalled, useNameOf, useNow } from './bindings.tsx'
 import { brief, itemName } from './pieces.tsx'
 import type { Showing } from './sheets.tsx'
 
 /** What a row is called when it isn't money going to or from someone. */
 export const SAYS: Record<Row['kind'], string> = {
-  received: 'Received',
-  sent: 'Sent',
-  left: 'Left this wallet',
-  opened: 'Wallet opened',
-  protected: 'Made quantum-safe',
-  'coin-added': 'Coin added',
-  security: 'Security changed',
-  allowed: 'Permission given',
-  ended: 'Permission ended',
-  offer: 'Offer placed',
-  'offer-ended': 'Offer cancelled',
-  swapped: 'Swapped',
-  'picked-up': 'Picked up money',
-  back: 'Came back',
-  pool: 'Trading pool',
-  app: 'Used an app',
+  get received() {
+    return t`Received`
+  },
+  get sent() {
+    return t`Sent`
+  },
+  get left() {
+    return t`Left this wallet`
+  },
+  get opened() {
+    return t`Wallet opened`
+  },
+  get protected() {
+    return t`Made quantum-safe`
+  },
+  get 'coin-added'() {
+    return t`Coin added`
+  },
+  get security() {
+    return t`Security changed`
+  },
+  get allowed() {
+    return t`Permission given`
+  },
+  get ended() {
+    return t`Permission ended`
+  },
+  get offer() {
+    return t`Offer placed`
+  },
+  get 'offer-ended'() {
+    return t`Offer cancelled`
+  },
+  get swapped() {
+    return t`Swapped`
+  },
+  get 'picked-up'() {
+    return t`Picked up money`
+  },
+  get back() {
+    return t`Came back`
+  },
+  get pool() {
+    return t`Trading pool`
+  },
+  get app() {
+    return t`Used an app`
+  },
 }
 
 /** Its name on its own, with the coin when that's the point of it. */
-export const named = (r: Row) => (r.kind === 'coin-added' && r.coin ? `${r.coin.code} added` : SAYS[r.kind])
+export const named = (r: Row) =>
+  r.kind === 'coin-added' && r.coin ? t`${r.coin.code} added` : r.again ? t`Locked again` : SAYS[r.kind]
 
 const DAY = 86_400_000
-const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
 
-export function when(at: number, now = Date.now()) {
-  if (now - at < 3_600_000) return ago(at, now).replace(/^a/, 'A')
+/** `under`: the heading over it already says which day, when that's today or yesterday. */
+export function when(at: number, now = Date.now(), under?: boolean) {
+  if (now - at < 3_600_000) return capital(ago(at, now))
   const midnight = new Date(now).setHours(0, 0, 0, 0)
-  if (at >= midnight) return `Today, ${clock(at, now)}`
-  return at >= midnight - DAY ? `Yesterday, ${clock(at, at)}` : date.format(new Date(at))
+  if (under && at >= midnight - DAY) return clock(at, at)
+  if (at >= midnight) return t`Today, ${clock(at, now)}`
+  return at >= midnight - DAY ? t`Yesterday, ${clock(at, at)}` : day(at, 'short')
 }
 
 /** The mark a row carries, and its receipt when no coin is part of it. */
@@ -79,39 +117,51 @@ const Line = ({
   </button>
 )
 
-const Who = ({ word, name }: { word: 'To' | 'From'; name: string }) => (
+const Who = ({ word, name }: { word: string; name: string }) => (
   <>
     <span className="wl-word">{word} </span>
     {name}
   </>
 )
 
-function mine(a: Action, called: Called, now: number) {
+function mine(a: Action, name: string, now: number, under?: boolean) {
   const { what: w } = a
-  const sum = w.kind === 'give' ? itemName(w.item) : `${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`
+  const sum =
+    w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
   const stayed = <span className="text-soft">{sum}</span>
-  const title = <Who word="To" name={called(w.to)} />
+  const title = <Who word={t`To`} name={name} />
+  // Its approval still works for a moment, so it isn't called failed yet.
+  if (needsLastLook(a)) {
+    const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
+    return { mark: <AlertCircle size={18} />, title, note, end: stayed }
+  }
   if (a.state === 'failed')
-    return { mark: <AlertCircle size={18} />, title, note: 'Didn’t go through', end: stayed }
+    return { mark: <AlertCircle size={18} />, title, note: t`Didn’t go through`, end: stayed }
   if (a.state === 'halfway' && a.stuck)
-    return { mark: <AlertCircle size={18} />, title, note: 'They didn’t take it', end: stayed }
-  if (a.back) return { mark: <ArrowDown size={18} />, title: SAYS.back, note: when(a.at, now), end: stayed }
+    return { mark: <AlertCircle size={18} />, title, note: t`They didn’t take it`, end: stayed }
+  if (a.back)
+    return { mark: <ArrowDown size={18} />, title: SAYS.back, note: when(a.at, now, under), end: stayed }
   const running = isRunning(a)
   return {
     mark: running ? <Spinner /> : <ArrowUp size={18} />,
     title,
-    note: running ? (a.state === 'checking' ? 'Still checking' : 'Sending') : when(a.at, now),
-    end: w.kind === 'give' ? sum : `−${sum}`,
+    note: running ? (a.state === 'checking' ? t`Still checking` : t`Sending`) : when(a.at, now, under),
+    end: w.kind === 'give' ? sum : ltr(`−${sum}`),
   }
 }
 
-function past({ row: r, stranger }: Extract<Item, { from: 'stellar' }>, called: Called, now: number) {
+function past(
+  { row: r, stranger }: Extract<Item, { from: 'stellar' }>,
+  called: Called,
+  now: number,
+  under?: boolean,
+) {
   const came = cameIn(r)
   const money = r.amount && Number(r.amount) > 0
   const sum = r.item
     ? r.item.strange
-      ? 'Collectible'
+      ? t`Collectible`
       : itemName(r.item)
     : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
   const sign = r.item || r.halfway ? '' : came ? '+' : r.kind === 'sent' ? '−' : ''
@@ -119,22 +169,25 @@ function past({ row: r, stranger }: Extract<Item, { from: 'stellar' }>, called: 
     mark: markOf(r, 18),
     title:
       r.who && (came || r.kind === 'sent') ? (
-        <Who word={came ? 'From' : 'To'} name={called(r.who)} />
+        <Who word={came ? t`From` : t`To`} name={called(r.who)} />
       ) : (
         named(r)
       ),
     note: r.halfway ? (
-      'Not there yet'
+      t`Not there yet`
     ) : r.unsure ? (
-      'Not confirmed yet'
+      t`Not confirmed yet`
     ) : stranger ? (
       <>
-        Stranger<span className="wl-same"> · {clock(r.at, now)}</span>
+        <Trans>Stranger</Trans>
+        <span className="wl-same"> · {clock(r.at, now)}</span>
       </>
     ) : (
-      when(r.at, now)
+      when(r.at, now, under)
     ),
-    end: sum && (r.kind === 'back' || r.unsure ? <span className="text-soft">{sum}</span> : `${sign}${sum}`),
+    end:
+      sum &&
+      (r.kind === 'back' || r.unsure ? <span className="text-soft">{sum}</span> : ltr(`${sign}${sum}`)),
   }
 }
 
@@ -143,6 +196,7 @@ interface One {
   called: Called
   now: number
   show: (s: Showing) => void
+  under?: boolean
 }
 /** After two days a line says its date, which the clock can't change. So an old one is drawn once. */
 const same = (a: One, b: One) =>
@@ -153,12 +207,18 @@ const same = (a: One, b: One) =>
     ? b.item.from === 'here' && a.item.action === b.item.action
     : b.item.from === 'stellar' && a.item.row === b.item.row && a.item.stranger === b.item.stranger)
 
+/** Who it's for may only be known from the moment their address was looked up. */
+function Mine({ action: a, now, show, under }: Pick<One, 'now' | 'show' | 'under'> & { action: Action }) {
+  const name = useNameOf(a.what.to)
+  return <Line {...mine(a, name, now, under)} onPress={() => show({ kind: 'action', id: a.id })} />
+}
+
 const Happened = memo(
-  ({ item: i, called, now, show }: One) =>
+  ({ item: i, called, now, show, under }: One) =>
     i.from === 'here' ? (
-      <Line {...mine(i.action, called, now)} onPress={() => show({ kind: 'action', id: i.id })} />
+      <Mine {...{ now, show, under }} action={i.action} />
     ) : (
-      <Line {...past(i, called, now)} onPress={() => show({ kind: 'receipt', row: i.row })} />
+      <Line {...past(i, called, now, under)} onPress={() => show({ kind: 'receipt', row: i.row })} />
     ),
   same,
 )
@@ -173,7 +233,7 @@ export function Rows({
 }: {
   items: Item[]
   show: (s: Showing) => void
-  /** Long enough that lines out of sight shouldn't be laid out. */
+  /** Long enough that lines out of sight shouldn't be laid out. Each has its day over it. */
   many?: boolean
   keyOf?: (i: Item) => string
   look?: (i: Item, n: number) => string
@@ -184,7 +244,7 @@ export function Rows({
     <ul className={many ? 'wl-many' : undefined}>
       {items.map((i, n) => (
         <li key={keyOf(i)} className={look?.(i, n)}>
-          <Happened item={i} called={called} now={now} show={show} />
+          <Happened item={i} called={called} now={now} show={show} under={many} />
         </li>
       ))}
     </ul>

@@ -1,4 +1,6 @@
 /** People they saved: a name for an address, on this device only. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { accountOf } from '@stillmine/core/address'
 import { isPaid, isPayable } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
@@ -12,8 +14,8 @@ import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useSaved, useWallet } from './bindings.tsx'
 import { writeWho } from './draft.ts'
 import { Page } from './frame.tsx'
-import { Go, Letter, Net, Tag, TextButton, Whole, Wrong } from './pieces.tsx'
-import { useStar } from './send.tsx'
+import { copied, Go, Letter, Net, Tag, TextButton, Whole, Wrong } from './pieces.tsx'
+import { nobody, useStar } from './send.tsx'
 
 const Scan = lazy(() => import('./scan.tsx'))
 
@@ -23,7 +25,7 @@ export function PeoplePage() {
   const [, go] = useLocation()
   const here = people.filter((p) => p.network === network).sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <Page title="People" back="/settings" end={<Net />}>
+    <Page title={t`People`} back="/settings" end={<Net />}>
       {here.length ? (
         <ul className="mt-3">
           {here.map((p) => (
@@ -38,11 +40,13 @@ export function PeoplePage() {
           ))}
         </ul>
       ) : (
-        <p className="wl-say">Save someone, and pay them by name.</p>
+        <p className="wl-say">
+          <Trans>Save someone, and pay them by name.</Trans>
+        </p>
       )}
       <div className="wl-foot">
         <Button quiet={here.length > 0} onClick={() => go('/people/new')}>
-          Add someone
+          {t`Add someone`}
         </Button>
       </div>
     </Page>
@@ -79,16 +83,16 @@ export function PersonPage({ address }: { address: string }) {
   const typed = memoFrom(memo, kind)
   const problem = star.error
     ? star.error instanceof NoSuchName
-      ? 'Nobody has that name.'
-      : `${to.split('*')[1]} didn’t answer.`
+      ? nobody()
+      : t`${to.split('*')[1] ?? ''} didn’t answer.`
     : plain && said.is !== 'star' && (left || plain.length >= 56) && !isPayable(plain)
-      ? 'That isn’t a Stellar address.'
+      ? t`That isn’t a Stellar address.`
       : plain && isPayable(plain) && accountOf(plain) === owner
-        ? 'That’s this wallet’s own address.'
+        ? t`That’s this wallet’s own address.`
         : taken
-          ? 'Someone else has that name.'
+          ? t`Someone else has that name.`
           : typed === 'bad-memo'
-            ? 'That memo is too long.'
+            ? t`That memo is too long.`
             : undefined
   const save = async (e: FormEvent) => {
     e.preventDefault()
@@ -150,14 +154,14 @@ export function PersonPage({ address }: { address: string }) {
   )
   const address_ = (
     <div className="wl-field">
-      <Tag on={!!to}>Address</Tag>
+      <Tag on={!!to}>{t`Address`}</Tag>
       <span className="wl-grow">
-        <span aria-hidden="true">{to || 'Address'}</span>
+        <span aria-hidden="true">{to || t`Address`}</span>
         <textarea
           rows={1}
           value={to}
-          aria-label="Address"
-          placeholder="Address"
+          aria-label={t`Address`}
+          placeholder={t`Address`}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
@@ -173,16 +177,16 @@ export function PersonPage({ address }: { address: string }) {
             <button
               type="button"
               className="wl-pill"
-              onClick={() => void navigator.clipboard.readText().then(read, () => undefined)}
+              onClick={(e) => void copied(e.currentTarget).then((text) => text && read(text))}
             >
-              Paste
+              <Trans>Paste</Trans>
             </button>
           )}
           {'mediaDevices' in navigator && (
             <button
               type="button"
               className="wl-pill !px-2.5"
-              aria-label="Scan a code"
+              aria-label={t`Scan a code`}
               onClick={() => setScanning(true)}
             >
               <QrCode size={18} />
@@ -193,9 +197,9 @@ export function PersonPage({ address }: { address: string }) {
     </div>
   )
   return (
-    <Page title={was ? was.name : 'Save someone'} back={() => window.history.back()} end={<Net />}>
+    <Page title={was ? was.name : t`Save someone`} back={() => window.history.back()} end={<Net />}>
       <form className="contents" onSubmit={save}>
-        {field('Name', 'Name', name, setName, !was)}
+        {field(t`Name`, t`Name`, name, setName, !was)}
         {isNew ? (
           address_
         ) : (
@@ -203,14 +207,14 @@ export function PersonPage({ address }: { address: string }) {
             <Whole of={address} />
           </p>
         )}
-        {field('Memo', 'Memo, if they need one', memo, setMemo)}
+        {field(t`Memo`, t`Memo, if they need one`, memo, setMemo)}
         <div className="wl-under mt-3">
           <Wrong>{problem}</Wrong>
         </div>
         <div className="wl-foot">
           {same ? (
             <Button onClick={pay}>
-              <ArrowUp size={20} /> Pay
+              <ArrowUp size={20} /> {t`Pay`}
             </Button>
           ) : (
             <Button
@@ -218,14 +222,14 @@ export function PersonPage({ address }: { address: string }) {
               busy={star.isFetching}
               disabled={!name.trim() || !isPayable(plain) || !!problem}
             >
-              Save
+              {t`Save`}
             </Button>
           )}
           {was && (
             <TextButton
               onClick={() => void wallet.forgetPerson(was).then(() => go('/people', { replace: true }))}
             >
-              Remove
+              {t`Remove`}
             </TextButton>
           )}
         </div>

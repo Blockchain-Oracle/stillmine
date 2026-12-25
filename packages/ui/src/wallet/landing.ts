@@ -52,13 +52,20 @@ const openedIn = (h?: Home) => !!h?.history?.rows.some((r) => r.kind === 'opened
  * another one, or away, still lands in front of them. The balance picks the money up a moment before its row does,
  * so the two are kept apart.
  */
-export function useLanding(fresh: Home | undefined, seen: RefObject<Home | undefined>) {
+export function useLanding(
+  fresh: Home | undefined,
+  seen: RefObject<Home | undefined>,
+  /** Money from these was theirs all along. It's in the balance, but it isn't news. */
+  own: ReadonlySet<string>,
+) {
   const box = useInside()
   const [top, setTop] = useState(seen.current ?? fresh)
   const [rows, setRows] = useState(seen.current ?? fresh)
   const [news, setNews] = useState<Arrival>()
   const [late, setLate] = useState(false)
   const newest = useRef(fresh)
+  const theirs = useRef(own)
+  theirs.current = own
   const last = useRef<Arrival>(undefined)
   const busy = useRef<Promise<void>>(Promise.resolve())
   const gone = useRef(false)
@@ -94,7 +101,9 @@ export function useLanding(fresh: Home | undefined, seen: RefObject<Home | undef
       coin.style.left = `${to.left - frame.left}px`
       coin.style.top = `${to.top - frame.top}px`
       box.append(coin)
-      const head = box.querySelector('.wl-head')?.getBoundingClientRect().bottom ?? frame.top
+      // Beside a page there's no heading of its own, so it falls from the top of its side.
+      const side = box.querySelector('.wl-have')?.getBoundingClientRect().top
+      const head = side ?? box.querySelector('.wl-head')?.getBoundingClientRect().bottom ?? frame.top
       const start = Math.max(head - frame.top + 4, 8)
       const drop = Math.max(to.top - frame.top - start, 0)
       const fall = coin.animate(falling(-drop, 0), { duration: FALL, fill: 'both' })
@@ -136,7 +145,7 @@ export function useLanding(fresh: Home | undefined, seen: RefObject<Home | undef
       const next = newest.current
       if (!next || next === seen.current || gone.current) return
       // What landed long before the last look isn't falling now. It's only drawn.
-      const came = arrivals(seen.current, next, (seen.current?.read ?? 0) - LATE)
+      const came = arrivals(seen.current, next, (seen.current?.read ?? 0) - LATE, theirs.current)
       seen.current = next
       for (const a of came) await land(a, next)
       if (came.length) return

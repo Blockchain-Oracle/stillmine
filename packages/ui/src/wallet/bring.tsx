@@ -1,20 +1,37 @@
 /** Bringing in an address someone already has: its words, which address it is, and what will change on it. */
+
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { Found, Place } from '@stillmine/core/bring'
 import { readTyped } from '@stillmine/core/bring/words'
 import { MOST_COINS, NETWORKS, RESERVE, SET_ASIDE, TIME } from '@stillmine/core/config'
 import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
+import { day, listed, ltr } from '@stillmine/core/say'
 import { STOP, short, typedProblem } from '@stillmine/core/words'
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, ArrowDown, ChevronRight, FaceId, ShieldTick, Wallet } from '../icons.tsx'
+import { ChevronRight, FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
 import { NewKey } from './newkey.tsx'
-import { Around, canTake, Mark, usePasskey } from './outside.tsx'
-import { brief, CopyButton, exact, Fact, Facts, OFFLINE, TextButton, Wrong } from './pieces.tsx'
+import { Around, canTake, usePasskey } from './outside.tsx'
+import {
+  brief,
+  CopyButton,
+  exact,
+  Fact,
+  Facts,
+  Logo,
+  offline,
+  SeeRest,
+  TextButton,
+  Wrong,
+} from './pieces.tsx'
+import { BigAddress, Rest } from './rest.tsx'
+import { useWhole } from './whole.ts'
 import { useTyped, WordsField } from './words-field.tsx'
 
 export default function Bring({ onBack, onCreate }: { onBack: () => void; onCreate?: () => void }) {
@@ -30,6 +47,8 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
   const [, go] = useLocation()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string>()
+  /** They pressed "Use backup words". Any words work either way. */
+  const [backup] = useState(() => window.history.state === 'backup')
 
   // Leaving wipes what was typed. Except into the next step, which seals it to the new passkey.
   useEffect(
@@ -61,7 +80,7 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
       setAccounts(all)
       if (all.length === 1) setOwner(all[0]?.address)
     } catch {
-      setProblem('Couldn’t reach Stellar. Try again.')
+      setProblem(t`Couldn’t reach Stellar. Try again.`)
     }
     setBusy(false)
   }
@@ -69,10 +88,10 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
   if (ours)
     return (
       <NewKey
-        title="Found your wallet"
+        title={t`Found your wallet`}
         owner={ours}
         busy={!!passkey.busy}
-        problem={online ? passkey.problem : OFFLINE}
+        problem={online ? passkey.problem : offline()}
         onBack={() => setOurs(undefined)}
         ask={passkey.ask}
         onReady={(fresh) =>
@@ -89,6 +108,7 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
         key={owner}
         owner={owner}
         words={typing.typed.is === 'words'}
+        others={(accounts ?? []).filter((a) => a.address !== owner && a.oldKey).map((a) => a.address)}
         onBack={() => {
           setOwner(undefined)
           if (accounts?.length === 1) setAccounts(undefined)
@@ -98,41 +118,38 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
   if (accounts && !accounts.length)
     return (
       <Around onBack={() => setAccounts(undefined)}>
-        <Mark asks>
-          <AlertCircle size={26} />
-        </Mark>
-        <Title className="wl-title !mt-5">No wallet found</Title>
+        <Rest asks />
+        <Title>{t`No wallet found`}</Title>
         <p className="wl-say">
-          {NETWORKS[network].friendbot && 'This is the test network, so real money doesn’t show here. '}
+          {NETWORKS[network].friendbot && `${t`Only test money shows here.`} `}
           {typing.typed.is === 'secret'
-            ? 'Nobody has sent anything to this key’s address.'
-            : 'If you know there’s one, use its secret key instead. It starts with S.'}
+            ? t`Nobody has sent anything to this key’s address.`
+            : t`Know there’s one? Use its secret key. It starts with S.`}
         </p>
         <div className="wl-foot">
-          <Button onClick={() => setAccounts(undefined)}>Try something else</Button>
-          {onCreate && <TextButton onClick={onCreate}>Create a new wallet</TextButton>}
+          <Button onClick={() => setAccounts(undefined)}>{t`Try something else`}</Button>
+          {onCreate && <TextButton onClick={onCreate}>{t`Create a new wallet`}</TextButton>}
         </div>
       </Around>
     )
-  if (accounts)
+  if (accounts) {
+    const most = Math.max(...accounts.map((a) => seen(a.coins).length))
     return (
       <Around onBack={() => setAccounts(undefined)}>
-        <Title>Which address?</Title>
+        <Title>{t`Which address?`}</Title>
         <p className="wl-say">
-          These words made {accounts.length} addresses. You can bring in the others later.
+          <Trans>You can bring in the others later.</Trans>
         </p>
-        <ul className="mt-3">
+        <ul className="wl-whole-lines mt-3">
           {accounts.map((a) => (
             <li key={a.address}>
               <button type="button" className="wl-row" onClick={() => setOwner(a.address)}>
-                <span className="wl-mark">
-                  <Wallet size={20} />
-                </span>
+                <Stack coins={a.coins} room={most} />
                 <span className="wl-name">
                   {short(a.address)}
                   <small>
                     {holds(a)}
-                    {!a.oldKey && '. Old key already off'}
+                    {!a.oldKey && ` · ${t`Old key already off`}`}
                   </small>
                 </span>
                 <ChevronRight size={20} />
@@ -142,23 +159,26 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
         </ul>
       </Around>
     )
+  }
 
   const missing = typedProblem(typing.typed)
   return (
     <Around onBack={onBack}>
-      <Title>Bring in your wallet</Title>
-      <p className="wl-say">Type its recovery words, its secret key, or your Stillmine backup words.</p>
+      <Title>{backup ? t`Use your backup words` : t`Use your Stellar address`}</Title>
+      <p className="wl-say">
+        {backup ? t`Type all 24, in order.` : t`Type its 12 or 24 words, or its secret key.`}
+      </p>
       <form onSubmit={find} className="contents" autoComplete="off">
-        <WordsField of={typing} wrong={online ? problem : OFFLINE} onEnter={find}>
+        <WordsField of={typing} wrong={online ? problem : offline()} onEnter={find}>
           <p>
             {/^\s*s[a-z2-7]{20}/i.test(typing.text)
-              ? 'It stays on this device. We never see it.'
-              : 'They stay on this device. We never see them.'}
+              ? t`It never leaves this device.`
+              : t`They never leave this device.`}
           </p>
         </WordsField>
         <div className="wl-foot">
           <Button type="submit" busy={busy} disabled={!!missing || !online}>
-            {busy ? 'Looking' : (missing?.button ?? (problem ? 'Try again' : 'Continue'))}
+            {busy ? t`Looking` : (missing?.button ?? (problem ? t`Try again` : t`Continue`))}
           </Button>
         </div>
       </form>
@@ -168,16 +188,31 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
 
 const holds = ({ coins }: Account) => {
   const others = coins.filter((c) => c.id !== 'native' && Number(c.amount) > 0)
-  const xlm = `${brief(coins.find((c) => c.id === 'native')?.amount ?? '0')} XLM`
-  return others.length
-    ? `${xlm} and ${others.length === 1 ? others[0]?.code : `${others.length} other coins`}`
-    : xlm
+  const xlm = ltr(`${brief(coins.find((c) => c.id === 'native')?.amount ?? '0')} XLM`)
+  if (!others.length) return xlm
+  return listed([
+    xlm,
+    others[0] && others.length === 1
+      ? sum(others[0].amount, others[0].id)
+      : plural(others.length, { one: '# other coin', other: '# other coins' }),
+  ])
 }
 
 /** Looking again can't change these. */
 const CANT: Found['stop'][] = ['off', 'limits', 'makes-a-coin']
 
-function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBack: () => void }) {
+function Changes({
+  owner,
+  words,
+  others,
+  onBack,
+}: {
+  owner: string
+  words: boolean
+  /** The other addresses the same words still open. */
+  others: string[]
+  onBack: () => void
+}) {
   const { wallet } = useAroundWallet()
   const network = useNetwork()
   const { online } = useAround()
@@ -200,58 +235,58 @@ function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBa
   const open = () =>
     void ask('open', async () => {
       const is = await wallet.open(network)
-      if (is === 'unfinished') say('That wallet was never finished. Finish it where you started.')
-      if (is === 'none') say('That passkey is for another wallet. Try the one you made for this address.')
+      if (is === 'unfinished') say(t`That wallet was never finished. Finish it where you started.`)
+      if (is === 'none') say(t`That passkey is for another wallet. Try the one you made for this address.`)
     })
 
   if (found === 'looking') return <Looking onBack={onBack} />
   if (found === 'silent')
     return (
       <Around onBack={onBack}>
-        <Mark asks>
-          <AlertCircle size={26} />
-        </Mark>
-        <Title className="wl-title !mt-5">Couldn’t check everything</Title>
+        <Rest asks>
+          <BigAddress of={owner} />
+        </Rest>
+        <Title>{t`Couldn’t check everything`}</Title>
         <p className="wl-say">
-          {online ? 'We didn’t get every answer' : 'You’re offline'}, and we don’t guess about your money.
-          Nothing has changed.
+          {online
+            ? t`Some answers never came. Nothing has changed.`
+            : t`You’re offline. Nothing has changed.`}
         </p>
         <div className="wl-foot">
-          <Button onClick={again}>Look again</Button>
+          <Button onClick={again}>{t`Look again`}</Button>
         </div>
       </Around>
     )
   if (found.stop)
     return (
       <Around onBack={onBack}>
-        <Mark asks={found.stop !== 'safe'}>
-          {found.stop === 'safe' ? <ShieldTick size={26} /> : <AlertCircle size={26} />}
-        </Mark>
-        <Title className="wl-title !mt-5">{STOP[found.stop].title}</Title>
+        {found.stop === 'safe' ? (
+          <Rest ring={true} />
+        ) : (
+          <Rest asks>
+            <BigAddress of={owner} />
+          </Rest>
+        )}
+        <Title>{STOP[found.stop].title}</Title>
         <p className="wl-say">
           {found.shared
-            ? `${found.shared} signs for this address too. Turn that off in the wallet you used it with, then come back.`
+            ? t`${found.shared} is on for this address. Turn it off there, then come back.`
             : STOP[found.stop].text}
         </p>
-        <Facts>
-          <Fact name="Your address" whole={owner}>
-            {short(owner)}
-          </Fact>
-        </Facts>
         <div className="wl-foot">
           <Wrong>{problem}</Wrong>
           {found.stop === 'safe' ? (
             <Button busy={!!busy} onClick={open}>
-              Open it with my passkey {!busy && <FaceId size={20} />}
+              {t`Open it with my passkey`} {!busy && <FaceId size={20} />}
             </Button>
           ) : CANT.includes(found.stop) ? (
-            <Button onClick={onBack}>Use another address</Button>
+            <Button onClick={onBack}>{t`Use another address`}</Button>
           ) : (
-            <Button onClick={again}>Look again</Button>
+            <Button onClick={again}>{t`Look again`}</Button>
           )}
           {found.stop === 'off' && (
             <TextButton busy={!!busy} onClick={open}>
-              Open it with my passkey
+              {t`Open it with my passkey`}
             </TextButton>
           )}
         </div>
@@ -260,22 +295,16 @@ function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBa
   if (found.missing > 0n)
     return (
       <Around onBack={onBack}>
-        <Mark asks>
-          <AlertCircle size={26} />
-        </Mark>
-        <Title className="wl-title !mt-5">{`It needs ${exact(found.missing)} XLM more`}</Title>
+        <Rest asks>
+          <BigAddress of={owner} />
+        </Rest>
+        <Title>{t`Send it ${ltr(`${exact(found.missing)} XLM`)} more`}</Title>
         <p className="wl-say">
-          This sets some XLM aside. It stays yours. Send {exact(found.missing)} XLM to this address, then look
-          again.
+          <Trans>It’s set aside, and stays yours.</Trans>
         </p>
-        <Facts>
-          <Fact name="Your address" whole={owner}>
-            {short(owner)}
-          </Fact>
-        </Facts>
         <div className="wl-foot">
           <CopyButton text={owner} />
-          <TextButton onClick={again}>Look again</TextButton>
+          <TextButton onClick={again}>{t`Look again`}</TextButton>
         </div>
       </Around>
     )
@@ -283,6 +312,7 @@ function Changes({ owner, words, onBack }: { owner: string; words: boolean; onBa
     <Agree
       found={found}
       words={words}
+      others={others}
       onBack={onBack}
       busy={!!busy}
       problem={problem}
@@ -300,11 +330,11 @@ function Looking({ onBack }: { onBack: () => void }) {
   const slow = useWaited(TIME.slow)
   return (
     <Around onBack={onBack}>
-      <Title>Looking at your address</Title>
+      <Title>{t`Looking at your address`}</Title>
       <p className="wl-say" role="status">
         {slow
-          ? 'Still reading. An address that’s used a lot takes longer.'
-          : 'Reading everything it signed in the last half year. Nothing changes yet.'}
+          ? t`Still reading. A busy address takes longer.`
+          : t`Everything it signed in half a year. Nothing changes yet.`}
       </p>
       <div className="wl-facts" aria-hidden="true">
         {[96, 80, 112, 56].map((w) => (
@@ -318,56 +348,48 @@ function Looking({ onBack }: { onBack: () => void }) {
   )
 }
 
+interface Held {
+  id: string
+  code?: string
+  amount: string
+}
+/** Which coins are there, at a glance. */
+const seen = (coins: Held[]) => coins.filter((c) => c.id === 'native' || Number(c.amount) > 0).slice(0, 3)
+/** `room`: for this many coins, so the words beside a list of them start in one place. */
+const Stack = ({ coins, room = 0 }: { coins: Held[]; room?: number }) => {
+  return (
+    <span className="wl-stack" style={{ minWidth: room && 16 + room * 28 }} aria-hidden="true">
+      {seen(coins).map((c) => (
+        <Logo key={c.id} id={c.id} code={codeOf(c.id)} />
+      ))}
+    </span>
+  )
+}
+
 const list = (all: string[], most = 2) => {
   const shown = all.length > most + 1 ? all.slice(0, most) : all
   const rest = all.length - shown.length
-  const parts = rest ? [...shown, `${rest} more`] : shown
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? '')
+  return listed(rest ? [...shown, plural(rest, { one: '# more', other: '# more' })] : shown)
 }
-const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
 /** An amount and its coin, never on two lines. */
-const sum = (amount: string, id: string) => `${brief(amount)}\u00a0${codeOf(id)}`
+const sum = (amount: string, id: string) => ltr(`${brief(amount)}\u00a0${codeOf(id)}`)
 const codeOf = (id: string) => (id === 'native' ? 'XLM' : (id.split(':')[0] ?? id))
-const worth = (p: Found['pools'][number]) => p.coins.map((c, i) => sum(p.worth[i] ?? '0', c)).join(' and ')
-const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+const worth = (p: Found['pools'][number]) => listed(p.coins.map((c, i) => sum(p.worth[i] ?? '0', c)))
 
 const inside = (p: Place) =>
   p.of === 'coin'
-    ? `${p.code ?? 'A coin'} that lives in an app (${short(p.contract)})`
-    : `${p.of === 'owes' ? 'A loan' : 'Money'} in ${p.name ?? short(p.contract)}`
-
-/** Nobody says yes to something they weren't shown: whether the end of the page has been in sight. */
-function useWhole() {
-  const end = useRef<HTMLSpanElement>(null)
-  const [seen, setSeen] = useState(false)
-  // Before it's painted, or the button would change its words in front of them.
-  useLayoutEffect(() => {
-    const at = end.current
-    const page = at?.closest('.wl-page')
-    const foot = at?.nextElementSibling
-    if (!at || !page || !foot || seen) return
-    const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSeen(true)
-    look()
-    page.addEventListener('scroll', look, { passive: true })
-    const sizes = new ResizeObserver(look)
-    sizes.observe(page)
-    return () => {
-      page.removeEventListener('scroll', look)
-      sizes.disconnect()
-    }
-  }, [seen])
-  const down = () => {
-    const page = end.current?.closest('.wl-page')
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    page?.scrollBy({ top: page.clientHeight * 0.6, behavior: still ? 'auto' : 'smooth' })
-  }
-  return { end, seen, down }
-}
+    ? p.code
+      ? t`${p.code} that lives in an app (${short(p.contract)})`
+      : t`A coin that lives in an app (${short(p.contract)})`
+    : p.of === 'owes'
+      ? t`A loan in ${p.name ?? short(p.contract)}`
+      : t`Money in ${p.name ?? short(p.contract)}`
 
 /** Everything that will happen, before anything does. */
 function Agree({
   found: f,
   words,
+  others,
   onBack,
   onAgree,
   busy,
@@ -375,6 +397,7 @@ function Agree({
 }: {
   found: Found
   words: boolean
+  others: string[]
   onBack: () => void
   onAgree: (what: { dollars: boolean; leave: string[] }) => void
   busy: boolean
@@ -389,49 +412,109 @@ function Agree({
   const late = f.waiting.filter((w) => !w.ready)
   /** What the new key can't move. It isn't lost: leaving Stillmine turns the old key back on. */
   const behind = [
-    ...(f.left.length ? [`${list(f.left.map((c) => c.code))} (we can hold ${MOST_COINS} coins)`] : []),
+    ...(f.left.length ? [t`${list(f.left.map((c) => c.code))} (we can hold ${MOST_COINS} coins)`] : []),
     ...f.places.map(inside),
   ]
+  const opens = new Set([...f.signsFor, ...others]).size
+  /** What they have to do or know before they say yes. */
+  const first = [
+    ...(behind.length
+      ? [{ title: t`Move these out first`, text: t`Afterwards you can’t.`, all: behind }]
+      : []),
+    ...(late.length
+      ? [
+          {
+            title: t`Not ready yet. Wait, or leave it behind`,
+            all: late.map((w) => t`${sum(w.amount, w.coin)} sent to you`),
+          },
+        ]
+      : []),
+    ...(kept.length
+      ? [{ title: t`We can’t end these. Move the coin to stop them`, all: kept.map(canTake) }]
+      : []),
+    ...(opens
+      ? [
+          {
+            title: words ? t`Keep your old words` : t`Keep your old key`,
+            text: words
+              ? plural(opens, {
+                  one: 'They still open # other address.',
+                  other: 'They still open # other addresses.',
+                })
+              : plural(opens, {
+                  one: 'It still opens # other address.',
+                  other: 'It still opens # other addresses.',
+                }),
+            all: [],
+          },
+        ]
+      : []),
+  ] as { title: string; text?: string; all: string[] }[]
   const aside = SET_ASIDE + (dollars ? RESERVE.each : 0n)
   const { end, seen, down } = useWhole()
   const test = NETWORKS[useNetwork()].friendbot
 
   return (
     <Around onBack={busy ? undefined : onBack}>
-      <Title>Make it quantum-safe</Title>
+      <Title>{t`Make it quantum-safe`}</Title>
       <p className="wl-say">
-        A passkey, your face or fingerprint, becomes the only key. The address stays the same.
+        <Trans>Same address. New key: your passkey.</Trans>
       </p>
-      {!!behind.length && (
-        <div className="wl-note">
-          <h2 className="font-semibold">Move these to another address first</h2>
-          <p>After this you can’t, unless you leave Stillmine.</p>
-          <ul className="mt-2 grid gap-1">
-            {behind.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+      <div className="wl-row wl-it">
+        <Stack coins={f.coins} />
+        <span className="wl-name">
+          {short(f.owner)}
+          <small>{list(f.coins.map((c) => c.code))}</small>
+        </span>
+      </div>
+      <p className="wl-first">
+        <Trans>Money in other apps? Take it out first. That needs your old key.</Trans>
+      </p>
+      {!!first.length && (
+        <div className="wl-note wl-todo">
+          {first.map(({ title, text, all }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {text && <p>{text}</p>}
+              {!!all.length && (
+                <ul>
+                  {all.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
         </div>
       )}
       <Facts>
-        <Fact name="Your address">{short(f.owner)}</Fact>
-        <Fact name="Your coins">{list(f.coins.map((c) => c.code))}</Fact>
-        <Fact name={words ? 'Your old words' : 'Your old key'}>Won’t open this address</Fact>
-        {!!f.offers.length && <Fact name="Open offers">{f.offers.length} will be cancelled</Fact>}
-        {!!taken.length && <Fact name="Old permissions">{taken.length} will end</Fact>}
-        {!!ready.length && (
-          <Fact name="Money waiting for you">
-            {list(ready.map((w) => sum(w.amount, w.coin)))}, we’ll pick it up
+        <Fact name={words ? t`Old words` : t`Old key`}>
+          {words ? t`Stop working for this address` : t`Stops working for good`}
+        </Fact>
+        {test && (
+          <Fact name={t`Main network`}>{words ? t`Old words still work` : t`Old key still works`}</Fact>
+        )}
+        {!!f.offers.length && (
+          <Fact name={t`Open offers`}>
+            {plural(f.offers.length, { one: '# cancelled', other: '# cancelled' })}
           </Fact>
         )}
-        <Fact name="Cost">{f.cost > 0n ? `Up to ${exact(f.cost)} XLM, to Stellar` : 'None. We pay it.'}</Fact>
-        <Fact name="Set aside">{exact(aside)} XLM, still yours</Fact>
+        {!!taken.length && (
+          <Fact name={t`Old permissions`}>{plural(taken.length, { one: '# ended', other: '# ended' })}</Fact>
+        )}
+        {!!ready.length && (
+          <Fact name={t`Waiting for you`}>
+            <Trans>{list(ready.map((w) => sum(w.amount, w.coin)))}, picked up</Trans>
+          </Fact>
+        )}
+        {f.cost > 0n && <Fact name={t`Cost`}>{t`Up to ${ltr(`${exact(f.cost)} XLM`)}`}</Fact>}
+        <Fact name={t`Set aside`}>{t`${ltr(`${exact(aside)} XLM`)}, still yours`}</Fact>
       </Facts>
       {!!taken.length && (
         <details className="wl-more">
           <summary>
             <ChevronRight size={16} />
-            Who can take your coins today
+            <Trans>Who can take your coins today</Trans>
           </summary>
           <ul>
             {taken.map((p) => (
@@ -444,56 +527,45 @@ function Agree({
         <Choice
           on={dollars}
           onChange={setDollars}
-          title="Accept digital dollars"
-          note="USDC. Sets half an XLM of that aside"
+          title={t`Accept digital dollars`}
+          note={t`USDC. Half an XLM of that`}
         />
       )}
       {!!f.pools.length && (
         <Choice
           on={out}
           onChange={setOut}
-          title="Take my money out of the pool"
-          note={`${list(f.pools.map(worth))}. ${out ? 'Only possible now' : 'It stays there until you leave Stillmine'}`}
+          title={t`Take my pool money out`}
+          note={`${list(f.pools.map(worth))}. ${out ? t`Only possible now` : t`Stuck there while you’re here`}`}
         />
       )}
-      {!!late.length && (
-        <Stays title="Not ready to be picked up. Wait for it, or leave it behind.">
-          {late.map((w) => `${sum(w.amount, w.coin)} sent to you`)}
-        </Stays>
-      )}
-      {!!kept.length && (
-        <Stays title="Permissions we can’t end. Send that coin to another address to stop it.">
-          {kept.map(canTake)}
-        </Stays>
-      )}
-      <p className="wl-first">
-        Money inside other apps may not show here. Take it out first, because that needs your old key.
-      </p>
       <details className="wl-more">
         <summary>
           <ChevronRight size={16} />
-          More to know
+          <Trans>More to know</Trans>
         </summary>
         <ul>
-          <li>This makes your key quantum-safe. Stellar’s own network isn’t yet.</li>
-          {f.signsFor.length ? (
+          <li>
+            <Trans>Your key becomes quantum-safe. Stellar’s own network isn’t yet.</Trans>
+          </li>
+          {!opens && words && (
             <li>
-              {words ? 'These words also sign' : 'This key also signs'} for{' '}
-              {many(f.signsFor.length, 'other address', 'other addresses')}. Keep them safe.
+              <Trans>Your old words still open any other address made from them. Keep them safe.</Trans>
             </li>
-          ) : (
-            words && <li>Your old words still open any other address made from them. Keep them safe.</li>
           )}
           {!!freezes.length && (
             <li>
-              Whoever makes {list(freezes.map((c) => c.code))} can freeze it or take it back, before and after
-              this.
+              <Trans>
+                Whoever makes {list(freezes.map((c) => c.code))} can freeze it or take it back, before and
+                after this.
+              </Trans>
             </li>
           )}
-          {test && <li>This is the test network. On the main network your old key still works.</li>}
           <li>
-            We checked what this address signed since {day(f.since.signed)}, and what others sent for it since{' '}
-            {day(f.since.sent)}.
+            <Trans>
+              Checked back to {day(f.since.signed)} for what it signed, and {day(f.since.sent)} for what
+              others sent.
+            </Trans>
           </li>
         </ul>
       </details>
@@ -505,28 +577,15 @@ function Agree({
             busy={busy}
             onClick={() => onAgree({ dollars, leave: out ? f.pools.map((p) => p.id) : [] })}
           >
-            Make it quantum-safe {!busy && <FaceId size={20} />}
+            {t`Make it quantum-safe`} {!busy && <FaceId size={20} />}
           </Button>
         ) : (
-          <Button onClick={down}>
-            See the rest <ArrowDown size={20} />
-          </Button>
+          <SeeRest onClick={down} />
         )}
       </div>
     </Around>
   )
 }
-
-const Stays = ({ title, children }: { title: string; children: string[] }) => (
-  <section className="wl-stays">
-    <h2>{title}</h2>
-    <ul>
-      {children.map((s) => (
-        <li key={s}>{s}</li>
-      ))}
-    </ul>
-  </section>
-)
 
 const Choice = ({
   on,

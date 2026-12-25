@@ -1,4 +1,7 @@
 /** Who, a memo if they need one, then how much. One question on each page. The review opens over the last. */
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { accountOf, isContract, isMany } from '@stillmine/core/address'
 import { keepsFor, type Send } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
@@ -8,21 +11,22 @@ import { NoSuchName, lookUp as whoIs } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
 import { readOutside } from '@stillmine/core/reach'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
+import { ltr } from '@stillmine/core/say'
 import { checkReceiver, checkTyped, parseAmount, type SendProblem } from '@stillmine/core/send/check'
 import { sendProblem, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { type FormEvent, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, ArrowUp, ChevronDown, ChevronRight, QrCode } from '../icons.tsx'
+import { ArrowUp, ChevronDown, ChevronRight, QrCode } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { AmountInput } from './amount.tsx'
 import { useAroundWallet, useCalled, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { type Draft, memoIn, useDraft, writeDraft, writeWho } from './draft.ts'
-import { Page } from './frame.tsx'
+import { Page, useWide } from './frame.tsx'
 import { itemPath } from './items.tsx'
 import { openAsk } from './link.ts'
-import { Compared, exact, Ghost, Letter, Logo, Net, OFFLINE, TextButton, Wrong } from './pieces.tsx'
+import { Compared, copied, exact, Ghost, Letter, Logo, Net, offline, TextButton, Wrong } from './pieces.tsx'
 import { when } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
 
@@ -72,6 +76,12 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
   const [, go] = useLocation()
   const [left, setLeft] = useState(false)
   const [scanning, setScanning] = useState(false)
+  // With a keyboard at hand they can type at once. On a phone it would open over the people they know.
+  const wide = useWide()
+  const field = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (wide) field.current?.focus({ preventScroll: true })
+  }, [wide])
   /** They picked someone from the list, or read a link, so there's nothing more to ask here. */
   const [picked, setPicked] = useState(() => window.history.state === 'on')
 
@@ -92,14 +102,14 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
 
   const type = (text: string) => {
     setPicked(false)
-    const t = meant(text)
-    if (t.is === 'address') return writeWho(id, t.to)
+    const is = meant(text)
+    if (is.is === 'address') return writeWho(id, is.to)
     // Anything more than an address gets its own page, where it can be read before it's used.
-    if (t.is === 'link') openAsk(t.link)
-    writeWho(id, '', { typed: t.is === 'link' ? '' : text })
+    if (is.is === 'link') openAsk(is.link)
+    writeWho(id, '', { typed: is.is === 'link' ? '' : text })
   }
-  const paste = async () => {
-    const text = await navigator.clipboard.readText().catch(() => '')
+  const paste = async (at: HTMLElement) => {
+    const text = await copied(at)
     if (text) type(text)
   }
 
@@ -128,6 +138,7 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
   const must = !!r?.memo || theirs?.memo === 'must'
   const says = stop && sendProblem(stop, '')
   const ready = !!d.to && !!r && !stop && !noItem
+  const unknown = star.error instanceof NoSuchName
 
   const next = () => {
     if (!ready) return
@@ -184,10 +195,11 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
   const fits = (address: string) => !search || called(address).toLowerCase().includes(search)
   const theyPaid = recent.filter((x) => fits(x.address) && !saved.some((p) => p.address === x.address))
   const friends = saved.filter((p) => fits(p.address) || p.star?.toLowerCase().includes(search))
+  const none = !!search && !theyPaid.length && !friends.length
 
   return (
     <Page
-      title={d.item ? 'Who gets it?' : 'Who’s it for?'}
+      title={d.item ? t`Who gets it?` : t`Who’s it for?`}
       back={d.item ? itemPath(d.item) : '/'}
       end={<Net />}
     >
@@ -200,12 +212,13 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
       >
         <div className="wl-field">
           <span className="wl-grow">
-            <span aria-hidden="true">{d.typed || 'Address or name'}</span>
+            <span aria-hidden="true">{d.typed || t`Address or name`}</span>
             <textarea
+              ref={field}
               rows={1}
               value={d.typed}
-              aria-label="Address or name"
-              placeholder="Address or name"
+              aria-label={t`Address or name`}
+              placeholder={t`Address or name`}
               aria-invalid={!!says}
               spellCheck={false}
               autoCapitalize="none"
@@ -224,20 +237,20 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
           </span>
           {d.typed ? (
             <button type="button" className="wl-pill" onClick={() => type('')}>
-              Clear
+              <Trans>Clear</Trans>
             </button>
           ) : (
             <span className="flex gap-2">
               {'clipboard' in navigator && 'readText' in navigator.clipboard && (
-                <button type="button" className="wl-pill" onClick={paste}>
-                  Paste
+                <button type="button" className="wl-pill" onClick={(e) => paste(e.currentTarget)}>
+                  <Trans>Paste</Trans>
                 </button>
               )}
               {'mediaDevices' in navigator && (
                 <button
                   type="button"
                   className="wl-pill !px-2.5"
-                  aria-label="Scan a code"
+                  aria-label={t`Scan a code`}
                   onClick={() => setScanning(true)}
                 >
                   <QrCode size={18} />
@@ -250,24 +263,28 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
           {says ? (
             <Wrong>{says.text}</Wrong>
           ) : noItem ? (
-            <Wrong>{theirs?.name ?? 'This exchange'} can’t take collectibles.</Wrong>
-          ) : star.error ? (
             <Wrong>
-              {star.error instanceof NoSuchName
-                ? 'Nobody has that name.'
-                : `${d.typed.split('*')[1]} didn’t answer.`}
+              {theirs?.name
+                ? t`${theirs.name} can’t take collectibles.`
+                : t`This exchange can’t take collectibles.`}
             </Wrong>
+          ) : star.error ? (
+            <Wrong>{unknown ? nobody() : t`${d.typed.split('*')[1] ?? ''} didn’t answer.`}</Wrong>
+          ) : none ? (
+            <Wrong>{nobody()}</Wrong>
           ) : star.isFetching ? (
-            <p>Looking up the name</p>
+            <p>
+              <Trans>Looking up the name</Trans>
+            </p>
           ) : receiver.isError ? (
-            <Wrong>{online ? 'Couldn’t check this address.' : OFFLINE}</Wrong>
+            <Wrong>{online ? t`Couldn’t check this address.` : offline()}</Wrong>
           ) : (
             r && <About r={r} name={theirs?.name} star={d.star} to={d.to} item={!!d.item} memo={must} />
           )}
         </div>
         {!d.to && typed.is !== 'part' && (
           <>
-            <List name="People you’ve paid">
+            <List name={t`People you’ve paid`}>
               {theyPaid.map((x) => (
                 <Someone
                   key={x.address}
@@ -282,7 +299,7 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
                 />
               ))}
             </List>
-            <List name="Saved">
+            <List name={t`Saved`}>
               {friends.map((p) => (
                 <Someone
                   key={p.address}
@@ -292,32 +309,28 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
                 />
               ))}
             </List>
-            {search && !theyPaid.length && !friends.length && (
-              <p className="wl-say !mt-0">
-                Nobody you know has that name. Clear it, and paste their address.
-              </p>
-            )}
           </>
         )}
         <div className="wl-foot">
-          {receiver.isError || (star.error && !(star.error instanceof NoSuchName)) ? (
+          {receiver.isError || (star.error && !unknown) ? (
             <Button
               busy={receiver.isFetching || star.isFetching}
               disabled={!online}
               onClick={() => (star.error ? star : receiver).refetch()}
             >
-              Try again
+              {t`Try again`}
             </Button>
-          ) : stop && d.to ? (
-            <Button onClick={() => type('')}>Use another address</Button>
+          ) : (stop && d.to) || unknown || none ? (
+            <Button onClick={() => type('')}>{t`Use another address`}</Button>
           ) : (
             <Button type="submit" busy={!!d.to && !r && !stop} disabled={!ready}>
-              {says?.button ?? 'Continue'}
+              {says?.button ??
+                (d.to || typed.is === 'star' ? t`Continue` : sendProblem('no-address', '').button)}
             </Button>
           )}
           {stop && THEIR_CALL.includes(stop) && (
             <TextButton onClick={() => writeDraft(id, { said: { ...d.said, sure: true } })}>
-              Send there anyway
+              {t`Send there anyway`}
             </TextButton>
           )}
         </div>
@@ -325,6 +338,8 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
     </Page>
   )
 }
+
+export const nobody = () => t`Nobody has that name. Paste their address.`
 
 /** What's worth knowing before going on. Nothing, for an ordinary address. */
 function About({
@@ -343,25 +358,28 @@ function About({
   memo: boolean
 }) {
   if (name)
-    return (
-      <p className="!text-ink">
-        This is {name}.{memo && ' It needs a memo.'}
-      </p>
-    )
+    return <p className="!text-ink">{memo ? t`This is ${name}. It needs a memo.` : t`This is ${name}.`}</p>
   if (star)
     return (
       <p>
-        {short(to)}, says {star.split('*')[1]}
+        <Trans>
+          {short(to)}, says {star.split('*')[1]}
+        </Trans>
       </p>
     )
   if (isContract(to))
     return (
       <p>
-        This is an app, not a person.{' '}
-        {item ? 'It may not be able to give it back.' : 'Only pay it if it asked you to.'}
+        {item
+          ? t`This is an app, not a person. It may not be able to give it back.`
+          : t`This is an app, not a person. Only pay it if it asked you to.`}
       </p>
     )
-  return r.opened ? null : <p>Nobody has used this address yet, so check it’s right.</p>
+  return r.opened ? null : (
+    <p>
+      <Trans>Nobody has used this address yet, so check it’s right.</Trans>
+    </p>
+  )
 }
 
 const List = ({ name, children }: { name: string; children: ReactNode[] }) =>
@@ -407,22 +425,22 @@ function Stop(p: {
 }) {
   return (
     <Page
-      title={p.star ? 'This name leads somewhere new' : 'It only looks familiar'}
+      title={p.star ? t`This name leads somewhere new` : t`It only looks familiar`}
       back={p.onBack}
       end={<Net />}
-      mark={<AlertCircle size={26} />}
-      asks
     >
-      <p className="wl-say">{p.star ? `Ask ${p.knownAs} before you pay.` : 'Thieves copy both ends.'}</p>
+      <p className="wl-say">{p.star ? t`Ask ${p.knownAs} before you pay.` : t`Thieves copy both ends.`}</p>
       {/* Its short form is the other one's too, so it can't tell them apart. */}
       <Compared
         known={p.known}
-        knownAs={p.knownAs === short(p.known) ? 'The one you know' : p.knownAs}
+        knownAs={p.knownAs === short(p.known) ? t`The one you know` : p.knownAs}
         other={p.other}
       />
       <div className="wl-foot">
-        <Button onClick={p.onKnown}>{p.star ? 'Use the old one' : 'Use the one I know'}</Button>
-        <TextButton onClick={p.onOther}>{p.star ? 'They told me it changed' : 'Pay the new one'}</TextButton>
+        <Button onClick={p.onKnown}>{p.star ? t`Use the old one` : t`Use the one I know`}</Button>
+        <TextButton onClick={p.onOther}>
+          {p.star ? t`They told me it changed` : t`Pay the new one`}
+        </TextButton>
       </div>
     </Page>
   )
@@ -447,16 +465,22 @@ export function MemoPage() {
   const number = memo && !bad && memo.kind === 'id'
   return (
     <Page
-      title={d.fixed ? 'Their memo' : must ? 'Add the memo' : 'Did they give you a memo?'}
+      title={d.fixed ? t`Their memo` : must ? t`Add the memo` : t`Did they give you a memo?`}
       back="/send"
       end={<Net />}
     >
       <p className="wl-say">
         {d.fixed
-          ? `It came with ${d.star ?? 'the link'}, so it can’t be changed.`
+          ? d.star
+            ? t`It came with ${d.star}, so it can’t be changed.`
+            : t`It came with the link, so it can’t be changed.`
           : must
-            ? `${who ?? 'An exchange'} needs it to know the money is yours. It’s on their deposit page.`
-            : `Without it, ${who ?? 'an exchange'} may not know the money is yours.`}
+            ? who
+              ? t`${who} needs it to know the money is yours. It’s on their deposit page.`
+              : t`An exchange needs it to know the money is yours. It’s on their deposit page.`
+            : who
+              ? t`Without it, ${who} may not know the money is yours.`
+              : t`Without it, an exchange may not know the money is yours.`}
       </p>
       <form
         className="contents"
@@ -466,12 +490,14 @@ export function MemoPage() {
         }}
       >
         <label className="wl-field">
-          <span className="sr-only">Memo</span>
+          <span className="sr-only">
+            <Trans>Memo</Trans>
+          </span>
           <input
             // biome-ignore lint/a11y/noAutofocus: this page asks one thing
             autoFocus={!d.memo}
             className="w-full outline-none placeholder:text-soft"
-            placeholder="Memo"
+            placeholder={t`Memo`}
             value={d.memo}
             readOnly={d.fixed}
             aria-invalid={bad}
@@ -492,13 +518,13 @@ export function MemoPage() {
             digits &&
             !d.fixed && (
               <p className="flex items-center justify-between gap-3">
-                As {number ? 'a number' : 'text'}
+                {number ? t`As a number` : t`As text`}
                 <button
                   type="button"
                   className="wl-pill !text-ink"
                   onClick={() => writeDraft(id, { kind: number ? 'text' : 'id' })}
                 >
-                  Use {number ? 'text' : 'a number'}
+                  {number ? t`Use text` : t`Use a number`}
                 </button>
               </p>
             )
@@ -506,7 +532,7 @@ export function MemoPage() {
         </div>
         <div className="wl-foot">
           <Button type="submit" disabled={!memo || bad}>
-            {bad ? 'Check the memo' : 'Continue'}
+            {bad ? t`Check the memo` : t`Continue`}
           </Button>
           {!must && !d.fixed && (
             <TextButton
@@ -515,7 +541,7 @@ export function MemoPage() {
                 go('/send/amount')
               }}
             >
-              Send without one
+              {t`Send without one`}
             </TextButton>
           )}
         </div>
@@ -601,7 +627,7 @@ export function AmountPage({ show }: { show: (s: Showing) => void }) {
   }
 
   return (
-    <Page title={`To ${name}`} back="/send" end={<Net />}>
+    <Page title={t`To ${name}`} back="/send" end={<Net />}>
       <form onSubmit={next} className="contents">
         <AmountInput
           value={amount}
@@ -611,11 +637,13 @@ export function AmountPage({ show }: { show: (s: Showing) => void }) {
         />
         <div className="wl-under">
           {!online ? (
-            <p>You can send when you’re back online.</p>
+            <p>
+              <Trans>You can send when you’re back online.</Trans>
+            </p>
           ) : says?.text ? (
             <Wrong>{says.text}</Wrong>
           ) : receiver.isError && isPayable(to) ? (
-            <Wrong>Couldn’t check this address.</Wrong>
+            <Wrong>{t`Couldn’t check this address.`}</Wrong>
           ) : (
             <p>{each !== undefined && units !== undefined ? money(Number(amount) * each) : ' '}</p>
           )}
@@ -635,14 +663,14 @@ export function AmountPage({ show }: { show: (s: Showing) => void }) {
         )}
         {!isMany(to) && !isContract(to) && receiver.data?.opened && (
           <button type="button" className="wl-extra" onClick={() => go('/send/memo')}>
-            {memo ? `Memo ${memo.value.slice(0, 20)}` : 'Add a memo'}
+            {memo ? t`Memo ${memo.value.slice(0, 20)}` : t`Add a memo`}
             <ChevronRight size={16} />
           </button>
         )}
         <div className="wl-foot">
           {receiver.isError && !says && online ? (
             <Button busy={receiver.isFetching} onClick={() => receiver.refetch()}>
-              Try again
+              {t`Try again`}
             </Button>
           ) : elsewhere && online ? (
             <Button onClick={() => go(elsewhere)}>{says?.button}</Button>
@@ -652,7 +680,7 @@ export function AmountPage({ show }: { show: (s: Showing) => void }) {
               busy={!says && online && !receiver.data && !!coin}
               disabled={!what || !online}
             >
-              {!online ? 'You’re offline' : (says?.button ?? 'Review')}
+              {!online ? t`You’re offline` : (says?.button ?? t`Review`)}
             </Button>
           )}
         </div>
@@ -668,10 +696,8 @@ function From({ coin: h, onPick, onMax }: { coin: Held; onPick?: () => void; onM
       <Logo id={h.id} code={h.code} />
       <span className="wl-name">
         {h.name}
-        {onPick && <ChevronDown size={16} className="ml-1 !inline align-[-2px] text-soft" />}
-        <small>
-          {exact(h.free)} {h.code} to spend
-        </small>
+        {onPick && <ChevronDown size={16} className="ms-1 !inline align-[-2px] text-soft" />}
+        <small>{t`${ltr(`${exact(h.free)} ${h.code}`)} to spend`}</small>
       </span>
     </>
   )
@@ -682,7 +708,7 @@ function From({ coin: h, onPick, onMax }: { coin: Held; onPick?: () => void; onM
           type="button"
           className="wl-row min-w-0"
           onClick={onPick}
-          aria-label={`${h.name}. Change coin`}
+          aria-label={t`${h.name}. Change coin`}
         >
           {inside}
         </button>
@@ -690,7 +716,7 @@ function From({ coin: h, onPick, onMax }: { coin: Held; onPick?: () => void; onM
         <span className="wl-row min-w-0">{inside}</span>
       )}
       <button type="button" className="wl-pill" onClick={onMax} disabled={h.free === 0n}>
-        Max
+        <Trans>Max</Trans>
       </button>
     </div>
   )

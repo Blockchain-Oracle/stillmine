@@ -6,7 +6,7 @@
   --box: var(--tall);
   display: flex;
   height: var(--tall);
-  background: var(--color-surround);
+  background: var(--color-page);
 }
 .wl {
   position: relative;
@@ -55,7 +55,7 @@
   color: var(--color-soft);
 }
 .wl-net {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 14px;
   color: var(--color-soft);
 }
@@ -65,7 +65,7 @@
 }
 .wl-total {
   height: 64px;
-  margin-left: -0.03em;
+  margin-inline-start: -0.03em;
   font-size: min(64px, calc((100cqw - 48px) / var(--wide, 4)));
   font-weight: 600;
   line-height: 64px;
@@ -80,7 +80,7 @@
 .wl-total .ghost {
   position: relative;
   top: 9px;
-  left: 2px;
+  inset-inline-start: 2px;
 }
 .wl-none {
   color: var(--color-soft);
@@ -100,6 +100,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   white-space: nowrap;
   animation: wl-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -108,6 +109,9 @@
   top: 4px;
 }
 .wl-line small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: inherit;
   font-weight: 500;
   color: var(--color-soft);
@@ -137,7 +141,7 @@
   margin-top: 24px;
   padding: 12px 16px;
   border-radius: 18px;
-  text-align: left;
+  text-align: start;
   font-size: 16px;
   font-weight: 600;
   line-height: 21px;
@@ -160,8 +164,18 @@
     max-height: var(--opens, 96px);
   }
 }
-.wl-ask span {
+.wl-ask > span:not(.wl-logo) {
   flex: 1;
+}
+.wl-ask .wl-logo {
+  width: 24px;
+  height: 24px;
+}
+.wl-ask .wl-xlm img {
+  width: 14px;
+}
+.wl-ask .wl-letter {
+  background: var(--color-page);
 }
 /* News, not a warning. */
 .wl-ask[data-calm] {
@@ -183,7 +197,7 @@
   gap: 14px;
   width: 100%;
   height: 68px;
-  text-align: left;
+  text-align: start;
 }
 .wl-logo {
   display: grid;
@@ -233,7 +247,7 @@
 }
 .wl-worth {
   display: grid;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 .wl-worth > :first-child {
@@ -248,6 +262,37 @@
 /* Quieter than the coins: it answers "where did that come from?" and nothing more. */
 .wl-latest {
   margin-top: 20px;
+}
+/* What an address holds is read to the end, on a second line if it needs one. */
+ul.wl-whole-lines .wl-row.wl-row {
+  height: auto;
+  min-height: 68px;
+  padding-block: 8px;
+}
+.wl-whole-lines :is(.wl-name, small) {
+  white-space: normal;
+}
+.wl-whole-lines .wl-pill {
+  flex: none;
+}
+/* A page still on its way. Most come before this shows at all. */
+.wl-opening > .ghost {
+  margin-top: 20px;
+  animation:
+    wl-shows 200ms 250ms both,
+    breathe 900ms 450ms ease-in-out infinite alternate;
+}
+.wl-opening > .ghost + .ghost {
+  margin-top: 14px;
+}
+@keyframes wl-shows {
+  from {
+    opacity: 0;
+  }
+}
+.wl-each,
+.wl-short {
+  display: none;
 }
 .wl-latest h2 {
   height: 22px;
@@ -275,6 +320,13 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--color-soft);
+}
+/* "in 24h" goes as a whole when there's no room for it, never in the middle of a word. */
+.wl-name .wl-day {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+  height: 20px;
 }
 .wl-sum {
   font-variant-numeric: tabular-nums;
@@ -354,7 +406,7 @@
 }
 .wl-end {
   justify-items: end;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .wl-latest h2 .ghost {
   position: relative;
@@ -378,7 +430,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  margin-left: -10px;
+  margin-inline-start: -10px;
   border-radius: 50%;
 }
 .wl-back:hover {
@@ -416,8 +468,9 @@
   background: var(--color-page);
 }
 /* A long page fades out behind the buttons. A line cut through its letters looks broken; a faded one says there's more. */
-.wl-foot {
-  background: linear-gradient(transparent, var(--color-page) 12px);
+.wl-foot,
+.wl-dock {
+  background: linear-gradient(transparent, var(--color-page) var(--fade, 12px));
 }
 .wl-text {
   height: 44px;
@@ -433,6 +486,9 @@ button.wl-text {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+.wl-text:disabled:not([aria-busy="true"]) {
+  opacity: 0.45;
 }
 .wl-text:disabled,
 .wl-text[aria-busy="true"] {
@@ -601,14 +657,19 @@ button.wl-text {
   padding-block: 10px;
 }
 .wl-facts dt {
-  flex: none;
+  /* A long name takes a second line. The answer next to it is what they came for. */
+  flex: 0 1 auto;
+  max-width: 62%;
   color: var(--color-soft);
 }
 .wl-facts dd {
   flex: 1;
   min-width: 0;
-  text-align: right;
+  text-align: end;
   text-wrap: balance;
+}
+.wl-sheet .wl-facts > div {
+  padding-block: 8px;
 }
 /* A whole address gets the full width, so it's two even lines. */
 .wl-facts dd.wl-under-it {
@@ -634,8 +695,16 @@ button.wl-text {
   --room: calc(var(--box) - 372px - var(--more, 0px));
   --size: min(248px, 100cqw - 48px, max(160px, var(--room)));
   width: var(--size);
+  /* Every square a whole number of the screen's own dots, so a camera sees clean edges. */
+  /* biome-ignore lint/suspicious/noDuplicateProperties: a browser that can't round uses the line above */
+  width: round(down, var(--size), calc(var(--squares, 1) * 0.5px));
   margin: 24px auto 20px;
   color: #141413;
+}
+/* With no address under it, it fills the column. */
+.wl-code:not(:has(+ p)) {
+  --room: calc(var(--box) - 290px);
+  --size: min(288px, 100cqw - 48px, max(160px, var(--room)));
 }
 /* A message over the buttons takes some of it too. */
 .wl-page:has(.wl-foot .wl-wrong) .wl-code {
@@ -694,6 +763,7 @@ button.wl-text {
 }
 .wl-sheet .wl-title {
   margin-top: 16px;
+  overflow-wrap: anywhere;
 }
 /* More below fades out, so a neat last line isn't taken for the end. At the end there's nothing left to fade. */
 .wl-sheet:not(:has(.wl-dock))::after {
@@ -722,7 +792,7 @@ button.wl-text {
 .wl-shut {
   position: absolute;
   top: 16px;
-  right: 14px;
+  inset-inline-end: 14px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -755,7 +825,7 @@ button.wl-text {
   display: none;
 }
 .wl-more summary svg {
-  margin-left: -4px;
+  margin-inline-start: -4px;
 }
 .wl-more[open] summary svg {
   rotate: 90deg;
@@ -817,12 +887,68 @@ button.wl-text {
   text-wrap: balance;
 }
 
+.wl-note {
+  text-wrap: pretty;
+}
+.wl-todo {
+  display: grid;
+  gap: 14px;
+}
+.wl-todo h2 {
+  font-weight: 600;
+}
+.wl-todo ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+/* They've sent it, and we're looking. */
+.wl-waits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 16px;
+  color: var(--color-soft);
+}
+/* The coin a whole page is about, over its name. */
+.wl-lead {
+  margin-top: 8px;
+}
+.wl-lead .wl-logo {
+  width: 56px;
+  height: 56px;
+}
+.wl-lead .wl-xlm img {
+  width: 33px;
+}
+/* The device's own list, opened by the whole row. */
+.wl-pick {
+  position: relative;
+  cursor: pointer;
+}
+.wl-pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.wl-pick:has(select:focus-visible) {
+  border-radius: 12px;
+  outline: 2px solid var(--color-ink);
+}
+.wl-extra u {
+  color: var(--color-ink);
+  text-underline-offset: 3px;
+}
+
 /* ---- A small message, when something finished while you were elsewhere ---- */
 .wl-toast {
   position: absolute;
-  right: 16px;
+  inset-inline-end: 16px;
   bottom: calc(76px + env(safe-area-inset-bottom));
-  left: 16px;
+  inset-inline-start: 16px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -840,8 +966,30 @@ button.wl-text {
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  text-align: left;
+  text-align: start;
   font-weight: 600;
+}
+.wl-toast small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+/* What it would cover can be scrolled out from under it. It never covers the panel beside. */
+.wl:has(> .wl-toast) > .wl-page:not(:has(.wl-foot, .wl-dock)),
+.wl:has(> .wl-toast) .wl-have > .wl-page {
+  --end: 96px;
+}
+/* On a page with buttons at the thumb it goes under the page's top line instead, where nothing is pressed,
+   and nothing moves: a thumb already on its way to the button must land on the button. */
+.wl:has(> .wl-page :is(.wl-foot, .wl-dock)) > .wl-toast {
+  top: 60px;
+  bottom: auto;
+}
+@container (max-height: 480px) {
+  .wl:has(> .wl-page :is(.wl-foot, .wl-dock)) > .wl-toast {
+    top: 4px;
+  }
 }
 .wl-toast > :last-child {
   display: grid;
@@ -852,7 +1000,7 @@ button.wl-text {
 .wl-busy {
   position: absolute;
   top: 2px;
-  right: calc(50% - 16px);
+  inset-inline-end: calc(50% - 16px);
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -860,30 +1008,324 @@ button.wl-text {
   box-shadow: 0 0 0 2px var(--color-page);
 }
 
+/* ---- The object a page's name holds up ---- */
+/* Its middle is always a third of the way down, so it stays put from page to page, whatever is said under it. */
+.wl-rest {
+  --thing: clamp(72px, 19cqh, 160px);
+  position: relative;
+  display: grid;
+  width: fit-content;
+  margin-top: max(0px, calc(34cqh - var(--top, 56px) - 12px - var(--thing) / 2));
+  padding-top: 12px;
+}
+/* Over a list or facts it's a heading, and they need the room. */
+.wl-page:has(> .wl-facts, > .wl-latest, > ul) > .wl-rest {
+  --thing: clamp(72px, 13cqh, 112px);
+  margin-top: 0;
+}
+.wl-rest + .wl-title {
+  margin-top: 28px;
+}
+.wl-rest .wl-logo {
+  width: var(--thing);
+  height: var(--thing);
+  font-size: calc(var(--thing) * 0.42);
+  font-weight: 600;
+}
+.wl-rest .wl-xlm img {
+  width: 59%;
+}
+.wl-rest .wl-thumb {
+  width: var(--thing);
+  height: var(--thing);
+  border-radius: calc(var(--thing) * 0.2);
+}
+/* In a drawer it's the size of any other mark there. */
+.wl-sheet .wl-rest {
+  --thing: 56px;
+  margin: 0;
+  padding: 0;
+}
+.wl-sheet .wl-rest[data-ring] .wl-logo {
+  --in: 40px;
+  margin: 8px;
+}
+.wl-sheet .wl-ring {
+  top: 0;
+}
+.wl-rest[data-ring] .wl-logo {
+  --in: calc(var(--thing) - 32px);
+  width: var(--in);
+  height: var(--in);
+  margin: 16px;
+}
+.wl-ring,
+.wl-paper {
+  /* Seen in both themes, and still plainly not done. */
+  --faint: color-mix(in srgb, var(--color-soft) 45%, transparent);
+}
+.wl-ring {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 0;
+  width: var(--thing);
+  height: var(--thing);
+  overflow: visible;
+  rotate: -90deg;
+}
+.wl-ring circle {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke 420ms ease-out;
+}
+.wl-ring [data-is="done"],
+.wl-ring [data-is="closed"] {
+  stroke: var(--color-ink);
+}
+.wl-ring [data-is="now"] {
+  animation: wl-now 1.1s ease-in-out infinite alternate;
+}
+.wl-ring [data-is="closed"] {
+  stroke-dasharray: 100 100;
+  animation: wl-closes 520ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes wl-now {
+  from {
+    stroke: var(--faint);
+  }
+  to {
+    stroke: var(--color-ink);
+  }
+}
+@keyframes wl-closes {
+  from {
+    stroke-dasharray: 78 100;
+  }
+}
+/* The one thing here with a colour, because it's the one thing that asks. */
+.wl-sign {
+  position: absolute;
+  inset-inline-end: -10px;
+  bottom: -10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--color-page);
+  background: var(--color-ask);
+  color: var(--color-ask-ink);
+}
+.wl-stuck {
+  position: relative;
+  display: grid;
+  width: fit-content;
+}
+.wl-stuck .wl-sign {
+  inset-inline-end: -8px;
+  bottom: -6px;
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 0 0 3px var(--color-page);
+}
+/* The same fall as money on Home, and the same weight when it lands. */
+.wl-rest[data-lands] > .wl-logo,
+.wl-pile .wl-logo {
+  animation:
+    wl-drops 560ms cubic-bezier(0.55, 0, 1, 0.45) backwards,
+    wl-lands 460ms 560ms;
+}
+@keyframes wl-drops {
+  from {
+    transform: translateY(calc(-60cqh));
+  }
+}
+@keyframes wl-lands {
+  from {
+    transform: scale(1.14, 0.84) translateY(4px);
+  }
+  35% {
+    transform: scale(0.95, 1.07) translateY(-3px);
+  }
+  68% {
+    transform: scale(1.02, 0.98);
+  }
+}
+/* Lifted, and let go. */
+.wl-pulled {
+  display: grid;
+  animation: wl-pull 460ms;
+}
+@keyframes wl-pull {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-28px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  78% {
+    transform: scale(1.1, 0.88) translateY(4px);
+  }
+}
+.wl-address > span:first-child {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 clamp(10px, 4cqw, 18px);
+  font-size: min(26px, 6.2cqw);
+  font-weight: 600;
+  line-height: 1.36;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* In the gap the last row leaves, so it never covers a letter. */
+.wl-rest:has(.wl-address) .wl-sign {
+  inset-inline-end: 0;
+  bottom: -10px;
+  box-shadow: none;
+}
+.wl-paper {
+  display: grid;
+  grid-template-rows: repeat(12, 1fr);
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  gap: 0 14px;
+  align-items: center;
+  width: calc(var(--thing) * 0.86);
+  height: calc(var(--thing) * 1.1);
+  padding: calc(var(--thing) * 0.1);
+  border-radius: calc(var(--thing) * 0.11);
+  background: var(--color-fill);
+}
+.wl-paper i {
+  height: max(2px, calc(var(--thing) * 0.022));
+  border-radius: 2px;
+  background: var(--faint);
+}
+.wl-paper[data-full] i {
+  background: var(--color-ink);
+}
+.wl-device {
+  display: grid;
+  width: calc(var(--thing) * 0.6);
+  height: calc(var(--thing) * 1.1);
+  padding: calc(var(--thing) * 0.035);
+  border-radius: calc(var(--thing) * 0.13);
+  background: var(--color-ink);
+}
+.wl-device > span {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--thing) * 0.1);
+  background: var(--color-page);
+}
+/* The mark: a coin at rest. */
+.wl-device i {
+  width: calc(var(--thing) * 0.24);
+  height: calc(var(--thing) * 0.24);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.wl-device[data-kind="laptop"] {
+  position: relative;
+  width: calc(var(--thing) * 1.3);
+  height: calc(var(--thing) * 0.86);
+  margin: calc(var(--thing) * 0.12) calc(var(--thing) * 0.12) calc(var(--thing) * 0.08);
+  border-radius: calc(var(--thing) * 0.08);
+}
+.wl-device[data-kind="laptop"] > span {
+  border-radius: calc(var(--thing) * 0.05);
+}
+.wl-device[data-kind="laptop"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: calc(var(--thing) * -0.12);
+  bottom: calc(var(--thing) * -0.08);
+  inset-inline-start: calc(var(--thing) * -0.12);
+  height: calc(var(--thing) * 0.05);
+  border-radius: 99px;
+  background: var(--color-ink);
+}
+/* How long it takes, and what happens if they leave. */
+.wl-quietly {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.wl-page > .wl-whole {
+  margin-top: 12px;
+}
+
 /* ---- Start ---- */
+/* Clear of our name, the way a letter starts under its heading. */
+.wl-out > .wl-head + .wl-title {
+  margin-top: clamp(8px, 6cqh, 52px);
+}
 .wl-hello {
-  margin-top: 24px;
-  font-size: min(44px, 12.4cqw);
+  margin-top: 20px;
+  font-size: min(44px, 11cqw);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.03em;
   text-wrap: balance;
   outline: none;
 }
-.wl-pair {
+/* Three on the ground and two in the gaps, touching, the way five coins would really stay. */
+.wl-pile {
+  --coin: clamp(48px, 11.4cqh, 104px);
+  /* The space over the coins belongs to them, so it's the one thing here that gives way: whatever the height, the
+     language or what has to be said, the headline is never under the buttons. */
+  --over: max(0px, calc(34cqh - var(--top, 56px) - var(--coin) * 0.933));
+  position: relative;
+  width: calc(var(--coin) * 3);
+  height: calc(var(--over) + var(--coin) * 1.866);
+  min-height: calc(var(--coin) * 1.866);
+}
+.wl-page > .wl-pile {
+  flex: 0 1 auto;
+}
+.wl-pile .wl-logo {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: calc(var(--n) * var(--coin));
+  width: var(--coin);
+  height: var(--coin);
+  animation-delay: calc(var(--n) * 90ms), calc(var(--n) * 90ms + 560ms);
+}
+.wl-pile .wl-logo:nth-child(n + 4) {
+  bottom: calc(var(--coin) * 0.866);
+  inset-inline-start: calc((var(--n) - 2.5) * var(--coin));
+}
+.wl-pile .wl-xlm img {
+  width: 59%;
+}
+.wl-pile .wl-pyusd {
+  background: #fff;
+}
+.wl-pile .wl-pyusd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-ghost);
+}
+.wl-pairs {
   display: flex;
-  margin-top: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 28px;
+  white-space: nowrap;
 }
-.wl-pair .wl-logo {
-  width: 72px;
-  height: 72px;
-  box-shadow: 0 0 0 5px var(--color-page);
-}
-.wl-pair .wl-logo + .wl-logo {
-  margin-left: -14px;
-}
-.wl-pair .wl-xlm img {
-  width: 42px;
+.wl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline-end: auto;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -894,9 +1336,24 @@ button.wl-text {
     animation: none;
     transition: none;
   }
+  .wl .wl-line > span:not(.ghost) {
+    animation: none;
+  }
 }
 
 /* ---- Bringing in a wallet ---- */
+.wl-stack {
+  display: flex;
+}
+.wl-stack .wl-logo {
+  box-shadow: 0 0 0 3px var(--color-page);
+}
+.wl-stack .wl-logo + .wl-logo {
+  margin-inline-start: -16px;
+}
+.wl-it {
+  margin-top: 16px;
+}
 .wl-words > * {
   word-break: normal;
 }
@@ -950,7 +1407,7 @@ button.wl-text {
   content: "";
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -1017,6 +1474,14 @@ button.wl-text {
 .wl-loot + .wl-title {
   margin-top: 0;
 }
+.wl-loot .wl-rest {
+  --thing: clamp(72px, 13cqh, 112px);
+  margin: 0 0 clamp(8px, 2.4cqh, 20px);
+  padding-top: 0;
+}
+.wl-loot .wl-ring {
+  top: 0;
+}
 .wl-given {
   margin-top: 20px;
   padding: 16px;
@@ -1041,20 +1506,20 @@ button.wl-text {
 .wl-tries li > span:first-child {
   flex: 1;
 }
-.wl-tries li[data-is="done"] > span + span {
-  align-self: flex-start;
-}
 .wl-tries li[data-is="later"] {
   color: var(--color-soft);
 }
 .wl-tries small {
-  flex: 1 0 100%;
+  display: block;
   font-size: 14px;
   line-height: 20px;
   color: var(--color-soft);
 }
 
 /* ---- Protection ---- */
+.wl-title + .wl-wrong {
+  margin-top: 8px;
+}
 .wl-say + .wl-wrong,
 .wl-field + ul + .wl-wrong {
   margin-top: 16px;
@@ -1168,39 +1633,69 @@ button:not(:disabled) > .wl-end {
   color: var(--color-ink);
 }
 
+.wl-page > .wl-thumb.wl-big {
+  /* What it is has to fit under it, on a small phone too. */
+  width: min(100%, 36cqh);
+  height: auto;
+  margin: 16px 0 0;
+  aspect-ratio: 1;
+  border-radius: 24px;
+}
+.wl-page > .wl-thumb.wl-big + .wl-say {
+  margin-top: 16px;
+}
+
 /* ---- Short screens. Last on purpose: a normal size written after these would win. ---- */
 /* A small phone: the mark goes before any word does. */
+/* With something to say under it the headline needs the room, and the coins stay. */
+@container (max-height: 700px) {
+  .wl-page:has(.wl-foot .wl-wrong) > .wl-pile {
+    --coin: 52px;
+  }
+}
 @container (max-height: 600px) {
   /* An address can take three lines, and all of it has to be seen. The quiet choice under the buttons gives way. */
   .wl-code ~ .wl-foot:has(.wl-text) {
     bottom: calc(-54px - var(--end));
   }
-  .wl-page > .wl-badge,
-  .wl-page > .wl-pair {
-    display: none;
-  }
-  /* A warning keeps its sign, up beside the arrow, where it takes no room. */
-  .wl-page > .wl-badge[data-asks] {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    margin: -38px 0 2px auto;
-  }
-  .wl-head:has(+ .wl-badge[data-asks]) .wl-net {
-    margin-right: 46px;
-  }
-  .wl-page > .wl-badge[data-asks] svg {
-    width: 20px;
-  }
   /* What it is and which one it is come before a big picture. */
   .wl-page > .wl-thumb.wl-big {
+    width: 140px;
+  }
+  .wl-page:has(.wl-foot .wl-text) > .wl-thumb.wl-big {
     width: 104px;
   }
-  .wl-page > .wl-thumb.wl-big ~ .wl-facts .wl-under-it {
+  /* A moment's object goes up to the top: the empty space over it gives way before a single word does. */
+  .wl-page > :is(.wl-rest, .wl-pile) {
+    margin-top: 4px;
+  }
+  .wl-page > .wl-pile {
+    --over: 0px;
+    margin-top: 14px;
+  }
+  .wl-page > .wl-rest + .wl-title {
+    margin-top: 20px;
+  }
+  /* The code, the address, both buttons: all of it in one look. */
+  .wl-page > .wl-code {
+    margin-block: 14px 10px;
+  }
+  .wl-out > .wl-head + .wl-title:has(~ .wl-code) {
+    margin-top: 12px;
+  }
+  .wl-page:has(> .wl-facts, > ul) > .wl-rest {
+    --thing: 72px;
+  }
+  /* Who can still get in comes before a picture of who can't. */
+  .wl-page:has(> .wl-latest) > .wl-rest {
     display: none;
   }
-  .wl-page > .wl-hello {
-    margin-top: auto;
+  .wl-lead .wl-logo {
+    width: 40px;
+    height: 40px;
+  }
+  .wl-lead .wl-xlm img {
+    width: 24px;
   }
   /* All 24 have to be in sight at once. Nobody may say they wrote down words they never saw. */
   .wl-written {
@@ -1212,8 +1707,81 @@ button:not(:disabled) > .wl-end {
   .wl-say:has(+ .wl-written) {
     line-height: 20px;
   }
+  /* Drawers: a small mark with the title beside it, so who, how much and when are all in sight. */
+  .wl-sheet {
+    padding-top: 16px;
+  }
+  .wl-sheet .wl-logo.wl-big,
+  .wl-sheet .wl-badge,
+  .wl-sheet .wl-thumb.wl-big {
+    width: 32px;
+    height: 32px;
+  }
+  .wl-sheet .wl-big.wl-xlm img {
+    width: 19px;
+  }
+  .wl-sheet .wl-badge svg {
+    width: 18px;
+  }
+  .wl-sheet .wl-stuck .wl-sign {
+    width: 18px;
+    height: 18px;
+  }
+  .wl-sheet .wl-stuck .wl-sign svg {
+    width: 12px;
+  }
+  .wl-sheet .wl-rest {
+    --thing: 32px;
+  }
+  .wl-sheet .wl-rest[data-ring] .wl-logo {
+    --in: 22px;
+    margin: 5px;
+  }
+  .wl-sheet :is(.wl-stuck, .wl-rest) + :is(.wl-title, div > .wl-title),
+  .wl-sheet .wl-stuck + div > .wl-title,
+  .wl-sheet .wl-big + .wl-title,
+  .wl-sheet .wl-badge + .wl-title,
+  .wl-sheet .wl-badge + div > .wl-title,
+  .wl-sheet :has(> .wl-big) + div > .wl-title {
+    margin: -32px 44px 0;
+    font-size: 20px;
+    line-height: 32px;
+  }
+  /* An amount that can't stand beside the mark goes under it, whole. It's what they're about to approve. */
+  .wl-sheet .wl-title.wl-title[data-long] {
+    margin: 8px 0 0;
+    line-height: 26px;
+  }
   .wl-loot {
     padding-block: 0 8px;
+  }
+  /* The coin stands beside its amount, so every try still fits under them. */
+  .wl-loot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+  }
+  .wl-loot .wl-rest {
+    --thing: 64px;
+    grid-row: span 2;
+    margin: 0;
+  }
+  /* What went wrong needs the room, and the coins stay. */
+  .wl-page:has(.wl-foot .wl-wrong) > .wl-pile {
+    --coin: 36px;
+  }
+  .wl-loot .ghost {
+    max-width: 100%;
+  }
+  .wl-loot .wl-rest .wl-logo {
+    --in: 44px;
+    margin: 10px;
+  }
+  .wl-loot .wl-total {
+    height: 40px;
+    font-size: min(36px, calc((100cqw - 126px) / var(--wide, 4)));
+    line-height: 40px;
   }
   .wl-loot .wl-line {
     margin-top: 0;
@@ -1229,13 +1797,6 @@ button:not(:disabled) > .wl-end {
   .wl-tries li {
     min-height: 48px;
     padding-block: 6px;
-  }
-  .wl-page:has(> .wl-badge) > .wl-steps,
-  .wl-page:has(> .wl-badge) > .wl-facts {
-    margin-top: 12px;
-  }
-  .wl-page:has(> .wl-badge) > .wl-steps li {
-    height: 40px;
   }
 }
 
@@ -1298,23 +1859,28 @@ button:not(:disabled) > .wl-end {
   .wl-offers {
     margin-top: 8px;
   }
-  .wl-pair {
+  .wl-rest,
+  .wl-pile {
     display: none;
+  }
+  /* An address is what the page is about, so it stays, only smaller. */
+  .wl-rest:has(.wl-address) {
+    display: grid;
+    padding-top: 4px;
+  }
+  .wl-address > span:first-child {
+    font-size: 16px;
+  }
+  .wl-rest .wl-sign {
+    display: none;
+  }
+  .wl-rest + .wl-title {
+    margin-top: 8px;
   }
   .wl-hello {
     margin-block: auto;
     font-size: 24px;
   }
-  /* Only the step that stopped, or none when a message needs the room. The sentence above says the rest. */
-  .wl-page > .wl-steps:has([data-is="stopped"]) > :not([data-is="stopped"]),
-  .wl-page:has(.wl-wrong) > .wl-steps {
-    display: none;
-  }
-  /* Never half an address: whole if it fits, short if it doesn't. */
-  .wl-page:has(> .wl-badge) > .wl-facts {
-    margin-top: 0;
-  }
-  .wl-page:has(> .wl-badge) > .wl-facts:has(~ .wl-foot > :nth-child(3)) .wl-whole,
   .wl-note ~ .wl-facts .wl-whole {
     display: none;
   }
@@ -1330,50 +1896,6 @@ button:not(:disabled) > .wl-end {
   .wl-loot ~ .wl-foot {
     padding-top: 20px;
   }
-  /* Drawers do the same: a small mark with the title beside it, so who and how much come first. */
-  .wl-sheet {
-    padding-top: 16px;
-  }
-  .wl-sheet .wl-logo.wl-big,
-  .wl-sheet .wl-badge {
-    width: 32px;
-    height: 32px;
-  }
-  .wl-sheet .wl-big.wl-xlm img {
-    width: 19px;
-  }
-  .wl-sheet .wl-badge svg {
-    width: 18px;
-  }
-  .wl-sheet .wl-big + .wl-title,
-  .wl-sheet .wl-badge + .wl-title,
-  .wl-sheet .wl-badge + div > .wl-title,
-  .wl-sheet :has(> .wl-big) + div > .wl-title {
-    margin: -32px 44px 0;
-    font-size: 20px;
-    line-height: 32px;
-  }
-}
-
-@media (min-width: 560px) {
-  .wl-stage {
-    --box: min(780px, var(--tall) - 48px);
-    align-items: center;
-    justify-content: center;
-  }
-  .wl {
-    flex: none;
-    width: 390px;
-    height: var(--box);
-    border-radius: 40px;
-    box-shadow: 0 0 0 1px var(--color-hair);
-  }
-}
-/* Lower than this, two buttons leave no room for a whole address. */
-@container (max-height: 387px) {
-  .wl-page:has(> .wl-badge) > .wl-facts:has(~ .wl-foot > :nth-child(2)) .wl-whole {
-    display: none;
-  }
 }
 
 /* So little is left that even the promise has to go while something is wrong. */
@@ -1381,15 +1903,9 @@ button:not(:disabled) > .wl-end {
   .wl-page:has(.wl-wrong, .wl-offers) > .wl-promise {
     display: none;
   }
-}
-
-/* On its side there's no height to give away around the page. */
-@media (min-width: 560px) and (max-height: 480px) {
-  .wl-stage {
-    --box: var(--tall);
-  }
-  .wl {
-    border-radius: 0;
+  /* No room for both: the warning comes first, and the buttons wait under it. */
+  .wl-page:has(.wl-wrong):not(:has(.wl-foot .wl-wrong)) .wl-foot:has(.wl-text) {
+    position: static;
   }
 }
 
@@ -1454,19 +1970,21 @@ button:not(:disabled) > .wl-end {
 /* Up to four quick things under a name or an amount. */
 .wl-rounds {
   display: grid;
-  grid-auto-columns: minmax(0, 80px);
-  grid-auto-flow: column;
-  gap: 8px;
+  grid-template-columns: repeat(4, auto);
+  gap: 8px clamp(10px, 6.4cqw, 28px);
+  justify-content: start;
   margin-top: 20px;
 }
+/* Each starts where the words over it start. */
 .wl-rounds > * {
   display: grid;
-  justify-items: center;
+  align-content: start;
+  justify-items: start;
   gap: 6px;
   font-size: 14px;
   font-weight: 500;
   line-height: 18px;
-  text-align: center;
+  text-align: start;
 }
 .wl-rounds > * > :first-child {
   display: grid;
@@ -1478,6 +1996,14 @@ button:not(:disabled) > .wl-end {
 }
 .wl-rounds > :hover > :first-child {
   background: var(--color-press);
+}
+@container (max-width: 349px) {
+  .wl-rounds {
+    column-gap: 10px;
+  }
+  .wl-rounds > * {
+    font-size: 13px;
+  }
 }
 
 /* A coin's price, and its line from edge to edge. */
@@ -1493,8 +2019,8 @@ button:not(:disabled) > .wl-end {
   position: relative;
   display: grid;
   align-items: center;
-  height: 140px;
-  margin: 16px -24px 0;
+  height: 124px;
+  margin: 36px -24px 0;
   touch-action: pan-y;
 }
 .wl-chart svg {
@@ -1516,7 +2042,7 @@ button:not(:disabled) > .wl-end {
   stroke-width: 1;
 }
 .wl-chart .wl-say,
-.wl-chart .wl-text {
+.wl-chart .wl-extra {
   margin-inline: 24px;
 }
 .wl-chart .ghost {
@@ -1549,9 +2075,28 @@ button:not(:disabled) > .wl-end {
   box-shadow: 0 0 0 2px var(--color-page);
   pointer-events: none;
 }
+/* The most and the least it was, where the line ends. */
+.wl-high {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  inset-inline-end: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-soft);
+  pointer-events: none;
+}
+.wl-high[data-low] {
+  top: calc(100% + 2px);
+  bottom: auto;
+}
+/* Beside Home there's less height, and what happened has to be in sight too. */
+.wl-panel .wl-chart {
+  height: 80px;
+}
 .wl-chart ~ .wl-filter {
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: 26px;
 }
 
 /* Pictures of collectibles. */
@@ -1599,14 +2144,6 @@ button:not(:disabled) > .wl-end {
   border-radius: 20px;
   font-size: 15px;
 }
-.wl-page > .wl-thumb.wl-big {
-  /* What it is has to fit under it, on a small phone too. */
-  width: min(100%, 36cqh);
-  height: auto;
-  margin: 16px auto 0;
-  aspect-ratio: 1;
-  border-radius: 24px;
-}
 .wl-sheet .wl-thumb.wl-big {
   width: 56px;
   height: 56px;
@@ -1624,7 +2161,7 @@ button:not(:disabled) > .wl-end {
 }
 .wl-compared dd > :first-child {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   margin-top: 6px;
   font-size: 15px;
   line-height: 24px;
@@ -1681,14 +2218,14 @@ button:not(:disabled) > .wl-end {
   flex: 1;
   min-width: 0;
   height: 44px;
-  text-align: right;
+  text-align: end;
   text-overflow: ellipsis;
   color: var(--color-soft);
   background: none;
   appearance: none;
 }
 .wl-set select {
-  text-align-last: right;
+  text-align-last: end;
   cursor: pointer;
 }
 .wl-set option {
@@ -1702,7 +2239,7 @@ button:not(:disabled) > .wl-end {
 
 /* A stranger's words, which look like someone else's. */
 .wl-change {
-  margin-left: 8px;
+  margin-inline-start: 8px;
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -1720,9 +2257,6 @@ button:not(:disabled) > .wl-end {
 
 /* A narrow phone. Also last on purpose. */
 @container (max-width: 340px) {
-  .wl-compared dd > :first-child {
-    grid-template-columns: repeat(5, 1fr);
-  }
   .wl-field {
     gap: 8px;
     padding-inline: 14px;
@@ -1752,5 +2286,404 @@ button:not(:disabled) > .wl-end {
   }
   .wl-row .wl-xlm img {
     width: 22px;
+  }
+}
+
+/* The coin's own name is shorter than what it's called, and money comes first. */
+@container (max-width: 359px) {
+  .wl-filter:has(> :nth-child(4)) {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wl-filter:has(> :nth-child(4)) button {
+    font-size: 15px;
+  }
+  .wl-pairs {
+    gap: 12px;
+  }
+  .wl-pairs .wl-text {
+    font-size: 15px;
+  }
+  .wl-long {
+    display: none;
+  }
+  .wl-short {
+    display: inline;
+  }
+}
+
+/* ---- Wide: what they have on the left, what they're doing on the right ---- */
+@media (min-width: 480px) and (min-height: 481px) {
+  /* A page by itself is one column in the middle. No frame, no box: it's the whole window. */
+  .wl-stage {
+    align-items: center;
+    justify-content: center;
+    --box: min(760px, var(--tall));
+  }
+  .wl {
+    flex: none;
+    width: min(440px, 100%);
+    height: var(--box);
+  }
+}
+@media (min-width: 760px) and (min-height: 481px) {
+  /* A page by itself on a wide screen: its header stands where the wallet's own bar does, the page is a column in the
+     middle, and all of it scrolls together. The button follows what it belongs to. */
+  .wl:has(> .wl-page) {
+    width: 100%;
+    height: var(--tall);
+  }
+  .wl > .wl-page {
+    --top: 72px;
+    --edge: max(24px, calc((100cqw - 1080px) / 2));
+    --side: max(24px, calc((100cqw - 440px) / 2));
+    padding: 0 var(--side) var(--end);
+  }
+  .wl > .wl-page > .wl-head {
+    height: 72px;
+    margin-inline: calc(var(--edge) - var(--side));
+  }
+  .wl > .wl-page > .wl-foot,
+  .wl > .wl-page > .contents > .wl-foot {
+    margin-top: 40px;
+  }
+}
+.wl-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 1128px;
+  height: 72px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+.wl-bar > a {
+  display: flex;
+}
+.wl-bar nav {
+  display: flex;
+  gap: 24px;
+  margin-inline-end: auto;
+}
+.wl-bar nav a {
+  position: relative;
+  padding-block: 8px;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.wl-bar nav a:hover,
+.wl-bar nav [aria-current] {
+  color: var(--color-ink);
+}
+.wl-bar .wl-busy {
+  top: 6px;
+  inset-inline-end: -9px;
+  width: 7px;
+  height: 7px;
+}
+.wl-bar .wl-who {
+  min-width: 0;
+}
+.wl-bar .wl-who > span {
+  overflow: hidden;
+  max-width: 180px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-bar .wl-net {
+  margin: 0;
+}
+.wl-cols {
+  --box: calc(var(--tall) - 96px);
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 40px;
+  width: 100%;
+  max-width: 1128px;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0 24px;
+}
+.wl-have,
+.wl-panel {
+  container-type: size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  --end: 24px;
+}
+.wl-panel {
+  --box: min(760px, var(--tall) - 96px);
+  overflow: hidden;
+  height: var(--box);
+  border-radius: 28px;
+}
+/* One black button at a time: while the panel has its own, the one beside the balance steps back. */
+.wl-cols:has(.wl-panel :is(.bg-ink, .wl-black)) .wl-do .bg-ink {
+  background: var(--color-fill);
+  color: var(--color-ink);
+}
+.wl-panel {
+  --fade: 32px;
+}
+.wl-panel .wl-foot {
+  padding-top: 36px;
+}
+/* A page with no button of its own ends in the same fade, or a row cut in half looks like the last one. */
+.wl-panel:not(:has(.wl-foot))::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  z-index: 4;
+  height: 40px;
+  background: linear-gradient(transparent, var(--color-page));
+  pointer-events: none;
+}
+/* The end of Settings has to peep out, or it looks as if About were the last thing there. */
+.wl-panel :is(.wl-group .wl-row, .wl-set) {
+  height: 42px;
+}
+.wl-panel .wl-group {
+  margin-top: 12px;
+}
+/* The coin stands beside its name here, so what happened last is in sight as well. */
+.wl-panel .wl-lead {
+  margin: 0 0 -40px;
+}
+.wl-panel .wl-lead .wl-logo {
+  width: 40px;
+  height: 40px;
+}
+.wl-panel .wl-lead .wl-xlm img {
+  width: 24px;
+}
+.wl-panel .wl-lead + .wl-title {
+  margin: 0;
+  padding-inline-start: 52px;
+  line-height: 40px;
+}
+/* Over what's inside, or the button's own background would hide it. */
+.wl-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-hair);
+  pointer-events: none;
+}
+.wl-panel:not([data-quiet]) .wl-code[aria-label="Code for your address"] {
+  animation: wl-lands 460ms;
+}
+.wl-have .wl-page {
+  margin-inline: -12px;
+  padding: 0 12px var(--end);
+  scrollbar-width: none;
+}
+/* The bar already says whose wallet it is, and that it's test money. */
+.wl-have .wl-page > .wl-head,
+.wl-cols .wl-net {
+  display: none;
+}
+@media (min-width: 760px) and (min-height: 481px) {
+  .wl:has(> .wl-cols) {
+    width: 100%;
+    height: var(--tall);
+  }
+  .wl-rail {
+    align-items: center;
+    justify-content: center;
+  }
+  .wl-sheet {
+    width: 440px;
+    max-height: min(720px, 100% - 48px);
+    border-radius: 28px;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 200ms ease-out;
+  }
+  .wl-sheet[data-starting-style],
+  .wl-sheet[data-ending-style] {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  .wl-toast {
+    inset-inline-end: auto;
+    bottom: 24px;
+    /* In the middle of what they have, clear of what they're doing. */
+    inset-inline-start: calc(50% - 220px);
+    width: 360px;
+    translate: -50% 0;
+  }
+}
+@media (min-width: 760px) and (max-width: 899px) {
+  .wl-bar {
+    gap: 20px;
+  }
+  .wl-bar nav {
+    gap: 18px;
+  }
+  .wl-cols {
+    grid-template-columns: minmax(0, 1fr) 368px;
+    gap: 32px;
+  }
+  .wl-toast {
+    inset-inline-start: calc(50% - 200px);
+    width: 340px;
+  }
+}
+/* With room to spare the two buttons don't stretch, and a coin says its price in a place of its own. */
+@container (min-width: 520px) {
+  .wl-do {
+    grid-template-columns: repeat(2, 176px);
+  }
+  .wl-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wl-each {
+    display: grid;
+    flex: none;
+    width: 30%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .wl-each > :last-child {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-soft);
+  }
+  .wl-each ~ .wl-worth {
+    width: 30%;
+  }
+  .wl-row:has(.wl-each) .wl-day {
+    display: none;
+  }
+}
+/* The first page has room for words as big as what they say, with the coins beside them. */
+@media (min-width: 960px) and (min-height: 560px) {
+  .wl > .wl-page:has(> .wl-pile, > .wl-loot) {
+    --side: var(--edge);
+    display: grid;
+  }
+  /* The thief's page: the money on one side, what's tried on the other. */
+  .wl > .wl-page:has(> .wl-loot) {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    align-content: center;
+    column-gap: 72px;
+    padding-top: 72px;
+  }
+  .wl > .wl-page:has(> .wl-loot) > .wl-head {
+    position: absolute;
+    top: 0;
+    inset-inline-end: var(--edge);
+    inset-inline-start: var(--edge);
+    margin: 0;
+  }
+  .wl-page > .wl-loot {
+    grid-row: 1 / span 12;
+    align-self: center;
+    padding: 0;
+  }
+  .wl-page > .wl-loot ~ * {
+    grid-column: 2;
+  }
+  .wl-loot .wl-rest {
+    --thing: 160px;
+    margin-bottom: 28px;
+  }
+  .wl-loot .wl-total {
+    height: 88px;
+    font-size: min(80px, calc((100cqw - 584px) / var(--wide, 4)));
+    line-height: 88px;
+  }
+  .wl-loot .wl-line {
+    font-size: 20px;
+  }
+  .wl-page:has(> .wl-pile) {
+    grid-template-rows: 72px 1fr auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 72px;
+  }
+  .wl-page > .wl-head:has(~ .wl-pile) {
+    grid-column: 1 / -1;
+  }
+  .wl-page > .wl-pile {
+    --coin: clamp(120px, 13cqw, 156px);
+    --over: 0px;
+    grid-row: 2 / -1;
+    grid-column: 2;
+    align-self: center;
+    margin: 0;
+  }
+  .wl-page > .wl-hello {
+    grid-row: 3;
+    margin: 0;
+    font-size: clamp(56px, 6cqw, 68px);
+  }
+  .wl > .wl-page > .wl-pile ~ .wl-foot {
+    position: static;
+    grid-row: 4;
+    width: 380px;
+    margin-top: 28px;
+  }
+}
+
+/* Last, because each of these is named more exactly than the rule that stops everything else. */
+@media (prefers-reduced-motion: reduce) {
+  .wl-rest[data-lands] > .wl-logo,
+  .wl-pile .wl-logo,
+  .wl-pulled,
+  .wl-ring [data-is],
+  .wl-panel:not([data-quiet]) .wl-code[aria-label="Code for your address"] {
+    animation: none;
+  }
+  .wl-ring [data-is="now"] {
+    stroke: var(--color-soft);
+  }
+}
+
+/* ---- Arabic, and anything else that runs the other way ----
+   Everything above says start and end. What's left here is what doesn't turn with the page, and what has to be told. */
+[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .wl-chart, .wl-written, .wl-letters) {
+  direction: ltr;
+}
+/* An amount and its coin read "12.5 XLM" here too, against the same edge as the rest. */
+[dir="rtl"] .wl-amount {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+[dir="rtl"] .wl-worth > * {
+  direction: ltr;
+  text-align: left;
+}
+/* A name in Latin letters keeps its beginning when there's no room for all of it. */
+[dir="rtl"] .wl-name {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+/* The last line of a big address ends early, so its sign goes there. */
+[dir="rtl"] .wl-rest:has(.wl-address) .wl-sign {
+  right: 0;
+  left: auto;
+}
+[dir="rtl"] .wl-turns {
+  scale: -1 1;
+}
+[dir="rtl"] details[open] > summary .wl-turns,
+[dir="rtl"] .wl-turns.rotate-90 {
+  rotate: -90deg;
+}
+[dir="rtl"] .wl-choice input:checked::before {
+  translate: -20px 0;
+}
+@media (min-width: 760px) and (min-height: 481px) {
+  [dir="rtl"] .wl-toast {
+    translate: 50% 0;
   }
 }

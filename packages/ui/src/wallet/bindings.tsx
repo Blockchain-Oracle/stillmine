@@ -1,9 +1,9 @@
 /** The wallet, for React. One hook per question a screen can ask. */
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
-import { type Action, isRunning } from '@stillmine/core/flow'
+import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
-import { moneyIn, showMoney } from '@stillmine/core/prefs'
+import { moneyIn, showMoney, showPrice } from '@stillmine/core/prefs'
 import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
 import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arrivals'
@@ -11,6 +11,7 @@ import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
 import { homeQuery } from '@stillmine/core/read/query'
+import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type OurServer, ourServer } from '@stillmine/core/server'
 import { createWallet, type Saved, type State, type Wallet, walletId } from '@stillmine/core/wallet'
@@ -27,6 +28,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
 import { setTheme } from '../theme.ts'
 import { browserActions, browserKeep } from './keep.ts'
@@ -42,7 +44,13 @@ export function browserWallet(base: string, passkeys: Passkeys): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
   const wallet = createWallet({ keep: browserKeep, store: browserActions, passkeys, server, base })
-  wallet.watch(() => wallet.get().phase !== 'starting' && setTheme(wallet.get().prefs.theme))
+  wallet.watch(() => {
+    const { phase, prefs } = wallet.get()
+    if (phase === 'starting') return
+    setTheme(prefs.theme)
+    // Another window may have changed it. If it can't be reached, this one keeps the language it has.
+    setLanguage(prefs.language).catch(() => undefined)
+  })
   void wallet.start()
   return { server, wallet }
 }
@@ -89,12 +97,16 @@ export function useMoney() {
     () => ({
       currency,
       rates,
-      money: (usd: number) => showMoney(usd, currency, rates),
+      money: (usd: number) => plainly(showMoney(usd, currency, rates, locale())),
+      price: (usd: number) => plainly(showPrice(usd, currency, rates, locale())),
       parts: (usd: number) => moneyIn(usd, currency, rates),
     }),
     [currency, rates],
   )
 }
+
+/** Arabic amounts arrive with their own marks for direction, and those turn “US$” round in the middle of a line. */
+const plainly = (money: string) => ltr(money.replace(/[\u200e\u200f\u061c]/g, ''))
 
 /** The coins that big wallets list, by their mainnet name. Kept for a day: it's how a real logo is told from a copy. */
 export function useListed(when = true): ReadonlyMap<string, ListedCoin> {
@@ -254,13 +266,14 @@ const JUST = 60_000
  */
 export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | undefined {
   const { data } = useHome()
+  const { actions } = useWallet()
   const before = useRef(data)
   const [opened] = useState(Date.now)
   const [news, setNews] = useState<Arrival>()
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new answer can bring money
   useEffect(() => {
     if (!data) return
-    const came = arrivals(before.current, data, opened - JUST).find(is)
+    const came = arrivals(before.current, data, opened - JUST, oneTimeOf(actions)).find(is)
     before.current = data
     if (came) setNews(came)
   }, [data])

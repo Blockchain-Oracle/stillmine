@@ -1,4 +1,5 @@
 /** Turns Stellar's public history into rows a person understands. */
+import { contractIn } from '../address.ts'
 import type { Item } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -48,6 +49,8 @@ export interface Row {
   memo?: string
   /** It's still at the one-time address that pays an exchange. Its number lets the passkey fetch it back. */
   halfway?: { address: string; number: string }
+  /** Quantum-safe before too: this closed it after a change. */
+  again?: true
   /** The one-time address it went through. It's the sender an exchange sees. */
   through?: string
   /** What Stellar charged, in XLM, and who paid that. */
@@ -77,6 +80,8 @@ export interface Operation extends Partial<Moved> {
   funder?: string
   starting_balance?: string
   master_key_weight?: number
+  signer_key?: string
+  signer_weight?: number
   asset_balance_changes?: Moved[]
   /** What a contract was called with, in Stellar's own bytes: the contract, the function, then its arguments. */
   parameters?: { value: string }[]
@@ -144,8 +149,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
     if (found.length) return found
     // Someone else's call that moved nothing of ours isn't part of this history.
     if (o.source_account !== me && o.asset_balance_changes?.length) return []
-    const [, name, , , amount] = o.parameters ?? []
-    if (name?.value !== APPROVE) return [{ kind: 'app' }]
+    const [app, name, , , amount] = o.parameters ?? []
+    if (name?.value !== APPROVE) return [{ kind: 'app', who: app && contractIn(app.value) }]
     return [{ kind: amount?.value === ZERO ? 'ended' : 'allowed' }]
   }
   if (o.type === 'set_options') return [{ kind: o.master_key_weight === 0 ? 'protected' : 'security' }]
@@ -180,6 +185,9 @@ const SAYS_MOST: Row['kind'][] = [
   'app',
 ]
 
+/** Only a wallet that was closed before has old renewals to clear, and closing it clears them. */
+const clearsRenewals = (o: Operation) => o.signer_weight === 0 && !!o.signer_key?.startsWith('T')
+
 export function byTransaction(operations: Operation[]): Operation[][] {
   const by = new Map<string, Operation[]>()
   for (const o of operations) by.set(o.transaction_hash, [...(by.get(o.transaction_hash) ?? []), o])
@@ -198,6 +206,7 @@ export function rowsFrom(operations: Operation[], me: string, aside = NOTHING_AS
       hash: first.transaction_hash,
       at: Date.parse(first.created_at),
       ...(memo && { memo }),
+      ...(kind === 'protected' && list.some(clearsRenewals) && { again: true as const }),
       ...(t && { fee: { xlm: fromUnits(BigInt(t.fee_charged)), by: t.fee_account } }),
     }
     const rows = kind === 'sent' || kind === 'received' ? all.filter((p) => p.amount) : []

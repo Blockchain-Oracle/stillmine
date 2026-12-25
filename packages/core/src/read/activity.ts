@@ -1,6 +1,8 @@
 /** One list from two places: what this device is doing, and what Stellar's public history says happened. */
+
 import type { Action } from '../flow/action.ts'
-import { isRunning } from '../flow/action.ts'
+import { isRunning, oneTimeOf } from '../flow/action.ts'
+import { locale as here } from '../say.ts'
 import { cameIn } from './arrivals.ts'
 import type { History } from './home.ts'
 import type { Price } from './price.ts'
@@ -69,6 +71,8 @@ export interface Shown {
   prices?: Record<string, Price>
   /** Who they've paid or saved. Together with `prices`, tiny payments from anyone else are counted, not listed. */
   known?: ReadonlySet<string>
+  /** This wallet's own guard. Its part of a change isn't an app they used. */
+  guard?: string
   /** They asked to see those too, so they're listed, and marked. */
   strangers?: boolean
   locale?: string
@@ -81,14 +85,21 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
     coin,
     prices,
     known,
+    guard,
     strangers,
-    locale = 'en-US',
+    locale = here(),
   } = typeof how === 'number' ? { now: how } : how
   const told = new Set(rows.map((r) => r.hash))
   // Once Stellar's own list has it, our copy steps aside. Halfway through, ours knows more.
   const mine = actions.filter((a) => !a.end?.hash || !told.has(a.end.hash))
   const ours = new Set(mine.flatMap((a) => a.mid?.hash ?? []))
-  const seen = rows.filter((r) => !ours.has(r.hash))
+  const back = oneTimeOf(actions)
+  const seen = rows.filter(
+    (r) =>
+      !ours.has(r.hash) &&
+      !(cameIn(r) && back.has(r.who ?? '')) &&
+      !(r.kind === 'app' && r.who && r.who === guard),
+  )
   const small = prices && known ? new Set(seen.filter((r) => isTiny(r, prices, known))) : undefined
   const about = (i: Item) =>
     !coin ||

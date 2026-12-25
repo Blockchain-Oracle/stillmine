@@ -1,10 +1,12 @@
 /** Every key that opens this wallet: let another device in, or cut one off. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { letters, pairingText } from '@stillmine/core/change'
 import type { Fresh, NewDevice } from '@stillmine/core/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { AlertCircle, CheckCircle, ChevronRight, FaceId, Lock } from '../../icons.tsx'
+import { ChevronRight, FaceId } from '../../icons.tsx'
 import { Button, Spinner } from '../../parts.tsx'
 import { useAroundWallet, useHealth, useSaved } from '../bindings.tsx'
 import { Code } from '../code.tsx'
@@ -12,7 +14,9 @@ import { thisDevice } from '../device.ts'
 import { Page } from '../frame.tsx'
 import { linkFor } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
-import { CopyButton, OFFLINE, Slow, TextButton, Wrong } from '../pieces.tsx'
+import { CopyButton, offline, SeeRest, Slow, TextButton, Wrong } from '../pieces.tsx'
+import { Device, Rest } from '../rest.tsx'
+import { useWhole } from '../whole.ts'
 import { Keys, type Listed, listed, others, Stay, useKeys, Waits } from './keys.tsx'
 
 export function DevicesPage() {
@@ -25,8 +29,13 @@ export function DevicesPage() {
   if (gone && all?.some((k) => k.key === gone))
     return <Remove {...keys} all={all} one={gone} back={() => setGone(undefined)} />
   return (
-    <Page title="Devices" back="/protection">
-      {all && all.length > 1 && <p className="wl-say">Each of these opens this wallet.</p>}
+    <Page title={t`Devices`} back="/protection">
+      {all && all.length > 1 && !(isError || !online) && (
+        <p className="wl-say">
+          <Trans>Each of these opens this wallet.</Trans>
+        </p>
+      )}
+      <Wrong>{online ? isError && t`Couldn’t reach Stellar.` : offline()}</Wrong>
       <ul className="mt-3">
         {all ? (
           <Keys
@@ -42,15 +51,14 @@ export function DevicesPage() {
         )}
       </ul>
       <div className="wl-foot">
-        <Wrong>{online ? isError && 'Couldn’t reach Stellar.' : OFFLINE}</Wrong>
         {isError && online ? (
-          <Button onClick={again}>Try again</Button>
+          <Button onClick={again}>{t`Try again`}</Button>
         ) : (
           <Button disabled={!online} onClick={() => go('/protection/add')}>
-            Add a device
+            {t`Add a device`}
           </Button>
         )}
-        <TextButton onClick={() => go('/protection/lost')}>I lost a device</TextButton>
+        <TextButton onClick={() => go('/protection/lost')}>{t`I lost a device`}</TextButton>
       </div>
     </Page>
   )
@@ -87,33 +95,53 @@ function Remove({
   const words = all.some((k) => k.is === 'words')
   const [title, say] = !one
     ? [
-        'Keep only this passkey?',
+        t`Keep only this passkey?`,
         words
-          ? 'Other devices stop, your backup words don’t. If someone can unlock one, send money first.'
-          : `Everything else stops working${odd ? ', maybe your backup words too' : ''}. If someone can unlock one, send your money first.`,
+          ? t`Your backup words stay too. If someone can unlock a device, send your money first.`
+          : odd
+            ? t`Everything else stops, maybe your backup words too. If someone can unlock a device, send your money first.`
+            : t`Everything else stops. If someone can unlock a device, send your money first.`,
       ]
     : more.length
       ? [
-          `Cut off ${more.length > 1 ? `these ${gone.length}` : 'both'}?`,
-          'They stop opening this wallet. If someone can unlock one, send your money first.',
+          more.length > 1 ? t`Cut off these ${gone.length}?` : t`Cut off both?`,
+          t`If someone can unlock one, send your money first.`,
         ]
       : odd
         ? [
-            'Cut off this key?',
-            `It could be ${words ? 'a lost device' : 'your backup words'}. If someone else has it, send your money first.`,
+            t`Cut off this key?`,
+            words
+              ? t`It could be a lost device. If someone else has it, send your money first.`
+              : t`It could be your backup words. If someone else has it, send your money first.`,
           ]
         : [
-            `Cut off ${first?.is === 'old' ? 'the old passkey' : first?.name === 'Another device' ? 'that device' : first?.name}?`,
-            'It stops opening this wallet. If someone can unlock it, send your money first.',
+            first?.is === 'old'
+              ? t`Cut off the old passkey?`
+              : first?.kind
+                ? t`Cut off ${first.name}?`
+                : t`Cut off that device?`,
+            t`If someone can unlock it, send your money first.`,
           ]
+  const whole = useWhole(stay.length)
   return (
-    <Page title={title} back={back} mark={<Lock size={26} />}>
+    <Page
+      title={title}
+      back={back}
+      rest={
+        <Rest asks>
+          <Device kind={first?.kind ?? 'phone'} />
+        </Rest>
+      }
+    >
       <p className="wl-say">{say}</p>
       <Stay list={stay} onCut={(k) => setToo((all) => [...all, k])} />
+      <span ref={whole.end} />
       <div className="wl-foot">
-        <Wrong>{online ? (problem ?? (isError && 'Couldn’t reach Stellar.')) : OFFLINE}</Wrong>
+        <Wrong>{online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}</Wrong>
         {isError && online ? (
-          <Button onClick={again}>Try again</Button>
+          <Button onClick={again}>{t`Try again`}</Button>
+        ) : !whole.seen ? (
+          <SeeRest onClick={whole.down} />
         ) : (
           <Button
             busy={!!busy || (online && !sure)}
@@ -130,11 +158,11 @@ function Remove({
               )
             }
           >
-            Cut {more.length ? 'them' : 'it'} off {!busy && sure && <FaceId size={20} />}
+            {more.length ? t`Cut them off` : t`Cut it off`} {!busy && sure && <FaceId size={20} />}
           </Button>
         )}
         <TextButton disabled={!!busy} onClick={() => go('/send')}>
-          Send money first
+          {t`Send money first`}
         </TextButton>
       </div>
     </Page>
@@ -171,21 +199,32 @@ export function AddPage() {
 
   if (done)
     return (
-      <Page title="It’s in" mark={<CheckCircle size={26} />}>
-        <p className="wl-say">That device opens this wallet with its own passkey.</p>
+      <Page
+        title={t`It’s in`}
+        rest={
+          <Rest>
+            <Device done />
+          </Rest>
+        }
+      >
+        <p className="wl-say">
+          <Trans>That device opens this wallet with its own passkey.</Trans>
+        </p>
         <div className="wl-foot">
-          <Button onClick={() => go('/protection/devices')}>Done</Button>
+          <Button onClick={() => go('/protection/devices')}>{t`Done`}</Button>
         </div>
       </Page>
     )
   if (came)
     return (
-      <Page title="Same code on both?" back="/protection/devices">
+      <Page title={t`Same code on both?`} back="/protection/devices">
         <p className="wl-same-code">{came.letters}</p>
-        <p className="wl-say">If they differ, someone else is trying to get in.</p>
+        <p className="wl-say">
+          <Trans>If they differ, someone else is trying to get in.</Trans>
+        </p>
         <div className="wl-foot">
-          <Wrong>{online ? problem : OFFLINE}</Wrong>
-          <Slow busy={!!busy}>Keep this open.</Slow>
+          <Wrong>{online ? problem : offline()}</Wrong>
+          <Slow busy={!!busy}>{t`Keep this open.`}</Slow>
           <Button
             busy={!!busy}
             disabled={!online}
@@ -197,18 +236,28 @@ export function AddPage() {
               })
             }
           >
-            {busy ? 'Letting it in' : 'Yes, let it in'} {!busy && <FaceId size={20} />}
+            {busy ? t`Letting it in` : t`Yes, let it in`} {!busy && <FaceId size={20} />}
           </Button>
           <TextButton disabled={!!busy} onClick={() => go('/protection/devices')}>
-            They differ
+            {t`They differ`}
           </TextButton>
         </div>
       </Page>
     )
   if (over)
     return (
-      <Page title="That code ran out" back="/protection/devices" mark={<AlertCircle size={26} />} asks>
-        <p className="wl-say">Each one works for 15 minutes.</p>
+      <Page
+        title={t`That code ran out`}
+        back="/protection/devices"
+        rest={
+          <Rest asks>
+            <Device />
+          </Rest>
+        }
+      >
+        <p className="wl-say">
+          <Trans>Each one works for 15 minutes.</Trans>
+        </p>
         <div className="wl-foot">
           <Button
             onClick={() => {
@@ -217,21 +266,23 @@ export function AddPage() {
               setTurn((n) => n + 1)
             }}
           >
-            Make a new one
+            {t`Make a new one`}
           </Button>
         </div>
       </Page>
     )
   return (
-    <Page title="Scan with the new device" back="/protection/devices">
-      <p className="wl-say">Use its camera. Works for 15 minutes.</p>
-      {link ? <Code text={link} name="Code for the new device" /> : <div className="wl-code" />}
+    <Page title={t`Scan with the new device`} back="/protection/devices">
+      <p className="wl-say">
+        <Trans>Use its camera. Works for 15 minutes.</Trans>
+      </p>
+      {link ? <Code text={link} name={t`Code for the new device`} /> : <div className="wl-code" />}
       <p role="status" className="flex items-center justify-center gap-2 text-soft">
-        <Spinner /> {away && online ? 'Our server is away. Trying again' : 'Waiting for it'}
+        <Spinner /> {away && online ? t`Our server is away. Trying again` : t`Waiting for it`}
       </p>
       <div className="wl-foot">
-        <Wrong>{!online && OFFLINE}</Wrong>
-        <CopyButton text={link ?? ''} what="link" />
+        <Wrong>{!online && offline()}</Wrong>
+        <CopyButton text={link ?? ''} link />
       </div>
     </Page>
   )
@@ -256,7 +307,8 @@ export function LostPage() {
       <Remove {...keys} all={all} {...(gone !== 'rest' && { one: gone })} back={() => setGone(undefined)} />
     )
   return (
-    <Page title="Which one is lost?" back="/protection/devices">
+    <Page title={t`Which one is lost?`} back="/protection/devices">
+      <Wrong>{online ? isError && t`Couldn’t reach Stellar.` : offline()}</Wrong>
       <ul className="mt-3">
         {list ? (
           <>
@@ -267,8 +319,10 @@ export function LostPage() {
                   <FaceId size={22} />
                 </span>
                 <span className="wl-name">
-                  It isn’t here
-                  <small>It shares this device’s passkey</small>
+                  <Trans>It isn’t here</Trans>
+                  <small>
+                    <Trans>It shares this device’s passkey</Trans>
+                  </small>
                 </span>
                 <ChevronRight size={20} />
               </button>
@@ -279,10 +333,9 @@ export function LostPage() {
         )}
       </ul>
       <div className="wl-foot">
-        <Wrong>{online ? isError && 'Couldn’t reach Stellar.' : OFFLINE}</Wrong>
-        {isError && online && <Button onClick={again}>Try again</Button>}
+        {isError && online && <Button onClick={again}>{t`Try again`}</Button>}
         {list && list.length > 1 && (
-          <TextButton onClick={() => setGone('rest')}>Keep only this passkey</TextButton>
+          <TextButton onClick={() => setGone('rest')}>{t`Keep only this passkey`}</TextButton>
         )}
       </div>
     </Page>
@@ -306,35 +359,51 @@ function Shared({ back }: { back: string | (() => void) }) {
   // Read after the move, so the new passkey is in it.
   const seen = moved && data?.keys.includes(saved.key) ? listed(data, saved) : undefined
   const stay = seen?.filter((k) => k.key !== before.current)
+  const whole = useWhole(stay?.length)
 
   if (moved)
     return (
-      <Page title="Now cut off the old one" back="/protection/devices" mark={<Lock size={26} />}>
-        <p className="wl-say">If someone can unlock the lost device, send your money first.</p>
+      <Page
+        title={t`Now cut off the old one`}
+        back="/protection/devices"
+        rest={
+          <Rest asks>
+            <Device />
+          </Rest>
+        }
+      >
+        <p className="wl-say">
+          <Trans>If someone can unlock the lost device, send your money first.</Trans>
+        </p>
         {stay ? <Stay list={stay} /> : !isError && <Waits />}
+        <span ref={whole.end} />
         <div className="wl-foot">
-          <Wrong>{online ? (problem ?? (isError && 'Couldn’t reach Stellar.')) : OFFLINE}</Wrong>
+          <Wrong>{online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}</Wrong>
           {!stay && online && !isFetching && (
-            <TextButton onClick={() => void refetch()}>Look again</TextButton>
+            <TextButton onClick={() => void refetch()}>{t`Look again`}</TextButton>
           )}
-          <Button
-            busy={!!busy}
-            disabled={!online || !stay}
-            onClick={() =>
-              ask('change', () =>
-                wallet.change({
-                  kind: 'remove',
-                  keys: [before.current],
-                  keep: stay?.map((k) => k.key) ?? [],
-                  was: 'passkey',
-                }),
-              )
-            }
-          >
-            Cut it off {!busy && <FaceId size={20} />}
-          </Button>
+          {stay && !whole.seen ? (
+            <SeeRest onClick={whole.down} />
+          ) : (
+            <Button
+              busy={!!busy}
+              disabled={!online || !stay}
+              onClick={() =>
+                ask('change', () =>
+                  wallet.change({
+                    kind: 'remove',
+                    keys: [before.current],
+                    keep: stay?.map((k) => k.key) ?? [],
+                    was: 'passkey',
+                  }),
+                )
+              }
+            >
+              {t`Cut it off`} {!busy && <FaceId size={20} />}
+            </Button>
+          )}
           <TextButton disabled={!!busy} onClick={() => go('/send')}>
-            Send money first
+            {t`Send money first`}
           </TextButton>
         </div>
       </Page>
@@ -342,14 +411,20 @@ function Shared({ back }: { back: string | (() => void) }) {
   if (fresh)
     return (
       <Page
-        title="Once more, to be sure"
+        title={t`Check your new passkey`}
         back={busy ? undefined : () => setFresh(undefined)}
-        mark={<FaceId size={26} />}
+        rest={
+          <Rest>
+            <Device />
+          </Rest>
+        }
       >
-        <p className="wl-say">First the new passkey, then the one you use now.</p>
+        <p className="wl-say">
+          <Trans>First the new passkey, then the one you use now.</Trans>
+        </p>
         <div className="wl-foot">
-          <Wrong>{online ? problem : OFFLINE}</Wrong>
-          <Slow busy={!!busy}>Keep this open.</Slow>
+          <Wrong>{online ? problem : offline()}</Wrong>
+          <Slow busy={!!busy}>{t`Keep this open.`}</Slow>
           <Button
             busy={!!busy}
             disabled={!online}
@@ -361,24 +436,32 @@ function Shared({ back }: { back: string | (() => void) }) {
               })
             }
           >
-            Check both {!busy && <FaceId size={20} />}
+            {t`Check both`} {!busy && <FaceId size={20} />}
           </Button>
         </div>
       </Page>
     )
   return (
-    <Page title="A new passkey first" back={back} mark={<FaceId size={26} />}>
+    <Page
+      title={t`A new passkey first`}
+      back={back}
+      rest={
+        <Rest>
+          <Device />
+        </Rest>
+      }
+    >
       <p className="wl-say">
-        Devices on one Apple or Google account share one passkey. Afterwards, cut off the old one.
+        <Trans>The lost device shares this one’s passkey. Then you cut the old one off.</Trans>
       </p>
       <div className="wl-foot">
-        <Wrong>{online ? problem : OFFLINE}</Wrong>
+        <Wrong>{online ? problem : offline()}</Wrong>
         <Button
           busy={!!busy}
           disabled={!online}
           onClick={() => ask('new-key', async () => setFresh(await wallet.makeKey(saved.owner)))}
         >
-          Make a new passkey {!busy && <FaceId size={20} />}
+          {t`Make a new passkey`} {!busy && <FaceId size={20} />}
         </Button>
       </div>
     </Page>

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { lingui } from '@lingui/vite-plugin'
 import { API, REACHES } from '@stillmine/core/config'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -83,7 +84,7 @@ const apart = (): Plugin => ({
 })
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), policy(), apart()],
+  plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), policy(), apart()],
   define: { 'import.meta.env.VITE_API': JSON.stringify(api) },
   resolve: { dedupe: ['react', 'react-dom', '@tanstack/react-query'] },
   server: { port: 5180, strictPort: true },

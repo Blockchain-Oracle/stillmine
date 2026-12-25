@@ -1,3 +1,4 @@
+import { lingui } from '@lingui/vite-plugin'
 import { API, PASSKEY_HOME, REACHES } from '@stillmine/core/config'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'wxt'
@@ -15,7 +16,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   imports: false,
   vite: () => ({
-    plugins: [tailwindcss()],
+    plugins: [lingui({ macroTransform: true }), tailwindcss()],
     define: { 'import.meta.env.VITE_API': JSON.stringify(api) },
     resolve: { dedupe: ['react', 'react-dom', '@tanstack/react-query'] },
   }),

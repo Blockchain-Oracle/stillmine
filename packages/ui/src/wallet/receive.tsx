@@ -1,14 +1,14 @@
+import { t } from '@lingui/core/macro'
 import { FIRST_COINS } from '@stillmine/core/config'
+import { listed, ltr } from '@stillmine/core/say'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { ArrowDown } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useCalled, useHome, useNews, useSaved } from './bindings.tsx'
 import { Code } from './code.tsx'
-import { Page } from './frame.tsx'
+import { Page, usePanel } from './frame.tsx'
 import { brief, CopyButton, fromWhom, TextButton, Whole } from './pieces.tsx'
-
-const list = new Intl.ListFormat('en-US')
 
 /** Works offline: everything on it is already here. */
 export function ReceivePage() {
@@ -24,34 +24,38 @@ export function ReceivePage() {
   // Where they came from, when it wasn't Home.
   const [from] = useState(() => (window.history.state === '/activity' ? '/activity' : '/'))
   const share = 'share' in navigator
+  // Beside Home it's always there, so there's nothing to go back from.
+  const { beside, quiet } = usePanel()
   return (
-    <Page title="Receive" back={from}>
+    <Page title={t`Receive`} back={beside ? undefined : from}>
       <p className="wl-say" role="status">
         {news ? (
           <span className="wl-news flex items-center gap-1.5">
-            <ArrowDown size={18} />+{brief(news.amount)} {news.code} from {fromWhom(news, called)}
+            <ArrowDown size={18} />
+            {t`${ltr(`+${brief(news.amount)} ${news.code}`)} from ${fromWhom(news, called)}`}
           </span>
         ) : place.friendbot ? (
-          'Test money only, on Stellar’s test network.'
+          t`Test money only.`
         ) : (
-          `Only send ${list.format(codes)} here, on Stellar.`
+          t`Only ${listed(codes)}, on Stellar.`
         )}
       </p>
-      <Code text={owner} name="Code for your address" />
+      <Code text={owner} name={t`Code for your address`} />
       <p className="mx-auto max-w-72 text-center">
         <Whole of={owner} />
       </p>
       <div className={share ? 'wl-foot wl-both' : 'wl-foot'}>
-        <CopyButton text={owner} half={share} />
+        <CopyButton text={owner} half={share} quiet={quiet} />
         {share && (
           // Closing the share menu isn't a mistake, so it says nothing.
           <Button quiet onClick={() => void navigator.share({ text: owner }).catch(() => undefined)}>
-            Share
+            {t`Share`}
           </Button>
         )}
-        {data?.opened && (
-          <span className={share ? 'col-span-2 grid' : 'grid'}>
-            <TextButton onClick={() => go('/receive/ask')}>Ask for an amount</TextButton>
+        {/* Its place is kept while that's being read, so nothing jumps when it comes. */}
+        {data?.opened !== false && (
+          <span className={`${share ? 'col-span-2 grid' : 'grid'} ${data ? '' : 'invisible'}`}>
+            <TextButton onClick={() => go('/receive/ask')}>{t`Ask for an amount`}</TextButton>
           </span>
         )}
       </div>

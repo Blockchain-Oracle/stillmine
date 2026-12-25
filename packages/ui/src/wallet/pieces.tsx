@@ -1,11 +1,15 @@
 /** Small parts the wallet's screens share. */
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { TIME, USDC } from '@stillmine/core/config'
 import type { Item, What } from '@stillmine/core/flow'
 import { DECIMALS, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
+import { locale, ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
-import { AlertCircle, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
+import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
@@ -38,9 +42,17 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
     )
   return <Letter of={code} big={big} />
 }
+/** What they copied. With nothing there, or no leave to look, the field is theirs to type in: a press is never met with silence. */
+export const copied = async (at: HTMLElement) => {
+  const text = await navigator.clipboard.readText().catch(() => '')
+  if (!text) at.closest('.wl-field')?.querySelector('textarea')?.focus()
+  return text
+}
+
 export const Letter = ({ of, big }: { of: string; big?: boolean }) => (
   <span className={`wl-logo wl-letter ${big ? 'wl-big' : ''}`} aria-hidden="true">
-    {[...of][0]?.toUpperCase()}
+    {/* Account 1 and Account 2 aren't both "A". */}
+    {of.match(/ (\d{1,2})$/)?.[1] ?? [...of][0]?.toUpperCase()}
   </span>
 )
 
@@ -69,21 +81,29 @@ export function Thumb({
 /** Anyone can name one anything, so it's cut where a real name would have ended. */
 export const itemName = (i: Pick<Item, 'name' | 'number'>) => (i.name?.trim() || `#${i.number}`).slice(0, 60)
 /** What leaves, in words: "5 XLM", or a collectible's name. */
-export const sum = (w: What) =>
-  w.kind === 'give' ? itemName(w.item) : `${exact(w.amount)}\u00a0${w.coin.code}`
+export const sum = (w: What) => {
+  if (w.kind === 'give') return itemName(w.item)
+  const amount = exact(w.amount)
+  // Kept on one line, unless it's so long that a small phone has to break it somewhere.
+  return ltr(`${amount}${amount.length > 12 ? ' ' : '\u00a0'}${w.coin.code}`)
+}
 
 /** Enough to recognise it, rounded down so it never shows more than there is. The receipt has every digit. */
 export const places = (n: number) => (n >= 1e9 ? 1 : n >= 1e4 ? 0 : n > 0 && n < 0.01 ? DECIMALS : 2)
 export const brief = (amount: string) => {
   const n = Number(amount)
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(locale(), {
     maximumFractionDigits: places(n),
     roundingMode: 'trunc',
     ...(n >= 1e9 && { notation: 'compact' }),
   }).format(n)
 }
 /** Every digit. For anything about to be signed, or already done. */
-export const exact = (units: bigint | string) => showUnits(units, 'en-US')
+export const exact = (units: bigint | string) => showUnits(units, locale())
+
+/** "Up 2.4%", or that it hardly moved. */
+export const changed = (by: number) =>
+  Math.abs(by) < 5e-4 ? t`No change` : by < 0 ? t`Down ${percent(-by)}` : t`Up ${percent(by)}`
 
 /** In fours, so two addresses can really be compared. Copying it by hand gives the plain address. */
 export const Whole = ({ of }: { of: string }) => (
@@ -121,7 +141,7 @@ export function Compared({ known, knownAs, other }: { known: string; knownAs: st
   return (
     <dl className="wl-compared">
       {line(knownAs, known, 'a')}
-      {line('The new one', other, 'b')}
+      {line(t`The new one`, other, 'b')}
     </dl>
   )
 }
@@ -157,17 +177,35 @@ export const Fact = ({
 function CopyMark({ text }: { text: string }) {
   const { copy, is } = useCopy()
   return (
-    <button type="button" className="wl-copy" aria-label="Copy the address" onClick={() => void copy(text)}>
+    <button
+      type="button"
+      className="wl-copy"
+      aria-label={t`Copy the address`}
+      onClick={() => void copy(text)}
+    >
       {is === 'copied' ? <Check size={16} /> : <Copy size={16} />}
       <span className="sr-only" role="status">
-        {is === 'copied' ? 'Copied' : is === 'refused' ? 'Couldn’t copy' : ''}
+        {is === 'copied' ? t`Copied` : is === 'refused' ? t`Couldn’t copy` : ''}
       </span>
     </button>
   )
 }
 
 export type StepIs = 'done' | 'now' | 'later' | 'stopped'
-const SAYS: Record<StepIs, string> = { done: 'Done', now: 'Happening now', later: 'Next', stopped: 'Stopped' }
+const SAYS: Record<StepIs, string> = {
+  get done() {
+    return t`Done`
+  },
+  get now() {
+    return t`Happening now`
+  },
+  get later() {
+    return t`Next`
+  },
+  get stopped() {
+    return t`Stopped`
+  },
+}
 export const Step = ({ is, children }: { is: StepIs; children: string }) => (
   <li data-is={is}>
     <span>
@@ -186,7 +224,7 @@ export const Step = ({ is, children }: { is: StepIs; children: string }) => (
   </li>
 )
 
-export const OFFLINE = 'You’re offline. Try again when you’re back.'
+export const offline = () => t`You’re offline. Try again when you’re back.`
 
 /** For something that went wrong, right where it did. Read out at once. */
 export const Wrong = ({ children }: { children?: ReactNode }) =>
@@ -203,9 +241,33 @@ export const Slow = ({ busy, children }: { busy: boolean; children: ReactNode })
 const Late = ({ children }: { children: ReactNode }) =>
   useWaited(TIME.slow) ? (
     <p role="status" className="wl-say">
-      Taking longer than usual. {children}
+      <Trans>Taking longer than usual. {children}</Trans>
     </p>
   ) : null
+
+/** In place of the last button, until the whole page has been in sight. */
+export const SeeRest = ({ onClick }: { onClick: () => void }) => (
+  <Button onClick={onClick}>
+    {t`See the rest`} <ArrowDown size={20} />
+  </Button>
+)
+
+/** One part of a page couldn't be read. A whole page has the small black button instead. */
+export const Again = ({
+  onClick,
+  busy,
+  children,
+}: {
+  onClick: () => void
+  busy?: boolean
+  children: string
+}) => (
+  <button type="button" className="wl-extra" disabled={busy} onClick={onClick}>
+    <span>
+      {children} <u>{t`Try again`}</u>
+    </span>
+  </button>
+)
 
 export const TextButton = ({
   children,
@@ -228,11 +290,15 @@ export const TextButton = ({
 export function CopyButton({
   text,
   half,
-  what = 'address',
+  link,
+  quiet,
 }: {
   text: string
   half?: boolean
-  what?: string
+  /** It's a link, and not their address. */
+  link?: boolean
+  /** Nobody asked for this page, so its button isn't the one to press. */
+  quiet?: boolean
 }) {
   const [copied, setCopied] = useState(0)
   const [refused, setRefused] = useState(false)
@@ -252,11 +318,11 @@ export function CopyButton({
   }
   return (
     <>
-      <Wrong>{refused && 'Couldn’t copy. Select it instead.'}</Wrong>
-      <Button onClick={copy}>
+      <Wrong>{refused && t`Couldn’t copy. Select it instead.`}</Wrong>
+      <Button quiet={quiet} onClick={copy}>
         {!!copied && <CheckCircle size={20} />}
         <span aria-live="polite">
-          {copied ? 'Copied' : half && what === 'address' ? 'Copy' : `Copy ${what}`}
+          {copied ? t`Copied` : link ? t`Copy link` : half ? t`Copy` : t`Copy address`}
         </span>
       </Button>
     </>
@@ -278,19 +344,21 @@ export const Unread = ({
   const own = online && !!prefs.servers?.[network]
   return (
     <div className="wl-broken">
-      <h2>{own ? 'Your server isn’t answering' : online ? 'Couldn’t reach Stellar' : 'You’re offline'}</h2>
+      <h2>{own ? t`Your server isn’t answering` : online ? t`Couldn’t reach Stellar` : t`You’re offline`}</h2>
       <p>
-        <span>Your money is fine.</span>{' '}
-        <span>{online ? 'We just couldn’t read it.' : 'It shows by itself when you’re back online.'}</span>
+        <span>
+          <Trans>Your money is fine.</Trans>
+        </span>{' '}
+        <span>{online ? t`We just couldn’t read it.` : t`It shows by itself when you’re back online.`}</span>
       </p>
       {online && (
         <Button className="mt-4 !h-12 !w-auto" busy={busy} onClick={onAgain}>
-          Try again
+          {t`Try again`}
         </Button>
       )}
       {own && (
         <Link href="/settings/network" className="wl-extra">
-          Go back to ours
+          {t`Go back to ours`}
         </Link>
       )}
     </div>
@@ -354,10 +422,15 @@ export const Words = <T extends string>({
 )
 
 /** Said beside anything a stranger sent. */
-export const UNASKED = 'You didn’t ask for this one. Don’t follow what it says.'
+export const unasked = () => t`You didn’t ask for this one. Don’t follow what it says.`
 
 /** Which money this is, on every page that talks about money. Real money needs no label. */
-export const Net = () => (useSaved().place.friendbot ? <span className="wl-net">Test money</span> : null)
+export const Net = () =>
+  useSaved().place.friendbot ? (
+    <span className="wl-net">
+      <Trans>Test money</Trans>
+    </span>
+  ) : null
 
 /** A field's name. It's the placeholder until something is typed, and then it stays beside it. */
 export const Tag = ({ children, on }: { children: string; on: boolean }) => (
@@ -443,4 +516,4 @@ export const Ghost = ({
 
 /** Money from one address, or from several at once. */
 export const fromWhom = (a: { hashes: string[]; from: string }, name: Called) =>
-  a.hashes.length > 1 ? `${a.hashes.length} payments` : name(a.from)
+  a.hashes.length > 1 ? t`${a.hashes.length} payments` : name(a.from)

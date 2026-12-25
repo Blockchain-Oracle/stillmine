@@ -1,10 +1,15 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
-import { type Action, isRunning } from '@stillmine/core/flow'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+import { type Action, isRunning, needsLastLook } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
 import { walletId } from '@stillmine/core/wallet'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
+import { useHistoryState } from 'wouter/use-browser-location'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
+import { InLanguage } from '../language.tsx'
+import { Unbroken } from '../unbroken.tsx'
 import { ActivityPage, NotYet } from './activity.tsx'
 import { ArrivedPage, AskPage } from './ask.tsx'
 import {
@@ -12,25 +17,29 @@ import {
   useAroundWallet,
   useHome,
   useKeepFresh,
+  useSaved,
   useWallet,
   WalletProvider,
   WithPictures,
 } from './bindings.tsx'
 import { CoinPage } from './coin.tsx'
-import { Frame, Sheet, Tabs, Toast } from './frame.tsx'
-import { HomePage } from './home.tsx'
+import { Beside, Frame, Opening, Tabs, Toast, useWide } from './frame.tsx'
+import { HomePage, StartedOver } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
 import { useAsked, useLink } from './link.ts'
+import { NotHere } from './not-here.tsx'
 import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
 import { ReceivePage } from './receive.tsx'
 import { AmountPage, MemoPage, WhoPage } from './send.tsx'
-import { SheetFor, type Showing } from './sheets.tsx'
+import type { Showing, Shown } from './sheets.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
 
+// Asked for as soon as Home is drawn, so it's there before anyone presses.
+const Sheets = lazy(() => import('./sheets.tsx'))
 const Bring = lazy(() => import('./bring.tsx'))
 const Join = lazy(() => import('./join.tsx'))
 const Protection = lazy(() => import('./protection/index.tsx'))
@@ -39,12 +48,26 @@ const MustSave = lazy(() => import('./protection/words.tsx').then((m) => ({ defa
 
 /** `sheet`: open with this already showing. Only the page of states uses it. */
 export const WalletApp = ({ value, sheet }: { value: Around; sheet?: Showing }) => (
-  <WalletProvider value={value}>
-    <Frame>
-      <Now sheet={sheet} />
-    </Frame>
-  </WalletProvider>
+  <InLanguage>
+    <WalletProvider value={value}>
+      <Frame>
+        <Safe>
+          <Now sheet={sheet} />
+        </Safe>
+      </Frame>
+    </WalletProvider>
+  </InLanguage>
 )
+
+/** Wherever it went wrong, going somewhere else is a fresh start. */
+function Safe({ children }: { children: ReactNode }) {
+  const [at] = useLocation()
+  return (
+    <Unbroken at={at} instead={<NotHere />}>
+      {children}
+    </Unbroken>
+  )
+}
 
 function Now({ sheet }: { sheet?: Showing }) {
   const { wallet } = useAroundWallet()
@@ -69,7 +92,7 @@ function Now({ sheet }: { sheet?: Showing }) {
   // Making a wallet isn't stopped for it. The link still works a quarter of an hour later.
   if (link && phase !== 'making' && phase !== 'checking-key')
     return (
-      <Suspense>
+      <Suspense fallback={<Opening />}>
         <Join key={link} link={link} />
       </Suspense>
     )
@@ -78,8 +101,8 @@ function Now({ sheet }: { sheet?: Showing }) {
   if (made === 'just')
     return (
       <Made
-        onEnter={() => {
-          go('/', { replace: true })
+        onEnter={(to = '/') => {
+          go(to, { replace: true })
           setMade('entered')
         }}
       />
@@ -87,7 +110,7 @@ function Now({ sheet }: { sheet?: Showing }) {
   // With real money, nobody gets an address to send to before there's a way back to it.
   if (saved.network === 'mainnet' && !saved.words)
     return (
-      <Suspense>
+      <Suspense fallback={<Opening />}>
         <MustSave must />
       </Suspense>
     )
@@ -114,11 +137,10 @@ const GOOD = 5_000
 function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   useKeepFresh()
   const { actions } = useWallet()
+  const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
-  const [sheet, setSheet] = useState<{ showing: Showing; open: boolean } | undefined>(
-    first && { showing: first, open: true },
-  )
+  const [sheet, setSheet] = useState<Shown | undefined>(first && { showing: first, open: true })
   const [held, setHeld] = useState(false)
   const [ended, setEnded] = useState<Action>()
   const asked = useAsked()
@@ -131,6 +153,8 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   }, [])
   const close = useCallback(() => setSheet((s) => s && { ...s, open: false }), [])
 
+  /** As it stands now: a refusal becomes final two minutes later. */
+  const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
   // Something finished while its drawer was closed.
   const running = useRef(new Set<string>())
   const watching = sheet?.open && sheet.showing.kind === 'action' ? sheet.showing.id : undefined
@@ -146,16 +170,36 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
     return () => clearTimeout(id)
   }, [ended])
 
-  // Never over something they're about to approve: it waits until that's closed.
-  if (asked && !sheet) return <ArrivedPage link={asked} />
-  return (
-    <>
+  const wide = useWide()
+  /** Pressed again while its page is already open beside them, Send or Receive has to show it was heard: it's drawn anew. */
+  const pressed = useHistoryState<number>()
+  /** The tab last looked at. Beside a page, it stays in sight. */
+  const place = useRef('/')
+  if (TABS.includes(at)) place.current = at
+
+  const tabs = (
+    <Switch location={wide ? place.current : at}>
+      <Route path="/">
+        <HomePage seen={seen} show={show} />
+      </Route>
+      <Route path="/activity">
+        <ActivityPage show={show} />
+      </Route>
+      <Route path="/swap">
+        <NotYet title={t`Swap`}>{t`Not ready yet. This is where you’ll trade one coin for another.`}</NotYet>
+      </Route>
+      <Route path="/earn">
+        <NotYet
+          title={t`Earn`}
+        >{t`Not ready yet. This is where you’ll lend your coins and earn on them.`}</NotYet>
+      </Route>
+    </Switch>
+  )
+  const pages = (
+    <Unbroken at={at} instead={<NotHere />}>
       <Switch>
-        <Route path="/">
-          <HomePage seen={seen} show={show} />
-        </Route>
         <Route path="/send">
-          <WhoPage show={show} />
+          <WhoPage key={pressed} show={show} />
         </Route>
         <Route path="/send/memo" component={MemoPage} />
         <Route path="/send/amount">
@@ -174,26 +218,17 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/people" component={PeoplePage} />
         <Route path="/people/:address">{(p) => <PersonPage key={p.address} address={p.address} />}</Route>
         <Route path="/settings/:page?">
-          <Suspense>
+          <Suspense fallback={<Opening back="/" />}>
             <Settings />
           </Suspense>
         </Route>
-        <Route path="/activity">
-          <ActivityPage show={show} />
-        </Route>
-        <Route path="/swap">
-          <NotYet title="Swap">Not ready yet. This is where you’ll trade one coin for another.</NotYet>
-        </Route>
-        <Route path="/earn">
-          <NotYet title="Earn">Not ready yet. This is where you’ll lend your coins and earn on them.</NotYet>
-        </Route>
         <Route path="/bring">
-          <Suspense>
+          <Suspense fallback={<Opening back="/" />}>
             <Bring onBack={() => go('/')} />
           </Suspense>
         </Route>
         <Route path="/protection/:page?">
-          <Suspense>
+          <Suspense fallback={<Opening back="/" />}>
             <Protection />
           </Suspense>
         </Route>
@@ -201,28 +236,80 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {TABS.includes(at) && <Tabs busy={actions.some(isRunning)} />}
-      {ended && (
-        <Toast onOpen={() => show({ kind: 'action', id: ended.id })} onClose={() => setEnded(undefined)}>
-          {ended.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
-          {ended.state === 'done'
-            ? ended.back
-              ? `${sum(ended.what)} came back. They didn’t take it.`
-              : `Sent ${sum(ended.what)}`
-            : `${sum(ended.what)} didn’t go through`}
+    </Unbroken>
+  )
+  const busy = actions.some(isRunning)
+  // A link from outside never comes over something they're about to approve: it waits until that's closed.
+  const arrived = asked && !sheet
+  const quiet = !arrived && TABS.includes(at)
+  /** Nothing sent to this address would arrive, so nobody is handed it. */
+  const wiped = !!data && !data.opened && !!saved.place.friendbot
+  // On a phone it takes the whole page, and nothing of the wallet is behind it.
+  if (arrived && !wide) return <ArrivedPage link={asked} />
+  return (
+    <>
+      {wide ? (
+        <Beside
+          {...{ name: saved.name, test: !!saved.place.friendbot, busy, place: place.current, quiet }}
+          onWallets={() => show({ kind: 'wallets' })}
+          have={tabs}
+        >
+          {arrived ? (
+            <ArrivedPage link={asked} />
+          ) : wiped && (quiet || at.startsWith('/receive')) ? (
+            <StartedOver />
+          ) : quiet ? (
+            <ReceivePage key="still" />
+          ) : at === '/receive' ? (
+            <ReceivePage key={pressed} />
+          ) : (
+            pages
+          )}
+        </Beside>
+      ) : (
+        <>
+          {TABS.includes(at) ? tabs : pages}
+          {TABS.includes(at) && <Tabs busy={busy} />}
+        </>
+      )}
+      {over && (
+        <Toast onOpen={() => show({ kind: 'action', id: over.id })} onClose={() => setEnded(undefined)}>
+          {over.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
+          <span>
+            {over.state === 'done'
+              ? over.back
+                ? t`${sum(over.what)} came back. They didn’t take it.`
+                : t`Sent ${sum(over.what)}`
+              : needsLastLook(over)
+                ? t`${sum(over.what)} hasn’t gone yet`
+                : t`${sum(over.what)} didn’t go through`}
+            {over.state !== 'done' && (
+              <small>
+                <Trans>See why</Trans>
+              </small>
+            )}
+          </span>
         </Toast>
       )}
-      <Sheet open={!!sheet?.open} held={held} onClose={close} onClosed={() => setSheet(undefined)}>
-        {sheet && (
-          <SheetFor
-            key={sheet.showing.kind + ('id' in sheet.showing ? sheet.showing.id : '')}
-            showing={sheet.showing}
-            show={show}
-            close={close}
-            hold={setHeld}
-          />
-        )}
-      </Sheet>
+      <Unbroken
+        instead={
+          sheet?.open && (
+            <Toast onOpen={() => location.reload()} onClose={close}>
+              <AlertCircle size={20} />
+              <span>
+                {t`Couldn’t load this.`}
+                <small>
+                  <Trans>Try again</Trans>
+                </small>
+              </span>
+            </Toast>
+          )
+        }
+      >
+        <Suspense>
+          <Sheets {...{ sheet, held, show, close }} hold={setHeld} onClosed={() => setSheet(undefined)} />
+        </Suspense>
+      </Unbroken>
     </>
   )
 }

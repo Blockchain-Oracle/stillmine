@@ -1,4 +1,5 @@
 /** Reads a square code with the camera. Nothing it sees is kept or sent anywhere. */
+import { t } from '@lingui/core/macro'
 import { useEffect, useRef, useState } from 'react'
 import { XClose } from '../icons.tsx'
 import { Page } from './frame.tsx'
@@ -77,8 +78,8 @@ export default function Scan({ onFound, onClose }: { onFound: (text: string) => 
       if (over) return
       setProblem(
         e.name === 'NotAllowedError'
-          ? 'Stillmine can’t use the camera. Allow it in your browser, or paste the address.'
-          : 'There’s no camera here. Paste the address instead.',
+          ? t`Stillmine can’t use the camera. Allow it in your browser, or paste the address.`
+          : t`There’s no camera here. Paste the address instead.`,
       )
     })
     return () => {
@@ -89,15 +90,15 @@ export default function Scan({ onFound, onClose }: { onFound: (text: string) => 
   }, [])
 
   return (
-    <Page title="Scan a code" back={onClose}>
+    <Page title={t`Scan a code`} back={onClose}>
       <div className="wl-camera">
         {problem ? (
           <Wrong>{problem}</Wrong>
         ) : (
-          <video ref={video} playsInline muted aria-label="What your camera sees" />
+          <video ref={video} playsInline muted aria-label={t`What your camera sees`} />
         )}
       </div>
-      <button type="button" className="wl-shut" aria-label="Close the camera" onClick={onClose}>
+      <button type="button" className="wl-shut" aria-label={t`Close the camera`} onClick={onClose}>
         <XClose size={22} />
       </button>
     </Page>

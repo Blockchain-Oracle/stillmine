@@ -1,4 +1,6 @@
 /** Collectibles: the ones this wallet holds, one of them up close, and the permission to send from a collection. */
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { isContract } from '@stillmine/core/address'
 import type { Item } from '@stillmine/core/flow'
 import { inNetwork } from '@stillmine/core/prefs'
@@ -14,7 +16,8 @@ import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
 import { writeWho } from './draft.ts'
 import { Page } from './frame.tsx'
 import { usePasskey } from './outside.tsx'
-import { Fact, Facts, itemName, Net, OFFLINE, Tag, TextButton, Thumb, UNASKED, Wrong } from './pieces.tsx'
+import { Fact, Facts, itemName, Net, offline, Tag, TextButton, Thumb, unasked, Wrong } from './pieces.tsx'
+import { Rest } from './rest.tsx'
 
 export const itemPath = (i: Pick<Item, 'collection' | 'number'>) =>
   `/item/${i.collection}/${encodeURIComponent(i.number)}`
@@ -58,16 +61,18 @@ export function ItemsGrid() {
   if (!data)
     return isError || !online ? (
       <div className="wl-broken">
-        <h2>{online ? 'Couldn’t load your collectibles' : 'You’re offline'}</h2>
-        <p>They’re still yours. This is only the list.</p>
+        <h2>{online ? t`Couldn’t load your collectibles` : t`You’re offline`}</h2>
+        <p>
+          <Trans>They’re still yours. This is only the list.</Trans>
+        </p>
         {online && (
           <Button className="mt-4 !h-12 !w-auto" busy={isFetching} onClick={() => void refetch()}>
-            Try again
+            {t`Try again`}
           </Button>
         )}
       </div>
     ) : (
-      <ul className="wl-grid" role="status" aria-label="Loading your collectibles">
+      <ul className="wl-grid" role="status" aria-label={t`Loading your collectibles`}>
         {['a', 'b'].map((k) => (
           <li key={k}>
             <span className="ghost" />
@@ -91,21 +96,27 @@ export function ItemsGrid() {
       )}
       {!shown.length && !data.looking && (
         <div className="wl-broken">
-          <h2>No collectibles yet</h2>
-          <p>Ones you get on Stellar show here.</p>
+          <h2>
+            <Trans>No collectibles yet</Trans>
+          </h2>
+          <p>
+            <Trans>Ones you get on Stellar show here.</Trans>
+          </p>
         </div>
       )}
       {data.looking && (
         <p className="wl-say" role="status">
-          Still looking through Stellar
+          <Trans>Still looking through Stellar</Trans>
         </p>
       )}
       {strange.length > 0 && (
         <>
-          <button type="button" className="wl-row" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" className="wl-row mt-8" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="wl-name">
-              {`New · ${strange.length}`}
-              <small>Sent by someone you don’t know</small>
+              {t`New · ${strange.length}`}
+              <small>
+                <Trans>Sent by someone you don’t know</Trans>
+              </small>
             </span>
             <ChevronRight size={20} className={open ? 'rotate-90' : ''} />
           </button>
@@ -116,8 +127,10 @@ export function ItemsGrid() {
                 <li key={i.collection + i.id}>
                   <Link href={itemPath(i)} className="wl-row">
                     <span className="wl-name">
-                      Unknown collectible
-                      <small>Collection {short(i.collection)}</small>
+                      <Trans>Unknown collectible</Trans>
+                      <small>
+                        <Trans>Collection {short(i.collection)}</Trans>
+                      </small>
                     </span>
                     <ChevronRight size={20} />
                   </Link>
@@ -129,11 +142,13 @@ export function ItemsGrid() {
       )}
       {hidden.length > 0 && (
         <Link href="/settings/hidden" className="wl-extra">
-          {hidden.length} hidden
+          <span>
+            {plural(hidden.length, { one: '# hidden', other: '# hidden' })} · <u>{t`Show`}</u>
+          </span>
         </Link>
       )}
       <Link href="/items/find" className="wl-extra">
-        <Plus size={16} /> Add one that’s missing
+        <Plus size={16} /> {t`Add one that’s missing`}
       </Link>
     </>
   )
@@ -157,13 +172,22 @@ export function ItemPage({ collection, number }: { collection: string; number: s
     )
   if (!i)
     return (
-      <Page title={isError ? 'Couldn’t load it' : 'It’s not in this wallet'} back="/" end={<Net />}>
+      <Page
+        title={isError ? t`Couldn’t load it` : t`It’s not in this wallet`}
+        back="/"
+        end={<Net />}
+        rest={
+          <Rest asks={isError}>
+            <Thumb item={{ collection, id: number, number, picture: false }} big />
+          </Rest>
+        }
+      >
         <p className="wl-say">
-          {isError ? 'It’s still yours. This is only the list.' : 'If it was sent, Activity shows where.'}
+          {isError ? t`It’s still yours. This is only the list.` : t`If it was sent, Activity shows where.`}
         </p>
         <div className="wl-foot">
           <Button onClick={() => go(isError ? '/' : '/activity')}>
-            {isError ? 'Go back' : 'See Activity'}
+            {isError ? t`Go back` : t`See Activity`}
           </Button>
         </div>
       </Page>
@@ -192,32 +216,41 @@ export function ItemPage({ collection, number }: { collection: string; number: s
     go('/send')
   }
   return (
-    <Page title={strange ? 'Unknown collectible' : itemName(i)} back={home} end={<Net />}>
+    <Page title={strange ? t`Unknown collectible` : itemName(i)} back={home} end={<Net />}>
       <Thumb item={strange ? { ...i, name: undefined } : i} big />
-      {i.about && !strange && <p className="wl-say">{i.about.slice(0, 200)}</p>}
+      {i.about && !strange && (
+        <p className="wl-say" dir="auto">
+          {i.about.slice(0, 200)}
+        </p>
+      )}
       <Facts>
-        <Fact name="Collection" whole={i.collection}>
+        <Fact name={t`Collection`} whole={i.collection}>
           {(!strange && i.from?.slice(0, 60)) || short(i.collection)}
         </Fact>
-        <Fact name="Number">{i.number}</Fact>
+        <Fact name={t`Number`}>{i.number}</Fact>
       </Facts>
       <div className="wl-foot">
-        {strange && <p className="wl-note !mt-0">{UNASKED}</p>}
+        {strange && <p className="wl-note !mt-0">{unasked()}</p>}
         {known && gives === false ? (
-          <Button disabled={!online} onClick={() => go(`${itemPath(i)}/allow`)}>
-            Turn on sending
-          </Button>
+          <>
+            <p className="wl-say text-center">
+              <Trans>Sending is off for this collection.</Trans>
+            </p>
+            <Button disabled={!online} onClick={() => go(`${itemPath(i)}/allow`)}>
+              {t`Turn on sending`}
+            </Button>
+          </>
         ) : (
           known && (
             <Button disabled={!online || gives === undefined} onClick={send}>
-              <ArrowUp size={20} /> Send
+              <ArrowUp size={20} /> {t`Send`}
             </Button>
           )
         )}
-        {away && <Button onClick={() => void unhide()}>Show it again</Button>}
-        {strange && !away && <Button onClick={() => void sort(false)}>Hide it</Button>}
-        {strange && !away && <TextButton onClick={() => void sort(true)}>Keep it</TextButton>}
-        {known && <TextButton onClick={() => void sort(false)}>Hide it</TextButton>}
+        {away && <Button onClick={() => void unhide()}>{t`Show it again`}</Button>}
+        {strange && !away && <Button onClick={() => void sort(false)}>{t`Hide it`}</Button>}
+        {strange && !away && <TextButton onClick={() => void sort(true)}>{t`Keep it`}</TextButton>}
+        {known && <TextButton onClick={() => void sort(false)}>{t`Hide it`}</TextButton>}
       </div>
     </Page>
   )
@@ -248,21 +281,27 @@ export function AllowPage({ collection, number }: { collection: string; number: 
   // It's a change to the wallet itself, and those are all followed in one place.
   if (change) return <Redirect to="/protection" />
   return (
-    <Page title="Turn on sending?" back={itemPath({ collection, number })} end={<Net />}>
-      <p className="wl-say">Lasts half a year. Nothing leaves without your passkey.</p>
-      <Facts>
-        <Fact name="Collection" whole={collection}>
-          {i?.from?.slice(0, 60) ?? short(collection)}
-        </Fact>
-      </Facts>
+    <Page
+      title={t`Turn on sending?`}
+      back={itemPath({ collection, number })}
+      end={<Net />}
+      rest={
+        <Rest>
+          <Thumb item={i ?? { collection, id: number, number, picture: false }} big />
+        </Rest>
+      }
+    >
+      <p className="wl-say">
+        <Trans>This collection needs your yes before you can send. It lasts half a year.</Trans>
+      </p>
       <div className="wl-foot">
-        <Wrong>{online ? problem : OFFLINE}</Wrong>
+        <Wrong>{online ? problem : offline()}</Wrong>
         <Button
           busy={!!busy}
           disabled={!online}
           onClick={() => ask('change', () => wallet.change({ kind: 'collection', collection }))}
         >
-          Turn on {!busy && <FaceId size={20} />}
+          {t`Turn on`} {!busy && <FaceId size={20} />}
         </Button>
       </div>
     </Page>
@@ -296,25 +335,13 @@ export function FindItemPage() {
       setIs('silent')
     }
   }
-  const field = (name: 'collection' | 'number', tag: string, says: string) => (
-    <label className="wl-field">
-      <Tag on={!!typed[name]}>{tag}</Tag>
-      <input
-        className="w-full outline-none placeholder:text-soft"
-        placeholder={says}
-        value={typed[name]}
-        onChange={(e) => {
-          setIs(undefined)
-          setTyped({ ...typed, [name]: e.target.value })
-        }}
-        spellCheck={false}
-        autoComplete="off"
-        autoCapitalize="none"
-      />
-    </label>
-  )
+  const type = (name: 'collection' | 'number') => (text: string) => {
+    setIs(undefined)
+    setTyped({ ...typed, [name]: text })
+  }
+  const plain = { spellCheck: false, autoComplete: 'off', autoCapitalize: 'none' }
   return (
-    <Page title="Add a collectible" back="/" end={<Net />}>
+    <Page title={t`Add a collectible`} back="/" end={<Net />}>
       <form
         className="contents"
         onSubmit={(e) => {
@@ -322,22 +349,45 @@ export function FindItemPage() {
           void find()
         }}
       >
-        {field('collection', 'Collection', 'Collection’s address')}
-        {field('number', 'Number', 'Its number, if you know it')}
+        <div className="wl-field">
+          <span className="wl-grow">
+            <span aria-hidden="true">{typed.collection || t`Collection’s address`}</span>
+            <textarea
+              rows={1}
+              value={typed.collection}
+              aria-label={t`Collection’s address`}
+              placeholder={t`Collection’s address`}
+              onChange={(e) => type('collection')(e.target.value.replace(/\s/g, ''))}
+              {...plain}
+            />
+          </span>
+        </div>
+        <label className="wl-field">
+          <Tag on={!!typed.number}>{t`Number`}</Tag>
+          <input
+            className="w-full outline-none placeholder:text-soft"
+            placeholder={t`Its number, if you know it`}
+            value={typed.number}
+            onChange={(e) => type('number')(e.target.value)}
+            {...plain}
+          />
+        </label>
         <div className="wl-under mt-3">
           <Wrong>
             {!online
-              ? OFFLINE
+              ? offline()
               : wrong
-                ? 'That isn’t a collection’s address. It starts with C.'
+                ? t`That isn’t a collection’s address. It starts with C.`
                 : is === 'none'
-                  ? `Couldn’t find one of yours there.${typed.number.trim() ? '' : ' Try adding its number.'}`
-                  : is === 'silent' && 'Couldn’t look right now. Try again.'}
+                  ? typed.number.trim()
+                    ? t`Couldn’t find one of yours there.`
+                    : t`Couldn’t find one of yours there. Try adding its number.`
+                  : is === 'silent' && t`Couldn’t look right now. Try again.`}
           </Wrong>
         </div>
         <div className="wl-foot">
           <Button type="submit" busy={is === 'busy'} disabled={!online || !isContract(collection)}>
-            Find it
+            {t`Find it`}
           </Button>
         </div>
       </form>

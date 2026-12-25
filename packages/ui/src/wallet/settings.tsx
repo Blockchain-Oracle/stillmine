@@ -1,21 +1,27 @@
 /** What they chose: money, colours, locking, the network, what's hidden. One page of short rows. */
+
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { CURRENCIES, type Currency, inNetwork, LOCKS, type Prefs } from '@stillmine/core/prefs'
 import { checkServers, type ServerProblem } from '@stillmine/core/reach'
 import { asFile } from '@stillmine/core/read/activity'
 import { historySince } from '@stillmine/core/read/query'
+import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, Check } from '../icons.tsx'
+import { Check, ChevronDown, LinkExternal } from '../icons.tsx'
+import { setLanguage } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } from './bindings.tsx'
 import { Page } from './frame.tsx'
 import { useSorted } from './items.tsx'
 import { site } from './link.ts'
-import { Go, itemName, Logo, Net, OFFLINE, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
+import { Go, itemName, Letter, Logo, Net, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
+import { Rest } from './rest.tsx'
 
 export default function SettingsPages() {
   const { page } = useParams<{ page?: string }>()
@@ -61,6 +67,7 @@ const Choice = <T extends string>({
           </option>
         ))}
       </select>
+      <ChevronDown size={16} className="-ms-2 flex-none text-soft" />
     </label>
   </li>
 )
@@ -68,16 +75,20 @@ const Choice = <T extends string>({
 const MINUTE = 60_000
 const long = (ms: number) =>
   ms < 60 * MINUTE
-    ? `${ms / MINUTE} minute${ms === MINUTE ? '' : 's'}`
-    : `${ms / 60 / MINUTE} hour${ms === 60 * MINUTE ? '' : 's'}`
-const THEMES: [Prefs['theme'], string][] = [
-  ['device', 'Like this device'],
-  ['light', 'Light'],
-  ['dark', 'Dark'],
+    ? plural(ms / MINUTE, { one: '# minute', other: '# minutes' })
+    : plural(ms / 60 / MINUTE, { one: '# hour', other: '# hours' })
+const themes = (): [Prefs['theme'], string][] => [
+  ['device', t`Like this device`],
+  ['light', t`Light`],
+  ['dark', t`Dark`],
+]
+const languages = (): [Prefs['language'], string][] => [
+  ['device', t`Like this device`],
+  ...(Object.keys(LANGUAGES) as Language[]).map((l): [Language, string] => [l, LANGUAGES[l].name]),
 ]
 const nameOf = (c: Currency) => {
-  const name = new Intl.DisplayNames('en', { type: 'currency' }).of(c) ?? c
-  return `${c} · ${name}`
+  const name = new Intl.DisplayNames(locale(), { type: 'currency' }).of(c) ?? c
+  return `${c} · ${capital(name)}`
 }
 
 function Settings() {
@@ -90,13 +101,25 @@ function Settings() {
   const [typed, setTyped] = useState(name)
   const [links, setLinks] = useState(false)
   const file = useFile()
+  const [lost, setLost] = useState(false)
+  const pick = async (language: Prefs['language']) => {
+    setLost(false)
+    try {
+      await setLanguage(language)
+      await wallet.prefer({ language })
+    } catch {
+      setLost(true)
+    }
+  }
   const missing = currency !== 'USD' && !rates?.of[currency]
   return (
-    <Page title="Settings" back="/">
-      <Group name="This wallet">
+    <Page title={t`Settings`} back="/">
+      <Group name={t`This wallet`}>
         <li>
           <label className="wl-set">
-            <span className="wl-name">Name</span>
+            <span className="wl-name">
+              <Trans>Name</Trans>
+            </span>
             <input
               value={typed}
               maxLength={40}
@@ -107,52 +130,60 @@ function Settings() {
             />
           </label>
         </li>
-        <Go to="/protection" end={saved?.words ? undefined : 'Save your words'}>
-          Protection
+        <Go to="/protection" end={saved?.words ? undefined : t`Save your words`}>
+          {t`Protection`}
         </Go>
-        <Go to="/people">People</Go>
+        <Go to="/people">{t`People`}</Go>
         <li>
           <button type="button" className="wl-row" disabled={file.is === 'busy'} onClick={file.save}>
-            <span className="wl-name">Download my history</span>
+            <span className="wl-name">
+              <Trans>Download my history</Trans>
+            </span>
             <span className="wl-picked" role="status">
               {file.is === 'busy'
-                ? `${file.rows} so far`
+                ? plural(file.rows, { one: '# so far', other: '# so far' })
                 : file.is === 'done'
-                  ? 'Saved'
+                  ? t`Saved`
                   : file.is === 'failed'
-                    ? 'Couldn’t. Try again'
-                    : 'The last year'}
+                    ? t`Couldn’t. Try again`
+                    : t`The last year`}
             </span>
           </button>
         </li>
       </Group>
       <Group name="Stillmine">
         <Choice
-          name="Currency"
+          name={t`Currency`}
           now={currency}
           all={CURRENCIES.map(
-            (c) => [c, missing && c === currency ? `${c} · No rate, so dollars` : nameOf(c)] as const,
+            (c) => [c, missing && c === currency ? t`${c} · No rate, so dollars` : nameOf(c)] as const,
           )}
           onPick={(c) => void wallet.prefer({ currency: c })}
         />
+        <Choice name={t`Language`} now={prefs.language} all={languages()} onPick={pick} />
+        {lost && (
+          <li>
+            <Wrong>{t`Couldn’t load that language.`}</Wrong>
+          </li>
+        )}
         <Choice
-          name="Look"
+          name={t`Look`}
           now={prefs.theme}
-          all={THEMES}
+          all={themes()}
           onPick={(theme) => void wallet.prefer({ theme })}
         />
         <Choice
-          name="Lock after"
+          name={t`Lock after`}
           now={String(prefs.lock)}
           all={LOCKS.map((ms) => [String(ms), long(ms)] as const)}
           onPick={(ms) => void wallet.prefer({ lock: Number(ms) })}
         />
-        <Go to="/settings/network" end={place.friendbot ? 'Test network' : 'Stellar'}>
-          Network
+        <Go to="/settings/network" end={place.friendbot ? t`Test network` : 'Stellar'}>
+          {t`Network`}
         </Go>
         {hidden > 0 && (
           <Go to="/settings/hidden" end={String(hidden)}>
-            Hidden
+            {t`Hidden`}
           </Go>
         )}
         {'registerProtocolHandler' in navigator && (
@@ -166,20 +197,26 @@ function Settings() {
                 setLinks(true)
               }}
             >
-              <span className="wl-name">Open payment links here</span>
+              <span className="wl-name">
+                <Trans>Open payment links here</Trans>
+              </span>
               {/* It never tells us what they answered. */}
-              {links && <span className="wl-picked">Your browser asks</span>}
+              {links && (
+                <span className="wl-picked">
+                  <Trans>Your browser asks</Trans>
+                </span>
+              )}
             </button>
           </li>
         )}
-        <Go to="/settings/about">About</Go>
+        <Go to="/settings/about">{t`About`}</Go>
       </Group>
       {/* At the end of the list, not over it: the rows underneath looked as if they didn't exist. */}
       <div className="mt-6 grid gap-2.5">
         <Button quiet onClick={() => void wallet.lock()}>
-          Lock now
+          {t`Lock now`}
         </Button>
-        <TextButton onClick={() => go('/settings/remove')}>Remove this wallet</TextButton>
+        <TextButton onClick={() => go('/settings/remove')}>{t`Remove this wallet`}</TextButton>
       </div>
     </Page>
   )
@@ -229,8 +266,12 @@ function HiddenPage() {
   const show = (list: 'hiddenCoins' | 'hiddenItems', mark: string) =>
     void wallet.prefer((p) => ({ [list]: p[list].filter((x) => x !== mark) }))
   return (
-    <Page title="Hidden" back="/settings" end={<Net />}>
-      {!coins.length && !hidden.length && <p className="wl-say">Nothing is hidden.</p>}
+    <Page title={t`Hidden`} back="/settings" end={<Net />}>
+      {!coins.length && !hidden.length && (
+        <p className="wl-say">
+          <Trans>Nothing is hidden.</Trans>
+        </p>
+      )}
       <ul className="mt-3">
         {coins.map((c) => (
           <li key={c.id} className="wl-row">
@@ -241,20 +282,20 @@ function HiddenPage() {
               className="wl-pill"
               onClick={() => show('hiddenCoins', inNetwork(network, c.id))}
             >
-              Show
+              <Trans>Show</Trans>
             </button>
           </li>
         ))}
         {hidden.map((i) => (
           <li key={i.collection + i.id} className="wl-row">
             <Thumb item={stranger(i) ? { ...i, name: undefined, picture: false } : i} />
-            <span className="wl-name">{stranger(i) ? 'Unknown collectible' : itemName(i)}</span>
+            <span className="wl-name">{stranger(i) ? t`Unknown collectible` : itemName(i)}</span>
             <button
               type="button"
               className="wl-pill"
               onClick={() => show('hiddenItems', inNetwork(network, i.collection, i.id))}
             >
-              Show
+              <Trans>Show</Trans>
             </button>
           </li>
         ))}
@@ -264,10 +305,18 @@ function HiddenPage() {
 }
 
 const SERVER: Record<ServerProblem, string> = {
-  'not-a-link': 'That isn’t a link. It starts with https.',
-  'no-answer': 'No answer from there.',
-  'other-network': 'That server is on another network.',
-  'not-the-same': 'Those two are on different networks.',
+  get 'not-a-link'() {
+    return t`That isn’t a link. It starts with https.`
+  },
+  get 'no-answer'() {
+    return t`No answer from there.`
+  },
+  get 'other-network'() {
+    return t`That server is on another network.`
+  },
+  get 'not-the-same'() {
+    return t`Those two are on different networks.`
+  },
 }
 
 function NetworkPage() {
@@ -308,7 +357,7 @@ function NetworkPage() {
       <Tag on={!!typed[name]}>{says}</Tag>
       <input
         className="w-full outline-none placeholder:text-soft"
-        placeholder={`${says} server`}
+        placeholder={t`${says} server`}
         inputMode="url"
         value={typed[name]}
         onChange={(e) => {
@@ -322,11 +371,11 @@ function NetworkPage() {
     </label>
   )
   const all: [NetworkId, string, string][] = [
-    ['mainnet', 'Stellar', open.mainnet === false ? 'Real money. Not open yet' : 'Real money'],
-    ['testnet', 'Test network', 'Test money, for trying things'],
+    ['mainnet', 'Stellar', open.mainnet === false ? t`Real money. Not open yet` : t`Real money`],
+    ['testnet', t`Test network`, t`Test money, for trying things`],
   ]
   return (
-    <Page title="Network" back="/settings">
+    <Page title={t`Network`} back="/settings">
       {/* On a small phone the two fields need all the room there is. */}
       <ul className="mt-3" hidden={typing}>
         {all.map(([n, name, note]) => (
@@ -358,38 +407,39 @@ function NetworkPage() {
           {/* Over the fields, where the button can't cover it on a small phone. */}
           <div className="wl-under mt-3">
             {!online ? (
-              <Wrong>{OFFLINE}</Wrong>
+              <Wrong>{offline()}</Wrong>
             ) : is && is !== 'busy' ? (
               <Wrong>
                 {SERVER[is]}
-                {is === 'other-network' && place.friendbot && ' Use a test network one.'}
+                {is === 'other-network' && place.friendbot && ` ${t`Use a test network one.`}`}
               </Wrong>
             ) : (
-              <p>Only use a server you trust.</p>
+              <p>
+                <Trans>Only use a server you trust.</Trans>
+              </p>
             )}
           </div>
           {field('horizon', 'Horizon')}
           {field('rpc', 'RPC')}
           <div className="wl-foot">
             <Button type="submit" busy={is === 'busy'} disabled={!online || !typed.horizon || !typed.rpc}>
-              Use these
+              {t`Use these`}
             </Button>
-            <TextButton onClick={() => setTyping(false)}>Cancel</TextButton>
+            <TextButton onClick={() => setTyping(false)}>{t`Cancel`}</TextButton>
           </div>
         </form>
       ) : own ? (
         <div className="wl-foot">
           <p className="wl-say">
-            Reading and sending through {new URL(own.horizon).host}. Stellar’s public servers still check
-            payments.
+            <Trans>Using {new URL(own.horizon).host}. Stellar’s public servers still check payments.</Trans>
           </p>
           <Button quiet onClick={() => void use()}>
-            Go back to ours
+            {t`Go back to ours`}
           </Button>
         </div>
       ) : (
         <div className="wl-foot">
-          <TextButton onClick={() => setTyping(true)}>Use my own server</TextButton>
+          <TextButton onClick={() => setTyping(true)}>{t`Use my own server`}</TextButton>
         </div>
       )}
     </Page>
@@ -410,37 +460,40 @@ function RemovePage() {
   }
   if (busy)
     return (
-      <Page
-        title="Something isn’t finished"
-        back="/settings"
-        mark={<AlertCircle size={26} />}
-        asks
-        end={<Net />}
-      >
+      <Page title={t`Something isn’t finished`} back="/settings" rest={<Rest asks />} end={<Net />}>
         <p className="wl-say">
-          This device still looks after it.{' '}
-          {theirs ? 'Finish it first.' : 'It finishes by itself in a few minutes.'}
+          {theirs
+            ? t`This device still looks after it. Finish it first.`
+            : t`This device still looks after it. It finishes by itself in a few minutes.`}
         </p>
         <div className="wl-foot">
-          <Button onClick={() => go(change ? '/protection' : '/')}>See it</Button>
+          <Button onClick={() => go(change ? '/protection' : '/')}>{t`See it`}</Button>
         </div>
       </Page>
     )
   return (
-    <Page title={`Remove ${name}?`} back="/settings" mark={<AlertCircle size={26} />} asks end={<Net />}>
+    <Page
+      title={t`Remove ${name}?`}
+      back="/settings"
+      end={<Net />}
+      rest={
+        <Rest asks>
+          <Letter of={name} />
+        </Rest>
+      }
+    >
       <p className="wl-say">
-        Only from this device.{' '}
         {words
-          ? 'Your passkey or your backup words open it again.'
-          : 'Without backup words, your passkey is the only way back in.'}
+          ? t`Only from this device. Your passkey or words open it again.`
+          : t`Only from this device. Your passkey is the only way back in.`}
       </p>
       <div className="wl-foot">
         {words ? (
-          <Button onClick={forget}>Remove it</Button>
+          <Button onClick={forget}>{t`Remove it`}</Button>
         ) : (
           <>
-            <Button onClick={() => go('/protection/words')}>Save backup words first</Button>
-            <TextButton onClick={forget}>Remove anyway</TextButton>
+            <Button onClick={() => go('/protection/words')}>{t`Save backup words first`}</Button>
+            <TextButton onClick={forget}>{t`Remove anyway`}</TextButton>
           </>
         )}
       </div>
@@ -458,28 +511,33 @@ function AboutPage() {
           {name}
           {note && <small>{note}</small>}
         </span>
+        <LinkExternal size={18} />
       </a>
     </li>
   )
   return (
-    <Page title="About" back="/settings">
+    <Page title={t`About`} back="/settings">
       <p className="wl-say">
-        Stillmine guards money with a <span className="whitespace-nowrap">quantum-safe</span> key. Stellar’s
-        own network isn’t <span className="whitespace-nowrap">quantum-safe</span> yet.
+        <Trans>
+          Your key here is <span className="whitespace-nowrap">quantum-safe</span>. Stellar’s own network
+          isn’t yet.
+        </Trans>
       </p>
       <ul className="mt-3">
-        {out('https://github.com/Blockchain-Oracle/stillmine', 'Source code')}
+        {out('https://github.com/Blockchain-Oracle/stillmine', t`Source code`)}
         {out(
           'https://github.com/Blockchain-Oracle/stillmine/issues/new',
-          'Tell us something',
-          'Public, on GitHub',
+          t`Tell us something`,
+          t`Public, on GitHub`,
         )}
-        {out('/credits.txt', 'What it’s made with', 'Libraries, icons and lists')}
-        {out(`${NETWORKS[network].explorer}`, 'Stellar’s public record')}
+        {out('/credits.txt', t`What it’s made with`, t`Libraries, icons and lists`)}
+        {out(`${NETWORKS[network].explorer}`, t`Stellar’s public record`)}
       </ul>
       {rates && (
         <p className="wl-say">
-          Exchange rates: {rates.by}, {rates.day}.
+          <Trans>
+            Exchange rates: {rates.by}, {rates.day}.
+          </Trans>
         </p>
       )}
     </Page>

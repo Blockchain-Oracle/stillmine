@@ -1,7 +1,11 @@
 /** The keys that open this wallet, as a list. What gets cut off, and what stays, is always chosen from here. */
+
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { Health, Saved } from '@stillmine/core/wallet'
-import { ChevronRight, Key, Lock } from '../../icons.tsx'
+import { ChevronRight, Key, Laptop, Lock, Phone } from '../../icons.tsx'
 import { useHealth, useSaved } from '../bindings.tsx'
+import { deviceKind, deviceName, thisDevice } from '../device.ts'
 import { Ghost } from '../pieces.tsx'
 import { on } from './says.ts'
 
@@ -11,6 +15,8 @@ export interface Listed {
   note: string
   /** `other`: nobody told this device what it is, so it could be backup words. */
   is: 'here' | 'words' | 'device' | 'old' | 'other'
+  /** What it is, when it said so itself. */
+  kind?: 'phone' | 'laptop'
   /** The start of this device's key, to find it in another one's list. */
   tag?: string
 }
@@ -22,28 +28,40 @@ export function listed(h: Health, saved: Saved): Listed[] {
     .map((key): Listed => {
       const known = saved.keys?.[key]
       if (key === saved.key)
-        return { key, is: 'here', name: 'This device', note: 'And any sharing its passkey' }
+        return {
+          ...{ key, is: 'here', name: t`This device`, note: t`And any sharing its passkey` },
+          kind: deviceKind(thisDevice()),
+        }
       if (!known)
         return {
-          ...{ key, is: 'other', name: 'Another key' },
-          note: words ? 'Maybe a device you lost' : 'A device, or your backup words',
+          ...{ key, is: 'other', name: t`Another key` },
+          note: words ? t`Maybe a device you lost` : t`A device, or your backup words`,
         }
       if (known.is === 'words')
-        return { key, is: 'words', name: 'Backup words', note: known.at ? `Saved ${on(known.at)}` : 'Saved' }
-      if (known.old) return { key, is: 'old', name: 'Old passkey', note: `Replaced ${on(known.at)}` }
+        return {
+          key,
+          is: 'words',
+          name: t`Backup words`,
+          note: known.at ? t`Saved ${on(known.at)}` : t`Saved`,
+        }
+      if (known.old) return { key, is: 'old', name: t`Old passkey`, note: t`Replaced ${on(known.at)}` }
       return {
         key,
         is: 'device',
-        name: known.on ?? 'Another device',
-        note: known.at ? `Added ${on(known.at)}` : 'Added before this device',
+        ...(known.on
+          ? { name: deviceName(known.on), kind: deviceKind(known.on) }
+          : { name: t`Another device` }),
+        note: known.at ? t`Added ${on(known.at)}` : t`Added before this device`,
       }
     })
     .sort((a, b) => rank[a.is] - rank[b.is])
   const start = (k: Listed) => k.key.slice(0, 4)
+  // Two phones added on one day look the same. Each shows the same letters beside "This device".
+  const twins = (k: Listed) => all.some((o) => o !== k && o.name === k.name && o.note === k.note)
+  const some = all.some(twins)
   return all.map((k) => {
-    if (k.is === 'here') return { ...k, ...(others(all).length && { tag: start(k) }) }
-    // Two phones added on one day look the same. Each shows the same letters beside "This device".
-    const twin = all.some((o) => o !== k && o.name === k.name && o.note === k.note)
+    if (k.is === 'here') return { ...k, ...(some && { tag: start(k) }) }
+    const twin = twins(k)
     return twin ? { ...k, note: `${k.note} · ${start(k)}` } : k
   })
 }
@@ -66,44 +84,78 @@ export function useKeys() {
   }
 }
 
+/** What it looks like, when it's known. A padlock is a key nobody can name. */
+const MarkOf = ({ k }: { k: Listed }) =>
+  k.is === 'words' ? (
+    <Key size={22} />
+  ) : k.kind === 'laptop' ? (
+    <Laptop size={22} />
+  ) : k.kind || k.is === 'device' ? (
+    <Phone size={22} />
+  ) : (
+    <Lock size={22} />
+  )
+
 type Act = (k: Listed) => (() => void) | undefined
-/** `end`: words for what pressing does, where an arrow would promise a page. */
-export const Keys = ({ list, act, end }: { list: Listed[]; act?: Act; end?: string }) =>
+export const Keys = ({ list, act }: { list: Listed[]; act?: Act }) =>
   list.map((k) => {
     const press = act?.(k)
     return (
       <li key={k.key}>
         <button type="button" className="wl-row" disabled={!press} onClick={press}>
-          <span className="wl-mark">{k.is === 'words' ? <Key size={22} /> : <Lock size={22} />}</span>
+          <span className="wl-mark">
+            <MarkOf k={k} />
+          </span>
           <span className="wl-name">
             {k.name}
             <small>{k.note}</small>
           </span>
-          {press ? (
-            end ? (
-              <span className="wl-end">{end}</span>
-            ) : (
-              <ChevronRight size={20} />
-            )
-          ) : (
-            k.tag && <span className="wl-end">{k.tag}</span>
-          )}
+          {press ? <ChevronRight size={20} /> : k.tag && <span className="wl-end">{k.tag}</span>}
         </button>
       </li>
     )
   })
 
 /** What will still open the wallet. Someone holding a lost phone may have added a key of their own before this. */
-export const Stay = ({ list, onCut }: { list: Listed[]; onCut?: (key: string) => void }) => (
-  <section className="wl-latest" aria-label="These stay">
-    <h2>These stay</h2>
-    <ul>
-      <Keys
-        list={onCut ? list.map((k) => (k.is === 'other' ? { ...k, note: 'Not yours?' } : k)) : list}
-        act={(k) => (onCut && k.is === 'other' ? () => onCut(k.key) : undefined)}
-        end="Cut off too"
-      />
-    </ul>
-  </section>
-)
+export const Stay = ({ list, onCut }: { list: Listed[]; onCut?: (key: string) => void }) => {
+  const odd = onCut ? list.filter((k) => k.is === 'other') : []
+  const sure = list.filter((k) => !odd.includes(k))
+  return (
+    <>
+      {!!sure.length && (
+        <section className="wl-latest" aria-label={t`These stay`}>
+          <h2>
+            <Trans>These stay</Trans>
+          </h2>
+          <ul>
+            <Keys list={sure} />
+          </ul>
+        </section>
+      )}
+      {!!odd.length && (
+        <section className="wl-latest" aria-label={t`Not yours?`}>
+          <h2>
+            <Trans>Not yours?</Trans>
+          </h2>
+          <ul className="wl-whole-lines">
+            {odd.map((k) => (
+              <li key={k.key} className="wl-row">
+                <span className="wl-mark">
+                  <Lock size={22} />
+                </span>
+                <span className="wl-name">
+                  {k.name}
+                  <small>{k.note}</small>
+                </span>
+                <button type="button" className="wl-pill" onClick={() => onCut?.(k.key)}>
+                  <Trans>Cut off too</Trans>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}
 export const Waits = () => [132, 120].map((w) => <Ghost key={w} name={w} mark="wl-mark" plain />)

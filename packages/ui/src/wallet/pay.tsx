@@ -1,13 +1,17 @@
 /** The review before a payment, and what follows it: from the approval to its end, in one drawer. */
 
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { NETWORKS, TIME } from '@stillmine/core/config'
 import {
   type Action,
-  changesSoon,
   isRunning,
+  keepsFor,
   look,
   needsHelper,
+  needsLastLook,
   type Reason,
+  type Send,
   TODAY,
   type Way,
   type What,
@@ -17,18 +21,19 @@ import {
 import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
-import { time } from '@stillmine/core/read/view'
+import { locale, ltr } from '@stillmine/core/say'
 import { sentLately } from '@stillmine/core/send/check'
 import { WouldFail } from '@stillmine/core/wallet'
-import { ago, fixOf, ON_ITS_WAY, passkeyProblem, TWO_STEPS, WHY, whyOf } from '@stillmine/core/words'
+import { ago, fixOf, ON_ITS_WAY, passkeyProblem, twoSteps, WHY, whyOf } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, CheckCircle, ChevronRight, FaceId } from '../icons.tsx'
-import { Button, Spinner } from '../parts.tsx'
+import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useMoney, useNameOf, useNow, useSaved, useWallet } from './bindings.tsx'
 import { useDraft, writeDraft, writeWho } from './draft.ts'
-import { SheetTitle, useInside } from './frame.tsx'
+import { SheetTitle } from './drawer.tsx'
+import { useInside } from './frame.tsx'
 import { itemPath } from './items.tsx'
 import { leave } from './landing.ts'
 import { exact, Fact, Facts, Logo, Step, type StepIs, sum, Thumb, Wrong } from './pieces.tsx'
@@ -64,10 +69,15 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
 
   const explain = (e: unknown) => {
     if (e instanceof WouldFail) setNo(e.reason)
-    else if (e instanceof PasskeyError) setProblem(passkeyProblem(e.problem, 'pay'))
+    else if (e instanceof PasskeyError)
+      setProblem(
+        e.problem === 'cancelled' && lately && lately.running
+          ? t`Cancelled. The first one is still on its way.`
+          : passkeyProblem(e.problem, 'pay'),
+      )
     else {
       setCheck('unreachable')
-      setProblem('Couldn’t reach Stellar. Nothing was sent.')
+      setProblem(t`Couldn’t reach Stellar. Nothing was sent.`)
     }
   }
   const here = useRef(true)
@@ -107,21 +117,23 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
   }
   const worth = coin && price !== undefined && money(Number(fromUnits(BigInt(coin.amount))) * price)
   const note = no
-    ? `${whyOf(no)}. Nothing was sent. ${fixOf(no) ?? ''}`
+    ? `${whyOf(no)}. ${t`Nothing was sent.`} ${fixOf(no) ?? ''}`
     : lately
       ? lately.running
-        ? 'Already on its way, not confirmed yet. Send another?'
-        : `You sent the same amount here ${ago(lately.at, now)}. Send it again?`
+        ? t`Already on its way, not confirmed yet. Send another?`
+        : t`You sent the same amount here ${ago(lately.at, now)}. Send it again?`
       : never
-        ? 'First time here? Try a small amount first.'
+        ? t`First time here? Try a small amount first.`
         : undefined
 
   return (
     <>
       <Face what={what} />
-      <SheetTitle>Send {sum(what)}</SheetTitle>
+      <SheetTitle>
+        <Trans>Send {sum(what)}</Trans>
+      </SheetTitle>
       <p className="wl-say empty:hidden">
-        {[worth, place.friendbot && 'Test money'].filter(Boolean).join(' · ')}
+        {[worth, place.friendbot && t`Test money`].filter(Boolean).join(' · ')}
       </p>
       {note && (
         <p role={no ? 'alert' : 'status'} className="wl-note">
@@ -129,17 +141,21 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
         </p>
       )}
       <Facts>
-        <Fact name="To" whole={what.to}>
+        <Fact name={t`To`} whole={what.to}>
           {d.star ?? who}
-          {coin?.opens && <small>A new address. This opens it.</small>}
+          {coin?.opens && (
+            <small>
+              <Trans>A new address. This opens it.</Trans>
+            </small>
+          )}
         </Fact>
         {memo && (
-          <Fact name="Memo">
+          <Fact name={t`Memo`}>
             {memo.kind === 'hash' ? `${memo.value.slice(0, 8)}…${memo.value.slice(-8)}` : memo.value}
             {/* Some exchanges only read one of the two, so it's said, and can be changed. */}
             {memo.kind !== 'hash' && (
               <small>
-                As {memo.kind === 'id' ? 'a number' : 'text'}
+                {memo.kind === 'id' ? t`As a number` : t`As text`}
                 {!d.fixed && !busy && (
                   <button
                     type="button"
@@ -149,7 +165,7 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
                       go('/send/memo')
                     }}
                   >
-                    Change
+                    <Trans>Change</Trans>
                   </button>
                 )}
               </small>
@@ -158,10 +174,15 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
         )}
         {!no && (
           <>
-            <Fact name="Fee">
-              {check === 'ready' ? 'None. We pay it.' : check === 'going' ? <Soon width={120} /> : '—'}
+            <Fact name={t`Fee`}>
+              {check === 'ready' ? t`None. We pay it.` : check === 'going' ? <Soon width={120} /> : '—'}
+              {needsHelper(what) && (
+                <small>{t`${ltr(`${exact(keepsFor(what as Send))} XLM`)} goes along and comes back`}</small>
+              )}
             </Fact>
-            <Fact name="Arrives">In {needsHelper(what) ? 'about 15' : 'under 10'} seconds</Fact>
+            <Fact name={t`Arrives`}>
+              {needsHelper(what) ? t`In about 15 seconds` : t`In under 10 seconds`}
+            </Fact>
           </>
         )}
       </Facts>
@@ -174,11 +195,11 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
                 go('/protection')
               }}
             >
-              Renew it
+              {t`Renew it`}
             </Button>
           ) : (
             <Button onClick={() => (no.code === 'each-holder' ? show({ kind: 'pick' }) : close())}>
-              {no.code === 'each-holder' ? 'Use another coin' : 'Go back'}
+              {no.code === 'each-holder' ? t`Use another coin` : t`Go back`}
             </Button>
           )}
         </div>
@@ -186,14 +207,20 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
         <div className="wl-both wl-dock">
           <Wrong>{problem}</Wrong>
           <Button quiet disabled={busy} onClick={close}>
-            Cancel
+            {t`Cancel`}
           </Button>
           {check === 'unreachable' ? (
-            <Button onClick={ask}>Try again</Button>
+            <Button onClick={ask}>{t`Try again`}</Button>
           ) : (
             <Button busy={busy} disabled={check !== 'ready'} onClick={pay}>
-              {busy ? 'Waiting' : lately ? 'Send again' : 'Send'}
-              {busy ? <span className="sr-only">for your passkey</span> : <FaceId size={20} />}
+              {busy ? t`Waiting` : lately ? t`Send again` : t`Send`}
+              {busy ? (
+                <span className="sr-only">
+                  <Trans>for your passkey</Trans>
+                </span>
+              ) : (
+                <FaceId size={20} />
+              )}
             </Button>
           )}
         </div>
@@ -205,8 +232,8 @@ export function Review({ what, show, close, hold }: { what: What } & In) {
 const Soon = ({ width }: { width: number }) => (
   <span
     role="status"
-    aria-label="Checking"
-    className="ghost ml-auto"
+    aria-label={t`Checking`}
+    className="ghost ms-auto"
     style={{ width, height: 16, marginTop: 4 }}
   />
 )
@@ -223,28 +250,28 @@ function stepsOf(a: Action, waits: boolean): [string, StepIs][] {
   const left = done || a.state === 'halfway'
   const first: [string, StepIs] =
     a.sent || left
-      ? ['Sent to Stellar', 'done']
+      ? [t`Sent to Stellar`, 'done']
       : waits
-        ? ['Not sent yet', 'stopped']
-        : ['Sending to Stellar', 'now']
+        ? [t`Not sent yet`, 'stopped']
+        : [t`Sending to Stellar`, 'now']
   if (!a.job.onward)
     return [
-      ['Approved', 'done'],
+      [t`Approved`, 'done'],
       first,
-      done ? ['Confirmed', 'done'] : ['Confirming', a.sent ? 'now' : 'later'],
+      done ? [t`Confirmed`, 'done'] : [t`Confirming`, a.sent ? 'now' : 'later'],
     ]
   const home = a.back || a.way === 'back'
   const last: [string, StepIs] = done
-    ? [home ? 'Back in your wallet' : 'They have it', 'done']
+    ? [home ? t`Back in your wallet` : t`They have it`, 'done']
     : a.stuck
-      ? ['They didn’t take it', 'stopped']
-      : [home ? 'Bringing it back' : 'Handing it to them', left ? 'now' : 'later']
+      ? [t`They didn’t take it`, 'stopped']
+      : [home ? t`Bringing it back` : t`Handing it to them`, left ? 'now' : 'later']
   const leaving: [string, StepIs] = left
-    ? ['Left your wallet', 'done']
+    ? [t`Left your wallet`, 'done']
     : a.sent
-      ? ['Leaving your wallet', 'now']
+      ? [t`Leaving your wallet`, 'now']
       : first
-  return [['Approved', 'done'], leaving, last]
+  return [[t`Approved`, 'done'], leaving, last]
 }
 
 /** From the approval to its end, in one place. The coin leaves when Stellar says it has gone, never before. */
@@ -259,7 +286,8 @@ export function Following({ id, close, hold }: { id: string } & In) {
   const { online } = useAround()
   const inside = useInside()
   const logo = useRef<HTMLSpanElement>(null)
-  const hasLeft = a?.state === 'done' || a?.state === 'halfway'
+  // Halfway it's still theirs, so the coin stays until it's over.
+  const hasLeft = a?.state === 'done'
   const was = useRef(hasLeft)
   const [busy, setBusy] = useState<Way | 'again'>()
   const [problem, setProblem] = useState<string>()
@@ -275,18 +303,20 @@ export function Following({ id, close, hold }: { id: string } & In) {
   useEffect(() => {
     if (!hasLeft || gone) return
     const coin = logo.current?.firstElementChild
-    if (!was.current && inside && coin) leave(inside, coin as HTMLElement)
+    if (!was.current && !a?.back && inside && coin) leave(inside, coin as HTMLElement)
     setGone(true)
-  }, [hasLeft, gone, inside])
+  }, [hasLeft, gone, inside, a?.back])
 
   if (!a) return null
   const { what } = a
   const seen = look(a, now, online)
-  const { title, note: usual } = ON_ITS_WAY[seen]
-  const note = a.job.onward && (seen === 'waiting' || seen === 'confirming') ? TWO_STEPS : usual
-  const failed = a.state === 'failed'
+  /** Our server never sent it, but the approval still works for a moment. Nothing is called failed before that ends. */
+  const open = needsLastLook(a)
   const on = wayOn(a, now)
-  const soon = changesSoon(a)
+  const { title: named, note: usual } = ON_ITS_WAY[seen]
+  const title = open ? (on === 'retry' ? ON_ITS_WAY.unsent.title : ON_ITS_WAY.still.title) : named
+  const note = a.job.onward && (seen === 'waiting' || seen === 'confirming') ? twoSteps() : usual
+  const failed = a.state === 'failed'
   const fix = (on === 'change' || a.no?.code === 'limit') && a.no && fixOf(a.no)
   const doing = async (which: Way | 'again', what: () => Promise<void>) => {
     setBusy(which)
@@ -298,8 +328,8 @@ export function Following({ id, close, hold }: { id: string } & In) {
         e instanceof PasskeyError
           ? passkeyProblem(e.problem, 'pay')
           : e instanceof WouldFail
-            ? `${whyOf(e.reason)}. Nothing was sent. ${fixOf(e.reason) ?? ''}`
-            : 'Couldn’t reach Stellar. Try again.',
+            ? `${whyOf(e.reason)}. ${t`Nothing was sent.`} ${fixOf(e.reason) ?? ''}`
+            : t`Couldn’t reach Stellar. Try again.`,
       )
     }
     setBusy(undefined)
@@ -315,32 +345,40 @@ export function Following({ id, close, hold }: { id: string } & In) {
   }
   const left =
     what.kind === 'send' && (a.end?.balances ?? a.mid?.balances)?.find((b) => b.id === what.coin.id)
+  const under =
+    !failed &&
+    (a.state !== 'done'
+      ? a.stuck
+        ? `${whyOf(a.stuck)}. ${note}`
+        : note
+      : a.back
+        ? a.no?.code === 'not-accepted' && t`Ask them which coin they take.`
+        : left && what.kind === 'send' && t`You have ${ltr(`${exact(left.units)} ${what.coin.code}`)} left.`)
   const homeward = a.state === 'halfway' && a.way === 'back'
   const heading = failed
     ? title
     : seen === 'done'
       ? a.back
-        ? 'It came back'
-        : `Sent ${sum(what)}`
+        ? t`It came back`
+        : t`Sent ${sum(what)}`
       : homeward
-        ? 'Bringing it back'
-        : title === 'Sending'
-          ? `Sending ${sum(what)}`
+        ? t`Bringing it back`
+        : title === ON_ITS_WAY.handing.title
+          ? t`Sending ${sum(what)}`
           : title
 
   return (
     <>
-      {failed || a.stuck ? (
-        <Badge asks>
-          <AlertCircle size={26} />
-        </Badge>
+      {(failed && !open) || a.stuck ? (
+        <span className="wl-stuck">
+          <Face what={what} />
+          <span className="wl-sign">
+            <AlertCircle size={16} />
+          </span>
+        </span>
       ) : gone && a.state === 'done' ? (
         <Badge>
           <CheckCircle size={26} />
-        </Badge>
-      ) : gone ? (
-        <Badge>
-          <Spinner size={26} />
         </Badge>
       ) : (
         <span ref={logo}>
@@ -352,26 +390,30 @@ export function Following({ id, close, hold }: { id: string } & In) {
         <p className="wl-say">
           {failed
             ? what.kind === 'give'
-              ? 'It didn’t move.'
-              : a.final
-                ? 'Your money didn’t move.'
-                : 'Your money hasn’t moved.'
+              ? t`It didn’t move.`
+              : !open
+                ? t`Your money didn’t move.`
+                : on === 'retry'
+                  ? t`Your money hasn’t moved.`
+                  : t`Your money hasn’t moved. We’ll know in two minutes.`
             : a.back
-              ? `${who} didn’t take it. Your ${sum(what)} is back.`
+              ? t`${who} didn’t take it. Your ${sum(what)} is back.`
               : homeward
-                ? `${sum(what)}, to your wallet`
-                : `To ${who}${heading.includes(sum(what)) ? '' : `, ${sum(what)}`}`}
+                ? t`${sum(what)}, to your wallet`
+                : heading.includes(sum(what))
+                  ? t`To ${who}`
+                  : t`To ${who}, ${sum(what)}`}
         </p>
       </div>
       {failed ? (
         <Facts>
-          <Fact name="Why">
+          <Fact name={t`Why`}>
             {a.no ? whyOf(a.no) : WHY[whyFailed(a)]}
-            {soon ? <small>You can change it in two minutes.</small> : fix && <small>{fix}</small>}
+            {fix && <small>{fix}</small>}
           </Fact>
-          <Fact name="You tried to send">{sum(what)}</Fact>
-          <Fact name="To">{who}</Fact>
-          {now - a.at > TIME.retry && <Fact name="When">{fullDate(a.at)}</Fact>}
+          <Fact name={t`You tried to send`}>{sum(what)}</Fact>
+          <Fact name={t`To`}>{who}</Fact>
+          {now - a.at > TIME.retry && <Fact name={t`When`}>{fullDate(a.at)}</Fact>}
         </Facts>
       ) : a.stuck ? null : (
         <ol className="wl-steps">
@@ -383,23 +425,15 @@ export function Following({ id, close, hold }: { id: string } & In) {
           ))}
         </ol>
       )}
-      {!failed && (
-        <p className={a.stuck ? 'wl-say' : 'wl-say min-h-12'}>
-          {a.state === 'done'
-            ? left &&
-              what.kind === 'send' &&
-              !a.back &&
-              `You have ${exact(left.units)} ${what.coin.code} left.`
-            : note}
-        </p>
-      )}
+      {/* While it's going its room is kept, so nothing jumps as the words change. */}
+      {under && <p className={a.stuck || a.state === 'done' ? 'wl-say' : 'wl-say min-h-12'}>{under}</p>}
       {(a.stuck?.detail ?? a.no?.detail) && a.no?.detail !== TODAY && a.state !== 'done' && (
         <details className="wl-more">
           <summary>
             <ChevronRight size={16} />
-            See details
+            <Trans>See details</Trans>
           </summary>
-          <p>{a.stuck?.detail ?? a.no?.detail}</p>
+          <p dir="ltr">{a.stuck?.detail ?? a.no?.detail}</p>
         </details>
       )}
       {a.stuck ? (
@@ -411,33 +445,33 @@ export function Following({ id, close, hold }: { id: string } & In) {
             disabled={!!busy || !online}
             onClick={() => doing('finish', () => wallet.choose(a, 'finish'))}
           >
-            Finish it
+            {t`Finish it`}
           </Button>
           <Button
             busy={busy === 'back'}
             disabled={!!busy || !online}
             onClick={() => doing('back', () => wallet.choose(a, 'back'))}
           >
-            Bring it back
+            {t`Bring it back`}
           </Button>
         </div>
       ) : on ? (
         <div className="wl-both wl-dock">
           <Wrong>{problem}</Wrong>
           <Button quiet disabled={!!busy} onClick={close}>
-            Close
+            {t`Close`}
           </Button>
           <Button
             busy={!!busy}
             onClick={on === 'retry' ? () => doing('again', () => wallet.retry(a)) : refill}
           >
-            {on === 'retry' ? 'Try again' : on === 'again' ? 'Send again' : 'Change it'}
+            {on === 'retry' ? t`Try again` : on === 'again' ? t`Send again` : t`Change it`}
           </Button>
         </div>
       ) : (
         <div className="wl-dock mt-2 grid gap-2 pt-3">
           <Button quiet={isRunning(a)} disabled={stay} onClick={close}>
-            {a.state === 'done' ? 'Done' : 'Close'}
+            {a.state === 'done' ? t`Done` : t`Close`}
           </Button>
           {a.end?.hash && <Public network={a.network} hash={a.end.hash} />}
         </div>
@@ -447,7 +481,7 @@ export function Following({ id, close, hold }: { id: string } & In) {
 }
 
 export const fullDate = (at: number) =>
-  `${new Date(at).toLocaleDateString('en-US', { dateStyle: 'medium' })}, ${time(at)}`
+  new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 
 export const recordOf = (network: Action['network'], hash: string) =>
   `${NETWORKS[network].explorer}/tx/${hash}`
@@ -458,6 +492,6 @@ const Public = ({ network, hash }: { network: Action['network']; hash: string })
     rel="noreferrer"
     className="wl-text grid place-items-center"
   >
-    See the public record
+    <Trans>See the public record</Trans>
   </a>
 )

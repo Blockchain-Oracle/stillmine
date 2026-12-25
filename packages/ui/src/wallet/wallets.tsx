@@ -1,4 +1,6 @@
 /** The drawer behind the wallet's name: this one's quick things, every other one, and one more. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { holdings, worth } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
@@ -9,7 +11,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation } from 'wouter'
 import { CheckCircle, Copy, LinkExternal, Plus, QrCode, Settings } from '../icons.tsx'
 import { useAroundWallet, useMoney, useSaved, useWallet } from './bindings.tsx'
-import { SheetTitle } from './frame.tsx'
+import { SheetTitle } from './drawer.tsx'
 import { Letter, Round, Rounds, TextButton, useCopy } from './pieces.tsx'
 import type { In } from './sheets.tsx'
 
@@ -27,26 +29,23 @@ export function Wallets({ close }: In) {
     <>
       <Letter of={name} big />
       <SheetTitle>{name}</SheetTitle>
-      <p className="wl-say">
-        {place.friendbot ? 'Test money · ' : ''}
-        {short(owner)}
-      </p>
+      <p className="wl-say">{[place.friendbot && t`Test money`, short(owner)].filter(Boolean).join(' · ')}</p>
       <Rounds>
         <Round mark={<QrCode size={20} />} onPress={() => to('/receive')}>
-          QR code
+          {t`QR code`}
         </Round>
         <Round mark={<Copy size={20} />} onPress={() => void copy(owner)}>
-          {is === 'copied' ? 'Copied' : is === 'refused' ? 'Couldn’t' : 'Copy'}
+          {is === 'copied' ? t`Copied` : is === 'refused' ? t`Couldn’t` : t`Copy`}
         </Round>
         <Round mark={<LinkExternal size={20} />} href={`${place.explorer}/account/${owner}`}>
-          Public record
+          {t`Record`}
         </Round>
         <Round mark={<Settings size={20} />} onPress={() => to('/settings')}>
-          Settings
+          {t`Settings`}
         </Round>
       </Rounds>
       <ul className="mt-3">
-        {wallets.map((w) => (
+        {(wallets.length > 1 ? wallets : []).map((w) => (
           <li key={walletId(w)}>
             <One
               of={w}
@@ -71,7 +70,9 @@ export function Wallets({ close }: In) {
             <span className="wl-mark">
               <Plus size={22} />
             </span>
-            <span className="wl-name">Add a wallet</span>
+            <span className="wl-name">
+              <Trans>Add a wallet</Trans>
+            </span>
           </button>
         </li>
       </ul>
@@ -82,7 +83,7 @@ export function Wallets({ close }: In) {
             void wallet.lock()
           }}
         >
-          Lock now
+          {t`Lock now`}
         </TextButton>
       </div>
     </>
@@ -115,9 +116,9 @@ function One({
       <span className="wl-name">
         {w.name}
         <small>
-          {/* First, so a narrow screen cuts the address and never this. */}
-          {mixed && (test ? 'Test · ' : 'Real money · ')}
-          {short(w.owner)}
+          {/* Which money it is always shows. On a narrow screen the address gives way. */}
+          {mixed ? (test ? t`Test` : t`Real money`) : short(w.owner)}
+          {mixed && <span className="wl-same"> · {short(w.owner)}</span>}
         </small>
       </span>
       <span className="wl-sum">{total === undefined ? (data ? '—' : ' ') : money(total)}</span>

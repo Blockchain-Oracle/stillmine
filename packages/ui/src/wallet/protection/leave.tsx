@@ -1,14 +1,17 @@
 /** Leaving for good: the address goes to a normal key, whose words are written down and checked first. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { addressBehind } from '@stillmine/core/bring'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { AlertCircle, FaceId } from '../../icons.tsx'
+import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet } from '../bindings.tsx'
 import { Page } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { Net, OFFLINE, TextButton, Wrong } from '../pieces.tsx'
+import { Net, offline, TextButton, Wrong } from '../pieces.tsx'
+import { Paper, Rest } from '../rest.tsx'
 import { useNewWords, Written } from './written.tsx'
 
 export function LeavePage() {
@@ -23,26 +26,33 @@ export function LeavePage() {
     return (
       <Written
         all={all}
-        title="Your new key"
-        say="Write it down, in this order. Your backup words stop when you leave."
+        title={t`Your new key`}
+        say={t`Write it down, in this order. Your backup words stop when you leave.`}
         back={() => setNow('asks')}
+        end={<Net />}
         onDone={() => setNow('checked')}
       />
     )
   if (now === 'checked' && all)
     return (
       <Page
-        title="Hand your address over?"
+        title={t`Hand your address over?`}
         back={busy ? undefined : () => setNow('written')}
-        mark={<AlertCircle size={26} />}
-        asks
+        end={<Net />}
+        rest={
+          <Rest asks>
+            <Paper full />
+          </Rest>
+        }
       >
         <p className="wl-say">
-          Only these new words open it from now on. Your passkey and backup words stop. It’s no longer
-          quantum-safe.
+          <Trans>
+            Only these new words will open it. Your passkey and backup words stop. It’s no longer
+            quantum-safe.
+          </Trans>
         </p>
         <div className="wl-foot">
-          <Wrong>{online ? problem : OFFLINE}</Wrong>
+          <Wrong>{online ? problem : offline()}</Wrong>
           <Button
             busy={!!busy}
             disabled={!online}
@@ -52,20 +62,20 @@ export function LeavePage() {
               )
             }
           >
-            Leave Stillmine {!busy && <FaceId size={20} />}
+            {t`Leave Stillmine`} {!busy && <FaceId size={20} />}
           </Button>
         </div>
       </Page>
     )
   return (
-    <Page title="Leave Stillmine" back="/protection" end={<Net />}>
+    <Page title={t`Leave Stillmine`} back="/protection" end={<Net />} rest={<Rest />}>
       <p className="wl-say">
-        Only wallets with extra signers can open this address afterwards. Sending the money is easier.
+        <Trans>Sending your money out is easier. Few wallets can open this address after us.</Trans>
       </p>
       <div className="wl-foot">
-        <Button onClick={() => go('/send')}>Send my money instead</Button>
+        <Button onClick={() => go('/send')}>{t`Send my money instead`}</Button>
         <TextButton disabled={!all} onClick={() => setNow('written')}>
-          Leave with this address
+          {t`Leave with this address`}
         </TextButton>
       </div>
     </Page>

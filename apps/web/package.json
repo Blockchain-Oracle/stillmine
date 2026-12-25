@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "size": "size-limit"
+    "size": "node ../../scripts/size.mjs dist index.html 200 wallet,en"
   },
   "dependencies": {
     "@stillmine/core": "workspace:*",
@@ -18,27 +18,15 @@
     "wouter": "3.13.0"
   },
   "devDependencies": {
-    "@size-limit/file": "14.3.0",
+    "@lingui/vite-plugin": "6.12.0",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "6.3.1",
     "number-flow": "0.6.2",
-    "size-limit": "14.3.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
-  },
-  "size-limit": [
-    {
-      "name": "Code before the wallet's first screen",
-      "path": [
-        "dist/assets/index-*.js",
-        "dist/assets/wallet-*.js",
-        "dist/assets/derive-*.js"
-      ],
-      "limit": "200 kB"
-    }
-  ]
+  }
 }

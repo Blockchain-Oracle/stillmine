@@ -11,7 +11,7 @@ export function Button({ quiet, busy, className = '', children, ...rest }: Butto
       {...rest}
       disabled={rest.disabled || busy}
       aria-busy={busy || undefined}
-      className={`flex h-14 w-full items-center justify-center gap-2 whitespace-nowrap rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${look} ${className}`}
+      className={`flex h-14 w-full items-center justify-center gap-2 text-balance rounded-button px-5 text-button transition duration-160 ease-press active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 ${busy ? '' : 'disabled:bg-fill disabled:text-soft'} ${look} ${className}`}
     >
       {busy && <Spinner />}
       {children}

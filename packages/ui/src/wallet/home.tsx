@@ -1,11 +1,15 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import NumberFlow, { type Format } from '@number-flow/react'
 import { TIME } from '@stillmine/core/config'
+import { oneTimeOf } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import { type Held, holdings, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData, Leftover } from '@stillmine/core/read/home'
 import { notesFor } from '@stillmine/core/read/view'
+import { locale, ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, STANDS, WHY } from '@stillmine/core/words'
 import { type CSSProperties, type RefObject, useState } from 'react'
 import { Link, useLocation } from 'wouter'
@@ -22,11 +26,27 @@ import {
   useWaited,
   useWallet,
 } from './bindings.tsx'
+import { useBringBack } from './bringback.ts'
+import { Page, useWide } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
-import { brief, exact, fromWhom, Ghost, Logo, OFFLINE, places, sum, Unread, Words, Wrong } from './pieces.tsx'
+import {
+  Again,
+  brief,
+  changed,
+  exact,
+  fromWhom,
+  Ghost,
+  Logo,
+  offline,
+  places,
+  sum,
+  Unread,
+  Words,
+  Wrong,
+} from './pieces.tsx'
 import { trouble } from './protection/says.ts'
-import { useBringBack } from './receipt.tsx'
+import { Rest } from './rest.tsx'
 import { Rows } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
 import { Tips } from './tips.tsx'
@@ -43,16 +63,16 @@ export function HomePage({
 }) {
   const q = useHome()
   const { actions, prefs } = useWallet()
-  const { place, name, network } = useSaved()
+  const { place, name, network, guard } = useSaved()
   const { wallet } = useAroundWallet()
   const called = useCalled()
   const { money } = useMoney()
   const around = useAround()
   const [, go] = useLocation()
-  const { top, rows, news, first, late } = useLanding(q.data, seen)
+  const { top, rows, news, first, late } = useLanding(q.data, seen, oneTimeOf(actions))
 
   const [seeing, setSeeing] = useState<'coins' | 'items'>(() =>
-    window.history.state === 'items' ? 'items' : 'coins',
+    window.history.state === 'items' || window.location.pathname.includes('/item') ? 'items' : 'coins',
   )
   const above = top && holdings(top, actions)
   const every = rows && holdings(rows, actions)
@@ -68,20 +88,22 @@ export function HomePage({
   const waited = useWaited(2_000)
   const slow = useWaited(TIME.slow) && loading
   /** We can't say how it stands now, only how it stood. */
-  const old = top && (q.isError || !around.online || waited) ? notesFor(q, around)[0] : undefined
+  const own = !!prefs.servers?.[network]
+  const old = top && (q.isError || !around.online || waited) ? notesFor(q, around, own)[0] : undefined
   const none = above ? unpriced(above) : 0
   const but =
     total === undefined
-      ? ' · No price right now'
+      ? t`No price right now`
       : none
-        ? ` · ${none === 1 ? '1 coin has' : `${none} coins have`} no price`
+        ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
         : ''
   // On the first money ever, the good news gets its moment and the warning follows it.
   const xlm = list?.find((h) => h.id === 'native')
   const needs = useNeeds(rows, first)
   const { ask, warn } = needs
 
-  const all = activity(actions, rows?.history?.rows ?? [], around.now)
+  const wide = useWide()
+  const all = activity(actions, rows?.history?.rows ?? [], { now: around.now, guard })
   const items = [...all.now, ...all.months.flatMap((m) => m.items)]
   const isNew = (hash: string) => !!news?.hashes.includes(hash)
   // The oldest one closes as the new one opens, so the list never jumps.
@@ -93,40 +115,48 @@ export function HomePage({
         <button type="button" className="wl-who" onClick={() => show({ kind: 'wallets' })}>
           {name} <ChevronDown size={16} />
         </button>
-        {place.friendbot && <span className="wl-net">Test money</span>}
+        {place.friendbot && (
+          <span className="wl-net">
+            <Trans>Test money</Trans>
+          </span>
+        )}
       </header>
 
-      <section className="wl-money" aria-label="Balance">
-        <h1 className="sr-only">Home</h1>
+      <section className="wl-money" aria-label={t`Balance`}>
+        <h1 className="sr-only">
+          <Trans>Home</Trans>
+        </h1>
         {total !== undefined ? (
           <Total usd={total} />
         ) : failed || top ? (
           <p className="wl-total wl-none">—</p>
         ) : (
-          <p className="wl-total" role="status" aria-label="Loading your balance">
+          <p className="wl-total" role="status" aria-label={t`Loading your balance`}>
             <span className="ghost" style={{ width: 220, height: 46 }} />
           </p>
         )}
         <p className="wl-line" role="status">
           {news ? (
             <span key="news" className="wl-news">
-              +{brief(news.amount)} {news.code} from {fromWhom(news, called)}
+              {t`${ltr(`+${brief(news.amount)} ${news.code}`)} from ${fromWhom(news, called)}`}
             </span>
           ) : old ? (
             <span key="old">{old}</span>
           ) : top && !top.oldKey && ask?.unsure ? (
-            <span key="unsure">{but.slice(3) || ' '}</span>
+            <span key="unsure">{[ask.unsure, but].filter(Boolean).join(' · ')}</span>
           ) : top && !top.oldKey ? (
             <span key="safe" className="wl-safe">
-              <ShieldTick size={18} /> Quantum-safe
-              {but && <small>{but}</small>}
+              <ShieldTick size={18} /> <Trans>Quantum-safe</Trans>
+              {but && <small> · {but}</small>}
             </span>
           ) : wiped ? (
             ' '
           ) : top ? (
-            <span key="not-yet">Not quantum-safe{but || ' yet'}</span>
+            <span key="not-yet">{but ? `${t`Not quantum-safe`} · ${but}` : t`Not quantum-safe yet`}</span>
           ) : slow ? (
-            <span key="slow">Still trying to reach Stellar</span>
+            <span key="slow">
+              <Trans>Still trying to reach Stellar</Trans>
+            </span>
           ) : loading ? (
             <span className="ghost" style={{ width: 128, height: 16 }} />
           ) : (
@@ -137,14 +167,18 @@ export function HomePage({
 
       <div className="wl-do">
         <Button
-          quiet={!top || empty || ask?.cut}
+          quiet={!top || empty || ask?.cut || q.isError}
           disabled={!top || empty || !around.online || ask?.cut}
-          onClick={() => go('/send')}
+          onClick={() => go('/send', { state: Date.now() })}
         >
-          <ArrowUp size={20} /> Send
+          <ArrowUp size={20} /> {t`Send`}
         </Button>
-        <Button quiet={!empty || wiped} disabled={wiped} onClick={() => go('/receive')}>
-          <ArrowDown size={20} /> Receive
+        <Button
+          quiet={!empty || wiped}
+          disabled={wiped}
+          onClick={() => go('/receive', { state: Date.now() })}
+        >
+          <ArrowDown size={20} /> {t`Receive`}
         </Button>
       </div>
 
@@ -152,17 +186,23 @@ export function HomePage({
         <p className="wl-ask" data-calm role="status">
           <AlertCircle size={20} />
           <span>
-            Stellar has a problem right now
-            <small>{top.trouble} Your money is safe.</small>
+            <Trans>Stellar has a problem right now</Trans>
+            <small>
+              <Trans>
+                <bdi>{top.trouble}</bdi> Your money is safe.
+              </Trans>
+            </small>
           </span>
         </p>
       )}
-      {top && q.isError && around.online && prefs.servers?.[network] && (
+      {top && q.isError && around.online && own && (
         <Link href="/settings/network" className="wl-ask">
           <AlertCircle size={20} />
           <span>
-            Your server isn’t answering
-            <small>Go back to ours</small>
+            <Trans>Your server isn’t answering</Trans>
+            <small>
+              <Trans>Go back to ours</Trans>
+            </small>
           </span>
           <ChevronRight size={20} />
         </Link>
@@ -172,45 +212,55 @@ export function HomePage({
       {/* One thing at a time: a warning comes before any tip, and so does the first money. */}
       {rows?.opened && !warn && !ask && !old && !first && <Tips late={late} />}
 
-      {rows?.opened && (
+      {/* Its words never change, so they're there from the first moment and nothing under them jumps. */}
+      {(rows?.opened || loading) && (
         <Words
-          name="What you have"
+          name={t`What you have`}
           all={[
-            ['coins', 'Coins'],
-            ['items', 'Collectibles'],
+            ['coins', t`Coins`],
+            ['items', t`Collectibles`],
           ]}
           now={seeing}
           onPick={setSeeing}
         />
       )}
-      <section className="wl-coins" aria-label={seeing === 'items' ? 'Your collectibles' : 'Your coins'}>
+      <section className="wl-coins" aria-label={seeing === 'items' ? t`Your collectibles` : t`Your coins`}>
         {seeing === 'items' && rows?.opened ? (
           <ItemsGrid />
         ) : wiped ? (
-          <div className="wl-broken">
-            <h2>The test network started over</h2>
-            <p>It does at times, and forgets everyone. Real money never does this.</p>
-            <Button className="mt-4 !h-12 !w-auto" onClick={() => wallet.add(network)}>
-              Make a new wallet
-            </Button>
-          </div>
+          // On a wide screen the panel says it.
+          !wide && (
+            <div className="wl-broken">
+              <h2>{startedOver()}</h2>
+              <p>{forgets()}</p>
+              <Button className="mt-4 !h-12 !w-auto" onClick={() => wallet.add(network)}>
+                {t`Make a new wallet`}
+              </Button>
+            </div>
+          )
         ) : empty ? (
           <div className="wl-broken">
-            <h2>No money here yet</h2>
-            <p>Receive some and you’ll see it land.</p>
+            <h2>
+              <Trans>No money here yet</Trans>
+            </h2>
+            <p>
+              <Trans>Receive some and you’ll see it land.</Trans>
+            </p>
           </div>
         ) : list ? (
           <ul>
             {list.map((h) => (
               <Coin key={h.id} coin={h} onPress={() => go(`/coin/${h.id}`)} />
             ))}
-            {rows?.opened && !rows.oldKey && (
+            {rows?.opened && !rows.oldKey && !ask?.cut && (
               <li>
                 <Link href="/protection/coin" className="wl-row wl-quiet">
                   <span className="wl-mark">
                     <Plus size={20} />
                   </span>
-                  <span className="wl-name">Add a coin</span>
+                  <span className="wl-name">
+                    <Trans>Add a coin</Trans>
+                  </span>
                 </Link>
               </li>
             )}
@@ -218,7 +268,10 @@ export function HomePage({
               <li>
                 {/* The total above still counts them. */}
                 <Link href="/settings/hidden" className="wl-extra">
-                  {away.length} hidden{!!worth(away) && ` · ${money(worth(away) ?? 0)}`}
+                  <Trans>{away.length} hidden</Trans>
+                  <span>
+                    {!!worth(away) && `· ${money(worth(away) ?? 0)} `}· <u>{t`Show`}</u>
+                  </span>
                 </Link>
               </li>
             )}
@@ -226,12 +279,15 @@ export function HomePage({
         ) : failed ? (
           <Unread online={around.online} busy={q.isFetching} onAgain={() => q.refetch()} />
         ) : (
-          <ul role="status" aria-label="Loading your coins">
+          <ul role="status" aria-label={t`Loading your coins`}>
             {[124, 56].map((w) => (
               <li key={w}>
                 <Ghost name={w} mark="wl-logo" />
               </li>
             ))}
+            <li>
+              <Ghost name={88} mark="wl-mark" plain />
+            </li>
           </ul>
         )}
       </section>
@@ -249,8 +305,10 @@ export function HomePage({
         </div>
       )}
       {seeing === 'coins' && (!!latest.length || (rows && !rows.history)) && (
-        <section className="wl-latest" aria-label="Latest">
-          <h2>Latest</h2>
+        <section className="wl-latest" aria-label={t`Latest`}>
+          <h2>
+            <Trans>Latest</Trans>
+          </h2>
           <Rows
             items={latest}
             show={show}
@@ -259,10 +317,26 @@ export function HomePage({
               i.from === 'stellar' && isNew(i.row.hash) ? 'wl-fresh' : n > 2 ? 'wl-leaving' : ''
             }
           />
-          {rows && !rows.history && <p className="wl-say !mt-1">Couldn’t load this right now.</p>}
+          {rows && !rows.history && <Again onClick={() => void q.refetch()}>{t`Couldn’t load this.`}</Again>}
         </section>
       )}
     </main>
+  )
+}
+
+const startedOver = () => t`The test network started over`
+const forgets = () => t`It does at times, and forgets everyone. Real money never does this.`
+/** On a wide screen, in place of an address nothing can be sent to. */
+export function StartedOver() {
+  const { wallet } = useAroundWallet()
+  const { network } = useSaved()
+  return (
+    <Page title={startedOver()} rest={<Rest asks />}>
+      <p className="wl-say">{forgets()}</p>
+      <div className="wl-foot">
+        <Button onClick={() => wallet.add(network)}>{t`Make a new wallet`}</Button>
+      </div>
+    </Page>
   )
 }
 
@@ -285,27 +359,40 @@ export function NeedsYou({
   late,
 }: {
   needs: ReturnType<typeof useNeeds>
-  /** Missing: the payment has a row of its own on this page. */
-  show?: (s: Showing) => void
+  show: (s: Showing) => void
   late?: boolean
 }) {
   const called = useCalled()
+  const [at] = useLocation()
+  /** The page it leads to is open beside it, and says the same. */
+  const wide = useWide()
+  const beside = wide && (at.startsWith('/protection') || (!!warn && at.startsWith('/bring')))
   return (
     <>
-      {show && stuck && (
+      {stuck && (
         <button type="button" className="wl-ask" onClick={() => show({ kind: 'action', id: stuck.id })}>
           <AlertCircle size={20} />
           <span>
-            {called(stuck.what.to)} didn’t take {sum(stuck.what)}
-            <small>It’s still yours. Finish it, or bring it back</small>
+            <Trans>
+              {called(stuck.what.to)} didn’t take {sum(stuck.what)}
+            </Trans>
+            <small>
+              <Trans>It’s still yours. Finish it, or bring it back</Trans>
+            </small>
           </span>
           <ChevronRight size={20} />
         </button>
       )}
       {!stuck && left && <LeftOver key={left.helper} of={left} />}
-      {!warn && ask && (
+      {!warn && ask && !beside && (
         <Link href={ask.to} className={`wl-ask ${late ? 'wl-late' : ''}`} data-calm={ask.calm || undefined}>
-          {ask.calm ? <ShieldTick size={20} /> : <AlertCircle size={20} />}
+          {ask.coin ? (
+            <Logo {...ask.coin} />
+          ) : ask.calm ? (
+            <ShieldTick size={20} />
+          ) : (
+            <AlertCircle size={20} />
+          )}
           <span>
             {ask.title}
             <small>{ask.text}</small>
@@ -313,12 +400,14 @@ export function NeedsYou({
           <ChevronRight size={20} />
         </Link>
       )}
-      {warn && (
+      {warn && !beside && (
         <Link href="/bring" className={`wl-ask ${late ? 'wl-late' : ''}`}>
           <AlertCircle size={20} />
           <span>
-            Your old key can still move money
-            <small>Get quantum-safe</small>
+            <Trans>Your old key can still move money</Trans>
+            <small>
+              <Trans>Get quantum-safe</Trans>
+            </small>
           </span>
           <ChevronRight size={20} />
         </Link>
@@ -327,13 +416,16 @@ export function NeedsYou({
   )
 }
 
+const notFully = () => t`Not fully safe yet`
 interface Ask {
   title: string
   text: string
   to: string
   calm?: boolean
-  /** "Quantum-safe" isn't said over this. */
-  unsure?: boolean
+  /** What's said over it in place of "Quantum-safe". */
+  unsure?: string
+  /** The coin it's about. */
+  coin?: { id: string; code: string }
   /** This device can't open the wallet anymore. */
   cut?: boolean
 }
@@ -346,36 +438,53 @@ function useAsk(ready: boolean): Ask | undefined {
   const { data: h } = useHealth(ready && seen && !change)
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
+    const id = change.want.kind === 'coin' ? change.want.coin : undefined
+    const coin = id && { coin: { id, code: id.split(':')[0] ?? id } }
     if (change.stopped)
       return {
         title: changeStopped(change.stopped, mayLeave(change)).title,
         text: says.doing,
         to: '/protection',
-        unsure: change.stopped.open,
+        unsure: change.stopped.open ? t`Change not finished` : undefined,
       }
     // Before our server has it, or when it's away, closing the wallet would stop it.
     const stay = change.alone || change.step === 'reading' || change.step === 'storing'
     return change.step === 'done'
-      ? { title: says.done, text: 'See it', to: '/protection', calm: true }
+      ? {
+          ...{ title: says.done, text: t`See it`, to: '/protection', calm: true, ...coin },
+          // Another wallet's key opens it from here on, and that one is an ordinary key.
+          unsure: change.want.kind === 'leave' ? t`Not quantum-safe` : undefined,
+        }
       : {
           title: says.doing,
-          text: stay ? 'Keep this open' : 'It finishes by itself',
+          text: stay ? t`Keep this open` : t`It finishes by itself`,
           to: '/protection',
           calm: true,
+          ...coin,
         }
   }
   if (h && h.stands !== 'left' && !h.keys.includes(key))
     return {
-      ...{ title: 'This device was removed', text: 'It can’t open this wallet', to: '/protection' },
-      ...{ unsure: true, cut: true },
+      ...{ title: t`This device was removed`, text: t`See what you can do`, to: '/protection' },
+      ...{ unsure: h.stands === 'open' || h.stands === 'loose' ? notFully() : undefined, cut: true },
     }
   const wrong = trouble(h) ?? (h?.stands === 'left' ? STANDS.left : undefined)
   if (h && wrong)
-    return { title: wrong.title, text: wrong.fix, to: '/protection', unsure: h.stands !== 'renews' }
+    return {
+      ...{ title: wrong.title, text: wrong.fix, to: '/protection' },
+      unsure:
+        h.stands === 'open'
+          ? t`Change not finished`
+          : h.stands === 'loose'
+            ? notFully()
+            : h.stands === 'left'
+              ? t`Not quantum-safe`
+              : undefined,
+    }
   if (ready && !words)
     return {
-      title: 'Save your backup words',
-      text: 'The way back if you lose your passkey',
+      title: t`Save your backup words`,
+      text: t`The way back if you lose your passkey`,
       to: '/protection/words',
     }
   return undefined
@@ -393,7 +502,7 @@ function Total({ usd }: { usd: number }) {
     <p className="wl-total" style={{ '--wide': wide } as CSSProperties}>
       <NumberFlow
         value={value}
-        locales="en-US"
+        locales={locale()}
         format={format as Format}
         transformTiming={ROLL}
         spinTiming={ROLL}
@@ -404,7 +513,13 @@ function Total({ usd }: { usd: number }) {
 }
 
 function Coin({ coin: h, onPress }: { coin: Held; onPress: () => void }) {
-  const { parts } = useMoney()
+  const { parts, price } = useMoney()
+  const day =
+    h.usd !== undefined && h.day ? (
+      <>
+        <span>{changed(h.day)}</span> <span>{t`in 24h`}</span>
+      </>
+    ) : undefined
   const usd = h.usd === undefined ? undefined : parts(h.usd)
   const n = Number(h.amount)
   const p = places(n)
@@ -413,20 +528,27 @@ function Coin({ coin: h, onPress }: { coin: Held; onPress: () => void }) {
       <button type="button" className="wl-row" onClick={onPress}>
         <Logo id={h.id} code={h.code} />
         <span className="wl-name">
-          {h.name}
-          {h.leaving > 0n ? (
-            <small>
-              Sending {brief(String(Number(h.leaving) / 1e7))} {h.code}
-            </small>
+          {h.name === h.code ? (
+            h.name
           ) : (
-            h.usd !== undefined &&
-            !!h.day && (
-              <small>
-                {h.day < 0 ? 'Down' : 'Up'} {Math.abs(h.day * 100).toFixed(1)}% in 24h
-              </small>
-            )
+            <>
+              <span className="wl-long">{h.name}</span>
+              <span className="wl-short">{h.code}</span>
+            </>
+          )}
+          {h.going > 0n ? (
+            <small>{t`Sending ${ltr(`${brief(String(Number(h.going) / 1e7))} ${h.code}`)}`}</small>
+          ) : (
+            day && <small className="wl-day">{day}</small>
           )}
         </span>
+        {/* Only where there's room. Under the name says the same on a phone. */}
+        {h.each !== undefined && (
+          <span className="wl-each">
+            <span>{price(h.each)}</span>
+            <span>{day ?? t`No change`}</span>
+          </span>
+        )}
         <span className="wl-worth">
           <span>
             {usd === undefined ? (
@@ -434,7 +556,7 @@ function Coin({ coin: h, onPress }: { coin: Held; onPress: () => void }) {
             ) : (
               <NumberFlow
                 value={usd.value}
-                locales="en-US"
+                locales={locale()}
                 format={usd.format as Format}
                 transformTiming={ROLL}
                 spinTiming={ROLL}
@@ -447,7 +569,7 @@ function Coin({ coin: h, onPress }: { coin: Held; onPress: () => void }) {
             ) : (
               <NumberFlow
                 value={Math.trunc(n * 10 ** p) / 10 ** p}
-                locales="en-US"
+                locales={locale()}
                 format={{ maximumFractionDigits: p }}
                 transformTiming={ROLL}
                 spinTiming={ROLL}
@@ -470,15 +592,19 @@ function LeftOver({ of: l }: { of: Leftover }) {
       <button type="button" className="wl-ask" disabled={busy || !online} onClick={() => void bring(l)}>
         <AlertCircle size={20} />
         <span>
-          {exact(l.xlm)} XLM is at a safe address of yours
-          <small>{busy ? 'Bringing it home' : 'Bring it home'}</small>
+          {t`${ltr(`${exact(l.xlm)} XLM`)} is at a safe address of yours`}
+          <small>{busy ? t`Bringing it home` : t`Bring it home`}</small>
         </span>
         <ChevronRight size={20} />
       </button>
       {(problem || elsewhere || !online) && (
         <div className="mt-3">
           <Wrong>
-            {!online ? OFFLINE : elsewhere ? 'Another device sent this. Bring it back from there.' : problem}
+            {!online
+              ? offline()
+              : elsewhere
+                ? t`Another device sent this. Bring it back from there.`
+                : problem}
           </Wrong>
         </div>
       )}
@@ -501,16 +627,18 @@ function TestMoney() {
     setBusy(false)
     setProblem(
       a?.reason.code === 'limit'
-        ? 'You’ve had today’s test money. Send some here from another wallet.'
+        ? t`You’ve had today’s test money. Send some here from another wallet.`
         : a
-          ? `${WHY[a.reason.code]}. Try again in a minute.`
-          : 'Couldn’t reach our server. Try again.',
+          ? t`${WHY[a.reason.code]}. Try again in a minute.`
+          : t`Couldn’t reach our server. Try again.`,
     )
   }
   return (
     <div className="mt-3 grid gap-2.5">
       <Button quiet busy={busy} onClick={ask}>
-        {busy ? 'On its way' : 'Get 10,000 test XLM'}
+        {busy
+          ? t`On its way`
+          : t`Get ${ltr(`${new Intl.NumberFormat(locale()).format(10_000)} XLM`)} to test with`}
       </Button>
       <Wrong>{problem}</Wrong>
     </div>

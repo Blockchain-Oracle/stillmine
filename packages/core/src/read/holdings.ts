@@ -1,5 +1,5 @@
 /** What Home lists: each coin with what it's worth and how much of it can leave right now. */
-import { type Action, takes } from '../flow/action.ts'
+import { type Action, lends, takes } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { freeXlm, type Holding } from '../send/check.ts'
 import type { Home } from './home.ts'
@@ -12,9 +12,14 @@ export interface Held extends Holding {
   amount: string
   /** Missing when nobody trades it, or the price couldn't be read. */
   usd?: number
+  /** What one of it costs, in dollars. */
+  each?: number
   /** The price's change over a day, as a part of one. */
   day?: number
+  /** What's on its way out, with the XLM a one-time address borrows on the way. */
   leaving: bigint
+  /** The part of it that somebody else gets. */
+  going: bigint
 }
 
 const NAMES: Record<string, string> = { native: 'Stellar Lumens' }
@@ -23,6 +28,7 @@ export function holdings(home: Home, actions: readonly Action[]): Held[] {
   return home.coins.map((c) => {
     const units = toUnits(c.amount)
     const leaving = actions.reduce((sum, a) => sum + takes(a, c.id), 0n)
+    const lent = actions.reduce((sum, a) => sum + lends(a, c.id), 0n)
     const most = c.id === 'native' ? freeXlm(units, home.things, toUnits(home.offered)) : units
     const price = home.prices[c.id]
     return {
@@ -30,8 +36,9 @@ export function holdings(home: Home, actions: readonly Action[]): Held[] {
       name: NAMES[c.id] ?? c.code,
       units,
       leaving,
+      going: leaving - lent,
       free: most > leaving ? most - leaving : 0n,
-      ...(price && { usd: Number(c.amount) * price.usd, day: price.day }),
+      ...(price && { usd: Number(c.amount) * price.usd, each: price.usd, day: price.day }),
     }
   })
 }

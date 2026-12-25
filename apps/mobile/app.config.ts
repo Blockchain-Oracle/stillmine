@@ -21,7 +21,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'xyz.stillmine.app',
-    adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#30a46c' },
+    adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#141413' },
     // A backup must never copy a wallet's saved data to another phone by itself.
     allowBackup: false,
   },
@@ -57,8 +57,8 @@ const config: ExpoConfig = {
       {
         image: './assets/splash.png',
         imageWidth: 72,
-        backgroundColor: '#ffffff',
-        dark: { image: './assets/splash.png', backgroundColor: '#000000' },
+        backgroundColor: '#fbfbfa',
+        dark: { image: './assets/splash.png', backgroundColor: '#111110' },
       },
     ],
     'expo-sqlite',

@@ -1,10 +1,12 @@
 /** Everything that opens in the drawer. */
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { What } from '@stillmine/core/flow'
 import { holdings } from '@stillmine/core/read/holdings'
 import type { Row } from '@stillmine/core/read/rows'
 import { useHome, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
-import { SheetTitle } from './frame.tsx'
+import { Sheet, SheetTitle } from './drawer.tsx'
 import { Following, Review } from './pay.tsx'
 import { exact, Logo } from './pieces.tsx'
 import { Receipt } from './receipt.tsx'
@@ -24,7 +26,25 @@ export interface In {
   hold: (held: boolean) => void
 }
 
-export function SheetFor({ showing: s, ...p }: { showing: Showing } & In) {
+export interface Shown {
+  showing: Showing
+  open: boolean
+}
+export default function Sheets({
+  sheet,
+  held,
+  onClosed,
+  ...p
+}: In & { sheet?: Shown; held: boolean; onClosed: () => void }) {
+  const s = sheet?.showing
+  return (
+    <Sheet open={!!sheet?.open} held={held} onClose={p.close} onClosed={onClosed}>
+      {s && <SheetFor key={s.kind + ('id' in s ? s.id : '')} showing={s} {...p} />}
+    </Sheet>
+  )
+}
+
+function SheetFor({ showing: s, ...p }: { showing: Showing } & In) {
   switch (s.kind) {
     case 'review':
       return <Review what={s.what} {...p} />
@@ -46,7 +66,7 @@ function Pick({ close }: In) {
   const list = home ? holdings(home, actions).filter((h) => h.free > 0n) : []
   return (
     <>
-      <SheetTitle>Send which coin?</SheetTitle>
+      <SheetTitle>{t`Send which coin?`}</SheetTitle>
       <ul className="mt-3">
         {list.map((h) => (
           <li key={h.id}>
@@ -62,7 +82,9 @@ function Pick({ close }: In) {
               <span className="wl-name">
                 {h.name}
                 <small>
-                  {exact(h.free)} {h.code} to spend
+                  <Trans>
+                    {exact(h.free)} {h.code} to spend
+                  </Trans>
                 </small>
               </span>
             </button>

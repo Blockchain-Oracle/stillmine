@@ -2,6 +2,7 @@
  * The wallet on this device: which one it is, whether it's locked, and everything it's doing. Screens only show what
  * this says. It holds no secret: every payment asks the passkey again, and the bytes are wiped right after.
  */
+import { msg } from '@lingui/core/runtime-macro'
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
 import { FIRST_NETWORK, NETWORKS, type NetworkId, TIME, USDC } from '../config/index.ts'
 import {
@@ -22,6 +23,7 @@ import type { Person } from '../people/index.ts'
 import { type Prefs, withDefaults } from '../prefs/index.ts'
 import { hasOwnServers, placeOf, setServers } from '../reach.ts'
 import type { Account } from '../read/index.ts'
+import { say } from '../say.ts'
 import type { Prepared } from '../send/index.ts'
 import type { Stranded } from '../send/onward.ts'
 import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
@@ -389,8 +391,10 @@ export function createWallet(p: {
     const { wallets } = stored.get()
     const had = wallets.find((w) => w.owner === owner)?.name
     if (had) return had
-    for (let n = wallets.length + 1; ; n++)
-      if (!wallets.some((w) => w.name === `Account ${n}`)) return `Account ${n}`
+    for (let n = wallets.length + 1; ; n++) {
+      const name = say(msg`Account ${{ n }}`)
+      if (!wallets.some((w) => w.name === name)) return name
+    }
   }
 
   /** Two windows making or undoing the same wallet would work against each other, so only one may. */

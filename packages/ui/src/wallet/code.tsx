@@ -10,7 +10,12 @@ export function Code({ text, name, more = 0 }: { text: string; name: string; mor
     return { path, size }
   }, [text])
   return (
-    <div className="wl-code" role="img" aria-label={name} style={{ '--more': `${more}px` } as CSSProperties}>
+    <div
+      className="wl-code"
+      role="img"
+      aria-label={name}
+      style={{ '--more': `${more}px`, '--squares': size } as CSSProperties}
+    >
       <svg viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" aria-hidden="true">
         <path d={path} fill="currentColor" />
       </svg>
