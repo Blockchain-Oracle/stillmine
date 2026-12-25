@@ -1,6 +1,7 @@
+import { tokens } from '@stillmine/tokens'
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Text as Plain, Pressable, useColorScheme, View } from 'react-native'
-import Svg, { Circle, Rect } from 'react-native-svg'
+import { ActivityIndicator, Text as Plain, Pressable, View } from 'react-native'
+import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
 
 const SIZES = {
@@ -39,16 +40,20 @@ export const Text = ({ size = 'body', tone = 'ink', center, lines, mono, childre
   </Plain>
 )
 
-/** A coin that has come to rest. The same drawing as the web's and every icon. */
-export const Mark = ({ size = 28 }: { size?: number }) => {
-  const dark = useColorScheme() === 'dark'
-  return (
-    <Svg viewBox="0 0 64 64" width={size} height={size} accessibilityElementsHidden>
-      <Rect width={64} height={64} rx={15} fill={dark ? '#f3f3f1' : '#141413'} />
-      <Circle cx={32} cy={39} r={15} fill={dark ? '#111110' : '#fbfbfa'} />
-    </Svg>
-  )
-}
+/** A coin that stays still, with the light on behind it. The same drawing as the web's and every icon. */
+export const Mark = ({ size = 28 }: { size?: number }) => (
+  <Svg viewBox="0 0 64 64" width={size} height={size} accessibilityElementsHidden>
+    <Defs>
+      <RadialGradient id="light" r="0.75">
+        <Stop offset="0" stopColor={tokens.both['lamp-core']} />
+        <Stop offset="0.6" stopColor={tokens.both.lamp} />
+        <Stop offset="1" stopColor={tokens.both['lamp-edge']} />
+      </RadialGradient>
+    </Defs>
+    <Rect width={64} height={64} rx={15} fill="url(#light)" />
+    <Circle cx={32} cy={32} r={16} fill={tokens.both.money} />
+  </Svg>
+)
 
 interface ButtonProps {
   quiet?: boolean

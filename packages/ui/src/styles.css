@@ -1,4 +1,4 @@
-@import "@fontsource-variable/host-grotesk/index.css";
+@import "@fontsource-variable/mona-sans/index.css";
 @import "tailwindcss";
 @import "@stillmine/tokens/web.css";
 @import "./wallet/wallet.css";

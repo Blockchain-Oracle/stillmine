@@ -11,6 +11,7 @@ const vars = (theme, pad) =>
   Object.entries(t[theme])
     .map(([k, v]) => `${pad}--color-${k}: ${v};`)
     .join('\n')
+const curve = (c) => `cubic-bezier(${c.join(', ')})`
 const px = (n) => `${n}px`
 const scale = [
   ...Object.entries(t.text).flatMap(([k, v]) => [
@@ -28,9 +29,12 @@ writeFileSync(
 
 @theme {
 ${vars('light', '  ')}
+${vars('both', '  ')}
 ${scale}
-  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
-  --ease-press: cubic-bezier(${t.press.curve.join(', ')});
+  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+  --ease-press: ${curve(t.press.curve)};
+  --ease-lamp: ${curve(t.lamp.curve)};
+  --lamp-ms: ${t.lamp.ms}ms;
 }
 
 @layer theme {
@@ -44,6 +48,7 @@ ${vars('dark', '    ')}
 writeFileSync(
   at('native.css'),
   `${note}@theme {
+${vars('both', '  ')}
 ${scale}
   --font-sans: "Inter";
   --font-mono: "Menlo";
