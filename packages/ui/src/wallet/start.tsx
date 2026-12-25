@@ -11,10 +11,11 @@ import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
+import { Arrived, onTop } from './arrived.tsx'
 import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
 import { Opening, Title } from './frame.tsx'
-import { useAsked } from './link.ts'
+import { openAsk, useAsked } from './link.ts'
 import { canTake, usePasskey } from './outside.tsx'
 import { CopyButton, exact, Letter, Logo, offline, TextButton, Wrong } from './pieces.tsx'
 import { BigAddress, Rest } from './rest.tsx'
@@ -28,6 +29,13 @@ const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAs
 const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
 const Deposit = lazy(() => import('./deposit.tsx'))
 
+/** What stays on the field while a wallet is made: the money at the address they're bringing, or what they came to pay. */
+function useOnTop() {
+  const { brings } = useWallet()
+  const asked = useAsked()
+  return brings ? { above: short(brings), held: <Its owner={brings} /> } : onTop(asked)
+}
+
 /** Which step of the list is happening, for a new wallet and for an address they already had. */
 const NEW = ['opening', 'protecting']
 const BROUGHT = ['cleaning', 'protecting', 'locking']
@@ -40,10 +48,12 @@ export function Start() {
   const [undone, setUndone] = useState<string>()
   /** This browser can't make passkeys, so nothing that needs one is offered. */
   const [never, setNever] = useState(false)
+  const asked = useAsked()
+  const top = useOnTop()
 
   if (phase === 'checking-key')
     return (
-      <Scene state="not-yet" {...(brings && { above: short(brings), held: <Its owner={brings} /> })}>
+      <Scene state="not-yet" {...top}>
         <Title className="sc-title">{t`Check your new passkey`}</Title>
         <p className="sc-say">
           {brings
@@ -113,6 +123,47 @@ export function Start() {
     )
   if (site && at === '/words') return <NotTyped onBack={() => go('/')} />
 
+  const ways = (
+    <div className="sc-foot">
+      <Wrong>{problem}</Wrong>
+      <Button
+        busy={busy === 'make'}
+        disabled={!!busy || never}
+        onClick={() =>
+          ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
+        }
+      >
+        {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}
+      </Button>
+      <Button quiet disabled={!!busy || never} onClick={() => go(site ? '/connect' : '/bring')}>
+        {site ? t`Connect my wallet` : t`I have a Stellar address`}
+      </Button>
+      <div className="sc-pairs">
+        <TextButton
+          busy={busy === 'open'}
+          disabled={!!busy}
+          onClick={() =>
+            ask('open', async () => {
+              const is = await wallet.open(network)
+              if (is === 'none') say(t`That passkey has no Stillmine wallet.`)
+              if (is === 'unfinished') say(t`That wallet was never finished. Use your address again.`)
+            })
+          }
+        >
+          {t`Open my wallet`}
+        </TextButton>
+        {!never && (
+          <TextButton
+            disabled={!!busy}
+            onClick={() => (site ? go('/words') : go('/bring', { state: 'backup' }))}
+          >
+            {t`Use backup words`}
+          </TextButton>
+        )}
+      </div>
+    </div>
+  )
+  if (asked) return <Arrived link={asked.link} first={ways} />
   return (
     <Scene
       title={t`Start with your face or finger`}
@@ -121,44 +172,7 @@ export function Start() {
       <p className="sc-say">
         {t`It makes your wallet, quantum-safe from its first minute. There’s nothing to install.`}
       </p>
-      <div className="sc-foot">
-        <Wrong>{problem}</Wrong>
-        <Button
-          busy={busy === 'make'}
-          disabled={!!busy || never}
-          onClick={() =>
-            ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
-          }
-        >
-          {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}
-        </Button>
-        <Button quiet disabled={!!busy || never} onClick={() => go(site ? '/connect' : '/bring')}>
-          {site ? t`Connect my wallet` : t`I have a Stellar address`}
-        </Button>
-        <div className="sc-pairs">
-          <TextButton
-            busy={busy === 'open'}
-            disabled={!!busy}
-            onClick={() =>
-              ask('open', async () => {
-                const is = await wallet.open(network)
-                if (is === 'none') say(t`That passkey has no Stillmine wallet.`)
-                if (is === 'unfinished') say(t`That wallet was never finished. Use your address again.`)
-              })
-            }
-          >
-            {t`Open my wallet`}
-          </TextButton>
-          {!never && (
-            <TextButton
-              disabled={!!busy}
-              onClick={() => (site ? go('/words') : go('/bring', { state: 'backup' }))}
-            >
-              {t`Use backup words`}
-            </TextButton>
-          )}
-        </div>
-      </div>
+      {ways}
     </Scene>
   )
 }
@@ -207,7 +221,7 @@ function Making() {
   const { steps, at } = useSteps()
   const now = useNow()
   const slow = since && now - since > (brings ? TIME.bringing : TIME.making)
-  const its = brings && { above: short(brings), held: <Its owner={brings} /> }
+  const its = useOnTop()
   if (asks)
     return (
       <Scene state="not-yet" {...its}>
@@ -277,7 +291,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
     }).then((p) => setStuck(!!p))
   }
 
-  const its = brings && { above: short(brings), held: <Its owner={brings} /> }
+  const its = useOnTop()
   // Undoing needs their own wallet as well: it's the one that gave the permission.
   if (asks)
     return (
@@ -440,6 +454,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   // Read while they look at this, so the first money lands the moment they go in.
   const { data: home } = useHome()
   const { id } = useSaved()
+  const asked = useAsked()
   const still = made?.brought ? made.still : []
   // Something to act on comes before anything to admire.
   if (!still)
@@ -504,7 +519,10 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
     )
   }
   return (
-    <Scene state="safe" {...(made?.brought && { above: short(owner), held: <Its owner={owner} /> })}>
+    <Scene
+      state="safe"
+      {...(made?.brought ? { above: short(owner), held: <Its owner={owner} /> } : onTop(asked))}
+    >
       <Title className="sc-title">
         {made?.brought ? t`Same address. New key.` : t`Your wallet is ready`}
       </Title>
@@ -514,7 +532,14 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
           : t`Only your passkey can move what’s in it.`}
       </p>
       <div className="sc-foot">
-        <Button onClick={() => onEnter()}>{t`Open my wallet`}</Button>
+        <Button
+          onClick={() => {
+            if (asked) openAsk(asked.link)
+            onEnter()
+          }}
+        >
+          {asked ? t`Go to the payment` : t`Open my wallet`}
+        </Button>
       </div>
     </Scene>
   )
@@ -526,10 +551,11 @@ export function Locked() {
   const network = useNetwork()
   const [, go] = useLocation()
   const asked = useAsked()
+  const comes = asked && !asked.later
   return (
     <Scene state="locked">
       <Title className="sc-title">
-        {asked ? t`Unlock to see the payment` : t`Your money is where you left it`}
+        {comes ? t`Unlock to see the payment` : t`Your money is where you left it`}
       </Title>
       <div className="sc-foot">
         <Wrong>{problem}</Wrong>

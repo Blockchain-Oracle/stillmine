@@ -62,9 +62,9 @@ export function Money({ usd }: { usd?: number }) {
   )
 }
 
-/** An amount of one coin, as big as money. */
+/** An amount of one coin, as big as money. A long one gets smaller, because no part of it may be left out. */
 export const Coins = ({ amount, code }: { amount: string; code: string }) => (
-  <p className="sc-money">
+  <p className="sc-money" style={{ '--signs': amount.length + (code.length + 1) * 0.5 } as CSSProperties}>
     <span dir="ltr">
       {amount}
       <i>{` ${code}`}</i>
@@ -81,6 +81,7 @@ export function Scene({
   held,
   above,
   title,
+  says,
   step,
   onBack,
   children,
@@ -92,6 +93,8 @@ export function Scene({
   above?: string
   /** Said on the field itself, as big as money, when there's no wallet to show at all. */
   title?: string
+  /** In place of the state's own words. Empty keeps its room, so nothing moves when there's something to say. */
+  says?: string
   /** Which part of a way this is. A new one starts at the top of the sheet, however far the last was read. */
   step?: string
   onBack?: () => void
@@ -129,11 +132,15 @@ export function Scene({
           ) : (
             held || <Money usd={state === 'locked' ? undefined : 0} />
           )}
-          {said && (
-            <span className="sc-chip">
-              <said.Icon size={18} />
-              {said.words}
-            </span>
+          {says !== undefined ? (
+            <span className="sc-chip">{says}</span>
+          ) : (
+            said && (
+              <span className="sc-chip">
+                <said.Icon size={18} />
+                {said.words}
+              </span>
+            )
           )}
         </div>
       </div>

@@ -30,10 +30,12 @@ import { useBringBack } from './bringback.ts'
 import { Page, useWide } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
+import { openAsk, useAsked } from './link.ts'
 import {
   Again,
   brief,
   changed,
+  codeOf,
   exact,
   fromWhom,
   Ghost,
@@ -218,7 +220,7 @@ export function HomePage({
       <NeedsYou needs={needs} show={show} late={late} />
 
       {/* One thing at a time: a warning comes before any tip, and so does the first money. */}
-      {rows?.opened && !warn && !ask && !old && !first && words && <Tips late={late} />}
+      {rows?.opened && !warn && !ask && !needs.waits && !old && !first && words && <Tips late={late} />}
 
       {/* Its words never change, so they're there from the first moment and nothing under them jumps. */}
       {(rows?.opened || loading) && (
@@ -355,19 +357,22 @@ export function useNeeds(home?: HomeData, first?: boolean) {
   const settled = !!home?.opened && !first
   const ask = useAsk(settled && !home.oldKey)
   const { data: h } = useHealth(false)
+  const link = useAsked()
   return {
     stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
     // One that's still being handled has its own row. This is for money nobody is looking after.
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
     warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
     ask,
+    /** What a link asked for, while they get the money for it. */
+    waits: link?.later && link.link.kind === 'ask' ? link.link : undefined,
     /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
     due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
   }
 }
 
 export function NeedsYou({
-  needs: { stuck, left, warn, ask },
+  needs: { stuck, left, warn, ask, waits },
   show,
   late,
 }: {
@@ -397,21 +402,37 @@ export function NeedsYou({
         </button>
       )}
       {!stuck && left && <LeftOver key={left.helper} of={left} />}
-      {!warn && ask && !beside && (
-        <Link href={ask.to} className={`wl-ask ${late ? 'wl-late' : ''}`} data-calm={ask.calm || undefined}>
-          {ask.coin ? (
-            <Logo {...ask.coin} />
-          ) : ask.calm ? (
-            <ShieldTick size={20} />
-          ) : (
-            <AlertCircle size={20} />
-          )}
+      {/* It's why they came, so it goes before a backup. Not before anything that's wrong. */}
+      {waits && !warn && (!ask || ask.to === '/backup') ? (
+        <button type="button" className="wl-ask" data-calm onClick={() => openAsk(waits)}>
+          <Logo id={waits.ask.coin ?? 'native'} code={codeOf(waits.ask.coin)} />
           <span>
-            {ask.title}
-            <small>{ask.text}</small>
+            {waits.ask.amount
+              ? t`Pay ${ltr(`${exact(toUnits(waits.ask.amount))}\u00a0${codeOf(waits.ask.coin)}`)}`
+              : t`Pay in ${codeOf(waits.ask.coin)}`}
+            <small>{t`To ${called(waits.ask.to)}`}</small>
           </span>
           <ChevronRight size={20} />
-        </Link>
+        </button>
+      ) : (
+        !warn &&
+        ask &&
+        !beside && (
+          <Link href={ask.to} className={`wl-ask ${late ? 'wl-late' : ''}`} data-calm={ask.calm || undefined}>
+            {ask.coin ? (
+              <Logo {...ask.coin} />
+            ) : ask.calm ? (
+              <ShieldTick size={20} />
+            ) : (
+              <AlertCircle size={20} />
+            )}
+            <span>
+              {ask.title}
+              <small>{ask.text}</small>
+            </span>
+            <ChevronRight size={20} />
+          </Link>
+        )
       )}
       {warn && !beside && (
         <Link href="/bring" className={`wl-ask ${late ? 'wl-late' : ''}`}>
@@ -627,7 +648,7 @@ function LeftOver({ of: l }: { of: Leftover }) {
 }
 
 /** Only on the test network, and only while there's next to nothing to try things with. */
-function TestMoney() {
+export function TestMoney({ main }: { main?: boolean }) {
   const { server } = useAroundWallet()
   const { place, owner } = useSaved()
   const [busy, setBusy] = useState(false)
@@ -648,8 +669,8 @@ function TestMoney() {
     )
   }
   return (
-    <div className="mt-3 grid gap-2.5">
-      <Button quiet busy={busy} onClick={ask}>
+    <div className={main ? 'contents' : 'mt-3 grid gap-2.5'}>
+      <Button quiet={!main} busy={busy} onClick={ask}>
         {busy
           ? t`On its way`
           : t`Get ${ltr(`${new Intl.NumberFormat(locale()).format(10_000)} XLM`)} to test with`}

@@ -106,8 +106,15 @@
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
+.sc-money[style] {
+  /* The room it would take at full size, so the sheet's edge stays where it is. */
+  display: grid;
+  align-items: center;
+  height: calc(var(--money, min(76px, 19.6cqw)) * 1.21);
+  font-size: min(var(--money, min(76px, 19.6cqw)), calc((100cqw - 40px) / (var(--signs) * 0.6)));
+}
 .sc-money i {
-  font-size: 0.46em;
+  font-size: max(0.46em, 12px);
   font-style: normal;
   letter-spacing: -0.02em;
 }
@@ -143,6 +150,9 @@
   white-space: nowrap;
   border-radius: 20px;
   background: color-mix(in srgb, var(--color-money) 10%, transparent);
+}
+.sc-chip:empty {
+  visibility: hidden;
 }
 
 .sc-sheet {
@@ -221,6 +231,15 @@
 }
 .sc-held:has(.sc-above) {
   justify-content: flex-start;
+}
+/* Words where an amount would be take an amount's room. */
+.sc-above + .sc-hello {
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--money, min(76px, 19.6cqw)) * 1.21);
+}
+.sc .wl-facts dd.wl-under-it {
+  text-align: start;
 }
 .sc-waits {
   width: 220px;
@@ -553,6 +572,15 @@ button.sc-need:enabled:hover {
     padding-bottom: 20px;
   }
 }
+/* Several ways on would cover what they're for, so here the page scrolls with them. */
+@container (max-height: 600px) {
+  .sc:has(.sc-above) .sc-foot:has(> button + button + .sc-pairs) {
+    position: static;
+  }
+  .sc-chip:empty {
+    display: none;
+  }
+}
 /* What a keyboard or a phone on its side leaves: the words and the buttons come first. */
 @container (max-height: 480px) {
   .sc-held {
@@ -562,6 +590,12 @@ button.sc-need:enabled:hover {
   .sc-money,
   .sc-hello {
     font-size: 38px;
+  }
+  .sc-money[style],
+  .sc-above + .sc-hello {
+    height: auto;
+    min-height: 0;
+    font-size: min(38px, calc((100cqw - 40px) / (var(--signs, 1) * 0.6)));
   }
   /* Which wallet it is was said on the page before. What it holds and how it stands are said here. */
   .sc-above {

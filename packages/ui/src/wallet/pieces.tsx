@@ -101,6 +101,9 @@ export const brief = (amount: string) => {
 /** Every digit. For anything about to be signed, or already done. */
 export const exact = (units: bigint | string) => showUnits(units, locale())
 
+/** What a coin is called, from its whole name. */
+export const codeOf = (coin?: string) => (!coin || coin === 'native' ? 'XLM' : (coin.split(':')[0] ?? coin))
+
 /** "Up 2.4%", or that it hardly moved. */
 export const changed = (by: number) =>
   Math.abs(by) < 5e-4 ? t`No change` : by < 0 ? t`Down ${percent(-by)}` : t`Up ${percent(by)}`

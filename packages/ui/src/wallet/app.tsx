@@ -11,7 +11,8 @@ import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
 import { ActivityPage, NotYet } from './activity.tsx'
-import { ArrivedPage, AskPage } from './ask.tsx'
+import { Arrived } from './arrived.tsx'
+import { AskPage } from './ask.tsx'
 import {
   type Around,
   useAroundWallet,
@@ -180,12 +181,14 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
   if (TABS.includes(at)) place.current = at
 
   const busy = actions.some(isRunning)
+  /** Nothing sent to this address would arrive, so nobody is handed it. */
+  const wiped = !!data && !data.opened && !!saved.place.friendbot
   // A link from outside never comes over something they're about to approve: it waits until that's closed.
-  const arrived = asked && !sheet
+  const arrived = asked && !asked.later && !sheet && !wiped
   const tabs = (
     <Switch location={wide ? place.current : at}>
       <Route path="/">
-        <HomePage seen={seen} show={show} free={at === '/' && !arrived && !sheet && !busy} />
+        <HomePage seen={seen} show={show} free={at === '/' && !asked && !sheet && !busy} />
       </Route>
       <Route path="/activity">
         <ActivityPage show={show} />
@@ -248,22 +251,17 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
       </Switch>
     </Unbroken>
   )
-  const quiet = !arrived && TABS.includes(at)
-  /** Nothing sent to this address would arrive, so nobody is handed it. */
-  const wiped = !!data && !data.opened && !!saved.place.friendbot
-  // On a phone it takes the whole page, and nothing of the wallet is behind it.
-  if (arrived && !wide) return <ArrivedPage link={asked} />
+  const quiet = TABS.includes(at)
+  if (arrived) return <Arrived link={asked.link} />
   return (
     <>
-      {wide && (arrived || change || !ALONE.includes(at)) ? (
+      {wide && (change || !ALONE.includes(at)) ? (
         <Beside
           {...{ name: saved.name, test: !!saved.place.friendbot, busy, place: place.current, quiet }}
           onWallets={() => show({ kind: 'wallets' })}
           have={tabs}
         >
-          {arrived ? (
-            <ArrivedPage link={asked} />
-          ) : wiped && (quiet || at.startsWith('/receive')) ? (
+          {wiped && (quiet || at.startsWith('/receive')) ? (
             <StartedOver />
           ) : quiet ? (
             <ReceivePage key="still" />

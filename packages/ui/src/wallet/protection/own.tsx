@@ -11,18 +11,18 @@ export function useSure() {
   return h ? (h.stands === 'fine' || h.stands === 'renews') && h.keys.includes(key) : !isError
 }
 
+/** What may be said about this wallet, and whether its light is on. Nothing, until Stellar has been read. */
+export function useStands(): 'safe' | 'not-yet' | undefined {
+  const { data: home } = useHome()
+  const sure = useSure()
+  return !home?.opened ? undefined : home.oldKey ? 'not-yet' : sure ? 'safe' : undefined
+}
+
 /** `step`: which part of the way this is. The money stays where it is, and the sheet starts again from its top. */
 export function Own({ step, onBack, children }: { step: string; onBack?: () => void; children: ReactNode }) {
   const { network, owner, name } = useSaved()
-  const { data: home } = useHome()
-  const sure = useSure()
   return (
-    <Scene
-      state={!home?.opened ? undefined : home.oldKey ? 'not-yet' : sure ? 'safe' : undefined}
-      above={name}
-      held={<MoneyAt {...{ network, owner }} />}
-      {...{ step, onBack }}
-    >
+    <Scene state={useStands()} above={name} held={<MoneyAt {...{ network, owner }} />} {...{ step, onBack }}>
       {children}
     </Scene>
   )
