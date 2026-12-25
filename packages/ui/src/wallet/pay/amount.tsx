@@ -5,20 +5,20 @@ import { Trans } from '@lingui/react/macro'
 import { keepsFor } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPayable } from '@stillmine/core/people'
-import type { Held } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
 import { sendProblem } from '@stillmine/core/words'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { AlertCircle, ChevronDown } from '../../icons.tsx'
+import { AlertCircle } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { useDraft, writeDraft } from '../draft.ts'
 import { Title, useFor } from '../frame.tsx'
-import { CoinLine, exact, Logo, Waiting } from '../pieces.tsx'
+import { exact, Waiting } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Coins, Scene } from '../scene.tsx'
+import { From, WhichCoin } from './from.tsx'
 import { ABOUT_WHO, useAnswered, usePayee, useWorth, useWritten } from './payee.ts'
 import { Keys, TypedCoins, useAmount, useKeys } from './typed.tsx'
 
@@ -66,7 +66,7 @@ export function AmountPage() {
     says?.field === 'memo'
       ? '/send/memo'
       : problem === 'needs-xlm' && coin?.id !== 'native'
-        ? '/receive'
+        ? '/add'
         : problem && ABOUT_WHO.includes(problem)
           ? '/send'
           : undefined
@@ -106,24 +106,14 @@ export function AmountPage() {
         says={inMoney}
         onBack={() => (lacks ? go('/send') : setChoosing(false))}
       >
-        <Title className="sc-title">{t`Which coin?`}</Title>
-        <ul className="sc-list">
-          {spendable.map((h) => (
-            <li key={h.id}>
-              <button
-                type="button"
-                className="sc-row"
-                aria-current={h.id === coin?.id || undefined}
-                onClick={() => {
-                  if (h.id !== coin?.id) writeDraft(id, { coin: h.id, amount: '' })
-                  setChoosing(false)
-                }}
-              >
-                <CoinLine of={h} />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <WhichCoin
+          of={spendable}
+          now={coin?.id}
+          onPick={(picked) => {
+            if (picked !== coin?.id) writeDraft(id, { coin: picked, amount: '' })
+            setChoosing(false)
+          }}
+        />
       </Scene>
     )
 
@@ -141,21 +131,30 @@ export function AmountPage() {
         {coin ? (
           <From
             coin={coin}
+            says={t`${ltr(`${exact(coin.free)} ${coin.code}`)} to spend`}
             onPick={spendable.length > 1 ? () => setChoosing(true) : undefined}
-            onMax={() => {
-              // What the one-time address borrows has to be there too.
-              const most = coin.id === 'native' ? coin.free - borrows : coin.free
-              const all = fromUnits(most > 0n ? most : 0n)
-              typed.take({ value: all, at: all.length })
-            }}
-          />
+          >
+            <button
+              type="button"
+              className="wl-pill"
+              disabled={coin.free === 0n}
+              onClick={() => {
+                // What the one-time address borrows has to be there too.
+                const most = coin.id === 'native' ? coin.free - borrows : coin.free
+                const all = fromUnits(most > 0n ? most : 0n)
+                typed.take({ value: all, at: all.length })
+              }}
+            >
+              <Trans>Max</Trans>
+            </button>
+          </From>
         ) : (
           !lacks && <Waiting label={t`Loading your coins`} of={[124]} />
         )}
         <div className="sc-foot">
           {keys && !lacks && <Keys of={typed} />}
           {lacks ? (
-            <Button onClick={() => go('/receive')}>{t`Add money`}</Button>
+            <Button onClick={() => go('/add')}>{t`Add money`}</Button>
           ) : receiver.isError && !says && online ? (
             <Button busy={receiver.isFetching} onClick={() => receiver.refetch()}>
               {t`Try again`}
@@ -176,35 +175,5 @@ export function AmountPage() {
         </div>
       </form>
     </Scene>
-  )
-}
-
-/** The coin it comes from. It can only be pressed when there's another to pick. */
-function From({ coin: h, onPick, onMax }: { coin: Held; onPick?: () => void; onMax: () => void }) {
-  const inside = (
-    <>
-      <Logo id={h.id} code={h.code} />
-      <span className="sc-what">
-        <b>
-          <span>{h.name}</span>
-          {onPick && <ChevronDown size={18} />}
-        </b>
-        <small>{t`${ltr(`${exact(h.free)} ${h.code}`)} to spend`}</small>
-      </span>
-    </>
-  )
-  return (
-    <div className="sc-from">
-      {onPick ? (
-        <button type="button" className="sc-row" onClick={onPick} aria-label={t`${h.name}. Change coin`}>
-          {inside}
-        </button>
-      ) : (
-        <span className="sc-row">{inside}</span>
-      )}
-      <button type="button" className="wl-pill" onClick={onMax} disabled={h.free === 0n}>
-        <Trans>Max</Trans>
-      </button>
-    </div>
   )
 }

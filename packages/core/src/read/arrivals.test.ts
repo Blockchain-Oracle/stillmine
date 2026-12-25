@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { arrivals, newerHistory, withReceived } from './arrivals.ts'
+import { arrivals, cameSince, newerHistory, withReceived } from './arrivals.ts'
 import type { Home } from './home.ts'
 import type { Row } from './rows.ts'
 
@@ -85,4 +85,33 @@ test('A balance read at the payment’s own block already counts it', () => {
   const same = withReceived(home('35', [row('a', '10')], told.block), told, 5_000)
   assert.equal(same.coins[0]?.amount, '35')
   assert.equal(same.history?.rows.length, 2)
+})
+
+test('What came since they asked is found again later, and nothing older or unproven is', () => {
+  const at = (r: Row, landed?: number): Row => ({ ...r, ...(landed !== undefined && { landed }) })
+  const rows = [
+    at(row('new', '25'), 2_000),
+    at(row('sent', '25', 'sent'), 2_000),
+    { ...at(row('claimed', '25'), 2_000), unsure: true as const },
+    at(row('unread', '25')),
+    at({ ...row('mine', '25'), who: 'GHELPER' }, 2_000),
+    at(row('old', '25'), 999),
+  ]
+  assert.deepEqual(
+    cameSince(rows, 1_000, new Set(['GHELPER'])).map((r) => r.hash),
+    ['new'],
+  )
+  assert.deepEqual(cameSince([], 0), [])
+})
+
+test('One transaction that pays in two parts is one payment, also once the history has it as two', () => {
+  const part = (id: string, amount: string): Row => ({ ...row('split', amount), id, landed: 2_000 })
+  const other: Row = { ...part('c', '3'), coin: { id: 'USDC:GA', code: 'USDC' } }
+  assert.deepEqual(
+    cameSince([part('a', '10'), part('b', '15.5'), other], 1_000).map((r) => [r.coin?.code, r.amount]),
+    [
+      ['XLM', '25.5'],
+      ['USDC', '3'],
+    ],
+  )
 })

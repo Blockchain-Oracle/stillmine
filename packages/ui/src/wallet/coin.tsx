@@ -142,7 +142,11 @@ function One({ coin: h, hidden, show }: { coin: Held; hidden: string[]; show: (s
           <ArrowUp size={20} className="max-[350px]:hidden" />
           {t`Send`}
         </Button>
-        <Button aria-label={t`Receive ${h.code}`} quiet={h.free > 0n} onClick={() => go('/receive')}>
+        <Button
+          aria-label={t`Receive ${h.code}`}
+          quiet={h.free > 0n}
+          onClick={() => go('/receive', { state: `/coin/${h.id}` })}
+        >
           <ArrowDown size={20} className="max-[350px]:hidden" />
           {t`Receive`}
         </Button>

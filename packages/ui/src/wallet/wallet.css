@@ -49,10 +49,6 @@
   font-size: 14px;
   color: var(--color-soft);
 }
-.wl-news {
-  font-weight: 600;
-  color: var(--color-ink);
-}
 @keyframes wl-in {
   from {
     opacity: 0;
@@ -442,8 +438,7 @@ button.wl-text {
   resize: none;
   outline: none;
 }
-.wl-grow textarea::placeholder,
-.wl-typed input::placeholder {
+.wl-grow textarea::placeholder {
   color: var(--color-soft);
   opacity: 1;
 }
@@ -453,41 +448,6 @@ button.wl-text {
 }
 .wl-field .wl-pill {
   margin-block: -6px;
-}
-.wl-amount {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  height: 64px;
-  margin-top: clamp(16px, 6dvh, 56px);
-  font-size: min(64px, calc((100cqw - 58px - var(--code) * 18px) / var(--wide)));
-  font-weight: 600;
-  line-height: 64px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: lining-nums;
-}
-.wl-amount > :last-child {
-  font-size: min(28px, 0.8em);
-  color: var(--color-soft);
-}
-.wl-typed {
-  display: grid;
-  min-width: 0.62em;
-}
-.wl-typed > * {
-  grid-area: 1 / 1;
-  min-width: 0;
-  white-space: pre;
-}
-.wl-typed > span {
-  visibility: hidden;
-}
-/* No width of its own, so the coin's name stays right beside the number. */
-.wl-typed input {
-  width: 0;
-  min-width: calc(100% + 4px);
-  outline: none;
-  caret-color: var(--color-ink);
 }
 .wl-under {
   min-height: 44px;
@@ -783,22 +743,6 @@ button.wl-text {
 .wl-lead .wl-xlm img {
   width: 33px;
 }
-/* The device's own list, opened by the whole row. */
-.wl-pick {
-  position: relative;
-  cursor: pointer;
-}
-.wl-pick select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.wl-pick:has(select:focus-visible) {
-  border-radius: 12px;
-  outline: 2px solid var(--color-ink);
-}
 .wl-extra u {
   color: var(--color-ink);
   text-underline-offset: 3px;
@@ -989,28 +933,6 @@ button.wl-text {
   width: 28px;
   height: 28px;
   box-shadow: 0 0 0 3px var(--color-page);
-}
-/* The same fall as money on Home, and the same weight when it lands. */
-.wl-rest[data-lands] > .wl-logo {
-  animation:
-    wl-drops 560ms cubic-bezier(0.55, 0, 1, 0.45) backwards,
-    wl-lands 460ms 560ms;
-}
-@keyframes wl-drops {
-  from {
-    transform: translateY(calc(-60cqh));
-  }
-}
-@keyframes wl-lands {
-  from {
-    transform: scale(1.14, 0.84) translateY(4px);
-  }
-  35% {
-    transform: scale(0.95, 1.07) translateY(-3px);
-  }
-  68% {
-    transform: scale(1.02, 0.98);
-  }
 }
 .wl-address > span:first-child {
   display: grid;
@@ -1362,9 +1284,6 @@ button:not(:disabled) > .wl-end {
   .wl-page > .wl-head:has(.wl-back) + .wl-title {
     margin: -37px 0 3px 38px;
     font-size: 20px;
-  }
-  .wl-amount {
-    margin-top: 8px;
   }
   .wl-under {
     min-height: 28px;
@@ -1877,7 +1796,6 @@ button:not(:disabled) > .wl-end {
 
 /* Last, because each of these is named more exactly than the rule that stops everything else. */
 @media (prefers-reduced-motion: reduce) {
-  .wl-rest[data-lands] > .wl-logo,
   .wl-ring [data-is] {
     animation: none;
   }
@@ -1890,11 +1808,6 @@ button:not(:disabled) > .wl-end {
    Everything above says start and end. What's left here is what doesn't turn with the page, and what has to be told. */
 [dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .wl-chart, .sc-words) {
   direction: ltr;
-}
-/* An amount and its coin read "12.5 XLM" here too, against the same edge as the rest. */
-[dir="rtl"] .wl-amount {
-  flex-direction: row-reverse;
-  justify-content: flex-end;
 }
 /* A name in Latin letters keeps its beginning when there's no room for all of it. */
 [dir="rtl"] .wl-name {

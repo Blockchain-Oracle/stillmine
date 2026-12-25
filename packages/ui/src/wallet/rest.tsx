@@ -42,7 +42,6 @@ export function Rest({
   children = <Logo id="native" code="XLM" />,
   ring,
   asks,
-  lands,
 }: {
   /** The coin it's about. XLM, when it's about the wallet itself. */
   children?: ReactNode
@@ -50,11 +49,9 @@ export function Rest({
   ring?: Ringed | true
   /** The person is needed. */
   asks?: boolean
-  /** It has just come in. */
-  lands?: boolean
 }) {
   return (
-    <div className="wl-rest" data-ring={!!ring || undefined} data-lands={lands || undefined}>
+    <div className="wl-rest" data-ring={!!ring || undefined}>
       {children}
       {ring && <Ring {...(ring === true ? { parts: 1, done: 1 } : ring)} />}
       {asks && (

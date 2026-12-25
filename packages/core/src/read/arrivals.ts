@@ -53,6 +53,23 @@ export function arrivals(
   return [...by.values()]
 }
 
+/**
+ * Money that landed after `at`, newest first. For somebody who asked for some and comes back later: it's read from the
+ * history, so it doesn't matter whether this page was open when it came. Only what Stellar has shown counts.
+ */
+export function cameSince(rows: readonly Row[], at: number, own?: ReadonlySet<string>): Row[] {
+  const by = new Map<string, Row>()
+  for (const r of rows) {
+    if (!cameIn(r) || !r.coin || !r.amount || own?.has(r.who ?? '')) continue
+    if (r.unsure || r.landed === undefined || r.landed < at) continue
+    // One transaction can pay in two parts. The live line has them as one, so the history does too.
+    const had = by.get(paymentId(r))
+    const units = toUnits(r.amount) + toUnits(had?.amount ?? '0')
+    by.set(paymentId(r), { ...(had ?? r), amount: fromUnits(units) })
+  }
+  return [...by.values()]
+}
+
 /** Marks a row our live line told us about, until Stellar's own history has it. */
 const LIVE = 'live-'
 /** By then the history has it, or it was never there. */

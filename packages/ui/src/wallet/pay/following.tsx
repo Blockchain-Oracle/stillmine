@@ -25,7 +25,7 @@ import { Check, ChevronRight } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
-import { Title, useWhileHere } from '../frame.tsx'
+import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { tap } from '../landing.ts'
 import { exact, Fact, Facts, fullDate, recordOf, sum, TextButton, Wrong } from '../pieces.tsx'
@@ -76,12 +76,8 @@ function Follow({ a }: { a: Action }) {
   const worth = useWorth()
   const [busy, setBusy] = useState<Way | 'again'>()
   const [problem, setProblem] = useState<string>()
-  /** Where they opened it from. After paying, that's Home. */
-  const [from] = useState(() => {
-    const at = window.history.state
-    return typeof at === 'string' && at.startsWith('/') ? at : '/'
-  })
-  const close = () => go(from)
+  /** To where they opened it from. After paying, that's Home. */
+  const close = useBack()
 
   const { what } = a
   const seen = look(a, now, online)

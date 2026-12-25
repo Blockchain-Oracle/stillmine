@@ -398,13 +398,26 @@ a.sc-chip:hover {
   margin-top: 10px;
 }
 .sc .wl-code {
-  --room: calc(var(--box) - 512px);
+  --room: calc(100cqh - 512px);
   --size: min(288px, 100cqw - 48px, max(160px, var(--room)));
   margin-block: 4px 10px;
 }
 .sc:has(.sc-above) .wl-code {
-  --room: calc(var(--box) - 584px);
+  --room: calc(100cqh - 584px);
   margin-top: 14px;
+}
+/* With no address to read under it, it's all there is to look at. */
+.sc:has(.sc-above) .wl-code:not(:has(+ p)) {
+  --room: calc(100cqh - 490px);
+}
+/* When it can't be copied they have to read the address, so the code gives up the room for saying so. */
+.sc:has(.sc-above):has(.sc-foot .wl-wrong) .wl-code {
+  --room: calc(100cqh - 620px);
+}
+/* An address in two lines, wherever there's room for that. */
+.sc-address {
+  text-align: center;
+  text-wrap: balance;
 }
 .wl-code.ghost {
   display: block;
@@ -421,6 +434,17 @@ a.sc-chip:hover {
   padding-top: 22px;
   padding-bottom: var(--end);
   background: linear-gradient(transparent, var(--color-page) 18px);
+}
+.sc-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sc-two > button {
+  padding-inline: 12px;
+}
+.sc-two > :is(.wl-wrong, .wl-field) {
+  grid-column: 1 / -1;
 }
 .sc-pairs {
   display: flex;
@@ -978,6 +1002,26 @@ img.sc-logo {
   .sc:has(.sc-above) {
     --at: 200px;
   }
+  /* The code beside its words, because here it's the height that's short. */
+  .sc:has(.sc-above) .sc-work:has(> .wl-code) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 48px;
+    max-width: 720px;
+  }
+  .sc:has(.sc-above) .sc-work > .wl-code {
+    --size: min(288px, max(200px, calc(100cqh - 480px)));
+    grid-row: 1 / span 4;
+    margin: 0;
+  }
+  .sc-address {
+    margin-top: 18px;
+    text-align: start;
+  }
+  .sc:has(.sc-above) .wl-code ~ .sc-foot {
+    align-self: start;
+  }
   .sc-work:has(.sc-facts) .sc-foot {
     grid-template-columns: 300px auto;
     align-items: center;
@@ -1010,6 +1054,10 @@ img.sc-logo {
     gap: 2px;
     font-size: 13px;
   }
+  .sc-address .wl-whole {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
   .sc-chip {
     gap: 6px;
     padding-inline: 11px 12px;
@@ -1023,9 +1071,75 @@ img.sc-logo {
   .sc-work:has(.wl-field input) .sc-foot {
     position: static;
   }
-  .sc-field:not(:has(.sc-acts)) .sc-chip:empty,
+  .sc-field:not(:has(.sc-acts, .sc-typed, .sc-waits)) .sc-chip:empty,
   .sc:has(.sc-work .wl-field input) .sc-chip {
     display: none;
+  }
+}
+/* Somebody is pointing a camera at it, so on a short phone the whole code is seen first. What else there is to do comes
+   after a small scroll. */
+@container (max-height: 720px) {
+  .sc:has(.sc-above) .wl-code {
+    margin-block: 10px 8px;
+  }
+  .sc:has(.sc-address) .wl-code {
+    --size: 148px;
+  }
+  .sc-address ~ .sc-foot {
+    bottom: calc(env(safe-area-inset-bottom) - 56px - var(--end));
+  }
+  .sc-address ~ .sc-foot > :last-child {
+    margin-top: 14px;
+  }
+  .sc:has(.sc-above):has(.sc-foot .wl-wrong) .wl-code {
+    --size: 118px;
+  }
+}
+@container (max-height: 650px) {
+  .sc:has(.sc-address) .wl-code {
+    --size: 128px;
+  }
+  .sc:has(.sc-above):has(.wl-code):not(:has(.sc-address)) .sc-say {
+    display: none;
+  }
+  .sc:has(.sc-above) .wl-code:not(:has(+ p)) {
+    --size: 176px;
+  }
+}
+@container (max-height: 600px) {
+  .sc:has(.sc-address) .wl-code {
+    --size: 116px;
+  }
+  /* The buttons end where the code does. */
+  .sc-address ~ .sc-foot {
+    padding-top: 6px;
+    background: var(--color-page);
+  }
+  /* It couldn't be copied, so they have to read it: nothing may lie over any of it. */
+  .sc-address ~ .sc-foot:has(.wl-wrong) {
+    position: static;
+    gap: 6px;
+  }
+  .sc:has(.sc-above) .wl-code:not(:has(+ p)) {
+    --size: 164px;
+  }
+}
+/* The same room in every language, so the last button is either in sight or not there yet. */
+@container (max-height: 720px) and (max-width: 819px) {
+  .sc-say:has(~ .sc-address) {
+    min-height: 2lh;
+  }
+}
+/* Where the code stands above the address, it steps aside for it. */
+@container (max-height: 600px) and (max-width: 819px) {
+  .sc:has(.sc-address):has(.sc-foot .wl-wrong) .wl-code {
+    display: none;
+  }
+  .sc-address:has(~ .sc-foot .wl-wrong) {
+    margin-block: 14px 4px;
+  }
+  .sc-address ~ .sc-foot:has(.wl-wrong) > :last-child {
+    margin-top: 0;
   }
 }
 /* What a keyboard or a phone on its side leaves: the words and the buttons come first. */

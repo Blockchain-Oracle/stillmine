@@ -21,8 +21,15 @@ export function useStands(): 'safe' | 'not-yet' | undefined {
 /** `step`: which part of the way this is. The money stays where it is, and the sheet starts again from its top. */
 export function Own({ step, onBack, children }: { step: string; onBack?: () => void; children: ReactNode }) {
   const { network, owner, name } = useSaved()
+  const state = useStands()
   return (
-    <Scene state={useStands()} above={name} held={<MoneyAt {...{ network, owner }} />} {...{ step, onBack }}>
+    <Scene
+      {...{ state, step, onBack }}
+      above={name}
+      held={<MoneyAt {...{ network, owner }} />}
+      // The room for it is there before the words are.
+      says={state ? undefined : ''}
+    >
       {children}
     </Scene>
   )

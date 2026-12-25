@@ -12,7 +12,6 @@ import { Unbroken } from '../unbroken.tsx'
 import { ActivityPage, NotYet } from './activity.tsx'
 import { AddPage } from './add.tsx'
 import { Arrived } from './arrived.tsx'
-import { AskPage } from './ask.tsx'
 import {
   type Around,
   useAroundWallet,
@@ -220,7 +219,7 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         <Route path="/send/:step?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
-        <Route path="/receive/ask" component={AskPage} />
+        <Route path="/receive/ask/:step?">{pay}</Route>
         <Route path="/add" component={AddPage} />
         <Route path="/coin/:id">{(p) => <CoinPage id={p.id} show={show} />}</Route>
         <Route path="/items/find" component={FindItemPage} />

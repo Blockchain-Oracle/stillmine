@@ -29,7 +29,7 @@ export function AddPage() {
       <p className="sc-say">{t`This wallet is on Stellar’s test network, so its money is free and worth nothing.`}</p>
       <div className="sc-foot">
         <TestMoney onCame={() => setCame(true)} />
-        <TextButton onClick={() => go('/receive')}>{t`From another wallet`}</TextButton>
+        <TextButton onClick={() => go('/receive', { state: '/add' })}>{t`From another wallet`}</TextButton>
       </div>
     </Own>
   )

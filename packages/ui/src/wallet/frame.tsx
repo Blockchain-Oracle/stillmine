@@ -56,7 +56,7 @@ export function Frame({ children }: { children: ReactNode }) {
   )
 }
 
-/** Opens a payment's own page. Closing that goes back to where it was opened. */
+/** Opens a payment's own page. Closing that goes back to the page it was opened on. */
 export function useFollow() {
   const [at, go] = useLocation()
   return (id: string) => go(`/payment/${id}`, { state: at })
@@ -79,6 +79,19 @@ export function useFor(what: string): boolean {
     if (is) window.history.replaceState(null, '')
   }, [is])
   return is
+}
+
+/**
+ * Back to the page whose button opened this one, as they left it: what it keeps with itself is still there. That page
+ * is named in this one's own state, alone or as its `from`. When nobody said, it's `otherwise`.
+ */
+export function useBack(otherwise = '/'): () => void {
+  const [, go] = useLocation()
+  const [named] = useState(() => {
+    const at: unknown = window.history.state
+    return typeof (at && typeof at === 'object' && 'from' in at ? at.from : at) === 'string'
+  })
+  return () => (named ? window.history.back() : go(otherwise))
 }
 
 /** A page's name takes the focus, so a screen reader says where you are. */

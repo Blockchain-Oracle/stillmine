@@ -372,11 +372,27 @@ export function CopyButton({
   }
   return (
     <>
-      <Wrong>{refused && t`Couldn’t copy. Select it instead.`}</Wrong>
+      <Wrong>
+        {refused && (link ? t`Couldn’t copy. Take it from here.` : t`Couldn’t copy. Select it instead.`)}
+      </Wrong>
+      {refused && link && (
+        <label className="wl-field !mt-0">
+          <span className="sr-only">
+            <Trans>Link</Trans>
+          </span>
+          <input
+            className="w-full outline-none"
+            readOnly
+            value={text}
+            dir="ltr"
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        </label>
+      )}
       <Button quiet={quiet} onClick={copy}>
         {!!copied && <CheckCircle size={20} />}
         <span aria-live="polite">
-          {copied ? t`Copied` : link ? t`Copy link` : half ? t`Copy` : t`Copy address`}
+          {copied ? t`Copied` : half ? t`Copy` : link ? t`Copy link` : t`Copy address`}
         </span>
       </Button>
     </>

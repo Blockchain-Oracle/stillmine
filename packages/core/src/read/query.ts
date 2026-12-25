@@ -1,11 +1,12 @@
 /** How every surface asks for and keeps what it read. Plain settings, so core doesn't need the screen library. */
-import { type NetworkId, TIME } from '../config/index.ts'
+import { type Network, type NetworkId, TIME } from '../config/index.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
-import { type Account, newer, ReadError, readAccount } from './index.ts'
+import { type Account, get, newer, ReadError, readAccount } from './index.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
+import type { Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
@@ -29,6 +30,44 @@ export const accountQuery = (network: NetworkId, address: string) => ({
   enabled: address.length > 0,
   structuralSharing: (before: unknown, now: unknown) => newer(before as Account | undefined, now as Account),
 })
+
+/** How far this device's clock is ahead of Stellar's, give or take a block. A wrong one makes new money look old. */
+async function aheadOf(place: Network, signal?: AbortSignal): Promise<number> {
+  try {
+    const top = (await (await get(place.horizon, signal)).json()) as {
+      history_latest_ledger_closed_at?: string
+    }
+    return Date.now() - Date.parse(top.history_latest_ledger_closed_at ?? '') || 0
+  } catch {
+    return 0
+  }
+}
+/** A history that Stellar gave us itself. Nothing in it is anyone's word, so every payment counts as having landed. */
+const shownBy = (h: History, ahead: number): History => ({
+  ...h,
+  rows: h.rows.map((r) => ({ ...r, landed: r.at + ahead })),
+})
+/** Far enough back for somebody who asked for money, and was paid by hundreds of others before they looked. */
+const FAR = 20
+/** What happened since then, from Stellar itself. For when the newest page doesn't reach back that far. */
+export async function shownSince(
+  network: NetworkId,
+  address: string,
+  since: number,
+  signal?: AbortSignal,
+): Promise<Row[]> {
+  const place = placeOf(network)
+  const ahead = await aheadOf(place, signal)
+  const rows: Row[] = []
+  let before: string | undefined
+  for (let n = 0; n < FAR; n++) {
+    const page = shownBy(await readHistory(place, address, before, signal), ahead)
+    rows.push(...page.rows)
+    before = page.more
+    if (!before || (rows.at(-1)?.landed ?? 0) < since) break
+  }
+  return rows
+}
 
 /** Only what was true at its block. */
 const accountIn = ({ prices: _, history: __, trouble: ___, leftovers: ____, read: _____, ...a }: Home) => a
@@ -57,10 +96,14 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
       if (!signal.aborted)
         client.setQueryData(key, { ...had, ...money, read: had?.history ? had.read : Date.now() })
     }
-    const alone = () => {
+    const alone = async () => {
       const money = readMoney(place, address, signal)
       money.then(show).catch(() => undefined)
-      return readHome(place, address, signal, money)
+      const [all, ahead] = await Promise.all([
+        readHome(place, address, signal, money),
+        aheadOf(place, signal),
+      ])
+      return { ...all, history: all.history && shownBy(all.history, ahead) }
     }
     if (hasOwnServers(network)) return alone()
     const before = known()

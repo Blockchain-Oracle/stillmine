@@ -45,7 +45,12 @@ export function Asking({
   const worth = useWorth()
   if (!d.item && !(set && d.amount))
     return (
-      <Scene above={name} held={<MoneyAt {...{ network, owner }} />} {...{ state, step, onBack }}>
+      <Scene
+        {...{ state, step, onBack }}
+        above={name}
+        held={<MoneyAt {...{ network, owner }} />}
+        says={state ? undefined : ''}
+      >
         {children}
       </Scene>
     )
