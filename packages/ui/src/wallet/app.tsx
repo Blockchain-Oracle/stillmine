@@ -37,11 +37,13 @@ import type { Showing, Shown } from './sheets.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
+export { browserOutside } from './theirs.ts'
 
 // Asked for as soon as Home is drawn, so it's there before anyone presses.
 const Sheets = lazy(() => import('./sheets.tsx'))
 const Bring = lazy(() => import('./bring.tsx'))
 const Join = lazy(() => import('./join.tsx'))
+const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
 const MustSave = lazy(() => import('./protection/words.tsx').then((m) => ({ default: m.WordsPage })))
@@ -71,7 +73,7 @@ function Safe({ children }: { children: ReactNode }) {
 
 function Now({ sheet }: { sheet?: Showing }) {
   const { wallet } = useAroundWallet()
-  const { phase, wallet: saved, made: how } = useWallet()
+  const { phase, wallet: saved, made: how, looking } = useWallet()
   const [last, setLast] = useState(phase)
   const [made, setMade] = useState<'just' | 'entered'>()
   const [, go] = useLocation()
@@ -97,6 +99,12 @@ function Now({ sheet }: { sheet?: Showing }) {
       </Suspense>
     )
   if (phase === 'locked') return <Locked />
+  if (phase === 'looking' && looking)
+    return (
+      <Suspense fallback={<Opening />}>
+        <Look at={looking} />
+      </Suspense>
+    )
   if (phase !== 'open' || !saved) return <Start />
   if (made === 'just')
     return (

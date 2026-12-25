@@ -7,23 +7,27 @@ import {
   codeOf,
   factoryCalls,
   guardAddress,
+  hex,
   payFor,
   readAccount,
   readGuard,
+  wouldWork,
 } from '@stillmine/core/chain'
 import { GUARD_CODES, type NetworkId, TIME } from '@stillmine/core/config'
 import { type Reason, TODAY } from '@stillmine/core/flow'
-import { NotAllowed, readLock } from './carry/allowed.ts'
+import { NotAllowed, readAllow, readLock } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { papers, perVisitor, spent, wallets } from './store.ts'
+import { jobs, papers, perVisitor, spent, wallets } from './store.ts'
 
 export type Answer = { ok: true } | { ok: false; reason: Reason }
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const refuse = (code: Reason['code'], detail?: string): Answer => ({ ok: false, reason: { code, detail } })
 const MINUTE = 60_000
 const DAY = 1_440 * MINUTE
+/** On top of what a call needs, in smallest units: its own place in a block. */
+const PLENTY = 1_000_000n
 /** Tries at switching one old key off, in a day. Each costs us, even one Stellar refuses. */
 const LOCKS = 20
 
@@ -142,6 +146,45 @@ export class Wallets {
     } finally {
       if (!working) this.busy.delete(guard)
     }
+  }
+
+  /** What an address allowed in its own wallet. It's written down like any other, as its safe is in there too. */
+  async allow(p: { guard: string; allow: string }): Promise<Answer> {
+    const { network, most, each } = this.settings
+    const { stellar, pool } = this.ours
+    const newest = await this.ours.blocks.now()
+    let read: Awaited<ReturnType<typeof readAllow>>
+    try {
+      const guards = { of: this.guardOf, holds: this.holds, open: this.isOpen, coin: this.isCoin }
+      read = await readAllow(p, stellar.network, newest, guards)
+    } catch (e) {
+      if (e instanceof NotAllowed) return refuse(e.code, e.message)
+      throw e
+    }
+    const { transaction, owner, kind, call, gives } = read
+    const who = `allow ${p.guard}`
+    if (wallets.openedSince(network, who, Date.now() - DAY).each >= LOCKS) return refuse('limit', TODAY)
+    const outer = payFor(stellar, pool.main, transaction)
+    if (BigInt(outer.fee) > most + each * BigInt(gives)) return refuse('not-allowed', 'Costs too much')
+    const units = this.ours.priceOf(outer)
+    const what = this.ours.kindOf(false, p.guard)
+    if (!this.ours.may(what, p.guard, { units, gives })) return refuse('limit', TODAY)
+    wallets.opened(network, who)
+    // The server we ask may be a block behind, so a no here may pass.
+    const least = await wouldWork(stellar, transaction)
+    if (least === undefined) return refuse('busy', 'It wouldn’t work right now')
+    if (units > least * 3n + PLENTY) return refuse('not-allowed', 'It offers more than it needs')
+    wallets.brings(network, p.guard, gives)
+    const id = hex(transaction.hash()).slice(0, 32)
+    this.ours.hold(id, what, p.guard, units)
+    const why = await this.ours.land(outer, what, p.guard).finally(() => this.ours.free(id))
+    log('allowed', { network, landed: !why, ...(why && { why }) })
+    if (why) return refuse('busy', why)
+    jobs.save({
+      ...{ network, id, guard: p.guard, owner, kind, call, approvals: [], until: 0, state: 'happened' },
+      ...{ public: true, hash: hex(outer.hash()), block: await this.ours.blocks.now(), made: Date.now() },
+    })
+    return { ok: true }
   }
 
   /**

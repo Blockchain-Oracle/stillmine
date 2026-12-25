@@ -334,6 +334,21 @@ export const logo = (network: NetworkId, coin: string) => {
   return pictures.get(`logo ${real}`, async () => (iconOf.get(real)?.icon as string | null) ?? undefined)
 }
 
+/** The wallets our page can connect, and where each one's logo is. Nothing else is fetched by this name. */
+const WALLETS: Record<string, string> = {
+  ...Object.fromEntries(
+    ['varial', 'rabet', 'hana', 'klever', 'bitget'].map((id) => [
+      id,
+      `https://stellar.creit.tech/wallet-icons/${id}.png`,
+    ]),
+  ),
+  onekey: 'https://uni.onekey-asset.com/static/logo/onekey.png',
+}
+export const walletLogo = (id: string) =>
+  pictures.get(`wallet ${id in WALLETS ? id : ''}`, async () =>
+    Object.hasOwn(WALLETS, id) ? WALLETS[id] : undefined,
+  )
+
 /**
  * Said when Stellar itself is slow or down, so nobody thinks it's them or us. It goes between "Stellar has a problem
  * right now" and "Your money is safe". `NOTICE` is a sentence of our own.

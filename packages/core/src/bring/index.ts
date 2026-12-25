@@ -6,6 +6,7 @@ import { type Account, readAccount } from '../read/index.ts'
 import { secretsOf } from './keys.ts'
 
 export * from './clean.ts'
+export * from './count.ts'
 export * from './given.ts'
 export * from './look.ts'
 

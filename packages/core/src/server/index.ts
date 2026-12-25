@@ -34,6 +34,8 @@ export interface Changed {
 export interface OurServer extends Server {
   /** Opens a new address and makes its guard. Safe to repeat. */
   open(network: NetworkId, p: { owner: string; first: string }): Promise<Answer>
+  /** Pays for the yes an address gave in its own wallet: our guard's permissions. Answers when Stellar has decided. */
+  allow(network: NetworkId, p: { guard: string; allow: string }): Promise<Answer>
   /** Switches the old key off. Answers when Stellar has decided, so it can take a few blocks. */
   lock(network: NetworkId, p: { guard: string; lock: string; renewals: string[] }): Promise<Answer>
   /** Takes a change on. Once it says yes, it finishes it whatever happens to this device. Safe to repeat. */
@@ -80,6 +82,8 @@ export interface OurServer extends Server {
   ): Promise<number>
   /** Links to pictures it fetches for us, so whoever hosts them never learns who looked. */
   logo(network: NetworkId, coin: string): string
+  /** The logo of a wallet somebody can connect. */
+  walletLogo(id: string): string
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
@@ -120,6 +124,7 @@ export function ourServer(base: string): OurServer {
       if (!r.ok) throw new Error(`Our server said ${r.status}`)
     },
     open: async (network, body) => told(await ask(`/${network}/wallets`, { body })),
+    allow: async (network, body) => told(await ask(`/${network}/allow`, { body, ms: SLOW })),
     lock: async (network, body) => told(await ask(`/${network}/lock`, { body, ms: SLOW })),
     change: async (network, body) => told(await ask(`/${network}/changes`, { body, ms: SLOW })),
     coin: async (network, coin) => told(await ask(`/${network}/coins`, { body: { coin }, ms: SLOW })),
@@ -162,6 +167,7 @@ export function ourServer(base: string): OurServer {
         )
       ).found,
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
+    walletLogo: (id) => `${base}/wallet-logo/${id}`,
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
     ready: async () =>

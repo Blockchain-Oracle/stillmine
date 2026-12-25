@@ -11,7 +11,7 @@ export function useWhole(parts?: unknown) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: a longer list has to be looked at again
   useLayoutEffect(() => {
     const at = end.current
-    const page = at?.closest('.wl-page')
+    const page = at?.closest('.wl-page, .sc')
     const foot = at?.nextElementSibling
     if (!at || !page || !foot || seen) return
     const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSeen(true)
@@ -25,7 +25,7 @@ export function useWhole(parts?: unknown) {
     }
   }, [seen, parts])
   const down = () => {
-    const page = end.current?.closest('.wl-page')
+    const page = end.current?.closest('.wl-page, .sc')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     page?.scrollBy({ top: page.clientHeight * 0.6, behavior: still ? 'auto' : 'smooth' })
   }

@@ -1478,8 +1478,32 @@ button:not(:disabled) > .wl-end {
   align-items: center;
   margin-top: 12px;
 }
-.wl-three {
-  margin-top: 8px;
+/* Four of their own words for one place on the paper. */
+.wl-tap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+.wl-tap legend {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.wl-tap button {
+  min-height: 48px;
+  font-weight: 600;
+  border-radius: 16px;
+  background: var(--color-fill);
+}
+.wl-tap button:hover {
+  background: var(--color-press);
+}
+.wl-tap button[aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
 }
 .wl-word-n span {
   flex: none;

@@ -213,6 +213,16 @@ export const LENDING: Record<NetworkId, { makes: string; pools: readonly string[
 
 /** The old key's last act can land for this long after it's signed. Milliseconds, with a little to spare. */
 export const LOCK_LIFE = 130_000
+/** The same for a yes given in someone's own wallet: they have to find it, read it and unlock it first. */
+export const THEIRS = {
+  seconds: 600,
+  /** The new key's part has to last as long. */
+  blocks: 130,
+  /** Milliseconds, with a little to spare. */
+  life: 610_000,
+  /** Built longer ago than this, it's built again before it's shown to them. */
+  fresh: 60_000,
+} as const
 
 /** Renewals waiting at any time. With the first permission they cover more than two years. */
 export const RENEWALS = 4

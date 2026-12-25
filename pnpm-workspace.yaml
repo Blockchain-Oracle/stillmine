@@ -17,6 +17,25 @@ allowBuilds:
 overrides:
   react: "catalog:"
   react-dom: "catalog:"
+  # The wallet kit brings 300 packages for its own window, hardware wallets and other networks. We use only the small
+  # pieces that talk to a wallet in this browser, so the rest is never installed.
+  "@creit.tech/stellar-wallets-kit>@reown/appkit": "-"
+  "@creit.tech/stellar-wallets-kit>@walletconnect/sign-client": "-"
+  "@creit.tech/stellar-wallets-kit>@walletconnect/types": "-"
+  "@creit.tech/stellar-wallets-kit>@hot-wallet/sdk": "-"
+  "@creit.tech/stellar-wallets-kit>@trezor/connect-web": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-app-str": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-transport": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-transport-webusb": "-"
+  "@creit.tech/stellar-wallets-kit>@metamask/connect-stellar": "-"
+  "@creit.tech/stellar-wallets-kit>@twind/core": "-"
+  "@creit.tech/stellar-wallets-kit>@twind/preset-autoprefix": "-"
+  "@creit.tech/stellar-wallets-kit>@twind/preset-tailwind": "-"
+  "@creit.tech/stellar-wallets-kit>htm": "-"
+  "@creit.tech/stellar-wallets-kit>@albedo-link/intent": "-"
+  # GPL and AGPL. Inside our pages, their terms would reach our own code, which is MIT.
+  "@creit.tech/stellar-wallets-kit>@lobstrco/signer-extension-api": "-"
+  "@creit.tech/stellar-wallets-kit>@creit.tech/xbull-wallet-connect": "-"
 
 # One place for versions used by more than one package. React is pinned to the version Expo SDK 58 expects.
 catalog:

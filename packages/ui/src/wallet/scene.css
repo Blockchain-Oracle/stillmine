@@ -37,13 +37,17 @@
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    115% 92% at 50% 48%,
+    115% 92% at 50% var(--at, 48%),
     var(--color-lamp-core),
     color-mix(in oklab, var(--color-lamp-core), var(--color-lamp) 62%) 26%,
     var(--color-lamp) 56%,
     var(--color-lamp-edge)
   );
-  mask-image: radial-gradient(circle at 50% 48%, #000 calc(var(--spread) - 45%), transparent var(--spread));
+  mask-image: radial-gradient(
+    circle at 50% var(--at, 48%),
+    #000 calc(var(--spread) - 45%),
+    transparent var(--spread)
+  );
   transition:
     --spread 0.55s cubic-bezier(0.5, 0, 0.8, 0.4),
     opacity 0.4s 0.15s;
@@ -200,6 +204,190 @@
   white-space: nowrap;
 }
 
+/* An address with money on it stays exactly where it is through every page of the way, and so does the sheet's edge.
+   Whatever a page has to say, it's the sheet that takes the room. */
+.sc-above {
+  height: 28px;
+  font-size: 17px;
+}
+.sc:has(.sc-above) {
+  --at: 160px;
+}
+.sc:has(.sc-above) > .sc-field {
+  flex: none;
+}
+.sc:has(.sc-above) > .sc-sheet {
+  flex: 1 0 auto;
+}
+.sc-held:has(.sc-above) {
+  justify-content: flex-start;
+}
+.sc-waits {
+  width: 220px;
+  height: 54px;
+  margin-block: calc((var(--money, min(76px, 19.6cqw)) * 1.21 - 54px) / 2);
+  background: color-mix(in srgb, var(--color-money) 12%, transparent);
+}
+
+/* One line of anything: a coin, a wallet, something that happened. All of it can be pressed, when any of it can. */
+.sc-list {
+  display: grid;
+  margin-top: 8px;
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 20px);
+  min-height: 64px;
+  margin-inline: -10px;
+  padding: 8px 10px;
+  text-align: start;
+  border-radius: 16px;
+}
+button.sc-row:enabled:hover {
+  background: var(--color-fill);
+}
+.sc-row > b:last-child {
+  flex: none;
+  font-weight: 600;
+}
+.sc-what {
+  flex: 1;
+  min-width: 0;
+}
+.sc-what b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.sc-what small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.sc-logo,
+.sc-mark {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+img.sc-logo {
+  object-fit: cover;
+  border-radius: 12px;
+}
+.sc-mark {
+  display: grid;
+  place-items: center;
+  background: var(--color-fill);
+}
+.sc-head {
+  margin-top: 22px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.sc-work > .wl-text {
+  margin-top: 14px;
+}
+.sc-work > .wl-wrong {
+  margin-top: 12px;
+}
+
+/* The one thing that needs them, first in the sheet. */
+.sc-need {
+  width: 100%;
+  min-height: 76px;
+  margin-inline: 0;
+  padding: 14px 16px;
+  background: var(--color-fill);
+}
+button.sc-need:enabled:hover {
+  background: var(--color-press);
+}
+.sc-only {
+  margin-inline: 2px;
+}
+.sc-toggle {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--color-ink);
+}
+.sc-toggle::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--color-page);
+}
+
+/* What they get and what it takes, two to a line. */
+.sc-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.sc-facts b {
+  display: block;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.sc-facts span {
+  color: var(--color-soft);
+}
+.sc-lines {
+  margin-top: 14px;
+}
+.sc-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 11px;
+  border-bottom: 1px solid var(--color-hair);
+}
+.sc-lines dt {
+  color: var(--color-soft);
+}
+.sc-lines dd {
+  font-weight: 600;
+  text-align: end;
+}
+.sc-foot > .wl-text {
+  justify-self: center;
+}
+.sc-foot button > .sc-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.sc-count {
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.sc-asks {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-inline-start: 1.3em;
+  list-style: decimal;
+}
+.sc-asks li::marker {
+  font-weight: 600;
+}
+
 /* What's really being done, one ring each. A ring draws over the time its step normally takes, stops short, and fills
    only when the step is over. */
 .sc-steps {
@@ -279,8 +467,11 @@
   .sc-top {
     height: 84px;
   }
+  .sc {
+    --money: clamp(76px, 15cqh, 132px);
+  }
   .sc-money {
-    font-size: clamp(76px, 15cqh, 132px);
+    font-size: var(--money);
   }
   .sc-sheet {
     min-height: min(340px, 48cqh);
@@ -288,10 +479,25 @@
     padding: 36px 40px 40px;
     border-radius: 40px 40px 0 0;
   }
+  .sc-work:has(.sc-facts) {
+    max-width: 680px;
+  }
+  .sc-facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sc:has(.sc-above) {
+    --at: 200px;
+  }
+  .sc-work:has(.sc-facts) .sc-foot {
+    grid-template-columns: 300px auto;
+    align-items: center;
+    justify-content: start;
+  }
   .sc-foot {
     margin-top: 0;
+    bottom: 0;
     margin-bottom: 0;
-    padding-bottom: 0;
+    padding-bottom: 20px;
   }
 }
 /* What a keyboard or a phone on its side leaves: the words and the buttons come first. */

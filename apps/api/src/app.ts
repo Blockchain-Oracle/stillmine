@@ -29,6 +29,7 @@ import {
   rates,
   trouble,
   WARM,
+  walletLogo,
 } from './public.ts'
 import { settings } from './settings.ts'
 import { jobs, papers, permissions, wallets } from './store.ts'
@@ -107,10 +108,12 @@ app.use('/:network/history/*', often(240, cameFrom))
 app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
+app.use('/wallet-logo/*', often(120, cameFrom))
 app.use('/:network/chart', often(300, cameFrom))
 app.use('/:network/worth', often(300, cameFrom))
 app.use('/:network/changes', often(60, cameFrom))
 app.use('/:network/lock', often(60, cameFrom))
+app.use('/:network/allow', often(60, cameFrom))
 app.use('/:network/test-money', often(60, cameFrom))
 app.use('/trip/*', often(60, cameFrom))
 /** Every one asks Stellar about up to fifty things. */
@@ -166,6 +169,13 @@ app.get('/:network/permissions/:address', (c) => {
     guards: jobs.guards(network.id, address),
     since: permissions.read(network.id)?.first,
   })
+})
+app.post('/:network/allow', body, async (c) => {
+  const s = on(c)
+  if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
+  const { guard, allow } = await json<{ guard: string; allow: string }>(c)
+  if (!text(guard, 56) || !text(allow, 60_000)) return c.json({ error: 'shape' }, 400)
+  return c.json(await s.wallets.allow({ guard, allow }))
 })
 app.post('/:network/lock', body, async (c) => {
   const s = on(c)
@@ -382,6 +392,10 @@ app.get('/:network/logo/:coin', async (c) => {
   const coin = c.req.param('coin')
   if (!isCoin(coin)) return c.json({ error: 'shape' }, 400)
   const p = await logo(c.req.param('network') as NetworkId, coin).catch(() => undefined)
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+app.get('/wallet-logo/:id', async (c) => {
+  const p = await walletLogo(c.req.param('id')).catch(() => undefined)
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
 /** Drawn inside a page, never run: a drawing can hold a script. */

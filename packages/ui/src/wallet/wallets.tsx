@@ -17,7 +17,7 @@ import type { In } from './sheets.tsx'
 
 export function Wallets({ close }: In) {
   const { wallet } = useAroundWallet()
-  const { wallets } = useWallet()
+  const { wallets, looking } = useWallet()
   const { id, name, owner, place } = useSaved()
   const { copy, is } = useCopy()
   const [, go] = useLocation()
@@ -58,6 +58,24 @@ export function Wallets({ close }: In) {
             />
           </li>
         ))}
+        {looking && (
+          <li>
+            <button
+              type="button"
+              className="wl-row"
+              onClick={() => {
+                close()
+                void wallet.lookAgain().then(() => go('/', { replace: true }))
+              }}
+            >
+              <Letter of={looking.by.name} />
+              <span className="wl-name">
+                {short(looking.owner)}
+                <small>{t`Not quantum-safe yet`}</small>
+              </span>
+            </button>
+          </li>
+        )}
         <li>
           <button
             type="button"

@@ -91,9 +91,31 @@ export async function dryRun(
   return answer
 }
 
+/** The transaction that carries a call, not signed yet. `most`: what it may cost, in smallest units. */
+export async function draft(
+  stellar: Stellar,
+  from: string,
+  number: bigint,
+  call: Tree,
+  approved: xdr.SorobanAuthorizationEntry[],
+  seconds: number,
+  most?: bigint,
+): Promise<Transaction> {
+  const answer = await dryRun(stellar, from, call, approved)
+  if (most !== undefined && BigInt(answer.minResourceFee) > most) throw new Refused('It costs too much')
+  return new TransactionBuilder(new Account(from, (number - 1n).toString()), {
+    fee: INCLUSION,
+    networkPassphrase: stellar.network.passphrase,
+  })
+    .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: approved }))
+    .setSorobanData(answer.transactionData.build())
+    .setTimeout(seconds)
+    .build()
+}
+
 /**
  * Builds and signs the transaction that carries a call. `number` is the paying account's next one. `from`: that account,
- * when the key isn't its own. `most`: what it may cost, in smallest units.
+ * when the key isn't its own.
  */
 export async function carry(
   stellar: Stellar,
@@ -105,16 +127,7 @@ export async function carry(
   from = payer.publicKey(),
   most?: bigint,
 ): Promise<Transaction> {
-  const answer = await dryRun(stellar, from, call, approved)
-  if (most !== undefined && BigInt(answer.minResourceFee) > most) throw new Refused('It costs too much')
-  const t = new TransactionBuilder(new Account(from, (number - 1n).toString()), {
-    fee: INCLUSION,
-    networkPassphrase: stellar.network.passphrase,
-  })
-    .addOperation(Operation.invokeHostFunction({ func: hostFunction(call), auth: approved }))
-    .setSorobanData(answer.transactionData.build())
-    .setTimeout(seconds)
-    .build()
+  const t = await draft(stellar, from, number, call, approved, seconds, most)
   t.sign(payer)
   return t
 }
@@ -136,6 +149,15 @@ export function payFor(stellar: Stellar, payer: Keypair, inner: Transaction): Fe
   const t = TransactionBuilder.buildFeeBumpTransaction(payer, MOST_FEE, inner, stellar.network.passphrase)
   t.sign(payer)
   return t
+}
+
+/**
+ * Whether a transaction somebody handed us would work right now, and the least its contract needs, in smallest units.
+ * Nothing if it wouldn't: one that fails on Stellar costs its payer all the same.
+ */
+export async function wouldWork(stellar: Stellar, t: Transaction): Promise<bigint | undefined> {
+  const answer = await stellar.ask((s) => s.simulateTransaction(t, undefined, 'enforce'))
+  return rpc.Api.isSimulationError(answer) ? undefined : BigInt(answer.minResourceFee)
 }
 
 export interface Landed {

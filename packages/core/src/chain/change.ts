@@ -205,6 +205,8 @@ export function lock(p: {
   /** Coins to be able to receive from now on. */
   accept: Asset[]
   passphrase: string
+  /** How long it can still land. */
+  seconds?: number
 }): Transaction {
   const t = new TransactionBuilder(new Account(p.owner, (p.number - 1n).toString()), {
     fee: FEE,
@@ -213,7 +215,10 @@ export function lock(p: {
   for (const asset of p.accept) t.addOperation(Operation.changeTrust({ asset }))
   for (const r of p.renewals) t.addOperation(agreeTo(r.hash(), WEAK))
   agreeToBoth(t, p.ways)
-  return t.addOperation(LOCKED).setTimeout(120).build()
+  return t
+    .addOperation(LOCKED)
+    .setTimeout(p.seconds ?? 120)
+    .build()
 }
 
 const agreeToBoth = (t: TransactionBuilder, { first, spare }: Ways) => {

@@ -1,7 +1,7 @@
 /** Words to write down, and the check that somebody did. Kept in memory only, for as long as the page is open. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Button } from '../../parts.tsx'
 import { Page } from '../frame.tsx'
 import { TextButton } from '../pieces.tsx'
@@ -19,7 +19,7 @@ export const useNewWords = () => {
   return all
 }
 
-/** `onDone` runs when three of them were typed back. */
+/** `onDone` runs when three of them were found again in their places. */
 export function Written({
   all,
   back,
@@ -35,8 +35,8 @@ export function Written({
   say?: string
   end?: ReactNode
 }) {
-  const [asked, setAsked] = useState<number[]>()
-  const [typed, setTyped] = useState<Record<number, string>>({})
+  const [asked, setAsked] = useState<{ n: number; among: string[] }[]>()
+  const [picked, setPicked] = useState<Record<number, string>>({})
   const [wrong, setWrong] = useState<number[]>([])
   if (!asked)
     return (
@@ -53,68 +53,66 @@ export function Written({
         </ol>
         <div className="wl-foot">
           <Button
-            onClick={() => void words().then(({ ask }) => setAsked(ask()))}
+            onClick={() =>
+              void words().then(({ ask, choices }) =>
+                setAsked(ask().map((n) => ({ n, among: choices(all, n) }))),
+              )
+            }
           >{t`I wrote them down`}</Button>
         </div>
       </Page>
     )
 
-  const said = (n: number) => (typed[n] ?? '').trim().toLowerCase()
-  const check = (e: FormEvent) => {
-    e.preventDefault()
-    const bad = asked.filter((n) => said(n) !== all[n - 1])
+  const right = (n: number) => picked[n] === all[n - 1]
+  const check = () => {
+    const bad = asked.filter(({ n }) => !right(n)).map(({ n }) => n)
     setWrong(bad)
     if (!bad.length) onDone()
   }
   return (
     <Page title={t`Check three of them`} back={back} end={end}>
-      <form onSubmit={check} className="contents" autoComplete="off">
-        <div className="wl-three">
-          {asked.map((n, i) => (
-            <label key={n} className="wl-field wl-word-n">
-              <span>
-                <Trans>Word {n}</Trans>
-              </span>
-              <input
-                // biome-ignore lint/a11y/noAutofocus: this page asks one thing
-                autoFocus={!i}
-                value={typed[n] ?? ''}
-                onChange={(e) => {
-                  setTyped({ ...typed, [n]: e.target.value })
-                  setWrong(wrong.filter((w) => w !== n))
-                }}
-                aria-invalid={wrong.includes(n)}
-                spellCheck={false}
-                autoCapitalize="none"
-                autoCorrect="off"
-                autoComplete="off"
-                data-1p-ignore
-                data-lpignore="true"
-                data-bwignore
-              />
-              {wrong.includes(n) && (
-                <small role="alert">
-                  <Trans>Not this one</Trans>
-                </small>
-              )}
-            </label>
+      <p className="wl-say">
+        <Trans>Tap the word you wrote in each place.</Trans>
+      </p>
+      {asked.map(({ n, among }) => (
+        <fieldset key={n} className="wl-tap" data-n={n}>
+          <legend>
+            <Trans>Word {n}</Trans>
+            {wrong.includes(n) && (
+              <small role="alert">
+                <Trans>Not this one</Trans>
+              </small>
+            )}
+          </legend>
+          {among.map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={picked[n] === w}
+              onClick={() => {
+                setPicked({ ...picked, [n]: w })
+                setWrong(wrong.filter((x) => x !== n))
+              }}
+            >
+              {w}
+            </button>
           ))}
-        </div>
-        <div className="wl-foot">
-          <Button type="submit" disabled={!asked.every(said)}>
-            {t`Check`}
-          </Button>
-          <TextButton
-            onClick={() => {
-              setAsked(undefined)
-              setTyped({})
-              setWrong([])
-            }}
-          >
-            {t`See them again`}
-          </TextButton>
-        </div>
-      </form>
+        </fieldset>
+      ))}
+      <div className="wl-foot">
+        <Button disabled={!asked.every(({ n }) => picked[n])} onClick={check}>
+          {t`Check`}
+        </Button>
+        <TextButton
+          onClick={() => {
+            setAsked(undefined)
+            setPicked({})
+            setWrong([])
+          }}
+        >
+          {t`See them again`}
+        </TextButton>
+      </div>
     </Page>
   )
 }

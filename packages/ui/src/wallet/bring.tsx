@@ -3,13 +3,15 @@
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import type { Found, Place } from '@stillmine/core/bring'
+import { asksOf } from '@stillmine/core/bring/count'
 import { readTyped } from '@stillmine/core/bring/words'
 import { MOST_COINS, NETWORKS, RESERVE, SET_ASIDE, TIME } from '@stillmine/core/config'
 import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
 import { day, listed, ltr } from '@stillmine/core/say'
+import type { TheirWallet } from '@stillmine/core/wallet'
 import { STOP, short, typedProblem } from '@stillmine/core/words'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { ChevronRight, FaceId } from '../icons.tsx'
@@ -18,19 +20,10 @@ import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
 import { NewKey } from './newkey.tsx'
 import { Around, canTake, usePasskey } from './outside.tsx'
-import {
-  brief,
-  CopyButton,
-  exact,
-  Fact,
-  Facts,
-  Logo,
-  offline,
-  SeeRest,
-  TextButton,
-  Wrong,
-} from './pieces.tsx'
-import { BigAddress, Rest } from './rest.tsx'
+import { brief, CopyButton, exact, Logo, offline, SeeRest, TextButton, Wrong } from './pieces.tsx'
+import { Rest } from './rest.tsx'
+import { Scene } from './scene.tsx'
+import { MoneyAt } from './theirs-money.tsx'
 import { useWhole } from './whole.ts'
 import { useTyped, WordsField } from './words-field.tsx'
 
@@ -201,14 +194,17 @@ const holds = ({ coins }: Account) => {
 /** Looking again can't change these. */
 const CANT: Found['stop'][] = ['off', 'limits', 'makes-a-coin']
 
-function Changes({
+export function Changes({
   owner,
   words,
+  by,
   others,
   onBack,
 }: {
   owner: string
+  /** Its words were typed here. Otherwise a key was, or it's still in the wallet they connected. */
   words: boolean
+  by?: TheirWallet
   /** The other addresses the same words still open. */
   others: string[]
   onBack: () => void
@@ -238,49 +234,40 @@ function Changes({
       if (is === 'unfinished') say(t`That wallet was never finished. Finish it where you started.`)
       if (is === 'none') say(t`That passkey is for another wallet. Try the one you made for this address.`)
     })
+  const its = { above: short(owner), held: <MoneyAt network={network} owner={owner} /> }
 
-  if (found === 'looking') return <Looking onBack={onBack} />
+  if (found === 'looking') return <Looking its={its} onBack={onBack} />
   if (found === 'silent')
     return (
-      <Around onBack={onBack}>
-        <Rest asks>
-          <BigAddress of={owner} />
-        </Rest>
-        <Title>{t`Couldn’t check everything`}</Title>
-        <p className="wl-say">
+      <Scene state="not-yet" {...its} onBack={onBack}>
+        <Title className="sc-title">{t`Couldn’t check everything`}</Title>
+        <p className="sc-say">
           {online
             ? t`Some answers never came. Nothing has changed.`
             : t`You’re offline. Nothing has changed.`}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={again}>{t`Look again`}</Button>
         </div>
-      </Around>
+      </Scene>
     )
   if (found.stop)
     return (
-      <Around onBack={onBack}>
-        {found.stop === 'safe' ? (
-          <Rest ring={true} />
-        ) : (
-          <Rest asks>
-            <BigAddress of={owner} />
-          </Rest>
-        )}
-        <Title>{STOP[found.stop].title}</Title>
-        <p className="wl-say">
+      <Scene {...(found.stop !== 'safe' && { state: 'not-yet' })} {...its} onBack={onBack}>
+        <Title className="sc-title">{STOP[found.stop].title}</Title>
+        <p className="sc-say">
           {found.shared
             ? t`${found.shared} is on for this address. Turn it off there, then come back.`
             : STOP[found.stop].text}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Wrong>{problem}</Wrong>
           {found.stop === 'safe' ? (
             <Button busy={!!busy} onClick={open}>
-              {t`Open it with my passkey`} {!busy && <FaceId size={20} />}
+              {!busy && <FaceId size={22} />} {t`Open it with my passkey`}
             </Button>
           ) : CANT.includes(found.stop) ? (
-            <Button onClick={onBack}>{t`Use another address`}</Button>
+            <Button onClick={onBack}>{by ? t`Go back` : t`Use another address`}</Button>
           ) : (
             <Button onClick={again}>{t`Look again`}</Button>
           )}
@@ -290,29 +277,28 @@ function Changes({
             </TextButton>
           )}
         </div>
-      </Around>
+      </Scene>
     )
   if (found.missing > 0n)
     return (
-      <Around onBack={onBack}>
-        <Rest asks>
-          <BigAddress of={owner} />
-        </Rest>
-        <Title>{t`Send it ${ltr(`${exact(found.missing)} XLM`)} more`}</Title>
-        <p className="wl-say">
+      <Scene state="not-yet" {...its} onBack={onBack}>
+        <Title className="sc-title">{t`Send it ${ltr(`${exact(found.missing)} XLM`)} more`}</Title>
+        <p className="sc-say">
           <Trans>It’s set aside, and stays yours.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <CopyButton text={owner} />
           <TextButton onClick={again}>{t`Look again`}</TextButton>
         </div>
-      </Around>
+      </Scene>
     )
   return (
     <Agree
       found={found}
       words={words}
+      by={by}
       others={others}
+      its={its}
       onBack={onBack}
       busy={!!busy}
       problem={problem}
@@ -326,25 +312,27 @@ function Changes({
   )
 }
 
-function Looking({ onBack }: { onBack: () => void }) {
+type Its = { above: string; held: ReactNode }
+
+function Looking({ its, onBack }: { its: Its; onBack: () => void }) {
   const slow = useWaited(TIME.slow)
   return (
-    <Around onBack={onBack}>
-      <Title>{t`Looking at your address`}</Title>
-      <p className="wl-say" role="status">
+    <Scene state="not-yet" {...its} onBack={onBack}>
+      <Title className="sc-title">{t`Looking at your address`}</Title>
+      <p className="sc-say" role="status">
         {slow
           ? t`Still reading. A busy address takes longer.`
           : t`Everything it signed in half a year. Nothing changes yet.`}
       </p>
-      <div className="wl-facts" aria-hidden="true">
-        {[96, 80, 112, 56].map((w) => (
-          <div key={w}>
-            <span className="ghost my-1 h-4" style={{ width: w }} />
-            <span className="ghost my-1 h-4" style={{ width: 208 - w }} />
-          </div>
+      <div className="sc-facts" aria-hidden="true">
+        {[96, 80, 112, 72, 88, 104].map((w) => (
+          <span key={w}>
+            <span className="ghost my-0.5 h-4" style={{ width: w }} />
+            <span className="ghost my-0.5 h-4" style={{ width: w + 28 }} />
+          </span>
         ))}
       </div>
-    </Around>
+    </Scene>
   )
 }
 
@@ -389,7 +377,9 @@ const inside = (p: Place) =>
 function Agree({
   found: f,
   words,
+  by,
   others,
+  its,
   onBack,
   onAgree,
   busy,
@@ -397,7 +387,9 @@ function Agree({
 }: {
   found: Found
   words: boolean
+  by?: TheirWallet
   others: string[]
+  its: Its
   onBack: () => void
   onAgree: (what: { dollars: boolean; leave: string[] }) => void
   busy: boolean
@@ -450,26 +442,44 @@ function Agree({
         ]
       : []),
   ] as { title: string; text?: string; all: string[] }[]
-  const aside = SET_ASIDE + (dollars ? RESERVE.each : 0n)
-  const { end, seen, down } = useWhole()
+  const aside = ltr(`${exact(SET_ASIDE + (dollars ? RESERVE.each : 0n))} XLM`)
+  const leave = out ? f.pools.map((p) => p.id) : []
+  const { end, seen: whole, down } = useWhole()
   const test = NETWORKS[useNetwork()].friendbot
+  const facts: [string, string][] = [
+    [t`Same address`, t`Nobody has to be told`],
+    [t`Your money stays put`, t`Nothing is moved`],
+    f.cost > 0n
+      ? [t`Up to ${ltr(`${exact(f.cost)} XLM`)}`, t`To put it in order first`]
+      : [t`We pay the fee`, t`It costs you nothing`],
+    [t`${aside} set aside`, t`Still yours`],
+    words ? [t`The old words stop`, t`For this address`] : [t`The old key stops`, t`For good`],
+    [t`You can leave later`, t`With a new key`],
+  ]
+  const lines: [string, string][] = [
+    ...(f.offers.length
+      ? [[t`Open offers`, plural(f.offers.length, { one: '# cancelled', other: '# cancelled' })] as const]
+      : []),
+    ...(taken.length
+      ? [[t`Old permissions`, plural(taken.length, { one: '# ended', other: '# ended' })] as const]
+      : []),
+    ...(ready.length
+      ? [[t`Waiting for you`, t`${list(ready.map((w) => sum(w.amount, w.coin)))}, picked up`] as const]
+      : []),
+    ...(test ? [[t`Main network`, words ? t`Old words still work` : t`Old key still works`] as const] : []),
+  ].map(([a, b]) => [a, b])
 
   return (
-    <Around onBack={busy ? undefined : onBack}>
-      <Title>{t`Make it quantum-safe`}</Title>
-      <p className="wl-say">
-        <Trans>Same address. New key: your passkey.</Trans>
-      </p>
-      <div className="wl-row wl-it">
-        <Stack coins={f.coins} />
-        <span className="wl-name">
-          {short(f.owner)}
-          <small>{list(f.coins.map((c) => c.code))}</small>
-        </span>
+    <Scene state="not-yet" {...its} onBack={busy ? undefined : onBack}>
+      <Title className="sc-title">{words ? t`Turn your old words off?` : t`Turn your old key off?`}</Title>
+      <div className="sc-facts">
+        {facts.map(([what, more]) => (
+          <span key={what}>
+            <b>{what}</b>
+            <span>{more}</span>
+          </span>
+        ))}
       </div>
-      <p className="wl-first">
-        <Trans>Money in other apps? Take it out first. That needs your old key.</Trans>
-      </p>
       {!!first.length && (
         <div className="wl-note wl-todo">
           {first.map(({ title, text, all }) => (
@@ -487,29 +497,18 @@ function Agree({
           ))}
         </div>
       )}
-      <Facts>
-        <Fact name={words ? t`Old words` : t`Old key`}>
-          {words ? t`Stop working for this address` : t`Stops working for good`}
-        </Fact>
-        {test && (
-          <Fact name={t`Main network`}>{words ? t`Old words still work` : t`Old key still works`}</Fact>
-        )}
-        {!!f.offers.length && (
-          <Fact name={t`Open offers`}>
-            {plural(f.offers.length, { one: '# cancelled', other: '# cancelled' })}
-          </Fact>
-        )}
-        {!!taken.length && (
-          <Fact name={t`Old permissions`}>{plural(taken.length, { one: '# ended', other: '# ended' })}</Fact>
-        )}
-        {!!ready.length && (
-          <Fact name={t`Waiting for you`}>
-            <Trans>{list(ready.map((w) => sum(w.amount, w.coin)))}, picked up</Trans>
-          </Fact>
-        )}
-        {f.cost > 0n && <Fact name={t`Cost`}>{t`Up to ${ltr(`${exact(f.cost)} XLM`)}`}</Fact>}
-        <Fact name={t`Set aside`}>{t`${ltr(`${exact(aside)} XLM`)}, still yours`}</Fact>
-      </Facts>
+      {by && <WillAsk by={by} asks={asksOf(f, leave.length)} />}
+      <p className="sc-say">
+        <Trans>Money in other apps? Take it out first. That needs your old key.</Trans>
+      </p>
+      <dl className="sc-lines">
+        {lines.map(([a, b]) => (
+          <div key={a}>
+            <dt>{a}</dt>
+            <dd>{b}</dd>
+          </div>
+        ))}
+      </dl>
       {!!taken.length && (
         <details className="wl-more">
           <summary>
@@ -570,22 +569,48 @@ function Agree({
         </ul>
       </details>
       <span ref={end} />
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{problem}</Wrong>
-        {seen ? (
-          <Button
-            busy={busy}
-            onClick={() => onAgree({ dollars, leave: out ? f.pools.map((p) => p.id) : [] })}
-          >
-            {t`Make it quantum-safe`} {!busy && <FaceId size={20} />}
+        {whole ? (
+          <Button busy={busy} onClick={() => onAgree({ dollars, leave })}>
+            {!busy && <FaceId size={22} />} {t`Turn it off`}
           </Button>
         ) : (
           <SeeRest onClick={down} />
         )}
+        <TextButton disabled={busy} onClick={onBack}>{t`Not now`}</TextButton>
       </div>
-    </Around>
+    </Scene>
   )
 }
+
+/** Their wallet shows every one of these the same way, so what each does is said here, before the first. */
+const WillAsk = ({ by, asks }: { by: TheirWallet; asks: ReturnType<typeof asksOf> }) => (
+  <>
+    <h2 className="sc-head">
+      {plural(asks.tidy + asks.ends + asks.allow + asks.off, {
+        one: `${by.name} will ask you # time`,
+        other: `${by.name} will ask you # times`,
+      })}
+    </h2>
+    <ol className="sc-asks">
+      {Array.from({ length: asks.tidy }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: they never change places
+        <li key={`tidy ${i}`}>{t`Put your address in order`}</li>
+      ))}
+      {!!asks.ends && (
+        <li>
+          {plural(asks.ends, { one: 'End an old permission', other: 'End # old permissions, one by one' })}
+        </li>
+      )}
+      <li>{t`Let your new key look after this address`}</li>
+      <li>{t`Switch the old key off. It may warn you about this one`}</li>
+    </ol>
+    <p className="sc-say">
+      <Trans>They look alike there. If it ever asks for something else, say no.</Trans>
+    </p>
+  </>
+)
 
 const Choice = ({
   on,

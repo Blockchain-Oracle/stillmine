@@ -23,7 +23,7 @@ import {
   type Tree,
 } from '@stillmine/core/chain'
 import type { Paper, Parts } from '@stillmine/core/change/steps'
-import { GUARD_CODES, MOST_COINS, type Network, PAPERS, RENEWALS } from '@stillmine/core/config'
+import { GUARD_CODES, MOST_COINS, type Network, PAPERS, RENEWALS, THEIRS } from '@stillmine/core/config'
 import type { Job, Onward, Reason } from '@stillmine/core/flow'
 import type { ChangePapers } from '@stillmine/core/server'
 
@@ -276,6 +276,82 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (grants.some(([is]) => is !== 'Coin')) no('Not a coin')
   if (!(await Promise.all(grants.map(([, c]) => guards.coin(c)))).every(Boolean)) no('Not a coin')
   return { guard, owner, kind, tree, approvals, until, coins, gives }
+}
+
+/** What an address's own wallet said yes to. */
+export interface Allowed {
+  transaction: Transaction
+  owner: string
+  kind: 'protect' | 'renew'
+  /** The call, the way an action holds it. */
+  call: string
+  gives: number
+}
+
+/**
+ * The same first yes, from someone whose old key stays in their own wallet. Every wallet can sign a whole transaction,
+ * and not every one can sign an approval by itself. So the address sends it, and we only pay the fee.
+ */
+export async function readAllow(
+  p: { guard: string; allow: string },
+  network: Network,
+  newest: number,
+  guards: Guards,
+): Promise<Allowed> {
+  let t: Transaction
+  let tree: Tree
+  let auth: xdr.SorobanAuthorizationEntry[]
+  let call: string
+  try {
+    t = new Transaction(p.allow, network.passphrase)
+    const [only, ...more] = t.operations
+    if (more.length || only?.type !== 'invokeHostFunction' || only.source) return no('Not a permission')
+    tree = readCall(only.func)
+    auth = only.auth ?? []
+    call = only.func.toXdr('base64')
+  } catch (e) {
+    if (e instanceof NotAllowed) throw e
+    return no('Can’t be read')
+  }
+  const kind =
+    tree.function === 'protect' || tree.function === 'renew' ? tree.function : no('Not a permission')
+  if (tree.contract !== p.guard) no('For another wallet')
+  if (!StrKey.isValidEd25519PublicKey(t.source)) no('Not an address')
+  const signer = Keypair.fromPublicKey(t.source)
+  const its =
+    t.signatures.length === 1 && signer.verify(t.hash(), t.signatures[0]?.signature.toBytes() as Uint8Array)
+  if (!its) no('Not signed by this address')
+  // It has to end, or it could be sent long after they changed their mind.
+  const ends = Number(t.timeBounds?.maxTime ?? 0)
+  if (!ends || ends > Date.now() / 1000 + THEIRS.seconds * 2) no('It never ends')
+
+  const args = tree.args.map((a) => scValToNative(a) as unknown)
+  const state = (await guards.of(p.guard)) ?? no('Not one of our wallets')
+  const owner = state.owner ?? (kind === 'protect' ? String(args[0]) : no('It protects nobody yet'))
+  if (t.source !== owner || (kind === 'protect' && args[0] !== owner)) no('Another address')
+  if (!(await guards.open(owner))) no('That key is switched off')
+
+  // The address's own yes is the transaction. A new guard's key agrees as well, to this very call.
+  const byKey = auth.filter((a) => a.credentials.type !== 'sorobanCredentialsSourceAccount')
+  if (auth.length - byKey.length !== 1) no('An approval is missing')
+  if (byKey.length !== (kind === 'protect' ? 1 : 0)) no('An approval is missing')
+  for (const a of byKey) {
+    const s = readApproval(a, network.passphrase) ?? no('Not signed')
+    if (s.by !== p.guard || s.call !== callIn(call)) no('Signed for something else')
+    if (newest && (s.until < newest || s.until > newest + THEIRS.blocks * 2)) no('Approved for too long')
+    if (!(await guards.holds(p.guard, s.key))) no('Not a key of this wallet', 'key-removed')
+  }
+  const grants = (kind === 'protect' ? args[1] : args[0]) as [string, string][]
+  if (grants.length > MOST_COINS) no('Too many coins')
+  if (grants.some(([is]) => is !== 'Coin')) no('Not a coin')
+  const coins = grants.map(([, c]) => c)
+  // Each one lets it cost more, so none may be there twice.
+  if (new Set(coins).size !== coins.length) no('The same coin twice')
+  if (!(await Promise.all(coins.map(guards.coin))).every(Boolean)) no('Not a coin')
+  // They wrote down themselves what it touches, and we'd pay for every bit of that.
+  ownThings(t, { guard: p.guard, owner, coins })
+  price(t)
+  return { transaction: t, owner, kind, call, gives: grants.length }
 }
 
 /**

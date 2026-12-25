@@ -41,6 +41,7 @@
     "./read/rows": "./src/read/rows.ts",
     "./read/holdings": "./src/read/holdings.ts",
     "./bring": "./src/bring/index.ts",
+    "./bring/count": "./src/bring/count.ts",
     "./bring/words": "./src/bring/words.ts",
     "./make": "./src/make/index.ts",
     "./send": "./src/send/index.ts",

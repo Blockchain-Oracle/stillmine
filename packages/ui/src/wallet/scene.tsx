@@ -79,6 +79,7 @@ export const Coins = ({ amount, code }: { amount: string; code: string }) => (
 export function Scene({
   state,
   held,
+  above,
   title,
   onBack,
   children,
@@ -86,6 +87,8 @@ export function Scene({
   state?: keyof typeof STATES
   /** What stands on the field. A wallet that isn't made yet has nothing in it, and says so. */
   held?: ReactNode
+  /** Small, over it: whose it is. */
+  above?: string
   /** Said on the field itself, as big as money, when there's no wallet to show at all. */
   title?: string
   onBack?: () => void
@@ -112,6 +115,7 @@ export function Scene({
           )}
         </header>
         <div className="sc-held">
+          {above && <span className="sc-above">{above}</span>}
           {title ? (
             <Title className="sc-hello">{title}</Title>
           ) : (

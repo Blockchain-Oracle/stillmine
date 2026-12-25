@@ -5,7 +5,7 @@ import { Trans } from '@lingui/react/macro'
 import { TIME } from '@stillmine/core/config'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
-import { ELSEWHERE, type Stopped as Said, stopped, stoppedBringing } from '@stillmine/core/words'
+import { ELSEWHERE, type Stopped as Said, short, stopped, stoppedBringing } from '@stillmine/core/words'
 import { lazy, Suspense, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
@@ -19,8 +19,13 @@ import { canTake, usePasskey } from './outside.tsx'
 import { CopyButton, exact, Letter, Logo, offline, TextButton, Wrong } from './pieces.tsx'
 import { BigAddress, Rest } from './rest.tsx'
 import { Scene, type Step, Steps } from './scene.tsx'
+import { MoneyAt } from './theirs-money.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
+const Connect = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectPage })))
+const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAsk })))
+/** The money at the address they're bringing, the same as when they looked at it. */
+const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
 const Deposit = lazy(() => import('./deposit.tsx'))
 
 /** Which step of the list is happening, for a new wallet and for an address they already had. */
@@ -28,8 +33,8 @@ const NEW = ['opening', 'protecting']
 const BROUGHT = ['cleaning', 'protecting', 'locking']
 
 export function Start() {
-  const { wallet } = useAroundWallet()
-  const { phase, wallet: before, brings, waits, network, adding } = useWallet()
+  const { wallet, site } = useAroundWallet()
+  const { phase, wallet: before, brings, by, waits, network, adding } = useWallet()
   const { busy, problem, ask, say } = usePasskey()
   const [at, go] = useLocation()
   const [undone, setUndone] = useState<string>()
@@ -38,11 +43,13 @@ export function Start() {
 
   if (phase === 'checking-key')
     return (
-      <Scene state="not-yet">
+      <Scene state="not-yet" {...(brings && { above: short(brings), held: <Its owner={brings} /> })}>
         <Title className="sc-title">{t`Check your new passkey`}</Title>
         <p className="sc-say">
           {brings
-            ? t`It will be the only key, and your old words stop working. Try it once first.`
+            ? by
+              ? t`It will be the only key to this address, so try it once first.`
+              : t`It will be the only key, and your old words stop working. Try it once first.`
             : t`It will be the only key to your wallet, so try it once first.`}
         </p>
         <div className="sc-foot">
@@ -74,7 +81,7 @@ export function Start() {
       <Stopped
         onUndone={(owner, next) => {
           if (next === 'show') setUndone(owner)
-          go(next === 'show' ? '/' : '/bring')
+          go(next === 'show' ? '/' : by ? '/switch' : '/bring', { replace: true })
         }}
       />
     )
@@ -90,12 +97,21 @@ export function Start() {
         </div>
       </Scene>
     )
-  if (at === '/bring')
+  // On a website nobody types words, ours included. So a page that asks for them can't be Stillmine.
+  if (!site && at === '/bring')
     return (
       <Suspense fallback={<Opening back="/" />}>
         <Bring onBack={() => go('/')} onCreate={() => go('/')} />
       </Suspense>
     )
+
+  if (site && at === '/connect')
+    return (
+      <Suspense fallback={<Opening back="/" />}>
+        <Connect onBack={() => go('/')} onCreate={() => go('/')} />
+      </Suspense>
+    )
+  if (site && at === '/words') return <NotTyped onBack={() => go('/')} />
 
   return (
     <Scene
@@ -116,8 +132,8 @@ export function Start() {
         >
           {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}
         </Button>
-        <Button quiet disabled={!!busy || never} onClick={() => go('/bring')}>
-          {t`I have a Stellar address`}
+        <Button quiet disabled={!!busy || never} onClick={() => go(site ? '/connect' : '/bring')}>
+          {site ? t`Connect my wallet` : t`I have a Stellar address`}
         </Button>
         <div className="sc-pairs">
           <TextButton
@@ -134,7 +150,10 @@ export function Start() {
             {t`Open my wallet`}
           </TextButton>
           {!never && (
-            <TextButton disabled={!!busy} onClick={() => go('/bring', { state: 'backup' })}>
+            <TextButton
+              disabled={!!busy}
+              onClick={() => (site ? go('/words') : go('/bring', { state: 'backup' }))}
+            >
               {t`Use backup words`}
             </TextButton>
           )}
@@ -164,14 +183,41 @@ function useSteps() {
   return { steps, at }
 }
 
+/** Their backup words open their wallet. The place to type them isn't a website, and this one says so. */
+const NotTyped = ({ onBack }: { onBack: () => void }) => (
+  <Scene title={t`We never ask for words here`} onBack={onBack}>
+    <p className="sc-say">
+      <Trans>
+        Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone
+        app, and those aren’t out yet.
+      </Trans>
+    </p>
+    <p className="sc-say">
+      <Trans>Until then, open your wallet with its passkey, on any device that has it.</Trans>
+    </p>
+    <div className="sc-foot">
+      <Button onClick={onBack}>{t`Go back`}</Button>
+    </div>
+  </Scene>
+)
+
 function Making() {
-  const { since, brings } = useWallet()
+  const { since, brings, asks } = useWallet()
   const { online } = useAround()
   const { steps, at } = useSteps()
   const now = useNow()
   const slow = since && now - since > (brings ? TIME.bringing : TIME.making)
+  const its = brings && { above: short(brings), held: <Its owner={brings} /> }
+  if (asks)
+    return (
+      <Scene state="not-yet" {...its}>
+        <Suspense>
+          <TheyAsk asks={asks} />
+        </Suspense>
+      </Scene>
+    )
   return (
-    <Scene state="not-yet" held={brings && <BigAddress of={brings} />}>
+    <Scene state="not-yet" {...its}>
       <Title className="sc-title">{brings ? t`Protecting your address` : t`Making your wallet`}</Title>
       <Steps steps={steps} done={at} waits={!online} />
       <p className="sr-only" role="status">
@@ -193,7 +239,7 @@ function Making() {
 /** `next`: whether to say it's undone, or go straight to typing the words again. */
 function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again') => void }) {
   const { wallet } = useAroundWallet()
-  const { stopped: why, brings, ends, step } = useWallet()
+  const { stopped: why, brings, by, asks, ends, step } = useWallet()
   const { steps, at } = useSteps()
   const { busy, problem, ask, say } = usePasskey()
   /** The passkey didn't answer, so there has to be a way on without it. */
@@ -211,7 +257,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
   const said: Said = off
     ? { title: t`Nearly done`, text: t`Your old key is already off. Carry on to finish.` }
     : brings
-      ? stoppedBringing(why, step)
+      ? stoppedBringing(why, step, by?.name)
       : stopped(why)
   const { again, short: low } = said
   const tomorrow = said.tomorrow && new Date(now).toDateString() === day
@@ -231,6 +277,17 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
     }).then((p) => setStuck(!!p))
   }
 
+  const its = brings && { above: short(brings), held: <Its owner={brings} /> }
+  // Undoing needs their own wallet as well: it's the one that gave the permission.
+  if (asks)
+    return (
+      <Scene state="not-yet" {...its}>
+        <Suspense>
+          <TheyAsk asks={asks} />
+        </Suspense>
+      </Scene>
+    )
+
   if (why?.detail === 'other-window')
     return (
       <Scene>
@@ -243,11 +300,17 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
 
   if (leaving)
     return (
-      <Scene state="not-yet" held={brings && <BigAddress of={brings} />} onBack={() => setLeaving(false)}>
+      <Scene state="not-yet" {...its} onBack={() => setLeaving(false)}>
         <Title className="sc-title">{t`Lost that passkey?`}</Title>
         <p className="sc-say">
           {/* Once the last step may be out there, that could already be false. */}
-          {step === 'locking' ? (
+          {by ? (
+            step === 'locking' ? (
+              <Trans>{by.name} may still open your address.</Trans>
+            ) : (
+              <Trans>{by.name} still opens your address.</Trans>
+            )
+          ) : step === 'locking' ? (
             <Trans>Your old words may still open your address.</Trans>
           ) : (
             <Trans>Your old words still open your address.</Trans>
@@ -257,11 +320,16 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
           <Button
             disabled={!!free}
             onClick={() => {
-              void wallet.startOver()
-              onUndone('', 'again')
+              void wallet.startOver().then(() => onUndone('', 'again'))
             }}
           >
-            {free ? t`Type my words after ${free}` : t`Type my words again`}
+            {by
+              ? free
+                ? t`Start again after ${free}`
+                : t`Start again`
+              : free
+                ? t`Type my words after ${free}`
+                : t`Type my words again`}
           </Button>
         </div>
       </Scene>
@@ -301,7 +369,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
     )
 
   return (
-    <Scene state="not-yet" held={brings && <BigAddress of={brings} />}>
+    <Scene state="not-yet" {...its}>
       <Title className="sc-title">{said.title}</Title>
       {!low && <Steps steps={steps} done={off ? steps.length - 1 : at} stopped />}
       <p className="sc-say" role="status">
@@ -312,13 +380,17 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
         {low && brings && <CopyButton text={brings} />}
         {again ? (
           <Button busy={!!busy} disabled={!online || !!free} onClick={() => undo('again')}>
-            {sure
+            {by
               ? free
-                ? t`Type my words after ${free}`
-                : t`Type my words again`
-              : free
-                ? t`Start again after ${free}`
-                : t`Start again`}{' '}
+                ? t`Look again after ${free}`
+                : t`Look again`
+              : sure
+                ? free
+                  ? t`Type my words after ${free}`
+                  : t`Type my words again`
+                : free
+                  ? t`Start again after ${free}`
+                  : t`Start again`}{' '}
             {!busy && !free && <FaceId size={20} />}
           </Button>
         ) : (
@@ -432,7 +504,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
     )
   }
   return (
-    <Scene state="safe" held={made?.brought && <BigAddress of={owner} />}>
+    <Scene state="safe" {...(made?.brought && { above: short(owner), held: <Its owner={owner} /> })}>
       <Title className="sc-title">
         {made?.brought ? t`Same address. New key.` : t`Your wallet is ready`}
       </Title>
@@ -449,7 +521,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
 }
 
 export function Locked() {
-  const { wallet } = useAroundWallet()
+  const { wallet, site } = useAroundWallet()
   const { busy, problem, ask, say } = usePasskey()
   const network = useNetwork()
   const [, go] = useLocation()
@@ -484,7 +556,9 @@ export function Locked() {
           </TextButton>
           <TextButton
             disabled={!!busy}
-            onClick={() => void wallet.startOver().then(() => go('/bring', { state: 'backup' }))}
+            onClick={() =>
+              void wallet.startOver().then(() => (site ? go('/words') : go('/bring', { state: 'backup' })))
+            }
           >
             {t`Use backup words`}
           </TextButton>

@@ -42,11 +42,11 @@ import {
   withOldKey,
   withQuantumKey,
 } from '@stillmine/core/chain'
-import { MOST_COINS, NETWORKS, RENEWALS, USDC } from '@stillmine/core/config'
+import { GUARD_CODES, MOST_COINS, NETWORKS, RENEWALS, THEIRS, USDC } from '@stillmine/core/config'
 import type { Job } from '@stillmine/core/flow'
 import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
 import type { ChangePapers } from '@stillmine/core/server'
-import { agreedTo, costOf, known, NotAllowed, readChange, readLock } from './allowed.ts'
+import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock } from './allowed.ts'
 
 const net = NETWORKS.testnet
 const NOW = 1_000
@@ -614,4 +614,157 @@ for (const [what, make] of refusedChanges)
 test('refuses a change that gives permission twice', () => {
   const give = (number: string) => called(calls.renew(me, [{ coin }], NOW), strongKeys(secret), number)
   assert.throws(() => takes({ middle: [give('200'), give('201')] }), /twice/)
+})
+
+/* ---- A yes given in the address's own wallet: a whole transaction of its own, whose fee we pay ---- */
+
+/** Any safe will do: the contract judges that, not our server. */
+const anySafe = nativeToScVal('safe')
+const protects = (p: { owner?: string; coins?: string[] } = {}) =>
+  guardCalls(guard).protect({
+    owner: p.owner ?? owner,
+    grants: (p.coins ?? [coin]).map((c) => ({ coin: c })),
+    until: leaseEnd(NOW),
+    safe: anySafe,
+    me: { key: new Uint8Array(32), to: mine.sealing.publicKey },
+    others: [],
+  })
+interface Given {
+  tree?: Tree
+  /** What the address itself agrees to by sending it. */
+  own?: Tree[]
+  /** What the new key agreed to. */
+  byKey?: Tree[]
+  keys?: Keys
+  until?: number
+  seconds?: number
+  from?: Keypair
+  signers?: Keypair[]
+  more?: xdr.Operation[]
+  /** What it says it touches, on top of the guard, its code and the coin. */
+  touches?: xdr.LedgerKey[]
+}
+const thingOf = (
+  contract: string,
+  key: xdr.ScVal = xdr.ScVal.scvLedgerKeyContractInstance(),
+  lasting = true,
+) =>
+  xdr.LedgerKey.contractData(
+    new xdr.LedgerKeyContractData({
+      contract: new Address(contract).toScAddress(),
+      key,
+      durability: lasting ? xdr.ContractDataDurability.persistent : xdr.ContractDataDurability.temporary,
+    }),
+  )
+const given = (p: Given = {}) => {
+  const { guard: theirCall, owner: inside } = protects()
+  const {
+    tree = theirCall,
+    own = [inside],
+    byKey = [theirCall],
+    keys = mine,
+    until = NOW + THEIRS.blocks,
+  } = p
+  const from = p.from ?? ownerKey
+  const auth = [
+    ...byKey.map((t) => withQuantumKey(approval(guard, t, until), keys, net.passphrase)),
+    ...own.map(asOwner),
+  ]
+  const b = new TransactionBuilder(new Account(from.publicKey(), '7'), {
+    fee: '100000',
+    networkPassphrase: net.passphrase,
+  }).addOperation(Operation.invokeHostFunction({ func: hostFunction(tree), auth }))
+  for (const o of p.more ?? []) b.addOperation(o)
+  const itself = [thingOf(guard), thingOf(coin), codeKey(GUARD_CODES[0] as string)]
+  const says = new SorobanDataBuilder()
+    .setReadOnly(itself)
+    .setReadWrite([
+      thingOf(guard, nativeToScVal('safe')),
+      thingOf(coin, nativeToScVal('allowance'), false),
+      ...(p.touches ?? []),
+    ])
+  const t = b
+    .setSorobanData(says.build())
+    .setTimeout(p.seconds ?? THEIRS.seconds)
+    .build()
+  t.sign(...(p.signers ?? [from]))
+  return t.toXdr()
+}
+const asked = (allow: string, { its = undefined as string | undefined, g = guard } = {}) =>
+  readAllow({ guard: g, allow }, net, NOW, {
+    of: async (x) => (x === guard ? { owner: its } : undefined),
+    holds: async (x, key) => x === guard && key === nameOf(mine),
+    open: async () => !off,
+    coin: async (c) => c === coin,
+  })
+const renews = guardCalls(guard).renew(owner, [{ coin }], leaseEnd(NOW))
+
+test('a permission from someone’s own wallet is known', async () => {
+  const a = await asked(given())
+  assert.deepEqual([a.kind, a.owner, a.gives], ['protect', owner, 1])
+  const again = await asked(given({ tree: renews, own: [renews], byKey: [] }), { its: owner })
+  assert.deepEqual([again.kind, again.owner], ['renew', owner])
+})
+
+const turnedAway: [string, () => string, Parameters<typeof asked>[1]?][] = [
+  ['one for a guard we didn’t make', () => given(), { g: stranger }],
+  ['one nobody signed', () => given({ signers: [] })],
+  ['one somebody else signed', () => given({ signers: [toKey] })],
+  ['one with a second signature on it', () => given({ signers: [ownerKey, toKey] })],
+  ['one sent by another address', () => given({ from: toKey })],
+  ['a guard that already protects somebody else', () => given(), { its: to }],
+  ['a call that isn’t a permission', () => given({ tree: run(pays()), own: [run(pays())], byKey: [] })],
+  ['the guard’s new code', () => given({ tree: guardCalls(guard).upgrade('0'.repeat(64)), byKey: [] })],
+  [
+    'something more in the same transaction',
+    () => given({ more: [Operation.setOptions({ masterWeight: 0 })] }),
+  ],
+  ['one without the new key’s yes', () => given({ byKey: [] })],
+  ['one without the address’s own', () => given({ own: [] })],
+  ['a yes from a key the guard doesn’t have', () => given({ keys: thief })],
+  ['a yes to another call', () => given({ byKey: [renews] })],
+  ['a yes that lasts too long', () => given({ until: NOW + 5_000 })],
+  ['a yes whose time is over', () => given({ until: NOW - 1 })],
+  ['one that never ends', () => given({ seconds: 0 })],
+  ['one that ends next week', () => given({ seconds: 604_800 })],
+  [
+    'a contract that isn’t a coin',
+    () => {
+      const p = protects({ coins: [stranger] })
+      return given({ tree: p.guard, own: [p.owner], byKey: [p.guard] })
+    },
+  ],
+  [
+    'more coins than a wallet holds',
+    () => {
+      const p = protects({ coins: Array.from({ length: MOST_COINS + 1 }, () => coin) })
+      return given({ tree: p.guard, own: [p.owner], byKey: [p.guard] })
+    },
+  ],
+  [
+    'the same coin twice, which would let it cost more',
+    () => {
+      const p = protects({ coins: [coin, coin] })
+      return given({ tree: p.guard, own: [p.owner], byKey: [p.guard] })
+    },
+  ],
+  ['one that touches a stranger’s things', () => given({ touches: [thingOf(stranger)] })],
+  ['one that wakes other people’s money', () => given({ touches: [thingOf(coin, nativeToScVal('theirs'))] })],
+  ['no transaction at all', () => 'AAAA'],
+]
+for (const [what, make, where] of turnedAway)
+  test(`from someone’s own wallet, our server refuses ${what}`, async () => {
+    await assert.rejects(async () => asked(make(), where), NotAllowed)
+  })
+test('and what it refuses in what it touches is that, and nothing else', async () => {
+  for (const x of [thingOf(stranger), thingOf(coin, nativeToScVal('theirs'))])
+    await assert.rejects(async () => asked(given({ touches: [x] })), /touches something else/)
+})
+test('and one from an address whose key is already off', async () => {
+  off = true
+  await assert
+    .rejects(async () => asked(given()), /switched off/)
+    .finally(() => {
+      off = false
+    })
 })

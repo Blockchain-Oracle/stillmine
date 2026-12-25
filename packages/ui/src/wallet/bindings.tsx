@@ -14,7 +14,14 @@ import { homeQuery } from '@stillmine/core/read/query'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type OurServer, ourServer } from '@stillmine/core/server'
-import { createWallet, type Saved, type State, type Wallet, walletId } from '@stillmine/core/wallet'
+import {
+  createWallet,
+  type Outside,
+  type Saved,
+  type State,
+  type Wallet,
+  walletId,
+} from '@stillmine/core/wallet'
 import { called, short } from '@stillmine/core/words'
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -36,14 +43,19 @@ import { browserActions, browserKeep } from './keep.ts'
 export interface Around {
   wallet: Wallet
   server: OurServer
+  /** A website: other wallets in the browser can be reached, and nobody's words are ever typed. */
+  site?: boolean
 }
 const Context = createContext<Around | undefined>(undefined)
 
 /** Made once, before the first render. */
-export function browserWallet(base: string, passkeys: Passkeys): Around {
+export function browserWallet(base: string, passkeys: Passkeys, outside?: Outside): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
-  const wallet = createWallet({ keep: browserKeep, store: browserActions, passkeys, server, base })
+  const wallet = createWallet({
+    ...{ keep: browserKeep, store: browserActions, passkeys, server, base },
+    ...(outside && { outside }),
+  })
   wallet.watch(() => {
     const { phase, prefs } = wallet.get()
     if (phase === 'starting') return
@@ -52,7 +64,7 @@ export function browserWallet(base: string, passkeys: Passkeys): Around {
     setLanguage(prefs.language).catch(() => undefined)
   })
   void wallet.start()
-  return { server, wallet }
+  return { server, wallet, site: !!outside }
 }
 
 export const WalletProvider = ({ value, children }: { value: Around; children: ReactNode }) => (
@@ -130,7 +142,7 @@ const Pictures = createContext<Picture>(() => undefined)
 export const usePicture = (coin: string) => use(Pictures)(coin)
 export function WithPictures({ children }: { children: ReactNode }) {
   const { server } = useAroundWallet()
-  const { network } = useSaved()
+  const network = useNetwork()
   const listed = useListed()
   const picture = useCallback(
     (coin: string) => {

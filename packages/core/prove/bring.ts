@@ -10,19 +10,22 @@ import {
   Claimant,
   Keypair,
   Operation,
+  Transaction,
   TransactionBuilder,
 } from '@stellar/stellar-sdk'
-import { isClean, look, openedBy } from '../src/bring/index.ts'
+import { isClean, look, openedBy, yesses } from '../src/bring/index.ts'
 import {
   approval,
   asOwner,
   block,
   carry,
   leaseEnd,
+  type OldKey,
   payment,
   readAccount,
   readPermissions,
   send,
+  signedByThem,
   type Tree,
 } from '../src/chain/index.ts'
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
@@ -112,6 +115,20 @@ const take = async (by: Keypair, owner: string) => {
   return own(by, tree)
 }
 
+/** Somebody's own wallet: it signs whole transactions and nothing else, a few seconds after it's asked. */
+const theirWallet = (key: Keypair, asked: string[]): OldKey => ({
+  address: key.publicKey(),
+  theirs: true,
+  sign: async (make, why) => {
+    const t = await make()
+    await new Promise((next) => setTimeout(next, 3_000))
+    asked.push(why)
+    const back = new Transaction(t.toXdr(), net.passphrase)
+    back.sign(key)
+    return signedByThem(t, back.toXdr(), key.publicKey())
+  },
+})
+
 const looked = async (owner: string, mine?: string) =>
   look(stellar, owner, { known: await server.permissions('testnet', owner), ...(mine && { mine }) })
 
@@ -120,6 +137,7 @@ async function bring(
   stopAt: Step[] = [],
   halfway?: (step: Step, w: { key: Keypair; thief: Keypair }) => Promise<unknown>,
   changesTheirMind = false,
+  outside = false,
 ) {
   const w = await lived(name)
   const owner = w.key.publicKey()
@@ -148,7 +166,17 @@ async function bring(
     stays: [],
     leave: [],
   }
-  let making = begin(stellar, keys, Date.now(), { secret: first?.secret as Uint8Array, ...agreed })
+  const asked: string[] = []
+  const theirs = outside ? theirWallet(w.key, asked) : undefined
+  let making = begin(
+    stellar,
+    keys,
+    Date.now(),
+    outside
+      ? { owner, by: { id: 'stand-in', name: 'Their wallet' }, ...agreed }
+      : { secret: first?.secret as Uint8Array, ...agreed },
+  )
+  if (outside) must('their key isn’t kept anywhere', !making.old)
   const reached: Step[] = []
   const began = Date.now()
   for (const stop of changesTheirMind ? stopAt : [...stopAt, undefined]) {
@@ -158,6 +186,7 @@ async function bring(
         server,
         keys,
         making,
+        ...(theirs && { theirs }),
         keep: (m) => {
           making = m
         },
@@ -175,9 +204,18 @@ async function bring(
       log(name, `closed at ${stop}, then carried on`)
     }
   }
-  if (changesTheirMind) return { ...w, me, keys, making, owner }
+  if (changesTheirMind) return { ...w, me, keys, making, owner, theirs }
   log(name, `done in ${((Date.now() - began) / 1000).toFixed(0)} s: ${reached.join(', ')}`)
   must('protected', await protectedNow(stellar, owner, making.guard))
+  if (outside) {
+    log(name, `their wallet asked ${asked.length} times: ${asked.join(', ')}`)
+    must('as many as we said it would', asked.length === yesses(found, 0))
+    must('its safe is on our server too', (await server.safes('testnet', making.guard)).length > 0)
+    must(
+      'and so is whose guard it is',
+      (await server.permissions('testnet', owner)).guards.includes(making.guard),
+    )
+  }
 
   const after = await looked(owner, making.guard)
   must('its key is off, and by us', after.stop === 'safe')
@@ -206,7 +244,26 @@ async function bring(
     'both coins can be sent',
     allowed.every((p) => p.amount > 0n),
   )
-  return { ...w, me, keys, making, owner }
+  return { ...w, me, keys, making, owner, theirs }
+}
+
+/** Stops right before the last step, changes their mind, and goes on with the old wallet as if nothing happened. */
+async function undone(name: string, outside = false) {
+  const w = await bring(name, ['locking'], undefined, true, outside)
+  const coins = (w.making.brought?.coins ?? []).map((id) =>
+    (id === 'native' ? Asset.native() : new Asset(...(id.split(':') as [string, string]))).contractId(
+      net.passphrase,
+    ),
+  )
+  const allowed = async () =>
+    (await readPermissions(stellar, coins, w.owner, w.making.guard)).filter((p) => p.amount > 0n).length
+  must('our guard could move every coin', (await allowed()) === coins.length)
+  const p = { stellar, keys: w.keys, making: w.making, ...(w.theirs && { theirs: w.theirs }) }
+  must('not while something can still land', (await undo(p)) === 'too-early')
+  must('then it’s undone', (await undo({ ...p, making: { ...w.making, ends: 0 } })) === 'undone')
+  must('our guard can move nothing', (await allowed()) === 0)
+  const one = Operation.payment({ destination: w.thief.publicKey(), asset: Asset.native(), amount: '1' })
+  log(name, 'the old key still pays', (await classic(w.key, one)).hash)
 }
 
 const all = {
@@ -229,24 +286,10 @@ const all = {
       log('busy', `the old wallet pays someone at "${step}"`, hash)
     })
   },
-  /** Stops right before the last step, changes their mind, and goes on with the old wallet as if nothing happened. */
-  undone: async () => {
-    const w = await bring('undone', ['locking'], undefined, true)
-    const coins = (w.making.brought?.coins ?? []).map((id) =>
-      (id === 'native' ? Asset.native() : new Asset(...(id.split(':') as [string, string]))).contractId(
-        net.passphrase,
-      ),
-    )
-    const allowed = async () =>
-      (await readPermissions(stellar, coins, w.owner, w.making.guard)).filter((p) => p.amount > 0n).length
-    must('our guard could move every coin', (await allowed()) === coins.length)
-    const p = { stellar, keys: w.keys, making: w.making }
-    must('not while something can still land', (await undo(p)) === 'too-early')
-    must('then it’s undone', (await undo({ ...p, making: { ...w.making, ends: 0 } })) === 'undone')
-    must('our guard can move nothing', (await allowed()) === 0)
-    const one = Operation.payment({ destination: w.thief.publicKey(), asset: Asset.native(), amount: '1' })
-    log('undone', 'the old key still pays', (await classic(w.key, one)).hash)
-  },
+  /** The same, with its key in their own wallet the whole time. */
+  outside: () => bring('outside', [], undefined, false, true),
+  undone: () => undone('undone'),
+  'outside-undone': () => undone('outside-undone', true),
   /** Borrowed money can't be paid back once the old key is off, so it stops before anything changes. */
   owes: async () => {
     const key = await fund()

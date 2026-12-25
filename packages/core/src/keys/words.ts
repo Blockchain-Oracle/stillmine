@@ -22,3 +22,20 @@ export function ask(count = 3, of = 24): number[] {
   }
   return picked.sort((a, b) => a - b)
 }
+
+const upTo = (n: number) => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % n
+/**
+ * The right word for that place among others of theirs, mixed up. They're all on the paper, so only somebody who wrote
+ * them in order can tell. Tapped and never typed: a page that asks for words to be typed isn't Stillmine.
+ */
+export function choices(all: string[], n: number, count = 4): string[] {
+  const right = all[n - 1] as string
+  const others = [...new Set(all)].filter((w) => w !== right)
+  const some = [right]
+  while (some.length < count && others.length) some.push(...others.splice(upTo(others.length), 1))
+  for (let i = some.length - 1; i > 0; i--) {
+    const j = upTo(i + 1)
+    ;[some[i], some[j]] = [some[j] as string, some[i] as string]
+  }
+  return some
+}

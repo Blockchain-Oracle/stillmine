@@ -376,13 +376,19 @@ export function typedProblem(t: Typed, shown = true): { button: string; text?: s
 }
 
 /** Why it stopped halfway with an address they already had. */
-export function stoppedBringing(why?: Reason, step?: string): Stopped {
+/** `by`: the wallet that has its old key, when they never typed any words. */
+export function stoppedBringing(why?: Reason, step?: string, by?: string): Stopped {
   const { code, detail } = why ?? {}
-  const yours = say(msg`Your money is safe. Your old words still work.`)
+  const yours = by
+    ? say(msg`Your money is safe, and ${{ name: by }} still opens it.`)
+    : say(msg`Your money is safe. Your old words still work.`)
+  if (detail === 'stopped') return { title: say(msg`You stopped it here`), text: yours, safe: yours }
   if (detail === 'changed')
     return {
       title: say(msg`Something new on your address`),
-      text: say(msg`Your old words still work. Type them again to see it.`),
+      text: by
+        ? say(msg`${{ name: by }} still opens it. Look again to see what’s new.`)
+        : say(msg`Your old words still work. Type them again to see it.`),
       again: true,
     }
   if (code === 'too-little') {
