@@ -855,10 +855,6 @@ msgstr "راجعنا ما وقّعه منذ {0}، وما أرسله الآخرو
 msgid "Checking"
 msgstr "جارٍ التحقق"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Checking the old key"
-msgstr "يُفحص المفتاح القديم"
-
 #: packages/ui/src/wallet/send.tsx
 msgid "Clear"
 msgstr "مسح"
@@ -1204,10 +1200,6 @@ msgstr "انخفض {0}"
 msgid "Download my history"
 msgstr "تنزيل سجلّي"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Dry run"
-msgstr "تجربة بلا تنفيذ"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Each of these opens this wallet."
 msgstr "كل واحد من هذه يفتح هذه المحفظة."
@@ -1294,10 +1286,6 @@ msgstr "مفتاح المرور الجديد أولًا، ثم الذي تستخ
 msgid "First time here? Try a small amount first."
 msgstr "أول مرة هنا؟ جرّب مبلغًا صغيرًا."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "First we make sure it’s off."
-msgstr "نتأكد أولًا أنه متوقف."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "For"
 msgstr "لأجل"
@@ -1338,7 +1326,6 @@ msgstr "اجعله آمنًا كمّيًا"
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Go back"
 msgstr "رجوع"
 
@@ -1347,10 +1334,6 @@ msgstr "رجوع"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Go back to ours"
 msgstr "العودة إلى خادمنا"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Go through a contract"
-msgstr "عبر عقد"
 
 #. placeholder {0}: on(h.ends)
 #: packages/ui/src/wallet/protection/index.tsx
@@ -1438,11 +1421,6 @@ msgstr "إن فعلوا، فأموالك تحتاجها لتصل إليك."
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "If they differ, someone else is trying to get in."
 msgstr "إن اختلفا، فهناك من يحاول الدخول."
-
-#. placeholder {0}: short(there.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "In {0}"
-msgstr "في {0}"
 
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -1871,7 +1849,6 @@ msgid "Make a passkey"
 msgstr "إنشاء مفتاح مرور"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Make it quantum-safe"
 msgstr "اجعله آمنًا كمّيًا"
 
@@ -2005,10 +1982,6 @@ msgstr "جديد عليك. تأكد من العنوان معهم أولًا."
 msgid "Next"
 msgstr "التالي"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "No answer"
-msgstr "لا رد"
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "No answer from there."
 msgstr "لا رد من هناك."
@@ -2098,10 +2071,6 @@ msgstr "لا شيء. ندفعها نحن."
 msgid "Not a network we know"
 msgstr "شبكة لا نعرفها"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not clear"
-msgstr "غير واضح"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Not confirmed yet"
 msgstr "لم يتأكد بعد"
@@ -2118,10 +2087,6 @@ msgstr "الباقي لا يكفي"
 msgid "Not enough trades to draw a line."
 msgstr "التداولات أقل من أن ترسم خطًا."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not every try got a clear answer"
-msgstr "لم تحصل كل محاولة على رد واضح"
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Not fully safe yet"
 msgstr "ليست آمنة تمامًا بعد"
@@ -2135,10 +2100,6 @@ msgstr "غير معروفة على هذا الجهاز"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Not now"
 msgstr "ليس الآن"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not on the test network"
-msgstr "ليس على الشبكة التجريبية"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Not quantum-safe"
@@ -2319,10 +2280,6 @@ msgstr "ما تستلمه على Stellar يظهر هنا."
 msgid "Only {0}, on Stellar."
 msgstr "فقط {0}، على Stellar."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Only a test address you made quantum-safe."
-msgstr "فقط عنوان تجريبي جعلته آمنًا كمّيًا."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "Only a test wallet can pay this."
 msgstr "لا يدفعه إلا محفظة تجريبية."
@@ -2473,10 +2430,6 @@ msgstr "السعر"
 msgid "Price over time"
 msgstr "السعر عبر الزمن"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Protect my address"
-msgstr "احمِ عنواني"
-
 #: packages/ui/src/wallet/start.tsx
 msgid "Protected. Look at Activity"
 msgstr "محمي. انظر في النشاط"
@@ -2509,10 +2462,6 @@ msgstr "آمنة كمّيًا"
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Quantum-safe. The old key is off for good."
 msgstr "آمنة كمّيًا. المفتاح القديم متوقف نهائيًا."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Reading what’s there"
-msgstr "نقرأ ما هناك"
 
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -2556,10 +2505,6 @@ msgstr "السجل"
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Refund address"
 msgstr "عنوان الاسترداد"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Refused"
-msgstr "مرفوض"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Remove"
@@ -2724,10 +2669,6 @@ msgstr "الأمان"
 msgid "Security changed"
 msgstr "تغيّر الأمان"
 
-#: packages/ui/src/wallet/start.tsx
-msgid "See a thief try the old key"
-msgstr "شاهد لصًا يجرّب المفتاح القديم"
-
 #: packages/ui/src/wallet/items.tsx
 msgid "See Activity"
 msgstr "عرض النشاط"
@@ -2742,7 +2683,6 @@ msgid "See it"
 msgstr "عرض"
 
 #: packages/ui/src/wallet/pay.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "See the public record"
 msgstr "عرض السجل العام"
 
@@ -2823,10 +2763,6 @@ msgstr "أرسل إليه {amount} أخرى"
 #: packages/core/src/words/index.ts
 msgid "Send it a little more XLM"
 msgstr "أرسل إليه المزيد من XLM"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Send it all away"
-msgstr "إرسال كل شيء بعيدًا"
 
 #: packages/core/src/words/index.ts
 msgid "Send less, or receive some first."
@@ -2975,14 +2911,6 @@ msgstr "يُغلق الباب عليهم"
 msgid "Skip"
 msgstr "تخطٍّ"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we can’t call it refused. Try again."
-msgstr "لذا لا نستطيع القول إنه رُفض. حاول مجددًا."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we stopped. Anyone who gets it can take everything here."
-msgstr "لذا توقفنا. من يحصل عليه يأخذ كل ما هنا."
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Some answers never came. Nothing has changed."
 msgstr "بعض الردود لم تصل. لم يتغير شيء."
@@ -3052,14 +2980,6 @@ msgstr "تطلب Stellar هذا كل بضعة أشهر. نقوم به نحن، �
 msgid "Stellar didn’t answer in time. Nothing is lost."
 msgstr "لم ترد Stellar في الوقت المناسب. لم يضع شيء."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer, so we stopped. Try again."
-msgstr "لم ترد Stellar، فتوقفنا. حاول مجددًا."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer. "
-msgstr "لم ترد Stellar. "
-
 #: packages/ui/src/wallet/join.tsx
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "لم تُظهره Stellar. لم يتغير شيء."
@@ -3080,10 +3000,6 @@ msgstr "لم تؤكده Stellar"
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar لا ترد. نواصل المحاولة."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar refused every try"
-msgstr "رفضت Stellar كل محاولة"
-
 #: packages/core/src/words/index.ts
 msgid "Stellar refused it"
 msgstr "رفضته Stellar"
@@ -3095,10 +3011,6 @@ msgstr "تضعه Stellar جانبًا. يبقى لك."
 #: packages/core/src/words/index.ts
 msgid "Stellar was too busy"
 msgstr "كانت Stellar مشغولة جدًا"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar’s own words"
-msgstr "كلام Stellar نفسه"
 
 #: packages/ui/src/wallet/settings.tsx
 msgid "Stellar’s public record"
@@ -3121,11 +3033,6 @@ msgstr "ما زلنا نبحث في Stellar"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Still reading. A busy address takes longer."
 msgstr "ما زلنا نقرأ. العنوان النشط يستغرق وقتًا أطول."
-
-#. placeholder {0}: short(how.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "Still there, in {0}"
-msgstr "ما زال هناك، في {0}"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Still trying to reach Stellar"
@@ -3155,10 +3062,6 @@ msgstr "توقف"
 msgid "Stops working for good"
 msgstr "يتوقف نهائيًا"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Straight to Stellar."
-msgstr "إلى Stellar مباشرة."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Stranger"
 msgstr "غريب"
@@ -3179,10 +3082,6 @@ msgstr "تمت المبادلة"
 #: packages/ui/src/wallet/activity.tsx
 msgid "Swaps"
 msgstr "المبادلات"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Switch it back on"
-msgstr "إعادة تشغيله"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Switch off the old ones"
@@ -3213,10 +3112,6 @@ msgstr "يُوقف مفتاحك القديم"
 msgid "Take my pool money out"
 msgstr "أخرج أموالي من المجمّع"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Take the money"
-msgstr "خذ المال"
-
 #: packages/core/src/words/index.ts
 msgid "Takes about 15 seconds. You can close this."
 msgstr "يستغرق نحو 15 ثانية. يمكنك إغلاق هذه."
@@ -3224,10 +3119,6 @@ msgstr "يستغرق نحو 15 ثانية. يمكنك إغلاق هذه."
 #: packages/core/src/words/index.ts
 msgid "Takes under 10 seconds. You can close this."
 msgstr "يستغرق أقل من 10 ثوانٍ. يمكنك إغلاق هذه."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Taking longer than usual."
-msgstr "يستغرق أطول من المعتاد."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Taking longer than usual. {children}"
@@ -3252,10 +3143,6 @@ msgstr "أخبرنا بشيء"
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test"
 msgstr "تجريبي"
-
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Test it"
-msgstr "اختبرها"
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -3377,10 +3264,6 @@ msgstr "هذا طويل جدًا. المذكرة 28 حرفًا على الأكث
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "اسم العملة"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "The key is real. It’s off."
-msgstr "المفتاح حقيقي. وهو متوقف."
 
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
@@ -3636,10 +3519,6 @@ msgstr "هذا لمال حقيقي"
 msgid "This is for test money"
 msgstr "هذا لمال تجريبي"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This is its real old key. Anyone may use it."
-msgstr "هذا مفتاحه القديم الحقيقي. يمكن لأي أحد استخدامه."
-
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
 msgstr "ليس هذا مفتاح هذه المحفظة. اختر الذي أنشأته لها."
@@ -3652,10 +3531,6 @@ msgstr "هذا المفتاح متوقف"
 msgid "This key isn’t enough"
 msgstr "هذا المفتاح لا يكفي"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This key still works"
-msgstr "هذا المفتاح ما زال يعمل"
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "This link is broken"
 msgstr "هذا الرابط تالف"
@@ -3667,10 +3542,6 @@ msgstr "هذا الشهر"
 #: packages/ui/src/wallet/send.tsx
 msgid "This name leads somewhere new"
 msgstr "هذا الاسم يقود إلى مكان جديد"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "This page only tries test wallets. Nothing was sent."
-msgstr "هذه الصفحة تجرّب المحافظ التجريبية فقط. لم يُرسل شيء."
 
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
@@ -3789,7 +3660,6 @@ msgstr "مجمّع تداول"
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-#: packages/ui/src/wallet/rob.tsx
 #: packages/ui/src/wallet/send.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
@@ -3802,33 +3672,9 @@ msgstr "حاول بعد دقيقة."
 msgid "Try again tomorrow."
 msgstr "حاول غدًا."
 
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Try an old key"
-msgstr "جرّب مفتاحًا قديمًا"
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Try something else"
 msgstr "جرّب شيئًا آخر"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob it"
-msgstr "حاول سرقته"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob me"
-msgstr "حاول أن تسرقني"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try your own old key"
-msgstr "جرّب مفتاحك القديم"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying"
-msgstr "جارٍ المحاولة"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying the real old key"
-msgstr "يُجرَّب المفتاح القديم الحقيقي"
 
 #: packages/ui/src/wallet/items.tsx
 msgid "Turn on"
@@ -4052,10 +3898,6 @@ msgstr "نفد لدينا XLM المجاني."
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "أرسلنا كل ما نستطيع اليوم"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Weight of the old key: 0. That means off."
-msgstr "وزن المفتاح القديم: 0. أي أنه متوقف."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "What it did"
@@ -4408,7 +4250,3 @@ msgstr "خادمك لا يرد"
 #: packages/ui/src/wallet/start.tsx
 msgid "Your wallet is quantum-safe"
 msgstr "محفظتك آمنة كمّيًا"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Your words stay in this browser."
-msgstr "تبقى كلماتك في هذا المتصفح."

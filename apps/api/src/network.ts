@@ -30,12 +30,6 @@ export interface Served {
 }
 
 const HOUR = 3_600_000
-/** Only where test money exists. A missed turn is made up for an hour later. */
-function keepRobMe(money: TestMoney) {
-  const look = () => void money.keepRobMe().catch(() => undefined)
-  look()
-  setInterval(look, HOUR)
-}
 
 export function serveNetwork(settings: Settings): Served {
   const { network } = settings
@@ -85,7 +79,6 @@ export function serveNetwork(settings: Settings): Served {
     served.ready = true
     served.keeper.start()
     if (process.env.GATHER !== 'off') served.collected.start()
-    if (served.money) keepRobMe(served.money)
     log('ready', { network, carriers: settings.carriers, unfinished: left.length })
   }
   served.jobs.resume(left)

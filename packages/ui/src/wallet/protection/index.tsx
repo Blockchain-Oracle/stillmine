@@ -5,22 +5,11 @@ import { FIX, STANDS } from '@stillmine/core/words'
 import { useState } from 'react'
 import { Link, Redirect, useParams } from 'wouter'
 import { useAround } from '../../data.tsx'
-import {
-  AlertCircle,
-  ArrowRight,
-  ChevronRight,
-  ClockRewind,
-  FaceId,
-  Key,
-  LinkExternal,
-  Lock,
-  ShieldTick,
-} from '../../icons.tsx'
+import { AlertCircle, ArrowRight, ChevronRight, ClockRewind, FaceId, Key, Lock } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { deviceKind, thisDevice } from '../device.ts'
 import { Page } from '../frame.tsx'
-import { ROB } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import { Go, offline, TextButton, Wrong } from '../pieces.tsx'
 import { Device, Rest } from '../rest.tsx'
@@ -164,20 +153,6 @@ function Hub() {
         >
           {t`Renewals`}
         </Go>
-        <li>
-          <a href={ROB} target="_blank" rel="noreferrer" className="wl-row">
-            <span className="wl-mark">
-              <ShieldTick size={22} />
-            </span>
-            <span className="wl-name">
-              <Trans>Test it</Trans>
-              <small>
-                <Trans>Try an old key</Trans>
-              </small>
-            </span>
-            <LinkExternal size={18} />
-          </a>
-        </li>
         <Go to="/protection/leave" mark={<ArrowRight size={22} />}>
           {t`Leave Stillmine`}
         </Go>

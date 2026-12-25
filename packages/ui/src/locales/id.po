@@ -855,10 +855,6 @@ msgstr "Diperiksa sejak {0} untuk yang ditandatanganinya, dan sejak {1} untuk ya
 msgid "Checking"
 msgstr "Memeriksa"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Checking the old key"
-msgstr "Memeriksa kunci lama"
-
 #: packages/ui/src/wallet/send.tsx
 msgid "Clear"
 msgstr "Hapus"
@@ -1204,10 +1200,6 @@ msgstr "Turun {0}"
 msgid "Download my history"
 msgstr "Unduh riwayat saya"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Dry run"
-msgstr "Uji coba saja"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Each of these opens this wallet."
 msgstr "Masing-masing membuka dompet ini."
@@ -1294,10 +1286,6 @@ msgstr "Kunci sandi baru dulu, lalu yang Anda pakai sekarang."
 msgid "First time here? Try a small amount first."
 msgstr "Baru pertama kali? Coba jumlah kecil dulu."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "First we make sure it’s off."
-msgstr "Kami pastikan dulu kuncinya mati."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "For"
 msgstr "Untuk"
@@ -1338,7 +1326,6 @@ msgstr "Jadikan tahan kuantum"
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Go back"
 msgstr "Kembali"
 
@@ -1347,10 +1334,6 @@ msgstr "Kembali"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Go back to ours"
 msgstr "Kembali ke server kami"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Go through a contract"
-msgstr "Lewat kontrak"
 
 #. placeholder {0}: on(h.ends)
 #: packages/ui/src/wallet/protection/index.tsx
@@ -1438,11 +1421,6 @@ msgstr "Jika ya, uang Anda memerlukannya untuk sampai ke Anda."
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "If they differ, someone else is trying to get in."
 msgstr "Jika berbeda, ada orang lain yang mencoba masuk."
-
-#. placeholder {0}: short(there.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "In {0}"
-msgstr "Di {0}"
 
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -1871,7 +1849,6 @@ msgid "Make a passkey"
 msgstr "Buat kunci sandi"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Make it quantum-safe"
 msgstr "Jadikan tahan kuantum"
 
@@ -2005,10 +1982,6 @@ msgstr "Baru bagi Anda. Pastikan dulu alamatnya dengan mereka."
 msgid "Next"
 msgstr "Berikutnya"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "No answer"
-msgstr "Tak ada jawaban"
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "No answer from there."
 msgstr "Tak ada jawaban dari sana."
@@ -2098,10 +2071,6 @@ msgstr "Tidak ada. Kami yang bayar."
 msgid "Not a network we know"
 msgstr "Jaringan tidak dikenal"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not clear"
-msgstr "Tidak jelas"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Not confirmed yet"
 msgstr "Belum terkonfirmasi"
@@ -2118,10 +2087,6 @@ msgstr "Sisanya tidak cukup"
 msgid "Not enough trades to draw a line."
 msgstr "Transaksi terlalu sedikit untuk dibuat grafik."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not every try got a clear answer"
-msgstr "Tidak semua percobaan dijawab jelas"
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Not fully safe yet"
 msgstr "Belum sepenuhnya aman"
@@ -2135,10 +2100,6 @@ msgstr "Tidak diketahui di perangkat ini"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Not now"
 msgstr "Nanti saja"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not on the test network"
-msgstr "Tidak ada di jaringan uji"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Not quantum-safe"
@@ -2319,10 +2280,6 @@ msgstr "Yang Anda terima di Stellar muncul di sini."
 msgid "Only {0}, on Stellar."
 msgstr "Hanya {0}, di Stellar."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Only a test address you made quantum-safe."
-msgstr "Hanya alamat uji yang sudah Anda jadikan tahan kuantum."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "Only a test wallet can pay this."
 msgstr "Hanya dompet uji coba yang bisa membayarnya."
@@ -2473,10 +2430,6 @@ msgstr "Harga"
 msgid "Price over time"
 msgstr "Harga dari waktu ke waktu"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Protect my address"
-msgstr "Lindungi alamat saya"
-
 #: packages/ui/src/wallet/start.tsx
 msgid "Protected. Look at Activity"
 msgstr "Terlindungi. Lihat Aktivitas"
@@ -2509,10 +2462,6 @@ msgstr "Tahan kuantum"
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Quantum-safe. The old key is off for good."
 msgstr "Tahan kuantum. Kunci lama mati selamanya."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Reading what’s there"
-msgstr "Membaca isinya"
 
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -2556,10 +2505,6 @@ msgstr "Catatan"
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Refund address"
 msgstr "Alamat pengembalian"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Refused"
-msgstr "Ditolak"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Remove"
@@ -2724,10 +2669,6 @@ msgstr "Keamanan"
 msgid "Security changed"
 msgstr "Keamanan berubah"
 
-#: packages/ui/src/wallet/start.tsx
-msgid "See a thief try the old key"
-msgstr "Lihat pencuri mencoba kunci lama"
-
 #: packages/ui/src/wallet/items.tsx
 msgid "See Activity"
 msgstr "Lihat Aktivitas"
@@ -2742,7 +2683,6 @@ msgid "See it"
 msgstr "Lihat"
 
 #: packages/ui/src/wallet/pay.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "See the public record"
 msgstr "Lihat catatan publik"
 
@@ -2823,10 +2763,6 @@ msgstr "Kirimi {amount} lagi"
 #: packages/core/src/words/index.ts
 msgid "Send it a little more XLM"
 msgstr "Kirimi sedikit XLM lagi"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Send it all away"
-msgstr "Kirim semuanya pergi"
 
 #: packages/core/src/words/index.ts
 msgid "Send less, or receive some first."
@@ -2975,14 +2911,6 @@ msgstr "Menutup aksesnya"
 msgid "Skip"
 msgstr "Lewati"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we can’t call it refused. Try again."
-msgstr "Jadi kami tak bisa menyebutnya ditolak. Coba lagi."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we stopped. Anyone who gets it can take everything here."
-msgstr "Jadi kami berhenti. Siapa pun yang mendapatkannya bisa mengambil semuanya."
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Some answers never came. Nothing has changed."
 msgstr "Beberapa jawaban tidak datang. Tak ada yang berubah."
@@ -3052,14 +2980,6 @@ msgstr "Stellar memintanya setiap beberapa bulan. Kami yang lakukan, gratis."
 msgid "Stellar didn’t answer in time. Nothing is lost."
 msgstr "Stellar tidak menjawab tepat waktu. Tak ada yang hilang."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer, so we stopped. Try again."
-msgstr "Stellar tidak menjawab, jadi kami berhenti. Coba lagi."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer. "
-msgstr "Stellar tidak menjawab. "
-
 #: packages/ui/src/wallet/join.tsx
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "Stellar tidak menampilkannya. Tak ada yang berubah."
@@ -3080,10 +3000,6 @@ msgstr "Stellar belum mengonfirmasinya"
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar tidak menjawab. Kami terus mencoba."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar refused every try"
-msgstr "Stellar menolak semua percobaan"
-
 #: packages/core/src/words/index.ts
 msgid "Stellar refused it"
 msgstr "Stellar menolaknya"
@@ -3095,10 +3011,6 @@ msgstr "Stellar menyisihkannya. Tetap milik Anda."
 #: packages/core/src/words/index.ts
 msgid "Stellar was too busy"
 msgstr "Stellar terlalu sibuk"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar’s own words"
-msgstr "Kata Stellar sendiri"
 
 #: packages/ui/src/wallet/settings.tsx
 msgid "Stellar’s public record"
@@ -3121,11 +3033,6 @@ msgstr "Masih mencari di Stellar"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Still reading. A busy address takes longer."
 msgstr "Masih membaca. Alamat yang ramai perlu lebih lama."
-
-#. placeholder {0}: short(how.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "Still there, in {0}"
-msgstr "Masih di {0}"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Still trying to reach Stellar"
@@ -3155,10 +3062,6 @@ msgstr "Berhenti"
 msgid "Stops working for good"
 msgstr "Berhenti berfungsi selamanya"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Straight to Stellar."
-msgstr "Langsung ke Stellar."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Stranger"
 msgstr "Tidak dikenal"
@@ -3179,10 +3082,6 @@ msgstr "Ditukar"
 #: packages/ui/src/wallet/activity.tsx
 msgid "Swaps"
 msgstr "Penukaran"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Switch it back on"
-msgstr "Hidupkan lagi"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Switch off the old ones"
@@ -3213,10 +3112,6 @@ msgstr "Mematikan kunci lama Anda"
 msgid "Take my pool money out"
 msgstr "Keluarkan uang saya dari pool"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Take the money"
-msgstr "Ambil uangnya"
-
 #: packages/core/src/words/index.ts
 msgid "Takes about 15 seconds. You can close this."
 msgstr "Perlu sekitar 15 detik. Boleh ditutup."
@@ -3224,10 +3119,6 @@ msgstr "Perlu sekitar 15 detik. Boleh ditutup."
 #: packages/core/src/words/index.ts
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Kurang dari 10 detik. Boleh ditutup."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Taking longer than usual."
-msgstr "Lebih lama dari biasanya."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Taking longer than usual. {children}"
@@ -3251,10 +3142,6 @@ msgstr "Sampaikan sesuatu"
 
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test"
-msgstr "Uji"
-
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Test it"
 msgstr "Uji"
 
 #: packages/ui/src/wallet/frame.tsx
@@ -3377,10 +3264,6 @@ msgstr "Terlalu panjang. Memo paling banyak 28 huruf."
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "Nama koin"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "The key is real. It’s off."
-msgstr "Kuncinya asli. Sudah mati."
 
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
@@ -3636,10 +3519,6 @@ msgstr "Ini untuk uang asli"
 msgid "This is for test money"
 msgstr "Ini untuk uang uji coba"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This is its real old key. Anyone may use it."
-msgstr "Ini kunci lamanya yang asli. Siapa pun boleh memakainya."
-
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
 msgstr "Ini bukan kunci sandi dompet ini. Pilih yang Anda buat untuknya."
@@ -3652,10 +3531,6 @@ msgstr "Kunci ini sudah mati"
 msgid "This key isn’t enough"
 msgstr "Kunci ini tidak cukup"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This key still works"
-msgstr "Kunci ini masih aktif"
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "This link is broken"
 msgstr "Tautan ini rusak"
@@ -3667,10 +3542,6 @@ msgstr "bulan ini"
 #: packages/ui/src/wallet/send.tsx
 msgid "This name leads somewhere new"
 msgstr "Nama ini mengarah ke tempat baru"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "This page only tries test wallets. Nothing was sent."
-msgstr "Halaman ini hanya mencoba dompet uji. Tak ada yang terkirim."
 
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
@@ -3789,7 +3660,6 @@ msgstr "Pool perdagangan"
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-#: packages/ui/src/wallet/rob.tsx
 #: packages/ui/src/wallet/send.tsx
 msgid "Try again"
 msgstr "Coba lagi"
@@ -3802,33 +3672,9 @@ msgstr "Coba lagi sebentar lagi."
 msgid "Try again tomorrow."
 msgstr "Coba lagi besok."
 
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Try an old key"
-msgstr "Coba kunci lama"
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Try something else"
 msgstr "Coba yang lain"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob it"
-msgstr "Coba merampoknya"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob me"
-msgstr "Coba rampok saya"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try your own old key"
-msgstr "Coba kunci lama Anda sendiri"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying"
-msgstr "Mencoba"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying the real old key"
-msgstr "Mencoba kunci lama yang asli"
 
 #: packages/ui/src/wallet/items.tsx
 msgid "Turn on"
@@ -4052,10 +3898,6 @@ msgstr "XLM gratis kami sudah habis."
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "Batas kiriman kami hari ini tercapai"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Weight of the old key: 0. That means off."
-msgstr "Bobot kunci lama: 0. Artinya mati."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "What it did"
@@ -4408,7 +4250,3 @@ msgstr "Server Anda tidak menjawab"
 #: packages/ui/src/wallet/start.tsx
 msgid "Your wallet is quantum-safe"
 msgstr "Dompet Anda tahan kuantum"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Your words stay in this browser."
-msgstr "Kata Anda tetap di peramban ini."

@@ -32,11 +32,6 @@ export const NOTS: Record<string, Not> = {
   'needs-xlm': { says: WHY['too-little'], fix: 'Receive XLM', on: ['brought-stopped-little'] },
   'shared-account': { says: STOP.signers.text, fix: STOP.signers.title, on: ['bring-stop-signers'] },
   'old-permission': { says: 'Someone can still take money', fix: 'End it', on: ['bring-changes-open'] },
-  'key-still-on': {
-    says: 'This key still works, so we stopped',
-    fix: 'Protect this wallet',
-    on: ['rob-key-on'],
-  },
   'other-window': {
     says: 'Open in another window',
     fix: 'Wait, it carries on here',

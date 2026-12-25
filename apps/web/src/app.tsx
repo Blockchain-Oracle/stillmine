@@ -4,7 +4,6 @@ import { Link, Redirect, Route, Switch } from 'wouter'
 
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))
 const States = import.meta.env.DEV ? lazy(withWords(() => import('./pages/states.tsx'))) : undefined
-const Rob = lazy(withWords(() => import('./pages/rob.tsx')))
 const Wallet = lazy(withWords(() => import('./pages/wallet.tsx')))
 
 export const App = () => (
@@ -13,7 +12,6 @@ export const App = () => (
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/app/*?" component={Wallet} />
-        <Route path="/rob" component={Rob} />
         <Route path="/proof" component={Proof} />
         {States && <Route path="/dev/:name?" component={States} />}
         <Route path="/look">

@@ -2,7 +2,7 @@
 
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { NETWORKS, TIME } from '@stillmine/core/config'
+import { TIME } from '@stillmine/core/config'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
 import { ELSEWHERE, type Stopped as Said, stopped, stoppedBringing } from '@stillmine/core/words'
@@ -14,7 +14,7 @@ import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
 import { Opening, Title } from './frame.tsx'
-import { ROB, useAsked } from './link.ts'
+import { useAsked } from './link.ts'
 import { Around, canTake, usePasskey } from './outside.tsx'
 import { CopyButton, exact, Letter, Logo, offline, TextButton, Whole, Wrong } from './pieces.tsx'
 import { BigAddress, Pile, Rest } from './rest.tsx'
@@ -366,7 +366,6 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
 
 /** Shown once, when the wallet is finished. */
 export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
-  const test = NETWORKS[useNetwork()].friendbot
   const { owner } = useSaved()
   const { made } = useWallet()
   // Read while they look at this, so the first money lands the moment they go in.
@@ -444,11 +443,6 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
       <Whole of={owner} />
       <div className="wl-foot">
         <Button onClick={() => onEnter()}>{t`Open my wallet`}</Button>
-        {made?.brought && test && (
-          <a href={ROB} target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
-            <Trans>See a thief try the old key</Trans>
-          </a>
-        )}
       </div>
     </Around>
   )

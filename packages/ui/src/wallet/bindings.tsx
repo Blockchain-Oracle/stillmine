@@ -71,7 +71,7 @@ export function useWallet(): State {
 }
 
 const none = () => () => undefined
-/** The network a page is about, wallet or no wallet. The thief's page has none, and is always on the test network. */
+/** The network a page is about, wallet or no wallet. */
 export function useNetwork(): NetworkId {
   const v = use(Context)
   return useSyncExternalStore(v?.wallet.watch ?? none, () => v?.wallet.get().network ?? 'testnet')

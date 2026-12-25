@@ -10,7 +10,6 @@ const START = '#add='
 /** The extension's pages have no website of their own to link to. */
 const onWeb = typeof window !== 'undefined' && window.location.protocol.startsWith('http')
 export const site = onWeb ? window.location.origin : new URL(WEB).origin
-export const ROB = `${site}/rob`
 export const linkFor = (pairing: string) => `${site}/app${START}${pairing}`
 
 let device: string | undefined

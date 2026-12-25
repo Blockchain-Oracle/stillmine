@@ -3,7 +3,6 @@
 import { Asset, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
 import { isAddress } from '@stillmine/core/address'
 import { send } from '@stillmine/core/chain'
-import { ROB_ME } from '@stillmine/core/config'
 import type { Reason } from '@stillmine/core/flow'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
@@ -39,17 +38,6 @@ export class TestMoney {
     if (!done) this.given.delete(to)
     void this.stock().catch(() => undefined)
     return done ? { ok: true } : { ok: false, reason: { code: 'busy' } }
-  }
-
-  /** The published wallet always has something in it, or there'd be nothing to try to take. */
-  async keepRobMe() {
-    const held = await this.ours.stellar
-      .ask((s) => s.getAccountEntry(ROB_ME.owner))
-      .then(
-        (a) => a.balance,
-        () => undefined,
-      )
-    if (held !== undefined && held < EACH / 2n) await this.give(ROB_ME.owner)
   }
 
   /** Opens our own account if it's new, and keeps it full. */

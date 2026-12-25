@@ -48,7 +48,6 @@ export function Rest({
   ring,
   asks,
   lands,
-  pull,
 }: {
   /** The coin it's about. XLM, when it's about the wallet itself. */
   children?: ReactNode
@@ -58,18 +57,10 @@ export function Rest({
   asks?: boolean
   /** It has just come in. */
   lands?: boolean
-  /** Which try this is. Each one lifts the coin, and it drops back where it was. */
-  pull?: number
 }) {
   return (
     <div className="wl-rest" data-ring={!!ring || undefined} data-lands={lands || undefined}>
-      {pull ? (
-        <span key={pull} className="wl-pulled">
-          {children}
-        </span>
-      ) : (
-        children
-      )}
+      {children}
       {ring && <Ring {...(ring === true ? { parts: 1, done: 1 } : ring)} />}
       {asks && (
         <span className="wl-sign">

@@ -1153,24 +1153,6 @@ button.wl-text {
     transform: scale(1.02, 0.98);
   }
 }
-/* Lifted, and let go. */
-.wl-pulled {
-  display: grid;
-  animation: wl-pull 460ms;
-}
-@keyframes wl-pull {
-  0%,
-  100% {
-    transform: none;
-  }
-  40% {
-    transform: translateY(-28px);
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-  }
-  78% {
-    transform: scale(1.1, 0.88) translateY(4px);
-  }
-}
 .wl-address > span:first-child {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1448,74 +1430,6 @@ button.wl-text {
   padding-bottom: 8px;
 }
 
-/* The black button, when it's a link. */
-.wl-black {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 56px;
-  border-radius: 18px;
-  font-size: 17px;
-  font-weight: 600;
-  background: var(--color-ink);
-  color: var(--color-page);
-}
-
-/* ---- The thief's page ---- */
-.wl-night {
-  color-scheme: dark;
-  color: var(--color-ink);
-}
-/* The money keeps this one place from page to page. */
-.wl-loot {
-  padding-block: clamp(12px, 5dvh, 40px) clamp(12px, 3dvh, 24px);
-}
-.wl-loot + .wl-title {
-  margin-top: 0;
-}
-.wl-loot .wl-rest {
-  --thing: clamp(72px, 13cqh, 112px);
-  margin: 0 0 clamp(8px, 2.4cqh, 20px);
-  padding-top: 0;
-}
-.wl-loot .wl-ring {
-  top: 0;
-}
-.wl-given {
-  margin-top: 20px;
-  padding: 16px;
-  border-radius: 18px;
-  font-weight: 500;
-  line-height: 26px;
-  background: var(--color-fill);
-  user-select: all;
-}
-.wl-tries {
-  margin-top: 16px;
-}
-.wl-tries li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 12px;
-  min-height: 60px;
-  padding-block: 8px;
-}
-.wl-tries li > span:first-child {
-  flex: 1;
-}
-.wl-tries li[data-is="later"] {
-  color: var(--color-soft);
-}
-.wl-tries small {
-  display: block;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--color-soft);
-}
-
 /* ---- Protection ---- */
 .wl-title + .wl-wrong {
   margin-top: 8px;
@@ -1752,51 +1666,9 @@ button:not(:disabled) > .wl-end {
     margin: 8px 0 0;
     line-height: 26px;
   }
-  .wl-loot {
-    padding-block: 0 8px;
-  }
-  /* The coin stands beside its amount, so every try still fits under them. */
-  .wl-loot {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 14px;
-    align-items: center;
-  }
-  .wl-loot .wl-rest {
-    --thing: 64px;
-    grid-row: span 2;
-    margin: 0;
-  }
   /* What went wrong needs the room, and the coins stay. */
   .wl-page:has(.wl-foot .wl-wrong) > .wl-pile {
     --coin: 36px;
-  }
-  .wl-loot .ghost {
-    max-width: 100%;
-  }
-  .wl-loot .wl-rest .wl-logo {
-    --in: 44px;
-    margin: 10px;
-  }
-  .wl-loot .wl-total {
-    height: 40px;
-    font-size: min(36px, calc((100cqw - 126px) / var(--wide, 4)));
-    line-height: 40px;
-  }
-  .wl-loot .wl-line {
-    margin-top: 0;
-  }
-  .wl-given {
-    margin-top: 12px;
-    padding: 12px 16px;
-    line-height: 24px;
-  }
-  .wl-tries {
-    margin-top: 4px;
-  }
-  .wl-tries li {
-    min-height: 48px;
-    padding-block: 6px;
   }
 }
 
@@ -1846,15 +1718,12 @@ button:not(:disabled) > .wl-end {
     margin-top: 8px;
   }
   /* While typing, what's wrong with the words matters more than what the page is for. */
-  .wl-page:has(.wl-words):has(.wl-wrong, .wl-offers) > .wl-say:not(.wl-promise) {
+  .wl-page:has(.wl-words):has(.wl-wrong, .wl-offers) > .wl-say {
     display: none;
   }
   .wl-words {
     max-height: max(72px, calc(100cqh - 252px));
     overflow-y: auto;
-  }
-  .wl-page:has(.wl-promise) .wl-words {
-    max-height: max(72px, calc(100cqh - 306px));
   }
   .wl-offers {
     margin-top: 8px;
@@ -1889,20 +1758,9 @@ button:not(:disabled) > .wl-end {
   .wl-written ~ .wl-foot {
     position: static;
   }
-  /* The button and any message stay in sight. The quiet choice under it comes with scrolling. */
-  .wl-loot ~ .wl-foot:has(.wl-text) {
-    bottom: calc(-54px - var(--end));
-  }
-  .wl-loot ~ .wl-foot {
-    padding-top: 20px;
-  }
 }
 
-/* So little is left that even the promise has to go while something is wrong. */
 @container (max-height: 380px) {
-  .wl-page:has(.wl-wrong, .wl-offers) > .wl-promise {
-    display: none;
-  }
   /* No room for both: the warning comes first, and the buttons wait under it. */
   .wl-page:has(.wl-wrong):not(:has(.wl-foot .wl-wrong)) .wl-foot:has(.wl-text) {
     position: static;
@@ -2423,7 +2281,7 @@ button:not(:disabled) > .wl-end {
   border-radius: 28px;
 }
 /* One black button at a time: while the panel has its own, the one beside the balance steps back. */
-.wl-cols:has(.wl-panel :is(.bg-ink, .wl-black)) .wl-do .bg-ink {
+.wl-cols:has(.wl-panel .bg-ink) .wl-do .bg-ink {
   background: var(--color-fill);
   color: var(--color-ink);
 }
@@ -2567,43 +2425,9 @@ button:not(:disabled) > .wl-end {
 }
 /* The first page has room for words as big as what they say, with the coins beside them. */
 @media (min-width: 960px) and (min-height: 560px) {
-  .wl > .wl-page:has(> .wl-pile, > .wl-loot) {
+  .wl > .wl-page:has(> .wl-pile) {
     --side: var(--edge);
     display: grid;
-  }
-  /* The thief's page: the money on one side, what's tried on the other. */
-  .wl > .wl-page:has(> .wl-loot) {
-    grid-template-columns: minmax(0, 1fr) 440px;
-    align-content: center;
-    column-gap: 72px;
-    padding-top: 72px;
-  }
-  .wl > .wl-page:has(> .wl-loot) > .wl-head {
-    position: absolute;
-    top: 0;
-    inset-inline-end: var(--edge);
-    inset-inline-start: var(--edge);
-    margin: 0;
-  }
-  .wl-page > .wl-loot {
-    grid-row: 1 / span 12;
-    align-self: center;
-    padding: 0;
-  }
-  .wl-page > .wl-loot ~ * {
-    grid-column: 2;
-  }
-  .wl-loot .wl-rest {
-    --thing: 160px;
-    margin-bottom: 28px;
-  }
-  .wl-loot .wl-total {
-    height: 88px;
-    font-size: min(80px, calc((100cqw - 584px) / var(--wide, 4)));
-    line-height: 88px;
-  }
-  .wl-loot .wl-line {
-    font-size: 20px;
   }
   .wl-page:has(> .wl-pile) {
     grid-template-rows: 72px 1fr auto auto 1fr;
@@ -2638,7 +2462,6 @@ button:not(:disabled) > .wl-end {
 @media (prefers-reduced-motion: reduce) {
   .wl-rest[data-lands] > .wl-logo,
   .wl-pile .wl-logo,
-  .wl-pulled,
   .wl-ring [data-is],
   .wl-panel:not([data-quiet]) .wl-code[aria-label="Code for your address"] {
     animation: none;

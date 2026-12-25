@@ -51,15 +51,6 @@ export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : '
 /** Our own accounts, which open wallets and give test money. Shown by our name, never as a stranger's address. */
 export const OURS: readonly string[] = ['GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M']
 
-/**
- * The wallet anyone may try to rob, on the test network. Its old words are published on purpose: they open nothing.
- * Made with `node prove/rob.ts make`, 2026-12-24.
- */
-export const ROB_ME = {
-  owner: 'GCCFGLBSASX5TGOR2NKBBIPHV66YPPO5JKWDPJDJ2HQ26F7J5L2RSZRL',
-  words: 'camp mind join unveil exhibit blue alter hip soon crucial vague side',
-} as const
-
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
   '7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e',

@@ -45,16 +45,7 @@ export function usePasskey() {
   return { busy, problem, ask, say: setProblem }
 }
 
-export const Around = ({
-  onBack,
-  name,
-  children,
-}: {
-  onBack?: () => void
-  /** Beside the arrow only when it's given. */
-  name?: string
-  children: ReactNode
-}) => {
+export const Around = ({ onBack, children }: { onBack?: () => void; children: ReactNode }) => {
   const Tag = usePanel().beside ? 'section' : 'main'
   const test = NETWORKS[useNetwork()].friendbot
   return (
@@ -65,7 +56,7 @@ export const Around = ({
             <ArrowLeft size={24} />
           </button>
         )}
-        {name ? <span className="me-auto font-semibold">{name}</span> : !onBack && <Brand />}
+        {!onBack && <Brand />}
         {test && (
           <span className="wl-net">
             <Trans>Test money</Trans>

@@ -855,10 +855,6 @@ msgstr "Checked back to {0} for what it signed, and {1} for what others sent."
 msgid "Checking"
 msgstr "Checking"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Checking the old key"
-msgstr "Checking the old key"
-
 #: packages/ui/src/wallet/send.tsx
 msgid "Clear"
 msgstr "Clear"
@@ -1204,10 +1200,6 @@ msgstr "Down {0}"
 msgid "Download my history"
 msgstr "Download my history"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Dry run"
-msgstr "Dry run"
-
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Each of these opens this wallet."
 msgstr "Each of these opens this wallet."
@@ -1294,10 +1286,6 @@ msgstr "First the new passkey, then the one you use now."
 msgid "First time here? Try a small amount first."
 msgstr "First time here? Try a small amount first."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "First we make sure it’s off."
-msgstr "First we make sure it’s off."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "For"
 msgstr "For"
@@ -1338,7 +1326,6 @@ msgstr "Get quantum-safe"
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Go back"
 msgstr "Go back"
 
@@ -1347,10 +1334,6 @@ msgstr "Go back"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Go back to ours"
 msgstr "Go back to ours"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Go through a contract"
-msgstr "Go through a contract"
 
 #. placeholder {0}: on(h.ends)
 #: packages/ui/src/wallet/protection/index.tsx
@@ -1438,11 +1421,6 @@ msgstr "If they did, your money needs it to find you."
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "If they differ, someone else is trying to get in."
 msgstr "If they differ, someone else is trying to get in."
-
-#. placeholder {0}: short(there.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "In {0}"
-msgstr "In {0}"
 
 #: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -1871,7 +1849,6 @@ msgid "Make a passkey"
 msgstr "Make a passkey"
 
 #: packages/ui/src/wallet/bring.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "Make it quantum-safe"
 msgstr "Make it quantum-safe"
 
@@ -2005,10 +1982,6 @@ msgstr "New to you. Check the address with them first."
 msgid "Next"
 msgstr "Next"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "No answer"
-msgstr "No answer"
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "No answer from there."
 msgstr "No answer from there."
@@ -2098,10 +2071,6 @@ msgstr "None. We pay it."
 msgid "Not a network we know"
 msgstr "Not a network we know"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not clear"
-msgstr "Not clear"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Not confirmed yet"
 msgstr "Not confirmed yet"
@@ -2118,10 +2087,6 @@ msgstr "Not enough left"
 msgid "Not enough trades to draw a line."
 msgstr "Not enough trades to draw a line."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not every try got a clear answer"
-msgstr "Not every try got a clear answer"
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Not fully safe yet"
 msgstr "Not fully safe yet"
@@ -2135,10 +2100,6 @@ msgstr "Not known on this device"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Not now"
 msgstr "Not now"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Not on the test network"
-msgstr "Not on the test network"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Not quantum-safe"
@@ -2319,10 +2280,6 @@ msgstr "Ones you get on Stellar show here."
 msgid "Only {0}, on Stellar."
 msgstr "Only {0}, on Stellar."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Only a test address you made quantum-safe."
-msgstr "Only a test address you made quantum-safe."
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "Only a test wallet can pay this."
 msgstr "Only a test wallet can pay this."
@@ -2473,10 +2430,6 @@ msgstr "Price"
 msgid "Price over time"
 msgstr "Price over time"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Protect my address"
-msgstr "Protect my address"
-
 #: packages/ui/src/wallet/start.tsx
 msgid "Protected. Look at Activity"
 msgstr "Protected. Look at Activity"
@@ -2509,10 +2462,6 @@ msgstr "Quantum-safe"
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Quantum-safe. The old key is off for good."
 msgstr "Quantum-safe. The old key is off for good."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Reading what’s there"
-msgstr "Reading what’s there"
 
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -2556,10 +2505,6 @@ msgstr "Record"
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Refund address"
 msgstr "Refund address"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Refused"
-msgstr "Refused"
 
 #: packages/ui/src/wallet/people.tsx
 msgid "Remove"
@@ -2724,10 +2669,6 @@ msgstr "Security"
 msgid "Security changed"
 msgstr "Security changed"
 
-#: packages/ui/src/wallet/start.tsx
-msgid "See a thief try the old key"
-msgstr "See a thief try the old key"
-
 #: packages/ui/src/wallet/items.tsx
 msgid "See Activity"
 msgstr "See Activity"
@@ -2742,7 +2683,6 @@ msgid "See it"
 msgstr "See it"
 
 #: packages/ui/src/wallet/pay.tsx
-#: packages/ui/src/wallet/rob.tsx
 msgid "See the public record"
 msgstr "See the public record"
 
@@ -2823,10 +2763,6 @@ msgstr "Send it {amount} more"
 #: packages/core/src/words/index.ts
 msgid "Send it a little more XLM"
 msgstr "Send it a little more XLM"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Send it all away"
-msgstr "Send it all away"
 
 #: packages/core/src/words/index.ts
 msgid "Send less, or receive some first."
@@ -2975,14 +2911,6 @@ msgstr "Shutting them out"
 msgid "Skip"
 msgstr "Skip"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we can’t call it refused. Try again."
-msgstr "So we can’t call it refused. Try again."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "So we stopped. Anyone who gets it can take everything here."
-msgstr "So we stopped. Anyone who gets it can take everything here."
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Some answers never came. Nothing has changed."
 msgstr "Some answers never came. Nothing has changed."
@@ -3052,14 +2980,6 @@ msgstr "Stellar asks for this every few months. We do it, for free."
 msgid "Stellar didn’t answer in time. Nothing is lost."
 msgstr "Stellar didn’t answer in time. Nothing is lost."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer, so we stopped. Try again."
-msgstr "Stellar didn’t answer, so we stopped. Try again."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar didn’t answer. "
-msgstr "Stellar didn’t answer. "
-
 #: packages/ui/src/wallet/join.tsx
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "Stellar didn’t show it. Nothing has changed."
@@ -3080,10 +3000,6 @@ msgstr "Stellar hasn’t confirmed it"
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar isn’t answering. We keep looking."
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar refused every try"
-msgstr "Stellar refused every try"
-
 #: packages/core/src/words/index.ts
 msgid "Stellar refused it"
 msgstr "Stellar refused it"
@@ -3095,10 +3011,6 @@ msgstr "Stellar sets it aside. It stays yours."
 #: packages/core/src/words/index.ts
 msgid "Stellar was too busy"
 msgstr "Stellar was too busy"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Stellar’s own words"
-msgstr "Stellar’s own words"
 
 #: packages/ui/src/wallet/settings.tsx
 msgid "Stellar’s public record"
@@ -3121,11 +3033,6 @@ msgstr "Still looking through Stellar"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Still reading. A busy address takes longer."
 msgstr "Still reading. A busy address takes longer."
-
-#. placeholder {0}: short(how.owner)
-#: packages/ui/src/wallet/rob.tsx
-msgid "Still there, in {0}"
-msgstr "Still there, in {0}"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Still trying to reach Stellar"
@@ -3155,10 +3062,6 @@ msgstr "Stopped"
 msgid "Stops working for good"
 msgstr "Stops working for good"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Straight to Stellar."
-msgstr "Straight to Stellar."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Stranger"
 msgstr "Stranger"
@@ -3179,10 +3082,6 @@ msgstr "Swapped"
 #: packages/ui/src/wallet/activity.tsx
 msgid "Swaps"
 msgstr "Swaps"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Switch it back on"
-msgstr "Switch it back on"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Switch off the old ones"
@@ -3213,10 +3112,6 @@ msgstr "Switching off your old key"
 msgid "Take my pool money out"
 msgstr "Take my pool money out"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "Take the money"
-msgstr "Take the money"
-
 #: packages/core/src/words/index.ts
 msgid "Takes about 15 seconds. You can close this."
 msgstr "Takes about 15 seconds. You can close this."
@@ -3224,10 +3119,6 @@ msgstr "Takes about 15 seconds. You can close this."
 #: packages/core/src/words/index.ts
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Takes under 10 seconds. You can close this."
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Taking longer than usual."
-msgstr "Taking longer than usual."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Taking longer than usual. {children}"
@@ -3252,10 +3143,6 @@ msgstr "Tell us something"
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test"
 msgstr "Test"
-
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Test it"
-msgstr "Test it"
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -3377,10 +3264,6 @@ msgstr "That’s too long. A memo has 28 letters at most."
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "The coin’s name"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "The key is real. It’s off."
-msgstr "The key is real. It’s off."
 
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
@@ -3636,10 +3519,6 @@ msgstr "This is for real money"
 msgid "This is for test money"
 msgstr "This is for test money"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This is its real old key. Anyone may use it."
-msgstr "This is its real old key. Anyone may use it."
-
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
 msgstr "This isn’t the passkey for this wallet. Pick the one you made for it."
@@ -3652,10 +3531,6 @@ msgstr "This key is switched off"
 msgid "This key isn’t enough"
 msgstr "This key isn’t enough"
 
-#: packages/ui/src/wallet/rob.tsx
-msgid "This key still works"
-msgstr "This key still works"
-
 #: packages/ui/src/wallet/ask.tsx
 msgid "This link is broken"
 msgstr "This link is broken"
@@ -3667,10 +3542,6 @@ msgstr "this month"
 #: packages/ui/src/wallet/send.tsx
 msgid "This name leads somewhere new"
 msgstr "This name leads somewhere new"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "This page only tries test wallets. Nothing was sent."
-msgstr "This page only tries test wallets. Nothing was sent."
 
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
@@ -3789,7 +3660,6 @@ msgstr "Trading pool"
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/words.tsx
-#: packages/ui/src/wallet/rob.tsx
 #: packages/ui/src/wallet/send.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -3802,33 +3672,9 @@ msgstr "Try again in a minute."
 msgid "Try again tomorrow."
 msgstr "Try again tomorrow."
 
-#: packages/ui/src/wallet/protection/index.tsx
-msgid "Try an old key"
-msgstr "Try an old key"
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Try something else"
 msgstr "Try something else"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob it"
-msgstr "Try to rob it"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try to rob me"
-msgstr "Try to rob me"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Try your own old key"
-msgstr "Try your own old key"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying"
-msgstr "Trying"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Trying the real old key"
-msgstr "Trying the real old key"
 
 #: packages/ui/src/wallet/items.tsx
 msgid "Turn on"
@@ -4052,10 +3898,6 @@ msgstr "We’ve run out of free XLM."
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "We’ve sent all we can today"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Weight of the old key: 0. That means off."
-msgstr "Weight of the old key: 0. That means off."
 
 #: packages/ui/src/wallet/receipt.tsx
 msgid "What it did"
@@ -4408,7 +4250,3 @@ msgstr "Your server isn’t answering"
 #: packages/ui/src/wallet/start.tsx
 msgid "Your wallet is quantum-safe"
 msgstr "Your wallet is quantum-safe"
-
-#: packages/ui/src/wallet/rob.tsx
-msgid "Your words stay in this browser."
-msgstr "Your words stay in this browser."
