@@ -2,22 +2,23 @@
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { isContract } from '@stillmine/core/address'
-import type { Item } from '@stillmine/core/flow'
+import { type Item, isRunning } from '@stillmine/core/flow'
 import { inNetwork } from '@stillmine/core/prefs'
 import type { Collectible } from '@stillmine/core/read/collectibles'
 import { short } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { ArrowUp, ChevronRight, FaceId, Plus } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useCalled, useSaved, useWallet } from './bindings.tsx'
 import { writeWho } from './draft.ts'
-import { Page } from './frame.tsx'
+import { Title, useBack, useFollow, useOpen, useWhileHere } from './frame.tsx'
 import { usePasskey } from './outside.tsx'
-import { Fact, Facts, itemName, Net, offline, Tag, TextButton, Thumb, unasked, Wrong } from './pieces.tsx'
-import { Rest } from './rest.tsx'
+import { Fact, Facts, itemName, offline, Tag, TextButton, Thumb, unasked, Waiting, Wrong } from './pieces.tsx'
+import { Own, useStands } from './protection/own.tsx'
+import { Scene } from './scene.tsx'
 
 export const itemPath = (i: Pick<Item, 'collection' | 'number'>) =>
   `/item/${i.collection}/${encodeURIComponent(i.number)}`
@@ -57,7 +58,8 @@ export function useSorted() {
 export function ItemsGrid() {
   const { shown, strange, hidden, data, isError, isFetching, refetch } = useSorted()
   const { online } = useAround()
-  const [open, setOpen] = useState(false)
+  const [unfolded, setUnfolded] = useState(false)
+  const open = useOpen()
   if (!data)
     return isError || !online ? (
       <div className="wl-broken">
@@ -86,10 +88,10 @@ export function ItemsGrid() {
         <ul className="wl-grid">
           {shown.map((i) => (
             <li key={i.collection + i.id}>
-              <Link href={itemPath(i)}>
+              <button type="button" onClick={() => open(itemPath(i))}>
                 <Thumb item={i} />
                 <span>{itemName(i)}</span>
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
@@ -105,35 +107,41 @@ export function ItemsGrid() {
         </div>
       )}
       {data.looking && (
-        <p className="wl-say" role="status">
+        <p className="sc-say" role="status">
           <Trans>Still looking through Stellar</Trans>
         </p>
       )}
       {strange.length > 0 && (
         <>
-          <button type="button" className="wl-row mt-8" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <span className="wl-name">
-              {t`New · ${strange.length}`}
+          <button
+            type="button"
+            className="sc-row mt-4"
+            aria-expanded={unfolded}
+            onClick={() => setUnfolded(!unfolded)}
+          >
+            <span className="sc-what">
+              <b>{t`New · ${strange.length}`}</b>
               <small>
                 <Trans>Sent by someone you don’t know</Trans>
               </small>
             </span>
-            <ChevronRight size={20} className={open ? 'rotate-90' : ''} />
+            <ChevronRight size={20} className={unfolded ? 'rotate-90' : ''} />
           </button>
           {/* No picture and no name until it's opened: either could be an advert, or worse. */}
-          {open && (
+          {unfolded && (
             <ul>
               {strange.map((i) => (
                 <li key={i.collection + i.id}>
-                  <Link href={itemPath(i)} className="wl-row">
-                    <span className="wl-name">
-                      <Trans>Unknown collectible</Trans>
+                  <button type="button" className="sc-row" onClick={() => open(itemPath(i))}>
+                    <span className="sc-what">
+                      <b>
+                        <Trans>Unknown collectible</Trans>
+                      </b>
                       <small>
                         <Trans>Collection {short(i.collection)}</Trans>
                       </small>
                     </span>
-                    <ChevronRight size={20} />
-                  </Link>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -147,9 +155,9 @@ export function ItemsGrid() {
           </span>
         </Link>
       )}
-      <Link href="/items/find" className="wl-extra">
+      <button type="button" className="wl-extra" onClick={() => open('/items/find')}>
         <Plus size={16} /> {t`Add one that’s missing`}
-      </Link>
+      </button>
     </>
   )
 }
@@ -158,39 +166,52 @@ export function ItemPage({ collection, number }: { collection: string; number: s
   const { wallet, server } = useAroundWallet()
   const { network, id, owner, guard } = useSaved()
   const { online } = useAround()
-  const { data, shown, hidden, stranger, isError } = useSorted()
+  const { data, shown, hidden, stranger, isError, isFetching, refetch } = useSorted()
+  const { actions } = useWallet()
+  const called = useCalled()
+  const follow = useFollow()
+  const stands = useStands()
   const [, go] = useLocation()
+  const open = useOpen()
   /** To the tab they came from. */
-  const home = () => go('/', { state: { seeing: 'items' } })
+  const back = useBack('/', { seeing: 'items' })
   const i = data?.items.find((x) => x.collection === collection && x.number === number)
-  const { data: gives } = useAllowed(i)
-  if (!data && !isError)
+  const allowed = useAllowed(i)
+  const gives = allowed.data
+  // Its own payment is still being carried out, so it's not to give again.
+  const going = actions.find(
+    (a) =>
+      isRunning(a) &&
+      a.what.kind === 'give' &&
+      a.what.item.collection === collection &&
+      a.what.item.id === i?.id,
+  )
+  // A list that couldn't be read again proves nothing about what's not on it.
+  const gone = data && !isError && online
+  if (!i && (data?.looking || (!data && !isError && online)))
     return (
-      <Page title="" back="/" end={<Net />}>
-        {' '}
-      </Page>
+      <Own step="opening" onBack={back}>
+        <Waiting label={t`Loading your collectibles`} of={[132, 96]} />
+      </Own>
     )
   if (!i)
     return (
-      <Page
-        title={isError ? t`Couldn’t load it` : t`It’s not in this wallet`}
-        back="/"
-        end={<Net />}
-        rest={
-          <Rest asks={isError}>
-            <Thumb item={{ collection, id: number, number, picture: false }} big />
-          </Rest>
-        }
-      >
-        <p className="wl-say">
-          {isError ? t`It’s still yours. This is only the list.` : t`If it was sent, Activity shows where.`}
+      <Own step="gone" onBack={back}>
+        <Title className="sc-title">{gone ? t`It’s not in this wallet` : t`Couldn’t load it`}</Title>
+        <p className="sc-say">
+          {gone ? t`If it was sent, Activity shows where.` : t`It’s still yours. This is only the list.`}
         </p>
-        <div className="wl-foot">
-          <Button onClick={() => go(isError ? '/' : '/activity')}>
-            {isError ? t`Go back` : t`See Activity`}
-          </Button>
+        <div className="sc-foot">
+          <Wrong>{!online && offline()}</Wrong>
+          {gone ? (
+            <Button onClick={() => go('/activity')}>{t`See Activity`}</Button>
+          ) : (
+            <Button busy={isFetching && online} disabled={!online} onClick={() => void refetch()}>
+              {t`Try again`}
+            </Button>
+          )}
         </div>
-      </Page>
+      </Own>
     )
   const mark = markOf(network, i)
   const away = hidden.includes(i)
@@ -199,7 +220,7 @@ export function ItemPage({ collection, number }: { collection: string; number: s
   const strange = stranger(i)
   /** Back where it was. A stranger's is still a stranger's. */
   const unhide = () =>
-    wallet.prefer((p) => ({ hiddenItems: p.hiddenItems.filter((x) => x !== mark) })).then(home)
+    wallet.prefer((p) => ({ hiddenItems: p.hiddenItems.filter((x) => x !== mark) })).then(back)
   /** `keep`: it's shown with the others from now on. */
   const sort = (keep: boolean) => {
     // Our server lists what they chose first, however many strangers send. This device remembers it either way.
@@ -209,19 +230,31 @@ export function ItemPage({ collection, number }: { collection: string; number: s
         keptItems: keep ? [...new Set([...p.keptItems, mark])] : p.keptItems.filter((x) => x !== mark),
         hiddenItems: keep ? p.hiddenItems.filter((x) => x !== mark) : [...new Set([...p.hiddenItems, mark])],
       }))
-      .then(home)
+      .then(back)
   }
   const send = () => {
     writeWho(id, '', { item: i, amount: '' })
-    go('/send')
+    open('/send')
   }
   return (
-    <Page title={strange ? t`Unknown collectible` : itemName(i)} back={home} end={<Net />}>
-      <Thumb item={strange ? { ...i, name: undefined } : i} big />
-      {i.about && !strange && (
-        <p className="wl-say" dir="auto">
-          {i.about.slice(0, 200)}
-        </p>
+    <Scene
+      state={stands}
+      onBack={back}
+      held={<Picture of={strange ? { ...i, name: undefined } : i} />}
+      // Under a picture there's nothing to say about the money.
+      chip={<></>}
+    >
+      <Title className="sc-title">{strange ? t`Unknown collectible` : itemName(i)}</Title>
+      {strange ? (
+        <div className="sc-under">
+          <Wrong>{unasked()}</Wrong>
+        </div>
+      ) : (
+        i.about && (
+          <p className="sc-say" dir="auto">
+            {i.about.slice(0, 200)}
+          </p>
+        )
       )}
       <Facts>
         <Fact name={t`Collection`} whole={i.collection}>
@@ -229,32 +262,56 @@ export function ItemPage({ collection, number }: { collection: string; number: s
         </Fact>
         <Fact name={t`Number`}>{i.number}</Fact>
       </Facts>
-      <div className="wl-foot">
-        {strange && <p className="wl-note !mt-0">{unasked()}</p>}
-        {known && gives === false ? (
+      <div className="sc-foot">
+        <Wrong>{!online && !away && !strange && offline()}</Wrong>
+        {away ? (
+          <Button onClick={() => void unhide()}>{t`Show it again`}</Button>
+        ) : strange ? (
+          <div className="sc-two">
+            <Button quiet onClick={() => void sort(true)}>{t`Keep it`}</Button>
+            <Button onClick={() => void sort(false)}>{t`Hide it`}</Button>
+          </div>
+        ) : going ? (
           <>
-            <p className="wl-say text-center">
-              <Trans>Sending is off for this collection.</Trans>
-            </p>
-            <Button disabled={!online} onClick={() => go(`${itemPath(i)}/allow`)}>
-              {t`Turn on sending`}
+            <p className="sc-say text-center">{t`On its way to ${called(going.what.to)}`}</p>
+            <Button onClick={() => follow(going.id)}>{t`See it`}</Button>
+          </>
+        ) : allowed.isError && online ? (
+          <>
+            <Wrong>{t`Couldn’t check if you can send this.`}</Wrong>
+            <Button busy={allowed.isFetching} onClick={() => void allowed.refetch()}>
+              {t`Try again`}
             </Button>
           </>
+        ) : gives === false ? (
+          <>
+            <p className="sc-say text-center">
+              <Trans>Sending is off for this collection.</Trans>
+            </p>
+            <Button disabled={!online} onClick={() => open(`${itemPath(i)}/allow`)}>
+              {t`Turn on sending`}
+            </Button>
+            <TextButton onClick={() => void sort(false)}>{t`Hide it`}</TextButton>
+          </>
         ) : (
-          known && (
-            <Button disabled={!online || gives === undefined} onClick={send}>
+          <div className="sc-two">
+            <Button quiet onClick={() => void sort(false)}>{t`Hide it`}</Button>
+            <Button disabled={!online || !gives} onClick={send}>
               <ArrowUp size={20} /> {t`Send`}
             </Button>
-          )
+          </div>
         )}
-        {away && <Button onClick={() => void unhide()}>{t`Show it again`}</Button>}
-        {strange && !away && <Button onClick={() => void sort(false)}>{t`Hide it`}</Button>}
-        {strange && !away && <TextButton onClick={() => void sort(true)}>{t`Keep it`}</TextButton>}
-        {known && <TextButton onClick={() => void sort(false)}>{t`Hide it`}</TextButton>}
       </div>
-    </Page>
+    </Scene>
   )
 }
+
+/** It takes the number's place on the field, with the light behind it. */
+const Picture = ({ of }: { of: Parameters<typeof Thumb>[0]['item'] }) => (
+  <span className="sc-picture">
+    <Thumb item={of} big />
+  </span>
+)
 
 /** Whether the collection already lets this wallet send. One the guard holds itself needs no permission. */
 function useAllowed(i?: Collectible) {
@@ -274,37 +331,40 @@ function useAllowed(i?: Collectible) {
 export function AllowPage({ collection, number }: { collection: string; number: string }) {
   const { wallet } = useAroundWallet()
   const { online } = useAround()
-  const { data } = useItems()
+  const { data, isError, stranger } = useSorted()
   const { change } = useWallet()
   const { busy, problem, ask } = usePasskey()
+  const here = useWhileHere()
+  const stands = useStands()
+  const back = useBack(itemPath({ collection, number }))
   const i = data?.items.find((x) => x.collection === collection && x.number === number)
   // It's a change to the wallet itself, and those are all followed in one place.
-  if (change) return <Redirect to="/protection" />
+  if (change) return <Redirect to="/protection" replace />
+  if (!data && !isError && online)
+    return (
+      <Own step="opening" onBack={back}>
+        <Waiting label={t`Loading your collectibles`} of={[132, 96]} />
+      </Own>
+    )
+  // Only for one that's theirs and that they chose to keep. A link can name any contract there is.
+  if (!i || stranger(i)) return <Redirect to={itemPath({ collection, number })} replace />
   return (
-    <Page
-      title={t`Turn on sending?`}
-      back={itemPath({ collection, number })}
-      end={<Net />}
-      rest={
-        <Rest>
-          <Thumb item={i ?? { collection, id: number, number, picture: false }} big />
-        </Rest>
-      }
-    >
-      <p className="wl-say">
+    <Scene state={stands} onBack={back} held={<Picture of={i} />} chip={<></>}>
+      <Title className="sc-title">{t`Turn on sending?`}</Title>
+      <p className="sc-say">
         <Trans>This collection needs your yes before you can send. It lasts half a year.</Trans>
       </p>
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{online ? problem : offline()}</Wrong>
         <Button
           busy={!!busy}
           disabled={!online}
-          onClick={() => ask('change', () => wallet.change({ kind: 'collection', collection }))}
+          onClick={() => ask('change', () => wallet.change({ kind: 'collection', collection }, here()))}
         >
           {t`Turn on`} {!busy && <FaceId size={20} />}
         </Button>
       </div>
-    </Page>
+    </Scene>
   )
 }
 
@@ -314,12 +374,17 @@ export function FindItemPage() {
   const { network, owner, guard } = useSaved()
   const { online } = useAround()
   const client = useQueryClient()
-  const [, go] = useLocation()
+  const back = useBack('/', { seeing: 'items' })
   const [typed, setTyped] = useState({ collection: '', number: '' })
   const [is, setIs] = useState<'busy' | 'none' | 'silent'>()
   const collection = typed.collection.trim().toUpperCase()
   const wrong = collection.length >= 56 && !isContract(collection)
+  const here = useWhileHere()
+  /** Which question an answer belongs to. One that was changed since, or left, isn't theirs anymore. */
+  const turn = useRef(0)
   const find = async () => {
+    const [page, mine] = [here(), ++turn.current]
+    const old = () => page.aborted || mine !== turn.current
     setIs('busy')
     try {
       const number = typed.number.trim()
@@ -328,20 +393,22 @@ export function FindItemPage() {
         { owner, guard },
         { collection, ...(number && { number }) },
       )
+      if (old()) return
       if (!n) return setIs('none')
       await client.invalidateQueries({ queryKey: [network, owner, 'items'] })
-      go('/')
+      if (!old()) back()
     } catch {
-      setIs('silent')
+      if (!old()) setIs('silent')
     }
   }
   const type = (name: 'collection' | 'number') => (text: string) => {
+    turn.current++
     setIs(undefined)
     setTyped({ ...typed, [name]: text })
   }
   const plain = { spellCheck: false, autoComplete: 'off', autoCapitalize: 'none' }
   return (
-    <Page title={t`Add a collectible`} back="/" end={<Net />}>
+    <Own step="find" onBack={back}>
       <form
         className="contents"
         onSubmit={(e) => {
@@ -349,6 +416,7 @@ export function FindItemPage() {
           void find()
         }}
       >
+        <Title className="sc-title">{t`Add a collectible`}</Title>
         <div className="wl-field">
           <span className="wl-grow">
             <span aria-hidden="true">{typed.collection || t`Collection’s address`}</span>
@@ -372,7 +440,7 @@ export function FindItemPage() {
             {...plain}
           />
         </label>
-        <div className="wl-under mt-3">
+        <div className="sc-under">
           <Wrong>
             {!online
               ? offline()
@@ -385,12 +453,12 @@ export function FindItemPage() {
                   : is === 'silent' && t`Couldn’t look right now. Try again.`}
           </Wrong>
         </div>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button type="submit" busy={is === 'busy'} disabled={!online || !isContract(collection)}>
             {t`Find it`}
           </Button>
         </div>
       </form>
-    </Page>
+    </Own>
   )
 }

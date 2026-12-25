@@ -28,7 +28,29 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "open": "Every browser has its own. Define yours, or say window.open.",
+              "close": "Every browser has its own. Define yours, or say window.close.",
+              "name": "Every browser has its own. Define yours, or say window.name.",
+              "find": "Every browser has its own. Define yours, or say window.find.",
+              "stop": "Every browser has its own. Define yours, or say window.stop.",
+              "print": "Every browser has its own. Define yours, or say window.print.",
+              "focus": "Every browser has its own. Define yours, or say window.focus.",
+              "blur": "Every browser has its own. Define yours, or say window.blur.",
+              "top": "Every browser has its own. Define yours, or say window.top.",
+              "status": "Every browser has its own. Define yours, or say window.status.",
+              "event": "Every browser has its own. Define yours, or say window.event.",
+              "length": "Every browser has its own. Define yours, or say window.length.",
+              "origin": "Every browser has its own. Define yours, or say window.origin."
+            }
+          }
+        }
+      }
     },
     "domains": {
       "react": "recommended"

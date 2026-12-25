@@ -26,7 +26,9 @@ import {
   Repeat,
   XClose,
 } from '../icons.tsx'
+import { useSaved } from './bindings.tsx'
 import { Brand } from './brand.tsx'
+import { aboutMoney } from './draft.ts'
 import { initial } from './pieces.tsx'
 
 const Inside = createContext<HTMLElement | null>(null)
@@ -105,7 +107,8 @@ export function useOpen() {
   const [at, go] = useLocation()
   return (to: string, more?: object) => {
     keep({ read: reading()?.scrollTop })
-    go(to, { state: { ...more, from: at } })
+    // `far`: this page was opened from one of ours too, so there's somewhere to go past it.
+    go(to, { state: { ...more, from: at, ...(typeof keeps().from === 'string' && { far: true }) } })
   }
 }
 export function useFollow() {
@@ -136,14 +139,29 @@ export function useFor(what: string): boolean {
  * Back to the page whose button opened this one, as they left it: what it keeps with itself is still there. That page
  * is named in this one's own state, alone or as its `from`. When nobody said, it's `otherwise`.
  */
-export function useBack(otherwise = '/'): () => void {
+export function useBack(otherwise = '/', as?: object): () => void {
   const [, go] = useLocation()
   const [named] = useState(() => typeof keeps().from === 'string')
-  return () => (named ? window.history.back() : go(otherwise))
+  return () => (named ? window.history.back() : go(otherwise, { state: as }))
+}
+
+/** Past the page before this one too, when what both were about is gone. */
+export function useTwoBack(otherwise: string): () => void {
+  const [, go] = useLocation()
+  const [far] = useState(() => keeps().far === true)
+  return () => (far ? window.history.go(-2) : go(otherwise, { replace: true }))
 }
 
 /** A page's name takes the focus, so a screen reader says where you are. */
-export function Title({ children, className = 'wl-title' }: { children: string; className?: string }) {
+export function Title({
+  children,
+  className = 'wl-title',
+  long,
+}: {
+  children: string
+  className?: string
+  long?: boolean
+}) {
   const h = useRef<HTMLHeadingElement>(null)
   // biome-ignore lint/correctness/useExhaustiveDependencies: again whenever the words change
   useEffect(() => {
@@ -151,7 +169,7 @@ export function Title({ children, className = 'wl-title' }: { children: string; 
     if (!document.activeElement?.matches('input, textarea')) h.current?.focus({ preventScroll: true })
   }, [children])
   return (
-    <h1 ref={h} tabIndex={-1} className={className}>
+    <h1 ref={h} tabIndex={-1} className={className} data-long={long || undefined}>
       {children}
     </h1>
   )
@@ -305,6 +323,7 @@ export function First({
   busy: boolean
   onWallets: () => void
 }) {
+  const { id } = useSaved()
   const [, go] = useLocation()
   return (
     <>
@@ -322,7 +341,7 @@ export function First({
           type="button"
           className="sc-back"
           aria-label={t`Scan a code`}
-          onClick={() => go('/send', { state: 'scan' })}
+          onClick={() => [aboutMoney(id), go('/send', { state: 'scan' })]}
         >
           <QrCode size={24} />
         </button>

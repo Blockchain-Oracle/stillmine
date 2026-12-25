@@ -221,6 +221,9 @@ function Open({ isNew, first }: { isNew: boolean; first?: Showing }) {
         </Route>
         <Route path="/people" component={PeoplePage} />
         <Route path="/people/:address">{(p) => <PersonPage key={p.address} address={p.address} />}</Route>
+        <Route path="/people/:address/edit">
+          {(p) => <PersonPage key={`edit ${p.address}`} address={p.address} edits />}
+        </Route>
         <Route path="/settings/:page?">
           <Suspense fallback={<Opening back="/" />}>
             <Settings />

@@ -126,12 +126,15 @@ const plainly = (money: string) => ltr(money.replace(/[\u200e\u200f\u061c]/g, ''
 
 /** The coins that big wallets list, by their mainnet name. Kept for a day: it's how a real logo is told from a copy. */
 export function useListed(when = true): ReadonlyMap<string, ListedCoin> {
+  const { data } = useLists(when)
+  return useMemo(() => new Map(data?.map((c) => [c.id, c])), [data])
+}
+export function useLists(when = true) {
   const { server } = useAroundWallet()
-  const { data } = useQuery({
+  return useQuery({
     ...{ queryKey: ['listed'], queryFn: () => server.coins(), enabled: when },
     ...{ staleTime: 24 * HOUR, refetchInterval: false },
   })
-  return useMemo(() => new Map(data?.map((c) => [c.id, c])), [data])
 }
 /** Whether our guard and server work on a network. Undefined while nobody has said. */
 export function useOpenOn(network: NetworkId): boolean | undefined {
@@ -210,10 +213,12 @@ export function useHome() {
 export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
+  const { change } = useWallet()
   return useQuery({
     queryKey: [network, owner, 'health'],
     queryFn: () => wallet.health(),
-    enabled: !!when,
+    // In the middle of a change it's open on purpose. Read then, that would still be said once the change is over.
+    enabled: !!when && (!change || change.step === 'done'),
     // Someone may have been cut off since. The last answer is only there to draw the page at once.
     staleTime: 5_000,
     refetchOnMount: when === 'always' ? 'always' : true,
@@ -247,6 +252,8 @@ export function useKeepFresh() {
   useEffect(() => {
     if (!changed) return
     for (const what of ['health', 'home']) void cache.invalidateQueries({ queryKey: [network, owner, what] })
+    // What a collection lets this wallet do may be the very thing that changed. The old answer would offer it again.
+    cache.removeQueries({ queryKey: [network, owner, 'gives'] })
   }, [changed, network, owner, cache])
 
   useEffect(
@@ -335,4 +342,5 @@ function settle(cache: ReturnType<typeof useQueryClient>, a: Action) {
         ),
     )
   void cache.invalidateQueries({ queryKey: key })
+  if (a.what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
 }

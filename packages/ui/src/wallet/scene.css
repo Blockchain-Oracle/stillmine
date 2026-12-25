@@ -297,7 +297,7 @@
   line-height: 17px;
   white-space: normal;
 }
-a.sc-chip:hover {
+button.sc-chip:hover {
   background: color-mix(in srgb, var(--color-money) 16%, transparent);
 }
 
@@ -530,6 +530,14 @@ a.sc-chip:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* On its own page it's what they came to look at. */
+.sc-picture > .wl-thumb {
+  width: min(62cqw, 31cqh, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 20px;
+  border-radius: 28px;
+}
 /* A collectible stands where the number would, and takes a number's room. */
 .sc-held > .wl-thumb {
   width: calc(var(--money, min(76px, 19.6cqw)) * 1.21);
@@ -554,6 +562,14 @@ a.sc-chip:hover {
   align-content: center;
   font-size: clamp(36px, 11.5cqw, 76px);
   min-height: calc(var(--money, min(76px, 19.6cqw)) * 1.21);
+}
+/* A name somebody typed can be long, or one word without an end. */
+.sc-above + .sc-hello[data-long] {
+  font-size: clamp(28px, 8cqw, 48px);
+  overflow-wrap: anywhere;
+}
+.sc-between .sc-head {
+  margin-top: 28px;
 }
 /* Under what's known about something: whom to remember, and where anyone can check it. */
 .wl-facts + .sc-pairs {
@@ -698,7 +714,7 @@ img.sc-logo {
   padding: 14px 16px;
   background: var(--color-fill);
 }
-:is(button.sc-need:enabled, a.sc-need):hover {
+button.sc-need:enabled:hover {
   background: var(--color-press);
 }
 .sc-only {
@@ -775,16 +791,130 @@ img.sc-logo {
   color: var(--color-soft);
 }
 /* A list's lines are all as tall as each other, however long a name is. What was paid is read before to whom. */
-:is(.sc-lists, .sc-days, .wl-latest) .sc-what :is(b, small) {
+:is(.sc-lists, .sc-days, .sc-between) .sc-what :is(b, small) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.sc-lists, .sc-days, .wl-latest) .sc-row > b:last-child {
+:is(.sc-lists, .sc-days, .sc-between) .sc-row > b:last-child {
   max-width: 62%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* One coin: which it is and what it costs, then how that moved, from one edge of the sheet to the other. */
+.sc-costs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sc-costs > div {
+  flex: 1;
+  min-width: 0;
+}
+.sc-coin {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.sc-costs p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-weight: 600;
+}
+.sc-costs b {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+.sc-costs small {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-soft);
+}
+.sc-chart {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: clamp(88px, 16cqh, 124px);
+  margin: 38px -20px 0;
+  touch-action: pan-y;
+}
+.sc-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sc-chart path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sc-chart .sc-hair {
+  stroke: var(--color-ghost);
+  stroke-width: 1;
+}
+.sc-chart > :is(.sc-say, .wl-extra) {
+  margin-inline: 20px;
+}
+.sc-chart .ghost {
+  width: calc(100% - 40px);
+  height: 100%;
+  margin-inline: 20px;
+  border-radius: 16px;
+}
+.sc-chart input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.sc-chart:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.sc-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--color-page);
+  pointer-events: none;
+}
+/* The most and the least it was, over and under the line. */
+.sc-high {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  inset-inline-end: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  pointer-events: none;
+}
+.sc-high[data-low] {
+  top: calc(100% + 2px);
+  bottom: auto;
+}
+.sc-chart ~ .wl-filter {
+  justify-content: space-between;
+  margin-top: 26px;
 }
 
 /* What they get and what it takes, two to a line. */
@@ -1255,7 +1385,7 @@ img.sc-logo {
 }
 
 /* A name or an amount in Latin letters keeps its beginning when there's no room for all of it. */
-[dir="rtl"] :is(.sc-lists, .sc-days, .wl-latest) .sc-what :is(b, small) {
+[dir="rtl"] :is(.sc-lists, .sc-days, .sc-between) .sc-what :is(b, small) {
   text-align: right;
   unicode-bidi: plaintext;
 }

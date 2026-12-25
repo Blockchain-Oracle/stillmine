@@ -15,7 +15,7 @@ import { ArrowUp, QrCode } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useSaved } from '../bindings.tsx'
 import { useDraft, withMemo, writeDraft, writeWho } from '../draft.ts'
-import { Title, useFor, useWide } from '../frame.tsx'
+import { Title, useBack, useFor, useWide } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { openAsk } from '../link.ts'
 import { Compared, copied, Letter, offline, TextButton, Wrong } from '../pieces.tsx'
@@ -35,6 +35,7 @@ export function WhoPage() {
   const called = useCalled()
   const d = useDraft(id)
   const [, go] = useLocation()
+  const back = useBack(d.item ? itemPath(d.item) : '/')
   const [left, setLeft] = useState(false)
   /** Home has a button of its own for it. */
   const [scanning, setScanning] = useState(useFor('scan'))
@@ -157,7 +158,7 @@ export function WhoPage() {
   const none = !!search && !paid.length && !friends.length
 
   return (
-    <Asking step="who" set={set} onBack={() => go(d.item ? itemPath(d.item) : '/')}>
+    <Asking step="who" set={set} onBack={back}>
       <form
         className="contents"
         onSubmit={(e) => {

@@ -6,7 +6,7 @@ import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved } from '../bindings.tsx'
-import { Title } from '../frame.tsx'
+import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { offline, SeeRest, Slow, TextButton, Wrong } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
@@ -23,6 +23,8 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const { busy, problem, ask } = usePasskey()
   const { all: keys, order, sure, isError, again } = useKeys()
   const [, go] = useLocation()
+  const here = useWhileHere()
+  const back = useBack('/protection')
   const all = useNewWords()
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked' | 'saved'>('asks')
   // The ones from before this visit. New ones are added first, so there's never a moment without any.
@@ -34,11 +36,14 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   )
   const read = sure && fresh.every(([k]) => order.includes(k))
   const since = old.at(-1)?.[1].at
-  const leave = () => go(asked ? '/' : '/protection')
+  const leave = () => (asked ? go('/') : back())
   const staying = (off: string[]) => keys?.filter((k) => !off.includes(k.key)) ?? []
   const switchOff = (off: string[]) =>
     ask('change', () =>
-      wallet.change({ kind: 'remove', keys: off, keep: staying(off).map((k) => k.key), was: 'words' }),
+      wallet.change(
+        { kind: 'remove', keys: off, keep: staying(off).map((k) => k.key), was: 'words' },
+        here(),
+      ),
     )
   const about = { read, isError, again, busy: !!busy, problem }
 
@@ -72,7 +77,7 @@ export function WordsPage({ asked }: { asked?: boolean }) {
             disabled={!online}
             onClick={() =>
               ask('save-words', async () => {
-                await wallet.saveWords(all.join(' '))
+                await wallet.saveWords(all.join(' '), here())
                 setNow('saved')
                 again()
               })

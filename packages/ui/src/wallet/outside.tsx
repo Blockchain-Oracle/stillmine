@@ -31,9 +31,11 @@ export function usePasskey() {
       setProblem(
         why
           ? passkeyProblem(why, asked)
-          : reason
-            ? `${whyOf(reason)}. ${fixOf(reason) ?? ''}`.trim()
-            : t`Couldn’t reach Stellar. Try again.`,
+          : reason?.detail === 'other-window'
+            ? t`Another window is changing your wallet. Wait until it’s done there.`
+            : reason
+              ? `${whyOf(reason)}. ${fixOf(reason) ?? ''}`.trim()
+              : t`Couldn’t reach Stellar. Try again.`,
       )
       return why
     } finally {

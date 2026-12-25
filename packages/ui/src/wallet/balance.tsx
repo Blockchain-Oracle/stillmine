@@ -6,9 +6,9 @@ import type { Arrival } from '@stillmine/core/read/arrivals'
 import { holdings, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { ltr } from '@stillmine/core/say'
-import { Link } from 'wouter'
 import { ArrowDown, type Icon, Key, ShieldTick } from '../icons.tsx'
 import { useCalled, useMoney, useWaited, useWallet } from './bindings.tsx'
+import { useOpen } from './frame.tsx'
 import { brief, fromWhom } from './pieces.tsx'
 import { Coins, Cross, Money } from './scene.tsx'
 
@@ -59,6 +59,7 @@ export function State({
   const called = useCalled()
   // A fresh answer usually takes less than this. Said any sooner, the line would only flicker.
   const slow = useWaited(TIME.slow) && loading
+  const open = useOpen()
   const [Mark, words]: [Icon | undefined, string] = news
     ? [ArrowDown, t`${ltr(`+${brief(news.amount)} ${news.code}`)} from ${fromWhom(news, called)}`]
     : slow
@@ -80,9 +81,9 @@ export function State({
     <div role="status">
       <Cross of={words}>
         {home?.opened && !news ? (
-          <Link href="/protection" className="sc-chip">
+          <button type="button" className="sc-chip" onClick={() => open('/protection')}>
             {inside}
-          </Link>
+          </button>
         ) : (
           <span className="sc-chip">{inside}</span>
         )}

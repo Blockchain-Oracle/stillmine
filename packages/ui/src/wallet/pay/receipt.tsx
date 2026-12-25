@@ -19,7 +19,7 @@ import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHome, useKnown, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useBringBack } from '../bringback.ts'
 import { withMemo, writeWho } from '../draft.ts'
-import { Title, useBack } from '../frame.tsx'
+import { Title, useBack, useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
 import {
   exact,
@@ -84,6 +84,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
   const called = useCalled()
   const stands = useStands()
   const [, go] = useLocation()
+  const open = useOpen()
   const { copy, is } = useCopy()
   const { online, now } = useAround()
   const { busy, problem, elsewhere, bring } = useBringBack()
@@ -261,7 +262,9 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       </Facts>
       <div className="sc-pairs">
         {them && !known && !strange && (
-          <TextButton onClick={() => go(`/people/${them}`)}>{t`Save person`}</TextButton>
+          <TextButton // Many people can share an exchange's address. Only this payment's own memo says whose it was.
+            onClick={() => open(`/people/${them}`, { memo: (!came && r.memo) || null })}
+          >{t`Save person`}</TextButton>
         )}
         <a href={record} target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
           <Trans>See the public record</Trans>

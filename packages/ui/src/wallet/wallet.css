@@ -55,55 +55,6 @@
     transform: translateY(-6px);
   }
 }
-.wl-ask {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 24px;
-  padding: 12px 16px;
-  border-radius: 18px;
-  text-align: start;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 21px;
-  background: var(--color-ask);
-  color: var(--color-ask-ink);
-}
-@keyframes wl-late {
-  from {
-    max-height: 0;
-    margin-top: 0;
-    padding-block: 0;
-    opacity: 0;
-  }
-  to {
-    max-height: var(--opens, 96px);
-  }
-}
-.wl-ask > span:not(.wl-logo) {
-  flex: 1;
-}
-.wl-ask .wl-logo {
-  width: 24px;
-  height: 24px;
-}
-.wl-ask .wl-xlm img {
-  width: 14px;
-}
-.wl-ask .wl-letter {
-  background: var(--color-page);
-}
-/* News, not a warning. */
-.wl-ask[data-calm] {
-  background: var(--color-fill);
-  color: var(--color-ink);
-}
-.wl-ask small {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-}
 .wl-row {
   display: flex;
   align-items: center;
@@ -148,10 +99,6 @@
   white-space: nowrap;
 }
 
-/* Quieter than the coins: it answers "where did that come from?" and nothing more. */
-.wl-latest {
-  margin-top: 20px;
-}
 /* What an address holds is read to the end, on a second line if it needs one. */
 ul.wl-whole-lines .wl-row.wl-row {
   height: auto;
@@ -178,17 +125,6 @@ ul.wl-whole-lines .wl-row.wl-row {
   from {
     opacity: 0;
   }
-}
-.wl-latest h2 {
-  height: 22px;
-  margin-bottom: 4px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-  color: var(--color-soft);
-}
-.wl-latest .wl-row {
-  height: 60px;
 }
 .wl-mark {
   display: grid;
@@ -285,10 +221,6 @@ ul.wl-whole-lines .wl-row.wl-row {
 .wl-end {
   justify-items: end;
   margin-inline-start: auto;
-}
-.wl-latest h2 .ghost {
-  position: relative;
-  top: 4px;
 }
 .wl-broken p span {
   display: inline-block;
@@ -808,7 +740,7 @@ button.wl-text {
   padding-top: 12px;
 }
 /* Over a list or facts it's a heading, and they need the room. */
-.wl-page:has(> .wl-facts, > .wl-latest, > ul) > .wl-rest {
+.wl-page:has(> .wl-facts, > ul) > .wl-rest {
   --thing: clamp(72px, 13cqh, 112px);
   margin-top: 0;
 }
@@ -1131,9 +1063,6 @@ button:not(:disabled) > .wl-end {
 .wl-row:disabled {
   cursor: default;
 }
-.wl-ask:disabled {
-  opacity: 0.6;
-}
 /* Compared by eye with another screen, so nothing else is this big. */
 .wl-same-code {
   margin-block: clamp(20px, 6dvh, 48px) 20px;
@@ -1189,10 +1118,6 @@ button:not(:disabled) > .wl-end {
   }
   .wl-page:has(> .wl-facts, > ul) > .wl-rest {
     --thing: 72px;
-  }
-  /* Who can still get in comes before a picture of who can't. */
-  .wl-page:has(> .wl-latest) > .wl-rest {
-    display: none;
   }
   .wl-lead .wl-logo {
     width: 40px;
@@ -1388,95 +1313,6 @@ button:not(:disabled) > .wl-end {
   }
 }
 
-/* A coin's price, and its line from edge to edge. */
-.wl-price {
-  margin-top: 12px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: lining-nums;
-}
-.wl-chart {
-  position: relative;
-  display: grid;
-  align-items: center;
-  height: 124px;
-  margin: 36px -24px 0;
-  touch-action: pan-y;
-}
-.wl-chart svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.wl-chart path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.wl-chart .wl-hair {
-  stroke: var(--color-ghost);
-  stroke-width: 1;
-}
-.wl-chart .wl-say,
-.wl-chart .wl-extra {
-  margin-inline: 24px;
-}
-.wl-chart .ghost {
-  width: calc(100% - 48px);
-  height: 100%;
-  margin-inline: 24px;
-  border-radius: 18px;
-}
-.wl-chart input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: crosshair;
-  touch-action: pan-y;
-}
-.wl-chart:has(input:focus-visible) {
-  outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
-}
-.wl-point {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 2px var(--color-page);
-  pointer-events: none;
-}
-/* The most and the least it was, where the line ends. */
-.wl-high {
-  position: absolute;
-  bottom: calc(100% + 2px);
-  inset-inline-end: 24px;
-  font-size: 14px;
-  line-height: 20px;
-  font-variant-numeric: lining-nums;
-  color: var(--color-soft);
-  pointer-events: none;
-}
-.wl-high[data-low] {
-  top: calc(100% + 2px);
-  bottom: auto;
-}
-.wl-chart ~ .wl-filter {
-  justify-content: space-between;
-  margin-top: 26px;
-}
-
 /* Pictures of collectibles. */
 .wl-thumb {
   display: grid;
@@ -1502,13 +1338,15 @@ button:not(:disabled) > .wl-end {
   gap: 16px 12px;
   margin-top: 8px;
 }
-.wl-grid a {
+.wl-grid button {
+  width: 100%;
+  text-align: start;
   display: grid;
   gap: 8px;
   font-size: 15px;
   line-height: 20px;
 }
-.wl-grid a > :last-child {
+.wl-grid button > :last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1760,7 +1598,7 @@ button:not(:disabled) > .wl-end {
 
 /* ---- Arabic, and anything else that runs the other way ----
    Everything above says start and end. What's left here is what doesn't turn with the page, and what has to be told. */
-[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .wl-chart, .sc-words) {
+[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .sc-chart, .sc-words) {
   direction: ltr;
 }
 /* A name in Latin letters keeps its beginning when there's no room for all of it. */

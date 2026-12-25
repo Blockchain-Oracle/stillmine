@@ -289,6 +289,16 @@ export const Wrong = ({ children }: { children?: ReactNode }) =>
     </p>
   ) : null
 
+/** A memo of digits travels as a number or as text, and an exchange may only read one of the two. */
+export const AsWhat = ({ number, onPick }: { number: boolean; onPick: (as: 'id' | 'text') => void }) => (
+  <p className="flex items-center justify-between gap-3">
+    {number ? t`As a number` : t`As text`}
+    <button type="button" className="wl-pill !text-ink" onClick={() => onPick(number ? 'text' : 'id')}>
+      {number ? t`Use text` : t`Use a number`}
+    </button>
+  </p>
+)
+
 /** Under a button that waits for Stellar, once that takes longer than it should. */
 export const Slow = ({ busy, children }: { busy: boolean; children: ReactNode }) =>
   busy ? <Late>{children}</Late> : null

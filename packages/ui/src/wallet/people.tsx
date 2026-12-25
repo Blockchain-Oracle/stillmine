@@ -2,134 +2,246 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { accountOf } from '@stillmine/core/address'
-import { isPaid, isPayable } from '@stillmine/core/people'
+import type { Memo } from '@stillmine/core/flow'
+import { isPaid, isPayable, type Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
-import { memoFrom } from '@stillmine/core/send/check'
+import { activity } from '@stillmine/core/read/activity'
 import { short } from '@stillmine/core/words'
 import { type FormEvent, lazy, Suspense, useState } from 'react'
 import { useLocation } from 'wouter'
+import { useHistoryState } from 'wouter/use-browser-location'
+import { useAround } from '../data.tsx'
 import { ArrowUp, QrCode } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useHome, useSaved, useWallet } from './bindings.tsx'
-import { withMemo, writeWho } from './draft.ts'
-import { Page } from './frame.tsx'
-import { nobody, useReceiver, useStar } from './pay/payee.ts'
-import { copied, Go, Letter, Net, Tag, TextButton, Whole, Wrong } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
+import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
+import { memoIn, withMemo, writeWho } from './draft.ts'
+import { Title, useBack, useOpen, useTwoBack } from './frame.tsx'
+import { useHistory } from './history.ts'
+import { nobody, useReceiver, useStar, useStranger } from './pay/payee.ts'
+import { AsWhat, copied, Fact, Facts, Letter, memoSaid, Tag, TextButton, Wrong } from './pieces.tsx'
+import { Own, useStands } from './protection/own.tsx'
+import { Rows } from './rows.tsx'
+import { Scene } from './scene.tsx'
 
 const Scan = lazy(() => import('./scan.tsx'))
 
 export function PeoplePage() {
   const { people } = useWallet()
   const { network } = useSaved()
-  const [, go] = useLocation()
+  const open = useOpen()
+  const back = useBack('/settings')
   const here = people.filter((p) => p.network === network).sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <Page title={t`People`} back="/settings" end={<Net />}>
+    <Own step="people" onBack={back}>
+      <Title className="sc-title">{here.length ? t`People` : t`Nobody saved yet`}</Title>
       {here.length ? (
-        <ul className="mt-3">
+        <ul className="sc-list">
           {here.map((p) => (
-            <Go
-              key={p.address}
-              to={`/people/${p.address}`}
-              mark={<Letter of={p.name} />}
-              note={p.star ?? short(p.address)}
-            >
-              {p.name}
-            </Go>
+            <li key={p.address}>
+              <button type="button" className="sc-row" onClick={() => open(`/people/${p.address}`)}>
+                <Letter of={p.name} />
+                <span className="sc-what">
+                  <b>{p.name}</b>
+                  <small>{p.star ?? short(p.address)}</small>
+                </span>
+              </button>
+            </li>
           ))}
         </ul>
       ) : (
-        <p className="wl-say">
-          <Trans>Save someone, and pay them by name.</Trans>
-        </p>
+        <p className="sc-say">{t`Save someone, and pay them by name.`}</p>
       )}
-      <div className="wl-foot">
-        <Button quiet={here.length > 0} onClick={() => go('/people/new')}>
+      <div className="sc-foot">
+        <Button quiet={here.length > 0} onClick={() => open('/people/new')}>
           {t`Add someone`}
         </Button>
       </div>
-    </Page>
+    </Own>
   )
 }
 
-export function PersonPage({ address }: { address: string }) {
+/** Whoever it is, by their address. One they haven't saved can be saved here. */
+export function PersonPage({ address, edits }: { address: string; edits?: boolean }) {
+  const { people } = useWallet()
+  const { network } = useSaved()
+  const is = people.find((p) => p.network === network && p.address === address)
+  // The form stays what it was when it opened. Saving or removing them leaves the page, and shows no other one first.
+  const [was] = useState(is)
+  return is && was && !edits ? <Known who={is} /> : <Form was={edits ? was : undefined} address={address} />
+}
+
+/** How many of the latest payments with them are shown. The rest are in Activity. */
+const LATEST = 5
+
+function Known({ who: p }: { who: Person }) {
+  const { id, guard } = useSaved()
+  const { actions } = useWallet()
+  const { pages } = useHistory()
+  const stands = useStands()
+  const now = useNow(60_000)
+  const open = useOpen()
+  const back = useBack('/people')
+  const [, go] = useLocation()
+  /** Many people can share an exchange's address, and only the memo tells them apart. */
+  const theirs = (memo?: Memo) => !p.memo || memo?.value === p.memo.value
+  const between = activity(
+    actions.filter(
+      (a) => a.what.to === p.address && theirs(a.what.kind === 'send' ? a.what.memo : undefined),
+    ),
+    (pages?.rows ?? []).filter((r) => r.who === p.address && r.kind !== 'app' && theirs(r.memo)),
+    { now, guard },
+  )
+  const latest = [...between.now, ...between.months.flatMap((m) => m.items)].slice(0, LATEST)
+  const pay = () => {
+    // How much, and of what, was meant for whoever it was written for.
+    const clean = { amount: '', coin: 'native', item: undefined }
+    // A name is looked up again. An address goes straight to the amount.
+    if (p.star) writeWho(id, '', { typed: p.star, ...clean })
+    else writeWho(id, p.address, { ...withMemo(p.memo), ...clean })
+    go('/send', { state: 'on' })
+  }
+  return (
+    <Scene state={stands} onBack={back} title={p.name} above={p.star ?? ''} says="">
+      <Facts>
+        <Fact name={t`Address`} whole={p.address} copies>
+          {short(p.address)}
+        </Fact>
+        {p.memo && <Fact name={t`Memo`}>{memoSaid(p.memo)}</Fact>}
+      </Facts>
+      {/* Only what has been read. That there's nothing isn't said, because it may be further back. */}
+      {latest.length > 0 && (
+        <section className="sc-between">
+          <h2 className="sc-head">{t`Between you`}</h2>
+          <Rows items={latest} />
+        </section>
+      )}
+      <div className="sc-foot">
+        <div className="sc-two">
+          <Button quiet onClick={() => open(`/people/${p.address}/edit`)}>
+            {t`Edit`}
+          </Button>
+          <Button onClick={pay}>
+            <ArrowUp size={20} /> {t`Pay`}
+          </Button>
+        </div>
+      </div>
+    </Scene>
+  )
+}
+
+function Form({ was, address }: { was?: Person; address: string }) {
   const { wallet } = useAroundWallet()
-  const { id, network, owner } = useSaved()
+  const { network, owner } = useSaved()
   const { people } = useWallet()
   const { data: home } = useHome()
-  const [, go] = useLocation()
-  const was = people.find((p) => p.network === network && p.address === address)
+  const { online } = useAround()
+  const back = useBack(was ? `/people/${address}` : '/people')
+  const twoBack = useTwoBack('/people')
   const isNew = address === 'new'
   // An exchange's own name is a good first guess.
   const guess = home?.history?.names?.[address]?.name ?? ''
   const paid = home?.history?.rows.find((r) => isPaid(r) && r.who === address)
-  const [name, setName] = useState(was?.name ?? guess)
+  // The receipt they came from says whose memo it is. Another payment to the same exchange could be somebody else's.
+  const came = useHistoryState() as { memo?: Memo | null } | null
+  const had = was ? was.memo : came?.memo === undefined ? paid?.memo : (came.memo ?? undefined)
+  // What nobody has touched follows what's known, which can come after the page does.
+  const [called_, setName] = useState(was?.name)
+  const name = called_ ?? guess
   const [to, setTo] = useState(isNew ? '' : address)
-  const had = was?.memo ?? paid?.memo
-  const [memo, setMemo] = useState(had?.value ?? '')
-  const [sent, setSent] = useState(had?.kind)
+  const [noted, setNoted] = useState<{ memo: string; kind?: Memo['kind']; scanned?: boolean }>()
+  const { memo, kind } = noted ?? { memo: had?.value ?? '', kind: had?.kind }
   const [left, setLeft] = useState(false)
   const [scanning, setScanning] = useState(false)
+  const [doing, setDoing] = useState<'save' | 'remove'>()
+  const [stuck, setStuck] = useState(false)
   const said = meant(to)
   const star = useStar(isNew && said.is === 'star' ? said.name : undefined)
   const found = star.data
   const plain = found ? found.address : to.replace(/\s/g, '').toUpperCase()
-  const taken = people.some(
-    (p) =>
-      p.network === network &&
-      p.address !== was?.address &&
-      p.name.toLowerCase() === name.trim().toLowerCase(),
-  )
+  const starred = was?.star ?? (said.is === 'star' ? said.name : undefined)
+  const has =
+    was || doing
+      ? undefined
+      : people.find(
+          (p) =>
+            p.network === network &&
+            (p.address === plain || (starred && p.star?.toLowerCase() === starred.toLowerCase())),
+        )
+  // Saved, it would count as someone they know, and paying it would never be stopped again. A thief's address is made
+  // to look like a friend's. By chance, that's one in a billion.
+  const { known: like } = useStranger({ to: isPayable(plain) ? plain : '', said: {} })
+  const called = useCalled()
+  const taken =
+    !doing &&
+    people.some(
+      (p) =>
+        p.network === network &&
+        p.address !== was?.address &&
+        p.name.toLowerCase() === name.trim().toLowerCase(),
+    )
   // As it was sent before or came with their code. For a memo typed here, the way that exchange gets it from everyone.
   const looked = useReceiver(isPayable(plain) ? plain : '')
-  const kind = sent ?? looked.data?.memoKind
-  const typed = memoFrom(memo, kind === 'hash' ? undefined : kind)
-  const problem = star.error
+  // Their own site says which memo a name like ada*example.com needs, before every payment.
+  const typed = starred ? undefined : memoIn({ memo, kind }, looked.data?.memoKind)
+  const note = typed === 'bad-memo' ? undefined : typed
+  const digits = !!note && /^\d{1,19}$/.test(note.value)
+  const silent = !!star.error && !(star.error instanceof NoSuchName)
+  // Each is said under the field it's about.
+  const noAddress = star.error
     ? star.error instanceof NoSuchName
       ? nobody()
       : t`${to.split('*')[1] ?? ''} didn’t answer.`
-    : plain && said.is !== 'star' && (left || plain.length >= 56) && !isPayable(plain)
+    : plain && said.is !== 'star' && (left || !isNew || plain.length >= 56) && !isPayable(plain)
       ? t`That isn’t a Stellar address.`
       : plain && isPayable(plain) && accountOf(plain) === owner
         ? t`That’s this wallet’s own address.`
-        : taken
-          ? t`Someone else has that name.`
-          : typed === 'bad-memo'
-            ? t`That memo is too long.`
+        : has
+          ? t`You saved this one already, as ${has.name}.`
+          : like && !was
+            ? called(like) === short(like)
+              ? t`This only looks like an address you know.`
+              : t`This isn’t ${called(like)}. It only looks like their address.`
             : undefined
-  const save = async (e: FormEvent) => {
+  const noName = taken ? t`Someone else has that name.` : undefined
+  const noMemo = typed === 'bad-memo' ? t`That memo is too long.` : undefined
+  const keep = async (which: 'save' | 'remove', what: () => Promise<void>, then: () => void) => {
+    setDoing(which)
+    setStuck(false)
+    try {
+      await what()
+      then()
+    } catch {
+      setStuck(true)
+      setDoing(undefined)
+    }
+  }
+  const save = (e: FormEvent) => {
     e.preventDefault()
-    if (typed === 'bad-memo') return
-    const name_ = was?.star ?? (found && said.is === 'star' ? said.name : undefined)
-    // Their site knows which memo they need. A name saved here is looked up again before every payment.
-    const note = typed ?? found?.memo
-    const more = { ...(note && { memo: note }), ...(name_ && { star: name_ }) }
-    await wallet.savePerson({
-      network,
-      name: name.trim().slice(0, 40),
-      address: plain,
-      at: Date.now(),
-      ...more,
-    })
-    window.history.back()
+    if (waits || typed === 'bad-memo') return
+    const theirs = starred ? (was?.memo ?? found?.memo) : note
+    const more = { ...(theirs && { memo: theirs }), ...(starred && { star: starred }) }
+    const person = { network, name: name.trim(), address: plain, at: Date.now(), ...more }
+    void keep('save', () => wallet.savePerson(person), back)
   }
-  const same = !!was && name.trim() === was.name && memo.trim() === (was.memo?.value ?? '')
-  const pay = () => {
-    if (!was) return
-    // A name is looked up again. An address goes straight to the amount.
-    if (was.star) writeWho(id, '', { typed: was.star })
-    else writeWho(id, was.address, withMemo(was.memo))
-    go('/send', { state: 'on' })
-  }
+  const same =
+    !!was &&
+    name.trim() === was.name &&
+    (!!starred || (note?.value === was.memo?.value && note?.kind === was.memo?.kind))
+  /** Something that decides what gets saved is still being looked up. */
+  const waits =
+    star.isFetching || (online && !was && !home) || (digits && !kind && looked.isLoading) || !!doing
   /** A code can hold a whole request. Only who it pays is saved here. */
   const read = (text: string) => {
     const m = meant(text)
-    if (m.is !== 'link' || m.link.kind !== 'ask') return setTo(text.trim())
-    setTo(m.link.ask.to)
-    setMemo(m.link.ask.memo?.value ?? '')
-    setSent(m.link.ask.memo?.kind)
+    if (m.is === 'link' && m.link.kind === 'ask') {
+      const { to, memo } = m.link.ask
+      setTo(to)
+      return setNoted({ memo: memo?.value ?? '', kind: memo?.kind, scanned: true })
+    }
+    setTo(text.trim())
+    // What came with one code isn't for the next address.
+    if (noted?.scanned) setNoted(undefined)
   }
   if (scanning)
     return (
@@ -145,7 +257,9 @@ export function PersonPage({ address }: { address: string }) {
         </Suspense>
       </Own>
     )
-  const field = (tag: string, says: string, value: string, set: (t: string) => void, first?: boolean) => (
+  const field = (
+    ...[tag, says, value, set, first, most]: [string, string, string, (t: string) => void, boolean?, number?]
+  ) => (
     <label className="wl-field">
       <Tag on={!!value}>{tag}</Tag>
       <input
@@ -154,11 +268,17 @@ export function PersonPage({ address }: { address: string }) {
         className="w-full outline-none placeholder:text-soft"
         placeholder={says}
         value={value}
+        maxLength={most}
         onChange={(e) => set(e.target.value)}
         autoComplete="off"
         spellCheck={false}
       />
     </label>
+  )
+  const under = (problem?: string) => (
+    <div className="sc-under" role="status">
+      {problem && <Wrong>{problem}</Wrong>}
+    </div>
   )
   const address_ = (
     <div className="wl-field">
@@ -205,43 +325,61 @@ export function PersonPage({ address }: { address: string }) {
     </div>
   )
   return (
-    <Page title={was ? was.name : t`Save someone`} back={() => window.history.back()} end={<Net />}>
+    <Own step="form" onBack={back}>
       <form className="contents" onSubmit={save}>
-        {field(t`Name`, t`Name`, name, setName, !was)}
-        {isNew ? (
-          address_
-        ) : (
-          <p className="mt-4">
-            <Whole of={address} />
-          </p>
+        <Title className="sc-title">{was ? t`Edit ${was.name}` : t`Save someone`}</Title>
+        {isNew
+          ? address_
+          : // Whoever is changed was on the page before this one, with their address.
+            !was && (
+              <Facts>
+                <Fact name={t`Address`} whole={address}>
+                  {short(address)}
+                </Fact>
+              </Facts>
+            )}
+        {under(noAddress)}
+        {field(t`Name`, t`Name`, name, setName, !was && !isNew, 40)}
+        {under(noName)}
+        {!starred && (
+          <>
+            {field(t`Memo`, t`Memo, if they need one`, memo, (memo) => setNoted({ memo }))}
+            {under(noMemo)}
+            {digits && !waits && (
+              <div className="sc-under">
+                <AsWhat number={note.kind === 'id'} onPick={(kind) => setNoted({ ...noted, memo, kind })} />
+              </div>
+            )}
+          </>
         )}
-        {field(t`Memo`, t`Memo, if they need one`, memo, setMemo)}
-        <div className="wl-under mt-3">
-          <Wrong>{problem}</Wrong>
-        </div>
-        <div className="wl-foot">
-          {same ? (
-            <Button onClick={pay}>
-              <ArrowUp size={20} /> {t`Pay`}
+        <div className="sc-foot">
+          {stuck && <Wrong>{t`This browser can’t save anything right now.`}</Wrong>}
+          {silent ? (
+            <Button busy={star.isFetching} onClick={() => void star.refetch()}>
+              {t`Try again`}
             </Button>
           ) : (
             <Button
               type="submit"
-              busy={star.isFetching}
-              disabled={!name.trim() || !isPayable(plain) || !!problem}
+              busy={waits && doing !== 'remove'}
+              disabled={
+                !!doing || same || !name.trim() || !isPayable(plain) || !!(noAddress ?? noName ?? noMemo)
+              }
             >
               {t`Save`}
             </Button>
           )}
           {was && (
             <TextButton
-              onClick={() => void wallet.forgetPerson(was).then(() => go('/people', { replace: true }))}
+              busy={doing === 'remove'}
+              disabled={!!doing}
+              onClick={() => void keep('remove', () => wallet.forgetPerson(was), twoBack)}
             >
               {t`Remove`}
             </TextButton>
           )}
         </div>
       </form>
-    </Page>
+    </Own>
   )
 }

@@ -41,21 +41,27 @@ export interface Devices {
   /** What anyone can see about this wallet: its keys, how long its permissions last, whether something's wrong. */
   /** `want`: also whether a collection already lets this wallet send. */
   health(want?: Want): Promise<Health>
-  /** Asks for the passkey, then runs to the end. Closing the wallet after "handed over" doesn't stop it. */
-  change(want: Want): Promise<void>
+  /**
+   * Asks for the passkey, then runs to the end. Closing the wallet after "handed over" doesn't stop it. After the
+   * passkey the change has a page of its own.
+   *
+   * `page`, here and below: the one they're on. Leaving it before the passkey answers calls it off, and nothing after
+   * that does.
+   */
+  change(want: Want, page?: AbortSignal): Promise<void>
   /** They've seen how the last change ended. After leaving, this device forgets the wallet. */
   seen(): Promise<void>
   /** This device forgets the wallet. On Stellar nothing changes. */
   forgetWallet(): Promise<void>
   /** Adds 24 words as a key of their own. */
-  saveWords(words: string): Promise<void>
+  saveWords(words: string, page?: AbortSignal): Promise<void>
   /** They've seen the page that asks for a backup. It comes up by itself only once. */
   wordsAsked(): Promise<void>
   /** What a new device needs to ask to be let in. `on`: this device, in plain words. */
   invite(on?: string): Promise<Pairing>
   /** Waits for the new device's code. Nothing once the link's time is up, or `signal` ends it. `there`: is our server? */
   code(p: Pairing, signal: AbortSignal, there?: (is: boolean) => void): Promise<NewDevice | undefined>
-  letIn(code: NewDevice): Promise<void>
+  letIn(code: NewDevice, page?: AbortSignal): Promise<void>
   /** Whose wallet a link opens, as Stellar says it. */
   linked(p: Pairing): Promise<string | undefined>
   /** A new passkey on this device, for the wallet at `owner`. It's worth nothing until one of these three. */
@@ -73,7 +79,7 @@ export interface Devices {
   /** Lets this device in with those words. */
   restore(fresh: Fresh): Promise<void>
   /** This device moves to its new passkey. The old one still works until it's removed. */
-  replace(fresh: Fresh): Promise<void>
+  replace(fresh: Fresh, page?: AbortSignal): Promise<void>
   /** The renewals that wait for this wallet, as a file anyone can send from. Only those Stellar says it agreed to. */
   renewals(): Promise<string>
 }
@@ -85,7 +91,7 @@ interface Inside {
   server: OurServer
   get(): State
   set(next: Partial<State>): void
-  stored: { get(): Kept; change(f: (k: Kept) => Kept): Promise<unknown> }
+  stored: { get(): Kept; read(): Promise<Kept>; change(f: (k: Kept) => Kept): Promise<unknown> }
   chain(
     network: NetworkId,
   ): Promise<typeof import('../chain/index.ts') & { stellar: import('../chain/index.ts').Stellar }>
@@ -93,6 +99,7 @@ interface Inside {
     id: string | undefined,
     must: string | undefined,
     use: (k: Keys, passkey: string) => Promise<T> | T,
+    here?: AbortSignal,
   ): Promise<T>
   show(w: Saved): Promise<void>
   nameOf(owner: string): string
@@ -104,6 +111,8 @@ const CHANGING = 'stillmine-changing'
 const PACE = 1_500
 /** How long Stellar may show nothing of a change before we say it didn't work, by what our server says about it. */
 const SURE = { stopped: 0, unknown: 6_000, closed: 45_000, silent: 60_000 }
+/** How far behind a finished change Stellar's public list may be. */
+const LAG = 20_000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const engine = () => import('../change/index.ts')
 
@@ -149,8 +158,12 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       return mine && mine.at !== at ? k : { ...k, changes }
     })
 
-  const note = (w: Saved, c: Changing) =>
-    p.stored.change((k) => ({ ...k, changes: { ...k.changes, [walletId(w)]: c } }))
+  /** The other windows. One that's side by side with this one is never come back to, so it has to be told. */
+  const others = globalThis.document && globalThis.BroadcastChannel && new BroadcastChannel(CHANGING)
+  const note = async (w: Saved, c: Changing) => {
+    await p.stored.change((k) => ({ ...k, changes: { ...k.changes, [walletId(w)]: c } }))
+    others?.postMessage('')
+  }
 
   /** One at a time on this device. On Stellar two can meet, and the engine sorts that out. */
   async function alone<T>(work: () => Promise<T>): Promise<T> {
@@ -163,6 +176,10 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     })
   }
 
+  /** Another window of this device is in the middle of a change. */
+  const working = async () =>
+    !!(await globalThis.navigator?.locks?.query())?.held?.some((l) => l.name === CHANGING)
+
   const health = async (w = here(), want?: Want) => {
     const [c, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
     return c.health(stellar, server, locked(w), want)
@@ -173,16 +190,35 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     await addKey({ stellar, server, keys: by, wallet: locked(w), add: code })
   }
 
-  /** It ended while nobody was looking, or while this device was off. Stellar says how. */
-  async function follow(c: Changing) {
+  /** One more key for this wallet, with this device's passkey. */
+  const adds = (w: Saved, code: DeviceCode, page?: AbortSignal) => {
+    const { asking, answered } = whileAsking(page)
+    return p.withKeys(
+      w.passkey,
+      w.key,
+      (by) => {
+        answered()
+        return add(w, by, code)
+      },
+      asking,
+    )
+  }
+
+  /**
+   * It ended while nobody was looking, while this device was off, or it's still going on without this page. Stellar says
+   * how. `step`: how far it was seen to come.
+   */
+  async function follow(c: Changing, step: Step = 'reading') {
     const w = here()
     // "It finishes by itself" only once our server says it has it.
-    put(w, { ...c, step: 'reading' })
+    put(w, { ...c, step })
     const mine = () => shown(w) && p.get().change?.at === c.at
     const { achieved } = await engine()
     // Our server reads the newest block, and Stellar's public list runs a few behind. So one look proves nothing.
     let since = Date.now()
     let once = false
+    /** Another window was at it, so what our server says about it isn't the end of it. */
+    let theirs = false
     while (mine()) {
       const told = c.id ? await server.changed(w.network, c.id).catch(() => 'silent' as const) : undefined
       const state = told === 'silent' ? told : (told?.state ?? 'unknown')
@@ -201,7 +237,10 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             continue
           }
           once = false
-          if (Date.now() - since > SURE[state]) {
+          if (await working()) {
+            since = Date.now()
+            theirs = true
+          } else if (Date.now() - since > (theirs ? Math.max(SURE[state], SURE.unknown) : SURE[state])) {
             const reason = told !== 'silent' ? told?.reason : undefined
             return put(w, {
               ...c,
@@ -215,7 +254,10 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     }
   }
 
+  /** When a change of this wallet last ended here. */
+  let ended = 0
   async function finished(w: Saved, c: Changing) {
+    ended = Date.now()
     if (c.want.kind === 'remove') {
       const { keys: gone } = c.want
       const all = Object.entries(w.keys ?? {})
@@ -247,23 +289,34 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     await p.again()
   }
 
+  /** Follows a change that's written down, if this window isn't already at it. */
+  function load() {
+    const w = p.get().wallet
+    const c = w && p.stored.get().changes?.[walletId(w)]
+    if (c && p.get().change?.at !== c.at) void follow(c)
+  }
+  others?.addEventListener('message', () => void p.stored.read().then(load))
+
   return {
-    load() {
-      const w = p.get().wallet
-      const c = w && p.stored.get().changes?.[walletId(w)]
-      if (c && p.get().change?.at !== c.at) void follow(c)
-    },
+    load,
     forget,
     async health(want) {
       const w = here()
-      const h = await health(w, want)
+      let h = await health(w, want)
+      // Open on purpose, while another window works on it. And Stellar's public list can be a few blocks behind the change
+      // we just saw finish. Neither is a reason to alarm anyone.
+      while (h.stands === 'open' && (Date.now() - ended < LAG || (await working()))) {
+        await wait(TIME.block)
+        h = await health(w, want)
+      }
       if (w.words !== 'saved' && h.keys.some((k) => w.keys?.[k]?.is === 'words'))
         await know(w, { words: 'saved' })
       return h
     },
 
-    async change(asked) {
+    async change(asked, page) {
       const w = here()
+      const { asking, answered } = whileAsking(page)
       // What this device added itself counts as seen, even if it isn't on Stellar's list yet. Unless nothing else stays.
       const known = asked.kind === 'remove' && !asked.rest ? Object.keys(w.keys ?? {}) : []
       const want: Want =
@@ -278,31 +331,43 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       const last = p.get().change
       const id = want.kind === 'leave' && last?.want.kind === 'leave' ? last.id : undefined
       let c: Changing = { owner: w.owner, want, at: Date.now(), ...(id && { id }) }
+      /** We've stopped waiting, and it may still go through. */
+      let goesOn = false
       await alone(() =>
-        p.withKeys(w.passkey, w.key, async (keys) => {
-          put(w, { ...c, step: 'reading' })
-          try {
-            await change({
-              stellar,
-              server,
-              keys,
-              wallet: locked(w),
-              want,
-              step: (step, alone) => step !== 'done' && put(w, { ...c, step, ...(alone && { alone }) }),
-              keep: async (id) => {
-                c = { ...c, id }
-                await note(w, c)
-              },
-            })
-            await finished(w, c)
-          } catch (e) {
-            const reason: Reason = e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) }
-            const h = await health(w).catch(() => undefined)
-            if (h?.stands === 'left') return hasLeft(w, c)
-            put(w, { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } })
-          }
-        }),
+        p.withKeys(
+          w.passkey,
+          w.key,
+          async (keys) => {
+            answered()
+            put(w, { ...c, step: 'reading' })
+            try {
+              await change({
+                stellar,
+                server,
+                keys,
+                wallet: locked(w),
+                want,
+                step: (step, alone) => step !== 'done' && put(w, { ...c, step, ...(alone && { alone }) }),
+                keep: async (id) => {
+                  c = { ...c, id }
+                  await note(w, c)
+                },
+              })
+              await finished(w, c)
+            } catch (e) {
+              const reason: Reason = e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) }
+              const h = await health(w).catch(() => undefined)
+              if (h?.stands === 'left') return hasLeft(w, c)
+              // Our server tries for longer than we do. Until it or Stellar says it's over, nobody may say it failed.
+              goesOn = reason.code === 'busy' && !!c.id
+              if (!goesOn)
+                put(w, { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } })
+            }
+          },
+          asking,
+        ),
       )
+      if (goesOn && shown(w)) void follow(c, p.get().change?.step)
     },
 
     async seen() {
@@ -313,7 +378,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     },
     forgetWallet,
 
-    async saveWords(words) {
+    async saveWords(words, page) {
       const w = here()
       const [{ deviceCode }, { secretIn }] = await Promise.all([engine(), import('../keys/words.ts')])
       const secret = secretIn(words)
@@ -324,7 +389,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
         const key = nameOf(theirs)
         // Named first: if this page is closed now, the next look at Stellar still knows what this key is.
         await know(w, { keys: named(w, key, 'words') })
-        await p.withKeys(w.passkey, w.key, (by) => add(w, by, code))
+        await adds(w, code, page)
         await know(w, { words: 'saved' })
       } finally {
         wipe(secret, theirs.signing, theirs.sealing)
@@ -365,11 +430,11 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       return undefined
     },
 
-    async letIn(code) {
+    async letIn(code, page) {
       const w = here()
       const { on, ...key } = code
       await know(w, { keys: named(w, nameOfPublic(key.key, key.to), 'passkey', { ...(on && { on }) }) })
-      await p.withKeys(w.passkey, w.key, (by) => add(w, by, key))
+      await adds(w, key, page)
     },
 
     async linked({ network, guard }) {
@@ -463,12 +528,14 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       await p.show(w)
     },
 
-    async replace(fresh) {
+    async replace(fresh, page) {
       const w = here()
       const { deviceCode } = await engine()
-      const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, w.guard))
-      await p.withKeys(w.passkey, w.key, (by) => add(w, by, code))
-      await know(w, { ...fresh, keys: named(here(), w.key, 'passkey', { old: true }) })
+      const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, w.guard), page)
+      await adds(w, code, page)
+      // As it's written down now. The one on screen may be another wallet by this time.
+      const now = p.stored.get().wallets.find((x) => walletId(x) === walletId(w)) ?? w
+      await know(w, { ...fresh, keys: named(now, w.key, 'passkey', { old: true }) })
     },
 
     async renewals() {
@@ -512,6 +579,15 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       )
     },
   }
+}
+
+/** Ends with the page, but only until the passkey has answered. */
+function whileAsking(page?: AbortSignal) {
+  const asking = new AbortController()
+  const left = () => asking.abort()
+  if (page?.aborted) left()
+  page?.addEventListener('abort', left)
+  return { asking: asking.signal, answered: () => page?.removeEventListener('abort', left) }
 }
 
 const stopped = (signal: AbortSignal) =>

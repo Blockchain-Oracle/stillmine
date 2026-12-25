@@ -11,17 +11,31 @@ import { chartOf } from '@stillmine/core/read/query'
 import { locale, ltr } from '@stillmine/core/say'
 import { ago } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { Redirect, useLocation } from 'wouter'
+import { type ReactNode, useMemo, useState } from 'react'
+import { Redirect } from 'wouter'
 import { useAround } from '../data.tsx'
 import { ArrowDown, ArrowUp } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useHome, useListed, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHome, useListed, useLists, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
-import { Page } from './frame.tsx'
+import { Title, useBack, useOpen } from './frame.tsx'
 import { useHistory } from './history.ts'
-import { Again, changed, exact, Fact, Facts, Logo, Net, Words } from './pieces.tsx'
+import {
+  Again,
+  changed,
+  exact,
+  Fact,
+  Facts,
+  Logo,
+  offline,
+  TextButton,
+  Waiting,
+  Words,
+  Wrong,
+} from './pieces.tsx'
+import { Own, useStands } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
+import { Coins, Scene } from './scene.tsx'
 
 const HOUR = 3_600_000
 const SAID: Record<Span, string> = {
@@ -42,117 +56,133 @@ const SAID: Record<Span, string> = {
 const LAST = 5
 
 export function CoinPage({ id }: { id: string }) {
-  const { actions, prefs } = useWallet()
-  const { data: home } = useHome()
-  const h = home && holdings(home, actions).find((x) => x.id === id)
-  if (!home) return null
-  if (!h) return <Redirect to="/" replace />
-  return <One key={id} coin={h} hidden={prefs.hiddenCoins} />
+  const { actions } = useWallet()
+  const { data: home, isError } = useHome()
+  const { online } = useAround()
+  const back = useBack()
+  const coin = home && holdings(home, actions).find((h) => h.id === id)
+  if (coin) return <One key={id} {...{ coin, back }} />
+  // Opened by its address alone, or it isn't theirs any more.
+  return home || isError || !online ? (
+    <Redirect to="/" replace />
+  ) : (
+    <Own step="opening" onBack={back}>
+      <Waiting label={t`Loading your coins`} of={[124, 56, 88]} />
+    </Own>
+  )
 }
 
-function One({ coin: h, hidden }: { coin: Held; hidden: string[] }) {
+function One({ coin: h, back }: { coin: Held; back: () => void }) {
   const { wallet } = useAroundWallet()
   const { id: mine, network, guard } = useSaved()
-  const { actions } = useWallet()
+  const { actions, prefs } = useWallet()
   const { data: home } = useHome()
   const { money } = useMoney()
   const { online, now } = useAround()
   const { pages } = useHistory()
+  const stands = useStands()
   const listed = useListed(!!h.issuer).get(h.id)
-  const [, go] = useLocation()
+  // Not on the lists can only be said once they were read.
+  const unlisted = useLists(!!h.issuer).isSuccess && !!h.issuer && !listed
+  const open = useOpen()
   const price = home?.prices[h.id]
   const kept = h.units - h.free - h.leaving
   const mark = inNetwork(network, h.id)
-  const isHidden = hidden.includes(mark)
+  const isHidden = prefs.hiddenCoins.includes(mark)
   const about = activity(actions, pages?.rows ?? [], { now, coin: h.id, guard })
   const last = [...about.now, ...about.months.flatMap((m) => m.items)].slice(0, LAST)
   const maker = h.id === USDC[network] ? 'Circle' : listed?.by
+  const facts = [
+    h.going > 0n && (
+      <Fact key="going" name={t`On its way out`}>
+        {exact(h.going)} {h.code}
+      </Fact>
+    ),
+    kept > 0n && (
+      <Fact key="free" name={t`You can send`}>
+        {exact(h.free)} {h.code}
+        <small>{t`${ltr(`${exact(kept)} ${h.code}`)} stays to keep the wallet working`}</small>
+      </Fact>
+    ),
+    price?.at !== undefined && now - price.at > HOUR && (
+      <Fact key="traded" name={t`Last traded`}>
+        {now - price.at < 48 * HOUR
+          ? plural(Math.round((now - price.at) / HOUR), { one: '# hour ago', other: '# hours ago' })
+          : ago(price.at, now)}
+      </Fact>
+    ),
+    h.issuer && (
+      <Fact key="maker" name={t`Made by`} whole={h.issuer}>
+        {maker ?? (unlisted ? t`Nobody we know` : null)}
+      </Fact>
+    ),
+  ].filter(Boolean)
+  const hide = () =>
+    wallet
+      .prefer((p) => ({
+        hiddenCoins: isHidden ? p.hiddenCoins.filter((c) => c !== mark) : [...p.hiddenCoins, mark],
+      }))
+      .then(() => !isHidden && back())
 
   return (
-    <Page title={h.name} back="/" end={<Net />} mark={<Logo id={h.id} code={h.code} />}>
+    <Scene
+      state={stands}
+      onBack={back}
+      above={t`You have`}
+      held={<Coins amount={exact(h.units)} code={h.code} />}
+      says={h.usd === undefined ? '' : money(h.usd)}
+    >
       {price ? (
-        <Chart coin={h.id} now={price.usd} day={price.day} />
+        <Chart of={h} now={price.usd} day={price.day} />
       ) : (
-        <p className="wl-say">
-          {listed ? t`No price right now.` : t`No price. It isn’t on the lists we check.`}
-        </p>
+        <Costs of={h}>
+          {unlisted ? t`No price. It isn’t on the lists we check.` : t`No price right now`}
+        </Costs>
       )}
-      <Facts>
-        <Fact name={t`You have`}>
-          {exact(h.units)} {h.code}
-          {h.usd !== undefined && <small>{money(h.usd)}</small>}
-        </Fact>
-        {h.going > 0n && (
-          <Fact name={t`On its way out`}>
-            {exact(h.going)} {h.code}
-          </Fact>
-        )}
-        {kept > 0n && (
-          <Fact name={t`You can send`}>
-            {exact(h.free)} {h.code}
-            <small>{t`${ltr(`${exact(kept)} ${h.code}`)} stays to keep the wallet working`}</small>
-          </Fact>
-        )}
-        {price?.at !== undefined && now - price.at > HOUR && (
-          <Fact name={t`Last traded`}>
-            {now - price.at < 48 * HOUR
-              ? plural(Math.round((now - price.at) / HOUR), { one: '# hour ago', other: '# hours ago' })
-              : ago(price.at, now)}
-          </Fact>
-        )}
-        {h.issuer && (
-          <Fact name={t`Made by`} whole={h.issuer}>
-            {maker ?? t`Nobody we know`}
-          </Fact>
-        )}
-      </Facts>
+      {facts.length > 0 && <Facts>{facts}</Facts>}
       {last.length > 0 && (
-        <section className="wl-latest" aria-label={t`Latest`}>
-          <h2>
-            <Trans>Latest</Trans>
-          </h2>
+        <section className="sc-between">
+          <h2 className="sc-head">{t`Latest`}</h2>
           <Rows items={last} />
         </section>
       )}
       {h.id !== 'native' && (
-        <button
-          type="button"
-          className="wl-extra"
-          onClick={() =>
-            void wallet
-              .prefer((p) => ({
-                hiddenCoins: isHidden ? p.hiddenCoins.filter((c) => c !== mark) : [...p.hiddenCoins, mark],
-              }))
-              .then(() => !isHidden && go('/'))
-          }
-        >
+        <TextButton onClick={() => void hide()}>
           {isHidden ? t`Show it on Home` : t`Hide from Home`}
-        </button>
+        </TextButton>
       )}
-      <div className="wl-foot wl-both">
-        <Button
-          aria-label={t`Send ${h.code}`}
-          disabled={h.free === 0n || !online}
-          onClick={() => {
-            writeDraft(mine, { coin: h.id, amount: '', item: undefined })
-            go('/send')
-          }}
-        >
-          <ArrowUp size={20} className="max-[350px]:hidden" />
-          {t`Send`}
-        </Button>
-        <Button
-          aria-label={t`Receive ${h.code}`}
-          quiet={h.free > 0n}
-          onClick={() => go('/receive', { state: `/coin/${h.id}` })}
-        >
-          <ArrowDown size={20} className="max-[350px]:hidden" />
-          {t`Receive`}
-        </Button>
+      <div className="sc-foot">
+        <Wrong>{!online && offline()}</Wrong>
+        <div className="sc-two">
+          <Button quiet={h.free > 0n} onClick={() => open('/receive')}>
+            <ArrowDown size={20} /> {t`Get paid`}
+          </Button>
+          <Button
+            quiet={h.free === 0n}
+            disabled={h.free === 0n || !online}
+            onClick={() => {
+              writeDraft(mine, { coin: h.id, amount: '', item: undefined })
+              open('/send')
+            }}
+          >
+            <ArrowUp size={20} /> {t`Pay`}
+          </Button>
+        </div>
       </div>
-    </Page>
+    </Scene>
   )
 }
+
+/** Which coin this is, and what one of them costs. */
+const Costs = ({ of: h, children }: { of: Held; children: ReactNode }) => (
+  <header className="sc-costs">
+    <Logo id={h.id} code={h.code} />
+    <div>
+      <Title className="sc-coin">{h.name}</Title>
+      {children}
+    </div>
+  </header>
+)
 
 const [WIDE, TALL, EDGE] = [400, 140, 6]
 /** Less than this between its lowest and its highest, and it hardly moved. A dollar coin never looks like a crash. */
@@ -173,7 +203,8 @@ function pathOf(points: Point[]) {
   ])
 }
 
-function Chart({ coin, now, day }: { coin: string; now: number; day: number }) {
+function Chart({ of, now, day }: { of: Held; now: number; day: number }) {
+  const coin = of.id
   const { server } = useAroundWallet()
   const { network } = useSaved()
   const { price } = useMoney()
@@ -200,7 +231,8 @@ function Chart({ coin, now, day }: { coin: string; now: number; day: number }) {
       ...{ month: 'short', day: 'numeric' },
       ...(span === '1D' || span === '1W' ? { hour: 'numeric', minute: '2-digit' } : {}),
     })
-  const moved = change === undefined ? ' ' : `${changed(change)}${seen ? `, ${when}` : ` ${SAID[span]}`}`
+  const moved = change === undefined ? '' : changed(change)
+  const since = seen ? when : change === undefined ? '' : SAID[span]
   const point = line && at !== undefined ? line[at] : undefined
   /** The nearest point under a finger or the mouse. */
   const over = (x: number, box: DOMRect) => {
@@ -215,10 +247,16 @@ function Chart({ coin, now, day }: { coin: string; now: number; day: number }) {
 
   return (
     <section aria-label={t`Price`}>
-      <p className="wl-price">{costs}</p>
-      <p className="wl-say !mt-0">{moved}</p>
+      <Costs of={of}>
+        <p>
+          <b>{costs}</b>
+          <span>
+            {moved} <small>{since}</small>
+          </span>
+        </p>
+      </Costs>
       <div
-        className="wl-chart"
+        className="sc-chart"
         onPointerMove={(e) => over(e.clientX, e.currentTarget.getBoundingClientRect())}
         onPointerLeave={() => setAt(undefined)}
       >
@@ -226,18 +264,18 @@ function Chart({ coin, now, day }: { coin: string; now: number; day: number }) {
           <>
             <svg viewBox={`0 0 ${WIDE} ${TALL}`} preserveAspectRatio="none" aria-hidden="true">
               <path d={`M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`} />
-              {point && <path className="wl-hair" d={`M${point[0]} 0V${TALL}`} />}
+              {point && <path className="sc-hair" d={`M${point[0]} 0V${TALL}`} />}
             </svg>
             {point && (
               <span
-                className="wl-point"
+                className="sc-point"
                 style={{ left: `${(point[0] / WIDE) * 100}%`, top: `${(point[1] / TALL) * 100}%` }}
               />
             )}
             {range && !range.flat && !point && (
               <>
-                <span className="wl-high">{price(range.most)}</span>
-                <span className="wl-high" data-low="">
+                <span className="sc-high">{price(range.most)}</span>
+                <span className="sc-high" data-low="">
                   {price(range.least)}
                 </span>
               </>
@@ -249,19 +287,19 @@ function Chart({ coin, now, day }: { coin: string; now: number; day: number }) {
               max={line.length - 1}
               value={at ?? line.length - 1}
               aria-label={t`Price over time`}
-              aria-valuetext={`${costs}, ${moved}`}
+              aria-valuetext={[costs, moved, since].filter(Boolean).join(', ')}
               onChange={(e) => setAt(Number(e.target.value))}
               onBlur={() => setAt(undefined)}
             />
           </>
         ) : !online ? (
-          <p className="wl-say">
+          <p className="sc-say">
             <Trans>You’re offline. No chart for now.</Trans>
           </p>
         ) : isError ? (
           <Again onClick={() => void refetch()}>{t`Couldn’t load the chart.`}</Again>
         ) : data ? (
-          <p className="wl-say">
+          <p className="sc-say">
             <Trans>Not enough trades to draw a line.</Trans>
           </p>
         ) : (

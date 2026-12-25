@@ -14,7 +14,8 @@ import { ArrowDown, ArrowUp, Plus } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { State, useBalance } from './balance.tsx'
 import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
-import { Title, useKept } from './frame.tsx'
+import { aboutMoney } from './draft.ts'
+import { Title, useKept, useOpen } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
 import { HomeNeeds, useNeeds } from './need.tsx'
@@ -38,11 +39,12 @@ export function HomePage({
 }) {
   const q = useHome()
   const { actions, prefs } = useWallet()
-  const { place, network, guard } = useSaved()
+  const { id, place, network, guard } = useSaved()
   const { wallet } = useAroundWallet()
   const { money } = useMoney()
   const around = useAround()
   const [, go] = useLocation()
+  const open = useOpen()
   const { now, news, first, none: quiet } = useLanding(q.data, seen, oneTimeOf(actions))
   const [seeing, setSeeing] = useKept<'coins' | 'items'>('seeing', 'coins')
 
@@ -84,7 +86,7 @@ export function HomePage({
               Icon={ArrowUp}
               main={!empty}
               disabled={!now || empty || !around.online || ask?.cut}
-              onPress={() => go('/send')}
+              onPress={() => [aboutMoney(id), go('/send')]}
             >
               {t`Pay`}
             </Act>
@@ -135,21 +137,21 @@ export function HomePage({
                     .filter((h) => !isAway(h.id))
                     .map((h) => (
                       <li key={h.id} data-coin={h.id}>
-                        <button type="button" className="sc-row" onClick={() => go(`/coin/${h.id}`)}>
+                        <button type="button" className="sc-row" onClick={() => open(`/coin/${h.id}`)}>
                           <CoinLine of={h} />
                         </button>
                       </li>
                     ))}
                   {!now?.oldKey && !ask?.cut && (
                     <li>
-                      <Link href="/protection/coin" className="sc-row">
+                      <button type="button" className="sc-row" onClick={() => open('/protection/coin')}>
                         <span className="sc-mark">
                           <Plus size={20} />
                         </span>
                         <span className="sc-what">
                           <b>{t`Add a coin`}</b>
                         </span>
-                      </Link>
+                      </button>
                     </li>
                   )}
                   {away.length > 0 && (

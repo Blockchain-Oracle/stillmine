@@ -8,15 +8,15 @@ import { locale, ltr } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useEffect, useState } from 'react'
-import { useLocation } from 'wouter'
+import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
-import { ChevronRight, FaceId } from '../../icons.tsx'
+import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useListed, useSaved } from '../bindings.tsx'
-import { Page } from '../frame.tsx'
+import { Title, useBack, useKept, useOpen, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { exact, Fact, Facts, Ghost, Logo, Net, offline, TextButton, Wrong } from '../pieces.tsx'
-import { Rest } from '../rest.tsx'
+import { exact, Fact, Facts, Logo, offline, TextButton, Waiting, Wrong } from '../pieces.tsx'
+import { Own } from './own.tsx'
 
 const SHOWN = 6
 /** From the public lists, before anything is typed. */
@@ -50,9 +50,11 @@ export function CoinPage() {
   const maker = useMaker()
   const { data: home } = useHome()
   const { online } = useAround()
-  const [, go] = useLocation()
-  const [typed, setTyped] = useState('')
-  const [picked, setPicked] = useState<Asset>()
+  const open = useOpen()
+  const back = useBack()
+  const [typed, setTyped] = useKept('typed', '')
+  /** The one they picked has a place of its own in the history, so Back finds the list again. */
+  const picked = useHistoryState<{ picked?: Asset } | null>()?.picked
   const text = usePaused(typed.trim())
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['coins', network, text],
@@ -63,20 +65,21 @@ export function CoinPage() {
   })
   /** Said from the first letter: they've stopped typing in a moment, and then Stellar is asked. */
   const looking = isFetching || (!!typed.trim() && typed.trim() !== text)
-  if (picked) return <AddCoin coin={picked} back={() => setPicked(undefined)} />
-
   const mine = new Set(home?.coins.map((c) => c.id))
+  if (picked && !mine.has(picked.id)) return <AddCoin coin={picked} back={() => window.history.back()} />
+
   const full = (home?.coins.length ?? 0) >= MOST_COINS
   if (full)
     return (
-      <Page title={t`No room for another coin`} back="/" end={<Net />} rest={<Rest asks />}>
-        <p className="wl-say">
+      <Own step="full" onBack={back}>
+        <Title className="sc-title">{t`No room for another coin`}</Title>
+        <p className="sc-say">
           <Trans>This wallet holds {MOST_COINS} at most.</Trans>
         </p>
-        <div className="wl-foot">
-          <Button onClick={() => go('/')}>{t`Go back`}</Button>
+        <div className="sc-foot">
+          <Button onClick={back}>{t`Go back`}</Button>
         </div>
-      </Page>
+      </Own>
     )
   // The ones on the lists come first: a copy can have the same name, but not the same maker.
   const list = data
@@ -89,7 +92,8 @@ export function CoinPage() {
       : FIRST_COINS[network].filter((c) => c !== 'native')
   const first = typed.trim() ? [] : known.filter((id) => !mine.has(id)).slice(0, FIRST)
   return (
-    <Page title={t`Add a coin`} back="/" end={<Net />}>
+    <Own step="coin" onBack={back}>
+      <Title className="sc-title">{t`Add a coin`}</Title>
       <label className="wl-field">
         <span className="sr-only">
           <Trans>The coin’s name</Trans>
@@ -108,61 +112,75 @@ export function CoinPage() {
           enterKeyHint="search"
         />
       </label>
-      <ul className="mt-3" aria-busy={looking}>
-        {first.map((id) => {
-          const [code = '', issuer = ''] = id.split(':')
-          return (
-            <li key={id}>
-              {/* Picking one searches for exactly it, so its facts are read fresh from Stellar. */}
-              <button type="button" className="wl-row" onClick={() => setTyped(id)}>
-                <Logo id={id} code={code} />
-                <span className="wl-name">
-                  {listed.get(id)?.name ?? code}
+      {!list && looking && online ? (
+        <Waiting label={t`Looking for coins`} of={[96, 72]} />
+      ) : (
+        <ul className="sc-list" aria-busy={looking}>
+          {first.map((id) => {
+            const [code = '', issuer = ''] = id.split(':')
+            const { name } = listed.get(id) ?? {}
+            return (
+              <li key={id}>
+                {/* Picking one searches for exactly it, so its facts are read fresh from Stellar. */}
+                <button type="button" className="sc-row" onClick={() => setTyped(id)}>
+                  <Logo id={id} code={code} />
+                  <span className="sc-what">
+                    <b>{name ?? code}</b>
+                    <small>
+                      {name && `${code} · `}
+                      {maker({ id, issuer })}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+          {list?.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                className="sc-row"
+                onClick={() =>
+                  mine.has(a.id) ? open(`/coin/${a.id}`) : open('/protection/coin', { picked: a, typed })
+                }
+              >
+                <Logo id={a.id} code={a.code} />
+                <span className="sc-what">
+                  <b>{a.code}</b>
                   <small>
-                    {listed.get(id)?.name && `${code} · `}
-                    {maker({ id, issuer })}
+                    {mine.has(a.id) ? t`You have it` : held(a.holders)}
+                    {' · '}
+                    {maker(a)}
                   </small>
                 </span>
-                <ChevronRight size={20} />
               </button>
             </li>
+          ))}
+        </ul>
+      )}
+      <div className="sc-under" role="status">
+        {!online ? (
+          <Wrong>{offline()}</Wrong>
+        ) : isError ? (
+          <Wrong>{t`Couldn’t reach Stellar.`}</Wrong>
+        ) : (
+          // What isn’t a name at all gets the same help as a name nobody uses.
+          ((list && !list.length && !isFetching) || (text && !looking && !readCoin(text))) && (
+            <p>
+              {list && `${t`Nobody holds a coin with that name.`} `}
+              <Trans>Check the spelling, or paste its maker’s address after it.</Trans>
+            </p>
           )
-        })}
-        {list?.map((a) => (
-          <li key={a.id}>
-            <button type="button" className="wl-row" disabled={mine.has(a.id)} onClick={() => setPicked(a)}>
-              <Logo id={a.id} code={a.code} />
-              <span className="wl-name">
-                {a.code}
-                <small>
-                  {mine.has(a.id) ? t`You have it` : held(a.holders)}
-                  {' · '}
-                  {maker(a)}
-                </small>
-              </span>
-              {!mine.has(a.id) && <ChevronRight size={20} />}
-            </button>
-          </li>
-        ))}
-        {!list &&
-          looking &&
-          online &&
-          [96, 96].map((w, i) => <Ghost key={i ? 'b' : 'a'} name={w} mark="wl-logo" plain />)}
-      </ul>
-      {/* What isn’t a name at all gets the same help as a name nobody uses. */}
-      {((list && !list.length && !isFetching) || (text && !looking && !readCoin(text))) && (
-        <p className="wl-say" role="status">
-          {list && `${t`Nobody holds a coin with that name.`} `}
-          <Trans>Check the spelling, or paste its maker’s address after it.</Trans>
-        </p>
-      )}
-      <Wrong>{!online ? offline() : isError && t`Couldn’t reach Stellar.`}</Wrong>
+        )}
+      </div>
       {isError && online && (
-        <Button className="mt-3 !h-12 !w-auto self-start" busy={isFetching} onClick={() => void refetch()}>
-          {t`Try again`}
-        </Button>
+        <div className="sc-foot">
+          <Button busy={isFetching} onClick={() => void refetch()}>
+            {t`Try again`}
+          </Button>
+        </div>
       )}
-    </Page>
+    </Own>
   )
 }
 
@@ -171,30 +189,41 @@ function AddCoin({ coin: a, back }: { coin: Asset; back: () => void }) {
   const { network } = useSaved()
   const { online } = useAround()
   const { busy, problem, ask } = usePasskey()
+  const here = useWhileHere()
   const maker = useMaker()
   // The lists are about real money, so they say nothing on the test network.
-  const { data: who } = useQuery({
+  const {
+    data: who,
+    isLoading: checking,
+    isError: unchecked,
+  } = useQuery({
     queryKey: ['known', a.issuer],
     queryFn: async () => (await server.known(a.issuer)) ?? null,
     enabled: network === 'mainnet',
-    ...{ refetchInterval: false, meta: { passing: true } },
+    // Adding waits for this, so it asks once more at most.
+    ...{ refetchInterval: false, retry: 1, retryDelay: 300, meta: { passing: true } },
   })
   const fraud = who?.stop === 'fraud'
-  const add = () => ask('change', () => wallet.change({ kind: 'coin', coin: a.id }))
+  const add = () => ask('change', () => wallet.change({ kind: 'coin', coin: a.id }, here()))
   return (
-    <Page
-      title={t`Add ${a.code}?`}
-      back={back}
-      rest={
-        <Rest asks={fraud}>
-          <Logo id={a.id} code={a.code} />
-        </Rest>
-      }
-      end={<Net />}
-    >
-      <p className="wl-say">
-        {fraud ? t`People have reported whoever made this coin for fraud.` : t`Names can be copied.`}
-      </p>
+    <Own step="ask" onBack={back}>
+      <header className="sc-costs">
+        <Logo id={a.id} code={a.code} />
+        <Title className="sc-title">{t`Add ${a.code}?`}</Title>
+      </header>
+      {fraud ? (
+        <div className="sc-under">
+          <Wrong>{t`People have reported whoever made this coin for fraud.`}</Wrong>
+        </div>
+      ) : (
+        <p className="sc-say" role="status">
+          {checking
+            ? t`Checking who made it`
+            : unchecked
+              ? t`Couldn’t check if its maker was reported. Names can be copied.`
+              : t`Names can be copied.`}
+        </p>
+      )}
       <Facts>
         <Fact name={t`Made by`} whole={a.issuer}>
           {/* Shortened, it would only say the same thing twice. */}
@@ -204,7 +233,7 @@ function AddCoin({ coin: a, back }: { coin: Asset; back: () => void }) {
         {a.freezes && <Fact name={t`Its maker can`}>{t`Freeze it or take it back`}</Fact>}
         {a.asks && <Fact name={t`Before you get any`}>{t`Its maker has to say yes`}</Fact>}
       </Facts>
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{online ? problem : offline()}</Wrong>
         {fraud ? (
           <>
@@ -214,11 +243,11 @@ function AddCoin({ coin: a, back }: { coin: Asset; back: () => void }) {
             </TextButton>
           </>
         ) : (
-          <Button busy={!!busy} disabled={!online} onClick={add}>
-            <Trans>Add {a.code}</Trans> {!busy && <FaceId size={20} />}
+          <Button busy={!!busy || (checking && online)} disabled={!online || checking} onClick={add}>
+            <Trans>Add {a.code}</Trans> {!busy && !checking && <FaceId size={20} />}
           </Button>
         )}
       </div>
-    </Page>
+    </Own>
   )
 }

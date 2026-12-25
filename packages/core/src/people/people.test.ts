@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Account, Keypair, MuxedAccount } from '@stellar/stellar-sdk'
+import { Account, Keypair, MuxedAccount, StrKey } from '@stellar/stellar-sdk'
 import { NETWORKS } from '../config/index.ts'
 import type { Row } from '../read/rows.ts'
 import { compared, looksLike, recentPeople } from './index.ts'
@@ -104,6 +104,22 @@ test('an address made to look like one you know', () => {
   assert.equal(looksLike(issuer, [a]), undefined)
   const c = compared(a, twin)
   assert.deepEqual([c[0]?.same, c[5]?.same, c.at(-1)?.same], [true, false, true])
+})
+
+test('an M… address made to look like one you know, by picking its number', () => {
+  const many = (key: Uint8Array, id: number) => {
+    const all = Buffer.concat([key, Buffer.alloc(8)])
+    all.writeUInt32BE(id, 36)
+    return StrKey.encodeMed25519PublicKey(all)
+  }
+  const mine = StrKey.decodeEd25519PublicKey(a)
+  const thief = Buffer.concat([mine.subarray(0, 3), Buffer.alloc(29, 7)])
+  const known = many(mine, 42)
+  let id = 0
+  while (many(thief, id).slice(-3) !== known.slice(-3)) id++
+  assert.equal(looksLike(many(thief, id), [known]), known)
+  // Another number at the same account is another customer of the same exchange.
+  assert.equal(looksLike(many(mine, 43), [known]), undefined)
 })
 
 test('recent people are the ones paid, newest first, once each', () => {

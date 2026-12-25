@@ -112,6 +112,9 @@ export const Coins = ({ amount, code }: { amount: string; code: string }) => (
   </p>
 )
 
+/** Letters that still fit on two lines as big as money. */
+const LONG_NAME = 20
+
 /** The page before this one had the light on. */
 let lit = false
 
@@ -191,7 +194,9 @@ export function Scene({
         <div className="sc-held">
           {above !== undefined && <span className="sc-above">{above}</span>}
           {title ? (
-            <Title className="sc-hello">{title}</Title>
+            <Title className="sc-hello" long={title.length > LONG_NAME}>
+              {title}
+            </Title>
           ) : (
             held || <Money usd={state === 'locked' ? undefined : 0} />
           )}

@@ -1,12 +1,10 @@
 /** The keys that open this wallet, as a list. What gets cut off, and what stays, is always chosen from here. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import type { Health, Saved } from '@stillmine/core/wallet'
-import { ChevronRight, Key, Laptop, Lock, Phone } from '../../icons.tsx'
+import { Key, Laptop, Lock, Phone } from '../../icons.tsx'
 import { useHealth, useSaved } from '../bindings.tsx'
 import { deviceKind, deviceName, thisDevice } from '../device.ts'
-import { Ghost } from '../pieces.tsx'
 import { on } from './says.ts'
 
 export interface Listed {
@@ -96,59 +94,73 @@ const MarkOf = ({ k }: { k: Listed }) =>
     <Lock size={22} />
   )
 
-type Act = (k: Listed) => (() => void) | undefined
-export const Keys = ({ list, act }: { list: Listed[]; act?: Act }) =>
+const Said = ({ k }: { k: Listed }) => (
+  <>
+    <span className="sc-mark">
+      <MarkOf k={k} />
+    </span>
+    <span className="sc-what">
+      <b>{k.name}</b>
+      <small>{k.note}</small>
+    </span>
+  </>
+)
+
+/** `act`: what pressing one does, if anything. */
+export const Keys = ({ list, act }: { list: Listed[]; act?: (k: Listed) => (() => void) | undefined }) =>
   list.map((k) => {
     const press = act?.(k)
     return (
       <li key={k.key}>
-        <button type="button" className="wl-row" disabled={!press} onClick={press}>
-          <span className="wl-mark">
-            <MarkOf k={k} />
-          </span>
-          <span className="wl-name">
-            {k.name}
-            <small>{k.note}</small>
-          </span>
-          {press ? <ChevronRight size={20} /> : k.tag && <span className="wl-end">{k.tag}</span>}
-        </button>
+        {press ? (
+          <button type="button" className="sc-row" onClick={press}>
+            <Said k={k} />
+          </button>
+        ) : (
+          <div className="sc-row">
+            <Said k={k} />
+            {k.tag && <b>{k.tag}</b>}
+          </div>
+        )}
       </li>
     )
   })
 
-/** What will still open the wallet. Someone holding a lost phone may have added a key of their own before this. */
-export const Stay = ({ list, onCut }: { list: Listed[]; onCut?: (key: string) => void }) => {
-  const odd = onCut ? list.filter((k) => k.is === 'other') : []
-  const sure = list.filter((k) => !odd.includes(k))
+/** Their outline, until Stellar was read. */
+export const Waits = () =>
+  [120, 104].map((width) => (
+    <li key={width} className="sc-row">
+      <span className="ghost sc-mark" />
+      <span className="ghost" style={{ width, height: 16 }} />
+    </li>
+  ))
+
+/**
+ * What will still open the wallet, or its outline until that was read. `onCut`: someone holding a lost phone may have
+ * added a key of their own before this, so what nobody can name can go too.
+ */
+export const Staying = ({ list, onCut }: { list?: Listed[]; onCut?: (key: string) => void }) => {
+  const odd = (onCut && list?.filter((k) => k.is === 'other')) || []
+  const sure = list?.filter((k) => !odd.includes(k))
   return (
     <>
-      {!!sure.length && (
-        <section className="wl-latest" aria-label={t`These stay`}>
-          <h2>
-            <Trans>These stay</Trans>
-          </h2>
-          <ul>
-            <Keys list={sure} />
+      {(!sure || !!sure.length) && (
+        <section>
+          <h2 className="sc-head">{t`These stay`}</h2>
+          <ul className="sc-list" aria-busy={!sure}>
+            {sure ? <Keys list={sure} /> : <Waits />}
           </ul>
         </section>
       )}
       {!!odd.length && (
-        <section className="wl-latest" aria-label={t`Not yours?`}>
-          <h2>
-            <Trans>Not yours?</Trans>
-          </h2>
-          <ul className="wl-whole-lines">
+        <section>
+          <h2 className="sc-head">{t`Not yours?`}</h2>
+          <ul className="sc-list">
             {odd.map((k) => (
-              <li key={k.key} className="wl-row">
-                <span className="wl-mark">
-                  <Lock size={22} />
-                </span>
-                <span className="wl-name">
-                  {k.name}
-                  <small>{k.note}</small>
-                </span>
+              <li key={k.key} className="sc-row">
+                <Said k={k} />
                 <button type="button" className="wl-pill" onClick={() => onCut?.(k.key)}>
-                  <Trans>Cut off too</Trans>
+                  {t`Cut off too`}
                 </button>
               </li>
             ))}
@@ -158,31 +170,3 @@ export const Stay = ({ list, onCut }: { list: Listed[]; onCut?: (key: string) =>
     </>
   )
 }
-export const Waits = () => [132, 120].map((w) => <Ghost key={w} name={w} mark="wl-mark" plain />)
-
-/** The same in the approved look: what still opens the wallet, or its outline until that was read. */
-export const Staying = ({ list }: { list?: Listed[] }) => (
-  <>
-    <h2 className="sc-head">{t`These stay`}</h2>
-    <ul className="sc-list" aria-busy={!list}>
-      {list
-        ? list.map((k) => (
-            <li key={k.key} className="sc-row">
-              <span className="sc-mark">
-                <MarkOf k={k} />
-              </span>
-              <span className="sc-what">
-                <b>{k.name}</b>
-                <small>{k.note}</small>
-              </span>
-            </li>
-          ))
-        : [0, 1].map((n) => (
-            <li key={n} className="sc-row">
-              <span className="ghost sc-mark" />
-              <span className="ghost" style={{ width: 120 - n * 16, height: 16 }} />
-            </li>
-          ))}
-    </ul>
-  </>
-)

@@ -44,6 +44,9 @@ export const isPayable = (text: string) => isAddress(text) || isMany(text) || is
 /** Letters somebody checks when they compare two addresses. Two that share these by chance: one in a billion. */
 const START = 3
 const END = 3
+// The first letter is always the same one, so it says nothing.
+const alike = (a: string, b: string) =>
+  a.slice(1, 1 + START) === b.slice(1, 1 + START) && a.slice(-END) === b.slice(-END)
 /** `address` isn't any of `known`, but reads like one: how somebody gets tricked into paying a thief. */
 export function looksLike(address: string, known: Iterable<string>): string | undefined {
   const mine = accountOf(address)
@@ -51,9 +54,8 @@ export function looksLike(address: string, known: Iterable<string>): string | un
   for (const k of known) {
     const other = accountOf(k)
     if (other === mine) return undefined
-    // The first letter is always the same one, so it says nothing.
-    if (other.slice(1, 1 + START) === mine.slice(1, 1 + START) && other.slice(-END) === mine.slice(-END))
-      found ??= k
+    // As they're written too: the last letters of an M… address come from its number, and anyone can pick that.
+    if (alike(other, mine) || alike(k, address)) found ??= k
   }
   return found
 }

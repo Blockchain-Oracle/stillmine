@@ -1,23 +1,21 @@
 /** Everything that keeps this wallet safe, and its way out. One chunk, because all of it needs Stellar's library. */
 import { plural, t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { FIX, STANDS } from '@stillmine/core/words'
 import { useState } from 'react'
-import { Link, Redirect, useParams } from 'wouter'
+import { Redirect, useParams } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { AlertCircle, ArrowRight, ChevronRight, ClockRewind, FaceId, Key, Lock } from '../../icons.tsx'
+import { ArrowRight, ClockRewind, FaceId, type Icon, Key, Lock } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
-import { deviceKind, thisDevice } from '../device.ts'
-import { Page } from '../frame.tsx'
+import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
+import { OldKey, One } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
-import { Go, offline, TextButton, Wrong } from '../pieces.tsx'
-import { Device, Rest } from '../rest.tsx'
+import { Again, offline, TextButton, Wrong } from '../pieces.tsx'
 import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
 import { LeavePage } from './leave.tsx'
-import { useSure } from './own.tsx'
+import { Own, useSure } from './own.tsx'
 import { healing, on, trouble } from './says.ts'
 import { WordsPage } from './words.tsx'
 
@@ -56,6 +54,9 @@ function Hub() {
   const { data: home } = useHome()
   const { data: h, isError, isFetching, refetch } = useHealth()
   const { busy, problem, ask } = usePasskey()
+  const here = useWhileHere()
+  const open = useOpen()
+  const back = useBack()
   const wrong = trouble(h)
   const cut = h && !h.keys.includes(saved.key)
   const words = h?.keys.filter((k) => saved.keys?.[k]?.is === 'words').length ?? 0
@@ -67,100 +68,90 @@ function Hub() {
 
   if (h?.stands === 'left' || cut)
     return (
-      <Page
-        title={cut ? t`This device was removed` : STANDS.left.title}
-        back="/"
-        rest={<Rest asks>{cut ? <Device kind={deviceKind(thisDevice())} /> : undefined}</Rest>}
-      >
-        <p className="wl-say">{cut ? FIX['key-removed'] : `${STANDS.left.fix}.`}</p>
-        <div className="wl-foot">
+      <Own step="gone" onBack={back}>
+        <Title className="sc-title">{cut ? t`This device was removed` : STANDS.left.title}</Title>
+        <p className="sc-say">{cut ? FIX['key-removed'] : `${STANDS.left.fix}.`}</p>
+        <div className="sc-foot">
           {cut ? (
             <Gone />
           ) : (
             <Button onClick={() => void wallet.forgetWallet()}>{t`Forget it on this device`}</Button>
           )}
         </div>
-      </Page>
+      </Own>
     )
+  const saw = { saved: t`Saved`, unknown: t`Not known on this device`, no: t`Not saved yet` }
   return (
-    <Page title={t`Protection`} back="/">
-      {home && sure && !home.oldKey && (
-        <p className="wl-say">
-          <Trans>Quantum-safe. The old key is off for good.</Trans>
-        </p>
+    <Own step="safety" onBack={back}>
+      <Title className="sc-title">{t`Safety`}</Title>
+      {home && sure && !home.oldKey && <p className="sc-say">{t`This address’s old key is off for good.`}</p>}
+      {home?.oldKey && !wrong ? (
+        <div className="mt-3">
+          <OldKey on onPress={() => open('/bring')} />
+        </div>
+      ) : (
+        wrong &&
+        h && (
+          <div className="mt-3">
+            <One
+              of={{
+                ...{ id: h.stands, title: wrong.title, text: wrong.fix, busy: !!busy || !online },
+                go: () => void ask('change', () => wallet.change(healing(h), here())),
+              }}
+            />
+          </div>
+        )
       )}
-      {home?.oldKey && !wrong && (
-        <Link href="/bring" className="wl-ask">
-          <AlertCircle size={20} />
-          <span>
-            <Trans>Your old key can still move money</Trans>
-            <small>
-              <Trans>Get quantum-safe</Trans>
-            </small>
-          </span>
-          <ChevronRight size={20} />
-        </Link>
-      )}
-      {wrong && h && (
-        <button
-          type="button"
-          className="wl-ask"
-          disabled={!!busy || !online}
-          onClick={() => ask('change', () => wallet.change(healing(h)))}
-        >
-          <AlertCircle size={20} />
-          <span>
-            {wrong.title}
-            <small>{wrong.fix}</small>
-          </span>
-          <ChevronRight size={20} />
-        </button>
-      )}
-      <Wrong>{online ? (problem ?? (isError && t`Couldn’t check on Stellar.`)) : offline()}</Wrong>
+      <Wrong>{online ? problem : offline()}</Wrong>
       {isError && online && (
-        <Button className="mt-3 !h-12 !w-auto self-start" busy={isFetching} onClick={() => void refetch()}>
-          {t`Try again`}
-        </Button>
+        <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t check on Stellar.`}</Again>
       )}
-      <ul className="mt-3">
-        <Go
-          to="/protection/words"
-          mark={<Key size={22} />}
-          note={
-            words > 1
-              ? t`Old ones still work`
-              : { saved: t`Saved`, unknown: t`Not known on this device`, no: t`Not saved yet` }[
-                  saved.words ?? 'no'
-                ]
-          }
-        >
-          {t`Backup words`}
-        </Go>
-        <Go
-          to="/protection/devices"
-          mark={<Lock size={22} />}
-          note={
-            h
-              ? named
-                ? plural(devices, { one: '# device', other: '# devices' })
-                : plural(devices, { one: '# key', other: '# keys' })
-              : ' '
-          }
-        >
-          {t`Devices`}
-        </Go>
-        <Go
-          to="/protection/renewals"
-          mark={<ClockRewind size={22} />}
-          note={!h ? ' ' : h.stands === 'renews' ? t`Needs you` : t`By itself`}
-        >
-          {t`Renewals`}
-        </Go>
-        <Go to="/protection/leave" mark={<ArrowRight size={22} />}>
-          {t`Leave Stillmine`}
-        </Go>
+      <ul className="sc-list">
+        <Part to="/protection/words" Mark={Key} name={t`Backup words`}>
+          {words > 1 ? t`Old ones still work` : saw[saved.words ?? 'no']}
+        </Part>
+        <Part to="/protection/devices" Mark={Lock} name={t`Devices`}>
+          {h &&
+            (named
+              ? plural(devices, { one: '# device', other: '# devices' })
+              : plural(devices, { one: '# key', other: '# keys' }))}
+        </Part>
+        <Part to="/protection/renewals" Mark={ClockRewind} name={t`Renewals`}>
+          {h && (h.stands === 'renews' ? t`Needs you` : t`By itself`)}
+        </Part>
+        <Part to="/protection/leave" Mark={ArrowRight} name={t`Leave Stillmine`}>
+          {t`Your address goes with you`}
+        </Part>
       </ul>
-    </Page>
+    </Own>
+  )
+}
+
+/** One part of what keeps it safe, and how that stands. Until Stellar was read it has the room, and says nothing. */
+function Part({
+  to,
+  Mark,
+  name,
+  children,
+}: {
+  to: string
+  Mark: Icon
+  name: string
+  children?: string | undefined
+}) {
+  const open = useOpen()
+  return (
+    <li>
+      <button type="button" className="sc-row" onClick={() => open(to)}>
+        <span className="sc-mark">
+          <Mark size={20} />
+        </span>
+        <span className="sc-what">
+          <b>{name}</b>
+          <small>{children || '\u00a0'}</small>
+        </span>
+      </button>
+    </li>
   )
 }
 
@@ -169,6 +160,8 @@ function RenewPage() {
   const { online } = useAround()
   const { data: h } = useHealth()
   const { busy, problem, ask, say } = usePasskey()
+  const here = useWhileHere()
+  const back = useBack('/protection')
   const [copy, setCopy] = useState<'making' | 'saved'>()
   // Read once, so the date doesn't move while someone looks at it.
   const [now] = useState(Date.now)
@@ -191,12 +184,9 @@ function RenewPage() {
     }
   }
   return (
-    <Page
-      title={soon ? t`Renew it now` : t`Your protection renews itself`}
-      back="/protection"
-      rest={<Rest asks={soon} ring={soon ? undefined : true} />}
-    >
-      <p className="wl-say">
+    <Own step="renewals" onBack={back}>
+      <Title className="sc-title">{soon ? t`Renew it now` : t`Your protection renews itself`}</Title>
+      <p className="sc-say">
         {h?.ends
           ? soon
             ? t`Sending stops on ${on(h.ends)}. Our own renewal didn’t get through.`
@@ -204,19 +194,19 @@ function RenewPage() {
           : t`Stellar asks for this every few months. We do it, for free.`}
       </p>
       {copy === 'saved' && (
-        <p className="wl-say" role="status">
-          <Trans>Copy saved. Save a new one after any change.</Trans>
+        <p className="sc-say" role="status">
+          {t`Copy saved. Save a new one after any change.`}
         </p>
       )}
-      <div className="wl-foot">
+      <div className="sc-foot">
         <Wrong>{online ? problem : offline()}</Wrong>
         <Button
           quiet={!soon}
           busy={!!busy}
           disabled={!online}
-          onClick={() => ask('change', () => wallet.change({ kind: 'renew' }))}
+          onClick={() => ask('change', () => wallet.change({ kind: 'renew' }, here()))}
         >
-          {t`Renew now`} {!busy && <FaceId size={20} />}
+          {!busy && <FaceId size={22} />} {t`Renew now`}
         </Button>
         {copy !== 'saved' && (
           <TextButton disabled={!online || !!busy || copy === 'making'} onClick={keep}>
@@ -224,6 +214,6 @@ function RenewPage() {
           </TextButton>
         )}
       </div>
-    </Page>
+    </Own>
   )
 }

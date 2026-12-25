@@ -10,7 +10,7 @@ import { Button } from '../../parts.tsx'
 import { useSaved } from '../bindings.tsx'
 import { memoIn, useDraft, writeDraft } from '../draft.ts'
 import { Title } from '../frame.tsx'
-import { TextButton, Wrong } from '../pieces.tsx'
+import { AsWhat, TextButton, Wrong } from '../pieces.tsx'
 import { publicly, useAnswered, useReceiver } from './payee.ts'
 import { Asking } from './top.tsx'
 
@@ -87,19 +87,7 @@ export function MemoPage() {
           {bad ? (
             <Wrong>{sendProblem('bad-memo', '').text}</Wrong>
           ) : (
-            digits &&
-            !d.fixed && (
-              <p className="flex items-center justify-between gap-3">
-                {number ? t`As a number` : t`As text`}
-                <button
-                  type="button"
-                  className="wl-pill !text-ink"
-                  onClick={() => writeDraft(id, { kind: number ? 'text' : 'id' })}
-                >
-                  {number ? t`Use text` : t`Use a number`}
-                </button>
-              </p>
-            )
+            digits && !d.fixed && <AsWhat number={!!number} onPick={(kind) => writeDraft(id, { kind })} />
           )}
         </div>
         <div className="sc-foot">

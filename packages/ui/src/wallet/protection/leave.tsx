@@ -2,12 +2,11 @@
 import { t } from '@lingui/core/macro'
 import { addressBehind } from '@stillmine/core/bring'
 import { useState } from 'react'
-import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet } from '../bindings.tsx'
-import { Title } from '../frame.tsx'
+import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { offline, TextButton, Wrong } from '../pieces.tsx'
 import { Own } from './own.tsx'
@@ -17,7 +16,9 @@ export function LeavePage() {
   const { wallet } = useAroundWallet()
   const { online } = useAround()
   const { busy, problem, ask } = usePasskey()
-  const [, go] = useLocation()
+  const here = useWhileHere()
+  const open = useOpen()
+  const back = useBack('/protection')
   const all = useNewWords()
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked'>('asks')
 
@@ -52,7 +53,7 @@ export function LeavePage() {
             disabled={!online}
             onClick={() =>
               ask('change', async () =>
-                wallet.change({ kind: 'leave', to: await addressBehind(all.join(' ')) }),
+                wallet.change({ kind: 'leave', to: await addressBehind(all.join(' ')) }, here()),
               )
             }
           >
@@ -62,13 +63,13 @@ export function LeavePage() {
       </Own>
     )
   return (
-    <Own step={now} onBack={() => go('/protection')}>
+    <Own step={now} onBack={back}>
       <Title className="sc-title">{t`Leave Stillmine`}</Title>
       <p className="sc-say">
         {t`Sending your money out is easier. Few wallets can open this address after us.`}
       </p>
       <div className="sc-foot">
-        <Button onClick={() => go('/send')}>{t`Send my money instead`}</Button>
+        <Button onClick={() => open('/send')}>{t`Send my money instead`}</Button>
         <TextButton disabled={!all} onClick={() => setNow('written')}>
           {t`Leave with this address`}
         </TextButton>

@@ -1,19 +1,19 @@
 /** A change to the wallet itself, from the passkey to its end. The same page for every kind. */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { TIME } from '@stillmine/core/config'
 import type { ChangeNow } from '@stillmine/core/wallet'
 import { CHANGING, changeStopped, mayLeave } from '@stillmine/core/words'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
-import { Button, Spinner } from '../../parts.tsx'
+import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
-import { deviceKind, deviceName, thisDevice } from '../device.ts'
-import { Page } from '../frame.tsx'
+import { deviceName } from '../device.ts'
+import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { CopyButton, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
-import { Device, Paper, Rest } from '../rest.tsx'
+import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
+import { type Step, Steps } from '../scene.tsx'
+import { Own } from './own.tsx'
 
 /** Until the account opens, nothing has happened, so closing this only means starting again. */
 const AT = { reading: 0, storing: 0, opening: 1, changing: 1, done: 2 }
@@ -23,6 +23,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
   const { owner, keys } = useSaved()
   const { online } = useAround()
   const { busy, problem, ask } = usePasskey()
+  const here = useWhileHere()
   const [, go] = useLocation()
   const now = useNow()
   const says = CHANGING[c.want.kind](c.want)
@@ -32,53 +33,47 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
     void wallet.seen().then(() => go(home ? '/' : '/protection'))
   }
 
-  // What it's about is what to look at: the coin being added, the device cut off, the words switched off.
-  const coin = c.want.kind === 'coin' ? c.want.coin : undefined
   const cut = c.want.kind === 'remove' ? c.want : undefined
   const on = cut?.keys[0] && keys?.[cut.keys[0]]?.on
-  const it = coin ? (
-    <Logo id={coin} code={coin.split(':')[0] ?? coin} />
-  ) : cut?.was === 'words' ? (
-    <Paper />
-  ) : cut ? (
-    <Device kind={on ? deviceKind(on) : 'phone'} off />
-  ) : undefined
-  const ringed = !cut
   /** One device goes by its name. Nobody has to guess which laptop it was. */
   const done = on && !cut?.was && cut?.keys.length === 1 ? t`${deviceName(on)} is cut off` : says.done
+  const coin = c.want.kind === 'coin' ? c.want.coin : undefined
+  const title = (words: string) =>
+    coin ? (
+      <header className="sc-costs">
+        <Logo id={coin} code={codeOf(coin)} />
+        <Title className="sc-title">{words}</Title>
+      </header>
+    ) : (
+      <Title className="sc-title">{words}</Title>
+    )
   if (c.step === 'done')
     return (
-      <Page
-        title={done}
-        rest={<Rest ring={c.want.kind === 'leave' || !ringed ? undefined : true}>{it}</Rest>}
-      >
-        <p className="wl-say" role="status">
+      <Own step="done">
+        {title(done)}
+        <p className="sc-say" role="status">
           {says.note}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={close}>{t`Done`}</Button>
         </div>
-      </Page>
+      </Own>
     )
   if (c.stopped) {
     const leaving = mayLeave(c)
-    const { title, text, over } = changeStopped(c.stopped, leaving)
+    const { title: why, text, over } = changeStopped(c.stopped, leaving)
     const low = c.stopped.code === 'too-little' && !c.stopped.open
-    const elsewhere = c.stopped.detail === 'other-window'
-    const again = (want = c.want) => ask('change', () => wallet.change(want))
+    const again = (want = c.want) => ask('change', () => wallet.change(want, here()))
     return (
-      <Page
-        title={title}
-        back={busy ? undefined : '/'}
-        rest={<Rest asks>{over ? <Device kind={deviceKind(thisDevice())} /> : it}</Rest>}
-      >
-        <p className="wl-say" role="status">
+      <Own step="stopped" onBack={busy ? undefined : () => go('/')}>
+        {over ? <Title className="sc-title">{why}</Title> : title(why)}
+        <p className="sc-say" role="status">
           {text}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Wrong>{online ? problem : offline()}</Wrong>
           {low && <CopyButton text={owner} />}
-          {!over && !elsewhere && (
+          {!over && (
             <Button quiet={low} busy={!!busy} disabled={!online} onClick={() => again()}>
               {c.stopped.open
                 ? t`Finish it`
@@ -99,7 +94,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
                 {t`Just lock it`}
               </TextButton>
             )
-          ) : leaving && !elsewhere ? (
+          ) : leaving ? (
             // Walking away would leave signed papers around that give the address away.
             c.want.kind === 'leave' && (
               <TextButton
@@ -110,22 +105,27 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
               </TextButton>
             )
           ) : (
-            <TextButton disabled={!!busy} onClick={close}>
-              {elsewhere ? t`Close` : t`Not now`}
-            </TextButton>
+            <TextButton disabled={!!busy} onClick={close}>{t`Not now`}</TextButton>
           )}
         </div>
-      </Page>
+      </Own>
     )
   }
   const at = AT[c.step]
+  // The passkey has answered, or this page wouldn't be here.
+  const steps: Step[] = [
+    { name: t`Approve`, ms: 400 },
+    { name: t`Get your wallet ready`, ms: 11_000 },
+    { name: c.want.kind === 'leave' ? t`Hand it over` : t`Make the change and lock it`, ms: 20_000 },
+  ]
   return (
-    <Page
-      title={says.doing}
-      rest={<Rest ring={ringed ? { parts: 3, done: at + 1, now: online } : undefined}>{it}</Rest>}
-      back={at && !c.alone ? '/' : undefined}
-    >
-      <p className="wl-say" role="status">
+    <Own step="going" onBack={at && !c.alone ? () => go('/') : undefined}>
+      {title(says.doing)}
+      <Steps steps={steps} done={at + 1} waits={!online} />
+      <p className="sr-only" role="status">
+        {steps[at + 1]?.name}
+      </p>
+      <p className="sc-say" role="status">
         {!online
           ? t`You’re offline. It carries on when you’re back.`
           : now - c.at > TIME.bringing
@@ -136,15 +136,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
                 ? t`You can leave this. It finishes by itself.`
                 : t`Keep this open for a moment.`}
       </p>
-      {!ringed && online && (
-        <p className="mt-4">
-          <Spinner />
-        </p>
-      )}
-      <p className="sr-only">
-        <Trans>Step {at + 2} of 3</Trans>
-      </p>
-    </Page>
+    </Own>
   )
 }
 

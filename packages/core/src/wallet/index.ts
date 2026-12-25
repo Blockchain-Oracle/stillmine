@@ -676,6 +676,8 @@ export function createWallet(p: {
     if (used === 0 || !w || !wallets.some((x) => walletId(x) === walletId(w))) await load()
     else {
       set({})
+      // A change that another window began is followed here too.
+      more.load()
       await actions.resume()
     }
   }

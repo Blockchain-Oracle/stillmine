@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { accountOf } from '@stillmine/core/address'
 import type { Give, Send, What } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
-import { isPayable, looksLike, recentPeople } from '@stillmine/core/people'
+import { isPaid, isPayable, looksLike, recentPeople } from '@stillmine/core/people'
 import { type Looked, lookUp } from '@stillmine/core/people/look'
 import { lookUp as whoIs } from '@stillmine/core/people/names'
 import { readOutside } from '@stillmine/core/reach'
@@ -74,17 +74,21 @@ export function aboutWho(d: Draft, from: string, r?: Looked): SendProblem | unde
  * The people they know, and whether this address only looks like one of them, or is where a saved name leads now. It's
  * asked on the first page. Until it's answered, no other page lets the payment go on: `known` is the one they know.
  */
-export function useStranger(d: Draft) {
+export function useStranger(d: Pick<Draft, 'to' | 'star' | 'said'>) {
   const { network, owner } = useSaved()
   const { people, wallets } = useWallet()
   const { data: home } = useHome()
-  const recent = useMemo(() => recentPeople(home?.history?.rows ?? [], owner), [home?.history, owner])
+  const [recent, paid] = useMemo(() => {
+    const rows = home?.history?.rows ?? []
+    return [recentPeople(rows, owner), new Set(rows.filter(isPaid).map((r) => r.who))]
+  }, [home?.history, owner])
   const saved = people.filter((p) => p.network === network)
   if (!d.to || d.said.other) return { recent, saved }
   const was = d.star && saved.find((p) => p.star?.toLowerCase() === d.star?.toLowerCase())
   const moved = was && was.address !== d.to ? was : undefined
   const mine = wallets.map((w) => w.owner)
-  const all = [...recent.map((x) => x.address), ...saved.map((p) => p.address), ...mine]
+  // Everyone they paid, not only the few who are shown.
+  const all = [...paid, ...saved.map((p) => p.address), ...mine]
   return { recent, saved, moved, known: moved?.address ?? looksLike(d.to, all) }
 }
 /** For the pages after the first. The browser's own Forward gets there too. */

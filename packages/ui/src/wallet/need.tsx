@@ -9,12 +9,12 @@ import { clock } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
-import { Link, useLocation } from 'wouter'
+import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, WifiOff } from '../icons.tsx'
 import { useCalled, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
-import { useFollow } from './frame.tsx'
+import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked } from './link.ts'
 import { codeOf, exact, Logo, sum } from './pieces.tsx'
 import { trouble } from './protection/says.ts'
@@ -47,7 +47,9 @@ export const OldKey = ({ on, onPress }: { on?: boolean; onPress: () => void }) =
   </button>
 )
 
-function One({ of: n }: { of: Need }) {
+/** One row that needs them. Back from where it leads finds the page it was on. */
+export function One({ of: n }: { of: Need }) {
+  const open = useOpen()
   const inside = (
     <>
       {n.mark}
@@ -58,14 +60,15 @@ function One({ of: n }: { of: Need }) {
       {n.does ? <b>{n.does}</b> : n.go && <ChevronRight size={20} />}
     </>
   )
-  if (typeof n.go === 'string')
-    return (
-      <Link href={n.go} className="sc-row sc-need">
-        {inside}
-      </Link>
-    )
-  return n.go ? (
-    <button type="button" className="sc-row sc-need" disabled={n.busy} aria-busy={n.busy} onClick={n.go}>
+  const { go } = n
+  return go ? (
+    <button
+      type="button"
+      className="sc-row sc-need"
+      disabled={n.busy}
+      aria-busy={n.busy}
+      onClick={typeof go === 'string' ? () => open(go) : go}
+    >
       {inside}
     </button>
   ) : (

@@ -52,6 +52,10 @@ export function writeDraft(wallet: string, change?: Partial<Draft>) {
   else localStorage.removeItem(name(wallet))
   for (const w of watchers) w()
 }
+/** They're about to pay money, so a collectible they were giving away is put down. What else was typed stays. */
+export const aboutMoney = (wallet: string) => {
+  if (read(wallet).item) writeDraft(wallet, { item: undefined })
+}
 /** Somebody else. The amount and the coin stay. */
 export const writeWho = (wallet: string, to: string, more: Partial<Draft> = {}) =>
   writeDraft(wallet, { ...NOBODY, typed: more.star ?? to, to, ...more })

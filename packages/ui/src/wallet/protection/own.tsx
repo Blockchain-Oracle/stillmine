@@ -4,11 +4,13 @@ import { useHealth, useHome, useSaved } from '../bindings.tsx'
 import { Scene } from '../scene.tsx'
 import { MoneyAt } from '../theirs-money.tsx'
 
-/** Nothing we know of speaks against its guard. Until somebody has looked, that's all it is. */
+/**
+ * Nothing we know of speaks against its guard. Until somebody has looked, that's all it is. A device that was cut off
+ * changes nothing about that: the wallet is as safe as before, only not theirs to open from here. Home says the same.
+ */
 export function useSure() {
-  const { key } = useSaved()
   const { data: h, isError } = useHealth()
-  return h ? (h.stands === 'fine' || h.stands === 'renews') && h.keys.includes(key) : !isError
+  return h ? h.stands === 'fine' || h.stands === 'renews' : !isError
 }
 
 /** What may be said about this wallet, and whether its light is on. Nothing, until Stellar has been read. */
