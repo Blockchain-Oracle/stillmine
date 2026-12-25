@@ -80,3 +80,9 @@ test('Money already in the balance only adds its row', () => {
   assert.equal(late.coins[0]?.amount, '35')
   assert.equal(late.history?.rows.length, 2)
 })
+
+test('A balance read at the payment’s own block already counts it', () => {
+  const same = withReceived(home('35', [row('a', '10')], told.block), told, 5_000)
+  assert.equal(same.coins[0]?.amount, '35')
+  assert.equal(same.history?.rows.length, 2)
+})

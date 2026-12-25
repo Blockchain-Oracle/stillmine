@@ -3,10 +3,10 @@ import { type NetworkId, TIME } from '../config/index.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
-import { type History, type Home, readHistory, readHome } from './home.ts'
+import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, newer, ReadError, readAccount } from './index.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
-import { sure } from './sure.ts'
+import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
 export const SAVED_SHAPE = '6'
@@ -30,33 +30,44 @@ export const accountQuery = (network: NetworkId, address: string) => ({
   structuralSharing: (before: unknown, now: unknown) => newer(before as Account | undefined, now as Account),
 })
 
+/** Only what was true at its block. */
+const accountIn = ({ prices: _, history: __, trouble: ___, leftovers: ____, read: _____, ...a }: Home) => a
+/** The query library's own memory, as far as Home needs it. */
+interface Memory {
+  getQueryData(key: readonly unknown[]): unknown
+  setQueryData(key: readonly unknown[], value: unknown): unknown
+}
 /**
- * Home's one question. Our server's answer comes first; without it, the wallet reads Stellar itself. Someone with a
- * server of their own asks that one, and ours hears nothing. When ours says there's more money than `known`, Stellar
- * is asked before it's shown.
+ * Home's one question, and it's answered in two parts: the money as soon as it's known, then all of it with the history.
+ * Our server's answer comes first; without it, the wallet reads Stellar itself. Someone with a server of their own asks
+ * that one, and ours hears nothing. When ours says there's more money than we knew, Stellar is asked before it's shown.
  */
-export const homeQuery = (
-  server: OurServer,
-  network: NetworkId,
-  address: string,
-  known: () => Home | undefined,
-) => ({
+export const homeQuery = (server: OurServer, network: NetworkId, address: string) => ({
   queryKey: [network, address, 'home'] as const,
-  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+  queryFn: async ({ signal, client }: { signal: AbortSignal; client: Memory }): Promise<Home> => {
     const place = placeOf(network)
-    if (hasOwnServers(network)) return readHome(place, address, signal)
+    const key = [network, address, 'home']
+    const known = () => client.getQueryData(key) as Home | undefined
+    /**
+     * Laid over what's known: the history, and what only the whole answer tells, stay as they were until it comes. So
+     * does when it was read, or money that came in between would be old news by the time its row is here.
+     */
+    const show = (money: Home) => {
+      const had = known()
+      if (!signal.aborted)
+        client.setQueryData(key, { ...had, ...money, read: had?.history ? had.read : Date.now() })
+    }
+    const alone = () => {
+      const money = readMoney(place, address, signal)
+      money.then(show).catch(() => undefined)
+      return readHome(place, address, signal, money)
+    }
+    if (hasOwnServers(network)) return alone()
     const before = known()
     const read = () => readAccount(place, address, signal)
     // Asked at the same time when there's nothing to compare with, so the first look doesn't take longer.
     let early = before ? undefined : read().catch(() => undefined)
-    let now: Home
-    try {
-      now = await server.home(network, address, before?.block ?? 0, signal)
-    } catch (e) {
-      if (signal.aborted) throw e
-      return readHome(place, address, signal)
-    }
-    const checked = await sure(before, now, {
+    const stellar: Source = {
       account: async () => {
         const first = await early
         early = undefined
@@ -64,8 +75,33 @@ export const homeQuery = (
       },
       came: async (since) => (await import('./came.ts')).cameSince(place, address, since),
       record: () => readHistory(place, address, undefined, signal),
-    })
-    return { ...checked, read: Date.now() }
+    }
+    const from = before?.block ?? 0
+    /** Once Stellar is read directly, nothing of ours comes over it anymore. */
+    let ours = true
+    const shown = server
+      .money(network, address, from, signal)
+      .then(async (money) => {
+        const checked = await sureMoney(before, money, stellar)
+        if (ours) show(checked)
+      })
+      .catch(() => undefined)
+    let now: Home
+    try {
+      now = await server.home(network, address, from, signal)
+    } catch (e) {
+      if (signal.aborted) throw e
+      ours = false
+      return alone()
+    }
+    // The money has been held against Stellar by then, so that isn't done twice.
+    await shown
+    const whole = { ...(await sure(known(), now, stellar)), read: Date.now() }
+    const money = known()
+    // What Stellar said itself can be a block ahead of it. The rest of the answer still counts.
+    return money && money.block > whole.block && whole.block >= from
+      ? { ...whole, ...accountIn(money), prices: money.prices }
+      : whole
   },
   structuralSharing: (before: unknown, now: unknown) => {
     const [a, b] = [before as Home | undefined, now as Home]

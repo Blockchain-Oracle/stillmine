@@ -4,7 +4,7 @@ import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { Job, Onward, Way } from '@stillmine/core/flow'
-import { type History, type Home, readHistory, readHome } from '@stillmine/core/read/home'
+import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readChart, readWorth, realCoin, SPANS, type Span } from '@stillmine/core/read/price'
 import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
@@ -109,6 +109,7 @@ app.use('/:network/safes/*', often(120, cameFrom))
 app.use('/:network/renewals/*', often(120, cameFrom))
 app.use('/proof', often(20, cameFrom))
 app.use('/:network/home/*', often(240, cameFrom))
+app.use('/:network/money/*', often(240, cameFrom))
 app.use('/:network/history/*', often(240, cameFrom))
 app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
@@ -301,8 +302,13 @@ const mayAsk = (network: NetworkId, address: string) =>
     address,
   )
 
-/** One answer per address at a time, shared by everyone who asks within a block. */
-const homes = new Map<string, { at: number; answer: Promise<Home> }>()
+/** One answer per address at a time, shared by everyone who asks within a block. The money is there before the rest. */
+interface Kept {
+  at: number
+  money: Promise<Home>
+  whole: Promise<Home>
+}
+const homes = new Map<string, Kept>()
 /** Everyone in it that the public lists know. */
 const named = (h: History): History => {
   const names = h.rows.flatMap(({ who }) => {
@@ -311,18 +317,18 @@ const named = (h: History): History => {
   })
   return names.length ? { ...h, names: Object.fromEntries(names) } : h
 }
-const whole = (network: NetworkId, h: History, owner: string, before?: string) =>
+const told = (network: NetworkId, h: History, owner: string, before?: string) =>
   named(served.get(network)?.collected.history(h, owner, before) ?? h)
-app.get('/:network/home/:address', async (c) => {
+const homeOf = (part: 'money' | 'whole') => async (c: Context) => {
   const network = NETWORKS[c.req.param('network') as NetworkId]
-  const address = c.req.param('address')
+  const address = c.req.param('address') ?? ''
   if (!network || !isAddress(address)) return c.json({ error: 'address' }, 400)
   const name = `${network.id} ${address}`
   // Someone whose own payment just landed asks for at least that block. Anyone can say so, so it only gets them
   // another look twice a second.
   const least = Number(c.req.query('from') ?? 0)
   for (let kept = homes.get(name); kept && Date.now() - kept.at < 1_500; kept = homes.get(name)) {
-    const h = await kept.answer.catch(() => undefined)
+    const h = await kept[part].catch(() => undefined)
     if (h && h.block >= least) return c.json(h)
     if (homes.get(name) !== kept) continue
     if (Date.now() - kept.at >= 500) break
@@ -330,23 +336,27 @@ app.get('/:network/home/:address', async (c) => {
   }
   if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
   const line = on(c)?.stellar
-  const answer = Promise.all([
-    readHome(network, address, undefined, (coin) => isListed(network.id, coin)),
+  const money = readMoney(network, address, undefined, (coin) => isListed(network.id, coin))
+  const whole = Promise.all([
+    readHome(network, address, undefined, money),
     line ? leftovers(line, network.id, address).catch(() => []) : [],
   ]).then(([h, left]) => {
     const says = trouble(network.id)
     return {
       ...h,
-      ...(h.history && { history: whole(network.id, h.history, address) }),
+      ...(h.history && { history: told(network.id, h.history, address) }),
       ...(says && { trouble: says }),
       ...(left.length && { leftovers: left }),
     }
   })
-  homes.set(name, { at: Date.now(), answer })
+  const now = { at: Date.now(), money, whole }
+  homes.set(name, now)
   if (homes.size > 2_000) homes.delete(homes.keys().next().value as string)
-  answer.catch(() => homes.delete(name))
-  return c.json(await answer)
-})
+  whole.catch(() => homes.delete(name))
+  return c.json(await now[part])
+}
+app.get('/:network/home/:address', homeOf('whole'))
+app.get('/:network/money/:address', homeOf('money'))
 app.get('/:network/history/:address', async (c) => {
   const network = NETWORKS[c.req.param('network') as NetworkId]
   const before = c.req.query('before')
@@ -354,7 +364,7 @@ app.get('/:network/history/:address', async (c) => {
     return c.json({ error: 'address' }, 400)
   const address = c.req.param('address')
   if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
-  return c.json(whole(network.id, await readHistory(network, address, before), address, before))
+  return c.json(told(network.id, await readHistory(network, address, before), address, before))
 })
 
 /** A coin as Stellar writes it: "native", or "CODE:ISSUER". */

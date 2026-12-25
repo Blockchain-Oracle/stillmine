@@ -75,7 +75,8 @@ export function WhoPage({ show }: { show: (s: Showing) => void }) {
   const d = useDraft(id)
   const [, go] = useLocation()
   const [left, setLeft] = useState(false)
-  const [scanning, setScanning] = useState(false)
+  /** Home has a button of its own for it. */
+  const [scanning, setScanning] = useState(() => window.history.state === 'scan')
   // With a keyboard at hand they can type at once. On a phone it would open over the people they know.
   const wide = useWide()
   const field = useRef<HTMLTextAreaElement>(null)

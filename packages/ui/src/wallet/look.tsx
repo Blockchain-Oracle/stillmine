@@ -10,10 +10,11 @@ import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { type Called, useAroundWallet, useMoney, WithPictures } from './bindings.tsx'
+import { type Called, useAroundWallet, WithPictures } from './bindings.tsx'
 import { Changes } from './bring.tsx'
 import { Title } from './frame.tsx'
-import { brief, itemName, Logo, TextButton } from './pieces.tsx'
+import { OldKey } from './need.tsx'
+import { brief, CoinLine, itemName, TextButton } from './pieces.tsx'
 import { markOf, named, when } from './rows.tsx'
 import { Scene } from './scene.tsx'
 import { MoneyAt, useTheirs } from './theirs-money.tsx'
@@ -23,7 +24,6 @@ export function LookPage({ at }: { at: Looking }) {
   const [path, go] = useLocation()
   const { online } = useAround()
   const cache = useQueryClient()
-  const { money } = useMoney()
   const { data } = useTheirs(at)
   const coins = data && holdings(data, []).filter((h) => h.id === 'native' || Number(h.amount) > 0)
   const rows = data?.history?.rows.slice(0, 3)
@@ -36,19 +36,7 @@ export function LookPage({ at }: { at: Looking }) {
     <WithPictures>
       <Scene state="not-yet" above={short(at.owner)} held={<MoneyAt {...at} />}>
         <Title className="sr-only">{t`Your address`}</Title>
-        <button
-          type="button"
-          role="switch"
-          aria-checked="true"
-          className="sc-row sc-need"
-          onClick={() => go('/switch')}
-        >
-          <span className="sc-what">
-            <b>{t`Your old key is on`}</b>
-            <small>{t`Turn it off to be quantum-safe`}</small>
-          </span>
-          <span className="sc-toggle" aria-hidden="true" />
-        </button>
+        <OldKey on onPress={() => go('/switch')} />
         <p className="sc-say sc-only">
           {online
             ? t`You’re only looking. Nothing has changed, and ${at.by.name} works as before.`
@@ -59,12 +47,7 @@ export function LookPage({ at }: { at: Looking }) {
           {coins
             ? coins.map((h) => (
                 <li key={h.id} className="sc-row">
-                  <Logo id={h.id} code={h.code} />
-                  <span className="sc-what">
-                    <b>{h.name}</b>
-                    <small>{ltr(`${brief(h.amount)} ${h.code}`)}</small>
-                  </span>
-                  <b>{h.usd === undefined ? '—' : money(h.usd)}</b>
+                  <CoinLine of={h} />
                 </li>
               ))
             : [0, 1].map((n) => (

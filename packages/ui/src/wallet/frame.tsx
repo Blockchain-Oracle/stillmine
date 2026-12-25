@@ -12,27 +12,25 @@ import {
   HomeFilled,
   type Icon,
   Percent,
+  QrCode,
   Repeat,
   XClose,
 } from '../icons.tsx'
 import { Brand } from './brand.tsx'
+import { initial } from './pieces.tsx'
 
 const Inside = createContext<HTMLElement | null>(null)
 /** The box everything stays in, so money can fall through it and a drawer never leaves it. */
 export const useInside = () => use(Inside)
 
-/** Room for what they have and what they do, side by side. A phone on its side is wide too, but has no height for it. */
-const WIDE = '(min-width: 760px) and (min-height: 481px)'
+/** Room for the tabs at the top, and for lists side by side. A phone on its side is wide too, but has no height for it. */
+const WIDE = '(min-width: 820px) and (min-height: 481px)'
 const onWide = (tell: () => void) => {
   const m = matchMedia(WIDE)
   m.addEventListener('change', tell)
   return () => m.removeEventListener('change', tell)
 }
 export const useWide = () => useSyncExternalStore(onWide, () => matchMedia(WIDE).matches)
-/** `beside`: the page is in the panel. `quiet`: nobody asked for it, so it doesn't take the focus. */
-const Panel = createContext<{ beside?: boolean; quiet?: boolean }>({})
-export const usePanel = () => use(Panel)
-
 export function Frame({ children }: { children: ReactNode }) {
   const [el, setEl] = useState<HTMLElement | null>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -61,12 +59,10 @@ export function Frame({ children }: { children: ReactNode }) {
 /** A page's name takes the focus, so a screen reader says where you are. */
 export function Title({ children, className = 'wl-title' }: { children: string; className?: string }) {
   const h = useRef<HTMLHeadingElement>(null)
-  const { quiet } = usePanel()
   // biome-ignore lint/correctness/useExhaustiveDependencies: again whenever the words change
   useEffect(() => {
     // A page that asks one thing has already put the cursor in its answer.
-    if (!quiet && !document.activeElement?.matches('input, textarea'))
-      h.current?.focus({ preventScroll: true })
+    if (!document.activeElement?.matches('input, textarea')) h.current?.focus({ preventScroll: true })
   }, [children])
   return (
     <h1 ref={h} tabIndex={-1} className={className}>
@@ -98,10 +94,8 @@ export function Page({
 }) {
   const arrow = <ArrowLeft size={24} />
   const head = back !== undefined || !!rest
-  // What they have is the page. What's beside it is not a second one.
-  const Tag = usePanel().beside ? 'section' : 'main'
   return (
-    <Tag className="wl-page">
+    <main className="wl-page">
       {head && (
         <header className="wl-head">
           {typeof back === 'string' && (
@@ -129,15 +123,14 @@ export function Page({
         <Title>{title}</Title>
       )}
       {children}
-    </Tag>
+    </main>
   )
 }
 
 /** While a page's own code comes: the way back, and a place for its name. A quick one never shows it. */
 export function Opening({ back }: { back?: string }) {
-  const Tag = usePanel().beside ? 'section' : 'main'
   return (
-    <Tag className="wl-page wl-opening" aria-busy>
+    <main className="wl-page wl-opening" aria-busy>
       <header className="wl-head">
         {back ? (
           <Link href={back} aria-label={t`Back`} className="wl-back">
@@ -149,7 +142,7 @@ export function Opening({ back }: { back?: string }) {
       </header>
       <span className="ghost" style={{ width: 168, height: 26 }} />
       <span className="ghost" style={{ width: 232, height: 16 }} />
-    </Tag>
+    </main>
   )
 }
 
@@ -193,65 +186,58 @@ const Busy = () => (
   </span>
 )
 
-/**
- * Wide: what they have on the left, which stays in sight, and what they're doing on the right. `quiet`: nothing was
- * opened, so the right holds what's there anyway.
- */
-export const Beside = ({
+/** The tabs in a line, where there's room for them at the top. */
+const Line = ({ busy }: { busy: boolean }) => {
+  const [at] = useLocation()
+  return (
+    <nav className="sc-tabs" aria-label={t`Wallet`}>
+      {TABS.map(({ to, name }) => (
+        <Link key={to} href={to} aria-current={at === to ? 'page' : undefined}>
+          {name}
+          {busy && to === '/activity' && <Busy />}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+/** Whose wallet this is, the tabs when there's room, and a code to scan. The first line of Home, and of every tab on a computer. */
+export function First({
   name,
   test,
   busy,
-  place,
   onWallets,
-  have,
-  children,
-  quiet,
 }: {
-  /** The wallet's name. */
   name: string
   test: boolean
   busy: boolean
-  /** The tab on the left. */
-  place: string
   onWallets: () => void
-  have: ReactNode
-  children: ReactNode
-  quiet: boolean
-}) => (
-  <>
-    <header className="wl-bar">
-      <Link href="/" aria-label="Stillmine">
-        <Brand />
-      </Link>
-      <nav aria-label={t`Wallet`}>
-        {TABS.map(({ to, name }) => (
-          <Link key={to} href={to} aria-current={place === to ? 'page' : undefined}>
-            {name}
-            {busy && to === '/activity' && <Busy />}
-          </Link>
-        ))}
-      </nav>
-      {test && (
-        <span className="wl-net">
-          <Trans>Test money</Trans>
+}) {
+  const [, go] = useLocation()
+  return (
+    <>
+      <button type="button" className="sc-who" onClick={onWallets}>
+        <span className="sc-face" aria-hidden="true">
+          {initial(name)}
         </span>
-      )}
-      <button type="button" className="wl-who" onClick={onWallets}>
-        <span>{name}</span> <ChevronDown size={16} />
+        <span>{name}</span>
+        <ChevronDown size={18} />
       </button>
-    </header>
-    <div className="wl-cols">
-      <div className="wl-have">{have}</div>
-      <aside
-        className="wl-panel"
-        data-quiet={quiet || undefined}
-        aria-label={quiet ? t`Your address` : t`What you’re doing`}
-      >
-        <Panel value={{ beside: true, quiet }}>{children}</Panel>
-      </aside>
-    </div>
-  </>
-)
+      {useWide() && <Line busy={busy} />}
+      <span className="sc-tools">
+        {test && <Trans>Test money</Trans>}
+        <button
+          type="button"
+          className="sc-back"
+          aria-label={t`Scan a code`}
+          onClick={() => go('/send', { state: 'scan' })}
+        >
+          <QrCode size={24} />
+        </button>
+      </span>
+    </>
+  )
+}
 
 /** `busy` puts a dot on Activity while something is on its way. */
 export function Tabs({ busy }: { busy: boolean }) {

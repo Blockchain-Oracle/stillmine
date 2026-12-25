@@ -195,10 +195,8 @@ export function useHome() {
   const { server } = useAroundWallet()
   const { live } = useWallet()
   const { network, owner } = useSaved()
-  const cache = useQueryClient()
-  const key = [network, owner, 'home']
   return useQuery({
-    ...homeQuery(server, network, owner, () => cache.getQueryData<Home>(key)),
+    ...homeQuery(server, network, owner),
     // The live line says when something changed. This is only for the day it's silently wrong.
     refetchInterval: live ? TIME.refresh * 2 : TIME.refresh,
   })

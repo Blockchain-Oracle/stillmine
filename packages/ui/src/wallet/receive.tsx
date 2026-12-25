@@ -7,7 +7,7 @@ import { ArrowDown } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useCalled, useHome, useNews, useSaved } from './bindings.tsx'
 import { Code } from './code.tsx'
-import { Page, usePanel } from './frame.tsx'
+import { Page } from './frame.tsx'
 import { brief, CopyButton, fromWhom, TextButton, Whole } from './pieces.tsx'
 
 /** Works offline: everything on it is already here. */
@@ -24,10 +24,8 @@ export function ReceivePage() {
   // Where they came from, when it wasn't Home.
   const [from] = useState(() => (window.history.state === '/activity' ? '/activity' : '/'))
   const share = 'share' in navigator
-  // Beside Home it's always there, so there's nothing to go back from.
-  const { beside, quiet } = usePanel()
   return (
-    <Page title={t`Receive`} back={beside ? undefined : from}>
+    <Page title={t`Receive`} back={from}>
       <p className="wl-say" role="status">
         {news ? (
           <span className="wl-news flex items-center gap-1.5">
@@ -45,7 +43,7 @@ export function ReceivePage() {
         <Whole of={owner} />
       </p>
       <div className={share ? 'wl-foot wl-both' : 'wl-foot'}>
-        <CopyButton text={owner} half={share} quiet={quiet} />
+        <CopyButton text={owner} half={share} />
         {share && (
           // Closing the share menu isn't a mistake, so it says nothing.
           <Button quiet onClick={() => void navigator.share({ text: owner }).catch(() => undefined)}>

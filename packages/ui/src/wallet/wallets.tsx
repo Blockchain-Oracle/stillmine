@@ -3,11 +3,10 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { holdings, worth } from '@stillmine/core/read/holdings'
-import type { Home } from '@stillmine/core/read/home'
 import { homeQuery } from '@stillmine/core/read/query'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'wouter'
 import { CheckCircle, Copy, LinkExternal, Plus, QrCode, Settings } from '../icons.tsx'
 import { useAroundWallet, useMoney, useSaved, useWallet } from './bindings.tsx'
@@ -122,10 +121,7 @@ function One({
 }) {
   const { server } = useAroundWallet()
   const { money } = useMoney()
-  const cache = useQueryClient()
-  const { data } = useQuery(
-    homeQuery(server, w.network, w.owner, () => cache.getQueryData<Home>([w.network, w.owner, 'home'])),
-  )
+  const { data } = useQuery(homeQuery(server, w.network, w.owner))
   const total = data && worth(holdings(data, []))
   const test = NETWORKS[w.network].friendbot
   return (

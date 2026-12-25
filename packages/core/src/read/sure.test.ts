@@ -5,7 +5,7 @@ import type { Came } from './came.ts'
 import type { History, Home } from './home.ts'
 import type { Account } from './index.ts'
 import type { Row } from './rows.ts'
-import { type Source, sure } from './sure.ts'
+import { type Source, sure, sureMoney } from './sure.ts'
 
 const NOW = Date.now()
 const row = (hash: string, amount: string, at = NOW - 5_000): Row => ({
@@ -222,4 +222,33 @@ test('The first answer of all can’t name a block from the future either', asyn
   }
   assert.equal((await sure(undefined, home('0', 9_999_999), stellar(['silent']).source, wait)).block, 0)
   assert.equal((await sure(undefined, home('10', 11), stellar([home('10', 11)]).source, wait)).block, 11)
+})
+
+test('The money that shows before the history is held against Stellar as well', async () => {
+  const { history: _, ...now } = home('35', 11)
+  const lie = stellar([home('10', 11)])
+  assert.equal((await sureMoney(home('10', 10), now, lie.source, wait)).coins[0]?.amount, '10')
+  const first = stellar([home('10', 11)])
+  assert.equal((await sureMoney(undefined, now, first.source, wait)).coins[0]?.amount, '10')
+  const real = stellar([home('35', 11)])
+  assert.equal((await sureMoney(home('10', 10), now, real.source, wait)).coins[0]?.amount, '35')
+})
+
+test('That an old key is off counts only once Stellar says so', async () => {
+  const on = { ...home('10', 10), oldKey: true }
+  const claim = home('10', 11)
+  const told = (s: ReturnType<typeof stellar>, before?: Home) => sure(before, claim, s.source, wait)
+  assert.equal((await told(stellar([{ ...claim, oldKey: true }]), on)).oldKey, true)
+  assert.equal((await told(stellar([{ ...claim, oldKey: true }]))).oldKey, true)
+  assert.equal((await told(stellar(['silent']), on)).oldKey, true)
+  assert.equal((await told(stellar([on, claim]), on)).oldKey, false)
+})
+
+test('What couldn’t be checked is checked at the next answer, not an hour later', async () => {
+  const shown = await sure(home('10', 10), home('1010', 11), stellar(['silent']).source, wait)
+  const next = stellar([home('10', 11)])
+  assert.equal((await sure(shown, home('1010', 12), next.source, wait)).coins[0]?.amount, '10')
+  // Our server can't say that it was.
+  const forged = { ...home('1010', 11), sure: { block: 11, at: NOW } }
+  assert.equal((await sure(home('10', 10), forged, stellar(['silent']).source, wait)).sure, undefined)
 })

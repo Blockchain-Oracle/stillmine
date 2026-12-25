@@ -12,8 +12,8 @@ import { Button, Spinner } from '../parts.tsx'
 import { useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { Page } from './frame.tsx'
 import { useHistory } from './history.ts'
-import { NeedsYou, useNeeds } from './home.tsx'
-import { Again, Ghost, Net, Unread, Words } from './pieces.tsx'
+import { ActivityNeeds, useNeeds } from './need.tsx'
+import { Again, Net, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import type { Showing } from './sheets.tsx'
 
@@ -90,12 +90,10 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
   )
   const count = list.months.reduce((n, m) => n + m.items.length, 0)
   const nothing = !list.now.length && !count
-  const all = useNeeds(q.data)
-  // What finishes by itself needs nobody.
-  const needs = all.ask?.calm ? { ...all, ask: undefined } : all
-  const isStuck = (i: Item) => i.from === 'here' && i.action.state === 'halfway' && !!i.action.stuck
-  /** On top already, with everything else that waits for them. */
-  const going = list.now.filter((i) => filter !== 'all' || !isStuck(i))
+  const needs = useNeeds(q.data)
+  /** On top already. */
+  const top = filter === 'all' && (!needs.ask || needs.ask.calm) ? needs.stuck?.id : undefined
+  const going = list.now.filter((i) => i.from !== 'here' || i.action.id !== top)
   const unread = !q.data && (q.isError || !online)
   /** The list may be missing the very payment they came to look for. */
   const old = q.isError || !online || waited ? notesFor(q, around)[0] : undefined
@@ -121,14 +119,7 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
           {t`Couldn’t load the newest ones.`}
         </Again>
       )}
-      {filter === 'all' && (needs.stuck || needs.left || needs.warn || needs.ask) && (
-        <section className="wl-latest" aria-label={t`Needs you`}>
-          <h2>
-            <Trans>Needs you</Trans>
-          </h2>
-          <NeedsYou needs={needs} show={show} />
-        </section>
-      )}
+      {filter === 'all' && <ActivityNeeds needs={needs} show={show} />}
       {going.length > 0 && <Group name={t`On its way`} items={going} show={show} />}
       {list.tiny > 0 && (
         <button
@@ -146,14 +137,11 @@ export function ActivityPage({ show }: { show: (s: Showing) => void }) {
         <Group key={m.name} name={m.name} items={m.items} show={show} />
       ))}
       {!q.data && !unread && (
-        <div className="wl-latest" role="status" aria-label={t`Loading your activity`}>
+        <div className="wl-latest">
           <h2>
             <span className="ghost" style={{ width: 88, height: 14 }} />
           </h2>
-          {[132, 120, 126, 132, 120].map((w, n) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: they never change places
-            <Ghost key={n} name={w} mark="wl-mark" />
-          ))}
+          <Waiting label={t`Loading your activity`} of={[132, 120, 126, 110, 138]} />
         </div>
       )}
       {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}

@@ -62,6 +62,8 @@ export interface Saved {
   words?: 'saved' | 'unknown'
   /** They've been asked for a backup, on a page of its own. From then on it only waits on Home. */
   asked?: boolean
+  /** It was somebody's address before, with a key of its own. That key is off now. */
+  brought?: boolean
 }
 
 /** What this device knows about one of its wallet's keys. */
@@ -607,7 +609,7 @@ export function createWallet(p: {
       if (!(await protectedNow(stellar, m.owner, m.guard))) throw new Error('Not protected yet')
       const { network, owner, guard, passkey, key } = m
       await show(
-        { network, owner, guard, name: nameOf(owner), passkey, key },
+        { network, owner, guard, name: nameOf(owner), passkey, key, ...(m.brought && { brought: true }) },
         { brought: !!m.brought, ...(still && { still }) },
       )
     } catch (e) {

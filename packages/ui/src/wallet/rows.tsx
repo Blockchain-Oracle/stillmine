@@ -107,13 +107,13 @@ const Line = ({
   end?: ReactNode
   onPress: () => void
 }) => (
-  <button type="button" className="wl-row" onClick={onPress}>
-    <span className="wl-mark">{mark}</span>
-    <span className="wl-name">
-      {title}
+  <button type="button" className="sc-row" onClick={onPress}>
+    <span className="sc-mark">{mark}</span>
+    <span className="sc-what">
+      <b>{title}</b>
       <small>{note}</small>
     </span>
-    {end && <span className="wl-sum">{end}</span>}
+    {end && <b>{end}</b>}
   </button>
 )
 
@@ -134,17 +134,17 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
     const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
-    return { mark: <AlertCircle size={18} />, title, note, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note, end: stayed }
   }
   if (a.state === 'failed')
-    return { mark: <AlertCircle size={18} />, title, note: t`Didn’t go through`, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note: t`Didn’t go through`, end: stayed }
   if (a.state === 'halfway' && a.stuck)
-    return { mark: <AlertCircle size={18} />, title, note: t`They didn’t take it`, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note: t`They didn’t take it`, end: stayed }
   if (a.back)
-    return { mark: <ArrowDown size={18} />, title: SAYS.back, note: when(a.at, now, under), end: stayed }
+    return { mark: <ArrowDown size={20} />, title: SAYS.back, note: when(a.at, now, under), end: stayed }
   const running = isRunning(a)
   return {
-    mark: running ? <Spinner /> : <ArrowUp size={18} />,
+    mark: running ? <Spinner /> : <ArrowUp size={20} />,
     title,
     note: running ? (a.state === 'checking' ? t`Still checking` : t`Sending`) : when(a.at, now, under),
     end: w.kind === 'give' ? sum : ltr(`−${sum}`),
@@ -166,7 +166,7 @@ function past(
     : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
   const sign = r.item || r.halfway ? '' : came ? '+' : r.kind === 'sent' ? '−' : ''
   return {
-    mark: markOf(r, 18),
+    mark: markOf(r, 20),
     title:
       r.who && (came || r.kind === 'sent') ? (
         <Who word={came ? t`From` : t`To`} name={called(r.who)} />

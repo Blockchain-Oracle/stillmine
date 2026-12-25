@@ -2,10 +2,9 @@
 
 import { t } from '@lingui/core/macro'
 import { holdings, worth } from '@stillmine/core/read/holdings'
-import type { Home } from '@stillmine/core/read/home'
 import { homeQuery } from '@stillmine/core/read/query'
 import type { Looking } from '@stillmine/core/wallet'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useAroundWallet } from './bindings.tsx'
 import { brief } from './pieces.tsx'
 import { Coins, Money } from './scene.tsx'
@@ -13,8 +12,7 @@ import { Coins, Money } from './scene.tsx'
 /** What an address holds, asked the way Home asks. Anyone can read it, so it needs no key. */
 export function useTheirs({ network, owner }: Pick<Looking, 'network' | 'owner'>) {
   const { server } = useAroundWallet()
-  const cache = useQueryClient()
-  return useQuery(homeQuery(server, network, owner, () => cache.getQueryData<Home>([network, owner, 'home'])))
+  return useQuery(homeQuery(server, network, owner))
 }
 
 /** The money at an address, as big as it always is. It stays there while the work goes on below it. */

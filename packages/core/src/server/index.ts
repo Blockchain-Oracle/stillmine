@@ -60,6 +60,8 @@ export interface OurServer extends Server {
   testMoney(network: NetworkId, address: string): Promise<Answer>
   /** `from`: the oldest block that's still news to this wallet. */
   home(network: NetworkId, address: string, from?: number, signal?: AbortSignal): Promise<Home>
+  /** The same answer without its history, which takes Stellar longer. */
+  money(network: NetworkId, address: string, from?: number, signal?: AbortSignal): Promise<Home>
   history(network: NetworkId, address: string, before?: string, signal?: AbortSignal): Promise<History>
   /** Who an address is, if the public lists say. Fails if they can't be asked, which isn't the same as nobody. */
   known(address: string): Promise<KnownAddress | undefined>
@@ -173,6 +175,8 @@ export function ourServer(base: string): OurServer {
       told(await ask(`/${network}/test-money`, { body: { address }, ms: SLOW })),
     home: async (network, address, from = 0, signal) =>
       good(await ask(`/${network}/home/${address}?from=${from}`, { signal })),
+    money: async (network, address, from = 0, signal) =>
+      good(await ask(`/${network}/money/${address}?from=${from}`, { signal })),
     history: async (network, address, before, signal) =>
       good(await ask(`/${network}/history/${address}${before ? `?before=${before}` : ''}`, { signal })),
     known: async (address) =>

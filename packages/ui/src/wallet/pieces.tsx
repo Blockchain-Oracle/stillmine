@@ -4,8 +4,9 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { TIME, USDC } from '@stillmine/core/config'
 import type { Item, What } from '@stillmine/core/flow'
-import { DECIMALS, showUnits } from '@stillmine/core/money'
+import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
+import type { Held } from '@stillmine/core/read/holdings'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
@@ -13,7 +14,15 @@ import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
-import { type Called, useAroundWallet, usePicture, useSaved, useWaited, useWallet } from './bindings.tsx'
+import {
+  type Called,
+  useAroundWallet,
+  useMoney,
+  usePicture,
+  useSaved,
+  useWaited,
+  useWallet,
+} from './bindings.tsx'
 
 const DOLLARS: string[] = Object.values(USDC)
 
@@ -49,10 +58,12 @@ export const copied = async (at: HTMLElement) => {
   return text
 }
 
+/** Account 1 and Account 2 aren't both "A". */
+export const initial = (name: string) => name.match(/ (\d{1,2})$/)?.[1] ?? [...name][0]?.toUpperCase()
+
 export const Letter = ({ of, big }: { of: string; big?: boolean }) => (
   <span className={`wl-logo wl-letter ${big ? 'wl-big' : ''}`} aria-hidden="true">
-    {/* Account 1 and Account 2 aren't both "A". */}
-    {of.match(/ (\d{1,2})$/)?.[1] ?? [...of][0]?.toUpperCase()}
+    {initial(of)}
   </span>
 )
 
@@ -100,6 +111,37 @@ export const brief = (amount: string) => {
 }
 /** Every digit. For anything about to be signed, or already done. */
 export const exact = (units: bigint | string) => showUnits(units, locale())
+
+/** What a line about one coin says, wherever coins are listed. */
+export function CoinLine({ of: h }: { of: Held }) {
+  const { money } = useMoney()
+  return (
+    <>
+      <Logo id={h.id} code={h.code} />
+      <span className="sc-what">
+        <b>{h.name}</b>
+        <small>
+          {h.going > 0n
+            ? t`Sending ${ltr(`${brief(fromUnits(h.going))} ${h.code}`)}`
+            : ltr(`${brief(h.amount)} ${h.code}`)}
+        </small>
+      </span>
+      <b>{h.usd === undefined ? '—' : money(h.usd)}</b>
+    </>
+  )
+}
+
+/** Lines on their way, as tall as the ones that come. `of`: how wide each name is. */
+export const Waiting = ({ label, of }: { label: string; of: number[] }) => (
+  <ul role="status" aria-label={label}>
+    {of.map((width) => (
+      <li key={width} className="sc-row">
+        <span className="ghost sc-logo" />
+        <span className="ghost" style={{ width, height: 16 }} />
+      </li>
+    ))}
+  </ul>
+)
 
 /** What a coin is called, from its whole name. */
 export const codeOf = (coin?: string) => (!coin || coin === 'native' ? 'XLM' : (coin.split(':')[0] ?? coin))

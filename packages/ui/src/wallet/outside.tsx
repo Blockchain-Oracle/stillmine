@@ -12,7 +12,6 @@ import { type ReactNode, useState } from 'react'
 import { ArrowLeft } from '../icons.tsx'
 import { useNetwork } from './bindings.tsx'
 import { Brand } from './brand.tsx'
-import { usePanel } from './frame.tsx'
 import { exact } from './pieces.tsx'
 
 /** Runs something that asks for the passkey, and says what went wrong in its own words. */
@@ -46,10 +45,9 @@ export function usePasskey() {
 }
 
 export const Around = ({ onBack, children }: { onBack?: () => void; children: ReactNode }) => {
-  const Tag = usePanel().beside ? 'section' : 'main'
   const test = NETWORKS[useNetwork()].friendbot
   return (
-    <Tag className="wl-page wl-out">
+    <main className="wl-page wl-out">
       <header className="wl-head">
         {onBack && (
           <button type="button" onClick={onBack} aria-label={t`Back`} className="wl-back">
@@ -64,7 +62,7 @@ export const Around = ({ onBack, children }: { onBack?: () => void; children: Re
         )}
       </header>
       {children}
-    </Tag>
+    </main>
   )
 }
 

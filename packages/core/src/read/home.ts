@@ -85,10 +85,13 @@ async function asked(network: Network, all: Operation[], me: string, signal?: Ab
 }
 
 /**
+ * What's there and what it's worth, without the history. Stellar takes a second for this and up to five for the history,
+ * and the money is what people open a wallet to see.
+ *
  * `listed`: whether big wallets list a coin. A maker can trade a coin with themselves until it looks dear and then give
  * some away, so one that nobody lists has no price here. Only our server has the lists.
  */
-export async function readHome(
+export async function readMoney(
   network: Network,
   address: string,
   signal?: AbortSignal,
@@ -96,11 +99,22 @@ export async function readHome(
 ): Promise<Home> {
   // Nearly everyone holds these two, so they're on their way before we know.
   const usual = readPrices(network.id, ['native', USDC[network.id]], signal)
-  const [account, history] = await Promise.all([
-    readAccount(network, address, signal),
-    readHistory(network, address, undefined, signal).catch(() => undefined),
-  ])
+  const account = await readAccount(network, address, signal)
   const others = account.coins.filter((c) => Number(c.amount) > 0 && listed(c.id)).map((c) => c.id)
   const prices = { ...(await usual), ...(await readPrices(network.id, others, signal)) }
-  return { ...account, prices, history }
+  return { ...account, prices }
+}
+
+/** `money`: already asked for, by whoever shows it first. */
+export async function readHome(
+  network: Network,
+  address: string,
+  signal?: AbortSignal,
+  money = readMoney(network, address, signal),
+): Promise<Home> {
+  const [now, history] = await Promise.all([
+    money,
+    readHistory(network, address, undefined, signal).catch(() => undefined),
+  ])
+  return { ...now, history }
 }

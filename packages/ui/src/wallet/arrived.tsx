@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
 import { Button } from '../parts.tsx'
+import { TestMoney } from './add.tsx'
 import {
   useAroundWallet,
   useCalled,
@@ -28,7 +29,6 @@ import {
 } from './bindings.tsx'
 import { writeWho } from './draft.ts'
 import { Title } from './frame.tsx'
-import { TestMoney } from './home.tsx'
 import { type Asked, closeAsk, putOff } from './link.ts'
 import { codeOf, exact, Fact, Facts, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
@@ -232,7 +232,7 @@ function Paying({
         {(ask.note || signed) && <Facts>{theirs}</Facts>}
         <div className="sc-foot">
           {place.friendbot && coin === 'native' ? (
-            <TestMoney main />
+            <TestMoney />
           ) : (
             <Button onClick={() => [putOff(), go('/receive')]}>{t`Add money`}</Button>
           )}

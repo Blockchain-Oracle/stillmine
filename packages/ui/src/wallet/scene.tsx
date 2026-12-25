@@ -4,10 +4,42 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { locale } from '@stillmine/core/say'
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
-import { AlertCircle, ArrowLeft, Check, Key, Lock, ShieldTick } from '../icons.tsx'
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { AlertCircle, ArrowLeft, Check, type Icon, Key, Lock, ShieldTick } from '../icons.tsx'
 import { useMoney, useNetwork } from './bindings.tsx'
 import { Title } from './frame.tsx'
+
+interface Said {
+  of: string
+  is: ReactNode
+}
+/**
+ * What changes in one place crosses over: the old fades as the new appears, and the place keeps its size. `of` is what it
+ * says, so words that didn't change stay perfectly still.
+ */
+export function Cross({ of, children }: { of: string; children: ReactNode }) {
+  const [now, setNow] = useState<Said & { was?: Said }>({ of, is: children })
+  if (now.of !== of) setNow({ of, is: children, was: { of: now.of, is: now.is } })
+  const { was } = now
+  return (
+    <div className="sc-cross">
+      {was && was.of !== of && (
+        <div
+          key={was.of}
+          className="sc-goes"
+          aria-hidden="true"
+          inert
+          onAnimationEnd={() => setNow({ of, is: children })}
+        >
+          {was.is}
+        </div>
+      )}
+      <div key={of} className={was && 'sc-comes'}>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 const STATES = {
   safe: {
@@ -30,6 +62,8 @@ const STATES = {
   },
 }
 
+/** More signs than this don't fit on a phone at full size. */
+const LONG = 7.6
 /** The biggest thing on its page. `usd` is left out while the wallet is locked: it's there, but it isn't shown. */
 export function Money({ usd }: { usd?: number }) {
   const { money, parts } = useMoney()
@@ -38,8 +72,14 @@ export function Money({ usd }: { usd?: number }) {
   const hidden = usd === undefined
   const symbol = <span>{all.find((p) => p.type === 'currency')?.value}</span>
   const after = all.at(-1)?.type === 'currency'
+  const small = /^(decimal|fraction)$/
+  const signs = all.reduce(
+    (n, p) => n + p.value.length * (small.test(p.type) || p.value === ',' ? 0.46 : 1),
+    0,
+  )
   return (
-    <p className="sc-money">
+    // A fortune gets smaller, because it never wraps and never moves.
+    <p className="sc-money" style={signs > LONG ? ({ '--signs': signs } as CSSProperties) : undefined}>
       <span className="sr-only">{hidden ? t`Hidden until you unlock` : money(usd)}</span>
       {/* The whole amount is big and what follows its point is small, on whichever side a language puts the currency. */}
       <span dir="ltr" aria-hidden="true">
@@ -49,7 +89,7 @@ export function Money({ usd }: { usd?: number }) {
         ) : (
           all
             .filter((p) => !['currency', 'literal'].includes(p.type))
-            .map((p) => (/^(decimal|fraction)$/.test(p.type) ? <i key={p.type}>{p.value}</i> : p.value))
+            .map((p) => (small.test(p.type) ? <i key={p.type}>{p.value}</i> : p.value))
         )}
         {after && (
           <i>
@@ -72,6 +112,9 @@ export const Coins = ({ amount, code }: { amount: string; code: string }) => (
   </p>
 )
 
+/** The page before this one had the light on. */
+let lit = false
+
 /**
  * `state` is said in words under what they have, so nobody has to see the colour. Only `safe` turns the light on, and
  * only a page that has just read it from Stellar may say so.
@@ -84,6 +127,9 @@ export function Scene({
   says,
   step,
   onBack,
+  top,
+  chip,
+  acts,
   children,
 }: {
   state?: keyof typeof STATES
@@ -98,6 +144,12 @@ export function Scene({
   /** Which part of a way this is. A new one starts at the top of the sheet, however far the last was read. */
   step?: string
   onBack?: () => void
+  /** The field's first line, in place of our name. */
+  top?: ReactNode
+  /** In place of the state's own words, when they can be pressed. */
+  chip?: ReactNode
+  /** The round buttons under them. */
+  acts?: ReactNode
   children: ReactNode
 }) {
   const page = useRef<HTMLElement>(null)
@@ -105,44 +157,61 @@ export function Scene({
   useLayoutEffect(() => {
     page.current?.scrollTo(0, 0)
   }, [step])
+  // From one lit page to the next it's simply on. It comes on once, when Stellar says so.
+  const [already, setAlready] = useState(lit)
+  useLayoutEffect(() => {
+    lit = state === 'safe'
+    if (!lit) setAlready(false)
+  }, [state])
   const test = NETWORKS[useNetwork()].friendbot
   const said = state && STATES[state]
   return (
-    <main ref={page} className="sc" data-lit={state === 'safe' ? 'on' : 'off'}>
+    <main
+      ref={page}
+      className="sc"
+      data-lit={state === 'safe' ? 'on' : 'off'}
+      data-already={already || undefined}
+    >
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
         <header className="sc-top">
-          {onBack ? (
-            <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
-              <ArrowLeft size={24} />
-            </button>
-          ) : (
-            <span className="sc-name">Stillmine</span>
-          )}
-          {test && (
-            <span>
-              <Trans>Test money</Trans>
-            </span>
+          {top ?? (
+            <>
+              {onBack ? (
+                <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
+                  <ArrowLeft size={24} />
+                </button>
+              ) : (
+                <span className="sc-name">Stillmine</span>
+              )}
+              {test && (
+                <span>
+                  <Trans>Test money</Trans>
+                </span>
+              )}
+            </>
           )}
         </header>
         <div className="sc-held">
-          {above && <span className="sc-above">{above}</span>}
+          {above !== undefined && <span className="sc-above">{above}</span>}
           {title ? (
             <Title className="sc-hello">{title}</Title>
           ) : (
             held || <Money usd={state === 'locked' ? undefined : 0} />
           )}
-          {says !== undefined ? (
-            <span className="sc-chip">{says}</span>
-          ) : (
-            said && (
-              <span className="sc-chip">
-                <said.Icon size={18} />
-                {said.words}
-              </span>
-            )
-          )}
+          {chip ??
+            (says !== undefined ? (
+              <span className="sc-chip">{says}</span>
+            ) : (
+              said && (
+                <span className="sc-chip">
+                  <said.Icon size={18} />
+                  {said.words}
+                </span>
+              )
+            ))}
         </div>
+        {acts && <div className="sc-acts">{acts}</div>}
       </div>
       <div className="sc-sheet">
         <div key={step} className="sc-work">
@@ -152,6 +221,28 @@ export function Scene({
     </main>
   )
 }
+
+/** One of the round buttons on the field. At most three, and only the first job there is stands out. */
+export const Act = ({
+  Icon,
+  main,
+  disabled,
+  onPress,
+  children,
+}: {
+  Icon: Icon
+  main?: boolean
+  disabled?: boolean
+  onPress: () => void
+  children: string
+}) => (
+  <button type="button" data-main={main || undefined} disabled={disabled} onClick={onPress}>
+    <span>
+      <Icon size={26} />
+    </span>
+    {children}
+  </button>
+)
 
 export interface Step {
   /** What is done, never that it's done: "Make your address". */

@@ -37,9 +37,15 @@ export async function sure(
     amounts(before, now, stellar, wait),
     rows(before, now, stellar, wait),
   ])
-  const { sure } = before ?? {}
-  return { ...now, ...(sure && { sure }), ...money, ...(history && { history }) }
+  return { ...now, sure: before?.sure, ...money, ...(history && { history }) }
 }
+/** The same for the money alone, which is there before the history is. */
+export const sureMoney = async (
+  before: Home | undefined,
+  now: Home,
+  stellar: Pick<Source, 'account'>,
+  wait = pause,
+): Promise<Home> => ({ ...now, sure: before?.sure, ...(await amounts(before, now, stellar, wait)) })
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 
 /** Whether there's more of anything than there was. */
@@ -56,19 +62,36 @@ const QUICKEST = 4_000
 const SLACK = 60
 const HOUR = 3_600_000
 
-/** Nothing to change when it's true, or when Stellar can't be reached at all. */
-async function amounts(before: Home | undefined, now: Home, stellar: Source, wait: typeof pause) {
+/** Good news: more money, or an old key that's off now. Only Stellar's word counts for either. */
+const better = (was: Account | undefined, now: Account) =>
+  rose(was, now) || (!now.oldKey && now.opened && was?.oldKey !== false)
+
+/**
+ * Nothing to change when it's true. When Stellar can't be reached at all, more money shows, but an old key that was on
+ * isn't called off. Either way the next answer asks Stellar again.
+ */
+async function amounts(
+  before: Home | undefined,
+  now: Home,
+  stellar: Pick<Source, 'account'>,
+  wait: typeof pause,
+) {
   // On the first look there's nothing to hold its block number against, so Stellar's own is asked for.
   const far = !before?.sure || now.block > furthest(before.sure)
   const early = far || Math.abs(Date.now() - (before?.sure?.at ?? 0)) > HOUR
-  if (!rose(before, now) && !early) return undefined
+  if (!better(before, now) && !early) return undefined
   let seen: Account | undefined
   for (let i = 0; i < LOOKS; i++) {
     if (i) await wait(TIME.record)
     seen = (await stellar.account().catch(() => undefined)) ?? seen
-    if (!seen && i > 1) return far ? { block: before?.block ?? 0 } : undefined
+    if (!seen && i > 1)
+      return {
+        sure: undefined,
+        ...(far && { block: before?.block ?? 0 }),
+        ...(before?.oldKey && { oldKey: true }),
+      }
     if (seen && before && far) return told(seen)
-    if (seen && !rose(seen, now))
+    if (seen && !better(seen, now))
       return { block: Math.min(now.block, seen.block + SLACK), sure: { block: seen.block, at: Date.now() } }
     if (seen && (seen.block >= now.block || now.block > seen.block + SLACK)) break
   }

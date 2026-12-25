@@ -138,7 +138,7 @@ msgstr "{0} didn’t go through"
 
 #. placeholder {0}: called(stuck.what.to)
 #. placeholder {1}: sum(stuck.what)
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "{0} didn’t take {1}"
 msgstr "{0} didn’t take {1}"
 
@@ -164,8 +164,8 @@ msgstr "{0} hasn’t gone yet"
 msgid "{0} hidden"
 msgstr "{0} hidden"
 
-#. placeholder {0}: ltr(`${exact(l.xlm)} XLM`)
-#: packages/ui/src/wallet/home.tsx
+#. placeholder {0}: ltr(`${exact(left.xlm)} XLM`)
+#: packages/ui/src/wallet/need.tsx
 msgid "{0} is at a safe address of yours"
 msgstr "{0} is at a safe address of yours"
 
@@ -191,10 +191,8 @@ msgid "{0} may still open your address."
 msgstr "{0} may still open your address."
 
 #. placeholder {0}: at + 1
-#. placeholder {1}: TIPS.length
 #. placeholder {1}: asked.length
 #: packages/ui/src/wallet/protection/written.tsx
-#: packages/ui/src/wallet/tips.tsx
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
 
@@ -273,7 +271,7 @@ msgid "{0}. Change coin"
 msgstr "{0}. Change coin"
 
 #. placeholder {0}: WHY[a.reason.code]
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "{0}. Try again in a minute."
 msgstr "{0}. Try again in a minute."
 
@@ -439,11 +437,6 @@ msgstr "{who} didn’t take it. Your {0} is back."
 msgid "{who} needs it to know the money is yours. It’s on their deposit page."
 msgstr "{who} needs it to know the money is yours. It’s on their deposit page."
 
-#. placeholder {0}: top.trouble
-#: packages/ui/src/wallet/home.tsx
-msgid "<0>{0}</0> Your money is safe."
-msgstr "<0>{0}</0> Your money is safe."
-
 #: packages/core/src/words/index.ts
 msgid "A change isn’t finished"
 msgstr "A change isn’t finished"
@@ -570,7 +563,13 @@ msgstr "Add an address"
 msgid "Add it anyway"
 msgstr "Add it anyway"
 
+#: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/arrived.tsx
+msgid "Add money"
+msgstr "Add money"
+
+#: packages/ui/src/wallet/home.tsx
+msgctxt "One or two short words, under a round button"
 msgid "Add money"
 msgstr "Add money"
 
@@ -677,7 +676,7 @@ msgstr "Another app wrote it, and it isn’t a plain payment. Ask for one."
 msgid "Another device"
 msgstr "Another device"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Another device sent this. Bring it back from there."
 msgstr "Another device sent this. Bring it back from there."
@@ -789,7 +788,7 @@ msgstr "Back"
 msgid "Back in your wallet"
 msgstr "Back in your wallet"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Back up your wallet"
 msgstr "Back up your wallet"
@@ -804,10 +803,6 @@ msgstr "Backup words"
 msgid "Backup words saved"
 msgstr "Backup words saved"
 
-#: packages/ui/src/wallet/home.tsx
-msgid "Balance"
-msgstr "Balance"
-
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Before you get any"
 msgstr "Before you get any"
@@ -817,7 +812,7 @@ msgstr "Before you get any"
 msgid "Bring it back"
 msgstr "Bring it back"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Bring it home"
 msgstr "Bring it home"
 
@@ -825,7 +820,7 @@ msgstr "Bring it home"
 msgid "Bringing it back"
 msgstr "Bringing it back"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Bringing it home"
 msgstr "Bringing it home"
 
@@ -906,7 +901,7 @@ msgstr "Change"
 msgid "Change it"
 msgstr "Change it"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Change not finished"
 msgstr "Change not finished"
 
@@ -1190,11 +1185,12 @@ msgstr "Couldn’t look right now. Try again."
 msgid "Couldn’t reach {0}. Don’t pay yet."
 msgstr "Couldn’t reach {0}. Don’t pay yet."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Couldn’t reach our server. Try again."
 
 #: packages/core/src/read/view.ts
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Couldn’t reach Stellar"
 msgstr "Couldn’t reach Stellar"
@@ -1468,12 +1464,19 @@ msgstr "From"
 msgid "From {0}"
 msgstr "From {0}"
 
+#: packages/ui/src/wallet/add.tsx
+msgid "From another wallet"
+msgstr "From another wallet"
+
 #. placeholder {0}: ltr(`${new Intl.NumberFormat(locale()).format(10_000)} XLM`)
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "Get {0} to test with"
 msgstr "Get {0} to test with"
 
 #: packages/ui/src/wallet/home.tsx
+msgid "Get paid"
+msgstr "Get paid"
+
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Get quantum-safe"
 msgstr "Get quantum-safe"
@@ -1486,7 +1489,7 @@ msgstr "Get quantum-safe"
 msgid "Go back"
 msgstr "Go back"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Go back to ours"
@@ -1596,7 +1599,6 @@ msgid "If you lose your passkey, they bring your wallet back. No website ever ne
 msgstr "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
 
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 msgid "in 24h"
 msgstr "in 24h"
 
@@ -1665,7 +1667,7 @@ msgstr "It didn’t move."
 msgid "It does at times, and forgets everyone. Real money never does this."
 msgstr "It does at times, and forgets everyone. Real money never does this."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "It finishes by itself"
 msgstr "It finishes by itself"
 
@@ -1786,7 +1788,7 @@ msgstr "It’s still at a one-time address of yours."
 msgid "It’s still yours, and comes back within the hour."
 msgstr "It’s still yours, and comes back within the hour."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "It’s still yours. Finish it, or bring it back"
 msgstr "It’s still yours. Finish it, or bring it back"
 
@@ -1838,7 +1840,7 @@ msgstr "Keep only this passkey?"
 msgid "Keep Stillmine open. Back online within 2 minutes, it goes. After that, it won’t."
 msgstr "Keep Stillmine open. Back online within 2 minutes, it goes. After that, it won’t."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Keep this open"
 msgstr "Keep this open"
 
@@ -1948,6 +1950,7 @@ msgid "Loading the chart"
 msgstr "Loading the chart"
 
 #: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/home.tsx
 msgid "Loading your activity"
 msgstr "Loading your activity"
 
@@ -2166,7 +2169,6 @@ msgstr "Names can be copied."
 msgid "Nearly done"
 msgstr "Nearly done"
 
-#: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Needs you"
 msgstr "Needs you"
@@ -2209,7 +2211,6 @@ msgstr "No answer from there."
 msgid "No answer in time."
 msgstr "No answer in time."
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "No change"
 msgstr "No change"
@@ -2223,8 +2224,8 @@ msgid "No longer used. Money sent here may be lost."
 msgstr "No longer used. Money sent here may be lost."
 
 #: packages/ui/src/wallet/home.tsx
-msgid "No money here yet"
-msgstr "No money here yet"
+msgid "No money here yet. It shows the moment it lands."
+msgstr "No money here yet. It shows the moment it lands."
 
 #: packages/ui/src/wallet/home.tsx
 msgid "No price right now"
@@ -2314,7 +2315,7 @@ msgstr "Not enough left"
 msgid "Not enough trades to draw a line."
 msgstr "Not enough trades to draw a line."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Not fully safe yet"
 msgstr "Not fully safe yet"
 
@@ -2329,7 +2330,7 @@ msgstr "Not known on this device"
 msgid "Not now"
 msgstr "Not now"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Not quantum-safe"
 msgstr "Not quantum-safe"
 
@@ -2475,7 +2476,7 @@ msgid "Old words still work"
 msgstr "Old words still work"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "On its way"
 msgstr "On its way"
 
@@ -2535,6 +2536,10 @@ msgstr "Only these new words will open it. Your passkey and backup words stop. I
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only use a server you trust."
 msgstr "Only use a server you trust."
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Only you can move this money"
+msgstr "Only you can move this money"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
@@ -2615,12 +2620,13 @@ msgstr "Paid"
 msgid "Paste"
 msgstr "Paste"
 
+#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/people.tsx
 msgid "Pay"
 msgstr "Pay"
 
-#. placeholder {0}: ltr(`${exact(toUnits(waits.ask.amount))}\u00a0${codeOf(waits.ask.coin)}`)
-#: packages/ui/src/wallet/home.tsx
+#. placeholder {0}: ltr(`${exact(toUnits(paid.amount))}\u00a0${code}`)
+#: packages/ui/src/wallet/need.tsx
 msgid "Pay {0}"
 msgstr "Pay {0}"
 
@@ -2629,13 +2635,12 @@ msgid "Pay back your loan first"
 msgstr "Pay back your loan first"
 
 #. placeholder {0}: codeOf(ask.coin)
-#. placeholder {0}: codeOf(waits.ask.coin)
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/home.tsx
 msgid "Pay in {0}"
 msgstr "Pay in {0}"
 
 #: packages/ui/src/wallet/arrived.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Pay in {code}"
 msgstr "Pay in {code}"
 
@@ -2738,7 +2743,6 @@ msgstr "Real money. Not open yet"
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Receive"
 msgstr "Receive"
@@ -2747,10 +2751,6 @@ msgstr "Receive"
 #: packages/ui/src/wallet/coin.tsx
 msgid "Receive {0}"
 msgstr "Receive {0}"
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Receive some and you’ll see it land."
-msgstr "Receive some and you’ll see it land."
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -2877,10 +2877,6 @@ msgstr "Save them"
 msgid "Save these words"
 msgstr "Save these words"
 
-#: packages/ui/src/wallet/tips.tsx
-msgid "Save your backup words in case you lose it."
-msgstr "Save your backup words in case you lose it."
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "Save your words"
 msgstr "Save your words"
@@ -2923,6 +2919,7 @@ msgstr "Say yes there, then come back here."
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 
+#: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/scan.tsx
 #: packages/ui/src/wallet/send.tsx
@@ -2953,11 +2950,15 @@ msgstr "Security changed"
 msgid "See Activity"
 msgstr "See Activity"
 
+#: packages/ui/src/wallet/home.tsx
+msgid "See all"
+msgstr "See all"
+
 #: packages/ui/src/wallet/pay.tsx
 msgid "See details"
 msgstr "See details"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "See it"
 msgstr "See it"
@@ -2974,7 +2975,7 @@ msgstr "See the rest"
 msgid "See them again"
 msgstr "See them again"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "See what you can do"
 msgstr "See what you can do"
 
@@ -2983,7 +2984,6 @@ msgid "See why"
 msgstr "See why"
 
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/pay.tsx
 msgid "Send"
@@ -3081,10 +3081,10 @@ msgstr "Send XLM, or ask them to add this coin."
 msgid "Sending"
 msgstr "Sending"
 
-#. placeholder {0}: ltr(`${brief(String(Number(h.going) / 1e7))} ${h.code}`)
+#. placeholder {0}: ltr(`${brief(fromUnits(h.going))} ${h.code}`)
 #. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pieces.tsx
 msgid "Sending {0}"
 msgstr "Sending {0}"
 
@@ -3186,10 +3186,6 @@ msgstr "Shut them out"
 msgid "Shutting them out"
 msgstr "Shutting them out"
 
-#: packages/ui/src/wallet/tips.tsx
-msgid "Skip"
-msgstr "Skip"
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Some answers never came. Nothing has changed."
 msgstr "Some answers never came. Nothing has changed."
@@ -3276,7 +3272,7 @@ msgstr "Stellar didn’t answer in time. Nothing is lost."
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "Stellar didn’t show it. Nothing has changed."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Stellar has a problem right now"
 msgstr "Stellar has a problem right now"
 
@@ -3327,6 +3323,7 @@ msgid "Still reading. A busy address takes longer."
 msgstr "Still reading. A busy address takes longer."
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Still trying to reach Stellar"
 msgstr "Still trying to reach Stellar"
 
@@ -3446,7 +3443,6 @@ msgid "Test"
 msgstr "Test"
 
 #: packages/ui/src/wallet/frame.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/outside.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
@@ -3623,7 +3619,7 @@ msgstr "the test network"
 msgid "The test network started over"
 msgstr "The test network started over"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "The way back if you lose your passkey"
 msgstr "The way back if you lose your passkey"
 
@@ -3804,7 +3800,7 @@ msgid "This device still looks after it. It finishes by itself in a few minutes.
 msgstr "This device still looks after it. It finishes by itself in a few minutes."
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "This device was removed"
 msgstr "This device was removed"
@@ -3844,6 +3840,11 @@ msgstr "This is for real money"
 #: packages/ui/src/wallet/arrived.tsx
 msgid "This is for test money"
 msgstr "This is for test money"
+
+#. placeholder {0}: clock(q.dataUpdatedAt, now)
+#: packages/ui/src/wallet/need.tsx
+msgid "This is from {0}"
+msgstr "This is from {0}"
 
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
@@ -3894,6 +3895,10 @@ msgstr "This wallet holds real money."
 msgid "This wallet holds test money."
 msgstr "This wallet holds test money."
 
+#: packages/ui/src/wallet/add.tsx
+msgid "This wallet is on Stellar’s test network, so its money is free and worth nothing."
+msgstr "This wallet is on Stellar’s test network, so its money is free and worth nothing."
+
 #: packages/ui/src/wallet/coin.tsx
 msgid "this week"
 msgstr "this week"
@@ -3910,12 +3915,6 @@ msgstr "Those new words open nothing."
 msgid "Those two are on different networks."
 msgstr "Those two are on different networks."
 
-#. placeholder {0}: at + 1
-#. placeholder {1}: TIPS.length
-#: packages/ui/src/wallet/tips.tsx
-msgid "Tip {0} of {1}"
-msgstr "Tip {0} of {1}"
-
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -3924,10 +3923,10 @@ msgstr "To"
 
 #. placeholder {0}: called(ask.to)
 #. placeholder {0}: called(asked.link.ask.to)
-#. placeholder {0}: called(r.who)
+#. placeholder {0}: called(paid.to)
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "To {0}"
 msgstr "To {0}"
 
@@ -3982,6 +3981,7 @@ msgstr "Trading pool"
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/items.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
@@ -4010,7 +4010,7 @@ msgstr "Try something else"
 msgid "Turn it off"
 msgstr "Turn it off"
 
-#: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Turn it off to be quantum-safe"
 msgstr "Turn it off to be quantum-safe"
 
@@ -4242,8 +4242,8 @@ msgid "We only see your address. Nothing changes, and we never ask for your word
 msgstr "We only see your address. Nothing changes, and we never ask for your words."
 
 #: packages/ui/src/wallet/tips.tsx
-msgid "We pay Stellar’s fee. A little XLM stays behind."
-msgstr "We pay Stellar’s fee. A little XLM stays behind."
+msgid "We pay Stellar’s fee for you."
+msgstr "We pay Stellar’s fee for you."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "We pay the fee"
@@ -4284,10 +4284,6 @@ msgstr "What you have"
 #: packages/ui/src/wallet/deposit.tsx
 msgid "What you send stays yours."
 msgstr "What you send stays yours."
-
-#: packages/ui/src/wallet/frame.tsx
-msgid "What you’re doing"
-msgstr "What you’re doing"
 
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
@@ -4465,6 +4461,7 @@ msgstr "You type them only in our extension or phone app. Neither is out yet."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/send.tsx
 msgid "You’re offline"
@@ -4508,11 +4505,10 @@ msgstr "You’re only looking. Nothing has changed, and {0} works as before."
 msgid "You’re staying"
 msgstr "You’re staying"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "You’ve had today’s test money. Send some here from another wallet."
 msgstr "You’ve had today’s test money. Send some here from another wallet."
 
-#: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/look.tsx
 msgid "Your address"
 msgstr "Your address"
@@ -4583,6 +4579,7 @@ msgid "Your money is safe, and {name} still opens it."
 msgstr "Your money is safe, and {name} still opens it."
 
 #: packages/core/src/words/index.ts
+#: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."
 msgstr "Your money is safe."
 
@@ -4610,7 +4607,6 @@ msgstr "Your new key"
 msgid "Your new words open it now, in a wallet that takes extra signers. This device forgets it."
 msgstr "Your new words open it now, in a wallet that takes extra signers. This device forgets it."
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Your old key can still move money"
 msgstr "Your old key can still move money"
@@ -4619,11 +4615,15 @@ msgstr "Your old key can still move money"
 msgid "Your old key is already off. Carry on to finish."
 msgstr "Your old key is already off. Carry on to finish."
 
+#: packages/ui/src/wallet/need.tsx
+msgid "Your old key is off"
+msgstr "Your old key is off"
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Your old key is off for good. Only you can move this money."
 msgstr "Your old key is off for good. Only you can move this money."
 
-#: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Your old key is on"
 msgstr "Your old key is on"
 
@@ -4667,7 +4667,7 @@ msgstr "Your phone is still checking that this app is ours. Try again in a minut
 msgid "Your protection renews itself"
 msgstr "Your protection renews itself"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your server isn’t answering"
 msgstr "Your server isn’t answering"

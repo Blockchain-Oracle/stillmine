@@ -138,7 +138,7 @@ msgstr "{0} tidak berhasil"
 
 #. placeholder {0}: called(stuck.what.to)
 #. placeholder {1}: sum(stuck.what)
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "{0} didn’t take {1}"
 msgstr "{0} tidak menerima {1}"
 
@@ -164,8 +164,8 @@ msgstr "{0} belum terkirim"
 msgid "{0} hidden"
 msgstr "{0} disembunyikan"
 
-#. placeholder {0}: ltr(`${exact(l.xlm)} XLM`)
-#: packages/ui/src/wallet/home.tsx
+#. placeholder {0}: ltr(`${exact(left.xlm)} XLM`)
+#: packages/ui/src/wallet/need.tsx
 msgid "{0} is at a safe address of yours"
 msgstr "{0} ada di alamat aman milik Anda"
 
@@ -191,10 +191,8 @@ msgid "{0} may still open your address."
 msgstr "{0} mungkin masih bisa membuka alamat Anda."
 
 #. placeholder {0}: at + 1
-#. placeholder {1}: TIPS.length
 #. placeholder {1}: asked.length
 #: packages/ui/src/wallet/protection/written.tsx
-#: packages/ui/src/wallet/tips.tsx
 msgid "{0} of {1}"
 msgstr "{0} dari {1}"
 
@@ -273,7 +271,7 @@ msgid "{0}. Change coin"
 msgstr "{0}. Ganti koin"
 
 #. placeholder {0}: WHY[a.reason.code]
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "{0}. Try again in a minute."
 msgstr "{0}. Coba lagi sebentar lagi."
 
@@ -439,11 +437,6 @@ msgstr "{who} tidak menerimanya. {0} Anda sudah kembali."
 msgid "{who} needs it to know the money is yours. It’s on their deposit page."
 msgstr "{who} memerlukannya untuk tahu uang ini milik Anda. Lihat di halaman setoran mereka."
 
-#. placeholder {0}: top.trouble
-#: packages/ui/src/wallet/home.tsx
-msgid "<0>{0}</0> Your money is safe."
-msgstr "<0>{0}</0> Uang Anda aman."
-
 #: packages/core/src/words/index.ts
 msgid "A change isn’t finished"
 msgstr "Ada perubahan yang belum selesai"
@@ -570,9 +563,15 @@ msgstr "Masukkan alamat"
 msgid "Add it anyway"
 msgstr "Tetap tambahkan"
 
+#: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Add money"
 msgstr "Tambah uang"
+
+#: packages/ui/src/wallet/home.tsx
+msgctxt "One or two short words, under a round button"
+msgid "Add money"
+msgstr "Isi saldo"
 
 #: packages/ui/src/wallet/items.tsx
 msgid "Add one that’s missing"
@@ -677,7 +676,7 @@ msgstr "Ini dibuat aplikasi lain, dan bukan pembayaran biasa. Minta yang biasa."
 msgid "Another device"
 msgstr "Perangkat lain"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/receipt.tsx
 msgid "Another device sent this. Bring it back from there."
 msgstr "Ini dikirim perangkat lain. Tarik kembali dari sana."
@@ -789,7 +788,7 @@ msgstr "Kembali"
 msgid "Back in your wallet"
 msgstr "Kembali di dompet Anda"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Back up your wallet"
 msgstr "Cadangkan dompet Anda"
@@ -804,10 +803,6 @@ msgstr "Kata cadangan"
 msgid "Backup words saved"
 msgstr "Kata cadangan tersimpan"
 
-#: packages/ui/src/wallet/home.tsx
-msgid "Balance"
-msgstr "Saldo"
-
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "Before you get any"
 msgstr "Sebelum terima"
@@ -817,7 +812,7 @@ msgstr "Sebelum terima"
 msgid "Bring it back"
 msgstr "Tarik kembali"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Bring it home"
 msgstr "Bawa pulang"
 
@@ -825,7 +820,7 @@ msgstr "Bawa pulang"
 msgid "Bringing it back"
 msgstr "Menariknya kembali"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Bringing it home"
 msgstr "Membawanya pulang"
 
@@ -906,7 +901,7 @@ msgstr "Ubah"
 msgid "Change it"
 msgstr "Ubah"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Change not finished"
 msgstr "Perubahan belum selesai"
 
@@ -1190,11 +1185,12 @@ msgstr "Belum bisa melihatnya. Coba lagi."
 msgid "Couldn’t reach {0}. Don’t pay yet."
 msgstr "Tidak bisa menghubungi {0}. Jangan bayar dulu."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Tidak bisa menghubungi server kami. Coba lagi."
 
 #: packages/core/src/read/view.ts
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Couldn’t reach Stellar"
 msgstr "Tidak bisa menghubungi Stellar"
@@ -1468,12 +1464,19 @@ msgstr "Dari"
 msgid "From {0}"
 msgstr "Dari {0}"
 
+#: packages/ui/src/wallet/add.tsx
+msgid "From another wallet"
+msgstr "Dari dompet lain"
+
 #. placeholder {0}: ltr(`${new Intl.NumberFormat(locale()).format(10_000)} XLM`)
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "Get {0} to test with"
 msgstr "Ambil {0} untuk mencoba"
 
 #: packages/ui/src/wallet/home.tsx
+msgid "Get paid"
+msgstr "Terima"
+
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Get quantum-safe"
 msgstr "Jadikan tahan kuantum"
@@ -1486,7 +1489,7 @@ msgstr "Jadikan tahan kuantum"
 msgid "Go back"
 msgstr "Kembali"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Go back to ours"
@@ -1596,7 +1599,6 @@ msgid "If you lose your passkey, they bring your wallet back. No website ever ne
 msgstr "Jika kunci sandi Anda hilang, kata ini mengembalikan dompet Anda. Tidak ada situs web yang memerlukannya, termasuk situs kami."
 
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 msgid "in 24h"
 msgstr "24 jam"
 
@@ -1665,7 +1667,7 @@ msgstr "Tidak berpindah."
 msgid "It does at times, and forgets everyone. Real money never does this."
 msgstr "Kadang memang begitu, dan semua orang terlupakan. Uang asli tidak pernah begini."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "It finishes by itself"
 msgstr "Selesai dengan sendirinya"
 
@@ -1786,7 +1788,7 @@ msgstr "Masih di alamat sekali pakai milik Anda."
 msgid "It’s still yours, and comes back within the hour."
 msgstr "Tetap milik Anda, dan kembali dalam satu jam."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "It’s still yours. Finish it, or bring it back"
 msgstr "Tetap milik Anda. Selesaikan, atau tarik kembali"
 
@@ -1838,7 +1840,7 @@ msgstr "Pertahankan kunci sandi ini saja?"
 msgid "Keep Stillmine open. Back online within 2 minutes, it goes. After that, it won’t."
 msgstr "Biarkan Stillmine terbuka. Jika online lagi dalam 2 menit, akan terkirim. Setelah itu tidak."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Keep this open"
 msgstr "Biarkan ini terbuka"
 
@@ -1948,6 +1950,7 @@ msgid "Loading the chart"
 msgstr "Memuat grafik"
 
 #: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/home.tsx
 msgid "Loading your activity"
 msgstr "Memuat aktivitas Anda"
 
@@ -2166,7 +2169,6 @@ msgstr "Nama bisa ditiru."
 msgid "Nearly done"
 msgstr "Hampir selesai"
 
-#: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Needs you"
 msgstr "Perlu Anda"
@@ -2209,7 +2211,6 @@ msgstr "Tak ada jawaban dari sana."
 msgid "No answer in time."
 msgstr "Tidak ada jawaban tepat waktu."
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "No change"
 msgstr "Tak berubah"
@@ -2223,8 +2224,8 @@ msgid "No longer used. Money sent here may be lost."
 msgstr "Sudah tidak dipakai. Uang yang dikirim ke sini bisa hilang."
 
 #: packages/ui/src/wallet/home.tsx
-msgid "No money here yet"
-msgstr "Belum ada uang di sini"
+msgid "No money here yet. It shows the moment it lands."
+msgstr "Belum ada uang di sini. Uang muncul begitu masuk."
 
 #: packages/ui/src/wallet/home.tsx
 msgid "No price right now"
@@ -2314,7 +2315,7 @@ msgstr "Sisanya tidak cukup"
 msgid "Not enough trades to draw a line."
 msgstr "Transaksi terlalu sedikit untuk dibuat grafik."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Not fully safe yet"
 msgstr "Belum sepenuhnya aman"
 
@@ -2329,7 +2330,7 @@ msgstr "Tidak diketahui di perangkat ini"
 msgid "Not now"
 msgstr "Nanti saja"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Not quantum-safe"
 msgstr "Tidak tahan kuantum"
 
@@ -2475,7 +2476,7 @@ msgid "Old words still work"
 msgstr "Kata lama masih aktif"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "On its way"
 msgstr "Dalam perjalanan"
 
@@ -2535,6 +2536,10 @@ msgstr "Hanya kata baru ini yang membukanya. Kunci sandi dan kata cadangan Anda 
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only use a server you trust."
 msgstr "Pakai hanya server yang Anda percaya."
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Only you can move this money"
+msgstr "Hanya Anda yang bisa memindahkan uang ini"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your devices open it. If you lose them all, 24 words on paper bring your money back."
@@ -2615,12 +2620,13 @@ msgstr "Dibayar"
 msgid "Paste"
 msgstr "Tempel"
 
+#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/people.tsx
 msgid "Pay"
 msgstr "Bayar"
 
-#. placeholder {0}: ltr(`${exact(toUnits(waits.ask.amount))}\u00a0${codeOf(waits.ask.coin)}`)
-#: packages/ui/src/wallet/home.tsx
+#. placeholder {0}: ltr(`${exact(toUnits(paid.amount))}\u00a0${code}`)
+#: packages/ui/src/wallet/need.tsx
 msgid "Pay {0}"
 msgstr "Bayar {0}"
 
@@ -2629,13 +2635,12 @@ msgid "Pay back your loan first"
 msgstr "Lunasi dulu pinjaman Anda"
 
 #. placeholder {0}: codeOf(ask.coin)
-#. placeholder {0}: codeOf(waits.ask.coin)
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/home.tsx
 msgid "Pay in {0}"
 msgstr "Bayar dengan {0}"
 
 #: packages/ui/src/wallet/arrived.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Pay in {code}"
 msgstr "Bayar dalam {code}"
 
@@ -2738,7 +2743,6 @@ msgstr "Uang asli. Belum dibuka"
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Receive"
 msgstr "Terima"
@@ -2747,10 +2751,6 @@ msgstr "Terima"
 #: packages/ui/src/wallet/coin.tsx
 msgid "Receive {0}"
 msgstr "Terima {0}"
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Receive some and you’ll see it land."
-msgstr "Terima sedikit dan lihat uangnya masuk."
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -2877,10 +2877,6 @@ msgstr "Simpan"
 msgid "Save these words"
 msgstr "Simpan kata-kata ini"
 
-#: packages/ui/src/wallet/tips.tsx
-msgid "Save your backup words in case you lose it."
-msgstr "Simpan kata cadangan Anda kalau-kalau kuncinya hilang."
-
 #: packages/ui/src/wallet/settings.tsx
 msgid "Save your words"
 msgstr "Simpan kata Anda"
@@ -2923,6 +2919,7 @@ msgstr "Setujui di sana, lalu kembali ke sini."
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "Penipu meniru situs web untuk mencuri kata-kata. Jadi kata cadangan hanya diketik di ekstensi dan aplikasi Stillmine, yang belum dirilis."
 
+#: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/scan.tsx
 #: packages/ui/src/wallet/send.tsx
@@ -2953,11 +2950,15 @@ msgstr "Keamanan berubah"
 msgid "See Activity"
 msgstr "Lihat Aktivitas"
 
+#: packages/ui/src/wallet/home.tsx
+msgid "See all"
+msgstr "Lihat semua"
+
 #: packages/ui/src/wallet/pay.tsx
 msgid "See details"
 msgstr "Lihat detail"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "See it"
 msgstr "Lihat"
@@ -2974,7 +2975,7 @@ msgstr "Lihat sisanya"
 msgid "See them again"
 msgstr "Lihat lagi"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "See what you can do"
 msgstr "Lihat yang bisa Anda lakukan"
 
@@ -2983,7 +2984,6 @@ msgid "See why"
 msgstr "Lihat alasannya"
 
 #: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/items.tsx
 #: packages/ui/src/wallet/pay.tsx
 msgid "Send"
@@ -3081,10 +3081,10 @@ msgstr "Kirim XLM, atau minta mereka menambah koin ini."
 msgid "Sending"
 msgstr "Mengirim"
 
-#. placeholder {0}: ltr(`${brief(String(Number(h.going) / 1e7))} ${h.code}`)
+#. placeholder {0}: ltr(`${brief(fromUnits(h.going))} ${h.code}`)
 #. placeholder {0}: sum(what)
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/pay.tsx
+#: packages/ui/src/wallet/pieces.tsx
 msgid "Sending {0}"
 msgstr "Mengirim {0}"
 
@@ -3186,10 +3186,6 @@ msgstr "Tutup aksesnya"
 msgid "Shutting them out"
 msgstr "Menutup aksesnya"
 
-#: packages/ui/src/wallet/tips.tsx
-msgid "Skip"
-msgstr "Lewati"
-
 #: packages/ui/src/wallet/bring.tsx
 msgid "Some answers never came. Nothing has changed."
 msgstr "Beberapa jawaban tidak datang. Tak ada yang berubah."
@@ -3276,7 +3272,7 @@ msgstr "Stellar tidak menjawab tepat waktu. Tak ada yang hilang."
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "Stellar tidak menampilkannya. Tak ada yang berubah."
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Stellar has a problem right now"
 msgstr "Stellar sedang bermasalah"
 
@@ -3327,6 +3323,7 @@ msgid "Still reading. A busy address takes longer."
 msgstr "Masih membaca. Alamat yang ramai perlu lebih lama."
 
 #: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Still trying to reach Stellar"
 msgstr "Masih mencoba menghubungi Stellar"
 
@@ -3446,7 +3443,6 @@ msgid "Test"
 msgstr "Uji"
 
 #: packages/ui/src/wallet/frame.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/outside.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
@@ -3623,7 +3619,7 @@ msgstr "jaringan uji"
 msgid "The test network started over"
 msgstr "Jaringan uji dimulai dari awal"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "The way back if you lose your passkey"
 msgstr "Jalan kembali jika kunci sandi hilang"
 
@@ -3804,7 +3800,7 @@ msgid "This device still looks after it. It finishes by itself in a few minutes.
 msgstr "Perangkat ini masih mengurusnya. Selesai sendiri dalam beberapa menit."
 
 #: packages/core/src/words/index.ts
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "This device was removed"
 msgstr "Perangkat ini dihapus"
@@ -3844,6 +3840,11 @@ msgstr "Ini untuk uang asli"
 #: packages/ui/src/wallet/arrived.tsx
 msgid "This is for test money"
 msgstr "Ini untuk uang uji coba"
+
+#. placeholder {0}: clock(q.dataUpdatedAt, now)
+#: packages/ui/src/wallet/need.tsx
+msgid "This is from {0}"
+msgstr "Terakhir dibaca: {0}"
 
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
@@ -3894,6 +3895,10 @@ msgstr "Dompet ini berisi uang asli."
 msgid "This wallet holds test money."
 msgstr "Dompet ini berisi uang uji coba."
 
+#: packages/ui/src/wallet/add.tsx
+msgid "This wallet is on Stellar’s test network, so its money is free and worth nothing."
+msgstr "Dompet ini ada di jaringan uji coba Stellar, jadi uangnya gratis dan tidak bernilai."
+
 #: packages/ui/src/wallet/coin.tsx
 msgid "this week"
 msgstr "minggu ini"
@@ -3910,12 +3915,6 @@ msgstr "Kata baru itu tidak membuka apa pun."
 msgid "Those two are on different networks."
 msgstr "Keduanya ada di jaringan berbeda."
 
-#. placeholder {0}: at + 1
-#. placeholder {1}: TIPS.length
-#: packages/ui/src/wallet/tips.tsx
-msgid "Tip {0} of {1}"
-msgstr "Tips {0} dari {1}"
-
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/receipt.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -3924,10 +3923,10 @@ msgstr "Ke"
 
 #. placeholder {0}: called(ask.to)
 #. placeholder {0}: called(asked.link.ask.to)
-#. placeholder {0}: called(r.who)
+#. placeholder {0}: called(paid.to)
 #: packages/ui/src/wallet/arrived.tsx
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "To {0}"
 msgstr "Ke {0}"
 
@@ -3982,6 +3981,7 @@ msgstr "Pool perdagangan"
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/items.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pay.tsx
 #: packages/ui/src/wallet/pieces.tsx
@@ -4010,7 +4010,7 @@ msgstr "Coba yang lain"
 msgid "Turn it off"
 msgstr "Matikan"
 
-#: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Turn it off to be quantum-safe"
 msgstr "Matikan agar tahan kuantum"
 
@@ -4242,8 +4242,8 @@ msgid "We only see your address. Nothing changes, and we never ask for your word
 msgstr "Kami hanya melihat alamat Anda. Tidak ada yang berubah, dan kami tidak pernah meminta kata-kata Anda."
 
 #: packages/ui/src/wallet/tips.tsx
-msgid "We pay Stellar’s fee. A little XLM stays behind."
-msgstr "Kami membayar biaya Stellar. Sedikit XLM tetap tinggal."
+msgid "We pay Stellar’s fee for you."
+msgstr "Kami yang membayar biaya Stellar."
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "We pay the fee"
@@ -4284,10 +4284,6 @@ msgstr "Yang Anda punya"
 #: packages/ui/src/wallet/deposit.tsx
 msgid "What you send stays yours."
 msgstr "Yang Anda kirim tetap milik Anda."
-
-#: packages/ui/src/wallet/frame.tsx
-msgid "What you’re doing"
-msgstr "Yang sedang Anda lakukan"
 
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
@@ -4465,6 +4461,7 @@ msgstr "Kata itu hanya diketik di ekstensi atau aplikasi ponsel kami. Keduanya b
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/items.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 #: packages/ui/src/wallet/send.tsx
 msgid "You’re offline"
@@ -4508,11 +4505,10 @@ msgstr "Anda hanya melihat. Tidak ada yang berubah, dan {0} berfungsi seperti se
 msgid "You’re staying"
 msgstr "Anda tetap di sini"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/add.tsx
 msgid "You’ve had today’s test money. Send some here from another wallet."
 msgstr "Uang uji coba hari ini sudah Anda ambil. Kirim dari dompet lain."
 
-#: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/look.tsx
 msgid "Your address"
 msgstr "Alamat Anda"
@@ -4583,6 +4579,7 @@ msgid "Your money is safe, and {name} still opens it."
 msgstr "Uang Anda aman, dan {name} masih bisa membukanya."
 
 #: packages/core/src/words/index.ts
+#: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."
 msgstr "Uang Anda aman."
 
@@ -4610,7 +4607,6 @@ msgstr "Kunci baru Anda"
 msgid "Your new words open it now, in a wallet that takes extra signers. This device forgets it."
 msgstr "Kata baru Anda membukanya sekarang, di dompet yang menerima penanda tangan tambahan. Perangkat ini melupakannya."
 
-#: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Your old key can still move money"
 msgstr "Kunci lama Anda masih bisa memindahkan uang"
@@ -4619,11 +4615,15 @@ msgstr "Kunci lama Anda masih bisa memindahkan uang"
 msgid "Your old key is already off. Carry on to finish."
 msgstr "Kunci lama Anda sudah mati. Lanjutkan sampai selesai."
 
+#: packages/ui/src/wallet/need.tsx
+msgid "Your old key is off"
+msgstr "Kunci lama Anda mati"
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Your old key is off for good. Only you can move this money."
 msgstr "Kunci lama Anda mati selamanya. Hanya Anda yang bisa memindahkan uang ini."
 
-#: packages/ui/src/wallet/look.tsx
+#: packages/ui/src/wallet/need.tsx
 msgid "Your old key is on"
 msgstr "Kunci lama Anda aktif"
 
@@ -4667,7 +4667,7 @@ msgstr "Ponsel Anda masih memeriksa apakah aplikasi ini milik kami. Coba lagi se
 msgid "Your protection renews itself"
 msgstr "Perlindungan Anda diperbarui otomatis"
 
-#: packages/ui/src/wallet/home.tsx
+#: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your server isn’t answering"
 msgstr "Server Anda tidak menjawab"

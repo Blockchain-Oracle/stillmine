@@ -81,8 +81,8 @@ export function withReceived(
   }
   return {
     ...h,
-    // An answer from a later block already counts this money.
-    ...(m.block >= h.block && {
+    // An answer from that block or a later one already counts this money.
+    ...(m.block > h.block && {
       block: m.block,
       coins: h.coins.map((c) =>
         c.id === m.coin ? { ...c, amount: fromUnits(toUnits(c.amount) + BigInt(m.units)) } : c,

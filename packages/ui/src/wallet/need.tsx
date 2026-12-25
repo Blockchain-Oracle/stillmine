@@ -1,0 +1,308 @@
+/** The one thing that needs them, first in the sheet. Never two: the most pressing goes first, and the next one after it. */
+
+import { t } from '@lingui/core/macro'
+import { TIME } from '@stillmine/core/config'
+import { toUnits } from '@stillmine/core/money'
+import { theirOwn } from '@stillmine/core/read/holdings'
+import type { Home } from '@stillmine/core/read/home'
+import { clock } from '@stillmine/core/read/view'
+import { ltr } from '@stillmine/core/say'
+import { CHANGING, changeStopped, mayLeave, STANDS } from '@stillmine/core/words'
+import { type ReactNode, useState } from 'react'
+import { Link, useLocation } from 'wouter'
+import { useAround } from '../data.tsx'
+import { AlertCircle, ChevronRight, WifiOff } from '../icons.tsx'
+import { useCalled, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
+import { useBringBack } from './bringback.ts'
+import { openAsk, useAsked } from './link.ts'
+import { codeOf, exact, Logo, sum } from './pieces.tsx'
+import { trouble } from './protection/says.ts'
+import { Cross } from './scene.tsx'
+import type { Showing } from './sheets.tsx'
+import { useTip } from './tips.tsx'
+
+export interface Need {
+  id: string
+  title: string
+  text: string
+  /** A coin's logo, or no connection. Words say the rest. */
+  mark?: ReactNode
+  /** Where it leads, or what it does. Nothing, when there's nothing to press. */
+  go?: string | (() => void)
+  /** What pressing does, when it stays on this page. */
+  does?: string
+  busy?: boolean
+}
+
+/** The product's own idea, as a switch. Pressing it only asks: nothing about a key ever changes by one press. */
+export const OldKey = ({ on, onPress }: { on?: boolean; onPress: () => void }) => (
+  <button type="button" role="switch" aria-checked={!!on} className="sc-row sc-need" onClick={onPress}>
+    <span className="sc-what">
+      <b>{on ? t`Your old key is on` : t`Your old key is off`}</b>
+      <small>{on ? t`Turn it off to be quantum-safe` : t`Only you can move this money`}</small>
+    </span>
+    <span className="sc-toggle" aria-hidden="true" />
+  </button>
+)
+
+function One({ of: n }: { of: Need }) {
+  const inside = (
+    <>
+      {n.mark}
+      <span className="sc-what">
+        <b>{n.title}</b>
+        <small>{n.text}</small>
+      </span>
+      {n.does ? <b>{n.does}</b> : n.go && <ChevronRight size={20} />}
+    </>
+  )
+  if (typeof n.go === 'string')
+    return (
+      <Link href={n.go} className="sc-row sc-need">
+        {inside}
+      </Link>
+    )
+  return n.go ? (
+    <button type="button" className="sc-row sc-need" disabled={n.busy} aria-busy={n.busy} onClick={n.go}>
+      {inside}
+    </button>
+  ) : (
+    <div className="sc-row sc-need">{inside}</div>
+  )
+}
+
+/**
+ * Its place at the top of the sheet. What's known when the page is drawn is simply there. What turns up later opens its
+ * own room, so nothing below it jumps.
+ */
+function Place({ id, children }: { id?: string; children?: ReactNode }) {
+  const [kept, setKept] = useState({ id, children })
+  if (id && kept.id !== id) setKept({ id, children })
+  const is = id ? { id, children } : kept
+  return (
+    <div className="sc-needs" data-open={!!id || undefined} inert={!id} role="status">
+      <div>{is.id && <Cross of={is.id}>{is.children}</Cross>}</div>
+    </div>
+  )
+}
+const notFully = () => t`Not fully safe yet`
+interface Ask extends Need {
+  calm?: boolean
+  /** What's said over it in place of "Quantum-safe". */
+  unsure?: string
+  /** This device can't open the wallet anymore. */
+  cut?: boolean
+}
+/** What the wallet itself needs from them, the most pressing first. */
+function useAsk(ready: boolean): Ask | undefined {
+  const { change } = useWallet()
+  const { key } = useSaved()
+  // It takes Stellar's whole library, so it waits until Home has been seen.
+  const seen = useWaited(4_000)
+  const { data: h } = useHealth(ready && seen && !change)
+  const go = '/protection'
+  if (change) {
+    const says = CHANGING[change.want.kind](change.want)
+    const coin = change.want.kind === 'coin' ? change.want.coin : undefined
+    const mark = coin && <Logo id={coin} code={codeOf(coin)} />
+    if (change.stopped)
+      return {
+        ...{ id: 'stopped', go, text: says.doing },
+        title: changeStopped(change.stopped, mayLeave(change)).title,
+        unsure: change.stopped.open ? t`Change not finished` : undefined,
+      }
+    // Before our server has it, or when it's away, closing the wallet would stop it.
+    const stay = change.alone || change.step === 'reading' || change.step === 'storing'
+    return change.step === 'done'
+      ? {
+          ...{ id: 'changed', go, mark, title: says.done, text: t`See it`, calm: true },
+          // Another wallet's key opens it from here on, and that one is an ordinary key.
+          unsure: change.want.kind === 'leave' ? t`Not quantum-safe` : undefined,
+        }
+      : {
+          ...{ id: 'changing', go, mark, title: says.doing, calm: true },
+          text: stay ? t`Keep this open` : t`It finishes by itself`,
+        }
+  }
+  if (h && h.stands !== 'left' && !h.keys.includes(key))
+    return {
+      ...{ id: 'cut', go, title: t`This device was removed`, text: t`See what you can do`, cut: true },
+      unsure: h.stands === 'open' || h.stands === 'loose' ? notFully() : undefined,
+    }
+  const wrong = trouble(h) ?? (h?.stands === 'left' ? STANDS.left : undefined)
+  if (!h || !wrong) return undefined
+  return {
+    ...{ id: h.stands, go, title: wrong.title, text: wrong.fix },
+    unsure:
+      h.stands === 'open'
+        ? t`Change not finished`
+        : h.stands === 'loose'
+          ? notFully()
+          : h.stands === 'left'
+            ? t`Not quantum-safe`
+            : undefined,
+  }
+}
+
+/** Everything waiting for the person, for Home and the top of Activity. `first`: the good news goes before it. */
+export function useNeeds(home?: Home, first?: boolean) {
+  const { actions, change } = useWallet()
+  const { network, words, asked } = useSaved()
+  const settled = !!home?.opened && !first
+  const ask = useAsk(settled && !home.oldKey)
+  const { data: h } = useHealth(false)
+  return {
+    stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
+    // One that's still being handled has its own row. This is for money nobody is looking after.
+    left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
+    warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
+    ask,
+    /** They were asked for a backup on a page of its own, and put it off. */
+    backup: settled && !home.oldKey && !words && !!asked,
+    /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
+    due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
+  }
+}
+
+/** Money that's still theirs, and isn't where they think: a payment nobody took, or some at a one-time address. */
+function useStray({ stuck, left }: ReturnType<typeof useNeeds>, show: (s: Showing) => void) {
+  const called = useCalled()
+  const { online } = useAround()
+  const { busy, problem, elsewhere, bring } = useBringBack()
+  if (stuck)
+    return {
+      id: stuck.id,
+      title: t`${called(stuck.what.to)} didn’t take ${sum(stuck.what)}`,
+      text: t`It’s still yours. Finish it, or bring it back`,
+      go: () => show({ kind: 'action', id: stuck.id }),
+    }
+  if (!left) return undefined
+  return {
+    id: left.helper,
+    title: t`${ltr(`${exact(left.xlm)} XLM`)} is at a safe address of yours`,
+    text: elsewhere
+      ? t`Another device sent this. Bring it back from there.`
+      : (problem ?? (busy ? t`Bringing it home` : t`Bring it home`)),
+    ...(online && !elsewhere && { go: () => void bring(left), busy }),
+  }
+}
+
+/** We can't say how it stands now, only how it stood. */
+function useConnection(): Need | undefined {
+  const q = useHome()
+  const { online, now } = useAround()
+  const { network } = useSaved()
+  const { prefs } = useWallet()
+  // A fresh answer usually takes less than this. Said any sooner, the line would only flicker.
+  const waited = useWaited(2_000)
+  if (!q.data) return undefined
+  const text = t`This is from ${clock(q.dataUpdatedAt, now)}`
+  const mark = <WifiOff size={24} />
+  if (!online || q.fetchStatus === 'paused') return { id: 'offline', mark, text, title: t`You’re offline` }
+  if (q.isError)
+    return prefs.servers?.[network]
+      ? {
+          ...{ id: 'theirs', mark, title: t`Your server isn’t answering`, go: '/settings/network' },
+          text: `${text}. ${t`Go back to ours`}`,
+        }
+      : {
+          ...{ id: 'silent', mark, text, title: t`Couldn’t reach Stellar`, does: t`Try again` },
+          ...{ go: () => void q.refetch(), busy: q.isFetching },
+        }
+  return waited && now - q.dataUpdatedAt > TIME.old
+    ? { id: 'slow', mark, text, title: t`Still trying to reach Stellar` }
+    : undefined
+}
+
+/** The one row on Home. Something wrong goes before something waiting. */
+function useNeed(
+  needs: ReturnType<typeof useNeeds>,
+  show: (s: Showing) => void,
+  home?: Home,
+  first?: boolean,
+) {
+  const called = useCalled()
+  const link = useAsked()
+  const connection = useConnection()
+  const stray = useStray(needs, show)
+  const tip = useTip()
+  const { ask, warn, backup } = needs
+  if (connection) return connection
+  if (warn) return undefined
+  if (ask && !ask.calm) return ask
+  if (stray) return stray
+  if (home?.trouble)
+    return {
+      ...{ id: 'trouble', mark: <AlertCircle size={24} />, title: t`Stellar has a problem right now` },
+      text: `${home.trouble} ${t`Your money is safe.`}`,
+    }
+  if (ask) return ask
+  // It's why they came, so it goes before a backup. Not before anything that's wrong.
+  if (link?.later && link.link.kind === 'ask') {
+    const { ask: paid } = link.link
+    const code = codeOf(paid.coin)
+    return {
+      id: 'link',
+      mark: <Logo id={paid.coin ?? 'native'} code={code} />,
+      title: paid.amount ? t`Pay ${ltr(`${exact(toUnits(paid.amount))}\u00a0${code}`)}` : t`Pay in ${code}`,
+      text: t`To ${called(paid.to)}`,
+      go: () => openAsk(link.link),
+    }
+  }
+  if (backup)
+    return {
+      ...{ id: 'backup', go: '/backup' },
+      ...{ title: t`Back up your wallet`, text: t`The way back if you lose your passkey` },
+    }
+  return home?.opened && !first ? tip : undefined
+}
+
+export function HomeNeeds({
+  needs,
+  show,
+  home,
+  first,
+}: {
+  needs: ReturnType<typeof useNeeds>
+  show: (s: Showing) => void
+  home?: Home
+  first?: boolean
+}) {
+  const [, go] = useLocation()
+  const { brought } = useSaved()
+  const need = useNeed(needs, show, home, first)
+  if (need)
+    return (
+      <Place id={need.id}>
+        <One of={need} />
+      </Place>
+    )
+  if (needs.warn)
+    return (
+      <Place id="on">
+        <OldKey on onPress={() => go('/bring')} />
+      </Place>
+    )
+  return (
+    <Place id={brought && home?.opened && !home.oldKey ? 'off' : undefined}>
+      <OldKey onPress={() => go('/protection')} />
+    </Place>
+  )
+}
+
+/** What waits for them on top of Activity: only what's wrong, because the rest is on Home. */
+export function ActivityNeeds({
+  needs,
+  show,
+}: {
+  needs: ReturnType<typeof useNeeds>
+  show: (s: Showing) => void
+}) {
+  const stray = useStray(needs, show)
+  const need = needs.ask && !needs.ask.calm ? needs.ask : stray
+  return (
+    <Place id={need?.id}>
+      <One of={need ?? { id: '', title: '', text: '' }} />
+    </Place>
+  )
+}
