@@ -11,12 +11,12 @@ import { CHANGING, changeStopped, mayLeave, STANDS } from '@stillmine/core/words
 import { type ReactNode, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { AlertCircle, ChevronRight, WifiOff } from '../icons.tsx'
+import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useCalled, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
 import { useFollow, useOpen } from './frame.tsx'
-import { openAsk, useAsked } from './link.ts'
-import { codeOf, exact, Logo, sum } from './pieces.tsx'
+import { openAsk, useAsked, useMore } from './link.ts'
+import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { trouble } from './protection/says.ts'
 import { Cross } from './scene.tsx'
 import { useTip } from './tips.tsx'
@@ -224,6 +224,7 @@ function useConnection(): Need | undefined {
 function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolean) {
   const called = useCalled()
   const link = useAsked()
+  const more = useMore()
   const connection = useConnection()
   const stray = useStray(needs)
   const tip = useTip()
@@ -244,6 +245,21 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
       mark: <Logo id={paid.coin ?? 'native'} code={code} />,
       title: paid.amount ? t`Pay ${ltr(`${exact(toUnits(paid.amount))}\u00a0${code}`)}` : t`Pay in ${code}`,
       text: t`To ${called(paid.to)}`,
+      go: () => openAsk(link.link),
+    }
+  }
+  if (link?.later && link.link.kind === 'take') {
+    const { held } = link
+    const amount = held && ltr(`${exact(toUnits(held.amount))}\u00a0${held.coin.code}`)
+    return {
+      id: 'link',
+      mark: held ? <Logo id={held.coin.id} code={held.coin.code} /> : <LinkMark size={24} />,
+      title: amount ? t`Take ${amount}` : t`Take what you were sent`,
+      text: more
+        ? t`Another link waits after this one`
+        : held
+          ? t`Goes back ${fullDate(held.until)}`
+          : t`From a link you opened`,
       go: () => openAsk(link.link),
     }
   }

@@ -10,9 +10,9 @@ import {
   canSleep,
   coinContract,
   hex,
+  homePaper,
   isItemId,
   KINDS_OF_PAPER,
-  keeps,
   LIMITS,
   mostFor,
   paper,
@@ -21,10 +21,21 @@ import {
   readCall,
   type Signed,
   type Tree,
+  waysHome,
 } from '@stillmine/core/chain'
 import type { Paper, Parts } from '@stillmine/core/change/steps'
-import { GUARD_CODES, MOST_COINS, type Network, PAPERS, RENEWALS, THEIRS } from '@stillmine/core/config'
-import type { Job, Onward, Reason } from '@stillmine/core/flow'
+import {
+  BLOCKS,
+  GUARD_CODES,
+  LINK,
+  MOST_COINS,
+  minuteOf,
+  type Network,
+  PAPERS,
+  RENEWALS,
+  THEIRS,
+} from '@stillmine/core/config'
+import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
 import type { ChangePapers } from '@stillmine/core/server'
 
 export class NotAllowed extends Error {
@@ -126,23 +137,27 @@ const nodeKey = (address: string) =>
     type: 'spki',
   })
 
-/**
- * Paying an exchange: opens a one-time address, makes room for the coin and hands it the money, in that order and
- * nothing else. Then every paper it will ever send is written here again, and only its signature is taken from them.
- */
-function checkOnward(
+interface Filling {
+  guard: string
+  owner: string
+  network: Network
+  newest: number
+  until: number
+}
+
+/** Opens a one-time address, makes room for the coin and hands it the money, in that order and nothing else. */
+function checkFills(
   args: unknown[],
-  p: { guard: string; owner: string; o: Onward; network: Network; newest: number; until: number },
+  { guard, owner, network }: Filling,
+  o: Pick<Onward, 'helper' | 'coin' | 'amount'> & { until?: number },
 ): string[] {
-  const { guard, owner, o, network, newest, until } = p
   const { helper } = o
   if (!StrKey.isValidEd25519PublicKey(helper) || helper === owner) no('Not a one-time address')
-  if (!StrKey.isValidEd25519PublicKey(o.to) && !StrKey.isValidMed25519PublicKey(o.to)) no('Not an address')
   const native = coinContract('native', network.passphrase)
   const coin = coinContract(o.coin, network.passphrase)
   const [, coins, calls] = args as [unknown, unknown[], Inner[]]
   const room = o.coin !== 'native'
-  if (coins.length || calls.length !== (room ? 3 : 2)) no('Not a payment to an exchange')
+  if (coins.length || calls.length !== (room ? 3 : 2)) no('Not a payment through a one-time address')
   const [first, money] = [calls[0] as Inner, calls.at(-1) as Inner]
   const moves = (c: Inner, of: string, units: bigint) =>
     c.contract === of &&
@@ -153,25 +168,59 @@ function checkOnward(
     c.args[2] === helper &&
     c.args[3] === units
   if (!/^[1-9]\d{0,18}$/.test(o.amount)) no('Not an amount')
-  if (!moves(first, native, keeps(o.coin)) || !moves(money, coin, BigInt(o.amount))) no('Not what it says')
+  if (!moves(first, native, keeps(o.coin, o.until)) || !moves(money, coin, BigInt(o.amount)))
+    no('Not what it says')
   const line = calls[1] as Inner
   if (room && (line.contract !== coin || line.function !== 'trust' || line.args.join() !== helper))
     no('Not what it says')
+  return [native, coin]
+}
 
+/** Every paper is written here again, and only its signature is taken from them. */
+function checkSigned(helper: string, signed: string[] | undefined, papers: Transaction[]) {
+  if (signed?.length !== papers.length) no('Not every paper is there')
+  const key = nodeKey(helper)
+  papers.forEach((t, i) => {
+    if (!verify(null, t.hash(), key, Buffer.from(signed?.[i] ?? '', 'base64'))) no('A paper isn’t signed')
+  })
+}
+
+/** Paying an exchange: it goes on from there by papers signed ahead. */
+function checkOnward(args: unknown[], p: Filling, o: Onward): string[] {
+  const { owner, network, newest, until } = p
+  if (!StrKey.isValidEd25519PublicKey(o.to) && !StrKey.isValidMed25519PublicKey(o.to)) no('Not an address')
+  const coins = checkFills(args, p, o)
   // Whichever block it lands in, there has to be a paper that works right after.
   if ((papersFor('finish', o.from).at(-1) ?? 0) < until || (newest && o.from > newest + 2))
     no('Its papers are for other blocks')
-  const key = nodeKey(helper)
   for (const does of KINDS_OF_PAPER(o.coin)) {
-    const blocks = papersFor(does, o.from)
-    if (o.papers[does]?.length !== blocks.length) no('Not every paper is there')
-    blocks.forEach((n, i) => {
-      const hash = paper({ ...o, owner }, does, n, network.passphrase).hash()
-      if (!verify(null, hash, key, Buffer.from(o.papers[does]?.[i] ?? '', 'base64')))
-        no('A paper isn’t signed')
-    })
+    const all = papersFor(does, o.from).map((n) => paper({ ...o, owner }, does, n, network.passphrase))
+    checkSigned(o.helper, o.papers[does], all)
   }
-  return [native, coin]
+  return coins
+}
+
+/** In minutes. Theirs may be a little behind or ahead of ours. */
+const SLACK = 60
+/** Money by link: it waits there, and these only bring it home. */
+function checkLink(args: unknown[], p: Filling, l: ByLink): string[] {
+  const { owner, network, newest, until } = p
+  // It's in the bit of XLM too, so a number that isn't one would already be another amount.
+  if (!Number.isSafeInteger(l.until) || l.until < 1 || l.until >= LINK.most) no('Not a date')
+  const coins = checkFills(args, p, l)
+  if (l.from + BLOCKS.approval + 2 <= until || (newest && l.from > newest + 2))
+    no('Its papers are for other blocks')
+  if (newest) {
+    const left = l.until - minuteOf(Date.now())
+    if (left < LINK.shortest - 1 || left > LINK.longest + SLACK) no('Not a date we keep')
+  }
+  for (const way of waysHome(l.coin)) {
+    const all = Array.from({ length: LINK.papers }, (_, i) =>
+      homePaper({ ...l, owner }, way, i, network.passphrase),
+    )
+    checkSigned(l.helper, l.papers[way], all)
+  }
+  return coins
 }
 
 const KINDS: Record<string, Known['kind']> = {
@@ -242,8 +291,10 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const owner = state?.owner ?? (kind === 'protect' ? String(args[0]) : no('It protects nobody yet'))
   if (kind === 'protect' && args[0] !== owner) no('Another address')
 
-  const o = job.onward
-  if (o && kind !== 'send') no('Only a payment goes on')
+  const [o, l] = [job.onward, job.link]
+  const helped = o ?? l
+  if (o && l) no('One or the other')
+  if (helped && kind !== 'send') no('Only a payment goes on')
   // Permissions are the owner's to give. Everything else is for the guard's own keys. A one-time address that gets a
   // coin has to make room for it.
   const needed =
@@ -251,8 +302,8 @@ export async function known(job: Job, network: Network, newest: number, guards: 
       ? [owner]
       : kind === 'protect'
         ? [guard, owner]
-        : o && o.coin !== 'native'
-          ? [guard, o.helper]
+        : helped && helped.coin !== 'native'
+          ? [guard, helped.helper]
           : [guard]
   if (![...by.keys()].every((who) => needed.includes(who))) no('Approved by someone else')
   if (by.size !== needed.length || signed.length !== needed.length) no('An approval is missing')
@@ -263,12 +314,16 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (kind === 'renew' && !(await guards.open(owner))) no('That key is switched off')
   if (newest && until > newest + 60) no('Approved for too long')
   if (job.proof.until !== until) no('Its end doesn’t match')
+  const filling = { guard, owner, network, newest, until }
   const coins = o
-    ? checkOnward(args, { guard, owner, o, network, newest, until })
-    : kind === 'send'
-      ? checkRun(args, guard, owner, tree)
-      : [coinContract('native', network.passphrase)]
-  if (kind === 'send' && !o) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
+    ? checkOnward(args, filling, o)
+    : l
+      ? checkLink(args, filling, l)
+      : kind === 'send'
+        ? checkRun(args, guard, owner, tree)
+        : [coinContract('native', network.passphrase)]
+  if (kind === 'send' && !helped)
+    for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
   // Each one makes it dearer, and a contract that isn't a coin could make us pay for whatever it likes to do.
   const grants = (kind === 'protect' ? args[1] : kind === 'renew' ? args[0] : []) as [string, string][]
   const gives = grants.length

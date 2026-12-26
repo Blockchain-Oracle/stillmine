@@ -36,15 +36,27 @@ import {
   newNumber,
   openings,
   payment,
+  type Stellar,
+  signHome,
   strongKey,
   strongKeys,
   type Tree,
   withOldKey,
   withQuantumKey,
 } from '@stillmine/core/chain'
-import { GUARD_CODES, MOST_COINS, NETWORKS, RENEWALS, THEIRS, USDC } from '@stillmine/core/config'
-import type { Job } from '@stillmine/core/flow'
+import {
+  GUARD_CODES,
+  LINK,
+  MOST_COINS,
+  minuteOf,
+  NETWORKS,
+  RENEWALS,
+  THEIRS,
+  USDC,
+} from '@stillmine/core/config'
+import type { ByLink, Job, Send } from '@stillmine/core/flow'
 import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
+import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
 import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock } from './allowed.ts'
 
@@ -122,6 +134,45 @@ const refused: [string, () => Job][] = [
   ['bytes that mean nothing', () => ({ ...job(run(pays())), call: 'AAAA' })],
 ]
 for (const [what, make] of refused) test(`refuses ${what}`, () => assert.rejects(read(make()), forWhatItSays))
+
+/** Sent by link the way a wallet does it, seven days from now unless said otherwise. */
+const byLink = (id: string = USDC.testnet, minutes = 7 * 1_440) => {
+  const link = minuteOf(Date.now()) + minutes
+  const what: Send = { kind: 'send', coin: { id, code: '' }, amount: '50', to: '', link }
+  return approveHelped(
+    { network: net } as Stellar,
+    { what, number: newNumber(NOW) },
+    { guard, owner },
+    mine,
+    NOW,
+  )
+}
+const other = (j: Job, link: Partial<ByLink>): Job => ({ ...j, link: { ...(j.link as ByLink), ...link } })
+
+test('money by link is known, in XLM and in dollars', async () => {
+  for (const id of ['native', USDC.testnet]) assert.equal((await read(byLink(id))).kind, 'send')
+})
+
+const twisted: [string, () => Job][] = [
+  ['brought home a day early', () => ((j) => other(j, { until: (j.link?.until ?? 0) - 1_440 }))(byLink())],
+  ['for less than it holds', () => other(byLink(), { amount: '49' })],
+  ['with another address’s key', () => other(byLink(), { helper: to })],
+  ['without a way home', () => other(byLink(), { papers: { back: [], give: [] } })],
+  ['with papers of another payment', () => other(byLink(), { papers: byLink().link?.papers })],
+  ['with papers for a block too soon', () => other(byLink(), { from: NOW - 5 })],
+  ['that goes back before it can arrive', () => byLink('native', 1)],
+  ['that waits longer than we keep it', () => byLink('native', LINK.longest + 200)],
+  ['that says it’s for an exchange too', () => ({ ...byLink(), onward: { helper: to } as Job['onward'] })],
+]
+for (const [what, make] of twisted)
+  test(`refuses a money link ${what}`, () => assert.rejects(read(make()), NotAllowed))
+
+test('a money link’s papers are all by its own key, so our server can’t write one to anyone else', async () => {
+  const j = byLink()
+  const l = j.link as ByLink
+  const theirs = signHome({ ...l, owner: to }, toKey, net.passphrase)
+  await assert.rejects(read(other(j, { papers: theirs })), /isn’t signed/)
+})
 
 test('nobody can ask in someone else’s name, and trying doesn’t make us ask Stellar', async () => {
   const good = job(run(pays()))

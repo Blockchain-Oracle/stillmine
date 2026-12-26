@@ -1,9 +1,10 @@
 /** What must never be forgotten: a renewal somebody's wallet will need, and what we've promised to pay for. */
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
+import { minuteOf } from '@stillmine/core/config'
 
 process.env.DATA = ':memory:'
-const { changes, close, jobs, papers, permissions, perVisitor, spent, tidy, wallets } = await import(
+const { changes, close, jobs, links, papers, permissions, perVisitor, spent, tidy, wallets } = await import(
   './store.ts'
 )
 const { placesOf } = await import('./limits.ts')
@@ -131,6 +132,27 @@ test('what’s over keeps its answer and loses what it carried', () => {
   const [x, y] = [jobs.get('testnet', 'x'), jobs.get('testnet', 'y')]
   assert.deepEqual([x?.call, x?.approvals, x?.reason?.code], ['', [], 'busy'])
   assert.deepEqual([y?.call, y?.approvals, y?.block], ['long', [], 5])
+})
+
+test('money behind a link is remembered until its date, and its address after that', () => {
+  const minute = minuteOf(Date.now())
+  const link = (until: number) => ({
+    ...{ helper: `L${until}`, coin: 'native', amount: '5', until, from: 1, papers: { back: ['p'] } },
+  })
+  const row = { network: 'testnet' as const, guard: 'C1', owner: 'GLINK' }
+  links.save({ ...row, id: 'now', link: link(minute - 1) })
+  links.save({ ...row, id: 'later', link: link(minute + 5) })
+  const [due, ...more] = links.due('testnet')
+  assert.deepEqual([due?.id, due?.link.papers.back, more.length], ['now', ['p'], 0])
+  if (!due) return
+  links.later(due, 60_000)
+  assert.equal(links.due('testnet').length, 0)
+  links.later(due, -1)
+  assert.equal(links.due('testnet').length, 1)
+  links.over(due)
+  assert.equal(links.due('testnet').length, 0)
+  const at = { id: 'now', helper: `L${minute - 1}`, coin: 'native' }
+  assert.deepEqual(links.helped('testnet', 'GLINK'), [at])
 })
 
 test('A wallet is ours once its address is locked, and an address has one', () => {

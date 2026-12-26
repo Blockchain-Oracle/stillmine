@@ -3,7 +3,6 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import type { NetworkId } from '@stillmine/core/config'
-import { oneTimeOf } from '@stillmine/core/flow'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { type Ask, toLink, toPage } from '@stillmine/core/people/links'
 import { cameSince } from '@stillmine/core/read/arrivals'
@@ -20,7 +19,7 @@ import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useCalled, useHome, useNews, useSaved, useWallet } from '../bindings.tsx'
+import { ownOf, useCalled, useHome, useNews, useSaved, useWallet } from '../bindings.tsx'
 import { Code } from '../code.tsx'
 import { Title, useBack } from '../frame.tsx'
 import { tap } from '../landing.ts'
@@ -205,7 +204,7 @@ function useCameSince(at: number, enough: boolean): Row[] {
     ...{ staleTime: Number.POSITIVE_INFINITY, gcTime: 0, refetchInterval: false, meta: { passing: true } },
   })
   const has = new Set(rows.map((r) => r.hash))
-  return cameSince([...rows, ...older.filter((r) => !has.has(r.hash))], at, oneTimeOf(actions))
+  return cameSince([...rows, ...older.filter((r) => !has.has(r.hash))], at, ownOf(actions))
 }
 
 function Made({ of: asked }: { of: Asked }) {

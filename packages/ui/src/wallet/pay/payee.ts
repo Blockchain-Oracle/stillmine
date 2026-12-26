@@ -1,6 +1,7 @@
 /** Who a payment is for, what's known about them, and the payment as it's written so far. */
 import { t } from '@lingui/core/macro'
 import { accountOf } from '@stillmine/core/address'
+import { minuteIn } from '@stillmine/core/config'
 import type { Give, Send, What } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid, isPayable, looksLike, recentPeople } from '@stillmine/core/people'
@@ -11,6 +12,7 @@ import { holdings } from '@stillmine/core/read/holdings'
 import {
   checkReceiver,
   checkTyped,
+  goesByLink,
   parseAmount,
   type Receiver,
   type SendProblem,
@@ -102,11 +104,13 @@ export function useAnswered(d: Draft) {
 
 /** The payment as it's written so far, and what's still wrong with it. */
 export function useWritten(d: Draft) {
-  const { owner } = useSaved()
+  const { owner, network } = useSaved()
   const { actions } = useWallet()
   const { data: home } = useHome()
   const receiver = useReceiver(d.to)
-  const list = home ? holdings(home, actions) : []
+  const link = d.link && minuteIn(d.link, Date.now())
+  const all = home ? holdings(home, actions) : []
+  const list = link ? all.filter((h) => goesByLink(network, h.id)) : all
   // Another coin never takes its place: the same number of it is another amount of money.
   const coin = list.find((h) => h.id === d.coin)
   const code = codeOf(d.coin)
@@ -115,7 +119,7 @@ export function useWritten(d: Draft) {
   const units = parseAmount(d.amount)
   const typed = memoIn(d, receiver.data?.memoKind)
   const memo = typed && typed !== 'bad-memo' ? typed : undefined
-  const to = { to: d.to, memo }
+  const to = { to: d.to, memo, ...(link && { link }) }
   // Whether they can have this coin at all is known before there's an amount, so it's said first.
   const theirs = coin && receiver.data && checkReceiver(receiver.data, coin.id, units || LOTS, to, d.said)
   const mine =
@@ -127,11 +131,12 @@ export function useWritten(d: Draft) {
   const problem =
     typed === 'bad-memo' ? typed : theirs === 'opens-with-more' ? (mine ?? theirs) : (theirs ?? mine)
   const what: Send | undefined =
-    coin && !problem && receiver.data && units !== undefined
+    coin && !problem && (link || receiver.data) && units !== undefined
       ? {
           ...{ kind: 'send', coin: { id: coin.id, code: coin.code }, amount: units.toString(), to: d.to },
           ...(memo && { memo }),
-          ...(!receiver.data.opened && { opens: true }),
+          ...(link && { link }),
+          ...(receiver.data?.opened === false && { opens: true }),
         }
       : undefined
   return { receiver, list, coin, code, lacks, units, memo, theirs, problem, what }
@@ -148,6 +153,15 @@ export function giving(d: Draft, from: string, r?: Looked): Give | undefined {
 export function usePayee(d: Pick<Draft, 'to' | 'star'>): string {
   const name = useNameOf(d.to)
   return d.star ?? name
+}
+
+/** What goes along, to show: a link's date is in it too, a long way behind the point. Never less than it is. */
+export const roundly = (units: bigint) => ((units + 99_999n) / 100_000n) * 100_000n
+
+/** Over the amount: who it's for. */
+export function useTowards(d: Pick<Draft, 'to' | 'star' | 'link'>): string {
+  const who = usePayee(d)
+  return d.link ? t`By link` : d.to ? t`To ${who}` : ''
 }
 
 /** The line under the amount: about how much money that is. Nothing, for a coin nobody has a price for. */

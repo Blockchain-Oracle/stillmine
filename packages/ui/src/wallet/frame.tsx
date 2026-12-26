@@ -13,7 +13,6 @@ import {
 } from 'react'
 import { Link, useLocation } from 'wouter'
 import {
-  ArrowLeft,
   ChevronDown,
   ClockRewind,
   Home,
@@ -25,7 +24,6 @@ import {
   XClose,
 } from '../icons.tsx'
 import { useSaved } from './bindings.tsx'
-import { Brand } from './brand.tsx'
 import { aboutMoney } from './draft.ts'
 import { initial } from './pieces.tsx'
 
@@ -86,7 +84,7 @@ export function useReadTo(step?: string) {
   return page
 }
 
-const reading = () => document.querySelector('.sc, .wl-page')
+const reading = () => document.querySelector('.sc')
 /** The tab they're on already only goes back to its top. Opened anew, it would forget what they picked there. */
 const onlyUp = (e: MouseEvent) => {
   e.preventDefault()
@@ -146,7 +144,7 @@ export function useTwoBack(otherwise: string): () => void {
 /** A page's name takes the focus, so a screen reader says where you are. */
 export function Title({
   children,
-  className = 'wl-title',
+  className = 'sc-title',
   long,
 }: {
   children: string
@@ -163,82 +161,6 @@ export function Title({
     <h1 ref={h} tabIndex={-1} className={className} data-long={long || undefined}>
       {children}
     </h1>
-  )
-}
-
-/** `back` is where the arrow goes. A page with tabs has none. `rest` is the object its name holds up. */
-export function Page({
-  title,
-  back,
-  rest,
-  mark,
-  end,
-  out,
-  children,
-}: {
-  title: string
-  back?: string | (() => void)
-  rest?: ReactNode
-  /** Small, over the name: the coin a whole page is about. */
-  mark?: ReactNode
-  /** Across from the arrow, or from the title when there's no arrow. */
-  end?: ReactNode
-  /** Nothing of their wallet is in sight, so our name is. */
-  out?: boolean
-  children: ReactNode
-}) {
-  const arrow = <ArrowLeft size={24} />
-  const head = back !== undefined || !!rest
-  const page = useReadTo()
-  return (
-    <main ref={page} className="wl-page">
-      {head && (
-        <header className="wl-head">
-          {typeof back === 'string' && (
-            <Link href={back} aria-label={t`Back`} className="wl-back">
-              {arrow}
-            </Link>
-          )}
-          {typeof back === 'function' && (
-            <button type="button" onClick={back} aria-label={t`Back`} className="wl-back">
-              {arrow}
-            </button>
-          )}
-          {out && back === undefined && <Brand />}
-          {end}
-        </header>
-      )}
-      {rest}
-      {mark && <div className="wl-lead">{mark}</div>}
-      {end && !head ? (
-        <div className="flex items-center">
-          <Title>{title}</Title>
-          {end}
-        </div>
-      ) : (
-        <Title>{title}</Title>
-      )}
-      {children}
-    </main>
-  )
-}
-
-/** While a page's own code comes: the way back, and a place for its name. A quick one never shows it. */
-export function Opening({ back }: { back?: string }) {
-  return (
-    <main className="wl-page wl-opening" aria-busy>
-      <header className="wl-head">
-        {back ? (
-          <Link href={back} aria-label={t`Back`} className="wl-back">
-            <ArrowLeft size={24} />
-          </Link>
-        ) : (
-          <Brand />
-        )}
-      </header>
-      <span className="ghost" style={{ width: 168, height: 26 }} />
-      <span className="ghost" style={{ width: 232, height: 16 }} />
-    </main>
   )
 }
 

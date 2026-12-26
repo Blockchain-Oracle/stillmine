@@ -7,6 +7,7 @@ import { TIME } from '../config/index.ts'
 import { toUnits } from '../money.ts'
 import { cameIn, paymentId } from './arrivals.ts'
 import type { Came } from './came.ts'
+import type { Story } from './helpers.ts'
 import type { History, Home } from './home.ts'
 import type { Account } from './index.ts'
 import type { Row } from './rows.ts'
@@ -18,6 +19,8 @@ export interface Source {
   came: (since: number) => Promise<{ all: Came[]; whole: boolean; since: number }>
   /** Its public record: slower, and goes back much further. */
   record: () => Promise<History>
+  /** Whose money it was that waited at the address behind a link. */
+  behind: (address: string) => Promise<Story | undefined>
 }
 
 const DAY = 86_400_000
@@ -168,22 +171,60 @@ async function rows(before: Home | undefined, now: Home, stellar: Source, wait: 
       else made.add(key)
     }
   }
-  const kept = history.rows
-    .filter((r) => !isMoney(r) || !made.has(paymentId(r)))
-    .map((r): Row => {
-      if (!isMoney(r)) return r
-      const key = paymentId(r)
-      const its = real.get(key)
-      if (its) return { ...r, who: whoPaid(r, its), landed: its[0]?.landed }
-      const then = older.get(key)
-      if (then) return { ...r, who: then.rows[0]?.who, landed: then.at }
-      if (unsure.has(key)) return { ...r, unsure: true }
-      const mine = was.get(key)?.rows
-      const b = mine?.find((x) => x.id === r.id) ?? mine?.[0]
-      if (b?.landed !== undefined) return { ...r, who: b.who, landed: b.landed }
-      return b?.unsure ? { ...r, unsure: true } : r
-    })
+  const rest = history.rows.filter((r) => !isMoney(r) || !made.has(paymentId(r)))
+  const mine = (r: Row) => {
+    const its = was.get(paymentId(r))?.rows
+    return its?.find((x) => x.id === r.id) ?? its?.[0]
+  }
+  const named = await behind(
+    rest.filter((r) => isMoney(r) && !mine(r)?.link && (had || r.at > clock - DAY)),
+    now.address,
+    stellar,
+  )
+  const checked = (r: Row): Row => {
+    if (!isMoney(r)) return r
+    const key = paymentId(r)
+    const its = real.get(key)
+    if (its) return { ...r, who: whoPaid(r, its), landed: its[0]?.landed }
+    const then = older.get(key)
+    if (then) return { ...r, who: then.rows[0]?.who, landed: then.at }
+    if (unsure.has(key)) return { ...r, unsure: true }
+    const b = mine(r)
+    if (b?.landed !== undefined) return { ...r, who: b.who, landed: b.landed }
+    return b?.unsure ? { ...r, unsure: true } : r
+  }
+  const kept = rest.map((r): Row => {
+    const row = checked(r)
+    if (!isMoney(r) || !r.link) return row
+    const b = mine(r)
+    if (b?.link) return { ...row, who: b.who, link: b.link }
+    if (!named.has(r.id)) return row
+    const { link, ...plain } = row
+    return { ...plain, ...(named.get(r.id) ?? (row.who === r.who && { who: r.link.address })) }
+  })
   return { ...history, rows: kept }
+}
+
+/** Anyone can write our words with a payment, so only so many are looked up at once. */
+const MOST_LINKS = 20
+/**
+ * Taken from a link, money comes from the link's own address, and that's all the block says. Whose it was is public too,
+ * one look further, and our server's word for it isn't enough. Without that look it's shown as from that address, and
+ * the next answer looks again.
+ */
+async function behind(rows: Row[], me: string, stellar: Pick<Source, 'behind'>) {
+  const all = rows
+    .flatMap(({ id, hash, link }) => (link ? [{ id, hash, address: link.address }] : []))
+    .slice(0, MOST_LINKS)
+    .map(async ({ id, hash, address }) => {
+      const s = await stellar.behind(address).catch(() => undefined)
+      const from = s?.link && s.to === me && s.hash === hash
+      return [
+        id,
+        from ? { who: s.by, link: { until: s.link as number, address, state: 'taken' as const } } : undefined,
+      ] as const
+    })
+  return new Map(await Promise.all(all))
 }
 /** Our server names who it's from. That name only stands if Stellar has it too. */
 const whoPaid = (r: Row, its: Came[]) =>

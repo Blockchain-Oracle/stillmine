@@ -18,11 +18,13 @@ export const browserKeep: Keep = {
 
 /** Settled ones are in Stellar's own history by then, so they don't need to stay. */
 const WEEK = 7 * 24 * 60 * 60 * 1_000
+/** Money that's still behind a link: this device holds the papers that bring it home, so it stays until that's over. */
+const waits = (a: Action) => !!a.job.link && !a.emptied && a.state === 'done' && Date.now() - a.at < 10 * WEEK
 
 export const browserActions: Store = {
   async all() {
     const all = await values<Action>(actions)
-    const old = all.filter((a) => !isRunning(a) && !needsLastLook(a) && Date.now() - a.at > WEEK)
+    const old = all.filter((a) => !isRunning(a) && !needsLastLook(a) && !waits(a) && Date.now() - a.at > WEEK)
     await Promise.all(old.map((a) => del(a.id, actions)))
     return all.filter((a) => !old.includes(a))
   },

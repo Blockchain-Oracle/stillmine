@@ -8,7 +8,7 @@
  * Two rules carry the weight. "It happened" beats everything, even an earlier "failed". "It didn't happen" is only
  * believed from Stellar itself, after every approval given for the action has ended.
  */
-import { HELPER, type NetworkId, TIME } from '../config/index.ts'
+import { atMinute, HELPER, type NetworkId, TIME } from '../config/index.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
 export type Proof =
@@ -45,6 +45,22 @@ export interface Onward {
   word: string
 }
 
+/**
+ * Money by link. It waits at a one-time address, and whoever has the link has its key. These only bring it home, and
+ * not before its minute: whoever holds them can do nothing else with it.
+ */
+export interface ByLink {
+  helper: string
+  coin: string
+  amount: string
+  /** The minute it goes back, counted as in `LINK`. */
+  until: number
+  /** The block it was signed in. Every paper's number is above any block the money could land in. */
+  from: number
+  /** Signatures only, like an exchange payment's. `give` leaves the address open, for when a speck was sent there. */
+  papers: { back: string[]; give?: string[] }
+}
+
 /** What our server is asked to carry. It holds a finished approval, so carrying it twice changes nothing. */
 export interface Job {
   id: string
@@ -54,6 +70,7 @@ export interface Job {
   approvals: string[]
   proof: Proof
   onward?: Onward
+  link?: ByLink
 }
 
 /** What the person asked for, in the words a row and a receipt need. Amounts are in the coin's smallest unit. */
@@ -65,6 +82,8 @@ export interface Send {
   /** The address is new, and this payment opens it. */
   opens?: boolean
   memo?: Memo
+  /** By link, and the minute it goes back. `to` is empty until it's approved. Then it's the link's own address. */
+  link?: number
 }
 /** One collectible. */
 export interface Item {
@@ -85,9 +104,9 @@ export interface Give {
 }
 export type What = Send | Give
 
-/** It goes through a one-time address: it has a memo, or an address with a number inside. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo'> | Give): boolean =>
-  !('item' in w) && (!!w.memo || w.to.startsWith('M'))
+/** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give): boolean =>
+  !('item' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
 export interface Reason {
@@ -161,6 +180,8 @@ export interface Action {
   byHand?: boolean
   /** It ended back where it came from. */
   back?: boolean
+  /** Sent by link, and nothing is left there: it was taken, or it came home. */
+  emptied?: 'back' | 'taken' | 'gone'
   end?: Ending
 }
 
@@ -172,6 +193,8 @@ export type Event =
   /** The one-time address paid who it was for, or gave it back, and closed. */
   | ({ type: 'ended'; way: Way } & Partial<Ending>)
   | { type: 'stuck'; reason: Reason; byHand?: boolean }
+  /** Nothing is behind its link any more. */
+  | { type: 'emptied'; how: 'back' | 'taken' | 'gone' }
   | { type: 'chosen'; way: Way }
   /** `public`: it was in a block, so anyone could send the same approval again until it ends. */
   | { type: 'refused'; reason: Reason; public: boolean }
@@ -207,15 +230,21 @@ export const isRunning = (a: Action) => a.state !== 'done' && a.state !== 'faile
 /** Our server said it never sent this. Believed, but looked at once more when the approval has ended. */
 /** The one-time addresses this wallet's own payments went through. What comes from one is their own money, not a gift. */
 export const oneTimeOf = (actions: readonly Action[]): ReadonlySet<string> =>
-  new Set(actions.flatMap((a) => a.job.onward?.helper ?? []))
+  new Set(actions.flatMap((a) => a.job.onward?.helper ?? a.job.link?.helper ?? []))
 
 export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
+
+/** Our server brings money home when its link's date comes. This long after it, the sender's own device does. */
+const GRACE = 5 * 60_000
+export const isDue = (a: Action, now = Date.now()) =>
+  !!a.job.link && !a.emptied && a.state === 'done' && now > atMinute(a.job.link.until) + GRACE
 
 export function after(a: Action, e: Event, now: number): Action {
   if (a.job.onward && a.state !== 'done') {
     const step = onward(a, e, now)
     if (step) return step
   }
+  if (e.type === 'emptied') return a.job.link && !a.emptied ? { ...a, emptied: e.how } : a
   if (e.type === 'ended' || e.type === 'stuck' || e.type === 'chosen') return a
   if (e.type === 'happened') {
     const { type: _, ...found } = e
@@ -291,8 +320,10 @@ export function takes(a: Action, coin: string): bigint {
 export const lends = (a: Action, coin: string): bigint =>
   coin === 'native' && isRunning(a) && a.state !== 'halfway' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
 /** XLM the one-time address borrows. All of it comes home. */
-export const keepsFor = (w: Send): bigint =>
-  needsHelper(w) ? (w.coin.id === 'native' ? HELPER.xlm : HELPER.coin) : 0n
+export const keepsFor = (w: Send): bigint => (needsHelper(w) ? keeps(w.coin.id, w.link) : 0n)
+/** The bit of XLM a one-time address gets. For a link, its date is in there too. */
+export const keeps = (coin: string, until = 0): bigint =>
+  (coin === 'native' ? HELPER.xlm : HELPER.coin) + BigInt(until)
 
 const definite = <T extends object>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>

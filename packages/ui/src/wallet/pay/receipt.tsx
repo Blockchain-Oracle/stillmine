@@ -40,6 +40,7 @@ import {
 import { Own, useStands } from '../protection/own.tsx'
 import { kindOf, named, SAYS } from '../rows.tsx'
 import { Coins, Scene } from '../scene.tsx'
+import { FromHistory } from './bylink.tsx'
 
 /** Our live line's own row gets another id once Stellar's history has it. One transaction can pay the same to two. */
 const isSame = (a: Row, b: Row) =>
@@ -64,6 +65,8 @@ export function ReceiptPage({ id }: { id: string }) {
   const row = rows?.find((r) => r.id === id) ?? (kept && rows?.find((r) => isSame(r, kept))) ?? still
   const known = useKnown(rows)
   const prices = q.data?.prices
+  // It has a life of its own, with a page that follows it.
+  if (row?.link && !cameIn(row)) return <FromHistory of={row} />
   if (row) return <Receipt of={row} back={back} stranger={!!prices && isTiny(row, prices, known)} />
   // Opened by its address alone, or no longer what it was. The money is told before the list is.
   return rows || q.isError || !online || (q.data && !q.isFetching) ? (

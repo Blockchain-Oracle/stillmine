@@ -5,11 +5,12 @@ import { useState } from 'react'
 import { useAround } from '../data.tsx'
 import { FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
+import { BigAddress } from './address.tsx'
 import { useAroundWallet } from './bindings.tsx'
 import { Title } from './frame.tsx'
-import { Around, type usePasskey } from './outside.tsx'
+import type { usePasskey } from './outside.tsx'
 import { Wrong } from './pieces.tsx'
-import { BigAddress, Rest } from './rest.tsx'
+import { Scene } from './scene.tsx'
 
 /** Makes this device's own passkey, then reads it a second time. A browser wants a press for each. */
 export function NewKey({
@@ -35,11 +36,15 @@ export function NewKey({
   const { online } = useAround()
   const [fresh, setFresh] = useState<Fresh>()
   return (
-    <Around onBack={busy ? undefined : onBack}>
-      <Rest>{owner ? <BigAddress of={owner} /> : undefined}</Rest>
-      <Title>{fresh ? t`Check your new passkey` : title}</Title>
-      <p className="wl-say">{fresh ? t`Then this passkey opens it on this device.` : say}</p>
-      <div className="wl-foot">
+    <Scene
+      step={fresh ? 'check' : 'make'}
+      state="locked"
+      held={owner ? <BigAddress of={owner} /> : <span className="ghost sc-waits" data-for="address" />}
+      onBack={busy ? undefined : onBack}
+    >
+      <Title className="sc-title">{fresh ? t`Check your new passkey` : title}</Title>
+      <p className="sc-say">{fresh ? t`Then this passkey opens it on this device.` : say}</p>
+      <div className="sc-foot">
         <Wrong>{problem}</Wrong>
         <Button
           busy={busy}
@@ -53,6 +58,6 @@ export function NewKey({
           {fresh ? t`Check my passkey` : t`Make a passkey`} {!busy && <FaceId size={20} />}
         </Button>
       </div>
-    </Around>
+    </Scene>
   )
 }

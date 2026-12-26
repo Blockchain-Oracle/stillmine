@@ -7,27 +7,41 @@ import type { Transaction } from '@stellar/stellar-sdk'
 import { turnOf } from '../bring/count.ts'
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
 import type { Asked, OldKey } from '../chain/oldkey.ts'
-import { FIRST_NETWORK, NETWORKS, type NetworkId, THEIRS, TIME, USDC } from '../config/index.ts'
+import {
+  FIRST_NETWORK,
+  minuteIn,
+  minuteOf,
+  NETWORKS,
+  type NetworkId,
+  THEIRS,
+  TIME,
+  USDC,
+} from '../config/index.ts'
 import {
   type Action,
   again,
   begin,
+  isDue,
   isRunning,
+  type Job,
   needsHelper,
   type Reason,
+  type Send,
   type Way,
   type What,
 } from '../flow/action.ts'
 import { type Engine, engine, type GoOn, type Judge, type Store } from '../flow/engine.ts'
-import { type Keys, nameOf as keyName, sealingKey, signingKey, wipe } from '../keys/derive.ts'
+import { helperSeed, type Keys, nameOf as keyName, sealingKey, signingKey, wipe } from '../keys/derive.ts'
 import { PasskeyError, type Passkeys } from '../keys/passkey.ts'
 import type { Agreed, Deposit, Making, Print, Step, Theirs } from '../make/index.ts'
 import type { Person } from '../people/index.ts'
+import type { Take } from '../people/links.ts'
 import { type Prefs, withDefaults } from '../prefs/index.ts'
 import { hasOwnServers, placeOf, setServers } from '../reach.ts'
 import type { Account } from '../read/index.ts'
 import { say } from '../say.ts'
 import type { Prepared } from '../send/index.ts'
+import type { Cancelled, Held, Took } from '../send/link.ts'
 import type { Stranded } from '../send/onward.ts'
 import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
@@ -269,6 +283,21 @@ export interface Wallet extends Devices, OnPhones {
   choose(a: Action, way: Way): Promise<void>
   /** Fetches back a payment only the public record still knows about. `false`: another device sent it. */
   fetchBack(s: Stranded, here?: AbortSignal): Promise<boolean>
+  /** The key inside a link they sent, if this page still knows it. */
+  linkKey(number: string): Uint8Array | undefined
+  /** The same, made again with the passkey. Nothing: another device sent it. */
+  makeLink(s: Sent, here?: AbortSignal): Promise<Uint8Array | undefined>
+  /** Cancels a link. Asks for the passkey. */
+  takeBack(s: Sent & { coin: string; units: bigint }, here?: AbortSignal): Promise<Cancelled | 'elsewhere'>
+  /** What's behind a link somebody opened. Nothing: Stellar knows of no money there, or not yet. */
+  behind(t: Take, signal?: AbortSignal): Promise<Held | undefined>
+  /** Takes it into the wallet on screen. The link is all it needs, so no passkey is asked for. */
+  take(t: Take, held: Held): Promise<Took>
+}
+/** Money they sent by link: its address, and the number its key is made from. */
+export interface Sent {
+  address: string
+  number: string
 }
 
 /** What their wallet should sign couldn't even be made. That's never the other wallet's doing. */
@@ -282,6 +311,8 @@ class NotBuilt extends Error {
 
 /** Held by the one window that's making or undoing a wallet. */
 const MAKING = 'stillmine-making'
+/** Between two tries to bring home a link whose date has passed. */
+const HOMEWARD = 60_000
 /** Reasons a new wallet waits for its owner's own XLM: nobody gives it any, or it has too little. */
 const wantsMoney = ({ code, detail }: Reason) =>
   code === 'too-little' || detail === 'none-left' || detail === 'none-today'
@@ -342,6 +373,8 @@ export function createWallet(p: {
         no: (why: unknown) => void
       }
     | undefined
+  /** The keys of links made since this page opened, by the payment's number. They go nowhere else. */
+  const links = new Map<string, Uint8Array>()
   /** The last dry run. Its number is good for one payment, so approving it empties this. */
   let ready: { key: string; at: number; answer: Promise<Prepared> } | undefined
   const watchers = new Set<() => void>()
@@ -355,6 +388,7 @@ export function createWallet(p: {
     for (const w of watchers) w()
   }
   const write = (next: Partial<Kept>) => stored.change((k) => ({ ...k, ...next }))
+  let locking = false
   /** Adds to what's known about the wallet being made. */
   const note = (more: Partial<NonNullable<Kept['making']>>) =>
     stored.change((k) => (k.making ? { ...k, making: { ...k.making, ...more } } : k))
@@ -469,8 +503,32 @@ export function createWallet(p: {
     // The others too: what they were doing carries on, and money may come. The one on screen first, as there's a limit.
     const others = wallets.filter((x) => walletId(x) !== walletId(w))
     line.watch([w, ...others].map((x) => ({ network: x.network, address: x.owner })))
-    void actions.resume().then(() => set({ actions: mine() }))
+    void actions.resume().then(() => {
+      set({ actions: mine() })
+      void homeward()
+    })
     more.load()
+  }
+
+  let turning = false
+  /** When it was last tried, so a wallet that stays open doesn't ask Stellar all the time. */
+  let turned = 0
+  /** Links whose date has passed, in case our server didn't bring the money home. Whoever sends it, it only lands once. */
+  const homeward = async () => {
+    const due = actions.list().filter((a) => isDue(a))
+    if (turning || !due.length || Date.now() - turned < HOMEWARD) return
+    turning = true
+    turned = Date.now()
+    try {
+      const { bringHome } = await import('../send/link.ts')
+      for (const a of due) {
+        const { stellar } = await chain(a.network)
+        const how = await bringHome(stellar, a).catch(() => undefined)
+        if (how) actions.saw(a.id, { type: 'emptied', how })
+      }
+    } finally {
+      turning = false
+    }
   }
 
   const more = devices({
@@ -680,6 +738,7 @@ export function createWallet(p: {
       // A change that another window began is followed here too.
       more.load()
       await actions.resume()
+      void homeward()
     }
   }
 
@@ -755,6 +814,8 @@ export function createWallet(p: {
       setInterval(() => {
         const unused = Date.now() - stored.get().used > state.prefs.lock
         if (state.phase === 'open' && unused && !state.actions.some(isRunning)) set({ phase: 'locked' })
+        // A link's date can come while this stays open.
+        if (globalThis.document?.hidden !== true) void homeward()
       }, 15_000)
     },
 
@@ -965,12 +1026,19 @@ export function createWallet(p: {
     },
 
     async lock() {
-      set({ phase: 'locked' })
-      await write({ used: 0 })
+      // Saved first: a window closed the moment it said "Locked" would have opened again without asking.
+      locking = true
+      try {
+        await write({ used: 0 })
+      } finally {
+        locking = false
+        set({ phase: 'locked' })
+      }
     },
 
     used() {
-      if (state.phase === 'open' && Date.now() - stored.get().used > 30_000) void write({ used: Date.now() })
+      if (state.phase === 'open' && !locking && Date.now() - stored.get().used > 30_000)
+        void write({ used: Date.now() })
     },
 
     async pick(which) {
@@ -1056,13 +1124,15 @@ export function createWallet(p: {
       const newest = block(stellar).catch(() => prepared.block)
       const sign = async (k: Keys) => {
         const now = Math.max(prepared.block, await newest)
-        return needsHelper(prepared.what)
-          ? approveHelped(stellar, prepared, w, k, now)
-          : approve(stellar, prepared, w.guard, k, now)
+        if (!needsHelper(prepared.what)) return approve(stellar, prepared, w.guard, k, now)
+        const job = approveHelped(stellar, prepared, w, k, now)
+        if (job.link) links.set(job.id, helperSeed(k.sealing, job.id))
+        return job
       }
       const job = await withKeys(w.passkey, w.key, sign, here)
       ready = undefined
-      await actions.start(begin({ network: w.network, owner: w.owner, what: prepared.what, job }, Date.now()))
+      const what = sentTo(prepared.what, job)
+      await actions.start(begin({ network: w.network, owner: w.owner, what, job }, Date.now()))
       return job.id
     },
 
@@ -1072,14 +1142,16 @@ export function createWallet(p: {
         import('../send/index.ts'),
         chain(w.network),
       ])
-      const ready = await dryRun(w, a.what, numberIn(a.job.proof))
+      const ready = await dryRun(w, fromNow(a), numberIn(a.job.proof))
       if (ready === 'already') return actions.saw(a.id, { type: 'already' })
-      const sign = (k: Keys) =>
-        needsHelper(a.what)
-          ? approveHelped(stellar, ready, w, k, ready.block)
-          : approve(stellar, ready, w.guard, k, ready.block)
+      const sign = (k: Keys) => {
+        if (!needsHelper(a.what)) return approve(stellar, ready, w.guard, k, ready.block)
+        const job = approveHelped(stellar, ready, w, k, ready.block)
+        if (job.link) links.set(job.id, helperSeed(k.sealing, job.id))
+        return job
+      }
       const job = await withKeys(w.passkey, w.key, sign, here)
-      await actions.start(again(a, job, Date.now()))
+      await actions.start(again({ ...a, what: sentTo(ready.what, job) }, job, Date.now()))
     },
 
     async choose(a, way) {
@@ -1107,5 +1179,64 @@ export function createWallet(p: {
       }
       return withKeys(w.passkey, w.key, back, here)
     },
+
+    linkKey: (number) => links.get(number),
+
+    async makeLink({ address, number }, here) {
+      const w = state.wallet as Saved
+      const { helperKey } = await import('../send/index.ts')
+      const made = await withKeys(
+        w.passkey,
+        w.key,
+        (k) => helperKey(k, number).publicKey() === address && helperSeed(k.sealing, number),
+        here,
+      )
+      if (!made) return undefined
+      links.set(number, made)
+      return made
+    },
+
+    async takeBack(s, here) {
+      const w = state.wallet as Saved
+      const [link, { helperKey }, { stellar }] = await Promise.all([
+        import('../send/link.ts'),
+        import('../send/index.ts'),
+        chain(w.network),
+      ])
+      const look = await withKeys(
+        w.passkey,
+        w.key,
+        (k) =>
+          helperKey(k, s.number).publicKey() === s.address
+            ? link.takeBack(stellar, { ...s, owner: w.owner }, k)
+            : undefined,
+        here,
+      )
+      if (!look) return 'elsewhere'
+      const end = await look()
+      if (end !== 'still-there')
+        actions.saw(s.number, { type: 'emptied', how: end === 'home' ? 'back' : end })
+      return end
+    },
+
+    async behind(take, signal) {
+      const [{ lookAt }, { stellar }] = await Promise.all([import('../send/link.ts'), chain(take.network)])
+      return lookAt(stellar, take, signal)
+    },
+
+    async take(from, held) {
+      const w = state.wallet as Saved
+      if (from.network !== w.network) throw new Error('For the other network')
+      const [{ take }, { stellar }] = await Promise.all([import('../send/link.ts'), chain(w.network)])
+      return take(stellar, from, held, w.owner)
+    },
   }
 }
+/** Another try of a link goes back as many days from now as they chose. */
+const fromNow = ({ what, at }: Action): What => {
+  const link = what.kind === 'send' && what.link
+  const days = link ? Math.round((link - minuteOf(at)) / 1_440) : 0
+  return days ? { ...(what as Send), link: minuteIn(days, Date.now()) } : what
+}
+/** Its one-time address is only known once the passkey has made it. */
+const sentTo = (what: What, { link }: Job): What => (link ? { ...what, to: link.helper } : what)

@@ -4,7 +4,7 @@ import { Account, Keypair, MuxedAccount, StrKey } from '@stellar/stellar-sdk'
 import { NETWORKS } from '../config/index.ts'
 import type { Row } from '../read/rows.ts'
 import { compared, looksLike, recentPeople } from './index.ts'
-import { type Ask, readLink, reallyBy, toLink, toPage } from './links.ts'
+import { type Ask, holdsMoney, readLink, readTake, reallyBy, toLink, toPage, toTake } from './links.ts'
 import { lookUp, tomlValue } from './names.ts'
 
 const a = Keypair.random().publicKey()
@@ -29,6 +29,25 @@ test('a code we make says the same when it’s read', () => {
   }
   assert.deepEqual(ask(toLink(hash)), hash)
   assert.deepEqual(ask(`  ${a} `), { to: a })
+})
+
+test('a money link carries its key after the #, and says when it’s test money', () => {
+  const key = Uint8Array.from({ length: 32 }, (_, i) => 255 - i)
+  for (const network of ['mainnet', 'testnet'] as const) {
+    const page = toTake('https://example.com', { network, key })
+    const [before = '', after = ''] = page.split('#')
+    assert.equal(before, 'https://example.com/app')
+    assert.match(after, network === 'testnet' ? /^take=test\.[\w-]{43}$/ : /^take=[\w-]{43}$/)
+    assert.deepEqual(readLink(page), { kind: 'take', text: after, network })
+    assert.deepEqual(readTake(after), { network, key })
+    // A messenger that cuts a long link short mustn't turn it into another address.
+    assert.deepEqual(readLink(page.slice(0, -1)), { kind: 'no', why: 'cut' })
+    // The whole message it came in, pasted at once.
+    for (const words of [`${page}.`, `Dinner money: ${page}. Take it soon!`, `${page}\nTake it soon`])
+      assert.deepEqual(readLink(words), { kind: 'take', text: after, network }, words)
+    assert.deepEqual(readLink(`Here: ${page.slice(0, -1)} bye`), { kind: 'no', why: 'cut' })
+    assert.ok(holdsMoney(`Here: ${page.slice(0, -9)}`))
+  }
 })
 
 test('no network named means the real one', () => {

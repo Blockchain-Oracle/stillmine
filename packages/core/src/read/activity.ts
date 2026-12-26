@@ -56,6 +56,8 @@ export function isTiny(r: Row, prices: Record<string, Price>, known: ReadonlySet
   const usd = r.coin && prices[r.coin.id]?.usd
   return (
     r.kind === 'received' &&
+    // They opened that link themselves.
+    !r.link &&
     !!r.who &&
     !known.has(r.who) &&
     usd !== undefined &&

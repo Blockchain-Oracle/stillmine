@@ -24,10 +24,18 @@ export interface Ask {
   by?: string
 }
 
+/** Money somebody sent by link. Whoever has this key has the money. */
+export interface Take {
+  network: NetworkId
+  key: Uint8Array
+}
+
 export type Link =
   | { kind: 'ask'; ask: Ask; signed?: { by: string; text: string; signature: string } }
+  /** `text`: what stands after the `#`. It's kept as it is, and only opened to take the money. */
+  | { kind: 'take'; text: string; network: NetworkId }
   /** A link this wallet understands and won't do. */
-  | { kind: 'no'; why: 'transaction' | 'sends-back' | 'network' | 'broken' }
+  | { kind: 'no'; why: 'transaction' | 'sends-back' | 'network' | 'broken' | 'cut' }
 
 const SCHEME = 'web+stellar:'
 /** Where our own pages keep a link: after the `#`, which no server is ever told. */
@@ -54,17 +62,57 @@ export function toLink(a: Ask): string {
 /** The same, as a page anyone can open. */
 export const toPage = (site: string, a: Ask) => `${site}/app${IN_PAGE}${encodeURIComponent(toLink(a))}`
 
+/** A page that hands its money to whoever opens it. Everything stands after the `#`, and it says when it's only test money. */
+const TAKE = 'take='
+const TEST = 'test.'
+export const toTake = (site: string, { network, key }: Take) =>
+  `${site}/app${IN_PAGE}${TAKE}${network === 'testnet' ? TEST : ''}${btoa(String.fromCharCode(...key))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '')}`
+/** Opens what `readLink` kept. Nothing if it isn't whole: some apps cut a long link short. */
+export function readTake(text: string): Take | undefined {
+  const [, test, key = ''] = /^take=(test\.)?([\w-]{43})$/.exec(text.trim()) ?? []
+  if (!key) return undefined
+  const bytes = atob(key.replaceAll('-', '+').replaceAll('_', '/'))
+  return { network: test ? 'testnet' : 'mainnet', key: Uint8Array.from(bytes, (c) => c.charCodeAt(0)) }
+}
+
 const toBase64 = (hex: string) =>
   btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map((h) => Number.parseInt(h, 16))))
 
-/** What was scanned, pasted or opened: an address alone, a Stellar link, or a page of ours with one inside. */
+/** One that brings money, wherever it stands in a message. What follows it may be a full stop. */
+const TAKES = /https?:\/\/[^#\s]+#(take=(?:test\.)?[\w-]+)/i
+/** One that asks for money, in the middle of one. */
+const ASKS = /(?:https?:\/\/[^#\s]+#web|web)(?:\+|%2b)stellar(?::|%3a)\S+/i
+/** Whatever this is, it may be somebody's money, so it's never written down. */
+export const holdsMoney = (text: string) => /take(?:=|%3d)/i.test(text)
+
+/**
+ * What was scanned, pasted or opened: an address alone, a Stellar link, or a page of ours with one inside. People paste
+ * the whole message it came in.
+ */
 export function readLink(text: string): Link | undefined {
   const t = text.trim()
+  const brings = TAKES.exec(t)?.[1]
+  if (brings) return opens(brings)
+  const alone = /\s/.test(t) ? undefined : readOne(t)
+  if (alone) return alone
+  const asks = ASKS.exec(t)?.[0].replace(/[.,;!?)\]>"'”’]+$/, '')
+  return asks && asks !== t ? readOne(asks) : undefined
+}
+const opens = (link: string): Link => {
+  const take = readTake(link)
+  return take ? { kind: 'take', text: link, network: take.network } : { kind: 'no', why: 'cut' }
+}
+
+function readOne(t: string): Link | undefined {
   if (isAddress(t) || isMany(t) || isContract(t)) return { kind: 'ask', ask: { to: t } }
   const inside = /^https?:\/\/[^#\s]+#(.+)$/i.exec(t)?.[1]
   if (inside) {
     const link = decoded(inside)
-    return link?.toLowerCase().startsWith(SCHEME) ? readLink(link) : undefined
+    if (link?.startsWith(TAKE)) return opens(link)
+    return link?.toLowerCase().startsWith(SCHEME) ? readOne(link) : undefined
   }
   if (!t.toLowerCase().startsWith(SCHEME)) return undefined
   const [what = '', query = ''] = split(t.slice(SCHEME.length), '?')

@@ -28,7 +28,7 @@ import { story } from '@stillmine/core/read/helpers'
 import { wayNow } from '@stillmine/core/send/onward'
 import { log } from '../log.ts'
 import type { Settings } from '../settings.ts'
-import { type Halfway, jobs, type Row, wallets } from '../store.ts'
+import { type Halfway, jobs, links, type Row, wallets } from '../store.ts'
 import { type Guards, known, NotAllowed } from './allowed.ts'
 import type { Blocks } from './blocks.ts'
 import type { Ours } from './ours.ts'
@@ -150,7 +150,10 @@ export class Jobs {
       made: before?.made ?? now,
       ...(before?.fails && { fails: before.fails }),
       ...(job.onward && { onward: { ...job.onward, since: now } }),
+      ...(job.link && { link: job.link }),
     }
+    // Before the money moves: whatever happens to us then, this is what brings it home.
+    if (job.link) links.save({ network, id: job.id, guard: k.guard, owner: k.owner, link: job.link })
     jobs.save(row)
     void this.run(row)
     return { type: 'taken' }
@@ -208,6 +211,7 @@ export class Jobs {
         call: r.call,
         approvals: r.approvals,
         ...(r.onward && { onward: r.onward }),
+        ...(r.link && { link: r.link }),
         proof: { by: 'approval', who: '', nonce: '', until: r.until },
       },
       this.stellar.network,
@@ -271,7 +275,7 @@ export class Jobs {
       } catch (e) {
         if (e instanceof Refused) {
           void this.pool.give(c.n, c.next)
-          const why = refusal(whyRefused(e, r.guard, k.coins, !!r.onward), r.public)
+          const why = refusal(whyRefused(e, r.guard, k.coins, !!(r.onward ?? r.link)), r.public)
           if (why.type === 'already' && r.onward) {
             // An earlier try did it. The money may still be at the one-time address, so its papers have to go out.
             const there: Row = { ...r, state: 'halfway', onward: { ...r.onward, since: Date.now() } }

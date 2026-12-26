@@ -1,10 +1,11 @@
 /**
- * Keeps locked wallets working with nobody there. Each has agreed to four renewals, 160 days apart. When one's block
+ * Keeps locked wallets working with nobody there, and brings home the money of links nobody took. Each has agreed to four renewals, 160 days apart. When one's block
  * comes, we send it. It gets one try on Stellar, so everything that could stop it is looked at first.
  */
 import { scValToNative, type Transaction, TransactionBuilder, type xdr } from '@stellar/stellar-sdk'
 import {
   contractKey,
+  dueHome,
   keepAwake,
   makeContract,
   payFor,
@@ -22,7 +23,7 @@ import type { Answer } from '@stillmine/core/server'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { type Paper, papers, perVisitor, spent, wallets } from './store.ts'
+import { type LinkRow, links, type Paper, papers, perVisitor, spent, wallets } from './store.ts'
 import type { Wallets } from './wallets.ts'
 
 const MINUTE = 60_000
@@ -62,6 +63,11 @@ export class Keeper {
         await this.wakeAll(await shared(this.ours.stellar), { soon: EARLY })
         this.cared = Date.now()
       }
+      const waiting = links.due(this.settings.network)
+      for (let i = 0; i < waiting.length; i += AT_ONCE)
+        await Promise.all(
+          waiting.slice(i, i + AT_ONCE).map((l) => this.bring(l).catch((e) => this.notYet(l, String(e)))),
+        )
       const due = papers.due(this.settings.network, await this.ours.blocks.now())
       for (let i = 0; i < due.length; i += AT_ONCE)
         await Promise.all(
@@ -70,6 +76,28 @@ export class Keeper {
     } finally {
       this.turning = false
     }
+  }
+
+  private notYet(l: LinkRow, why: string, ms = 5 * MINUTE) {
+    links.later(l, ms)
+    log('link-later', { network: l.network, id: l.id, why: why.slice(0, 300) })
+  }
+  /** Its date has come. If somebody took the money, or its owner fetched it, there's nothing left to do. */
+  private async bring(l: LinkRow) {
+    const { stellar, pool } = this.ours
+    const due = await dueHome(stellar, { ...l.link, owner: l.owner })
+    if (due === 'over') return void links.over(l)
+    // Their address can't hold this coin just now. They see it in their history, and can fix it.
+    if (due === 'later') return this.notYet(l, 'Its owner has no room for it', 60 * MINUTE)
+    // Four were refused. From here their passkey does it, and their history offers that.
+    if (due === 'used-up') {
+      log('link-stuck', { network: l.network, id: l.id })
+      return void links.over(l)
+    }
+    const no = await this.ours.land(payFor(stellar, pool.main, due), 'pay', l.guard)
+    log('link-home', { network: l.network, id: l.id, landed: !no, ...(no && { why: no }) })
+    if (no) this.notYet(l, no, MINUTE)
+    else links.over(l)
   }
 
   private async later(p: Paper, why: string) {

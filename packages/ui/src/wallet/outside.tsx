@@ -1,17 +1,12 @@
-/** What the pages outside an open wallet share: their frame, their mark, and asking for the passkey. */
+/** What the pages outside an open wallet share: asking for the passkey, and who may take what. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import type { Permission } from '@stillmine/core/bring'
-import { NETWORKS } from '@stillmine/core/config'
 import type { Reason } from '@stillmine/core/flow'
 import { PasskeyError, type PasskeyProblem } from '@stillmine/core/keys/passkey'
 import { ltr } from '@stillmine/core/say'
 import { type Asked, fixOf, passkeyProblem, short, whyOf } from '@stillmine/core/words'
-import { type ReactNode, useState } from 'react'
-import { ArrowLeft } from '../icons.tsx'
-import { useNetwork } from './bindings.tsx'
-import { Brand } from './brand.tsx'
+import { useState } from 'react'
 import { exact } from './pieces.tsx'
 
 /** Runs something that asks for the passkey, and says what went wrong in its own words. */
@@ -44,28 +39,6 @@ export function usePasskey() {
     return undefined
   }
   return { busy, problem, ask, say: setProblem }
-}
-
-export const Around = ({ onBack, children }: { onBack?: () => void; children: ReactNode }) => {
-  const test = NETWORKS[useNetwork()].friendbot
-  return (
-    <main className="wl-page wl-out">
-      <header className="wl-head">
-        {onBack && (
-          <button type="button" onClick={onBack} aria-label={t`Back`} className="wl-back">
-            <ArrowLeft size={24} />
-          </button>
-        )}
-        {!onBack && <Brand />}
-        {test && (
-          <span className="wl-net">
-            <Trans>Test money</Trans>
-          </span>
-        )}
-      </header>
-      {children}
-    </main>
-  )
 }
 
 /** Who can take what, in one line. */

@@ -7,8 +7,8 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { Handed } from '@stillmine/core/chain'
-import type { NetworkId } from '@stillmine/core/config'
-import type { Balance, Onward, Reason, Way } from '@stillmine/core/flow'
+import { atMinute, type NetworkId } from '@stillmine/core/config'
+import type { Balance, ByLink, Onward, Reason, Way } from '@stillmine/core/flow'
 import type { ChangePapers } from '@stillmine/core/server'
 import { FILE } from './settings.ts'
 
@@ -36,6 +36,12 @@ function open(network: NetworkId) {
   );
   create index if not exists running on jobs (network, state);
   create index if not exists byguard on jobs (network, guard, made);
+  create table if not exists links (
+    network text not null, id text not null, guard text not null, owner text not null, link text not null,
+    state text not null, next integer not null, made integer not null, primary key (network, id)
+  );
+  create index if not exists linksdue on links (network, state, next);
+  create index if not exists linksof on links (network, owner, made);
   create table if not exists guards (
     network text not null, guard text not null, owner text not null, primary key (network, guard)
   );
@@ -83,6 +89,7 @@ function open(network: NetworkId) {
   }
   add('changes', 'most', 'integer not null default 0')
   add('jobs', 'onward', 'text')
+  add('jobs', 'link', 'text')
   add('jobs', 'fails', 'integer not null default 0')
   add('handed', 'sure', 'integer not null default 0')
   add('spent', 'guard', "text not null default ''")
@@ -139,6 +146,8 @@ export interface Row {
   fee?: number
   made: number
   onward?: Halfway
+  /** Sent by link. What becomes of the money there is in `links`. */
+  link?: ByLink
   /** Times it landed and didn't work, since we started. */
   fails?: number
 }
@@ -153,14 +162,15 @@ const out = (r: Raw | undefined): Row | undefined =>
     ...(r.reason && { reason: JSON.parse(String(r.reason)) }),
     ...(r.balances && { balances: JSON.parse(String(r.balances)) }),
     ...(r.onward && { onward: JSON.parse(String(r.onward)) }),
+    ...(r.link && { link: JSON.parse(String(r.link)) }),
     ...(Number(r.fails) > 0 && { fails: Number(r.fails) }),
   }
 
 const jobPut = prepare(`insert or replace into jobs
   (network, id, guard, owner, kind, call, approvals, until, state, reason, public, carrier, envelope, hash, dies,
-   block, balances, fee, made, changed, onward, fails)
+   block, balances, fee, made, changed, onward, link, fails)
   values ($network, $id, $guard, $owner, $kind, $call, $approvals, $until, $state, $reason, $public, $carrier,
-   $envelope, $hash, $dies, $block, $balances, $fee, $made, $changed, $onward, $fails)`)
+   $envelope, $hash, $dies, $block, $balances, $fee, $made, $changed, $onward, $link, $fails)`)
 const jobGet = prepare('select * from jobs where network = ? and id = ?')
 const jobsRunning = prepare("select * from jobs where network = ? and state in ('taken', 'sent', 'halfway')")
 /** Only the owner's own key can put one here, so a stranger can't fill the list. One on its way counts too. */
@@ -175,13 +185,14 @@ const jobsHelped = prepare(
 )
 const jobByHash = prepare('select owner from jobs where network = ? and hash = ? limit 1')
 const jobsSent = prepare(
-  "select call from jobs where network = ? and owner = ? and kind = 'send' and onward is null and made between ? and ? limit 1000",
+  "select call from jobs where network = ? and owner = ? and kind = 'send' and onward is null and link is null and made between ? and ? limit 1000",
 )
 const tryPut = prepare('insert into tries values (?, ?, ?)')
 const triesSince = prepare('select count(*) as n from tries where network = ? and guard = ? and at > ?')
 /** What nobody needs once it's over: approvals, papers, and the call of one that never went. */
 const jobsLighter = prepare(
   `update jobs set approvals = '[]', envelope = null, onward = json_remove(onward, '$.papers'),
+   link = json_remove(link, '$.papers'),
    call = case when state = 'refused' then '' else call end
    where network = ? and state in ('happened', 'already', 'ended', 'refused') and changed < ? and approvals <> '[]'`,
 )
@@ -211,6 +222,7 @@ export const jobs = {
       $made: r.made,
       $changed: Date.now(),
       $onward: r.onward ? JSON.stringify(r.onward) : null,
+      $link: r.link ? JSON.stringify(r.link) : null,
       $fails: r.fails ?? 0,
     })
   },
@@ -238,6 +250,58 @@ export const jobs = {
   tried: (network: NetworkId, guard: string) => tryPut(network).run(network, guard, Date.now()),
   since: (network: NetworkId, guard: string, at: number) =>
     Number((triesSince(network).get(network, guard, at) as Raw).n),
+}
+
+/** Money behind a link that we promised to bring home on its date. */
+export interface LinkRow {
+  network: NetworkId
+  /** The payment's own number. */
+  id: string
+  guard: string
+  owner: string
+  link: ByLink
+}
+const linkPut = prepare("insert or replace into links values (?, ?, ?, ?, ?, 'waiting', ?, ?)")
+const linksDue = prepare(
+  "select network, id, guard, owner, link from links where network = ? and state = 'waiting' and next <= ? order by next limit 200",
+)
+const linkLater = prepare('update links set next = ? where network = ? and id = ?')
+/** Its papers are no use to anyone now. Where it was stays known, in case something is left there. */
+const linkOver = prepare(
+  "update links set state = 'over', link = json_remove(link, '$.papers') where network = ? and id = ?",
+)
+const linksOf = prepare(
+  "select id, link from links where network = ? and owner = ? and state = 'over' order by made desc limit 200",
+)
+type LinkRaw = Omit<LinkRow, 'link'> & { link: string }
+
+/** Stellar goes by the time of its last block, and calls a paper too early for up to six seconds after its minute. */
+const BEHIND = 10_000
+
+export const links = {
+  save: ({ network, id, guard, owner, link }: LinkRow) =>
+    linkPut(network).run(
+      network,
+      id,
+      guard,
+      owner,
+      JSON.stringify(link),
+      atMinute(link.until) + BEHIND,
+      Date.now(),
+    ),
+  due: (network: NetworkId): LinkRow[] =>
+    (linksDue(network).all(network, Date.now()) as unknown as LinkRaw[]).map((r) => ({
+      ...r,
+      link: JSON.parse(r.link) as ByLink,
+    })),
+  later: ({ network, id }: LinkRow, ms: number) => linkLater(network).run(Date.now() + ms, network, id),
+  over: ({ network, id }: LinkRow) => linkOver(network).run(network, id),
+  /** Addresses whose link is over, newest first. */
+  helped: (network: NetworkId, owner: string) =>
+    (linksOf(network).all(network, owner) as { id: string; link: string }[]).map((r) => {
+      const { helper, coin } = JSON.parse(r.link) as ByLink
+      return { id: r.id, helper, coin }
+    }),
 }
 
 const guardPut = prepare('insert or ignore into guards values (?, ?, ?)')

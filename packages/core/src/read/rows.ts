@@ -1,5 +1,6 @@
 /** Turns Stellar's public history into rows a person understands. */
 import { contractIn } from '../address.ts'
+import { LINK } from '../config/index.ts'
 import type { Item, Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -49,6 +50,17 @@ export interface Row {
   memo?: Memo
   /** It's still at the one-time address that pays an exchange. Its number lets the passkey fetch it back. */
   halfway?: { address: string; number: string }
+  /** It went by link. On the sender's side, its number lets the passkey make the link again. */
+  link?: {
+    /** When it goes back, or would have. */
+    until: number
+    address: string
+    number?: string
+    /** `open`: nobody has taken it yet. */
+    state: 'open' | 'taken' | 'back'
+    /** When that was. */
+    over?: number
+  }
   /** Quantum-safe before too: this closed it after a change. */
   again?: true
   /** The one-time address it went through. It's the sender an exchange sees. */
@@ -91,25 +103,46 @@ export interface Operation extends Partial<Moved> {
 /** What had to be asked for on the side: one-time addresses, and what closed addresses brought. */
 export interface Aside {
   stories: ReadonlyMap<string, Story>
+  /** The same for addresses behind links that somebody else sent and this wallet took. */
+  links: ReadonlyMap<string, Story>
   merged: ReadonlyMap<string, string>
 }
-export const NOTHING_ASIDE: Aside = { stories: new Map(), merged: new Map() }
+export const NOTHING_ASIDE: Aside = { stories: new Map(), links: new Map(), merged: new Map() }
+
+/** Anyone can write those words with a payment, so only so many are looked up. The others are shown as they are. */
+const MOST_LINKS = 20
 
 /** Addresses that may have been one-time ones of theirs, and the operations that closed any address into theirs. */
 export function toAsk(operations: Operation[], me: string) {
   const closed = operations.filter((o) => o.type === 'account_merge' && o.into === me && o.account)
   const used = operations.flatMap((o) => filled(o, me)?.address ?? [])
-  return { addresses: [...new Set([...closed.map((o) => o.account as string), ...used])], closed }
+  const links = operations.flatMap((o) =>
+    o.type === 'payment' && o.to === me && o.from && o.from !== me && o.transaction?.memo === LINK.memo
+      ? [o.from]
+      : [],
+  )
+  return {
+    addresses: [...new Set([...closed.map((o) => o.account as string), ...used])],
+    links: [...new Set(links)].slice(0, MOST_LINKS),
+    closed,
+  }
 }
 
 type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
-  Partial<Pick<Row, 'hash' | 'memo' | 'halfway' | 'through'>>
+  Partial<Pick<Row, 'hash' | 'memo' | 'halfway' | 'through' | 'link'>>
 
 function throughHelper(
-  { address, money, number }: NonNullable<ReturnType<typeof filled>>,
+  { address, money, number, link: until }: NonNullable<ReturnType<typeof filled>>,
   s: Story | undefined,
 ): Part {
   const part = { coin: coinOf(money), amount: money.amount }
+  if (until) {
+    // It stays the payment they made: that's where it stands in their history, however long it waits.
+    const link = { until, address, number, ...(s?.over && { over: s.over }) }
+    if (!s || s.end === 'open') return { ...part, kind: 'sent', link: { ...link, state: 'open' } }
+    if (s.end === 'back') return { ...part, kind: 'back', link: { ...link, state: 'back' } }
+    return { ...part, kind: 'sent', who: s.to, link: { ...link, state: 'taken' } }
+  }
   if (!s || s.end === 'open') return { ...part, kind: 'sent', halfway: { address, number } }
   if (s.end === 'back') return { ...part, kind: 'back', hash: s.hash }
   return { ...part, kind: 'sent', who: s.to, memo: s.memo, hash: s.hash, through: address }
@@ -163,6 +196,10 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   // Coming back from a one-time address, or the speck it had left. The payment's own row tells it.
   if (o.to === me && aside.stories.has(o.from ?? '')) return []
   const m = moved(o, me)
+  const from = o.to === me ? aside.links.get(o.from ?? '') : undefined
+  // Whoever takes a link has its key, and could go on paying others from there. Only the taking came from its sender.
+  if (m && o.from && from?.link && from.to === me && from.hash === o.transaction_hash)
+    return [{ ...m, who: from.by, link: { until: from.link, address: o.from, state: 'taken' } }]
   return [m ?? { kind: 'app' }]
 }
 
@@ -201,7 +238,8 @@ export function rowsFrom(operations: Operation[], me: string, aside = NOTHING_AS
     const all = list.flatMap((o) => parts(o, me, aside))
     const kind = SAYS_MOST.find((k) => all.some((p) => p.kind === k))
     const { transaction: t } = first
-    const memo = memoOf(first)
+    // Ours are only a mark to find these by.
+    const memo = all.some((p) => p.link) ? undefined : memoOf(first)
     const base = {
       hash: first.transaction_hash,
       at: Date.parse(first.created_at),

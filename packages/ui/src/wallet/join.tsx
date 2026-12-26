@@ -7,14 +7,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
+import { BigAddress } from './address.tsx'
 import { useAroundWallet, useWallet } from './bindings.tsx'
 import { thisDevice } from './device.ts'
 import { Title } from './frame.tsx'
 import { closeLink } from './link.ts'
 import { NewKey } from './newkey.tsx'
-import { Around, usePasskey } from './outside.tsx'
+import { usePasskey } from './outside.tsx'
 import { offline, TextButton, Wrong } from './pieces.tsx'
-import { BigAddress, Device, Rest } from './rest.tsx'
+import { Scene } from './scene.tsx'
 
 export default function Join({ link }: { link: string }) {
   const { wallet } = useAroundWallet()
@@ -62,63 +63,58 @@ export default function Join({ link }: { link: string }) {
 
   if (!pairing || ended)
     return (
-      <Around>
-        <Rest asks>
-          <Device />
-        </Rest>
-        <Title>
-          {ended === 'over'
+      <Scene
+        step={ended ?? 'broken'}
+        title={
+          ended === 'over'
             ? t`That took too long`
             : ended
               ? t`Someone already used this code`
-              : t`That code is broken`}
-        </Title>
-        <p className="wl-say">
+              : t`That code is broken`
+        }
+      >
+        <p className="sc-say">
           {ended === 'used'
             ? t`Not you? Press “They differ” on your other device.`
             : t`On your other device, open Devices and make a new code.`}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={close}>{t`Close`}</Button>
         </div>
-      </Around>
+      </Scene>
     )
   if (here?.guard === pairing.guard)
     return (
-      <Around>
-        <Rest>
-          <BigAddress of={here.owner} />
-        </Rest>
-        <Title>{t`It’s already here`}</Title>
-        <p className="wl-say">
+      <Scene step="here" held={<BigAddress of={here.owner} />}>
+        <Title className="sc-title">{t`It’s already here`}</Title>
+        <p className="sc-say">
           <Trans>Scan the code with your new device instead.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={close}>{t`Open my wallet`}</Button>
         </div>
-      </Around>
+      </Scene>
     )
   if (letters)
     return (
-      <Around>
-        <Title>{t`Same code on both?`}</Title>
+      <Scene step="same" state="locked" held={owner && <BigAddress of={owner} />}>
+        <Title className="sc-title">{t`Same code on both?`}</Title>
         <p className="wl-same-code">{letters}</p>
         {same ? (
-          <p className="wl-say">
+          <p className="sc-say">
             <Trans>Compare it with your other device.</Trans>
           </p>
         ) : (
-          <div role="status" className="wl-under">
-            {online ? (
+          <div role="status" className="sc-say">
+            {online && (
               <p className="flex items-center gap-2">
                 <Spinner /> {t`Now say yes on your other device`}
               </p>
-            ) : (
-              <Wrong>{offline()}</Wrong>
             )}
           </div>
         )}
-        <div className="wl-foot">
+        <div className="sc-foot">
+          <Wrong>{!online && offline()}</Wrong>
           {same && (
             <Button
               onClick={() => {
@@ -131,20 +127,18 @@ export default function Join({ link }: { link: string }) {
           )}
           <TextButton onClick={close}>{same ? t`They differ` : t`Stop`}</TextButton>
         </div>
-      </Around>
+      </Scene>
     )
   if (silent && online)
     return (
-      <Around onBack={close}>
-        <Rest asks />
-        <Title>{t`Couldn’t find that wallet`}</Title>
-        <p className="wl-say">
+      <Scene step="silent" title={t`Couldn’t find that wallet`} onBack={close}>
+        <p className="sc-say">
           <Trans>Stellar didn’t show it. Nothing has changed.</Trans>
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={() => setTurn((n) => n + 1)}>{t`Look again`}</Button>
         </div>
-      </Around>
+      </Scene>
     )
   return (
     <NewKey

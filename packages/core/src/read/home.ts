@@ -3,7 +3,7 @@
  * If our server is down, the wallet runs the same code itself.
  */
 import { HISTORY, MARKET, type Network, USDC } from '../config/index.ts'
-import { mergedAmount, story } from './helpers.ts'
+import { behindLink, mergedAmount, story } from './helpers.ts'
 import { type Account, get, ReadError, readAccount } from './index.ts'
 import type { KnownAddress } from './known.ts'
 import { type Price, readPrices } from './price.ts'
@@ -69,7 +69,7 @@ export async function readHistory(
 
 /** Fails if one can't be asked: a payment shown wrong is worse than a page that says it's old. */
 async function asked(network: Network, all: Operation[], me: string, signal?: AbortSignal): Promise<Aside> {
-  const { addresses, closed } = toAsk(all, me)
+  const { addresses, links, closed } = toAsk(all, me)
   const found = await Promise.all(
     addresses.map(async (a) => [a, await story(network, a, me, signal)] as const),
   )
@@ -81,7 +81,15 @@ async function asked(network: Network, all: Operation[], me: string, signal?: Ab
   const merged = await Promise.all(
     others.map(async (o) => [o.id, await mergedAmount(network, o.id, signal)] as const),
   )
-  return { stories, merged: new Map(merged) }
+  // Only for who it's from. The money is right without it, and strangers can write what these are found by.
+  const taken = await Promise.all(
+    links.map(async (a) => [a, await behindLink(network, a, signal).catch(() => undefined)] as const),
+  )
+  return {
+    stories,
+    links: new Map(taken.flatMap(([a, s]) => (s && s.by !== me ? [[a, s] as const] : []))),
+    merged: new Map(merged),
+  }
 }
 
 /**

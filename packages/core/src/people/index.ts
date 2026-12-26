@@ -23,10 +23,10 @@ export interface Recent {
 
 /**
  * Money of theirs really went to `who`. The only thing that makes an address one they know: anyone can send them a
- * speck, and a stranger's collection can announce that they sent it to whoever it likes.
+ * speck, a stranger's collection can announce that they sent it to whoever it likes, and a link is taken by whoever has it.
  */
 export const isPaid = (r: Row): r is Row & { who: string } =>
-  r.kind === 'sent' && !!r.who && !r.item && !r.halfway && Number(r.amount ?? 1) > 0
+  r.kind === 'sent' && !!r.who && !r.item && !r.halfway && !r.link && Number(r.amount ?? 1) > 0
 
 const RECENT = 8
 export function recentPeople(rows: readonly Row[], me: string): Recent[] {

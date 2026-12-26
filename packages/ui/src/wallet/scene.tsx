@@ -223,6 +223,28 @@ export function Scene({
   )
 }
 
+/** While a page's own code comes. The light stays as the last page had it, and nothing is said about it. */
+export const Opening = ({ onBack }: { onBack?: () => void }) => (
+  <main className="sc sc-opening" data-lit={lit ? 'on' : 'off'} data-already={lit || undefined} aria-busy>
+    <div className="sc-field">
+      <span className="sc-light" aria-hidden="true" />
+      <header className="sc-top">
+        {onBack ? (
+          <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
+            <ArrowLeft size={24} />
+          </button>
+        ) : (
+          <span className="sc-name">Stillmine</span>
+        )}
+      </header>
+      <div className="sc-held">
+        <span className="ghost sc-waits" />
+      </div>
+    </div>
+    <div className="sc-sheet" />
+  </main>
+)
+
 /** One of the round buttons on the field. At most three, and only the first job there is stands out. */
 export const Act = ({
   Icon,

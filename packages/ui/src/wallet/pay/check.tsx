@@ -1,8 +1,9 @@
 /** The whole payment, read once more before the passkey. Nothing leaves before that. */
 
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { isContract, isMany } from '@stillmine/core/address'
+import { atMinute, LINK, minuteIn } from '@stillmine/core/config'
 import {
   type Action,
   keepsFor,
@@ -21,15 +22,15 @@ import { ago, fixOf, passkeyProblem, whyOf } from '@stillmine/core/words'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { FaceId } from '../../icons.tsx'
+import { Check, FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { type Draft, useDraft, writeDraft } from '../draft.ts'
 import { Title, useWhileHere } from '../frame.tsx'
-import { exact, Fact, Facts, memoSaid, Wrong } from '../pieces.tsx'
+import { exact, Fact, Facts, fullDate, memoSaid, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Scene } from '../scene.tsx'
-import { giving, useAnswered, usePayee, useReceiver, useWorth, useWritten } from './payee.ts'
+import { giving, roundly, useAnswered, useReceiver, useTowards, useWorth, useWritten } from './payee.ts'
 import { Asking, Held } from './top.tsx'
 
 export function CheckPage() {
@@ -44,15 +45,21 @@ export function CheckPage() {
   // What they read is what gets paid. Nothing that changes while they read it may change it.
   const [what, setWhat] = useState<What | undefined>(now)
   if (!what && now) setWhat(now)
+  // Another date is another payment: they chose it on this page.
+  const [days, setDays] = useState(d.link)
+  if (d.link && d.link !== days) {
+    setDays(d.link)
+    setWhat(now)
+  }
   const back = d.item ? '/send' : '/send/amount'
   // Something is missing or wrong, and the page before says what. That can also be news about whoever gets it, which
   // came while they were reading.
   const wrong = what ? !d.item && theirs : isError || (d.item ? r : problem || lacks)
-  const lost = !what && !isPayable(d.to) ? '/send' : wrong ? back : undefined
+  const lost = !what && !d.link && !isPayable(d.to) ? '/send' : wrong ? back : undefined
   useEffect(() => {
     if (lost) go(lost, { replace: true })
   }, [lost, go])
-  if (what) return <Check {...{ what, back }} draft={d} />
+  if (what) return <Checked key={days} {...{ what, back }} draft={d} />
   return (
     <Asking step="check" set onBack={() => go(back)}>
       <span className="ghost" role="status" aria-label={t`Checking`} style={{ width: 168, height: 26 }} />
@@ -65,7 +72,7 @@ export function CheckPage() {
   )
 }
 
-function Check({ what, draft: d, back }: { what: What; draft: Draft; back: string }) {
+function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: string }) {
   const { wallet } = useAroundWallet()
   const { actions } = useWallet()
   const { id } = useSaved()
@@ -73,8 +80,8 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
   const [, go] = useLocation()
   const state = useStands()
   // The draft is empty the moment it's approved, and this page is still in sight then.
-  const name = usePayee(d)
-  const [who] = useState(name)
+  const towards = useTowards(d)
+  const [above] = useState(towards)
   const worth = useWorth()
   const [check, setCheck] = useState<'going' | 'ready' | 'unreachable'>('going')
   const [no, setNo] = useState<Reason>()
@@ -82,6 +89,8 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
   const here = useWhileHere()
   const now = useNow()
   const coin = what.kind === 'send' ? what : undefined
+  const link = coin?.link
+  const [dating, setDating] = useState(false)
   const memo = coin?.memo
   const rows = home?.history?.rows ?? []
   const same = (list: readonly Action[]) => coin && sentLately(coin, list, rows, now)
@@ -150,17 +159,31 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
             : t`You paid the same amount here ${ago(lately.at, now)}.`,
         ]
       : [
-          coin ? t`Check and pay` : t`Check and send`,
-          never ? t`First time here? Try a small amount first.` : undefined,
+          link ? t`Whoever has the link has the money` : coin ? t`Check and pay` : t`Check and send`,
+          link
+            ? t`So send it only to the person it’s for.`
+            : never
+              ? t`First time here? Try a small amount first.`
+              : undefined,
         ]
-  const mayAdd = !!coin && !memo && !coin.opens && !isMany(what.to) && !isContract(what.to)
+  const mayAdd = !!coin && !link && !memo && !coin.opens && !isMany(what.to) && !isContract(what.to)
+  const over = { above, state, held: <Held of={what} />, says: worth(what) }
+  if (dating)
+    return (
+      <Scene {...over} step="date" onBack={() => setDating(false)}>
+        <WhatDate
+          now={d.link}
+          onPick={(days) => {
+            setDating(false)
+            writeDraft(id, { link: days })
+          }}
+        />
+      </Scene>
+    )
   return (
     <Scene
+      {...over}
       step={no ? 'no' : 'check'}
-      above={t`To ${who}`}
-      held={<Held of={what} />}
-      says={worth(what)}
-      state={state}
       // While their passkey is asking, there's one thing to answer.
       onBack={() => !busy && go(back)}
     >
@@ -171,9 +194,23 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
         </p>
       )}
       <Facts>
-        <Fact name={t`Address`} whole={what.to}>
-          {coin?.opens && t`New. This opens it.`}
-        </Fact>
+        {link ? (
+          <Fact name={t`Goes back`}>
+            {fullDate(atMinute(link))}
+            <small>
+              <span className="inline-block">{t`If nobody takes it`}</span>
+              {!busy && !no && (
+                <button type="button" className="wl-change" onClick={() => setDating(true)}>
+                  <Trans>Change</Trans>
+                </button>
+              )}
+            </small>
+          </Fact>
+        ) : (
+          <Fact name={t`Address`} whole={what.to}>
+            {coin?.opens && t`New. This opens it.`}
+          </Fact>
+        )}
         {memo && (
           <Fact name={t`Memo`}>
             {memoSaid(memo)}
@@ -211,12 +248,14 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
             <Fact name={t`Fee`}>
               {check === 'ready' ? t`None. We pay it.` : check === 'going' ? <Soon /> : '—'}
               {needsHelper(what) && (
-                <small>{t`${ltr(`${exact(keepsFor(what as Send))} XLM`)} goes along and comes back`}</small>
+                <small>{t`${ltr(`${exact(roundly(keepsFor(what as Send)))} XLM`)} goes along and comes back`}</small>
               )}
             </Fact>
-            <Fact name={t`Arrives`}>
-              {needsHelper(what) ? t`In about 15 seconds` : t`In under 10 seconds`}
-            </Fact>
+            {!link && (
+              <Fact name={t`Arrives`}>
+                {needsHelper(what) ? t`In about 15 seconds` : t`In under 10 seconds`}
+              </Fact>
+            )}
           </>
         )}
       </Facts>
@@ -234,7 +273,7 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
           <Button onClick={ask}>{t`Try again`}</Button>
         ) : (
           <Button busy={busy} disabled={check !== 'ready'} onClick={pay}>
-            {busy ? t`Waiting` : lately ? t`Pay again` : coin ? t`Pay` : t`Send`}
+            {busy ? t`Waiting` : link ? t`Make the link` : lately ? t`Pay again` : coin ? t`Pay` : t`Send`}
             {busy ? (
               <span className="sr-only">
                 <Trans>for your passkey</Trans>
@@ -248,6 +287,33 @@ function Check({ what, draft: d, back }: { what: What; draft: Draft; back: strin
     </Scene>
   )
 }
+
+const WhatDate = ({ now, onPick }: { now?: number; onPick: (days: number) => void }) => (
+  <>
+    <Title className="sc-title">{t`When does it come back?`}</Title>
+    <p className="sc-say">
+      <Trans>That’s if nobody takes it. You can cancel any time before.</Trans>
+    </p>
+    <ul className="sc-list">
+      {LINK.days.map((days) => (
+        <li key={days}>
+          <button
+            type="button"
+            className="sc-row"
+            aria-current={days === now || undefined}
+            onClick={() => onPick(days)}
+          >
+            <span className="sc-what">
+              <b>{plural(days, { one: 'In # day', other: 'In # days' })}</b>
+              <small>{fullDate(atMinute(minuteIn(days, Date.now())))}</small>
+            </span>
+            {days === now && <Check size={20} className="flex-none" />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </>
+)
 
 const Soon = () => (
   <span

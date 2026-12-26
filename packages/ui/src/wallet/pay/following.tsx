@@ -2,10 +2,11 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME } from '@stillmine/core/config'
+import { minuteOf, TIME } from '@stillmine/core/config'
 import {
   type Action,
   isRunning,
+  type Look,
   look,
   needsLastLook,
   TODAY,
@@ -31,13 +32,22 @@ import { tap } from '../landing.ts'
 import { exact, Fact, Facts, fullDate, recordOf, sum, TextButton, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Cross, Scene, type Step, Steps } from '../scene.tsx'
+import { JustMade } from './bylink.tsx'
 import { useWorth } from './payee.ts'
 import { Held } from './top.tsx'
+
+/** While nothing is wrong, it says what's being made. */
+const MAKING: readonly Look[] = ['handing', 'waiting', 'confirming', 'slow']
 
 /** The real steps, and how many of them are over. Nothing counts as sent before Stellar has it. */
 function stepsOf(a: Action): { steps: Step[]; done: number } {
   const over = a.state === 'done'
   const approve = { name: t`Approve`, ms: 400 }
+  if (a.job.link)
+    return {
+      steps: [approve, { name: t`Set the money aside`, ms: 1_500 }, { name: t`Confirm`, ms: 6_000 }],
+      done: a.sent ? 2 : 1,
+    }
   if (!a.job.onward)
     return {
       steps: [approve, { name: t`Send`, ms: 1_500 }, { name: t`Confirm`, ms: 6_000 }],
@@ -61,6 +71,7 @@ export function Following({ id }: { id: string }) {
   // After a reload, what this device saved takes a moment longer than the page.
   const [looked, setLooked] = useState(false)
   useEffect(() => void wallet.catchUp().then(() => setLooked(true)), [wallet])
+  if (a?.job.link && a.state === 'done') return <JustMade of={a} />
   return a ? <Follow a={a} /> : looked ? <Redirect to="/" replace /> : null
 }
 
@@ -80,6 +91,7 @@ function Follow({ a }: { a: Action }) {
   const close = useBack()
 
   const { what } = a
+  const link = what.kind === 'send' && a.job.link
   const seen = look(a, now, online)
   const over = a.state === 'done'
   const was = useRef(over)
@@ -112,9 +124,10 @@ function Follow({ a }: { a: Action }) {
   }
   const refill = () => {
     if (what.kind === 'give') return go(itemPath(what.item))
-    writeWho(mine, what.to, {
+    writeWho(mine, link ? '' : what.to, {
       ...{ amount: fromUnits(BigInt(what.amount)), coin: what.coin.id, item: undefined },
       ...withMemo(what.memo),
+      ...(link && { link: Math.round((link.until - minuteOf(a.at)) / 1_440) }),
     })
     go('/send/amount')
   }
@@ -275,7 +288,9 @@ function Follow({ a }: { a: Action }) {
       ...{ step: 'going', chip: worth(what) },
       inside: (
         <>
-          <Title className="sc-title">{homeward ? t`Bringing it back` : title}</Title>
+          <Title className="sc-title">
+            {homeward ? t`Bringing it back` : link && MAKING.includes(seen) ? t`Making your link` : title}
+          </Title>
           <Steps steps={steps} done={done} waits={['offline', 'unsent', 'away'].includes(seen)} />
           {/* Its room is kept, so nothing jumps as the words change. */}
           <p className="sc-say min-h-12" role="status">
@@ -296,7 +311,15 @@ function Follow({ a }: { a: Action }) {
     <Scene
       // At a one-time address it's still theirs, but this wallet's guard isn't what keeps it.
       state={isRunning(a) && a.stuck ? undefined : stands}
-      above={over && !a.back ? (what.kind === 'give' ? t`Sent to ${who}` : t`You paid ${who}`) : t`To ${who}`}
+      above={
+        link
+          ? t`By link`
+          : over && !a.back
+            ? what.kind === 'give'
+              ? t`Sent to ${who}`
+              : t`You paid ${who}`
+            : t`To ${who}`
+      }
       held={<Held of={what} />}
       chip={
         <Cross of={chip}>

@@ -14,6 +14,7 @@ import {
   onlyThese,
   payment,
   type Stellar,
+  signHome,
   signPapers,
   type Tree,
   withOldKey,
@@ -80,7 +81,10 @@ export function helperKey(keys: Keys, number: string): Keypair {
   }
 }
 
-/** The same for a payment through a one-time address: that one agrees too, and signs all it will ever do. */
+/**
+ * The same for a payment through a one-time address: that one agrees too, and signs all it will ever do. By link, it only
+ * signs its way home, because whoever has the link says where it goes.
+ */
 export function approveHelped(
   stellar: Stellar,
   p: Pick<Prepared, 'what' | 'number'>,
@@ -95,22 +99,18 @@ export function approveHelped(
   const helper = key.publicKey()
   const { tree, room } = fills({ guard, owner, helper, what }, number, passphrase)
   const job = approve(stellar, { tree, number }, guard, keys, newest)
-  const errand = {
-    helper,
-    coin: what.coin.id,
-    amount: what.amount,
-    to: what.to,
-    ...(what.memo && { memo: what.memo }),
+  const approvals = [
+    ...job.approvals,
+    ...(room ? [base64(withOldKey(approval(helper, room, job.proof.until), key, passphrase))] : []),
+  ]
+  const money = { helper, coin: what.coin.id, amount: what.amount }
+  if (what.link) {
+    const link = { ...money, until: what.link, from: newest }
+    return { ...job, approvals, link: { ...link, papers: signHome({ ...link, owner }, key, passphrase) } }
   }
+  const errand = { ...money, to: what.to, ...(what.memo && { memo: what.memo }) }
   const papers = signPapers({ ...errand, owner }, key, newest, passphrase)
-  return {
-    ...job,
-    approvals: [
-      ...job.approvals,
-      ...(room ? [base64(withOldKey(approval(helper, room, job.proof.until), key, passphrase))] : []),
-    ],
-    onward: { ...errand, ...papers, word: hex(random(16)) },
-  }
+  return { ...job, approvals, onward: { ...errand, ...papers, word: hex(random(16)) } }
 }
 
 /** After Face ID. What comes out can be carried by anyone and changed by nobody. */

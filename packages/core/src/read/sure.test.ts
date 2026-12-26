@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { arrivals } from './arrivals.ts'
 import type { Came } from './came.ts'
+import type { Story } from './helpers.ts'
 import type { History, Home } from './home.ts'
 import type { Account } from './index.ts'
 import type { Row } from './rows.ts'
@@ -30,6 +31,7 @@ const stellar = (
   accounts: (Account | 'silent')[],
   all: Came[] | 'silent' = [],
   record: History | 'silent' = 'silent',
+  story?: Story,
 ) => {
   const asked = { account: 0, came: 0 }
   const source: Source = {
@@ -46,6 +48,10 @@ const stellar = (
     record: async () => {
       if (record === 'silent') throw new Error('silent')
       return record
+    },
+    behind: async () => {
+      if (!story) throw new Error('silent')
+      return story
     },
   }
   return { asked, source }
@@ -251,4 +257,29 @@ test('What couldn’t be checked is checked at the next answer, not an hour late
   // Our server can't say that it was.
   const forged = { ...home('1010', 11), sure: { block: 11, at: NOW } }
   assert.equal((await sure(home('10', 10), forged, stellar(['silent']).source, wait)).sure, undefined)
+})
+
+test('Money from a link says whose it was, once Stellar has said so too', async () => {
+  const link = { until: NOW + 86_400_000, address: 'GLINK', state: 'taken' as const }
+  const now = home('35', 11, [{ ...row('b', '25'), who: 'GANA', link }, old])
+  const paid = { ...came('b', 250_000_000n), from: 'GLINK' }
+  const story: Story = {
+    ...{ end: 'paid', coin: { id: 'native', code: 'XLM' }, amount: '25', by: 'GANA', link: link.until },
+    ...{ to: 'GME', hash: 'b', from: 'x', at: NOW - 60_000 },
+  }
+  const first = async (s: Story | undefined, before = home('10', 10)) =>
+    (await sure(before, now, stellar([now], [paid], 'silent', s).source, wait)).history?.rows[0]
+  assert.deepEqual([(await first(story))?.who, (await first(story))?.link], ['GANA', link])
+  // Our server may say anything. Only what Stellar shows gets a name.
+  for (const other of [undefined, { ...story, to: 'GELSE' }, { ...story, hash: 'z' }]) {
+    const r = await first(other)
+    assert.deepEqual([r?.who, r?.link], ['GLINK', undefined])
+  }
+  assert.equal((await first({ ...story, by: 'GTRUE' }))?.who, 'GTRUE')
+  // Our live line told of it first, with the address it came from. The next answer still finds the name.
+  const live = home('35', 11, [{ ...row('b', '25'), id: 'live-b', who: 'GLINK', landed: NOW }, old])
+  assert.equal((await first(story, live))?.who, 'GANA')
+  // Once it's known it isn't asked again.
+  const known = await sure(live, now, stellar([now], [paid], 'silent', story).source, wait)
+  assert.equal((await first(undefined, known))?.who, 'GANA')
 })

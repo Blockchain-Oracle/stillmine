@@ -6,15 +6,15 @@ import { isContract } from '@stillmine/core/address'
 import type { Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
-import type { SendProblem } from '@stillmine/core/send/check'
+import { goesByLink, type SendProblem } from '@stillmine/core/send/check'
 import { sendProblem, short } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { ArrowUp, QrCode } from '../../icons.tsx'
+import { ArrowUp, Link, QrCode } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useSaved } from '../bindings.tsx'
-import { useDraft, withMemo, writeDraft, writeWho } from '../draft.ts'
+import { useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
 import { Title, useBack, useFor, useWide } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { openAsk } from '../link.ts'
@@ -30,7 +30,7 @@ const THEIR_CALL: readonly SendProblem[] = ['only-sends', 'retired', 'fraud']
 
 export function WhoPage() {
   const { wallet } = useAroundWallet()
-  const { id, owner } = useSaved()
+  const { id, owner, network } = useSaved()
   const { online } = useAround()
   const called = useCalled()
   const d = useDraft(id)
@@ -250,6 +250,24 @@ export function WhoPage() {
         </div>
         {!d.to && typed.is !== 'part' && (
           <>
+            {!d.typed && !d.item && (
+              <button
+                type="button"
+                className="sc-row"
+                onClick={() => {
+                  writeLink(id, (coin) => goesByLink(network, coin))
+                  go('/send/amount')
+                }}
+              >
+                <span className="sc-mark">
+                  <Link size={20} />
+                </span>
+                <span className="sc-what">
+                  <b>{t`Send with a link`}</b>
+                  <small>{t`For someone without a wallet`}</small>
+                </span>
+              </button>
+            )}
             <List name={t`People you’ve paid`}>
               {paid.map((x) => {
                 const friend = saved.find((p) => p.address === x.address)

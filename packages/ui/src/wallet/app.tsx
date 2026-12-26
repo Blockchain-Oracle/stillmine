@@ -23,7 +23,7 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { CoinPage } from './coin.tsx'
-import { First, Frame, Opening, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
+import { First, Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
@@ -33,6 +33,7 @@ import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { ReceivePage } from './receive.tsx'
+import { Opening } from './scene.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
@@ -231,7 +232,9 @@ function Open({ isNew }: { isNew: boolean }) {
             {over.state === 'done'
               ? over.back
                 ? t`${sum(over.what)} came back. They didn’t take it.`
-                : t`Sent ${sum(over.what)}`
+                : over.job.link
+                  ? t`Your link for ${sum(over.what)} is ready`
+                  : t`Sent ${sum(over.what)}`
               : needsLastLook(over)
                 ? t`${sum(over.what)} hasn’t gone yet`
                 : t`${sum(over.what)} didn’t go through`}

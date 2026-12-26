@@ -1,5 +1,4 @@
 /** What stands on the field while paying. It's in one place, and one size, from the first digit to the end. */
-import { t } from '@lingui/core/macro'
 import type { What } from '@stillmine/core/flow'
 import { parseAmount } from '@stillmine/core/send/check'
 import type { ReactNode } from 'react'
@@ -9,7 +8,7 @@ import { codeOf, exact, Thumb } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Coins, Scene } from '../scene.tsx'
 import { MoneyAt } from '../theirs-money.tsx'
-import { usePayee, useWorth } from './payee.ts'
+import { useTowards, useWorth } from './payee.ts'
 
 /** The amount, or the collectible's picture. */
 export const Held = ({ of: w }: { of: What }) =>
@@ -41,7 +40,7 @@ export function Asking({
   const { id, network, owner, name } = useSaved()
   const d = useDraft(id)
   const state = useStands()
-  const who = usePayee(d)
+  const towards = useTowards(d)
   const worth = useWorth()
   if (!d.item && !(set && d.amount))
     return (
@@ -56,12 +55,7 @@ export function Asking({
     )
   const what = written(d)
   return (
-    <Scene
-      above={d.to ? t`To ${who}` : ''}
-      held={<Held of={what} />}
-      says={worth(what)}
-      {...{ state, step, onBack }}
-    >
+    <Scene above={towards} held={<Held of={what} />} says={worth(what)} {...{ state, step, onBack }}>
       {children}
     </Scene>
   )

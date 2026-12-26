@@ -11,15 +11,15 @@ import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
+import { BigAddress } from './address.tsx'
 import { Arrived, onTop } from './arrived.tsx'
 import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
-import { Opening, Title } from './frame.tsx'
+import { Title } from './frame.tsx'
 import { openAsk, useAsked } from './link.ts'
 import { canTake, usePasskey } from './outside.tsx'
-import { CopyButton, exact, Letter, Logo, offline, TextButton, Wrong } from './pieces.tsx'
-import { BigAddress, Rest } from './rest.tsx'
-import { Scene, type Step, Steps } from './scene.tsx'
+import { CopyButton, exact, offline, TextButton, Wrong } from './pieces.tsx'
+import { Opening, Scene, type Step, Steps } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
@@ -29,6 +29,7 @@ const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAs
 /** The money at the address they're bringing, the same as when they looked at it. */
 const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
 const Deposit = lazy(() => import('./deposit.tsx'))
+const IntoNew = lazy(() => import('./taking.tsx').then((m) => ({ default: m.IntoNew })))
 
 /** What stays on the field while a wallet is made: the money at the address they're bringing, or what they came to pay. */
 function useOnTop() {
@@ -111,14 +112,14 @@ export function Start() {
   // On a website nobody types words, ours included. So a page that asks for them can't be Stillmine.
   if (!site && at === '/bring')
     return (
-      <Suspense fallback={<Opening back="/" />}>
+      <Suspense fallback={<Opening onBack={() => go('/')} />}>
         <Bring onBack={() => go('/')} onCreate={() => go('/')} />
       </Suspense>
     )
 
   if (site && at === '/connect')
     return (
-      <Suspense fallback={<Opening back="/" />}>
+      <Suspense fallback={<Opening onBack={() => go('/')} />}>
         <Connect onBack={() => go('/')} onCreate={() => go('/')} />
       </Suspense>
     )
@@ -164,7 +165,7 @@ export function Start() {
       </div>
     </div>
   )
-  if (asked) return <Arrived link={asked.link} first={ways} />
+  if (asked && !asked.aside) return <Arrived link={asked.link} first={ways} />
   return (
     <Scene
       title={t`Start with your face or finger`}
@@ -469,10 +470,17 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   const { id } = useSaved()
   const asked = useAsked()
   const still = made?.brought ? made.still : []
+  // It was made to have the money at their link, so that goes in first.
+  if (!made?.brought && asked?.link.kind === 'take')
+    return (
+      <Suspense fallback={<Opening />}>
+        <IntoNew text={asked.link.text} onDone={() => onEnter()} />
+      </Suspense>
+    )
   // Something to act on comes before anything to admire.
   if (!still)
     return (
-      <Scene state="safe" held={<BigAddress of={owner} />}>
+      <Scene state="safe" above={short(owner)} held={<Its owner={owner} />}>
         <Title className="sc-title">{t`Protected. Look at Activity`}</Title>
         <p className="sc-say">
           <Trans>We couldn’t check for new permissions.</Trans>
@@ -488,12 +496,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
     const coin = home?.coins.find((c) => c.code === one.code)
     const { code } = one
     return (
-      <Scene
-        state="safe"
-        held={
-          <Rest asks>{coin ? <Logo id={coin.id} code={coin.code} /> : code && <Letter of={code} />}</Rest>
-        }
-      >
+      <Scene state="safe" above={short(owner)} held={<Its owner={owner} />}>
         <Title className="sc-title">
           {more.length
             ? plural(still.length, { one: '# permission still works', other: '# permissions still work' })
@@ -551,7 +554,11 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
             onEnter()
           }}
         >
-          {asked ? t`Go to the payment` : t`Open my wallet`}
+          {asked
+            ? asked.link.kind === 'take'
+              ? t`See what you were sent`
+              : t`Go to the payment`
+            : t`Open my wallet`}
         </Button>
       </div>
     </Scene>
@@ -566,9 +573,13 @@ export function Locked() {
   const asked = useAsked()
   const comes = asked && !asked.later
   return (
-    <Scene state="locked">
+    <Scene state="locked" {...(comes && asked.link.kind === 'take' && onTop(asked))}>
       <Title className="sc-title">
-        {comes ? t`Unlock to see the payment` : t`Your money is where you left it`}
+        {comes
+          ? asked.link.kind === 'take'
+            ? t`Unlock to take it`
+            : t`Unlock to see the payment`
+          : t`Your money is where you left it`}
       </Title>
       <div className="sc-foot">
         <Wrong>{problem}</Wrong>

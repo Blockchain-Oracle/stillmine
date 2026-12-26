@@ -19,6 +19,10 @@ export interface Arrival {
   first?: boolean
 }
 
+/** From an address that was theirs all along, or that they emptied into this wallet themselves. */
+const isOwn = (r: Row, own?: ReadonlySet<string>) =>
+  !!own && (own.has(r.who ?? '') || own.has(r.link?.address ?? ''))
+
 /** One transaction can bring several coins. */
 export const paymentId = (r: Row) => `${r.hash} ${r.coin?.id ?? ''}`
 export const cameIn = (r: Row) => r.kind === 'received' || r.kind === 'opened'
@@ -39,7 +43,7 @@ export function arrivals(
   const by = new Map<string, Arrival>()
   for (const r of now.history.rows) {
     if (!cameIn(r) || !r.coin || !r.amount || toUnits(r.amount) === 0n || known.has(paymentId(r))) continue
-    if (r.unsure || (r.landed !== undefined && r.landed < since) || own?.has(r.who ?? '')) continue
+    if (r.unsure || (r.landed !== undefined && r.landed < since) || isOwn(r, own)) continue
     const had = by.get(r.coin.id)
     by.set(r.coin.id, {
       hashes: [...new Set([...(had?.hashes ?? []), r.hash])],
@@ -60,7 +64,7 @@ export function arrivals(
 export function cameSince(rows: readonly Row[], at: number, own?: ReadonlySet<string>): Row[] {
   const by = new Map<string, Row>()
   for (const r of rows) {
-    if (!cameIn(r) || !r.coin || !r.amount || own?.has(r.who ?? '')) continue
+    if (!cameIn(r) || !r.coin || !r.amount || isOwn(r, own)) continue
     if (r.unsure || r.landed === undefined || r.landed < at) continue
     // One transaction can pay in two parts. The live line has them as one, so the history does too.
     const had = by.get(paymentId(r))

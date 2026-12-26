@@ -1,6 +1,6 @@
 /** What can be said while someone is still typing. No network, no waiting. */
 import { accountOf, isAddress, isContract, isMany } from '../address.ts'
-import { RESERVE, TIME } from '../config/index.ts'
+import { type NetworkId, RESERVE, TIME, USDC } from '../config/index.ts'
 import { type Action, isRunning, keepsFor, type Memo, needsHelper, type Send } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import type { KnownAddress } from '../read/known.ts'
@@ -90,20 +90,23 @@ export function checkTyped(p: {
   from: string
   coin: Holding
   memo?: Memo
+  /** By link, and the minute it goes back. Then nobody is named. */
+  link?: number
   /** XLM that can leave. For what a one-time address borrows. */
   xlm?: bigint
 }): SendProblem | undefined {
-  if (!p.to) return 'no-address'
-  if (!isAddress(p.to) && !isMany(p.to) && !isContract(p.to)) return 'bad-address'
-  if (accountOf(p.to) === p.from) return 'own-address'
-  if (p.memo && isMany(p.to)) return 'two-memos'
-  if (p.memo && isContract(p.to)) return 'no-memo-there'
+  const who = p.link ? undefined : wrongAddress(p)
+  if (who) return who
   if (!p.amount) return 'no-amount'
   const units = parseAmount(p.amount)
   if (units === undefined) return 'bad-amount'
   if (units === 0n) return 'no-amount'
   if (units > p.coin.units) return 'too-much'
-  const what = { coin: { id: p.coin.id, code: '' }, to: p.to, ...(p.memo && { memo: p.memo }) }
+  const what = {
+    ...{ coin: { id: p.coin.id, code: '' }, to: p.to },
+    ...(p.memo && { memo: p.memo }),
+    ...(p.link && { link: p.link }),
+  }
   const borrows = keepsFor({ kind: 'send', amount: '0', ...what })
   if (
     borrows &&
@@ -113,6 +116,25 @@ export function checkTyped(p: {
   if (units > p.coin.free) return units <= p.coin.free + (p.coin.leaving ?? 0n) ? 'on-its-way' : 'kept-back'
   return undefined
 }
+
+function wrongAddress({
+  to,
+  from,
+  memo,
+}: {
+  to: string
+  from: string
+  memo?: Memo
+}): SendProblem | undefined {
+  if (!to) return 'no-address'
+  if (!isAddress(to) && !isMany(to) && !isContract(to)) return 'bad-address'
+  if (accountOf(to) === from) return 'own-address'
+  if (memo && isMany(to)) return 'two-memos'
+  return memo && isContract(to) ? 'no-memo-there' : undefined
+}
+
+/** Every new wallet can hold these from its first minute, so whoever opens the link always has room. */
+export const goesByLink = (network: NetworkId, coin: string) => coin === 'native' || coin === USDC[network]
 
 export interface Receiver {
   opened: boolean

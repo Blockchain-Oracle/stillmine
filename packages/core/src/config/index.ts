@@ -130,9 +130,36 @@ export const HELPER = {
   fee: 100_000,
   /** Papers beyond the blocks its money can land in, for when one is refused. */
   spare: 8,
+  /** Blocks one try signed by its own key can still land in: about a minute, counted by Stellar and not by this device. */
+  tries: 12,
   /** Blocks. The exchange can be paid for about an hour. After that the money can only go home, which it does. */
   lasts: 744,
 } as const
+
+/**
+ * Money by link. The minute it goes back is added to the bit of XLM that goes along, in smallest units. So everyone reads
+ * the same date from Stellar's public record, and nobody has to be believed about it.
+ */
+export const LINK = {
+  /** Minutes are counted from here. Never change it: every link out there would get another date. */
+  since: Date.UTC(2026, 0, 1),
+  /** Where the bit for XLM would become the bit for a coin: the middle of 2035. */
+  most: Number(HELPER.coin - HELPER.xlm),
+  /** What they can choose, and what it is unless they do. */
+  days: [1, 7, 30],
+  usual: 7,
+  /** In minutes: the approval has to be over by then, and money shouldn't sit outside a wallet for months. */
+  shortest: 4,
+  longest: 31 * 1_440,
+  /** Papers of each kind that bring it home. One does it. The others are for when one is refused. */
+  papers: 4,
+  /** Written with the payment when it's taken, so a wallet knows where to look for who sent it. */
+  memo: 'Sent by link',
+} as const
+export const minuteOf = (at: number) => Math.ceil((at - LINK.since) / 60_000)
+export const atMinute = (minute: number) => LINK.since + minute * 60_000
+/** So many days from now, on the next whole hour: easier to read, and the same for everyone who writes one this hour. */
+export const minuteIn = (days: number, now: number) => Math.ceil(minuteOf(now) / 60 + days * 24) * 60
 
 /** Circle's own dollar, on both networks. */
 export const USDC = {

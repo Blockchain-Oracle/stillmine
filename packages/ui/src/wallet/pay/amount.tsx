@@ -2,6 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { minuteIn } from '@stillmine/core/config'
 import { keepsFor } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPayable } from '@stillmine/core/people'
@@ -19,7 +20,7 @@ import { exact, Waiting } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Coins, Scene } from '../scene.tsx'
 import { From, WhichCoin } from './from.tsx'
-import { ABOUT_WHO, useAnswered, usePayee, useWorth, useWritten } from './payee.ts'
+import { ABOUT_WHO, roundly, useAnswered, useTowards, useWorth, useWritten } from './payee.ts'
 import { Keys, TypedCoins, useAmount, useKeys } from './typed.tsx'
 
 export function AmountPage() {
@@ -30,14 +31,17 @@ export function AmountPage() {
   const { to, amount } = d
   const [, go] = useLocation()
   const state = useStands()
-  const who = usePayee(d)
+  const above = useTowards(d)
   const worth = useWorth()
   const keys = useKeys()
   const typed = useAmount(amount, (text) => writeDraft(id, { amount: text }))
   const { receiver, list, coin, code, lacks, units, memo, problem, what } = useWritten(d)
   useAnswered(d)
-  const borrows = coin ? keepsFor({ kind: 'send', coin, amount: '0', to, ...(memo && { memo }) }) : 0n
-  const says = problem && coin ? sendProblem(problem, coin.code, borrows) : undefined
+  const link = d.link && minuteIn(d.link, Date.now())
+  const borrows = coin
+    ? keepsFor({ kind: 'send', coin, amount: '0', to, ...(memo && { memo }), ...(link && { link }) })
+    : 0n
+  const says = problem && coin ? sendProblem(problem, coin.code, roundly(borrows), !!link) : undefined
   /** The check found that this coin can't go there, and sent them here for another one. */
   const [choosing, setChoosing] = useState(useFor('coins'))
 
@@ -51,8 +55,8 @@ export function AmountPage() {
   }, [key])
   // Opened without anyone chosen, such as from an old link.
   useEffect(() => {
-    if (!isPayable(to)) go('/send', { replace: true })
-  }, [to, go])
+    if (!link && !isPayable(to)) go('/send', { replace: true })
+  }, [link, to, go])
 
   /** One press puts it right. */
   const fix =
@@ -74,7 +78,6 @@ export function AmountPage() {
     e.preventDefault()
     if (what && online) go('/send/check')
   }
-  const above = t`To ${who}`
   const spendable = list.filter((h) => h.free > 0n)
   const inMoney =
     units && coin
@@ -166,7 +169,7 @@ export function AmountPage() {
           ) : (
             <Button
               type="submit"
-              busy={!says && online && !receiver.data && !!coin}
+              busy={!says && online && !link && !receiver.data && !!coin}
               disabled={!what || !online}
             >
               {!online ? t`You’re offline` : (says?.button ?? t`Continue`)}

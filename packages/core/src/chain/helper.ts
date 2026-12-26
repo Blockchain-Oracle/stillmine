@@ -13,8 +13,8 @@ import {
   xdr,
 } from '@stellar/stellar-sdk'
 import { accountOf } from '../address.ts'
-import { BLOCKS, HELPER } from '../config/index.ts'
-import type { Event, Memo, Onward, Send, Way } from '../flow/action.ts'
+import { BLOCKS, HELPER, RESERVE } from '../config/index.ts'
+import { type Event, keeps, type Memo, type Onward, type Send, type Way } from '../flow/action.ts'
 import { fromUnits } from '../money.ts'
 import { asset, coinContract } from './coin.ts'
 import { type ActionNumber, guardCalls, payment, type Tree } from './guard.ts'
@@ -39,11 +39,9 @@ export const makesRoom = (coin: string, who: string): Tree => ({
   inside: [],
 })
 
-export const keeps = (coin: string) => (coin === 'native' ? HELPER.xlm : HELPER.coin)
-
 /** One call: opens the address, makes room for the coin, and hands it the money. */
 export function fills(
-  p: { guard: string; owner: string; helper: string; what: Pick<Send, 'coin' | 'amount'> },
+  p: { guard: string; owner: string; helper: string; what: Pick<Send, 'coin' | 'amount' | 'link'> },
   number: ActionNumber,
   passphrase: string,
 ): { tree: Tree; room?: Tree } {
@@ -56,7 +54,7 @@ export function fills(
     number,
     [],
     [
-      payment({ coin: xlm, ...to, amount: keeps(id) }),
+      payment({ coin: xlm, ...to, amount: keeps(id, p.what.link) }),
       ...(room ? [room] : []),
       payment({ coin, ...to, amount: BigInt(p.what.amount) }),
     ],
@@ -68,7 +66,7 @@ const memoOf = ({ kind, value }: Memo) =>
   kind === 'id' ? StellarMemo.id(value) : kind === 'text' ? StellarMemo.text(value) : StellarMemo.hash(value)
 
 /** An address starts at the number of the block it was opened in, so its papers have to fit whichever block that is. */
-const numberOf = (n: number) => (BigInt(n) << 32n) + 1n
+export const startOf = (n: number) => (BigInt(n) << 32n) + 1n
 
 /** The last block the exchange may be paid in. After it the money can only come home, so nothing pays days later. */
 export const lastFinish = (from: number) => from + HELPER.lasts
@@ -79,7 +77,7 @@ export const lastFinish = (from: number) => from + HELPER.lasts
  */
 export function paper(e: Errand & { from: number }, does: Does, n: number, passphrase: string): Transaction {
   const pays = does === 'finish' || does === 'pay'
-  const t = new TransactionBuilder(new Account(e.helper, (numberOf(n) - 1n).toString()), {
+  const t = new TransactionBuilder(new Account(e.helper, (startOf(n) - 1n).toString()), {
     fee: String(HELPER.fee),
     networkPassphrase: passphrase,
     timebounds: { minTime: 0, maxTime: 0 },
@@ -98,7 +96,7 @@ export function paper(e: Errand & { from: number }, does: Does, n: number, passp
   return t.addOperation(Operation.accountMerge({ destination: e.owner })).build()
 }
 
-const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
+export const inBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 
 const PAPERS_AHEAD = BLOCKS.approval + 1 + HELPER.spare
 /** The ones that don't close are rarely needed, so there's one for every third block. */
@@ -117,7 +115,7 @@ export function signPapers(
   passphrase: string,
 ): Pick<Onward, 'from' | 'papers'> {
   const all = (does: Does) =>
-    papersFor(does, from).map((n) => base64(key.sign(paper({ ...e, from }, does, n, passphrase).hash())))
+    papersFor(does, from).map((n) => inBase64(key.sign(paper({ ...e, from }, does, n, passphrase).hash())))
   return { from, papers: Object.fromEntries(KINDS_OF_PAPER(e.coin).map((d) => [d, all(d)])) }
 }
 
@@ -154,6 +152,8 @@ export interface HelperNow {
   open: boolean
   /** Of the coin it's for, in smallest units. Always nothing for XLM, which closing takes home whole. */
   holds: bigint
+  /** XLM that could leave with the address staying open. */
+  spare: bigint
   /** The number of its last transaction. */
   sequence: bigint
   /** The block this was read at. */
@@ -168,9 +168,13 @@ export async function helperNow(stellar: Stellar, o: Pick<Onward, 'helper' | 'co
     keys.push(xdr.LedgerKey.trustline(line))
   }
   const { entries, latestLedger } = await stellar.ask((s) => s.getLedgerEntries(...keys))
-  const now: HelperNow = { open: false, holds: 0n, sequence: 0n, block: latestLedger }
+  const now: HelperNow = { open: false, holds: 0n, spare: 0n, sequence: 0n, block: latestLedger }
   for (const { val } of entries) {
-    if (val.type === 'account') Object.assign(now, { open: true, sequence: val.value.seqNum })
+    if (val.type === 'account') {
+      const { balance, seqNum, numSubEntries } = val.value
+      Object.assign(now, { open: true, sequence: seqNum })
+      now.spare = balance - RESERVE.each * BigInt(2 + numSubEntries)
+    }
     if (val.type === 'trustline') now.holds = val.value.balance
   }
   return now
@@ -191,6 +195,12 @@ export async function stillOpen(stellar: Stellar, helpers: string[]): Promise<Ma
   )
 }
 
+/** What of this coin can be paid out of a link's address right now. Its history can't say: whoever has the link has its key. */
+export const inside = (coin: string, h: HelperNow) => {
+  const left = !h.open ? 0n : coin === 'native' ? h.spare - BigInt(HELPER.fee * 2) : h.holds
+  return left > 0n ? left : 0n
+}
+
 /** The money isn't there anymore: it's been paid out, or it never came. The public record knows which. */
 export const isEmpty = (o: Pick<Onward, 'coin' | 'amount'>, h: HelperNow) =>
   !h.open || (o.coin !== 'native' && h.holds < BigInt(o.amount))
@@ -199,7 +209,7 @@ export const isEmpty = (o: Pick<Onward, 'coin' | 'amount'>, h: HelperNow) =>
 export function nextPaper(o: Onward, h: HelperNow, way: Way): { does: Does; n: number } | 'wait' | undefined {
   const speck = o.coin !== 'native' && h.holds > BigInt(o.amount)
   const does = !speck ? way : way === 'finish' ? 'pay' : 'give'
-  const n = papersFor(does, o.from).find((x) => numberOf(x) > h.sequence)
+  const n = papersFor(does, o.from).find((x) => startOf(x) > h.sequence)
   return n === undefined ? n : n <= h.block ? { does, n } : 'wait'
 }
 
@@ -216,16 +226,41 @@ export function whyStuck(way: Way, detail: string): Extract<Event, { type: 'stuc
   return { type: 'stuck', reason: { code, detail: detail.slice(0, 600) }, ...(byHand && { byHand }) }
 }
 
+/** One try, signed and not sent yet. */
+export interface Try {
+  t: Transaction
+  /** The last block it can land in. */
+  last: number
+  /** What of the coin it carries, in smallest units. */
+  units: bigint
+}
+/** A transaction from a one-time address that only works in the next few blocks. A clock can be wrong, a block can't. */
+export const shortly = (stellar: Stellar, helper: string, now: HelperNow) =>
+  new TransactionBuilder(new Account(helper, now.sequence.toString()), {
+    fee: String(HELPER.fee),
+    networkPassphrase: stellar.network.passphrase,
+  })
+    .setTimeout(0)
+    .setLedgerbounds(0, now.block + HELPER.tries + 1)
+
+/** `rescuing`, sent. */
+export async function rescue(...of: Parameters<typeof rescuing>) {
+  const made = await rescuing(...of)
+  return made && send(of[0], made.t)
+}
+
 /**
  * Signs for what's really at the address now, with its key made again from the passkey. For when the papers are lost,
- * or can't work: anyone may send it a speck of the coin, and Stellar only closes an address that has none left.
+ * or can't work: anyone may send it a speck of the coin, and Stellar only closes an address that has none left. So with
+ * `closes` off, only the coin goes, because a speck can land between looking and closing.
  */
-export async function rescue(
+export async function rescuing(
   stellar: Stellar,
   e: Pick<Errand, 'helper' | 'owner' | 'coin'> & Partial<Errand>,
   key: Keypair,
   way: Way,
-) {
+  closes = true,
+): Promise<Try | undefined> {
   if (key.publicKey() !== e.helper) throw new Error('Another device made this one')
   const native = e.coin === 'native'
   const [now, line] = await Promise.all([
@@ -234,10 +269,7 @@ export async function rescue(
   ])
   if (!now.open) return undefined
   const has = now.holds
-  const t = new TransactionBuilder(new Account(e.helper, now.sequence.toString()), {
-    fee: String(HELPER.fee),
-    networkPassphrase: stellar.network.passphrase,
-  }).setTimeout(60)
+  const t = shortly(stellar, e.helper, now)
   const pay = (to: string, units: bigint) =>
     units > 0n &&
     t.addOperation(Operation.payment({ destination: to, asset: asset(e.coin), amount: fromUnits(units) }))
@@ -250,11 +282,12 @@ export async function rescue(
   }
   if (line) {
     pay(e.owner, left)
-    t.addOperation(Operation.changeTrust({ asset: asset(e.coin), limit: '0' }))
+    if (closes) t.addOperation(Operation.changeTrust({ asset: asset(e.coin), limit: '0' }))
   }
-  const built = t.addOperation(Operation.accountMerge({ destination: e.owner })).build()
+  if (closes) t.addOperation(Operation.accountMerge({ destination: e.owner }))
+  const built = t.build()
   built.sign(key)
-  return send(stellar, built)
+  return { t: built, last: now.block + HELPER.tries, units: inside(e.coin, now) }
 }
 
 /** Sends the next paper as it is. The address pays the fee from the bit it was given. */

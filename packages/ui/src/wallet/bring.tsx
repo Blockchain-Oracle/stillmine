@@ -19,9 +19,8 @@ import { Button } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
 import { NewKey } from './newkey.tsx'
-import { Around, canTake, usePasskey } from './outside.tsx'
+import { canTake, usePasskey } from './outside.tsx'
 import { brief, CopyButton, exact, Logo, offline, SeeRest, TextButton, Wrong } from './pieces.tsx'
-import { Rest } from './rest.tsx'
 import { Scene } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
 import { useWhole } from './whole.ts'
@@ -110,33 +109,30 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
     )
   if (accounts && !accounts.length)
     return (
-      <Around onBack={() => setAccounts(undefined)}>
-        <Rest asks />
-        <Title>{t`No wallet found`}</Title>
-        <p className="wl-say">
+      <Scene step="none" title={t`No wallet found`} onBack={() => setAccounts(undefined)}>
+        <p className="sc-say">
           {NETWORKS[network].friendbot && `${t`Only test money shows here.`} `}
           {typing.typed.is === 'secret'
             ? t`Nobody has sent anything to this key’s address.`
             : t`Know there’s one? Use its secret key. It starts with S.`}
         </p>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button onClick={() => setAccounts(undefined)}>{t`Try something else`}</Button>
           {onCreate && <TextButton onClick={onCreate}>{t`Create a new wallet`}</TextButton>}
         </div>
-      </Around>
+      </Scene>
     )
   if (accounts) {
     const most = Math.max(...accounts.map((a) => seen(a.coins).length))
     return (
-      <Around onBack={() => setAccounts(undefined)}>
-        <Title>{t`Which address?`}</Title>
-        <p className="wl-say">
+      <Scene step="which" title={t`Which address?`} onBack={() => setAccounts(undefined)}>
+        <p className="sc-say">
           <Trans>You can bring in the others later.</Trans>
         </p>
-        <ul className="wl-whole-lines mt-3">
+        <ul className="sc-list wl-whole-lines">
           {accounts.map((a) => (
             <li key={a.address}>
-              <button type="button" className="wl-row" onClick={() => setOwner(a.address)}>
+              <button type="button" className="sc-row" onClick={() => setOwner(a.address)}>
                 <Stack coins={a.coins} room={most} />
                 <span className="wl-name">
                   {short(a.address)}
@@ -145,20 +141,22 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
                     {!a.oldKey && ` · ${t`Old key already off`}`}
                   </small>
                 </span>
-                <ChevronRight size={20} />
               </button>
             </li>
           ))}
         </ul>
-      </Around>
+      </Scene>
     )
   }
 
   const missing = typedProblem(typing.typed)
   return (
-    <Around onBack={onBack}>
-      <Title>{backup ? t`Use your backup words` : t`Use your Stellar address`}</Title>
-      <p className="wl-say">
+    <Scene
+      step="type"
+      title={backup ? t`Use your backup words` : t`Use your Stellar address`}
+      onBack={onBack}
+    >
+      <p className="sc-say">
         {backup ? t`Type all 24, in order.` : t`Type its 12 or 24 words, or its secret key.`}
       </p>
       <form onSubmit={find} className="contents" autoComplete="off">
@@ -169,13 +167,13 @@ export default function Bring({ onBack, onCreate }: { onBack: () => void; onCrea
               : t`They never leave this device.`}
           </p>
         </WordsField>
-        <div className="wl-foot">
+        <div className="sc-foot">
           <Button type="submit" busy={busy} disabled={!!missing || !online}>
             {busy ? t`Looking` : (missing?.button ?? (problem ? t`Try again` : t`Continue`))}
           </Button>
         </div>
       </form>
-    </Around>
+    </Scene>
   )
 }
 

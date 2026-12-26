@@ -14,7 +14,7 @@ import { holdings } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
 import { called as plainly } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { lazy, type ReactNode, Suspense } from 'react'
 import { useLocation } from 'wouter'
 import { Button } from '../parts.tsx'
 import { TestMoney } from './add.tsx'
@@ -32,16 +32,26 @@ import { Title } from './frame.tsx'
 import { type Asked, closeAsk, putOff } from './link.ts'
 import { codeOf, exact, Fact, Facts, memoSaid, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
-import { Coins, Scene } from './scene.tsx'
+import { Coins, Opening, Scene } from './scene.tsx'
+
+const Taking = lazy(() => import('./taking.tsx'))
 
 /** What they were asked for, where their money will be. Nothing when the link leaves the amount to them. */
-export const onTop = (asked: Asked | undefined, called = plainly) =>
-  asked?.link.kind === 'ask' && asked.link.ask.amount
-    ? {
-        above: t`To ${called(asked.link.ask.to)}`,
-        held: <Coins amount={exact(toUnits(asked.link.ask.amount))} code={codeOf(asked.link.ask.coin)} />,
-      }
-    : undefined
+export const onTop = (asked: Pick<Asked, 'link' | 'held'> | undefined, called = plainly) =>
+  asked?.link.kind === 'take'
+    ? asked.held && sentIn(asked.held, called)
+    : asked?.link.kind === 'ask' && asked.link.ask.amount
+      ? {
+          above: t`To ${called(asked.link.ask.to)}`,
+          held: <Coins amount={exact(toUnits(asked.link.ask.amount))} code={codeOf(asked.link.ask.coin)} />,
+        }
+      : undefined
+
+/** What somebody sent. Their address says nothing to whoever doesn't know them, so it isn't what's on top. */
+export const sentIn = (h: NonNullable<Asked['held']>, called = plainly) => ({
+  above: called(h.by) === plainly(h.by) ? t`Sent to you` : t`${called(h.by)} sent you`,
+  held: <Coins amount={exact(toUnits(h.amount))} code={h.coin.code} />,
+})
 
 /** Nothing to do here but read it. */
 const Nope = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -68,6 +78,10 @@ const no = (why: Extract<Link, { kind: 'no' }>['why']): [title: string, text: st
       string,
     ],
     broken: [t`This link is broken`, t`Ask them for a new one.`] as [string, string],
+    cut: [t`Part of this link is missing`, t`Some apps cut a long link short. Ask them for it again.`] as [
+      string,
+      string,
+    ],
   })[why]
 
 /**
@@ -80,12 +94,21 @@ export function Arrived({ link, first }: { link: Link; first?: ReactNode }) {
     const [title, text] = no(link.why)
     return <Nope title={title}>{text}</Nope>
   }
+  if (link.kind === 'take')
+    return link.network === network ? (
+      <Suspense fallback={<Opening />}>
+        <Taking key={link.text} text={link.text} first={first} />
+      </Suspense>
+    ) : (
+      <Elsewhere to={link.network} brings />
+    )
   const { ask, signed } = link
   if (ask.network && ask.network !== network) return <Elsewhere to={ask.network} />
   return <Reading {...{ ask, signed, first }} />
 }
 
-function Elsewhere({ to }: { to: NetworkId }) {
+/** `brings`: it's money for them, and not something to pay. */
+function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
   const { wallet } = useAroundWallet()
   const { wallets, wallet: here } = useWallet()
   const [, go] = useLocation()
@@ -93,14 +116,30 @@ function Elsewhere({ to }: { to: NetworkId }) {
   const there = wallets.find((w) => w.network === to)
   const test = NETWORKS[to].friendbot
   const then = there
-    ? t`“${there.name}” can pay it.`
+    ? brings
+      ? t`“${there.name}” can take it.`
+      : t`“${there.name}” can pay it.`
     : open === false
       ? t`Stillmine isn’t open for real money yet.`
       : test
-        ? t`You need a test wallet to pay it.`
-        : t`A real-money one starts empty.`
+        ? brings
+          ? t`You need a test wallet to take it.`
+          : t`You need a test wallet to pay it.`
+        : brings
+          ? t`You need a real-money one to take it.`
+          : t`A real-money one starts empty.`
   return (
-    <Scene title={test ? t`This is for test money` : t`This is for real money`}>
+    <Scene
+      title={
+        brings
+          ? test
+            ? t`This is test money`
+            : t`This is real money`
+          : test
+            ? t`This is for test money`
+            : t`This is for real money`
+      }
+    >
       <p className="sc-say">
         {here && (test ? t`This wallet holds real money.` : t`This wallet holds test money.`)} {then}
       </p>
@@ -117,7 +156,7 @@ function Elsewhere({ to }: { to: NetworkId }) {
             >
               {there ? t`Switch to ${there.name}` : test ? t`Add a test wallet` : t`Add a real-money wallet`}
             </Button>
-            <TextButton onClick={closeAsk}>{t`Not now`}</TextButton>
+            <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
           </>
         ) : (
           <Button onClick={closeAsk}>{t`Close`}</Button>

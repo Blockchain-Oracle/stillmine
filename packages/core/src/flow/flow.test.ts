@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { TIME } from '../config/index.ts'
+import { atMinute, TIME } from '../config/index.ts'
 import {
   type Action,
   after,
@@ -9,6 +9,7 @@ import {
   canClose,
   changesSoon,
   type Event,
+  isDue,
   type Job,
   look,
   type ReasonCode,
@@ -39,6 +40,18 @@ const early: Event = { type: 'refused', public: false, reason: { code: 'too-litt
 const sent: Event = { type: 'sent', hash: 'h' }
 const notYet: Event = { type: 'not-seen', over: false }
 const never: Event = { type: 'not-seen', over: true }
+
+test('money behind a link is done once it’s there, and is looked after until nothing is left', () => {
+  const link = { helper: 'L', coin: 'native', amount: '10', until: 10, from: 100, papers: { back: ['p'] } }
+  const a = run({ ...start(), job: { ...job(), link } }, { type: 'taken' }, landed)
+  assert.equal(a.state, 'done')
+  const date = atMinute(10)
+  assert.deepEqual([isDue(a, date), isDue(a, date + 6 * 60_000)], [false, true])
+  const b = after(a, { type: 'emptied', how: 'back' }, 5)
+  assert.deepEqual([b.state, b.emptied, isDue(b, date + 6 * 60_000)], ['done', 'back', false])
+  // Nothing else has a link to empty.
+  assert.equal(run(start(), landed, { type: 'emptied', how: 'back' }).emptied, undefined)
+})
 
 test('no answer is never called failed', () => {
   const a = run(start(), { type: 'taken' }, sent, notYet, notYet)

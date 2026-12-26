@@ -30,7 +30,7 @@ const { passphrase } = NETWORKS.testnet
 const o = { ...errand, ...signPapers(errand, key, from, passphrase), word: '' }
 const at = (more: Partial<HelperNow>): HelperNow => ({
   open: true,
-  holds: 50n,
+  ...{ holds: 50n, spare: 0n },
   sequence: 0n,
   block: 1_010,
   ...more,

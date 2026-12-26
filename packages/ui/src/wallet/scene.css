@@ -264,6 +264,9 @@
 .sc-held .wl-address {
   width: min(100%, 340px);
 }
+.sc-held .wl-address + .sc-chip {
+  margin-top: 10px;
+}
 .sc-chip {
   display: flex;
   align-items: center;
@@ -589,6 +592,19 @@ button.sc-chip:hover {
   height: 54px;
   margin-block: calc((var(--money, min(76px, 19.6cqw)) * 1.21 - 54px) / 2);
   background: color-mix(in srgb, var(--color-money) 12%, transparent);
+}
+/* While it's looked up whose wallet it is: an address's own room, so nothing moves when it comes. */
+.sc-waits[data-for="address"] {
+  width: min(100%, 340px);
+  height: calc(4 * 1.36 * min(26px, 5.9cqw));
+  margin-block: 0;
+}
+.sc-waits[data-for="address"] + .sc-chip {
+  margin-top: 10px;
+}
+/* The letters both devices show. Saying they match, and waiting for the other one, take the same room. */
+.sc .wl-same-code {
+  margin-block: 14px 6px;
 }
 
 /* One line of anything: a coin, a wallet, something that happened. All of it can be pressed, when any of it can. */
@@ -1286,6 +1302,11 @@ button.sc-need:enabled:hover {
   .sc-work:has(.wl-field input) .sc-foot {
     position: static;
   }
+  /* The first way on is still whole when the page opens. */
+  .sc:has(.sc-above) .wl-facts + .sc-foot:has(> button + button + .sc-pairs) {
+    padding-top: 0;
+    margin-top: 14px;
+  }
   .sc-field:not(:has(.sc-acts, .sc-typed, .sc-waits)) .sc-chip:empty,
   .sc:has(.sc-work .wl-field input) .sc-chip {
     display: none;
@@ -1396,6 +1417,35 @@ button.sc-need:enabled:hover {
     height: 38px;
     margin-block: 4px;
   }
+  .sc-held .wl-address > span:first-child {
+    font-size: min(15px, 5.9cqw);
+  }
+  .sc-waits[data-for="address"] {
+    height: calc(4 * 1.36 * min(15px, 5.9cqw));
+  }
+  .sc-held .wl-address + .sc-chip,
+  .sc-waits[data-for="address"] + .sc-chip {
+    margin-top: 0;
+  }
+  .sc .wl-same-code {
+    margin-block: 4px 0;
+    font-size: 28px;
+  }
+  /* While words are typed, what the page is called takes one line. */
+  .sc:has(.wl-words) .sc-held {
+    padding-block: 0 14px;
+  }
+  .sc:has(.wl-words) .sc-hello {
+    max-width: none;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .sc:has(.wl-words, .wl-address) .sc-sheet {
+    padding-top: 14px;
+  }
+  .sc:has(.wl-words, .wl-address) .sc-foot {
+    padding-top: 12px;
+  }
   .sc-acts {
     gap: 8px;
     padding-bottom: 12px;
@@ -1413,6 +1463,15 @@ button.sc-need:enabled:hover {
   .sc-acts svg {
     width: 20px;
     height: 20px;
+  }
+}
+/* The least a keyboard leaves. What the page is called was read before the first word was typed. */
+@container (max-height: 340px) {
+  .sc:has(.wl-words) .sc-held {
+    height: 0;
+    flex: none;
+    padding: 0;
+    overflow: hidden;
   }
 }
 @container (max-height: 480px) and (min-width: 600px) {

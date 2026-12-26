@@ -518,6 +518,7 @@ export function sendProblem(
   p: SendProblem,
   coin: string,
   borrows: bigint = HELPER.coin,
+  link?: boolean,
 ): { button: string; field?: 'to' | 'amount' | 'memo'; text?: string } {
   const another = () => say(msg`Use another address`)
   const notEnough = () => say(msg`Not enough ${{ coin }}`)
@@ -604,7 +605,7 @@ export function sendProblem(
         // Sending less leaves some over. With another coin there's nothing to lower, so they need to get some.
         button: coin === 'XLM' ? notEnough() : say(msg`Add XLM`),
         field: 'amount',
-        text: `${say(msg`Exchanges need ${{ amount }} to spare.`)} ${coin === 'XLM' ? say(msg`Use Max.`) : say(msg`It all comes back.`)}`,
+        text: `${link ? say(msg`A link needs ${{ amount }} to spare.`) : say(msg`Exchanges need ${{ amount }} to spare.`)} ${coin === 'XLM' ? say(msg`Use Max.`) : say(msg`It all comes back.`)}`,
       }
     }
     case 'no-contract':

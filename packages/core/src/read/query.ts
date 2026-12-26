@@ -1,8 +1,10 @@
 /** How every surface asks for and keeps what it read. Plain settings, so core doesn't need the screen library. */
+
 import { type Network, type NetworkId, TIME } from '../config/index.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
+import { behindLink } from './helpers.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, get, newer, ReadError, readAccount } from './index.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
@@ -118,6 +120,7 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
       },
       came: async (since) => (await import('./came.ts')).cameSince(place, address, since),
       record: () => readHistory(place, address, undefined, signal),
+      behind: (link) => behindLink(place, link, signal),
     }
     const from = before?.block ?? 0
     /** Once Stellar is read directly, nothing of ours comes over it anymore. */

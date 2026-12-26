@@ -11,7 +11,7 @@ import { clock } from '@stillmine/core/read/view'
 import { capital, day, ltr } from '@stillmine/core/say'
 import { ago, ON_ITS_WAY } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
-import { AlertCircle, ArrowDown, ArrowUp, Globe, Plus, Repeat, ShieldTick } from '../icons.tsx'
+import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
 import { type Called, useCalled, useNameOf, useNow, useSaved } from './bindings.tsx'
 import { useFollow, useOpen } from './frame.tsx'
@@ -130,7 +130,8 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
     w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
   const stayed = <span className="text-soft">{sum}</span>
-  const title = <Who word={t`To`} name={name} />
+  const link = w.kind === 'send' && !!w.link
+  const title = link ? byLink() : <Who word={t`To`} name={name} />
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
     const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
@@ -143,13 +144,25 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   if (a.back)
     return { mark: <ArrowDown size={20} />, title: SAYS.back, note: when(a.at, now, under), end: stayed }
   const running = isRunning(a)
+  // The history says what became of it, and takes this line over a few seconds from now.
+  const waits = link && !running && !a.emptied
   return {
-    mark: running ? <Spinner /> : <ArrowUp size={20} />,
+    mark: running ? <Spinner /> : waits ? <Link size={20} /> : <ArrowUp size={20} />,
     title,
-    note: running ? (a.state === 'checking' ? t`Still checking` : t`Sending`) : when(a.at, now, under),
+    note: running
+      ? a.state === 'checking'
+        ? t`Still checking`
+        : t`Sending`
+      : waits
+        ? untaken()
+        : when(a.at, now, under),
     end: w.kind === 'give' ? sum : ltr(`−${sum}`),
   }
 }
+
+const isDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString()
+const byLink = () => t`By link`
+const untaken = () => t`Not taken yet`
 
 function past(
   { row: r, stranger }: Extract<Item, { from: 'stellar' }>,
@@ -165,10 +178,13 @@ function past(
       : itemName(r.item)
     : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
   const sign = r.item || r.halfway ? '' : came ? '+' : r.kind === 'sent' ? '−' : ''
+  const link = came ? undefined : r.link
   return {
-    mark: markOf(r, 20),
+    mark: link?.state === 'open' ? <Link size={20} /> : markOf(r, 20),
     title:
-      r.who && (came || r.kind === 'sent') ? (
+      link && r.kind === 'sent' ? (
+        byLink()
+      ) : r.who && (came || r.kind === 'sent') ? (
         <Who word={came ? t`From` : t`To`} name={called(r.who)} />
       ) : (
         named(r)
@@ -177,6 +193,10 @@ function past(
       t`Not there yet`
     ) : r.unsure ? (
       t`Not confirmed yet`
+    ) : link?.state === 'open' ? (
+      untaken()
+    ) : link?.state === 'taken' ? (
+      t`Taken. ${when(link.over ?? r.at, now, under && isDay(link.over ?? r.at, r.at))}`
     ) : stranger ? (
       <>
         <Trans>Stranger</Trans>

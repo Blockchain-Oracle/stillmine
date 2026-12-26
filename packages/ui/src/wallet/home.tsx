@@ -2,7 +2,6 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { oneTimeOf } from '@stillmine/core/flow'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import { worth } from '@stillmine/core/read/holdings'
@@ -13,7 +12,7 @@ import { useAround } from '../data.tsx'
 import { ArrowDown, ArrowUp, Plus } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { State, useBalance } from './balance.tsx'
-import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { ownOf, useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { Title, useKept, useOpen } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
@@ -45,7 +44,7 @@ export function HomePage({
   const around = useAround()
   const [, go] = useLocation()
   const open = useOpen()
-  const { now, news, first, none: quiet } = useLanding(q.data, seen, oneTimeOf(actions))
+  const { now, news, first, none: quiet } = useLanding(q.data, seen, ownOf(actions))
   const [seeing, setSeeing] = useKept<'coins' | 'items'>('seeing', 'coins')
 
   const isAway = (id: string) => prefs.hiddenCoins.includes(inNetwork(network, id))

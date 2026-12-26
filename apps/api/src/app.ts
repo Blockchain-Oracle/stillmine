@@ -3,7 +3,7 @@ import { upgradeWebSocket } from '@hono/node-server'
 import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
-import type { Job, Onward, Way } from '@stillmine/core/flow'
+import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readChart, readWorth, realCoin, SPANS, type Span } from '@stillmine/core/read/price'
 import type { ChangePapers } from '@stillmine/core/server'
@@ -135,7 +135,7 @@ app.post('/:network/actions', body, async (c) => {
   const j = await json<Job>(c)
   if (!text(j.id, 32) || !text(j.call, 100_000) || !texts(j.approvals, 2, 30_000) || !j.proof)
     return c.json({ error: 'shape' }, 400)
-  if (j.onward && !isOnward(j.onward)) return c.json({ error: 'shape' }, 400)
+  if ((j.onward && !isOnward(j.onward)) || (j.link && !isLink(j.link))) return c.json({ error: 'shape' }, 400)
   return c.json(await s.jobs.take({ ...(j as Job), network: c.req.param('network') as NetworkId }))
 })
 const isOnward = (o: Partial<Onward>): o is Onward =>
@@ -150,6 +150,15 @@ const isOnward = (o: Partial<Onward>): o is Onward =>
   Object.values(o.papers).length <= 4 &&
   Object.values(o.papers).every((p) => texts(p, 60, 90)) &&
   (o.memo === undefined || (['id', 'text', 'hash'].includes(o.memo.kind) && text(o.memo.value, 64)))
+const isLink = (l: Partial<ByLink>): l is ByLink =>
+  text(l.helper, 56) &&
+  text(l.coin, 70) &&
+  text(l.amount, 20) &&
+  Number.isSafeInteger(l.until) &&
+  Number.isSafeInteger(l.from) &&
+  !!l.papers &&
+  Object.values(l.papers).length <= 2 &&
+  Object.values(l.papers).every((p) => texts(p, 10, 90))
 /** For money an exchange wouldn't take: try once more, or give it back. */
 app.post('/:network/actions/:id/way', body, async (c) => {
   const { way, word } = await json<{ way: Way; word: string }>(c)

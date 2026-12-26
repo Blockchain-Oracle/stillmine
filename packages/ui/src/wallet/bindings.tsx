@@ -1,4 +1,5 @@
 /** The wallet, for React. One hook per question a screen can ask. */
+
 import { accountOf } from '@stillmine/core/address'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
@@ -43,6 +44,7 @@ import { setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
 import { setTheme } from '../theme.ts'
 import { browserActions, browserKeep } from './keep.ts'
+import { emptied } from './link.ts'
 
 export interface Around {
   wallet: Wallet
@@ -226,6 +228,10 @@ export function useHealth(when: boolean | 'always' = true) {
   })
 }
 
+/** Money from these is no news: it was theirs all along, or they've just taken it from a link themselves. */
+export const ownOf = (actions: readonly Action[]): ReadonlySet<string> =>
+  new Set([...oneTimeOf(actions), ...emptied])
+
 /** How long money that just arrived is news on Home. */
 export const NEWS = 7_000
 
@@ -270,13 +276,17 @@ export function useKeepFresh() {
   )
 }
 
-/** True once this has been on screen that long. For words that would only flicker if they came at once. */
-export function useWaited(ms: number): boolean {
+/** True once this has been on screen, or `on`, that long. For words that would only flicker if they came at once. */
+export function useWaited(ms: number, on = true): boolean {
   const [waited, setWaited] = useState(false)
   useEffect(() => {
+    if (!on) return
     const id = setTimeout(() => setWaited(true), ms)
-    return () => clearTimeout(id)
-  }, [ms])
+    return () => {
+      clearTimeout(id)
+      setWaited(false)
+    }
+  }, [ms, on])
   return waited
 }
 
@@ -296,7 +306,7 @@ export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | und
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new answer can bring money
   useLayoutEffect(() => {
     if (!data) return
-    const came = arrivals(before.current, data, opened - JUST, oneTimeOf(actions)).find(is)
+    const came = arrivals(before.current, data, opened - JUST, ownOf(actions)).find(is)
     before.current = data
     if (came) setNews(came)
   }, [data])

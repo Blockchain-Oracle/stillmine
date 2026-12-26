@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { TIME } from '../config/index.ts'
+import { atMinute, LINK, minuteIn, minuteOf, TIME, USDC } from '../config/index.ts'
 import type { Action } from '../flow/action.ts'
-import { checkReceiver, checkTyped, cleanAmount, memoFrom, sentLately } from './check.ts'
+import { checkReceiver, checkTyped, cleanAmount, goesByLink, memoFrom, sentLately } from './check.ts'
 
 test('an amount never grows or shrinks because of how it was written', () => {
   const typed = {
@@ -56,4 +56,34 @@ test('the same payment asks first, and says if the first one is still going', ()
   assert.deepEqual(sentLately(what, [a('done', 5)], [], 10), { at: 5, running: false })
   assert.equal(sentLately(what, [a('done', 5)], [], TIME.same * 9), undefined)
   assert.equal(sentLately(what, [a('failed', 5)], [], 10), undefined)
+})
+
+test('by link nobody is named, and the bit of XLM that goes along has to be there', () => {
+  const link = minuteIn(7, Date.UTC(2026, 11, 26, 9, 12))
+  const ask = (amount: string, id: string, free: bigint, xlm?: bigint) =>
+    checkTyped({ to: '', from: ME, amount, link, coin: { id, units: 90_0000000n, free }, xlm })
+  assert.equal(ask('20', 'native', 50_0000000n), undefined)
+  assert.equal(ask('49.5', 'native', 50_0000000n), 'needs-xlm')
+  assert.equal(ask('60', 'native', 50_0000000n), 'kept-back')
+  assert.equal(ask('20', USDC.testnet, 90_0000000n, 5_0000000n), undefined)
+  assert.equal(ask('20', USDC.testnet, 90_0000000n, 1_0000000n), 'needs-xlm')
+  assert.equal(ask('20', USDC.testnet, 90_0000000n), 'needs-xlm')
+})
+
+test('only coins every new wallet has room for go by link', () => {
+  assert.ok(goesByLink('testnet', 'native') && goesByLink('testnet', USDC.testnet))
+  assert.ok(!goesByLink('testnet', USDC.mainnet) && !goesByLink('mainnet', USDC.testnet))
+  assert.ok(!goesByLink('testnet', `AQUA:${ANA}`))
+})
+
+test('a link goes back on a whole hour, never sooner than was promised', () => {
+  const now = Date.UTC(2026, 11, 26, 9, 12)
+  for (const days of LINK.days) {
+    const back = atMinute(minuteIn(days, now))
+    assert.equal(back % 3_600_000, 0)
+    assert.ok(back - now >= days * 86_400_000 && back - now < days * 86_400_000 + 3_600_000)
+  }
+  // On the hour already: that very hour, not the next.
+  assert.equal(atMinute(minuteIn(1, Date.UTC(2026, 11, 26, 9))), Date.UTC(2026, 11, 27, 9))
+  assert.equal(minuteOf(atMinute(123_456)), 123_456)
 })

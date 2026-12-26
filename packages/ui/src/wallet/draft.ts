@@ -1,5 +1,7 @@
 /** A payment being written, kept for a while so closing the wallet doesn't lose it. Never an approval. */
+import { LINK } from '@stillmine/core/config'
 import type { Item, Memo } from '@stillmine/core/flow'
+import { holdsMoney } from '@stillmine/core/people/links'
 import { memoFrom } from '@stillmine/core/send/check'
 import { useSyncExternalStore } from 'react'
 
@@ -21,9 +23,14 @@ export interface Draft {
   said: { noMemo?: boolean; sure?: boolean; other?: boolean }
   /** A collectible, instead of a coin. */
   item?: Item
+  /** By link, to nobody in particular: the days until it comes back. */
+  link?: number
 }
 /** Nothing said about one address may count for the next one. */
-const NOBODY = { typed: '', to: '', memo: '', kind: undefined, fixed: undefined, star: undefined, said: {} }
+const NOBODY = {
+  ...{ typed: '', to: '', memo: '', kind: undefined, fixed: undefined, star: undefined, said: {} },
+  link: undefined,
+}
 const EMPTY: Draft = { ...NOBODY, amount: '', coin: 'native', item: undefined }
 const KEEP = 600_000
 const name = (wallet: string) => `stillmine-draft-${wallet}`
@@ -48,7 +55,12 @@ function read(wallet: string): Draft {
 export function writeDraft(wallet: string, change?: Partial<Draft>) {
   const draft = change ? { ...read(wallet), ...change } : EMPTY
   shown = { wallet, draft }
-  if (change) localStorage.setItem(name(wallet), JSON.stringify({ draft, at: Date.now() }))
+  const kept = {
+    ...draft,
+    ...(holdsMoney(draft.typed) && { typed: '' }),
+    ...(holdsMoney(draft.memo) && { memo: '' }),
+  }
+  if (change) localStorage.setItem(name(wallet), JSON.stringify({ draft: kept, at: Date.now() }))
   else localStorage.removeItem(name(wallet))
   for (const w of watchers) w()
 }
@@ -59,6 +71,14 @@ export const aboutMoney = (wallet: string) => {
 /** Somebody else. The amount and the coin stay. */
 export const writeWho = (wallet: string, to: string, more: Partial<Draft> = {}) =>
   writeDraft(wallet, { ...NOBODY, typed: more.star ?? to, to, ...more })
+
+/** For whoever they send the link to. Only coins that everyone has room for go that way. */
+export const writeLink = (wallet: string, goes: (coin: string) => boolean) => {
+  const { coin, amount, link } = read(wallet)
+  const same = goes(coin)
+  const money = { coin: same ? coin : 'native', amount: same ? amount : '', item: undefined }
+  writeDraft(wallet, { ...NOBODY, ...money, link: link ?? LINK.usual })
+}
 
 /** A memo that's known goes back in with its kind. Without it, a number could go out as text. */
 export const withMemo = (m?: Memo): Partial<Draft> => (m ? { memo: m.value, kind: m.kind } : {})

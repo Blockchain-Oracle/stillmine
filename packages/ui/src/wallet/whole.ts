@@ -11,7 +11,7 @@ export function useWhole(parts = '') {
   // Before it's painted, or the button would change its words in front of them.
   useLayoutEffect(() => {
     const at = end.current
-    const page = at?.closest('.wl-page, .sc')
+    const page = at?.closest('.sc')
     const foot = at?.nextElementSibling
     if (!at || !page || !foot || seen) return
     const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSaw(parts)
@@ -25,7 +25,7 @@ export function useWhole(parts = '') {
     }
   }, [seen, parts])
   const down = () => {
-    const page = end.current?.closest('.wl-page, .sc')
+    const page = end.current?.closest('.sc')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     page?.scrollBy({ top: page.clientHeight * 0.6, behavior: still ? 'auto' : 'smooth' })
   }
