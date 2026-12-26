@@ -1,6 +1,6 @@
 /** Turns Stellar's public history into rows a person understands. */
 import { contractIn } from '../address.ts'
-import { LEND, LINK } from '../config/index.ts'
+import { BRIDGE, LEND, LINK, type OtherId, otherBy } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -66,6 +66,14 @@ export interface Row {
     state: 'open' | 'taken' | 'back'
     /** When that was. */
     over?: number
+  }
+  /** Dollars that came from another network, or went there. Without `id` it's one we don't know. */
+  across?: {
+    id?: OtherId
+    /** Who sent them there, or who gets them: `0x…`. */
+    who: string
+    /** What getting there cost. It's part of the amount. */
+    fee?: string
   }
   /** Quantum-safe before too: this closed it after a change. */
   again?: true
@@ -142,7 +150,7 @@ export function toAsk(operations: Operation[], me: string) {
 }
 
 type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
-  Partial<Pick<Row, 'gave' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link'>>
+  Partial<Pick<Row, 'gave' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across'>>
 
 function throughHelper(
   { address, money, number, link: until }: NonNullable<ReturnType<typeof filled>>,
@@ -226,6 +234,41 @@ function pooledIn(o: Operation, me: string): Part | undefined {
   return { kind: 'earn', does, ...main, ...(gave && { gave }), who: contractIn(guard.value) }
 }
 
+const TAKES = new Set(Object.values(BRIDGE).map((b) => b.takes))
+const GIVES = new Set(Object.values(BRIDGE).map((b) => b.gives))
+/** The last twenty of the 32 bytes Circle writes any address in. */
+const theirs = (hex: string) => `0x${hex.slice(-40)}`
+
+/** Dollars to another network, through a guard. Its second call says where to. */
+function leftFor(o: Operation, me: string): Part | undefined {
+  const [guard, name, , , asked] = o.parameters ?? []
+  if (name?.value !== RUN || !guard || !asked) return undefined
+  const calls = plain(asked.value) as { contract?: string; args?: unknown[] }[] | undefined
+  const call = Array.isArray(calls) && calls.length === 2 ? calls[1] : undefined
+  if (!call || !TAKES.has(call.contract ?? '')) return undefined
+  const [, , there, to, , , fee] = call.args ?? []
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!went || came || others || typeof there !== 'number' || typeof to !== 'string') return undefined
+  const id = otherBy(there)
+  const across = {
+    ...(id && { id }),
+    who: theirs(to),
+    ...(typeof fee === 'bigint' && { fee: fromUnits(fee) }),
+  }
+  return { kind: 'sent', ...went, across, who: contractIn(guard.value) }
+}
+/** Dollars from another network. Whoever brought them to their end only carried them: Circle's own words say whose they were. */
+function cameFrom(o: Operation, me: string): Part | undefined {
+  const [bridge, name, words] = o.parameters ?? []
+  if (!bridge || !words || plain(name?.value ?? '') !== 'mint_and_forward') return undefined
+  if (!GIVES.has(contractIn(bridge.value) ?? '')) return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  const said = plain(words.value)
+  if (!came || went || others || typeof said !== 'string') return undefined
+  const id = otherBy(Number.parseInt(said.slice(8, 16), 16))
+  return { kind: 'received', ...came, across: { ...(id && { id }), who: theirs(said.slice(496, 560)) } }
+}
+
 /**
  * A swap or a loan that somebody else carried is only theirs if it went through their own guard, which takes nothing
  * without their passkey. Anyone else who took a coin and sent a speck of another back is a thief, and is named as who
@@ -233,6 +276,10 @@ function pooledIn(o: Operation, me: string): Part | undefined {
  */
 export const asTheirs = (rows: Row[], guard?: string): Row[] =>
   rows.flatMap((r) => {
+    if (r.across && r.who) {
+      const { who, across, ...rest } = r
+      return [who === guard ? { ...rest, across } : { ...rest, who }]
+    }
     if ((r.kind !== 'swapped' && r.kind !== 'earn') || !r.who) return [r]
     const { who, gave, does, ...rest } = r
     if (who === guard) return [{ ...rest, ...(gave && { gave }), ...(does && { does }) }]
@@ -265,8 +312,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (o.type === 'invoke_host_function') {
     const used = filled(o, me)
     if (used) return [throughHelper(used, aside.stories.get(used.address))]
-    const pooled = pooledIn(o, me)
-    if (pooled) return [pooled]
+    const known = pooledIn(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
+    if (known) return [known]
     const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
     if (swapped) return [swapped]
     const found = (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])

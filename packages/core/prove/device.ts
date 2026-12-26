@@ -22,9 +22,15 @@ export function keyring(): Passkeys {
   }
 }
 
-export function device(server: OurServer, base: string, passkeys = keyring(), kept?: Kept) {
+/** `done`: what it was doing, for a page that's closed and opened again. */
+export function device(
+  server: OurServer,
+  base: string,
+  passkeys = keyring(),
+  kept?: Kept,
+  done = new Map<string, Action>(),
+) {
   let on = kept
-  const done = new Map<string, Action>()
   const w = createWallet({
     keep: {
       read: async () => structuredClone(on),
@@ -37,5 +43,5 @@ export function device(server: OurServer, base: string, passkeys = keyring(), ke
     server,
     base,
   })
-  return { w, kept: () => on, passkeys }
+  return { w, kept: () => on, passkeys, done }
 }

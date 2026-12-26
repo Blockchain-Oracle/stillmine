@@ -3,9 +3,9 @@
  * wallets to sign something, until each one ends.
  */
 import { DatabaseSync } from 'node:sqlite'
-import type { NetworkId } from '@stillmine/core/config'
+import type { NetworkId, OtherId } from '@stillmine/core/config'
 import type { Handed } from '@stillmine/core/make'
-import type { ToSwitch, Work } from '@stillmine/core/server'
+import type { Brought, ToSwitch, Work } from '@stillmine/core/server'
 import { FILE } from '../settings.ts'
 
 const db = new DatabaseSync(FILE === ':memory:' ? FILE : FILE.replace(/(\.\w+)?$/, '-phones$1'))
@@ -17,10 +17,14 @@ db.exec(`
   create table if not exists line (name text primary key, said text not null);
   create table if not exists phones (
     id text primary key, network text not null, topic text not null, address text not null, name text not null,
-    app text, link text, visitor text not null, task text, work text, made integer not null
+    app text, link text, visitor text not null, task text, work text, made integer not null,
+    places text, brings text
   );
   create index if not exists bytopic on phones (topic);
 `)
+// Files made before wallets for other networks could be connected.
+if (!db.prepare("select 1 from pragma_table_info('phones') where name = 'places'").get())
+  db.exec('alter table phones add column places text; alter table phones add column brings text')
 
 /** What the library itself writes down, in the shape it asks for. */
 const [get, put, drop, all] = [
@@ -57,33 +61,40 @@ export interface Connection {
   visitor: string[]
   task?: Task
   work?: Work
+  /** A wallet for other networks: which ones it can send from, and what it's asked for. */
+  places?: OtherId[]
+  brings?: Brought
   made: number
 }
 
-const read = (r: Record<string, unknown> | undefined): Connection | undefined =>
-  r && {
+const read = (r: Record<string, unknown> | undefined): Connection | undefined => {
+  if (!r) return undefined
+  const said = (v: unknown) => (v ? JSON.parse(String(v)) : undefined)
+  return {
     ...(r as unknown as Connection),
     app: (r.app as string | null) ?? undefined,
     link: (r.link as string | null) ?? undefined,
-    visitor: JSON.parse(String(r.visitor)),
-    task: r.task ? JSON.parse(String(r.task)) : undefined,
-    work: r.work ? JSON.parse(String(r.work)) : undefined,
+    visitor: said(r.visitor),
+    ...{ task: said(r.task), work: said(r.work), places: said(r.places), brings: said(r.brings) },
   }
+}
 const save = db.prepare(`insert or replace into phones
-  (id, network, topic, address, name, app, link, visitor, task, work, made)
-  values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  (id, network, topic, address, name, app, link, visitor, task, work, places, brings, made)
+  values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 const one = db.prepare('select * from phones where id = ?')
 const topic = db.prepare('select * from phones where topic = ?')
 const every = db.prepare('select * from phones')
 const forget = db.prepare('delete from phones where id = ?')
 
 export const connections = {
-  save: ({ id, network, topic, address, name, app, link, visitor, task, work, made }: Connection) =>
-    void save.run(
-      ...([id, network, topic, address, name, app ?? null, link ?? null] as const),
-      JSON.stringify(visitor),
-      ...([task ? JSON.stringify(task) : null, work ? JSON.stringify(work) : null, made] as const),
-    ),
+  save: (c: Connection) => {
+    const say = (v: unknown) => (v ? JSON.stringify(v) : null)
+    save.run(
+      ...([c.id, c.network, c.topic, c.address, c.name, c.app ?? null, c.link ?? null] as const),
+      ...[c.visitor, c.task, c.work, c.places, c.brings].map(say),
+      c.made,
+    )
+  },
   get: (id: string) => read(one.get(id)),
   by: (t: string) => read(topic.get(t)),
   all: () => every.all().flatMap((r) => read(r) ?? []),

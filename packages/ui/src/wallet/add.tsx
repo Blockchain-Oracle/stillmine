@@ -1,39 +1,14 @@
-/** Putting money in. On the test network it's free, so this is where it's asked for. */
+/** Money to test with. On the test network it's free, so anyone can ask for some. */
 
 import { t } from '@lingui/core/macro'
 import { toUnits } from '@stillmine/core/money'
 import { locale, ltr } from '@stillmine/core/say'
 import { WHY } from '@stillmine/core/words'
 import { useEffect, useRef, useState } from 'react'
-import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useHome, useNews, useSaved } from './bindings.tsx'
-import { Title } from './frame.tsx'
-import { offline, TextButton, Wrong } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
-
-export function AddPage() {
-  const { place } = useSaved()
-  const [, go] = useLocation()
-  const news = useNews()
-  const [came, setCame] = useState(false)
-  // Home says what came, and from whom.
-  useEffect(() => {
-    if (news || came) go('/')
-  }, [news, came, go])
-  if (!place.friendbot) return <Redirect to="/receive" replace />
-  return (
-    <Own step="add" onBack={() => go('/')}>
-      <Title className="sc-title">{t`Add money`}</Title>
-      <p className="sc-say">{t`This wallet is on Stellar’s test network, so its money is free and worth nothing.`}</p>
-      <div className="sc-foot">
-        <TestMoney onCame={() => setCame(true)} />
-        <TextButton onClick={() => go('/receive', { state: '/add' })}>{t`From another wallet`}</TextButton>
-      </div>
-    </Own>
-  )
-}
+import { useAroundWallet, useHome, useSaved } from './bindings.tsx'
+import { offline, Wrong } from './pieces.tsx'
 
 /** It stays busy until the money lands: that's what was asked for, not a promise of it. */
 export function TestMoney({ onCame }: { onCame?: () => void }) {

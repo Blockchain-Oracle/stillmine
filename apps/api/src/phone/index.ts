@@ -4,11 +4,12 @@
  * and the page checks everything on Stellar itself when its owner is back.
  */
 import { randomBytes } from 'node:crypto'
+import { bringHere, OtherError } from '@stillmine/core/across/bring'
 import { isAddress, isContract } from '@stillmine/core/address'
 import { guardAddress, type OldKey, signedByThem } from '@stillmine/core/chain'
 import { MOST_COINS, NETWORKS, type NetworkId, THEIRS, TIME } from '@stillmine/core/config'
 import { finish, type Making, Unfinished, undo } from '@stillmine/core/make'
-import type { OnPhone, ToSwitch, Work } from '@stillmine/core/server'
+import type { Brought, OnPhone, PhoneFor, ToBring, ToSwitch, Work } from '@stillmine/core/server'
 import { TheirsError, troubleOf } from '@stillmine/core/wallet/outside'
 import { SignClient } from '@walletconnect/sign-client'
 import { reportOf } from '../carry/jobs.ts'
@@ -18,6 +19,7 @@ import { letIn } from '../permissions.ts'
 import { appBehind } from '../public.ts'
 import { CHAINS, PHONES } from '../settings.ts'
 import { jobs } from '../store.ts'
+import { askOthers, seenOn, speaks } from './other.ts'
 import { type Connection, connections, line, type Task } from './store.ts'
 
 const MINUTE = 60_000
@@ -37,6 +39,7 @@ const WIDER = 4
 /** One that waits for a wallet. WalletConnect forgets it when we restart, and the page asks for another. */
 interface Code {
   network: NetworkId
+  what: PhoneFor
   visitor: string[]
   /** When it was made, and last looked at. */
   made: number
@@ -63,6 +66,8 @@ export class Phones {
   private readonly waiting = new Map<string, Waiting>()
   /** Told to stop while nothing was being asked. It does before it asks again. */
   private readonly stopping = new Set<string>()
+  /** Wallets that are being asked for dollars now. */
+  private readonly asking = new Map<string, AbortController>()
   private client?: Promise<Client>
   constructor(served: Map<NetworkId, Served>) {
     this.served = served
@@ -71,7 +76,13 @@ export class Phones {
   /** Goes on with what a restart broke off, and ends what's old. */
   resume() {
     if (!PHONES.project) return
-    for (const c of connections.all()) if (c.task && isRunning(c.work)) void this.work(c.id)
+    for (const c of connections.all()) {
+      if (c.task && isRunning(c.work)) void this.work(c.id)
+      // Its answer went to the one that was stopped. If that was the last yes, only their network knows.
+      const { brings: b } = c
+      if (b && !b.hash && !b.no)
+        connections.save({ ...c, brings: { ...b, no: b.step === 'sending' ? 'other' : 'server' } })
+    }
     const tidy = () => {
       for (const c of connections.all())
         if (Date.now() - c.made > DAY && !this.busy.has(c.id)) void this.forget(c.id)
@@ -95,7 +106,10 @@ export class Phones {
         if (!c) return
         // What's on its way can still land, so how it ended stays readable.
         if (this.busy.has(c.id)) this.waiting.get(c.id)?.stop(stopped('disconnected'))
-        else if (!c.work) connections.forget(c.id)
+        else if (this.asking.delete(c.id) && c.brings) {
+          const no = c.brings.step === 'sending' ? 'other' : 'gone'
+          connections.save({ ...c, brings: { ...c.brings, no } })
+        } else if (!c.work && !c.brings) connections.forget(c.id)
       }
       client.on('session_delete', over)
       client.on('session_expire', over)
@@ -108,13 +122,17 @@ export class Phones {
     return this.client
   }
 
-  async start(network: NetworkId, visitor: string[]): Promise<{ phone: string; uri: string } | 'full'> {
+  async start(
+    network: NetworkId,
+    visitor: string[],
+    what: PhoneFor,
+  ): Promise<{ phone: string; uri: string } | 'full'> {
     const now = Date.now()
     for (const [id, c] of this.codes) if (now - c.seen > LEFT) this.codes.delete(id)
     const from = (place: string) => [...this.codes.values()].filter((c) => c.visitor.includes(place)).length
     if (this.codes.size >= MOST || visitor.some((v, i) => from(v) >= EACH * WIDER ** i)) return 'full'
     const id = randomBytes(16).toString('hex')
-    const code: Code = { network, visitor, made: 0, seen: now }
+    const code: Code = { network, what, visitor, made: 0, seen: now }
     this.codes.set(id, code)
     try {
       await this.renew(id, code)
@@ -129,13 +147,16 @@ export class Phones {
     code.making ??= (async () => {
       const client = await this.open()
       const { uri, approval } = await client.connect({
-        optionalNamespaces: {
-          stellar: {
-            chains: [CHAINS[code.network]],
-            methods: ['stellar_signXDR'],
-            events: ['accountsChanged'],
-          },
-        },
+        optionalNamespaces:
+          code.what === 'other'
+            ? askOthers(code.network)
+            : {
+                stellar: {
+                  chains: [CHAINS[code.network]],
+                  methods: ['stellar_signXDR'],
+                  events: ['accountsChanged'],
+                },
+              },
       })
       Object.assign(code, { uri, made: Date.now() })
       // The one before it may still be open in their wallet. Whichever they say yes to is fine.
@@ -152,17 +173,19 @@ export class Phones {
   }
 
   private async came(id: string, code: Code, session: Session) {
-    const chain = `${CHAINS[code.network]}:`
-    const account = Object.values(session.namespaces).flatMap((n) => n.accounts)
-    const address = account.find((a) => a.startsWith(chain))?.slice(chain.length) ?? ''
+    const { network, visitor, what } = code
+    const chain = `${CHAINS[network]}:`
+    const accounts = accountsIn(session)
+    const there = what === 'other' ? seenOn(network, accounts) : undefined
+    const address = there?.address ?? accounts.find((a) => a.startsWith(chain))?.slice(chain.length) ?? ''
     const wanted = this.codes.get(id) === code
     this.codes.delete(id)
-    if (!wanted || !isAddress(address)) return this.leave(session.topic)
+    if (!wanted || (what === 'other' ? !there : !isAddress(address))) return this.leave(session.topic)
     const { metadata } = session.peer
     const name = plain(metadata.name)
-    const { network, visitor } = code
-    const opens = appBehind(network, name, [metadata.redirect?.native, metadata.redirect?.universal])
-    const its = { id, network, topic: session.topic, address, name, visitor, ...opens }
+    const opens = appBehind(network, what, name, [metadata.redirect?.native, metadata.redirect?.universal])
+    const { places } = there ?? {}
+    const its = { id, network, topic: session.topic, address, name, visitor, ...opens, places }
     connections.save({ ...its, made: Date.now() })
     log('phone-connected', { network, name })
   }
@@ -177,14 +200,15 @@ export class Phones {
     }
     const c = connections.get(id)
     if (c?.network !== network) return { at: 'gone' }
-    const { address, name, app, link, work } = c
-    return { at: 'here', address, name, app, link, work }
+    const { address, name, app, link, work, places, brings } = c
+    return { at: 'here', address, name, app, link, work, places, brings }
   }
 
   /** Takes on a switch, or undoing one. Asked twice, it happens once. */
   take(network: NetworkId, id: string, task: Task): 'ok' | 'gone' | 'shape' {
     const c = connections.get(id)
     if (c?.network !== network) return 'gone'
+    if (c.places) return 'shape'
     if (this.busy.has(id)) return c.task?.does === task.does ? 'ok' : 'shape'
     if (task.does === 'switch') {
       const { factory, passphrase } = NETWORKS[network]
@@ -196,12 +220,75 @@ export class Phones {
     return 'ok'
   }
 
+  /** Asks it to send dollars here, one yes after another. */
+  bring(network: NetworkId, id: string, p: ToBring): 'ok' | 'gone' | 'shape' {
+    const c = connections.get(id)
+    if (c?.network !== network) return 'gone'
+    if (!c.places?.includes(p.from)) return 'shape'
+    if (c.brings?.id === p.id && !c.brings.no) return 'ok'
+    void this.askFor(c, p)
+    return 'ok'
+  }
+  private async askFor(c: Connection, { most, quick, ...say }: ToBring) {
+    const s = this.served.get(c.network)
+    if (!s) return
+    const stop = new AbortController()
+    this.asking.get(c.id)?.abort()
+    this.asking.set(c.id, stop)
+    let brings: Brought = { id: say.id, step: 'moving' }
+    /** One that was stopped has nothing more to say. */
+    const note = (more: Partial<Brought>) => {
+      const now = connections.get(c.id)
+      if (!now || this.asking.get(c.id) !== stop) return
+      brings = { ...brings, ...more }
+      connections.save({ ...now, brings })
+    }
+    note({})
+    try {
+      const client = await this.open()
+      const there = () => {
+        if (!client.session.keys.includes(c.topic)) throw new OtherError('gone')
+        return client.session.get(c.topic)
+      }
+      const wallet = speaks({
+        accounts: () => accountsIn(there()),
+        ask: async (chainId, request) => {
+          const { topic } = there()
+          return client.request({ topic, chainId, expiry: THEIRS.seconds, request })
+        },
+      })
+      const hash = await bringHere({
+        ...{ network: c.network, wallet, say: { ...say, by: c.address } },
+        way: { quick, most: BigInt(most) },
+        announce: (a) => s.across.note(a, c.visitor),
+        on: (step) => note({ step }),
+        signal: stop.signal,
+      })
+      // Also when they've stopped waiting for it: their yes came all the same.
+      s.across.left(say.id, hash)
+      const wanted = this.asking.get(c.id) === stop
+      note({ hash })
+      log('phone-brings', { network: c.network, from: say.from })
+      if (wanted) await this.leave(c.topic)
+    } catch (e) {
+      const no = e instanceof OtherError ? e.why : 'other'
+      if (!stop.signal.aborted) log('phone-brings-not', { network: c.network, from: say.from, no })
+      note({ no })
+    } finally {
+      if (this.asking.get(c.id) === stop) this.asking.delete(c.id)
+    }
+  }
+
   again(id: string) {
     this.waiting.get(id)?.again()
   }
   stop(id: string) {
     if (this.busy.has(id)) this.stopping.add(id)
     this.waiting.get(id)?.stop(stopped('stopped'))
+    this.asking.get(id)?.abort()
+    if (!this.asking.delete(id)) return
+    const c = connections.get(id)
+    if (c) connections.save({ ...c, brings: undefined })
   }
   async forget(id: string) {
     this.codes.delete(id)
@@ -338,6 +425,7 @@ export class Phones {
   }
 }
 
+const accountsIn = (s: Pick<Session, 'namespaces'>) => Object.values(s.namespaces).flatMap((n) => n.accounts)
 const isRunning = (w?: Work) => !!w && !w.end && !w.stopped
 /** Whoever wrote that wallet chose its name. It's shown as text, and never long. */
 const plain = (name: unknown) =>
@@ -352,6 +440,17 @@ const texts = (v: unknown, count: number, max: number): v is string[] =>
   Array.isArray(v) && v.length <= count && v.every((x) => text(x, max))
 const small = (v: unknown, most: number): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0 && Number(v) <= most
+
+/** Dollars from another network, as the page said it. Who and how much is looked at again when it's written down. */
+export function bringFrom(p: Partial<ToBring>): ToBring | undefined {
+  const { id, owner, guard, from, units, quick, most } = p
+  if (!text(id, 32) || !text(owner, 56) || !text(guard, 56) || !text(from, 20)) return undefined
+  if (!isAddress(owner) || !isContract(guard) || typeof quick !== 'boolean') return undefined
+  if (![units, most].every((n) => text(n, 18) && /^\d+$/.test(n))) return undefined
+  // Circle keeps hundredths of a percent. More than one percent isn't what anybody was shown.
+  if (BigInt(most as string) * 100n > BigInt(units as string)) return undefined
+  return { id, owner, guard, from, units: units as string, quick, most: most as string }
+}
 
 /** What the page sent, with nothing else in it. Nothing if it isn't that. */
 export function taskFrom(does: Task['does'], p: Partial<ToSwitch & { handed: unknown }>): Task | undefined {

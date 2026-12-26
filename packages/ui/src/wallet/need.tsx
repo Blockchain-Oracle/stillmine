@@ -1,7 +1,7 @@
 /** The one thing that needs them, first in the sheet. Never two: the most pressing goes first, and the next one after it. */
 
 import { t } from '@lingui/core/macro'
-import { TIME } from '@stillmine/core/config'
+import { TIME, USDC } from '@stillmine/core/config'
 import { hasLoan, isClose } from '@stillmine/core/earn/check'
 import { paidTo } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
@@ -9,11 +9,12 @@ import { theirOwn } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { clock } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
-import { CHANGING, changeStopped, mayLeave, STANDS } from '@stillmine/core/words'
+import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
+import { useComing } from './across/coming.ts'
 import { useCalled, useHealth, useHome, usePool, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
 import { closeToSale, useLoan } from './earn/loan.ts'
@@ -234,6 +235,23 @@ function useConnection(): Need | undefined {
     : undefined
 }
 
+/** Dollars from another network. Where they've got to is on their own page. */
+function useOnItsWay(): Need | undefined {
+  const open = useOpen()
+  const { network } = useSaved()
+  const [c] = useComing()
+  if (!c) return undefined
+  // Circle counts dollars to six places.
+  const amount = ltr(`${exact(BigInt(c.units) * 10n)}\u00a0USDC`)
+  return {
+    id: c.id,
+    mark: <Logo id={USDC[network]} code="USDC" />,
+    title: t`${amount} is coming from ${placeName(c.from)}`,
+    text: c.waits ? t`Add ${'USDC'} to let it in` : t`It finishes by itself`,
+    go: () => open(`/coming/${c.id}`),
+  }
+}
+
 /** The one row on Home. Something wrong goes before something waiting. */
 function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolean) {
   const called = useCalled()
@@ -244,6 +262,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   const tip = useTip()
   const { ask, warn, backup } = needs
   const close = useClose(needs)
+  const coming = useOnItsWay()
   if (connection) return connection
   if (warn) return undefined
   if (ask && !ask.calm) return ask
@@ -252,6 +271,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   const problem = troubled(home)
   if (problem) return problem
   if (ask) return ask
+  if (coming) return coming
   // It's why they came, so it goes before a backup. Not before anything that's wrong.
   if (link?.later && link.link.kind === 'ask') {
     const { ask: paid } = link.link

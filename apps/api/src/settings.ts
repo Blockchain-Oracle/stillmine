@@ -59,6 +59,8 @@ export interface Settings {
   safety: Budget
   /** Making wallets, until their address is locked. Each coin somebody brings adds a little to `each`. */
   starts: Budget
+  /** Handing over dollars that came from another network. One costs about 0.005 XLM. */
+  brings: Budget
   /** Renewals, and waking what they need. One left out is tried again later: there are 13 days for it. */
   renewals: Pick<Budget, 'all' | 'strangers'>
 }
@@ -103,6 +105,10 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
       last: 20_000_000n,
       strangers: 0n,
     },
+    brings: {
+      ...{ all: 20_000_000_000n, each: 100_000_000n, late: 20_000_000n, last: 2_000_000n },
+      strangers: 5_000_000_000n,
+    },
     renewals: { all: 50_000_000_000n, strangers: 5_000_000_000n },
   },
   mainnet: {
@@ -141,6 +147,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
       strangers: 150_000_000n,
     },
     starts: { all: 200_000_000n, each: 2_500_000n, late: 2_500_000n, last: 1_500_000n, strangers: 0n },
+    brings: { all: 200_000_000n, each: 4_000_000n, late: 1_000_000n, last: 500_000n, strangers: 60_000_000n },
     renewals: { all: 300_000_000n, strangers: 100_000_000n },
   },
 }

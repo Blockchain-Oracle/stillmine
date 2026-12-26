@@ -63,7 +63,7 @@ export function ReceivePage() {
 }
 
 /** Money that landed while they were looking. Read out at once. */
-export function Came({ of: a }: { of: Pick<Arrival, 'amount' | 'code' | 'hashes' | 'from'> }) {
+export function Came({ of: a }: { of: Pick<Arrival, 'amount' | 'code' | 'hashes' | 'from' | 'across'> }) {
   const called = useCalled()
   return (
     <span className="sc-chip sc-comes" role="alert">

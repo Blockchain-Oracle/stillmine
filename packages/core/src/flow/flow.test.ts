@@ -380,3 +380,67 @@ test('with two that stopped, the next one takes the number of the one they’re 
   assert.equal(openLike([y, x], 'swap'), y)
   assert.equal(openLike([y, x], 'earn', 'a1'), undefined)
 })
+
+const dollars = {
+  kind: 'out',
+  coin: { id: 'USDC:C', code: 'USDC' },
+  amount: '100',
+  fee: '10',
+  there: 'base',
+  to: '0x1',
+}
+const leaving = (a: Action) => ({ ...a, what: dollars }) as unknown as Action
+
+test('leaving Stellar isn’t arriving: dollars are on their way until they’re there', () => {
+  const a = run(leaving(start()), { type: 'taken' }, sent, landed)
+  assert.deepEqual([a.state, a.mid?.hash], ['halfway', 'h'])
+  assert.equal(look(a, a.since + TIME.slow), 'passing')
+  // Nothing anyone says about its first half can end it, or call it failed.
+  for (const e of [busy, early, never, { type: 'already' }, sent] as Event[]) assert.equal(after(a, e, 9), a)
+  const b = run(a, { type: 'ended', way: 'finish', there: '0xthere' })
+  // Its place on Stellar stays the one it left at: that's the line their history has.
+  assert.deepEqual([b.state, b.end], ['done', { block: 110, hash: 'h', there: '0xthere' }])
+})
+
+test('dollars that never left can be tried again, with the number they had', () => {
+  const a = run(leaving(start()), early, notYet)
+  assert.equal(a.state, 'failed')
+  assert.equal(openLike([a], 'out'), a)
+  assert.equal(again(a, job(2, 200), 50).tried, true)
+  const no = run(leaving(start()), { type: 'refused', public: true, reason: { code: 'way-closed' } }, never)
+  assert.equal(wayOn(no, TIME.retry), 'price')
+})
+
+test('when the first of two tries is the one that left, that’s the one that’s shown', () => {
+  const was = { kind: 'out', coin: dollars.coin, amount: '700', fee: '10', there: 'arc', to: '0x2' } as const
+  const a = run(leaving(start()), { type: 'taken' }, landed, {
+    type: 'ended',
+    way: 'finish',
+    there: '0xthere',
+    was,
+  })
+  assert.deepEqual([a.state, a.what], ['done', was])
+})
+
+test('only the other network’s own record says that dollars arrived', async () => {
+  let there = false
+  const asked = new Set<string | undefined>()
+  const w = world({
+    server: { hand: async () => ({ ...landed, hash: 'made-up' }) as Event, ask: async () => landed },
+    judge: async (_, __, ___, how) => ({ type: 'happened', block: 111, ...(!how && { hash: 'real' }) }),
+    goOn: async (a) => {
+      asked.add(a.mid?.hash)
+      return there ? { type: 'ended', way: 'finish', there: '0xthere' } : undefined
+    },
+  })
+  await w.e.start(leaving(start()))
+  await w.until('halfway')
+  w.e.heard('a1', { type: 'ended', way: 'finish', hash: 'made-up' })
+  w.e.heard('a1', { type: 'stuck', reason: { code: 'other' } })
+  while (!asked.has('real')) await new Promise((done) => setImmediate(done))
+  assert.deepEqual([w.e.list()[0]?.state, w.e.list()[0]?.stuck], ['halfway', undefined])
+  there = true
+  const { end } = await w.until('done')
+  assert.deepEqual([end?.hash, end?.there], ['real', '0xthere'])
+  w.e.stop()
+})

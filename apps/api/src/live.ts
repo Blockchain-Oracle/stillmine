@@ -1,5 +1,6 @@
 /** The live line. A wallet says which addresses it's showing, and hears what happens to them as it happens. */
 
+import type { Coming } from '@stillmine/core/across/coming'
 import { isAddress } from '@stillmine/core/address'
 import type { NetworkId } from '@stillmine/core/config'
 import { NETWORKS } from '@stillmine/core/config'
@@ -7,6 +8,7 @@ import type { Event } from '@stillmine/core/flow'
 
 export type Message =
   | { type: 'action'; network: NetworkId; owner: string; id: string; report: Event }
+  | { type: 'across'; network: NetworkId; owner: string; coming: Coming }
   | {
       type: 'received'
       network: NetworkId

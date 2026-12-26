@@ -1,5 +1,6 @@
 /** The wallet, for React. One hook per question a screen can ask. */
 
+import type { Coming } from '@stillmine/core/across/coming'
 import { accountOf } from '@stillmine/core/address'
 import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import { after } from '@stillmine/core/earn/check'
@@ -45,6 +46,7 @@ import {
 import { setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
 import { setTheme } from '../theme.ts'
+import { comingAtKey, comingKey, withComing } from './across/keys.ts'
 import { browserActions, browserKeep } from './keep.ts'
 import { emptied } from './link.ts'
 
@@ -320,6 +322,16 @@ export function useKeepFresh() {
         void cache.invalidateQueries({ queryKey: key })
       }),
     [wallet, owner, network, cache],
+  )
+
+  useEffect(
+    () =>
+      wallet.onComing((on, to, c) => {
+        cache.setQueryData<Coming>(comingAtKey(on, c.id), c)
+        cache.setQueryData<Coming[]>(comingKey(on, to), (list) => withComing(list, c))
+        if (c.state === 'here') void cache.invalidateQueries({ queryKey: [on, to, 'home'] })
+      }),
+    [wallet, cache],
   )
 }
 

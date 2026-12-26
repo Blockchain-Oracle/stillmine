@@ -2,20 +2,23 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { written } from '@stillmine/core/across/address'
+import { isThere } from '@stillmine/core/across/circle'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { isTiny } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
 import { worthOn } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { ltr } from '@stillmine/core/say'
-import { short } from '@stillmine/core/words'
+import { placeName, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
-import { AlertCircle, Check } from '../../icons.tsx'
+import { AlertCircle, ArrowUp, Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
+import { RecordThere } from '../across/arriving.tsx'
 import { useAroundWallet, useCalled, useHome, useKnown, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useBringBack } from '../bringback.ts'
 import { withMemo, writeWho } from '../draft.ts'
@@ -130,12 +133,26 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
                   : `${named(r)} · ${amount}`
   const record = recordOf(network, r.hash)
   const them = r.who && r.kind !== 'app' && !gave ? r.who : undefined
+  /** To another network, or from one. */
+  const far = r.across
+  const place = far && placeName(far.id)
+  // Leaving Stellar isn't arriving. Only Circle can say that it did.
+  const there = useQuery({
+    queryKey: [network, 'is-there', r.hash],
+    queryFn: async ({ signal }) =>
+      (far?.id &&
+        (await isThere(network, r.hash, { amount: `${units ?? 0n}`, there: far.id, to: far.who }, signal))) ||
+      null,
+    enabled: !!far?.id && r.kind === 'sent',
+    ...{ staleTime: 60_000, retry: 1, meta: { passing: true } },
+    refetchInterval: ({ state }) => (state.data ? false : 10_000),
+  })
   const known = people.some((p) => p.network === network && p.address === them)
   /** Nothing here helps them answer it, name it, pass it on or copy its address. */
   const strange = stranger || !!r.item?.strange
 
   const share = async () => {
-    const from = r.who && short(r.who)
+    const from = place ?? (r.who && short(r.who))
     const said =
       !from || gave ? title : came || r.kind === 'back' ? t`${title} from ${from}` : t`${title} to ${from}`
     const text = `${said}, ${fullDate(r.at)}`
@@ -148,6 +165,11 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
     void copy(`${text}\n${record}`)
   }
   const again = () => {
+    if (far?.id) {
+      const { id: there, who: to } = far
+      writeWho(id, to, { there, amount: fromUnits(units ?? 0n), coin: coin ?? 'native', item: undefined })
+      return go('/send/amount')
+    }
     if (!them) return
     // The receiver is looked up again, so what was true last time isn't taken for granted. An address that only looks
     // like a friend's is stopped there too: a thief sends a little, and hopes for more to come back.
@@ -159,7 +181,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
     go('/send', { state: 'on' })
   }
 
-  const who = them && called(them)
+  const who = place ?? (them && called(them))
   const above = !amount
     ? ''
     : gave
@@ -169,24 +191,28 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
         : r.halfway || r.kind === 'back'
           ? t`To ${who}`
           : came
-            ? r.unsure || r.item || strange
+            ? r.unsure || r.item || strange || far
               ? t`From ${who}`
               : t`${who} paid you`
             : r.kind === 'sent'
-              ? r.item
+              ? r.item || far
                 ? t`Sent to ${who}`
                 : t`You paid ${who}`
               : named(r)
   const stays = r.halfway || r.unsure
+  /** It has left Stellar, and Circle hasn't seen it land. */
+  const under = !!far?.id && !came && there.data === null
   const chip = r.halfway
     ? t`Not there yet`
     : r.unsure
       ? t`Not confirmed yet`
       : r.kind === 'back'
         ? t`Back in your wallet`
-        : came || r.kind === 'sent'
+        : came || (r.kind === 'sent' && (!far?.id || there.data))
           ? t`Arrived`
-          : t`Final on Stellar`
+          : under
+            ? t`On its way`
+            : t`Final on Stellar`
   const s = r.halfway && coin && { helper: r.halfway.address, number: r.halfway.number, coin }
   /** It should have come back by itself by now. */
   const late = now - r.at > HOUR
@@ -224,7 +250,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       }
       chip={
         <span className="sc-chip">
-          {stays ? <AlertCircle size={18} /> : <Check size={18} />}
+          {stays ? <AlertCircle size={18} /> : under ? <ArrowUp size={18} /> : <Check size={18} />}
           {chip}
         </span>
       }
@@ -251,7 +277,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
         {!!then && units !== undefined && !r.unsure && !strange && (
           <Fact name={t`Worth that day`}>{money(Number(fromUnits(units)) * then)}</Fact>
         )}
-        {r.fee && !came && (
+        {r.fee && !came && !far && (
           <Fact name={t`Fee`}>{r.fee.by === owner ? t`${exact(toUnits(r.fee.xlm))} XLM` : t`None`}</Fact>
         )}
         {r.kind === 'app' && <Fact name={t`Money moved`}>{t`None`}</Fact>}
@@ -269,6 +295,12 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
           <Fact name={t`What it did`}>{t`Only your passkey can move this money`}</Fact>
         )}
         {r.memo && (r.memo.kind !== 'hash' || !came) && <Fact name={t`Memo`}>{memoSaid(r.memo)}</Fact>}
+        {far?.fee && <Fact name={t`Fee`}>{ltr(`${exact(toUnits(far.fee))}\u00a0${code}`)}</Fact>}
+        {far?.who && (
+          <Fact name={came ? t`From` : t`To`} whole={written(far.who)} copies={!strange}>
+            {t`On ${placeName(far.id)}`}
+          </Fact>
+        )}
         {r.who && (
           <Fact name={r.kind === 'app' ? t`App` : came ? t`From` : t`To`} whole={r.who} copies={!strange}>
             {called(r.who)}
@@ -293,6 +325,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
           >{t`Save person`}</TextButton>
         )}
         <OnRecord network={network} hash={r.hash} />
+        {far?.id && there.data && <RecordThere at={far.id} hash={there.data} />}
       </div>
       {s && !elsewhere && (
         <div className="sc-foot">
@@ -306,7 +339,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
           came can't be sent back. */}
       {amount && !stays && !strange && (
         <div className="sc-foot">
-          {them && !r.item ? (
+          {(them || (far?.id && !came)) && !r.item ? (
             <div className="sc-two">
               <Button quiet onClick={again}>
                 {came ? t`Send back` : t`Send again`}

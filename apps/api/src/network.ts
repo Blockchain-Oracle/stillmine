@@ -1,6 +1,7 @@
 /** One network, with everything that serves it. */
 import { connect, type Stellar } from '@stillmine/core/chain'
 import { NETWORKS } from '@stillmine/core/config'
+import { Across } from './across.ts'
 import { Blocks } from './carry/blocks.ts'
 import { Jobs, reportOf } from './carry/jobs.ts'
 import { Ours } from './carry/ours.ts'
@@ -23,6 +24,7 @@ export interface Served {
   wallets: Wallets
   changes: Changes
   keeper: Keeper
+  across: Across
   collected: Collected
   money?: TestMoney
   /** False while its accounts are still being opened. */
@@ -58,6 +60,7 @@ export function serveNetwork(settings: Settings): Served {
     jobs: carried,
     changes: new Changes({ ours, wallets, settings }),
     keeper: new Keeper({ ours, wallets, settings }),
+    across: new Across({ ours, wallets, settings }),
     collected,
     money: NETWORKS[network].friendbot ? new TestMoney(ours) : undefined,
     ready: false,
@@ -78,6 +81,7 @@ export function serveNetwork(settings: Settings): Served {
     await pool.ready(busy)
     served.ready = true
     served.keeper.start()
+    served.across.start()
     if (process.env.GATHER !== 'off') served.collected.start()
     log('ready', { network, carriers: settings.carriers, unfinished: left.length })
   }

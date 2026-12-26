@@ -165,41 +165,21 @@ export function ConnectPage({ onBack, onCreate }: { onBack: () => void; onCreate
                 </li>
               ))}
             {shown.map((app) => (
-              <li key={app.id}>
-                <a
-                  className="sc-row"
-                  href={opening(app.link, uri)}
-                  onClick={() => setAsked({ app, nos: phone.no?.nth })}
-                >
-                  <TheirLogo of={app} />
-                  <span className="sc-what">
-                    <b>{app.name}</b>
-                    {waits?.id === app.id && (
-                      <small role="status">{t`Say yes there, then come back here.`}</small>
-                    )}
-                  </span>
-                  {waits?.id === app.id ? <Spinner size={20} /> : <ChevronRight size={22} />}
-                </a>
-              </li>
+              <AppRow
+                key={app.id}
+                {...{ app, uri }}
+                waits={waits?.id === app.id}
+                onOpen={() => setAsked({ app, nos: phone.no?.nth })}
+              />
             ))}
             {!others && !!apps.length && (
-              <li>
-                <button
-                  type="button"
-                  className="sc-row"
-                  disabled={!!open}
-                  onClick={() => {
-                    setAsked(undefined)
-                    setOthers(true)
-                  }}
-                >
-                  <span className="sc-mark">{hand ? <Wallet size={22} /> : <Phone size={22} />}</span>
-                  <span className="sc-what">
-                    <b>{hand ? t`Another wallet` : t`A wallet on your phone`}</b>
-                  </span>
-                  <ChevronRight size={22} />
-                </button>
-              </li>
+              <MoreRow
+                disabled={!!open}
+                onClick={() => {
+                  setAsked(undefined)
+                  setOthers(true)
+                }}
+              />
             )}
           </>
         ) : (
@@ -220,6 +200,42 @@ export function ConnectPage({ onBack, onCreate }: { onBack: () => void; onCreate
     </Scene>
   )
 }
+
+/** A wallet app on this phone. Pressed, it opens with what connects it. */
+export const AppRow = ({
+  app,
+  uri,
+  waits,
+  onOpen,
+}: {
+  app: PhoneApp
+  uri?: string
+  waits: boolean
+  onOpen: () => void
+}) => (
+  <li>
+    <a className="sc-row" href={opening(app.link, uri)} onClick={onOpen}>
+      <TheirLogo of={app} />
+      <span className="sc-what">
+        <b>{app.name}</b>
+        {waits && <small role="status">{t`Say yes there, then come back here.`}</small>}
+      </span>
+      {waits ? <Spinner size={20} /> : <ChevronRight size={22} />}
+    </a>
+  </li>
+)
+/** To the ones that aren't on this list. On a computer they're all on a phone. */
+export const MoreRow = (p: { disabled: boolean; onClick: () => void }) => (
+  <li>
+    <button type="button" className="sc-row" {...p}>
+      <span className="sc-mark">{inHand() ? <Wallet size={22} /> : <Phone size={22} />}</span>
+      <span className="sc-what">
+        <b>{inHand() ? t`Another wallet` : t`A wallet on your phone`}</b>
+      </span>
+      <ChevronRight size={22} />
+    </button>
+  </li>
+)
 
 /** A wallet that's on another network says nothing about it, here or there. */
 const Nothing = ({ app, children }: { app?: PhoneApp; children: ReactNode }) => {
@@ -262,24 +278,30 @@ function ScanPage({
       onBack={onBack}
     >
       {title && <Title className="sc-title sc-middle">{title}</Title>}
-      {uri ? (
-        <Code text={uri} name={t`A code your wallet can scan`} />
-      ) : (
-        <span className="wl-code ghost" style={{ '--squares': SQUARES } as CSSProperties} />
-      )}
-      <div className="sc-first sc-middle">
-        {trouble ? (
-          <Wrong>{trouble}</Wrong>
-        ) : (
-          <p className="sc-say">{t`Use the scanner in ${wallets}. We only see your address.`}</p>
-        )}
-      </div>
-      <div className="sc-foot">
-        {uri ? <CopyButton quiet link text={uri} /> : <Button quiet disabled>{t`Copy link`}</Button>}
-      </div>
+      <Scan {...{ uri, wallets, trouble }} />
     </Scene>
   )
 }
+/** The code, what can read it, and the link in it for a wallet that has no camera. */
+export const Scan = ({ uri, wallets, trouble }: { uri?: string; wallets: string; trouble?: ReactNode }) => (
+  <>
+    {uri ? (
+      <Code text={uri} name={t`A code your wallet can scan`} />
+    ) : (
+      <span className="wl-code ghost" style={{ '--squares': SQUARES } as CSSProperties} />
+    )}
+    <div className="sc-first sc-middle">
+      {trouble ? (
+        <Wrong>{trouble}</Wrong>
+      ) : (
+        <p className="sc-say">{t`Use the scanner in ${wallets}. We only see your address.`}</p>
+      )}
+    </div>
+    <div className="sc-foot">
+      {uri ? <CopyButton quiet link text={uri} /> : <Button quiet disabled>{t`Copy link`}</Button>}
+    </div>
+  </>
+)
 
 /** The one they were switching with has let go. It has to be the same address again. */
 export function ConnectAgain({
@@ -316,10 +338,22 @@ export function ConnectAgain({
   )
 }
 
-/** A window can be closed without a word, and then no answer ever comes. */
-export const Stuck = ({ onStop, children }: { onStop: () => void; children?: ReactNode }) =>
-  useWaited(TIME.slow) ? (
+/** A window can be closed without a word, and then no answer ever comes. `first`: what can be pressed until then. */
+export function Stuck({
+  onStop,
+  first,
+  children,
+}: {
+  onStop: () => void
+  first?: ReactNode
+  children?: ReactNode
+}) {
+  const late = useWaited(TIME.slow)
+  if (!late && !first) return null
+  return (
     <div className="sc-foot">
-      <TextButton onClick={onStop}>{children ?? t`Its window is gone`}</TextButton>
+      {first}
+      {late && <TextButton onClick={onStop}>{children ?? t`Its window is gone`}</TextButton>}
     </div>
-  ) : null
+  )
+}

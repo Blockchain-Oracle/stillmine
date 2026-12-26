@@ -36,7 +36,7 @@ const kindOf = (r: Row): Filter =>
           : 'security'
 export const filterOf = (i: Item): Filter =>
   i.from === 'stellar' ? kindOf(i.row) : ACTIONS[i.action.what.kind]
-const ACTIONS = { swap: 'swaps', earn: 'earn', send: 'sent', give: 'sent' } as const
+const ACTIONS = { swap: 'swaps', earn: 'earn', send: 'sent', give: 'sent', out: 'sent' } as const
 
 /** Every coin it moved, so a swap stands on the pages of both. */
 const coinsOf = (i: Item): (string | undefined)[] => {
@@ -70,8 +70,7 @@ export function isTiny(r: Row, prices: Record<string, Price>, known: ReadonlySet
     r.kind === 'received' &&
     // They opened that link themselves.
     !r.link &&
-    !!r.who &&
-    !known.has(r.who) &&
+    (r.across ? !known.has(r.across.who) : !!r.who && !known.has(r.who)) &&
     usd !== undefined &&
     Number(r.amount ?? 0) * usd < TINY
   )
@@ -175,7 +174,7 @@ export function asFile(rows: readonly Row[]): string {
     ...[new Date(r.at).toISOString(), r.does ?? r.kind],
     (r.kind === 'sent' || (r.does && goesIn(r.does))) && r.amount ? `-${r.amount}` : r.amount,
     r.item ? (r.item.name ?? r.item.number) : r.coin?.code,
-    ...[r.item?.collection ?? r.coin?.id.split(':')[1], r.who, r.memo?.value, r.hash],
+    ...[r.item?.collection ?? r.coin?.id.split(':')[1], r.across?.who ?? r.who, r.memo?.value, r.hash],
   ])
   return [head, ...lines].map((l) => l.map(cell).join(',')).join('\r\n')
 }

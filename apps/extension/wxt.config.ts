@@ -1,5 +1,6 @@
 import { lingui } from '@lingui/vite-plugin'
 import { API, PASSKEY_HOME, REACHES } from '@stillmine/core/config'
+import { REACHES_ACROSS } from '@stillmine/core/config/others'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'wxt'
 
@@ -29,7 +30,7 @@ export default defineConfig({
     // Both from the first version: adding one later switches the extension off until each person accepts it.
     host_permissions: [`https://${PASSKEY_HOME}/*`, `${API}/*`],
     content_security_policy: {
-      extension_pages: `script-src 'self'; object-src 'none'; connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES].join(' ')}`,
+      extension_pages: `script-src 'self'; object-src 'none'; connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES, ...REACHES_ACROSS].join(' ')}`,
     },
     action: { default_title: 'Stillmine' },
     icons: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },

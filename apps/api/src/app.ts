@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { upgradeWebSocket } from '@hono/node-server'
+import type { Announced } from '@stillmine/core/across/coming'
 import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
@@ -19,7 +20,7 @@ import { live } from './live.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
 import { letIn, recordPermissions } from './permissions.ts'
-import { Phones, taskFrom } from './phone/index.ts'
+import { bringFrom, Phones, taskFrom } from './phone/index.ts'
 import {
   gather,
   isListed,
@@ -121,6 +122,9 @@ app.use('/:network/changes', often(60, cameFrom))
 app.use('/:network/lock', often(60, cameFrom))
 app.use('/:network/allow', often(60, cameFrom))
 app.use('/:network/test-money', often(60, cameFrom))
+app.use('/:network/across', often(30, cameFrom))
+app.use('/:network/across/*', often(240, cameFrom))
+app.use('/:network/coming/*', often(240, cameFrom))
 app.use('/:network/phones', often(20, cameFrom))
 app.use('/:network/phone', often(240, cameFrom))
 app.use('/:network/phone/*', often(60, cameFrom))
@@ -243,11 +247,15 @@ app.get('/:network/pairs/:place', (c) => {
 /** Wallets on phones. The number of a connection is as good as a key to it, so it's never in an address. */
 app.get('/:network/phone-apps', (c) => {
   c.header('Cache-Control', 'public, max-age=3600')
-  return c.json(PHONES.project && on(c) ? listedApps(c.req.param('network') as NetworkId) : [])
+  const what = c.req.query('for') === 'other' ? 'other' : 'switch'
+  return c.json(PHONES.project && on(c) ? listedApps(c.req.param('network') as NetworkId, what) : [])
 })
-app.post('/:network/phones', async (c) => {
+app.post('/:network/phones', body, async (c) => {
   if (!on(c)?.ready || !PHONES.project) return c.json({ error: 'closed' }, 503)
-  const phone = await phones.start(c.req.param('network') as NetworkId, visitor(c)).catch(() => undefined)
+  const what = (await json<{ for: string }>(c)).for === 'other' ? 'other' : 'switch'
+  const phone = await phones
+    .start(c.req.param('network') as NetworkId, visitor(c), what)
+    .catch(() => undefined)
   if (phone === 'full') return c.json({ error: 'full' }, 429)
   return phone ? c.json(phone) : c.json({ error: 'busy' }, 502)
 })
@@ -268,6 +276,11 @@ app.post('/:network/phone/:what', body, async (c) => {
   if (what === 'switch' || what === 'undo') {
     const task = taskFrom(what, await json(c))
     const took = task ? phones.take(c.req.param('network') as NetworkId, n, task) : 'shape'
+    return took === 'ok' ? c.json({ ok: true }) : c.json({ error: took }, took === 'gone' ? 404 : 400)
+  }
+  if (what === 'bring') {
+    const asked = bringFrom(await json(c))
+    const took = asked ? phones.bring(c.req.param('network') as NetworkId, n, asked) : 'shape'
     return took === 'ok' ? c.json({ ok: true }) : c.json({ error: took }, took === 'gone' ? 404 : 400)
   }
   if (what === 'again') phones.again(n)
@@ -296,6 +309,25 @@ app.get('/:network/renewals/:address', (c) => {
   if (!on(c) || !isAddress(address)) return c.json({ error: 'address' }, 400)
   const list = papers.waiting(c.req.param('network') as NetworkId, address)
   return c.json(list.map(({ hash, starts, envelope }) => ({ hash, starts, envelope })))
+})
+/** Dollars from another network. Said before the other wallet is asked, so closing the page loses nothing. */
+app.post('/:network/across', body, async (c) => {
+  const s = on(c)
+  if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
+  return c.json(await s.across.note(await json<Announced>(c), visitor(c)))
+})
+app.post('/:network/across/:id', body, async (c) => {
+  const { hash } = await json<{ hash: string }>(c)
+  if (!text(hash, 66)) return c.json({ error: 'shape' }, 400)
+  return c.json(on(c)?.across.left(c.req.param('id'), hash) ?? { ok: false, reason: { code: 'busy' } })
+})
+app.get('/:network/across/:id', (c) => {
+  const coming = on(c)?.across.at(c.req.param('id'))
+  return coming ? c.json(coming) : c.json({ error: 'unknown' }, 404)
+})
+app.get('/:network/coming/:address', (c) => {
+  const address = c.req.param('address')
+  return isAddress(address) ? c.json(on(c)?.across.to(address) ?? []) : c.json({ error: 'address' }, 400)
 })
 app.post('/:network/test-money', body, async (c) => {
   const s = on(c)

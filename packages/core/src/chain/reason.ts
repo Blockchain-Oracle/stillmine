@@ -1,5 +1,5 @@
 /** Turns Stellar's refusals into something the wallet has words for. */
-import { LEND } from '../config/index.ts'
+import { BRIDGE, LEND } from '../config/index.ts'
 import type { Event, Reason } from '../flow/action.ts'
 import type { Refused } from './send.ts'
 
@@ -21,6 +21,7 @@ const COIN: Record<number, Reason['code']> = {
 const LESS = 2006
 
 const isPool = (contract: string) => Object.values(LEND).some((l) => l.pool === contract)
+const isBridge = (contract: string) => Object.values(BRIDGE).some((b) => b.takes === contract)
 /** The pool's own numbers. */
 const POOL: Record<number, Reason['code']> = {
   1204: 'pool-closed',
@@ -53,6 +54,7 @@ export function whyRefused(
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
     const code = coins.includes(e.by) && COIN[e.code]
     if (by === 'exchange' && !code) return reason(e.code === LESS ? 'price-moved' : 'no-route')
+    if (isBridge(e.by)) return reason('way-closed')
     if (isPool(e.by)) return reason(POOL[e.code] ?? 'other')
     return reason(by === 'helper' && code === 'blocked' ? 'each-holder' : code || 'other')
   }

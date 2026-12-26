@@ -89,14 +89,12 @@ export function HomePage({
             >
               {t`Pay`}
             </Act>
-            <Act Icon={ArrowDown} main={empty} onPress={() => go('/receive')}>
+            <Act Icon={ArrowDown} onPress={() => go('/receive')}>
               {t`Get paid`}
             </Act>
-            {place.friendbot && (
-              <Act Icon={Plus} onPress={() => go('/add')}>
-                {t({ message: 'Add money', context: 'One or two short words, under a round button' })}
-              </Act>
-            )}
+            <Act Icon={Plus} main={empty} onPress={() => go('/add')}>
+              {t({ message: 'Add money', context: 'One or two short words, under a round button' })}
+            </Act>
           </>
         )
       }

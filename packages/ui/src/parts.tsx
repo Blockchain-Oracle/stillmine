@@ -24,17 +24,24 @@ export function Button({ quiet, busy, className = '', children, ...rest }: Butto
   )
 }
 
-/** One that opens another app. A phone only lets a real link do that. */
+/** One that opens another app. A phone only lets a real link do that. `away`: another website, beside this page. */
 export const ButtonLink = ({
   href,
   onClick,
+  away,
   children,
 }: {
   href: string
   onClick?: () => void
+  away?: boolean
   children: ReactNode
 }) => (
-  <a href={href} onClick={onClick} className={pressed()}>
+  <a
+    href={href}
+    onClick={onClick}
+    className={pressed()}
+    {...(away && { target: '_blank', rel: 'noreferrer' })}
+  >
     {children}
   </a>
 )

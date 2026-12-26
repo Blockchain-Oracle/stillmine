@@ -1,9 +1,11 @@
 /** The live line: our server says what happens to these addresses the moment it happens. Losing it loses nothing. */
+import type { Coming } from '../across/coming.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Report } from '../flow/engine.ts'
 
 export type LiveMessage =
   | { type: 'action'; network: NetworkId; owner: string; id: string; report: Report }
+  | { type: 'across'; network: NetworkId; owner: string; coming: Coming }
   | {
       type: 'received'
       network: NetworkId

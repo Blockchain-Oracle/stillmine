@@ -13,6 +13,7 @@ import {
   TransactionBuilder,
   xdr,
 } from '@stellar/stellar-sdk'
+import { outTree } from '@stillmine/core/across'
 import {
   type AccountState,
   accepts,
@@ -57,7 +58,7 @@ import {
   USDC,
 } from '@stillmine/core/config'
 import { earnTree } from '@stillmine/core/earn'
-import type { ByLink, Earn, Job, Send, Swap } from '@stillmine/core/flow'
+import type { ByLink, Earn, Job, Out, Send, Swap } from '@stillmine/core/flow'
 import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
@@ -175,6 +176,22 @@ test('everything the pool does for them is known', async () => {
   assert.deepEqual((await read(job(earn({ does: 'borrow', down })))).coins, [coin, lentAt])
   const reward = { id: LEND.testnet.reward, code: 'BLND' }
   await read(job(earn({ does: 'collect', coin: reward, ids: [6, 7] })))
+})
+const out: Out = {
+  ...{ kind: 'out', coin: { id: USDC.testnet, code: 'USDC' }, amount: '500000000', fee: '524800' },
+  ...{ there: 'base', to: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed' },
+}
+const leaves = (p: Partial<Out> = {}) => outTree(net, { guard, what: { ...out, ...p } }, newNumber(NOW))
+test('dollars to another network are known, and only the way we send them', async () => {
+  const k = await read(job(leaves()))
+  assert.deepEqual([k.kind, k.owner, k.coins], ['out', owner, [dollar]])
+  const [number, coins, calls] = leaves().args as [xdr.ScVal, xdr.ScVal, xdr.ScVal]
+  const steps = (calls.type === 'scvVec' && calls.value) || []
+  const holds = (more: xdr.ScVal[]): Tree => ({ ...leaves(), args: [number, coins, xdr.ScVal.scvVec(more)] })
+  const [pay] = run(pays()).args.slice(2) as [xdr.ScVal]
+  const beside = holds([...steps, ...((pay.type === 'scvVec' && pay.value) || [])])
+  for (const t of [leaves({ fee: '0' }), leaves({ amount: '500000001' }), beside])
+    await assert.rejects(read(job(t)), forWhatItSays)
 })
 /** The same loan, with one thing in it that isn't what it says. */
 const bentLoan = (p: {

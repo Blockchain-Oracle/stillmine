@@ -2,7 +2,10 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { isNobody, likeOther, readOther } from '@stillmine/core/across/address'
 import { isContract } from '@stillmine/core/address'
+import { OTHERS, type OtherId, USDC } from '@stillmine/core/config'
+import { PLACES } from '@stillmine/core/config/others'
 import type { Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
@@ -13,8 +16,10 @@ import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { ArrowUp, Link, QrCode } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useCalled, useSaved } from '../bindings.tsx'
-import { useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
+import { PlaceMark } from '../across/marks.tsx'
+import { Places, paidThere, someOf } from '../across/places.tsx'
+import { useAroundWallet, useCalled, useHome, useSaved } from '../bindings.tsx'
+import { type Draft, useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
 import { Title, useBack, useFor, useWide } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { openAsk } from '../link.ts'
@@ -33,7 +38,9 @@ export function WhoPage() {
   const { id, owner, network } = useSaved()
   const { online } = useAround()
   const called = useCalled()
-  const d = useDraft(id)
+  const draft = useDraft(id)
+  // One on another network is nobody on Stellar, so nothing here is asked about it.
+  const d = draft.there ? { ...draft, to: '' } : draft
   const [, go] = useLocation()
   const back = useBack(d.item ? itemPath(d.item) : '/')
   const [left, setLeft] = useState(false)
@@ -54,6 +61,13 @@ export function WhoPage() {
   const star = useStar(typed.is === 'star' ? typed.name : undefined)
   const receiver = useReceiver(d.to)
   const r = receiver.data
+  const { data: home } = useHome()
+  const other = typed.is === 'other' ? readOther(typed.text) : undefined
+  const far = other && 'to' in other ? other.to : undefined
+  /** Their code can name the network, and then it isn't asked. */
+  const chain = typed.is === 'other' ? typed.chain : undefined
+  const named = chain && PLACES[network].find((p) => p.chain === chain)?.id
+  const paidFar = paidThere(home?.history?.rows ?? [])
 
   // The site decides who that name is, and which memo they need.
   const found = star.data
@@ -142,6 +156,37 @@ export function WhoPage() {
       />
     )
 
+  const alike =
+    far && !d.said.other
+      ? likeOther(
+          far,
+          paidFar.map((p) => p.to),
+        )
+      : undefined
+  if (far && alike)
+    return (
+      <Stop
+        known={alike}
+        knownAs={short(alike)}
+        other={far}
+        onKnown={() => type(alike)}
+        onOther={() => writeDraft(id, { said: { ...d.said, other: true } })}
+        onBack={() => type('')}
+      />
+    )
+  const goThere = (to: string, there: OtherId, said: Draft['said']) => {
+    writeWho(id, to, { there, said, coin: USDC[network], ...(d.coin !== USDC[network] && { amount: '' }) })
+    go('/send/amount')
+  }
+  const noOther =
+    other && 'part' in other && (other.wrong || left)
+      ? t`This address has a mistake in it.`
+      : far && d.item
+        ? t`Collectibles can’t leave Stellar.`
+        : far && isNobody(network, far)
+          ? t`This is nobody’s address. Money sent there is lost.`
+          : !!chain && !named && t`This code is for a network we can’t send to.`
+
   const pick = (p: Person) => {
     if (p.star) return type(p.star)
     writeWho(id, p.address, withMemo(p.memo))
@@ -176,7 +221,7 @@ export function WhoPage() {
               value={d.typed}
               aria-label={t`Address or name`}
               placeholder={t`Address or name`}
-              aria-invalid={!!says}
+              aria-invalid={!!says || !!noOther}
               spellCheck={false}
               autoCapitalize="none"
               autoComplete="off"
@@ -219,6 +264,8 @@ export function WhoPage() {
         <div className="sc-under" role="status">
           {says ? (
             <Wrong>{says.text}</Wrong>
+          ) : noOther ? (
+            <Wrong>{noOther}</Wrong>
           ) : noItem ? (
             <Wrong>
               {theirs?.name
@@ -248,7 +295,14 @@ export function WhoPage() {
             )
           )}
         </div>
-        {!d.to && typed.is !== 'part' && (
+        {far && !noOther && (
+          <Places
+            {...{ to: far, paid: paidFar, now: draft.there }}
+            only={named || undefined}
+            onPick={(there) => goThere(far, there, d.said)}
+          />
+        )}
+        {!d.to && typed.is !== 'part' && !other && (
           <>
             {!d.typed && !d.item && (
               <button
@@ -287,6 +341,19 @@ export function WhoPage() {
                 )
               })}
             </List>
+            {!search && !d.item && (
+              <List name={t`On other networks`}>
+                {someOf(paidFar).map((p) => (
+                  <Someone
+                    key={`${p.there} ${p.to}`}
+                    name={short(p.to)}
+                    note={t`${OTHERS[p.there].name}. ${when(p.at)}`}
+                    logo={<PlaceMark id={p.there} />}
+                    onPress={() => goThere(p.to, p.there, {})}
+                  />
+                ))}
+              </List>
+            )}
             <List name={t`Saved`}>
               {friends.map((p) => (
                 <Someone
@@ -300,7 +367,7 @@ export function WhoPage() {
           </>
         )}
         {/* With nothing typed there's nothing to go on with: they pick someone, or fill the field. */}
-        {d.typed && (
+        {d.typed && !(far && !noOther) && (
           <div className="sc-foot">
             {receiver.isError || (star.error && !unknown) ? (
               <Button
@@ -310,7 +377,7 @@ export function WhoPage() {
               >
                 {t`Try again`}
               </Button>
-            ) : (stop && d.to) || unknown || none ? (
+            ) : (stop && d.to) || unknown || none || noOther ? (
               <Button onClick={() => type('')}>{t`Use another address`}</Button>
             ) : (
               <Button type="submit" busy={!cut && !!d.to && !r && !stop} disabled={!ready}>
@@ -385,16 +452,18 @@ const Someone = ({
   name,
   note,
   mark,
+  logo,
   onPress,
 }: {
   name: string
   note: string
   mark?: ReactNode
+  logo?: ReactNode
   onPress: () => void
 }) => (
   <li>
     <button type="button" className="sc-row" onClick={onPress}>
-      {mark ? <span className="sc-mark">{mark}</span> : <Letter of={name} />}
+      {logo ?? (mark ? <span className="sc-mark">{mark}</span> : <Letter of={name} />)}
       <span className="sc-what">
         <b>{name}</b>
         <small>{note}</small>

@@ -8,7 +8,7 @@ import {
   TransactionBuilder,
   type xdr,
 } from '@stellar/stellar-sdk'
-import { payFor, type Stellar } from '@stillmine/core/chain'
+import { hex, payFor, type Stellar } from '@stillmine/core/chain'
 import { log } from '../log.ts'
 import type { Settings } from '../settings.ts'
 import { type Cost, spent, wallets } from '../store.ts'
@@ -66,8 +66,8 @@ export class Ours {
 
   /** Counts what we paid, for what, and for which wallet. Says so once when a day gets dear: someone may be at it. */
   paid(what: Cost, units: bigint, guard?: string) {
-    const { network, gift, opens, pays, safety } = this.settings
-    const day = { pay: pays.all, gift: gift * BigInt(opens.all), safety: safety.all }
+    const { network, gift, opens, pays, safety, brings } = this.settings
+    const day = { pay: pays.all, gift: gift * BigInt(opens.all), safety: safety.all, bring: brings.all }
     const most = ((day[what as keyof typeof day] ?? pays.all) * 7n) / 10n
     const before = spent.today(network, what)
     spent.add(network, what, units, guard)
@@ -87,8 +87,8 @@ export class Ours {
    * `id`: this action's own, and `units` what it would cost, once we know.
    */
   may(what: Cost, guard: string, { id = '', units = 1n, gives = 0 } = {}): boolean {
-    const { network, pays, safety, starts } = this.settings
-    const day = what === 'setup' ? starts : what === 'safety' ? safety : pays
+    const { network, pays, safety, starts, brings } = this.settings
+    const day = what === 'setup' ? starts : what === 'safety' ? safety : what === 'bring' ? brings : pays
     const under = [...this.held].flatMap(([other, h]) => (h.what === what && other !== id ? [h] : []))
     const sum = (some: Held[]) => some.reduce((n, h) => n + h.units, units)
     const all = spent.today(network, what) + sum(under)
@@ -123,20 +123,25 @@ export class Ours {
     )
   }
 
-  /** Builds it on a free account, as many times as needed. The main account pays. */
-  async carry(what: Cost, build: (c: Carrier) => Promise<Transaction>, guard?: string): Promise<boolean> {
+  /** Builds it on a free account, as many times as needed. The main account pays. Gives its hash once it's done. */
+  async carry(
+    what: Cost,
+    build: (c: Carrier) => Promise<Transaction>,
+    guard?: string,
+  ): Promise<string | undefined> {
     for (let i = 0; i < TRIES; i++) {
       const c = await this.pool.take()
       try {
         const inner = await build(c)
-        if (!(await this.land(payFor(this.stellar, this.pool.main, inner), what, guard))) return true
+        const paid = payFor(this.stellar, this.pool.main, inner)
+        if (!(await this.land(paid, what, guard))) return hex(paid.hash())
       } catch (e) {
         log('ours-stopped', { why: String(e) })
       } finally {
         void this.pool.give(c.n)
       }
     }
-    return false
+    return undefined
   }
 
   /** Classic operations by our main account, such as opening an address or paying one. */

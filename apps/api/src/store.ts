@@ -6,6 +6,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { Coming } from '@stillmine/core/across/coming'
 import type { Handed } from '@stillmine/core/chain'
 import { atMinute, type NetworkId } from '@stillmine/core/config'
 import type { Balance, ByLink, Onward, Reason, Way } from '@stillmine/core/flow'
@@ -42,6 +43,12 @@ function open(network: NetworkId) {
   );
   create index if not exists linksdue on links (network, state, next);
   create index if not exists linksof on links (network, owner, made);
+  create table if not exists transfers (
+    network text not null, id text not null, owner text not null, state text not null, about text not null,
+    block integer not null, made integer not null, next integer not null, primary key (network, id)
+  );
+  create index if not exists transfersdue on transfers (network, state, next);
+  create index if not exists transfersof on transfers (network, owner, made);
   create table if not exists guards (
     network text not null, guard text not null, owner text not null, primary key (network, guard)
   );
@@ -304,6 +311,72 @@ export const links = {
     }),
 }
 
+/** Dollars coming from another network. */
+export interface Transfer extends Coming {
+  network: NetworkId
+  owner: string
+  guard: string
+  /** The first block there that hasn't been searched for it. */
+  block: number
+  next: number
+}
+const transferPut = prepare('insert or replace into transfers values (?, ?, ?, ?, ?, ?, ?, ?)')
+const transferGet = prepare('select * from transfers where network = ? and id = ?')
+const transfersDue = prepare(
+  // What's on its way comes before what may never have left.
+  "select * from transfers where network = ? and state in ('asked', 'left') and next <= ? order by state = 'asked', next limit 500",
+)
+const transfersOf = prepare(
+  `select * from transfers where network = ? and owner = ?
+   and (state = 'left' or (state = 'here' and next > ?)) order by made desc limit 50`,
+)
+const transferHashes = prepare(
+  "select about ->> '$.hash' as hash from transfers where network = ? and owner = ? and about ->> '$.from' = ?",
+)
+const transferLater = prepare(
+  'update transfers set next = ? where network = ? and id = ? and state = ? and next = ?',
+)
+const transferSearched = prepare('update transfers set block = ? where network = ? and id = ?')
+const transfersOld = prepare(
+  "delete from transfers where network = ? and made < ? and state in ('gone', 'here')",
+)
+interface TransferRaw {
+  network: NetworkId
+  id: string
+  owner: string
+  state: Coming['state']
+  about: string
+  block: number
+  made: number
+  next: number
+}
+const transfer = ({ about, ...r }: TransferRaw): Transfer => ({ ...JSON.parse(about), ...r })
+
+export const transfers = {
+  save: ({ network, id, owner, state, block, made, next, ...about }: Transfer) =>
+    // Once it's over, `next` says when that was.
+    transferPut(network).run(
+      ...[network, id, owner, state, JSON.stringify(about), block, made],
+      state === 'here' ? Date.now() : next,
+    ),
+  get: (network: NetworkId, id: string) => {
+    const r = transferGet(network).get(network, id) as unknown as TransferRaw | undefined
+    return r && transfer(r)
+  },
+  due: (network: NetworkId) =>
+    (transfersDue(network).all(network, Date.now()) as unknown as TransferRaw[]).map(transfer),
+  /** On its way, or here since then. */
+  of: (network: NetworkId, owner: string, since: number) =>
+    (transfersOf(network).all(network, owner, since) as unknown as TransferRaw[]).map(transfer),
+  hashes: (network: NetworkId, owner: string, from: string) =>
+    (transferHashes(network).all(network, owner, from) as { hash: string | null }[]).flatMap(
+      (r) => r.hash ?? [],
+    ),
+  later: ({ network, id, state, next }: Transfer, at: number) =>
+    transferLater(network).run(at, network, id, state, next),
+  searched: ({ network, id }: Transfer, block: number) => transferSearched(network).run(block, network, id),
+}
+
 const guardPut = prepare('insert or ignore into guards values (?, ?, ?)')
 const guardsBy = prepare('select guard from guards where network = ? and owner = ? order by rowid')
 const guardGet = prepare('select owner from guards where network = ? and guard = ?')
@@ -388,7 +461,7 @@ const spentStrange = prepare(
 const sum = (r: unknown) => BigInt((r as { n: number }).n)
 
 /** What it was for. Each has a day of its own, so spending on one can't stop another. */
-export type Cost = 'pay' | 'safety' | 'gift' | 'setup' | 'change' | 'renewal'
+export type Cost = 'pay' | 'safety' | 'gift' | 'setup' | 'change' | 'renewal' | 'bring'
 /** What we paid for others, in XLM's smallest unit. */
 export const spent = {
   /** `guard`: the wallet it was for, if it was for one. */
@@ -742,6 +815,7 @@ export function tidy(network: NetworkId) {
   triesOld(network).run(network, now - 2 * DAY)
   openedOld(network).run(network, now - 8 * DAY)
   itemsOld(network).run(network, now - 30 * DAY)
+  transfersOld(network).run(network, now - 30 * DAY)
 }
 
 export const close = () => Object.values(files).forEach((db) => void db.close())

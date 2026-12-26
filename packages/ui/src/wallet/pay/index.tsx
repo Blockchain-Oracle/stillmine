@@ -2,8 +2,9 @@
  * Everything about one amount. Paying: who, how much, check, and where it is now. Swapping: how much, into what, check. Asking: how much, and the link. And
  * the receipt of anything that happened. The amount stays put in all of it.
  */
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Redirect, Route, Switch } from 'wouter'
+import { OutAmountPage, OutCheckPage, useThere } from '../across/out.tsx'
 import { EarnAmountPage } from '../earn/amount.tsx'
 import { CollectPage, EarnCheckPage } from '../earn/check.tsx'
 import { EarnPage } from '../earn/tab.tsx'
@@ -21,6 +22,19 @@ import { WhoPage } from './who.tsx'
 
 const TYPED: readonly string[] = ['lend', 'take-out', 'borrow', 'pay-back', 'put-down', 'take-back']
 const isDoes = (does: string): does is Does => TYPED.includes(does)
+
+/** Two of its pages are others when it goes to another network. */
+function HowMuch() {
+  const d = useThere()
+  return d ? <OutAmountPage d={d} /> : <AmountPage />
+}
+function LastLook() {
+  const d = useThere()
+  // Once it's approved the draft is empty, and the page they read stays until the next one is there.
+  const [was, setWas] = useState(d)
+  if (d && d !== was) setWas(d)
+  return was ? <OutCheckPage d={was} /> : <CheckPage />
+}
 
 /** `top`: the first line of a tab. */
 export default function Pay({ top }: { top?: ReactNode }) {
@@ -46,8 +60,8 @@ export default function Pay({ top }: { top?: ReactNode }) {
       </Route>
       <Route path="/send" component={WhoPage} />
       <Route path="/send/memo" component={MemoPage} />
-      <Route path="/send/amount" component={AmountPage} />
-      <Route path="/send/check" component={CheckPage} />
+      <Route path="/send/amount" component={HowMuch} />
+      <Route path="/send/check" component={LastLook} />
       <Route path="/receive/ask" component={AskPage} />
       <Route path="/receive/ask/link" component={AskLinkPage} />
       <Route path="/payment/:id">{(p) => <Following key={p.id} id={p.id} />}</Route>

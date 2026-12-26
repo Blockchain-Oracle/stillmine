@@ -9,7 +9,7 @@ import { cameIn } from '@stillmine/core/read/arrivals'
 import type { Row } from '@stillmine/core/read/rows'
 import { clock } from '@stillmine/core/read/view'
 import { capital, day, ltr } from '@stillmine/core/say'
-import { ago, ON_ITS_WAY } from '@stillmine/core/words'
+import { ago, ON_ITS_WAY, placeName } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Percent, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
@@ -155,7 +155,7 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   ) : link ? (
     byLink()
   ) : (
-    <Who word={t`To`} name={name} />
+    <Who word={t`To`} name={w.kind === 'out' ? placeName(w.there) : name} />
   )
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
@@ -197,7 +197,9 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
           ? DOING[pool.does]
           : swap
             ? t`Swapping`
-            : t`Sending`
+            : w.kind === 'out' && a.state === 'halfway'
+              ? t`On its way`
+              : t`Sending`
       : waits
         ? untaken()
         : when(a.at, now, under),
@@ -244,6 +246,8 @@ function past(
     title:
       link && r.kind === 'sent' ? (
         byLink()
+      ) : r.across ? (
+        <Who word={came ? t`From` : t`To`} name={placeName(r.across.id)} />
       ) : r.who && (came || r.kind === 'sent') ? (
         <Who word={came ? t`From` : t`To`} name={called(r.who)} />
       ) : r.gave && r.coin && !r.does ? (

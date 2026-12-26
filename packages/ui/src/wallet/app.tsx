@@ -1,16 +1,16 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type Action, isRunning, needsLastLook } from '@stillmine/core/flow'
+import { type Action, isRunning, needsLastLook, whatLands } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
 import { walletId } from '@stillmine/core/wallet'
+import { placeName } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
 import { ActivityPage } from './activity.tsx'
-import { AddPage } from './add.tsx'
 import { Arrived } from './arrived.tsx'
 import {
   type Around,
@@ -41,9 +41,11 @@ export { browserWallet } from './bindings.tsx'
 export { browserOutside } from './theirs.ts'
 
 const Bring = lazy(() => import('./bring.tsx'))
-// These two start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
+// These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = lazy(paying)
+const crossing = () => import('./across/index.tsx')
+const Across = lazy(crossing)
 const picking = () => import('./wallets.tsx')
 const Wallets = lazy(picking)
 const Join = lazy(() => import('./join.tsx'))
@@ -134,6 +136,7 @@ const GOOD = 5_000
 function Open({ isNew }: { isNew: boolean }) {
   useKeepFresh()
   const { actions } = useWallet()
+  const { server } = useAroundWallet()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -145,6 +148,8 @@ function Open({ isNew }: { isNew: boolean }) {
   const follow = useFollow()
   const open = useOpen()
   useEffect(() => void [paying(), picking()], [])
+  // What this browser saw leave another network is told to our server again, if it has lost it.
+  useEffect(() => void crossing().then((m) => m.remind(server)), [server])
 
   /** As it stands now: a refusal becomes final two minutes later. */
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
@@ -173,6 +178,8 @@ function Open({ isNew }: { isNew: boolean }) {
     !!watching ||
     ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
     /^\/earn\/.+\/check$/.test(at) ||
+    // Another wallet may be asking them right now.
+    at.startsWith('/add/from') ||
     at.startsWith('/activity/')
   const arrived = asked && !asked.later && !approves && !wiped
   const top = (
@@ -180,6 +187,7 @@ function Open({ isNew }: { isNew: boolean }) {
   )
   if (arrived) return <Arrived link={asked.link} />
   const pay = soon(<Pay />)
+  const across = soon(<Across />)
   const tab = (
     <Suspense
       fallback={
@@ -209,7 +217,8 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/payment/:id">{pay}</Route>
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
         <Route path="/receive/ask/:step?">{pay}</Route>
-        <Route path="/add" component={AddPage} />
+        <Route path="/add/*?">{across}</Route>
+        <Route path="/coming/:id">{across}</Route>
         <Route path="/coin/:id">{(p) => <CoinPage id={p.id} />}</Route>
         <Route path="/items/find" component={FindItemPage} />
         <Route path="/item/:collection/:number">
@@ -246,7 +255,9 @@ function Open({ isNew }: { isNew: boolean }) {
                     ? t`Swapped ${sum(over.what)}`
                     : over.what.kind === 'earn'
                       ? `${DID[over.what.does]}: ${sum(over.what)}`
-                      : t`Sent ${sum(over.what)}`
+                      : over.what.kind === 'out'
+                        ? t`${sum({ ...over.what, amount: whatLands(over.what) })} arrived on ${placeName(over.what.there)}`
+                        : t`Sent ${sum(over.what)}`
               : needsLastLook(over)
                 ? t`${sum(over.what)} hasn’t gone yet`
                 : t`${sum(over.what)} didn’t go through`}

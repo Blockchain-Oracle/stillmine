@@ -45,6 +45,7 @@ export async function prepareSend(
   const { what } = p
   if (what.kind === 'swap') return prepareSwap(stellar, { ...p, what })
   if (what.kind === 'earn') return (await import('../earn/index.ts')).prepareEarn(stellar, { ...p, what })
+  if (what.kind === 'out') return (await import('../across/index.ts')).prepareOut(stellar, { ...p, what })
   const number = p.number ?? newNumber(await block(stellar))
   if (what.kind === 'send' && needsHelper(what)) return prepareHelped(stellar, { ...p, what, number })
   const { guard, owner } = p

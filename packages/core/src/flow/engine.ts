@@ -7,6 +7,7 @@ import {
   type Action,
   after,
   type Event,
+  goesFurther,
   isRunning,
   type Job,
   mayChange,
@@ -28,7 +29,8 @@ export interface Server {
 
 /**
  * The second half of a payment through a one-time address, without our server: looks how it stands on Stellar, and
- * sends the next paper itself if it has to. Safe to do beside our server: only one paper can ever count.
+ * sends the next paper itself if it has to. Safe to do beside our server: only one paper can ever count. For dollars on
+ * their way to another network it only looks: nobody has to do anything for those.
  */
 export type GoOn = (a: Action) => Promise<Event | undefined>
 
@@ -122,16 +124,23 @@ export function engine(p: {
   const told = async (id: string, said: Event) => {
     const a = find(id)
     // What a swap brought is read from Stellar alone, so nobody sees a number that's only our server's.
-    const e = said.type === 'happened' ? { ...said, got: undefined } : said
+    const e =
+      said.type === 'happened'
+        ? { ...said, got: undefined }
+        : said.type === 'ended'
+          ? { ...said, was: undefined }
+          : said
     if (e.type === 'happened' && a && !a.job.onward) {
-      const { end } = a
-      if (a.state === 'done')
-        return tell(id, { ...e, ...(end && { block: end.block }), hash: end?.hash ?? e.hash })
+      const seen = a.end ?? a.mid
+      if (a.state === 'done' || a.state === 'halfway')
+        return tell(id, { ...e, ...(seen && { block: seen.block }), hash: seen?.hash ?? e.hash })
       claims.set(id, e)
       if (!isRunning(a)) return tell(id, { type: 'already' })
       return tell(id, e.hash ? { type: 'sent', hash: e.hash } : { type: 'taken' })
     }
-    if (e.type !== 'ended' || !a?.job.onward || a.state === 'done') return tell(id, e)
+    // Nobody but us looks after the way between two networks, so nobody else can say how it ended.
+    if ((e.type === 'ended' || e.type === 'stuck') && !a?.job.onward) return
+    if (e.type !== 'ended' || !a || a.state === 'done') return tell(id, e)
     over.set(id, 0)
     // It can be the first thing we hear. Then at least the money has left.
     if (a.state !== 'halfway') await tell(id, { type: 'happened', block: 0 })
@@ -175,6 +184,15 @@ export function engine(p: {
           continue
         }
         if (!isRunning(a)) break
+        if (a.state === 'halfway' && !job.onward) {
+          // Between two networks there's nothing for anyone to do. Its record on Stellar is what it's found by.
+          if (!a.mid?.hash) await look(a)
+          const b = find(id)
+          if (b?.mid?.hash) await quietly(() => p.goOn(b), id)
+          if (find(id)?.state === 'halfway')
+            await rest(id, now() - a.since < TIME.across ? TIME.judge : TIME.refresh)
+          continue
+        }
         if (a.state === 'halfway') {
           if (a.way) await p.server.choose(network, id, choice(a, a.way)).catch(() => undefined)
           const heard = over.has(id) || (await quietly(() => p.server.ask(network, id), id, told))
@@ -206,10 +224,10 @@ export function engine(p: {
           const how = brings(b) ?? (claim && 'quick')
           await look(b, how)
           const seen = find(id)
-          if (claim && seen?.state === 'done') {
+          if (claim && (seen?.state === 'done' || seen?.state === 'halfway')) {
             await told(id, claim)
             // The link to its record came from our server. Stellar's own takes its place as soon as it's there.
-            if (!seen.end?.hash) void look(b, brings(b))
+            if (!(seen.end ?? seen.mid)?.hash) void look(b, brings(b))
           }
         }
         const c = find(id)

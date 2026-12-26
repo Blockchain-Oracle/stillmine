@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { lingui } from '@lingui/vite-plugin'
 import { API, REACHES } from '@stillmine/core/config'
+import { REACHES_ACROSS } from '@stillmine/core/config/others'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
@@ -25,7 +26,7 @@ const policy = (): Plugin => ({
           `img-src 'self' data: blob: ${api}`,
           "frame-src 'self'",
           "manifest-src 'self'",
-          `connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES].join(' ')}`,
+          `connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES, ...REACHES_ACROSS].join(' ')}`,
           "base-uri 'none'",
           "form-action 'none'",
         ].join('; '),

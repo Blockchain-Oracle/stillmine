@@ -11,7 +11,7 @@ import { MARKET, NETWORKS, type NetworkId, USDC } from '@stillmine/core/config'
 import { CURRENCIES, type Currency, type Rates } from '@stillmine/core/prefs'
 import { type KnownAddress, type ListedCoin, meaning, nearby } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
-import type { PhoneApp } from '@stillmine/core/server'
+import type { PhoneApp, PhoneFor } from '@stillmine/core/server'
 import { gate, gates } from './limits.ts'
 import { log } from './log.ts'
 import { type Fetched, fromAnywhere, pictureType } from './outside.ts'
@@ -340,8 +340,13 @@ export const logo = (network: NetworkId, coin: string) => {
 
 /** WalletConnect's own list of wallets, with what opens each one on a phone. */
 const APPS = 'https://explorer-api.walletconnect.com/v3/wallets'
-/** Made for Stellar, and what most of its people have. The others keep the order that list has them in. */
-const STELLARS = ['Varial', 'LOBSTR']
+/** What most people have, for Stellar and for Ethereum's family. The others keep the order that list has them in. */
+const KNOWN: Record<PhoneFor, string[]> = {
+  switch: ['Varial', 'LOBSTR'],
+  other: ['MetaMask', 'Trust Wallet', 'Uniswap Wallet', 'Rabby', 'Zerion'],
+}
+/** One that's on the big network can be put on its test network too, and hardly any of them says so. */
+const MAIN = 'eip155:1'
 interface InApps {
   id: string
   name: string
@@ -351,22 +356,28 @@ interface InApps {
   mobile?: { native?: string | null; universal?: string | null }
 }
 async function phoneApps() {
-  const { listings } = await ask<{ listings: Record<string, InApps> }>(
-    `${APPS}?projectId=${PHONES.project}&entries=100&page=1&chains=${CHAINS.mainnet}`,
-  )
-  const all = Object.values(listings).flatMap((a) => {
+  const on = async (chain: string) =>
+    Object.values(
+      (
+        await ask<{ listings: Record<string, InApps> }>(
+          `${APPS}?projectId=${PHONES.project}&entries=100&page=1&chains=${chain}`,
+        )
+      ).listings,
+    )
+  const [stellar, others] = await Promise.all([on(CHAINS.mainnet), on(MAIN)])
+  const first = [...KNOWN.switch, ...KNOWN.other]
+  const both = new Map([...stellar, ...others].map((a) => [a.id, a]))
+  const all = [...both.values()].flatMap((a) => {
     // A web address says nothing about whether an app opens there. Many only lead to the maker's front page.
     const link = a.mobile?.native && opens(a.mobile.native) ? a.mobile.native : undefined
-    const name = String(a.name)
-      .trim()
-      .slice(0, 40)
-      .replace(/ Wallet$/, '')
+    const full = String(a.name).trim().slice(0, 40)
+    const name = first.includes(full) ? full : full.replace(/ Wallet$/, '')
     return link && /^[0-9a-f]{64}$/.test(a.id) && (a.app?.ios || a.app?.android)
       ? [{ id: a.id, name, link, logo: a.image_url?.md ?? null, on: (a.chains ?? []).join(' ') }]
       : []
   })
   if (all.length < 2) throw new Error('Too short to be true')
-  const place = (name: string) => (STELLARS.indexOf(name) + 1 || STELLARS.length + 1) - 1
+  const place = (name: string) => (first.indexOf(name) + 1 || first.length + 1) - 1
   all.sort((a, b) => place(a.name) - place(b.name))
   db.exec('begin')
   try {
@@ -386,26 +397,35 @@ const opens = (link: string) =>
   /^https:\/\/[a-z0-9.-]+(\/[a-z0-9./-]*)?$/i.test(link)
 const appLogo = db.prepare('select logo from apps where id = ?')
 const appsOn = db.prepare('select id, name, link, chains from apps order by place')
-export const listedApps = (network: NetworkId): PhoneApp[] =>
+export const listedApps = (network: NetworkId, what: PhoneFor): PhoneApp[] =>
   appsOn
     .all()
-    .filter((a) => String(a.chains).split(' ').includes(CHAINS[network]))
+    .filter((a) =>
+      String(a.chains)
+        .split(' ')
+        .includes(what === 'other' ? MAIN : CHAINS[network]),
+    )
     .map((a) => {
       const [id, name, link] = [String(a.id), String(a.name), String(a.link)]
-      return { id, name, link, ...(STELLARS.includes(name) && { known: true }) }
+      return { id, name, link, ...(KNOWN[what].includes(name) && { known: true }) }
     })
 
 /**
  * The app on that list a connected wallet says it is, by what opens it. Its word for it is only worth its own link: one
  * with somebody else's name still opens itself.
  */
-export const appBehind = (network: NetworkId, name: string, links: (string | undefined)[]) => {
+export const appBehind = (
+  network: NetworkId,
+  what: PhoneFor,
+  name: string,
+  links: (string | undefined)[],
+) => {
   const place = (l: string) => {
     const [scheme = '', rest = ''] = l.toLowerCase().split('://')
     return scheme === 'https' ? rest.split('/')[0] : scheme
   }
   const own = links.find((l): l is string => !!l && opens(l))
-  const all = listedApps(network)
+  const all = listedApps(network, what)
   const app = own ? all.find((a) => place(a.link) === place(own)) : all.find((a) => a.name === name)
   return { app: app?.id, link: app?.link ?? own }
 }
@@ -477,7 +497,7 @@ export function gather(also: () => void) {
   daily('who', directory)
   daily('lists', lists)
   daily('rates', gatherRates)
-  if (PHONES.project) daily('apps', phoneApps)
+  if (PHONES.project) daily('wallet-apps', phoneApps)
   for (const network of Object.keys(NETWORKS) as NetworkId[]) {
     const turn = () => void look(network).catch(() => undefined)
     turn()

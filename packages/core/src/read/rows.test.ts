@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, nativeToScVal } from '@stellar/stellar-sdk'
+import { outTree } from '../across/index.ts'
+import { BRIDGE, NETWORKS, USDC } from '../config/index.ts'
 import { asTheirs, type Operation, rowsFrom } from './rows.ts'
 
 const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
@@ -163,4 +165,71 @@ test('a coin its maker takes back isn’t a swap, whatever they send along', () 
       ['received', 'XLM', '0.0000001'],
     ],
   )
+})
+
+const usdc = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: USDC.testnet.split(':')[1] }
+const said = (...v: { toXdr(f: 'base64'): string }[]) => v.map((x) => ({ value: x.toXdr('base64') }))
+
+test('dollars to another network say which, to whom, and what getting there cost', () => {
+  const guard = BRIDGE.mainnet.gives
+  const to = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
+  const tree = outTree(
+    NETWORKS.testnet,
+    {
+      guard,
+      what: {
+        ...{ kind: 'out', coin: { id: USDC.testnet, code: 'USDC' }, amount: '500000000', fee: '524800' },
+        ...{ there: 'base', to },
+      },
+    },
+    { made: 1, random: new Uint8Array(16) },
+  )
+  const left = op('a', 'invoke_host_function', {
+    source_account: 'OURS',
+    parameters: said(new Address(guard).toScVal(), nativeToScVal('run', { type: 'symbol' }), ...tree.args),
+    asset_balance_changes: [
+      { ...usdc, from: ME, to: guard, amount: '50.0000000' },
+      { ...usdc, from: guard, to: BRIDGE.testnet.takes, amount: '50.0000000' },
+    ],
+  })
+  const [mine, ...more] = asTheirs(rowsFrom([left], ME), guard)
+  assert.equal(more.length, 0)
+  assert.deepEqual([mine?.kind, mine?.amount, mine?.coin?.code, mine?.who], ['sent', '50', 'USDC', undefined])
+  assert.deepEqual(mine?.across, { id: 'base', who: to.toLowerCase(), fee: '0.05248' })
+  // Through somebody else's guard it's money that went to a stranger.
+  const [theirs] = asTheirs(rowsFrom([left], ME), 'GUARD')
+  assert.deepEqual([theirs?.who, theirs?.across], [guard, undefined])
+})
+
+test('dollars from another network say who sent them there, in Circle’s own words', () => {
+  const owner = 'GCSSSSENYB5B25I3SFRXRNFCSF3QR4WIT6WOX5HFWY5LKDXFM5SG2LQS'
+  const gives = BRIDGE.testnet.gives
+  // 609e8f19defaf16a31d7c9a1163e55398c0162b1bfe69186de950ea2ae170065
+  const words =
+    'AAAADQAAAdAAAAABAAAAGgAAABv9OndrylCdBz0b+e3tH4Tg8l/N8MAnK+qlorgtBQSeagAAAAAAAAAAAAAAAI/muZncaAzP3Vv36wl0IYviVC2q2m+e4HhsgSNE2CgX7xm2SLSvEg+L0Qv2WOa5nqz/JLg96GrFC0fq8oQP4j5IF5VRZg/RBy+6b0RdSmvXr0q5PgAAB9AAAAfQAAAAAQAAAAAAAAAAAAAAADYAAAAAAAAAAAAAAAAAAAAAAAAAPehqxQtH6vKED+I+SBeVUWYP0Qcvum9EXUpr169KuT4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB6EgAAAAAAAAAAAAAAAAED6S80H4fs+nhErBORnc5DJesQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhHQ1NTU1NFTllCNUIyNUkzU0ZSWFJORkNTRjNRUjRXSVQ2V09YNUhGV1k1TEtEWEZNNVNHMkxRUw=='
+  const came = (bridge: string) =>
+    rowsFrom(
+      [
+        op('a', 'invoke_host_function', {
+          source_account: 'OURS',
+          parameters: [
+            ...said(new Address(bridge).toScVal(), nativeToScVal('mint_and_forward', { type: 'symbol' })),
+            ...[{ value: words }, { value: words }],
+          ],
+          asset_balance_changes: [
+            { ...usdc, to: bridge, amount: '2.0000000' } as never,
+            { ...usdc, from: bridge, to: owner, amount: '2.0000000' },
+          ],
+        }),
+      ],
+      owner,
+    )
+  const [row, ...more] = came(gives)
+  assert.equal(more.length, 0)
+  assert.deepEqual(
+    [row?.kind, row?.amount, row?.who, row?.across],
+    ['received', '2', undefined, { id: 'arc', who: '0x40fa4bcd07e1fb3e9e112b04e4677390c97ac410' }],
+  )
+  // Anyone can write a contract with that name. Only Circle's says where money came from.
+  assert.equal(came(BRIDGE.mainnet.takes)[0]?.across, undefined)
 })

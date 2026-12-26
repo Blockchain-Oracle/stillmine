@@ -8,6 +8,11 @@ export type Meant =
   | { is: 'address'; to: string }
   | { is: 'star'; name: string }
   | { is: 'link'; link: Link }
+  /**
+   * An address on Ethereum or a network like it, or the start of one. Whether it's right is looked at where it's used.
+   * `chain`: the network that their code names, by its number.
+   */
+  | { is: 'other'; text: string; chain?: number }
   /** On its way to being an address. `wrong`: it's as long as one, and it isn't one. */
   | { is: 'part'; wrong: boolean }
   /** Someone they know, by name. */
@@ -16,12 +21,22 @@ export type Meant =
 /** Long enough that nobody types it as a name. */
 const SURE = 8
 const LONG = 56
+const OTHERS_LONG = 42
+/**
+ * A code to scan can have a word before it and the network's number after it. One with anything more in it asks for
+ * something else, and its first address is a coin's, not a person's.
+ */
+const OTHER = /^(?:ethereum:(?:pay-)?(?=0x[0-9a-f]{40}(?:@|$)))?(0x[0-9a-f]*)(?:@(\d{1,12}))?$/i
 
 export function meant(typed: string): Meant {
   const text = typed.trim()
   if (!text) return { is: 'nothing' }
   const plain = text.replace(/\s/g, '').toUpperCase()
   if (isPayable(plain)) return { is: 'address', to: plain }
+  const close = text.replace(/\s/g, '')
+  const [, one, chain] = OTHER.exec(close) ?? []
+  const other = one ?? (/^0x/i.test(close) && close.length >= OTHERS_LONG ? close : '')
+  if (other) return { is: 'other', text: other, ...(chain && { chain: Number(chain) }) }
   const link = readLink(text)
   if (link) return { is: 'link', link }
   if (isStarName(text)) return { is: 'star', name: text }

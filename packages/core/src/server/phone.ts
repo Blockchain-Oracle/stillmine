@@ -1,10 +1,13 @@
 /**
  * A wallet on somebody's phone, reached through our server. It keeps the connection, because a phone stops our page
  * while its owner is in their wallet. Nothing here can make that wallet sign something the page wrote: our server only
- * switches the address it's connected to, or undoes that, and builds each step itself.
+ * switches the address it's connected to, undoes that, or brings dollars over from another network. It builds each step
+ * itself.
  */
+import type { Bringing, OtherNo } from '../across/bring.ts'
+import type { Announced } from '../across/coming.ts'
 import type { Asked } from '../chain/oldkey.ts'
-import type { NetworkId } from '../config/index.ts'
+import type { NetworkId, OtherId } from '../config/index.ts'
 import type { Reason } from '../flow/action.ts'
 import type { Handed } from '../make/handed.ts'
 import type { Agreed, Step } from '../make/index.ts'
@@ -26,7 +29,27 @@ export type OnPhone =
   | { at: 'refused' }
   | { at: 'gone' }
   /** `app`: its number on the list, if it's there. `link`: what opens it. */
-  | { at: 'here'; address: string; name: string; app?: string; link?: string; work?: Work }
+  | ({ at: 'here'; address: string; name: string; app?: string; link?: string } & {
+      work?: Work
+      /** Only a wallet for other networks: the ones it can send from, and what it's asked for now. */
+      places?: OtherId[]
+      brings?: Brought
+    })
+
+/** What a connection is for: an address here that's switched, or dollars from another network. */
+export type PhoneFor = 'switch' | 'other'
+
+/** How far our server is with asking for them. `hash`: its owner has said the last yes. `no`: why it stopped. */
+export interface Brought {
+  id: string
+  step: Bringing
+  hash?: string
+  no?: OtherNo
+}
+/** What its owner saw on our page. `most`: what Circle may keep of it at the very most. */
+export interface ToBring extends Omit<Announced, 'by' | 'hash'> {
+  most: string
+}
 
 /** What our server is doing with that wallet, or how it ended. */
 export interface Work {
@@ -48,15 +71,17 @@ export interface ToSwitch extends Agreed {
 }
 
 export interface Phones {
-  apps(network: NetworkId): Promise<PhoneApp[]>
+  apps(network: NetworkId, what?: PhoneFor): Promise<PhoneApp[]>
   /** A new connection, and what opens their wallet with it. Only this device has its number. */
-  start(network: NetworkId): Promise<{ phone: string; uri: string }>
+  start(network: NetworkId, what?: PhoneFor): Promise<{ phone: string; uri: string }>
   /** Asking keeps the code fresh: it's only good for five minutes. */
   at(network: NetworkId, phone: string, signal?: AbortSignal): Promise<OnPhone>
   /** `false`: that connection has ended. */
   switch(network: NetworkId, phone: string, p: ToSwitch & { handed: Handed }): Promise<boolean>
   /** Takes back what our guard was allowed. */
   undo(network: NetworkId, phone: string, p: ToSwitch): Promise<boolean>
+  /** Asks a wallet for other networks to send dollars here. The same one twice is asked for once. */
+  bring(network: NetworkId, phone: string, p: ToBring): Promise<boolean>
   /** Asks their wallet once more for what it's waiting for. */
   again(network: NetworkId, phone: string): Promise<void>
   /** Stops where it is. It can go on later, or be undone. */

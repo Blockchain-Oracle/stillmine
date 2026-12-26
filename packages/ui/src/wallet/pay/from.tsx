@@ -12,9 +12,12 @@ export function From({
   says,
   onPick,
   label,
+  mark,
   children,
 }: {
   coin: Pick<Held, 'id' | 'code' | 'name'>
+  /** In place of the coin's own logo. */
+  mark?: ReactNode
   says?: string
   onPick?: () => void
   /** What pressing it is for, when that isn't another coin. */
@@ -23,7 +26,7 @@ export function From({
 }) {
   const inside = (
     <>
-      <Logo id={h.id} code={h.code} />
+      {mark ?? <Logo id={h.id} code={h.code} />}
       <span className="sc-what">
         <b>
           <span>{h.name}</span>

@@ -1,4 +1,5 @@
 /** Everything the wallet asks our own server. If it doesn't answer, the wallet asks Stellar itself. */
+import type { Announced, Coming } from '../across/coming.ts'
 import type { Known } from '../bring/look.ts'
 import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
@@ -57,6 +58,14 @@ export interface OurServer extends Server {
   callOff(network: NetworkId, id: string): Promise<void>
   /** Who it has seen this address give permissions to, and the guards it has made for it. */
   permissions(network: NetworkId, owner: string): Promise<Known>
+  /** Dollars from another network: said before the other wallet is asked, so it's found even if this page closes. */
+  announce(network: NetworkId, p: Announced): Promise<Answer>
+  /** The other wallet says it's sent. */
+  sent(network: NetworkId, id: string, hash: string): Promise<Answer>
+  /** `id`: the one this page made. Nothing if our server doesn't know it. */
+  comingAt(network: NetworkId, id: string, signal?: AbortSignal): Promise<Coming | undefined>
+  /** Everything seen on its way to an address, and what just came. */
+  coming(network: NetworkId, address: string, signal?: AbortSignal): Promise<Coming[]>
   testMoney(network: NetworkId, address: string): Promise<Answer>
   /** `from`: the oldest block that's still news to this wallet. */
   home(network: NetworkId, address: string, from?: number, signal?: AbortSignal): Promise<Home>
@@ -171,6 +180,14 @@ export function ourServer(base: string): OurServer {
     },
     callOff: async (network, id) => void (await ask(`/${network}/changes/${id}/off`, { body: {} })),
     permissions: async (network, owner) => good<Known>(await ask(`/${network}/permissions/${owner}`)),
+    announce: async (network, body) => told(await ask(`/${network}/across`, { body, keepalive: true })),
+    sent: async (network, id, hash) =>
+      told(await ask(`/${network}/across/${id}`, { body: { hash }, keepalive: true })),
+    comingAt: async (network, id, signal) => {
+      const r = await ask(`/${network}/across/${id}`, { signal })
+      return r.status === 404 ? undefined : good<Coming>(r)
+    },
+    coming: async (network, address, signal) => good(await ask(`/${network}/coming/${address}`, { signal })),
     testMoney: async (network, address) =>
       told(await ask(`/${network}/test-money`, { body: { address }, ms: SLOW })),
     home: async (network, address, from = 0, signal) =>
@@ -198,11 +215,14 @@ export function ourServer(base: string): OurServer {
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
     walletLogo: (id) => `${base}/wallet-logo/${id}`,
     phones: {
-      apps: async (network) => good<PhoneApp[]>(await ask(`/${network}/phone-apps`)),
-      start: async (network) => good(await ask(`/${network}/phones`, { body: {} })),
+      apps: async (network, what = 'switch') =>
+        good<PhoneApp[]>(await ask(`/${network}/phone-apps?for=${what}`)),
+      start: async (network, what = 'switch') =>
+        good(await ask(`/${network}/phones`, { body: { for: what } })),
       at: async (network, number, signal) => good<OnPhone>(await phone(network, number, '', { signal })),
       switch: give('/switch'),
       undo: give('/undo'),
+      bring: give('/bring'),
       again: tell('/again'),
       stop: tell('/stop'),
       end: tell('/end'),

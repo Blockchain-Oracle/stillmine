@@ -1,4 +1,4 @@
-/** Every address, limit and time the wallet uses, once, per network. No other file holds one. */
+/** Every address, limit and time the wallet uses, once, per network. Only `others.ts` holds more: networks beside Stellar. */
 
 export type NetworkId = 'mainnet' | 'testnet'
 
@@ -85,6 +85,8 @@ export const TIME = {
   seen: 500,
   /** Its public record runs a second or two behind. How often to look for something that's surely coming. */
   record: 1_000,
+  /** Between two networks it takes seconds. Past this it's looked at less often, and said to take longer. */
+  across: 90_000,
   /** "Try again" keeps the action's number, and is offered for this long. */
   retry: 1_800_000,
   /** Making a wallet takes about 15 seconds. Past this, we say it's slow. */
@@ -168,6 +170,36 @@ export const USDC = {
   mainnet: 'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
   testnet: 'USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
 } as const
+
+/** Networks beside Stellar that dollars come from and go to. Circle's own bridge knows each by a number. */
+export type OtherId = 'ethereum' | 'base' | 'arbitrum' | 'polygon' | 'optimism' | 'avalanche' | 'arc'
+export const OTHERS: Record<OtherId, { name: string; number: number }> = {
+  ethereum: { name: 'Ethereum', number: 0 },
+  base: { name: 'Base', number: 6 },
+  arbitrum: { name: 'Arbitrum', number: 3 },
+  polygon: { name: 'Polygon', number: 7 },
+  optimism: { name: 'Optimism', number: 2 },
+  avalanche: { name: 'Avalanche', number: 1 },
+  arc: { name: 'Arc', number: 26 },
+}
+export const otherBy = (number: number) =>
+  (Object.keys(OTHERS) as OtherId[]).find((id) => OTHERS[id].number === number)
+/**
+ * Circle's bridge on Stellar. `takes` is where dollars leave, and `gives` hands over the ones that come. They're made
+ * new here and taken out of the world there, so no pool of anyone's money stands in between.
+ */
+export const BRIDGE: Record<NetworkId, { number: 27; takes: string; gives: string }> = {
+  mainnet: {
+    number: 27,
+    takes: 'CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL',
+    gives: 'CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T',
+  },
+  testnet: {
+    number: 27,
+    takes: 'CDNG7HXAPBWICI2E3AUBP3YZWZELJLYSB6F5CC7WLDTLTHVM74SLRTHP',
+    gives: 'CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ',
+  },
+}
 
 /** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
 /** The most one call on a stranger's contract may cost the person, in smallest units. A usual one costs a tenth of it. */

@@ -35,7 +35,7 @@ const e = engine({
 const line = liveLine(base, {
   message: (m) => {
     if (m.type === 'action') e.heard(m.id, m.report)
-    else log('S', `live: received ${Number(m.units) / 1e7} ${m.coin}`, m.hash)
+    else if (m.type === 'received') log('S', `live: received ${Number(m.units) / 1e7} ${m.coin}`, m.hash)
   },
 })
 line.watch([{ network, address: making.owner }])

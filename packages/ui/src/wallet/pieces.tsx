@@ -6,8 +6,10 @@ import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import type { Item, Memo, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
+import type { Arrival } from '@stillmine/core/read/arrivals'
 import type { Held, Pooled } from '@stillmine/core/read/holdings'
 import { locale, ltr, percent } from '@stillmine/core/say'
+import { placeName } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
@@ -586,5 +588,5 @@ export const Ghost = ({
 )
 
 /** Money from one address, or from several at once. */
-export const fromWhom = (a: { hashes: string[]; from: string }, name: Called) =>
-  a.hashes.length > 1 ? t`${a.hashes.length} payments` : name(a.from)
+export const fromWhom = (a: Pick<Arrival, 'hashes' | 'from' | 'across'>, name: Called) =>
+  a.hashes.length > 1 ? t`${a.hashes.length} payments` : a.across ? placeName(a.across.id) : name(a.from)

@@ -7,7 +7,7 @@ import { msg, plural } from '@lingui/core/runtime-macro'
 import type { Stop } from '../bring/look.ts'
 import type { Typed } from '../bring/words.ts'
 import type { Want } from '../change/index.ts'
-import { HELPER, OURS } from '../config/index.ts'
+import { HELPER, OTHERS, type OtherId, OURS } from '../config/index.ts'
 import { type Look, type Reason, type ReasonCode, TODAY } from '../flow/action.ts'
 import type { PasskeyProblem } from '../keys/passkey.ts'
 import { showUnits } from '../money.ts'
@@ -67,6 +67,9 @@ export const WHY: Record<ReasonCode, string> = {
   get 'one-first'() {
     return say(msg`Your last one is still on its way`)
   },
+  get 'way-closed'() {
+    return say(msg`Nothing goes to that network right now`)
+  },
   get busy() {
     return say(msg`Stellar was too busy`)
   },
@@ -121,6 +124,9 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   },
   get 'one-first'() {
     return say(msg`Wait until it’s done.`)
+  },
+  get 'way-closed'() {
+    return say(msg`Try again later.`)
   },
   get busy() {
     return say(msg`Try again in a minute.`)
@@ -776,7 +782,12 @@ export function ago(at: number, now: number): string {
     : say(plural({ minutes }, { one: '# minute ago', other: '# minutes ago' }))
 }
 
-export const short = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)}`
+/** The first two of another network's address are the same for everyone. */
+export const short = (address: string) =>
+  `${address.slice(0, address.startsWith('0x') ? 6 : 4)}…${address.slice(-4)}`
+
+/** A network that isn't Stellar, in the middle of a sentence. Without a name it's one we don't know. */
+export const placeName = (id?: OtherId) => (id ? OTHERS[id].name : say(msg`another network`))
 
 /** Who it is, when we know for certain. Only ever by the whole address. */
 export const called = (address: string) => (OURS.includes(address) ? 'Stillmine' : short(address))

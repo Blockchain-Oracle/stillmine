@@ -24,6 +24,7 @@ import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
+import { Leaving } from '../across/leaving.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
 import { Earning } from '../earn/following.tsx'
@@ -76,6 +77,7 @@ export function Following({ id }: { id: string }) {
   if (a?.job.link && a.state === 'done') return <JustMade of={a} />
   if (a?.what.kind === 'swap') return <Swapping of={a} what={a.what} />
   if (a?.what.kind === 'earn') return <Earning of={a} what={a.what} />
+  if (a?.what.kind === 'out') return <Leaving of={a} what={a.what} />
   return a ? <Follow a={a} /> : looked ? <Redirect to="/" replace /> : null
 }
 

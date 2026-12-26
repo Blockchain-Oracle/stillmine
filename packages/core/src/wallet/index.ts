@@ -2,8 +2,10 @@
  * The wallet on this device: which one it is, whether it's locked, and everything it's doing. Screens only show what
  * this says. It holds no secret: every payment asks the passkey again, and the bytes are wiped right after.
  */
+
 import { msg } from '@lingui/core/runtime-macro'
 import type { Transaction } from '@stellar/stellar-sdk'
+import type { Coming } from '../across/coming.ts'
 import { turnOf } from '../bring/count.ts'
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
 import type { Asked, OldKey } from '../chain/oldkey.ts'
@@ -23,9 +25,9 @@ import {
   again,
   begin,
   isDue,
+  isPriced,
   isRunning,
   type Job,
-  mayChange,
   needsHelper,
   needsLastLook,
   openLike,
@@ -219,6 +221,8 @@ export interface Wallet extends Devices, OnPhones {
   watch(changed: () => void): () => void
   /** `sure`: Stellar says so too. If not, it's only a reason to look again. */
   onReceived(f: (m: Received, landed?: number) => void): () => void
+  /** Dollars from another network, each time our server sees them get further. */
+  onComing(f: (network: NetworkId, owner: string, c: Coming) => void): () => void
   start(): Promise<void>
   /** Makes a new passkey. Then `confirmKey` must read it a second, separate time. */
   create(network: NetworkId): Promise<void>
@@ -408,6 +412,7 @@ export function createWallet(p: {
   let ready: { key: string; at: number; answer: Promise<Prepared> } | undefined
   const watchers = new Set<() => void>()
   const receivers = new Set<(m: Received, landed?: number) => void>()
+  const followers = new Set<Parameters<Wallet['onComing']>[0]>()
 
   const set = (next: Partial<State>) => {
     const { wallets, people = [], prefs, looking } = stored.get()
@@ -448,6 +453,22 @@ export function createWallet(p: {
     return c.judge(c.stellar, proof, until, quick)
   }
   const goOn: GoOn = async (a) => {
+    if (a.what.kind === 'out') {
+      const { network, mid, what, job } = a
+      if (!mid?.hash) return undefined
+      const { isThere, landed } = await import('../across/circle.ts')
+      const there = await isThere(network, mid.hash, what)
+      if (there) return { type: 'ended', way: 'finish', there }
+      if (!a.tried || job.proof.by !== 'mark') return undefined
+      const one = await landed(network, mid.hash, job.proof.guard)
+      if (!one) return undefined
+      // Only Stellar says which record belongs to a number. Our server could name any.
+      const e = await judge(network, job.proof, a.until)
+      const right = e.type === 'happened' && e.hash === mid.hash
+      return right
+        ? { type: 'ended', way: 'finish', there: one.there, was: { ...what, ...one.was } }
+        : undefined
+    }
     const [o, { stellar }] = await Promise.all([import('../send/onward.ts'), chain(a.network)])
     return o.goOn(stellar, a)
   }
@@ -528,6 +549,7 @@ export function createWallet(p: {
     line ??= liveLine(p.base, {
       message: (m) => {
         if (m.type === 'action') actions.heard(m.id, m.report)
+        else if (m.type === 'across') for (const f of followers) f(m.network, m.owner, m.coming)
         else
           void reallyCame(m).then((r) => {
             for (const f of receivers) f(r.m, r.landed)
@@ -603,7 +625,13 @@ export function createWallet(p: {
       const other = what.kind === 'swap' ? what.into : what.kind === 'earn' ? what.down?.coin : undefined
       const ids = what.kind === 'give' ? [] : [what.coin.id, ...(other ? [other.id] : [])]
       const coins = ids.map((id) => c.coinContract(id, c.stellar.network.passphrase))
-      const goes = { swap: 'exchange', earn: 'pool', send: undefined, give: undefined } as const
+      const goes = {
+        swap: 'exchange',
+        earn: 'pool',
+        send: undefined,
+        give: undefined,
+        out: undefined,
+      } as const
       const by = goes[what.kind] ?? (needsHelper(what) ? 'helper' : undefined)
       const why = c.whyRefused(e, w.guard, coins, by)
       if (why === 'already') return why
@@ -859,6 +887,10 @@ export function createWallet(p: {
     onReceived(f) {
       receivers.add(f)
       return () => receivers.delete(f)
+    },
+    onComing(f) {
+      followers.add(f)
+      return () => followers.delete(f)
     },
 
     async start() {
@@ -1175,7 +1207,7 @@ export function createWallet(p: {
 
     async prepare(what, of) {
       const w = state.wallet as Saved
-      if (mayChange(what)) {
+      if (isPriced(what)) {
         const [now] = await Promise.all([
           what.kind === 'swap' ? withWay(w, what) : what,
           // Another window may have tried it again, or stopped one of its own.
@@ -1230,7 +1262,7 @@ export function createWallet(p: {
       const job = await withKeys(w.passkey, w.key, sign, here)
       ready = undefined
       const what = sentTo(prepared.what, job)
-      if (mayChange(what)) await actions.resume().catch(() => undefined)
+      if (isPriced(what)) await actions.resume().catch(() => undefined)
       const before = mine().find((a) => a.id === job.id)
       // It went through, or is on its way again, while their passkey was asking. What was signed just now is dropped.
       if (before && before.state !== 'failed') throw new Happened(job.id)

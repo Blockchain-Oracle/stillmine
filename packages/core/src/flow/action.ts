@@ -8,7 +8,7 @@
  * Two rules carry the weight. "It happened" beats everything, even an earlier "failed". "It didn't happen" is only
  * believed from Stellar itself, after every approval given for the action has ended.
  */
-import { atMinute, HELPER, type NetworkId, TIME } from '../config/index.ts'
+import { atMinute, HELPER, type NetworkId, type OtherId, TIME } from '../config/index.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
 export type Proof =
@@ -137,14 +137,28 @@ export interface Earn {
   /** Which rewards are collected, by the pool's own numbers. */
   ids?: number[]
 }
-export type What = Send | Give | Swap | Earn
+/** Dollars to another network. */
+export interface Out {
+  kind: 'out'
+  coin: { id: string; code: string }
+  /** What leaves. `fee` of it pays for getting there, exactly, and the rest arrives. */
+  amount: string
+  fee: string
+  there: OtherId
+  /** An address on that network, `0x…`. */
+  to: string
+}
+export type What = Send | Give | Swap | Earn | Out
+
+/** What's left of it on the other network, once getting there is paid for. */
+export const whatLands = (w: Out) => `${BigInt(w.amount) - BigInt(w.fee)}`
 
 /** Who gets it. Nobody, for a swap or in the pool. */
 export const paidTo = (w: What): string => ('to' in w ? w.to : '')
 
 /** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap | Earn): boolean =>
-  'to' in w && !('item' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap | Earn | Out): boolean =>
+  'to' in w && !('item' in w || 'there' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
 export interface Reason {
@@ -178,6 +192,8 @@ export type ReasonCode =
   | 'being-sold'
   /** Another one of theirs is on its way to the pool, and changes what this one would do. */
   | 'one-first'
+  /** Circle isn't moving dollars to that network right now. */
+  | 'way-closed'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -199,6 +215,8 @@ export interface Ending {
   balances?: Balance[]
   /** What a swap really brought, in smallest units. */
   got?: string
+  /** Where it arrived on another network: its record there. */
+  there?: string
 }
 
 export interface Action {
@@ -214,7 +232,7 @@ export interface Action {
   /** When it was first approved, and when the present step began. */
   at: number
   since: number
-  /** `halfway`: at the one-time address, on its way to the exchange or back. */
+  /** `halfway`: at the one-time address, on its way to the exchange or back. Or between two networks. */
   state: 'handing' | 'waiting' | 'checking' | 'halfway' | 'done' | 'failed'
   /** Our server has passed it to Stellar. */
   sent?: string
@@ -226,7 +244,7 @@ export interface Action {
   already?: boolean
   /** Failed, and every approval has ended too: nothing can change it anymore. */
   final?: boolean
-  /** When it reached the one-time address. */
+  /** When it reached the one-time address, or left Stellar. */
   mid?: Ending
   /** The exchange wouldn't take it. Nothing is lost: it waits for a choice, and goes home after an hour. */
   stuck?: Reason
@@ -236,7 +254,7 @@ export interface Action {
   byHand?: boolean
   /** It ended back where it came from. */
   back?: boolean
-  /** A swap that was tried before, at another price or of other coins. Only Stellar's own record says which one happened. */
+  /** A swap, or anything else with a price, that was tried before at another one, or of something else. Only Stellar's own record says which one happened. */
   tried?: boolean
   /** Sent by link, and nothing is left there: it was taken, or it came home. */
   emptied?: 'back' | 'taken' | 'gone'
@@ -249,7 +267,11 @@ export type Event =
   | { type: 'sent'; hash: string }
   | ({ type: 'happened' } & Ending)
   /** The one-time address paid who it was for, or gave it back, and closed. */
-  | ({ type: 'ended'; way: Way } & Partial<Ending>)
+  | ({
+      type: 'ended'
+      way: Way /** Another try of the same number is the one that happened. */
+      was?: Out
+    } & Partial<Ending>)
   | { type: 'stuck'; reason: Reason; byHand?: boolean }
   /** Nothing is behind its link any more. */
   | { type: 'emptied'; how: 'back' | 'taken' | 'gone' }
@@ -281,9 +303,12 @@ export function again(a: Action, job: Job, now: number): Action {
   if (job.id !== a.id) throw new Error('Another try must keep the action’s number')
   if (a.state !== 'failed') throw new Error('Only something that failed can be tried again')
   const until = Math.max(a.until, job.proof.until)
-  if (mayChange(a.what)) return { ...begin({ ...a, job }, now), until, tried: true }
+  if (isPriced(a.what)) return { ...begin({ ...a, job }, now), until, tried: true }
   return { ...begin({ ...a, job }, now), at: a.at, until }
 }
+
+/** Stellar having it isn't the end: it still has to reach an exchange, or another network. */
+export const goesFurther = (a: Pick<Action, 'job' | 'what'>) => !!a.job.onward || a.what.kind === 'out'
 
 export const isRunning = (a: Action) => a.state !== 'done' && a.state !== 'failed'
 
@@ -296,7 +321,7 @@ export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 /**
  * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
  * whatever its coins are and wherever it's started from, so only one of the two can ever happen. The same goes for
- * lending and borrowing. `id`: the one they're trying again. With two of them, that's whose number it takes.
+ * lending, borrowing and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
  */
 export function openLike(actions: readonly Action[], kind: What['kind'], id?: string): Action | undefined {
   const open = actions.filter((a) => a.what.kind === kind && needsLastLook(a))
@@ -304,6 +329,8 @@ export function openLike(actions: readonly Action[], kind: What['kind'], id?: st
 }
 /** Its next try may be of something else. What such a try gave and got is only known from Stellar's own record. */
 export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn'
+/** What it costs or brings is asked anew for each try, so nobody signs an old price. */
+export const isPriced = (w: What) => mayChange(w) || w.kind === 'out'
 
 /** Our server brings money home when its link's date comes. This long after it, the sender's own device does. */
 const GRACE = 5 * 60_000
@@ -311,7 +338,7 @@ export const isDue = (a: Action, now = Date.now()) =>
   !!a.job.link && !a.emptied && a.state === 'done' && now > atMinute(a.job.link.until) + GRACE
 
 export function after(a: Action, e: Event, now: number): Action {
-  if (a.job.onward && a.state !== 'done') {
+  if (goesFurther(a) && a.state !== 'done') {
     const step = onward(a, e, now)
     if (step) return step
   }
@@ -351,15 +378,16 @@ export function after(a: Action, e: Event, now: number): Action {
   }
 }
 
-/** The second half of a payment through a one-time address. Nothing when the ordinary rules apply. */
+/** The second half of a payment through a one-time address, or to another network. Nothing when the ordinary rules apply. */
 function onward(a: Action, e: Event, now: number): Action | undefined {
   const { no: _no, early: _early, final: _final, stuck, ...rest } = a
   if (e.type === 'ended') {
-    const { type: _, way, ...found } = e
-    const end = { block: 0, ...definite(found) } as Ending
+    const { type: _, way, was, ...found } = e
+    // Between networks, its place on Stellar is where it left. That's the record their history has.
+    const end = { block: 0, ...(!a.job.onward && a.mid), ...definite(found) } as Ending
     // Why it came back is what they need to know before they try again.
     const back = way === 'back' && { back: true, ...(stuck && { no: stuck }) }
-    return { ...rest, state: 'done', since: now, end, ...back }
+    return { ...rest, ...(was && { what: was }), state: 'done', since: now, end, ...back }
   }
   const here = a.state === 'halfway'
   if (e.type === 'happened') {
@@ -421,7 +449,7 @@ export type Look =
   | 'confirming'
   | 'slow'
   | 'still'
-  /** At the one-time address, on its way to the exchange or back. */
+  /** At the one-time address, on its way to the exchange or back. Or between two networks. */
   | 'passing'
   /** The exchange wouldn't take it. Their choice. */
   | 'stuck'
@@ -475,7 +503,7 @@ export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | 'p
   if (a.state !== 'failed') return undefined
   const why = whyFailed(a)
   if (a.no?.detail === TODAY && now - a.at < DAY) return undefined
-  if (mayChange(a.what)) return STAYS.includes(why) ? undefined : 'price'
+  if (isPriced(a.what)) return STAYS.includes(why) ? undefined : 'price'
   if (MAY_PASS.includes(why) && now - a.at < TIME.retry) return 'retry'
   if (!a.final) return undefined
   return MAY_PASS.includes(why) ? 'again' : CHANGES.includes(why) ? 'change' : undefined

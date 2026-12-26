@@ -18,10 +18,18 @@ test('an address, however it was pasted', () => {
 test('half of one isn’t a mistake yet, and a whole wrong one is', () => {
   assert.deepEqual(meant(ANA.slice(0, 20)), { is: 'part', wrong: false })
   assert.deepEqual(meant(`${ANA.slice(0, 55)}A`), { is: 'part', wrong: true })
-  assert.deepEqual(meant('0x52908400098527886E0F7030069857D2E4169EE7BB12345678901234567'), {
-    is: 'part',
-    wrong: true,
-  })
+})
+test('an address from another network, and what only looks like one', () => {
+  const it = '0x52908400098527886E0F7030069857D2E4169EE7'
+  assert.deepEqual(meant(` ${it} `), { is: 'other', text: it })
+  assert.deepEqual(meant('0x5290'), { is: 'other', text: '0x5290' })
+  assert.deepEqual(meant(`${it}BB12345678901234567`), { is: 'other', text: `${it}BB12345678901234567` })
+  assert.deepEqual(meant(`${it.slice(0, 41)}O`), { is: 'other', text: `${it.slice(0, 41)}O` })
+  assert.deepEqual(meant(`ethereum:${it}`), { is: 'other', text: it })
+  assert.deepEqual(meant(`ethereum:${it}@8453`), { is: 'other', text: it, chain: 8453 })
+  // Its first address is the coin's own. Money sent there is gone.
+  assert.notEqual(meant(`ethereum:${it}@1/transfer?address=${it}&uint256=1`).is, 'other')
+  assert.deepEqual(meant('0xMaki'), { is: 'search', text: '0xmaki' })
 })
 test('names, links and everyone else', () => {
   assert.deepEqual(meant('Ada*Example.com'), { is: 'star', name: 'Ada*Example.com' })

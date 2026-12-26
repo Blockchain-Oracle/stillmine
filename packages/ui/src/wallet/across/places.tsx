@@ -1,0 +1,89 @@
+/** Which network an address like `0x…` is for. The address can't say it: the same one works on all of them. */
+import { t } from '@lingui/core/macro'
+import { OTHERS, type OtherId } from '@stillmine/core/config'
+import { PLACES } from '@stillmine/core/config/others'
+import type { Row } from '@stillmine/core/read/rows'
+import { useQueries } from '@tanstack/react-query'
+import { ChevronRight } from '../../icons.tsx'
+import { useSaved } from '../bindings.tsx'
+import { PlaceMark } from './marks.tsx'
+import { dollars, feeQuery } from './says.ts'
+
+const isSame = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+const MOST = 3
+export interface Paid {
+  to: string
+  there: OtherId
+  at: number
+}
+/** Whom they paid on other networks, the last one first. */
+export const paidThere = (rows: readonly Row[]): Paid[] =>
+  rows.reduce<Paid[]>((all, r) => {
+    const { id, who } = r.across ?? {}
+    if (r.kind !== 'sent' || !id || !who || all.some((p) => p.there === id && isSame(p.to, who))) return all
+    return [...all, { to: who, there: id, at: r.at }]
+  }, [])
+export const someOf = (all: readonly Paid[]) => all.slice(0, MOST)
+
+export function Places({
+  to,
+  paid,
+  now,
+  only,
+  onPick,
+}: {
+  to: string
+  paid: readonly Paid[]
+  now?: OtherId
+  /** The one that their code names. */
+  only?: OtherId
+  onPick: (there: OtherId) => void
+}) {
+  const { network } = useSaved()
+  const all = PLACES[network].map((p) => p.id)
+  const fees = useQueries({ queries: all.map((id) => feeQuery(network, id)) })
+  const before = paid.filter((p) => isSame(p.to, to)).map((p) => p.there)
+  const list = only ? [only] : [...before, ...all.filter((id) => !before.includes(id))]
+  const name = only && OTHERS[only].name
+  const title = name ? t`It’s for ${name}` : t`Which network is it for?`
+  return (
+    <section aria-label={title}>
+      <h2 className="sc-head">{title}</h2>
+      <p className="sc-say">
+        {name
+          ? t`This isn’t a Stellar address. Their code says which network they want it on.`
+          : t`This isn’t a Stellar address. Ask them if you aren’t sure: sent on the wrong one, it can be lost.`}
+      </p>
+      <ul className="sc-list">
+        {list.map((id) => {
+          const fee = fees[all.indexOf(id)]
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                className="sc-row"
+                aria-current={id === now || undefined}
+                onClick={() => onPick(id)}
+              >
+                <PlaceMark id={id} />
+                <span className="sc-what">
+                  <b>{OTHERS[id].name}</b>
+                  <small>
+                    {before.includes(id)
+                      ? t`You paid them here before`
+                      : fee?.data !== undefined
+                        ? t`Costs ${dollars(fee.data)}`
+                        : fee?.isError
+                          ? t`Couldn’t read what it costs`
+                          : '\u00a0'}
+                  </small>
+                </span>
+                <ChevronRight size={22} />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

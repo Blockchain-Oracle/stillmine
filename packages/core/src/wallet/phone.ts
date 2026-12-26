@@ -10,6 +10,7 @@ import { type NetworkId, THEIRS } from '../config/index.ts'
 import type { Reason } from '../flow/action.ts'
 import type { Keys } from '../keys/derive.ts'
 import type { Finished, Making, Print, Step, Theirs } from '../make/index.ts'
+import { hear, PACE, wait } from '../server/hear.ts'
 import type { OnPhone, OurServer, PhoneApp, Work } from '../server/index.ts'
 import type { Kept, State } from './index.ts'
 
@@ -44,39 +45,15 @@ interface Inside {
   came(network: NetworkId, owner: string, by: Theirs): Promise<boolean>
 }
 
-const PACE = 1_000
 /** Our server may be silent this long before it stops here. What it's doing goes on. */
 const PATIENCE = 60_000
 /** How often Stellar is asked for the end. Its answers can be a moment behind our server's. */
 const LOOKS = 8
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
-const over = (s: AbortSignal) => new Promise((done) => s.addEventListener('abort', done, { once: true }))
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 export function phones(p: Inside) {
   const { server, set, stored, note } = p
   let turn = 0
-
-  /** How it's going, at the next turn or the moment they're back. A question from before they left is asked again. */
-  async function hear(network: NetworkId, id: string): Promise<OnPhone> {
-    const page = globalThis.document
-    let back = new AbortController()
-    const seen = () => void (page.hidden || back.abort())
-    page?.addEventListener('visibilitychange', seen)
-    try {
-      await Promise.race([wait(PACE), over(back.signal)])
-      for (;;) {
-        back = new AbortController()
-        try {
-          return await server.phones.at(network, id, back.signal)
-        } catch (e) {
-          if (!back.signal.aborted) throw e
-        }
-      }
-    } finally {
-      page?.removeEventListener('visibilitychange', seen)
-    }
-  }
 
   const forgetCode = () => stored.change(({ phone: _, ...k }) => k)
 
@@ -87,7 +64,7 @@ export function phones(p: Inside) {
     for (;;) {
       let now: OnPhone
       try {
-        now = await hear(m.network, by.phone)
+        now = await hear(server, m.network, by.phone)
         silent = 0
       } catch {
         silent ||= Date.now()
@@ -125,7 +102,7 @@ export function phones(p: Inside) {
   async function stopped(m: Kin, by: Theirs & { phone: string }) {
     await handOver(() => server.phones.stop(m.network, by.phone).then(() => true))
     for (;;) {
-      const now = await hear(m.network, by.phone).catch(async () => {
+      const now = await hear(server, m.network, by.phone).catch(async () => {
         throw await unfinished({ code: 'busy' })
       })
       const work = now.at === 'here' ? now.work : undefined
@@ -168,7 +145,7 @@ export function phones(p: Inside) {
             await stored.change((k) => ({ ...k, phone: { network, id: made.phone } }))
             tell({ uri: made.uri, silent: false })
           }
-          const now = await hear(network, id)
+          const now = await hear(server, network, id)
           if (!on()) return
           if (now.at === 'code') {
             tell({ uri: now.uri, silent: false })

@@ -2,6 +2,7 @@
  * Money coming in, told by comparing two looks at the same wallet. It doesn't matter whether our live line, a refresh
  * or a morning after brought the second look: a payment is new exactly once.
  */
+import { BRIDGE, type OtherId } from '../config/index.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import type { LiveMessage } from '../server/index.ts'
 import type { History, Home } from './home.ts'
@@ -15,6 +16,8 @@ export interface Arrival {
   /** Exact decimal text. */
   amount: string
   from: string
+  /** Dollars from another network. Without `id` it's one we don't know. */
+  across?: { id?: OtherId }
   /** This money opened the wallet. */
   first?: boolean
 }
@@ -50,7 +53,8 @@ export function arrivals(
       coin: r.coin.id,
       code: r.coin.code,
       amount: had ? fromUnits(toUnits(had.amount) + toUnits(r.amount)) : r.amount,
-      from: r.who ?? '',
+      from: r.who ?? r.across?.who ?? '',
+      ...(r.across && { across: { ...(r.across.id && { id: r.across.id }) } }),
       ...((had?.first || r.kind === 'opened') && { first: true }),
     })
   }
@@ -97,7 +101,8 @@ export function withReceived(
     kind: 'received',
     coin: { id: m.coin, code: m.coin === 'native' ? 'XLM' : (m.coin.split(':')[0] ?? m.coin) },
     amount,
-    who: m.from,
+    // The bridge only hands it over. Which network it's from, the history says a moment later.
+    ...(m.from === BRIDGE[m.network].gives ? { across: { who: '' } } : { who: m.from }),
     ...(landed !== undefined && { landed }),
   }
   return {

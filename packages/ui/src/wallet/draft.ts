@@ -1,5 +1,5 @@
 /** A payment being written. */
-import { LINK } from '@stillmine/core/config'
+import { LINK, type OtherId } from '@stillmine/core/config'
 import type { Item, Memo } from '@stillmine/core/flow'
 import { holdsMoney } from '@stillmine/core/people/links'
 import { memoFrom } from '@stillmine/core/send/check'
@@ -25,11 +25,13 @@ export interface Draft {
   item?: Item
   /** By link, to nobody in particular: the days until it comes back. */
   link?: number
+  /** `to` is an address on this network, not on Stellar. */
+  there?: OtherId
 }
 /** Nothing said about one address may count for the next one. */
 const NOBODY = {
   ...{ typed: '', to: '', memo: '', kind: undefined, fixed: undefined, star: undefined, said: {} },
-  link: undefined,
+  ...{ link: undefined, there: undefined },
 }
 const EMPTY: Draft = { ...NOBODY, amount: '', coin: 'native', item: undefined }
 const { read, write, useIt } = written<Draft>('stillmine-draft', EMPTY, (d) => ({

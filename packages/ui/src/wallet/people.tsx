@@ -192,7 +192,10 @@ function Form({ was, address }: { was?: Person; address: string }) {
     ? star.error instanceof NoSuchName
       ? nobody()
       : t`${to.split('*')[1] ?? ''} didn’t answer.`
-    : plain && said.is !== 'star' && (left || !isNew || plain.length >= 56) && !isPayable(plain)
+    : plain &&
+        said.is !== 'star' &&
+        (left || !isNew || plain.length >= (said.is === 'other' ? 42 : 56)) &&
+        !isPayable(plain)
       ? t`That isn’t a Stellar address.`
       : plain && isPayable(plain) && accountOf(plain) === owner
         ? t`That’s this wallet’s own address.`
@@ -252,6 +255,8 @@ function Form({ was, address }: { was?: Person; address: string }) {
             onFound={(text) => {
               setScanning(false)
               read(text)
+              // Nobody is still typing it.
+              setLeft(true)
             }}
           />
         </Suspense>
