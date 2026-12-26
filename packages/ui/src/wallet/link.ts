@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react'
 
 const START = '#add='
 /** The extension's pages have no website of their own to link to. */
-const onWeb = typeof window !== 'undefined' && window.location.protocol.startsWith('http')
+export const onWeb = typeof window !== 'undefined' && window.location.protocol.startsWith('http')
 export const site = onWeb ? window.location.origin : new URL(WEB).origin
 export const linkFor = (pairing: string) => `${site}/app${START}${pairing}`
 
@@ -108,13 +108,14 @@ export function closeAsk() {
 }
 /** Its money is somewhere else now: off this device. If its page is still open, that can say what came of it. */
 export function wipe(text: string) {
-  if (plain(window.location.hash).includes(text)) leaveBar()
+  if (onWeb && plain(window.location.hash).includes(text)) leaveBar()
   const shown = front()
   change(
     asks.flatMap((a) => (!isTake(a, text) ? [a] : a === shown && !a.aside ? [{ ...a, spent: true }] : [])),
   )
 }
 function leaveBar() {
+  if (!onWeb) return
   const { hash, pathname, search } = window.location
   if (!hash) return
   answered = hash
@@ -131,8 +132,11 @@ const fromBar = () => {
   if (link) openAsk(link)
 }
 if (typeof window !== 'undefined') {
-  fromBar()
-  window.addEventListener('hashchange', fromBar)
+  // The extension keeps the page it's on in there.
+  if (onWeb) {
+    fromBar()
+    window.addEventListener('hashchange', fromBar)
+  }
   // Another window opened one, or emptied one. What's on this window's screen stays there.
   window.addEventListener('storage', ({ key }) => {
     if (key !== KEPT) return

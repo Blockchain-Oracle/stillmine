@@ -3,32 +3,35 @@
  * connected, what it asks for, or what came of that.
  */
 import { t } from '@lingui/core/macro'
+import { NETWORKS } from '@stillmine/core/config'
 import type { SiteAsk, SiteWho } from '@stillmine/core/server'
-import { askId, type SiteNow } from '@stillmine/core/wallet'
-import { type ReactNode, useRef, useState } from 'react'
+import { askId, isNear, type SiteNow, walletId } from '@stillmine/core/wallet'
+import { short } from '@stillmine/core/words'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
+import { Check, ChevronDown } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useBack } from '../frame.tsx'
 import { One } from '../need.tsx'
-import { Fact, Facts, offline, TextButton, Wrong } from '../pieces.tsx'
+import { Fact, Facts, Letter, offline, TextButton, Wrong } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
 import { GoingPage } from './going.tsx'
 import { RequestPage } from './request.tsx'
-import { siteName, useVisit } from './visit.ts'
+import { siteName, unreached, useSiteBack, useVisit } from './visit.ts'
 
 /** It says it's somewhere else than where it is. */
 const lies = (w: SiteWho) => !!w.real && !!w.says && w.real !== w.says
 
 export function SitePage({ id }: { id: string }) {
   const { sites } = useWallet()
-  const back = useBack('/sites')
+  const back = useSiteBack()
   const yes = sites?.yes
   // One yes at a time: until it has come to its end, there's nothing else to approve.
   if (yes && (yes.site === id || !(yes.end || yes.no || yes.stopped))) return <GoingPage yes={yes} />
   const s = sites?.all?.find((x) => x.id === id)
-  if (!s && !sites?.all)
+  if (!s && (!sites?.all || sites.unheard?.includes(id)))
     return (
       <Own step="opening" onBack={back}>
         {sites?.silent && (
@@ -49,8 +52,10 @@ export function SitePage({ id }: { id: string }) {
       return <No s={s} />
     default:
       return (
-        <Nope step="gone" title={t`It isn’t connected`} again>
-          {t`Get a new code on the site if you still want to use it.`}
+        <Nope step="gone" title={t`It isn’t connected`} again={!isNear(id)}>
+          {isNear(id)
+            ? t`Press Connect on the site if you still want to use it.`
+            : t`Get a new code on the site if you still want to use it.`}
         </Nope>
       )
   }
@@ -89,7 +94,7 @@ function Nope({
   )
 }
 
-const Looking = ({ silent, onBack }: { silent: boolean; onBack: () => void }) => (
+const Looking = ({ silent, onBack }: { silent: boolean; onBack: (() => void) | undefined }) => (
   <Own step="looking" onBack={onBack}>
     <Title className="sc-title">{t`Asking the site who it is`}</Title>
     <p className="sc-say" role="status">
@@ -146,7 +151,7 @@ function useDecide(id: string) {
     try {
       await wallet.decideSite(id, yes)
       if (!yes) go('/', { replace: true })
-      // With a yes, the page turns when our server has heard from the site.
+      // With a yes, the page turns when the site has heard it.
       else setTimeout(() => setBusy(undefined), 10_000)
     } catch {
       setBusy(undefined)
@@ -155,7 +160,7 @@ function useDecide(id: string) {
   }
   return {
     ...{ busy, decide },
-    problem: !online ? offline() : lost ? t`Couldn’t reach our server. Try again.` : undefined,
+    problem: !online ? offline() : lost ? unreached(id) : undefined,
   }
 }
 
@@ -175,14 +180,36 @@ function Liar({ id, who }: { id: string; who: SiteWho }) {
 
 /** Milliseconds in which nobody can have read a page that just came. */
 const UNREAD = 500
+/**
+ * Whether a press can have been meant for this page. It turns up by itself, with its button right where the last page
+ * had one, and a site can bring it to the front again whenever it likes.
+ */
+function useMeant() {
+  const { extension } = useAroundWallet()
+  const since = useRef(performance.now())
+  useEffect(
+    () =>
+      extension?.raised?.(() => {
+        since.current = performance.now()
+      }),
+    [extension],
+  )
+  return () => {
+    const meant = performance.now() - since.current > UNREAD
+    // Whoever presses that fast is still busy with something else, and so may be the next press.
+    if (!meant) since.current = performance.now()
+    return meant
+  }
+}
 
-function Who({ id, who, onBack }: { id: string; who: SiteWho; onBack: () => void }) {
+function Who({ id, who, onBack }: { id: string; who: SiteWho; onBack: (() => void) | undefined }) {
   const { busy, decide, problem } = useDecide(id)
   const { online } = useAround()
-  // This page turns up by itself, with its button right where the last page had one. A press that was already on its
-  // way says nothing about a site nobody has read about yet.
-  const came = useRef(performance.now())
-  const yes = () => performance.now() - came.current > UNREAD && decide(true)
+  const { wallets } = useWallet()
+  const [picks, setPicks] = useState(false)
+  const meant = useMeant()
+  const yes = () => meant() && decide(true)
+  if (picks) return <WhichOne onBack={() => setPicks(false)} />
   return (
     <Own step="who" onBack={busy ? undefined : onBack}>
       <Title className="sc-title">
@@ -195,6 +222,7 @@ function Who({ id, who, onBack }: { id: string; who: SiteWho; onBack: () => void
             : t`It doesn’t say where it is. Only go on if you copied the code there yourself.`}
         </p>
       )}
+      {wallets.length > 1 && <With onPress={busy ? undefined : () => setPicks(true)} />}
       <Facts>
         {who.name && (who.real || who.says) && <Fact name={t`Calls itself`}>{who.name}</Fact>}
         <Sees />
@@ -208,6 +236,63 @@ function Who({ id, who, onBack }: { id: string; who: SiteWho; onBack: () => void
           {t`Don’t connect`}
         </TextButton>
       </div>
+    </Own>
+  )
+}
+/** Which of their wallets it gets to see. */
+function With({ onPress }: { onPress: (() => void) | undefined }) {
+  const { name, owner } = useSaved()
+  const { extension } = useAroundWallet()
+  const inside = (
+    <>
+      <Letter of={name} />
+      <span className="sc-what">
+        <b>{name}</b>
+        <small>{short(owner)}</small>
+      </span>
+    </>
+  )
+  // On the website they came from this wallet's own pages. In a window of its own, nobody has picked one yet.
+  if (extension?.place !== 'asks') return null
+  return (
+    <div className="sc-list mt-3">
+      <button type="button" className="sc-row" disabled={!onPress} onClick={onPress}>
+        {inside}
+        <ChevronDown size={20} />
+      </button>
+    </div>
+  )
+}
+function WhichOne({ onBack }: { onBack: () => void }) {
+  const { wallet } = useAroundWallet()
+  const { wallets } = useWallet()
+  const { id } = useSaved()
+  const mixed = wallets.some((w) => w.network !== wallets[0]?.network)
+  return (
+    <Own step="picks" onBack={onBack}>
+      <Title className="sc-title">{t`Which wallet?`}</Title>
+      <ul className="sc-list">
+        {wallets.map((w) => (
+          <li key={walletId(w)}>
+            <button
+              type="button"
+              className="sc-row"
+              aria-current={walletId(w) === id || undefined}
+              onClick={() => (walletId(w) === id ? onBack() : void wallet.pick(w))}
+            >
+              <Letter of={w.name} />
+              <span className="sc-what">
+                <b>{w.name}</b>
+                <small>
+                  {mixed && `${NETWORKS[w.network].friendbot ? t`Test` : t`Real money`} · `}
+                  <span className="whitespace-nowrap">{short(w.owner)}</span>
+                </small>
+              </span>
+              {walletId(w) === id && <Check size={20} className="flex-none" />}
+            </button>
+          </li>
+        ))}
+      </ul>
     </Own>
   )
 }
@@ -285,7 +370,7 @@ function Connected({ s: { id, who } }: { s: Extract<SiteNow, { at: 'here' }> }) 
         <Sees />
       </Facts>
       <div className="sc-foot">
-        <Wrong>{!online ? offline() : is === 'lost' && t`Couldn’t reach our server. Try again.`}</Wrong>
+        <Wrong>{!online ? offline() : is === 'lost' && unreached(id)}</Wrong>
         <Button onClick={() => go('/')}>{t`Done`}</Button>
         <TextButton busy={is === 'busy'} disabled={!online} onClick={leave}>{t`Disconnect`}</TextButton>
       </div>

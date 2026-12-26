@@ -87,6 +87,15 @@ const TAKES = /https?:\/\/[^#\s]+#(take=(?:test\.)?[\w-]+)/i
 const ASKS = /(?:https?:\/\/[^#\s]+#web|web)(?:\+|%2b)stellar(?::|%3a)\S+/i
 /** Whatever this is, it may be somebody's money, so it's never written down. */
 export const holdsMoney = (text: string) => /take(?:=|%3d)/i.test(text)
+/**
+ * Somebody's words or key, or the start of one. People paste the wrong thing, or type it into the wrong field, and then
+ * it may not be written down either. No address or name looks like this.
+ */
+export const holdsKey = (text: string) => {
+  const t = text.trim()
+  if (t.split(/[\s,;]+/).length > 3 || /(?:^|[^A-Z0-9])S[A-Z2-7]{15}/.test(t)) return true
+  return /(?:^|[^0-9a-f])[0-9a-f]{64}(?:$|[^0-9a-f])/i.test(t) || (t.length > 75 && !t.includes('*'))
+}
 
 /**
  * What was scanned, pasted or opened: an address alone, a Stellar link, or a page of ours with one inside. People paste

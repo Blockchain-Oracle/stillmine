@@ -18,19 +18,22 @@ const NOT_A_PASSWORD = { 'data-1p-ignore': true, 'data-lpignore': 'true', 'data-
 export function WordsField({
   of: { text, setText, setLeft, typed },
   wrong,
+  backup,
   onEnter,
   children,
 }: {
   of: ReturnType<typeof useTyped>
   /** Something found out after looking, shown in the same place. */
   wrong?: string
+  /** Backup words were asked for, and those are never a key. */
+  backup?: boolean
   onEnter: () => void
   /** What to say while nothing is wrong. */
   children: ReactNode
 }) {
   const [shown, setShown] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
-  const hint = t`Words or secret key`
+  const hint = backup ? t`Your 24 words` : t`Words or secret key`
   const put = (next: string) => {
     setText(next)
     field.current?.focus()

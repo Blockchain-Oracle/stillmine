@@ -18,6 +18,7 @@ import { ChevronRight, FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
+import { site } from './link.ts'
 import { NewKey } from './newkey.tsx'
 import { NotTyped } from './not-typed.tsx'
 import { canTake, usePasskey } from './outside.tsx'
@@ -34,7 +35,11 @@ interface Props {
 
 /** On a website nobody types words, ours included. So a page that asks for them can't be Stillmine. Every way here ends here. */
 export default function Bring(props: Props) {
-  return useAroundWallet().site ? <NotTyped onBack={props.onBack} /> : <Typed {...props} />
+  const { site: web, extension } = useAroundWallet()
+  if (web) return <NotTyped onBack={props.onBack} />
+  // One click beside it, and half of what they typed would be gone.
+  const { Instead } = extension ?? {}
+  return Instead ? <Instead /> : <Typed {...props} />
 }
 
 function Typed({ onBack, onCreate }: Props) {
@@ -171,7 +176,7 @@ function Typed({ onBack, onCreate }: Props) {
         {backup ? t`Type all 24, in order.` : t`Type its 12 or 24 words, or its secret key.`}
       </p>
       <form onSubmit={find} className="contents" autoComplete="off">
-        <WordsField of={typing} wrong={online ? problem : offline()} onEnter={find}>
+        <WordsField of={typing} wrong={online ? problem : offline()} backup={backup} onEnter={find}>
           <p>
             {/^\s*s[a-z2-7]{20}/i.test(typing.text)
               ? t`It never leaves this device.`
@@ -182,6 +187,12 @@ function Typed({ onBack, onCreate }: Props) {
           <Button type="submit" busy={busy} disabled={!!missing || !online}>
             {busy ? t`Looking` : (missing?.button ?? (problem ? t`Try again` : t`Continue`))}
           </Button>
+          {/* Another wallet can sign for it, and then nobody types a thing. Only a website can ask it. */}
+          {!backup && (
+            <a href={`${site}/app/connect`} target="_blank" rel="noreferrer" className="wl-text">
+              {t`Connect my wallet instead`}
+            </a>
+          )}
         </div>
       </form>
     </Scene>

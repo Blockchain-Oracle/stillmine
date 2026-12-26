@@ -23,7 +23,7 @@ import {
   Repeat,
   XClose,
 } from '../icons.tsx'
-import { useSaved } from './bindings.tsx'
+import { useAroundWallet, useSaved } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { initial } from './pieces.tsx'
 
@@ -224,7 +224,7 @@ const Line = ({ busy }: { busy: boolean }) => {
   )
 }
 
-/** Whose wallet this is, the tabs when there's room, and a code to scan. The first line of Home, and of every tab on a computer. */
+/** Whose wallet this is, the tabs when there's room, and a code to scan or a bigger place to be in. The first line of Home, and of every tab on a computer. */
 export function First({
   name,
   test,
@@ -237,6 +237,7 @@ export function First({
   onWallets: () => void
 }) {
   const { id } = useSaved()
+  const { Next } = useAroundWallet().extension ?? {}
   const [, go] = useLocation()
   return (
     <>
@@ -250,14 +251,18 @@ export function First({
       {useWide() && <Line busy={busy} />}
       <span className="sc-tools">
         {test && <Trans>Test money</Trans>}
-        <button
-          type="button"
-          className="sc-back"
-          aria-label={t`Scan a code`}
-          onClick={() => [aboutMoney(id), go('/send', { state: 'scan' })]}
-        >
-          <QrCode size={24} />
-        </button>
+        {Next ? (
+          <Next />
+        ) : (
+          <button
+            type="button"
+            className="sc-back"
+            aria-label={t`Scan a code`}
+            onClick={() => [aboutMoney(id), go('/send', { state: 'scan' })]}
+          >
+            <QrCode size={24} />
+          </button>
+        )}
       </span>
     </>
   )

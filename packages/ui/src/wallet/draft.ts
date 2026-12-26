@@ -1,7 +1,7 @@
 /** A payment being written. */
 import { LINK, type OtherId } from '@stillmine/core/config'
 import type { Item, Memo } from '@stillmine/core/flow'
-import { holdsMoney } from '@stillmine/core/people/links'
+import { holdsKey, holdsMoney } from '@stillmine/core/people/links'
 import { memoFrom } from '@stillmine/core/send/check'
 import { written } from './written.ts'
 
@@ -36,8 +36,9 @@ const NOBODY = {
 const EMPTY: Draft = { ...NOBODY, amount: '', coin: 'native', item: undefined }
 const { read, write, useIt } = written<Draft>('stillmine-draft', EMPTY, (d) => ({
   ...d,
-  ...(holdsMoney(d.typed) && { typed: '' }),
-  ...(holdsMoney(d.memo) && { memo: '' }),
+  ...((holdsMoney(d.typed) || holdsKey(d.typed)) && { typed: '' }),
+  // One that's too long can't be sent, so it isn't missed. Words of a backup are too long after the first few.
+  ...((holdsMoney(d.memo) || memoFrom(d.memo) === 'bad-memo') && { memo: '' }),
 }))
 export const writeDraft = write
 export const useDraft = useIt

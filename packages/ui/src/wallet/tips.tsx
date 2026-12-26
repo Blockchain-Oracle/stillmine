@@ -10,7 +10,11 @@ const TIPS = [
     get title() {
       return t`Your passkey opens this wallet`
     },
+    /** They come after the backup was asked for. A device that opened a wallet from elsewhere can't tell if there is one. */
     get text() {
+      return t`Lose it, and your backup words bring this wallet back.`
+    },
+    get unsaved() {
       return t`Save backup words, in case you lose it.`
     },
   },
@@ -48,7 +52,8 @@ export function useTip(): Need | undefined {
   if (!tip || !words) return undefined
   const last = at === TIPS.length - 1
   return {
-    ...{ id: `tip-${at}`, title: tip.title, text: tip.text, does: last ? t`Got it` : t`Next` },
+    ...{ id: `tip-${at}`, title: tip.title, does: last ? t`Got it` : t`Next` },
+    text: (words === 'unknown' && tip.unsaved) || tip.text,
     go: () => {
       setAt(at + 1)
       if (last) localStorage.setItem(KEY, 'seen')

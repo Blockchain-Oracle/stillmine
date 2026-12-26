@@ -38,7 +38,9 @@ export function End() {
       <footer className="fp-foot">
         <span className="fp-name">Stillmine</span>
         <a href={DOCS}>{t`How it works`}</a>
+        <a href={`${DOCS}/use/extension`}>{t`Browser extension`}</a>
         <a href={SOURCE}>{t`Source code`}</a>
+        <a href={`${DOCS}/check/privacy`}>{t`Privacy`}</a>
         <a href="/credits.txt">{t`Credits`}</a>
         <Languages />
       </footer>

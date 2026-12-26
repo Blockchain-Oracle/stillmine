@@ -35,6 +35,7 @@
     "./people/names": "./src/people/names.ts",
     "./people/links": "./src/people/links.ts",
     "./wallet": "./src/wallet/index.ts",
+    "./wallet/near": "./src/wallet/near.ts",
     "./wallet/outside": "./src/wallet/outside.ts",
     "./words": "./src/words/index.ts",
     "./say": "./src/say.ts",

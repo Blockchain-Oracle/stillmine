@@ -1,0 +1,56 @@
+---
+title: For people who build sites
+description: How your Stellar site finds Stillmine, what it can ask for, and what’s different about the signature you get back.
+---
+
+You don’t need anything from us. The extension announces itself through [SEP-60](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0060.md) and answers the calls of [SEP-43](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0043.md). If you use the shared wallet kit, version 3 lists it once that way of finding wallets is on. We tried it with 3.0.0-beta.2.
+
+Without a kit:
+
+```js
+let stillmine
+
+addEventListener('sep0060:announceProvider', ({ detail }) => {
+  if (detail.info.rdns === 'xyz.stillmine') stillmine = detail.provider
+})
+dispatchEvent(new Event('sep0060:requestProvider'))
+
+// Later, after somebody has pressed Connect:
+const { address, error } = await stillmine.getAddress()
+```
+
+## What you can ask for
+
+| | |
+|---|---|
+| `getAddress` | Opens a window the first time. After a yes it answers at once, until the person disconnects |
+| `getNetwork` | Answers at once, but only to a site that’s connected. Ask for the address first |
+| `signTransaction` | Opens a window each time. With `submit: true` we send it, and answer when Stellar has it |
+| `signMessage`, `signAuthEntry` | Always refused. We can’t show anybody what those would do |
+
+An error comes back as `{ error: { code, message } }` and is never thrown:
+
+| Code | |
+|---|---|
+| `-1` | Something went wrong on our side, or nobody answered in ten minutes. With `submit: true` it may still have been sent, so look before you ask again |
+| `-2` | Stellar refused the transaction |
+| `-3` | We don’t do that: another network, another address, a request we don’t sign |
+| `-4` | The person said no, or closed the window |
+
+A page nobody has clicked or typed on can’t open a window, and after a no it takes another click. One site can have five requests waiting.
+
+## What’s different about the signature
+
+The address is held by a contract that checks a quantum-safe key. For a site it accepts an ordinary key for about ten minutes, and that one signs your transaction.
+
+- **Its signature isn’t made by the address’s own key.** Stellar accepts it, but checking it against the `G…` address fails. Don’t check it yourself. Send the transaction.
+- **Send what you get back, not what you asked with.** Opening the address uses up a sequence number, so we give your transaction the next one, and more time if it’s running out. The steps in it stay as they were.
+- **If somebody else signs too, they sign last.** We can’t change a transaction that already has a signature, so opening the address makes it out of date.
+- **The first one takes about 20 seconds,** because the address opens for it. The next ones take 2 to 3.
+- **Send it soon.** Once the address has closed, the signature is worth nothing.
+
+What we refuse to sign: [Other Stellar sites](/use/other-sites).
+
+## Without the extension
+
+People who use Stillmine on the website or on a phone connect with WalletConnect. We answer `stellar_signXDR` and `stellar_signAndSubmitXDR` there.

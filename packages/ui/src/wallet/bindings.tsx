@@ -20,7 +20,7 @@ import { homeQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
-import { type OurServer, ourServer } from '@stillmine/core/server'
+import { type Nearby, type OurServer, ourServer } from '@stillmine/core/server'
 import {
   createWallet,
   type Outside,
@@ -32,6 +32,7 @@ import {
 import { called, short } from '@stillmine/core/words'
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  type ComponentType,
   createContext,
   type ReactNode,
   use,
@@ -43,6 +44,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { useLocation } from 'wouter'
 import { alsoKeeps, pickedLanguage, setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
 import { setTheme } from '../theme.ts'
@@ -50,21 +52,52 @@ import { comingAtKey, comingKey, withComing } from './across/keys.ts'
 import { browserActions, browserKeep } from './keep.ts'
 import { emptied } from './link.ts'
 
+/** What only our extension has: its places, and the ways between them. */
+export interface Extension {
+  /** `asks`: the small window that another site's request opens. */
+  place: 'popup' | 'panel' | 'tab' | 'asks'
+  /** The full tab, at one of the wallet's pages. `state`: what that page is opened for. */
+  tab(to?: string, state?: string): void
+  /** Beside the page they're on. */
+  panel(): void
+  /** Another site is waiting for this window's answer. By its web address. */
+  who?: string
+  /** Says when another site brings this window to the front. */
+  raised?(f: () => void): () => void
+  /** Stands where the code is scanned: the way to its next bigger place. */
+  Next?: ComponentType
+  /** Drawn where a wallet can't be made or opened, because one click elsewhere closes it. */
+  Instead?: ComponentType
+}
 export interface Around {
   wallet: Wallet
   server: OurServer
   /** A website: other wallets in the browser can be reached, and nobody's words are ever typed. */
   site: boolean
+  extension?: Extension | undefined
 }
 const Context = createContext<Around | undefined>(undefined)
 
-/** Made once, before the first render. `site`: only the extension and the phone app say that they aren't one. */
-export function browserWallet(base: string, passkeys: Passkeys, outside?: Outside, site = true): Around {
+/** Made once, before the first render. */
+export function browserWallet({
+  base,
+  passkeys,
+  outside,
+  nearby,
+  extension,
+}: {
+  base: string
+  passkeys: Passkeys
+  outside?: Outside
+  nearby?: Nearby
+  extension?: Extension
+}): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
   const wallet = createWallet({
     ...{ keep: browserKeep, store: browserActions, passkeys, server, base },
     ...(outside && { outside }),
+    ...(nearby && { nearby }),
   })
   // Our front page has the same choice and no wallet to keep it in, so a pick from there is taken over once.
   let picked = pickedLanguage()
@@ -83,7 +116,7 @@ export function browserWallet(base: string, passkeys: Passkeys, outside?: Outsid
     setLanguage(prefs.language).catch(() => undefined)
   })
   void wallet.start()
-  return { server, wallet, site }
+  return { server, wallet, extension, site: !extension }
 }
 
 export const WalletProvider = ({ value, children }: { value: Around; children: ReactNode }) => (
@@ -94,6 +127,20 @@ export function useAroundWallet(): Around {
   const v = use(Context)
   if (!v) throw new Error('Outside the wallet')
   return v
+}
+
+/** A camera is only asked for in a full page. In a popup, and beside a page, there's Paste. */
+export function useCamera(): boolean {
+  const { extension } = useAroundWallet()
+  return 'mediaDevices' in navigator && (!extension || extension.place === 'tab')
+}
+
+/** To where backup words are typed. On a website, to why they aren't typed there. */
+export function useToWords(): () => void {
+  const { site, extension } = useAroundWallet()
+  const [, go] = useLocation()
+  if (extension && extension.place !== 'tab') return () => extension.tab('/bring', 'backup')
+  return () => (site ? go('/words') : go('/bring', { state: 'backup' }))
 }
 
 export function useWallet(): State {

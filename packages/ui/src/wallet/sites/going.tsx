@@ -30,7 +30,7 @@ const AT: Record<YesNow['step'], number> = {
 const SENDS = 20_000
 
 export function GoingPage({ yes: y }: { yes: YesNow }) {
-  const { wallet } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
   const { network, owner } = useSaved()
   const { sites } = useWallet()
   const { online } = useAround()
@@ -59,7 +59,7 @@ export function GoingPage({ yes: y }: { yes: YesNow }) {
   }
   const over = !!(y.end || y.no || y.stopped)
   const page = (step: string, inside: ReactNode, chip?: string) => {
-    const onBack = over ? () => seen() : () => go('/')
+    const onBack = extension?.place === 'asks' ? undefined : over ? () => seen() : () => go('/')
     return top ? (
       <Scene
         {...{ state, step, onBack }}
@@ -188,7 +188,10 @@ export function GoingPage({ yes: y }: { yes: YesNow }) {
             ? now - y.at > TIME.bringing + SENDS
               ? t`${site} takes long to send it. Keep its page open.`
               : y.sends
-                ? t`It finishes by itself. You can leave this.`
+                ? // Only a page of the wallet can tell the site how it went, and this may be the only one.
+                  extension?.place === 'asks'
+                  ? t`Keep this open for a moment.`
+                  : t`It finishes by itself. You can leave this.`
                 : t`${site} has your approval. You can leave this.`
             : now - y.at > TIME.bringing
               ? t`Taking longer than usual. Your money is fine.`

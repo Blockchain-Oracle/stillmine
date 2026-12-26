@@ -14,7 +14,7 @@ import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
 import { ArrowUp, QrCode } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useCalled, useCamera, useHome, useNow, useSaved, useWallet } from './bindings.tsx'
 import { memoIn, withMemo, writeWho } from './draft.ts'
 import { Title, useBack, useOpen, useTwoBack } from './frame.tsx'
 import { useHistory } from './history.ts'
@@ -132,6 +132,7 @@ function Known({ who: p }: { who: Person }) {
 
 function Form({ was, address }: { was?: Person; address: string }) {
   const { wallet } = useAroundWallet()
+  const camera = useCamera()
   const { network, owner } = useSaved()
   const { people } = useWallet()
   const { data: home } = useHome()
@@ -315,7 +316,7 @@ function Form({ was, address }: { was?: Person; address: string }) {
               <Trans>Paste</Trans>
             </button>
           )}
-          {'mediaDevices' in navigator && (
+          {camera && (
             <button
               type="button"
               className="wl-pill !px-2.5"

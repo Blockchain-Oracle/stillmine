@@ -7,7 +7,7 @@ import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { QrCode } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet } from '../bindings.tsx'
+import { useAroundWallet, useCamera } from '../bindings.tsx'
 import { Title, useBack, useKept, useWhileHere } from '../frame.tsx'
 import { copied, offline, Wrong } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
@@ -17,7 +17,8 @@ type Trouble = 'old' | 'full' | 'away' | 'broken' | 'other'
 
 /** `first`: nothing is connected yet, so this is the page itself. */
 export function ConnectPage({ first }: { first?: boolean }) {
-  const { wallet } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
+  const camera = useCamera()
   const { online } = useAround()
   const [, go] = useLocation()
   const back = useBack(first ? '/settings' : '/sites')
@@ -77,7 +78,11 @@ export function ConnectPage({ first }: { first?: boolean }) {
   return (
     <Own step="connect" onBack={back}>
       <Title className="sc-title">{t`Connect a site`}</Title>
-      <p className="sc-say">{t`On the site, press Connect and pick WalletConnect. Then bring its code here.`}</p>
+      <p className="sc-say">
+        {extension
+          ? t`On the site, press Connect and pick Stillmine. If it isn’t there, pick WalletConnect and bring its code here.`
+          : t`On the site, press Connect and pick WalletConnect. Then bring its code here.`}
+      </p>
       <form
         className="contents"
         onSubmit={(e) => {
@@ -128,7 +133,7 @@ export function ConnectPage({ first }: { first?: boolean }) {
                   <Trans>Paste</Trans>
                 </button>
               )}
-              {'mediaDevices' in navigator && (
+              {camera && (
                 <button
                   type="button"
                   className="wl-pill !px-2.5"

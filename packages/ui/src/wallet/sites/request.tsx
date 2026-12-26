@@ -23,14 +23,14 @@ import {
   useWallet,
 } from '../bindings.tsx'
 import { Coins } from '../drawn.tsx'
-import { Title, useBack, useWhileHere } from '../frame.tsx'
+import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { codeOf, Details, Fact, Facts, offline, SeeRest, TextButton, Wrong } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
 import { Scene } from '../scene.tsx'
 import { useWhole } from '../whole.ts'
 import { isContract, refusal, useSays } from './says.ts'
-import { closes, siteName } from './visit.ts'
+import { closes, siteName, unreached, useSiteBack } from './visit.ts'
 
 /** Prices move while somebody reads. What's signed is the site's own paper either way. */
 const RENEWS = 20_000
@@ -49,7 +49,7 @@ export function RequestPage({
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
   const { online } = useAround()
-  const back = useBack('/sites')
+  const back = useSiteBack()
   const { busy, problem, ask: withKey, say } = usePasskey()
   const [refusing, setRefusing] = useState(false)
   const here = useWhileHere()
@@ -75,7 +75,7 @@ export function RequestPage({
       onAnswered()
     } catch {
       setRefusing(false)
-      say(t`Couldn’t reach our server. Try again.`)
+      say(unreached(site))
     }
   }
   const name = siteName(who)

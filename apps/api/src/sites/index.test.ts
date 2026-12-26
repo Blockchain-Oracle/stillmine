@@ -95,12 +95,12 @@ test('connected sites don’t use up the room for new ones', () => {
   assert.equal(full(0, 0), false)
   // A family with eleven sites between them, and one more on its way.
   assert.equal(full(1, 11), false)
-  assert.equal(full(9, 99), false)
-  assert.equal(full(10, 0), true)
+  assert.equal(full(29, 99), false)
+  assert.equal(full(30, 0), true)
   assert.equal(full(0, 100), true)
   // Neighbours count too, only not as much.
-  assert.equal(full(39, 0, ['neighbour', street, town]), false)
-  assert.equal(full(40, 0, ['neighbour', street, town]), true)
+  assert.equal(full(119, 0, ['neighbour', street, town]), false)
+  assert.equal(full(120, 0, ['neighbour', street, town]), true)
   assert.equal(full(999, 5_000, ['somebody', 'elsewhere']), false)
   assert.equal(full(1_000, 0, ['somebody', 'elsewhere']), true)
 })

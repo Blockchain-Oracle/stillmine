@@ -32,9 +32,12 @@ const LEFT = 10 * MINUTE
 const DAY = 1_440 * MINUTE
 /** How long something waits for them to ask again. */
 const PATIENCE = 60 * MINUTE
-/** Codes at once: everybody's, and one visitor's. More for the wider places they're at, which neighbours share. */
+/**
+ * Codes at once: everybody's, and one visitor's. That one can be a whole office or phone network behind one address. More
+ * for the wider places they're at, which neighbours share.
+ */
 const MOST = 1_000
-const EACH = 10
+const EACH = 30
 const WIDER = 4
 
 /** One that waits for a wallet. WalletConnect forgets it when we restart, and the page asks for another. */

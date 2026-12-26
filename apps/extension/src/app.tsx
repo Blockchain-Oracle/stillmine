@@ -1,38 +1,53 @@
-import { webPasskeys } from '@stillmine/core/keys/web'
-import { Button } from '@stillmine/ui'
-import { CheckAddress } from '@stillmine/ui/check'
-import { lazy, Suspense } from 'react'
+import { DataProvider } from '@stillmine/ui'
+import { Beside, Elsewhere, Fuller } from '@stillmine/ui/extension'
+import { browserWallet, WalletApp } from '@stillmine/ui/wallet'
+import { Router } from 'wouter'
+import { useHashLocation } from 'wouter/use-hash-location'
+import { Answers } from './answers.tsx'
+import { Prompted, passkeysIn } from './prompts.tsx'
+import { onRaised } from './sites/kept.ts'
+import { near } from './sites/near.ts'
+import type { Place } from './start.tsx'
 
-const Proof = lazy(() => import('@stillmine/ui/proof').then((m) => ({ default: m.Proof })))
-
-export type Place = 'Extension popup' | 'Extension side panel' | 'Extension tab'
-
-const openTab = () => chrome.tabs.create({ url: chrome.runtime.getURL('/tab.html') })
-
-async function openPanel() {
-  const { id } = await chrome.windows.getCurrent()
-  if (id !== undefined) await chrome.sidePanel.open({ windowId: id })
-  window.close()
+/** `state`: what the page is opened for. */
+async function tab(to?: string, state?: string) {
+  const { runtime, tabs, windows } = chrome
+  const page = runtime.getURL('/tab.html')
+  // Whatever they're in the middle of there, they're led back to it. One of the other pages gets a tab of its own.
+  const all = to && to !== '/' ? [] : await runtime.getContexts({ contextTypes: [runtime.ContextType.TAB] })
+  const open = all.find((c) => c.tabId >= 0 && c.documentUrl?.startsWith(page))
+  if (open) {
+    await tabs.update(open.tabId, { active: true })
+    await windows.update(open.windowId, { focused: true })
+  } else await tabs.create({ url: `${page}${state ? `?for=${state}` : ''}${to ? `#${to}` : ''}` })
+  if (document.body.dataset.place === 'popup') window.close()
 }
+const panel = () =>
+  // Only right after they pressed something, so nothing may come before it.
+  void chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT }).then(() => window.close())
 
-export const App = ({ place }: { place: Place }) => (
-  <main className="mx-auto grid max-w-md gap-8 p-6">
-    <header className="flex items-center justify-between">
-      <span className="text-button">Stillmine</span>
-      {place === 'Extension popup' && (
-        <span className="flex gap-2">
-          <Button quiet className="!w-auto" onClick={openPanel}>
-            Side panel
-          </Button>
-          <Button quiet className="!w-auto" onClick={openTab}>
-            Full tab
-          </Button>
-        </span>
-      )}
-    </header>
-    <CheckAddress />
-    <Suspense>
-      <Proof surface={place} passkeys={webPasskeys} api={import.meta.env.VITE_API} />
-    </Suspense>
-  </main>
+const wallet = (place: Place, who?: string) =>
+  browserWallet({
+    base: import.meta.env.VITE_API,
+    passkeys: passkeysIn(place),
+    nearby: near,
+    extension: {
+      ...{ place, tab, panel },
+      ...(who && { who }),
+      ...(place === 'asks' && { raised: onRaised }),
+      ...(place === 'popup' && { Next: Beside }),
+      ...(place === 'panel' && { Next: Fuller }),
+      ...(place !== 'tab' && { Instead: Elsewhere }),
+    },
+  })
+
+export const inPlace = (place: Place, who?: string) => (
+  <DataProvider>
+    <Router hook={useHashLocation}>
+      <WalletApp value={wallet(place, who)}>
+        {place === 'asks' && <Answers />}
+        {(place === 'popup' || place === 'panel') && <Prompted />}
+      </WalletApp>
+    </Router>
+  </DataProvider>
 )

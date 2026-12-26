@@ -308,8 +308,6 @@ button.wl-text {
   margin-top: 12px;
 }
 .wl-under > p:not(.wl-wrong) {
-  font-size: 16px;
-  line-height: 24px;
   color: var(--color-soft);
 }
 

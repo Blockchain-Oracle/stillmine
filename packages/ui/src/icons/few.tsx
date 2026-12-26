@@ -1,7 +1,7 @@
 /**
  * Line icons from the Stellar Design System 3.2.8 (Apache-2.0, github.com/stellar/stellar-design-system), as small
  * components. Decorative: the words beside them, or the button's label, say what they mean.
- * Only the ones our front page shows too, so a visitor doesn't fetch the wallet's. All of them: `../icons.tsx`.
+ * Only the ones our front page shows too, so a visitor doesn't fetch the wallet's. The rest: `../icons.tsx` and `more.tsx`.
  */
 import type { ReactNode } from 'react'
 

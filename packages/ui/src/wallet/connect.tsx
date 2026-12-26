@@ -8,7 +8,8 @@ import { opening, type PhoneApp } from '@stillmine/core/server'
 import { type PhoneNow, TheirsError, type TheirTrouble, type TheirWallet } from '@stillmine/core/wallet'
 import { useQuery } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
-import { ChevronRight, Phone, Wallet } from '../icons.tsx'
+import { Phone, Wallet } from '../icons/more.tsx'
+import { ChevronRight } from '../icons.tsx'
 import { Button, ButtonLink, Spinner } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited, useWallet } from './bindings.tsx'
 import { Code } from './code.tsx'
@@ -283,7 +284,18 @@ function ScanPage({
   )
 }
 /** The code, what can read it, and the link in it for a wallet that has no camera. */
-export const Scan = ({ uri, wallets, trouble }: { uri?: string; wallets: string; trouble?: ReactNode }) => (
+export const Scan = ({
+  uri,
+  wallets,
+  trouble,
+  children,
+}: {
+  uri?: string
+  wallets: string
+  trouble?: ReactNode
+  /** Another way than with a phone. */
+  children?: ReactNode
+}) => (
   <>
     {uri ? (
       <Code text={uri} name={t`A code your wallet can scan`} />
@@ -299,6 +311,7 @@ export const Scan = ({ uri, wallets, trouble }: { uri?: string; wallets: string;
     </div>
     <div className="sc-foot">
       {uri ? <CopyButton quiet link text={uri} /> : <Button quiet disabled>{t`Copy link`}</Button>}
+      {children}
     </div>
   </>
 )

@@ -1,20 +1,22 @@
 import '@stillmine/ui/styles.css'
-import { DataProvider, followTheme, withWords } from '@stillmine/ui'
+import { followTheme, withWords } from '@stillmine/ui'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Place } from './app.tsx'
+import { fromAddress, keepPlace } from './place.ts'
+import { now } from './sites/kept.ts'
 
-/** The popup, the side panel and the tab are one app in three places. */
-export async function start(place: Place) {
+/** The popup, the side panel, the full tab and the small window for sites are one wallet in four places. */
+export type Place = 'popup' | 'panel' | 'tab' | 'asks'
+
+async function start(place: Place) {
   followTheme()
-  const { App } = await withWords(() => import('./app.tsx'))()
+  if (place === 'popup') keepPlace()
+  if (place === 'tab') fromAddress()
+  // Read before anything is drawn, so the first thing in that window already names the site.
+  const [first] = place === 'asks' ? (await now()).waiting : []
+  const { inPlace } = await withWords(() => import('./app.tsx'))()
   const root = document.getElementById('root')
   if (root)
-    createRoot(root).render(
-      <StrictMode>
-        <DataProvider>
-          <App place={place} />
-        </DataProvider>
-      </StrictMode>,
-    )
+    createRoot(root).render(<StrictMode>{inPlace(place, first && new URL(first.origin).host)}</StrictMode>)
 }
+void start(document.body.dataset.place as Place)

@@ -53,6 +53,10 @@ msgstr "At least"
 msgid "Before you start"
 msgstr "Before you start"
 
+#: apps/web/src/front/end.tsx
+msgid "Browser extension"
+msgstr "Browser extension"
+
 #: apps/web/src/front/questions.tsx
 msgid "Can I still use other Stellar sites?"
 msgstr "Can I still use other Stellar sites?"
@@ -235,6 +239,10 @@ msgstr "Pay anyone."
 #: apps/web/src/front/phone.tsx
 msgid "People who borrow on Blend"
 msgstr "People who borrow on Blend"
+
+#: apps/web/src/front/end.tsx
+msgid "Privacy"
+msgstr "Privacy"
 
 #: apps/web/src/front/phone.tsx
 msgid "Quantum-safe"

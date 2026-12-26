@@ -53,6 +53,10 @@ msgstr "Paling sedikit"
 msgid "Before you start"
 msgstr "Sebelum Anda mulai"
 
+#: apps/web/src/front/end.tsx
+msgid "Browser extension"
+msgstr "Ekstensi browser"
+
 #: apps/web/src/front/questions.tsx
 msgid "Can I still use other Stellar sites?"
 msgstr "Apakah saya masih bisa memakai situs Stellar lain?"
@@ -235,6 +239,10 @@ msgstr "Bayar siapa saja."
 #: apps/web/src/front/phone.tsx
 msgid "People who borrow on Blend"
 msgstr "Orang yang meminjam di Blend"
+
+#: apps/web/src/front/end.tsx
+msgid "Privacy"
+msgstr "Privasi"
 
 #: apps/web/src/front/phone.tsx
 msgid "Quantum-safe"

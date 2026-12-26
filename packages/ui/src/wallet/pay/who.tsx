@@ -21,7 +21,7 @@ import { Button } from '../../parts.tsx'
 import { PlaceMark } from '../across/marks.tsx'
 import { Places, paidThere, someOf } from '../across/places.tsx'
 import { whoQuery } from '../across/says.ts'
-import { useAroundWallet, useCalled, useHome, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useCalled, useCamera, useHome, useSaved } from '../bindings.tsx'
 import { type Draft, useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
 import { Title, useBack, useFor, useWide } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
@@ -38,6 +38,7 @@ const THEIR_CALL: readonly SendProblem[] = ['only-sends', 'retired', 'fraud']
 
 export function WhoPage() {
   const { wallet } = useAroundWallet()
+  const camera = useCamera()
   const { id, owner, network } = useSaved()
   const { online } = useAround()
   const called = useCalled()
@@ -260,7 +261,7 @@ export function WhoPage() {
                   <Trans>Paste</Trans>
                 </button>
               )}
-              {'mediaDevices' in navigator && (
+              {camera && (
                 <button
                   type="button"
                   className="wl-pill !px-2.5"

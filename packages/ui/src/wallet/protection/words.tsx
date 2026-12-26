@@ -154,7 +154,7 @@ export function WordsPage({ asked }: { asked?: boolean }) {
                 ? t`Saved on ${on(since)}. Lost or seen by someone? Make new ones.`
                 : t`Saved. Lost or seen by someone? Make new ones.`
               : t`This device can’t tell if you saved any. If you did, they still work.`}
-        {site && ` ${t`You type them only in our extension or phone app. Neither is out yet.`}`}
+        {site && ` ${t`You type them only in our browser extension, never on a website.`}`}
       </p>
       <div className="sc-foot">
         <Button quiet={!!old.length} disabled={!all} onClick={() => setNow('written')}>

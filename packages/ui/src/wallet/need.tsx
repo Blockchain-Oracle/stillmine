@@ -65,8 +65,9 @@ export const OldKey = ({ on, onPress }: { on?: boolean; onPress: () => void }) =
 
 /** Where the old key gets turned off. On a website its own wallet does that, so nothing is typed. */
 export function useTurnOff() {
-  const { wallet, site } = useAroundWallet()
+  const { wallet, site, extension } = useAroundWallet()
   const open = useOpen()
+  if (extension && extension.place !== 'tab') return () => extension.tab('/bring')
   return () => (site ? [wallet.add(), open('/connect')] : open('/bring'))
 }
 

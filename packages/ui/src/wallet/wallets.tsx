@@ -5,7 +5,8 @@ import { type Saved, walletId } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { Check, Plus, Settings } from '../icons.tsx'
+import { ArrowsOut, Settings } from '../icons/more.tsx'
+import { Check, Plus } from '../icons.tsx'
 import { useAroundWallet, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { Title, useBack, useOpen } from './frame.tsx'
 import { Letter, TextButton } from './pieces.tsx'
@@ -13,7 +14,7 @@ import { Own } from './protection/own.tsx'
 import { useTheirs } from './theirs-money.tsx'
 
 export default function WalletsPage() {
-  const { wallet } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
   const { wallets, looking } = useWallet()
   const { id } = useSaved()
   const [, go] = useLocation()
@@ -62,6 +63,17 @@ export default function WalletsPage() {
           name={t`Settings`}
           onPress={() => open('/settings')}
         />
+        {extension && extension.place !== 'tab' && (
+          <Do
+            mark={
+              <span className="sc-mark">
+                <ArrowsOut size={20} />
+              </span>
+            }
+            name={t`Open in a full tab`}
+            onPress={() => extension.tab()}
+          />
+        )}
       </ul>
       <div className="sc-foot">
         <TextButton onClick={() => void wallet.lock()}>{t`Lock now`}</TextButton>

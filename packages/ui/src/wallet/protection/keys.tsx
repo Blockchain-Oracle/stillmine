@@ -2,7 +2,8 @@
 
 import { t } from '@lingui/core/macro'
 import type { Health, Saved } from '@stillmine/core/wallet'
-import { Key, Laptop, Lock, Phone } from '../../icons.tsx'
+import { Laptop, Phone } from '../../icons/more.tsx'
+import { Key, Lock } from '../../icons.tsx'
 import { useHealth, useSaved } from '../bindings.tsx'
 import { deviceKind, deviceName, thisDevice } from '../device.ts'
 import { on } from './says.ts'

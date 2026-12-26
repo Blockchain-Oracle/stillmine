@@ -661,6 +661,10 @@ msgstr "يمكن لـ {who} أخذ ما يصل إلى {0}"
 msgid "{who} didn’t take it"
 msgstr "لم يقبله {who}"
 
+#: packages/ui/src/extension/index.tsx
+msgid "{who} is waiting for you"
+msgstr "{who} في انتظارك"
+
 #: packages/ui/src/wallet/pay/memo.tsx
 msgid "{who} needs it to know the money is yours. It’s on their deposit page."
 msgstr "تحتاجها {who} لتعرف أن المال لك. تجدها في صفحة الإيداع لديهم."
@@ -1694,6 +1698,10 @@ msgstr "أعد ربطها"
 msgid "Connect my wallet"
 msgstr "اربط محفظتي"
 
+#: packages/ui/src/wallet/bring.tsx
+msgid "Connect my wallet instead"
+msgstr "اربط محفظتي بدلًا من ذلك"
+
 #. placeholder {0}: siteName(who)
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Connect to {0}?"
@@ -1892,8 +1900,7 @@ msgstr "تعذر الوصول إلى خادمنا. لم يُرسل شيء."
 
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/sites/connect.tsx
-#: packages/ui/src/wallet/sites/request.tsx
-#: packages/ui/src/wallet/sites/site.tsx
+#: packages/ui/src/wallet/sites/visit.ts
 msgid "Couldn’t reach our server. Try again."
 msgstr "تعذّر الوصول إلى خادمنا. حاول مجددًا."
 
@@ -1940,6 +1947,10 @@ msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "Couldn’t reach the pool."
 msgstr "تعذّر الوصول إلى المجمّع."
+
+#: packages/ui/src/wallet/sites/visit.ts
+msgid "Couldn’t reach the site. Try again."
+msgstr "تعذّر الوصول إلى الموقع. حاول مجددًا."
 
 #: packages/ui/src/wallet/across/places.tsx
 msgid "Couldn’t read what it costs"
@@ -2054,6 +2065,10 @@ msgstr "قطع الاتصال"
 #: packages/ui/src/wallet/look.tsx
 msgid "Disconnect {0}"
 msgstr "افصل {0}"
+
+#: packages/ui/src/wallet/not-typed.tsx
+msgid "Does any device still have your passkey? That opens your wallet without them."
+msgstr "هل ما زال مفتاح المرور على أحد أجهزتك؟ فهو يفتح محفظتك دونها."
 
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Dollars on {one}, {two}, {three} and more"
@@ -2346,6 +2361,10 @@ msgstr "استلام"
 msgid "Get some XLM"
 msgstr "احصل على XLM"
 
+#: packages/ui/src/wallet/not-typed.tsx
+msgid "Get the extension"
+msgstr "احصل على الإضافة"
+
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Get them ready"
 msgstr "جهّزها كلها"
@@ -2499,10 +2518,6 @@ msgstr "لديّ عنوان Stellar"
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
 msgstr "فقدت جهازًا"
-
-#: packages/ui/src/wallet/not-typed.tsx
-msgid "I only have my words"
-msgstr "ليس لدي سوى كلماتي"
 
 #: packages/ui/src/wallet/protection/written.tsx
 msgid "I wrote them down"
@@ -2743,6 +2758,10 @@ msgstr "ليس هنا"
 #: packages/ui/src/wallet/taking.tsx
 msgid "It isn’t there any more"
 msgstr "لم يعد هناك"
+
+#: packages/ui/src/wallet/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute."
+msgstr "هكذا تُنشأ محفظتك، آمنة كمّيًا من دقيقتها الأولى."
 
 #: packages/ui/src/wallet/start.tsx
 msgid "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
@@ -3013,6 +3032,10 @@ msgstr "اقفلها فقط"
 #: packages/ui/src/wallet/item.tsx
 msgid "Keep it"
 msgstr "احتفظ به"
+
+#: packages/ui/src/extension/index.tsx
+msgid "Keep it open beside the page"
+msgstr "أبقها مفتوحة بجانب الصفحة"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
@@ -3298,6 +3321,10 @@ msgstr "نبحث في كل الشبكات"
 msgid "Looking up the name"
 msgstr "يُبحث عن الاسم"
 
+#: packages/ui/src/wallet/tips.tsx
+msgid "Lose it, and your backup words bring this wallet back."
+msgstr "إن فقدته، تعيد كلماتك الاحتياطية هذه المحفظة."
+
 #: packages/ui/src/wallet/start.tsx
 msgid "Lost that passkey?"
 msgstr "فقدت ذلك المفتاح؟"
@@ -3369,6 +3396,14 @@ msgstr "إنشاء الرابط"
 #: packages/ui/src/wallet/start.tsx
 msgid "Make your Stellar address"
 msgstr "إنشاء عنوان Stellar الخاص بك"
+
+#: packages/ui/src/extension/index.tsx
+msgid "Make your wallet or open it, in a full tab. Then it shows up here."
+msgstr "أنشئ محفظتك أو افتحها في علامة تبويب كاملة. ثم تظهر هنا."
+
+#: packages/ui/src/extension/index.tsx
+msgid "Make your wallet or open it, in a full tab. Then you answer here."
+msgstr "أنشئ محفظتك أو افتحها في علامة تبويب كاملة. ثم أجب من هنا."
 
 #: packages/ui/src/wallet/pay/following.tsx
 msgid "Making your link"
@@ -3451,6 +3486,10 @@ msgstr "أخرج هذه أولًا"
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Moved by"
 msgstr "نقله"
+
+#: packages/ui/src/wallet/across/which.tsx
+msgid "My wallet is in this browser"
+msgstr "محفظتي في هذا المتصفح"
 
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/settings.tsx
@@ -3775,6 +3814,10 @@ msgstr "ملاحظة"
 msgid "Nothing"
 msgstr "لا شيء"
 
+#: packages/ui/src/extension/index.tsx
+msgid "Nothing asks for your face or finger?"
+msgstr "لا شيء يطلب وجهك أو إصبعك؟"
+
 #: packages/ui/src/wallet/taking.tsx
 msgid "Nothing at this link"
 msgstr "لا شيء في هذا الرابط"
@@ -3979,6 +4022,10 @@ msgid "On Stellar"
 msgstr "على Stellar"
 
 #: packages/ui/src/wallet/sites/connect.tsx
+msgid "On the site, press Connect and pick Stillmine. If it isn’t there, pick WalletConnect and bring its code here."
+msgstr "في الموقع، اضغط Connect واختر Stillmine. إن لم تجدها، فاختر WalletConnect وأحضر رمزه إلى هنا."
+
+#: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick WalletConnect. Then bring its code here."
 msgstr "في الموقع، اضغط Connect واختر WalletConnect. ثم أحضر رمزه إلى هنا."
 
@@ -4101,6 +4148,11 @@ msgstr "مفتوح بالفعل"
 msgid "Open for other sites"
 msgstr "مفتوح لمواقع أخرى"
 
+#: packages/ui/src/extension/index.tsx
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Open in a full tab"
+msgstr "افتحها في علامة تبويب كاملة"
+
 #: packages/ui/src/wallet/sites/going.tsx
 msgid "Open it for ten minutes"
 msgstr "فتحه لعشر دقائق"
@@ -4137,6 +4189,10 @@ msgstr "العروض المفتوحة"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Open payment links here"
 msgstr "فتح روابط الدفع هنا"
+
+#: packages/ui/src/extension/index.tsx
+msgid "Open the tab"
+msgstr "افتح علامة التبويب"
 
 #: packages/ui/src/wallet/across/which.tsx
 msgid "Open this page in the browser inside your wallet’s app."
@@ -4312,6 +4368,10 @@ msgstr "مُنح الإذن"
 msgid "Picked up money"
 msgstr "استُلم المال"
 
+#: packages/ui/src/wallet/sites/site.tsx
+msgid "Press Connect on the site if you still want to use it."
+msgstr "اضغط Connect في الموقع إن كنت لا تزال تريد استخدامه."
+
 #: packages/core/src/words/index.ts
 msgid "Press Show to check them."
 msgstr "اضغط إظهار لمراجعتها."
@@ -4422,6 +4482,7 @@ msgid "Reading what you gave and got from Stellar."
 msgstr "نقرأ من Stellar ما أعطيته وما حصلت عليه."
 
 #: packages/ui/src/wallet/settings.tsx
+#: packages/ui/src/wallet/sites/site.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Real money"
 msgstr "مال حقيقي"
@@ -4609,8 +4670,8 @@ msgid "Say yes there, then come back here."
 msgstr "وافق هناك، ثم عد إلى هنا."
 
 #: packages/ui/src/wallet/not-typed.tsx
-msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
-msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب الكلمات الاحتياطية إلا في إضافة Stillmine وتطبيقها، وهما لم يصدرا بعد."
+msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
+msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب كلماتك إلا في إضافة Stillmine للمتصفح، على حاسوب."
 
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/pay/who.tsx
@@ -5452,6 +5513,7 @@ msgstr "يستغرق أطول من المعتاد. أموالك بخير."
 msgid "Tell us something"
 msgstr "أخبرنا بشيء"
 
+#: packages/ui/src/wallet/sites/site.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Test"
 msgstr "تجريبي"
@@ -6308,6 +6370,10 @@ msgstr "حاول غدًا."
 msgid "Try it again"
 msgstr "جرّبه مجددًا"
 
+#: packages/ui/src/extension/index.tsx
+msgid "Try it in a full tab"
+msgstr "جرّب في علامة تبويب كاملة"
+
 #: packages/core/src/words/index.ts
 msgid "Try less, or another coin."
 msgstr "جرّب مبلغًا أقل أو عملة أخرى."
@@ -6387,6 +6453,10 @@ msgid "Unlock"
 msgstr "فتح القفل"
 
 #: packages/ui/src/wallet/start.tsx
+msgid "Unlock to answer {who}"
+msgstr "افتح القفل لترد على {who}"
+
+#: packages/ui/src/wallet/start.tsx
 msgid "Unlock to see the payment"
 msgstr "افتح القفل لترى الدفعة"
 
@@ -6405,10 +6475,6 @@ msgstr "حتى يقبله أحد"
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "Until then it all stays yours."
 msgstr "حتى ذلك الحين يبقى كله لك."
-
-#: packages/ui/src/wallet/not-typed.tsx
-msgid "Until then, open your wallet with its passkey, on any device that has it."
-msgstr "حتى ذلك الحين، افتح محفظتك بمفتاح المرور على أي جهاز يحمله."
 
 #. placeholder {0}: percent(by)
 #: packages/ui/src/wallet/pieces.tsx
@@ -6774,6 +6840,10 @@ msgstr "أيها الكلمة {n}؟"
 msgid "Which wallet has it?"
 msgstr "في أي محفظة هو؟"
 
+#: packages/ui/src/wallet/sites/site.tsx
+msgid "Which wallet?"
+msgstr "أي محفظة؟"
+
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
 msgstr "من يستطيع أخذ عملاتك اليوم"
@@ -6945,6 +7015,10 @@ msgstr "ليس لديك {code}"
 #: packages/ui/src/wallet/pay/amount.tsx
 msgid "You don’t have {code}."
 msgstr "ليس لديك {code}."
+
+#: packages/ui/src/extension/index.tsx
+msgid "You don’t have a wallet here yet"
+msgstr "ليست لديك محفظة هنا بعد"
 
 #: packages/core/src/words/index.ts
 msgid "You don’t have that much {coin}."
@@ -7177,8 +7251,8 @@ msgid "You take out"
 msgstr "تسحب"
 
 #: packages/ui/src/wallet/protection/words.tsx
-msgid "You type them only in our extension or phone app. Neither is out yet."
-msgstr "تكتبها فقط في إضافتنا أو تطبيق الهاتف. ولم يصدر أي منهما بعد."
+msgid "You type them only in our browser extension, never on a website."
+msgstr "لا تكتبها إلا في إضافتنا للمتصفح، وليس في أي موقع أبدًا."
 
 #. placeholder {0}: percent(lost, 0)
 #: packages/ui/src/wallet/swap/amount.tsx
@@ -7263,6 +7337,10 @@ msgstr "أنت باقٍ"
 #: packages/ui/src/wallet/add.tsx
 msgid "You’ve had today’s test money. Send some here from another wallet."
 msgstr "أخذت مال اليوم التجريبي. أرسل بعضه من محفظة أخرى."
+
+#: packages/ui/src/wallet/words-field.tsx
+msgid "Your 24 words"
+msgstr "كلماتك الـ24"
 
 #: packages/ui/src/wallet/across/where.tsx
 #: packages/ui/src/wallet/look.tsx

@@ -2,9 +2,10 @@
 import { plural, t } from '@lingui/core/macro'
 import { ltr } from '@stillmine/core/say'
 import type { SiteWho } from '@stillmine/core/server'
-import type { SiteNow, YesNow } from '@stillmine/core/wallet'
+import { isNear, type SiteNow, type YesNow } from '@stillmine/core/wallet'
 import { useEffect } from 'react'
 import { useAroundWallet, useNow, useWallet } from '../bindings.tsx'
+import { useBack } from '../frame.tsx'
 import type { Need } from '../need.tsx'
 import { initial } from '../pieces.tsx'
 
@@ -15,6 +16,15 @@ const called = (w: SiteWho) => w.real || w.says || w.name || t`Unnamed site`
  * fake one hopes nobody sees.
  */
 export const siteName = (w: SiteWho) => ltr(called(w).replaceAll('.', '\u200b.'))
+/** In a window that only opened for this, there's nothing to go back to: it's yes or no. */
+export function useSiteBack(): (() => void) | undefined {
+  const { extension } = useAroundWallet()
+  const back = useBack('/sites')
+  return extension?.place === 'asks' ? undefined : back
+}
+/** Between us and most sites is our server. One in this same browser is asked directly. */
+export const unreached = (site: string) =>
+  isNear(site) ? t`Couldn’t reach the site. Try again.` : t`Couldn’t reach our server. Try again.`
 /** One letter, for the round mark in front of it. */
 export const siteLetter = (w: SiteWho) => initial(called(w)) ?? ''
 

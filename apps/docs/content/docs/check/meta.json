@@ -1,1 +1,5 @@
-{ "title": "Check it", "root": true, "pages": ["limits", "leave", "late", "contracts", "run"] }
+{
+  "title": "Check it",
+  "root": true,
+  "pages": ["limits", "privacy", "leave", "late", "contracts", "run"]
+}

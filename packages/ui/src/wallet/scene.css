@@ -1396,13 +1396,18 @@ button.sc-need:enabled:hover {
 /* Several ways on would cover what they're for, so here the page scrolls with them. */
 @container (max-height: 600px) {
   .sc:has(.sc-above) .sc-foot:has(> button + button + .sc-pairs),
+  .sc-work:has(> .wl-code) .sc-foot:has(> button + a),
   .sc-work:has(.wl-field input) .sc-foot {
     position: static;
   }
   /* The first way on is still whole when the page opens. */
+  .sc-work:has(> .wl-code) .sc-foot:has(> button + a),
   .sc:has(.sc-above) .wl-facts + .sc-foot:has(> button + button + .sc-pairs) {
     padding-top: 0;
     margin-top: 14px;
+  }
+  .wl-code + .sc-first:has(+ .sc-foot > button + a) {
+    min-height: 30px;
   }
   .sc-field:not(:has(.sc-acts, .sc-typed, .sc-waits)) .sc-chip:empty,
   .sc:has(.sc-work .wl-field input) .sc-chip {
@@ -1560,6 +1565,20 @@ button.sc-need:enabled:hover {
   .sc-acts svg {
     width: 20px;
     height: 20px;
+  }
+}
+/* A side panel in a low window is narrow as well: three names beside their marks don't fit in it. */
+@container (max-height: 480px) and (max-width: 459px) {
+  .sc-acts button {
+    display: grid;
+    gap: 2px;
+    width: 84px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .sc-acts span {
+    width: 36px;
+    height: 36px;
   }
 }
 /* The least a keyboard leaves. What the page is called was read before the first word was typed. */

@@ -50,7 +50,7 @@ import { say } from '../say.ts'
 import type { Prepared } from '../send/index.ts'
 import type { Cancelled, Held, Took } from '../send/link.ts'
 import type { Stranded } from '../send/onward.ts'
-import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
+import { type LiveLine, type LiveMessage, liveLine, type Nearby, type OurServer } from '../server/index.ts'
 import type { Route } from '../swap/index.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
@@ -68,6 +68,7 @@ export {
   type NewDevice,
   type Want,
 } from './devices.ts'
+export { isNear } from './near.ts'
 export * from './outside.ts'
 export type { PhoneNow } from './phone.ts'
 export { askId, type SiteNow, type SitesNow, type VisitNow, type YesNow } from './sites.ts'
@@ -277,8 +278,11 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   lock(): Promise<void>
   /** Someone is using it, so it stays open. */
   used(): void
-  /** Shows another wallet of this device. What the last one was doing carries on. */
-  pick(w: Pick<Saved, 'network' | 'owner'>): Promise<void>
+  /**
+   * Shows another wallet of this device. What the last one was doing carries on. `once`: only in this window, and the
+   * next one opens with the wallet they chose themselves.
+   */
+  pick(w: Pick<Saved, 'network' | 'owner'>, how?: { once: boolean }): Promise<void>
   /** The first page again, for one more wallet. */
   add(network?: NetworkId): void
   /** Back to the wallet they came from. */
@@ -376,8 +380,10 @@ export function createWallet(p: {
   server: OurServer
   base: string
   outside?: Outside
+  /** Sites in the same browser. Only an extension has any. */
+  nearby?: Nearby
 }): Wallet {
-  const { passkeys, server, outside } = p
+  const { passkeys, server, outside, nearby } = p
   const stored = shared(p.keep)
   let state: State = {
     ...{ phase: 'starting', actions: [], live: false },
@@ -609,7 +615,7 @@ export function createWallet(p: {
     },
   })
 
-  const atSites = onSites({ server, set, stored, chain, withKeys, get: () => state })
+  const atSites = onSites({ server, nearby, set, stored, chain, withKeys, get: () => state })
 
   /** With the best way there is at this moment. */
   async function withWay(w: Saved, what: Swap): Promise<Swap> {
@@ -791,10 +797,12 @@ export function createWallet(p: {
     }
   }
 
+  /** The wallet of this window, where that isn't the one they chose. */
+  let once: string | undefined
   /** What this device kept, and where that leaves us. */
   async function load() {
     const kept = await stored.read()
-    const { current = '' } = kept
+    const current = once ?? kept.current ?? ''
     const wallet =
       kept.wallets.find((w) => walletId(w) === current) ??
       // As it was written before there could be several.
@@ -1137,19 +1145,21 @@ export function createWallet(p: {
         void write({ used: Date.now() })
     },
 
-    async pick(which) {
+    async pick(which, how) {
       // Another window may have locked it since.
       if (state.phase === 'looking') await stored.read()
       const w = stored.get().wallets.find((x) => walletId(x) === walletId(which))
       if (!w || state.phase === 'locked') return
       ready = undefined
       drop()
+      once = how?.once ? walletId(w) : undefined
+      const chosen = once ? {} : { current: walletId(w) }
       // Looking needs no unlocking, so it must not be a way around it.
       if (state.phase === 'looking' && Date.now() - stored.get().used > state.prefs.lock) {
-        await write({ current: walletId(w) })
+        await write(chosen)
         return load()
       }
-      await write({ current: walletId(w), used: Date.now() })
+      await write({ ...chosen, used: Date.now() })
       set({ ...NOTHING_ON, phase: 'open', wallet: w, actions: [], adding: false })
       listen()
     },

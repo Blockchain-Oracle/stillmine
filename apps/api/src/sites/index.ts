@@ -28,7 +28,7 @@ const MOST = { waiting: 1_000, connected: 5_000 }
  * From one internet connection: codes nobody has answered yet, and sites that are connected. Those last a week, and a
  * whole office or a phone company can sit behind one connection. The wider the net around it, the more may come from it.
  */
-const EACH = { waiting: 10, connected: 100 }
+const EACH = { waiting: 30, connected: 100 }
 const WIDER = 4
 /** Sites one page may ask about at once. Nobody has more connected than their whole connection may. */
 const TOGETHER = EACH.connected

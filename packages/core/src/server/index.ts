@@ -66,7 +66,11 @@ export type AtSite<Ask = Omit<SiteAsk, 'until'> & { left: number }> =
   | { at: 'here'; who: SiteWho; owner: string; asks: Ask[] }
   /** It let go, or a week is over. */
   | { at: 'gone' }
-export type SiteAnswer = { envelope: string } | { landed: boolean } | { no: 'refused' | 'cant' }
+/** `envelope` with `landed`: for a site that wants its paper back after we've sent it. */
+export type SiteAnswer =
+  | { envelope: string }
+  | { landed: boolean; envelope?: string }
+  | { no: 'refused' | 'cant' }
 
 export interface Sites {
   /** `link`: the code a site shows. `old`: it was used before, or waited too long. */
@@ -84,6 +88,13 @@ export interface Sites {
   decide(network: NetworkId, site: string, yes: boolean): Promise<boolean>
   answer(network: NetworkId, site: string, ask: number, a: SiteAnswer): Promise<boolean>
   end(network: NetworkId, site: string): Promise<void>
+}
+/** Sites in this same browser. They ask the wallet directly, so our server never hears of them. */
+export interface Nearby extends Omit<Sites, 'start'> {
+  /** This is the address it's about to be shown. */
+  meet(network: NetworkId, site: string, owner: string): Promise<void>
+  /** Whether it has had no answer yet. Asked right before sending something for it. */
+  waits(site: string, ask: number): Promise<boolean>
 }
 
 export interface OurServer extends Server {

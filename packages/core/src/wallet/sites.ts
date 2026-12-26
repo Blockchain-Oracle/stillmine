@@ -9,9 +9,10 @@ import { type NetworkId, SITES, TIME } from '../config/index.ts'
 import type { Reason } from '../flow/action.ts'
 import type { Keys } from '../keys/derive.ts'
 import { pause, steady, wait } from '../server/hear.ts'
-import type { AtSite, OurServer, SiteAsk, SiteWho } from '../server/index.ts'
+import type { AtSite, Nearby, OurServer, SiteAnswer, SiteAsk, SiteWho } from '../server/index.ts'
 import type { Asked, Came, Sent, SiteNo } from '../sites/index.ts'
 import { type Kept, type Saved, type State, walletId } from './index.ts'
+import { isNear } from './near.ts'
 import { alone, inTurn, whileAsking } from './turn.ts'
 
 /** One site, by the number our server knows it by. */
@@ -52,8 +53,10 @@ export interface YesNow {
 }
 
 export interface SitesNow {
-  /** Every one, also those that were turned down or let go while this page was open. Missing until our server has said. */
+  /** Every one, also those that were turned down or let go while this page was open. Missing until somebody has said. */
   all?: SiteNow[]
+  /** Those that nobody has said anything about yet. */
+  unheard?: string[]
   /** Our server isn't answering. It's asked again by itself. */
   silent?: true
   visit?: VisitNow
@@ -78,6 +81,8 @@ export interface Given extends Sent {
   envelope?: string
   /** We send it, and the site still has to hear how it went. */
   sends?: true
+  /** The site gets this back once it has landed. */
+  back?: string
   /** It's taking long, or the site was gone. It's still watched, and nobody has to look at that. */
   quiet?: true
   /** Stellar has decided. */
@@ -100,6 +105,8 @@ export interface KeptSites {
 export interface OnSites {
   /** `link`: the code a site shows. `old`: it was used before, or waited too long. `full`: more than we can hold. */
   connectSite(link: string): Promise<{ site: string } | 'old' | 'full'>
+  /** A site in this browser asks for the wallet that's on screen. */
+  meetSite(site: string): Promise<void>
   /** Whether the site may see this address. `false`: it isn't asking anymore. */
   decideSite(site: string, yes: boolean): Promise<boolean>
   leaveSite(site: string): Promise<void>
@@ -120,6 +127,7 @@ export interface OnSites {
 
 interface Inside {
   server: OurServer
+  nearby?: Nearby | undefined
   get(): State
   set(next: Partial<State>): void
   stored: { get(): Kept; read(): Promise<Kept>; change(f: (k: Kept) => Kept): Promise<unknown> }
@@ -171,14 +179,15 @@ export function onSites(p: Inside): OnSites & {
   leaving(w: Saved): void
   closes(w: Saved): Promise<void>
 } {
-  const { server, stored } = p
+  const { server, stored, nearby } = p
+  /** Whoever holds the line to a site. */
+  const by = (site: string) => (nearby && isNear(site) ? nearby : server.sites)
   /** How each wallet of this device stands. The one on screen is in the state. */
   const now = new Map<string, SitesNow>()
   /** Turned down, or let go, while this page was open. Our server has forgotten them. */
   const past = new Map<string, SiteNow>()
-  /** Which wallet and which sites our server is being asked about. */
-  let hears = ''
-  let line: AbortController | undefined
+  /** Which wallet, and which of its sites, each side is being asked about. */
+  const lines = new Map<'near' | 'far', { hears: string; stop: AbortController }>()
   /** Whose open address, and which signed paper, this page is already looking after. */
   const minding = new Set<string>()
 
@@ -227,20 +236,33 @@ export function onSites(p: Inside): OnSites & {
     ...[...past.values()].filter((s) => !all.some((x) => x.id === s.id)),
   ]
 
-  /** Asks how each of them stands, for as long as this wallet is on screen with these sites. */
+  /** What one side says about its own sites. The other side's stay as they were last heard. */
+  const heard = (w: Saved, ids: string[], all: SiteNow[]) => {
+    const { sites } = stored.get()
+    const still = (sites?.[walletId(w)] ?? []).filter((id) => !ids.includes(id))
+    const rest = (of(w).all ?? []).filter((s) => still.includes(s.id))
+    const unheard = still.filter((id) => !rest.some((s) => s.id === id))
+    tell(w, { all: mine(w, [...rest, ...all]), unheard })
+  }
+
+  /** Asks how each of them stands, for as long as this wallet is on screen with these sites. All of them on one side. */
   async function hearing(w: Saved, ids: string[], signal: AbortSignal) {
+    const [first = ''] = ids
+    const side = by(first)
+    const far = !isNear(first)
     const seen = new Map<string, number>()
     while (!signal.aborted) {
       try {
         const asks = ids.map((id) => ({ id, seen: seen.get(id) ?? 0 }))
-        const all = await steady((s) => server.sites.look(w.network, asks, s), signal)
+        const all = await steady((s) => side.look(w.network, asks, s), signal)
         // Another window writes down what it signs before the site has it. So by now that can be read here.
         await stored.read().catch(() => undefined)
         if (signal.aborted) return
         for (const { id, seen: n } of all) seen.set(id, n)
         const over = all.filter((s) => s.at === 'gone' || s.at === 'no')
         for (const s of over) past.set(s.id, s)
-        tell(w, { all: mine(w, all), silent: undefined })
+        heard(w, ids, all)
+        if (far) tell(w, { silent: undefined })
         if (over.length) {
           await forgets(
             w,
@@ -250,7 +272,7 @@ export function onSites(p: Inside): OnSites & {
         }
       } catch {
         if (signal.aborted) return
-        tell(w, { silent: true })
+        if (far) tell(w, { silent: true })
         await pause(AGAIN, signal)
       }
     }
@@ -411,7 +433,7 @@ export function onSites(p: Inside): OnSites & {
       await keep(w, hash, ({ envelope: _, ...x }) => ({ ...x, ...(nobody && { quiet: true as const }) }))
       say(nobody ? { end: nobody } : { step: 'landing' })
       // It never left this device, so there's nothing to look for.
-      if (nobody === 'refused') over.abort()
+      if (nobody === 'refused' || (nobody && sends)) over.abort()
     }
     const passing = pass().catch(() => undefined)
     const end = await follow(stellar, w.owner, g, {
@@ -423,7 +445,7 @@ export function onSites(p: Inside): OnSites & {
     })
     over.abort()
     await passing
-    if (sends) await handed(w, g, { landed: end === 'landed' })
+    if (sends) await handed(w, g, { landed: end === 'landed', ...(g.back && { envelope: g.back }) })
     await keep(w, hash, ({ envelope: _, ...x }) => ({ ...x, over: true }))
     // It was our server who said that the site was gone. If it landed after all, that's what counts.
     if (end && (nobody !== 'late' || end !== 'over')) say({ end })
@@ -443,9 +465,11 @@ export function onSites(p: Inside): OnSites & {
     for (let sure = first; !signal.aborted; ) {
       try {
         const { site, ask, envelope, sends } = g
+        // Another window may have said no to it a moment ago. The site has heard that, so it must stay true.
+        if (sends && isNear(site) && !(await nearby?.waits(site, ask))) return sure ? 'late' : undefined
         const took = sends
           ? await sendIt(stellar, envelope)
-          : await server.sites.answer(w.network, site, ask, { envelope })
+          : await by(site).answer(w.network, site, ask, { envelope })
         return took || !sure ? undefined : sends ? 'refused' : 'late'
       } catch {
         sure = false
@@ -455,14 +479,10 @@ export function onSites(p: Inside): OnSites & {
     return undefined
   }
   /** Tells the site how it went. If that doesn't get there, it stops waiting by itself. */
-  async function handed(
-    w: Saved,
-    { site, ask }: Pick<Given, 'site' | 'ask'>,
-    a: Parameters<OurServer['sites']['answer']>[3],
-  ): Promise<void> {
+  async function handed(w: Saved, { site, ask }: Pick<Given, 'site' | 'ask'>, a: SiteAnswer): Promise<void> {
     for (let i = 0; i < 3; i++)
       try {
-        return void (await server.sites.answer(w.network, site, ask, a))
+        return void (await by(site).answer(w.network, site, ask, a))
       } catch {
         await wait(AGAIN / 2)
       }
@@ -485,29 +505,43 @@ export function onSites(p: Inside): OnSites & {
   function load() {
     const w = p.get().wallet
     if (!w) {
-      line?.abort()
-      hears = ''
-      return
+      for (const l of lines.values()) l.stop.abort()
+      return lines.clear()
     }
     const id = walletId(w)
     const { sites, visits } = stored.get()
     const ids = sites?.[id] ?? []
+    const { all = [] } = of(w)
     // What another window signed is news here too.
-    tell(w, {})
-    const which = [id, ...ids].join(' ')
-    if (which !== hears) {
-      hears = which
-      line?.abort()
-      line = new AbortController()
-      if (ids.length) void hearing(w, ids, line.signal)
-      else tell(w, { all: mine(w, []), silent: undefined })
+    tell(w, { unheard: ids.filter((id) => !all.some((s) => s.id === id)) })
+    for (const side of ['near', 'far'] as const) {
+      const its = ids.filter((s) => isNear(s) === (side === 'near'))
+      const hears = [id, ...its].join(' ')
+      if (lines.get(side)?.hears === hears) continue
+      lines.get(side)?.stop.abort()
+      const stop = new AbortController()
+      lines.set(side, { hears, stop })
+      if (its.length) void hearing(w, its, stop.signal)
+      else if (side === 'far') tell(w, { silent: undefined })
     }
+    if (!ids.length) heard(w, [], [])
     const v = visits?.[id]
     // Said at once. A page that waits for our server here takes this visit for another device's.
     if (v?.open && !of(w).visit && (v.until ?? 0) > Date.now()) tell(w, { visit: { until: v.until } })
     if (v) void mind(w)
     const flying = kept(w).filter((g) => !g.over)
     for (const g of flying) void takeOver(w, g, g === flying.at(-1)).catch(() => undefined)
+  }
+
+  async function meet(w: Saved, site: string) {
+    past.delete(site)
+    tell(w, { all: of(w).all?.filter((s) => s.id !== site) })
+    await note(w, 'sites', (was = []) => [...was.filter((s) => s !== site), site])
+    // Whoever is being asked already only answers with news, and how it stands may be none.
+    const side = isNear(site) ? 'near' : 'far'
+    lines.get(side)?.stop.abort()
+    lines.delete(side)
+    load()
   }
 
   return {
@@ -519,7 +553,10 @@ export function onSites(p: Inside): OnSites & {
     leaving(w) {
       const id = walletId(w)
       const { sites, visits } = stored.get()
-      for (const site of sites?.[id] ?? []) void server.sites.end(w.network, site).catch(() => undefined)
+      for (const site of sites?.[id] ?? [])
+        void by(site)
+          .end(w.network, site)
+          .catch(() => undefined)
       // Nobody here will be left to close it, so our server does that now and not in ten minutes.
       const v = visits?.[id]
       if (v) void server.callOff(w.network, v.id).catch(() => undefined)
@@ -531,16 +568,38 @@ export function onSites(p: Inside): OnSites & {
       const w = here()
       const r = await server.sites.start(w.network, { owner: w.owner, link })
       if (typeof r === 'string') return r
-      await note(w, 'sites', (was = []) => [...was.filter((s) => s !== r.site), r.site])
-      load()
+      await meet(w, r.site)
       return r
+    },
+    async meetSite(site) {
+      const w = here()
+      await nearby?.meet(w.network, site, w.owner)
+      // Asked for another one of their wallets first.
+      const id = walletId(w)
+      if (Object.entries(stored.get().sites ?? {}).some(([k, all]) => k !== id && all.includes(site)))
+        await stored.change((k) => ({
+          ...k,
+          sites: Object.fromEntries(
+            Object.entries(k.sites ?? {}).map(([o, all]) => [
+              o,
+              o === id ? all : all.filter((s) => s !== site),
+            ]),
+          ),
+        }))
+      await meet(w, site)
     },
     async decideSite(site, yes) {
       const w = here()
       // These end first: some sites let go of everything as soon as one connection ends.
       const old = yes ? before(site, of(w).all ?? []) : []
-      await Promise.all(old.map((id) => server.sites.end(w.network, id).catch(() => undefined)))
-      const still = await server.sites.decide(w.network, site, yes)
+      await Promise.all(
+        old.map((id) =>
+          by(id)
+            .end(w.network, id)
+            .catch(() => undefined),
+        ),
+      )
+      const still = await by(site).decide(w.network, site, yes)
       const over = yes && still ? old : [...old, site]
       if (over.length) {
         await forgets(w, over)
@@ -550,7 +609,7 @@ export function onSites(p: Inside): OnSites & {
     },
     async leaveSite(site) {
       const w = here()
-      await server.sites.end(w.network, site)
+      await by(site).end(w.network, site)
       await forgets(w, [site])
       load()
     },
@@ -602,6 +661,7 @@ export function onSites(p: Inside): OnSites & {
           const g: Given = {
             ...{ ...given, site, ask: ask.id, who, at: yes.at, waits: ask.until },
             ...(sends && { sends: true }),
+            ...(sends && isNear(site) && { back: given.envelope }),
           }
           minding.add(g.hash)
           await note(w, 'given', (was = []) => {
@@ -628,7 +688,7 @@ export function onSites(p: Inside): OnSites & {
     },
     async refuse(site, ask, why) {
       const { network } = here()
-      return server.sites.answer(network, site, ask.id, { no: why })
+      return by(site).answer(network, site, ask.id, { no: why })
     },
     seenYes() {
       tell(here(), { yes: undefined })

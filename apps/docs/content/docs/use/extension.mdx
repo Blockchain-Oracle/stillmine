@@ -1,0 +1,73 @@
+---
+title: The browser extension
+description: Your wallet beside the site you’re using, in Chrome. Stellar sites can find it, and it’s where backup words are typed.
+---
+
+<Shots>
+  <Shot now name="ext-panel" alt="Home in the side panel: $1,159.53, Quantum-safe, Pay, Get paid, Add money" says="The same wallet, beside the page." />
+  <Shot now name="ext-connect" alt="Connect to shop.example? It sees your address and what’s on it. It can take nothing, until you approve it here" says="A site asks, and a small window opens." />
+  <Shot now name="ext-ask" alt="You give 120 XLM. shop.example asks for this. Goes to an address, fee at most 0.001 XLM, your address opens for ten minutes" says="You see what you’d give before you approve." />
+</Shots>
+
+## Get it
+
+It isn’t in the Chrome Web Store yet. Until then you install it from a file:
+
+<Steps>
+<Step>
+
+Download [stillmine-extension.zip](https://stillmine.xyz/stillmine-extension.zip) and unzip it. Keep the folder, because Chrome reads the extension from there.
+
+</Step>
+<Step>
+
+Open `chrome://extensions` and turn on **Developer mode**, at the top right.
+
+</Step>
+<Step>
+
+Press **Load unpacked** and choose the folder. A tab with Stillmine opens by itself.
+
+</Step>
+</Steps>
+
+Do you already have a wallet on our website? Press **Open my wallet**. The same passkey opens the same wallet here.
+
+An extension that’s installed this way doesn’t update by itself. We’ve only tested it in Chrome on a Mac.
+
+## Where it opens
+
+| | |
+|---|---|
+| **The icon** | Look at your money, or pay somebody. If you click away and come back within five minutes, you’re still on the same page |
+| **Beside the page** | It stays open while you go back and forth with a site |
+| **A full tab** | Everything the website has, and the only place for words |
+| **A small window** | Opens by itself when a site asks for something. Closing it means no |
+
+If nothing asks for your face or finger, open Stillmine in a full tab. On some computers the question can’t appear over the small places.
+
+## On other sites
+
+Press Connect on the site and pick **Stillmine** in its list. A small window opens and shows the site’s web address. That comes from the browser, so a site can’t pretend to be another one.
+
+From there it works as with [a code](/use/other-sites): you see each request before you approve it, and your address opens for about ten minutes.
+
+<Callout title="Few sites list it yet">
+  Stillmine only shows up on sites that use Stellar’s new way of finding wallets, and few do. On the others, pick WalletConnect and bring the code. If a page was open before you installed the extension, load it again.
+</Callout>
+
+## Words are typed here
+
+<Shots>
+  <Shot name="ext-words" alt="Use your backup words. Type all 24, in order. They never leave this device" says="In a full tab, and nowhere else." />
+</Shots>
+
+**You lost your passkey.** Press **Use backup words** and type all 24, in order. You make a new passkey, and your wallet opens with the same address and the same money.
+
+**Your address is still in another wallet.** Press **I have a Stellar address** and type its 12 or 24 words, or its secret key. Stillmine then [turns your old key off](/use/start). If that wallet is in the same browser, press **Connect my wallet instead**, and you don’t type anything.
+
+The words stay on your computer. The page forgets them as soon as you leave it.
+
+## What Chrome says about it
+
+Chrome warns that the extension can read and change your data on all websites. A wallet’s extension has to be on a page before a site can find it there. Stillmine reads nothing from the page. It says that it’s there, and answers when the site asks.

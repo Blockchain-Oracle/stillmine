@@ -9,10 +9,11 @@ import { type ReactNode, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { ChevronRight } from '../../icons.tsx'
 import { Button, Spinner } from '../../parts.tsx'
-import { useHome, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useHome, useSaved } from '../bindings.tsx'
 import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { Title } from '../frame.tsx'
+import { site } from '../link.ts'
 import { CopyButton, Letter, Waiting, Wrong } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
 import { writeFlow } from './flow.ts'
@@ -30,6 +31,7 @@ const reaches = (w: Their) => {
 }
 
 export function WhichWallet() {
+  const { extension } = useAroundWallet()
   const { id, network } = useSaved()
   const [, go] = useLocation()
   const { data: home } = useHome()
@@ -102,7 +104,14 @@ export function WhichWallet() {
             t`another wallet`,
           ])}
           trouble={trouble}
-        />
+        >
+          {/* An extension can't ask another one. Our website can. */}
+          {extension && (
+            <a href={`${site}/app/add/from`} target="_blank" rel="noreferrer" className="wl-text">
+              {t`My wallet is in this browser`}
+            </a>
+          )}
+        </Scan>
       </Own>
     )
   if (here?.length === 0 && apps?.length === 0)

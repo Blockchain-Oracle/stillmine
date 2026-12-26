@@ -4,7 +4,17 @@ import { Account, Keypair, MuxedAccount, StrKey } from '@stellar/stellar-sdk'
 import { NETWORKS } from '../config/index.ts'
 import type { Row } from '../read/rows.ts'
 import { compared, looksLike, recentPeople } from './index.ts'
-import { type Ask, holdsMoney, readLink, readTake, reallyBy, toLink, toPage, toTake } from './links.ts'
+import {
+  type Ask,
+  holdsKey,
+  holdsMoney,
+  readLink,
+  readTake,
+  reallyBy,
+  toLink,
+  toPage,
+  toTake,
+} from './links.ts'
 import { lookUp, tomlValue } from './names.ts'
 
 const a = Keypair.random().publicKey()
@@ -162,4 +172,23 @@ test('recent people are the ones paid, newest first, once each', () => {
     { address: 'C', at: 6 },
   ])
   assert.ok(NETWORKS.testnet)
+})
+
+test('somebody’s words or key are known by their look, and nobody’s address or name is', () => {
+  const words = 'abandon ability able about above absent'
+  const key = `S${'ABCDEFGH234567'.repeat(4)}`.slice(0, 56)
+  for (const t of [words, words.replaceAll(' ', '\n'), 'a, b, c, d', key, `my key: ${key}`, key.slice(0, 20)])
+    assert.ok(holdsKey(t), t)
+  for (const t of ['0x' + 'a1'.repeat(32), 'b2'.repeat(32), '5'.repeat(88)]) assert.ok(holdsKey(t), t)
+  const fine = [
+    ...['', 'ana', 'ana*example.com', `${'a'.repeat(80)}*example.com`, 'S', 'SAM', 'Ana Maria Silva'],
+    ...[
+      'GAE5SVIZGUSX4FTPKDZBMFAIOPCBZHM6QUHVFZVXKXXXXXXXXXXX54DB',
+      `M${'A'.repeat(68)}`,
+      `C${'B'.repeat(55)}`,
+    ],
+    ...['0x52908400098527886E0F7030069857D2E4169EE7', 'So11111111111111111111111111111111111111112'],
+    ...['SysvarC1ock11111111111111111111111111111111'],
+  ]
+  for (const t of fine) assert.ok(!holdsKey(t), t)
 })

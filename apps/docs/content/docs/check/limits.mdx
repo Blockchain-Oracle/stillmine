@@ -26,7 +26,8 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 - **You lose every key.** If your passkeys and your backup words are gone, so is the money. Nobody can reset a wallet.
 - **Somebody gets one key.** Your unlocked phone or your 24 words are enough to take everything. There’s no limit and no waiting time.
 - **A mistake in the guard.** Your guard may move all your coins, so a bug in it would reach all of them. The wallet has no way to update a guard yet.
-- **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. The extension and the phone app will make this harder, because they don’t load their code from a website.
+- **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. [The extension](/use/extension) is harder to attack this way, because it doesn’t load its code from a website.
+- **Another extension in your browser.** One that may change every site can change ours too, and ask for your passkey there. Every website has this problem, so only install extensions you trust.
 - **A server lies.** Your device believes one Stellar server at a time. A lying one could show you a wrong balance. It couldn’t move your money.
 - **A coin’s maker.** Whoever made a coin may be able to freeze it or take it back, as Circle can with USDC. That’s true in every wallet.
 - **Lending.** Money you lend is in Blend’s contract. [You can lose some of it](/use/swap-and-earn).
@@ -34,7 +35,8 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 ## What isn’t there yet
 
 - Real money
-- The browser extension and the phone app, so there’s no place yet to open a wallet again with backup words
+- The phone app. Backup words are typed in the extension, so you need a computer for that
+- The extension in the Chrome Web Store. Until it’s there, you install it from a file
 - Messages when money arrives or a loan gets close to being sold
 - Hardware wallets, and addresses that several people sign for
 - Coins other than USDC from other networks

@@ -6,14 +6,15 @@ import { TIME } from '@stillmine/core/config'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
 import { ELSEWHERE, type Stopped as Said, short, stopped, stoppedBringing } from '@stillmine/core/words'
-import { lazy, Suspense, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { BigAddress } from './address.tsx'
 import { Arrived, onTop } from './arrived.tsx'
-import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useToWords, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
 import { type Step, Steps } from './drawn.tsx'
 import { Title } from './frame.tsx'
@@ -49,6 +50,7 @@ export function Start() {
   const { phase, wallet: before, brings, by, waits, network, adding } = useWallet()
   const { busy, problem, ask, say } = usePasskey()
   const [at, go] = useLocation()
+  const toWords = useToWords()
   const [undone, setUndone] = useState<string>()
   /** This browser can't make passkeys, so nothing that needs one is offered. */
   const [never, setNever] = useState(false)
@@ -156,10 +158,7 @@ export function Start() {
           {t`Open my wallet`}
         </TextButton>
         {!never && (
-          <TextButton
-            disabled={!!busy}
-            onClick={() => (site ? go('/words') : go('/bring', { state: 'backup' }))}
-          >
+          <TextButton disabled={!!busy} onClick={toWords}>
             {t`Use backup words`}
           </TextButton>
         )}
@@ -173,7 +172,9 @@ export function Start() {
       onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}
     >
       <p className="sc-say">
-        {t`It makes your wallet, quantum-safe from its first minute. There’s nothing to install.`}
+        {site
+          ? t`It makes your wallet, quantum-safe from its first minute. There’s nothing to install.`
+          : t`It makes your wallet, quantum-safe from its first minute.`}
       </p>
       {ways}
     </Scene>
@@ -446,10 +447,18 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
 
 /** Shown once, when the wallet is finished. */
 export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
-  const { owner } = useSaved()
+  const { network, owner } = useSaved()
   const { made } = useWallet()
+  const cache = useQueryClient()
   // Read while they look at this, so the first money lands the moment they go in.
   const { data: home } = useHome()
+  // What was read during the switch still says that the old key is on. Asked again now, and once more when they go in:
+  // Stellar's public record can be a moment behind.
+  useEffect(() => {
+    const again = () => void cache.invalidateQueries({ queryKey: [network, owner, 'home'] })
+    again()
+    return again
+  }, [cache, network, owner])
   const { id } = useSaved()
   const asked = useAsked()
   const still = made?.brought ? made.still : []
@@ -549,12 +558,19 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
 }
 
 export function Locked() {
-  const { wallet, site } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
   const { busy, problem, ask, say } = usePasskey()
   const network = useNetwork()
-  const [, go] = useLocation()
+  const [at] = useLocation()
+  const toWords = useToWords()
   const asked = useAsked()
   const comes = asked && !asked.later
+  const who = extension?.who
+  // The full tab was opened to type words in. Those don't need the passkey that's behind this page.
+  const types = !!extension && at === '/bring'
+  useEffect(() => {
+    if (types) void wallet.startOver()
+  }, [types, wallet])
   return (
     <Scene state="locked" {...(comes && asked.link.kind === 'take' && onTop(asked))}>
       <Title className="sc-title">
@@ -562,7 +578,9 @@ export function Locked() {
           ? asked.link.kind === 'take'
             ? t`Unlock to take it`
             : t`Unlock to see the payment`
-          : t`Your money is where you left it`}
+          : who
+            ? t`Unlock to answer ${who}`
+            : t`Your money is where you left it`}
       </Title>
       <div className="sc-foot">
         <Wrong>{problem}</Wrong>
@@ -590,7 +608,7 @@ export function Locked() {
           <TextButton
             disabled={!!busy}
             onClick={() =>
-              void wallet.startOver().then(() => (site ? go('/words') : go('/bring', { state: 'backup' })))
+              extension && extension.place !== 'tab' ? toWords() : void wallet.startOver().then(toWords)
             }
           >
             {t`Use backup words`}

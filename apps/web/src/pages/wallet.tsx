@@ -3,7 +3,11 @@ import { DataProvider } from '@stillmine/ui'
 import { browserOutside, browserWallet, WalletApp } from '@stillmine/ui/wallet'
 import { Router } from 'wouter'
 
-const value = browserWallet(import.meta.env.VITE_API, webPasskeys, browserOutside())
+const value = browserWallet({
+  base: import.meta.env.VITE_API,
+  passkeys: webPasskeys,
+  outside: browserOutside(),
+})
 
 export default function WalletPage() {
   return (

@@ -34,7 +34,7 @@ import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.ts'
 import { Locked, Made, Start } from './start.tsx'
 
-export { browserWallet } from './bindings.tsx'
+export { browserWallet, useAroundWallet, useWallet } from './bindings.tsx'
 export { browserOutside } from './theirs.ts'
 
 const Bring = lazy(() => import('./bring.tsx'))
@@ -53,13 +53,15 @@ const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
 const Sites = lazy(() => import('./sites/index.tsx'))
 
-export const WalletApp = ({ value }: { value: Around }) => (
+/** `children`: what a place of its own adds to every page. */
+export const WalletApp = ({ value, children }: { value: Around; children?: ReactNode }) => (
   <InLanguage>
     <WalletProvider value={value}>
       <Frame>
         <Safe>
           <Now />
         </Safe>
+        {children}
       </Frame>
     </WalletProvider>
   </InLanguage>
@@ -76,13 +78,19 @@ function Safe({ children }: { children: ReactNode }) {
 }
 
 function Now() {
-  const { wallet } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
   const { phase, wallet: saved, made: how, looking } = useWallet()
   const [last, setLast] = useState(phase)
   /** The one made here a moment ago. Forgotten once it's locked, or another one is on screen. */
   const [made, setMade] = useState<{ id: string; entered?: boolean }>()
-  const [, go] = useLocation()
+  const [at, go] = useLocation()
   const link = useLink()
+  const adds = at === '/new' && phase !== 'starting' && phase !== 'locked'
+  useEffect(() => {
+    if (!adds) return
+    if (wallet.get().phase === 'open') wallet.add()
+    go('/', { replace: true })
+  }, [adds, go, wallet])
   if (phase !== last) setLast(phase)
   if (last === 'making' && phase === 'open' && saved) setMade({ id: walletId(saved) })
   else if (made && (phase === 'locked' || (saved && walletId(saved) !== made.id))) setMade(undefined)
@@ -109,7 +117,7 @@ function Now() {
         <Look at={looking} />
       </Suspense>
     )
-  if (phase !== 'open' || !saved) return <Start />
+  if (phase !== 'open' || !saved) return extension?.Instead ? <extension.Instead /> : <Start />
   if (made && !made.entered)
     return (
       <Made

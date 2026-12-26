@@ -20,7 +20,7 @@ import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } from './bindings.tsx'
 import { Title, useBack, useFollow, useOpen } from './frame.tsx'
 import { useSorted } from './items.tsx'
-import { site } from './link.ts'
+import { onWeb, site } from './link.ts'
 import { itemName, Logo, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 
@@ -209,7 +209,7 @@ function Settings() {
         />
         <Go to="/settings/network" name={t`Network`} now={place.friendbot ? t`Test network` : 'Stellar'} />
         {hidden > 0 && <Go to="/settings/hidden" name={t`Hidden`} now={String(hidden)} />}
-        {'registerProtocolHandler' in navigator && (
+        {onWeb && 'registerProtocolHandler' in navigator && (
           <li>
             <button
               type="button"

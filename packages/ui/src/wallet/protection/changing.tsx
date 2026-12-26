@@ -7,7 +7,7 @@ import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useNow, useSaved, useToWords } from '../bindings.tsx'
 import { deviceName } from '../device.ts'
 import { type Step, Steps } from '../drawn.tsx'
 import { readEarn } from '../earn/draft.ts'
@@ -156,14 +156,14 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
 
 /** This device's key opens nothing anymore. The words do, if they have them. */
 export function Gone() {
-  const { wallet, site } = useAroundWallet()
-  const [, go] = useLocation()
+  const { wallet, extension } = useAroundWallet()
+  const toWords = useToWords()
   return (
     <>
       <Button
         onClick={() => {
-          wallet.add()
-          go(site ? '/words' : '/bring', { state: 'backup' })
+          if (!extension || extension.place === 'tab') wallet.add()
+          toWords()
         }}
       >
         {t`Use my backup words`}
