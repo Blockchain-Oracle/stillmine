@@ -57,8 +57,8 @@ export function HomePage({
   const away = every?.filter((h) => isAway(h.id)) ?? []
 
   const needs = useNeeds(now, first)
-  const { ask, due } = needs
-  const safe = now ? now.opened && !now.oldKey && !ask?.unsure : isNew
+  const { ask, due, unsure } = needs
+  const safe = now ? now.opened && !now.oldKey && !unsure : isNew
   // Once, after the money has landed and been read: it comes before the list that says it's news. Whatever they
   // answer, it won't come up by itself again.
   const asks = due && free && quiet && !q.isFetching
@@ -77,7 +77,7 @@ export function HomePage({
     <Scene
       state={safe ? 'safe' : undefined}
       {...{ top, above, held }}
-      chip={<State {...{ news, loading }} home={now} unsure={ask?.unsure} />}
+      chip={<State {...{ news, loading }} home={now} unsure={unsure} />}
       acts={
         !wiped && (
           <>

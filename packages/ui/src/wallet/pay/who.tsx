@@ -10,6 +10,7 @@ import type { Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
 import { goesByLink, type SendProblem } from '@stillmine/core/send/check'
+import { siteCode } from '@stillmine/core/sites/code'
 import { sendProblem, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
@@ -86,6 +87,8 @@ export function WhoPage() {
   }, [found])
 
   const type = (text: string) => {
+    // Whoever has one of these came to connect a site. There's one button on Home for every code.
+    if (siteCode(text)) return go('/sites/connect', { replace: true, state: { code: text } })
     setPicked(false)
     const is = meant(text)
     if (is.is === 'address') return writeWho(id, is.to)

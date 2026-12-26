@@ -32,6 +32,58 @@ export interface ChangePapers {
 export interface Changed {
   state: 'running' | 'closed' | 'stopped'
   reason?: Reason
+  /** Opened for another site: milliseconds until our server closes it. A time would need two clocks to agree. */
+  left?: number
+}
+
+/** Who runs a site, as far as anybody can say. */
+export interface SiteWho {
+  /** What it calls itself. Empty if it says nothing. */
+  name: string
+  /** Where it says it is. */
+  says: string
+  /** Where the browser that showed it says it is. Missing if nobody checked. */
+  real?: string
+  /** It's on a list of sites that steal. */
+  scam?: true
+}
+/** Something another site wants signed. */
+export interface SiteAsk {
+  id: number
+  envelope: string
+  /** We send it to Stellar ourselves, and the site only hears how it went. */
+  sends: boolean
+  /** When it stops waiting, by this device's clock. */
+  until: number
+}
+/** Somebody else's site, from a pasted code to connected. */
+export type AtSite<Ask = Omit<SiteAsk, 'until'> & { left: number }> =
+  /** Our server has the code, and the site hasn't said who it is yet. */
+  | { at: 'waiting' }
+  | { at: 'asks'; who: SiteWho }
+  /** `silent`: nobody answers to that code. `network`: it wants the other network. `needs`: more than we do. */
+  | { at: 'no'; why: 'silent' | 'network' | 'needs' | 'scam'; who?: SiteWho }
+  | { at: 'here'; who: SiteWho; owner: string; asks: Ask[] }
+  /** It let go, or a week is over. */
+  | { at: 'gone' }
+export type SiteAnswer = { envelope: string } | { landed: boolean } | { no: 'refused' | 'cant' }
+
+export interface Sites {
+  /** `link`: the code a site shows. `old`: it was used before, or waited too long. */
+  start(network: NetworkId, p: { owner: string; link: string }): Promise<{ site: string } | 'old' | 'full'>
+  /**
+   * How each stands. `seen`: what this page knows already. Then the answer waits until something changes, half a minute
+   * at most.
+   */
+  look(
+    network: NetworkId,
+    ids: { id: string; seen: number }[],
+    signal?: AbortSignal,
+  ): Promise<(AtSite<SiteAsk> & { id: string; seen: number })[]>
+  /** `false`: it isn't there anymore. */
+  decide(network: NetworkId, site: string, yes: boolean): Promise<boolean>
+  answer(network: NetworkId, site: string, ask: number, a: SiteAnswer): Promise<boolean>
+  end(network: NetworkId, site: string): Promise<void>
 }
 
 export interface OurServer extends Server {
@@ -54,7 +106,7 @@ export interface OurServer extends Server {
   codeAt(network: NetworkId, place: string): Promise<PairedCode | undefined>
   /** `id`: the closing's hash, in hex. */
   changed(network: NetworkId, id: string): Promise<Changed | undefined>
-  /** Don't start it anymore, if it hasn't. */
+  /** Don't start it anymore, if it hasn't. One that's open for another site is closed now. */
   callOff(network: NetworkId, id: string): Promise<void>
   /** Who it has seen this address give permissions to, and the guards it has made for it. */
   permissions(network: NetworkId, owner: string): Promise<Known>
@@ -99,6 +151,8 @@ export interface OurServer extends Server {
   walletLogo(id: string): string
   /** Wallets on phones. */
   phones: Phones
+  /** Other people's sites. */
+  sites: Sites
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
@@ -120,14 +174,19 @@ export function ourServer(base: string): OurServer {
     } = {},
   ) => {
     const limit = AbortSignal.timeout(p.ms ?? TIME.request)
+    const body = p.body === undefined ? undefined : JSON.stringify(p.body)
     return fetch(`${base}${path}`, {
       signal: p.signal ? AbortSignal.any([p.signal, limit]) : limit,
       headers: p.headers,
-      keepalive: p.keepalive,
-      ...(p.body !== undefined && {
+      // What a header picks out is about one phone or one site, and our server may hold its answer back until there's
+      // news. A browser lets the second window wait for the first one's answer, unless it's told not to keep any.
+      ...(p.headers && { cache: 'no-store' as const }),
+      // A browser refuses to send more than 64 kB that way.
+      keepalive: p.keepalive && (body?.length ?? 0) < 60_000,
+      ...(body !== undefined && {
         method: 'POST',
         headers: { ...p.headers, 'content-type': 'application/json' },
-        body: JSON.stringify(p.body),
+        body,
       }),
     })
   }
@@ -145,6 +204,13 @@ export function ourServer(base: string): OurServer {
     ask(`/${network}/phone${what}`, { ...p, headers: { 'x-phone': number } })
   const tell = (what: string) => async (network: NetworkId, number: string) =>
     void (await good(await phone(network, number, what, { body: {}, keepalive: true })))
+  const atSite = (network: NetworkId, site: string, what: string, body: object) =>
+    ask(`/${network}/site${what}`, { body, ms: SLOW, keepalive: true, headers: { 'x-site': site } })
+  /** `false`: it isn't there anymore. */
+  const still = async (r: Promise<Response>) => {
+    const answer = await r
+    return answer.status === 404 ? false : good<{ ok: true }>(answer).then(() => true)
+  }
   const give = (what: string) => async (network: NetworkId, number: string, body: unknown) => {
     const r = await phone(network, number, what, { body })
     return r.status !== 404 && !!(await good(r))
@@ -226,6 +292,24 @@ export function ourServer(base: string): OurServer {
       again: tell('/again'),
       stop: tell('/stop'),
       end: tell('/end'),
+    },
+    sites: {
+      start: async (network, body) => {
+        const r = await ask(`/${network}/sites`, { body, ms: SLOW })
+        return r.status === 410 ? 'old' : r.status === 429 ? 'full' : good<{ site: string }>(r)
+      },
+      look: async (network, ids, signal) => {
+        const which = ids.map(({ id, seen }) => `${id}:${seen}`).join()
+        const r = await ask(`/${network}/sites`, { signal, ms: SLOW, headers: { 'x-sites': which } })
+        const all = await good<(AtSite & { id: string; seen: number })[]>(r)
+        const at = Date.now()
+        return all.map((s) =>
+          s.at === 'here' ? { ...s, asks: s.asks.map(({ left, ...a }) => ({ ...a, until: at + left })) } : s,
+        )
+      },
+      decide: (network, site, yes) => still(atSite(network, site, yes ? '/yes' : '/no', {})),
+      answer: (network, site, id, a) => still(atSite(network, site, '/answer', { ask: id, ...a })),
+      end: async (network, site) => void (await still(atSite(network, site, '/end', {}))),
     },
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,

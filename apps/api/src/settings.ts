@@ -1,5 +1,5 @@
 /** Everything the server is told from outside, read once. A missing secret switches that network off, honestly. */
-import { BLOCKS, GIFT, NETWORKS, type NetworkId } from '@stillmine/core/config'
+import { BLOCKS, GIFT, NETWORKS, type NetworkId, SITES } from '@stillmine/core/config'
 
 const env = process.env
 
@@ -36,6 +36,8 @@ export interface Settings {
    * about 0.5 XLM and costs a tenth of that. Past it their own device finishes, so payments never wait for it.
    */
   changes: { each: number; all: number }
+  /** Milliseconds an address stays open for another site. */
+  stays: number
   /** Coins we give a contract, for whoever adds them first. */
   coins: { each: number; all: number }
   /** For one wallet in a week: renewals we send, and how often we wake what they need. It needs one in 160 days. */
@@ -81,6 +83,8 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     own: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     acts: { minute: 20, day: 500 },
     changes: { each: Number(env.CHANGES ?? 50) * XLM, all: 2_000 * XLM },
+    // Only the proof shortens it.
+    stays: Number(env.STAYS ?? SITES.open),
     coins: { each: Number(env.COINS ?? 20), all: 500 },
     renews: Number(env.RENEWS ?? 2),
     wakes: Number(env.WAKES ?? 2),
@@ -122,6 +126,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     own: { each: 5, all: 200 },
     acts: { minute: 6, day: 60 },
     changes: { each: 5 * XLM, all: 50 * XLM },
+    stays: SITES.open,
     coins: { each: 3, all: 20 },
     // A permission outlives its renewal by 13 days, so one put off for a week is still in time.
     renews: 2,

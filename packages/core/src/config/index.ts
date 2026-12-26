@@ -381,6 +381,17 @@ export const THEIRS = {
   fresh: 60_000,
 } as const
 
+/** An address opened for another site. */
+export const SITES = {
+  /** Milliseconds it stays open. It's signed for before it opens, and that takes a while. */
+  open: 600_000,
+  opens: 30_000,
+  /** The most a site's paper may offer Stellar as a fee, in smallest units. Usual ones cost a hundredth of it. */
+  dearest: 50_000_000n,
+  /** Seconds one can still land after it's signed. The site is the one who sends it. */
+  lands: 60,
+} as const
+
 /** Renewals waiting at any time. With the first permission they cover more than two years. */
 export const RENEWALS = 4
 /** What a locked address has agreed to: the renewals, an opening, and a spare for when that one fails. */

@@ -1,7 +1,7 @@
 /** Asking Stellar. One question, a time limit, and the next public address if the first gives no answer. */
 
 import { sha256 } from '@noble/hashes/sha2.js'
-import { Address, rpc, StrKey, xdr } from '@stellar/stellar-sdk'
+import { Address, Keypair, rpc, StrKey, xdr } from '@stellar/stellar-sdk'
 import { type Network, TIME } from '../config/index.ts'
 import { nameFrom } from '../keys/derive.ts'
 import { hasOwnServers, reach } from '../reach.ts'
@@ -22,7 +22,8 @@ export function connect(network: Network): Stellar {
       timeout: TIME.request,
       allowHttp: url.startsWith('http://localhost'),
     })
-    if (hasOwnServers(network.id)) Object.assign(server.httpClient, { post: asking })
+    const post = hasOwnServers(network.id) ? asking : server.httpClient.post.bind(server.httpClient)
+    Object.assign(server.httpClient, { post: answered(post) })
     return server
   })
   let best = 0
@@ -47,14 +48,26 @@ export function connect(network: Network): Stellar {
   }
 }
 
+type Post = (url: string, body: { method?: string }, config?: object) => Promise<{ data: unknown }>
+/**
+ * A busy server sometimes answers with nothing at all, and Stellar's library trips over that. A question is asked once
+ * more. Never a sending: it may have arrived, and a no to the second one would then look like a no to both.
+ */
+export const answered =
+  (post: Post): Post =>
+  async (url, body, config) => {
+    const r = await post(url, body, config)
+    return r.data || body.method === 'sendTransaction' ? r : post(url, body, config)
+  }
+
 /** What Stellar's library sends, through whatever may reach a server that isn't one of ours. */
-async function asking(url: string, body: unknown) {
+async function asking(url: string, body: object) {
   const r = await reach(url, {
     ...{ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
     signal: AbortSignal.timeout(TIME.request),
   })
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  return { data: await r.json(), status: r.status }
+  return { data: await r.json().catch(() => undefined), status: r.status }
 }
 
 export const ledgerKey = (contract: string, name: xdr.ScVal, kind: 'persistent' | 'temporary') =>
@@ -210,6 +223,19 @@ export async function readAccount(stellar: Stellar, who: string): Promise<Accoun
     offered: promises?.liabilities.selling ?? 0n,
     things: a.numSubEntries + sponsoring - sponsored,
   }
+}
+
+/** Whether one key can sign for it, and its number. `block`: when that was so. All of it is from one answer. */
+export async function readSigner(stellar: Stellar, who: string, key: string) {
+  const accountId = Keypair.fromPublicKey(who).xdrPublicKey()
+  const { entries, latestLedger } = await stellar.ask((s) =>
+    s.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId }))),
+  )
+  const val = entries[0]?.val
+  if (val?.type !== 'account') throw new Error('No account')
+  const { signers, seqNum } = val.value
+  const on = signers.some((s) => s.weight > 0 && signer(s.key).id === key)
+  return { on, sequence: seqNum, block: latestLedger }
 }
 
 /** How much of each coin the guard may move, and until which block. For coins on Stellar's own system. */

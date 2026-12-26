@@ -4,12 +4,26 @@ import { t } from '@lingui/core/macro'
 import { day } from '@stillmine/core/say'
 import type { Health } from '@stillmine/core/wallet'
 import { STANDS } from '@stillmine/core/words'
+import { codeOf } from '../pieces.tsx'
 
 export const on = (at: number) => day(at)
 
 /** What's wrong with a wallet, with the day it matters. Nothing if all is well, or it has left. */
-export function trouble(h: Health | undefined) {
+/** `stuck`: this device opened it, and closing it hasn't worked. */
+export function trouble(h: Health | undefined, stuck?: boolean) {
   if (!h || h.stands === 'fine' || h.stands === 'left') return undefined
+  // Another device of theirs opened it. It closes by itself, and this one can close it sooner.
+  if (h.visit)
+    return {
+      title: t`Open for other sites`,
+      fix: stuck ? t`It’s still open. Try again.` : t`Another device did this. Close it now`,
+    }
+  // Another site put a coin here. The rest can be sent as always.
+  const [coin, ...more] = h.added ?? []
+  if (coin)
+    return more.length
+      ? { title: t`Some coins can’t be sent yet`, fix: t`Get them ready` }
+      : { title: t`${codeOf(coin)} can’t be sent yet`, fix: t`Get it ready` }
   const { title, fix } = STANDS[h.stands]
   return { title: h.stands === 'renews' && h.ends ? t`Sending stops ${on(h.ends)}` : title, fix }
 }
@@ -18,4 +32,5 @@ export const healing = (h: Health) =>
   ({
     kind: 'renew',
     ...((h.stands === 'open' || h.stands === 'loose') && { heals: h.stands }),
+    ...(h.added && { heals: 'coins' as const }),
   }) as const

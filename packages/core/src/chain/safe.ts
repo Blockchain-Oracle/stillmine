@@ -104,7 +104,7 @@ export const wayMark = (secret: Uint8Array, way: WayIn) =>
 export const strongKey = (secret: Uint8Array, way: WayIn) =>
   Keypair.fromRawEd25519Seed(part(secret, way === 'first' ? 'strong' : 'strongSpare'))
 export const strongKeys = (secret: Uint8Array) => WAYS.map((w) => strongKey(secret, w))
-/** Added by the opening too. It signs for apps and is too weak to change the account. */
+/** Added in the middle, when it's opened for another site. It signs what that site asks, and can't change the account. */
 export const appKey = (secret: Uint8Array) => Keypair.fromRawEd25519Seed(part(secret, 'app'))
 
 /** How a safe is written. The first byte, so a later kind can be told apart. */

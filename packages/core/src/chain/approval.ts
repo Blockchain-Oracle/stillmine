@@ -31,7 +31,7 @@ export function approval(by: string, tree: Tree, until: number): Approval {
   return { by, tree, nonce, until }
 }
 
-const invocation = (t: Tree): xdr.SorobanAuthorizedInvocation =>
+export const invocation = (t: Tree): xdr.SorobanAuthorizedInvocation =>
   new xdr.SorobanAuthorizedInvocation({
     function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
       new xdr.InvokeContractArgs({

@@ -100,15 +100,15 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   /** The money is told first. Until the list has had its turn too, nothing is wrong with it. */
   const reading = loading || (!!q.data && !pages && q.isFetching)
   const { above, held } = useBalance(q.data, unread)
-  const { ask } = needs
+  const { unsure } = needs
   const said = useSaid(news)
   const fresh = news === told ? undefined : news?.hashes
 
   return (
     <Scene
-      state={q.data?.opened && !q.data.oldKey && !ask?.unsure ? 'safe' : undefined}
+      state={q.data?.opened && !q.data.oldKey && !unsure ? 'safe' : undefined}
       {...{ top, above, held }}
-      chip={<State {...{ loading }} news={said} home={q.data} unsure={ask?.unsure} />}
+      chip={<State {...{ loading }} news={said} home={q.data} unsure={unsure} />}
     >
       <Title className="sr-only">{t`Activity`}</Title>
       <ActivityNeeds need={need} />

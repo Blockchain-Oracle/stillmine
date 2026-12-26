@@ -255,6 +255,9 @@ export function usePoolPrices(when: boolean) {
   })
 }
 
+/** When this page was loaded. An answer from before that was kept from the last time. */
+export const LOADED = Date.now()
+
 /** How it stands with this wallet's keys and permissions. Anyone could look this up, so it needs no passkey. */
 export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
@@ -288,7 +291,7 @@ export const NEWS = 7_000
  */
 export function useKeepFresh() {
   const { wallet } = useAroundWallet()
-  const { actions, wallet: saved, change } = useWallet()
+  const { actions, wallet: saved, change, sites } = useWallet()
   const cache = useQueryClient()
   const done = useRef(new Set<string>())
   const owner = saved?.owner
@@ -311,6 +314,22 @@ export function useKeepFresh() {
     // What a collection lets this wallet do may be the very thing that changed. The old answer would offer it again.
     cache.removeQueries({ queryKey: [network, owner, 'gives'] })
   }, [changed, network, owner, cache])
+
+  /** Opened for another site, or closed again. What was read before that isn't true anymore. */
+  const opened = !!sites?.visit
+  const was = useRef(opened)
+  useEffect(() => {
+    if (was.current === opened) return
+    was.current = opened
+    void cache.invalidateQueries({ queryKey: [network, owner, 'health'] })
+  }, [opened, network, owner, cache])
+  // Another site can have moved anything: money, collectibles, or what they have in the pool.
+  const landed = sites?.yes?.end === 'landed' ? sites.yes.hash : undefined
+  useEffect(() => {
+    if (!landed) return
+    for (const what of ['home', 'pool', 'items'])
+      void cache.invalidateQueries({ queryKey: [network, owner, what] })
+  }, [landed, network, owner, cache])
 
   useEffect(
     () =>

@@ -5,9 +5,11 @@ import { Keypair } from '@stellar/stellar-sdk'
 import {
   type AccountState,
   accepts,
+  appKey,
   asset,
   closing,
   coinContract,
+  letsIn,
   openings,
   strongKeys,
 } from '../chain/index.ts'
@@ -87,6 +89,32 @@ const back = [0, 1].map((at) => ({
 const leaving: Parts = { ...parts, middle: back, renewals: [], leaves: true, releases: ['C'] }
 const holds = { ...kept, released: false }
 const say = (n: ReturnType<typeof next>) => (n.do === 'send' ? n.as : n.do === 'stop' ? n.why : n.do)
+
+/** Open for another site: one key too weak to change anything comes in, and it waits until its time is over. */
+const app = { kind: 'key' as const, id: hex(appKey(secret).rawPublicKey()), weight: 1 }
+const lets = wrap(letsIn({ ...during, at: 0 }))
+const visit: Parts = { ...parts, middle: [lets], visit: app.id }
+const visiting: AccountState = { ...open, sequence: 211n, signers: [...open.signers, app] }
+const stays = { ...kept, stays: true }
+test('an address opened for a site stays open until its time is over', () => {
+  const at = { ...open, xlm: 45_000_000n }
+  assert.equal(say(next(visit, at, stays)), 'middle')
+  assert.deepEqual(next(visit, visiting, { ...stays, sent: new Set([lets.hash]) }), { do: 'wait' })
+  assert.equal(say(next(visit, visiting, kept)), 'closing')
+  assert.equal(say(next(visit, { ...closed }, kept)), 'over')
+})
+test('one that let nobody in closes at once, and doesn’t wait for nothing', () =>
+  assert.equal(
+    say(next(visit, { ...open, sequence: 111n }, { ...stays, sent: new Set([lets.hash]) })),
+    'closing',
+  ))
+test('an open address that lost its next way in is never left waiting', () =>
+  assert.equal(say(next(visit, visiting, { ...stays, stored: false })), 'store'))
+test('the weak key needs room for itself before anything opens', () => {
+  assert.equal(say(next(visit, locked, stays)), 'too-little')
+  assert.equal(say(next(visit, { ...locked, xlm: 45_000_000n }, stays)), 'opening')
+})
+test('only a visit waits', () => assert.equal(say(next(removal, open, stays)), 'closing'))
 
 const cases: [string, Parameters<typeof next>, string][] = [
   ['nothing opens before the next safe is stored', [removal, locked, bare], 'store'],

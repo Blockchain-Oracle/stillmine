@@ -10,6 +10,7 @@ import {
   coinContract,
   dryRun,
   guardCalls,
+  NOBODY,
   newNumber,
   onlyThese,
   type Stellar,
@@ -39,8 +40,6 @@ export async function poolPrices(stellar: Stellar, oracle: string, coins: string
   )
   return Object.fromEntries(all) as Record<string, Priced | undefined>
 }
-/** Stellar's own address of nobody. Good for asking, and it can't sign. */
-const NOBODY = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'
 
 /** The pool's own numbers for what can be asked of it. */
 const ASKS = { lend: 0, 'take-out': 1, 'put-down': 2, 'take-back': 3, borrow: 4, 'pay-back': 5 } as const

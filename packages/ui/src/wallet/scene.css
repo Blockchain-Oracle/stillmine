@@ -373,6 +373,8 @@ button.sc-chip:hover {
   }
 }
 .sc-title {
+  /* A site's web address can be longer than the page. */
+  overflow-wrap: anywhere;
   font-size: 24px;
   font-weight: 600;
   line-height: 28px;

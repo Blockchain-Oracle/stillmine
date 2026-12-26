@@ -119,7 +119,8 @@ const nameOf = (c: Currency) => {
 
 function Settings() {
   const { wallet } = useAroundWallet()
-  const { prefs, wallet: saved } = useWallet()
+  const { prefs, wallet: saved, sites } = useWallet()
+  const connected = sites?.all?.filter((s) => s.at === 'here').length
   const { place, name } = useSaved()
   const { currency, rates } = useMoney()
   const hidden = useHidden()
@@ -160,6 +161,7 @@ function Settings() {
         </li>
         <Go to="/protection" name={t`Safety`} now={saved?.words ? undefined : t`Save your words`} />
         <Go to="/people" name={t`People`} />
+        <Go to="/sites" name={t`Other sites`} now={connected ? String(connected) : undefined} />
         <li>
           <button type="button" className="sc-row" disabled={file.is === 'busy'} onClick={file.save}>
             <Said
@@ -467,14 +469,16 @@ function NetworkPage() {
 
 function RemovePage() {
   const { wallet } = useAroundWallet()
-  const { wallet: saved, actions, change } = useWallet()
+  const { wallet: saved, actions, change, sites } = useWallet()
   const { name } = useSaved()
   const [, go] = useLocation()
   const open = useOpen()
   const follow = useFollow()
   const back = useBack('/settings')
   const running = actions.find(isRunning)
-  const busy = !!running || !!change
+  // This device holds what closes the address again, in case our server can't.
+  const visit = !!sites?.visit || (!!sites?.yes && !(sites.yes.end || sites.yes.no || sites.yes.stopped))
+  const busy = !!running || !!change || visit
   const words = saved?.words === 'saved'
   const theirs = actions.some((a) => a.state === 'halfway' && a.stuck) || !!change?.stopped
   const forget = () => {
@@ -492,7 +496,7 @@ function RemovePage() {
         </p>
         <div className="sc-foot">
           <Button
-            onClick={() => (running && !change ? follow(running.id) : go('/protection'))}
+            onClick={() => (change ? go('/protection') : running ? follow(running.id) : go('/sites'))}
           >{t`See it`}</Button>
         </div>
       </Own>

@@ -35,6 +35,7 @@ import {
   walletLogo,
 } from './public.ts'
 import { PHONES, settings } from './settings.ts'
+import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { jobs, papers, wallets } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
@@ -68,7 +69,9 @@ gather(() => {
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s)]))
 
 const phones = new Phones(served)
+const sites = new Sites()
 phones.resume()
+sites.resume()
 
 /** Which networks we can carry actions on right now. The wallet says so before anyone presses anything. */
 app.get('/health', (c) =>
@@ -128,6 +131,8 @@ app.use('/:network/coming/*', often(240, cameFrom))
 app.use('/:network/phones', often(20, cameFrom))
 app.use('/:network/phone', often(240, cameFrom))
 app.use('/:network/phone/*', often(60, cameFrom))
+app.use('/:network/sites', often(120, cameFrom))
+app.use('/:network/site/*', often(60, cameFrom))
 app.use('/trip/*', often(60, cameFrom))
 /** Every one asks Stellar about up to fifty things. */
 const finds = often(20, cameFrom)
@@ -287,6 +292,40 @@ app.post('/:network/phone/:what', body, async (c) => {
   else if (what === 'stop') phones.stop(n)
   else if (what === 'end') await phones.forget(n)
   else return c.json({ error: 'unknown' }, 404)
+  return c.json({ ok: true })
+})
+/** Other people's sites. The number of one is as good as a key to it too. */
+app.post('/:network/sites', body, async (c) => {
+  if (!on(c) || !PHONES.project) return c.json({ error: 'closed' }, 503)
+  const { owner = '', link = '' } = await json<{ owner: string; link: string }>(c)
+  if (!text(owner, 56) || !text(link, 1_000)) return c.json({ error: 'shape' }, 400)
+  const network = c.req.param('network') as NetworkId
+  const site = await sites.start({ network, visitor: visitor(c), owner, link }).catch(() => undefined)
+  if (site === 'full') return c.json({ error: 'full' }, 429)
+  if (site === 'old') return c.json({ error: 'old' }, 410)
+  if (site === 'shape') return c.json({ error: 'shape' }, 400)
+  return site ? c.json(site) : c.json({ error: 'busy' }, 502)
+})
+app.get('/:network/sites', async (c) => {
+  const which = wanted(c.req.header('x-sites'))
+  if (!on(c) || !which) return c.json({ error: 'shape' }, 400)
+  c.header('Cache-Control', 'no-store')
+  return c.json(await sites.look(c.req.param('network') as NetworkId, which, c.req.raw.signal))
+})
+app.post('/:network/site/:what', body, async (c) => {
+  const [id, what] = [c.req.header('x-site') ?? '', c.req.param('what')]
+  if (!on(c) || !/^[0-9a-f]{32}$/.test(id)) return c.json({ error: 'shape' }, 400)
+  const network = c.req.param('network') as NetworkId
+  const told = (r: 'ok' | 'gone') => (r === 'ok' ? c.json({ ok: true }) : c.json({ error: r }, 404))
+  if (what === 'yes' || what === 'no') return told(await sites.decide(network, id, what === 'yes'))
+  if (what === 'answer') {
+    const said = answerFrom(await json(c))
+    return said
+      ? told(await sites.answer(network, id, said.ask, said.answer))
+      : c.json({ error: 'shape' }, 400)
+  }
+  if (what !== 'end') return c.json({ error: 'unknown' }, 404)
+  await sites.end(network, id)
   return c.json({ ok: true })
 })
 /** Makes sure a coin has a contract, and that it's awake. */

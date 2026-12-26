@@ -22,7 +22,11 @@ export function shared(keep: Keep) {
     get: () => last,
     read: () =>
       turn(async () => {
-        last = (await keep.read().catch(() => undefined)) ?? EMPTY
+        // What can't be read right now isn't gone. One of these may be an address that's open and has to be closed.
+        last = await keep.read().then(
+          (k) => k ?? EMPTY,
+          () => last,
+        )
         return last
       }),
     /** Fails if what's there can't be read: guessing would wipe it. */

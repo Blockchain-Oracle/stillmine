@@ -56,6 +56,7 @@ import { type ChangeNow, type Changing, type Devices, devices } from './devices.
 import { shared } from './kept.ts'
 import { type Asks, type Outside, TheirsError, type TheirWallet } from './outside.ts'
 import { type OnPhones, type PhoneNow, phones } from './phone.ts'
+import { type KeptSites, type OnSites, onSites, type SitesNow } from './sites.ts'
 
 export type { Prepared } from '../send/index.ts'
 export {
@@ -69,6 +70,7 @@ export {
 } from './devices.ts'
 export * from './outside.ts'
 export type { PhoneNow } from './phone.ts'
+export { askId, type SiteNow, type SitesNow, type VisitNow, type YesNow } from './sites.ts'
 
 export interface Saved {
   network: NetworkId
@@ -108,7 +110,7 @@ export interface Looking {
 }
 
 /** What this device remembers between visits. */
-export interface Kept {
+export interface Kept extends KeptSites {
   wallets: Saved[]
   /** The one on screen, by `walletId`. */
   current?: string
@@ -189,6 +191,8 @@ export interface State {
   made?: { brought: boolean; still?: Permission[] }
   /** A change to the wallet itself: a key, a coin, or leaving. */
   change?: ChangeNow
+  /** Other sites it's connected to, and what they're asking for. */
+  sites?: SitesNow
   actions: readonly Action[]
   /** The live line is up. */
   live: boolean
@@ -216,7 +220,7 @@ export class WouldFail extends Error {
   }
 }
 
-export interface Wallet extends Devices, OnPhones {
+export interface Wallet extends Devices, OnPhones, OnSites {
   get(): State
   watch(changed: () => void): () => void
   /** `sure`: Stellar says so too. If not, it's only a reason to look again. */
@@ -350,7 +354,10 @@ const HOMEWARD = 60_000
 const wantsMoney = ({ code, detail }: Reason) =>
   code === 'too-little' || detail === 'none-left' || detail === 'none-today'
 
-const NOT_MAKING = {
+/** Nothing under way, for another wallet on screen. */
+const NOTHING_ON = {
+  change: undefined,
+  sites: undefined,
   step: undefined,
   since: undefined,
   stopped: undefined,
@@ -530,7 +537,7 @@ export function createWallet(p: {
       current: walletId(w),
       used: Date.now(),
     }))
-    set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, made, actions: [], adding: false })
+    set({ ...NOTHING_ON, phase: 'open', wallet: w, made, actions: [], adding: false })
     listen()
   }
   /** Our server hears it first, but someone may hand over goods for it. */
@@ -565,6 +572,7 @@ export function createWallet(p: {
       void homeward()
     })
     more.load()
+    atSites.load()
   }
 
   let turning = false
@@ -593,11 +601,15 @@ export function createWallet(p: {
     get: () => state,
     nameOf: (owner) => nameOf(owner),
     again: () => load(),
+    closes: (w) => atSites.closes(w),
+    leaving: (w) => atSites.leaving(w),
     async earning() {
       await actions.resume().catch(() => undefined)
       return mine().some((a) => a.what.kind === 'earn' && (isRunning(a) || needsLastLook(a)))
     },
   })
+
+  const atSites = onSites({ server, set, stored, chain, withKeys, get: () => state })
 
   /** With the best way there is at this moment. */
   async function withWay(w: Saved, what: Swap): Promise<Swap> {
@@ -794,7 +806,7 @@ export function createWallet(p: {
     const looks = !making && looking && (!wallet || current === walletId(looking)) ? looking : undefined
     if (looks) return showLooking(looks)
     set({
-      ...NOT_MAKING,
+      ...NOTHING_ON,
       phase: making ? 'stopped' : wallet ? (idle ? 'locked' : 'open') : 'none',
       wallet,
       step: making?.step,
@@ -803,7 +815,6 @@ export function createWallet(p: {
       by: making?.by,
       stopped: making?.waits,
       waits: making?.waits && making.owner,
-      change: undefined,
       adding: false,
       network: wallet?.network ?? withDefaults(kept.prefs).network ?? FIRST_NETWORK,
     })
@@ -823,6 +834,7 @@ export function createWallet(p: {
       set({ wallet: now })
       // A change that another window began is followed here too.
       more.load()
+      atSites.load()
       await actions.resume()
       void homeward()
     }
@@ -832,7 +844,7 @@ export function createWallet(p: {
   /** The first page, for another passkey. With a way back if there's a wallet. */
   const first = (network = state.network) =>
     set({
-      ...{ ...NOT_MAKING, change: undefined, phase: 'none', wallet: undefined, actions: [], network },
+      ...{ ...NOTHING_ON, phase: 'none', wallet: undefined, actions: [], network },
       adding: stored.get().wallets.length > 0 || !!stored.get().looking,
     })
   /** It's as it was, and still theirs to look at. */
@@ -865,20 +877,14 @@ export function createWallet(p: {
   /** The address they connected, on screen. What it holds is read by the page. */
   const showLooking = (l: Looking) =>
     set({
-      ...{
-        ...NOT_MAKING,
-        change: undefined,
-        phase: 'looking',
-        wallet: undefined,
-        actions: [],
-        adding: false,
-      },
+      ...{ ...NOTHING_ON, phase: 'looking', wallet: undefined, actions: [], adding: false },
       network: l.network,
     })
 
   const { phoneApps, connectPhone, leavePhone } = there
+  const { load: _, leaving: __, closes: ___, ...toSites } = atSites
   return {
-    ...{ ...more, phoneApps, connectPhone, leavePhone },
+    ...{ ...more, ...toSites, phoneApps, connectPhone, leavePhone },
     get: () => state,
     watch(changed) {
       watchers.add(changed)
@@ -1144,7 +1150,7 @@ export function createWallet(p: {
         return load()
       }
       await write({ current: walletId(w), used: Date.now() })
-      set({ ...NOT_MAKING, change: undefined, phase: 'open', wallet: w, actions: [], adding: false })
+      set({ ...NOTHING_ON, phase: 'open', wallet: w, actions: [], adding: false })
       listen()
     },
     add: (network) => first(network),

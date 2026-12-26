@@ -12,7 +12,6 @@ import { MOST_COINS, NETWORKS, type NetworkId, THEIRS, TIME } from '@stillmine/c
 import { finish, type Making, Unfinished, undo } from '@stillmine/core/make'
 import type { Brought, OnPhone, PhoneFor, ToBring, ToSwitch, Work } from '@stillmine/core/server'
 import { TheirsError, troubleOf } from '@stillmine/core/wallet/outside'
-import { SignClient } from '@walletconnect/sign-client'
 import { reportOf } from '../carry/jobs.ts'
 import { log } from '../log.ts'
 import type { Served } from '../network.ts'
@@ -20,8 +19,9 @@ import { letIn } from '../permissions.ts'
 import { appBehind } from '../public.ts'
 import { CHAINS, PHONES } from '../settings.ts'
 import { jobs } from '../store.ts'
+import { type Client, onLine, openLine } from './line.ts'
 import { askOthers, type Line, seenOn, signs, speaks } from './other.ts'
-import { type Connection, connections, line, type Task } from './store.ts'
+import { type Connection, connections, type Task } from './store.ts'
 
 const MINUTE = 60_000
 /** WalletConnect gives a code five minutes. */
@@ -50,7 +50,6 @@ interface Code {
   making?: Promise<void>
 }
 
-type Client = Awaited<ReturnType<typeof SignClient.init>>
 type Session = Awaited<ReturnType<Awaited<ReturnType<Client['connect']>>['approval']>>
 
 /** What the page can tell something that waits for its owner's yes. */
@@ -73,9 +72,12 @@ export class Phones {
   private readonly stopping = new Set<string>()
   /** Wallets that are being asked for dollars now. */
   private readonly asking = new Map<string, AbortController>()
-  private client?: Promise<Client>
   constructor(served: Map<NetworkId, Served>) {
     this.served = served
+    onLine((client) => {
+      client.on('session_delete', this.over)
+      client.on('session_expire', this.over)
+    })
   }
 
   /** Goes on with what a restart broke off, and ends what's old. */
@@ -95,34 +97,15 @@ export class Phones {
     setInterval(tidy, 60 * MINUTE).unref()
   }
 
-  private open(): Promise<Client> {
-    this.client ??= SignClient.init({
-      ...{ projectId: PHONES.project, storage: line, logger: 'silent', telemetryEnabled: false },
-      metadata: {
-        name: 'Stillmine',
-        description: 'A Stellar wallet that’s already quantum-safe',
-        url: PHONES.site,
-        icons: [`${PHONES.site}/touch.png`],
-      },
-    }).then((client) => {
-      const over = ({ topic }: { topic: string }) => {
-        const c = connections.by(topic)
-        if (!c) return
-        // What's on its way can still land, so how it ended stays readable.
-        if (this.busy.has(c.id)) this.waiting.get(c.id)?.stop(stopped('disconnected'))
-        else if (this.asking.delete(c.id) && c.brings) {
-          connections.save({ ...c, brings: { ...c.brings, no: cutOff(c.brings, 'gone') } })
-        } else if (!c.work && !c.brings) connections.forget(c.id)
-      }
-      client.on('session_delete', over)
-      client.on('session_expire', over)
-      return client
-    })
-    this.client.catch((e) => {
-      this.client = undefined
-      log('no-phone-line', { why: String(e?.message ?? e).slice(0, 200) })
-    })
-    return this.client
+  /** A wallet let go of us, or its connection ran out. */
+  private readonly over = ({ topic }: { topic: string }) => {
+    const c = connections.by(topic)
+    if (!c) return
+    // What's on its way can still land, so how it ended stays readable.
+    if (this.busy.has(c.id)) this.waiting.get(c.id)?.stop(stopped('disconnected'))
+    else if (this.asking.delete(c.id) && c.brings) {
+      connections.save({ ...c, brings: { ...c.brings, no: cutOff(c.brings, 'gone') } })
+    } else if (!c.work && !c.brings) connections.forget(c.id)
   }
 
   async start(
@@ -148,7 +131,7 @@ export class Phones {
 
   private renew(id: string, code: Code): Promise<void> {
     code.making ??= (async () => {
-      const client = await this.open()
+      const client = await openLine()
       const { uri, approval } = await client.connect({
         optionalNamespaces:
           code.what === 'other'
@@ -248,7 +231,7 @@ export class Phones {
     }
     note({})
     try {
-      const client = await this.open()
+      const client = await openLine()
       const there = () => {
         if (!client.session.keys.includes(c.topic)) throw new OtherError('gone')
         return client.session.get(c.topic)
@@ -309,7 +292,7 @@ export class Phones {
   /** They see in their wallet that we're gone. */
   private async leave(topic: string) {
     try {
-      const client = await this.open()
+      const client = await openLine()
       if (client.session.keys.includes(topic))
         await client.disconnect({ topic, reason: { code: 6000, message: 'It’s done' } })
     } catch (e) {
@@ -423,7 +406,7 @@ export class Phones {
     return { again }
   }
   private async ask({ topic, network }: Connection, xdr: string): Promise<string> {
-    const client = await this.open()
+    const client = await openLine()
     if (!client.session.keys.includes(topic)) throw stopped('disconnected')
     const answer = await client.request<{ signedXDR?: string }>({
       ...{ topic, chainId: CHAINS[network], expiry: THEIRS.seconds },

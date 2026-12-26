@@ -42,9 +42,19 @@ async function reader(): Promise<Reader> {
   }
 }
 
-export default function Scan({ onFound, onClose }: { onFound: (text: string) => void; onClose: () => void }) {
+export default function Scan({
+  code,
+  onFound,
+  onClose,
+}: {
+  /** They're after a site's code, and not somebody's address. */
+  code?: boolean
+  onFound: (text: string) => void
+  onClose: () => void
+}) {
   const video = useRef<HTMLVideoElement>(null)
-  const [problem, setProblem] = useState<string>()
+  /** They said no to the camera, or there isn't one. */
+  const [problem, setProblem] = useState<'refused' | 'none'>()
   const found = useRef(onFound)
   found.current = onFound
 
@@ -75,11 +85,7 @@ export default function Scan({ onFound, onClose }: { onFound: (text: string) => 
     }
     start().catch((e: Error) => {
       if (over) return
-      setProblem(
-        e.name === 'NotAllowedError'
-          ? t`Stillmine can’t use the camera. Allow it in your browser, or paste the address.`
-          : t`There’s no camera here. Paste the address instead.`,
-      )
+      setProblem(e.name === 'NotAllowedError' ? 'refused' : 'none')
     })
     return () => {
       over = true
@@ -94,7 +100,13 @@ export default function Scan({ onFound, onClose }: { onFound: (text: string) => 
       {problem ? (
         <>
           <p className="sc-say" role="alert">
-            {problem}
+            {problem === 'refused'
+              ? code
+                ? t`Stillmine can’t use the camera. Allow it in your browser, or paste the code.`
+                : t`Stillmine can’t use the camera. Allow it in your browser, or paste the address.`
+              : code
+                ? t`There’s no camera here. Paste the code instead.`
+                : t`There’s no camera here. Paste the address instead.`}
           </p>
           <div className="sc-foot">
             <Button onClick={onClose}>{t`Go back`}</Button>

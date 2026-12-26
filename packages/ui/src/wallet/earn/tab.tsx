@@ -10,7 +10,7 @@ import { locale, ltr, percent } from '@stillmine/core/say'
 import { FIX, WHY } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
 import { useAround } from '../../data.tsx'
-import { ArrowDown, ArrowUp, ChevronRight, type Icon, Percent, Plus } from '../../icons.tsx'
+import { ArrowDown, ArrowUp, ChevronRight, Globe, type Icon, Percent, Plus } from '../../icons.tsx'
 import { useHome, useListed, useMoney, usePool, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useOpen } from '../frame.tsx'
 import { type Need, One, Place } from '../need.tsx'
@@ -180,6 +180,19 @@ export function EarnPage({ top }: { top: ReactNode }) {
               onOut={(c) => start('take-out', c)}
             />
             {acts[0] === 'lend' && <Loans onStart={start} {...{ acts, cant }} />}
+            <section>
+              <h2 className="sc-head">{t`Somewhere else?`}</h2>
+              <button type="button" className="sc-row" onClick={() => open('/sites')}>
+                <span className="sc-mark">
+                  <Globe size={20} />
+                </span>
+                <span className="sc-what">
+                  <b>{t`Use another Stellar site`}</b>
+                  <small>{t`With this same address`}</small>
+                </span>
+                <ChevronRight size={20} />
+              </button>
+            </section>
           </div>
         </>
       )}

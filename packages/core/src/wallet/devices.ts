@@ -11,6 +11,7 @@ import { type Keys, nameOf, nameOfPublic, sealingKey, signingKey, wipe } from '.
 import type { Passkeys } from '../keys/passkey.ts'
 import type { OurServer } from '../server/index.ts'
 import { type Kept, type KeyNote, type Saved, type State, walletId } from './index.ts'
+import { alone, CHANGING, whileAsking } from './turn.ts'
 
 export type { Health, Want } from '../change/index.ts'
 
@@ -105,11 +106,14 @@ interface Inside {
   nameOf(owner: string): string
   /** Reads what this device keeps again, and shows the next wallet, or the first page. */
   again(): Promise<void>
+  /** If it's open for another site, it's closed first. */
+  closes(w: Saved): Promise<void>
+  /** This device is about to forget it. */
+  leaving(w: Saved): void
   /** Something of theirs is on its way to the pool, or could still get there. */
   earning(): Promise<boolean>
 }
 
-const CHANGING = 'stillmine-changing'
 const PACE = 1_500
 /** How long Stellar may show nothing of a change before we say it didn't work, by what our server says about it. */
 const SURE = { stopped: 6_000, unknown: 6_000, closed: 45_000, silent: 60_000 }
@@ -175,17 +179,6 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     others?.postMessage('')
   }
 
-  /** One at a time on this device. On Stellar two can meet, and the engine sorts that out. */
-  async function alone<T>(work: () => Promise<T>): Promise<T> {
-    const locks = globalThis.navigator?.locks
-    const { Unfinished } = await import('../make/index.ts')
-    if (!locks) return work()
-    return locks.request(CHANGING, { ifAvailable: true }, (mine) => {
-      if (!mine) throw new Unfinished({ code: 'busy', detail: 'other-window' })
-      return work()
-    })
-  }
-
   /** Another window of this device is in the middle of a change. */
   const working = async () =>
     !!(await globalThis.navigator?.locks?.query())?.held?.some((l) => l.name === CHANGING)
@@ -197,6 +190,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
   async function add(w: Saved, by: Keys, code: DeviceCode) {
     const [{ addKey }, { stellar }] = await Promise.all([engine(), p.chain(w.network)])
+    await p.closes(w)
     await addKey({ stellar, server, keys: by, wallet: locked(w), add: code })
     ended = Date.now()
   }
@@ -289,6 +283,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
   async function forgetWallet() {
     const w = here()
+    p.leaving(w)
     await p.stored.change(({ current: _, ...k }) => ({
       ...k,
       wallets: k.wallets.filter((x) => walletId(x) !== walletId(w)),
@@ -321,7 +316,8 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       const early = () => Date.now() - ended < LAG
       // Open on purpose, while another window works on it, or too early to say. Neither is a reason to alarm anyone.
       while (
-        (h.stands === 'open' && (early() || (await working()))) ||
+        // For another site it's open as long as they like, and its page says so.
+        (h.stands === 'open' && !h.visit && (early() || (await working()))) ||
         (!h.keys.includes(w.key) && early())
       ) {
         await wait(TIME.block)
@@ -366,6 +362,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             answered()
             put(w, { ...c, step: 'reading' })
             try {
+              await p.closes(w)
               // It would land with a guard this wallet has just let go of.
               if (want.kind === 'leave' && (await p.earning()))
                 throw new Unfinished({ code: 'not-allowed', detail: 'in-pool' })
@@ -611,15 +608,6 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       )
     },
   }
-}
-
-/** Ends with the page, but only until the passkey has answered. */
-function whileAsking(page?: AbortSignal) {
-  const asking = new AbortController()
-  const left = () => asking.abort()
-  if (page?.aborted) left()
-  page?.addEventListener('abort', left)
-  return { asking: asking.signal, answered: () => page?.removeEventListener('abort', left) }
 }
 
 const stopped = (signal: AbortSignal) =>

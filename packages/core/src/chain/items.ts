@@ -21,8 +21,9 @@ const idText = (v: xdr.ScVal) => v.toXdr('base64')
 /** What a number can be written as. A signed one is an amount, so that's a coin. */
 const NUMBERS: readonly string[] = ['scvU32', 'scvU64', 'scvU128', 'scvU256']
 export const isItemId = (v: xdr.ScVal) => NUMBERS.includes(v.type)
+export const itemNumber = (v: xdr.ScVal) => String(scValToNative(v))
 /** Its number, as people read it. */
-export const numberIn = (id: string) => String(scValToNative(idValue(id)))
+export const numberIn = (id: string) => itemNumber(idValue(id))
 /** Every way the number somebody typed could be written, the usual one first. */
 export function idsFor(typed: string): string[] {
   if (!/^\d{1,39}$/.test(typed)) return []
@@ -49,7 +50,7 @@ const isAddress = (v?: xdr.ScVal) => v?.type === 'scvAddress'
 const said = (v: xdr.ScVal) => String(scValToNative(v))
 
 /** The number is the event's data, or one field of it, or the last topic. Private coins have fields of their own. */
-function idIn(value: xdr.ScVal, topics: xdr.ScVal[]): xdr.ScVal | undefined {
+export function idIn(value: xdr.ScVal, topics: xdr.ScVal[]): xdr.ScVal | undefined {
   if (isItemId(value)) return value
   if (value.type === 'scvMap')
     return value.value?.find((x) => said(x.key) === 'token_id' && isItemId(x.val))?.val

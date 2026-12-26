@@ -13,6 +13,7 @@ import {
   signedFor,
 } from '@stillmine/core/chain'
 import { type End, next, type Paper, type Parts } from '@stillmine/core/change/steps'
+import { SITES } from '@stillmine/core/config'
 import { type Reason, TODAY } from '@stillmine/core/flow'
 import type { Answer, Changed, ChangePapers } from '@stillmine/core/server'
 import { agreedTo, costOf, NotAllowed, readChange } from './carry/allowed.ts'
@@ -26,6 +27,8 @@ const DAY = 86_400_000
 /** Before the account is open, giving up is free. After, only its own end can stop it. */
 const GIVE_UP = 180_000
 const PACE = 800
+/** While one is open for a site, how often we look whether somebody else closed it. */
+const LOOK = 15_000
 const SLOW = 15_000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const refuse = (code: Reason['code'], detail?: string): Answer => ({ ok: false, reason: { code, detail } })
@@ -33,6 +36,8 @@ const refuse = (code: Reason['code'], detail?: string): Answer => ({ ok: false, 
 export class Changes {
   private readonly busy = new Set<string>()
   private readonly off = new Set<string>()
+  /** Open for another site right now. */
+  private readonly open = new Set<string>()
   private readonly ours: Ours
   private readonly wallets: Wallets
   private readonly settings: Settings
@@ -91,10 +96,15 @@ export class Changes {
 
   told(id: string): Changed | undefined {
     const r = changes.get(this.settings.network, id)
-    return r && { state: r.state, ...(r.reason && { reason: r.reason }) }
+    const left =
+      r?.state === 'running' && this.open.has(id) && !this.off.has(id) ? this.closes(r) - Date.now() : 0
+    return r && { state: r.state, ...(r.reason && { reason: r.reason }), ...(left > 0 && { left }) }
   }
 
-  /** They changed their mind. Once the account is open it has to be closed, so then it goes on. */
+  /** When an address that's open for another site is closed. From what's on disk, so a restart changes nothing. */
+  private closes = ({ made }: ChangeRow) => made + SITES.opens + this.settings.stays
+
+  /** They changed their mind. Once the account is open it has to be closed, so then it goes on to that. */
   callOff(id: string) {
     if (changes.get(this.settings.network, id)?.state === 'running') this.off.add(id)
   }
@@ -118,6 +128,7 @@ export class Changes {
 
   private end(row: ChangeRow, state: 'closed' | 'stopped', reason?: Reason) {
     this.off.delete(row.id)
+    this.open.delete(row.id)
     // What it really cost, in place of what was held back for it. One that was called off gives it all back.
     const most = Number(spent.by(row.network, 'change', row.guard, row.made - 1))
     changes.save({ ...row, papers: undefined, state, reason, most })
@@ -171,7 +182,14 @@ export class Changes {
         stored: hasNext(guard, parts),
         released: left.every((x) => x.amount === 0n),
         sent,
+        stays: !this.off.has(row.id) && Date.now() < this.closes(row),
       })
+      if (n.do === 'wait') {
+        this.open.add(row.id)
+        const next = Math.min(this.closes(row), Date.now() + LOOK)
+        while (!this.off.has(row.id) && Date.now() < next) await wait(PACE / 4)
+        continue
+      }
       if (n.do === 'stop') return over(n.why)
       // The guard lost the next way in. Whoever holds a key has to sign a new end, if it's open.
       if (n.do === 'store') return over(open ? 'dead' : 'overtaken')

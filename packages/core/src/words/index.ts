@@ -227,6 +227,12 @@ export const CHANGING: Record<Want['kind'], (w: Want) => { doing: string; done: 
         done: say(msg`It’s locked`),
         note: say(msg`Nothing else changed.`),
       }
+    if (heals === 'coins')
+      return {
+        doing: say(msg`Getting your coins ready`),
+        done: say(msg`Your coins are ready`),
+        note: say(msg`You can send all of them now.`),
+      }
     return {
       doing: say(msg`Renewing`),
       done: say(msg`Renewed`),

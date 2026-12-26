@@ -75,6 +75,9 @@ const INCLUSION = '100000'
 /** Per operation, and above anything a waiting transaction offers itself. */
 const MOST_FEE = '200000'
 
+/** Stellar's own address of nobody. Good for asking, and it can't sign. */
+export const NOBODY = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'
+
 /** A dry run. With approvals it checks them for real; without, it says what must be approved. */
 export async function dryRun(
   stellar: Stellar,

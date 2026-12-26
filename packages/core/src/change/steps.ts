@@ -30,6 +30,8 @@ export interface Parts {
   leaves: boolean
   /** Coins, by contract, that our guard must have no permission for before they go. */
   releases: string[]
+  /** It's opened for another site, and stays open until its time is over. The weak key it lets in for that. */
+  visit?: string
 }
 
 export type End =
@@ -45,6 +47,8 @@ export type End =
 export type Next =
   | { do: 'store' }
   | { do: 'send'; paper: Paper; as: 'opening' | 'middle' | 'closing' }
+  /** It's open for another site. */
+  | { do: 'wait' }
   | { do: 'stop'; why: End }
 
 const stop = (why: End): Next => ({ do: 'stop', why })
@@ -82,9 +86,11 @@ export interface Known {
   sent: ReadonlySet<string>
   /** There's no server, so the account has to carry the storing itself, which it only can once it's open. */
   alone?: boolean
+  /** Its time isn't over yet, and nobody asked to close it. Only means something for a visit. */
+  stays?: boolean
 }
 
-export function next(p: Parts, account: AccountState, { stored, released, sent, alone }: Known): Next {
+export function next(p: Parts, account: AccountState, { stored, released, sent, alone, stays }: Known): Next {
   const has = (id?: string) => !!id && on(account).some((s) => s.id === id)
   if (p.strong.some(has)) {
     if (account.sequence >= BigInt(p.closing.transaction.sequence)) return stop('dead')
@@ -94,6 +100,8 @@ export function next(p: Parts, account: AccountState, { stored, released, sent, 
     )
     const step = left.find((m) => !(m.releases && released))
     if (step) return send(step, 'middle')
+    // Without that key there's nothing to stay open for.
+    if (stays && has(p.visit)) return { do: 'wait' }
     // Once they've left, only their new key could stop the guard, so nobody leaves while it can still move a coin.
     return p.leaves && !released ? stop('dead') : send(p.closing, 'closing')
   }
@@ -102,6 +110,7 @@ export function next(p: Parts, account: AccountState, { stored, released, sent, 
   const way = has(p.opening?.hash) ? p.opening : has(p.spare?.hash) ? p.spare : undefined
   if (!way) return stop('overtaken')
   const coins = p.middle.filter((m) => m.transaction.operations.some((o) => o.type === 'changeTrust')).length
-  if (lacks(account, p.after.length, coins) > 0n) return stop('too-little')
+  // The weak key takes as much room as a coin.
+  if (lacks(account, p.after.length, coins + (p.visit ? 1 : 0)) > 0n) return stop('too-little')
   return !stored && !alone ? { do: 'store' } : send(way, 'opening')
 }

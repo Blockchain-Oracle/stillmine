@@ -54,6 +54,13 @@ const STATES = {
       return t`Not quantum-safe yet`
     },
   },
+  /** For another site, for a few minutes: an ordinary key signs for it, as in any other wallet. */
+  open: {
+    Icon: Key,
+    get words() {
+      return t`Not quantum-safe right now`
+    },
+  },
   locked: {
     Icon: Lock,
     get words() {

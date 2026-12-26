@@ -213,7 +213,8 @@ async function sleeping() {
     )
     const names = new Set(asleep.map((k) => k.toXdr('base64')))
     const found = ids.filter((i) => names.has(contractKey(i, net.passphrase).toXdr('base64')))
-    if (found.length > 1) return found
+    // The proofs that run side by side each take their own from the end of this.
+    if (found.length > 5) return found
     url = _links.next.href
   }
   return []

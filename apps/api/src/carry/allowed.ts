@@ -695,6 +695,7 @@ export function readChange(
   const releases = new Set<string>()
   let gives = 0
   let collections = 0
+  let visit: string | undefined
   for (const step of middle) {
     const { transaction: t } = step
     // Whichever way in is used, its key has to have signed every step.
@@ -703,6 +704,13 @@ export function readChange(
     if (number <= last || number >= BigInt(closing.transaction.sequence)) no('Its steps are out of order')
     last = number
     if (t.operations.every((o) => o.type === 'changeTrust' && !o.source)) continue
+    const weak = weakKey(t)
+    if (weak) {
+      // It has to be too weak to stay, and gone when the address closes.
+      if (visit || strong.includes(weak) || !leaves.includes(weak)) no('Another way in')
+      visit = weak
+      continue
+    }
     if (givesCollection(t, { guard: p.guard, owner })) {
       if (++collections > 1) no('One collection at a time')
       continue
@@ -719,7 +727,8 @@ export function readChange(
   const shape = { id: closing.hash, ...all, strong: strong.map(raw), releases: [...releases] }
   // Someone leaving: one normal key takes over, and nothing waits anymore.
   if (joins.length) {
-    if (joins.length > 1 || agreed.size || renewals.length || limits !== '0,0,0') no('Not a clean goodbye')
+    if (visit || joins.length > 1 || agreed.size || renewals.length || limits !== '0,0,0')
+      no('Not a clean goodbye')
     return { ...shape, after: joins.map(raw), leaves: true }
   }
   if (limits !== LIMITS.join()) no('Its limits aren’t ours')
@@ -727,7 +736,18 @@ export function readChange(
   // One permission may be about to end, or gone. Then the first is due at once.
   checkRenewals(renewals, { guard: p.guard, owner }, agreed, { apart, soonest: newest - apart })
   if (agreed.size !== PAPERS) no('It leaves no way back in')
-  return { ...shape, after: [...agreed], leaves: false }
+  return { ...shape, after: [...agreed], leaves: false, ...(visit && { visit: raw(visit) }) }
+}
+
+/** The key a step lets in to sign for another site. Only the kind that can't change the address. */
+function weakKey(t: Transaction): string | undefined {
+  const [o, ...more] = t.operations
+  if (o?.type !== 'setOptions' || o.source || more.length) return undefined
+  const { type, signer, ...rest } = o
+  const only = Object.values(rest).every((v) => v === undefined)
+  return only && signer && 'ed25519PublicKey' in signer && Number(signer.weight) === LIMITS[0]
+    ? String(signer.ed25519PublicKey)
+    : undefined
 }
 
 /** What a change costs us at most, all its steps together. The renewals are paid for months later, one at a time. */

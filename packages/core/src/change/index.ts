@@ -11,18 +11,20 @@
 import { pbkdf2 } from '@noble/hashes/pbkdf2.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { concatBytes } from '@noble/hashes/utils.js'
-import { StrKey, type Transaction, xdr } from '@stellar/stellar-sdk'
+import { type Keypair, StrKey, Transaction, xdr } from '@stellar/stellar-sdk'
 import { collectionsOf, outsiders, permissionId, takeBack } from '../bring/look.ts'
 import {
   type AccountState,
   accepts,
   allowsAll,
+  appKey,
   approval,
   asset,
   asWeighed,
   carry,
   closing,
   coinContract,
+  contractKey,
   type During,
   does,
   dryRun,
@@ -35,6 +37,7 @@ import {
   handOver,
   LIMITS,
   leaseEnd,
+  letsIn,
   liveSafe,
   madeAt,
   makeSafe,
@@ -87,7 +90,8 @@ export type Want =
    * Every permission again, and four new renewals. Also what finishes a change that somebody left open, or shuts out
    * whoever used one, or calls off a goodbye. `heals` says which, for the words at the end. `off`: the goodbye's number.
    */
-  | { kind: 'renew'; heals?: 'open' | 'loose' | 'leaving'; off?: string }
+  /** `coins`: another site put some here, and they can't be sent yet. */
+  | { kind: 'renew'; heals?: 'open' | 'loose' | 'leaving' | 'coins'; off?: string }
   /** Be able to receive one more coin. "CODE:ISSUER". */
   | { kind: 'coin'; coin: string }
   /** Let the guard send from this collection. Renewals don't carry it, so it's asked again after half a year. */
@@ -100,6 +104,9 @@ export type Want =
   | { kind: 'remove'; keys: string[]; keep: string[]; was?: 'words' | 'passkey'; rest?: boolean }
   /** The address goes to a normal key, and we have nothing to do with it anymore. */
   | { kind: 'leave'; to: string }
+
+/** Or open for ten minutes, so that another site can ask for something. Only `openFor` does that. */
+type Doing = Want | { kind: 'visit' }
 
 export type Step = 'reading' | 'storing' | 'opening' | 'changing' | 'done'
 
@@ -160,7 +167,7 @@ async function accountWithCoins(stellar: Stellar, owner: string, hurry = false) 
   }
 }
 
-async function see(p: Asked, want?: Want): Promise<Seen> {
+async function see(p: Asked, want?: Doing): Promise<Seen> {
   const { stellar, server, keys, wallet, seen = [] } = p
   const hurry = want?.kind === 'remove'
   const { passphrase } = stellar.network
@@ -230,10 +237,14 @@ export interface Health {
   coins: { id: string; until: number }[]
   /** It's `loose` only because of something that isn't a coin of Stellar's own. The account itself is shut. */
   lent?: true
+  /** It's `open` for another site, and closes by itself. */
+  visit?: true
   /** Whether it may send from the collection somebody asked about. */
   gives?: boolean
   /** When the first of its permissions ends, as a time. Missing if it has none. */
   ends?: number
+  /** Coins another site put here, if that's all there is. They can't be sent before they have a permission too. */
+  added?: string[]
 }
 
 /** With this little left, somebody should look. The last renewal came 13 days before the end. */
@@ -264,8 +275,10 @@ export async function health(
     want?.kind === 'collection' ? mayGive(stellar, owner, guard, want.collection) : undefined,
   ])
   const coins = ids.map((id, i) => ({ id, until: (now[i]?.amount ?? 0n) > 0n ? (now[i]?.until ?? 0) : 0 }))
-  const first = Math.min(...coins.map((c) => c.until))
-  const ends = first > state.block ? Date.now() + (first - state.block) * TIME.block : undefined
+  const works = coins.filter((c) => c.until > state.block)
+  const first = Math.min(...works.map((c) => c.until))
+  const ends = works.length ? Date.now() + (first - state.block) * TIME.block : undefined
+  const added = works.length ? coins.filter((c) => c.until <= state.block).map((c) => c.id) : []
   const on = account.signers.filter((s) => s.weight > 0)
   const live = liveSafe(state.safes, on)
   const closed = !!live && Object.keys(live.secrets).every((k) => state.keys.includes(k)) && shut(account)
@@ -275,14 +288,17 @@ export async function health(
       : 'open'
     : !closed || given.length
       ? 'loose'
-      : !ends || ends - Date.now() < LATE
+      : !ends || added.length || ends - Date.now() < LATE
         ? 'renews'
         : 'fine'
   return {
     ...{ keys: state.keys, stands, coins },
     ...(stands === 'loose' && closed && !given.some((g) => g.real) && { lent: true as const }),
     ...(gives !== undefined && { gives }),
+    ...(stands === 'open' &&
+      on.some((s) => s.kind === 'key' && s.weight === LIMITS[0]) && { visit: true as const }),
     ...(ends && { ends }),
+    ...(stands === 'renews' && ends && ends - Date.now() >= LATE && { added }),
   }
 }
 
@@ -309,8 +325,8 @@ const shut = (a: AccountState) =>
   a.signers.length <= PAPERS &&
   a.signers.every((s) => s.kind === 'approved')
 
-interface Asking extends Asked {
-  want: Want
+interface Asking<W extends Doing = Doing> extends Asked {
+  want: W
   /** `alone`: our server isn't doing it, so this device has to stay. */
   step?: (s: Step, alone?: boolean) => void
   /** Writes down which change this is, before anyone else is given it. */
@@ -319,9 +335,9 @@ interface Asking extends Asked {
   every?: number
 }
 
-export async function change(p: Asking): Promise<void> {
+export async function change(p: Asking<Want>): Promise<void> {
   p.step?.('reading')
-  let why: End | 'open' = 'open'
+  let why: End | 'open' | 'visiting' = 'open'
   let { want } = p
   /** What we already took back, or couldn't. A stranger's contract can say it's still there for ever. */
   const tried = new Set<string>()
@@ -338,6 +354,8 @@ export async function change(p: Asking): Promise<void> {
       const a = await p.server.coin(p.wallet.network, want.coin).catch(() => undefined)
       if (a && !a.ok) throw new Unfinished(a.reason)
     }
+    if (want.kind === 'renew' || want.kind === 'coin')
+      await prepared(p, seen.coins, want.kind === 'renew' && want.heals === 'coins')
     // It belongs to the guard they're leaving, so only their passkey could ever bring it home.
     if (want.kind === 'leave' && hasAny(await readPool(p.stellar.network, p.wallet.guard)))
       throw stop('not-allowed', 'in-pool')
@@ -371,11 +389,120 @@ export async function change(p: Asking): Promise<void> {
   throw stop('busy', why)
 }
 
+/** An address that's open for another site. All of it is public, so a device may keep it as it is. */
+export interface Visit {
+  /** The closing's hash. Our server knows it by this. */
+  id: string
+  /** Signed before it opened. Anyone may send it, and our server does when the time is over. */
+  closing: string
+}
+
+/** Opens it for another site. Comes back once the weak key is in, with our server holding what closes it. */
+export async function openFor(
+  p: Omit<Asking, 'want' | 'every' | 'keep'> & {
+    /** Writes it down, before anyone else is given it. */
+    keep?: (v: Visit) => Promise<void>
+  },
+): Promise<Visit> {
+  p.step?.('reading')
+  const { keep, ...rest } = p
+  const asking = { ...rest, want: { kind: 'visit' } } as const
+  let why: End | 'open' | 'visiting' = 'open'
+  for (let i = 0; i < TIMES; i++) {
+    const seen = await see(asking)
+    const missing = lacks(seen.account, PAPERS, 1)
+    if (missing > 0n) throw stop('too-little', missing.toString())
+    const made = await papers(asking, seen)
+    const visit = { id: made.parts.id, closing: made.papers.closing }
+    await keep?.(visit)
+    why = await run(asking, made)
+    if (why === 'visiting') {
+      p.step?.('done')
+      return visit
+    }
+    if (why === 'too-little') throw stop('too-little', '')
+    // Our server went quiet once it was open, so this device closed it again.
+    if (why === 'over') break
+  }
+  throw stop('busy', why)
+}
+
+/** The key that signs for a site, for as long as it's open. Nothing if it isn't. */
+export async function visitKey(p: Asked): Promise<Keypair | undefined> {
+  const { account, way } = await see(p, { kind: 'visit' })
+  const key = appKey(way.secret)
+  const id = hex(key.rawPublicKey())
+  return account.signers.some((s) => s.kind === 'key' && s.id === id && s.weight > 0) ? key : undefined
+}
+
+/**
+ * How an address stands that was to be opened for a site. A locked one has no key on it, before as well as after. Its
+ * number tells which: it only gets as far as the closing's once that has landed, or a later change has. So a server
+ * that's behind can't make it look closed.
+ */
+export async function standsAt(
+  stellar: Stellar,
+  owner: string,
+  { closing }: Pick<Visit, 'closing'>,
+): Promise<'before' | 'open' | 'shut'> {
+  const { signers, sequence } = await readAccount(stellar, owner)
+  if (signers.some((s) => s.kind === 'key' && s.weight > 0)) return 'open'
+  return sequence < BigInt(new Transaction(closing, stellar.network.passphrase).sequence) ? 'before' : 'shut'
+}
+
+/** Sends the closing without our server. It pays for itself. */
+export async function closeNow(stellar: Stellar, owner: string, { closing }: Visit) {
+  const account = await readAccount(stellar, owner)
+  const t = new Transaction(closing, stellar.network.passphrase)
+  if (account.signers.some((s) => s.kind === 'key' && s.weight > 0))
+    await send(stellar, signedFor(t, account))
+}
+
 /** What Stellar says can be a few seconds behind. */
 async function allowed({ stellar, wallet }: Asking, collection: string) {
   for (let i = 0; i < 8; i++, await wait(1_000))
     if (await mayGive(stellar, wallet.owner, wallet.guard, collection).catch(() => false)) return true
   return false
+}
+
+/**
+ * Has our server give a contract to what another site put here. One that can't have it only leaves itself out. `all`:
+ * it's what they asked for, so then it has to work.
+ */
+async function prepared(p: Asking, coins: string[], all: boolean) {
+  const { stellar, server } = p
+  const { network, owner, guard } = p.wallet
+  const contracts = coins.map((id) => coinContract(id, stellar.network.passphrase))
+  const now = await readPermissions(stellar, contracts, owner, guard)
+  const added = coins.filter((id, i) => id !== 'native' && !now[i]?.amount)
+  const got = await Promise.all(added.map((id) => server.coin(network, id).catch(() => undefined)))
+  for (const a of got) if (all && !a?.ok) throw a ? new Unfinished(a.reason) : stop('busy', 'coin')
+}
+
+/**
+ * The coins a permission can be for, and the one each has now. One that another site put here may have no contract, and
+ * a permission that names it would be worth nothing for all the others. Those that have one already go first.
+ */
+async function movable(stellar: Stellar, coins: string[], owner: string, guard: string) {
+  const { passphrase } = stellar.network
+  const contracts = coins.map((id) => coinContract(id, passphrase))
+  const keys = coins.map((id) => contractKey(id, passphrase))
+  const [now, { entries }] = await Promise.all([
+    readPermissions(stellar, contracts, owner, guard),
+    stellar.ask((s) => s.getLedgerEntries(...keys)),
+  ])
+  const there = new Set(entries.map((e) => e.key.toXdr('base64')))
+  return contracts
+    .map((contract, i) => ({
+      contract,
+      amount: 0n,
+      until: 0,
+      ...now[i],
+      key: keys[i]?.toXdr('base64') ?? '',
+    }))
+    .filter((c) => there.has(c.key))
+    .sort((a, b) => Number(b.amount > 0n) - Number(a.amount > 0n))
+    .slice(0, MOST_COINS)
 }
 
 interface Made {
@@ -402,8 +529,8 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
   if (want.kind === 'leave' && want.to === owner) throw stop('not-allowed', 'old-key')
 
   const during: During = { owner, ways, secret, account, passphrase }
-  const contracts = coins.map((id) => coinContract(id, passphrase))
-  const now = await readPermissions(stellar, contracts, owner, guard)
+  const now = await movable(stellar, coins, owner, guard)
+  const contracts = now.map((c) => c.contract)
   const strong = strongKeys(secret).map((k) => hex(k.rawPublicKey()))
   const base = room(during).closing
   const ended: string[] = []
@@ -429,6 +556,7 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
       after,
       leaves: want.kind === 'leave',
       releases,
+      ...(want.kind === 'visit' && { visit: hex(appKey(secret).rawPublicKey()) }),
     }
     const papers: ChangePapers = {
       guard,
@@ -470,7 +598,7 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
   }
 
   if (want.kind === 'leave') {
-    const live = contracts.filter((_, i) => (now[i]?.amount ?? 0n) > 0n)
+    const live = now.filter((c) => c.amount > 0n).map((c) => c.contract)
     const release = calls.release(
       owner,
       live.map((coin) => ({ coin })),
@@ -495,14 +623,16 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
   }
 
   const adds = want.kind === 'coin' && !coins.includes(want.coin) ? want.coin : undefined
-  if (adds && coins.length >= MOST_COINS) throw stop('not-allowed', 'too-many-coins')
+  if (adds && contracts.length >= MOST_COINS) throw stop('not-allowed', 'too-many-coins')
   const all = adds ? [...contracts, coinContract(adds, passphrase)] : contracts
   const permit = { owner, guard, grants: all.map((coin): Grant => ({ coin })), block: state.block }
   // Cutting someone off has nothing in the middle: they may be racing us, and every block counts.
-  const gives = want.kind !== 'remove'
-  const middle = gives ? await inOrder(await ends()) : []
+  const gives = want.kind !== 'remove' && want.kind !== 'visit'
+  const middle = want.kind === 'remove' ? [] : await inOrder(await ends())
   if (adds) middle.push(accepts({ ...during, at: middle.length, coin: asset(adds) }))
   if (gives) middle.push(await permits(stellar, { ...during, ...permit, at: middle.length }))
+  // The permissions that stand stay as they are, so a visit has only this to do.
+  if (want.kind === 'visit') middle.push(letsIn({ ...during, at: middle.length }))
   // Last, and on its own: a stranger's code can't get in the way of the wallet's own permissions.
   if (want.kind === 'collection') {
     const call = allowsAll({ collection: want.collection, owner, guard, until: leaseEnd(state.block) })
@@ -569,7 +699,7 @@ async function handIn({ server, wallet }: Asking, papers: ChangePapers) {
 }
 
 /** Only what Stellar shows counts. Our server's word is only used to go on sooner, never to wait longer. */
-async function run(p: Asking, made: Made): Promise<End | 'open'> {
+async function run(p: Asking, made: Made): Promise<End | 'open' | 'visiting'> {
   const { stellar, server, keys, wallet, step } = p
   const { network, owner, guard } = wallet
   const { parts, store: safe } = made
@@ -594,7 +724,7 @@ async function run(p: Asking, made: Made): Promise<End | 'open'> {
     if (account && state && left) {
       const stored = !safe || state.safes.some((s) => s.id === safe.id)
       const released = left.every((x) => x.amount === 0n)
-      const n = next(parts, account, { stored, released, sent, alone })
+      const n = next(parts, account, { stored, released, sent, alone, stays: !alone })
       open = account.signers.some((s) => parts.strong.includes(s.id))
       if (n.do === 'stop') {
         // Our server missed it, so it doesn't have the new renewals yet.
@@ -602,10 +732,13 @@ async function run(p: Asking, made: Made): Promise<End | 'open'> {
           await Promise.race([handIn(p, made.papers), wait(HAND_IN)])
         return n.why
       }
+      if (n.do === 'wait') return 'visiting'
       const now = `${n.do} ${'as' in n ? n.as : ''} ${account.sequence}`
       if (now !== last) moved = Date.now()
       last = now
-      if (!alone && Date.now() - moved > QUIET) alone = true
+      // For a visit nobody takes over, so what our server has taken gets longer.
+      const quiet = parts.visit && taken ? 3 * QUIET : QUIET
+      if (!alone && Date.now() - moved > quiet) alone = true
       step?.(open ? 'changing' : taken || alone ? 'opening' : 'storing', alone)
 
       if (!alone && !stored && safe) {
@@ -624,6 +757,13 @@ async function run(p: Asking, made: Made): Promise<End | 'open'> {
         alone = !a || (!a.ok && a.reason.code !== 'busy')
       } else if (!alone) {
         alone = (await server.changed(network, parts.id).catch(() => undefined))?.state === 'stopped'
+      }
+
+      // Nobody would be there to close it if this device went away, so without our server it doesn't open at all. This
+      // stands right before anything is sent. Our server may still be at it, so it's told that nobody waits for it.
+      if (alone && parts.visit && !open) {
+        await Promise.race([server.callOff(network, parts.id).catch(() => undefined), wait(HAND_IN)])
+        throw stop('busy', 'no-server')
       }
 
       if (alone && n.do === 'store') await store(p, made, account, state.block)

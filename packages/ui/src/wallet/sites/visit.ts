@@ -1,0 +1,91 @@
+/** An address that's open for other sites, as the one row that says so. The same on Home, in Settings and beside a site. */
+import { plural, t } from '@lingui/core/macro'
+import { ltr } from '@stillmine/core/say'
+import type { SiteWho } from '@stillmine/core/server'
+import type { SiteNow, YesNow } from '@stillmine/core/wallet'
+import { useEffect } from 'react'
+import { useAroundWallet, useNow, useWallet } from '../bindings.tsx'
+import type { Need } from '../need.tsx'
+import { initial } from '../pieces.tsx'
+
+/** Its web address leads, because its name is only what it says about itself. Checked before claimed. */
+const called = (w: SiteWho) => w.real || w.says || w.name || t`Unnamed site`
+/**
+ * As it's shown. A long one breaks before its dots and is never cut: whose it is stands at its end, and that's the part a
+ * fake one hopes nobody sees.
+ */
+export const siteName = (w: SiteWho) => ltr(called(w).replaceAll('.', '\u200b.'))
+/** One letter, for the round mark in front of it. */
+export const siteLetter = (w: SiteWho) => initial(called(w)) ?? ''
+
+const MINUTE = 60_000
+/** "Closes by itself in 7 minutes". Without a time, nobody has said yet. */
+export const closes = (left: number | undefined) => {
+  if (left === undefined) return t`It closes by itself`
+  // It's closed within half a minute of its ten, and "11" would only make them wonder.
+  const minutes = Math.max(1, Math.round(left / MINUTE))
+  return left < MINUTE
+    ? t`Closes in less than a minute`
+    : plural(minutes, { one: 'Closes by itself in # minute', other: 'Closes by itself in # minutes' })
+}
+export function useVisit(): Need | undefined {
+  const { wallet } = useAroundWallet()
+  const { sites } = useWallet()
+  const now = useNow(5_000)
+  const v = sites?.visit
+  if (!v) return undefined
+  return {
+    id: 'visit',
+    title: t`Open for other sites`,
+    text: v.closing
+      ? t`Closing it`
+      : v.stuck
+        ? t`It’s still open. Try again.`
+        : closes(v.until && v.until - now),
+    ...{ does: t`Close now`, go: () => void wallet.closeVisit(), busy: !!v.closing },
+  }
+}
+
+/** The first site that waits for an answer. */
+export const asking = (all: readonly SiteNow[] = []) =>
+  all.find((s): s is Extract<SiteNow, { at: 'here' }> => s.at === 'here' && s.asks.length > 0)
+
+/** What a site asked for, or what came of it, while they're on another page. */
+export function useSiteNeed(): Need | undefined {
+  const { sites } = useWallet()
+  const yes = sites?.yes
+  if (yes) return { id: `yes ${yes.site}`, go: `/sites/${yes.site}`, ...saysYes(yes) }
+  const s = asking(sites?.all)
+  return (
+    s && {
+      ...{ id: `asks ${s.id}`, go: `/sites/${s.id}` },
+      title: t`${siteName(s.who)} asks for something`,
+      text: t`See what it wants`,
+    }
+  )
+}
+function saysYes(y: YesNow): Pick<Need, 'title' | 'text'> {
+  const site = siteName(y.who)
+  if (y.end === 'landed') return { title: t`Done on ${site}`, text: t`See it` }
+  // It still can, for as long as the address is open.
+  if (y.end === 'waiting') return { title: t`${site} hasn’t sent it yet`, text: t`See it` }
+  if (y.end || y.no || y.stopped) return { title: t`It didn’t go through`, text: t`See what happened` }
+  return {
+    title: t`Approving it for ${site}`,
+    text: y.step === 'landing' ? t`It finishes by itself` : t`Keep this open`,
+  }
+}
+
+/** They're on the site, in another tab. This one's name says that something waits here. */
+export function useWaitingTitle() {
+  const s = asking(useWallet().sites?.all)
+  const site = s && called(s.who)
+  useEffect(() => {
+    if (!site) return
+    const before = document.title
+    document.title = t`${site} asks for something`
+    return () => {
+      document.title = before
+    }
+  }, [site])
+}

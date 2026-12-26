@@ -33,6 +33,7 @@ import {
   hostFunction,
   leaseEnd,
   ledgerKey,
+  letsIn,
   lock,
   newNumber,
   openings,
@@ -750,6 +751,48 @@ test('a renewal somebody signed is kept without the signature', () => {
 })
 test('giving permission once is what a change does', () =>
   assert.equal(takes({ middle: [called(calls.renew(me, [{ coin }], NOW))] }).middle.length, 1))
+
+/** Open for another site: the weak key comes in, and the closing takes it out again. */
+const weak = (t: TransactionBuilder, weight = 1, key = appKey(secret).publicKey()) =>
+  t.addOperation(Operation.setOptions({ signer: { ed25519PublicKey: key, weight } }))
+const both = (build: (t: TransactionBuilder) => unknown) => {
+  const t = new Transaction(signs(build, strongKey(secret, 'first')), net.passphrase)
+  t.sign(strongKey(secret, 'spare'))
+  return t.toXdr()
+}
+test('an address may be opened for another site, with a key that can’t change it', () => {
+  const r = takes({ middle: [letsIn({ ...during, at: 0 }).toXdr()] })
+  assert.equal(r.visit, hex(appKey(secret).rawPublicKey()))
+  assert.equal(takes({ middle: [both((t) => weak(t))] }).visit, r.visit)
+  assert.equal(takes().visit, undefined)
+})
+for (const [what, build] of [
+  ['can change the address', (t: TransactionBuilder) => weak(t, 2)],
+  ['nobody takes out again', (t: TransactionBuilder) => weak(t, 1, Keypair.random().publicKey())],
+  ['comes in with somebody else', (t: TransactionBuilder) => weak(weak(t), 1, to)],
+  [
+    'comes in while the limits move',
+    (t: TransactionBuilder) =>
+      t.addOperation(
+        Operation.setOptions({
+          signer: { ed25519PublicKey: appKey(secret).publicKey(), weight: 1 },
+          highThreshold: 1,
+        }),
+      ),
+  ],
+] as [string, (t: TransactionBuilder) => unknown][])
+  test(`refuses a visit with a key that ${what}`, () =>
+    assert.throws(() => takes({ middle: [both(build)] }), NotAllowed))
+test('refuses a visit by someone who’s leaving', () =>
+  assert.throws(
+    () =>
+      takes({
+        closing: handOver({ ...during, to }).toXdr(),
+        renewals: [],
+        middle: [letsIn({ ...during, at: 0 }).toXdr()],
+      }),
+    NotAllowed,
+  ))
 
 const stolen = new Uint8Array(32).fill(9)
 const theirs = openings(me, 8n, stolen, net.passphrase)

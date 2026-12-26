@@ -5,7 +5,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import type { NetworkId, Shows } from '@stillmine/core/config'
 import type { Handed } from '@stillmine/core/make'
-import type { Brought, ToSwitch, Work } from '@stillmine/core/server'
+import type { Brought, SiteWho, ToSwitch, Work } from '@stillmine/core/server'
 import { FILE } from '../settings.ts'
 
 const db = new DatabaseSync(FILE === ':memory:' ? FILE : FILE.replace(/(\.\w+)?$/, '-phones$1'))
@@ -21,6 +21,18 @@ db.exec(`
     places text, brings text
   );
   create index if not exists bytopic on phones (topic);
+  create table if not exists sites (
+    id text primary key, network text not null, owner text not null, topic text not null, who text not null,
+    visitor text not null, made integer not null
+  );
+  create index if not exists sitetopic on sites (topic);
+  create table if not exists asks (
+    site text not null, id integer not null, until integer not null, sends integer not null,
+    visitor text not null, letters integer not null, envelope text not null, primary key (site, id)
+  );
+  create index if not exists askid on asks (id);
+  create index if not exists askuntil on asks (until);
+  create index if not exists askletters on asks (visitor, letters);
 `)
 // Files made before wallets for other networks could be connected.
 if (!db.prepare("select 1 from pragma_table_info('phones') where name = 'places'").get())
@@ -99,5 +111,81 @@ export const connections = {
   by: (t: string) => read(topic.get(t)),
   all: () => every.all().flatMap((r) => read(r) ?? []),
   forget: (id: string) => void forget.run(id),
+}
+/** Somebody else's site that one of our people connected. */
+export interface Site {
+  id: string
+  network: NetworkId
+  owner: string
+  topic: string
+  who: SiteWho
+  visitor: string[]
+  made: number
+}
+const siteOf = (r: Record<string, unknown> | undefined): Site | undefined =>
+  r && {
+    ...(r as unknown as Site),
+    ...{ who: JSON.parse(String(r.who)), visitor: JSON.parse(String(r.visitor)) },
+  }
+const [putSite, oneSite, topicSite, everySite, dropSite] = [
+  db.prepare(`insert or replace into sites (id, network, owner, topic, who, visitor, made)
+    values (?, ?, ?, ?, ?, ?, ?)`),
+  db.prepare('select * from sites where id = ?'),
+  db.prepare('select * from sites where topic = ?'),
+  db.prepare('select * from sites'),
+  db.prepare('delete from sites where id = ?'),
+] as const
+export const sites = {
+  save: (s: Site) =>
+    void putSite.run(
+      ...([s.id, s.network, s.owner, s.topic, JSON.stringify(s.who)] as const),
+      ...([JSON.stringify(s.visitor), s.made] as const),
+    ),
+  get: (id: string) => siteOf(oneSite.get(id)),
+  by: (t: string) => siteOf(topicSite.get(t)),
+  all: () => everySite.all().flatMap((r) => siteOf(r) ?? []),
+  forget: (id: string) => {
+    dropSite.run(id)
+    noAsks.run(id)
+  },
+}
+
+/** Something a site wants signed. */
+export interface Ask {
+  id: number
+  envelope: string
+  /** We send it, and not the site. */
+  sends: boolean
+  until: number
+}
+const [putAsk, asksOf, asksBy, dropAsk, noAsks, oldAsks, busySites, lettersFrom, letters] = [
+  db.prepare(`insert or replace into asks (site, id, until, sends, visitor, letters, envelope)
+    values (?, ?, ?, ?, ?, ?, ?)`),
+  db.prepare('select id, until, sends, envelope from asks where site = ? and until > ? order by rowid'),
+  db.prepare('select site from asks where id = ? and until <= ?'),
+  db.prepare('delete from asks where site = ? and id = ?'),
+  db.prepare('delete from asks where site = ?'),
+  db.prepare('delete from asks where until <= ?'),
+  db.prepare('select distinct site from asks where until > ?'),
+  db.prepare('select sum(letters) as n from asks where visitor = ?'),
+  db.prepare('select sum(letters) as n from asks'),
+] as const
+/** Apart from the sites themselves, so nobody has to read all their papers to count them or to let one go. */
+export const asks = {
+  /** Oldest first, and only those the site still waits for. */
+  of: (site: string): Ask[] =>
+    asksOf.all(site, Date.now()).map((r) => ({ ...(r as unknown as Ask), sends: !!r.sends })),
+  add: (s: Site, a: Ask) =>
+    void putAsk.run(s.id, a.id, a.until, +a.sends, s.visitor[0] ?? '', a.envelope.length, a.envelope),
+  drop: (site: string, id: number) => void dropAsk.run(site, id),
+  /** Whose request of this number is over. Every site picks its own numbers, so two can have the same. */
+  over: (id: number) => asksBy.all(id, Date.now()).map((r) => String(r.site)),
+  clean: () => void oldAsks.run(Date.now()),
+  busy: () => new Set(busySites.all(Date.now()).map((r) => String(r.site))),
+  /** How many letters are kept, for one internet connection and for all. */
+  letters: (visitor: string) => ({
+    theirs: Number(lettersFrom.get(visitor)?.n ?? 0),
+    all: Number(letters.get()?.n ?? 0),
+  }),
 }
 export const closePhones = () => db.close()

@@ -1,6 +1,6 @@
 /** This wallet's own money, over work that's about the wallet itself. */
 import type { ReactNode } from 'react'
-import { useHealth, useHome, useSaved } from '../bindings.tsx'
+import { useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { Scene } from '../scene.tsx'
 import { MoneyAt } from '../theirs-money.tsx'
 
@@ -13,11 +13,20 @@ export function useSure() {
   return h ? h.stands === 'fine' || h.stands === 'renews' : !isError
 }
 
+/** It's open for another site right now, from this device or from another one of theirs. */
+export function useOpened(): boolean {
+  const { sites } = useWallet()
+  const { data: h } = useHealth(false)
+  return !!sites?.visit || !!h?.visit
+}
+
 /** What may be said about this wallet, and whether its light is on. Nothing, until Stellar has been read. */
-export function useStands(): 'safe' | 'not-yet' | undefined {
+export function useStands(): 'safe' | 'not-yet' | 'open' | undefined {
   const { data: home } = useHome()
   const sure = useSure()
-  return !home?.opened ? undefined : home.oldKey ? 'not-yet' : sure ? 'safe' : undefined
+  const opened = useOpened()
+  if (!home?.opened) return undefined
+  return home.oldKey ? 'not-yet' : opened ? 'open' : sure ? 'safe' : undefined
 }
 
 /**

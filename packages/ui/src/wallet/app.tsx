@@ -31,6 +31,7 @@ import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { Opening } from './scene.tsx'
+import { useWaitingTitle } from './sites/visit.ts'
 import { Locked, Made, Start } from './start.tsx'
 
 export { browserWallet } from './bindings.tsx'
@@ -50,6 +51,7 @@ const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
+const Sites = lazy(() => import('./sites/index.tsx'))
 
 export const WalletApp = ({ value }: { value: Around }) => (
   <InLanguage>
@@ -166,6 +168,7 @@ function Open({ isNew }: { isNew: boolean }) {
     return () => clearTimeout(id)
   }, [ended])
 
+  useWaitingTitle()
   const wide = useWide()
   const busy = actions.some(isRunning)
   /** Nothing sent to this address would arrive, so nobody is handed it. */
@@ -178,6 +181,8 @@ function Open({ isNew }: { isNew: boolean }) {
     /^\/earn\/.+\/check$/.test(at) ||
     // Another wallet may be asking them right now.
     at.startsWith('/add/from') ||
+    // So may another site.
+    at.startsWith('/sites/') ||
     at.startsWith('/activity/')
   const arrived = asked && !asked.later && !approves && !wiped
   const top = (
@@ -224,6 +229,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/people/*?">{pages}</Route>
         <Route path="/wallets">{soon(<Wallets />)}</Route>
         <Route path="/settings/:page?">{soon(<Settings />)}</Route>
+        <Route path="/sites/:id?">{soon(<Sites />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
         <Route path="/backup">{soon(<Protection asked />)}</Route>
         <Route path="/protection/:page?">{soon(<Protection />)}</Route>

@@ -15,14 +15,25 @@ import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
-import { useCalled, useHealth, useHome, usePool, useSaved, useWaited, useWallet } from './bindings.tsx'
+import {
+  LOADED,
+  useCalled,
+  useHealth,
+  useHome,
+  usePool,
+  useSaved,
+  useWaited,
+  useWallet,
+} from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
 import { closeToSale, useLoan } from './earn/loan.ts'
 import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
+import { useOpened } from './protection/own.tsx'
 import { trouble } from './protection/says.ts'
 import { Cross } from './scene.tsx'
+import { useSiteNeed, useVisit } from './sites/visit.ts'
 import { useTip } from './tips.tsx'
 
 export interface Need {
@@ -104,11 +115,13 @@ interface Ask extends Need {
 }
 /** What the wallet itself needs from them, the most pressing first. */
 function useAsk(ready: boolean): Ask | undefined {
-  const { change } = useWallet()
+  const { change, sites } = useWallet()
   const { key } = useSaved()
   // It takes Stellar's whole library, so it waits until Home has been seen.
   const seen = useWaited(4_000)
-  const { data: h } = useHealth(ready && seen && !change)
+  const { data: was } = useHealth(false)
+  // Being open is over in minutes, so an answer that says so can't wait.
+  const { data: h, dataUpdatedAt } = useHealth(ready && (seen || !!was?.visit) && !change)
   const go = '/protection'
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
@@ -138,7 +151,12 @@ function useAsk(ready: boolean): Ask | undefined {
       ...{ id: 'cut', go, title: t`This device was removed`, text: t`See what you can do`, cut: true },
       unsure: h.stands === 'open' || h.stands === 'loose' ? notFully() : undefined,
     }
-  const wrong = trouble(h) ?? (h?.stands === 'left' ? STANDS.left : undefined)
+  // Opened from here, it has a row of its own, with the time that's left.
+  // One from the last time they were here has probably closed since.
+  // If closing it doesn't work, their passkey can still do it, as with any other trouble.
+  const stuck = sites?.visit?.stuck
+  if (h?.visit && !stuck && (sites?.visit || dataUpdatedAt < LOADED)) return undefined
+  const wrong = trouble(h, stuck) ?? (h?.stands === 'left' ? STANDS.left : undefined)
   if (!h || !wrong) return undefined
   return {
     ...{ id: h.stands, go, title: wrong.title, text: wrong.fix },
@@ -159,6 +177,7 @@ export function useNeeds(home?: Home, first?: boolean) {
   const { network, words, asked } = useSaved()
   const settled = !!home?.opened && !first
   const ask = useAsk(settled && !home.oldKey)
+  const opened = useOpened()
   const { data: h } = useHealth(false)
   const loans = hasLoan(usePool().data)
   // Its prices take Stellar's whole library too.
@@ -172,6 +191,8 @@ export function useNeeds(home?: Home, first?: boolean) {
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
     warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
     ask,
+    /** What stands over it in place of "Quantum-safe". */
+    unsure: opened ? t`Not quantum-safe right now` : ask?.unsure,
     /** They were asked for a backup on a page of its own, and put it off. */
     backup: settled && !home.oldKey && !words && !!asked,
     /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
@@ -263,9 +284,14 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   const { ask, warn, backup } = needs
   const close = useClose(needs)
   const coming = useOnItsWay()
+  const site = useSiteNeed()
+  const visit = useVisit()
   if (connection) return connection
   if (warn) return undefined
   if (ask && !ask.calm) return ask
+  // A site waits for an answer, and its page is open right now.
+  if (site) return site
+  if (visit) return visit
   if (close) return close
   if (stray) return stray
   const problem = troubled(home)

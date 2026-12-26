@@ -6,11 +6,12 @@ import { Redirect, useParams } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { ArrowRight, ClockRewind, FaceId, type Icon, Key, Lock } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
+import { LOADED, useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { OldKey, One } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, offline, TextButton, Wrong } from '../pieces.tsx'
+import { useVisit } from '../sites/visit.ts'
 import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
@@ -52,12 +53,16 @@ function Hub() {
   const saved = useSaved()
   const { online } = useAround()
   const { data: home } = useHome()
-  const { data: h, isError, isFetching, refetch } = useHealth()
+  const { data: h, dataUpdatedAt, isError, isFetching, refetch } = useHealth()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const open = useOpen()
   const back = useBack()
-  const wrong = trouble(h)
+  const visit = useVisit()
+  // Opened from this device, it's closed without a passkey, and has a row of its own.
+  // An answer from the last time they were here says nothing about being open now.
+  const stuck = !!useWallet().sites?.visit?.stuck && !!h?.visit
+  const wrong = h?.visit && !stuck && (visit || dataUpdatedAt < LOADED) ? undefined : trouble(h, stuck)
   const cut = h && !h.keys.includes(saved.key)
   const words = h?.keys.filter((k) => saved.keys?.[k]?.is === 'words').length ?? 0
   // A key nobody named could be backup words, so then they aren't all called devices.
@@ -84,7 +89,9 @@ function Hub() {
   return (
     <Own step="safety" onBack={back}>
       <Title className="sc-title">{t`Safety`}</Title>
-      {home && sure && !home.oldKey && <p className="sc-say">{t`This address’s old key is off for good.`}</p>}
+      {home && sure && !visit && !home.oldKey && (
+        <p className="sc-say">{t`This address’s old key is off for good.`}</p>
+      )}
       {home?.oldKey && !wrong ? (
         <div className="mt-3">
           <OldKey on onPress={() => open('/bring')} />
@@ -102,6 +109,11 @@ function Hub() {
           </div>
         )
       )}
+      {visit && !stuck && (
+        <div className="mt-3">
+          <One of={visit} />
+        </div>
+      )}
       <Wrong>{online ? problem : offline()}</Wrong>
       {isError && online && (
         <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t check on Stellar.`}</Again>
@@ -117,7 +129,7 @@ function Hub() {
               : plural(devices, { one: '# key', other: '# keys' }))}
         </Part>
         <Part to="/protection/renewals" Mark={ClockRewind} name={t`Renewals`}>
-          {h && (h.stands === 'renews' ? t`Needs you` : t`By itself`)}
+          {h && (h.stands === 'renews' && !h.added ? t`Needs you` : t`By itself`)}
         </Part>
         <Part to="/protection/leave" Mark={ArrowRight} name={t`Leave Stillmine`}>
           {t`Your address goes with you`}

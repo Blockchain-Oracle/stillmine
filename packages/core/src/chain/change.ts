@@ -360,6 +360,18 @@ export const accepts = (p: During & { at: number; coin: Asset }): Transaction =>
     p.secret,
   )
 
+/**
+ * Lets in the weak key, for as long as the address is open for another site. It can sign what a site asks for, and
+ * Stellar itself refuses it anything about who controls the address.
+ */
+export const letsIn = (p: During & { at: number }): Transaction =>
+  forBoth(
+    step(p, p.at)
+      .addOperation(addKey(appKey(p.secret).publicKey(), WEAK))
+      .build(),
+    p.secret,
+  )
+
 const callStep = (p: During & { at: number }, call: Tree, data: xdr.SorobanTransactionData) =>
   forBoth(
     step(p, p.at)
