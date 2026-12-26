@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type Action, isRunning, needsLastLook, paidTo, wayOn } from '@stillmine/core/flow'
+import { type Action, goesIn, isRunning, moved, needsLastLook, paidTo, wayOn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import type { Item } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
@@ -11,9 +11,10 @@ import { clock } from '@stillmine/core/read/view'
 import { capital, day, ltr } from '@stillmine/core/say'
 import { ago, ON_ITS_WAY } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
-import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Plus, Repeat, ShieldTick } from '../icons.tsx'
+import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Percent, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
 import { type Called, useCalled, useNameOf, useNow, useSaved } from './bindings.tsx'
+import { DID, DO, DOING } from './earn/words.ts'
 import { useFollow, useOpen } from './frame.tsx'
 import { brief, itemName } from './pieces.tsx'
 
@@ -67,11 +68,20 @@ export const SAYS: Record<Row['kind'], string> = {
   get app() {
     return t`Used an app`
   },
+  get earn() {
+    return t`Earn`
+  },
 }
 
 /** Its name on its own, with the coin when that's the point of it. */
 export const named = (r: Row) =>
-  r.kind === 'coin-added' && r.coin ? t`${r.coin.code} added` : r.again ? t`Locked again` : SAYS[r.kind]
+  r.does
+    ? DID[r.does]
+    : r.kind === 'coin-added' && r.coin
+      ? t`${r.coin.code} added`
+      : r.again
+        ? t`Locked again`
+        : SAYS[r.kind]
 
 const DAY = 86_400_000
 
@@ -89,6 +99,7 @@ export function markOf(r: Row, size: number) {
   if (cameIn(r)) return <ArrowDown size={size} />
   if (r.kind === 'sent' || r.kind === 'left') return <ArrowUp size={size} />
   if (r.kind === 'coin-added') return <Plus size={size} />
+  if (r.kind === 'earn') return <Percent size={size} />
   if (r.kind === 'picked-up' || r.kind === 'back') return <ArrowDown size={size} />
   if (['swapped', 'offer', 'offer-ended', 'pool'].includes(r.kind)) return <Repeat size={size} />
   return r.kind === 'app' ? <Globe size={size} /> : <ShieldTick size={size} />
@@ -130,12 +141,22 @@ const intoWhat = (gave: { code: string }, got: { code: string }) => t`${gave.cod
 function mine(a: Action, name: string, now: number, under?: boolean) {
   const { what: w } = a
   const swap = w.kind === 'swap' ? w : undefined
+  const pool = w.kind === 'earn' ? w : undefined
   const sum =
     w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
   const stayed = <span className="text-soft">{sum}</span>
   const link = w.kind === 'send' && !!w.link
-  const title = swap ? intoWhat(swap.coin, swap.into) : link ? byLink() : <Who word={t`To`} name={name} />
+  const over = a.state === 'done'
+  const title = pool ? (
+    (over ? DID : DO)[pool.does]
+  ) : swap ? (
+    intoWhat(swap.coin, swap.into)
+  ) : link ? (
+    byLink()
+  ) : (
+    <Who word={t`To`} name={name} />
+  )
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
     const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
@@ -150,10 +171,17 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   const running = isRunning(a)
   // The history says what became of it, and takes this line over a few seconds from now.
   const waits = link && !running && !a.emptied
-  const came = swap && !running && `${brief(fromUnits(BigInt(a.end?.got ?? swap.gets)))} ${swap.into.code}`
+  const came = running
+    ? undefined
+    : swap
+      ? `${brief(fromUnits(BigInt(a.end?.got ?? swap.gets)))} ${swap.into.code}`
+      : pool && !goesIn(pool.does) && `${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`
+  const went = pool && !running ? ltr(`${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`) : sum
   return {
     mark: running ? (
       <Spinner />
+    ) : pool ? (
+      <Percent size={20} />
     ) : swap ? (
       <Repeat size={20} />
     ) : waits ? (
@@ -165,13 +193,19 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
     note: running
       ? a.state === 'checking'
         ? t`Still checking`
-        : swap
-          ? t`Swapping`
-          : t`Sending`
+        : pool
+          ? DOING[pool.does]
+          : swap
+            ? t`Swapping`
+            : t`Sending`
       : waits
         ? untaken()
         : when(a.at, now, under),
-    end: w.kind === 'give' ? sum : ltr(came ? `+${came}` : `−${sum}`),
+    // What's still coming from the pool isn't theirs to spend yet.
+    end:
+      w.kind === 'give' || (pool && running && !goesIn(pool.does))
+        ? sum
+        : ltr(came ? `+${came}` : `−${went}`),
   }
 }
 
@@ -192,7 +226,18 @@ function past(
       ? t`Collectible`
       : itemName(r.item)
     : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
-  const sign = r.item || r.halfway ? '' : came || r.gave ? '+' : r.kind === 'sent' ? '−' : ''
+  const sign =
+    r.item || r.halfway
+      ? ''
+      : r.does
+        ? goesIn(r.does)
+          ? '−'
+          : '+'
+        : came || r.gave
+          ? '+'
+          : r.kind === 'sent'
+            ? '−'
+            : ''
   const link = came ? undefined : r.link
   return {
     mark: link?.state === 'open' ? <Link size={20} /> : markOf(r, 20),
@@ -201,7 +246,7 @@ function past(
         byLink()
       ) : r.who && (came || r.kind === 'sent') ? (
         <Who word={came ? t`From` : t`To`} name={called(r.who)} />
-      ) : r.gave && r.coin ? (
+      ) : r.gave && r.coin && !r.does ? (
         intoWhat(r.gave.coin, r.coin)
       ) : (
         named(r)

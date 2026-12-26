@@ -1,7 +1,6 @@
 /** Behind the wallet's name: every wallet on this device, one more, and what they chose. */
 import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
-import { holdings, worth } from '@stillmine/core/read/holdings'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
@@ -106,8 +105,7 @@ function One({
   onPress: () => void
 }) {
   const { money } = useMoney()
-  const { data } = useTheirs(w)
-  const total = data && worth(holdings(data, []))
+  const { data, total } = useTheirs(w)
   const test = NETWORKS[w.network].friendbot
   return (
     <button type="button" className="sc-row" aria-current={here || undefined} onClick={onPress}>

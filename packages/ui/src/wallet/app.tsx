@@ -9,7 +9,7 @@ import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
-import { ActivityPage, NotYet } from './activity.tsx'
+import { ActivityPage } from './activity.tsx'
 import { AddPage } from './add.tsx'
 import { Arrived } from './arrived.tsx'
 import {
@@ -23,6 +23,7 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { CoinPage } from './coin.tsx'
+import { DID } from './earn/words.ts'
 import { First, Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
@@ -168,13 +169,28 @@ function Open({ isNew }: { isNew: boolean }) {
   const wiped = !!data && !data.opened && !!saved.place.friendbot
   // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
   // A receipt can bring money back, with the passkey.
-  const approves = !!watching || at === '/send/check' || at === '/swap/check' || at.startsWith('/activity/')
+  const approves =
+    !!watching ||
+    ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
+    /^\/earn\/.+\/check$/.test(at) ||
+    at.startsWith('/activity/')
   const arrived = asked && !asked.later && !approves && !wiped
   const top = (
     <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => open('/wallets')} />
   )
   if (arrived) return <Arrived link={asked.link} />
   const pay = soon(<Pay />)
+  const tab = (
+    <Suspense
+      fallback={
+        <Own step="opening" top={top}>
+          {null}
+        </Own>
+      }
+    >
+      <Pay top={top} />
+    </Suspense>
+  )
   return (
     <>
       <Switch>
@@ -185,24 +201,10 @@ function Open({ isNew }: { isNew: boolean }) {
           <ActivityPage top={top} />
         </Route>
         <Route path="/activity/:id">{pay}</Route>
-        <Route path="/swap">
-          <Suspense
-            fallback={
-              <Own step="opening" top={top}>
-                {null}
-              </Own>
-            }
-          >
-            <Pay top={top} />
-          </Suspense>
-        </Route>
+        <Route path="/swap">{tab}</Route>
         <Route path="/swap/check">{pay}</Route>
-        <Route path="/earn">
-          <NotYet
-            top={top}
-            title={t`Earn`}
-          >{t`Not ready yet. This is where you’ll lend your coins and earn on them.`}</NotYet>
-        </Route>
+        <Route path="/earn">{tab}</Route>
+        <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
@@ -242,7 +244,9 @@ function Open({ isNew }: { isNew: boolean }) {
                   ? t`Your link for ${sum(over.what)} is ready`
                   : over.what.kind === 'swap'
                     ? t`Swapped ${sum(over.what)}`
-                    : t`Sent ${sum(over.what)}`
+                    : over.what.kind === 'earn'
+                      ? `${DID[over.what.does]}: ${sum(over.what)}`
+                      : t`Sent ${sum(over.what)}`
               : needsLastLook(over)
                 ? t`${sum(over.what)} hasn’t gone yet`
                 : t`${sum(over.what)} didn’t go through`}

@@ -2,11 +2,12 @@
  * One coin for another. The exchange only says which way to go. What it brings is read from Stellar's own dry run, and
  * our guard gives everything back unless at least that arrives, whatever way it went.
  */
-import { xdr } from '@stellar/stellar-sdk'
+import { scValToNative, xdr } from '@stellar/stellar-sdk'
 import {
   type ActionNumber,
   block,
   broughtBy,
+  codeOf,
   coinContract,
   dryRun,
   guardCalls,
@@ -26,6 +27,18 @@ export * from './check.ts'
 export interface Route {
   route: string
   gets: string
+}
+
+/** Whether every coin between the two is one on Stellar's own system. Anything else is somebody's own code. */
+export async function goesThroughCoins(stellar: Stellar, route: string, get: string): Promise<boolean> {
+  const way = scValToNative(xdr.ScVal.fromXdr(route, 'base64')) as [unknown, unknown, string][]
+  const known = [
+    coinContract('native', stellar.network.passphrase),
+    coinContract(get, stellar.network.passphrase),
+  ]
+  const between = [...new Set(way.map(([, , comes]) => comes))].filter((c) => !known.includes(c))
+  const codes = await Promise.all(between.map((c) => codeOf(stellar, c)))
+  return codes.every((is) => is === 'coin')
 }
 
 /** The way that brings the most. Nothing when nobody trades these two, or not that much of them. */

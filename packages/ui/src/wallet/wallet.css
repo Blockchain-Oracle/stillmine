@@ -72,6 +72,9 @@
 .wl-letter {
   background: var(--color-fill);
 }
+.wl-comes > * {
+  grid-area: 1 / 1;
+}
 .wl-name {
   flex: 1;
   min-width: 0;

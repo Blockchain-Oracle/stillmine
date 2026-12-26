@@ -143,3 +143,24 @@ test('somebody who takes a coin and sends a speck of another back didn’t swap,
     [['swapped', undefined]],
   )
 })
+
+test('a coin its maker takes back isn’t a swap, whatever they send along', () => {
+  const asset_balance_changes = [
+    {
+      asset_type: 'credit_alphanum4',
+      asset_code: 'EUR',
+      asset_issuer: 'GI',
+      from: ME,
+      amount: '1000.0000000',
+    },
+    { asset_type: 'native', from: 'MAKER', to: ME, amount: '0.0000001' },
+  ]
+  const rows = rowsFrom([op('a', 'invoke_host_function', { source_account: 'X', asset_balance_changes })], ME)
+  assert.deepEqual(
+    asTheirs(rows, 'GUARD').map((r) => [r.kind, r.coin?.code, r.amount]),
+    [
+      ['sent', 'EUR', '1000.0000000'],
+      ['received', 'XLM', '0.0000001'],
+    ],
+  )
+})

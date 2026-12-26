@@ -26,6 +26,7 @@ import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
+import { Earning } from '../earn/following.tsx'
 import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { tap } from '../landing.ts'
@@ -74,6 +75,7 @@ export function Following({ id }: { id: string }) {
   useEffect(() => void wallet.catchUp().then(() => setLooked(true)), [wallet])
   if (a?.job.link && a.state === 'done') return <JustMade of={a} />
   if (a?.what.kind === 'swap') return <Swapping of={a} what={a.what} />
+  if (a?.what.kind === 'earn') return <Earning of={a} what={a.what} />
   return a ? <Follow a={a} /> : looked ? <Redirect to="/" replace /> : null
 }
 
@@ -127,7 +129,7 @@ function Follow({ a }: { a: Action }) {
   }
   const refill = () => {
     if (what.kind === 'give') return go(itemPath(what.item))
-    if (what.kind === 'swap') return
+    if (what.kind !== 'send') return
     writeWho(mine, link ? '' : to, {
       ...{ amount: fromUnits(BigInt(what.amount)), coin: what.coin.id, item: undefined },
       ...withMemo(what.memo),

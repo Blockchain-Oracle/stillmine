@@ -2,6 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
+import { hasLoan, isClose } from '@stillmine/core/earn/check'
 import { paidTo } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
 import { theirOwn } from '@stillmine/core/read/holdings'
@@ -13,8 +14,9 @@ import { type ReactNode, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
-import { useCalled, useHealth, useHome, useSaved, useWaited, useWallet } from './bindings.tsx'
+import { useCalled, useHealth, useHome, usePool, useSaved, useWaited, useWallet } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
+import { closeToSale, useLoan } from './earn/loan.ts'
 import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
@@ -81,7 +83,7 @@ export function One({ of: n }: { of: Need }) {
  * Its place at the top of the sheet. What's known when the page is drawn is simply there. What turns up later opens its
  * own room, so nothing below it jumps.
  */
-function Place({ id, children }: { id?: string; children?: ReactNode }) {
+export function Place({ id, children }: { id?: string; children?: ReactNode }) {
   const [kept, setKept] = useState({ id, children })
   if (id && kept.id !== id) setKept({ id, children })
   const is = id ? { id, children } : kept
@@ -157,7 +159,13 @@ export function useNeeds(home?: Home, first?: boolean) {
   const settled = !!home?.opened && !first
   const ask = useAsk(settled && !home.oldKey)
   const { data: h } = useHealth(false)
+  const loans = hasLoan(usePool().data)
+  // Its prices take Stellar's whole library too.
+  const seen = useWaited(4_000)
+  const { loan, sides } = useLoan(settled && seen && loans)
   return {
+    /** The price is close to the one at which some of what they put down is sold. */
+    close: loans && !!sides && isClose(loan, sides),
     stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
     // One that's still being handled has its own row. This is for money nobody is looking after.
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
@@ -168,6 +176,11 @@ export function useNeeds(home?: Home, first?: boolean) {
     /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
     due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
   }
+}
+
+function useClose({ close }: ReturnType<typeof useNeeds>): Need | undefined {
+  const [, go] = useLocation()
+  return close ? { ...closeToSale(), go: () => go('/earn') } : undefined
 }
 
 /** Money that's still theirs, and isn't where they think: a payment nobody took, or some at a one-time address. */
@@ -230,9 +243,11 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   const stray = useStray(needs)
   const tip = useTip()
   const { ask, warn, backup } = needs
+  const close = useClose(needs)
   if (connection) return connection
   if (warn) return undefined
   if (ask && !ask.calm) return ask
+  if (close) return close
   if (stray) return stray
   const problem = troubled(home)
   if (problem) return problem
@@ -307,8 +322,9 @@ export function HomeNeeds({
 export function useWrong(needs: ReturnType<typeof useNeeds>, home?: Home): Need | undefined {
   const old = useConnection()
   const stray = useStray(needs)
+  const close = useClose(needs)
   if (old) return { ...old, stale: true }
-  return needs.ask && !needs.ask.calm ? needs.ask : (stray ?? troubled(home))
+  return needs.ask && !needs.ask.calm ? needs.ask : (close ?? stray ?? troubled(home))
 }
 const troubled = (home?: Home): Need | undefined =>
   home?.trouble

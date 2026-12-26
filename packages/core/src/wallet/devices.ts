@@ -105,6 +105,8 @@ interface Inside {
   nameOf(owner: string): string
   /** Reads what this device keeps again, and shows the next wallet, or the first page. */
   again(): Promise<void>
+  /** Something of theirs is on its way to the pool, or could still get there. */
+  earning(): Promise<boolean>
 }
 
 const CHANGING = 'stillmine-changing'
@@ -364,6 +366,9 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             answered()
             put(w, { ...c, step: 'reading' })
             try {
+              // It would land with a guard this wallet has just let go of.
+              if (want.kind === 'leave' && (await p.earning()))
+                throw new Unfinished({ code: 'not-allowed', detail: 'in-pool' })
               await change({
                 stellar,
                 server,

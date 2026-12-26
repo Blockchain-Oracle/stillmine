@@ -15,8 +15,13 @@ onlineManager.setOnline(navigator.onLine)
 
 const client = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
 const store = createStore('stillmine', 'answers')
+/** Amounts in the pool are whole numbers too long for plain text to keep, so they're written down as what they are. */
+const whole = (_: string, v: unknown) => (typeof v === 'bigint' ? { whole: `${v}` } : v)
+const back = (_: string, v: { whole?: string } | null) => (typeof v?.whole === 'string' ? BigInt(v.whole) : v)
 const persister = createAsyncStoragePersister({
   key: 'cache',
+  serialize: (c) => JSON.stringify(c, whole),
+  deserialize: (c) => JSON.parse(c, back),
   storage: {
     getItem: (k) => get<string>(k, store).then((v) => v ?? null),
     setItem: (k, v: string) => set(k, v, store),

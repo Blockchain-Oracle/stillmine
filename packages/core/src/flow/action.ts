@@ -117,13 +117,33 @@ export interface Swap {
   /** The pools it goes through, as the exchange wrote them down, in Stellar's own bytes. */
   route: string
 }
-export type What = Send | Give | Swap
+/** Lending to the pool, or borrowing from it. */
+export interface Earn {
+  kind: 'earn'
+  /** `put-down` and `take-back` are what stands behind a loan. `collect` is what the pool pays on top. */
+  does: 'lend' | 'take-out' | 'borrow' | 'pay-back' | 'put-down' | 'take-back' | 'collect'
+  /** The money that moves. */
+  coin: { id: string; code: string }
+  amount: string
+  /** Put down in the same moment, so that this much can be borrowed. */
+  down?: {
+    coin: { id: string; code: string }
+    amount: string
+    /** How many times they wanted it covered. Only for another try. */
+    covers?: number
+  }
+  /** Everything there is. It grows by the second, so the exact amount is only known afterwards. */
+  all?: boolean
+  /** Which rewards are collected, by the pool's own numbers. */
+  ids?: number[]
+}
+export type What = Send | Give | Swap | Earn
 
-/** Who gets it. Nobody, for a swap. */
-export const paidTo = (w: What): string => (w.kind === 'swap' ? '' : w.to)
+/** Who gets it. Nobody, for a swap or in the pool. */
+export const paidTo = (w: What): string => ('to' in w ? w.to : '')
 
 /** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap): boolean =>
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap | Earn): boolean =>
   'to' in w && !('item' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
@@ -146,6 +166,18 @@ export type ReasonCode =
   | 'price-moved'
   /** Nobody trades these two right now, or not that much. */
   | 'no-route'
+  /** The pool takes nothing in, or lends nothing out, right now. */
+  | 'pool-closed'
+  /** So much is lent out already that it lends no more, or can't give that much back yet. */
+  | 'pool-full'
+  /** What they put down doesn't cover it. */
+  | 'too-much'
+  /** The pool has no price, or one we don't trust. */
+  | 'no-price'
+  /** What they put down is being sold at this moment. */
+  | 'being-sold'
+  /** Another one of theirs is on its way to the pool, and changes what this one would do. */
+  | 'one-first'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -249,7 +281,7 @@ export function again(a: Action, job: Job, now: number): Action {
   if (job.id !== a.id) throw new Error('Another try must keep the action’s number')
   if (a.state !== 'failed') throw new Error('Only something that failed can be tried again')
   const until = Math.max(a.until, job.proof.until)
-  if (a.what.kind === 'swap') return { ...begin({ ...a, job }, now), until, tried: true }
+  if (mayChange(a.what)) return { ...begin({ ...a, job }, now), until, tried: true }
   return { ...begin({ ...a, job }, now), at: a.at, until }
 }
 
@@ -263,10 +295,15 @@ export const oneTimeOf = (actions: readonly Action[]): ReadonlySet<string> =>
 export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 /**
  * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
- * whatever its coins are and wherever it's started from, so only one of the two can ever happen.
+ * whatever its coins are and wherever it's started from, so only one of the two can ever happen. The same goes for
+ * lending and borrowing. `id`: the one they're trying again. With two of them, that's whose number it takes.
  */
-export const openSwap = (actions: readonly Action[]): Action | undefined =>
-  actions.find((a) => a.what.kind === 'swap' && needsLastLook(a))
+export function openLike(actions: readonly Action[], kind: What['kind'], id?: string): Action | undefined {
+  const open = actions.filter((a) => a.what.kind === kind && needsLastLook(a))
+  return open.find((a) => a.id === id) ?? open[0]
+}
+/** Its next try may be of something else. What such a try gave and got is only known from Stellar's own record. */
+export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn'
 
 /** Our server brings money home when its link's date comes. This long after it, the sender's own device does. */
 const GRACE = 5 * 60_000
@@ -342,11 +379,21 @@ function onward(a: Action, e: Event, now: number): Action | undefined {
   return here ? a : undefined
 }
 
+/** Whether its money goes to the pool, or comes from it. */
+export const goesIn = (does: Earn['does']) => does === 'lend' || does === 'put-down' || does === 'pay-back'
+/** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
+export const moved = (w: Earn, got?: string): bigint =>
+  goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)
+const putIn = (w: Earn, coin: string): bigint =>
+  (goesIn(w.does) && w.coin.id === coin ? BigInt(w.amount) : 0n) +
+  (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)
+
 /** What it will take of a coin when it lands, in smallest units. After that the balance itself shows it. */
 export function takes(a: Action, coin: string): bigint {
   if (!isRunning(a) || a.state === 'halfway') return 0n
   const { what } = a
   if (what.kind === 'give') return 0n
+  if (what.kind === 'earn') return putIn(what, coin)
   const money = what.coin.id === coin ? BigInt(what.amount) : 0n
   return coin === 'native' && what.kind === 'send' ? money + keepsFor(what) : money
 }
@@ -421,14 +468,14 @@ export const whyFailed = (a: Action): ReasonCode => a.no?.code ?? 'too-old'
  * still knows it. Later the same payment is a new one, and so is a changed one. Neither is offered while the first can
  * still land: only our server says it never sent that, and if it lied, both would be paid.
  *
- * A swap always gets a new price. That one may differ from the first and still keeps its number (`openSwap`), so it's
+ * A swap always gets a new price. That one may differ from the first and still keeps its number (`openLike`), so it's
  * offered at once.
  */
 export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | 'price' | undefined {
   if (a.state !== 'failed') return undefined
   const why = whyFailed(a)
   if (a.no?.detail === TODAY && now - a.at < DAY) return undefined
-  if (a.what.kind === 'swap') return STAYS.includes(why) ? undefined : 'price'
+  if (mayChange(a.what)) return STAYS.includes(why) ? undefined : 'price'
   if (MAY_PASS.includes(why) && now - a.at < TIME.retry) return 'retry'
   if (!a.final) return undefined
   return MAY_PASS.includes(why) ? 'again' : CHANGES.includes(why) ? 'change' : undefined

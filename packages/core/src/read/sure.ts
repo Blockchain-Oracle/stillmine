@@ -4,6 +4,7 @@
  */
 import { accountOf } from '../address.ts'
 import { TIME } from '../config/index.ts'
+import { goesIn } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { cameIn, paymentId } from './arrivals.ts'
 import type { Came } from './came.ts'
@@ -111,9 +112,9 @@ interface Paid {
   units: bigint
   rows: Row[]
 }
-/** What a swap brought is money too, though nobody sent it. */
-const isMoney = (r: Row) =>
-  (cameIn(r) || r.kind === 'swapped') && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
+/** What a swap brought, or the pool, is money too, though nobody sent it. */
+const brought = (r: Row) => r.kind === 'swapped' || (r.kind === 'earn' && !!r.does && !goesIn(r.does))
+const isMoney = (r: Row) => (cameIn(r) || brought(r)) && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
 function together(rows: Row[]): Map<string, Paid> {
   const by = new Map<string, Paid>()
   for (const r of rows.filter(isMoney)) {
@@ -187,7 +188,7 @@ async function rows(before: Home | undefined, now: Home, stellar: Source, wait: 
     if (!isMoney(r)) return r
     const key = paymentId(r)
     const its = real.get(key)
-    const by = (who?: string) => (r.kind === 'swapped' ? {} : { who })
+    const by = (who?: string) => (brought(r) ? {} : { who })
     if (its) return { ...r, ...by(whoPaid(r, its)), landed: its[0]?.landed }
     const then = older.get(key)
     if (then) return { ...r, ...by(then.rows[0]?.who), landed: then.at }

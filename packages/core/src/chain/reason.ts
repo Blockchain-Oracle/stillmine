@@ -1,4 +1,5 @@
 /** Turns Stellar's refusals into something the wallet has words for. */
+import { LEND } from '../config/index.ts'
 import type { Event, Reason } from '../flow/action.ts'
 import type { Refused } from './send.ts'
 
@@ -19,12 +20,26 @@ const COIN: Record<number, Reason['code']> = {
 /** What the exchange says when it would bring less than the least. */
 const LESS = 2006
 
-/** `by`: it was going through a one-time address, or through the exchange. */
+const isPool = (contract: string) => Object.values(LEND).some((l) => l.pool === contract)
+/** The pool's own numbers. */
+const POOL: Record<number, Reason['code']> = {
+  1204: 'pool-closed',
+  1205: 'too-much',
+  1206: 'pool-closed',
+  1207: 'pool-full',
+  1210: 'no-price',
+  1212: 'being-sold',
+  1220: 'pool-full',
+  1223: 'pool-closed',
+  1224: 'too-much',
+}
+
+/** `by`: it was going through a one-time address, through the exchange, or to the pool. */
 export function whyRefused(
   e: Refused,
   guard: string,
   coins: string[],
-  by?: 'helper' | 'exchange',
+  by?: 'helper' | 'exchange' | 'pool',
 ): Reason | 'already' {
   const reason = (code: Reason['code']): Reason => ({ code, detail: e.detail.slice(0, 600) })
   // Stellar's own words. What follows is its log, and any contract can write in that.
@@ -33,9 +48,12 @@ export function whyRefused(
   if (e.by === guard && e.code === ALREADY_DONE) return 'already'
   if (/Error\(Auth, ExistingValue\)/.test(says)) return 'already'
   if (e.code !== undefined && e.by) {
+    // Less came out than there was a moment ago.
+    if (by === 'pool' && e.by === guard && e.code === 6) return reason('pool-full')
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
     const code = coins.includes(e.by) && COIN[e.code]
     if (by === 'exchange' && !code) return reason(e.code === LESS ? 'price-moved' : 'no-route')
+    if (isPool(e.by)) return reason(POOL[e.code] ?? 'other')
     return reason(by === 'helper' && code === 'blocked' ? 'each-holder' : code || 'other')
   }
   // So many pools that Stellar gives up on it.

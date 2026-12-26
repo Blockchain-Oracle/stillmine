@@ -11,12 +11,15 @@ export function From({
   coin: h,
   says,
   onPick,
+  label,
   children,
 }: {
   coin: Pick<Held, 'id' | 'code' | 'name'>
   says?: string
   onPick?: () => void
-  children: ReactNode
+  /** What pressing it is for, when that isn't another coin. */
+  label?: string
+  children?: ReactNode
 }) {
   const inside = (
     <>
@@ -37,7 +40,9 @@ export function From({
           type="button"
           className="sc-row"
           onClick={onPick}
-          aria-label={[t`${h.name}. Change coin`, says].filter(Boolean).join('. ')}
+          aria-label={[label ? `${h.name}. ${label}` : t`${h.name}. Change coin`, says]
+            .filter(Boolean)
+            .join('. ')}
         >
           {inside}
         </button>

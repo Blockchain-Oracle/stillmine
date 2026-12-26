@@ -39,7 +39,7 @@ import {
   Wrong,
 } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
-import { kindOf, named, SAYS } from '../rows.tsx'
+import { kindOf, named } from '../rows.tsx'
 import { Coins, Scene } from '../scene.tsx'
 import { costs } from '../swap/says.ts'
 import { FromHistory } from './bylink.tsx'
@@ -103,7 +103,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       : undefined
   const coin = r.coin?.id
   /** What a swap took. What it brought stands on the field. */
-  const gave = r.gave && ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)
+  const gave = !r.does && r.gave && ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)
   const { data: then } = useQuery({
     queryKey: ['worth', network, coin, new Date(r.at).toDateString()],
     queryFn: async () => (await worthOn(server, network, coin ?? '', r.at)) ?? null,
@@ -127,7 +127,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
                 ? t`Received ${amount}`
                 : gave
                   ? t`Swapped ${gave} for ${amount}`
-                  : `${SAYS[r.kind]} · ${amount}`
+                  : `${named(r)} · ${amount}`
   const record = recordOf(network, r.hash)
   const them = r.who && r.kind !== 'app' && !gave ? r.who : undefined
   const known = people.some((p) => p.network === network && p.address === them)
@@ -233,7 +233,13 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       {says && <p className="sc-say">{says}</p>}
       <Facts>
         {r.item && <Fact name={t`Collectible`}>{itemName(r.item)}</Fact>}
-        {r.gave && units !== undefined && (
+        {r.does && <Fact name={t`Where`}>{t`A pool on Blend`}</Fact>}
+        {r.does && r.gave && (
+          <Fact name={t`You put down`}>
+            {ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)}
+          </Fact>
+        )}
+        {gave && r.gave && units !== undefined && (
           <Fact name={t`You gave`}>
             {gave}
             <small>

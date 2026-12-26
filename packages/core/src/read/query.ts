@@ -1,6 +1,8 @@
 /** How every surface asks for and keeps what it read. Plain settings, so core doesn't need the screen library. */
 
 import { type Network, type NetworkId, TIME } from '../config/index.ts'
+import { hasAny } from '../earn/check.ts'
+import { type Pool, readPool } from '../earn/read.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
@@ -157,6 +159,23 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
     // A history that couldn't be read this time doesn't wipe the one we have.
     const history = a?.address === b.address ? newerHistory(a.history, b.history, Date.now()) : b.history
     return newer(a, { ...b, history })
+  },
+})
+
+/**
+ * The pool, and what this wallet has there, from Stellar itself. It's part of what they have, so Home asks for it too.
+ * Asked again and again only for somebody with money in it. `near`: they're looking at the pool itself.
+ */
+export const poolQuery = (network: NetworkId, address: string, guard: string, near?: boolean) => ({
+  queryKey: [network, address, 'pool'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => readPool(placeOf(network), guard, signal),
+  staleTime: ({ state }: { state: { data?: Pool } }) => (near || hasAny(state.data) ? TIME.block : TIME.pool),
+  refetchInterval: ({ state }: { state: { data?: Pool } }) =>
+    near || hasAny(state.data) ? TIME.refresh : (false as const),
+  // What was done a moment ago is shown at once, and an answer from before that doesn't undo it.
+  structuralSharing: (before: unknown, now: unknown) => {
+    const [a, b] = [before as Pool | undefined, now as Pool]
+    return a && a.block > b.block ? a : b
   },
 })
 

@@ -78,8 +78,12 @@ export function contractIn(value: string): string | undefined {
   const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0))
   // "This is an address", then "of a contract", as Stellar writes them.
   if (bytes.length !== 40 || bytes[3] !== 18 || bytes[7] !== 1) return undefined
-  return written(CONTRACT, bytes.subarray(8))
+  return contractFrom(bytes.subarray(8))
 }
+export const contractFrom = (key: Uint8Array) => written(CONTRACT, key)
+export const accountFrom = (key: Uint8Array) => written(ACCOUNT, key)
+/** The 32 bytes behind any of them. */
+export const bytesOf = (address: string) => decode(address).subarray(1, 33)
 
 /** The account that really gets the money: for M…, the G… inside it. */
 export function accountOf(text: string): string {

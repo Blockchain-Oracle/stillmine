@@ -6,7 +6,7 @@ import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import type { Item, Memo, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
-import type { Held } from '@stillmine/core/read/holdings'
+import type { Held, Pooled } from '@stillmine/core/read/holdings'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
@@ -23,6 +23,7 @@ import {
   useWaited,
   useWallet,
 } from './bindings.tsx'
+import { DID } from './earn/words.ts'
 
 const DOLLARS: string[] = Object.values(USDC)
 
@@ -31,6 +32,7 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
   const size = big ? 'wl-big' : ''
   const picture = usePicture(id)
   const [failed, setFailed] = useState<string>()
+  const [there, setThere] = useState<string>()
   if (id === 'native')
     return (
       <span className={`wl-logo wl-xlm ${size}`}>
@@ -45,8 +47,19 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
     )
   if (picture && failed !== picture)
     return (
-      <span className={`wl-logo ${size}`}>
-        <img src={picture} alt="" loading="lazy" onError={() => setFailed(picture)} />
+      // Its letter, until the picture is there.
+      <span className={`wl-logo ${there === picture ? '' : 'wl-letter wl-comes'} ${size}`}>
+        {there !== picture && <span aria-hidden="true">{initial(code)}</span>}
+        <img
+          ref={(i) => {
+            if (i?.complete && i.naturalWidth) setThere(picture)
+          }}
+          src={picture}
+          alt=""
+          loading="lazy"
+          onLoad={() => setThere(picture)}
+          onError={() => setFailed(picture)}
+        />
       </span>
     )
   return <Letter of={code} big={big} />
@@ -152,6 +165,21 @@ export function CoinLine({ of: h }: { of: Held }) {
         </small>
       </span>
       <b>{h.usd === undefined ? '—' : money(h.usd)}</b>
+    </>
+  )
+}
+
+/** Money of theirs that's in the pool, or that they owe it. It's in the number on top, so it's in the list. */
+export function PoolLine({ of: p }: { of: Pooled }) {
+  const { money } = useMoney()
+  return (
+    <>
+      <Logo id={p.id} code={p.code} />
+      <span className="sc-what">
+        <b>{p.as === 'lent' ? DID.lend : p.as === 'down' ? DID['put-down'] : DID.borrow}</b>
+        <small>{ltr(`${brief(fromUnits(p.units))} ${p.code}`)}</small>
+      </span>
+      <b>{p.usd === undefined ? '—' : p.usd < 0 ? ltr(`−${money(-p.usd)}`) : money(p.usd)}</b>
     </>
   )
 }

@@ -140,7 +140,8 @@ test('money behind a link is remembered until its date, and its address after th
     ...{ helper: `L${until}`, coin: 'native', amount: '5', until, from: 1, papers: { back: ['p'] } },
   })
   const row = { network: 'testnet' as const, guard: 'C1', owner: 'GLINK' }
-  links.save({ ...row, id: 'now', link: link(minute - 1) })
+  // A paper counts from ten seconds after its minute, so the one that just began could still be too early.
+  links.save({ ...row, id: 'now', link: link(minute - 2) })
   links.save({ ...row, id: 'later', link: link(minute + 5) })
   const [due, ...more] = links.due('testnet')
   assert.deepEqual([due?.id, due?.link.papers.back, more.length], ['now', ['p'], 0])
@@ -151,7 +152,7 @@ test('money behind a link is remembered until its date, and its address after th
   assert.equal(links.due('testnet').length, 1)
   links.over(due)
   assert.equal(links.due('testnet').length, 0)
-  const at = { id: 'now', helper: `L${minute - 1}`, coin: 'native' }
+  const at = { id: 'now', helper: `L${minute - 2}`, coin: 'native' }
   assert.deepEqual(links.helped('testnet', 'GLINK'), [at])
 })
 

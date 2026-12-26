@@ -3,11 +3,11 @@
 import { plural, t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
 import type { Arrival } from '@stillmine/core/read/arrivals'
-import { holdings, unpriced, worth } from '@stillmine/core/read/holdings'
+import { holdings, pooled, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { ltr } from '@stillmine/core/say'
 import { ArrowDown, type Icon, Key, ShieldTick } from '../icons.tsx'
-import { useCalled, useMoney, useWaited, useWallet } from './bindings.tsx'
+import { useCalled, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
 import { brief, fromWhom } from './pieces.tsx'
 import { Coins, Cross, Money } from './scene.tsx'
@@ -16,18 +16,27 @@ import { Coins, Cross, Money } from './scene.tsx'
 export function useBalance(home: Home | undefined, failed: boolean) {
   const { actions } = useWallet()
   const { money } = useMoney()
-  const every = home && holdings(home, actions)
-  const total = every && worth(every)
-  const none = every ? unpriced(every) : 0
+  const pool = usePool()
+  /** What's lent is part of what they have. It's asked for at the same time, so the number is right the first time. */
+  const asked = !pool.data && pool.isFetching && !pool.failureCount
+  const every = home && !asked ? holdings(home, actions) : undefined
+  const there = home ? pooled(pool.data?.mine, home.prices) : []
+  const total = every && worth([...every, ...there])
+  const none = every ? unpriced([...every, ...there]) : 0
+  // Whoever never lent anything isn't told about a pool. With older pages still to come, nobody knows.
+  const { history } = home ?? {}
+  const missing = !pool.data && (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
   return {
-    every,
+    ...{ every, there },
     above: !home?.opened
       ? ''
-      : total === undefined
-        ? t`No price right now`
-        : none
-          ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
-          : '',
+      : missing && every
+        ? t`Without what’s in the pool`
+        : total === undefined
+          ? t`No price right now`
+          : none
+            ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
+            : '',
     held: every ? (
       <Cross of={total === undefined ? 'coins' : money(total)}>
         {total === undefined ? (

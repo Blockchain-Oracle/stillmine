@@ -29,6 +29,9 @@ const NAMES: Record<Filter, string> = {
   get swaps() {
     return t`Swaps`
   },
+  get earn() {
+    return t`Earn`
+  },
   get security() {
     return t`Security`
   },
@@ -45,6 +48,9 @@ const NONE: Record<Filter, string> = {
   },
   get swaps() {
     return t`No swaps yet`
+  },
+  get earn() {
+    return t`Nothing lent or borrowed yet`
   },
   get security() {
     return t`No security changes yet`
@@ -245,11 +251,3 @@ const Group = memo(({ name, items, fresh }: { name: string; items: Item[]; fresh
     />
   </section>
 ))
-
-/** A tab whose screens aren't built yet says so, and nothing more. */
-export const NotYet = ({ top, title, children }: { top: ReactNode; title: string; children: string }) => (
-  <Own step={title} top={top}>
-    <Title className="sc-title">{title}</Title>
-    <p className="sc-say">{children}</p>
-  </Own>
-)

@@ -78,7 +78,7 @@ function Checked({ what, of, onMoves }: { what: Swap; of?: string; onMoves: (mov
   const is = ready?.what.kind === 'swap' ? ready.what : undefined
   const price = is && { gives: BigInt(is.amount), gets: BigInt(is.gets) }
   const least = is && (is.moves === what.moves ? BigInt(is.least) : atLeast(BigInt(is.gets), what.moves))
-  const { lost, tells, big, waits, alone } = useLost(what.coin.id, what.into.id, price)
+  const { lost, tells, big, waits, alone, unheard } = useLost(what.coin.id, what.into.id, price)
   const no = !busy && q.error instanceof WouldFail ? q.error.reason : undefined
   const away = !busy && q.isError && !no && !(q.error instanceof Happened)
   /** They were in another tab. The new price comes first. */
@@ -89,7 +89,7 @@ function Checked({ what, of, onMoves }: { what: Swap; of?: string; onMoves: (mov
   const over = q.error instanceof Happened ? q.error.id : undefined
   const see = (one: string) => {
     go(`/payment/${one}`, { replace: true })
-    writeSwap(id, { amount: '' })
+    writeSwap(id, { amount: '', of: undefined })
   }
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as soon as it's known
   useEffect(() => {
@@ -159,7 +159,9 @@ function Checked({ what, of, onMoves }: { what: Swap; of?: string; onMoves: (mov
             t`You get ${ltr(`${brief(fromUnits(price.gets))}\u00a0${what.into.code}`)}`,
             alone
               ? t`Nobody else has a price for these two, so we can’t say if it’s a good one.`
-              : t`The price renews every ${SWAP.fresh / 1_000} seconds.`,
+              : unheard
+                ? t`We couldn’t compare this price with another one.`
+                : t`The price renews every ${SWAP.fresh / 1_000} seconds.`,
           ]
   const press = (
     <>

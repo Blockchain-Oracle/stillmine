@@ -28,6 +28,7 @@ import {
   BLOCKS,
   EXCHANGE,
   GUARD_CODES,
+  LEND,
   LINK,
   MOST_COINS,
   minuteOf,
@@ -36,6 +37,7 @@ import {
   RENEWALS,
   THEIRS,
 } from '@stillmine/core/config'
+import { earnIn } from '@stillmine/core/earn'
 import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
 import type { ChangePapers } from '@stillmine/core/server'
 
@@ -59,7 +61,7 @@ export interface When {
 export interface Known {
   guard: string
   owner: string
-  kind: 'send' | 'swap' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
+  kind: 'send' | 'swap' | 'earn' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
   tree: Tree
   approvals: xdr.SorobanAuthorizationEntry[]
   until: number
@@ -104,8 +106,12 @@ interface Named {
   take: bigint
   least: bigint
 }
-/** Whether the guard is asked to take coins of its owner first. Only a swap does. */
-const isSwap = (args: unknown[]) => Array.isArray(args[1]) && args[1].length > 0
+/** A payment names no coins to take first or to bring back. What does goes to the exchange, or to the pool. */
+const kindOfRun = (args: unknown[], network: Network): Known['kind'] => {
+  const [, coins, calls] = args as [unknown, unknown, Inner[] | undefined]
+  if (!Array.isArray(coins) || !coins.length) return 'send'
+  return calls?.[0]?.contract === LEND[network.id].pool ? 'earn' : 'swap'
+}
 
 /** One coin for another, on the exchange we know. All of what's taken goes in, and the least holds in both places. */
 function checkSwap(args: unknown[], guard: string, network: Network) {
@@ -300,7 +306,7 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const guard = tree.contract
   const args = tree.args.map((a) => scValToNative(a) as unknown)
   const named = KINDS[tree.function] ?? no('We don’t know this action')
-  const kind = named === 'send' && isSwap(args) ? 'swap' : named
+  const kind = named === 'send' ? kindOfRun(args, network) : named
   const signed = approvals.map((a) => readApproval(a, network.passphrase) ?? no('Not signed'))
   const [{ until }] = signed as [Signed, ...Signed[]]
   if (newest && until < newest) no('Its time is over', 'too-old')
@@ -311,7 +317,7 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const main = kind === 'renew' ? signed[0] : signed.find((s) => s.by === tree.contract)
   if (!main) return no('An approval is missing')
   if (main.call !== callIn(job.call)) no('Signed for something else')
-  const runs = kind === 'send' || kind === 'swap'
+  const runs = kind === 'send' || kind === 'swap' || kind === 'earn'
   const said = runs ? (args[0] as Record<string, unknown>) : undefined
   if (said && Object.keys(said).sort().join() !== 'made,random') no('Not an action number')
   const number = said ? hex(said.random as Uint8Array) : main.number
@@ -349,13 +355,16 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (job.proof.until !== until) no('Its end doesn’t match')
   const filling = { guard, owner, network, newest, until }
   const swap = kind === 'swap' ? checkSwap(args, guard, network) : undefined
+  // Written here again from what it says, so it can't hold anything we don't know.
+  const pool =
+    kind === 'earn' ? (earnIn(network, tree)?.contracts ?? no('Not something the pool does')) : undefined
   const coins = o
     ? checkOnward(args, filling, o)
     : l
       ? checkLink(args, filling, l)
       : kind === 'send'
         ? checkRun(args, guard, owner, tree)
-        : (swap?.coins ?? [coinContract('native', network.passphrase)])
+        : (swap?.coins ?? pool ?? [coinContract('native', network.passphrase)])
   if (runs && !helped) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
   // Their coins are fine, but the way between them goes through somebody's own code.
   if (!(await Promise.all((swap?.through ?? []).map((c) => guards.coin(c)))).every(Boolean))

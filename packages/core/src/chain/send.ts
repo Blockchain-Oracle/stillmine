@@ -14,10 +14,21 @@ import {
   TransactionBuilder,
   type xdr,
 } from '@stellar/stellar-sdk'
+import type { ReasonCode } from '../flow/action.ts'
 import type { Tree } from './guard.ts'
 import { hostFunction, type Stellar } from './stellar.ts'
 
 /** Stellar said no, before or after sending. `detail` keeps its own words for "See details". */
+/** Stellar would do it, and we don't: it breaks a rule of our own. */
+export class WeStop extends Error {
+  override name = 'WeStop'
+  code: ReasonCode
+  constructor(code: ReasonCode) {
+    super(code)
+    this.code = code
+  }
+}
+
 export class Refused extends Error {
   override name = 'Refused'
   detail: string

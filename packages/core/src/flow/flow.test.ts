@@ -12,7 +12,7 @@ import {
   isDue,
   type Job,
   look,
-  openSwap,
+  openLike,
   type ReasonCode,
   TODAY,
   wayOn,
@@ -305,9 +305,9 @@ const swapped = (a: Action) => ({ ...a, what: { ...what, kind: 'swap' } }) as un
 
 test('the next swap takes the number of one that stopped, for as long as that could still happen', () => {
   const stopped = run(swapped(start()), early, notYet)
-  assert.equal(openSwap([start(), stopped]), stopped)
-  assert.equal(openSwap([run(stopped, never)]), undefined)
-  assert.equal(openSwap([swapped(start())]), undefined)
+  assert.equal(openLike([start(), stopped], 'swap'), stopped)
+  assert.equal(openLike([run(stopped, never)], 'swap'), undefined)
+  assert.equal(openLike([swapped(start())], 'swap'), undefined)
   // The first approval may still be the one that's used, and then it's not this price that counted.
   assert.equal(again(stopped, job(2, 200), 50).tried, true)
   assert.equal(again(run(start(), early, notYet), job(2, 200), 50).tried, undefined)
@@ -341,4 +341,42 @@ test('a later try from another window is taken in, and an older copy never comes
   await w.e.resume()
   assert.equal(w.e.list()[0]?.state, 'done')
   w.e.stop()
+})
+
+test('that an earlier try is over says nothing about the one started since', async () => {
+  const first = run(swapped(start()), early, notYet)
+  const second = again(first, job(2, 200), 60)
+  let asked = 0
+  const w = world({
+    saved: [first],
+    server: { hand: async () => ({ type: 'taken' }), ask: async () => ({ type: 'taken' }) },
+    judge: async (_, __, until) => {
+      // They press again while Stellar is still being asked about the first.
+      if (!asked++) await w.e.start(second)
+      return { type: 'not-seen', over: until === 124 }
+    },
+  })
+  await w.e.resume()
+  for (let i = 0; i < 50; i++) await new Promise((done) => setImmediate(done))
+  const [a] = w.e.list()
+  assert.deepEqual([a?.until, a?.final, a?.state === 'failed'], [200, undefined, false])
+  w.e.stop()
+})
+
+test('one nobody can tell about anymore is over after a week, and lets the next one go', async () => {
+  const w = world({ saved: [run(swapped(start()), early, notYet)] })
+  await w.e.resume()
+  // Stellar never answers. The clock runs half a minute further with each look.
+  for (let i = 0; i < 30_000 && !w.e.list()[0]?.final; i++) await new Promise((done) => setImmediate(done))
+  assert.equal(w.e.list()[0]?.final, true)
+  assert.equal(openLike(w.e.list(), 'swap'), undefined)
+  w.e.stop()
+})
+
+test('with two that stopped, the next one takes the number of the one they’re trying again', () => {
+  const x = run(swapped(start()), early, notYet)
+  const y = { ...x, id: 'a2' }
+  assert.equal(openLike([y, x], 'swap', 'a1'), x)
+  assert.equal(openLike([y, x], 'swap'), y)
+  assert.equal(openLike([y, x], 'earn', 'a1'), undefined)
 })

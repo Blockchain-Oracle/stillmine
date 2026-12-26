@@ -66,6 +66,8 @@ export const TIME = {
   request: 10_000,
   /** Refresh while a screen is open and the live line is down. */
   refresh: 30_000,
+  /** The pool's rate, for somebody who has nothing there and isn't looking at it. */
+  pool: 300_000,
   /** A balance older than this says when it was read. Longer than any refresh, so the line never flashes. */
   old: 90_000,
   /** Unused this long, it locks itself: 12 hours. Every payment asks for the passkey anyway. */
@@ -171,6 +173,9 @@ export const USDC = {
 /** The most one call on a stranger's contract may cost the person, in smallest units. A usual one costs a tenth of it. */
 export const DEAREST = 5_000_000n
 
+/** The dollar that Blend's own pool on the test network uses. It's another one than everyone else's there. */
+const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
+
 export const MARKET = {
   /** Dollars that changed hands in the last day of trading. Less, and nobody can say what it's worth. */
   least: 1_000,
@@ -182,6 +187,7 @@ export const MARKET = {
   most: 40,
   same: {
     [USDC.testnet]: USDC.mainnet,
+    [BLEND_DOLLAR]: USDC.mainnet,
     'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO':
       'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   } as Record<string, string>,
@@ -230,6 +236,63 @@ export const SWAP = {
   /** Losing this part of the money to the price is said, and from the second on it has to be meant. */
   warns: 0.03,
   asks: 0.1,
+} as const
+
+/**
+ * The one pool people lend to and borrow from here, picked by us (`context/09-build-research/lending-pool.md`). `lends`:
+ * what can be lent. Hardly anyone borrows XLM on mainnet, so lending it there brings nothing. On the test network the
+ * pool has a dollar of its own. `reward` is the coin it pays on top, for as long as it does.
+ */
+export const LEND: Record<
+  NetworkId,
+  {
+    pool: string
+    /** Every coin of the pool we use, and the contract it goes by there. The pool has more, and we leave those alone. */
+    coins: Record<string, string>
+    lends: string[]
+    borrows: string
+    reward: string
+  }
+> = {
+  mainnet: {
+    pool: 'CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO',
+    coins: {
+      native: 'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA',
+      [USDC.mainnet]: 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75',
+    },
+    lends: [USDC.mainnet],
+    borrows: USDC.mainnet,
+    reward: 'BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY',
+  },
+  testnet: {
+    pool: 'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',
+    coins: {
+      native: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+      [BLEND_DOLLAR]: 'CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU',
+    },
+    lends: [BLEND_DOLLAR, 'native'],
+    borrows: BLEND_DOLLAR,
+    reward: 'BLND:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56',
+  },
+}
+export const EARN = {
+  /** A loan is covered this many times when it's made. The pool itself would go down to once. */
+  covers: 1.5,
+  /** What they can choose instead, for a price that may fall further before anything is sold. */
+  more: [1.5, 2, 3],
+  /** Put down on top of that, because a price moves while they read. */
+  over: 1.01,
+  /** Below this it's said on Home, before anything is sold. */
+  warns: 1.25,
+  /** Nobody borrows on a price older than this, in milliseconds, or this far from the market's. */
+  stale: 600_000,
+  off: 0.03,
+  /** Lending more than this part of what can be taken out is said: it could take a while to get back. */
+  much: 0.1,
+  /** Paying everything back takes this much more than is owed, because it grows by the second. It comes back at once. */
+  spare: 0.0005,
+  /** Rewards worth showing, in the reward's smallest units. Less isn't worth a passkey. */
+  pays: 100_000n,
 } as const
 
 /** Bringing in an address someone already has. */

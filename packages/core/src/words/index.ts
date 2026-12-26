@@ -49,6 +49,24 @@ export const WHY: Record<ReasonCode, string> = {
   get 'no-route'() {
     return say(msg`Nobody trades these two right now`)
   },
+  get 'pool-closed'() {
+    return say(msg`The pool is paused right now`)
+  },
+  get 'pool-full'() {
+    return say(msg`Too much of it is lent out right now`)
+  },
+  get 'too-much'() {
+    return say(msg`What you put down doesn’t cover it`)
+  },
+  get 'no-price'() {
+    return say(msg`The pool has no price it can trust`)
+  },
+  get 'being-sold'() {
+    return say(msg`What you put down is being sold`)
+  },
+  get 'one-first'() {
+    return say(msg`Your last one is still on its way`)
+  },
   get busy() {
     return say(msg`Stellar was too busy`)
   },
@@ -88,6 +106,21 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   },
   get 'no-route'() {
     return say(msg`Try less, or another coin.`)
+  },
+  get 'pool-closed'() {
+    return say(msg`Try again later.`)
+  },
+  get 'pool-full'() {
+    return say(msg`Try less, or try again later.`)
+  },
+  get 'too-much'() {
+    return say(msg`Borrow less, or put down more.`)
+  },
+  get 'no-price'() {
+    return say(msg`Try again in a few minutes.`)
+  },
+  get 'one-first'() {
+    return say(msg`Wait until it’s done.`)
   },
   get busy() {
     return say(msg`Try again in a minute.`)
@@ -303,8 +336,19 @@ export function changeStopped(
       title: say(msg`It didn’t finish`),
       text: say(msg`Stellar didn’t answer in time. Nothing is lost.`),
     }
+  if (detail === 'in-pool') return IN_POOL
   const fix = fixOf({ code, detail })
   return { title: say(msg`Nothing changed`), text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
+}
+
+/** Before they leave with their address: what's in the pool can't come along. */
+export const IN_POOL = {
+  get title() {
+    return say(msg`Money is still in the pool`)
+  },
+  get text() {
+    return say(msg`It can’t leave with your address. Pay back what you owe, and take the rest out first.`)
+  },
 }
 
 /** Why an address they already have can't be done. Nothing on it was changed. */

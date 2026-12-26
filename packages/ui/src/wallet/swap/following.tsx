@@ -36,15 +36,16 @@ export function Swapping({ of: a, what: w }: { of: Action; what: Swap }) {
   }, [over])
 
   const many = (units: bigint | string, code: string) => ltr(`${exact(units)}\u00a0${code}`)
-  /** Stellar's own record of it. */
-  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash)
+  /** Stellar's own record of it. One that only our server speaks of isn't that. */
+  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
   /**
    * After more than one try, only that record says which of them happened, and so what they gave and got. Otherwise it's
    * this one, and Stellar said what it brought.
    */
-  const gave = row?.gave ?? { coin: w.coin, amount: fromUnits(BigInt(w.amount)) }
-  const into = row?.coin ?? w.into
-  const got = row?.amount ? toUnits(row.amount) : a.tried ? undefined : a.end?.got
+  const its = a.tried || a.end?.got === undefined ? row : undefined
+  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(BigInt(w.amount)) }
+  const into = its?.coin ?? w.into
+  const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
   /** It happened, and which of their tries it was isn't read yet. */
   const unread = over && !!a.tried && !row
   const about = t`For about ${ltr(`${brief(fromUnits(BigInt(w.gets)))}\u00a0${w.into.code}`)}`
@@ -102,7 +103,7 @@ export function Swapping({ of: a, what: w }: { of: Action; what: Swap }) {
     const reason = whySwap(a.no ?? { code: why })
     const refill = () => {
       const { coin, into, moves } = w
-      writeSwap(id, { give: coin.id, into: into.id, amount: fromUnits(BigInt(w.amount)), moves })
+      writeSwap(id, { give: coin.id, into: into.id, amount: fromUnits(BigInt(w.amount)), moves, of: a.id })
       // The next one takes this one's number while this one could still happen, so only one of the two ever does.
       go(why === 'no-route' ? '/swap' : '/swap/check')
     }
@@ -196,7 +197,7 @@ export function Swapping({ of: a, what: w }: { of: Action; what: Swap }) {
         <Cross of={chip}>
           <span className="sc-chip">
             {over && <Check size={18} />}
-            <span>{chip}</span>
+            {chip && <span>{chip}</span>}
           </span>
         </Cross>
       }

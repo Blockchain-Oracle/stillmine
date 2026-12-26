@@ -240,7 +240,7 @@ function InWallet({ h, text }: { h: Held; text: string }) {
           <Button
             onClick={() => {
               putOff()
-              go('/protection/coin', { state: { typed: h.coin.code } })
+              go('/protection/coin', { state: { typed: h.coin.id, meant: h.coin.id } })
             }}
           >
             {t`Add ${h.coin.code}`}

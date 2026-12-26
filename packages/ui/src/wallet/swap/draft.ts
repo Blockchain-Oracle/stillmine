@@ -1,6 +1,6 @@
 /** A swap being written, and what's known about both of its coins. */
 import { SWAP, USDC } from '@stillmine/core/config'
-import { openSwap, type Swap } from '@stillmine/core/flow'
+import { openLike, type Swap } from '@stillmine/core/flow'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { checkAmount, parseAmount } from '@stillmine/core/send/check'
 import { useHome, useListed, useSaved, useWallet } from '../bindings.tsx'
@@ -14,6 +14,8 @@ interface Draft {
   amount: string
   /** How far the price may move against them, in hundredths of a percent. */
   moves: number
+  /** The one that stopped, when this is another try of it. */
+  of?: string
 }
 export const {
   read: readSwap,
@@ -60,7 +62,7 @@ export function useSwap() {
         }
       : undefined
   /** One that stopped and could still happen. The next one takes its number, so only one of them ever does. */
-  const of = openSwap(actions)?.id
+  const of = openLike(actions, 'swap', d.of)?.id
   return { draft: d, home, list, spendable, give, giveId, into, units, problem, what, of }
 }
 

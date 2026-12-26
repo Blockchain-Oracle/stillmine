@@ -2,7 +2,8 @@
  * Somebody on the other side, for walking the app on testnet. Prints one JSON line.
  * `node prove/world.ts friend` a funded address · `taker` one that takes dollars too · `exchange` one that says it
  * needs a memo · `stone <to>` makes a collectible for someone · `pay <to> <XLM>` pays them, and says when Stellar
- * closed the block · `dollars <to> <USDC>` buys real test USDC for them on Stellar's own exchange · `push - <XLM>`
+ * closed the block · `dollars <to> <USDC>` buys real test USDC for them on Stellar's own exchange · `lend-dollars <to>
+ * <USDC>` borrows the pool's own dollars there and gives them away · `push - <XLM>`
  * swaps that much where we swap once a line comes in, so the price moves, says so, and puts it back half a minute later.
  */
 import {
@@ -16,7 +17,8 @@ import {
   xdr,
 } from '@stellar/stellar-sdk'
 import { coinContract, readAccount, send } from '../src/chain/index.ts'
-import { EXCHANGE, STONES, USDC } from '../src/config/index.ts'
+import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
+import { EXCHANGE, LEND, STONES, USDC } from '../src/config/index.ts'
 import { toUnits } from '../src/money.ts'
 import { readAccount as holds } from '../src/read/index.ts'
 import { findRoute } from '../src/swap/index.ts'
@@ -53,6 +55,18 @@ if (what === 'dollars')
       ...{ destAsset: DOLLAR, destAmount: amount },
     }),
   )
+if (what === 'lend-dollars') {
+  const ask = (coin: string, units: bigint, does: number) =>
+    struct({
+      address: address(coinContract(coin, net.passphrase)),
+      ...{ amount: i128(units), request_type: u32(does) },
+    })
+  const { pool: contract, borrows } = LEND.testnet
+  const units = BigInt(amount) * 10_000_000n
+  const by = address(key.publicKey())
+  const args = [by, by, address(to), list([ask('native', units * 10n, 2), ask(borrows, units, 4)])]
+  await act(Operation.invokeContractFunction({ contract, function: 'submit', args }), true)
+}
 if (what === 'push') {
   // The pool that fifty go through. A bigger swap may find itself another one.
   const way = await findRoute(net, { give: 'native', get: USDC.testnet, units: 500_000_000n })

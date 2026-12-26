@@ -66,6 +66,8 @@ import {
 } from '../chain/index.ts'
 import { address, hex } from '../chain/value.ts'
 import { BLOCKS, DEAREST, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
+import { hasAny } from '../earn/check.ts'
+import { readPool } from '../earn/read.ts'
 import type { Job } from '../flow/action.ts'
 import type { Report } from '../flow/engine.ts'
 import { type Keys, nameOf, nameOfPublic, sign, verify } from '../keys/derive.ts'
@@ -336,6 +338,9 @@ export async function change(p: Asking): Promise<void> {
       const a = await p.server.coin(p.wallet.network, want.coin).catch(() => undefined)
       if (a && !a.ok) throw new Unfinished(a.reason)
     }
+    // It belongs to the guard they're leaving, so only their passkey could ever bring it home.
+    if (want.kind === 'leave' && hasAny(await readPool(p.stellar.network, p.wallet.guard)))
+      throw stop('not-allowed', 'in-pool')
     const made = await papers({ ...p, want: doing }, seen)
     await p.keep?.(made.parts.id)
     why = await run(p, made)

@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { MOST_COINS, NETWORKS } from '@stillmine/core/config'
+import { NETWORKS } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import { findCoins } from '@stillmine/core/read/assets'
 import { ltr, percent } from '@stillmine/core/say'
@@ -14,6 +14,7 @@ import { useAround } from '../../data.tsx'
 import { AlertCircle, SwitchVertical } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, usePaused, useSaved } from '../bindings.tsx'
+import { useAlsoLent } from '../earn/loan.ts'
 import { Title, useOpen } from '../frame.tsx'
 import { From, WhichCoin } from '../pay/from.tsx'
 import { Keys, TypedCoins, useAmount, useKeys } from '../pay/typed.tsx'
@@ -40,6 +41,7 @@ export function SwapPage({ top }: { top: ReactNode }) {
   const state = useStands()
   const keys = useKeys(ROOM)
   const { draft, home, spendable, give, giveId, into, units, problem, what, of } = useSwap()
+  const lent = useAlsoLent(give?.id)
   const typed = useAmount(draft.amount, (amount) => writeSwap(id, { amount }))
   const [choosing, setChoosing] = useState<'give' | 'into'>()
   const code = codeOf(giveId)
@@ -63,7 +65,7 @@ export function SwapPage({ top }: { top: ReactNode }) {
   }, [ready])
 
   /** Its maker decides who may have it and take it back, so that's read before they add it. */
-  const { data: found } = useQuery({
+  useQuery({
     queryKey: ['coins', network, into.id],
     queryFn: ({ signal }) => findCoins(NETWORKS[network], into.id, signal),
     enabled: !!home && !into.held,
@@ -71,9 +73,7 @@ export function SwapPage({ top }: { top: ReactNode }) {
   })
   const add = () => {
     writeSwap(id, { into: into.id })
-    const coin = found?.find((a) => a.id === into.id)
-    const full = (home?.coins.length ?? 0) >= MOST_COINS
-    open('/protection/coin', { typed: into.id, ...(coin && !full && { picked: coin }) })
+    open('/protection/coin', { typed: into.id, meant: into.id })
   }
 
   if (home && !spendable.length && !home.coins.some((c) => Number(c.amount) > 0 && c.id !== 'native'))
@@ -122,7 +122,7 @@ export function SwapPage({ top }: { top: ReactNode }) {
   const says = problem && give ? sendProblem(problem, give.code) : undefined
   const failed = q.isError && online
   const wrong =
-    says?.text ??
+    ((problem === 'too-much' && lent) || says?.text) ??
     (none
       ? `${WHY['no-route']}. ${FIX['no-route']}`
       : failed && !price

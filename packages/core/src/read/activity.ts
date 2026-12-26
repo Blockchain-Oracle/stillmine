@@ -1,7 +1,7 @@
 /** One list from two places: what this device is doing, and what Stellar's public history says happened. */
 
 import type { Action } from '../flow/action.ts'
-import { isRunning, oneTimeOf } from '../flow/action.ts'
+import { goesIn, isRunning, oneTimeOf } from '../flow/action.ts'
 import { locale as here } from '../say.ts'
 import { cameIn } from './arrivals.ts'
 import type { History } from './home.ts'
@@ -21,7 +21,7 @@ export interface Activity {
   tiny: number
 }
 
-export const FILTERS = ['all', 'sent', 'received', 'swaps', 'security'] as const
+export const FILTERS = ['all', 'sent', 'received', 'swaps', 'earn', 'security'] as const
 export type Filter = (typeof FILTERS)[number]
 const SWAPS: readonly Row['kind'][] = ['swapped', 'offer', 'offer-ended', 'pool']
 const kindOf = (r: Row): Filter =>
@@ -31,15 +31,19 @@ const kindOf = (r: Row): Filter =>
       ? 'sent'
       : SWAPS.includes(r.kind)
         ? 'swaps'
-        : 'security'
+        : r.kind === 'earn'
+          ? 'earn'
+          : 'security'
 export const filterOf = (i: Item): Filter =>
-  i.from === 'stellar' ? kindOf(i.row) : i.action.what.kind === 'swap' ? 'swaps' : 'sent'
+  i.from === 'stellar' ? kindOf(i.row) : ACTIONS[i.action.what.kind]
+const ACTIONS = { swap: 'swaps', earn: 'earn', send: 'sent', give: 'sent' } as const
 
 /** Every coin it moved, so a swap stands on the pages of both. */
 const coinsOf = (i: Item): (string | undefined)[] => {
   if (i.from === 'stellar') return [i.row.coin?.id, i.row.gave?.coin.id]
   const { what: w } = i.action
-  return w.kind === 'give' ? [] : [w.coin.id, w.kind === 'swap' ? w.into.id : undefined]
+  if (w.kind === 'give') return []
+  return [w.coin.id, w.kind === 'swap' ? w.into.id : w.kind === 'earn' ? w.down?.coin.id : undefined]
 }
 
 /** The pages someone has read so far. New rows come in on top, and nothing they scrolled past goes missing. */
@@ -168,8 +172,8 @@ export function asFile(rows: readonly Row[]): string {
   // What a swap took has a line of its own, so the amounts add up.
   const all = rows.flatMap((r) => (r.gave ? [r, { ...r, ...r.gave, amount: `-${r.gave.amount}` }] : [r]))
   const lines = all.map((r) => [
-    ...[new Date(r.at).toISOString(), r.kind],
-    r.kind === 'sent' && r.amount ? `-${r.amount}` : r.amount,
+    ...[new Date(r.at).toISOString(), r.does ?? r.kind],
+    (r.kind === 'sent' || (r.does && goesIn(r.does))) && r.amount ? `-${r.amount}` : r.amount,
     r.item ? (r.item.name ?? r.item.number) : r.coin?.code,
     ...[r.item?.collection ?? r.coin?.id.split(':')[1], r.who, r.memo?.value, r.hash],
   ])

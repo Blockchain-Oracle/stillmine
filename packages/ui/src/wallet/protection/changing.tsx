@@ -9,6 +9,7 @@ import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
 import { deviceName } from '../device.ts'
+import { readEarn } from '../earn/draft.ts'
 import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
@@ -30,10 +31,19 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
   const says = CHANGING[c.want.kind](c.want)
   /** The coin they wanted to swap into can arrive now. */
   const swaps = c.want.kind === 'coin' && readSwap(id).into === c.want.coin
+  /** Or the one they wanted to borrow, or to be paid by the pool in. */
+  const earn = readEarn(id)
+  const earns = c.want.kind === 'coin' && earn.coin === c.want.coin && earn.does
+  /** They still have something in the pool, and it can't come along. */
+  const inPool = c.stopped?.detail === 'in-pool'
   const close = () => {
     const left = c.want.kind === 'leave' && c.step === 'done'
     const home = left || c.want.kind === 'coin' || c.want.kind === 'collection'
-    void wallet.seen().then(() => go(swaps ? '/swap' : home ? '/' : '/protection'))
+    void wallet
+      .seen()
+      .then(() =>
+        go(earns ? `/earn/${earns}` : inPool ? '/earn' : swaps ? '/swap' : home ? '/' : '/protection'),
+      )
   }
 
   const cut = c.want.kind === 'remove' ? c.want : undefined
@@ -58,7 +68,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
           {says.note}
         </p>
         <div className="sc-foot">
-          <Button onClick={close}>{swaps ? t`Back to the swap` : t`Done`}</Button>
+          <Button onClick={close}>{earns ? t`Continue` : swaps ? t`Back to the swap` : t`Done`}</Button>
         </div>
       </Own>
     )
@@ -76,7 +86,8 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
         <div className="sc-foot">
           <Wrong>{online ? problem : offline()}</Wrong>
           {low && <CopyButton text={owner} />}
-          {!over && (
+          {inPool && <Button onClick={close}>{t`Go to Earn`}</Button>}
+          {!over && !inPool && (
             <Button quiet={low} busy={!!busy} disabled={!online} onClick={() => again()}>
               {c.stopped.open
                 ? t`Finish it`
@@ -88,7 +99,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
               {!busy && <FaceId size={20} />}
             </Button>
           )}
-          {over ? (
+          {inPool ? null : over ? (
             <Gone />
           ) : c.stopped.open ? (
             // What they wanted may be the very thing that can't work. Closing it always comes first.

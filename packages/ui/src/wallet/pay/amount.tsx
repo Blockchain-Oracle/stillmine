@@ -15,6 +15,7 @@ import { AlertCircle } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { useDraft, writeDraft } from '../draft.ts'
+import { useAlsoLent } from '../earn/loan.ts'
 import { Title, useFor } from '../frame.tsx'
 import { exact, Waiting } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
@@ -41,6 +42,7 @@ export function AmountPage() {
   const borrows = coin
     ? keepsFor({ kind: 'send', coin, amount: '0', to, ...(memo && { memo }), ...(link && { link }) })
     : 0n
+  const lent = useAlsoLent(coin?.id)
   const says = problem && coin ? sendProblem(problem, coin.code, roundly(borrows), !!link) : undefined
   /** The check found that this coin can't go there, and sent them here for another one. */
   const [choosing, setChoosing] = useState(useFor('coins'))
@@ -90,7 +92,7 @@ export function AmountPage() {
       : t`You don’t have ${code}.`
     : online && !says && receiver.isError && isPayable(to)
       ? t`Couldn’t check this address.`
-      : says?.text
+      : (problem === 'too-much' && lent) || says?.text
   const chip = wrong ? (
     <span className="sc-chip sc-wrong" role="alert">
       <AlertCircle size={18} />

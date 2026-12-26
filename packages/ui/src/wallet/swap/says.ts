@@ -73,7 +73,9 @@ export function useLost(give: string, get: string, b?: Brings) {
     /** It's their own amount that moves it. */
     big: !!b && loses({ ...b, small }) >= SWAP.warns,
     waits,
-    alone: real && !!b && !waits && !worth && !there,
+    alone: real && !!b && !waits && !worth && !there && !other.isError,
+    /** There may be another price, and it couldn't be read. */
+    unheard: real && !!b && !waits && !worth && other.isError,
   }
 }
 
@@ -86,7 +88,7 @@ export const trying = (
   of?: string,
 ) => ({
   queryKey: [network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
-  queryFn: () => wallet.prepare(what),
+  queryFn: () => wallet.prepare(what, of),
   ...FRESH,
   // Its number belongs to its price, so two answers are never mixed.
   structuralSharing: false,

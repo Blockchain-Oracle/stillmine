@@ -4,6 +4,10 @@
  */
 import type { ReactNode } from 'react'
 import { Redirect, Route, Switch } from 'wouter'
+import { EarnAmountPage } from '../earn/amount.tsx'
+import { CollectPage, EarnCheckPage } from '../earn/check.tsx'
+import { EarnPage } from '../earn/tab.tsx'
+import type { Does } from '../earn/words.ts'
 import { plain } from '../link.ts'
 import { SwapPage } from '../swap/amount.tsx'
 import { SwapCheckPage } from '../swap/check.tsx'
@@ -15,6 +19,9 @@ import { MemoPage } from './memo.tsx'
 import { ReceiptPage } from './receipt.tsx'
 import { WhoPage } from './who.tsx'
 
+const TYPED: readonly string[] = ['lend', 'take-out', 'borrow', 'pay-back', 'put-down', 'take-back']
+const isDoes = (does: string): does is Does => TYPED.includes(does)
+
 /** `top`: the first line of a tab. */
 export default function Pay({ top }: { top?: ReactNode }) {
   return (
@@ -23,6 +30,20 @@ export default function Pay({ top }: { top?: ReactNode }) {
         <SwapPage top={top} />
       </Route>
       <Route path="/swap/check" component={SwapCheckPage} />
+      <Route path="/earn">
+        <EarnPage top={top} />
+      </Route>
+      <Route path="/earn/collect" component={CollectPage} />
+      <Route path="/earn/:does">
+        {({ does }) =>
+          isDoes(does) ? <EarnAmountPage key={does} does={does} /> : <Redirect to="/earn" replace />
+        }
+      </Route>
+      <Route path="/earn/:does/check">
+        {({ does }) =>
+          isDoes(does) ? <EarnCheckPage key={does} does={does} /> : <Redirect to="/earn" replace />
+        }
+      </Route>
       <Route path="/send" component={WhoPage} />
       <Route path="/send/memo" component={MemoPage} />
       <Route path="/send/amount" component={AmountPage} />

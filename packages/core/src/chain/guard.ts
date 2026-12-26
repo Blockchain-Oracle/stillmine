@@ -161,8 +161,9 @@ export const guardCalls = (guard: string) => ({
 export const payment = (p: { coin: string; guard: string; owner: string; to: string; amount: bigint }) =>
   leaf(p.coin, 'transfer_from', [address(p.guard), address(p.owner), address(p.to), i128(p.amount)])
 
-/** What a swap brought, from what the guard answers: what it handed back of each coin, in the order they were named. */
+/** What came of it, from what the guard answers: what it handed back of each coin, with what was wanted last. */
 export const broughtBy = (answer?: xdr.ScVal): string | undefined => {
   const back = answer && read<unknown>(answer)
-  return Array.isArray(back) && typeof back[1] === 'bigint' ? String(back[1]) : undefined
+  const last = Array.isArray(back) ? back.at(-1) : undefined
+  return typeof last === 'bigint' ? String(last) : undefined
 }

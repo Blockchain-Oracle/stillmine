@@ -9,6 +9,7 @@ import {
   type Event,
   isRunning,
   type Job,
+  mayChange,
   needsLastLook,
   type Proof,
   type Way,
@@ -68,10 +69,12 @@ export interface Engine {
   stop(): void
 }
 
+/** Stellar's own log is gone after a week, so a stopped one is only looked for that long. */
+const FORGOTTEN = 7 * 24 * 60 * 60 * 1_000
 /** Looks in quick order for an end that's surely there. After these, no faster than any other question. */
 const LOOKS = 20
 
-const brings = (a: Action) => (a.what.kind === 'swap' ? 'brings' : undefined)
+const brings = (a: Action) => (mayChange(a.what) ? 'brings' : undefined)
 /** Another window has gone further with it: a later try ends later, and what happened stays so. */
 const ahead = (kept: Action, mine: Action) =>
   kept.until > mine.until || (kept.state === 'done' && mine.state !== 'done')
@@ -149,16 +152,26 @@ export function engine(p: {
     return answer !== undefined
   }
 
+  /** Asks Stellar itself. That an earlier try is over says nothing about one that was started in the meantime. */
+  const look = (a: Action, how?: 'quick' | 'brings') =>
+    quietly(async () => {
+      const e = await p.judge(a.network, a.job.proof, a.until, how)
+      return e.type === 'happened' || find(a.id)?.until === a.until ? e : undefined
+    }, a.id)
+
   async function carry(id: string) {
     if (running.has(id)) return
     running.add(id)
     let asked = 0
     try {
       for (let a = find(id); a && !stopped; a = find(id)) {
-        const { job, network, until } = a
+        const { job, network } = a
         if (needsLastLook(a)) {
-          await rest(id, TIME.refresh)
-          await quietly(() => p.judge(network, job.proof, until, brings(a)), id)
+          // Nobody can still tell, and nothing of it can happen anymore.
+          if (now() - a.since > FORGOTTEN) await tell(id, { type: 'not-seen', over: true })
+          else await rest(id, TIME.refresh)
+          const b = find(id)
+          if (b && needsLastLook(b)) await look(b, brings(b))
           continue
         }
         if (!isRunning(a)) break
@@ -191,11 +204,12 @@ export function engine(p: {
         if (doubt && now() - asked >= (claim ? TIME.seen : TIME.judge)) {
           asked = now()
           const how = brings(b) ?? (claim && 'quick')
-          await quietly(() => p.judge(network, b.job.proof, until, how), id)
-          if (claim && find(id)?.state === 'done') {
+          await look(b, how)
+          const seen = find(id)
+          if (claim && seen?.state === 'done') {
             await told(id, claim)
             // The link to its record came from our server. Stellar's own takes its place as soon as it's there.
-            if (how === 'quick') void quietly(() => p.judge(network, b.job.proof, until), id)
+            if (!seen.end?.hash) void look(b, brings(b))
           }
         }
         const c = find(id)

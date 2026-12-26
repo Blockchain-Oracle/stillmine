@@ -2,6 +2,8 @@
 
 import { accountOf } from '@stillmine/core/address'
 import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
+import { after } from '@stillmine/core/earn/check'
+import type { Pool } from '@stillmine/core/earn/read'
 import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
@@ -13,7 +15,7 @@ import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arriv
 import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
-import { homeQuery } from '@stillmine/core/read/query'
+import { homeQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
@@ -228,6 +230,29 @@ export function useHome() {
   })
 }
 
+/** The pool, and what a wallet has there. `near`: they're looking at the pool itself, so its rate is kept fresh. */
+export function usePool(near?: boolean, of?: Pick<Saved, 'network' | 'owner'> & { guard?: string }) {
+  const { wallet, actions } = useWallet()
+  const { network, owner, guard } = of ?? (wallet as Saved)
+  const q = poolQuery(network, owner, guard ?? '', near)
+  // In the middle of it, an answer could have it twice or not at all. Its end brings a new one.
+  const moving = actions.some((a) => a.what.kind === 'earn' && a.owner === owner && isRunning(a))
+  return useQuery({ ...q, enabled: !!guard, ...(moving && { refetchInterval: false as const }) })
+}
+/** What the pool itself thinks its coins cost. Read only where a loan is looked at: it takes Stellar's whole library. */
+export function usePoolPrices(when: boolean) {
+  const { wallet } = useAroundWallet()
+  const { network } = useSaved()
+  const oracle = usePool().data?.oracle
+  return useQuery({
+    queryKey: [network, 'pool-prices', oracle],
+    queryFn: () => wallet.poolPrices(oracle ?? ''),
+    enabled: when && !!oracle,
+    ...{ staleTime: TIME.refresh, refetchInterval: TIME.refresh, retry: 1, retryDelay: 300 },
+    meta: { passing: true },
+  })
+}
+
 /** How it stands with this wallet's keys and permissions. Anyone could look this up, so it needs no passkey. */
 export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
@@ -269,6 +294,8 @@ export function useKeepFresh() {
 
   useEffect(() => {
     for (const a of actions) {
+      // Another try of one keeps its name, and brings an end of its own.
+      if (isRunning(a)) done.current.delete(a.id)
       if (isRunning(a) || done.current.has(a.id)) continue
       done.current.add(a.id)
       if (a.state === 'done') settle(cache, a)
@@ -374,5 +401,13 @@ function settle(cache: ReturnType<typeof useQueryClient>, a: Action) {
         ),
     )
   void cache.invalidateQueries({ queryKey: key })
-  if (a.what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
+  const { what } = a
+  if (what.kind === 'earn') {
+    const there = [a.network, a.owner, 'pool']
+    // After more than one try, only the pool itself knows which of them it was.
+    if (block && !a.tried)
+      cache.setQueryData<Pool>(there, (p) => p && { ...p, ...after(p, what, block, a.end?.got) })
+    void cache.invalidateQueries({ queryKey: there })
+  }
+  if (what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
 }

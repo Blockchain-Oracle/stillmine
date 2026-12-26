@@ -18,7 +18,7 @@ import { Title, useKept, useOpen } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
 import { HomeNeeds, useNeeds } from './need.tsx'
-import { Again, CoinLine, Unread, Waiting, Words } from './pieces.tsx'
+import { Again, CoinLine, PoolLine, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { Act, Scene } from './scene.tsx'
 
@@ -53,7 +53,7 @@ export function HomePage({
   const wiped = empty && !!place.friendbot
   const failed = !now && (q.isError || !around.online)
   const loading = !now && !failed
-  const { every, above, held } = useBalance(now, failed)
+  const { every, there, above, held } = useBalance(now, failed)
   const away = every?.filter((h) => isAway(h.id)) ?? []
 
   const needs = useNeeds(now, first)
@@ -141,6 +141,13 @@ export function HomePage({
                         </button>
                       </li>
                     ))}
+                  {there.map((p) => (
+                    <li key={p.as + p.id}>
+                      <button type="button" className="sc-row" onClick={() => go('/earn')}>
+                        <PoolLine of={p} />
+                      </button>
+                    </li>
+                  ))}
                   {!now?.oldKey && !ask?.cut && (
                     <li>
                       <button type="button" className="sc-row" onClick={() => open('/protection/coin')}>

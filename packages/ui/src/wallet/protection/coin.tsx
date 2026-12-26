@@ -37,8 +37,12 @@ export function CoinPage() {
   const [, go] = useLocation()
   const back = useBack()
   const [typed, setTyped] = useKept('typed', '')
-  /** The one they picked has a place of its own in the history, so Back finds the list again. */
-  const { picked, swaps } = useHistoryState<{ picked?: Asset; swaps?: boolean } | null>() ?? {}
+  /**
+   * The one they picked has a place of its own in the history, so Back finds the list again. `meant`: another page needs
+   * exactly this one, so it's asked about and never searched for.
+   */
+  const { picked, swaps, meant } =
+    useHistoryState<{ picked?: Asset; swaps?: boolean; meant?: string } | null>() ?? {}
   const text = useDeferredValue(usePaused(typed.trim(), 350))
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['coins', network, text],
@@ -70,7 +74,14 @@ export function CoinPage() {
         </div>
       </Own>
     )
-  if (picked && !mine.has(picked.id)) return <AddCoin coin={picked} back={() => window.history.back()} />
+  const one = picked ?? data?.find((a) => a.id === meant)
+  if (one && !mine.has(one.id)) return <AddCoin coin={one} back={() => window.history.back()} />
+  if (meant === text && !data && !isError && online)
+    return (
+      <Own step="opening" onBack={back}>
+        <Waiting label={t`Looking for coins`} of={[96, 72]} />
+      </Own>
+    )
 
   // The ones on the lists come first: a copy can have the same name, but not the same maker.
   const list = data

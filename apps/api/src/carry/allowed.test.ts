@@ -47,6 +47,7 @@ import {
 import {
   EXCHANGE,
   GUARD_CODES,
+  LEND,
   LINK,
   MOST_COINS,
   minuteOf,
@@ -55,7 +56,8 @@ import {
   THEIRS,
   USDC,
 } from '@stillmine/core/config'
-import type { ByLink, Job, Send, Swap } from '@stillmine/core/flow'
+import { earnTree } from '@stillmine/core/earn'
+import type { ByLink, Earn, Job, Send, Swap } from '@stillmine/core/flow'
 import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
@@ -77,6 +79,9 @@ const device = (n: number): Keys => {
 const [mine, thief] = [device(1), device(2)]
 const coin = coinContract('native', net.passphrase)
 const dollar = coinContract(USDC.testnet, net.passphrase)
+/** The dollar the pool on the test network lends. */
+const lent = { id: LEND.testnet.borrows, code: 'USDC' }
+const lentAt = coinContract(lent.id, net.passphrase)
 
 /** Signed for real: an address with its own key, a guard with this device's. */
 const job = (tree: Tree, by = guard, until = NOW + 24, keys = mine): Job => {
@@ -103,7 +108,7 @@ const read = (j: Job, asked: () => void = () => undefined) =>
     },
     holds: async (g, key) => g === guard && key === nameOf(mine),
     open: async () => !off,
-    coin: async (c) => c === coin || c === dollar,
+    coin: async (c) => [coin, dollar, lentAt, coinContract(LEND.testnet.reward, net.passphrase)].includes(c),
   })
 /** The wallet's old key, once it's locked. */
 let off = false
@@ -153,6 +158,81 @@ test('a swap on the exchange we know is known, both ways', async () => {
   const k = await read(job(swaps()))
   assert.deepEqual([k.kind, k.owner, k.coins], ['swap', owner, [coin, dollar]])
   await read(job(swaps({ coin: swap.into, into: swap.coin, route: way(1, coin) })))
+})
+const earn = (p: Partial<Earn> = {}) =>
+  earnTree(
+    net,
+    { guard, what: { ...{ kind: 'earn', does: 'lend', coin: lent, amount: '500' }, ...p } as Earn },
+    newNumber(NOW),
+  )
+const down = { coin: { id: 'native', code: 'XLM' }, amount: '900' }
+test('everything the pool does for them is known', async () => {
+  for (const does of ['lend', 'take-out', 'borrow', 'pay-back', 'put-down', 'take-back'] as const) {
+    const k = await read(job(earn({ does })))
+    assert.deepEqual([k.kind, k.owner, k.coins], ['earn', owner, [lentAt]])
+  }
+  await read(job(earn({ does: 'take-out', all: true })))
+  assert.deepEqual((await read(job(earn({ does: 'borrow', down })))).coins, [coin, lentAt])
+  const reward = { id: LEND.testnet.reward, code: 'BLND' }
+  await read(job(earn({ does: 'collect', coin: reward, ids: [6, 7] })))
+})
+/** The same loan, with one thing in it that isn't what it says. */
+const bentLoan = (p: {
+  call?: Partial<Tree>
+  coins?: Coins
+  more?: Tree[]
+  asks?: (from: xdr.ScVal[]) => xdr.ScVal[]
+}) => {
+  const tree = earn({ does: 'borrow', down })
+  const [number, coins, calls] = tree.args as [xdr.ScVal, xdr.ScVal, xdr.ScVal]
+  const [first] = scValToNative(calls) as { contract: string; function: string }[]
+  const args = (calls.type === 'scvVec' &&
+    calls.value?.[0]?.type === 'scvMap' &&
+    calls.value[0].value?.[0]?.val) as xdr.ScVal
+  const call = { ...first, args: (args.type === 'scvVec' && args.value) || [], inside: [], ...p.call } as Tree
+  if (p.asks) call.args = p.asks(call.args)
+  const again = guardCalls(guard).run(newNumber(NOW), p.coins ?? [], [call, ...(p.more ?? [])])
+  return job({
+    ...again,
+    args: [number, p.coins ? (again.args[1] as xdr.ScVal) : coins, again.args[2] as xdr.ScVal],
+  })
+}
+const notLoans: [string, () => Job][] = [
+  ['by another of the pool’s calls', () => bentLoan({ call: { function: 'flash_loan' } })],
+  ['with a payment beside it', () => bentLoan({ more: [pays()] })],
+  ['for somebody else’s loan', () => bentLoan({ asks: ([, ...rest]) => [who(stranger), ...rest] })],
+  [
+    'that hands it to somebody else',
+    () => bentLoan({ asks: ([a, b, , d]) => [a, b, who(stranger), d] as xdr.ScVal[] }),
+  ],
+  [
+    'that takes more than it puts down',
+    () =>
+      bentLoan({
+        coins: [
+          { coin, take: 901n, least: 0n },
+          { coin: lentAt, take: 0n, least: 500n },
+        ],
+      }),
+  ],
+  [
+    'that may bring less than it borrows',
+    () =>
+      bentLoan({
+        coins: [
+          { coin, take: 900n, least: 0n },
+          { coin: lentAt, take: 0n, least: 1n },
+        ],
+      }),
+  ],
+  ['of nothing', () => job(earn({ amount: '0' }))],
+  ['in a coin we don’t lend', () => job(earn({ coin: { id: USDC.testnet, code: 'USDC' } }))],
+  ['that puts something down for lending', () => job(earn({ does: 'lend', down }))],
+]
+test('nothing else goes to the pool on our account', async () => {
+  // The same pieces, unbent, are fine. So each of these is refused for its own bend.
+  await read(bentLoan({}))
+  for (const [what, make] of notLoans) await assert.rejects(read(make()), NotAllowed, what)
 })
 type Coins = Parameters<ReturnType<typeof guardCalls>['run']>[1]
 const who = (a: string) => new Address(a).toScVal()
