@@ -31,12 +31,15 @@ export interface Server {
  */
 export type GoOn = (a: Action) => Promise<Event | undefined>
 
-/** Stellar itself, asked without our server. `quick`: only whether it happened, without looking for its record. */
+/**
+ * Stellar itself, asked without our server. `quick`: only whether it happened, without looking for its record. `brings`:
+ * and what it brought.
+ */
 export type Judge = (
   network: Action['network'],
   proof: Proof,
   until: number,
-  quick?: boolean,
+  how?: 'quick' | 'brings',
 ) => Promise<Event>
 
 export interface Store {
@@ -52,7 +55,7 @@ export class NotSaved extends Error {
 export interface Engine {
   /** Saves it, then starts. Resolves once it's saved: from then on nothing is lost. Fails with `NotSaved`. */
   start(a: Action): Promise<void>
-  /** Carries on with everything unfinished. Call it when the wallet opens. */
+  /** Carries on with everything unfinished, also from other windows. Call it when the wallet opens. */
   resume(): Promise<void>
   /** Our server's word, from the live line. Followed again if it had been let go. */
   heard(id: string, r: Report): void
@@ -67,6 +70,11 @@ export interface Engine {
 
 /** Looks in quick order for an end that's surely there. After these, no faster than any other question. */
 const LOOKS = 20
+
+const brings = (a: Action) => (a.what.kind === 'swap' ? 'brings' : undefined)
+/** Another window has gone further with it: a later try ends later, and what happened stays so. */
+const ahead = (kept: Action, mine: Action) =>
+  kept.until > mine.until || (kept.state === 'done' && mine.state !== 'done')
 
 const choice = (a: Action, way: Way) => ({ way, word: a.job.onward?.word ?? '' })
 
@@ -108,8 +116,10 @@ export function engine(p: {
    * Our server's word. That something was paid is what people act on: they hand over goods, or forget about it. So this
    * device sees it on Stellar first. What our server adds, like the new balances, is only used beside that.
    */
-  const told = async (id: string, e: Event) => {
+  const told = async (id: string, said: Event) => {
     const a = find(id)
+    // What a swap brought is read from Stellar alone, so nobody sees a number that's only our server's.
+    const e = said.type === 'happened' ? { ...said, got: undefined } : said
     if (e.type === 'happened' && a && !a.job.onward) {
       const { end } = a
       if (a.state === 'done')
@@ -148,7 +158,7 @@ export function engine(p: {
         const { job, network, until } = a
         if (needsLastLook(a)) {
           await rest(id, TIME.refresh)
-          await quietly(() => p.judge(network, job.proof, until), id)
+          await quietly(() => p.judge(network, job.proof, until, brings(a)), id)
           continue
         }
         if (!isRunning(a)) break
@@ -180,11 +190,12 @@ export function engine(p: {
         const doubt = claim || b.state === 'checking' || !heard || now() - b.since >= TIME.still
         if (doubt && now() - asked >= (claim ? TIME.seen : TIME.judge)) {
           asked = now()
-          await quietly(() => p.judge(network, b.job.proof, until, !!claim), id)
+          const how = brings(b) ?? (claim && 'quick')
+          await quietly(() => p.judge(network, b.job.proof, until, how), id)
           if (claim && find(id)?.state === 'done') {
             await told(id, claim)
             // The link to its record came from our server. Stellar's own takes its place as soon as it's there.
-            void quietly(() => p.judge(network, b.job.proof, until), id)
+            if (how === 'quick') void quietly(() => p.judge(network, b.job.proof, until), id)
           }
         }
         const c = find(id)
@@ -212,13 +223,20 @@ export function engine(p: {
         throw new NotSaved()
       })
       show(a)
+      // Another try of one that's still looked after: that wait is over now.
+      wakers.get(a.id)?.()
       void carry(a.id)
     },
     async resume() {
       const saved = await p.store.all()
-      const known = new Set(actions.map((a) => a.id))
-      actions = [...actions, ...saved.filter((a) => !known.has(a.id))].sort((x, y) => y.at - x.at)
+      const news = saved.filter((a) => {
+        const mine = find(a.id)
+        return !mine || ahead(a, mine)
+      })
+      const newer = new Set(news.map((a) => a.id))
+      actions = [...news, ...actions.filter((a) => !newer.has(a.id))].sort((x, y) => y.at - x.at)
       for (const w of watchers) w()
+      for (const { id } of news) wakers.get(id)?.()
       for (const a of actions) if (isRunning(a) || needsLastLook(a)) void carry(a.id)
     },
     heard: news(told),

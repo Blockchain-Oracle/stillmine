@@ -45,6 +45,7 @@ import {
   withQuantumKey,
 } from '@stillmine/core/chain'
 import {
+  EXCHANGE,
   GUARD_CODES,
   LINK,
   MOST_COINS,
@@ -54,10 +55,11 @@ import {
   THEIRS,
   USDC,
 } from '@stillmine/core/config'
-import type { ByLink, Job, Send } from '@stillmine/core/flow'
+import type { ByLink, Job, Send, Swap } from '@stillmine/core/flow'
 import { type Keys, nameOf, sealingKey, signingKey } from '@stillmine/core/keys/derive'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
+import { swapTree } from '@stillmine/core/swap'
 import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock } from './allowed.ts'
 
 const net = NETWORKS.testnet
@@ -74,6 +76,7 @@ const device = (n: number): Keys => {
 }
 const [mine, thief] = [device(1), device(2)]
 const coin = coinContract('native', net.passphrase)
+const dollar = coinContract(USDC.testnet, net.passphrase)
 
 /** Signed for real: an address with its own key, a guard with this device's. */
 const job = (tree: Tree, by = guard, until = NOW + 24, keys = mine): Job => {
@@ -100,7 +103,7 @@ const read = (j: Job, asked: () => void = () => undefined) =>
     },
     holds: async (g, key) => g === guard && key === nameOf(mine),
     open: async () => !off,
-    coin: async (c) => c === coin,
+    coin: async (c) => c === coin || c === dollar,
   })
 /** The wallet's old key, once it's locked. */
 let off = false
@@ -134,6 +137,84 @@ const refused: [string, () => Job][] = [
   ['bytes that mean nothing', () => ({ ...job(run(pays())), call: 'AAAA' })],
 ]
 for (const [what, make] of refused) test(`refuses ${what}`, () => assert.rejects(read(make()), forWhatItSays))
+
+/** What the wallet itself makes, with one pool in its way. The exchange reads what's in there, and we only count them. */
+/** One pool: what's in it, which one it is, and the coin that comes out. */
+const pool = (out: string) =>
+  xdr.ScVal.scvVec([xdr.ScVal.scvVec([]), xdr.ScVal.scvBytes(new Uint8Array(32)), new Address(out).toScVal()])
+const through = (...coins: string[]) => xdr.ScVal.scvVec(coins.map(pool)).toXdr('base64')
+const way = (pools: number, last = dollar) => through(...Array(pools).fill(last))
+const swap: Swap = {
+  ...{ kind: 'swap', coin: { id: 'native', code: 'XLM' }, into: { id: USDC.testnet, code: 'USDC' } },
+  ...{ amount: '500', gets: '200', least: '198', moves: 100, route: way(1) },
+}
+const swaps = (p: Partial<Swap> = {}) => swapTree(net, { guard, what: { ...swap, ...p } }, newNumber(NOW))
+test('a swap on the exchange we know is known, both ways', async () => {
+  const k = await read(job(swaps()))
+  assert.deepEqual([k.kind, k.owner, k.coins], ['swap', owner, [coin, dollar]])
+  await read(job(swaps({ coin: swap.into, into: swap.coin, route: way(1, coin) })))
+})
+type Coins = Parameters<ReturnType<typeof guardCalls>['run']>[1]
+const who = (a: string) => new Address(a).toScVal()
+const sum = (n: number) => nativeToScVal(n, { type: 'u128' })
+/** The same swap, with something else in what the guard is asked to do. */
+const bent = (p: {
+  coins?: (give: Coins[number], get: Coins[number]) => Coins
+  call?: Partial<Tree>
+  args?: Record<number, xdr.ScVal>
+  more?: Tree[]
+}) => {
+  const args = [who(guard), xdr.ScVal.fromXdr(way(1), 'base64'), who(coin), sum(500), sum(198)]
+  for (const [i, v] of Object.entries(p.args ?? {})) args[Number(i)] = v
+  const [give, get] = [
+    { coin, take: 500n, least: 0n },
+    { coin: dollar, take: 0n, least: 198n },
+  ]
+  const call = { contract: EXCHANGE.testnet.router, function: 'swap_chained', args, inside: [], ...p.call }
+  return job(
+    guardCalls(guard).run(newNumber(NOW), p.coins?.(give, get) ?? [give, get], [call, ...(p.more ?? [])]),
+  )
+}
+const notSwaps: [string, () => Job][] = [
+  ['somewhere we don’t know', () => bent({ call: { contract: stranger } })],
+  ['by another of the exchange’s calls', () => bent({ call: { function: 'deposit' } })],
+  ['with a payment beside it', () => bent({ more: [pays()] })],
+  ['for someone else', () => bent({ args: { 0: who(stranger) } })],
+  ['of another coin than the one it takes', () => bent({ args: { 2: who(dollar) } })],
+  ['of less than it takes', () => bent({ args: { 3: sum(499) } })],
+  ['with a lower least at the exchange', () => bent({ args: { 4: sum(1) } })],
+  ['with a word more', () => bent({ args: { 5: sum(1) } })],
+  ['through more pools than we go', () => job(swaps({ route: way(EXCHANGE.testnet.pools + 1) }))],
+  ['through none', () => job(swaps({ route: way(0) }))],
+  ['that ends in another coin', () => job(swaps({ route: way(1, coin) }))],
+  ['of a coin for itself', () => job(swaps({ into: swap.coin }))],
+  ['of nothing', () => job(swaps({ amount: '0' }))],
+  ['for at least nothing', () => job(swaps({ least: '0' }))],
+  ['of a third coin', () => bent({ coins: (a, b) => [a, b, { coin: stranger, take: 1n, least: 0n }] })],
+  ['that takes both', () => bent({ coins: (a, b) => [a, { ...b, take: 1n }] })],
+  ['for a coin that isn’t one', () => bent({ coins: (a, b) => [a, { ...b, coin: stranger }] })],
+  [
+    'that says it goes on to an exchange',
+    () => ({ ...job(swaps()), onward: { helper: to } as Job['onward'] }),
+  ],
+]
+test('a swap through a coin that’s somebody’s own code isn’t paid for', async () => {
+  // On the test network one pool is the most. On the real one there can be coins in between.
+  const exchange = EXCHANGE.testnet as { pools: number }
+  const { pools } = exchange
+  exchange.pools = 3
+  try {
+    await assert.rejects(
+      read(job(swaps({ route: through(stranger, dollar) }))),
+      (e) => e instanceof NotAllowed && e.code === 'no-route',
+    )
+    await read(job(swaps({ route: through(coin, dollar) })))
+  } finally {
+    exchange.pools = pools
+  }
+})
+for (const [what, make] of notSwaps)
+  test(`refuses a swap ${what}`, () => assert.rejects(read(make()), forWhatItSays))
 
 /** Sent by link the way a wallet does it, seven days from now unless said otherwise. */
 const byLink = (id: string = USDC.testnet, minutes = 7 * 1_440) => {

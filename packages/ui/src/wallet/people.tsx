@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { accountOf } from '@stillmine/core/address'
-import type { Memo } from '@stillmine/core/flow'
+import { type Memo, paidTo } from '@stillmine/core/flow'
 import { isPaid, isPayable, type Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
@@ -87,7 +87,7 @@ function Known({ who: p }: { who: Person }) {
   const theirs = (memo?: Memo) => !p.memo || memo?.value === p.memo.value
   const between = activity(
     actions.filter(
-      (a) => a.what.to === p.address && theirs(a.what.kind === 'send' ? a.what.memo : undefined),
+      (a) => paidTo(a.what) === p.address && theirs(a.what.kind === 'send' ? a.what.memo : undefined),
     ),
     (pages?.rows ?? []).filter((r) => r.who === p.address && r.kind !== 'app' && theirs(r.memo)),
     { now, guard },

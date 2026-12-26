@@ -12,6 +12,7 @@ import {
   isDue,
   type Job,
   look,
+  openSwap,
   type ReasonCode,
   TODAY,
   wayOn,
@@ -294,4 +295,50 @@ test('trying again is only offered when it could work', () => {
   assert.deepEqual([wayOn(over, 1), changesSoon(over)], ['change', false])
   assert.equal(wayOn(no('key-removed'), 1), undefined)
   assert.equal(wayOn(start(), 1), undefined)
+  // A swap has a new price each time, and keeps its number, so nobody has to wait for the first approval to end.
+  const swap = (code: ReasonCode) => ({ ...no(code), what: { ...what, kind: 'swap' } }) as unknown as Action
+  assert.deepEqual([wayOn(swap('price-moved'), 1), wayOn(swap('busy'), TIME.retry)], ['price', 'price'])
+  assert.equal(wayOn(swap('key-removed'), 1), undefined)
+})
+
+const swapped = (a: Action) => ({ ...a, what: { ...what, kind: 'swap' } }) as unknown as Action
+
+test('the next swap takes the number of one that stopped, for as long as that could still happen', () => {
+  const stopped = run(swapped(start()), early, notYet)
+  assert.equal(openSwap([start(), stopped]), stopped)
+  assert.equal(openSwap([run(stopped, never)]), undefined)
+  assert.equal(openSwap([swapped(start())]), undefined)
+  // The first approval may still be the one that's used, and then it's not this price that counted.
+  assert.equal(again(stopped, job(2, 200), 50).tried, true)
+  assert.equal(again(run(start(), early, notYet), job(2, 200), 50).tried, undefined)
+})
+
+test('what a swap brought is Stellar’s word, never our server’s', async () => {
+  const lie = { ...landed, got: '50000000000' } as Event
+  for (const got of ['408000000', undefined]) {
+    const w = world({
+      server: { hand: async () => lie },
+      judge: async (_, __, ___, how) => ({ type: 'happened', block: 111, ...(how === 'brings' && { got }) }),
+    })
+    await w.e.start(swapped(start()))
+    assert.equal((await w.until('done')).end?.got, got)
+    w.e.heard('a1', lie)
+    await new Promise((done) => setImmediate(done))
+    assert.equal(w.e.list()[0]?.end?.got, got)
+    w.e.stop()
+  }
+})
+
+test('a later try from another window is taken in, and an older copy never comes back', async () => {
+  const stopped = { ...run(swapped(start()), early, never), until: 124 }
+  const w = world({ saved: [stopped] })
+  await w.e.resume()
+  const landedThere = run({ ...swapped(start()), until: 200 }, landed)
+  w.kept.set('a1', landedThere)
+  await w.e.resume()
+  assert.deepEqual([w.e.list().length, w.e.list()[0]?.state], [1, 'done'])
+  w.kept.set('a1', stopped)
+  await w.e.resume()
+  assert.equal(w.e.list()[0]?.state, 'done')
+  w.e.stop()
 })

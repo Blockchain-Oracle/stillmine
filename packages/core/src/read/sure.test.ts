@@ -283,3 +283,15 @@ test('Money from a link says whose it was, once Stellar has said so too', async 
   const known = await sure(live, now, stellar([now], [paid], 'silent', story).source, wait)
   assert.equal((await first(undefined, known))?.who, 'GANA')
 })
+
+test('a swap our server made up isn’t in the list, and a real one stays without a sender', async () => {
+  const gave = { coin: { id: 'native', code: 'XLM' }, amount: '1' }
+  const { who: _, ...money } = row('b', '25')
+  const swap: Row = { ...money, kind: 'swapped', gave }
+  const now = home('10', 11, [swap, old])
+  const none = stellar([home('10', 11)], [])
+  assert.deepEqual((await sure(home('10', 10), now, none.source, wait)).history?.rows, [old])
+  const real = stellar([home('10', 11)], [came('b', 250_000_000n)])
+  const [first] = (await sure(home('10', 10), now, real.source, wait)).history?.rows ?? []
+  assert.deepEqual(first, { ...swap, landed: NOW - 5_000 })
+})

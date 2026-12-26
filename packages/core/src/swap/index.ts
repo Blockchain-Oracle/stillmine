@@ -1,0 +1,139 @@
+/**
+ * One coin for another. The exchange only says which way to go. What it brings is read from Stellar's own dry run, and
+ * our guard gives everything back unless at least that arrives, whatever way it went.
+ */
+import { xdr } from '@stellar/stellar-sdk'
+import {
+  type ActionNumber,
+  block,
+  broughtBy,
+  coinContract,
+  dryRun,
+  guardCalls,
+  newNumber,
+  onlyThese,
+  type Stellar,
+  type Tree,
+} from '../chain/index.ts'
+import { address, i128, u128 } from '../chain/value.ts'
+import { EXCHANGE, type Network, TIME } from '../config/index.ts'
+import type { Swap } from '../flow/action.ts'
+import { fromUnits, toUnits } from '../money.ts'
+import { atLeast } from './check.ts'
+
+export * from './check.ts'
+
+export interface Route {
+  route: string
+  gets: string
+}
+
+/** The way that brings the most. Nothing when nobody trades these two, or not that much of them. */
+export async function findRoute(
+  { id, passphrase }: Network,
+  p: { give: string; get: string; units: bigint },
+  signal?: AbortSignal,
+): Promise<Route | undefined> {
+  const { prices, pools } = EXCHANGE[id]
+  const late = AbortSignal.timeout(TIME.request)
+  const r = await fetch(`${prices}/api/external/v2/find-path/`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    ...{ credentials: 'omit', referrerPolicy: 'no-referrer' },
+    body: JSON.stringify({
+      token_in_address: coinContract(p.give, passphrase),
+      token_out_address: coinContract(p.get, passphrase),
+      amount: String(p.units),
+      max_depth: pools,
+    }),
+    signal: signal ? AbortSignal.any([signal, late]) : late,
+  })
+  // It has never heard of one of them.
+  if (r.status === 400) return undefined
+  if (!r.ok) throw new Error(`Prices of swaps: ${r.status}`)
+  const a = (await r.json()) as { success: boolean; swap_chain_xdr: string; amount: number | string }
+  return a.success && BigInt(a.amount) > 0n ? { route: a.swap_chain_xdr, gets: String(a.amount) } : undefined
+}
+
+/**
+ * What the same amount would bring on Stellar's own market. The exchange has nothing to do with that answer, so a poor or
+ * false price of theirs stands out beside it. Nothing when nobody trades them there.
+ */
+export async function onStellar(
+  { horizon }: Pick<Network, 'horizon'>,
+  p: { give: string; get: string; units: bigint },
+  signal?: AbortSignal,
+): Promise<bigint | undefined> {
+  const [code = '', issuer = ''] = p.give.split(':')
+  const ask = new URLSearchParams({
+    ...(issuer
+      ? {
+          source_asset_type: code.length > 4 ? 'credit_alphanum12' : 'credit_alphanum4',
+          ...{ source_asset_code: code, source_asset_issuer: issuer },
+        }
+      : { source_asset_type: 'native' }),
+    ...{ source_amount: fromUnits(p.units), destination_assets: p.get },
+  })
+  const late = AbortSignal.timeout(TIME.request)
+  const r = await fetch(`${horizon}/paths/strict-send?${ask}`, {
+    signal: signal ? AbortSignal.any([signal, late]) : late,
+  })
+  if (!r.ok) throw new Error(`Stellar's own market: ${r.status}`)
+  const { _embedded } = (await r.json()) as { _embedded: { records: { destination_amount: string }[] } }
+  const all = _embedded.records.map((x) => toUnits(x.destination_amount))
+  return all.reduce<bigint | undefined>((most, x) => (most === undefined || x > most ? x : most), undefined)
+}
+
+/** What the guard is asked to do. Everything it takes goes to the exchange, and everything it gets comes to them. */
+export function swapTree(
+  { id, passphrase }: Network,
+  { guard, what }: { guard: string; what: Swap },
+  number: ActionNumber,
+): Tree {
+  const { router } = EXCHANGE[id]
+  const [give, get] = [coinContract(what.coin.id, passphrase), coinContract(what.into.id, passphrase)]
+  const [amount, least] = [BigInt(what.amount), BigInt(what.least)]
+  const way = xdr.ScVal.fromXdr(what.route, 'base64')
+  return guardCalls(guard).run(
+    number,
+    [
+      { coin: give, take: amount, least: 0n },
+      { coin: get, take: 0n, least },
+    ],
+    [
+      {
+        contract: router,
+        function: 'swap_chained',
+        args: [address(guard), way, address(give), u128(amount), u128(least)],
+      },
+    ],
+    [
+      {
+        contract: give,
+        function: 'transfer',
+        args: [address(guard), address(router), i128(amount)],
+        inside: [],
+      },
+    ],
+  )
+}
+
+/**
+ * Tries it out for real. What it would bring now is what the person reads, and the least is counted from that. The way
+ * itself still comes from the exchange, and a bad one brings little, so the page holds it against other prices (`loses`).
+ */
+export async function prepareSwap(
+  stellar: Stellar,
+  p: { guard: string; owner: string; what: Swap; number?: ActionNumber },
+) {
+  const { guard, owner, what } = p
+  const number = p.number ?? newNumber(await block(stellar))
+  const tried = swapTree(stellar.network, { guard, what: { ...what, least: '1' } }, number)
+  const dry = await dryRun(stellar, owner, tried)
+  onlyThese(dry.result?.auth ?? [], [{ by: guard, tree: tried }])
+  const gets = BigInt(broughtBy(dry.result?.retval) ?? 0)
+  if (!gets) throw new Error('The dry run doesn’t say what it brings')
+  const now: Swap = { ...what, gets: String(gets), least: String(atLeast(gets, what.moves)) }
+  const tree = swapTree(stellar.network, { guard, what: now }, number)
+  return { what: now, tree, number, block: dry.latestLedger, at: Date.now() }
+}

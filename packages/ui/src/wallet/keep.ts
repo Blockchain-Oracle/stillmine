@@ -2,7 +2,7 @@
 import type { Action, Store } from '@stillmine/core/flow'
 import { isRunning, needsLastLook } from '@stillmine/core/flow'
 import type { Keep, Kept } from '@stillmine/core/wallet'
-import { createStore, del, get, set, values } from 'idb-keyval'
+import { createStore, del, get, set, update, values } from 'idb-keyval'
 
 const wallet = createStore('stillmine-wallet', 'kept')
 const actions = createStore('stillmine-actions', 'actions')
@@ -28,5 +28,6 @@ export const browserActions: Store = {
     await Promise.all(old.map((a) => del(a.id, actions)))
     return all.filter((a) => !old.includes(a))
   },
-  save: (a) => set(a.id, a, actions),
+  // Another window may have tried it again since, and that later try is never written over by what came before.
+  save: (a) => update<Action>(a.id, (kept) => (kept && kept.until > a.until ? kept : a), actions),
 }

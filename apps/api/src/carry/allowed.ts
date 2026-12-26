@@ -26,6 +26,7 @@ import {
 import type { Paper, Parts } from '@stillmine/core/change/steps'
 import {
   BLOCKS,
+  EXCHANGE,
   GUARD_CODES,
   LINK,
   MOST_COINS,
@@ -58,7 +59,7 @@ export interface When {
 export interface Known {
   guard: string
   owner: string
-  kind: 'send' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
+  kind: 'send' | 'swap' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
   tree: Tree
   approvals: xdr.SorobanAuthorizationEntry[]
   until: number
@@ -73,6 +74,8 @@ const LONGEST = 24_000
 /** A payment's call is under 1,000. We keep every one, so it can't be padded. */
 const LONGEST_PAYMENT = 4_000
 const MOST_CALLS = 4
+/** A swap's call names every pool it goes through and the coins in each. The longest way we take is about 2,500. */
+const LONGEST_SWAP = 6_000
 
 interface Inner {
   contract: string
@@ -83,7 +86,7 @@ interface Inner {
 /** Paying someone: the guard moves the owner's own coins, and nothing else. */
 function checkRun(args: unknown[], guard: string, owner: string, tree: Tree): string[] {
   const [, coins, calls] = args as [unknown, unknown[], Inner[]]
-  if (coins.length) no('This kind of action isn’t open yet')
+  if (coins.length) no('Not a payment')
   if (!calls.length || calls.length > MOST_CALLS) no('Too many steps')
   if (calls.some((_, i) => thingIn(tree, i))) return checkGift(calls, guard, owner)
   return calls.map((c) => {
@@ -94,6 +97,34 @@ function checkRun(args: unknown[], guard: string, owner: string, tree: Tree): st
     if (typeof amount !== 'bigint' || amount <= 0n) no('Not an amount')
     return c.contract
   })
+}
+
+interface Named {
+  coin: string
+  take: bigint
+  least: bigint
+}
+/** Whether the guard is asked to take coins of its owner first. Only a swap does. */
+const isSwap = (args: unknown[]) => Array.isArray(args[1]) && args[1].length > 0
+
+/** One coin for another, on the exchange we know. All of what's taken goes in, and the least holds in both places. */
+function checkSwap(args: unknown[], guard: string, network: Network) {
+  const [, coins, calls] = args as [unknown, Named[], Inner[]]
+  const [give, get, ...others] = coins
+  const [only, ...more] = calls
+  if (!give || !get || others.length || !only || more.length) return no('Not a swap')
+  const { router, pools } = EXCHANGE[network.id]
+  if (only.contract !== router || only.function !== 'swap_chained') no('Not an exchange we know')
+  const [who, way, from, amount, least, ...rest] = only.args
+  if (rest.length || who !== guard) no('Not for this wallet')
+  if (!Array.isArray(way) || !way.length || way.length > pools) no('Not a way we take')
+  if (give.coin === get.coin || give.take <= 0n || give.least !== 0n || get.take !== 0n || get.least <= 0n)
+    no('Not a swap')
+  if (from !== give.coin || amount !== give.take || least !== get.least) no('Not what it says')
+  // Each pool on the way says which coin comes out of it. The last one is what they asked for.
+  const through = (way as unknown[]).map((pool) => (Array.isArray(pool) ? pool[2] : undefined))
+  if (through.at(-1) !== get.coin || !through.every((c) => typeof c === 'string')) no('Not a way we take')
+  return { coins: [give.coin, get.coin], through: through as string[] }
 }
 
 /** The thing that call names by its number. Nothing if it's an amount. */
@@ -267,8 +298,9 @@ export async function known(job: Job, network: Network, newest: number, guards: 
     return no('Can’t be read')
   }
   const guard = tree.contract
-  const kind = KINDS[tree.function] ?? no('We don’t know this action')
   const args = tree.args.map((a) => scValToNative(a) as unknown)
+  const named = KINDS[tree.function] ?? no('We don’t know this action')
+  const kind = named === 'send' && isSwap(args) ? 'swap' : named
   const signed = approvals.map((a) => readApproval(a, network.passphrase) ?? no('Not signed'))
   const [{ until }] = signed as [Signed, ...Signed[]]
   if (newest && until < newest) no('Its time is over', 'too-old')
@@ -279,11 +311,12 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const main = kind === 'renew' ? signed[0] : signed.find((s) => s.by === tree.contract)
   if (!main) return no('An approval is missing')
   if (main.call !== callIn(job.call)) no('Signed for something else')
-  const said = kind === 'send' ? (args[0] as Record<string, unknown>) : undefined
+  const runs = kind === 'send' || kind === 'swap'
+  const said = runs ? (args[0] as Record<string, unknown>) : undefined
   if (said && Object.keys(said).sort().join() !== 'made,random') no('Not an action number')
   const number = said ? hex(said.random as Uint8Array) : main.number
   if (number !== job.id) no('Its number doesn’t match')
-  if (said && job.call.length > LONGEST_PAYMENT) no('Too long')
+  if (said && job.call.length > (kind === 'swap' ? LONGEST_SWAP : LONGEST_PAYMENT)) no('Too long')
   const by = new Map(signed.map((s) => [s.by, s.key]))
   const state = await guards.of(guard)
   if (!state) no('Not one of our wallets')
@@ -315,15 +348,18 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (newest && until > newest + 60) no('Approved for too long')
   if (job.proof.until !== until) no('Its end doesn’t match')
   const filling = { guard, owner, network, newest, until }
+  const swap = kind === 'swap' ? checkSwap(args, guard, network) : undefined
   const coins = o
     ? checkOnward(args, filling, o)
     : l
       ? checkLink(args, filling, l)
       : kind === 'send'
         ? checkRun(args, guard, owner, tree)
-        : [coinContract('native', network.passphrase)]
-  if (kind === 'send' && !helped)
-    for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
+        : (swap?.coins ?? [coinContract('native', network.passphrase)])
+  if (runs && !helped) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
+  // Their coins are fine, but the way between them goes through somebody's own code.
+  if (!(await Promise.all((swap?.through ?? []).map((c) => guards.coin(c)))).every(Boolean))
+    no('Not a way we take', 'no-route')
   // Each one makes it dearer, and a contract that isn't a coin could make us pay for whatever it likes to do.
   const grants = (kind === 'protect' ? args[1] : kind === 'renew' ? args[0] : []) as [string, string][]
   const gives = grants.length

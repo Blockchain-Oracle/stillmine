@@ -168,7 +168,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const wiped = !!data && !data.opened && !!saved.place.friendbot
   // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
   // A receipt can bring money back, with the passkey.
-  const approves = !!watching || at === '/send/check' || at.startsWith('/activity/')
+  const approves = !!watching || at === '/send/check' || at === '/swap/check' || at.startsWith('/activity/')
   const arrived = asked && !asked.later && !approves && !wiped
   const top = (
     <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => open('/wallets')} />
@@ -186,11 +186,17 @@ function Open({ isNew }: { isNew: boolean }) {
         </Route>
         <Route path="/activity/:id">{pay}</Route>
         <Route path="/swap">
-          <NotYet
-            top={top}
-            title={t`Swap`}
-          >{t`Not ready yet. This is where you’ll trade one coin for another.`}</NotYet>
+          <Suspense
+            fallback={
+              <Own step="opening" top={top}>
+                {null}
+              </Own>
+            }
+          >
+            <Pay top={top} />
+          </Suspense>
         </Route>
+        <Route path="/swap/check">{pay}</Route>
         <Route path="/earn">
           <NotYet
             top={top}
@@ -234,7 +240,9 @@ function Open({ isNew }: { isNew: boolean }) {
                 ? t`${sum(over.what)} came back. They didn’t take it.`
                 : over.job.link
                   ? t`Your link for ${sum(over.what)} is ready`
-                  : t`Sent ${sum(over.what)}`
+                  : over.what.kind === 'swap'
+                    ? t`Swapped ${sum(over.what)}`
+                    : t`Sent ${sum(over.what)}`
               : needsLastLook(over)
                 ? t`${sum(over.what)} hasn’t gone yet`
                 : t`${sum(over.what)} didn’t go through`}

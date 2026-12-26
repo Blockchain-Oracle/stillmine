@@ -36,6 +36,8 @@ export interface Row {
   coin?: { id: string; code: string }
   /** Exact decimal text. */
   amount?: string
+  /** What a swap took for it. `coin` and `amount` are what it brought. */
+  gave?: { coin: { id: string; code: string }; amount: string }
   /** A collectible, instead of a coin. */
   item?: Pick<Item, 'collection' | 'id' | 'number' | 'name'> & {
     /** Nobody here asked for it. Its name and picture could be an advert, or worse. */
@@ -77,7 +79,14 @@ export interface Moved {
   to?: string
   amount: string
 }
-export interface Operation extends Partial<Moved> {
+/** What went in on Stellar's own market, where it isn't the coin that came out. */
+interface Source {
+  source_asset_type?: string
+  source_asset_code?: string
+  source_asset_issuer?: string
+  source_amount?: string
+}
+export interface Operation extends Partial<Moved>, Source {
   id: string
   paging_token: string
   type: string
@@ -129,7 +138,7 @@ export function toAsk(operations: Operation[], me: string) {
 }
 
 type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
-  Partial<Pick<Row, 'hash' | 'memo' | 'halfway' | 'through' | 'link'>>
+  Partial<Pick<Row, 'gave' | 'hash' | 'memo' | 'halfway' | 'through' | 'link'>>
 
 function throughHelper(
   { address, money, number, link: until }: NonNullable<ReturnType<typeof filled>>,
@@ -156,6 +165,43 @@ function moved(m: Partial<Moved>, me: string): Part | undefined {
   return { kind: out ? 'sent' : 'received', coin: coinOf(m), amount: m.amount, who: out ? m.to : m.from }
 }
 
+/**
+ * One coin went and another came, in one call: they swapped, whoever carried it. What an exchange didn't use comes back
+ * in the same call, so each coin is counted once, with what's left of it. Unless the call was their own, `who` is where
+ * the coin went: `asTheirs` says whether that makes it their swap.
+ */
+function swappedIn(list: Moved[], me: string, theirs: boolean): Part | undefined {
+  const by = new Map<string, { coin: ReturnType<typeof coinOf>; units: bigint }>()
+  for (const m of list) {
+    const p = moved(m, me)
+    if (!p?.coin || !p.amount) continue
+    const units = toUnits(p.amount) * (p.kind === 'sent' ? -1n : 1n)
+    by.set(p.coin.id, { coin: p.coin, units: (by.get(p.coin.id)?.units ?? 0n) + units })
+  }
+  const left = [...by.values()].filter((c) => c.units)
+  const [went, came] = [left.find((c) => c.units < 0n), left.find((c) => c.units > 0n)]
+  if (left.length !== 2 || !went || !came) return undefined
+  const gave = { coin: went.coin, amount: fromUnits(-went.units) }
+  const [who, ...others] = new Set(list.filter((m) => m.from === me && m.to !== me).map((m) => m.to))
+  if (!theirs && others.length) return undefined
+  return { kind: 'swapped', coin: came.coin, amount: fromUnits(came.units), gave, ...(!theirs && { who }) }
+}
+
+/**
+ * A swap somebody else carried is only theirs if what they gave went to their own guard, which takes nothing without
+ * their passkey. Anyone else who took a coin and sent a speck of another back is a thief, and is named as who got it.
+ */
+export const asTheirs = (rows: Row[], guard?: string): Row[] =>
+  rows.flatMap((r) => {
+    if (r.kind !== 'swapped' || !r.who || !r.gave) return [r]
+    const { who, gave, ...rest } = r
+    if (who === guard) return [{ ...rest, gave }]
+    return [
+      { ...rest, kind: 'sent', ...gave, who },
+      { ...rest, id: `${r.id}-1`, kind: 'received', who },
+    ]
+  })
+
 /** The word "approve" and the number zero, the way Stellar writes them. Reading them needs no library. */
 const APPROVE = 'AAAADwAAAAdhcHByb3ZlAA=='
 const ZERO = 'AAAACgAAAAAAAAAAAAAAAAAAAAA='
@@ -178,6 +224,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (o.type === 'invoke_host_function') {
     const used = filled(o, me)
     if (used) return [throughHelper(used, aside.stories.get(used.address))]
+    const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
+    if (swapped) return [swapped]
     const found = (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])
     if (found.length) return found
     // Someone else's call that moved nothing of ours isn't part of this history.
@@ -191,8 +239,12 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (/^manage_(sell|buy)_offer$/.test(o.type)) return [{ kind: Number(o.amount) ? 'offer' : 'offer-ended' }]
   if (o.type === 'claim_claimable_balance') return [{ kind: 'picked-up' }]
   if (o.type.startsWith('liquidity_pool_')) return [{ kind: 'pool' }]
-  if (o.type.startsWith('path_payment_') && o.from === me && o.to === me)
-    return [{ kind: 'swapped', coin: coinOf(o), amount: o.amount }]
+  if (o.type.startsWith('path_payment_') && o.from === me && o.to === me) {
+    const { source_asset_type: asset_type = '', source_asset_code, source_asset_issuer, source_amount } = o
+    const went = coinOf({ asset_type, asset_code: source_asset_code, asset_issuer: source_asset_issuer })
+    const gave = source_amount ? { gave: { coin: went, amount: source_amount } } : {}
+    return [{ kind: 'swapped', coin: coinOf(o), amount: o.amount, ...gave }]
+  }
   // Coming back from a one-time address, or the speck it had left. The payment's own row tells it.
   if (o.to === me && aside.stories.has(o.from ?? '')) return []
   const m = moved(o, me)

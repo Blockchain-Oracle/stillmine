@@ -191,7 +191,7 @@ export function AskLinkPage() {
 
 /** Every payment since the link was made, however many there were. */
 function useCameSince(at: number, enough: boolean): Row[] {
-  const { owner, network } = useSaved()
+  const { owner, network, guard } = useSaved()
   const { actions } = useWallet()
   const { data: home } = useHome()
   const { rows = [], more } = home?.history ?? {}
@@ -204,7 +204,7 @@ function useCameSince(at: number, enough: boolean): Row[] {
     ...{ staleTime: Number.POSITIVE_INFINITY, gcTime: 0, refetchInterval: false, meta: { passing: true } },
   })
   const has = new Set(rows.map((r) => r.hash))
-  return cameSince([...rows, ...older.filter((r) => !has.has(r.hash))], at, ownOf(actions))
+  return cameSince([...rows, ...older.filter((r) => !has.has(r.hash))], at, ownOf(actions, guard))
 }
 
 function Made({ of: asked }: { of: Asked }) {

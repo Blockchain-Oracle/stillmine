@@ -2,6 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
+import { paidTo } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
 import { theirOwn } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
@@ -178,7 +179,7 @@ function useStray({ stuck, left }: ReturnType<typeof useNeeds>) {
   if (stuck)
     return {
       id: stuck.id,
-      title: t`${called(stuck.what.to)} didn’t take ${sum(stuck.what)}`,
+      title: t`${called(paidTo(stuck.what))} didn’t take ${sum(stuck.what)}`,
       text: t`It’s still yours. Finish it, or bring it back`,
       go: () => follow(stuck.id),
     }

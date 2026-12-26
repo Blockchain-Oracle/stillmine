@@ -2,14 +2,21 @@
 import type { rpc } from '@stellar/stellar-sdk'
 import { BLOCKS } from '../config/index.ts'
 import type { Event, Proof } from '../flow/action.ts'
-import { type ActionNumber, numberValue } from './guard.ts'
+import { type ActionNumber, broughtBy, numberValue } from './guard.ts'
 import { ledgerKey, nonceKey, type Stellar } from './stellar.ts'
 import { choice, fromHex, read, symbol } from './value.ts'
 
 const numberFrom = (p: Proof & { by: 'mark' }): ActionNumber => ({ made: p.made, random: fromHex(p.random) })
 
 /** One answer holds both the block and the missing mark, so nothing can slip in between. */
-export async function judge(stellar: Stellar, proof: Proof, until: number, quick = false): Promise<Event> {
+export async function judge(
+  stellar: Stellar,
+  proof: Proof,
+  until: number,
+  how?: 'quick' | 'brings',
+): Promise<Event> {
+  const brought = async (hash?: string) =>
+    how === 'brings' && hash ? { got: await broughtIn(stellar, hash) } : {}
   if (proof.by === 'approval') {
     const { entries, latestLedger } = await stellar.ask((s) =>
       s.getLedgerEntries(nonceKey(proof.who, BigInt(proof.nonce))),
@@ -26,17 +33,28 @@ export async function judge(stellar: Stellar, proof: Proof, until: number, quick
   if (found?.val.type === 'contractData') {
     const { block } = read<{ block: number }>(found.val.value.val)
     // The record's link is a nicety. The payment is certain without it.
-    if (quick) return { type: 'happened', block }
+    if (how === 'quick') return { type: 'happened', block }
     const event = await findDone(stellar, proof.guard, number, block, block + 1).catch(() => undefined)
-    return { type: 'happened', block, hash: event?.txHash }
+    return { type: 'happened', block, hash: event?.txHash, ...(await brought(event?.txHash)) }
   }
   // The guard forgets after a day. The public record doesn't, for a week.
   if (latestLedger > proof.made + BLOCKS.number) {
     const event = await findDone(stellar, proof.guard, number, proof.made, proof.made + BLOCKS.number + 1)
-    if (event) return { type: 'happened', block: event.ledger, hash: event.txHash }
+    if (event)
+      return {
+        ...{ type: 'happened', block: event.ledger, hash: event.txHash },
+        ...(await brought(event.txHash)),
+      }
   }
   return { type: 'not-seen', over: latestLedger > until }
 }
+
+/** What a swap brought, as the guard answered. Nothing if that can't be read: the history has it a moment later. */
+const broughtIn = (stellar: Stellar, hash: string) =>
+  stellar
+    .ask((s) => s.getTransaction(hash))
+    .then((t) => (t.status === 'SUCCESS' ? broughtBy(t.returnValue) : undefined))
+    .catch(() => undefined)
 
 /** The guard announces every number it carries out. */
 async function findDone(

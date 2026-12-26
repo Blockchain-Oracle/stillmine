@@ -275,7 +275,8 @@ export class Jobs {
       } catch (e) {
         if (e instanceof Refused) {
           void this.pool.give(c.n, c.next)
-          const why = refusal(whyRefused(e, r.guard, k.coins, !!(r.onward ?? r.link)), r.public)
+          const by = r.kind === 'swap' ? 'exchange' : (r.onward ?? r.link) ? 'helper' : undefined
+          const why = refusal(whyRefused(e, r.guard, k.coins, by), r.public)
           if (why.type === 'already' && r.onward) {
             // An earlier try did it. The money may still be at the one-time address, so its papers have to go out.
             const there: Row = { ...r, state: 'halfway', onward: { ...r.onward, since: Date.now() } }

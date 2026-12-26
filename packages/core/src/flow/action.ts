@@ -102,11 +102,29 @@ export interface Give {
   item: Item
   to: string
 }
-export type What = Send | Give
+/** One coin for another. */
+export interface Swap {
+  kind: 'swap'
+  /** What they give. */
+  coin: { id: string; code: string }
+  amount: string
+  into: { id: string; code: string }
+  /** What they get when the price stays as it is, and the least it may be. For less, nothing happens. */
+  gets: string
+  least: string
+  /** How far that is below, in hundredths of a percent. */
+  moves: number
+  /** The pools it goes through, as the exchange wrote them down, in Stellar's own bytes. */
+  route: string
+}
+export type What = Send | Give | Swap
+
+/** Who gets it. Nobody, for a swap. */
+export const paidTo = (w: What): string => (w.kind === 'swap' ? '' : w.to)
 
 /** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give): boolean =>
-  !('item' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap): boolean =>
+  'to' in w && !('item' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
 export interface Reason {
@@ -124,6 +142,10 @@ export type ReasonCode =
   | 'not-allowed'
   | 'key-removed'
   | 'renew'
+  /** It would bring less than the least they said yes to. */
+  | 'price-moved'
+  /** Nobody trades these two right now, or not that much. */
+  | 'no-route'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -143,6 +165,8 @@ export interface Ending {
   hash?: string
   /** What the address held right after, read from that same block. */
   balances?: Balance[]
+  /** What a swap really brought, in smallest units. */
+  got?: string
 }
 
 export interface Action {
@@ -180,6 +204,8 @@ export interface Action {
   byHand?: boolean
   /** It ended back where it came from. */
   back?: boolean
+  /** A swap that was tried before, at another price or of other coins. Only Stellar's own record says which one happened. */
+  tried?: boolean
   /** Sent by link, and nothing is left there: it was taken, or it came home. */
   emptied?: 'back' | 'taken' | 'gone'
   end?: Ending
@@ -222,17 +248,25 @@ export function begin(p: Pick<Action, 'network' | 'owner' | 'what' | 'job'>, now
 export function again(a: Action, job: Job, now: number): Action {
   if (job.id !== a.id) throw new Error('Another try must keep the action’s number')
   if (a.state !== 'failed') throw new Error('Only something that failed can be tried again')
-  return { ...begin({ ...a, job }, now), at: a.at, until: Math.max(a.until, job.proof.until) }
+  const until = Math.max(a.until, job.proof.until)
+  if (a.what.kind === 'swap') return { ...begin({ ...a, job }, now), until, tried: true }
+  return { ...begin({ ...a, job }, now), at: a.at, until }
 }
 
 export const isRunning = (a: Action) => a.state !== 'done' && a.state !== 'failed'
 
-/** Our server said it never sent this. Believed, but looked at once more when the approval has ended. */
 /** The one-time addresses this wallet's own payments went through. What comes from one is their own money, not a gift. */
 export const oneTimeOf = (actions: readonly Action[]): ReadonlySet<string> =>
   new Set(actions.flatMap((a) => a.job.onward?.helper ?? a.job.link?.helper ?? []))
 
+/** Our server said it never sent this. Believed, but looked at once more when the approval has ended. */
 export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
+/**
+ * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
+ * whatever its coins are and wherever it's started from, so only one of the two can ever happen.
+ */
+export const openSwap = (actions: readonly Action[]): Action | undefined =>
+  actions.find((a) => a.what.kind === 'swap' && needsLastLook(a))
 
 /** Our server brings money home when its link's date comes. This long after it, the sender's own device does. */
 const GRACE = 5 * 60_000
@@ -314,7 +348,7 @@ export function takes(a: Action, coin: string): bigint {
   const { what } = a
   if (what.kind === 'give') return 0n
   const money = what.coin.id === coin ? BigInt(what.amount) : 0n
-  return coin === 'native' ? money + keepsFor(what) : money
+  return coin === 'native' && what.kind === 'send' ? money + keepsFor(what) : money
 }
 /** The part of that which is only borrowed. */
 export const lends = (a: Action, coin: string): bigint =>
@@ -376,6 +410,9 @@ const CHANGES: readonly ReasonCode[] = [
   'each-holder',
 ]
 
+/** Nothing about a swap that they could change would help with these. */
+const STAYS: readonly ReasonCode[] = ['key-removed', 'renew', 'not-allowed', 'unexpected']
+
 /** Why it failed. With no reason given, nobody carried it in time. */
 export const whyFailed = (a: Action): ReasonCode => a.no?.code ?? 'too-old'
 
@@ -383,11 +420,15 @@ export const whyFailed = (a: Action): ReasonCode => a.no?.code ?? 'too-old'
  * What to offer after a failure. Trying again keeps the number, so it's only offered well inside the time the guard
  * still knows it. Later the same payment is a new one, and so is a changed one. Neither is offered while the first can
  * still land: only our server says it never sent that, and if it lied, both would be paid.
+ *
+ * A swap always gets a new price. That one may differ from the first and still keeps its number (`openSwap`), so it's
+ * offered at once.
  */
-export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | undefined {
+export function wayOn(a: Action, now: number): 'retry' | 'again' | 'change' | 'price' | undefined {
   if (a.state !== 'failed') return undefined
   const why = whyFailed(a)
   if (a.no?.detail === TODAY && now - a.at < DAY) return undefined
+  if (a.what.kind === 'swap') return STAYS.includes(why) ? undefined : 'price'
   if (MAY_PASS.includes(why) && now - a.at < TIME.retry) return 'retry'
   if (!a.final) return undefined
   return MAY_PASS.includes(why) ? 'again' : CHANGES.includes(why) ? 'change' : undefined

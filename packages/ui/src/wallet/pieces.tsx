@@ -10,7 +10,7 @@ import type { Held } from '@stillmine/core/read/holdings'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
-import { AlertCircle, ArrowDown, Check, CheckCircle, Copy } from '../icons.tsx'
+import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
@@ -116,6 +116,26 @@ export const fullDate = (at: number) =>
   new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 /** Its public record, which anyone can read. */
 export const recordOf = (network: NetworkId, hash: string) => `${NETWORKS[network].explorer}/tx/${hash}`
+export const OnRecord = ({ network, hash }: { network: NetworkId; hash: string }) => (
+  <a
+    href={recordOf(network, hash)}
+    target="_blank"
+    rel="noreferrer"
+    className="wl-text grid place-items-center"
+  >
+    <Trans>See the public record</Trans>
+  </a>
+)
+/** Stellar's own words for what went wrong, for whoever wants them. */
+export const Details = ({ children }: { children: string }) => (
+  <details className="wl-more">
+    <summary>
+      <ChevronRight size={16} />
+      <Trans>See details</Trans>
+    </summary>
+    <p dir="ltr">{children}</p>
+  </details>
+)
 
 /** What a line about one coin says, wherever coins are listed. */
 export function CoinLine({ of: h }: { of: Held }) {
@@ -241,6 +261,15 @@ function CopyMark({ text }: { text: string }) {
   )
 }
 
+/** Where a fact comes, once it's known. */
+export const Soon = ({ label }: { label: string }) => (
+  <span
+    role="status"
+    aria-label={label}
+    className="ghost ms-auto"
+    style={{ width: 120, height: 16, marginTop: 4 }}
+  />
+)
 export type StepIs = 'done' | 'now' | 'later' | 'stopped'
 const SAYS: Record<StepIs, string> = {
   get done() {

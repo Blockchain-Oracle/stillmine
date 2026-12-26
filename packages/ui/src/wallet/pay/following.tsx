@@ -1,7 +1,6 @@
 /** A payment from its approval to its end, on a page of its own. The number stays, and what's under it is always true. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { minuteOf, TIME } from '@stillmine/core/config'
 import {
   type Action,
@@ -9,6 +8,7 @@ import {
   type Look,
   look,
   needsLastLook,
+  paidTo,
   TODAY,
   type Way,
   wayOn,
@@ -22,16 +22,17 @@ import { fixOf, ON_ITS_WAY, passkeyProblem, twoSteps, WHY, whyOf } from '@stillm
 import { useEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { Check, ChevronRight } from '../../icons.tsx'
+import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
 import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { itemPath } from '../items.tsx'
 import { tap } from '../landing.ts'
-import { exact, Fact, Facts, fullDate, recordOf, sum, TextButton, Wrong } from '../pieces.tsx'
+import { Details, exact, Fact, Facts, fullDate, OnRecord, sum, TextButton, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Cross, Scene, type Step, Steps } from '../scene.tsx'
+import { Swapping } from '../swap/following.tsx'
 import { JustMade } from './bylink.tsx'
 import { useWorth } from './payee.ts'
 import { Held } from './top.tsx'
@@ -72,6 +73,7 @@ export function Following({ id }: { id: string }) {
   const [looked, setLooked] = useState(false)
   useEffect(() => void wallet.catchUp().then(() => setLooked(true)), [wallet])
   if (a?.job.link && a.state === 'done') return <JustMade of={a} />
+  if (a?.what.kind === 'swap') return <Swapping of={a} what={a.what} />
   return a ? <Follow a={a} /> : looked ? <Redirect to="/" replace /> : null
 }
 
@@ -80,7 +82,8 @@ function Follow({ a }: { a: Action }) {
   const { id: mine } = useSaved()
   const here = useWhileHere()
   const [, go] = useLocation()
-  const who = useNameOf(a.what.to)
+  const to = paidTo(a.what)
+  const who = useNameOf(to)
   const now = useNow(500)
   const { online } = useAround()
   const stands = useStands()
@@ -124,7 +127,8 @@ function Follow({ a }: { a: Action }) {
   }
   const refill = () => {
     if (what.kind === 'give') return go(itemPath(what.item))
-    writeWho(mine, link ? '' : what.to, {
+    if (what.kind === 'swap') return
+    writeWho(mine, link ? '' : to, {
       ...{ amount: fromUnits(BigInt(what.amount)), coin: what.coin.id, item: undefined },
       ...withMemo(what.memo),
       ...(link && { link: Math.round((link.until - minuteOf(a.at)) / 1_440) }),
@@ -133,15 +137,7 @@ function Follow({ a }: { a: Action }) {
   }
 
   const detail = !over && a.no?.detail !== TODAY && (a.stuck?.detail ?? a.no?.detail)
-  const details = detail && (
-    <details className="wl-more">
-      <summary>
-        <ChevronRight size={16} />
-        <Trans>See details</Trans>
-      </summary>
-      <p dir="ltr">{detail}</p>
-    </details>
-  )
+  const details = detail && <Details>{detail}</Details>
   const { chip, step, inside } = over ? ended() : failed ? stopped() : a.stuck ? stuck() : going()
 
   function ended() {
@@ -153,11 +149,7 @@ function Follow({ a }: { a: Action }) {
           {a.back ? (
             <>
               <Title className="sc-title">{t`${who} didn’t take it`}</Title>
-              {a.no?.code === 'not-accepted' && (
-                <p className="sc-say">
-                  <Trans>Ask them which coin they take.</Trans>
-                </p>
-              )}
+              {a.no?.code === 'not-accepted' && <p className="sc-say">{t`Ask them which coin they take.`}</p>}
             </>
           ) : (
             <Title className="sr-only">{t`${sum(what)} arrived`}</Title>
@@ -171,16 +163,7 @@ function Follow({ a }: { a: Action }) {
           </Facts>
           <div className="sc-foot">
             <Button onClick={close}>{t`Done`}</Button>
-            {a.end?.hash && (
-              <a
-                href={recordOf(a.network, a.end.hash)}
-                target="_blank"
-                rel="noreferrer"
-                className="wl-text grid place-items-center"
-              >
-                <Trans>See the public record</Trans>
-              </a>
-            )}
+            {a.end?.hash && <OnRecord network={a.network} hash={a.end.hash} />}
           </div>
         </>
       ),

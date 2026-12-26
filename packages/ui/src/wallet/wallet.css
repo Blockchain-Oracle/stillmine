@@ -331,12 +331,16 @@ button.wl-text {
 }
 .wl-facts dt {
   /* A long name takes a second line. The answer next to it is what they came for. */
-  flex: 0 1 auto;
+  flex: 0 1000 auto;
   max-width: 62%;
   color: var(--color-soft);
 }
+.wl-facts > div:not(:has(.wl-under-it)) {
+  flex-wrap: nowrap;
+}
 .wl-facts dd {
-  flex: 1;
+  /* Its longest word keeps its room, and the name wraps first. */
+  flex: 1 1 min-content;
   min-width: 0;
   text-align: end;
   text-wrap: balance;
@@ -928,6 +932,12 @@ button:not(:disabled) > .wl-end {
 }
 .wl-tabs {
   padding-inline: max(8px, calc((100cqw - 560px) / 2));
+}
+/* A phone's keyboard is open, and what the amount turns into matters more than another tab. */
+@container (max-height: 480px) {
+  .wl:has(.sc-typed input:focus) > .wl-tabs {
+    display: none;
+  }
 }
 @media (min-width: 820px) and (min-height: 481px) {
   .wl-toast {

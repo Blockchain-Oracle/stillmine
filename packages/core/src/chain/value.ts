@@ -8,6 +8,8 @@ export const bytes = (b: Uint8Array): Value => xdr.ScVal.scvBytes(b)
 export const u32 = (n: number): Value => xdr.ScVal.scvU32(n)
 export const i128 = (n: bigint): Value =>
   xdr.ScVal.scvI128(new xdr.Int128Parts({ hi: n >> 64n, lo: n & 0xffff_ffff_ffff_ffffn }))
+export const u128 = (n: bigint): Value =>
+  xdr.ScVal.scvU128(new xdr.Uint128Parts({ hi: n >> 64n, lo: n & 0xffff_ffff_ffff_ffffn }))
 export const symbol = (s: string): Value => xdr.ScVal.scvSymbol(s)
 export const list = (values: Value[]): Value => xdr.ScVal.scvVec(values)
 /** One choice of several, such as `Grant::Coin(address)`. */

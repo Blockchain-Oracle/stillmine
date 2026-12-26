@@ -13,6 +13,7 @@ import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
 import { type Step, Steps } from '../scene.tsx'
+import { readSwap } from '../swap/draft.ts'
 import { Own } from './own.tsx'
 
 /** Until the account opens, nothing has happened, so closing this only means starting again. */
@@ -20,17 +21,19 @@ const AT = { reading: 0, storing: 0, opening: 1, changing: 1, done: 2 }
 
 export function ChangingPage({ change: c }: { change: ChangeNow }) {
   const { wallet } = useAroundWallet()
-  const { owner, keys } = useSaved()
+  const { id, owner, keys } = useSaved()
   const { online } = useAround()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const [, go] = useLocation()
   const now = useNow()
   const says = CHANGING[c.want.kind](c.want)
+  /** The coin they wanted to swap into can arrive now. */
+  const swaps = c.want.kind === 'coin' && readSwap(id).into === c.want.coin
   const close = () => {
     const left = c.want.kind === 'leave' && c.step === 'done'
     const home = left || c.want.kind === 'coin' || c.want.kind === 'collection'
-    void wallet.seen().then(() => go(home ? '/' : '/protection'))
+    void wallet.seen().then(() => go(swaps ? '/swap' : home ? '/' : '/protection'))
   }
 
   const cut = c.want.kind === 'remove' ? c.want : undefined
@@ -55,7 +58,7 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
           {says.note}
         </p>
         <div className="sc-foot">
-          <Button onClick={close}>{t`Done`}</Button>
+          <Button onClick={close}>{swaps ? t`Back to the swap` : t`Done`}</Button>
         </div>
       </Own>
     )

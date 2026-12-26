@@ -9,6 +9,7 @@ import {
   keepsFor,
   NotSaved,
   needsHelper,
+  paidTo,
   type Reason,
   type Send,
   type What,
@@ -18,7 +19,7 @@ import { isPaid, isPayable } from '@stillmine/core/people'
 import { ltr } from '@stillmine/core/say'
 import { sentLately } from '@stillmine/core/send/check'
 import { WouldFail } from '@stillmine/core/wallet'
-import { ago, fixOf, passkeyProblem, whyOf } from '@stillmine/core/words'
+import { ago, fixOf, whyOf } from '@stillmine/core/words'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
@@ -27,9 +28,10 @@ import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { type Draft, useDraft, writeDraft } from '../draft.ts'
 import { Title, useWhileHere } from '../frame.tsx'
-import { exact, Fact, Facts, fullDate, memoSaid, Wrong } from '../pieces.tsx'
+import { exact, Fact, Facts, fullDate, memoSaid, Soon, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Scene } from '../scene.tsx'
+import { approving } from './explain.ts'
 import { giving, roundly, useAnswered, useReceiver, useTowards, useWorth, useWritten } from './payee.ts'
 import { Asking, Held } from './top.tsx'
 
@@ -98,22 +100,16 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
   const [pressed, setPressed] = useState<{ lately: ReturnType<typeof same> }>()
   const lately = pressed ? pressed.lately : same(actions)
   const busy = !!pressed
-  const never = !!memo && !!home?.history && !rows.some((r) => isPaid(r) && r.who === what.to)
+  const to = paidTo(what)
+  const never = !!memo && !!home?.history && !rows.some((r) => isPaid(r) && r.who === to)
 
   const explain = (e: unknown) => {
-    if (e instanceof WouldFail) setNo(e.reason)
-    else if (e instanceof PasskeyError)
-      setProblem(
-        e.problem === 'cancelled' && lately && lately.running
-          ? t`Cancelled. The first one is still on its way.`
-          : passkeyProblem(e.problem, 'pay'),
-      )
-    else if (e instanceof NotSaved)
-      setProblem(t`This browser can’t save anything right now. Nothing was sent.`)
-    else {
-      setCheck('unreachable')
-      setProblem(t`Couldn’t reach Stellar. Nothing was sent.`)
-    }
+    if (e instanceof WouldFail) return setNo(e.reason)
+    const cancelled = e instanceof PasskeyError && e.problem === 'cancelled'
+    if (!(e instanceof PasskeyError || e instanceof NotSaved)) setCheck('unreachable')
+    setProblem(
+      cancelled && lately && lately.running ? t`Cancelled. The first one is still on its way.` : approving(e),
+    )
   }
   const ask = () => {
     const page = here()
@@ -166,7 +162,7 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
               ? t`First time here? Try a small amount first.`
               : undefined,
         ]
-  const mayAdd = !!coin && !link && !memo && !coin.opens && !isMany(what.to) && !isContract(what.to)
+  const mayAdd = !!coin && !link && !memo && !coin.opens && !isMany(to) && !isContract(to)
   const over = { above, state, held: <Held of={what} />, says: worth(what) }
   if (dating)
     return (
@@ -207,7 +203,7 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
             </small>
           </Fact>
         ) : (
-          <Fact name={t`Address`} whole={what.to}>
+          <Fact name={t`Address`} whole={to}>
             {coin?.opens && t`New. This opens it.`}
           </Fact>
         )}
@@ -246,7 +242,13 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
               </Fact>
             )}
             <Fact name={t`Fee`}>
-              {check === 'ready' ? t`None. We pay it.` : check === 'going' ? <Soon /> : '—'}
+              {check === 'ready' ? (
+                t`None. We pay it.`
+              ) : check === 'going' ? (
+                <Soon label={t`Checking`} />
+              ) : (
+                '—'
+              )}
               {needsHelper(what) && (
                 <small>{t`${ltr(`${exact(roundly(keepsFor(what as Send)))} XLM`)} goes along and comes back`}</small>
               )}
@@ -313,13 +315,4 @@ const WhatDate = ({ now, onPick }: { now?: number; onPick: (days: number) => voi
       ))}
     </ul>
   </>
-)
-
-const Soon = () => (
-  <span
-    role="status"
-    aria-label={t`Checking`}
-    className="ghost ms-auto"
-    style={{ width: 120, height: 16, marginTop: 4 }}
-  />
 )

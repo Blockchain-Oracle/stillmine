@@ -1,6 +1,19 @@
 /** Every call the wallet makes to the factory and to a guard. The words match `contracts/`. */
 import { Address, hash, xdr } from '@stellar/stellar-sdk'
-import { address, byHash, bytes, choice, fromHex, i128, list, random, struct, symbol, u32 } from './value.ts'
+import {
+  address,
+  byHash,
+  bytes,
+  choice,
+  fromHex,
+  i128,
+  list,
+  random,
+  read,
+  struct,
+  symbol,
+  u32,
+} from './value.ts'
 
 export interface Call {
   contract: string
@@ -147,3 +160,9 @@ export const guardCalls = (guard: string) => ({
 /** The call that pays someone straight from the owner's address. */
 export const payment = (p: { coin: string; guard: string; owner: string; to: string; amount: bigint }) =>
   leaf(p.coin, 'transfer_from', [address(p.guard), address(p.owner), address(p.to), i128(p.amount)])
+
+/** What a swap brought, from what the guard answers: what it handed back of each coin, in the order they were named. */
+export const broughtBy = (answer?: xdr.ScVal): string | undefined => {
+  const back = answer && read<unknown>(answer)
+  return Array.isArray(back) && typeof back[1] === 'bigint' ? String(back[1]) : undefined
+}

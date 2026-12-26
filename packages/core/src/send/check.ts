@@ -97,23 +97,33 @@ export function checkTyped(p: {
 }): SendProblem | undefined {
   const who = p.link ? undefined : wrongAddress(p)
   if (who) return who
-  if (!p.amount) return 'no-amount'
-  const units = parseAmount(p.amount)
-  if (units === undefined) return 'bad-amount'
-  if (units === 0n) return 'no-amount'
-  if (units > p.coin.units) return 'too-much'
   const what = {
     ...{ coin: { id: p.coin.id, code: '' }, to: p.to },
     ...(p.memo && { memo: p.memo }),
     ...(p.link && { link: p.link }),
   }
-  const borrows = keepsFor({ kind: 'send', amount: '0', ...what })
+  return checkAmount({ ...p, borrows: keepsFor({ kind: 'send', amount: '0', ...what }) })
+}
+
+/** Whether they have it to give, wherever it goes. `borrows`: XLM that has to go along with it. */
+export function checkAmount(p: {
+  amount: string
+  coin: Holding
+  borrows?: bigint
+  xlm?: bigint
+}): SendProblem | undefined {
+  const { coin, borrows = 0n } = p
+  if (!p.amount) return 'no-amount'
+  const units = parseAmount(p.amount)
+  if (units === undefined) return 'bad-amount'
+  if (units === 0n) return 'no-amount'
+  if (units > coin.units) return 'too-much'
   if (
     borrows &&
-    (p.coin.id === 'native' ? units <= p.coin.free && units + borrows > p.coin.free : borrows > (p.xlm ?? 0n))
+    (coin.id === 'native' ? units <= coin.free && units + borrows > coin.free : borrows > (p.xlm ?? 0n))
   )
     return 'needs-xlm'
-  if (units > p.coin.free) return units <= p.coin.free + (p.coin.leaving ?? 0n) ? 'on-its-way' : 'kept-back'
+  if (units > coin.free) return units <= coin.free + (coin.leaving ?? 0n) ? 'on-its-way' : 'kept-back'
   return undefined
 }
 

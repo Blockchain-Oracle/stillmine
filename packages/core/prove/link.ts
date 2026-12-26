@@ -99,8 +99,9 @@ async function sendLink(coin: Send['coin'], amount: bigint, minutes = 7 * 1_440)
   const opened = read?.kind === 'take' ? readTake(read.text) : undefined
   if (!opened) throw new Error('Not a link')
   const a = now()
-  must('the action knows where it went', a.what.to === a.job.link?.helper)
-  return { id, link, opened, action: a, address: a.what.to }
+  const { to } = a.what as Send
+  must('the action knows where it went', to === a.job.link?.helper)
+  return { id, link, opened, action: a, address: to }
 }
 /** What whoever opened it sees. */
 async function behind(t: Take, w = ada.w): Promise<Held> {

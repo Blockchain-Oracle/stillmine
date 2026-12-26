@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type Action, isRunning, needsLastLook, wayOn } from '@stillmine/core/flow'
+import { type Action, isRunning, needsLastLook, paidTo, wayOn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import type { Item } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
@@ -124,14 +124,18 @@ const Who = ({ word, name }: { word: string; name: string }) => (
   </>
 )
 
+/** It's true while it's happening, once it's over, and if it never does. */
+const intoWhat = (gave: { code: string }, got: { code: string }) => t`${gave.code} to ${got.code}`
+
 function mine(a: Action, name: string, now: number, under?: boolean) {
   const { what: w } = a
+  const swap = w.kind === 'swap' ? w : undefined
   const sum =
     w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
   const stayed = <span className="text-soft">{sum}</span>
   const link = w.kind === 'send' && !!w.link
-  const title = link ? byLink() : <Who word={t`To`} name={name} />
+  const title = swap ? intoWhat(swap.coin, swap.into) : link ? byLink() : <Who word={t`To`} name={name} />
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
     const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
@@ -146,17 +150,28 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   const running = isRunning(a)
   // The history says what became of it, and takes this line over a few seconds from now.
   const waits = link && !running && !a.emptied
+  const came = swap && !running && `${brief(fromUnits(BigInt(a.end?.got ?? swap.gets)))} ${swap.into.code}`
   return {
-    mark: running ? <Spinner /> : waits ? <Link size={20} /> : <ArrowUp size={20} />,
+    mark: running ? (
+      <Spinner />
+    ) : swap ? (
+      <Repeat size={20} />
+    ) : waits ? (
+      <Link size={20} />
+    ) : (
+      <ArrowUp size={20} />
+    ),
     title,
     note: running
       ? a.state === 'checking'
         ? t`Still checking`
-        : t`Sending`
+        : swap
+          ? t`Swapping`
+          : t`Sending`
       : waits
         ? untaken()
         : when(a.at, now, under),
-    end: w.kind === 'give' ? sum : ltr(`−${sum}`),
+    end: w.kind === 'give' ? sum : ltr(came ? `+${came}` : `−${sum}`),
   }
 }
 
@@ -177,7 +192,7 @@ function past(
       ? t`Collectible`
       : itemName(r.item)
     : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
-  const sign = r.item || r.halfway ? '' : came ? '+' : r.kind === 'sent' ? '−' : ''
+  const sign = r.item || r.halfway ? '' : came || r.gave ? '+' : r.kind === 'sent' ? '−' : ''
   const link = came ? undefined : r.link
   return {
     mark: link?.state === 'open' ? <Link size={20} /> : markOf(r, 20),
@@ -186,6 +201,8 @@ function past(
         byLink()
       ) : r.who && (came || r.kind === 'sent') ? (
         <Who word={came ? t`From` : t`To`} name={called(r.who)} />
+      ) : r.gave && r.coin ? (
+        intoWhat(r.gave.coin, r.coin)
       ) : (
         named(r)
       ),
@@ -227,7 +244,7 @@ const same = (a: One, b: One) =>
 
 /** Who it's for may only be known from the moment their address was looked up. */
 function Mine({ action: a, now, under }: Pick<One, 'now' | 'under'> & { action: Action }) {
-  const name = useNameOf(a.what.to)
+  const name = useNameOf(paidTo(a.what))
   const follow = useFollow()
   return <Line {...mine(a, name, now, under)} onPress={() => follow(a.id)} />
 }

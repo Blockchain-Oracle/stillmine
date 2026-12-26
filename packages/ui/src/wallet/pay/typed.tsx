@@ -11,17 +11,33 @@ import {
   showTyped,
   type Typed,
 } from '@stillmine/core/send/typing'
-import { type CSSProperties, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  type CSSProperties,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Backspace } from '../../icons.tsx'
 
-/** A finger, and room for keys that don't cover anything. Anyone else has a keyboard, or their phone's own. */
-const TOUCH = '(pointer: coarse) and (min-height: 620px) and (max-width: 819px)'
-const onTouch = (tell: () => void) => {
-  const m = matchMedia(TOUCH)
-  m.addEventListener('change', tell)
-  return () => m.removeEventListener('change', tell)
+/**
+ * A finger, and room for keys that don't cover anything. Anyone else has a keyboard, or their phone's own. `tall`: the
+ * least height for it, in pixels.
+ */
+export function useKeys(tall = 620) {
+  const touch = `(pointer: coarse) and (min-height: ${tall}px) and (max-width: 819px)`
+  const watch = useCallback(
+    (tell: () => void) => {
+      const m = matchMedia(touch)
+      m.addEventListener('change', tell)
+      return () => m.removeEventListener('change', tell)
+    },
+    [touch],
+  )
+  return useSyncExternalStore(watch, () => matchMedia(touch).matches)
 }
-export const useKeys = () => useSyncExternalStore(onTouch, () => matchMedia(TOUCH).matches)
+const byHand = () => matchMedia('(pointer: coarse)').matches
 
 export function useAmount(value: string, onChange: (text: string) => void) {
   const box = useRef<HTMLInputElement>(null)
@@ -49,12 +65,15 @@ export function TypedCoins({
   code,
   wrong,
   keys,
+  waits,
 }: {
   of: Amount
   code: string
   wrong: boolean
   /** Ours are on the page, so the phone's own stay away. */
   keys: boolean
+  /** A tab, which they may only be looking at: a phone's keyboard comes when they press the number. */
+  waits?: boolean
 }) {
   const { box, shown, at, point } = a
   // The marks between groups move as digits come, so the cursor is put back behind the same digit.
@@ -75,7 +94,7 @@ export function TypedCoins({
           <input
             ref={box}
             // biome-ignore lint/a11y/noAutofocus: the page has one question, and this is its answer
-            autoFocus
+            autoFocus={!waits || !byHand()}
             inputMode={keys ? 'none' : 'decimal'}
             enterKeyHint="next"
             autoComplete="off"

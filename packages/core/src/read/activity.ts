@@ -32,7 +32,15 @@ const kindOf = (r: Row): Filter =>
       : SWAPS.includes(r.kind)
         ? 'swaps'
         : 'security'
-export const filterOf = (i: Item): Filter => (i.from === 'here' ? 'sent' : kindOf(i.row))
+export const filterOf = (i: Item): Filter =>
+  i.from === 'stellar' ? kindOf(i.row) : i.action.what.kind === 'swap' ? 'swaps' : 'sent'
+
+/** Every coin it moved, so a swap stands on the pages of both. */
+const coinsOf = (i: Item): (string | undefined)[] => {
+  if (i.from === 'stellar') return [i.row.coin?.id, i.row.gave?.coin.id]
+  const { what: w } = i.action
+  return w.kind === 'give' ? [] : [w.coin.id, w.kind === 'swap' ? w.into.id : undefined]
+}
 
 /** The pages someone has read so far. New rows come in on top, and nothing they scrolled past goes missing. */
 export type Pages = Pick<History, 'rows' | 'more'>
@@ -99,15 +107,11 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
   const seen = rows.filter(
     (r) =>
       !ours.has(r.hash) &&
-      !(cameIn(r) && back.has(r.who ?? '')) &&
+      !(cameIn(r) && (back.has(r.who ?? '') || (guard && r.who === guard))) &&
       !(r.kind === 'app' && r.who && r.who === guard),
   )
   const small = prices && known ? new Set(seen.filter((r) => isTiny(r, prices, known))) : undefined
-  const about = (i: Item) =>
-    !coin ||
-    (i.from === 'here'
-      ? i.action.what.kind === 'send' && i.action.what.coin.id === coin
-      : i.row.coin?.id === coin)
+  const about = (i: Item) => !coin || coinsOf(i).includes(coin)
   const items: Item[] = [
     ...mine.filter((a) => !isRunning(a)).map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a })),
     ...seen
@@ -130,7 +134,7 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
     now: mine
       .filter(isRunning)
       .map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a }))
-      .filter((i) => about(i) && (filter === 'all' || filter === 'sent')),
+      .filter((i) => about(i) && (filter === 'all' || filterOf(i) === filter)),
     months,
     tiny: filter === 'all' || filter === 'received' ? (small?.size ?? 0) : 0,
   }
@@ -161,7 +165,9 @@ export function asFile(rows: readonly Row[]): string {
     return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
   }
   const head = ['Date', 'What', 'Amount', 'Coin', 'Coin made by', 'With', 'Memo', 'Record']
-  const lines = rows.map((r) => [
+  // What a swap took has a line of its own, so the amounts add up.
+  const all = rows.flatMap((r) => (r.gave ? [r, { ...r, ...r.gave, amount: `-${r.gave.amount}` }] : [r]))
+  const lines = all.map((r) => [
     ...[new Date(r.at).toISOString(), r.kind],
     r.kind === 'sent' && r.amount ? `-${r.amount}` : r.amount,
     r.item ? (r.item.name ?? r.item.number) : r.coin?.code,

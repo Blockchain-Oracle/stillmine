@@ -8,7 +8,7 @@ import { behindLink } from './helpers.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, get, newer, ReadError, readAccount } from './index.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
-import type { Row } from './rows.ts'
+import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
@@ -49,6 +49,8 @@ const shownBy = (h: History, ahead: number): History => ({
   ...h,
   rows: h.rows.map((r) => ({ ...r, landed: r.at + ahead })),
 })
+/** A server doesn't know which guard is theirs, so whether a swap was their own is said here. */
+const whose = (h: History, guard?: string): History => ({ ...h, rows: asTheirs(h.rows, guard) })
 /** Far enough back for somebody who asked for money, and was paid by hundreds of others before they looked. */
 const FAR = 20
 /** What happened since then, from Stellar itself. For when the newest page doesn't reach back that far. */
@@ -83,7 +85,7 @@ interface Memory {
  * Our server's answer comes first; without it, the wallet reads Stellar itself. Someone with a server of their own asks
  * that one, and ours hears nothing. When ours says there's more money than we knew, Stellar is asked before it's shown.
  */
-export const homeQuery = (server: OurServer, network: NetworkId, address: string) => ({
+export const homeQuery = (server: OurServer, network: NetworkId, address: string, guard?: string) => ({
   queryKey: [network, address, 'home'] as const,
   queryFn: async ({ signal, client }: { signal: AbortSignal; client: Memory }): Promise<Home> => {
     const place = placeOf(network)
@@ -105,8 +107,9 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
         readHome(place, address, signal, money),
         aheadOf(place, signal),
       ])
-      return { ...all, history: all.history && shownBy(all.history, ahead) }
+      return theirs({ ...all, history: all.history && shownBy(all.history, ahead) })
     }
+    const theirs = (h: Home): Home => (h.history ? { ...h, history: whose(h.history, guard) } : h)
     if (hasOwnServers(network)) return alone()
     const before = known()
     const read = () => readAccount(place, address, signal)
@@ -134,7 +137,7 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
       .catch(() => undefined)
     let now: Home
     try {
-      now = await server.home(network, address, from, signal)
+      now = theirs(await server.home(network, address, from, signal))
     } catch (e) {
       if (signal.aborted) throw e
       ours = false
@@ -194,12 +197,14 @@ export const olderHistory = (
   address: string,
   before?: string,
   signal?: AbortSignal,
+  guard?: string,
 ) =>
-  hasOwnServers(network)
+  (hasOwnServers(network)
     ? readHistory(placeOf(network), address, before, signal)
     : server
         .history(network, address, before, signal)
         .catch(() => readHistory(placeOf(network), address, before, signal))
+  ).then((h) => whose(h, guard))
 
 /** Everything back to a day, page after page, for a file. `tell` hears how far it is. */
 export async function historySince(
@@ -208,12 +213,13 @@ export async function historySince(
   address: string,
   since: number,
   tell: (rows: number) => void,
+  guard?: string,
   signal?: AbortSignal,
 ): Promise<History['rows']> {
   const rows: History['rows'] = []
   let before: string | undefined
   do {
-    const page = await olderHistory(server, network, address, before, signal)
+    const page = await olderHistory(server, network, address, before, signal, guard)
     rows.push(...page.rows)
     before = page.more
     tell(rows.length)

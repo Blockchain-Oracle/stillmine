@@ -43,6 +43,12 @@ export const WHY: Record<ReasonCode, string> = {
   get renew() {
     return say(msg`Protection needs renewing`)
   },
+  get 'price-moved'() {
+    return say(msg`The price moved`)
+  },
+  get 'no-route'() {
+    return say(msg`Nobody trades these two right now`)
+  },
   get busy() {
     return say(msg`Stellar was too busy`)
   },
@@ -76,6 +82,12 @@ export const FIX: Partial<Record<ReasonCode, string>> = {
   },
   get 'key-removed'() {
     return say(msg`Use another device, or your backup words.`)
+  },
+  get 'price-moved'() {
+    return say(msg`Look at the new price.`)
+  },
+  get 'no-route'() {
+    return say(msg`Try less, or another coin.`)
   },
   get busy() {
     return say(msg`Try again in a minute.`)

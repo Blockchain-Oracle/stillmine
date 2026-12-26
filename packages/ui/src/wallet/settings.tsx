@@ -240,14 +240,14 @@ const YEAR = 365 * 86_400_000
 /** A year of history, for a spreadsheet or whoever does their taxes. */
 function useFile() {
   const { server } = useAroundWallet()
-  const { network, owner } = useSaved()
+  const { network, owner, guard } = useSaved()
   const [rows, setRows] = useState(0)
   const [is, setIs] = useState<'busy' | 'done' | 'failed'>()
   const save = async () => {
     setIs('busy')
     setRows(0)
     try {
-      const all = await historySince(server, network, owner, Date.now() - YEAR, setRows)
+      const all = await historySince(server, network, owner, Date.now() - YEAR, setRows, guard)
       // The mark at the front tells spreadsheets it's UTF-8.
       const url = URL.createObjectURL(new Blob(['\ufeff', asFile(all)], { type: 'text/csv;charset=utf-8' }))
       const a = document.createElement('a')

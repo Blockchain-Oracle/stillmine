@@ -28,6 +28,7 @@ import {
   fullDate,
   itemName,
   memoSaid,
+  OnRecord,
   offline,
   recordOf,
   TextButton,
@@ -40,6 +41,7 @@ import {
 import { Own, useStands } from '../protection/own.tsx'
 import { kindOf, named, SAYS } from '../rows.tsx'
 import { Coins, Scene } from '../scene.tsx'
+import { costs } from '../swap/says.ts'
 import { FromHistory } from './bylink.tsx'
 
 /** Our live line's own row gets another id once Stellar's history has it. One transaction can pay the same to two. */
@@ -100,6 +102,8 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       ? ltr(`${exact(units)}\u00a0${code}`)
       : undefined
   const coin = r.coin?.id
+  /** What a swap took. What it brought stands on the field. */
+  const gave = r.gave && ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)
   const { data: then } = useQuery({
     queryKey: ['worth', network, coin, new Date(r.at).toDateString()],
     queryFn: async () => (await worthOn(server, network, coin ?? '', r.at)) ?? null,
@@ -121,16 +125,19 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
               ? t`Sent ${amount}`
               : came
                 ? t`Received ${amount}`
-                : `${SAYS[r.kind]} · ${amount}`
+                : gave
+                  ? t`Swapped ${gave} for ${amount}`
+                  : `${SAYS[r.kind]} · ${amount}`
   const record = recordOf(network, r.hash)
-  const them = r.who && r.kind !== 'app' ? r.who : undefined
+  const them = r.who && r.kind !== 'app' && !gave ? r.who : undefined
   const known = people.some((p) => p.network === network && p.address === them)
   /** Nothing here helps them answer it, name it, pass it on or copy its address. */
   const strange = stranger || !!r.item?.strange
 
   const share = async () => {
     const from = r.who && short(r.who)
-    const said = !from ? title : came || r.kind === 'back' ? t`${title} from ${from}` : t`${title} to ${from}`
+    const said =
+      !from || gave ? title : came || r.kind === 'back' ? t`${title} from ${from}` : t`${title} to ${from}`
     const text = `${said}, ${fullDate(r.at)}`
     try {
       if ('share' in navigator) return await navigator.share({ text, url: record })
@@ -155,19 +162,21 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
   const who = them && called(them)
   const above = !amount
     ? ''
-    : !who
-      ? named(r)
-      : r.halfway || r.kind === 'back'
-        ? t`To ${who}`
-        : came
-          ? r.unsure || r.item || strange
-            ? t`From ${who}`
-            : t`${who} paid you`
-          : r.kind === 'sent'
-            ? r.item
-              ? t`Sent to ${who}`
-              : t`You paid ${who}`
-            : named(r)
+    : gave
+      ? t`You got`
+      : !who
+        ? named(r)
+        : r.halfway || r.kind === 'back'
+          ? t`To ${who}`
+          : came
+            ? r.unsure || r.item || strange
+              ? t`From ${who}`
+              : t`${who} paid you`
+            : r.kind === 'sent'
+              ? r.item
+                ? t`Sent to ${who}`
+                : t`You paid ${who}`
+              : named(r)
   const stays = r.halfway || r.unsure
   const chip = r.halfway
     ? t`Not there yet`
@@ -224,6 +233,14 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
       {says && <p className="sc-say">{says}</p>}
       <Facts>
         {r.item && <Fact name={t`Collectible`}>{itemName(r.item)}</Fact>}
+        {r.gave && units !== undefined && (
+          <Fact name={t`You gave`}>
+            {gave}
+            <small>
+              {ltr(costs(r.gave.coin.code, code, { gives: toUnits(r.gave.amount), gets: units }))}
+            </small>
+          </Fact>
+        )}
         <Fact name={t`When`}>{fullDate(r.at)}</Fact>
         {!!then && units !== undefined && !r.unsure && !strange && (
           <Fact name={t`Worth that day`}>{money(Number(fromUnits(units)) * then)}</Fact>
@@ -269,9 +286,7 @@ function Receipt({ of: r, back, stranger }: { of: Row; back: () => void; strange
             onClick={() => open(`/people/${them}`, { memo: (!came && r.memo) || null })}
           >{t`Save person`}</TextButton>
         )}
-        <a href={record} target="_blank" rel="noreferrer" className="wl-text grid place-items-center">
-          <Trans>See the public record</Trans>
-        </a>
+        <OnRecord network={network} hash={r.hash} />
       </div>
       {s && !elsewhere && (
         <div className="sc-foot">

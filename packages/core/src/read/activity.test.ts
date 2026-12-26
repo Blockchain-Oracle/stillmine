@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import type { Action, Swap } from '../flow/index.ts'
 import { activity, asFile, isTiny, joined } from './activity.ts'
 import type { Row } from './rows.ts'
 
@@ -50,6 +51,56 @@ test('filters and one coin’s own list', () => {
   assert.deepEqual(ids({ filter: 'swaps' }), [4])
   assert.deepEqual(ids({ filter: 'security' }), [3])
   assert.deepEqual(ids({ coin: 'USDC:C' }), [2])
+})
+
+test('a swap is under Swaps, and on the pages of both coins', () => {
+  const [xlm, usd] = [
+    { id: 'native', code: 'XLM' },
+    { id: 'USDC:C', code: 'USDC' },
+  ]
+  const what: Swap = {
+    ...{ kind: 'swap', coin: xlm, amount: '1000000000', into: usd, moves: 100 },
+    ...{ gets: '400000000', least: '396000000', route: '' },
+  }
+  const going = { id: 'a', at: NOW - 1, state: 'sending', what, job: {} } as Action
+  const failed = { ...going, id: 'b', at: NOW - 2, state: 'failed' } as Action
+  const done = row(NOW - 3, { kind: 'swapped', coin: usd, amount: '40', gave: { coin: xlm, amount: '100' } })
+  const seen = (how: object) => {
+    const a = activity([going, failed], [done], { now: NOW, ...how })
+    return [...a.now, ...a.months.flatMap((m) => m.items)].map((i) => NOW - i.at)
+  }
+  assert.deepEqual(seen({ filter: 'swaps' }), [1, 2, 3])
+  assert.deepEqual(seen({ filter: 'sent' }), [])
+  assert.deepEqual(seen({ coin: 'native' }), [1, 2, 3])
+  assert.deepEqual(seen({ coin: 'USDC:C' }), [1, 2, 3])
+  assert.deepEqual(seen({ coin: 'EURC:C' }), [])
+})
+
+test('what their own guard hands back isn’t money from someone', () => {
+  const rows = [row(NOW - 1, { who: 'GUARD' }), row(NOW - 2)]
+  const { months } = activity([], rows, { now: NOW, guard: 'GUARD' })
+  assert.deepEqual(
+    months.flatMap((m) => m.items.map((i) => NOW - i.at)),
+    [2],
+  )
+})
+
+test('in the file, a swap is what came and what went, so the amounts add up', () => {
+  const gave = { coin: { id: 'native', code: 'XLM' }, amount: '100' }
+  const text = asFile([
+    row(NOW, { kind: 'swapped', coin: { id: 'USDC:C', code: 'USDC' }, amount: '40', gave }),
+  ])
+  assert.deepEqual(
+    text
+      .trim()
+      .split('\r\n')
+      .slice(1)
+      .map((l) => l.split(',').slice(1, 4)),
+    [
+      ['swapped', '40', 'USDC'],
+      ['swapped', '-100', 'XLM'],
+    ],
+  )
 })
 
 test('a file no spreadsheet runs', () => {

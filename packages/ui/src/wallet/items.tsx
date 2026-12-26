@@ -2,7 +2,7 @@
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { isContract } from '@stillmine/core/address'
-import { type Item, isRunning } from '@stillmine/core/flow'
+import { type Item, isRunning, paidTo } from '@stillmine/core/flow'
 import { inNetwork } from '@stillmine/core/prefs'
 import type { Collectible } from '@stillmine/core/read/collectibles'
 import { short } from '@stillmine/core/words'
@@ -272,7 +272,7 @@ export function ItemPage({ collection, number }: { collection: string; number: s
           </div>
         ) : going ? (
           <>
-            <p className="sc-say text-center">{t`On its way to ${called(going.what.to)}`}</p>
+            <p className="sc-say text-center">{t`On its way to ${called(paidTo(going.what))}`}</p>
             <Button onClick={() => follow(going.id)}>{t`See it`}</Button>
           </>
         ) : allowed.isError && online ? (

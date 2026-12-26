@@ -204,6 +204,34 @@ export const FIRST_COINS: Record<NetworkId, readonly string[]> = {
  */
 export const MOST_COINS = 40
 
+/**
+ * The exchange people swap on. `router` moves the coins, and `prices` finds the way with the most at its end. Both from
+ * its own documentation, 2026-12-24. `pools`: how many a swap may go through. More than one hardly ever pays more on
+ * mainnet, and on the test network the others hold play money at prices that mean nothing (looked at 2026-12-26).
+ */
+export const EXCHANGE: Record<NetworkId, { router: string; prices: string; pools: number }> = {
+  mainnet: {
+    router: 'CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK',
+    prices: 'https://amm-api.aqua.network',
+    pools: 3,
+  },
+  testnet: {
+    router: 'CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD',
+    prices: 'https://amm-api-testnet.aqua.network',
+    pools: 1,
+  },
+}
+export const SWAP = {
+  /** Milliseconds a price is shown before it's asked for again. */
+  fresh: 15_000,
+  /** How far it may still move against them, in hundredths of a percent. Beyond that nothing happens. */
+  moves: [50, 100, 300],
+  usual: 100,
+  /** Losing this part of the money to the price is said, and from the second on it has to be meant. */
+  warns: 0.03,
+  asks: 0.1,
+} as const
+
 /** Bringing in an address someone already has. */
 export const BRING = {
   /** One set of words opens many addresses. We look at this many. */
@@ -275,7 +303,12 @@ export const WEB = 'https://stillmine.xyz/app'
 /** Every place a page of ours may talk to. The website's and the extension's security policies are made from this. */
 export const REACHES: readonly string[] = [
   ...new Set(
-    Object.values(NETWORKS).flatMap((n) => [n.horizon, ...n.rpc, ...(n.friendbot ? [n.friendbot] : [])]),
+    Object.values(NETWORKS).flatMap((n) => [
+      n.horizon,
+      ...n.rpc,
+      ...(n.friendbot ? [n.friendbot] : []),
+      EXCHANGE[n.id].prices,
+    ]),
   ),
 ]
 

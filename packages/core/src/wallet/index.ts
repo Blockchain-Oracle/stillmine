@@ -25,6 +25,7 @@ import {
   isRunning,
   type Job,
   needsHelper,
+  openSwap,
   type Reason,
   type Send,
   type Way,
@@ -44,11 +45,13 @@ import type { Prepared } from '../send/index.ts'
 import type { Cancelled, Held, Took } from '../send/link.ts'
 import type { Stranded } from '../send/onward.ts'
 import { type LiveLine, type LiveMessage, liveLine, type OurServer } from '../server/index.ts'
+import type { Route } from '../swap/index.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
 import { type Asks, type Outside, TheirsError, type TheirWallet } from './outside.ts'
 import { type OnPhones, type PhoneNow, phones } from './phone.ts'
 
+export type { Prepared } from '../send/index.ts'
 export {
   type ChangeNow,
   type Fresh,
@@ -58,7 +61,6 @@ export {
   type NewDevice,
   type Want,
 } from './devices.ts'
-
 export * from './outside.ts'
 export type { PhoneNow } from './phone.ts'
 
@@ -188,6 +190,16 @@ export interface State {
 
 export type Received = Extract<LiveMessage, { type: 'received' }>
 
+/** Asked for once more, but an earlier try of it did go through. `id`: which one, so the page can show it. */
+export class Happened extends Error {
+  override name = 'Happened'
+  id: string
+  constructor(id: string) {
+    super('It already happened')
+    this.id = id
+  }
+}
+
 /** A payment Stellar would refuse, found out before the passkey was asked. */
 export class WouldFail extends Error {
   override name = 'WouldFail'
@@ -267,9 +279,17 @@ export interface Wallet extends Devices, OnPhones {
   forgetPerson(p: Pick<Person, 'network' | 'address'>): Promise<void>
   /**
    * The dry run. Asking again for the same payment gives the same answer for a while, so a screen can ask while
-   * someone is still typing. Fails with `WouldFail` if Stellar would refuse it.
+   * someone is still typing. Fails with `WouldFail` if Stellar would refuse it. A swap gets a new price every time, and
+   * takes the number of one that stopped while that could still happen (`openSwap`). Fails with `Happened` if it did.
    */
   prepare(what: What): Promise<Prepared>
+  /** What so much of one coin brings in another, and the way there. Nothing: nobody trades these two, or that much. */
+  route(p: { give: string; get: string; units: bigint }, signal?: AbortSignal): Promise<Route | undefined>
+  /** What the same amount brings on Stellar's own market, to hold the exchange's price against. */
+  elsewhere(
+    p: { give: string; get: string; units: bigint },
+    signal?: AbortSignal,
+  ): Promise<bigint | undefined>
   /** Reads what other windows of this browser have paid since. */
   catchUp(): Promise<void>
   /**
@@ -546,8 +566,10 @@ export function createWallet(p: {
     } catch (e) {
       if (e instanceof c.Unexpected) throw new WouldFail({ code: 'unexpected', detail: e.message })
       if (!(e instanceof c.Refused)) throw e
-      const coins = what.kind === 'send' ? [c.coinContract(what.coin.id, c.stellar.network.passphrase)] : []
-      const why = c.whyRefused(e, w.guard, coins, needsHelper(what))
+      const ids = what.kind === 'give' ? [] : [what.coin.id, ...(what.kind === 'swap' ? [what.into.id] : [])]
+      const coins = ids.map((id) => c.coinContract(id, c.stellar.network.passphrase))
+      const by = what.kind === 'swap' ? 'exchange' : needsHelper(what) ? 'helper' : undefined
+      const why = c.whyRefused(e, w.guard, coins, by)
       if (why === 'already') return why
       throw new WouldFail(why)
     }
@@ -1095,8 +1117,36 @@ export function createWallet(p: {
       set({})
     },
 
-    prepare(what) {
+    async route(p, signal) {
       const w = state.wallet as Saved
+      return (await import('../swap/index.ts')).findRoute(NETWORKS[w.network], p, signal)
+    },
+    async elsewhere(p, signal) {
+      const w = state.wallet as Saved
+      return (await import('../swap/index.ts')).onStellar(placeOf(w.network), p, signal)
+    },
+
+    async prepare(what) {
+      const w = state.wallet as Saved
+      if (what.kind === 'swap') {
+        const { findRoute } = await import('../swap/index.ts')
+        const { coin, into, amount } = what
+        const [way] = await Promise.all([
+          findRoute(NETWORKS[w.network], { give: coin.id, get: into.id, units: BigInt(amount) }),
+          // Another window may have tried it again, or stopped one of its own.
+          actions.resume().catch(() => undefined),
+        ])
+        if (!way) throw new WouldFail({ code: 'no-route' })
+        const { numberIn } = await import('../send/index.ts')
+        const of = openSwap(mine())
+        const number = of && numberIn(of.job.proof)
+        const p = await dryRun(w, { ...what, ...way }, number)
+        if (p !== 'already') return p
+        // A new number can't have been used.
+        if (!of) throw new WouldFail({ code: 'other', detail: 'A new number was already used' })
+        actions.saw(of.id, { type: 'already' })
+        throw new Happened(of.id)
+      }
       const key = JSON.stringify([w.network, w.owner, what])
       if (ready?.key === key && Date.now() - ready.at < TIME.prepared) return ready.answer
       const answer = dryRun(w, what).then((p) => {
@@ -1132,7 +1182,15 @@ export function createWallet(p: {
       const job = await withKeys(w.passkey, w.key, sign, here)
       ready = undefined
       const what = sentTo(prepared.what, job)
-      await actions.start(begin({ network: w.network, owner: w.owner, what, job }, Date.now()))
+      if (what.kind === 'swap') await actions.resume().catch(() => undefined)
+      const before = mine().find((a) => a.id === job.id)
+      // It went through, or is on its way again, while their passkey was asking. What was signed just now is dropped.
+      if (before && before.state !== 'failed') throw new Happened(job.id)
+      await actions.start(
+        before
+          ? again({ ...before, what }, job, Date.now())
+          : begin({ network: w.network, owner: w.owner, what, job }, Date.now()),
+      )
       return job.id
     },
 
@@ -1239,4 +1297,5 @@ const fromNow = ({ what, at }: Action): What => {
   return days ? { ...(what as Send), link: minuteIn(days, Date.now()) } : what
 }
 /** Its one-time address is only known once the passkey has made it. */
-const sentTo = (what: What, { link }: Job): What => (link ? { ...what, to: link.helper } : what)
+const sentTo = (what: What, { link }: Job): What =>
+  link && what.kind === 'send' ? { ...what, to: link.helper } : what

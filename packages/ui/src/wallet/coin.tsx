@@ -36,6 +36,7 @@ import {
 import { Own, useStands } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
 import { Coins, Scene } from './scene.tsx'
+import { writeSwap } from './swap/draft.ts'
 
 const HOUR = 3_600_000
 const SAID: Record<Span, string> = {
@@ -140,16 +141,26 @@ function One({ coin: h, back }: { coin: Held; back: () => void }) {
         </Costs>
       )}
       {facts.length > 0 && <Facts>{facts}</Facts>}
+      <div className="sc-pairs">
+        {h.free > 0n && (
+          <TextButton
+            onClick={() => {
+              writeSwap(mine, { give: h.id, amount: '' })
+              open('/swap')
+            }}
+          >{t`Swap ${h.code}`}</TextButton>
+        )}
+        {h.id !== 'native' && (
+          <TextButton onClick={() => void hide()}>
+            {isHidden ? t`Show it on Home` : t`Hide from Home`}
+          </TextButton>
+        )}
+      </div>
       {last.length > 0 && (
         <section className="sc-between">
           <h2 className="sc-head">{t`Latest`}</h2>
           <Rows items={last} />
         </section>
-      )}
-      {h.id !== 'native' && (
-        <TextButton onClick={() => void hide()}>
-          {isHidden ? t`Show it on Home` : t`Hide from Home`}
-        </TextButton>
       )}
       <div className="sc-foot">
         <Wrong>{!online && offline()}</Wrong>

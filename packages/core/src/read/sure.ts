@@ -111,7 +111,9 @@ interface Paid {
   units: bigint
   rows: Row[]
 }
-const isMoney = (r: Row) => cameIn(r) && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
+/** What a swap brought is money too, though nobody sent it. */
+const isMoney = (r: Row) =>
+  (cameIn(r) || r.kind === 'swapped') && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
 function together(rows: Row[]): Map<string, Paid> {
   const by = new Map<string, Paid>()
   for (const r of rows.filter(isMoney)) {
@@ -185,12 +187,13 @@ async function rows(before: Home | undefined, now: Home, stellar: Source, wait: 
     if (!isMoney(r)) return r
     const key = paymentId(r)
     const its = real.get(key)
-    if (its) return { ...r, who: whoPaid(r, its), landed: its[0]?.landed }
+    const by = (who?: string) => (r.kind === 'swapped' ? {} : { who })
+    if (its) return { ...r, ...by(whoPaid(r, its)), landed: its[0]?.landed }
     const then = older.get(key)
-    if (then) return { ...r, who: then.rows[0]?.who, landed: then.at }
+    if (then) return { ...r, ...by(then.rows[0]?.who), landed: then.at }
     if (unsure.has(key)) return { ...r, unsure: true }
     const b = mine(r)
-    if (b?.landed !== undefined) return { ...r, who: b.who, landed: b.landed }
+    if (b?.landed !== undefined) return { ...r, ...by(b.who), landed: b.landed }
     return b?.unsure ? { ...r, unsure: true } : r
   }
   const kept = rest.map((r): Row => {

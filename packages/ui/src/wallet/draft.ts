@@ -1,9 +1,9 @@
-/** A payment being written, kept for a while so closing the wallet doesn't lose it. Never an approval. */
+/** A payment being written. */
 import { LINK } from '@stillmine/core/config'
 import type { Item, Memo } from '@stillmine/core/flow'
 import { holdsMoney } from '@stillmine/core/people/links'
 import { memoFrom } from '@stillmine/core/send/check'
-import { useSyncExternalStore } from 'react'
+import { written } from './written.ts'
 
 export interface Draft {
   /** What's in the box: an address, a name, or the start of one. */
@@ -32,38 +32,14 @@ const NOBODY = {
   link: undefined,
 }
 const EMPTY: Draft = { ...NOBODY, amount: '', coin: 'native', item: undefined }
-const KEEP = 600_000
-const name = (wallet: string) => `stillmine-draft-${wallet}`
+const { read, write, useIt } = written<Draft>('stillmine-draft', EMPTY, (d) => ({
+  ...d,
+  ...(holdsMoney(d.typed) && { typed: '' }),
+  ...(holdsMoney(d.memo) && { memo: '' }),
+}))
+export const writeDraft = write
+export const useDraft = useIt
 
-let shown: { wallet: string; draft: Draft } | undefined
-const watchers = new Set<() => void>()
-
-function read(wallet: string): Draft {
-  if (shown?.wallet === wallet) return shown.draft
-  let draft = EMPTY
-  try {
-    const kept = JSON.parse(localStorage.getItem(name(wallet)) ?? 'null')
-    if (kept && Date.now() - kept.at < KEEP) draft = { ...EMPTY, ...kept.draft }
-  } catch {
-    // Unreadable is the same as none.
-  }
-  shown = { wallet, draft }
-  return draft
-}
-
-/** `wallet`: its id, so the same address on another network has its own. No change: a clean page. */
-export function writeDraft(wallet: string, change?: Partial<Draft>) {
-  const draft = change ? { ...read(wallet), ...change } : EMPTY
-  shown = { wallet, draft }
-  const kept = {
-    ...draft,
-    ...(holdsMoney(draft.typed) && { typed: '' }),
-    ...(holdsMoney(draft.memo) && { memo: '' }),
-  }
-  if (change) localStorage.setItem(name(wallet), JSON.stringify({ draft: kept, at: Date.now() }))
-  else localStorage.removeItem(name(wallet))
-  for (const w of watchers) w()
-}
 /** They're about to pay money, so a collectible they were giving away is put down. What else was typed stays. */
 export const aboutMoney = (wallet: string) => {
   if (read(wallet).item) writeDraft(wallet, { item: undefined })
@@ -88,9 +64,3 @@ export const memoIn = (d: Pick<Draft, 'memo' | 'kind'>, usual?: 'id' | 'text') =
   d.kind === 'hash' && /^[0-9a-f]{64}$/i.test(d.memo)
     ? ({ kind: 'hash', value: d.memo } as const)
     : memoFrom(d.memo, d.kind === 'hash' ? undefined : (d.kind ?? usual))
-
-const watch = (changed: () => void) => {
-  watchers.add(changed)
-  return () => watchers.delete(changed)
-}
-export const useDraft = (wallet: string) => useSyncExternalStore(watch, () => read(wallet))

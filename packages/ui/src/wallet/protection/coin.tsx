@@ -2,60 +2,44 @@
 
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { FIRST_COINS, MOST_COINS, NETWORKS, RESERVE, USDC } from '@stillmine/core/config'
+import { FIRST_COINS, MOST_COINS, NETWORKS, RESERVE } from '@stillmine/core/config'
 import { type Asset, findCoins, readCoin } from '@stillmine/core/read/assets'
 import { locale, ltr } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { useDeferredValue, useEffect, useState } from 'react'
+import { useDeferredValue } from 'react'
+import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHome, useListed, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useHome, useListed, useMaker, usePaused, useSaved } from '../bindings.tsx'
 import { Title, useBack, useKept, useOpen, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { exact, Fact, Facts, Logo, offline, TextButton, Waiting, Wrong } from '../pieces.tsx'
+import { writeSwap } from '../swap/draft.ts'
 import { Own } from './own.tsx'
 
 const SHOWN = 6
 /** From the public lists, before anything is typed. */
 const FIRST = 8
-const PAUSE = 350
 const count = (n: number) =>
   new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 const held = (n: number) => plural(n, { one: `${count(n)} holder`, other: `${count(n)} holders` })
 
-/** What was typed, once they've stopped typing. */
-function usePaused(text: string) {
-  const [still, setStill] = useState(text)
-  useEffect(() => {
-    const id = setTimeout(() => setStill(text), PAUSE)
-    return () => clearTimeout(id)
-  }, [text])
-  return useDeferredValue(still)
-}
-
-/** A name under a coin: who the public lists say made it, or the start and end of their address. */
-function useMaker() {
-  const { network } = useSaved()
-  const listed = useListed()
-  return (a: { id: string; issuer: string }) =>
-    a.id === USDC[network] ? 'Circle' : (listed.get(a.id)?.by ?? short(a.issuer))
-}
-
 export function CoinPage() {
-  const { network } = useSaved()
+  const { id: wallet, network } = useSaved()
   const listed = useListed()
   const maker = useMaker()
   const { data: home } = useHome()
   const { online } = useAround()
   const open = useOpen()
+  const [, go] = useLocation()
   const back = useBack()
   const [typed, setTyped] = useKept('typed', '')
   /** The one they picked has a place of its own in the history, so Back finds the list again. */
-  const picked = useHistoryState<{ picked?: Asset } | null>()?.picked
-  const text = usePaused(typed.trim())
+  const { picked, swaps } = useHistoryState<{ picked?: Asset; swaps?: boolean } | null>() ?? {}
+  const text = useDeferredValue(usePaused(typed.trim(), 350))
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['coins', network, text],
     queryFn: ({ signal }) => findCoins(NETWORKS[network], text, signal),
@@ -66,8 +50,13 @@ export function CoinPage() {
   /** Said from the first letter: they've stopped typing in a moment, and then Stellar is asked. */
   const looking = isFetching || (!!typed.trim() && typed.trim() !== text)
   const mine = new Set(home?.coins.map((c) => c.id))
-  if (picked && !mine.has(picked.id)) return <AddCoin coin={picked} back={() => window.history.back()} />
-
+  /** For a swap they're writing. It has to be able to arrive first. */
+  const pick = (a: Asset) => {
+    if (swaps) writeSwap(wallet, { into: a.id })
+    if (!mine.has(a.id)) open('/protection/coin', { picked: a, typed, swaps })
+    else if (swaps) go('/swap')
+    else open(`/coin/${a.id}`)
+  }
   const full = (home?.coins.length ?? 0) >= MOST_COINS
   if (full)
     return (
@@ -81,6 +70,8 @@ export function CoinPage() {
         </div>
       </Own>
     )
+  if (picked && !mine.has(picked.id)) return <AddCoin coin={picked} back={() => window.history.back()} />
+
   // The ones on the lists come first: a copy can have the same name, but not the same maker.
   const list = data
     ?.filter((a) => a.holders > 0 || a.id === typed.trim())
@@ -137,13 +128,7 @@ export function CoinPage() {
           })}
           {list?.map((a) => (
             <li key={a.id}>
-              <button
-                type="button"
-                className="sc-row"
-                onClick={() =>
-                  mine.has(a.id) ? open(`/coin/${a.id}`) : open('/protection/coin', { picked: a, typed })
-                }
-              >
+              <button type="button" className="sc-row" onClick={() => pick(a)}>
                 <Logo id={a.id} code={a.code} />
                 <span className="sc-what">
                   <b>{a.code}</b>

@@ -1,7 +1,7 @@
 /** The wallet, for React. One hook per question a screen can ask. */
 
 import { accountOf } from '@stillmine/core/address'
-import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
+import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
@@ -138,6 +138,13 @@ export function useLists(when = true) {
     ...{ staleTime: 24 * HOUR, refetchInterval: false },
   })
 }
+/** A name under a coin: who the public lists say made it, or the start and end of their address. */
+export function useMaker() {
+  const { network } = useSaved()
+  const listed = useListed()
+  return (a: { id: string; issuer: string }) =>
+    a.id === USDC[network] ? 'Circle' : (listed.get(a.id)?.by ?? short(a.issuer))
+}
 /** Whether our guard and server work on a network. Undefined while nobody has said. */
 export function useOpenOn(network: NetworkId): boolean | undefined {
   const { server } = useAroundWallet()
@@ -190,6 +197,16 @@ export function useNameOf(address: string): string {
   return name === short(address) ? (known ?? name) : name
 }
 
+/** What was typed, once they've stopped typing for that long. */
+export function usePaused<T>(typed: T, ms: number): T {
+  const [still, setStill] = useState(typed)
+  useEffect(() => {
+    const id = setTimeout(() => setStill(typed), ms)
+    return () => clearTimeout(id)
+  }, [typed, ms])
+  return still
+}
+
 /** A clock for words that change while someone watches. */
 export function useNow(every = 1_000): number {
   const [now, tick] = useState(Date.now)
@@ -203,9 +220,9 @@ export function useNow(every = 1_000): number {
 export function useHome() {
   const { server } = useAroundWallet()
   const { live } = useWallet()
-  const { network, owner } = useSaved()
+  const { network, owner, guard } = useSaved()
   return useQuery({
-    ...homeQuery(server, network, owner),
+    ...homeQuery(server, network, owner, guard),
     // The live line says when something changed. This is only for the day it's silently wrong.
     refetchInterval: live ? TIME.refresh * 2 : TIME.refresh,
   })
@@ -228,9 +245,12 @@ export function useHealth(when: boolean | 'always' = true) {
   })
 }
 
-/** Money from these is no news: it was theirs all along, or they've just taken it from a link themselves. */
-export const ownOf = (actions: readonly Action[]): ReadonlySet<string> =>
-  new Set([...oneTimeOf(actions), ...emptied])
+/**
+ * Money from these is no news: it was theirs all along, or they've just taken it from a link themselves. What a swap
+ * brings comes from the wallet's own guard.
+ */
+export const ownOf = (actions: readonly Action[], guard: string): ReadonlySet<string> =>
+  new Set([guard, ...oneTimeOf(actions), ...emptied])
 
 /** How long money that just arrived is news on Home. */
 export const NEWS = 7_000
@@ -299,6 +319,7 @@ const JUST = 60_000
 export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | undefined {
   const { data } = useHome()
   const { actions } = useWallet()
+  const { guard } = useSaved()
   const before = useRef(data)
   const [opened] = useState(Date.now)
   const [news, setNews] = useState<Arrival>()
@@ -306,7 +327,7 @@ export function useNews(is: (a: Arrival) => boolean = () => true): Arrival | und
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new answer can bring money
   useLayoutEffect(() => {
     if (!data) return
-    const came = arrivals(before.current, data, opened - JUST, ownOf(actions)).find(is)
+    const came = arrivals(before.current, data, opened - JUST, ownOf(actions, guard)).find(is)
     before.current = data
     if (came) setNews(came)
   }, [data])

@@ -449,6 +449,11 @@ button.sc-chip:hover {
 .sc-two > :is(.wl-wrong, .wl-field) {
   grid-column: 1 / -1;
 }
+/* Reached with a keyboard, it stops above the buttons that stay in sight, not behind them. */
+.sc-sheet :is(button, a, input, textarea):not(.sc-foot *) {
+  scroll-margin-bottom: 140px;
+}
+
 .sc-pairs {
   display: flex;
   flex-wrap: wrap;
@@ -500,6 +505,70 @@ button.sc-chip:hover {
 }
 .sc-from .sc-what b > svg {
   flex: none;
+}
+/* The two coins of a swap, and what turns them around on the line between them. */
+.sc-work:has(.sc-swaps) .sc-keys button {
+  height: clamp(44px, calc((100cqh - 620px) / 4), 64px);
+}
+.sc-swaps > .sc-from > .sc-row {
+  min-height: 56px;
+}
+.sc-turn {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  background: linear-gradient(var(--color-hair), var(--color-hair)) center / 100% 1px no-repeat;
+}
+.sc-turn button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -7px;
+}
+.sc-turn svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--color-fill);
+}
+.sc-turn button:enabled:hover svg {
+  background: var(--color-press);
+}
+.sc-turn button:disabled svg {
+  color: var(--color-soft);
+}
+/* About this much, until the answer for what they typed is there. */
+.sc-gets {
+  flex: none;
+  max-width: 62%;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.sc-gets[data-about] {
+  color: var(--color-soft);
+}
+/* It empties until the price is asked again. */
+.sc-renews {
+  width: 18px;
+  height: 18px;
+  rotate: -90deg;
+}
+.sc-renews circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  opacity: 0.25;
+}
+.sc-renews circle + circle {
+  stroke-dasharray: 100;
+  opacity: 1;
+  animation: sc-empties var(--fresh) linear forwards;
+}
+@keyframes sc-empties {
+  to {
+    stroke-dashoffset: 100;
+  }
 }
 /* What the camera sees, in the room the sheet has left. */
 .sc-camera {
@@ -582,7 +651,7 @@ button.sc-chip:hover {
   margin-top: 14px;
 }
 .sc .wl-facts dd {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .sc .wl-facts dd.wl-under-it {
   text-align: start;

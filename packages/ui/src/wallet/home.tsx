@@ -44,7 +44,7 @@ export function HomePage({
   const around = useAround()
   const [, go] = useLocation()
   const open = useOpen()
-  const { now, news, first, none: quiet } = useLanding(q.data, seen, ownOf(actions))
+  const { now, news, first, none: quiet } = useLanding(q.data, seen, ownOf(actions, guard))
   const [seeing, setSeeing] = useKept<'coins' | 'items'>('seeing', 'coins')
 
   const isAway = (id: string) => prefs.hiddenCoins.includes(inNetwork(network, id))

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, nativeToScVal } from '@stellar/stellar-sdk'
-import { type Operation, rowsFrom } from './rows.ts'
+import { asTheirs, type Operation, rowsFrom } from './rows.ts'
 
 const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
 const op = (hash: string, type: string, more: Partial<Operation> = {}): Operation => ({
@@ -76,4 +76,70 @@ test('a memo keeps its kind, so paying again sends the same one', () => {
   assert.deepEqual(memo('text', '1048576'), { kind: 'text', value: '1048576' })
   assert.deepEqual(memo('hash', `${'q6ur'.repeat(10)}q6s=`), { kind: 'hash', value: 'ab'.repeat(32) })
   assert.equal(memo('none', ''), undefined)
+})
+
+test('a swap is one row that says what went and what came, whatever came back in between', () => {
+  const usd = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
+  const xlm = { asset_type: 'native' }
+  const call = (...asset_balance_changes: NonNullable<Operation['asset_balance_changes']>) =>
+    rowsFrom([op('a', 'invoke_host_function', { source_account: 'CARRIER', asset_balance_changes })], ME)
+  const [row, ...more] = call(
+    { ...xlm, from: ME, to: 'GUARD', amount: '100.0000000' },
+    { ...xlm, from: 'GUARD', to: 'POOL', amount: '90.0000000' },
+    { ...usd, from: 'POOL', to: 'GUARD', amount: '40.0000000' },
+    { ...xlm, from: 'GUARD', to: ME, amount: '10.0000000' },
+    { ...usd, from: 'GUARD', to: ME, amount: '40.0000000' },
+  )
+  assert.equal(more.length, 0)
+  assert.deepEqual([row?.kind, row?.coin?.id, row?.amount], ['swapped', 'USDC:GI', '40'])
+  assert.deepEqual(row?.gave, { coin: { id: 'native', code: 'XLM' }, amount: '90' })
+  const { who, ...own } = row as NonNullable<typeof row>
+  assert.deepEqual([who, asTheirs([{ ...own, who }], 'GUARD')], ['GUARD', [own]])
+  // Two that went, or only one that moved, is still what it was.
+  const two = call({ ...xlm, from: ME, to: 'P', amount: '1.0' }, { ...usd, from: ME, to: 'P', amount: '1.0' })
+  assert.deepEqual(
+    two.map((r) => r.kind),
+    ['sent', 'sent'],
+  )
+  assert.equal(call({ ...xlm, from: ME, to: 'B', amount: '5.0' })[0]?.kind, 'sent')
+})
+
+test('a swap on Stellar’s own market says what it took too', () => {
+  const [row] = rowsFrom(
+    [
+      op('a', 'path_payment_strict_send', {
+        ...{ from: ME, to: ME, amount: '50.0000000', asset_type: 'native' },
+        ...{ source_asset_type: 'credit_alphanum4', source_asset_code: 'USDC', source_asset_issuer: 'GI' },
+        source_amount: '6.0000000',
+      }),
+    ],
+    ME,
+  )
+  assert.deepEqual(
+    [row?.kind, row?.coin?.code, row?.gave],
+    ['swapped', 'XLM', { coin: { id: 'USDC:GI', code: 'USDC' }, amount: '6.0000000' }],
+  )
+})
+
+test('somebody who takes a coin and sends a speck of another back didn’t swap, they took it', () => {
+  const usd = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
+  const asset_balance_changes = [
+    { ...usd, from: ME, to: 'THIEF', amount: '1000.0000000' },
+    { asset_type: 'native', from: 'THIEF', to: ME, amount: '0.0000001' },
+  ]
+  const taken = [op('a', 'invoke_host_function', { source_account: 'THIEF', asset_balance_changes })]
+  const [went, came, ...more] = asTheirs(rowsFrom(taken, ME), 'GUARD')
+  assert.equal(more.length, 0)
+  assert.deepEqual([went?.kind, went?.coin?.code, went?.amount, went?.who], ['sent', 'USDC', '1000', 'THIEF'])
+  assert.deepEqual(
+    [came?.kind, came?.amount, came?.who, came?.gave],
+    ['received', '0.0000001', 'THIEF', undefined],
+  )
+  assert.notEqual(went?.id, came?.id)
+  // Their own account asked for it, on some other exchange: that's a swap.
+  const theirs = [op('a', 'invoke_host_function', { source_account: ME, asset_balance_changes })]
+  assert.deepEqual(
+    asTheirs(rowsFrom(theirs, ME), 'GUARD').map((r) => [r.kind, r.who]),
+    [['swapped', undefined]],
+  )
 })

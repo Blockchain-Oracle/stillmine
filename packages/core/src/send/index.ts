@@ -24,6 +24,7 @@ import { fromHex, hex, random } from '../chain/value.ts'
 import { BLOCKS } from '../config/index.ts'
 import { type Job, needsHelper, type Proof, type Send, type What } from '../flow/action.ts'
 import { helperSeed, type Keys } from '../keys/derive.ts'
+import { prepareSwap } from '../swap/index.ts'
 
 export * from './check.ts'
 
@@ -42,6 +43,7 @@ export async function prepareSend(
   p: { guard: string; owner: string; what: What; number?: ActionNumber },
 ): Promise<Prepared> {
   const { what } = p
+  if (what.kind === 'swap') return prepareSwap(stellar, { ...p, what })
   const number = p.number ?? newNumber(await block(stellar))
   if (what.kind === 'send' && needsHelper(what)) return prepareHelped(stellar, { ...p, what, number })
   const { guard, owner } = p

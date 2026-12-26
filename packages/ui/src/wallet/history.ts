@@ -7,7 +7,7 @@ import { useAroundWallet, useHome, useSaved } from './bindings.tsx'
 
 export function useHistory() {
   const { server } = useAroundWallet()
-  const { network, owner } = useSaved()
+  const { network, owner, guard } = useSaved()
   const client = useQueryClient()
   const first = useHome().data?.history
   const { data: kept } = useQuery<Pages>({
@@ -24,7 +24,7 @@ export function useHistory() {
     busy.current = true
     setIs('busy')
     try {
-      const next = await olderHistory(server, network, owner, pages.more)
+      const next = await olderHistory(server, network, owner, pages.more, undefined, guard)
       const has = new Set(pages.rows.map((r) => r.id))
       client.setQueryData<Pages>([network, owner, 'pages'], {
         rows: [...pages.rows, ...next.rows.filter((r) => !has.has(r.id))],
@@ -35,6 +35,6 @@ export function useHistory() {
       setIs('failed')
     }
     busy.current = false
-  }, [pages, client, server, network, owner])
+  }, [pages, client, server, network, owner, guard])
   return { pages, older, is }
 }
