@@ -535,7 +535,10 @@ export function onSites(p: Inside): OnSites & {
 
   async function meet(w: Saved, site: string) {
     past.delete(site)
-    tell(w, { all: of(w).all?.filter((s) => s.id !== site) })
+    // One that's connected already stays as it is. Of any other, nothing is known until it's asked.
+    const { all, unheard = [] } = of(w)
+    const rest = all?.filter((s) => s.id !== site || s.at === 'here')
+    tell(w, { all: rest, ...(!rest?.some((s) => s.id === site) && { unheard: [...unheard, site] }) })
     await note(w, 'sites', (was = []) => [...was.filter((s) => s !== site), site])
     // Whoever is being asked already only answers with news, and how it stands may be none.
     const side = isNear(site) ? 'near' : 'far'

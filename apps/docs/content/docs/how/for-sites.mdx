@@ -32,12 +32,12 @@ An error comes back as `{ error: { code, message } }` and is never thrown:
 
 | Code | |
 |---|---|
-| `-1` | Something went wrong on our side, or nobody answered in ten minutes. With `submit: true` it may still have been sent, so look before you ask again |
+| `-1` | Something went wrong on our side, or nobody answered in ten minutes. With `submit: true` it may still have been sent, so **look on Stellar before you ask again.** People get this too if they leave your page or disconnect while a payment is on its way |
 | `-2` | Stellar refused the transaction |
 | `-3` | We don’t do that: another network, another address, a request we don’t sign |
 | `-4` | The person said no, or closed the window |
 
-A page nobody has clicked or typed on can’t open a window, and after a no it takes another click. One site can have five requests waiting.
+A page nobody has clicked or typed on can’t open a window. After a window that ended in an error, it takes another click. One site can have five requests waiting.
 
 ## What’s different about the signature
 

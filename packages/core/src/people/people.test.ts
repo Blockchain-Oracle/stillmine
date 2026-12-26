@@ -180,7 +180,10 @@ test('somebody’s words or key are known by their look, and nobody’s address 
   for (const t of [words, words.replaceAll(' ', '\n'), 'a, b, c, d', key, `my key: ${key}`, key.slice(0, 20)])
     assert.ok(holdsKey(t), t)
   for (const t of ['0x' + 'a1'.repeat(32), 'b2'.repeat(32), '5'.repeat(88)]) assert.ok(holdsKey(t), t)
+  const small = Keypair.random().secret().toLowerCase()
+  for (const t of [small, small.slice(0, 40), `my key: ${small}`]) assert.ok(holdsKey(t), t)
   const fine = [
+    ...['stefaniebernhardt', 'somebodywithaverylongname'],
     ...['', 'ana', 'ana*example.com', `${'a'.repeat(80)}*example.com`, 'S', 'SAM', 'Ana Maria Silva'],
     ...[
       'GAE5SVIZGUSX4FTPKDZBMFAIOPCBZHM6QUHVFZVXKXXXXXXXXXXX54DB',

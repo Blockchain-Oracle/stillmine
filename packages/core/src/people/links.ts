@@ -94,6 +94,8 @@ export const holdsMoney = (text: string) => /take(?:=|%3d)/i.test(text)
 export const holdsKey = (text: string) => {
   const t = text.trim()
   if (t.split(/[\s,;]+/).length > 3 || /(?:^|[^A-Z0-9])S[A-Z2-7]{15}/.test(t)) return true
+  // In small letters, sixteen of them can be somebody's name.
+  if (/(?:^|[^a-z0-9])s[a-z2-7]{30}/i.test(t)) return true
   return /(?:^|[^0-9a-f])[0-9a-f]{64}(?:$|[^0-9a-f])/i.test(t) || (t.length > 75 && !t.includes('*'))
 }
 

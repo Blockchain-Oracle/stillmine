@@ -5,8 +5,9 @@ import { Router } from 'wouter'
 import { useHashLocation } from 'wouter/use-hash-location'
 import { Answers } from './answers.tsx'
 import { Prompted, passkeysIn } from './prompts.tsx'
+import { signed } from './sites/here.ts'
 import { onRaised } from './sites/kept.ts'
-import { near } from './sites/near.ts'
+import { sitesHere } from './sites/near.ts'
 import type { Place } from './start.tsx'
 
 /** `state`: what the page is opened for. */
@@ -30,7 +31,7 @@ const wallet = (place: Place, who?: string) =>
   browserWallet({
     base: import.meta.env.VITE_API,
     passkeys: passkeysIn(place),
-    nearby: near,
+    nearby: sitesHere(signed),
     extension: {
       ...{ place, tab, panel },
       ...(who && { who }),

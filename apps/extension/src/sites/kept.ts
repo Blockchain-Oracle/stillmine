@@ -4,7 +4,7 @@
  */
 import type { NetworkId } from '@stillmine/core/config'
 import { NEAR } from '@stillmine/core/wallet/near'
-import { type Answer, LISTENS, type ToPage } from './talk.ts'
+import { type Answer, LISTENS, type ToPage, UNSURE } from './talk.ts'
 
 /** An address that a site may see, until they disconnect it. By the site's web address, which the browser vouches for. */
 export interface Connected {
@@ -142,6 +142,31 @@ export async function tidy(which: (w: Waiting) => boolean = () => true) {
   if (gone.length) await change((n) => without(n, gone))
 }
 
-/** Says no to all of these, whoever is still there to hear it. */
-export const turnDown = (all: readonly Waiting[], is: Answer) =>
-  Promise.all(all.map((w) => answer(w, is).catch(() => false)))
+/** What the wallets of this browser have signed for sites. Missing if that can't be read. */
+export type Signed = () => Promise<readonly Pick<Waiting, 'site' | 'ask'>[] | undefined>
+export const isSame = (a: Pick<Waiting, 'site' | 'ask'>) => (b: Pick<Waiting, 'site' | 'ask'>) =>
+  a.site === b.site && a.ask === b.ask
+/**
+ * Every no goes through here. Whoever signs writes that down first, and then looks whether anybody still waits. This
+ * takes its turn between the two, and only talks to the page when it's settled. So what was turned down is never sent,
+ * and what was signed isn't turned down: it belongs to the site, and a window of the wallet says how it ended.
+ * `leaves`: nobody will tell this site anything anymore, so it hears that it has to look.
+ */
+export async function turnDown(
+  which: (w: Waiting) => boolean,
+  is: Answer,
+  signed: Signed,
+  { leaves = false } = {},
+): Promise<number> {
+  let told: [Waiting, Answer][] = []
+  await change(async (n) => {
+    const its = n.waiting.filter(which)
+    const all = its.some((w) => w.paper) ? await signed() : []
+    const may = (w: Waiting) => !all || all.some(isSame(w))
+    const gone = its.filter((w) => leaves || !all || !may(w))
+    told = gone.map((w) => [w, w.paper?.sends && may(w) ? UNSURE : is])
+    return without(n, gone)
+  })
+  await Promise.all(told.map(([w, is]) => answer(w, is).catch(() => false)))
+  return told.length
+}

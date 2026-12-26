@@ -67,7 +67,18 @@ Object.assign(globalThis, {
 })
 const { closed, hear } = await import('./hear.ts')
 const { ALL, change, isOpen, leaves, MOST, now, tidy } = await import('./kept.ts')
-const { near } = await import('./near.ts')
+const { sitesHere } = await import('./near.ts')
+
+/** What the wallets of this browser have signed. Missing: it can't be read. */
+let given: { site: string; ask: number }[] | undefined
+/** How long it takes to read that. */
+let reads = 0
+const signed = async () => {
+  const is = given && [...given]
+  if (reads) await new Promise((r) => setTimeout(r, reads))
+  return is
+}
+const near = sitesHere(signed)
 
 const SHOP = 'https://shop.example'
 const TESTNET = 'Test SDF Network ; September 2015'
@@ -79,7 +90,7 @@ const asks = (more: Partial<ToBackground> = {}, origin = SHOP): Promise<AtOnce> 
 }
 const codeOf = (a: AtOnce) => ('is' in a && typeof a.is.error === 'object' ? a.is.error.code : undefined)
 const heard = () => told.map(([, m]) => m.kind === 'answer' && m.is)
-const nobody = async () => []
+const codes = () => heard().map((is) => is && typeof is.error === 'object' && is.error.code)
 /** They've said yes to seeing this address. */
 const connect = async () => {
   await asks({ call: 'getAddress' })
@@ -93,7 +104,7 @@ const connect = async () => {
 beforeEach(() => {
   ;[pages, told, opened, raised, windowOpen] = [new Set(['page']), [], [], 0, false]
   refuses = () => false
-  frozen = new Set()
+  ;[frozen, given, reads] = [new Set(), [], 0]
   local.clear()
   session.clear()
 })
@@ -152,7 +163,8 @@ test('closing the window is a no to everything that isn’t signed', async () =>
   await asks()
   await asks()
   const [one, two] = (await now()).waiting
-  await closed(7, async () => [{ site, ask: one?.ask ?? 0 }])
+  given = [{ site, ask: one?.ask ?? 0 }]
+  await closed(7, signed)
   assert.equal(heard().length, 1)
   assert.deepEqual(
     (await now()).waiting.map((w) => w.ask),
@@ -163,29 +175,61 @@ test('closing the window is a no to everything that isn’t signed', async () =>
   assert.equal(await near.waits(site, two?.ask ?? 0), false)
 })
 
-test('signing and closing at the same moment never end in a no and a payment', async () => {
-  for (const pause of [0, 1, 2, 3, 5]) {
-    const site = await connect()
-    windowOpen = false
-    await asks()
-    const [w] = (await now()).waiting
-    const ask = w?.ask ?? 0
-    const written: { site: string; ask: number }[] = []
-    const signs = async () => {
-      await new Promise((r) => setTimeout(r, pause))
-      written.push({ site, ask })
-      return near.waits(site, ask)
-    }
-    const reads = async () => {
-      const is = [...written]
-      await new Promise((r) => setTimeout(r, 2))
-      return is
-    }
-    const [sent] = await Promise.all([signs(), closed(7, reads)])
-    assert.equal(sent, !heard().length, `after ${pause} ms`)
-    session.clear()
-    local.clear()
+test('signing at the same moment as a no, however it’s given, never ends in a no and a payment', async () => {
+  const sends = { options: { submit: true } }
+  const noes = {
+    closed: () => closed(7, signed),
+    refused: (site: string, ask: number) => near.answer('testnet', site, ask, { no: 'refused' }),
+    disconnected: (site: string) => near.end('testnet', site),
   }
+  reads = 2
+  for (const [how, no] of Object.entries(noes))
+    for (const pause of [0, 1, 2, 3, 5]) {
+      const site = await connect()
+      windowOpen = false
+      await asks(sends)
+      const ask = (await now()).waiting[0]?.ask ?? 0
+      const signs = async () => {
+        await new Promise((r) => setTimeout(r, pause))
+        given?.push({ site, ask })
+        return near.waits(site, ask)
+      }
+      const [sent] = await Promise.all([signs(), no(site, ask)])
+      if (sent) assert.ok(!codes().includes(-4), `${how}, signed after ${pause} ms`)
+      else assert.equal(codes().length, 1, `${how}, signed after ${pause} ms`)
+      session.clear()
+      local.clear()
+    }
+})
+
+test('a site that’s disconnected while its payment is on its way hears that it has to look', async () => {
+  const site = await connect()
+  await asks({ options: { submit: true } })
+  await asks({ options: { submit: true } })
+  given = [{ site, ask: (await now()).waiting[0]?.ask ?? 0 }]
+  await near.end('testnet', site)
+  assert.deepEqual(codes(), [-1, -4])
+  assert.deepEqual((await now()).waiting, [])
+})
+
+test('what can’t be looked up is never called a no, if it could cost money', async () => {
+  await connect()
+  await asks({ options: { submit: true } })
+  await asks()
+  given = undefined
+  await closed(7, signed)
+  assert.deepEqual(codes(), [-1, -4])
+})
+
+test('nothing is sent for a page that’s gone or put away', async () => {
+  const site = await connect()
+  await asks({ options: { submit: true } })
+  const ask = (await now()).waiting[0]?.ask ?? 0
+  assert.equal(await near.waits(site, ask), true)
+  frozen = new Set(['page'])
+  assert.equal(await near.waits(site, ask), false)
+  ;[frozen, pages] = [new Set(), new Set()]
+  assert.equal(await near.waits(site, ask), false)
 })
 
 test('a yes that was given just in time still gets there', async () => {
@@ -210,7 +254,7 @@ test('the window only closes itself while nobody asks, and the next one gets a n
   // Asked while the old window was still closing: that isn't a no to this one.
   pages.add('page')
   await asks()
-  await closed(6, nobody)
+  await closed(6, signed)
   assert.equal(opened.length, 2)
   assert.equal((await now()).waiting.length, 1)
   assert.deepEqual(told, [])

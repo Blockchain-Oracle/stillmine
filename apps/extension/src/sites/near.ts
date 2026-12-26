@@ -6,7 +6,10 @@ import {
   connect,
   connected,
   isOpen,
+  isSame,
+  isThere,
   now,
+  type Signed,
   tidy,
   turnDown,
   type Waiting,
@@ -46,7 +49,7 @@ const moved = (signal?: AbortSignal) =>
 const wants = (w: Waiting): SiteAsk[] =>
   w.paper ? [{ id: w.ask, envelope: w.paper.envelope, sends: w.paper.sends, until: w.until }] : []
 
-async function stands(site: string): Promise<AtSite<SiteAsk>> {
+async function stands(site: string, signed: Signed): Promise<AtSite<SiteAsk>> {
   const [n, all] = await Promise.all([now(), connected()])
   const waiting = n.waiting.filter((w) => w.site === site && isOpen(w))
   const [origin, c] = Object.entries(all).find(([, c]) => c.site === site) ?? []
@@ -56,8 +59,7 @@ async function stands(site: string): Promise<AtSite<SiteAsk>> {
   const met = n.met[site]
   if (!met || waiting.every((w) => !w.paper?.network || w.paper.network === met.network))
     return { at: 'asks', who: whoIs(one.origin) }
-  await change((n) => without(n, waiting))
-  await turnDown(waiting, ELSEWHERE)
+  await turnDown((w) => waiting.some(isSame(w)), ELSEWHERE, signed)
   return { at: 'no', why: 'network', who: whoIs(one.origin) }
 }
 
@@ -71,13 +73,13 @@ function numbered(id: string, s: AtSite<SiteAsk>) {
   return { ...s, id, seen: is.seen }
 }
 
-export const near: Nearby = {
+export const sitesHere = (signed: Signed): Nearby => ({
   async meet(network, site, owner) {
     await change((n) => ({ ...n, met: { ...n.met, [site]: { network, owner } } }))
   },
   async look(_, ids, signal) {
     for (;;) {
-      const all = await Promise.all(ids.map(async ({ id }) => numbered(id, await stands(id))))
+      const all = await Promise.all(ids.map(async ({ id }) => numbered(id, await stands(id, signed))))
       if (all.some((s, i) => s.seen !== ids[i]?.seen)) return all
       if ((await moved(signal)) === 'changed') continue
       await tidy((w) => ids.some(({ id }) => id === w.site))
@@ -88,8 +90,7 @@ export const near: Nearby = {
     const waiting = n.waiting.filter((w) => w.site === site)
     const met = n.met[site]
     if (!yes || !met || !waiting.length) {
-      await change((n) => without(n, waiting))
-      await turnDown(waiting, REFUSED)
+      await turnDown((w) => w.site === site, REFUSED, signed)
       return waiting.length > 0 && !yes
     }
     const { owner, network } = met
@@ -104,17 +105,21 @@ export const near: Nearby = {
     const origin = waiting[0]?.origin ?? ''
     await connect((all) => ({ ...all, [origin]: { site, owner, network, at: Date.now() } }))
     const others = papers.filter((w) => w.paper?.address && w.paper.address !== owner)
-    await change((n) => without(n, [...only, ...others]))
-    await turnDown(others, OTHER_ADDRESS)
+    await change((n) => without(n, only))
+    await turnDown((w) => others.some(isSame(w)), OTHER_ADDRESS, signed)
     return true
   },
   async waits(site, ask) {
+    const its = isSame({ site, ask })
+    const w = (await now()).waiting.find(its)
+    if (!w || !(await isThere(w))) return false
     // In turn with whoever says no to it, so one of the two is first.
-    const { waiting } = await change((n) => n)
-    return waiting.some((w) => w.site === site && w.ask === ask)
+    return (await change((n) => n)).waiting.some(its)
   },
   async answer(_, site, ask, a) {
-    const w = (await now()).waiting.find((x) => x.site === site && x.ask === ask)
+    const its = isSame({ site, ask })
+    if ('no' in a) return (await turnDown(its, a.no === 'refused' ? REFUSED : CANT, signed)) > 0
+    const w = (await now()).waiting.find(its)
     if (!w) return false
     const owner = (await connected())[w.origin]?.owner ?? ''
     const got = await answer(w, inWords(a, owner))
@@ -122,16 +127,12 @@ export const near: Nearby = {
     return got
   },
   async end(_, site) {
-    const { waiting } = await change((n) => n)
-    const its = waiting.filter((w) => w.site === site)
     await connect((all) => Object.fromEntries(Object.entries(all).filter(([, c]) => c.site !== site)))
-    await change((n) => without(n, its))
-    await turnDown(its, REFUSED)
+    await turnDown((w) => w.site === site, REFUSED, signed, { leaves: true })
   },
-}
+})
 
-function inWords(a: SiteAnswer, owner: string): Answer {
-  if ('no' in a) return a.no === 'refused' ? REFUSED : CANT
+function inWords(a: Exclude<SiteAnswer, { no: unknown }>, owner: string): Answer {
   if ('landed' in a && !a.landed) return REJECTED
   return { signedTxXdr: a.envelope ?? '', signerAddress: owner }
 }

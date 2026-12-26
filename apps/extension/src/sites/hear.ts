@@ -5,12 +5,15 @@ import {
   change,
   connected,
   isOpen,
+  isSame,
   MOST,
   newAsk,
   newSite,
   PATIENCE,
   raise,
+  type Signed,
   turnDown,
+  type Waiting,
   without,
 } from './kept.ts'
 import {
@@ -133,18 +136,15 @@ const show = (over: number) =>
     return { ...n, window: made.id }
   })
 
-/**
- * Closing it is a no. What was signed already belongs to the site, and another window of the wallet hands it over.
- * `signed` is read in turn: whoever signs writes that down first, and then looks whether anybody still waits.
- */
-export async function closed(id: number, signed: () => Promise<{ site: string; ask: number }[]>) {
-  let left: Parameters<typeof turnDown>[0] = []
-  await change(async (n) => {
+/** Closing it is a no to whatever was still open in it. */
+export async function closed(id: number, signed: Signed) {
+  let open: Waiting[] = []
+  await change((n) => {
     if (n.window !== id) return n
-    const all = await signed()
-    left = n.waiting.filter((w) => !all.some((g) => g.site === w.site && g.ask === w.ask))
-    const { window: _, ...rest } = without(n, left)
+    open = n.waiting
+    const { window: _, ...rest } = n
     return rest
   })
-  await turnDown(left, REFUSED)
+  // Whoever has asked since then gets a new window, and this no isn't for them.
+  if (open.length) await turnDown((w) => open.some(isSame(w)), REFUSED, signed)
 }

@@ -2,6 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { holdsKey, holdsMoney } from '@stillmine/core/people/links'
 import {
   type MouseEvent,
   type ReactNode,
@@ -72,7 +73,9 @@ const keep = (more: object) => {
 /** Back, Forward and a reload find it as it was. Opening the page anew doesn't. */
 export function useKept<T>(name: string, first: T): [T, (v: T) => void] {
   const [is, set] = useState<T>(() => (keeps()[name] as T | undefined) ?? first)
-  return [is, (v) => [keep({ [name]: v }), set(v)]]
+  // The browser writes this down, and the popup does too. A pasted key or money link has no place there.
+  const may = (v: T) => typeof v !== 'string' || !(holdsKey(v) || holdsMoney(v))
+  return [is, (v) => [keep({ [name]: may(v) ? v : first }), set(v)]]
 }
 /** For the part of a page that scrolls. A new `step` starts at its top, and coming back finds it read to the same line. */
 export function useReadTo(step?: string) {

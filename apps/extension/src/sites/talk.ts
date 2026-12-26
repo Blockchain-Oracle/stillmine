@@ -47,6 +47,9 @@ export const no = (kind: keyof typeof CODES, message: string): Answer => ({
   error: { code: CODES[kind], message },
 })
 export const REFUSED = no('refused', 'The person said no in Stillmine.')
-export const isNo = (is: Answer) =>
-  'error' in is && typeof is.error === 'object' && is.error.code === CODES.refused
+/** Neither yes nor no. A site that hears no asks for the money again. */
+export const UNSURE = no(
+  'ours',
+  'Stillmine can’t say how this ended. It may still have been sent, so look before you ask again.',
+)
 export const OTHER_ADDRESS = no('asked', 'This address isn’t the one that’s connected in Stillmine.')

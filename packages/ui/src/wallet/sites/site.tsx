@@ -182,18 +182,23 @@ function Liar({ id, who }: { id: string; who: SiteWho }) {
 const UNREAD = 500
 /**
  * Whether a press can have been meant for this page. It turns up by itself, with its button right where the last page
- * had one, and a site can bring it to the front again whenever it likes.
+ * had one. A site can bring it to the front again whenever it likes, or lay a window of its own over it and take that
+ * away in the middle of their pressing.
  */
 function useMeant() {
   const { extension } = useAroundWallet()
   const since = useRef(performance.now())
-  useEffect(
-    () =>
-      extension?.raised?.(() => {
-        since.current = performance.now()
-      }),
-    [extension],
-  )
+  useEffect(() => {
+    const again = () => {
+      since.current = performance.now()
+    }
+    window.addEventListener('focus', again)
+    const stop = extension?.raised?.(again)
+    return () => {
+      window.removeEventListener('focus', again)
+      stop?.()
+    }
+  }, [extension])
   return () => {
     const meant = performance.now() - since.current > UNREAD
     // Whoever presses that fast is still busy with something else, and so may be the next press.
@@ -264,7 +269,9 @@ function With({ onPress }: { onPress: (() => void) | undefined }) {
   )
 }
 function WhichOne({ onBack }: { onBack: () => void }) {
-  const { wallet } = useAroundWallet()
+  const { wallet, extension } = useAroundWallet()
+  // What they pick for a site is for that site, and not for the rest of the wallet.
+  const once = extension?.place === 'asks'
   const { wallets } = useWallet()
   const { id } = useSaved()
   const mixed = wallets.some((w) => w.network !== wallets[0]?.network)
@@ -278,7 +285,7 @@ function WhichOne({ onBack }: { onBack: () => void }) {
               type="button"
               className="sc-row"
               aria-current={walletId(w) === id || undefined}
-              onClick={() => (walletId(w) === id ? onBack() : void wallet.pick(w))}
+              onClick={() => (walletId(w) === id ? onBack() : void wallet.pick(w, { once }))}
             >
               <Letter of={w.name} />
               <span className="sc-what">
