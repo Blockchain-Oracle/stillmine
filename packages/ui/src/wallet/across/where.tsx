@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { OTHERS, USDC } from '@stillmine/core/config'
-import { PLACES } from '@stillmine/core/config/others'
+import { FIRST } from '@stillmine/core/config/others'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { Bank, Card, ChevronRight, Globe, type Icon, Wallet } from '../../icons.tsx'
@@ -40,7 +40,7 @@ const Way = ({
 )
 
 export function WherePage() {
-  const { place, network } = useSaved()
+  const { place } = useSaved()
   const [, go] = useLocation()
   const { data } = useHome()
   const news = useNews()
@@ -49,7 +49,7 @@ export function WherePage() {
   useEffect(() => {
     if (news || came) go('/')
   }, [news, came, go])
-  const [one = '', two = '', three = ''] = PLACES[network].map((p) => OTHERS[p.id].name)
+  const [one = '', two = '', three = ''] = FIRST.map((p) => OTHERS[p].name)
   return (
     <Own step="where" onBack={() => go('/')}>
       <Title className="sc-title">{t`Where is your money now?`}</Title>
@@ -114,7 +114,7 @@ export function OutPage() {
     if (coin) writeDraft(id, { coin })
     go('/send')
   }
-  const [one = '', two = '', three = ''] = PLACES[network].map((p) => OTHERS[p.id].name)
+  const [one = '', two = '', three = ''] = FIRST.map((p) => OTHERS[p].name)
   return (
     <Own step="out" onBack={() => go('/add')}>
       <Title className="sc-title">{t`Where should it go?`}</Title>

@@ -2,7 +2,7 @@
  * Dollars from a wallet on another network to this one. That wallet is somebody else's, with keys of its own: it's shown
  * what to send, and its owner says yes or no there. Everything it tells us is looked up on its network before it counts.
  */
-import type { NetworkId, OtherId } from '../config/index.ts'
+import type { KinId, NetworkId } from '../config/index.ts'
 import { placeAt } from '../config/others.ts'
 import type { Answer } from '../server/index.ts'
 import { isOther, written } from './address.ts'
@@ -18,8 +18,8 @@ export interface OtherWallet {
 /**
  * `no`: they said no there. `asking`: its window is open already. `elsewhere`: it's on another network, and stays there.
  * `gone`: the phone it's on has let go. `fuel`: nothing there to pay that network's own fee with. `limit`: our server
- * takes on no more today. `unsure`: it was asked to send, and nobody said how that went. Only its network knows then,
- * so that's the one where "Nothing was sent" is never said.
+ * takes on no more today. `late`: their yes came when that network no longer took it. `unsure`: it was asked to send, and
+ * nobody said how that went. Only its network knows then, so that's the one where "Nothing was sent" is never said.
  */
 export type OtherNo =
   | 'no'
@@ -31,6 +31,7 @@ export type OtherNo =
   | 'limit'
   | 'server'
   | 'slow'
+  | 'late'
   | 'unsure'
   | 'other'
 export class OtherError extends Error {
@@ -56,12 +57,12 @@ const ASKING = -32_002
 const UNKNOWN = 4_902
 /** Every node says this one in the same words, and it says it before anything is sent. */
 const POOR = /insufficient funds/i
-const saysIn = (e: unknown, deep = 0): string => {
+export const saysIn = (e: unknown, deep = 0): string => {
   if (!e || typeof e !== 'object' || deep > 3) return ''
   const { message, data, cause, originalError, error } = e as Record<string, unknown>
   return [message, ...[data, cause, originalError, error].map((x) => saysIn(x, deep + 1))].join(' ')
 }
-function said(e: unknown): OtherError {
+export function said(e: unknown): OtherError {
   if (e instanceof OtherError) return e
   const all = codes(e)
   const why = all.includes(NO)
@@ -91,7 +92,7 @@ export async function addressIn(w: OtherWallet): Promise<`0x${string}`> {
 const inHex = (n: number) => `0x${n.toString(16)}`
 const isOn = async (w: OtherWallet, chain: number) => Number(await ask<string>(w, 'eth_chainId')) === chain
 /** Puts it on the network the dollars are on, and tells it about that network if it has never heard of it. */
-export async function moveTo(w: OtherWallet, network: NetworkId, at: OtherId) {
+export async function moveTo(w: OtherWallet, network: NetworkId, at: KinId) {
   const { chain, called, rpc, record, fees } = placeAt(network, at)
   if (await isOn(w, chain)) return
   const move = () => ask(w, 'wallet_switchEthereumChain', [{ chainId: inHex(chain) }])
@@ -125,9 +126,10 @@ async function sends(w: OtherWallet, by: string, call: Call): Promise<string> {
 
 /**
  * `moving`: it's asked to go to the right network. `allowing`: asked for the first yes. `allowed`: they said it, and
- * their network hasn't taken it in yet. `sending`: asked for the second one. That one moves the money.
+ * their network hasn't taken it in yet. `sending`: asked for the second one. That one moves the money. `signed`: they've
+ * said it on Solana, and we're the ones who hand it in.
  */
-export type Bringing = 'moving' | 'allowing' | 'allowed' | 'sending'
+export type Bringing = 'moving' | 'allowing' | 'allowed' | 'sending' | 'signed'
 
 /** Between two looks for their first yes: often in the first minute, when it's likely to come. */
 const LOOK = [1_000, 4_000] as const
@@ -145,9 +147,9 @@ export interface Brings {
   signal?: AbortSignal
 }
 /** Asks for it, one yes after another. Comes back with its record there, once they've said the last one. */
-export async function bringHere(p: Brings): Promise<string> {
-  const { network, wallet, way, signal } = p
-  const { from, by, owner } = p.say
+export async function bringHere(p: Brings & { from: KinId }): Promise<string> {
+  const { network, wallet, way, signal, from } = p
+  const { by, owner } = p.say
   const units = BigInt(p.say.units)
   const { chain } = placeAt(network, from)
   // They can put it on another network, or pick another address in it, at any time. Then what they read on our page

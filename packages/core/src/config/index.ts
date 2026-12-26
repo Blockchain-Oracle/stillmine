@@ -172,7 +172,11 @@ export const USDC = {
 } as const
 
 /** Networks beside Stellar that dollars come from and go to. Circle's own bridge knows each by a number. */
-export type OtherId = 'ethereum' | 'base' | 'arbitrum' | 'polygon' | 'optimism' | 'avalanche' | 'arc'
+export type KinId = 'ethereum' | 'base' | 'arbitrum' | 'polygon' | 'optimism' | 'avalanche' | 'arc'
+/** The first ones are Ethereum's family: one address works on all of them, and one kind of wallet. Solana has its own. */
+export type OtherId = KinId | 'solana'
+/** Where a wallet for other networks can send from, and its address on each of them. */
+export type Shows = Partial<Record<OtherId, string>>
 export const OTHERS: Record<OtherId, { name: string; number: number }> = {
   ethereum: { name: 'Ethereum', number: 0 },
   base: { name: 'Base', number: 6 },
@@ -181,6 +185,7 @@ export const OTHERS: Record<OtherId, { name: string; number: number }> = {
   optimism: { name: 'Optimism', number: 2 },
   avalanche: { name: 'Avalanche', number: 1 },
   arc: { name: 'Arc', number: 26 },
+  solana: { name: 'Solana', number: 5 },
 }
 export const otherBy = (number: number) =>
   (Object.keys(OTHERS) as OtherId[]).find((id) => OTHERS[id].number === number)

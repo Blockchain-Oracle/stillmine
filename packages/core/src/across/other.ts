@@ -4,50 +4,14 @@
  */
 import { keccak_256 } from '@noble/hashes/sha3.js'
 import { bytesOf, isAddress } from '../address.ts'
-import { BRIDGE, type NetworkId, type OtherId, TIME } from '../config/index.ts'
+import { BRIDGE, type KinId, type NetworkId } from '../config/index.ts'
 import { CIRCLE, placeAt } from '../config/others.ts'
 import { narrow, wide } from './address.ts'
+import { ask as askNode } from './ask.ts'
 import { meantFor, surely, type WayIn } from './circle.ts'
 
-/** Their node answered, and it said no. */
-export class NodeSaid extends Error {
-  override name = 'NodeSaid'
-  readonly code: number
-  constructor(code: number, message: string) {
-    super(message)
-    this.code = code
-  }
-}
-
-/** Asks one public node after another. Any of them can be busy, or gone. */
-async function ask<T>(
-  network: NetworkId,
-  at: OtherId,
-  method: string,
-  params: unknown[],
-  signal?: AbortSignal,
-): Promise<T> {
-  let last: unknown
-  for (const node of placeAt(network, at).rpc) {
-    try {
-      const late = AbortSignal.timeout(TIME.request)
-      const r = await fetch(node, {
-        ...{ method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer' },
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-        signal: signal ? AbortSignal.any([signal, late]) : late,
-      })
-      const said = (await r.json()) as { result?: T; error?: { code: number; message: string } }
-      if (said.error) throw new NodeSaid(said.error.code, said.error.message)
-      if (said.result === undefined) throw new Error(`${r.status}`)
-      return said.result
-    } catch (e) {
-      signal?.throwIfAborted()
-      last = e
-    }
-  }
-  throw last
-}
+const ask = <T>(network: NetworkId, at: KinId, method: string, params: unknown[], signal?: AbortSignal) =>
+  askNode<T>(placeAt(network, at).rpc, method, params, signal)
 
 const inHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 const hashOf = (text: string) => inHex(keccak_256(new TextEncoder().encode(text)))
@@ -56,7 +20,7 @@ const n = (value: bigint | number) => value.toString(16).padStart(64, '0')
 const call = (name: string, ...words: string[]) => `0x${hashOf(name).slice(0, 8)}${words.join('')}`
 
 /** What Circle's bridge may take from an address already, in Circle's units. */
-export const allowed = (network: NetworkId, at: OtherId, who: string, signal?: AbortSignal) =>
+export const allowed = (network: NetworkId, at: KinId, who: string, signal?: AbortSignal) =>
   ask<string>(
     ...([network, at, 'eth_call'] as const),
     [
@@ -79,7 +43,7 @@ export interface Holds {
 }
 export async function holds(
   network: NetworkId,
-  at: OtherId,
+  at: KinId,
   who: string,
   signal?: AbortSignal,
 ): Promise<Holds> {
@@ -96,7 +60,7 @@ export async function holds(
 /** What a person's own address holds when they let an app's code act for it. It's still theirs. */
 const HIS = '0xef0100'
 /** Whether it's an app there, and not somebody's own address. Some wallets are apps too, so it's only worth a word. */
-export async function isApp(network: NetworkId, at: OtherId, who: string, signal?: AbortSignal) {
+export async function isApp(network: NetworkId, at: KinId, who: string, signal?: AbortSignal) {
   const code = await ask<string>(network, at, 'eth_getCode', [who, 'latest'], signal)
   return code.length > 2 && !code.toLowerCase().startsWith(HIS)
 }
@@ -104,7 +68,7 @@ export async function isApp(network: NetworkId, at: OtherId, who: string, signal
 /** What both calls use together, a good deal on the high side. */
 const WORK = 300_000n
 /** What the fees may come to, in the same smallest unit. Prices move while somebody reads. */
-export async function feesThere(network: NetworkId, at: OtherId, signal?: AbortSignal): Promise<bigint> {
+export async function feesThere(network: NetworkId, at: KinId, signal?: AbortSignal): Promise<bigint> {
   const price = BigInt(await ask<string>(network, at, 'eth_gasPrice', [], signal))
   return (price * WORK * 3n) / 2n
 }
@@ -114,7 +78,7 @@ export interface Call {
   data: string
 }
 /** Lets Circle's bridge take exactly this much, and nothing after it. */
-export const letTake = (network: NetworkId, at: OtherId, units: bigint): Call => ({
+export const letTake = (network: NetworkId, at: KinId, units: bigint): Call => ({
   to: placeAt(network, at).usdc,
   data: call('approve(address,uint256)', wide(CIRCLE[network].takes), n(units)),
 })
@@ -123,7 +87,7 @@ const across = (network: NetworkId) => inHex(bytesOf(BRIDGE[network].gives))
 /** Sends dollars to an address on Stellar. */
 export function sendHere(
   network: NetworkId,
-  at: OtherId,
+  at: KinId,
   p: { owner: string; units: bigint; way: Pick<WayIn, 'quick' | 'most'> },
 ): Call {
   if (!isAddress(p.owner)) throw new Error('Not an address on Stellar')
@@ -160,7 +124,7 @@ interface Log {
 const LEFT = `0x${hashOf('DepositForBurn(address,uint256,address,bytes32,uint32,bytes32,bytes32,uint256,uint32,bytes)')}`
 
 /** Reads their record. Nothing for one that isn't meant for Stellar, or not the way we send it. */
-export function leftIn(network: NetworkId, at: OtherId, log: Log): Left | undefined {
+export function leftIn(network: NetworkId, at: KinId, log: Log): Left | undefined {
   const { address, topics, data } = log
   if (address.toLowerCase() !== CIRCLE[network].takes.toLowerCase() || topics[0] !== LEFT) return undefined
   const word = (i: number) => data.slice(2 + i * 64, 2 + (i + 1) * 64)
@@ -181,7 +145,7 @@ export function leftIn(network: NetworkId, at: OtherId, log: Log): Left | undefi
 }
 
 /** The newest block there. */
-export const tip = async (network: NetworkId, at: OtherId, signal?: AbortSignal) =>
+export const tip = async (network: NetworkId, at: KinId, signal?: AbortSignal) =>
   Number(await ask<string>(network, at, 'eth_blockNumber', [], signal))
 
 /** Public nodes answer for no more than this many blocks at once. */
@@ -189,7 +153,7 @@ export const REACH = 9_000
 /** What an address sent here between two blocks. Found by who sent it, so nobody has to have told us. */
 export async function leftBetween(
   network: NetworkId,
-  at: OtherId,
+  at: KinId,
   by: string,
   [from, to]: [number, number],
 ): Promise<Left[]> {
@@ -207,7 +171,7 @@ export async function leftBetween(
 /** What became of a transaction there. Nothing: it isn't in a block yet. `failed`: it's in one, and did nothing. */
 export async function became(
   network: NetworkId,
-  at: OtherId,
+  at: KinId,
   hash: string,
   signal?: AbortSignal,
 ): Promise<{ failed: boolean; left: Left[] } | undefined> {

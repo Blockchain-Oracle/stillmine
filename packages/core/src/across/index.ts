@@ -17,14 +17,14 @@ import {
 import { address, bytes, fromHex, hex, i128, list, read, u32 } from '../chain/value.ts'
 import { BLOCKS, BRIDGE, OTHERS, otherBy, USDC } from '../config/index.ts'
 import type { Out } from '../flow/action.ts'
-import { isNobody, isOther, narrow, wide } from './address.ts'
+import { isNobody, isOn, landsAt, outOf } from './address.ts'
 import { feeTo, whole } from './circle.ts'
+import { CARRY, carriedTo, carryTo, fromLetters } from './letters.ts'
+import { whoIs } from './who.ts'
 
 export * from './address.ts'
 export * from './circle.ts'
 
-/** "cctp-forward", and no more: Circle brings it to its end there and pays that network's fee out of ours. */
-const CARRY = '636374702d666f72776172640000000000000000000000000000000000000000'
 /** Anyone may bring it to its end, so it can't get stuck with someone. */
 const ANYONE = '0'.repeat(64)
 /** Once Stellar has it, it stays. */
@@ -40,6 +40,7 @@ export function outTree(
   const coin = coinContract(USDC[id], passphrase)
   const amount = BigInt(what.amount)
   const me = address(guard)
+  const whose = what.there === 'solana' && fromLetters(what.to)
   return guardCalls(guard).run(
     number,
     [{ coin, take: amount, least: 0n }],
@@ -53,13 +54,14 @@ export function outTree(
         contract: takes,
         function: 'deposit_for_burn_with_hook',
         args: [
-          ...[me, i128(amount), u32(OTHERS[what.there].number), bytes(fromHex(wide(what.to)))],
+          ...[me, i128(amount), u32(OTHERS[what.there].number)],
+          bytes(fromHex(landsAt(id, what.there, what.to))),
           ...[
             address(coin),
             bytes(fromHex(ANYONE)),
             i128(BigInt(what.fee)),
             u32(SURE),
-            bytes(fromHex(CARRY)),
+            bytes(fromHex(whose ? carryTo(whose, what.opens) : CARRY)),
           ],
         ],
       },
@@ -73,7 +75,7 @@ export function outStops(
   w: Out,
 ): 'too-little' | 'not-allowed' | undefined {
   const [amount, fee] = [BigInt(w.amount), BigInt(w.fee)]
-  if (w.coin.id !== USDC[network] || !isOther(w.to) || isNobody(network, w.to)) return 'not-allowed'
+  if (w.coin.id !== USDC[network] || !isOn(w.there, w.to) || isNobody(network, w.to)) return 'not-allowed'
   // The seventh place would stay behind, and what's all fee never arrives.
   if (amount !== whole(amount) || fee <= 0n || fee !== whole(fee)) return 'not-allowed'
   return amount > fee ? undefined : 'too-little'
@@ -89,13 +91,16 @@ export function outIn(network: Stellar['network'], tree: Tree): Out | undefined 
     unknown,
     { args: unknown[] }[] | undefined,
   ]
-  const [, amount, there, to, , , fee] = calls?.[1]?.args ?? []
+  const [, amount, there, to, , , fee, , words] = calls?.[1]?.args ?? []
   const id = typeof there === 'number' ? otherBy(there) : undefined
   if (!id || typeof amount !== 'bigint' || typeof fee !== 'bigint' || !(to instanceof Uint8Array))
     return undefined
+  const whose =
+    id !== 'solana' ? { to: outOf(id, hex(to)) } : words instanceof Uint8Array && carriedTo(hex(words))
+  if (!whose) return undefined
   const what: Out = {
     ...{ kind: 'out', coin: { id: USDC[network.id], code: 'USDC' }, there: id },
-    ...{ amount: `${amount}`, fee: `${fee}`, to: narrow(hex(to)) },
+    ...{ amount: `${amount}`, fee: `${fee}`, ...whose },
   }
   if (to.length !== 32 || outStops(network.id, what)) return undefined
   const again = outTree(network, { guard: tree.contract, what }, number)
@@ -109,8 +114,15 @@ export async function prepareOut(
 ) {
   const { guard, owner } = p
   const { id } = stellar.network
-  const [fee, made] = await Promise.all([feeTo(id, p.what.there), p.number ?? block(stellar).then(newNumber)])
-  const what: Out = { ...p.what, fee: `${fee}` }
+  const { opens: _, ...rest } = p.what
+  // On Solana, dollars sent to what isn't a person's own address are out of everyone's reach. So that's looked at every time.
+  const [whose, made] = await Promise.all([
+    rest.there === 'solana' ? whoIs(id, rest.there, rest.to) : undefined,
+    p.number ?? block(stellar).then(newNumber),
+  ])
+  if (whose?.is === 'not-one' || whose?.is === 'shut') throw new WeStop('not-allowed')
+  const fee = await feeTo(id, rest.there, whose?.opens)
+  const what: Out = { ...rest, fee: `${fee}`, ...(whose?.opens && { opens: true }) }
   const stops = outStops(id, what)
   if (stops) throw new WeStop(stops)
   const tree = outTree(stellar.network, { guard, what }, made)

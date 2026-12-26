@@ -5,13 +5,23 @@
  * It signs there with `cast`, which stands in for somebody's own wallet.
  */
 import { execFileSync } from 'node:child_process'
-import { Account, Asset, Operation, type Transaction, TransactionBuilder } from '@stellar/stellar-sdk'
+import {
+  Account,
+  Asset,
+  Keypair,
+  Operation,
+  type Transaction,
+  TransactionBuilder,
+} from '@stellar/stellar-sdk'
 import { addressIn, bringHere, type OtherWallet } from '../src/across/bring.ts'
 import { feeTo, wayIn } from '../src/across/circle.ts'
 import type { Coming } from '../src/across/coming.ts'
+import { holdsThere } from '../src/across/from-solana.ts'
+import { inLetters } from '../src/across/letters.ts'
 import { feesThere, holds } from '../src/across/other.ts'
+import { whoIs } from '../src/across/who.ts'
 import { readAccount, send } from '../src/chain/index.ts'
-import { type OtherId, USDC } from '../src/config/index.ts'
+import { type KinId, type OtherId, USDC } from '../src/config/index.ts'
 import { placeAt } from '../src/config/others.ts'
 import type { Action, Out, Swap } from '../src/flow/index.ts'
 import { readHistory } from '../src/read/home.ts'
@@ -73,7 +83,7 @@ log('A', `a protected wallet with ${Number(had) / 1e7} dollars`, owner)
 const key = `0x${Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex')}`
 const there = cast('wallet', 'address', '--private-key', key) as `0x${string}`
 const asked: string[] = []
-const theirs = (at: OtherId): OtherWallet => {
+const theirs = (at: KinId): OtherWallet => {
   const { rpc, chain } = placeAt('testnet', at)
   let on = 1
   return {
@@ -97,17 +107,24 @@ const theirs = (at: OtherId): OtherWallet => {
   }
 }
 
+/** Somebody on Solana that nobody has ever paid. */
+const onSolana = inLetters(Keypair.random().rawPublicKey())
+const hasThere = async (at: OtherId) =>
+  (at === 'solana' ? await holdsThere('testnet', onSolana) : await holds('testnet', at, there)).units
+
 /** Out, and what arrives there is what the page said. */
 async function out(at: OtherId, amount: bigint, closes: boolean) {
-  const [before, home] = [await holds('testnet', at, there), await dollars()]
+  const to = at === 'solana' ? onSolana : there
+  const [before, home, who] = [await hasThere(at), await dollars(), await whoIs('testnet', at, to)]
   let t = Date.now()
-  const fee = await feeTo('testnet', at)
+  const fee = await feeTo('testnet', at, who.opens)
   const what: Out = {
     ...{ kind: 'out', coin: usd, amount: String(amount), fee: String(fee) },
-    ...{ there: at, to: there },
+    ...{ there: at, to },
   }
   const p = await me.w.prepare(what)
-  must('the fee in it is Circle’s own', BigInt((p.what as Out).fee) > 0n)
+  must('the fee in it is Circle’s own', (p.what as Out).fee === String(fee))
+  must('and it says whether an account is opened', (p.what as Out).opens === who.opens)
   log('A', `${at}: ${Number((p.what as Out).fee) / 1e7} dollars to get there, tried out in ${since(t)}`)
   t = Date.now()
   const id = await me.w.pay(p)
@@ -125,21 +142,26 @@ async function out(at: OtherId, amount: bigint, closes: boolean) {
   const { end } = now(on, id)
   log('A', `arrived after ${since(t)}`, end?.there)
   const sent = (amount - BigInt((p.what as Out).fee)) / 10n
-  must(
-    `exactly what the page said (${sent})`,
-    (await holds('testnet', at, there)).units - before.units === sent,
-  )
+  must(`exactly what the page said (${sent})`, (await hasThere(at)) - before === sent)
   await until('and home has that much less', async () => home - (await dollars()) === amount)
   await until('its line says where it went', async () => {
     const r = (await rows()).find((x) => x.hash === end?.hash)
-    return r?.kind === 'sent' && r.across?.id === at && r.across.who === there.toLowerCase() && !r.who
+    return (
+      r?.kind === 'sent' &&
+      r.across?.id === at &&
+      r.across.who === (at === 'solana' ? to : to.toLowerCase()) &&
+      !r.who
+    )
   })
 }
 await out('arc', 6n * ONE, true)
 await out('base', 2n * ONE, false)
+// To somebody new, whose account for dollars is opened on the way. Then to the same one, who has it now.
+await out('solana', 2n * ONE, true)
+await out('solana', 2n * ONE, false)
 
 /** Home again. `quiet`: the page closes before it can say that it's sent. */
-async function back(at: OtherId, units: bigint, quiet: boolean) {
+async function back(at: KinId, units: bigint, quiet: boolean) {
   const home = await dollars()
   const [has, fees, way] = await Promise.all([
     holds('testnet', at, there),
@@ -153,7 +175,7 @@ async function back(at: OtherId, units: bigint, quiet: boolean) {
   const steps: string[] = []
   const t = Date.now()
   const hash = await bringHere({
-    ...{ network: 'testnet', wallet, way, on: (s) => steps.push(s) },
+    ...{ network: 'testnet', wallet, way, from: at, on: (s) => steps.push(s) },
     say: { id, owner, guard, from: at, by, units: String(units) },
     announce: (a) => own.server.announce('testnet', a),
   })

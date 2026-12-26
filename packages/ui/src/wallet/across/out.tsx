@@ -2,9 +2,8 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { likeOther } from '@stillmine/core/across/address'
+import { isSame, likeOther } from '@stillmine/core/across/address'
 import { whole } from '@stillmine/core/across/circle'
-import { isApp } from '@stillmine/core/across/other'
 import { OTHERS, type OtherId, TIME, USDC } from '@stillmine/core/config'
 import { ACROSS } from '@stillmine/core/config/others'
 import { type Action, type Out, openLike } from '@stillmine/core/flow'
@@ -33,14 +32,17 @@ import { Own, useStands } from '../protection/own.tsx'
 import { Coins, Scene } from '../scene.tsx'
 import { DollarAt } from './marks.tsx'
 import { paidThere } from './places.tsx'
-import { dollars, feeQuery, inAbout, nearly } from './says.ts'
+import { dollars, feeQuery, inAbout, nearly, whoQuery } from './says.ts'
 
 /** The payment as it's written so far, and what's still wrong with it. */
 function useOut(d: Draft & { there: OtherId }) {
   const { network } = useSaved()
   const { actions } = useWallet()
   const { data: home } = useHome()
-  const { data: fee, ...asked } = useQuery(feeQuery(network, d.there))
+  const who = useQuery({ ...whoQuery(network, d.there, d.to), enabled: d.there === 'solana' })
+  const costs = useQuery(feeQuery(network, d.there, who.data))
+  const fee = costs.data
+  const asked = costs.isEnabled ? costs : who
   const list = home ? holdings(home, actions) : []
   const coin = list.find((h) => h.id === USDC[network])
   // The seventh place would stay behind.
@@ -222,7 +224,7 @@ export function OutCheckPage({ d }: { d: Draft & { there: OtherId } }) {
     <Checked
       {...{ of, d }}
       what={chosen}
-      known={!home?.history || paid.some((p) => p.to.toLowerCase() === chosen.to.toLowerCase())}
+      known={!home?.history || paid.some((p) => isSame(p.to, chosen.to))}
     />
   )
 }
@@ -234,7 +236,7 @@ const lately = (all: readonly Action[], w: Out, now: number) =>
       what.kind === 'out' &&
       state !== 'failed' &&
       now - at < TIME.same &&
-      what.to.toLowerCase() === w.to.toLowerCase() &&
+      isSame(what.to, w.to) &&
       what.there === w.there &&
       what.amount === w.amount,
   )
@@ -261,11 +263,7 @@ function Checked({ what, of, d, known }: { what: Out; of?: string; d: Draft; kno
     ...trying(wallet, { network, owner }, what, of),
     ...(busy && { refetchInterval: false, refetchOnWindowFocus: false, refetchOnReconnect: false }),
   })
-  const app = useQuery({
-    queryKey: [network, 'is-app', what.there, what.to],
-    queryFn: ({ signal }) => isApp(network, what.there, what.to, signal),
-    ...{ staleTime: TIME.retry, refetchInterval: false as const, retry: 1, meta: { passing: true } },
-  })
+  const who = useQuery(whoQuery(network, what.there, what.to)).data?.is
   const ready = pressed?.p ?? q.data
   const is = ready?.what.kind === 'out' ? ready.what : undefined
   const no = !busy && q.error instanceof WouldFail ? q.error.reason : undefined
@@ -314,11 +312,13 @@ function Checked({ what, of, d, known }: { what: Out; of?: string; d: Draft; kno
       ? [t`Pay again?`, t`You paid the same amount here ${ago(same.at, now)}.`]
       : [
           t`Check and pay`,
-          app.data
+          who === 'app'
             ? t`This is an app on ${place}, not a person. Only pay it if it asked you to.`
-            : known
-              ? undefined
-              : t`First time here? Try a small amount first.`,
+            : who === 'new'
+              ? t`Nobody has used this address yet, so check it’s right.`
+              : known
+                ? undefined
+                : t`First time here? Try a small amount first.`,
         ]
   const soon = away || !online ? '—' : <Soon label={t`Checking`} />
   return (

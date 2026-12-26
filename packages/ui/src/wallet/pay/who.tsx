@@ -11,6 +11,7 @@ import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
 import { goesByLink, type SendProblem } from '@stillmine/core/send/check'
 import { sendProblem, short } from '@stillmine/core/words'
+import { useQuery } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
@@ -18,6 +19,7 @@ import { ArrowUp, Link, QrCode } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { PlaceMark } from '../across/marks.tsx'
 import { Places, paidThere, someOf } from '../across/places.tsx'
+import { whoQuery } from '../across/says.ts'
 import { useAroundWallet, useCalled, useHome, useSaved } from '../bindings.tsx'
 import { type Draft, useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
 import { Title, useBack, useFor, useWide } from '../frame.tsx'
@@ -64,9 +66,14 @@ export function WhoPage() {
   const { data: home } = useHome()
   const other = typed.is === 'other' ? readOther(typed.text) : undefined
   const far = other && 'to' in other ? other.to : undefined
-  /** Their code can name the network, and then it isn't asked. */
+  /** Their code can name the network, or the address does, and then it isn't asked. */
   const chain = typed.is === 'other' ? typed.chain : undefined
-  const named = chain && PLACES[network].find((p) => p.chain === chain)?.id
+  const named =
+    other && 'on' in other ? other.on : chain && PLACES[network].find((p) => p.chain === chain)?.id
+  const { data: whose } = useQuery({
+    ...whoQuery(network, 'solana', far ?? ''),
+    enabled: !!far && named === 'solana' && online,
+  })
   const paidFar = paidThere(home?.history?.rows ?? [])
 
   // The site decides who that name is, and which memo they need.
@@ -183,9 +190,11 @@ export function WhoPage() {
       ? t`This address has a mistake in it.`
       : far && d.item
         ? t`Collectibles can’t leave Stellar.`
-        : far && isNobody(network, far)
+        : far && (isNobody(network, far) || whose?.is === 'not-one')
           ? t`This is nobody’s address. Money sent there is lost.`
-          : !!chain && !named && t`This code is for a network we can’t send to.`
+          : whose?.is === 'shut'
+            ? t`This address can’t take ${'USDC'}.`
+            : !!chain && !named && t`This code is for a network we can’t send to.`
 
   const pick = (p: Person) => {
     if (p.star) return type(p.star)
@@ -299,6 +308,7 @@ export function WhoPage() {
           <Places
             {...{ to: far, paid: paidFar, now: draft.there }}
             only={named || undefined}
+            who={whose}
             onPick={(there) => goThere(far, there, d.said)}
           />
         )}

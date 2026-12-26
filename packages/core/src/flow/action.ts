@@ -145,8 +145,10 @@ export interface Out {
   amount: string
   fee: string
   there: OtherId
-  /** An address on that network, `0x…`. */
+  /** An address on that network, the way it writes them. */
   to: string
+  /** Their account for dollars there is opened on the way. The fee has that in it. Only Solana has such accounts. */
+  opens?: true
 }
 export type What = Send | Give | Swap | Earn | Out
 

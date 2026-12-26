@@ -318,8 +318,10 @@ app.post('/:network/across', body, async (c) => {
 })
 app.post('/:network/across/:id', body, async (c) => {
   const { hash } = await json<{ hash: string }>(c)
-  if (!text(hash, 66)) return c.json({ error: 'shape' }, 400)
-  return c.json(on(c)?.across.left(c.req.param('id'), hash) ?? { ok: false, reason: { code: 'busy' } })
+  // Solana's are the longest: 64 bytes, in up to 88 letters.
+  if (!text(hash, 88)) return c.json({ error: 'shape' }, 400)
+  const s = on(c)
+  return c.json(s ? await s.across.left(c.req.param('id'), hash) : { ok: false, reason: { code: 'busy' } })
 })
 app.get('/:network/across/:id', (c) => {
   const coming = on(c)?.across.at(c.req.param('id'))

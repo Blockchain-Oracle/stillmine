@@ -1,5 +1,10 @@
-/** Which network an address like `0x…` is for. The address can't say it: the same one works on all of them. */
+/**
+ * Which network an address is for. One like `0x…` can't say it: the same one works on all of them. Solana's are only
+ * Solana's.
+ */
 import { t } from '@lingui/core/macro'
+import { isSame } from '@stillmine/core/across/address'
+import type { Who } from '@stillmine/core/across/who'
 import { OTHERS, type OtherId } from '@stillmine/core/config'
 import { PLACES } from '@stillmine/core/config/others'
 import type { Row } from '@stillmine/core/read/rows'
@@ -9,7 +14,6 @@ import { useSaved } from '../bindings.tsx'
 import { PlaceMark } from './marks.tsx'
 import { dollars, feeQuery } from './says.ts'
 
-const isSame = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 const MOST = 3
 export interface Paid {
   to: string
@@ -30,29 +34,36 @@ export function Places({
   paid,
   now,
   only,
+  who,
   onPick,
 }: {
   to: string
   paid: readonly Paid[]
   now?: OtherId
-  /** The one that their code names. */
+  /** The one that their code names, or the only one it can be for. */
   only?: OtherId
+  /** What Solana says about it. */
+  who?: Who
   onPick: (there: OtherId) => void
 }) {
   const { network } = useSaved()
-  const all = PLACES[network].map((p) => p.id)
-  const fees = useQueries({ queries: all.map((id) => feeQuery(network, id)) })
+  const all = only ? [only] : PLACES[network].map((p) => p.id)
+  const fees = useQueries({ queries: all.map((id) => feeQuery(network, id, who)) })
   const before = paid.filter((p) => isSame(p.to, to)).map((p) => p.there)
-  const list = only ? [only] : [...before, ...all.filter((id) => !before.includes(id))]
+  const list = only ? all : [...before, ...all.filter((id) => !before.includes(id))]
   const name = only && OTHERS[only].name
   const title = name ? t`It’s for ${name}` : t`Which network is it for?`
   return (
     <section aria-label={title}>
       <h2 className="sc-head">{title}</h2>
       <p className="sc-say">
-        {name
-          ? t`This isn’t a Stellar address. Their code says which network they want it on.`
-          : t`This isn’t a Stellar address. Ask them if you aren’t sure: sent on the wrong one, it can be lost.`}
+        {only === 'solana'
+          ? who?.is === 'new'
+            ? t`Nobody has used this address yet, so check it’s right.`
+            : t`This isn’t a Stellar address. Ones like it are only on Solana.`
+          : name
+            ? t`This isn’t a Stellar address. Their code says which network they want it on.`
+            : t`This isn’t a Stellar address. Ask them if you aren’t sure: sent on the wrong one, it can be lost.`}
       </p>
       <ul className="sc-list">
         {list.map((id) => {

@@ -54,7 +54,7 @@ const brings = (wallet: OtherWallet, more: { answer?: Answer; signal?: AbortSign
   const steps: Bringing[] = []
   said.length = 0
   const end = bringHere({
-    ...{ network: 'testnet', wallet, way: { quick: false, most: 0n }, signal: more.signal },
+    ...{ network: 'testnet', wallet, from: 'arc', way: { quick: false, most: 0n }, signal: more.signal },
     say: { id: '0'.repeat(32), owner: OWNER, guard: 'C1', from: 'arc', by: BY, units: '2000000' },
     announce: async (p) => {
       said.push(p)

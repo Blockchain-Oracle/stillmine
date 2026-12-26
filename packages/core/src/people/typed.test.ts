@@ -31,6 +31,16 @@ test('an address from another network, and what only looks like one', () => {
   assert.notEqual(meant(`ethereum:${it}@1/transfer?address=${it}&uint256=1`).is, 'other')
   assert.deepEqual(meant('0xMaki'), { is: 'search', text: '0xmaki' })
 })
+test('one on Solana has only its length and its letters to show for it', () => {
+  const it = 'BRRQ4qUdTgWtoGQBV6bpQgFeYWBe4iP1FdRSd4ahPEqo'
+  for (const way of [it, ` ${it} `, `solana:${it}`]) assert.deepEqual(meant(way), { is: 'other', text: it })
+  assert.deepEqual(meant(it.slice(0, 30)), { is: 'other', text: it.slice(0, 30) })
+  assert.deepEqual(meant(`${it}4`), { is: 'other', text: `${it}4` })
+  // A code that asks for more than an address, a Stellar one in small letters, and a very long name.
+  assert.notEqual(meant(`solana:${it}?amount=1`).is, 'other')
+  for (const none of [ANA.slice(0, 40).toLowerCase(), ANA.slice(0, 40), 'Maximiliana Alexandrina Smith 2nd'])
+    assert.notEqual(meant(none).is, 'other', none)
+})
 test('names, links and everyone else', () => {
   assert.deepEqual(meant('Ada*Example.com'), { is: 'star', name: 'Ada*Example.com' })
   assert.deepEqual(meant('Grandma Lee'), { is: 'search', text: 'grandma lee' })

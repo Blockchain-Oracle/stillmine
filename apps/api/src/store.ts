@@ -323,8 +323,12 @@ export interface Transfer extends Coming {
 const transferPut = prepare('insert or replace into transfers values (?, ?, ?, ?, ?, ?, ?, ?)')
 const transferGet = prepare('select * from transfers where network = ? and id = ?')
 const transfersDue = prepare(
-  // What's on its way comes before what may never have left.
-  "select * from transfers where network = ? and state in ('asked', 'left') and next <= ? order by state = 'asked', next limit 500",
+  // What's on its way comes before what may never have left. A hundred for each of the others, so nobody can fill up
+  // the line for one of them with what never happens, and have everyone else wait behind it.
+  `select network, id, owner, state, about, block, made, next from (
+     select *, row_number() over (partition by state, iif(state = 'left', '', about ->> '$.from') order by next) as place
+     from transfers where network = ? and state in ('asked', 'left') and next <= ?)
+   where place <= 100 order by state = 'asked', next`,
 )
 const transfersOf = prepare(
   `select * from transfers where network = ? and owner = ?

@@ -6,12 +6,14 @@ import { contractFrom } from '../address.ts'
 import { guardCalls, type Tree } from '../chain/index.ts'
 import { address, i128, list } from '../chain/value.ts'
 import { BRIDGE, NETWORKS, OTHERS, otherBy, USDC } from '../config/index.ts'
-import { PLACES } from '../config/others.ts'
+import { PLACES, SOLANA } from '../config/others.ts'
 import type { Out } from '../flow/action.ts'
-import { isNobody, isOther, likeOther, narrow, readOther, wide, written } from './address.ts'
+import { isNobody, isOther, isSame, landsAt, likeOther, narrow, readOther, wide, written } from './address.ts'
 import { dollarsIn, isAbout, meantFor, partOf, sentBy, toCircle, whole } from './circle.ts'
 import { outIn, outStops, outTree } from './index.ts'
+import { carriedTo, fromHex, fromLetters, inLetters } from './letters.ts'
 import { leftIn, letTake, sendHere } from './other.ts'
+import { accountFor, hasKey } from './solana.ts'
 
 /** From the standard that says which letters are large (EIP-55). */
 const GOOD = [
@@ -61,7 +63,7 @@ test('the bridge writes an address in 32 bytes, and it comes back the same', () 
 
 test('every network is there twice, under one number', () => {
   for (const all of Object.values(PLACES)) {
-    assert.deepEqual(all.map((o) => o.id).sort(), Object.keys(OTHERS).sort())
+    assert.deepEqual([...all.map((o) => o.id), 'solana'].sort(), Object.keys(OTHERS).sort())
     for (const o of all) {
       assert.equal(otherBy(OTHERS[o.id].number), o.id)
       assert.ok(isOther(o.usdc), o.usdc)
@@ -76,6 +78,7 @@ test('Circle’s words say who sent how much, from where, and to whom', () => {
     units: 2_000_000n,
     fee: 0n,
     to: OWNER,
+    quick: false,
   })
   // For another network, or with somebody's name cut short, it isn't meant for anyone here.
   assert.equal(dollarsIn('testnet', WORDS.replace('0000001b', '0000001a'))?.to, undefined)
@@ -90,17 +93,17 @@ const LEFT =
   '0x000000010000001b00000006bedcb4e0eb2a803aeda67c890b355d60bc3e3c36e59ed8104687d37212cc89b7da6f9ee0786c812344d82817ef19b648b4af120f8bd10bf658e6b99eacff24b80000000000000000000000008fe6b999dc680ccfdd5bf7eb0974218be2542daa0000000000000000000000000000000000000000000000000000000000000000000007d0000007d0000000015045cd5ec0729a768fd5ad02505852df4f028dce830e5ac52209ba48483b2f0100000000000000000000000040fa4bcd07e1fb3e9e112b04e4677390c97ac41000000000000000000000000000000000000000000000000000000000003d0900a529488dc07a1d751b916378b4a2917708f2c89facebf4e5b63ab50ee567646d000000000000000000000000000000000000000000000000000000000000d4b1000000000000000000000000000000000000000000000000000000000000d4b10000000000000000000000000000000000000000000000000000000000000000636374702d666f72776172640000000000000000000000000000000000000000'
 test('words about other dollars don’t say that these arrived', () => {
   const w = { amount: '40000000', there: 'base', to: '0x40FA4BcD07e1FB3E9E112B04E4677390c97ac410' } as const
-  assert.ok(isAbout(LEFT, w))
-  assert.ok(!isAbout(LEFT, { ...w, amount: '40000010' }))
-  assert.ok(!isAbout(LEFT, { ...w, there: 'arc' }))
-  assert.ok(!isAbout(LEFT, { ...w, to: BASE }))
-  assert.ok(!isAbout(WORDS, w))
+  assert.ok(isAbout('testnet', LEFT, w))
+  assert.ok(!isAbout('testnet', LEFT, { ...w, amount: '40000010' }))
+  assert.ok(!isAbout('testnet', LEFT, { ...w, there: 'arc' }))
+  assert.ok(!isAbout('testnet', LEFT, { ...w, to: BASE }))
+  assert.ok(!isAbout('testnet', WORDS, w))
   // Which dollars they are, for the guard that sent them and for no other.
   const mine = contractFrom(
     Uint8Array.from(LEFT.slice(2 + 248 * 2, 2 + 280 * 2).match(/../g) ?? [], (b) => Number.parseInt(b, 16)),
   )
-  assert.deepEqual(sentBy(LEFT, mine), { ...w, fee: '544490' })
-  assert.equal(sentBy(LEFT, BRIDGE.testnet.gives), undefined)
+  assert.deepEqual(sentBy('testnet', LEFT, mine), { ...w, fee: '544490' })
+  assert.equal(sentBy('testnet', LEFT, BRIDGE.testnet.gives), undefined)
 })
 
 test('a fee is never less than it is', () => {
@@ -211,4 +214,72 @@ test('an address that only looks like one they know', () => {
   assert.equal(likeOther(alike, [friend])?.toLowerCase(), friend)
   assert.equal(likeOther(friend.toUpperCase().replace('0X', '0x'), [friend]), undefined)
   assert.equal(likeOther('0x40fb00000000000000000000000000000000c410', [friend]), undefined)
+})
+
+/** Somebody on Solana, and the account for test dollars that `spl-token address` says is theirs. */
+const SOL = 'BRRQ4qUdTgWtoGQBV6bpQgFeYWBe4iP1FdRSd4ahPEqo'
+const SOLS = 'FMNAWCgXYcvf9FxvQ113npFaH8TTvokh1J2Ho39b44gX'
+const EMPTY = '1'.repeat(32)
+test('an address on Solana is read back letter by letter, and carries no check', () => {
+  assert.deepEqual(readOther(` ${SOL} `), { to: SOL, on: 'solana' })
+  assert.equal(inLetters(fromLetters(SOL) as Uint8Array), SOL)
+  assert.deepEqual(fromLetters(EMPTY), new Uint8Array(32))
+  // One too many, and one that's cut short while somebody types it.
+  assert.deepEqual(readOther(`${SOL}4`), { part: true, wrong: true })
+  assert.deepEqual(readOther(SOL.slice(0, 30)), { part: true, wrong: false })
+  for (const none of [SOL.slice(0, 10), OWNER, OWNER.slice(0, 30), 'AlexanderMaximilianSmithson'])
+    assert.equal(readOther(none), undefined, none)
+  assert.ok(!isOther(SOL))
+  // Large and small letters are two people there. On the others they're the same one.
+  assert.ok(!isSame(SOL, SOL.toLowerCase()))
+  assert.ok(isSame(BASE, BASE.toLowerCase()))
+  assert.equal(written(SOL), SOL)
+})
+test('dollars there go to an account worked out from the address', () => {
+  assert.equal(inLetters(accountFor(SOL, SOLANA.testnet.usdc)), SOLS)
+  assert.equal(inLetters(fromHex(landsAt('testnet', 'solana', SOL))), SOLS)
+  assert.ok(hasKey(fromLetters(SOL) as Uint8Array))
+  assert.ok(!hasKey(fromLetters(SOLS) as Uint8Array))
+  for (const a of [SOLANA.testnet.usdc, EMPTY, 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'])
+    assert.ok(isNobody('testnet', a), a)
+  assert.ok(!isNobody('testnet', SOL))
+})
+test('somebody who only looks like the one they know, on Solana too', () => {
+  const alike = `BRRQ${SOL.slice(4, -4).toLowerCase().replaceAll('l', 'L').replaceAll('0', '1')}PEqo`
+  assert.equal(likeOther(alike, [SOL, BASE]), SOL)
+  assert.equal(likeOther(SOL, [SOL]), undefined)
+  assert.equal(likeOther(SOL, [BASE]), undefined)
+})
+const far: Out = { ...out, there: 'solana', to: SOL }
+test('what leaves for Solana always names whose it is, and only the account that’s theirs', () => {
+  for (const what of [far, { ...far, opens: true as const }]) {
+    const tree = again(outTree(net, { guard, what }, number))
+    assert.deepEqual(outIn(net, tree), what)
+    // Somebody else's account with this owner's name beside it: that's how it would be stolen.
+    const [n, coins, calls] = tree.args as [xdr.ScVal, xdr.ScVal, xdr.ScVal]
+    const whole = calls.toXdr('hex')
+    const mine = landsAt('testnet', 'solana', SOL)
+    assert.equal(whole.split(mine).length, 2)
+    const bent = xdr.ScVal.fromXdr(whole.replace(mine, landsAt('testnet', 'solana', SOLS)), 'hex')
+    assert.equal(outIn(net, { ...tree, args: [n, coins, bent] }), undefined)
+  }
+  assert.equal(outStops('testnet', { ...far, to: BASE }), 'not-allowed')
+  assert.equal(outStops('testnet', { ...out, to: SOL }), 'not-allowed')
+  assert.equal(outStops('testnet', { ...far, to: SOLANA.testnet.usdc }), 'not-allowed')
+})
+/** Two test dollars that really went to that address: 894a9d1b8ce7e69669c723c2fc41a26ac3ef44121d9aa55562138f593ccaccb3 */
+const SOL_LEFT =
+  '0x000000010000001b00000005e926c2c7183fa470c21bfdd931ff0f21cfdd2b5e670cbed7b3adabd9094f3792da6f9ee0786c812344d82817ef19b648b4af120f8bd10bf658e6b99eacff24b8a65fc81d0fefa8860cb3b83f089b0224be8a6687b7ae49f594c0b9b4d7e938930000000000000000000000000000000000000000000000000000000000000000000007d0000007d0000000015045cd5ec0729a768fd5ad02505852df4f028dce830e5ac52209ba48483b2f01d53b29c72a7fe22de1eed5394d483d2fcebbd3f7ac8b15d5d632f7a0284b857800000000000000000000000000000000000000000000000000000000001e8480e0337680eec92c8be2ef1efd79b0c33da8b0eda769f645a0627f20ded48331a800000000000000000000000000000000000000000000000000000000000127ec00000000000000000000000000000000000000000000000000000000000127ec0000000000000000000000000000000000000000000000000000000000000000636374702d666f727761726400000000000000000000000000000000000000009ad6652e6beaeee89d7bf909747e1662344ea033724630111782931a6bca7f32'
+test('Circle’s own words about them say the same', () => {
+  const w = { amount: '20000000', there: 'solana', to: SOL } as const
+  assert.ok(isAbout('testnet', SOL_LEFT, w))
+  assert.ok(!isAbout('testnet', SOL_LEFT, { ...w, to: SOLS }))
+  const mine = contractFrom(fromHex(SOL_LEFT.slice(2 + 248 * 2, 2 + 280 * 2)))
+  const { fee, ...rest } = sentBy('testnet', SOL_LEFT, mine) ?? {}
+  assert.deepEqual(rest, w)
+  assert.ok(Number(fee) > 0)
+  // The name beside it isn't believed: it has to lead to the account the dollars went to.
+  const other = SOL_LEFT.replace(/.{64}$/, Buffer.from(fromLetters(SOLS) as Uint8Array).toString('hex'))
+  assert.equal(sentBy('testnet', other, mine), undefined)
+  assert.equal(carriedTo(''), undefined)
 })

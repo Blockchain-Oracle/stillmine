@@ -6,7 +6,8 @@ import { bytesOf, isAddress } from '../address.ts'
 import { BRIDGE, type NetworkId, OTHERS, type OtherId, otherBy, TIME } from '../config/index.ts'
 import { ACROSS, CIRCLE, placeAt } from '../config/others.ts'
 import type { Out } from '../flow/action.ts'
-import { narrow, wide } from './address.ts'
+import { coinAt, landsAt, outOf, takesAt } from './address.ts'
+import { carriedTo, inHex } from './letters.ts'
 
 /** Circle counts dollars to six places, and Stellar to seven. */
 export const toStellar = (circle: bigint) => circle * 10n
@@ -45,8 +46,15 @@ async function fees(network: NetworkId, way: string, signal?: AbortSignal): Prom
  * What it costs to have dollars handed over on another network, in Stellar's smallest units. Circle takes exactly this,
  * so what arrives is known before anything leaves.
  */
-export async function feeTo(network: NetworkId, to: OtherId, signal?: AbortSignal): Promise<bigint> {
-  const all = await fees(network, `${BRIDGE[network].number}/${OTHERS[to].number}?forward=true`, signal)
+export async function feeTo(
+  network: NetworkId,
+  to: OtherId,
+  /** Their account for dollars has to be opened on the way. Only Solana has such a thing. */
+  opens?: boolean,
+  signal?: AbortSignal,
+): Promise<bigint> {
+  const way = `${BRIDGE[network].number}/${OTHERS[to].number}?forward=true`
+  const all = await fees(network, `${way}${opens ? '&includeRecipientSetup=true' : ''}`, signal)
   const fee = all.find((f) => f.finalityThreshold === SURE)?.forwardFee?.med
   if (!fee || !Number.isSafeInteger(fee) || fee <= 0) throw new Error('Circle named no fee')
   return toStellar(BigInt(fee))
@@ -72,7 +80,8 @@ export async function wayIn(
   signal?: AbortSignal,
 ): Promise<WayIn> {
   const slow = { quick: false, fee: 0n, most: 0n }
-  if (!placeAt(network, from).quick) return slow
+  // On Solana the free one takes 17 seconds, so there's nothing to pay for either.
+  if (from === 'solana' || !placeAt(network, from).quick) return slow
   const [all, left] = await Promise.all([
     fees(network, `${OTHERS[from].number}/${BRIDGE[network].number}`, signal),
     ask(network, '/v2/fastBurn/USDC/allowance', signal).then(
@@ -89,8 +98,9 @@ export async function wayIn(
 export const surely = (way: Pick<WayIn, 'quick'>) => (way.quick ? QUICK : SURE)
 
 /** How long it takes, in seconds: from there to here, and the other way. The numbers are Circle's own. */
-export const lasts = (from: OtherId, quick: boolean): number =>
-  quick || from === 'avalanche' || from === 'polygon' || from === 'arc' ? 30 : 19 * 60
+export const lasts = (from: OtherId, quick: boolean): number => (quick || SOON.includes(from) ? 30 : 19 * 60)
+/** The ones that never change their mind for longer than that. */
+const SOON: readonly OtherId[] = ['avalanche', 'polygon', 'arc', 'solana']
 
 export interface Passed {
   /** Circle vouches for it. Until then there's nothing in `message`. */
@@ -114,7 +124,6 @@ interface Said {
   forwardTxHash?: string
   destinationMintTxHash?: string
 }
-const inHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 const bytes = (text?: string | null): text is string => !!text && /^0x([0-9a-f]{2})+$/i.test(text)
 
 /** Where Circle's words about one transaction are, for anyone who wants to bring it to its end by hand. */
@@ -155,12 +164,14 @@ export interface Dollars {
   /** Nothing, for a network we don't know. */
   from?: OtherId
   /** Who sent it there. */
-  by: `0x${string}`
+  by: string
   /** In Circle's units: what left, and what Circle kept of it. */
   units: bigint
   fee: bigint
   /** Whose it is on Stellar. Nothing, when it isn't meant for Stellar the way we send it. */
   to?: string
+  /** Circle was asked to vouch for it early. */
+  quick: boolean
 }
 
 /** Where things stand in Circle's own words, in bytes. What was asked for begins after 148 of them. */
@@ -174,7 +185,9 @@ function reading(message: string) {
   const all = message.slice(2).toLowerCase()
   const at = (from: number, length: number) => all.slice(from * 2, (from + length) * 2)
   const number = (from: number, length: number) => BigInt(`0x${at(from, length) || '0'}`)
-  return all.length < (HEAD + 228) * 2 || number(0, 4) !== 1n ? undefined : { at, number }
+  return all.length < (HEAD + 228) * 2 || number(0, 4) !== 1n
+    ? undefined
+    : { at, number, long: all.length / 2 - HEAD - 228 }
 }
 export function dollarsIn(network: NetworkId, message: string): Dollars | undefined {
   const words = reading(message)
@@ -184,11 +197,23 @@ export function dollarsIn(network: NetworkId, message: string): Dollars | undefi
   const to = String.fromCharCode(
     ...(at(HEAD + 228 + 32, long).match(/../g) ?? []).map((b) => Number.parseInt(b, 16)),
   )
-  const mine = number(8, 4) === BigInt(BRIDGE[network].number) && isAddress(to)
   const from = otherBy(Number(number(4, 4)))
+  // Anyone can have Circle vouch for words of their own, with anybody's address in them. These are only somebody's
+  // dollars when Circle's own program took them, and when nobody but the bridge on Stellar can hand them on.
+  const gives = inHex(bytesOf(BRIDGE[network].gives))
+  const mine =
+    number(8, 4) === BigInt(BRIDGE[network].number) &&
+    from !== undefined &&
+    at(44, 32) === takesAt(network, from) &&
+    at(HEAD + 4, 32) === coinAt(network, from) &&
+    at(HEAD + 36, 32) === gives &&
+    at(108, 32) === gives &&
+    isAddress(to) &&
+    `0x${at(HEAD + 228, words.long)}` === meantFor(to)
   return {
     ...(from && { from }),
-    by: narrow(at(HEAD + 100, 32)),
+    by: outOf(from ?? 'ethereum', at(HEAD + 100, 32)),
+    quick: number(140, 4) <= BigInt(QUICK),
     units: number(HEAD + 68, 32),
     fee: number(HEAD + 164, 32),
     ...(mine && { to }),
@@ -200,25 +225,34 @@ export const meantFor = (owner: string): `0x${string}` =>
   `0x${'0'.repeat(56)}${owner.length.toString(16).padStart(8, '0')}${Array.from(owner, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')}`
 
 /** Whether Circle's words are about these very dollars, and no others that somebody points at. */
-export function isAbout(message: string, w: Pick<Out, 'amount' | 'there' | 'to'>): boolean {
+export function isAbout(
+  network: NetworkId,
+  message: string,
+  w: Pick<Out, 'amount' | 'there' | 'to'>,
+): boolean {
   const words = reading(message)
   return (
     !!words &&
     words.number(8, 4) === BigInt(OTHERS[w.there].number) &&
-    words.at(HEAD + 36, 32) === wide(w.to) &&
+    words.at(HEAD + 36, 32) === landsAt(network, w.there, w.to) &&
     words.number(HEAD + 68, 32) === toCircle(BigInt(w.amount))
   )
 }
 /** What a guard here sent somewhere else, in Circle's own words. Nothing, when it's from anyone but this guard. */
 export function sentBy(
+  network: NetworkId,
   message: string,
   guard: string,
-): Pick<Out, 'amount' | 'fee' | 'there' | 'to'> | undefined {
+): Pick<Out, 'amount' | 'fee' | 'there' | 'to' | 'opens'> | undefined {
   const words = reading(message)
   const there = words && otherBy(Number(words.number(8, 4)))
   if (!there || words.at(HEAD + 100, 32) !== inHex(bytesOf(guard))) return undefined
+  const lands = words.at(HEAD + 36, 32)
+  const whose =
+    there === 'solana' ? carriedTo(words.at(HEAD + 228, message.length)) : { to: outOf(there, lands) }
+  if (!whose || landsAt(network, there, whose.to) !== lands) return undefined
   return {
-    ...{ there, to: narrow(words.at(HEAD + 36, 32)) },
+    ...{ there, ...whose },
     ...{
       amount: `${toStellar(words.number(HEAD + 68, 32))}`,
       fee: `${toStellar(words.number(HEAD + 132, 32))}`,
@@ -233,7 +267,7 @@ export async function isThere(
   signal?: AbortSignal,
 ): Promise<string | undefined> {
   const all = (await passed(network, 'stellar', hash, signal)) ?? []
-  return all.find((m) => m.there?.sure && m.message && isAbout(m.message, w))?.there?.hash
+  return all.find((m) => m.there?.sure && m.message && isAbout(network, m.message, w))?.there?.hash
 }
 /**
  * The same, for a number that was used for two tries. The first one can be the one that happened, though our server said
@@ -241,7 +275,7 @@ export async function isThere(
  */
 export async function landed(network: NetworkId, hash: string, guard: string) {
   for (const { there, message } of (await passed(network, 'stellar', hash)) ?? []) {
-    const was = there?.sure && message ? sentBy(message, guard) : undefined
+    const was = there?.sure && message ? sentBy(network, message, guard) : undefined
     if (there && was) return { there: there.hash, was }
   }
   return undefined

@@ -2,7 +2,7 @@
  * A wallet for other networks on somebody's phone, reached through our server. It asks that wallet, because a phone stops
  * our page while its owner is in there. This only shows how far it is, and a page that was closed carries on from there.
  */
-import type { NetworkId, OtherId } from '../config/index.ts'
+import type { NetworkId, Shows } from '../config/index.ts'
 import { hear, PACE, wait } from '../server/hear.ts'
 import type { OurServer, ToBring } from '../server/index.ts'
 import { type Bringing, OtherError } from './bring.ts'
@@ -16,11 +16,10 @@ export interface Connecting {
 }
 export interface Connected {
   phone: string
-  address: string
   name: string
   app?: string
   link?: string
-  places: OtherId[]
+  places: Shows
 }
 interface Waits {
   server: OurServer
@@ -55,9 +54,9 @@ export async function connectThere(p: Waits): Promise<Connected | undefined> {
         continue
       }
       kept.set()
-      if (at.at === 'here' && at.places?.length) {
-        const { address, name, app, link, places } = at
-        return { phone: id, address, name, app, link, places }
+      if (at.at === 'here' && at.places) {
+        const { name, app, link, places } = at
+        return { phone: id, name, app, link, places }
       }
       if (at.at === 'refused') tell({ uri: undefined, nos: (now.nos ?? 0) + 1 })
     } catch {

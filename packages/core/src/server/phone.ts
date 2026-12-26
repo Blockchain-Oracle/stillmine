@@ -7,7 +7,7 @@
 import type { Bringing, OtherNo } from '../across/bring.ts'
 import type { Announced } from '../across/coming.ts'
 import type { Asked } from '../chain/oldkey.ts'
-import type { NetworkId, OtherId } from '../config/index.ts'
+import type { NetworkId, Shows } from '../config/index.ts'
 import type { Reason } from '../flow/action.ts'
 import type { Handed } from '../make/handed.ts'
 import type { Agreed, Step } from '../make/index.ts'
@@ -32,7 +32,7 @@ export type OnPhone =
   | ({ at: 'here'; address: string; name: string; app?: string; link?: string } & {
       work?: Work
       /** Only a wallet for other networks: the ones it can send from, and what it's asked for now. */
-      places?: OtherId[]
+      places?: Shows
       brings?: Brought
     })
 

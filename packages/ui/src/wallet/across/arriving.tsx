@@ -4,8 +4,8 @@
  */
 import { t } from '@lingui/core/macro'
 import { lasts, saidAbout, toStellar } from '@stillmine/core/across/circle'
-import { OTHERS, TIME, USDC } from '@stillmine/core/config'
-import { placeAt } from '@stillmine/core/config/others'
+import { OTHERS, type OtherId, TIME, USDC } from '@stillmine/core/config'
+import { recordAt } from '@stillmine/core/config/others'
 import { toUnits } from '@stillmine/core/money'
 import { clock } from '@stillmine/core/read/view'
 import { short } from '@stillmine/core/words'
@@ -236,12 +236,11 @@ export function ByHand({ from, hash }: { from: Parameters<typeof saidAbout>[1]; 
   )
 }
 /** The other network's own public record of it. */
-export function RecordThere({ at, hash }: { at: Parameters<typeof placeAt>[1]; hash: string }) {
+export function RecordThere({ at, hash }: { at: OtherId; hash: string }) {
   const { network } = useSaved()
-  const { record } = placeAt(network, at)
   return (
     <a
-      href={`${record}/tx/${hash}`}
+      href={recordAt(network, at, hash)}
       target="_blank"
       rel="noreferrer"
       className="wl-text grid place-items-center"

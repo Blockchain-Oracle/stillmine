@@ -3,14 +3,14 @@
  * starts again from which wallet it is. Nothing is lost by that: it's kept only until their wallet has sent it. One on a
  * phone is a number, and that stays: a phone throws our page away while they're in their wallet.
  */
-import type { OtherId } from '@stillmine/core/config'
+import type { OtherId, Shows } from '@stillmine/core/config'
 import { useSyncExternalStore } from 'react'
 import type { Their } from './here.ts'
 
 export interface Flow {
   their?: Their
-  /** The address it shows us. */
-  by?: string
+  /** The networks it can send from, and its address on each. */
+  at?: Shows
   from?: OtherId
   amount: string
   /** What our server knows it by. Another try of the same one keeps it, so it's never two. */
@@ -38,11 +38,13 @@ const read = (of: string) => {
   if (now.of !== of) now = { of, is: saved(of) ?? clean() }
   return now.is
 }
+export const isAlike = (a?: Shows, b?: Shows) => JSON.stringify(a) === JSON.stringify(b)
 /** No change: a clean page. */
 export function writeFlow(of: string, change?: Partial<Flow>) {
   const had = read(of)
   const other =
-    change && (('by' in change && change.by !== had.by) || ('from' in change && change.from !== had.from))
+    change &&
+    (('at' in change && !isAlike(change.at, had.at)) || ('from' in change && change.from !== had.from))
   now = { of, is: change ? { ...had, ...change, ...(other && { id: newId() }) } : clean() }
   try {
     if (now.is.their?.phone) sessionStorage.setItem(NAME, JSON.stringify(now))

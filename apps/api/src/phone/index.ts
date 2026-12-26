@@ -4,7 +4,8 @@
  * and the page checks everything on Stellar itself when its owner is back.
  */
 import { randomBytes } from 'node:crypto'
-import { bringHere, OtherError } from '@stillmine/core/across/bring'
+import { type Brings, bringHere, OtherError, type OtherNo } from '@stillmine/core/across/bring'
+import { bringFromSolana } from '@stillmine/core/across/bring-solana'
 import { isAddress, isContract } from '@stillmine/core/address'
 import { guardAddress, type OldKey, signedByThem } from '@stillmine/core/chain'
 import { MOST_COINS, NETWORKS, type NetworkId, THEIRS, TIME } from '@stillmine/core/config'
@@ -19,7 +20,7 @@ import { letIn } from '../permissions.ts'
 import { appBehind } from '../public.ts'
 import { CHAINS, PHONES } from '../settings.ts'
 import { jobs } from '../store.ts'
-import { askOthers, seenOn, speaks } from './other.ts'
+import { askOthers, type Line, seenOn, signs, speaks } from './other.ts'
 import { type Connection, connections, line, type Task } from './store.ts'
 
 const MINUTE = 60_000
@@ -59,6 +60,10 @@ interface Waiting {
 }
 const stopped = (detail: string) => new Unfinished({ code: 'not-allowed', detail })
 
+/** The line to it broke. Once it was asked for the last yes, whether that came is something only its network knows. */
+export const cutOff = ({ step }: Brought, no: OtherNo): OtherNo =>
+  step === 'sending' || step === 'signed' ? 'unsure' : no
+
 export class Phones {
   private readonly served: Map<NetworkId, Served>
   private readonly codes = new Map<string, Code>()
@@ -80,8 +85,7 @@ export class Phones {
       if (c.task && isRunning(c.work)) void this.work(c.id)
       // Its answer went to the one that was stopped. If that was the last yes, only their network knows.
       const { brings: b } = c
-      if (b && !b.hash && !b.no)
-        connections.save({ ...c, brings: { ...b, no: b.step === 'sending' ? 'other' : 'server' } })
+      if (b && !b.hash && !b.no) connections.save({ ...c, brings: { ...b, no: cutOff(b, 'server') } })
     }
     const tidy = () => {
       for (const c of connections.all())
@@ -107,8 +111,7 @@ export class Phones {
         // What's on its way can still land, so how it ended stays readable.
         if (this.busy.has(c.id)) this.waiting.get(c.id)?.stop(stopped('disconnected'))
         else if (this.asking.delete(c.id) && c.brings) {
-          const no = c.brings.step === 'sending' ? 'other' : 'gone'
-          connections.save({ ...c, brings: { ...c.brings, no } })
+          connections.save({ ...c, brings: { ...c.brings, no: cutOff(c.brings, 'gone') } })
         } else if (!c.work && !c.brings) connections.forget(c.id)
       }
       client.on('session_delete', over)
@@ -176,15 +179,15 @@ export class Phones {
     const { network, visitor, what } = code
     const chain = `${CHAINS[network]}:`
     const accounts = accountsIn(session)
-    const there = what === 'other' ? seenOn(network, accounts) : undefined
-    const address = there?.address ?? accounts.find((a) => a.startsWith(chain))?.slice(chain.length) ?? ''
+    const places = what === 'other' ? seenOn(network, accounts) : undefined
+    const address =
+      Object.values(places ?? {})[0] ?? accounts.find((a) => a.startsWith(chain))?.slice(chain.length) ?? ''
     const wanted = this.codes.get(id) === code
     this.codes.delete(id)
-    if (!wanted || (what === 'other' ? !there : !isAddress(address))) return this.leave(session.topic)
+    if (!wanted || (what === 'other' ? !places : !isAddress(address))) return this.leave(session.topic)
     const { metadata } = session.peer
     const name = plain(metadata.name)
     const opens = appBehind(network, what, name, [metadata.redirect?.native, metadata.redirect?.universal])
-    const { places } = there ?? {}
     const its = { id, network, topic: session.topic, address, name, visitor, ...opens, places }
     connections.save({ ...its, made: Date.now() })
     log('phone-connected', { network, name })
@@ -224,7 +227,7 @@ export class Phones {
   bring(network: NetworkId, id: string, p: ToBring): 'ok' | 'gone' | 'shape' {
     const c = connections.get(id)
     if (c?.network !== network) return 'gone'
-    if (!c.places?.includes(p.from)) return 'shape'
+    if (!c.places?.[p.from]) return 'shape'
     if (c.brings?.id === p.id && !c.brings.no) return 'ok'
     void this.askFor(c, p)
     return 'ok'
@@ -250,22 +253,28 @@ export class Phones {
         if (!client.session.keys.includes(c.topic)) throw new OtherError('gone')
         return client.session.get(c.topic)
       }
-      const wallet = speaks({
+      const line: Line = {
         accounts: () => accountsIn(there()),
+        ping: async () => client.ping({ topic: there().topic }),
         ask: async (chainId, request) => {
           const { topic } = there()
           return client.request({ topic, chainId, expiry: THEIRS.seconds, request })
         },
-      })
-      const hash = await bringHere({
-        ...{ network: c.network, wallet, say: { ...say, by: c.address } },
+      }
+      const asks: Omit<Brings, 'wallet'> = {
+        ...{ network: c.network, say: { ...say, by: c.places?.[say.from] ?? '' } },
         way: { quick, most: BigInt(most) },
         announce: (a) => s.across.note(a, c.visitor),
         on: (step) => note({ step }),
         signal: stop.signal,
-      })
+      }
+      const { from } = say
+      const hash =
+        from === 'solana'
+          ? await bringFromSolana({ ...asks, wallet: signs(c.network, line) })
+          : await bringHere({ ...asks, from, wallet: speaks(line) })
       // Also when they've stopped waiting for it: their yes came all the same.
-      s.across.left(say.id, hash)
+      void s.across.left(say.id, hash)
       const wanted = this.asking.get(c.id) === stop
       note({ hash })
       log('phone-brings', { network: c.network, from: say.from })

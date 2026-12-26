@@ -2,10 +2,11 @@
  * Networks that aren't Stellar, for dollars that come from there or go there. In a file of its own, because only those
  * pages need it. Contracts from Circle's own list, 2026-12-26.
  */
-import type { NetworkId, OtherId } from './index.ts'
+import type { KinId, NetworkId, OtherId } from './index.ts'
 
+/** One of Ethereum's family. */
 export interface Other {
-  id: OtherId
+  id: KinId
   /** What wallets call it. On the test network that's another name than ours. */
   called: string
   /** The number wallets know it by. */
@@ -129,10 +130,46 @@ export const PLACES: Record<NetworkId, readonly Other[]> = {
   ],
 }
 
-export const placeAt = (network: NetworkId, id: OtherId): Other => {
-  const place = PLACES[network].find((o) => o.id === id)
+/** Solana. Its addresses, its wallets and its papers are all of another kind. Circle's programs are the same on both. */
+export interface Sol extends Pick<Other, 'rpc' | 'fees'> {
+  id: 'solana'
+  /** What its wallets know this one by: `solana:` and the start of its first block. */
+  chain: string
+  /** The same, in the words of wallets in a browser. */
+  called: string
+  usdc: string
+}
+export const SOLANA: Record<NetworkId, Sol> = {
+  mainnet: {
+    ...{ id: 'solana', fees: 'SOL' },
+    ...{ chain: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', called: 'solana:mainnet' },
+    rpc: ['https://solana-rpc.publicnode.com'],
+    usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  },
+  testnet: {
+    ...{ id: 'solana', fees: 'SOL' },
+    ...{ chain: 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1', called: 'solana:devnet' },
+    rpc: ['https://api.devnet.solana.com', 'https://solana-devnet.api.onfinality.io/public'],
+    usdc: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
+  },
+}
+
+/** The ones a sentence names, before "and more": where most of Circle's dollars are. */
+export const FIRST: readonly OtherId[] = ['ethereum', 'solana', 'base']
+
+export function placeAt(network: NetworkId, id: 'solana'): Sol
+export function placeAt(network: NetworkId, id: KinId): Other
+export function placeAt(network: NetworkId, id: OtherId): Other | Sol
+export function placeAt(network: NetworkId, id: OtherId): Other | Sol {
+  const place = id === 'solana' ? SOLANA[network] : PLACES[network].find((o) => o.id === id)
   if (!place) throw new Error(`No such network: ${id}`)
   return place
+}
+
+/** Where anyone can look one up. */
+export function recordAt(network: NetworkId, id: OtherId, hash: string): string {
+  if (id !== 'solana') return `${placeAt(network, id).record}/tx/${hash}`
+  return `https://explorer.solana.com/tx/${hash}${network === 'testnet' ? '?cluster=devnet' : ''}`
 }
 
 export const ACROSS = {
@@ -151,7 +188,7 @@ export const REACHES_ACROSS: readonly string[] = [
   ...new Set(
     (Object.keys(PLACES) as NetworkId[]).flatMap((n) => [
       CIRCLE[n].says,
-      ...PLACES[n].flatMap((o) => o.rpc.map((r) => new URL(r).origin)),
+      ...[...PLACES[n], SOLANA[n]].flatMap((o) => o.rpc.map((r) => new URL(r).origin)),
     ]),
   ),
 ]

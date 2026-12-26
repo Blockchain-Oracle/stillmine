@@ -7,10 +7,9 @@ import { Trans } from '@lingui/react/macro'
 import { type Bringing, bringHere, type OtherError } from '@stillmine/core/across/bring'
 import { toCircle, toStellar } from '@stillmine/core/across/circle'
 import type { Announced } from '@stillmine/core/across/coming'
-import { feesThere } from '@stillmine/core/across/other'
 import { askThere, follow } from '@stillmine/core/across/phone'
-import { OTHERS, type OtherId, USDC } from '@stillmine/core/config'
-import { ACROSS, PLACES, placeAt } from '@stillmine/core/config/others'
+import { OTHERS, type OtherId, type Shows, USDC } from '@stillmine/core/config'
+import { ACROSS, PLACES, placeAt, SOLANA } from '@stillmine/core/config/others'
 import { fromUnits } from '@stillmine/core/money'
 import { listed } from '@stillmine/core/say'
 import { parseAmount } from '@stillmine/core/send/check'
@@ -30,26 +29,27 @@ import { Keys, TypedCoins, useAmount, useKeys } from '../pay/typed.tsx'
 import { Fact, Facts, Letter, Soon, TextButton, Waiting, Wrong } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
 import { Coins, Scene, Steps } from '../scene.tsx'
-import { type Flow, newId, useFlow, writeFlow } from './flow.ts'
-import type { Their } from './here.ts'
+import { type Flow, isAlike, newId, useFlow, writeFlow } from './flow.ts'
+import { onSwitch, type Their } from './here.ts'
 import { keep } from './kept.ts'
 import { DollarAt } from './marks.tsx'
-import { dollars, holdsQuery, inAbout, isSoon, nearly, wayQuery, whyNot } from './says.ts'
+import { dollars, feesQuery, holdsQuery, inAbout, isSoon, nearly, wayQuery, whyNot } from './says.ts'
 import { WhichWallet } from './which.tsx'
 
-type Written = Flow & { their: Their; by: string }
-const isWritten = (f: Flow): f is Written => !!f.their && !!f.by
+type Written = Flow & { their: Their; at: Shows }
+const isWritten = (f: Flow): f is Written => !!f.their && !!f.at
 
 export function FromOther({ step }: { step?: string }) {
   const { id } = useSaved()
   const f = useFlow(id)
   if (!step) return <WhichWallet />
   if (!isWritten(f)) return <Redirect to="/add/from" replace />
-  if (step === 'amount') return <HowMuch key={f.by} f={f} />
+  if (step === 'amount') return <HowMuch key={Object.values(f.at).join()} f={f} />
   if (step !== 'check') return <Redirect to="/add/from" replace />
   const units = toCircle(parseAmount(f.amount) ?? 0n)
-  if (!f.from || units < ACROSS.least) return <Redirect to="/add/from/amount" replace />
-  return <Check {...{ f, units, from: f.from }} />
+  const by = f.from && f.at[f.from]
+  if (!f.from || !by || units < ACROSS.least) return <Redirect to="/add/from/amount" replace />
+  return <Check {...{ f, units, by, from: f.from }} />
 }
 
 /* ---- How much ---- */
@@ -57,12 +57,14 @@ export function FromOther({ step }: { step?: string }) {
 /** One slow network doesn't keep the others waiting. */
 const ENOUGH = 2_500
 
-/** What that address has on every network we can bring it from, the most first. */
-function useThere(by: string, their: Their) {
+/** What their addresses have on every network we can bring it from, the most first. */
+function useThere(at: Shows) {
   const { network } = useSaved()
-  // One on a phone has said where it can send from.
-  const places = PLACES[network].filter((p) => !their.phone || their.phone.places.includes(p.id))
-  const all = useQueries({ queries: places.map((p) => holdsQuery(network, p.id, by)) })
+  const places = [...PLACES[network], SOLANA[network]].flatMap(({ id }) => {
+    const by = at[id]
+    return by ? [{ id, by }] : []
+  })
+  const all = useQueries({ queries: places.map((p) => holdsQuery(network, p.id, p.by)) })
   const waited = useWaited(ENOUGH)
   const rich = places
     .flatMap((p, i) => {
@@ -89,7 +91,7 @@ function HowMuch({ f }: { f: Written }) {
   const open = useOpen()
   const state = useStands()
   const keys = useKeys()
-  const { places, rich, silent, ready, asks } = useThere(f.by, f.their)
+  const { places, rich, silent, ready, asks } = useThere(f.at)
   const [choosing, setChoosing] = useState(false)
   const typed = useAmount(f.amount, (amount) => writeFlow(id, { amount }))
   const back = () => go('/add/from')
@@ -105,12 +107,7 @@ function HowMuch({ f }: { f: Written }) {
   useSwitched(f, id)
 
   const its = rich.find((r) => r.id === from)
-  const fees = useQuery({
-    queryKey: [network, 'fees-there', from],
-    queryFn: ({ signal }) => feesThere(network, from as OtherId, signal),
-    enabled: !!from,
-    ...{ staleTime: ACROSS.fresh, retry: 1, meta: { passing: true } },
-  })
+  const fees = useQuery({ ...feesQuery(network, from ?? 'base'), enabled: !!from })
   const place = from ? OTHERS[from].name : ''
   const stays = from && spends(network, from) ? inCircles(fees.data ?? 0n) : 0n
   const most = its && its.units > stays ? its.units - stays : 0n
@@ -277,27 +274,24 @@ function HowMuch({ f }: { f: Written }) {
   )
 }
 
-/** Their wallet says so when they pick another of its addresses. Then it's that one's money we're looking at. */
+/** They picked another of its addresses in there. Then it's that one's money we're looking at. */
 function useSwitched(f: Written, id: string) {
-  const { wallet } = f.their
+  const { network } = useSaved()
+  const { their, at } = f
   useEffect(() => {
     // Our server looks at the one on a phone, right before it's asked.
-    if (!wallet) return
-    const { on, removeListener } = wallet as {
-      on?: (e: string, f: (all: string[]) => void) => void
-      removeListener?: (e: string, f: (all: string[]) => void) => void
-    }
-    const changed = ([by]: string[]) =>
-      by
-        ? by.toLowerCase() !== f.by.toLowerCase() && writeFlow(id, { by, from: undefined, amount: '' })
-        : writeFlow(id, { by: undefined, their: undefined })
-    on?.call(wallet, 'accountsChanged', changed)
-    return () => removeListener?.call(wallet, 'accountsChanged', changed)
-  }, [wallet, f.by, id])
+    if (their.phone) return
+    return onSwitch(network, their, (now) => {
+      if (!now) writeFlow(id, { at: undefined, their: undefined })
+      else if (!isAlike(now, at)) writeFlow(id, { at: now, from: undefined, amount: '' })
+    })
+  }, [network, their, at, id])
 }
+/** It brings the whole of Stellar's own library with it, for one key. Only these few ever need it. */
+const solana = () => import('@stillmine/core/across/bring-solana')
 
 /* ---- A last look, and then it's asked ---- */
-function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint }) {
+function Check({ f, from, by, units }: { f: Written; from: OtherId; by: string; units: bigint }) {
   const { network, id, owner, guard } = useSaved()
   const { server } = useAroundWallet()
   const { online } = useAround()
@@ -312,7 +306,7 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
   const pressed = busy || !!asking
   const still = pressed && { refetchInterval: false as const, refetchOnWindowFocus: false }
   const way = useQuery({ ...wayQuery(network, from, units), ...still })
-  const held = useQuery({ ...holdsQuery(network, from, f.by), ...still })
+  const held = useQuery({ ...holdsQuery(network, from, by), ...still })
   useSwitched(f, id)
 
   const place = OTHERS[from].name
@@ -330,10 +324,10 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
     const stop = new AbortController()
     setBusy(true)
     setProblem(undefined)
-    const say = { id: f.id, owner, guard, from, by: f.by, units: `${units}` }
+    const say = { id: f.id, owner, guard, from, by, units: `${units}` }
     const on = (at: Bringing) => setAsking({ at, twice: again?.twice ?? twice, stop })
     try {
-      const { wallet, phone } = f.their
+      const { kin, sol, phone } = f.their
       let hash = ''
       if (phone) {
         // A page that's gone stops following. The next one picks it up, and it goes on without either.
@@ -346,9 +340,11 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
           on('moving')
         }
         hash = await follow(line)
-      } else if (wallet && known) {
+      } else if (known) {
         const announce = (p: Announced) => server.announce(network, p)
-        hash = await bringHere({ network, wallet, say, way: known, signal: stop.signal, announce, on })
+        const asks = { network, say, way: known, signal: stop.signal, announce, on }
+        if (from !== 'solana') hash = kin ? await bringHere({ ...asks, from, wallet: kin }) : ''
+        else if (sol) hash = await (await solana()).bringFromSolana({ ...asks, wallet: sol })
       }
       keep({ ...say, quick, hash, network })
       // Whatever became of this page, our server looks for it from here.
@@ -382,8 +378,9 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
   if (asking) {
     const { phone } = f.their
     const { at } = asking
+    const sol = from === 'solana'
     const [title, note]: [string, ReactNode] =
-      at === 'moving'
+      at === 'moving' && (phone || !sol)
         ? phone
           ? [t`Asking ${name}`, t`Open it on your phone.`]
           : [t`Say yes in ${name}`, t`It has to be on ${place} for this.`]
@@ -391,10 +388,20 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
           ? [t`Say yes in ${name}`, t`This one lets Circle take ${amount}. Nothing moves yet.`]
           : at === 'allowed'
             ? [t`Waiting for ${place}`, t`Then ${name} asks once more. Keep this open.`]
-            : [
-                asking.twice ? t`Now say yes to send it` : t`Say yes in ${name}`,
-                t`After that you can close this.`,
-              ]
+            : at === 'signed'
+              ? // Their yes is only a paper there, and somebody has to hand it in: this page, or our server.
+                [
+                  t`Waiting for ${place}`,
+                  phone ? t`You can close this.` : t`Keep this open until it has left.`,
+                ]
+              : [
+                  asking.twice ? t`Now say yes to send it` : t`Say yes in ${name}`,
+                  !sol
+                    ? t`After that you can close this.`
+                    : phone
+                      ? t`Answer within 30 seconds. After that you can close this.`
+                      : t`Answer within 30 seconds, and keep this open.`,
+                ]
     return (
       <Scene {...field} says="" step="asking">
         <Title className="sc-title">{title}</Title>
@@ -409,27 +416,30 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
         <p className="sc-say min-h-12" role="status">
           {silent ? t`No answer from our server. What you say yes to in ${name} still counts.` : note}
         </p>
-        <Stuck
-          key={at}
-          first={
-            phone?.link &&
-            inHand() &&
-            at !== 'allowed' && <ButtonLink href={phone.link}>{t`Open ${name}`}</ButtonLink>
-          }
-          onStop={() => {
-            asking.stop.abort()
-            if (phone) void server.phones.stop(network, phone.id).catch(() => undefined)
-            // Its question may still be open somewhere, and a late yes would send it. Our server keeps looking for that
-            // one, so another try gets a number of its own.
-            writeFlow(id, { asked: undefined, ...((at === 'sending' || phone) && { id: newId() }) })
-            setAsking(undefined)
-            setSilent(false)
-            setBusy(false)
-            void held.refetch()
-          }}
-        >
-          {(at === 'allowed' || phone) && t`Stop`}
-        </Stuck>
+        {/* Once it's on its way there's nothing left to stop. */}
+        {at !== 'signed' && (
+          <Stuck
+            key={at}
+            first={
+              phone?.link &&
+              inHand() &&
+              at !== 'allowed' && <ButtonLink href={phone.link}>{t`Open ${name}`}</ButtonLink>
+            }
+            onStop={() => {
+              asking.stop.abort()
+              if (phone) void server.phones.stop(network, phone.id).catch(() => undefined)
+              // Its question may still be open somewhere, and a late yes would send it. Our server keeps looking for that
+              // one, so another try gets a number of its own.
+              writeFlow(id, { asked: undefined, ...((at === 'sending' || phone) && { id: newId() }) })
+              setAsking(undefined)
+              setSilent(false)
+              setBusy(false)
+              void held.refetch()
+            }}
+          >
+            {(at === 'allowed' || phone) && t`Stop`}
+          </Stuck>
+        )}
       </Scene>
     )
   }
@@ -442,7 +452,7 @@ function Check({ f, from, units }: { f: Written; from: OtherId; units: bigint })
           (twice ? t`${name} asks twice: to allow it, then to send it.` : t`${name} asks you once.`)}
       </p>
       <Facts>
-        <Fact name={t`From`} whole={f.by}>
+        <Fact name={t`From`} whole={by}>
           {place}
         </Fact>
         <Fact name={t`Arrives`}>

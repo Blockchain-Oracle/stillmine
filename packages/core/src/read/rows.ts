@@ -1,4 +1,5 @@
 /** Turns Stellar's public history into rows a person understands. */
+import { carriedTo, fromHex, inLetters } from '../across/letters.ts'
 import { contractIn } from '../address.ts'
 import { BRIDGE, LEND, LINK, type OtherId, otherBy } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
@@ -236,8 +237,9 @@ function pooledIn(o: Operation, me: string): Part | undefined {
 
 const TAKES = new Set(Object.values(BRIDGE).map((b) => b.takes))
 const GIVES = new Set(Object.values(BRIDGE).map((b) => b.gives))
-/** The last twenty of the 32 bytes Circle writes any address in. */
-const theirs = (hex: string) => `0x${hex.slice(-40)}`
+/** An address out of the 32 bytes Circle writes it in. Ethereum's kind only fill the last twenty of them. */
+const theirs = (hex: string, id?: OtherId) =>
+  id === 'solana' ? inLetters(fromHex(hex)) : `0x${hex.slice(-40)}`
 
 /** Dollars to another network, through a guard. Its second call says where to. */
 function leftFor(o: Operation, me: string): Part | undefined {
@@ -246,13 +248,15 @@ function leftFor(o: Operation, me: string): Part | undefined {
   const calls = plain(asked.value) as { contract?: string; args?: unknown[] }[] | undefined
   const call = Array.isArray(calls) && calls.length === 2 ? calls[1] : undefined
   if (!call || !TAKES.has(call.contract ?? '')) return undefined
-  const [, , there, to, , , fee] = call.args ?? []
+  const [, , there, to, , , fee, , words] = call.args ?? []
   const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
   if (!went || came || others || typeof there !== 'number' || typeof to !== 'string') return undefined
   const id = otherBy(there)
+  // Solana's side of it is only an account. Whose it is goes with it, and our guard signs for nothing else.
+  const whose = id === 'solana' && typeof words === 'string' ? carriedTo(words)?.to : undefined
   const across = {
     ...(id && { id }),
-    who: theirs(to),
+    who: whose ?? theirs(to, id),
     ...(typeof fee === 'bigint' && { fee: fromUnits(fee) }),
   }
   return { kind: 'sent', ...went, across, who: contractIn(guard.value) }
@@ -266,7 +270,7 @@ function cameFrom(o: Operation, me: string): Part | undefined {
   const said = plain(words.value)
   if (!came || went || others || typeof said !== 'string') return undefined
   const id = otherBy(Number.parseInt(said.slice(8, 16), 16))
-  return { kind: 'received', ...came, across: { ...(id && { id }), who: theirs(said.slice(496, 560)) } }
+  return { kind: 'received', ...came, across: { ...(id && { id }), who: theirs(said.slice(496, 560), id) } }
 }
 
 /**

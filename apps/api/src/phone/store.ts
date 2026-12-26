@@ -3,7 +3,7 @@
  * wallets to sign something, until each one ends.
  */
 import { DatabaseSync } from 'node:sqlite'
-import type { NetworkId, OtherId } from '@stillmine/core/config'
+import type { NetworkId, Shows } from '@stillmine/core/config'
 import type { Handed } from '@stillmine/core/make'
 import type { Brought, ToSwitch, Work } from '@stillmine/core/server'
 import { FILE } from '../settings.ts'
@@ -62,7 +62,7 @@ export interface Connection {
   task?: Task
   work?: Work
   /** A wallet for other networks: which ones it can send from, and what it's asked for. */
-  places?: OtherId[]
+  places?: Shows
   brings?: Brought
   made: number
 }

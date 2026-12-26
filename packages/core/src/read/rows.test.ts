@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { Address, nativeToScVal } from '@stellar/stellar-sdk'
 import { outTree } from '../across/index.ts'
 import { BRIDGE, NETWORKS, USDC } from '../config/index.ts'
+import type { Out } from '../flow/action.ts'
 import { asTheirs, type Operation, rowsFrom } from './rows.ts'
 
 const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
@@ -199,6 +200,30 @@ test('dollars to another network say which, to whom, and what getting there cost
   // Through somebody else's guard it's money that went to a stranger.
   const [theirs] = asTheirs(rowsFrom([left], ME), 'GUARD')
   assert.deepEqual([theirs?.who, theirs?.across], [guard, undefined])
+})
+
+test('dollars to Solana say whose they are, and not only which account they went to', () => {
+  const guard = BRIDGE.mainnet.gives
+  const to = 'BRRQ4qUdTgWtoGQBV6bpQgFeYWBe4iP1FdRSd4ahPEqo'
+  for (const opens of [undefined, true] as const) {
+    const what: Out = {
+      ...{ kind: 'out', coin: { id: USDC.testnet, code: 'USDC' }, amount: '500000000', fee: '524800' },
+      ...{ there: 'solana', to, ...(opens && { opens }) },
+    }
+    const tree = outTree(NETWORKS.testnet, { guard, what }, { made: 1, random: new Uint8Array(16) })
+    const left = op('a', 'invoke_host_function', {
+      source_account: 'OURS',
+      parameters: said(
+        ...[new Address(guard).toScVal(), nativeToScVal('run', { type: 'symbol' }), ...tree.args],
+      ),
+      asset_balance_changes: [
+        { ...usdc, from: ME, to: guard, amount: '50.0000000' },
+        { ...usdc, from: guard, to: BRIDGE.testnet.takes, amount: '50.0000000' },
+      ],
+    })
+    const [mine] = asTheirs(rowsFrom([left], ME), guard)
+    assert.deepEqual(mine?.across, { id: 'solana', who: to, fee: '0.05248' })
+  }
 })
 
 test('dollars from another network say who sent them there, in Circle’s own words', () => {
