@@ -22,18 +22,14 @@ import {
   WalletProvider,
   WithPictures,
 } from './bindings.tsx'
-import { CoinPage } from './coin.tsx'
 import { DID } from './earn/words.ts'
 import { First, Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
-import { AllowPage, FindItemPage, ItemPage } from './items.tsx'
 import { beforeFirst } from './landing.ts'
-import { plain, useAsked, useLink } from './link.ts'
+import { useAsked, useLink } from './link.ts'
 import { NotHere } from './not-here.tsx'
-import { PeoplePage, PersonPage } from './people.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
-import { ReceivePage } from './receive.tsx'
 import { Opening } from './scene.tsx'
 import { Locked, Made, Start } from './start.tsx'
 
@@ -44,6 +40,8 @@ const Bring = lazy(() => import('./bring.tsx'))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = lazy(paying)
+const beside = () => import('./pages.tsx')
+const Pages = lazy(beside)
 const crossing = () => import('./across/index.tsx')
 const Across = lazy(crossing)
 const picking = () => import('./wallets.tsx')
@@ -147,7 +145,7 @@ function Open({ isNew }: { isNew: boolean }) {
 
   const follow = useFollow()
   const open = useOpen()
-  useEffect(() => void [paying(), picking()], [])
+  useEffect(() => void [paying(), beside(), picking()], [])
   // What this browser saw leave another network is told to our server again, if it has lost it.
   useEffect(() => void crossing().then((m) => m.remind(server)), [server])
 
@@ -187,6 +185,7 @@ function Open({ isNew }: { isNew: boolean }) {
   )
   if (arrived) return <Arrived link={asked.link} />
   const pay = soon(<Pay />)
+  const pages = soon(<Pages />)
   const across = soon(<Across />)
   const tab = (
     <Suspense
@@ -215,23 +214,14 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
-        <Route path="/receive">{wiped ? <Redirect to="/" replace /> : <ReceivePage />}</Route>
+        <Route path="/receive">{wiped ? <Redirect to="/" replace /> : pages}</Route>
         <Route path="/receive/ask/:step?">{pay}</Route>
         <Route path="/add/*?">{across}</Route>
         <Route path="/coming/:id">{across}</Route>
-        <Route path="/coin/:id">{(p) => <CoinPage id={p.id} />}</Route>
-        <Route path="/items/find" component={FindItemPage} />
-        <Route path="/item/:collection/:number">
-          {(p) => <ItemPage collection={p.collection} number={plain(p.number)} />}
-        </Route>
-        <Route path="/item/:collection/:number/allow">
-          {(p) => <AllowPage collection={p.collection} number={plain(p.number)} />}
-        </Route>
-        <Route path="/people" component={PeoplePage} />
-        <Route path="/people/:address">{(p) => <PersonPage key={p.address} address={p.address} />}</Route>
-        <Route path="/people/:address/edit">
-          {(p) => <PersonPage key={`edit ${p.address}`} address={p.address} edits />}
-        </Route>
+        <Route path="/coin/:id">{pages}</Route>
+        <Route path="/items/find">{pages}</Route>
+        <Route path="/item/*">{pages}</Route>
+        <Route path="/people/*?">{pages}</Route>
         <Route path="/wallets">{soon(<Wallets />)}</Route>
         <Route path="/settings/:page?">{soon(<Settings />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
