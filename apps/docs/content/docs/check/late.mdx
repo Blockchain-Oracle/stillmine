@@ -1,0 +1,119 @@
+---
+title: Finish a late transfer yourself
+description: Dollars on their way from another network can’t get lost. Anyone can bring them to their end, for anyone.
+---
+
+When you [bring dollars in](/use/other-networks), Circle writes a signed note that says how many dollars belong to which Stellar address. Our server hands that note to Circle’s contract on Stellar. If our server doesn’t, you can. The address is inside the note, so whoever hands it in can’t change who gets the money.
+
+## Coming in to Stellar
+
+You need the transaction that left the other network. Your other wallet shows its number, also called its hash. You also need [Stellar’s command-line tool](https://developers.stellar.org/docs/tools/cli) and any Stellar account with a little XLM for the fee.
+
+<Steps>
+<Step>
+
+**Fetch Circle’s note.** Put in the number of the network it left from, and the transaction’s hash.
+
+<Tabs items={['Main network', 'Test network']}>
+<Tab value="Main network">
+
+```bash
+curl -s "https://iris-api.circle.com/v2/messages/NUMBER?transactionHash=HASH"
+```
+
+</Tab>
+<Tab value="Test network">
+
+```bash
+curl -s "https://iris-api-sandbox.circle.com/v2/messages/NUMBER?transactionHash=HASH"
+```
+
+</Tab>
+</Tabs>
+
+| Left from | Number |
+|---|---|
+| Ethereum | 0 |
+| Avalanche | 1 |
+| Optimism | 2 |
+| Arbitrum | 3 |
+| Solana | 5 |
+| Base | 6 |
+| Polygon | 7 |
+| Arc | 26 |
+
+</Step>
+<Step>
+
+**Wait for `"status": "complete"`.** Then copy the long texts behind `message` and `attestation`. Leave off the `0x` at the front of each.
+
+</Step>
+<Step>
+
+**Hand them to Circle’s contract on Stellar.**
+
+<Tabs items={['Main network', 'Test network']}>
+<Tab value="Main network">
+
+```bash
+stellar contract invoke --source-account YOUR_KEY_NAME \
+  --rpc-url https://mainnet.sorobanrpc.com \
+  --network-passphrase "Public Global Stellar Network ; September 2015" \
+  --id CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T \
+  -- mint_and_forward --message MESSAGE --attestation ATTESTATION
+```
+
+</Tab>
+<Tab value="Test network">
+
+```bash
+stellar contract invoke --network testnet --source-account YOUR_KEY_NAME \
+  --id CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ \
+  -- mint_and_forward --message MESSAGE --attestation ATTESTATION
+```
+
+</Tab>
+</Tabs>
+
+`YOUR_KEY_NAME` is a key you made with `stellar keys generate`. It pays the fee and gets nothing else to do with the money.
+
+</Step>
+</Steps>
+
+We tried exactly this on 26 December 2026. 2 USDC left Arc’s test network, we stopped our server, and a stranger’s address brought them home 13 seconds later.
+
+### If Stellar refuses
+
+- **The address can’t hold USDC yet.** Add USDC to it in your wallet, then try again. Nothing is lost.
+- **The note is too old.** A note for a quick transfer is good for one day. Take the `eventNonce` out of Circle’s answer, ask for a new note with the command below, and start again at the first step.
+
+<Tabs items={['Main network', 'Test network']}>
+<Tab value="Main network">
+
+```bash
+curl -s -X POST "https://iris-api.circle.com/v2/reattest/EVENT_NONCE"
+```
+
+</Tab>
+<Tab value="Test network">
+
+```bash
+curl -s -X POST "https://iris-api-sandbox.circle.com/v2/reattest/EVENT_NONCE"
+```
+
+</Tab>
+</Tabs>
+
+## Going out from Stellar
+
+Circle should finish these itself. If it doesn’t, the same note works on the other side. Stellar’s number is 27. On Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche and Arc, call `receiveMessage` on Circle’s contract, for example with [Foundry’s cast](https://getfoundry.sh):
+
+```bash
+cast send 0x81D40F21F12A8F0E3252Bccb954D722d4c464B64 \
+  "receiveMessage(bytes,bytes)" MESSAGE ATTESTATION \
+  --rpc-url THEIR_NETWORK --account YOUR_KEY_NAME
+```
+
+That address is for the main networks. On the test networks it’s `0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275`. Here the texts keep their `0x`, and `YOUR_KEY_NAME` is a key you saved with `cast wallet import`. It needs that network’s own coin for the fee.
+
+We haven’t worked out these steps for Solana.

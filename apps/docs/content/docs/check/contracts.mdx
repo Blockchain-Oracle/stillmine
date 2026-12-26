@@ -1,0 +1,69 @@
+---
+title: The contracts
+description: Where they are, what each function needs, and how to compare what’s running with our code.
+---
+
+## Where they are
+
+On the test network. There’s nothing on the main network yet.
+
+| | |
+|---|---|
+| Factory | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
+| Factory’s code, SHA-256 | `a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235` |
+| Each guard’s code, SHA-256 | `7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e` |
+
+The factory makes one guard for each wallet. A guard’s address follows from its first key, so a passkey alone is enough to find its wallet again. The factory has no owner, and its code can’t be changed.
+
+## What a guard does
+
+No guard has a master key, and we have no say in any of them. What the code calls its `owner` is your own address. This is every function that changes something:
+
+| Function | What it does | Who has to agree |
+|---|---|---|
+| `protect` | Ties the guard to your address. Works once | Your new key and your address |
+| `run` | Moves coins and calls other contracts, for payments, swaps and loans | One of your keys |
+| `add_key` | Adds a device or backup words | One of your keys, and the new key itself |
+| `keep_only` | Names the keys that stay. All others stop at once | One of your keys |
+| `save` | Stores the next encrypted ways in | One of your keys |
+| `renew` | Makes the permissions last longer, for this guard only | Your address, which agreed ahead |
+| `release` | Takes the permissions back, when you leave | Your address |
+| `upgrade` | Replaces this one guard’s code | One of your keys and your address |
+
+“One of your keys” always means an ML-DSA-65 signature that Stellar’s own `ml_dsa_65_verify` has checked.
+
+`upgrade` accepts any code, so it needs both. Stillmine has no screen for it today, and our server doesn’t carry it.
+
+## What it refuses
+
+- **The same approval twice.** Each carries a random number, and the guard keeps a mark for a day. An approval can’t live longer than its mark.
+- **A payment that was changed on the way.** The signature covers the coin, the amount and the person.
+- **A swap that gives less than you agreed to.** Everything is undone.
+- **Removing the last key.**
+- **More than 10 keys.**
+
+These and more are [25 tests](https://github.com/Blockchain-Oracle/stillmine/tree/main/contracts/tests/src) that run against the compiled code.
+
+## Compare it yourself
+
+Fetch the code that’s running and take its fingerprint:
+
+```bash
+stellar contract fetch --network testnet --id CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3 --out-file factory.wasm
+```
+
+```bash
+shasum -a 256 factory.wasm
+```
+
+The same works for any guard. To find its address, open **See the public record** on any payment. It’s the contract that was called.
+
+## Other people’s contracts it uses
+
+| For | Whose |
+|---|---|
+| Swapping | [Aquarius](https://aqua.network) |
+| Lending and borrowing | [Blend](https://www.blend.capital) |
+| Dollars to and from other networks | [Circle’s CCTP](https://developers.circle.com/cctp) |
+
+Your guard gives them only what one approval says, and only for that moment.

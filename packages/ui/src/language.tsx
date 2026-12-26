@@ -1,5 +1,5 @@
 /** The language on screen: the device's, or the one somebody chose. Only that one is downloaded. */
-import { i18n } from '@lingui/core'
+import { i18n, type Messages } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { deviceLanguage, isLanguage, isRight, type Language, language } from '@stillmine/core/say'
 import { Fragment, type ReactNode, useSyncExternalStore } from 'react'
@@ -17,37 +17,84 @@ const kept = (): LanguageChoice => {
 }
 const meant = (c: LanguageChoice) => (c === 'device' ? deviceLanguage() : c)
 
-let latest = 0
+/** Some pages' sentences, in one language. The wallet's are here. Our front page brings its own few. */
+type Words = (l: Language) => Promise<{ messages: Messages }>
+const wallets: Words = (l) => import(`./locales/${l}.po`)
+
+let asked: Language | undefined
 let spoken: Language | undefined
-export async function speak(l: Language) {
-  const mine = ++latest
-  if (spoken === l) return
-  const { messages } = await import(`./locales/${l}.po`)
+/** Whose sentences this visit has needed, and which of those are here in the language on screen. */
+const needed = new Set<Words>()
+const here = new Set<Words>()
+
+/** Fetches what's missing in this language, then changes to it. */
+async function speak(l: Language, words?: Words) {
+  asked = l
+  if (words) needed.add(words)
+  const missing = [...needed].filter((w) => spoken !== l || !here.has(w))
+  const got = await Promise.all(missing.map(async (w) => [w, (await w(l)).messages] as const))
   // They've picked another one meanwhile.
-  if (mine !== latest) return
+  if (asked !== l) return
+  if (spoken !== l) here.clear()
   spoken = l
+  for (const [w, messages] of got) {
+    i18n.load(l, messages)
+    here.add(w)
+  }
   Object.assign(document.documentElement, { lang: l, dir: isRight(l) ? 'rtl' : 'ltr' })
   // Counted things too: digits are always 0 to 9.
-  i18n.loadAndActivate({ locale: l, locales: `${l}-u-nu-latn`, messages })
+  if (missing.length) i18n.activate(l, `${l}-u-nu-latn`)
 }
 
 /** A page and its words, fetched side by side. If theirs can't be reached it's in English, and never without words. */
 export const withWords =
-  <T,>(page: () => Promise<T>) =>
+  <T,>(page: () => Promise<T>, words = wallets) =>
   async () => {
-    const [ready] = await Promise.all([page(), speak(meant(kept())).catch(() => speak('en'))])
+    const [ready] = await Promise.all([page(), speak(meant(kept()), words).catch(() => speak('en', words))])
     return ready
   }
 
-/** Changes nothing until the new language is here. */
+/** The one they chose on this device, if they ever did. */
+export const pickedLanguage = () => {
+  try {
+    return localStorage.getItem(KEPT) === null ? undefined : kept()
+  } catch {
+    return undefined
+  }
+}
+/** Written down first, so whatever is drawn again in the new language already reads the new choice. */
 export async function setLanguage(c: LanguageChoice) {
   if (c === kept()) return
-  await speak(meant(c))
+  const before = keep(c)
   try {
-    localStorage.setItem(KEPT, c)
-  } catch {
-    // It still changes, for as long as this page is open.
+    await speak(meant(c))
+  } catch (e) {
+    // It couldn't be fetched, so the old one stays. Unless they've picked again meanwhile.
+    if (kept() === c) keep(before)
+    throw e
   }
+}
+/** What was there before. Where nothing can be kept it still changes, for as long as this page is open. */
+function keep(c: string | null) {
+  try {
+    const before = localStorage.getItem(KEPT)
+    if (c === null) localStorage.removeItem(KEPT)
+    else localStorage.setItem(KEPT, c)
+    return before
+  } catch {
+    return null
+  }
+}
+
+let wallet: ((c: LanguageChoice) => void) | undefined
+/** The wallet keeps the same choice, and may be fetched while they're still on our front page. */
+export const alsoKeeps = (tell: typeof wallet) => {
+  wallet = tell
+}
+/** Chosen outside the wallet. */
+export async function pickLanguage(c: LanguageChoice) {
+  wallet?.(c)
+  await setLanguage(c)
 }
 
 const watch = (f: () => void) => i18n.on('change', f)

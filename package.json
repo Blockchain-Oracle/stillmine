@@ -12,6 +12,7 @@
     "dev:docs": "pnpm --filter @stillmine/docs dev",
     "dev:api": "pnpm --filter @stillmine/api dev",
     "dev:extension": "pnpm --filter @stillmine/extension dev",
+    "leave": "node packages/core/tools/leave.ts",
     "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api --filter @stillmine/docs build",
     "words": "lingui extract --clean",
     "tokens": "node packages/tokens/build.mjs",

@@ -17,6 +17,7 @@ import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.t
 import { useComing } from './across/coming.ts'
 import {
   LOADED,
+  useAroundWallet,
   useCalled,
   useHealth,
   useHome,
@@ -26,13 +27,13 @@ import {
   useWallet,
 } from './bindings.tsx'
 import { useBringBack } from './bringback.ts'
+import { Cross } from './drawn.tsx'
 import { closeToSale, useLoan } from './earn/loan.ts'
 import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
 import { trouble } from './protection/says.ts'
-import { Cross } from './scene.tsx'
 import { useSiteNeed, useVisit } from './sites/visit.ts'
 import { useTip } from './tips.tsx'
 
@@ -61,6 +62,13 @@ export const OldKey = ({ on, onPress }: { on?: boolean; onPress: () => void }) =
     <span className="sc-toggle" aria-hidden="true" />
   </button>
 )
+
+/** Where the old key gets turned off. On a website its own wallet does that, so nothing is typed. */
+export function useTurnOff() {
+  const { wallet, site } = useAroundWallet()
+  const open = useOpen()
+  return () => (site ? [wallet.add(), open('/connect')] : open('/bring'))
+}
 
 /** One row that needs them. Back from where it leads finds the page it was on. */
 export function One({ of: n }: { of: Need }) {
@@ -344,6 +352,7 @@ export function HomeNeeds({
 }) {
   const [, go] = useLocation()
   const { brought } = useSaved()
+  const turnOff = useTurnOff()
   const need = useNeed(needs, home, first)
   if (need)
     return (
@@ -354,7 +363,7 @@ export function HomeNeeds({
   if (needs.warn)
     return (
       <Place id="on">
-        <OldKey on onPress={() => go('/bring')} />
+        <OldKey on onPress={turnOff} />
       </Place>
     )
   return (

@@ -1,0 +1,53 @@
+---
+title: Pay and get paid
+description: Pay an address, someone you saved, or someone with no wallet at all. Most payments arrive in under ten seconds.
+---
+
+<Shots>
+  <Shot now name="pay-who" alt="Who’s it for? A field for an address or name, Send with a link, and Ada under Saved" says="Type an address, or pick someone you saved." />
+  <Shot now name="pay-check" alt="Check and pay: 20 USDC to Ada, her whole address, no fee, arrives in under 10 seconds" says="You see all of it before you approve." />
+  <Shot now name="pay-done" alt="You paid Ada 20 USDC. Arrived. Fee: none. You have left 220 USDC" says="It says Arrived when Stellar says so." />
+</Shots>
+
+Press **Pay**, choose who it’s for, type the amount and press **Continue**. The next page shows the whole address, the amount and the fee. Press **Pay** and use your face or finger. Every payment asks for it.
+
+We pay Stellar’s network fee. On the test network that covers 500 actions a day for one wallet.
+
+## To an exchange
+
+Many exchanges give everyone the same address and tell you apart by a short text, called a memo. Without it, your money can be lost.
+
+Stillmine knows many exchanges that need one, and stops until you’ve typed it. **It can’t know all of them.** If the exchange shows you a memo, always add it: press **Add one** next to **Memo**.
+
+Such a payment takes about 15 seconds. 1.1 XLM travels with it, or 1.6 XLM if you pay in another coin, and comes back to you.
+
+If the exchange doesn’t accept the payment, the money is still yours. It comes back within the hour, or sooner if you press **Bring it back** on the device you paid from.
+
+## To someone without a wallet
+
+<Shots>
+  <Shot name="link-made" alt="Send them this link: 25 XLM, not taken yet, goes back on 2 January 2027 if nobody takes it" says="You send the link yourself, in any message." />
+  <Shot name="link-opened" alt="Sent to you: 25 XLM. Make a wallet to take it" says="They open it and see what’s waiting." />
+  <Shot name="link-has" alt="Your wallet is ready. 25 XLM is in it" says="Their new wallet is ready with the money in it." />
+</Shots>
+
+Press **Pay**, then **Send with a link**. Whoever opens the link first can take the money, so send it only to the person it’s for. You can send XLM or USDC this way, and a little over 1 XLM travels along and comes home.
+
+If nobody takes it, our server sends it back to you after 7 days, or 1 or 30 if you choose. If our server fails, your wallet does it the next time you open it. **Until it’s back, the link still works.** You can press **Cancel it** any time before it’s taken, on the device you sent it from.
+
+<Callout>
+  Money waiting at a link isn’t quantum-safe. It lies at an ordinary Stellar address until someone takes it, and the page isn’t lit while it does.
+</Callout>
+
+## Get paid
+
+Press **Get paid** to show your address as a code. To ask for a sum, press **Ask for an amount**, add a note if you like, and send the link or show the code. The page changes by itself when exactly that amount arrives.
+
+## When something goes wrong
+
+| What you see | What it means |
+|---|---|
+| **Still checking** | We don’t know for certain yet. Don’t send it again. The page knows within about two minutes, and you can close it |
+| **Didn’t go through** | It’s certain: your money didn’t move. The reason is on the page |
+| **Not sent yet** | Our server isn’t answering. Your approval is good for two minutes, and after that it can’t be used by anyone |
+| **It only looks familiar** | Someone made an address that resembles one you know. Thieves copy the first and last letters |

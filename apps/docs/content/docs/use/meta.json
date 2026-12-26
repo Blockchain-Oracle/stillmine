@@ -1,0 +1,5 @@
+{
+  "title": "Use it",
+  "root": true,
+  "pages": ["start", "pay", "swap-and-earn", "other-networks", "safety", "other-sites"]
+}

@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "VITE_API=${VITE_API:-http://localhost:8787} vite",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "size": "node ../../scripts/size.mjs dist index.html 200 wallet,en"
+    "size": "node ../../scripts/size.mjs dist index.html 200 wallet,en && node ../../scripts/size.mjs dist index.html 80 front"
   },
   "dependencies": {
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
     "@stillmine/core": "workspace:*",
     "@stillmine/ui": "workspace:*",
     "react": "catalog:",

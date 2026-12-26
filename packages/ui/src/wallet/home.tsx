@@ -14,13 +14,14 @@ import { Button } from '../parts.tsx'
 import { State, useBalance } from './balance.tsx'
 import { ownOf, useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
+import { Act } from './drawn.tsx'
 import { Title, useKept, useOpen } from './frame.tsx'
 import { ItemsGrid } from './items.tsx'
 import { useLanding } from './landing.ts'
 import { HomeNeeds, useNeeds } from './need.tsx'
 import { Again, CoinLine, PoolLine, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
-import { Act, Scene } from './scene.tsx'
+import { Scene } from './scene.tsx'
 
 export function HomePage({
   seen,

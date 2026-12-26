@@ -1,0 +1,56 @@
+---
+title: How the old key is switched off
+description: Three moves on Stellar’s public record, and how to check them for any address.
+---
+
+<Drawing of="change" alt="Before: your old key can do everything, and your address is public to all. After: your quantum-safe passkey approves, your guard checks the approval, and your address is the same as before. Your old key counts for nothing. Four renewals and two ways in for later changes were agreed to ahead." />
+
+Stellar keeps a list of who may sign for each address, and gives each of them a weight. An address starts with one name on the list, its own key. Stillmine changes that list in three moves.
+
+<Steps>
+<Step>
+
+**Tidy up.** Only for an address you already had. Open offers are cancelled and old permissions are taken back, because they would go on working without any key.
+
+</Step>
+<Step>
+
+**Hand over.** Your guard gets permission to move your coins. This needs a yes from both sides: your old key and your new one.
+
+</Step>
+<Step>
+
+**Switch off.** One last transaction, signed by the old key, sets its own weight to 0. The same transaction agrees to six others ahead of time: [four renewals and two ways in](/how/renewals). Either all of it happens or none of it does.
+
+</Step>
+</Steps>
+
+Then Stillmine reads the address back from Stellar. It says that your old key is off only when the record shows exactly this list and nothing else.
+
+## Check an address yourself
+
+Ask Stellar who may sign. This command asks Stellar’s own server, not ours:
+
+```bash
+curl -s https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB
+```
+
+Look for `signers` in the answer. For this address it holds:
+
+| Who | Weight | What it is |
+|---|---|---|
+| `GAE5…54DB`, `ed25519_public_key` | **0** | The old key. It can’t sign for anything |
+| Four entries, `preauth_tx` | 1 each | The four renewals |
+| Two entries, `preauth_tx` | 2 each | The two ways in for later changes |
+
+A `preauth_tx` entry isn’t a key. It’s the fingerprint of one exact transaction, agreed to in advance. Nobody can use it for anything else.
+
+[The transaction that switched this key off](https://stellar.expert/explorer/testnet/tx/50e9e676589eb3d2502e5e38c4b72c5458315c4a0033c87cf21ddb0fcb055946) landed on 26 December 2026 at 16:19 UTC. Stellar wipes its test network now and then, so test records don’t last forever.
+
+## Can the old key come back?
+
+Not while the address is open. Stillmine offers no way to do it, and refuses if a request asks for it. If you [leave](/check/leave), a new ordinary key takes over.
+
+Only an address that was closed for good and then opened again would get its first key back. So nothing in Stillmine ever closes yours.
+
+This goes for one network at a time. An address switched on the test network still opens with its old key on the main network.

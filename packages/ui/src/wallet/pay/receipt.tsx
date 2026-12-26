@@ -22,6 +22,7 @@ import { RecordThere } from '../across/arriving.tsx'
 import { useAroundWallet, useCalled, useHome, useKnown, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useBringBack } from '../bringback.ts'
 import { withMemo, writeWho } from '../draft.ts'
+import { Coins } from '../drawn.tsx'
 import { Title, useBack, useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
 import {
@@ -43,7 +44,7 @@ import {
 } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
 import { kindOf, named } from '../rows.tsx'
-import { Coins, Scene } from '../scene.tsx'
+import { Scene } from '../scene.tsx'
 import { costs } from '../swap/says.ts'
 import { FromHistory } from './bylink.tsx'
 

@@ -1,0 +1,52 @@
+---
+title: Renewals, and later changes
+description: Stellar’s permissions run out, so yours are renewed in advance. And how a locked address can still be changed.
+---
+
+## Why it has to be renewed
+
+Your guard may move your coins because your address gave it permission. On Stellar no permission lasts longer than 180 days. If it ran out, your money would stay where it is, but you couldn’t send it until you renewed.
+
+So your address agrees to four renewals on the day its old key goes off.
+
+<Drawing of="renewals" alt="A line of 814 days. The first permission starts with the switch and lasts 174 days. Each of four renewals starts 160 days after the one before, so they always overlap, and the last one ends on day 814." />
+
+A renewal needs no key and can do one thing only. Our server sends each one when its day comes. With nobody there, all four together carry your address for about two years and two months. That starts over whenever your address is opened and closed again: when you add a coin, shut out a device, renew by hand or [use another site](/use/other-sites).
+
+## Keep a copy
+
+Open **Safety**, then **Renewals**, and press **Save a copy, in case we’re gone**. You get a file called `stillmine-renewals.json`. Anybody can send one of them when its day has come, for example with [Stellar’s own command-line tool](https://developers.stellar.org/docs/tools/cli):
+
+```bash
+stellar tx send --network testnet "PASTE ONE transaction FROM THE FILE"
+```
+
+Sent too early, Stellar answers `TxTooEarly` and nothing happens. Your address pays for it, so keep 2 XLM free, and 0.1 more for each coin you hold. Most of that comes back.
+
+**Save a new copy after any of the changes above.** Each of them replaces all four, and an old copy is worth nothing then.
+
+## Changing a locked address
+
+Adding a coin, or shutting out a device, means changing the address itself. Its old key can’t do that any more, so your address also agreed to two ways in. They’re stored in public with your guard, encrypted so that only your own keys can read them.
+
+<Steps>
+<Step>
+
+Your device signs everything first, the closing included.
+
+</Step>
+<Step>
+
+The first way in opens your address for a few seconds.
+
+</Step>
+<Step>
+
+The change is made. The closing takes the opening key off again, and agrees to four new renewals and two new ways in.
+
+</Step>
+</Steps>
+
+There are two ways in because Stellar uses one up even when it fails. With a single one, one bad moment could lock an address for good.
+
+If our server stops halfway, your device finishes the job. If both stop, any other device of yours can finish it. Your backup words will too, once there’s a place to type them.

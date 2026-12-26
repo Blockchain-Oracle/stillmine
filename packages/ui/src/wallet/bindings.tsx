@@ -43,7 +43,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { setLanguage } from '../language.tsx'
+import { alsoKeeps, pickedLanguage, setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
 import { setTheme } from '../theme.ts'
 import { comingAtKey, comingKey, withComing } from './across/keys.ts'
@@ -54,27 +54,36 @@ export interface Around {
   wallet: Wallet
   server: OurServer
   /** A website: other wallets in the browser can be reached, and nobody's words are ever typed. */
-  site?: boolean
+  site: boolean
 }
 const Context = createContext<Around | undefined>(undefined)
 
-/** Made once, before the first render. */
-export function browserWallet(base: string, passkeys: Passkeys, outside?: Outside): Around {
+/** Made once, before the first render. `site`: only the extension and the phone app say that they aren't one. */
+export function browserWallet(base: string, passkeys: Passkeys, outside?: Outside, site = true): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
   const wallet = createWallet({
     ...{ keep: browserKeep, store: browserActions, passkeys, server, base },
     ...(outside && { outside }),
   })
+  // Our front page has the same choice and no wallet to keep it in, so a pick from there is taken over once.
+  let picked = pickedLanguage()
+  alsoKeeps((language) => {
+    if (wallet.get().phase === 'starting') picked = language
+    else void wallet.prefer({ language })
+  })
   wallet.watch(() => {
     const { phase, prefs } = wallet.get()
     if (phase === 'starting') return
     setTheme(prefs.theme)
+    const newer = picked
+    picked = undefined
+    if (newer && newer !== prefs.language) return void wallet.prefer({ language: newer })
     // Another window may have changed it. If it can't be reached, this one keeps the language it has.
     setLanguage(prefs.language).catch(() => undefined)
   })
   void wallet.start()
-  return { server, wallet, site: !!outside }
+  return { server, wallet, site }
 }
 
 export const WalletProvider = ({ value, children }: { value: Around; children: ReactNode }) => (

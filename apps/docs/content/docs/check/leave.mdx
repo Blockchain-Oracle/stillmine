@@ -1,0 +1,100 @@
+---
+title: Leave without us
+description: One command and your 24 backup words take your address out of Stillmine, even if our website and server are gone.
+---
+
+While Stillmine is here, leave from inside the wallet: pay back any loan, take out what you lent, then open **Safety** and **Leave Stillmine**. This page is for the day that isn’t there any more.
+
+## What you need
+
+- **Your 24 backup words.** A passkey isn’t enough, because it only answers our website. [Save your words](/use/safety) while everything works.
+- A computer with [Node.js](https://nodejs.org) 24.5 or newer and [pnpm](https://pnpm.io) 11.
+- Our public code.
+
+```bash
+git clone https://github.com/Blockchain-Oracle/stillmine
+```
+
+```bash
+cd stillmine && pnpm install && pnpm leave
+```
+
+The tool talks to Stellar’s public servers, never to ours. Use your own computer, and get the code yourself. Don’t accept a copy from someone who offers to help.
+
+## What it does
+
+<Steps>
+<Step>
+
+It asks for your 24 backup words, and doesn’t show them as you type. If a word is wrong or out of order it says so, and nothing changes.
+
+</Step>
+<Step>
+
+It finds your wallet on Stellar and shows your address and your coins.
+
+</Step>
+<Step>
+
+It brings home what you lent, pays back what you borrowed, and takes back what you put down for it. If you owe more than you have, it tells you how much is missing and stops.
+
+</Step>
+<Step>
+
+It shows **24 new words.** They’re an ordinary Stellar key, worked out from your backup words. Write them down, and type two of them back.
+
+</Step>
+<Step>
+
+You type `LEAVE`. From now on the new words open your address, and your passkey doesn’t any more.
+
+</Step>
+<Step>
+
+It offers to send everything to another address of yours. Paste it, check the list and type `SEND`. Coins which that address hasn’t added yet stay behind, and it tells you which.
+
+</Step>
+</Steps>
+
+If it stops anywhere, run it again with your backup words. It carries on, and the new words stay the same however often you run it.
+
+<Callout title="Keep both papers safe">
+  Whoever has your backup words can work out the new ones with this tool. If anybody else has seen them, send the money on at once.
+</Callout>
+
+## A real run
+
+We made a test wallet with 60 dollars lent, 50 borrowed and 400 XLM put down for the loan, and switched our server off. Then we made it hard for the tool. We stopped it before the last step, killed it in the middle of handing over, and closed its window right after. Each time the same backup words carried on, and at the end the money was at another address. The first part took 45 seconds, and printed this:
+
+```text
+Your address: GBUZONZMXVVBI2UDZAPITQBEIJUZPPBLMUGX5FGE2EYRD44LBIVLJEL3
+  610 XLM
+  10 USDC
+
+The lending pool still has something of yours, and it comes home first:
+  60.0000127 USDC lent
+  400.0008784 XLM put down for your loan
+  50.0000209 USDC that you owe
+Taking out USDC …
+Paying back USDC …
+Taking back XLM …
+
+Your new key. Write these 24 words down, in this order.
+…
+Type LEAVE to hand it over, or anything else to stop:
+>
+Stopped. Your address is still yours, with the same passkey and backup words. Run this again with them: it carries on.
+```
+
+## Why you should send the money on
+
+After you leave, your address opens with a key that isn’t its own first one. Stellar allows that, but few wallets can open such an address. So most people send everything to a fresh address in the wallet they’ll use next.
+
+- **2.5 XLM or so stays behind.** Stellar holds it for as long as the address is open.
+- **The tool never closes the old address.** If a closed address is opened again, Stellar gives it back its very first key, the one that isn’t quantum-safe.
+- **Collectibles aren’t sent.** They stay at the address, which your new words open.
+- **Never give it an exchange’s address.** It can’t add a memo, and it can’t recognise most exchanges. Without the memo your money can be lost there. Use an address of your own first.
+
+## What it costs
+
+Your address pays Stellar’s fees, a small part of an XLM. On the main network the tool will also ask you to send it 3 XLM if you have money in the lending pool. What’s left of that goes back to your address. Stillmine [isn’t on the main network yet](/check/limits), so only the test network has been tried.

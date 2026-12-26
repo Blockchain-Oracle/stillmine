@@ -600,6 +600,7 @@ msgid "{site} has your approval. You can leave this."
 msgstr "لدى {site} موافقتك. يمكنك مغادرة هذا."
 
 #: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/visit.ts
 msgid "{site} hasn’t sent it yet"
 msgstr "لم يرسله {site} بعد"
 
@@ -2372,10 +2373,10 @@ msgstr "جارٍ تجهيز عملاتك"
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 #: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/scan.tsx
-#: packages/ui/src/wallet/start.tsx
 #: packages/ui/src/wallet/swap/check.tsx
 msgid "Go back"
 msgstr "رجوع"
@@ -2498,6 +2499,10 @@ msgstr "لديّ عنوان Stellar"
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
 msgstr "فقدت جهازًا"
+
+#: packages/ui/src/wallet/not-typed.tsx
+msgid "I only have my words"
+msgstr "ليس لدي سوى كلماتي"
 
 #: packages/ui/src/wallet/protection/written.tsx
 msgid "I wrote them down"
@@ -4537,6 +4542,10 @@ msgstr "احفظ نسخة، إن غبنا يومًا"
 msgid "Save backup words first"
 msgstr "احفظ الكلمات الاحتياطية أولًا"
 
+#: packages/ui/src/wallet/tips.tsx
+msgid "Save backup words, in case you lose it."
+msgstr "احفظ الكلمات الاحتياطية، فقد تفقده."
+
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Save person"
 msgstr "حفظ الشخص"
@@ -4599,7 +4608,7 @@ msgstr "وافق في {name}"
 msgid "Say yes there, then come back here."
 msgstr "وافق هناك، ثم عد إلى هنا."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب الكلمات الاحتياطية إلا في إضافة Stillmine وتطبيقها، وهما لم يصدرا بعد."
 
@@ -6397,7 +6406,7 @@ msgstr "حتى يقبله أحد"
 msgid "Until then it all stays yours."
 msgstr "حتى ذلك الحين يبقى كله لك."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Until then, open your wallet with its passkey, on any device that has it."
 msgstr "حتى ذلك الحين، افتح محفظتك بمفتاح المرور على أي جهاز يحمله."
 
@@ -6618,7 +6627,7 @@ msgstr "نبحث عنه هناك. يمكنك إغلاق هذا."
 msgid "We looked on {0}. Only USDC can come over."
 msgstr "بحثنا في {0}. يمكن إحضار USDC فقط."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "We never ask for words here"
 msgstr "لا نطلب الكلمات هنا أبدًا"
 
@@ -7281,10 +7290,6 @@ msgstr "استُخدم عنوانك في مكان آخر أثناء ذلك."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Your address, for everyone to see"
 msgstr "عنوانك كما يراه الجميع"
-
-#: packages/ui/src/wallet/tips.tsx
-msgid "Your backup words do too."
-msgstr "وكلماتك الاحتياطية أيضًا."
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Your backup words stay too. If someone can unlock a device, send your money first."

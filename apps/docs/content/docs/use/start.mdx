@@ -1,0 +1,71 @@
+---
+title: Make a wallet, or keep your address
+description: A new wallet takes about 20 seconds with your face or finger. Or keep the address you have, with the money in it.
+---
+
+<Callout title="Test money only, for now">
+  Stillmine runs on Stellar’s test network until somebody else has checked our contract. The coins there are free and worth nothing.
+</Callout>
+
+## A new wallet
+
+<Shots>
+  <Shot now name="start" alt="The first page: Start with your face or finger, with the buttons Make my wallet and Connect my wallet" says="Press Make my wallet." />
+  <Shot now name="making" alt="Making your wallet, with two steps: Make your Stellar address, Make it quantum-safe" says="It shows each step while it happens." />
+  <Shot now name="ready" alt="Your wallet is ready. Only your passkey can move what’s in it" says="The light comes on once only you can move the money." />
+</Shots>
+
+<Steps>
+<Step>
+
+Open [stillmine.xyz/app](https://stillmine.xyz/app) and press **Make my wallet**. Your device asks for your face, your finger or its passcode, and saves a passkey.
+
+</Step>
+<Step>
+
+Press **Check my passkey**. It will be the only key to this wallet, so you use it once before anything depends on it.
+
+</Step>
+<Step>
+
+Wait about 20 seconds. Our server gives the new address its first XLM, so you don’t need any to begin.
+
+</Step>
+</Steps>
+
+There’s nothing to install, no e-mail address and no password. If the page closes halfway, open it again and press **Carry on**.
+
+## An address you already have
+
+Press **Connect my wallet** and pick the wallet you use today, in this browser or on your phone. Connecting only lets you look: Stillmine shows your money, and nothing changes.
+
+<Shots>
+  <Shot name="old-key" alt="A connected wallet with $1,201.26, marked Not quantum-safe yet, and a switch that says Your old key is on" says="Your money, read from Stellar. Your old key is still on." />
+  <Shot name="switch-ask" alt="Turn your old key off? Same address, your money stays put, 4 XLM set aside, the old key stops for good" says="Everything that will change, on one page, before you agree." />
+  <Shot name="switched" alt="Same address. New key. Your old key is off for good" says="The same address and the same money, with a new key." />
+</Shots>
+
+Press **Your old key is on**. Stillmine reads what this address has signed in the last half year, and shows you what will change. Then you press **Turn it off**, make a passkey, and your old wallet asks you to approve each step. In the pictures above it asked four times:
+
+1. **Put your address in order.** Old offers to buy or sell are cancelled.
+2. **End an old permission.** An app that could still take a coin of yours can’t any more.
+3. **Let your new key look after this address.**
+4. **Switch your old key off.** Your old wallet may warn you about this one, because it’s unusual.
+
+An address with nothing to tidy up skips the first two. It takes about a minute.
+
+### What it costs
+
+| | |
+|---|---|
+| Set aside | 4 XLM, and it stays yours. Stellar holds 3 of it while Stillmine protects your address. The wallet keeps 1 more, so a later change can always be paid for. If we also add USDC to your address, it’s 4.5 |
+| Tidying up | A small part of an XLM, and only if there are old offers or permissions |
+| The last two steps | We pay Stellar’s fee |
+
+### Before you turn it off
+
+- **Your old key never works on this address again,** even if you leave Stillmine later. You would leave with a new key.
+- **Keep the old key safe all the same.** Stillmine is only on the test network. On the main network your old key or words still open the same address, and any other address they made.
+- **Take money out of other apps first.** Money you lent or locked somewhere else may need your old key to come back out.
+- **Some addresses can’t be switched:** one that other people sign for too, one that needs more than one key, one that makes its own coin, and one with an open loan.
+- **You can go back until the last step lands.** Press **Stop here**, then **Undo it**. Your old wallet may ask once more, and you may have to wait a few minutes. Offers and permissions that were already ended stay ended.

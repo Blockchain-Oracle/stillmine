@@ -1,0 +1,698 @@
+/* Our front page, from context/design/DESIGN.md. The phone inside it wears the wallet's own styles. */
+.fp {
+  --side: clamp(20px, 5vw, 72px);
+  --gap: clamp(32px, 5vw, 84px);
+  /* Its phone's bar on top comes and goes while they scroll, and the page may not get longer or shorter with it. */
+  --one: 100lvh;
+  background: var(--color-surround);
+}
+.fp :is(h1, h2) {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.fp-steps {
+  height: calc(var(--one) * 5);
+}
+.fp-stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-surround);
+}
+/* The same light as in the wallet, filling the room it's in. */
+.fp-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    115% 92% at 50% 38%,
+    var(--color-lamp-core),
+    color-mix(in oklab, var(--color-lamp-core), var(--color-lamp) 62%) 26%,
+    var(--color-lamp) 56%,
+    var(--color-lamp-edge)
+  );
+  mask-image: radial-gradient(circle at 50% 38%, #000 calc(var(--spread) - 45%), transparent var(--spread));
+  transition:
+    --spread 0.55s cubic-bezier(0.5, 0, 0.8, 0.4),
+    opacity 0.4s 0.15s;
+}
+[data-theme="dark"] .fp-light {
+  background: radial-gradient(
+    75% 85% at 50% 38%,
+    var(--color-glow),
+    var(--color-glow-low) 46%,
+    var(--color-surround) 92%
+  );
+}
+[data-lit="on"] > .fp-light {
+  --spread: 190%;
+  opacity: 1;
+  transition:
+    --spread var(--lamp-ms) var(--ease-lamp),
+    opacity 0.14s;
+}
+
+.fp-head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding-inline: var(--side);
+}
+.fp-name {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.fp-button {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  min-width: 128px;
+  height: 58px;
+  padding-inline: 34px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-page);
+  border-radius: 29px;
+  background: var(--color-ink);
+  transition:
+    scale 160ms var(--ease-press),
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.fp-button:hover {
+  background: color-mix(in srgb, var(--color-ink) 88%, var(--color-page));
+}
+.fp-button:active {
+  scale: 0.97;
+}
+.fp-button[data-small] {
+  min-width: 0;
+  height: 46px;
+  padding-inline: 26px;
+  font-size: 16px;
+}
+.fp-button[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.fp-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--gap);
+  height: 100%;
+  padding: 64px var(--side) 20px;
+}
+.fp-tabs {
+  display: none;
+}
+/* What's said stands in one place, so nothing moves when it changes. */
+.fp-copy,
+.fp-right {
+  display: grid;
+  align-items: center;
+}
+.fp-copy > *,
+.fp-right > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 0.28s,
+    translate 0.5s var(--ease-press);
+}
+/* Still there for whoever has it read out, or walks through it with a keyboard. */
+.fp-copy > :not([data-here]),
+.fp-right > :not([data-here]) {
+  opacity: 0;
+  translate: 0 14px;
+  pointer-events: none;
+}
+.fp-copy > * {
+  max-width: 460px;
+}
+/* A long word may lean into the room before the phone. */
+.fp-copy h1 {
+  margin-inline-end: calc(var(--gap) * -0.6);
+  font-size: clamp(36px, 6vw - 24px, 64px);
+  line-height: 1.01;
+  letter-spacing: -0.038em;
+}
+.fp-copy h2 {
+  font-size: clamp(36px, 3.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+}
+.fp-copy p {
+  max-width: 24em;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.fp-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 30px;
+}
+.fp-copy small {
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 21px;
+}
+.fp-copy small span {
+  display: inline-block;
+}
+.fp-away {
+  display: inline-block;
+  padding-block: 10px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.fp-away > span + span {
+  white-space: nowrap;
+}
+.fp-away > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.fp-away svg {
+  display: inline;
+  vertical-align: -3px;
+}
+.fp-away:hover > span:first-child {
+  text-decoration-thickness: 2.5px;
+}
+.fp-copy h2 ~ .fp-away {
+  margin-top: 16px;
+}
+.fp-away[data-narrow] {
+  display: none;
+}
+.fp-right > * {
+  justify-self: end;
+  width: min(100%, 340px);
+}
+.fp-right h2 {
+  font-size: 19px;
+  line-height: 26px;
+}
+.fp-right dl {
+  margin-block: 10px 12px;
+}
+.fp-right dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 13px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.fp-right dl > div:last-child {
+  border: 0;
+}
+.fp-right dt {
+  white-space: nowrap;
+}
+.fp-right dd {
+  font-weight: 600;
+  text-align: end;
+}
+.fp-right small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.fp-verbs {
+  display: grid;
+  justify-items: start;
+}
+.fp-verbs button {
+  font-size: clamp(52px, 5.4vw, 80px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.fp-verbs button:hover {
+  opacity: 0.8;
+}
+.fp-verbs [aria-current] {
+  opacity: 1;
+}
+
+/* ---- The phone ---- */
+.fp-phone {
+  flex: none;
+  width: calc(414px * var(--k));
+  height: calc(868px * var(--k));
+}
+.fp-body {
+  position: relative;
+  display: flex;
+  width: 414px;
+  height: 868px;
+  padding: 12px;
+  border-radius: 66px;
+  background: #17150f;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  /* The only shadow there is: it's a thing standing in the light. */
+  box-shadow:
+    inset 0 0 0 2px #55503f,
+    0 2px 6px rgb(0 0 0 / 0.2),
+    0 40px 70px -24px rgb(0 0 0 / 0.4);
+}
+[dir="rtl"] .fp-body {
+  transform-origin: 100% 0;
+}
+[data-theme="dark"] .fp-body {
+  background: #000;
+  box-shadow:
+    inset 0 0 0 2px #4a463c,
+    0 40px 80px -20px #000;
+}
+.fp-body .wl {
+  --tall: 844px;
+  --end: 38px;
+  flex: none;
+  width: 390px;
+  height: 844px;
+  border-radius: 54px;
+}
+.fp-body .sc {
+  overflow: hidden;
+}
+.fp-body .sc-field {
+  padding-top: 50px;
+}
+.fp-body .wl-tabs {
+  padding-bottom: 26px;
+}
+.fp-money i {
+  font-size: 0.46em;
+}
+.fp-status {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 3;
+  height: 54px;
+  padding: 6px 40px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 48px;
+  color: var(--color-money);
+}
+.fp-status::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 112px;
+  height: 32px;
+  border-radius: 16px;
+  background: #000;
+  translate: -50% 0;
+}
+.fp-line {
+  position: absolute;
+  bottom: 21px;
+  left: 50%;
+  z-index: 3;
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  translate: -50% 0;
+}
+.fp-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 58px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-page);
+  border-radius: 29px;
+  background: var(--color-ink);
+  transition: scale 160ms var(--ease-press);
+}
+.fp-quiet {
+  color: var(--color-ink);
+  background: var(--color-fill);
+}
+.fp-main[data-down] {
+  scale: 0.97;
+}
+.fp-keys {
+  margin-top: auto;
+}
+.fp-keys [data-hit] {
+  border-radius: 16px;
+  background: var(--color-press);
+}
+
+/* ---- The questions, on a sheet over the stage ---- */
+.fp-sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--one) * -1);
+  padding: clamp(72px, 11vw, 152px) var(--side);
+  border-radius: 40px;
+  background: var(--color-page);
+}
+.fp-asks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: clamp(32px, 6vw, 96px);
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.fp-asks > h2 {
+  position: sticky;
+  top: 72px;
+  align-self: start;
+  font-size: clamp(36px, 3.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+}
+.fp-asks details {
+  interpolate-size: allow-keywords;
+}
+.fp-asks summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 60px;
+  padding-block: 18px;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  cursor: pointer;
+  list-style: none;
+}
+.fp-asks details:first-child summary {
+  padding-top: 0;
+}
+.fp-asks summary::-webkit-details-marker {
+  display: none;
+}
+.fp-asks summary > svg {
+  flex: none;
+  transition: rotate 0.32s var(--ease-press);
+}
+.fp-asks [open] > summary > svg {
+  rotate: 180deg;
+}
+.fp-asks summary:hover > span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.fp-asks details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 0.32s var(--ease-press),
+    opacity 0.22s,
+    content-visibility 0.32s allow-discrete;
+}
+.fp-asks details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+.fp-asks p {
+  max-width: 34em;
+  padding-bottom: 26px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+
+/* ---- The end ---- */
+.fp-end {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin-top: -40px;
+  padding: 40px var(--side) 0;
+  overflow: hidden;
+  background: var(--color-surround);
+}
+.fp-last {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 72px;
+  text-align: center;
+}
+.fp-last h2 {
+  font-size: clamp(30px, 9.6vw, 104px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.fp-last p {
+  max-width: 26em;
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.fp-either {
+  display: grid;
+}
+.fp-either > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.22s;
+}
+.fp-either > :not([data-here]) {
+  opacity: 0;
+}
+.fp-last > .fp-button {
+  margin-top: 28px;
+}
+/* The wallet's own switch, as big as the moment. */
+.fp-switch {
+  position: relative;
+  width: 174px;
+  height: 102px;
+  margin-block: 44px 36px;
+  border-radius: 51px;
+  background: var(--color-ink);
+  transition: background 0.3s;
+}
+.fp-switch > span {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  width: 78px;
+  height: 78px;
+  border-radius: 39px;
+  background: var(--color-page);
+  translate: 72px 0;
+  transition: translate 0.42s linear(0, 0.42 18%, 0.94 42%, 1.04 56%, 1.01 74%, 1);
+}
+[dir="rtl"] .fp-switch > span {
+  translate: -72px 0;
+}
+.fp-switch[aria-checked="false"] {
+  background: color-mix(in srgb, var(--color-ink) 26%, transparent);
+}
+.fp-switch.fp-switch[aria-checked="false"] > span {
+  translate: 0 0;
+}
+.fp-switch:focus-visible {
+  outline-offset: 5px;
+}
+.fp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  padding-block: 20px max(20px, env(safe-area-inset-bottom));
+  font-weight: 600;
+}
+.fp-foot > .fp-name {
+  margin-inline-end: auto;
+}
+.fp-foot > a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+.fp-foot > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.fp-language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.fp-language:has(:focus-visible) {
+  outline: 2px solid;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.fp-language select {
+  field-sizing: content;
+  height: 44px;
+  margin-inline-end: -26px;
+  padding-inline-end: 26px;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  outline: none;
+  background: none;
+  cursor: pointer;
+}
+.fp-language option {
+  color: #1f1a12;
+  background: #fffefb;
+}
+.fp-language > svg:last-of-type {
+  pointer-events: none;
+}
+
+/* ---- Narrow: what's said on top, the phone under it ---- */
+@media (max-width: 1023px) {
+  .fp-grid {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: center;
+    gap: 26px;
+    padding: 80px 24px 0;
+  }
+  .fp-right {
+    display: none;
+  }
+  .fp-copy {
+    align-items: start;
+    width: 100%;
+    max-width: 560px;
+  }
+  .fp-copy > * {
+    max-width: none;
+  }
+  .fp-copy h1 {
+    margin-inline-end: 0;
+    font-size: clamp(36px, 10.6vw, 60px);
+  }
+  .fp-copy h2 {
+    font-size: clamp(32px, 9vw, 52px);
+  }
+  .fp-copy p {
+    max-width: none;
+    margin-top: 14px;
+    font-size: 17px;
+  }
+  .fp-start {
+    margin-top: 20px;
+  }
+  .fp-away[data-narrow] {
+    display: inline-block;
+  }
+  .fp-copy small {
+    margin-top: 12px;
+  }
+  .fp-copy h2 ~ .fp-away {
+    margin-top: 6px;
+  }
+  /* The three jobs stand over what's said about each. */
+  .fp-copy > section + section {
+    padding-top: 58px;
+  }
+  .fp-tabs {
+    position: absolute;
+    top: 80px;
+    z-index: 1;
+    display: flex;
+    gap: 18px;
+    width: calc(100% - 48px);
+    max-width: 560px;
+    transition: opacity 0.28s;
+  }
+  [data-step="0"] .fp-tabs {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .fp-tabs button {
+    min-height: 44px;
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0.74;
+  }
+  .fp-tabs [aria-current] {
+    opacity: 1;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+  }
+  .fp-phone {
+    transition: translate 0.7s var(--ease-press);
+  }
+  .fp-stage:not([data-step="0"]) .fp-phone {
+    translate: 0 var(--up);
+  }
+  .fp-sheet {
+    padding-inline: 24px;
+    border-radius: 30px;
+  }
+  .fp-asks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .fp-asks > h2 {
+    position: static;
+  }
+  .fp-asks p {
+    font-size: 17px;
+  }
+  .fp-end {
+    margin-top: -30px;
+    padding-inline: 24px;
+  }
+  .fp-foot > .fp-name {
+    width: 100%;
+  }
+  /* It fills the page's width there, so its shadow would only dirty the edges. */
+  .fp-body {
+    box-shadow: inset 0 0 0 2px #55503f;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp :is(.fp-light, .fp-phone, .fp-switch, .fp-switch > span, .fp-copy > *, .fp-right > *) {
+    transition: none;
+  }
+  .fp-asks details::details-content,
+  .fp-asks summary > svg {
+    transition: none;
+  }
+}

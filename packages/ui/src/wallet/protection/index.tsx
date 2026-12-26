@@ -8,7 +8,7 @@ import { ArrowRight, ClockRewind, FaceId, type Icon, Key, Lock } from '../../ico
 import { Button } from '../../parts.tsx'
 import { LOADED, useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
-import { OldKey, One } from '../need.tsx'
+import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, offline, TextButton, Wrong } from '../pieces.tsx'
 import { useVisit } from '../sites/visit.ts'
@@ -56,7 +56,7 @@ function Hub() {
   const { data: h, dataUpdatedAt, isError, isFetching, refetch } = useHealth()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
-  const open = useOpen()
+  const turnOff = useTurnOff()
   const back = useBack()
   const visit = useVisit()
   // Opened from this device, it's closed without a passkey, and has a row of its own.
@@ -94,7 +94,7 @@ function Hub() {
       )}
       {home?.oldKey && !wrong ? (
         <div className="mt-3">
-          <OldKey on onPress={() => open('/bring')} />
+          <OldKey on onPress={turnOff} />
         </div>
       ) : (
         wrong &&

@@ -79,11 +79,13 @@
     "./chain/trial": "./src/chain/trial.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p prove",
+    "typecheck": "tsc && tsc -p prove && tsc -p tools",
+    "leave": "node tools/leave.ts",
     "prove": "node prove/index.ts",
     "prove:server": "node prove/server.ts",
     "prove:crash": "node prove/crash.ts",
     "prove:bring": "node prove/bring.ts",
+    "prove:leave": "node prove/leave.ts",
     "prove:change": "node prove/change.ts",
     "prove:wallet": "node prove/wallet-app.ts",
     "prove:deposit": "node prove/deposit.ts",

@@ -19,6 +19,7 @@ import { Button } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
 import { Title } from './frame.tsx'
 import { NewKey } from './newkey.tsx'
+import { NotTyped } from './not-typed.tsx'
 import { canTake, usePasskey } from './outside.tsx'
 import { brief, CopyButton, exact, Logo, offline, SeeRest, TextButton, Wrong } from './pieces.tsx'
 import { Scene } from './scene.tsx'
@@ -26,7 +27,17 @@ import { MoneyAt } from './theirs-money.tsx'
 import { useWhole } from './whole.ts'
 import { useTyped, WordsField } from './words-field.tsx'
 
-export default function Bring({ onBack, onCreate }: { onBack: () => void; onCreate?: () => void }) {
+interface Props {
+  onBack: () => void
+  onCreate?: () => void
+}
+
+/** On a website nobody types words, ours included. So a page that asks for them can't be Stillmine. Every way here ends here. */
+export default function Bring(props: Props) {
+  return useAroundWallet().site ? <NotTyped onBack={props.onBack} /> : <Typed {...props} />
+}
+
+function Typed({ onBack, onCreate }: Props) {
   const { wallet } = useAroundWallet()
   const network = useNetwork()
   const { online } = useAround()

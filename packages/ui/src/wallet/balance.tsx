@@ -8,9 +8,10 @@ import type { Home } from '@stillmine/core/read/home'
 import { ltr } from '@stillmine/core/say'
 import { ArrowDown, type Icon, Key, ShieldTick } from '../icons.tsx'
 import { useCalled, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
+import { Coins, Cross } from './drawn.tsx'
 import { useOpen } from './frame.tsx'
 import { brief, fromWhom } from './pieces.tsx'
-import { Coins, Cross, Money } from './scene.tsx'
+import { Money } from './scene.tsx'
 
 /** `failed`: nothing is known, and nothing answers. */
 export function useBalance(home: Home | undefined, failed: boolean) {

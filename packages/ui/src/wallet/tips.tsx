@@ -11,7 +11,7 @@ const TIPS = [
       return t`Your passkey opens this wallet`
     },
     get text() {
-      return t`Your backup words do too.`
+      return t`Save backup words, in case you lose it.`
     },
   },
   {

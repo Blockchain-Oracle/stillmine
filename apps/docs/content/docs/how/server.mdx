@@ -1,0 +1,51 @@
+---
+title: What our server can and can’t do
+description: It pays fees and keeps things moving. It never has a key, and it can’t move your money.
+---
+
+| Our server can | Our server can’t |
+|---|---|
+| Carry your payments, or stop carrying them | Make a payment |
+| Pay Stellar’s fees, up to a limit each day | Change an amount or a person |
+| Send your renewals, or fail to | Add a key to your wallet, or remove one |
+| Show you prices, names and history, and get them wrong | Open your address for itself |
+| Close your address after a visit to another site, or fail to | Read your key, your passkey or your backup words |
+
+The first three aren’t a promise: each needs an approval from your own key, and your guard on Stellar checks it. It can’t open your address, because only your keys can read the way in. And your keys never leave your device, as long as [the page is really ours](/check/limits).
+
+## If it’s down
+
+| Still works | Waits until it’s back |
+|---|---|
+| Your balance and history, read from Stellar | Paying, swapping, lending and borrowing |
+| Showing your address to get paid | Making a new wallet |
+| Adding a coin, shutting out a device or old words, renewing, leaving | Saving backup words, adding a device, saving a copy of your renewals |
+| | Connecting other sites |
+| | Money at links coming home, unless you open your wallet |
+| | Dollars on their way from another network, though [anyone can finish those](/check/late) |
+
+For the changes on the left your own device does the server’s work, and your address pays the small fee itself. **Save your backup words and a copy of your renewals while everything works.** On the day our server is down, you can’t.
+
+## If it’s gone for good
+
+Your money is at your own address on Stellar. With your 24 backup words, [the leaving tool](/check/leave) takes the address out of Stillmine and asks only Stellar. We tested it with our server switched off.
+
+## What it stores
+
+- Your address, your guard, your renewals, and every payment, swap and loan it carried for you. All of that is public on Stellar, or becomes so.
+- Dollars coming from another network, with your address there, until 30 days after they arrive.
+- For each visitor, a scrambled form of the internet address, to keep to the daily limits. It’s deleted after 8 days.
+- Open connections to other wallets and sites, until they end.
+
+It doesn’t store names, saved people or settings. They stay on your device. Its logs hold no approval and no secret. They do hold transaction numbers, which anyone can look up.
+
+## Daily limits on the test network
+
+| | |
+|---|---|
+| New wallets | 20 a day for one visitor, 2,000 for everybody together |
+| Payments, swaps and loans for one wallet | 20 a minute, 500 a day |
+| Fees we pay for changes to one wallet | 50 XLM a day. After that your own device does them, and your address pays |
+| New coins for one visitor | 20 a day |
+
+The limits for real money will be lower.

@@ -22,11 +22,12 @@ import {
   useWaited,
   useWallet,
 } from '../bindings.tsx'
+import { Coins } from '../drawn.tsx'
 import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { codeOf, Details, Fact, Facts, offline, SeeRest, TextButton, Wrong } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
-import { Coins, Scene } from '../scene.tsx'
+import { Scene } from '../scene.tsx'
 import { useWhole } from '../whole.ts'
 import { isContract, refusal, useSays } from './says.ts'
 import { closes, siteName } from './visit.ts'

@@ -6,8 +6,9 @@ import { homeQuery } from '@stillmine/core/read/query'
 import type { Looking } from '@stillmine/core/wallet'
 import { useQuery } from '@tanstack/react-query'
 import { useAroundWallet, useMoney, usePool, useWallet } from './bindings.tsx'
+import { Coins, Cross } from './drawn.tsx'
 import { brief } from './pieces.tsx'
-import { Coins, Cross, Money } from './scene.tsx'
+import { Money } from './scene.tsx'
 
 /** What an address holds, asked the way Home asks. Anyone can read it, so it needs no key. */
 export function useTheirs({ network, owner }: Pick<Looking, 'network' | 'owner'>) {

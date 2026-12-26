@@ -600,6 +600,7 @@ msgid "{site} has your approval. You can leave this."
 msgstr "{site} tiene tu aprobación. Puedes salir de aquí."
 
 #: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/visit.ts
 msgid "{site} hasn’t sent it yet"
 msgstr "{site} aún no lo ha enviado"
 
@@ -2372,10 +2373,10 @@ msgstr "Preparando tus monedas"
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 #: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/scan.tsx
-#: packages/ui/src/wallet/start.tsx
 #: packages/ui/src/wallet/swap/check.tsx
 msgid "Go back"
 msgstr "Volver"
@@ -2498,6 +2499,10 @@ msgstr "Ya tengo una dirección Stellar"
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
 msgstr "Perdí un dispositivo"
+
+#: packages/ui/src/wallet/not-typed.tsx
+msgid "I only have my words"
+msgstr "Solo tengo mis palabras"
 
 #: packages/ui/src/wallet/protection/written.tsx
 msgid "I wrote them down"
@@ -4537,6 +4542,10 @@ msgstr "Guardar una copia, por si faltamos"
 msgid "Save backup words first"
 msgstr "Guardar antes las palabras de respaldo"
 
+#: packages/ui/src/wallet/tips.tsx
+msgid "Save backup words, in case you lose it."
+msgstr "Guarda palabras de respaldo, por si la pierdes."
+
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Save person"
 msgstr "Guardar"
@@ -4599,7 +4608,7 @@ msgstr "Di que sí en {name}"
 msgid "Say yes there, then come back here."
 msgstr "Di que sí allí y vuelve aquí."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "Los estafadores copian sitios web para robar palabras. Por eso las palabras de respaldo solo se escriben en la extensión y la app de Stillmine, que aún no han salido."
 
@@ -6397,7 +6406,7 @@ msgstr "Hasta que alguien la acepte"
 msgid "Until then it all stays yours."
 msgstr "Hasta entonces todo sigue siendo tuyo."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Until then, open your wallet with its passkey, on any device that has it."
 msgstr "Hasta entonces, abre tu billetera con su llave, en cualquier dispositivo que la tenga."
 
@@ -6618,7 +6627,7 @@ msgstr "Lo buscamos allí. Puedes cerrar esto."
 msgid "We looked on {0}. Only USDC can come over."
 msgstr "Buscamos en {0}. Solo se puede traer USDC."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "We never ask for words here"
 msgstr "Aquí nunca pedimos palabras"
 
@@ -7281,10 +7290,6 @@ msgstr "Mientras tanto, tu dirección se usó en otro lugar."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Your address, for everyone to see"
 msgstr "Tu dirección, a la vista de todos"
-
-#: packages/ui/src/wallet/tips.tsx
-msgid "Your backup words do too."
-msgstr "Tus palabras de respaldo también."
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Your backup words stay too. If someone can unlock a device, send your money first."

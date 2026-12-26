@@ -9,11 +9,11 @@ import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
 import { deviceName } from '../device.ts'
+import { type Step, Steps } from '../drawn.tsx'
 import { readEarn } from '../earn/draft.ts'
 import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
-import { type Step, Steps } from '../scene.tsx'
 import { readSwap } from '../swap/draft.ts'
 import { Own } from './own.tsx'
 
@@ -156,14 +156,14 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
 
 /** This device's key opens nothing anymore. The words do, if they have them. */
 export function Gone() {
-  const { wallet } = useAroundWallet()
+  const { wallet, site } = useAroundWallet()
   const [, go] = useLocation()
   return (
     <>
       <Button
         onClick={() => {
           wallet.add()
-          go('/bring', { state: 'backup' })
+          go(site ? '/words' : '/bring', { state: 'backup' })
         }}
       >
         {t`Use my backup words`}

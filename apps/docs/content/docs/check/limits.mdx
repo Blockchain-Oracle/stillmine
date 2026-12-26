@@ -1,0 +1,43 @@
+---
+title: What we don’t claim
+description: Where the protection ends, what could still go wrong, and what isn’t finished.
+---
+
+## Not checked by anyone else yet
+
+Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the test network only. We have our own tests, and [you can run them](/check/run).
+
+## What isn’t quantum-safe
+
+| | |
+|---|---|
+| Stellar’s own network | The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not Stellar |
+| Your address while it’s open for another site | [About ten minutes](/use/other-sites) at a time |
+| Your address during a change | A few seconds, whenever you add a coin, shut out a device, renew by hand or leave. Longer if your device and our server both stop halfway |
+| A new wallet while it’s being made | About 20 seconds. Like every Stellar address, it starts with an ordinary key |
+| Your old key elsewhere | It still opens this address on the main network, and any other address made from the same words |
+| Money waiting at a link | Until somebody takes it, or it comes back |
+| A payment to an exchange with a memo | It passes through an ordinary address for some seconds, or up to an hour if the exchange refuses it |
+| Whoever you pay | Their address is as safe as their own wallet makes it |
+| After you leave Stillmine | It’s an ordinary address again |
+
+## What could still go wrong
+
+- **You lose every key.** If your passkeys and your backup words are gone, so is the money. Nobody can reset a wallet.
+- **Somebody gets one key.** Your unlocked phone or your 24 words are enough to take everything. There’s no limit and no waiting time.
+- **A mistake in the guard.** Your guard may move all your coins, so a bug in it would reach all of them. The wallet has no way to update a guard yet.
+- **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. The extension and the phone app will make this harder, because they don’t load their code from a website.
+- **A server lies.** Your device believes one Stellar server at a time. A lying one could show you a wrong balance. It couldn’t move your money.
+- **A coin’s maker.** Whoever made a coin may be able to freeze it or take it back, as Circle can with USDC. That’s true in every wallet.
+- **Lending.** Money you lend is in Blend’s contract. [You can lose some of it](/use/swap-and-earn).
+
+## What isn’t there yet
+
+- Real money
+- The browser extension and the phone app, so there’s no place yet to open a wallet again with backup words
+- Messages when money arrives or a loan gets close to being sold
+- Hardware wallets, and addresses that several people sign for
+- Coins other than USDC from other networks
+- More than 40 coins in one wallet
+
+Only Arc has been tested both ways, and sending dollars out to Base and Solana. Everything else is built but hasn’t had a real test transfer yet: bringing dollars in from the other seven networks, and sending them to Ethereum, Arbitrum, Polygon, Optimism and Avalanche.

@@ -9,6 +9,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
+    "./drawn": "./src/wallet/drawn.tsx",
+    "./icons": "./src/icons.tsx",
+    "./icons/few": "./src/icons/few.tsx",
+    "./logos/*": "./src/logos/*",
     "./wallet": "./src/wallet/app.tsx",
     "./wallet/states": "./src/wallet/states.tsx",
     "./proof": "./src/proof.tsx",

@@ -1,0 +1,453 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-26 17:32+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: apps/web/src/front/end.tsx
+msgid "A big enough quantum computer could work it out from your address. None can today."
+msgstr "A big enough quantum computer could work it out from your address. None can today."
+
+#: apps/web/src/front/phone.tsx
+msgid "Activity"
+msgstr "Activity"
+
+#: apps/web/src/front/phone.tsx
+msgctxt "One or two short words, under a round button"
+msgid "Add money"
+msgstr "Add money"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Address"
+msgstr "Address"
+
+#: apps/web/src/front/stage.tsx
+msgid "An everyday Stellar wallet that’s already quantum-safe."
+msgstr "An everyday Stellar wallet that’s already quantum-safe."
+
+#: apps/web/src/front/phone.tsx
+msgid "Any time there’s enough"
+msgstr "Any time there’s enough"
+
+#: apps/web/src/front/phone.tsx
+msgid "Approve"
+msgstr "Approve"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrived"
+msgstr "Arrived"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrives"
+msgstr "Arrives"
+
+#: apps/web/src/front/phone.tsx
+msgid "At least"
+msgstr "At least"
+
+#: apps/web/src/front/questions.tsx
+msgid "Before you start"
+msgstr "Before you start"
+
+#: apps/web/src/front/questions.tsx
+msgid "Can I still use other Stellar sites?"
+msgstr "Can I still use other Stellar sites?"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check a real address"
+msgstr "Check a real address"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and lend"
+msgstr "Check and lend"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and pay"
+msgstr "Check and pay"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check it yourself"
+msgstr "Check it yourself"
+
+#: apps/web/src/front/phone.tsx
+msgid "Close"
+msgstr "Close"
+
+#: apps/web/src/front/phone.tsx
+msgid "Coins"
+msgstr "Coins"
+
+#: apps/web/src/front/phone.tsx
+msgid "Collectibles"
+msgstr "Collectibles"
+
+#: apps/web/src/front/phone.tsx
+msgid "Confirm"
+msgstr "Confirm"
+
+#: apps/web/src/front/phone.tsx
+msgid "Continue"
+msgstr "Continue"
+
+#: apps/web/src/front/end.tsx
+msgid "Couldn’t load that language."
+msgstr "Couldn’t load that language."
+
+#: apps/web/src/front/end.tsx
+msgid "Credits"
+msgstr "Credits"
+
+#: apps/web/src/front/phone.tsx
+msgid "Done"
+msgstr "Done"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Earn"
+msgstr "Earn"
+
+#: apps/web/src/front/stage.tsx
+msgid "Earn on dollars."
+msgstr "Earn on dollars."
+
+#: apps/web/src/front/phone.tsx
+msgid "Fee"
+msgstr "Fee"
+
+#: apps/web/src/front/phone.tsx
+msgid "Get paid"
+msgstr "Get paid"
+
+#: apps/web/src/front/stage.tsx
+msgid "Holds"
+msgstr "Holds"
+
+#: apps/web/src/front/phone.tsx
+msgid "Home"
+msgstr "Home"
+
+#: apps/web/src/front/end.tsx
+msgid "How it works"
+msgstr "How it works"
+
+#: apps/web/src/front/phone.tsx
+msgid "In under 10 seconds"
+msgstr "In under 10 seconds"
+
+#: apps/web/src/front/questions.tsx
+msgid "Is this real money?"
+msgstr "Is this real money?"
+
+#: apps/web/src/front/phone.tsx
+msgid "It earns from now on"
+msgstr "It earns from now on"
+
+#: apps/web/src/front/end.tsx
+msgid "Language"
+msgstr "Language"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lend"
+msgstr "Lend"
+
+#: apps/web/src/front/stage.tsx
+msgid "Lend them and collect interest. The rate moves, and you can lose money."
+msgstr "Lend them and collect interest. The rate moves, and you can lose money."
+
+#: apps/web/src/front/phone.tsx
+msgid "Lending"
+msgstr "Lending"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent"
+msgstr "Lent"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent now"
+msgstr "Lent now"
+
+#: apps/web/src/front/questions.tsx
+msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
+msgstr "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
+
+#: apps/web/src/front/phone.tsx
+msgid "None"
+msgstr "None"
+
+#: apps/web/src/front/phone.tsx
+msgid "None. We pay it."
+msgstr "None. We pay it."
+
+#: apps/web/src/front/phone.tsx
+msgid "Not quantum-safe yet"
+msgstr "Not quantum-safe yet"
+
+#: apps/web/src/front/questions.tsx
+msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
+msgstr "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
+
+#: apps/web/src/front/questions.tsx
+msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+
+#: apps/web/src/front/end.tsx
+msgid "Now nobody can pay with it, whoever works it out. That’s what Stillmine does."
+msgstr "Now nobody can pay with it, whoever works it out. That’s what Stillmine does."
+
+#. placeholder {0}: day(Date.parse(real.off.at))
+#: apps/web/src/front/stage.tsx
+msgid "Off since {0}"
+msgstr "Off since {0}"
+
+#: apps/web/src/front/stage.tsx
+msgid "Old key"
+msgstr "Old key"
+
+#: apps/web/src/front/questions.tsx
+msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+msgstr "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+
+#: apps/web/src/front/phone.tsx
+msgid "Only you can move this money"
+msgstr "Only you can move this money"
+
+#: apps/web/src/front/phone.tsx
+msgid "Or nothing happens"
+msgstr "Or nothing happens"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Pay"
+msgstr "Pay"
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
+msgstr "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone."
+msgstr "Pay anyone."
+
+#: apps/web/src/front/phone.tsx
+msgid "People who borrow on Blend"
+msgstr "People who borrow on Blend"
+
+#: apps/web/src/front/phone.tsx
+msgid "Quantum-safe"
+msgstr "Quantum-safe"
+
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network just now."
+msgstr "Read from Stellar’s test network just now."
+
+#. placeholder {0}: day(Date.parse(real.holds.at))
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network on {0}."
+msgstr "Read from Stellar’s test network on {0}."
+
+#: apps/web/src/front/end.tsx
+msgid "Same as my device"
+msgstr "Same as my device"
+
+#: apps/web/src/front/stage.tsx
+msgid "See it on Stellar’s record"
+msgstr "See it on Stellar’s record"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this loan on Stellar’s record"
+msgstr "See this loan on Stellar’s record"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this payment on Stellar’s record"
+msgstr "See this payment on Stellar’s record"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this swap on Stellar’s record"
+msgstr "See this swap on Stellar’s record"
+
+#: apps/web/src/front/phone.tsx
+msgid "Send"
+msgstr "Send"
+
+#: apps/web/src/front/phone.tsx
+msgid "Sending"
+msgstr "Sending"
+
+#: apps/web/src/front/end.tsx
+msgid "Source code"
+msgstr "Source code"
+
+#: apps/web/src/front/stage.tsx
+msgid "Start"
+msgstr "Start"
+
+#: apps/web/src/front/stage.tsx
+msgid "Still on"
+msgstr "Still on"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Swap"
+msgstr "Swap"
+
+#: apps/web/src/front/stage.tsx
+msgid "Swap in one go."
+msgstr "Swap in one go."
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapped"
+msgstr "Swapped"
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapping"
+msgstr "Swapping"
+
+#: apps/web/src/front/phone.tsx
+msgid "Take it out"
+msgstr "Take it out"
+
+#: apps/web/src/front/phone.tsx
+msgid "Takes under 10 seconds. You can close this."
+msgstr "Takes under 10 seconds. You can close this."
+
+#: apps/web/src/front/phone.tsx
+msgid "Test money"
+msgstr "Test money"
+
+#: apps/web/src/front/stage.tsx
+msgid "Test money, for now."
+msgstr "Test money, for now."
+
+#: apps/web/src/front/phone.tsx
+msgid "They put down more than they take"
+msgstr "They put down more than they take"
+
+#: apps/web/src/front/phone.tsx
+msgid "To Ada"
+msgstr "To Ada"
+
+#: apps/web/src/front/phone.tsx
+msgid "Turn it off to be quantum-safe"
+msgstr "Turn it off to be quantum-safe"
+
+#: apps/web/src/front/stage.tsx
+msgid "Use a name, an address, an exchange or just a link. They don’t need a wallet first."
+msgstr "Use a name, an address, an exchange or just a link. They don’t need a wallet first."
+
+#: apps/web/src/front/stage.tsx
+msgid "We never ask for your secret words on a website."
+msgstr "We never ask for your secret words on a website."
+
+#: apps/web/src/front/questions.tsx
+msgid "What does it cost?"
+msgstr "What does it cost?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What does quantum-safe cover?"
+msgstr "What does quantum-safe cover?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What happens to the wallet I have now?"
+msgstr "What happens to the wallet I have now?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What if Stillmine closes?"
+msgstr "What if Stillmine closes?"
+
+#: apps/web/src/front/stage.tsx
+msgid "What it does"
+msgstr "What it does"
+
+#: apps/web/src/front/phone.tsx
+msgid "When"
+msgstr "When"
+
+#: apps/web/src/front/phone.tsx
+msgid "Who has it"
+msgstr "Who has it"
+
+#: apps/web/src/front/questions.tsx
+msgid "Will you ask for my secret words?"
+msgstr "Will you ask for my secret words?"
+
+#: apps/web/src/front/questions.tsx
+msgid "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
+msgstr "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
+
+#: apps/web/src/front/stage.tsx
+msgid "You approve once. We add no fee, and a swap that fails costs you nothing."
+msgstr "You approve once. We add no fee, and a swap that fails costs you nothing."
+
+#: apps/web/src/front/phone.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "You can lose money, if loans aren’t paid back."
+
+#: apps/web/src/front/phone.tsx
+msgid "You gave"
+msgstr "You gave"
+
+#. placeholder {0}: coins(amount(real.swap.gets), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You get {0}"
+msgstr "You get {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You give"
+msgstr "You give"
+
+#. placeholder {0}: coins(amount(real.swap.got), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You got {0}"
+msgstr "You got {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have left"
+msgstr "You have left"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have now"
+msgstr "You have now"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lend"
+msgstr "You lend"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lent"
+msgstr "You lent"
+
+#: apps/web/src/front/phone.tsx
+msgid "You paid Ada"
+msgstr "You paid Ada"
+
+#: apps/web/src/front/questions.tsx
+msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
+msgstr "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
+
+#: apps/web/src/front/questions.tsx
+msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key"
+msgstr "Your old key"
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is off"
+msgstr "Your old key is off"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is off."
+msgstr "Your old key is off."
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is on"
+msgstr "Your old key is on"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is on."
+msgstr "Your old key is on."

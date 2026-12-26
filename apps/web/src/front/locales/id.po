@@ -1,0 +1,453 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-26 17:32+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: id\n"
+
+#: apps/web/src/front/end.tsx
+msgid "A big enough quantum computer could work it out from your address. None can today."
+msgstr "Komputer kuantum yang cukup besar bisa menebaknya dari alamat Anda. Saat ini belum ada yang bisa."
+
+#: apps/web/src/front/phone.tsx
+msgid "Activity"
+msgstr "Aktivitas"
+
+#: apps/web/src/front/phone.tsx
+msgctxt "One or two short words, under a round button"
+msgid "Add money"
+msgstr "Isi saldo"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Address"
+msgstr "Alamat"
+
+#: apps/web/src/front/stage.tsx
+msgid "An everyday Stellar wallet that’s already quantum-safe."
+msgstr "Dompet Stellar untuk sehari-hari yang sudah tahan kuantum."
+
+#: apps/web/src/front/phone.tsx
+msgid "Any time there’s enough"
+msgstr "Kapan saja selama cukup"
+
+#: apps/web/src/front/phone.tsx
+msgid "Approve"
+msgstr "Setujui"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrived"
+msgstr "Sudah sampai"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrives"
+msgstr "Tiba"
+
+#: apps/web/src/front/phone.tsx
+msgid "At least"
+msgstr "Paling sedikit"
+
+#: apps/web/src/front/questions.tsx
+msgid "Before you start"
+msgstr "Sebelum Anda mulai"
+
+#: apps/web/src/front/questions.tsx
+msgid "Can I still use other Stellar sites?"
+msgstr "Apakah saya masih bisa memakai situs Stellar lain?"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check a real address"
+msgstr "Periksa alamat nyata"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and lend"
+msgstr "Periksa lalu pinjamkan"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and pay"
+msgstr "Periksa lalu bayar"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check it yourself"
+msgstr "Periksa sendiri"
+
+#: apps/web/src/front/phone.tsx
+msgid "Close"
+msgstr "Tutup"
+
+#: apps/web/src/front/phone.tsx
+msgid "Coins"
+msgstr "Koin"
+
+#: apps/web/src/front/phone.tsx
+msgid "Collectibles"
+msgstr "Koleksi"
+
+#: apps/web/src/front/phone.tsx
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+#: apps/web/src/front/phone.tsx
+msgid "Continue"
+msgstr "Lanjut"
+
+#: apps/web/src/front/end.tsx
+msgid "Couldn’t load that language."
+msgstr "Gagal memuat bahasa itu."
+
+#: apps/web/src/front/end.tsx
+msgid "Credits"
+msgstr "Kredit"
+
+#: apps/web/src/front/phone.tsx
+msgid "Done"
+msgstr "Selesai"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Earn"
+msgstr "Hasilkan"
+
+#: apps/web/src/front/stage.tsx
+msgid "Earn on dollars."
+msgstr "Hasilkan dari dolar."
+
+#: apps/web/src/front/phone.tsx
+msgid "Fee"
+msgstr "Biaya"
+
+#: apps/web/src/front/phone.tsx
+msgid "Get paid"
+msgstr "Terima"
+
+#: apps/web/src/front/stage.tsx
+msgid "Holds"
+msgstr "Isi"
+
+#: apps/web/src/front/phone.tsx
+msgid "Home"
+msgstr "Beranda"
+
+#: apps/web/src/front/end.tsx
+msgid "How it works"
+msgstr "Cara kerjanya"
+
+#: apps/web/src/front/phone.tsx
+msgid "In under 10 seconds"
+msgstr "Kurang dari 10 detik"
+
+#: apps/web/src/front/questions.tsx
+msgid "Is this real money?"
+msgstr "Apakah ini uang sungguhan?"
+
+#: apps/web/src/front/phone.tsx
+msgid "It earns from now on"
+msgstr "Mulai menghasilkan dari sekarang"
+
+#: apps/web/src/front/end.tsx
+msgid "Language"
+msgstr "Bahasa"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lend"
+msgstr "Pinjamkan"
+
+#: apps/web/src/front/stage.tsx
+msgid "Lend them and collect interest. The rate moves, and you can lose money."
+msgstr "Pinjamkan dan dapatkan bunga. Bunganya berubah-ubah, dan uang Anda bisa berkurang."
+
+#: apps/web/src/front/phone.tsx
+msgid "Lending"
+msgstr "Sedang meminjamkan"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent"
+msgstr "Dipinjamkan"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent now"
+msgstr "Dipinjamkan sekarang"
+
+#: apps/web/src/front/questions.tsx
+msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
+msgstr "Tidak pernah di situs web, dan di situs ini tidak ada tempat mengetiknya. Jika halaman yang mirip milik kami memintanya, itu bukan kami."
+
+#: apps/web/src/front/phone.tsx
+msgid "None"
+msgstr "Tidak ada"
+
+#: apps/web/src/front/phone.tsx
+msgid "None. We pay it."
+msgstr "Tidak ada. Kami yang bayar."
+
+#: apps/web/src/front/phone.tsx
+msgid "Not quantum-safe yet"
+msgstr "Belum tahan kuantum"
+
+#: apps/web/src/front/questions.tsx
+msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
+msgstr "Belum. Stillmine berjalan di jaringan uji Stellar sampai kontrak kami diperiksa pihak lain. Di sana Anda mendapat koin uji gratis. Nilainya nol. Di jaringan utama, kunci lama Anda masih membuka alamat Anda, jadi simpan baik-baik."
+
+#: apps/web/src/front/questions.tsx
+msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "Tidak ada yang masuk ke kami. Kami membayar biaya jaringan Stellar, sampai batas tertentu per hari. Layanan tempat Anda menukar, meminjamkan, atau memindahkan uang bisa mengambil biaya sendiri. Anda melihat apa yang didapat sebelum menyetujui."
+
+#: apps/web/src/front/end.tsx
+msgid "Now nobody can pay with it, whoever works it out. That’s what Stillmine does."
+msgstr "Kini tak seorang pun bisa membayar dengannya, meski berhasil menebaknya. Itulah yang dilakukan Stillmine."
+
+#. placeholder {0}: day(Date.parse(real.off.at))
+#: apps/web/src/front/stage.tsx
+msgid "Off since {0}"
+msgstr "Mati sejak {0}"
+
+#: apps/web/src/front/stage.tsx
+msgid "Old key"
+msgstr "Kunci lama"
+
+#: apps/web/src/front/questions.tsx
+msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+msgstr "Di Stellar, alamat Anda adalah kunci publik Anda, dan komputer kuantum yang cukup besar bisa menebak kunci lama Anda darinya. Saat ini belum ada yang bisa. Stillmine mematikan kunci itu, dan kunci baru yang dibuat untuk ini menggantikannya. Jaringan Stellar sendiri belum tahan kuantum. Kata cadangan dan ponsel Anda yang tidak terkunci tetap membuka dompet Anda, jadi jaga keduanya."
+
+#: apps/web/src/front/phone.tsx
+msgid "Only you can move this money"
+msgstr "Hanya Anda yang bisa memindahkan uang ini"
+
+#: apps/web/src/front/phone.tsx
+msgid "Or nothing happens"
+msgstr "Jika tidak, batal"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Pay"
+msgstr "Bayar"
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
+msgstr "Bayar siapa saja, tukar, dan hasilkan. Pertahankan alamat Stellar yang sudah Anda punya, atau mulai baru dengan wajah atau jari Anda."
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone."
+msgstr "Bayar siapa saja."
+
+#: apps/web/src/front/phone.tsx
+msgid "People who borrow on Blend"
+msgstr "Orang yang meminjam di Blend"
+
+#: apps/web/src/front/phone.tsx
+msgid "Quantum-safe"
+msgstr "Tahan kuantum"
+
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network just now."
+msgstr "Baru saja dibaca dari jaringan uji Stellar."
+
+#. placeholder {0}: day(Date.parse(real.holds.at))
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network on {0}."
+msgstr "Dibaca dari jaringan uji Stellar pada {0}."
+
+#: apps/web/src/front/end.tsx
+msgid "Same as my device"
+msgstr "Sama seperti perangkat saya"
+
+#: apps/web/src/front/stage.tsx
+msgid "See it on Stellar’s record"
+msgstr "Lihat di catatan Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this loan on Stellar’s record"
+msgstr "Lihat pinjaman ini di catatan Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this payment on Stellar’s record"
+msgstr "Lihat pembayaran ini di catatan Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this swap on Stellar’s record"
+msgstr "Lihat penukaran ini di catatan Stellar"
+
+#: apps/web/src/front/phone.tsx
+msgid "Send"
+msgstr "Kirim"
+
+#: apps/web/src/front/phone.tsx
+msgid "Sending"
+msgstr "Mengirim"
+
+#: apps/web/src/front/end.tsx
+msgid "Source code"
+msgstr "Kode sumber"
+
+#: apps/web/src/front/stage.tsx
+msgid "Start"
+msgstr "Mulai"
+
+#: apps/web/src/front/stage.tsx
+msgid "Still on"
+msgstr "Masih aktif"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Swap"
+msgstr "Tukar"
+
+#: apps/web/src/front/stage.tsx
+msgid "Swap in one go."
+msgstr "Tukar sekali jalan."
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapped"
+msgstr "Ditukar"
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapping"
+msgstr "Sedang menukar"
+
+#: apps/web/src/front/phone.tsx
+msgid "Take it out"
+msgstr "Menariknya"
+
+#: apps/web/src/front/phone.tsx
+msgid "Takes under 10 seconds. You can close this."
+msgstr "Kurang dari 10 detik. Boleh ditutup."
+
+#: apps/web/src/front/phone.tsx
+msgid "Test money"
+msgstr "Uang uji coba"
+
+#: apps/web/src/front/stage.tsx
+msgid "Test money, for now."
+msgstr "Uang uji coba, untuk saat ini."
+
+#: apps/web/src/front/phone.tsx
+msgid "They put down more than they take"
+msgstr "Jaminan mereka lebih besar dari pinjamannya"
+
+#: apps/web/src/front/phone.tsx
+msgid "To Ada"
+msgstr "Ke Ada"
+
+#: apps/web/src/front/phone.tsx
+msgid "Turn it off to be quantum-safe"
+msgstr "Matikan agar tahan kuantum"
+
+#: apps/web/src/front/stage.tsx
+msgid "Use a name, an address, an exchange or just a link. They don’t need a wallet first."
+msgstr "Pakai nama, alamat, bursa, atau cukup tautan. Mereka tidak perlu punya dompet dulu."
+
+#: apps/web/src/front/stage.tsx
+msgid "We never ask for your secret words on a website."
+msgstr "Kami tidak pernah meminta kata rahasia Anda di situs web."
+
+#: apps/web/src/front/questions.tsx
+msgid "What does it cost?"
+msgstr "Berapa biayanya?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What does quantum-safe cover?"
+msgstr "Apa cakupan tahan kuantum?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What happens to the wallet I have now?"
+msgstr "Apa yang terjadi pada dompet saya sekarang?"
+
+#: apps/web/src/front/questions.tsx
+msgid "What if Stillmine closes?"
+msgstr "Bagaimana jika Stillmine tutup?"
+
+#: apps/web/src/front/stage.tsx
+msgid "What it does"
+msgstr "Yang dilakukannya"
+
+#: apps/web/src/front/phone.tsx
+msgid "When"
+msgstr "Kapan"
+
+#: apps/web/src/front/phone.tsx
+msgid "Who has it"
+msgstr "Siapa yang memegang"
+
+#: apps/web/src/front/questions.tsx
+msgid "Will you ask for my secret words?"
+msgstr "Apakah Anda akan meminta kata rahasia saya?"
+
+#: apps/web/src/front/questions.tsx
+msgid "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
+msgstr "Ya, jika situsnya punya WalletConnect dan tidak meminta Anda menandatangani pesan. Alamat Anda terbuka sekitar sepuluh menit, lalu ditutup server kami. Selama itu, amannya sama seperti alamat biasa, tidak tahan kuantum."
+
+#: apps/web/src/front/stage.tsx
+msgid "You approve once. We add no fee, and a swap that fails costs you nothing."
+msgstr "Anda menyetujui sekali. Kami tidak menambah biaya, dan penukaran yang gagal tidak dikenai biaya."
+
+#: apps/web/src/front/phone.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "Anda bisa rugi kalau pinjaman tidak dibayar."
+
+#: apps/web/src/front/phone.tsx
+msgid "You gave"
+msgstr "Anda memberi"
+
+#. placeholder {0}: coins(amount(real.swap.gets), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You get {0}"
+msgstr "Anda dapat {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You give"
+msgstr "Anda memberi"
+
+#. placeholder {0}: coins(amount(real.swap.got), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You got {0}"
+msgstr "Anda mendapat {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have left"
+msgstr "Sisa Anda"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have now"
+msgstr "Kini Anda punya"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lend"
+msgstr "Anda meminjamkan"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lent"
+msgstr "Anda meminjamkan"
+
+#: apps/web/src/front/phone.tsx
+msgid "You paid Ada"
+msgstr "Anda membayar Ada"
+
+#: apps/web/src/front/questions.tsx
+msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
+msgstr "Alamat dan uang Anda tetap di tempatnya. Dompet lama Anda masih bisa melihat, tetapi tidak bisa membayar lagi. Sekitar 4 XLM disisihkan selama Anda memakai Stillmine. Kunci lama Anda tidak akan berfungsi lagi, meski Anda pergi."
+
+#: apps/web/src/front/questions.tsx
+msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "Uang Anda tetap di alamat Anda sendiri, tetapi Anda tidak bisa lagi membayar dari sini. Dengan 24 kata cadangan dan kode publik kami, Anda bisa memindahkan alamat itu ke kunci biasa tanpa kami. Kami sudah mencobanya dengan server kami mati. Tanpa kata-kata itu Anda tidak bisa, jadi simpanlah."
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key"
+msgstr "Kunci lama Anda"
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is off"
+msgstr "Kunci lama Anda mati"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is off."
+msgstr "Kunci lama Anda mati."
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is on"
+msgstr "Kunci lama Anda aktif"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is on."
+msgstr "Kunci lama Anda aktif."

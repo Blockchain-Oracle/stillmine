@@ -11,6 +11,11 @@ export default defineConfig({
       include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src'],
       exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**'],
     },
+    // Whoever only reads our front page doesn't download the wallet's sentences.
+    {
+      path: '<rootDir>/apps/web/src/front/locales/{locale}',
+      include: ['<rootDir>/apps/web/src/front'],
+    },
   ],
   format: formatter({ lineNumbers: false }),
   // Core writes its sentences so that plain Node can say them too.

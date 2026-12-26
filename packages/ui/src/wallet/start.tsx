@@ -15,11 +15,13 @@ import { BigAddress } from './address.tsx'
 import { Arrived, onTop } from './arrived.tsx'
 import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
+import { type Step, Steps } from './drawn.tsx'
 import { Title } from './frame.tsx'
 import { openAsk, useAsked } from './link.ts'
+import { NotTyped } from './not-typed.tsx'
 import { canTake, usePasskey } from './outside.tsx'
 import { CopyButton, exact, offline, TextButton, Wrong } from './pieces.tsx'
-import { Opening, Scene, type Step, Steps } from './scene.tsx'
+import { Opening, Scene } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
 
 const Bring = lazy(() => import('./bring.tsx'))
@@ -109,8 +111,7 @@ export function Start() {
         </div>
       </Scene>
     )
-  // On a website nobody types words, ours included. So a page that asks for them can't be Stillmine.
-  if (!site && at === '/bring')
+  if (at === '/bring')
     return (
       <Suspense fallback={<Opening onBack={() => go('/')} />}>
         <Bring onBack={() => go('/')} onCreate={() => go('/')} />
@@ -198,24 +199,6 @@ function useSteps() {
       ]
   return { steps, at }
 }
-
-/** Their backup words open their wallet. The place to type them isn't a website, and this one says so. */
-const NotTyped = ({ onBack }: { onBack: () => void }) => (
-  <Scene title={t`We never ask for words here`} onBack={onBack}>
-    <p className="sc-say">
-      <Trans>
-        Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone
-        app, and those aren’t out yet.
-      </Trans>
-    </p>
-    <p className="sc-say">
-      <Trans>Until then, open your wallet with its passkey, on any device that has it.</Trans>
-    </p>
-    <div className="sc-foot">
-      <Button onClick={onBack}>{t`Go back`}</Button>
-    </div>
-  </Scene>
-)
 
 function Making() {
   const { since, brings, asks } = useWallet()

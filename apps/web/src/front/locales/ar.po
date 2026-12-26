@@ -1,0 +1,453 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-26 17:32+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ar\n"
+
+#: apps/web/src/front/end.tsx
+msgid "A big enough quantum computer could work it out from your address. None can today."
+msgstr "يمكن لحاسوب كمّي كبير بما يكفي أن يستنتجه من عنوانك. لا يقدر على ذلك أي حاسوب اليوم."
+
+#: apps/web/src/front/phone.tsx
+msgid "Activity"
+msgstr "النشاط"
+
+#: apps/web/src/front/phone.tsx
+msgctxt "One or two short words, under a round button"
+msgid "Add money"
+msgstr "إضافة"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Address"
+msgstr "العنوان"
+
+#: apps/web/src/front/stage.tsx
+msgid "An everyday Stellar wallet that’s already quantum-safe."
+msgstr "محفظة Stellar لكل يوم، وهي آمنة كمّيًا من الآن."
+
+#: apps/web/src/front/phone.tsx
+msgid "Any time there’s enough"
+msgstr "في أي وقت يتوفر فيه ما يكفي"
+
+#: apps/web/src/front/phone.tsx
+msgid "Approve"
+msgstr "الموافقة"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrived"
+msgstr "وصل"
+
+#: apps/web/src/front/phone.tsx
+msgid "Arrives"
+msgstr "الوصول"
+
+#: apps/web/src/front/phone.tsx
+msgid "At least"
+msgstr "على الأقل"
+
+#: apps/web/src/front/questions.tsx
+msgid "Before you start"
+msgstr "قبل أن تبدأ"
+
+#: apps/web/src/front/questions.tsx
+msgid "Can I still use other Stellar sites?"
+msgstr "هل يمكنني استخدام مواقع Stellar الأخرى؟"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check a real address"
+msgstr "افحص عنوانًا حقيقيًا"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and lend"
+msgstr "راجع ثم أقرض"
+
+#: apps/web/src/front/phone.tsx
+msgid "Check and pay"
+msgstr "راجع ثم ادفع"
+
+#: apps/web/src/front/stage.tsx
+msgid "Check it yourself"
+msgstr "تحقق بنفسك"
+
+#: apps/web/src/front/phone.tsx
+msgid "Close"
+msgstr "إغلاق"
+
+#: apps/web/src/front/phone.tsx
+msgid "Coins"
+msgstr "العملات"
+
+#: apps/web/src/front/phone.tsx
+msgid "Collectibles"
+msgstr "المقتنيات"
+
+#: apps/web/src/front/phone.tsx
+msgid "Confirm"
+msgstr "التأكيد"
+
+#: apps/web/src/front/phone.tsx
+msgid "Continue"
+msgstr "متابعة"
+
+#: apps/web/src/front/end.tsx
+msgid "Couldn’t load that language."
+msgstr "تعذّر تحميل تلك اللغة."
+
+#: apps/web/src/front/end.tsx
+msgid "Credits"
+msgstr "شكر وتقدير"
+
+#: apps/web/src/front/phone.tsx
+msgid "Done"
+msgstr "تم"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Earn"
+msgstr "اربح"
+
+#: apps/web/src/front/stage.tsx
+msgid "Earn on dollars."
+msgstr "اربح من الدولارات."
+
+#: apps/web/src/front/phone.tsx
+msgid "Fee"
+msgstr "الرسوم"
+
+#: apps/web/src/front/phone.tsx
+msgid "Get paid"
+msgstr "استلام"
+
+#: apps/web/src/front/stage.tsx
+msgid "Holds"
+msgstr "الرصيد"
+
+#: apps/web/src/front/phone.tsx
+msgid "Home"
+msgstr "الرئيسية"
+
+#: apps/web/src/front/end.tsx
+msgid "How it works"
+msgstr "كيف تعمل"
+
+#: apps/web/src/front/phone.tsx
+msgid "In under 10 seconds"
+msgstr "في أقل من 10 ثوانٍ"
+
+#: apps/web/src/front/questions.tsx
+msgid "Is this real money?"
+msgstr "هل هذا مال حقيقي؟"
+
+#: apps/web/src/front/phone.tsx
+msgid "It earns from now on"
+msgstr "بدأ يربح من الآن"
+
+#: apps/web/src/front/end.tsx
+msgid "Language"
+msgstr "اللغة"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lend"
+msgstr "إقراض"
+
+#: apps/web/src/front/stage.tsx
+msgid "Lend them and collect interest. The rate moves, and you can lose money."
+msgstr "أقرضها واحصل على فائدة. المعدل يتغير، وقد تخسر مالًا."
+
+#: apps/web/src/front/phone.tsx
+msgid "Lending"
+msgstr "جارٍ الإقراض"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent"
+msgstr "تم الإقراض"
+
+#: apps/web/src/front/phone.tsx
+msgid "Lent now"
+msgstr "المُقرَض الآن"
+
+#: apps/web/src/front/questions.tsx
+msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
+msgstr "أبدًا على أي موقع، وليس في هذا الموقع مكان لكتابتها. إن طلبتها صفحة تشبه صفحتنا، فليست منا."
+
+#: apps/web/src/front/phone.tsx
+msgid "None"
+msgstr "لا شيء"
+
+#: apps/web/src/front/phone.tsx
+msgid "None. We pay it."
+msgstr "لا شيء. ندفعها نحن."
+
+#: apps/web/src/front/phone.tsx
+msgid "Not quantum-safe yet"
+msgstr "ليست آمنة كمّيًا بعد"
+
+#: apps/web/src/front/questions.tsx
+msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
+msgstr "ليس بعد. تعمل Stillmine على شبكة اختبار Stellar حتى يفحص طرف آخر عقدنا. تحصل هناك على عملات تجريبية مجانية لا قيمة لها. على الشبكة الرئيسية ما زال مفتاحك القديم يفتح عنوانك، فاحتفظ به في مكان آمن."
+
+#: apps/web/src/front/questions.tsx
+msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "لا شيء يذهب إلينا. نحن ندفع رسوم شبكة Stellar، حتى حد معيّن كل يوم. قد يأخذ من تبادل أو تقرض أو تنقل المال عن طريقه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
+
+#: apps/web/src/front/end.tsx
+msgid "Now nobody can pay with it, whoever works it out. That’s what Stillmine does."
+msgstr "الآن لا يستطيع أحد الدفع به، حتى من يستنتجه. هذا ما تفعله Stillmine."
+
+#. placeholder {0}: day(Date.parse(real.off.at))
+#: apps/web/src/front/stage.tsx
+msgid "Off since {0}"
+msgstr "متوقف منذ {0}"
+
+#: apps/web/src/front/stage.tsx
+msgid "Old key"
+msgstr "المفتاح القديم"
+
+#: apps/web/src/front/questions.tsx
+msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+msgstr "على Stellar، عنوانك هو مفتاحك العام، ويمكن لحاسوب كمّي كبير بما يكفي أن يستنتج منه مفتاحك القديم. لا يقدر على ذلك أي حاسوب اليوم. توقف Stillmine ذلك المفتاح، ويحل محله مفتاح جديد صُنع لهذا الغرض. شبكة Stellar نفسها ليست آمنة كمّيًا بعد. كلماتك الاحتياطية وهاتفك المفتوح ما زالا يفتحان محفظتك، فاعتنِ بهما."
+
+#: apps/web/src/front/phone.tsx
+msgid "Only you can move this money"
+msgstr "أنت وحدك من يمكنه نقل هذا المال"
+
+#: apps/web/src/front/phone.tsx
+msgid "Or nothing happens"
+msgstr "وإلا فلن يحدث شيء"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Pay"
+msgstr "دفع"
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
+msgstr "ادفع لأي شخص وبادل واربح. احتفظ بعنوان Stellar الذي لديك، أو ابدأ من جديد بوجهك أو إصبعك."
+
+#: apps/web/src/front/stage.tsx
+msgid "Pay anyone."
+msgstr "ادفع لأي شخص."
+
+#: apps/web/src/front/phone.tsx
+msgid "People who borrow on Blend"
+msgstr "من يقترضون على Blend"
+
+#: apps/web/src/front/phone.tsx
+msgid "Quantum-safe"
+msgstr "آمنة كمّيًا"
+
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network just now."
+msgstr "قُرئ من شبكة اختبار Stellar الآن."
+
+#. placeholder {0}: day(Date.parse(real.holds.at))
+#: apps/web/src/front/stage.tsx
+msgid "Read from Stellar’s test network on {0}."
+msgstr "قُرئ من شبكة اختبار Stellar في {0}."
+
+#: apps/web/src/front/end.tsx
+msgid "Same as my device"
+msgstr "مثل جهازي"
+
+#: apps/web/src/front/stage.tsx
+msgid "See it on Stellar’s record"
+msgstr "شاهده في سجل Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this loan on Stellar’s record"
+msgstr "شاهد هذا القرض في سجل Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this payment on Stellar’s record"
+msgstr "شاهد هذه الدفعة في سجل Stellar"
+
+#: apps/web/src/front/stage.tsx
+msgid "See this swap on Stellar’s record"
+msgstr "شاهد هذه المبادلة في سجل Stellar"
+
+#: apps/web/src/front/phone.tsx
+msgid "Send"
+msgstr "إرسال"
+
+#: apps/web/src/front/phone.tsx
+msgid "Sending"
+msgstr "يُرسل الآن"
+
+#: apps/web/src/front/end.tsx
+msgid "Source code"
+msgstr "الشيفرة المصدرية"
+
+#: apps/web/src/front/stage.tsx
+msgid "Start"
+msgstr "ابدأ"
+
+#: apps/web/src/front/stage.tsx
+msgid "Still on"
+msgstr "ما زال يعمل"
+
+#: apps/web/src/front/phone.tsx
+#: apps/web/src/front/stage.tsx
+msgid "Swap"
+msgstr "مبادلة"
+
+#: apps/web/src/front/stage.tsx
+msgid "Swap in one go."
+msgstr "بادل بخطوة واحدة."
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapped"
+msgstr "تمت المبادلة"
+
+#: apps/web/src/front/phone.tsx
+msgid "Swapping"
+msgstr "جارٍ المبادلة"
+
+#: apps/web/src/front/phone.tsx
+msgid "Take it out"
+msgstr "السحب"
+
+#: apps/web/src/front/phone.tsx
+msgid "Takes under 10 seconds. You can close this."
+msgstr "يستغرق أقل من 10 ثوانٍ. يمكنك إغلاق هذه."
+
+#: apps/web/src/front/phone.tsx
+msgid "Test money"
+msgstr "مال تجريبي"
+
+#: apps/web/src/front/stage.tsx
+msgid "Test money, for now."
+msgstr "مال تجريبي في الوقت الحالي."
+
+#: apps/web/src/front/phone.tsx
+msgid "They put down more than they take"
+msgstr "يضعون ضمانًا أكبر مما يأخذون"
+
+#: apps/web/src/front/phone.tsx
+msgid "To Ada"
+msgstr "إلى Ada"
+
+#: apps/web/src/front/phone.tsx
+msgid "Turn it off to be quantum-safe"
+msgstr "أوقفه لتصبح آمنًا كمّيًا"
+
+#: apps/web/src/front/stage.tsx
+msgid "Use a name, an address, an exchange or just a link. They don’t need a wallet first."
+msgstr "استخدم اسمًا أو عنوانًا أو منصة تداول أو مجرد رابط. لا يحتاج الطرف الآخر إلى محفظة أولًا."
+
+#: apps/web/src/front/stage.tsx
+msgid "We never ask for your secret words on a website."
+msgstr "لا نطلب كلماتك السرية أبدًا على موقع ويب."
+
+#: apps/web/src/front/questions.tsx
+msgid "What does it cost?"
+msgstr "كم تكلّف؟"
+
+#: apps/web/src/front/questions.tsx
+msgid "What does quantum-safe cover?"
+msgstr "ماذا يعني آمن كمّيًا؟"
+
+#: apps/web/src/front/questions.tsx
+msgid "What happens to the wallet I have now?"
+msgstr "ماذا يحدث لمحفظتي الحالية؟"
+
+#: apps/web/src/front/questions.tsx
+msgid "What if Stillmine closes?"
+msgstr "ماذا لو أغلقت Stillmine؟"
+
+#: apps/web/src/front/stage.tsx
+msgid "What it does"
+msgstr "ماذا تفعل"
+
+#: apps/web/src/front/phone.tsx
+msgid "When"
+msgstr "متى"
+
+#: apps/web/src/front/phone.tsx
+msgid "Who has it"
+msgstr "عند من"
+
+#: apps/web/src/front/questions.tsx
+msgid "Will you ask for my secret words?"
+msgstr "هل ستطلبون كلماتي السرية؟"
+
+#: apps/web/src/front/questions.tsx
+msgid "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
+msgstr "نعم، إذا كانت تدعم WalletConnect ولا تطلب منك توقيع رسالة. يُفتح عنوانك لنحو عشر دقائق، ثم يغلقه خادمنا. في تلك الدقائق يكون آمنًا مثل أي عنوان عادي، وليس آمنًا كمّيًا."
+
+#: apps/web/src/front/stage.tsx
+msgid "You approve once. We add no fee, and a swap that fails costs you nothing."
+msgstr "توافق مرة واحدة. لا نضيف أي رسوم، والمبادلة التي تفشل لا تكلفك شيئًا."
+
+#: apps/web/src/front/phone.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "قد تخسر مالًا إذا لم تُسدَّد القروض."
+
+#: apps/web/src/front/phone.tsx
+msgid "You gave"
+msgstr "أعطيت"
+
+#. placeholder {0}: coins(amount(real.swap.gets), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You get {0}"
+msgstr "تحصل على {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You give"
+msgstr "تعطي"
+
+#. placeholder {0}: coins(amount(real.swap.got), 'USDC')
+#: apps/web/src/front/phone.tsx
+msgid "You got {0}"
+msgstr "حصلت على {0}"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have left"
+msgstr "المتبقي لديك"
+
+#: apps/web/src/front/phone.tsx
+msgid "You have now"
+msgstr "لديك الآن"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lend"
+msgstr "تُقرض"
+
+#: apps/web/src/front/phone.tsx
+msgid "You lent"
+msgstr "أقرضت"
+
+#: apps/web/src/front/phone.tsx
+msgid "You paid Ada"
+msgstr "دفعت إلى Ada"
+
+#: apps/web/src/front/questions.tsx
+msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
+msgstr "يبقى عنوانك ومالك في مكانهما. تستطيع محفظتك القديمة العرض فقط، ولا تستطيع الدفع بعد ذلك. يُوضع نحو 4 XLM جانبًا ما دمت تستخدم Stillmine. لن يعمل مفتاحك القديم مرة أخرى أبدًا، حتى إن غادرت."
+
+#: apps/web/src/front/questions.tsx
+msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "يبقى مالك في عنوانك أنت، لكن لن يمكنك الدفع من هنا بعد ذلك. بكلماتك الاحتياطية الـ24 وشفرتنا المفتوحة يمكنك نقل العنوان إلى مفتاح عادي من دوننا. جرّبنا ذلك وخادمنا متوقف. من دون تلك الكلمات لا يمكنك ذلك، فاحفظها."
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key"
+msgstr "مفتاحك القديم"
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is off"
+msgstr "مفتاحك القديم متوقف"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is off."
+msgstr "مفتاحك القديم متوقف."
+
+#: apps/web/src/front/phone.tsx
+msgid "Your old key is on"
+msgstr "مفتاحك القديم يعمل"
+
+#: apps/web/src/front/end.tsx
+msgid "Your old key is on."
+msgstr "مفتاحك القديم يعمل."

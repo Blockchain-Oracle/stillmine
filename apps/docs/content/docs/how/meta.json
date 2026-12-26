@@ -1,0 +1,5 @@
+{
+  "title": "How it works",
+  "root": true,
+  "pages": ["index", "old-key", "your-key", "payment", "renewals", "server"]
+}

@@ -1,23 +1,262 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+@import "@fontsource-variable/mona-sans/index.css";
+@import "@stillmine/tokens/web.css";
 
-/* The wallet's own colours. */
-:root {
-  --color-fd-background: #ffffff;
-  --color-fd-foreground: #171717;
-  --color-fd-card: #f8f8f8;
-  --color-fd-muted: #f3f3f3;
-  --color-fd-muted-foreground: #6f6f6f;
-  --color-fd-border: #e2e2e2;
-  --color-fd-primary: #18794e;
-}
+/* The wallet's own paper and ink. Its yellow means "only the owner can move this money", so here it's only inside pictures of the wallet. */
+:root,
 .dark {
-  --color-fd-background: #000000;
-  --color-fd-foreground: #ededed;
-  --color-fd-card: #161616;
-  --color-fd-muted: #232323;
-  --color-fd-muted-foreground: #a0a0a0;
-  --color-fd-border: #343434;
-  --color-fd-primary: #4cc38a;
+  --color-fd-background: var(--color-page);
+  --color-fd-foreground: var(--color-ink);
+  --color-fd-muted: var(--color-fill);
+  --color-fd-muted-foreground: var(--color-soft);
+  --color-fd-popover: var(--color-page);
+  --color-fd-popover-foreground: var(--color-ink);
+  --color-fd-card: var(--color-fill);
+  --color-fd-card-foreground: var(--color-ink);
+  --color-fd-border: var(--color-hair);
+  --color-fd-primary: var(--color-ink);
+  --color-fd-primary-foreground: var(--color-page);
+  --color-fd-secondary: var(--color-fill);
+  --color-fd-secondary-foreground: var(--color-ink);
+  --color-fd-accent: var(--color-press);
+  --color-fd-accent-foreground: var(--color-ink);
+  --color-fd-ring: var(--color-ink);
+}
+.dark #nd-sidebar {
+  --color-fd-muted: var(--color-fill);
+  --color-fd-secondary: var(--color-fill);
+  --color-fd-muted-foreground: var(--color-soft);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+}
+
+#nd-page h1 {
+  max-width: 18ch;
+  font-size: clamp(32px, 2.2vw + 22px, 46px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+#nd-page .prose {
+  font-size: 16.5px;
+  line-height: 1.62;
+}
+.prose :is(h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.prose h2 {
+  margin-top: 2.2em;
+  font-size: 26px;
+}
+.prose :is(p, li) {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose .fd-steps {
+  margin-inline-start: 16px;
+}
+.prose table {
+  font-size: 15px;
+}
+/* A table without headings: its first column says what each row is. */
+.prose thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+.prose thead:not(:has(th:not(:empty))) + tbody td:first-child {
+  font-weight: 600;
+}
+/* Commands are a line or three. Colours in them would say nothing. */
+.shiki code span {
+  color: inherit !important;
+}
+/* What a tool printed keeps its empty lines. */
+.shiki .line {
+  min-height: 1lh;
+}
+.note {
+  margin-block: 28px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--color-fill);
+}
+.note > * {
+  margin-block: 0;
+}
+.note > * + * {
+  margin-top: 6px;
+}
+.note > p + p + p {
+  margin-top: 14px;
+}
+.open {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-page);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* A long address breaks anywhere instead of pushing the page sideways. */
+.prose :is(td, li, p) code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.prose td:first-child code {
+  white-space: nowrap;
+}
+
+/* A real screen of the wallet. Its light picture by day, its dark one by night. */
+.shot {
+  overflow: hidden;
+  border: 1px solid var(--color-hair);
+  border-radius: 30px;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shot img + img,
+.dark .shot img:first-child:not(:last-child) {
+  display: none;
+}
+.dark .shot img + img {
+  display: block;
+}
+.shot figcaption,
+.shots figcaption {
+  max-width: 44ch;
+}
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-block: 32px;
+}
+@media (width < 700px) {
+  .shots {
+    grid-template-columns: none;
+    grid-auto-columns: 244px;
+    grid-auto-flow: column;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .shots > * {
+    scroll-snap-align: center;
+  }
+}
+
+/* The drawings in components/drawings.tsx. */
+.drawing svg {
+  width: 100%;
+  height: auto;
+  font-size: 13px;
+  font-weight: 500;
+}
+.drawing .stands {
+  max-width: 420px;
+  margin-inline: auto;
+}
+.drawing .stands,
+.drawing .lies {
+  display: none;
+}
+/* By the room it gets, not the window's: beside the sidebar a tablet has less than a phone lying down. */
+.drawing {
+  container-type: inline-size;
+}
+@container (width < 760px) {
+  .drawing .stands {
+    display: block;
+  }
+}
+@container (width >= 760px) {
+  .drawing .lies {
+    display: block;
+  }
+}
+.drawing rect {
+  fill: var(--color-fill);
+}
+.drawing text {
+  fill: var(--color-soft);
+  text-anchor: middle;
+}
+.drawing .name {
+  fill: var(--color-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.drawing path {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawing .around rect {
+  fill: none;
+  stroke: var(--color-hair);
+  stroke-width: 1.5;
+}
+.drawing .around text {
+  fill: var(--color-ink);
+  font-weight: 600;
+  text-anchor: start;
+}
+.drawing .lies .lit rect {
+  fill: url(#lit-lies);
+}
+.drawing .stands .lit rect {
+  fill: url(#lit-stands);
+}
+.drawing .lies .way {
+  marker-end: url(#point-lies);
+}
+.drawing .stands .way {
+  marker-end: url(#point-stands);
+}
+.drawing .grey rect {
+  fill: var(--color-off);
+}
+.drawing :is(.lit, .grey) text {
+  fill: var(--color-money);
+}
+.drawing .shut path:last-child {
+  stroke: var(--color-ink);
+  stroke-width: 2.2;
+}
+.drawing text[text-anchor="start"] {
+  text-anchor: start;
+}
+.drawing text[text-anchor="end"] {
+  text-anchor: end;
+}
+.drawing .turn rect {
+  fill: var(--color-soft);
+}
+.drawing .first rect {
+  fill: var(--color-ink);
+}
+.drawing .turn text {
+  fill: var(--color-page);
 }

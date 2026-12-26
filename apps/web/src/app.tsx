@@ -1,16 +1,22 @@
 import { Unbroken, withWords } from '@stillmine/ui'
 import { lazy, Suspense } from 'react'
-import { Link, Redirect, Route, Switch } from 'wouter'
+import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 
+const Front = lazy(
+  withWords(
+    () => import('./front/index.tsx'),
+    (l) => import(`./front/locales/${l}.po`),
+  ),
+)
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))
 const States = import.meta.env.DEV ? lazy(withWords(() => import('./pages/states.tsx'))) : undefined
 const Wallet = lazy(withWords(() => import('./pages/wallet.tsx')))
 
 export const App = () => (
-  <Unbroken instead={<Lost />}>
-    <Suspense>
+  <Unbroken at={useLocation()[0]} instead={<Lost />}>
+    <Suspense fallback={<Coming />}>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={Front} />
         <Route path="/app/*?" component={Wallet} />
         <Route path="/proof" component={Proof} />
         {States && <Route path="/dev/:name?" component={States} />}
@@ -23,15 +29,15 @@ export const App = () => (
   </Unbroken>
 )
 
-/** Not the website's design, which isn't drawn yet. */
-const Home = () => (
-  <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
-    <h1 className="max-w-xl text-balance text-title">Keep your Stellar address. Make it quantum-safe.</h1>
-    <Link href="/app" className="flex h-14 items-center rounded-button bg-ink px-8 text-button text-page">
-      Open the wallet
-    </Link>
-  </main>
-)
+/** While a page's own code comes: the same two parts it's about to have, and nothing said about it. */
+const Coming = () =>
+  location.pathname.startsWith('/app') ? (
+    <main className="fixed inset-0 flex flex-col justify-end bg-linear-to-b from-off to-off-low" aria-busy>
+      <div className="h-[min(340px,48dvh)] rounded-t-[30px] bg-page md:rounded-t-[40px]" />
+    </main>
+  ) : (
+    <main className="fixed inset-0 bg-surround" aria-busy />
+  )
 
 const Missing = () => (
   <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">

@@ -600,6 +600,7 @@ msgid "{site} has your approval. You can leave this."
 msgstr "{site} sudah punya persetujuan Anda. Anda boleh meninggalkan ini."
 
 #: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/visit.ts
 msgid "{site} hasn’t sent it yet"
 msgstr "{site} belum mengirimnya"
 
@@ -2372,10 +2373,10 @@ msgstr "Menyiapkan koin Anda"
 #: packages/ui/src/wallet/bring.tsx
 #: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 #: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/scan.tsx
-#: packages/ui/src/wallet/start.tsx
 #: packages/ui/src/wallet/swap/check.tsx
 msgid "Go back"
 msgstr "Kembali"
@@ -2498,6 +2499,10 @@ msgstr "Saya punya alamat Stellar"
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "I lost a device"
 msgstr "Perangkat saya hilang"
+
+#: packages/ui/src/wallet/not-typed.tsx
+msgid "I only have my words"
+msgstr "Saya hanya punya kata-kata saya"
 
 #: packages/ui/src/wallet/protection/written.tsx
 msgid "I wrote them down"
@@ -4537,6 +4542,10 @@ msgstr "Simpan salinan, jika kami tiada"
 msgid "Save backup words first"
 msgstr "Simpan kata cadangan dulu"
 
+#: packages/ui/src/wallet/tips.tsx
+msgid "Save backup words, in case you lose it."
+msgstr "Simpan kata cadangan, kalau-kalau Anda kehilangannya."
+
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Save person"
 msgstr "Simpan orang"
@@ -4599,7 +4608,7 @@ msgstr "Setujui di {name}"
 msgid "Say yes there, then come back here."
 msgstr "Setujui di sana, lalu kembali ke sini."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Scams copy websites to steal words. So backup words are only typed in Stillmine’s extension and phone app, and those aren’t out yet."
 msgstr "Penipu meniru situs web untuk mencuri kata-kata. Jadi kata cadangan hanya diketik di ekstensi dan aplikasi Stillmine, yang belum dirilis."
 
@@ -6397,7 +6406,7 @@ msgstr "Sampai ada yang mengambilnya"
 msgid "Until then it all stays yours."
 msgstr "Sampai saat itu semuanya tetap milik Anda."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "Until then, open your wallet with its passkey, on any device that has it."
 msgstr "Sampai saat itu, buka dompet Anda dengan kunci sandinya, di perangkat mana pun yang memilikinya."
 
@@ -6618,7 +6627,7 @@ msgstr "Kami mencarinya di sana. Anda boleh menutup ini."
 msgid "We looked on {0}. Only USDC can come over."
 msgstr "Kami memeriksa {0}. Hanya USDC yang bisa dibawa."
 
-#: packages/ui/src/wallet/start.tsx
+#: packages/ui/src/wallet/not-typed.tsx
 msgid "We never ask for words here"
 msgstr "Kami tidak pernah meminta kata-kata di sini"
 
@@ -7281,10 +7290,6 @@ msgstr "Sementara itu, alamat Anda dipakai di tempat lain."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Your address, for everyone to see"
 msgstr "Alamat Anda, bisa dilihat semua orang"
-
-#: packages/ui/src/wallet/tips.tsx
-msgid "Your backup words do too."
-msgstr "Kata cadangan Anda juga."
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Your backup words stay too. If someone can unlock a device, send your money first."

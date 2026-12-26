@@ -12,10 +12,11 @@ import { FaceId } from '../icons.tsx'
 import { Button, Spinner } from '../parts.tsx'
 import { useAroundWallet, useWallet } from './bindings.tsx'
 import { Code } from './code.tsx'
+import { Coins } from './drawn.tsx'
 import { Title } from './frame.tsx'
 import { usePasskey } from './outside.tsx'
 import { CopyButton, offline, TextButton, Whole, Wrong } from './pieces.tsx'
-import { Coins, Scene } from './scene.tsx'
+import { Scene } from './scene.tsx'
 
 const ONE = 10_000_000n
 /** What to send: a whole number, and a little over what it needs, because whoever sends it may take a fee from it. */

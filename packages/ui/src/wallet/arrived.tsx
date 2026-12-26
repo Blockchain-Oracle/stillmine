@@ -28,11 +28,12 @@ import {
   useWallet,
 } from './bindings.tsx'
 import { withMemo, writeWho } from './draft.ts'
+import { Coins } from './drawn.tsx'
 import { Title } from './frame.tsx'
 import { type Asked, closeAsk, putOff } from './link.ts'
 import { codeOf, exact, Fact, Facts, memoSaid, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
-import { Coins, Opening, Scene } from './scene.tsx'
+import { Opening, Scene } from './scene.tsx'
 
 const Taking = lazy(() => import('./taking.tsx'))
 

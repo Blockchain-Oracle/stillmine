@@ -128,6 +128,9 @@ importers:
 
   apps/docs:
     dependencies:
+      '@fontsource-variable/mona-sans':
+        specifier: 5.3.1
+        version: 5.3.1
       '@stillmine/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -302,6 +305,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@lingui/core':
+        specifier: 6.12.0
+        version: 6.12.0(@babel/core@7.29.17(supports-color@8.1.1))
+      '@lingui/react':
+        specifier: 6.12.0
+        version: 6.12.0(@babel/core@7.29.17(supports-color@8.1.1))(react@19.3.0)
       '@stillmine/core':
         specifier: workspace:*
         version: link:../../packages/core

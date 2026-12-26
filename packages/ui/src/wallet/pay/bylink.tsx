@@ -19,12 +19,13 @@ import { useAround } from '../../data.tsx'
 import { Check, FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWaited } from '../bindings.tsx'
+import { Coins, Cross } from '../drawn.tsx'
 import { Title, useBack, useWhileHere } from '../frame.tsx'
 import { site } from '../link.ts'
 import { exact, Fact, Facts, fullDate, offline, recordOf, TextButton, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Give } from '../receive.tsx'
-import { Coins, Cross, Scene } from '../scene.tsx'
+import { Scene } from '../scene.tsx'
 
 interface Sent {
   address: string

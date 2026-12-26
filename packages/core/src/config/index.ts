@@ -410,6 +410,9 @@ export const HISTORY = { rows: 20, operations: 60 } as const
 export const API = 'https://api.stillmine.xyz'
 /** The wallet on the web. Where a link to let a new device in leads, from the extension and the phone too. */
 export const WEB = 'https://stillmine.xyz/app'
+export const DOCS = 'https://docs.stillmine.xyz'
+/** All of it, for whoever wants to read it or run it without us. */
+export const SOURCE = 'https://github.com/Blockchain-Oracle/stillmine'
 
 /** Every place a page of ours may talk to. The website's and the extension's security policies are made from this. */
 export const REACHES: readonly string[] = [

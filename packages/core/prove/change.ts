@@ -835,6 +835,10 @@ async function gone() {
     'G',
     `done with no server, for ${Number(before - (await readAccount(stellar, w.owner)).xlm) / 1e7} XLM of its own`,
   )
+  // What the website promises: if we close, their address still leaves with them.
+  const mine = Keypair.random()
+  await changes('G', nobody, me, w, { kind: 'leave', to: mine.publicKey() })
+  await opensWith('G', w, mine)
 }
 
 /** Two devices change the same wallet in the same moment, one of them without our server. */
@@ -951,8 +955,7 @@ async function leave() {
   const w = await wallet('L', server, me)
   const mine = Keypair.random()
   await changes('L', server, me, w, { kind: 'leave', to: mine.publicKey() })
-  const a = await readAccount(stellar, w.owner)
-  must('one normal key', a.signers.filter((s) => s.weight > 0).length === 1)
+  await opensWith('L', w, mine)
   const left = await readPermissions(stellar, [XLM, usdc], w.owner, w.guard)
   must(
     'the guard can move nothing',
@@ -970,6 +973,11 @@ async function leave() {
     want: { kind: 'leave', to: w.owner },
   }).catch((e) => e)
   must('it never goes back to the old key', !!own?.reason)
+}
+/** After leaving, one ordinary key opens the address and pays from it. */
+async function opensWith(who: string, w: Locked, mine: Keypair) {
+  const a = await readAccount(stellar, w.owner)
+  must('one normal key', a.signers.filter((s) => s.weight > 0).length === 1)
   const pay = new TransactionBuilder(new Account(w.owner, a.sequence.toString()), {
     fee: '1000',
     networkPassphrase: net.passphrase,
@@ -979,7 +987,7 @@ async function leave() {
     .build()
   pay.sign(mine)
   const landed = await send(stellar, pay)
-  log('L', 'the new key pays from the same address', landed.hash)
+  log(who, 'the new key pays from the same address', landed.hash)
 }
 
 const [shop, payer] = await Promise.all([fund(), fund().then((k) => new Payer(k)), main.up()])

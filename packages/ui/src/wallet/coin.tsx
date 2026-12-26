@@ -18,6 +18,7 @@ import { ArrowDown, ArrowUp } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useListed, useLists, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { writeDraft } from './draft.ts'
+import { Coins } from './drawn.tsx'
 import { Title, useBack, useOpen } from './frame.tsx'
 import { useHistory } from './history.ts'
 import {
@@ -35,7 +36,7 @@ import {
 } from './pieces.tsx'
 import { Own, useStands } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
-import { Coins, Scene } from './scene.tsx'
+import { Scene } from './scene.tsx'
 import { writeSwap } from './swap/draft.ts'
 
 const HOUR = 3_600_000

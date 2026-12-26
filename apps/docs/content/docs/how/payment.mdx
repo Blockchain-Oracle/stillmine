@@ -1,0 +1,48 @@
+---
+title: What happens when you pay
+description: From your finger to Arrived, one payment takes a block or two on Stellar, and nobody on the way can change it.
+---
+
+This is a real payment of 20 USDC on the test network, made on 26 December 2026.
+
+<Steps>
+<Step>
+
+**Your device tries it out.** It asks Stellar what would happen, and sends nothing. If the answer differs in any way from what you asked for, there’s nothing to approve.
+
+</Step>
+<Step>
+
+**You approve it.** Your device makes your key, writes an approval for exactly this payment, and wipes the key.
+
+</Step>
+<Step>
+
+**Our server carries it.** It puts the approval into a transaction and pays the fee, here 0.0672980 XLM. The amount and the person are inside what you approved, so the server can’t touch them.
+
+</Step>
+<Step>
+
+**Your guard checks it.** It looks whether the key is on its list, has Stellar check the signature, and makes sure this approval was never used before. Then 20 USDC moves from your address to theirs.
+
+</Step>
+<Step>
+
+**Your device asks Stellar.** It doesn’t take our server’s word for it. The page says **Arrived** when your guard’s own record on Stellar shows the payment.
+
+</Step>
+</Steps>
+
+[See this payment on Stellar](https://stellar.expert/explorer/testnet/tx/625c16cd2d46baa0f06bbd34bdb78570ac5673005d8e8b95e1e9655d78a355ac)
+
+## It can’t happen twice
+
+Each approval carries a number that your guard marks as used. Sending the same approval again does nothing.
+
+If a payment seems stuck, wait for its own page to say what happened. If it offers **Try again**, press that: the new try has the same number, so only one of them can ever go through. If you type the payment in again yourself, it’s a second payment, and Stillmine asks **Pay again?** first.
+
+Stillmine never says that a payment failed while it could still arrive. It waits until the approval has run out, and then it knows.
+
+## A swap goes the same way
+
+You approve the exchange’s part too, and the least you must get back. If less would arrive, your guard stops everything and nothing has moved. Whatever is left over goes back to your address in the same step.

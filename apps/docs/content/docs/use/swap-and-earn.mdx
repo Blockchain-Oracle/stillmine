@@ -1,0 +1,40 @@
+---
+title: Swap, lend and borrow
+description: Change one coin into another, lend coins to earn interest, or borrow dollars and keep your XLM.
+---
+
+## Swap
+
+<Shots>
+  <Shot now name="swap" alt="You give 500 XLM and get 197.85 USDC" says="The price is asked for again every 15 seconds." />
+  <Shot now name="swap-check" alt="You get 197.85 USDC, at least 195.8756428 USDC or nothing happens" says="At least this much arrives, or nothing happens." />
+  <Shot now name="swap-done" alt="You got 197.8541846 USDC" says="What really arrived, to the last digit." />
+</Shots>
+
+Prices come from [Aquarius](https://aqua.network), an exchange that runs on Stellar. You approve once, and the whole swap happens or none of it does. If the price moves more than 1% against you, nothing is swapped. Press **Change** to allow 0.5% or 3% instead.
+
+We add no fee. The people whose coins you swap with earn a small one, and it’s already in the price you see. If a swap would lose you a lot, the page says how much, and the big button becomes **Change the amount**.
+
+A coin you’ve never held has to be added first. That’s an approval of its own and sets aside half an XLM.
+
+## Lend
+
+<Shots>
+  <Shot name="earn" alt="Lend XLM and earn, with today’s rate, who has it and what can go wrong" says="Today’s rate on the test network, where rates mean little." />
+  <Shot name="lend-check" alt="Lend 500 XLM. You can lose money, if loans aren’t paid back" says="The risk is on the page where you approve." />
+  <Shot name="lend-done" alt="It earns from now on. Lent now: 500 XLM" says="Take it out any time there’s enough in the pool." />
+</Shots>
+
+What you lend goes into one lending pool on [Blend](https://www.blend.capital). People borrow from it and pay interest, and they put down more than they take.
+
+<Callout title="You can lose money">
+  If borrowers don’t pay back and what they put down isn’t enough, lenders share the loss. The rate moves every day. This money sits in Blend’s contract, so Blend’s risks come with it.
+</Callout>
+
+You can take your money out whenever the pool has enough left. The page shows how much that is right now, and warns you if you lend a large part of it.
+
+## Borrow
+
+Press **Borrow** to put XLM down and take dollars without selling. You put down at least 1.5 times what you borrow, as the pool counts it, and can choose 2 or 3 times. The pool counts XLM at less than its price, so in dollars it’s more. The page shows exactly how much XLM.
+
+If XLM falls far enough, some of yours is sold to pay the loan back. The page shows that price before you approve. When a loan comes close to it, Home and Earn say so. **Nothing reaches you while Stillmine is closed,** so look in now and then while you have a loan.

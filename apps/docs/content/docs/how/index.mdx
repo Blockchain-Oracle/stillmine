@@ -1,0 +1,30 @@
+---
+title: How Stillmine works
+description: Your address stays. The old key that could spend from it is switched off, and a new one takes over.
+---
+
+On Stellar, an address is a public key. That key was made with mathematics that a large enough quantum computer could undo, and then its owner could pay with your money. No such computer exists today. But your address is already public, and moving to a new one means telling everybody who pays you.
+
+Stillmine leaves the address where it is and changes what may spend from it.
+
+<Drawing of="system" alt="Your device makes a key from your passkey, uses it and wipes it. The approval it writes goes to our server, which pays the fee. On Stellar your guard checks the approval and moves the money from your address, which is the same as before. Your old key counts for nothing. What really happened, your device asks Stellar and not us." />
+
+## The four parts
+
+**Your key.** Your face or finger unlocks a passkey. From it, your device works out a new kind of key, [ML-DSA](https://csrc.nist.gov/pubs/fips/204/final), a standard made to resist quantum computers. The device uses the key once and wipes it. [More about your key](/how/your-key)
+
+**Your guard.** A small program on Stellar, one for each wallet. It holds the list of keys that may approve, and it moves your coins only when one of them did. Nobody has a master key to it. [Read the contracts](/check/contracts)
+
+**Your address.** It holds your money, as it always did. The key it was born with now counts for nothing. [How that’s done](/how/old-key)
+
+**Our server.** It carries your approval to Stellar and pays the fee. It can’t change what you approved, and it never holds a key of yours. [What it can and can’t do](/how/server)
+
+## See it on a real address
+
+This test address had its old key switched off on 26 December 2026 and made payments afterwards:
+
+```text
+GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB
+```
+
+[Its public record](https://stellar.expert/explorer/testnet/account/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB) isn’t ours. [The next page](/how/old-key) shows how to read it.

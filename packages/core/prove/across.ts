@@ -3,6 +3,7 @@
  * with the page closed halfway, then home again from that very address, with the page closed and our server killed while
  * they're on their way. Arc takes dollars as its own fees, so nothing has to be begged for. `pnpm prove:across`
  * It signs there with `cast`, which stands in for somebody's own wallet.
+ * `HAND=1`: only the way home without us. Our server is stopped for good, and the commands in the docs (check/late) finish it.
  */
 import { execFileSync } from 'node:child_process'
 import {
@@ -154,6 +155,40 @@ async function out(at: OtherId, amount: bigint, closes: boolean) {
     )
   })
 }
+/** Nobody of ours is there anymore. What the docs say to type is typed here, letter for letter. */
+async function byHand() {
+  const [home, way] = [await dollars(), await wayIn('testnet', 'arc', 2_000_000n)]
+  const wallet = theirs('arc')
+  const hash = await bringHere({
+    ...{ network: 'testnet', wallet, way, from: 'arc', on: () => {} },
+    say: { id: '1'.repeat(32), owner, guard, from: 'arc', by: await addressIn(wallet), units: '2000000' },
+    announce: (a) => own.server.announce('testnet', a),
+  })
+  own.kill()
+  log('H', 'it left Arc, and our server is gone', hash)
+  const words = async () => {
+    const r = await fetch(`https://iris-api-sandbox.circle.com/v2/messages/26?transactionHash=${hash}`)
+    const { messages } = (await r.json()) as {
+      messages?: { status: string; message: string; attestation: string }[]
+    }
+    return messages?.[0]?.status === 'complete' ? messages[0] : undefined
+  }
+  await until('Circle vouches for it', async () => !!(await words()), 120, 1_000)
+  const { message = '', attestation = '' } = (await words()) ?? {}
+  // Any address with a little XLM may do it. This one is a stranger's.
+  const typed = ['contract', 'invoke', '--network', 'testnet', '--source-account', bank.secret()]
+  const said = ['--id', 'CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ', '--', 'mint_and_forward']
+  const what = ['--message', message.slice(2), '--attestation', attestation.slice(2)]
+  execFileSync('stellar', [...typed, ...said, ...what], { stdio: 'pipe' })
+  await until('it’s home', async () => (await dollars()) - home === 20_000_000n, 30)
+  log('H', 'the commands in the docs brought it home')
+}
+if (process.env.HAND) {
+  await out('arc', 6n * ONE, false)
+  await byHand()
+  process.exit(0)
+}
+
 await out('arc', 6n * ONE, true)
 await out('base', 2n * ONE, false)
 // To somebody new, whose account for dollars is opened on the way. Then to the same one, who has it now.

@@ -1,0 +1,65 @@
+---
+title: Run it yourself
+description: Start the whole wallet on your own computer, and run the proofs that make real transactions on the test network.
+---
+
+You need [Node.js](https://nodejs.org) 24.5 or newer and [pnpm](https://pnpm.io) 11.
+
+```bash
+git clone https://github.com/Blockchain-Oracle/stillmine
+```
+
+```bash
+cd stillmine && pnpm install
+```
+
+Start the server in one terminal and the website in another. The first time, the server makes itself a key for the test network and gets free test coins for it:
+
+```bash
+pnpm dev:api
+```
+
+```bash
+pnpm dev
+```
+
+Open `http://localhost:5180/app`. Everything runs on Stellar’s test network. Connecting a wallet on your phone, or another site, also needs a project number from [WalletConnect](https://dashboard.walletconnect.com), as `WALLETCONNECT_PROJECT_ID` in `apps/api/.env`.
+
+## Check the code
+
+```bash
+pnpm check
+```
+
+This runs the linter, the types, the tests, the builds, the size limits and a search for secrets. The contracts have their own, and need Rust and [Stellar’s command-line tool](https://developers.stellar.org/docs/tools/cli):
+
+```bash
+cd contracts && stellar contract build && cargo test -p tests
+```
+
+## Proofs
+
+A proof makes real transactions on the test network and stops at the first thing that isn’t true. Run them inside `packages/core`:
+
+| Command | What it proves |
+|---|---|
+| `pnpm prove` | The same address pays with the new key, and its old key is refused |
+| `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
+| `pnpm prove:change` | 23 changes, most of them interrupted or attacked on the way |
+| `pnpm prove:thief` | What a stranger without a key can try |
+| `pnpm prove:link` | Money by link, with races and thieves |
+| `pnpm prove:across` | Dollars to other networks and back, with our server killed on the way |
+| `pnpm prove:leave` | [Leaving](/check/leave) with nothing but backup words, stopped and killed on the way |
+
+Before `prove:change` and `prove:thief`, run `stellar contract build` in `contracts/liar`. `prove:across` needs [Foundry](https://getfoundry.sh).
+
+## Where things are
+
+| Folder | What’s in it |
+|---|---|
+| `contracts` | The guard, the factory and their tests |
+| `packages/core` | Everything that isn’t a screen: keys, payments, changes, and the proofs |
+| `packages/ui` | The screens |
+| `apps/api` | Our server |
+| `apps/web` | The website |
+| `apps/docs` | These pages |

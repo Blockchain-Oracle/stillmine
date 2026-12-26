@@ -1,41 +1,32 @@
 import './global.css'
-import { DocsLayout } from 'fumadocs-ui/layouts/docs'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import type { ReactNode } from 'react'
 import Search from '@/components/search'
-import { SITE, source } from '@/lib/source'
-
-const inter = Inter({ subsets: ['latin'] })
+import { SAYS, SITE } from '@/lib/source'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: 'Stillmine docs', template: '%s · Stillmine docs' },
-  description: 'Keep your Stellar address. Make it quantum-safe.',
+  title: {
+    default: 'Stillmine docs: how the quantum-safe Stellar wallet works',
+    template: '%s · Stillmine docs',
+  },
+  description: SAYS,
   icons: '/mark.svg',
+  openGraph: { siteName: 'Stillmine docs', type: 'website', images: '/card.jpg' },
+  twitter: { card: 'summary_large_image', images: '/card.jpg' },
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.className} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <RootProvider search={{ SearchDialog: Search }}>
-          <DocsLayout
-            tree={source.getPageTree()}
-            githubUrl="https://github.com/Blockchain-Oracle/stillmine"
-            nav={{
-              title: (
-                <>
-                  {/* biome-ignore lint/performance/noImgElement: a 600-byte drawing needs no image service */}
-                  <img src="/mark.svg" alt="" width={24} height={24} />
-                  Stillmine
-                </>
-              ),
-            }}
-          >
-            {children}
-          </DocsLayout>
+        {/* The wallet's colours follow data-theme, the docs' own parts follow the class. */}
+        <RootProvider
+          search={{ SearchDialog: Search }}
+          theme={{ attribute: ['class', 'data-theme'], hotKey: false }}
+        >
+          {children}
         </RootProvider>
       </body>
     </html>

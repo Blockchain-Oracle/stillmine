@@ -20,12 +20,13 @@ import { Check, ChevronRight } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { onTop, sentIn } from './arrived.tsx'
 import { useAroundWallet, useCalled, useHome, useSaved, useWaited } from './bindings.tsx'
+import { Cross, Steps } from './drawn.tsx'
 import { Title } from './frame.tsx'
 import { tap } from './landing.ts'
 import { closeAsk, emptied, putOff, saw, useAsked, wipe } from './link.ts'
 import { exact, Fact, Facts, fullDate, offline, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
-import { Cross, Scene, Steps } from './scene.tsx'
+import { Scene } from './scene.tsx'
 
 /** Straight after it's sent, Stellar's public record can take this long to know it. */
 const NEW = 12_000

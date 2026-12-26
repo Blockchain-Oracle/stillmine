@@ -1,0 +1,49 @@
+---
+title: Other Stellar sites
+description: Use your address on another site through WalletConnect. It opens for about ten minutes, and then our server closes it.
+---
+
+<Shots>
+  <Shot now name="sites" alt="Connect a site: on the site, press Connect and pick WalletConnect, then bring its code here" says="Bring the site’s code here." />
+</Shots>
+
+<Steps>
+<Step>
+
+On the other site, press Connect and pick WalletConnect. Copy its code.
+
+</Step>
+<Step>
+
+In Stillmine, open **Settings**, then **Other sites**, and paste or scan it. Check the site’s name and press **Connect**. The site then sees your address and what’s on it. It can’t take anything.
+
+</Step>
+<Step>
+
+When the site asks for something, Stillmine reads the request and shows what you’d give, what you’d get and where it goes. If it sees no money moving, it says that too. Press **Approve** or **Refuse**. Stellar’s fee for these comes from your own XLM.
+
+</Step>
+</Steps>
+
+## Why it opens
+
+Other sites were built for ordinary Stellar keys, so they can’t use yours. When you approve the first request, your address accepts a temporary key for about ten minutes. Then our server closes it, even if your phone is off. If our server fails in those minutes, your wallet closes it as soon as you open it. Press **Close now** to end it sooner.
+
+<Callout title="Not quantum-safe while it’s open">
+  In those minutes your address is as safe as an ordinary one. The light on Home goes off until it has closed again.
+</Callout>
+
+The way to close is signed before the address opens, and our server holds it. If our server can’t be reached, the address doesn’t open at all.
+
+## What Stillmine refuses
+
+You can’t press past these:
+
+- a request it can’t read completely
+- anything that changes who controls your address
+- a permission that would let someone go on taking your coins afterwards
+- a fee above 5 XLM
+
+An offer to buy or sell is allowed. It stays after your address has closed, until somebody takes it or you cancel it, and the page says so before you approve.
+
+It also doesn’t sign messages. A site that needs one to log you in won’t work with Stillmine.
