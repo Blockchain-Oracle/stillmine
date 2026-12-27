@@ -1,0 +1,878 @@
+/* Pay: the money is a banknote, whoever gets it is its portrait, and the receipt is paper. */
+
+/* The first line: the way back, what it is, and which network it's on. */
+.sw .py-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding-inline: 18px;
+}
+.py-top h1 {
+  overflow: hidden;
+  outline: 0;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.py-top > span {
+  grid-column: 3;
+  justify-self: end;
+  color: var(--color-soft);
+}
+.py-main {
+  padding-inline: 16px;
+}
+.py-main:has(> .contents > .py-bill, > .py-bill, > .op-blank) {
+  padding-inline: 8px;
+}
+
+/* Someone in a frame of fine lines. The lines stand outside its size. */
+.pt {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) * 0.22);
+}
+.pt > svg:first-child {
+  position: absolute;
+  inset: -22%;
+  width: 144%;
+  height: 144%;
+}
+.pt > svg:first-child path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.pt > .wl-face,
+.pt > svg:last-child:not(:first-child) {
+  position: relative;
+}
+/* Nobody in it yet: the place where they will be. */
+.pt[data-empty]::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+.pt-none {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-soft);
+  background: var(--color-page);
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+}
+.sw .pt-item .wl-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+/* Who it's for */
+.py-main .wh-field input {
+  mask: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+}
+[dir="rtl"] .py-main .wh-field input {
+  mask: linear-gradient(to left, #000 calc(100% - 22px), transparent);
+}
+.py-faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 4px;
+  padding-block: 10px 22px;
+}
+.py-faces button {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  width: 100%;
+  border-radius: 22px;
+}
+.py-faces b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.py-face {
+  position: relative;
+  flex: none;
+}
+.sw .py-face > .sc-place {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 0 0 3px var(--color-page);
+}
+.py-rows {
+  padding: 0 10px 12px;
+}
+.sw .py-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 18px 4px 6px;
+  color: var(--field-ink);
+  text-align: start;
+  background: var(--field);
+  border-radius: 28px;
+}
+[dir="rtl"] .sw .py-link {
+  padding: 4px 6px 4px 18px;
+}
+.py-link > span:nth-child(2) {
+  flex: 1;
+}
+.py-link b {
+  display: block;
+  font-weight: 620;
+}
+.py-link small {
+  display: block;
+  font-size: 14px;
+  color: var(--field-quiet);
+}
+.py-says {
+  display: grid;
+  align-items: start;
+  min-height: 48px;
+  padding: 10px 6px 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.py-says[data-quiet] {
+  min-height: 14px;
+  padding: 0;
+}
+.py-says .wl-wrong {
+  color: var(--color-out);
+}
+.py-says > .ghost {
+  width: 180px;
+  height: 16px;
+  margin: 2px auto 0;
+}
+/* The address is whole, so it's somebody. */
+.py-one {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding-block: 18px;
+  text-align: center;
+  animation: py-comes 0.45s var(--spring);
+}
+@keyframes py-comes {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.py-one h2 {
+  font-size: 26px;
+  font-weight: 640;
+  line-height: 32px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.py-one .py-says {
+  justify-items: center;
+  max-width: 340px;
+  text-wrap: balance;
+}
+.py-one .wl-wrong {
+  text-align: start;
+}
+.py-item {
+  display: grid;
+  justify-items: center;
+  padding-block: 4px 18px;
+}
+.sw .py-item .wl-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+}
+.py-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.py-two li {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.py-two b {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.py-two [data-wrong] b {
+  color: var(--color-out);
+}
+.py-lead {
+  margin-top: 14px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.py-main .wl-compared {
+  padding-inline: 8px;
+}
+
+/* An address by its two ends, and all of it after a press. */
+.en {
+  display: inline-grid;
+  justify-items: inherit;
+  max-width: 100%;
+}
+.en > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-soft);
+}
+.en > button b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.en > button svg {
+  transition: rotate 0.3s;
+}
+.en[data-all] > button svg {
+  rotate: 180deg;
+}
+.en-all {
+  display: grid;
+  gap: 2px;
+  justify-items: inherit;
+  max-width: 250px;
+  font-weight: 480;
+}
+.en-all > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.py-one .en-all {
+  max-width: 300px;
+}
+
+/* The banknote */
+.py-bill {
+  color: var(--field-ink);
+}
+.sw .py-bill .sw-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 10px 14px 14px;
+}
+.sw .py-who {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  padding: 0 12px 4px;
+  border-radius: 28px;
+}
+.py-who > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 620;
+}
+.sw .py-amount {
+  --most: 60px;
+  flex: none;
+  justify-content: center;
+  width: 100%;
+  height: 72px;
+}
+.sw .py-amount > span {
+  flex: none;
+}
+.py-typed {
+  position: relative;
+  display: inline-block;
+}
+.py-typed > span {
+  white-space: pre;
+  visibility: hidden;
+}
+/* A little wider than what's in it, or the cursor would push the last digit away. */
+.sw .py-typed > input {
+  position: absolute;
+  inset-block: 0;
+  left: -0.12em;
+  width: calc(100% + 0.24em);
+  padding: 0;
+  text-align: center;
+}
+.py-worth,
+.py-parts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 15px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+.py-worth {
+  color: var(--field-quiet);
+}
+.py-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 18px;
+}
+.sw .py-foot > .sw-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 16px;
+  /* Where it doesn't fit on one line it takes two, and the row stays as tall as it is. */
+  line-height: 16px;
+  text-align: start;
+  text-wrap: balance;
+  white-space: normal;
+}
+.py-memo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sw .sw-pill[data-asks] {
+  color: var(--field);
+  background: var(--field-ink);
+}
+.sw .py-bill .wl-thumb {
+  width: 148px;
+  height: 148px;
+  margin-top: 14px;
+  border-radius: 30px;
+}
+.py-given {
+  padding: 12px 8px 10px;
+  font-size: 22px;
+  font-weight: 640;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.py-go {
+  position: sticky;
+  bottom: calc(-1 * var(--end));
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  margin: auto -8px calc(-1 * var(--end));
+  padding: 12px 8px var(--end);
+  background: var(--color-page);
+}
+.py-go > .wl-text {
+  justify-self: center;
+  padding-inline: 16px;
+}
+.sw[data-keys] .sc-keys {
+  margin: 0;
+}
+.sw[data-keys] .sc-keys button {
+  height: clamp(44px, calc((100cqh - 596px) / 4), 60px);
+}
+
+/* In the drawer */
+.ck-lines > div:has(small) {
+  padding-block: 5px;
+}
+.ck-lines dd small,
+.pp-facts dd small {
+  display: block;
+  font-size: 14px;
+  font-weight: 460;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.ck-lines .en,
+.pp-facts .en {
+  justify-items: end;
+  vertical-align: middle;
+}
+.ck-lines .en-all .wl-whole,
+.pp-facts .en-all .wl-whole {
+  text-align: end;
+}
+.ck-change {
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-soft);
+  text-underline-offset: 4px;
+}
+.ck-says b {
+  font-weight: 640;
+  color: var(--color-ink);
+}
+.ck-says[data-warns] b {
+  color: inherit;
+}
+.ch {
+  padding: 4px 8px 16px;
+}
+.ch .pk-find {
+  margin: 4px 8px 8px;
+}
+.ch-says {
+  padding: 0 14px 8px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+
+/* The receipt. The drawer is the wallet's own colour, and the paper lies on it, light in the dark theme too. */
+.sw .sh[data-lit] {
+  --color-page: var(--field);
+  --color-ink: var(--field-ink);
+  --color-soft: var(--field-quiet);
+  --color-fill: var(--field-raised);
+  --color-press: var(--field-raised);
+  --accent: var(--field-ink);
+  --on-accent: var(--field);
+}
+.pp {
+  position: relative;
+  padding-inline: 2px;
+  margin-bottom: 14px;
+  overflow: clip;
+}
+.pp-sheet {
+  --tooth: 10px;
+  --color-page: #fcfbf8;
+  --color-ink: #161512;
+  --color-soft: #6a675f;
+  --color-fill: #efede6;
+  --color-hair: #dedbd1;
+  --color-in: #0a7f45;
+  --color-out: #c92a2f;
+  position: relative;
+  padding: 26px 18px 20px;
+  color: var(--color-ink);
+  background: var(--color-page);
+  /* Torn at both ends. */
+  mask:
+    conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--tooth)
+    calc(var(--tooth) / 2) repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
+    calc(var(--tooth) / 2) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--tooth) / 2) / 100% calc(100% - var(--tooth)) no-repeat;
+}
+.pp-sheet :focus-visible {
+  outline-color: var(--color-ink);
+}
+.pp-top {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.pp-top > .sw-coin,
+.pp-mark,
+.pp-top > .wl-thumb {
+  margin-block: 6px 10px;
+}
+.pp-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.sw .pp-top > .wl-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+}
+.pp-top > p {
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-soft);
+  overflow-wrap: anywhere;
+}
+.pp-top > b {
+  font-size: clamp(18px, calc(148cqw / var(--n)), 38px);
+  font-weight: 640;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.pp-top > b[data-tone="in"] {
+  color: var(--color-in);
+}
+.pp-top > b[data-tone="out"] {
+  color: var(--color-out);
+}
+.pp-top > small {
+  font-size: 15px;
+  color: var(--color-soft);
+}
+.pp-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 21px;
+  background: var(--color-fill);
+  border-radius: 16px;
+}
+.pp-note b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 640;
+}
+.pp-facts {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.pp-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding-block: 7px;
+}
+.pp-facts dt {
+  flex: none;
+  color: var(--color-soft);
+}
+.pp-facts dd {
+  min-width: 0;
+  font-weight: 580;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.pp-facts .en > button {
+  min-height: 0;
+}
+/* Under the tear line: what anyone can check it with. */
+.pp-stub {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 22px;
+  text-align: start;
+  background: radial-gradient(circle, #c9c5b9 1.6px, #0000 2px) 0 0 / 9px 4px repeat-x;
+}
+.sw .pp-stub .wl-code {
+  --size: 92px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink);
+  background: none;
+  border-radius: 0;
+}
+.pp-stub b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 640;
+}
+.pp-stub small {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.pp-stub .pp-hash {
+  margin-top: 4px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+}
+.pp-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 24px;
+}
+.pp-more:not(:empty) {
+  margin-bottom: -8px;
+}
+.sw .ck-foot .wl-text {
+  color: var(--color-soft);
+}
+
+/* Sent by link: the same note, with the link's code where the face will be. */
+.lk .py-bill {
+  margin-inline: -8px;
+}
+.lk-code {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #fbfbfa;
+  border-radius: 24px;
+}
+.sw .lk-code .wl-code {
+  --size: calc(100% - 26px);
+  width: var(--size);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.lk-sum {
+  padding-bottom: 8px;
+  font-size: clamp(20px, calc(150cqw / var(--n)), 34px);
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lk .ck-foot {
+  display: grid;
+  gap: 4px;
+}
+
+/* A link somebody sent: their note, with the frame waiting for whoever takes it. */
+.op-note .py-who {
+  margin-top: 2px;
+}
+/* The writing changes together with what it's on. */
+.op-note :is(.sw-note, .py-worth, .py-worth > b) {
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+.op-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.op-from:not(:has(.wl-face)) {
+  min-height: 32px;
+}
+.op-coin > b {
+  font-weight: 640;
+  color: var(--field-ink);
+}
+.op-coin {
+  padding-bottom: 8px;
+}
+.op-coin > .sw-coin {
+  margin-inline-end: -2px;
+}
+/* The lines turn only while the money is really on its way, and the face is whole once it's there. */
+.op-note[data-is="taking"] .pt > svg:first-child {
+  animation: op-turns 14s linear infinite;
+}
+.op-note[data-is="taking"] .pt > .wl-face {
+  opacity: 0.38;
+}
+.op-note[data-is="in"] .pt > .wl-face {
+  animation: op-lands 0.7s var(--spring);
+}
+@keyframes op-turns {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes op-lands {
+  from {
+    opacity: 0.38;
+    scale: 0.7;
+  }
+}
+/* Nothing in it any more, or nobody has looked yet. */
+.op-note:is([data-is="over"], [data-is="unread"]) {
+  --field: var(--color-fill);
+  --field-ink: var(--color-ink);
+  --field-quiet: var(--color-soft);
+  --field-raised: var(--color-press);
+}
+.op-note[data-is="over"] .py-amount {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+  opacity: 0.5;
+}
+.op-note .py-amount > .ghost {
+  width: 150px;
+  height: 48px;
+}
+.op-blank {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  color: var(--color-soft);
+  border: 2px dashed var(--color-hair);
+  border-radius: 34px;
+}
+.op-says {
+  display: grid;
+  gap: 6px;
+  padding: 20px 14px 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+.op-says h1 {
+  outline: 0;
+  font-size: 26px;
+  font-weight: 640;
+  line-height: 31px;
+  letter-spacing: -0.028em;
+  overflow-wrap: anywhere;
+}
+.op-says p {
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.op .ck-lines,
+.op .wl-more {
+  padding-inline: 14px;
+}
+.op .sc-foot {
+  padding-inline: 8px;
+}
+
+@media (hover: hover) {
+  .py-faces button:hover .wl-face {
+    scale: 1.05;
+  }
+  .py-faces .wl-face {
+    transition: scale 0.35s var(--spring);
+  }
+  .en > button:hover {
+    color: var(--color-ink);
+  }
+}
+@media (max-width: 359px) {
+  .py-faces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sw .py-bill .sw-note {
+    padding-inline: 10px;
+  }
+  .py-foot {
+    gap: 6px;
+  }
+  .sw .py-foot > .sw-pill {
+    gap: 4px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .sw .py-foot > .sw-pick {
+    gap: 7px;
+    padding-inline: 8px 10px;
+  }
+}
+@media (max-height: 700px) {
+  .sw .py-main .py-who :is(.pt, .wl-face) {
+    --size: 72px !important;
+  }
+  .op .py-main .py-who :is(.pt, .wl-face) {
+    --size: 50px !important;
+  }
+  .op-says {
+    gap: 4px;
+    padding-block: 14px 8px;
+  }
+  .op-says h1 {
+    font-size: 22px;
+    line-height: 26px;
+  }
+  .op-says p {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .op-blank {
+    height: 120px;
+  }
+  /* The code keeps its size, or no camera could read it. */
+  .lk .pt:has(> .lk-code) {
+    margin: 8px;
+  }
+  .lk .pt:has(> .lk-code) > svg {
+    display: none;
+  }
+  .sw .py-amount {
+    --most: 50px;
+    height: 58px;
+  }
+  .py-foot {
+    margin-top: 10px;
+  }
+}
+@media (min-width: 700px) and (min-height: 481px) {
+  .sw .py-top {
+    max-width: 516px;
+    padding-inline: 18px;
+  }
+  .py-top h1 {
+    font-size: 19px;
+  }
+  .py-main {
+    margin-top: 0;
+  }
+  .sw .py-bill .sw-note {
+    padding: 14px 18px 18px;
+  }
+  .sw .py-amount {
+    --most: 72px;
+    height: 88px;
+  }
+  .py-go {
+    position: static;
+    margin-block: 0;
+    padding-block: 12px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .py-one,
+  .op-note .pt > * {
+    animation: none !important;
+  }
+}

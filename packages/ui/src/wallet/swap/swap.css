@@ -1067,11 +1067,17 @@
   border-radius: 99px;
   transition: width 0.45s var(--spring);
 }
+/* The words keep clear of the knob, wherever that is. */
 .sl > span {
   position: relative;
+  padding: 0 14px 0 62px;
+  line-height: 20px;
+  text-align: center;
+  text-wrap: balance;
   mask: linear-gradient(90deg, transparent calc(var(--x, 0px) - 40px), #000 var(--x, 0px));
 }
 .sl[data-gone] > span {
+  padding: 0 62px 0 14px;
   color: var(--on-accent);
   mask: none;
 }

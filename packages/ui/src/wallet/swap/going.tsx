@@ -31,14 +31,14 @@ import { useAroundWallet, useHome, useNow, useSaved, useWaited, useWallet } from
 import { useOpen } from '../frame.tsx'
 import { tap } from '../landing.ts'
 import { brief, codeOf, Details, OnRecord, TextButton } from '../pieces.tsx'
-import type { Goes } from './crossing.tsx'
+import type { Ends, Goes } from './crossing.tsx'
 import { Address, Foot, Line, Lines, Moving, many, Way } from './deal.tsx'
 import { writeSwap } from './draft.ts'
 import { fixSwap, whySwap } from './says.ts'
 import { nameOf, type Sides } from './sides.ts'
 
 /** The phone gives a small tap when it lands while they're looking, and not when they open it later. */
-function useTap(over: boolean) {
+export function useTap(over: boolean) {
   const was = useRef(over)
   useEffect(() => {
     if (over && !was.current) tap()
@@ -47,7 +47,7 @@ function useTap(over: boolean) {
 }
 
 /** Everything these pages have in common. `big`: the amount, or what they should know first. */
-const View = ({
+export const View = ({
   sides,
   state,
   done,
@@ -56,7 +56,7 @@ const View = ({
   good,
   children,
 }: {
-  sides: Sides
+  sides: Sides | Ends
   state: Goes
   done: number
   big: string
@@ -86,7 +86,7 @@ export function Going({ id, onClose }: { id: string; onClose: () => void }) {
   return looked ? <Lost onClose={onClose} /> : <div className="ck ck-waits" />
 }
 
-function Lost({ onClose }: { onClose: () => void }) {
+export function Lost({ onClose }: { onClose: () => void }) {
   const [, go] = useLocation()
   return (
     <div className="ck">

@@ -35,7 +35,7 @@ import { CopyButton, exact, offline, TextButton, Wrong } from './pieces.tsx'
 import { Opening, Scene } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
 
-const Arrived = lazy(() => import('./arrived.tsx').then((m) => ({ default: m.Arrived })))
+const Arrived = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.Arrived })))
 const Bring = lazy(() => import('./bring.tsx'))
 const Connect = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectPage })))
 const ConnectAgain = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectAgain })))
@@ -43,7 +43,7 @@ const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAs
 /** The money at the address they're bringing, the same as when they looked at it. */
 const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
 const Deposit = lazy(() => import('./deposit.tsx'))
-const IntoNew = lazy(() => import('./taking.tsx').then((m) => ({ default: m.IntoNew })))
+const IntoNew = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.IntoNew })))
 
 /** What stays on the field while a wallet is made: the money at the address they're bringing, or what they came to pay. */
 function useOnTop() {

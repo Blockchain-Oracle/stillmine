@@ -201,8 +201,7 @@ const Busy = () => (
 )
 
 /** `busy` puts a dot on Activity while something is on its way. */
-export function Tabs({ busy }: { busy: boolean }) {
-  const [at] = useLocation()
+export function Tabs({ at, busy }: { at: string; busy: boolean }) {
   return (
     <nav className="wl-tabs" aria-label={t`Wallet`}>
       {TABS.map(({ to, name, Icon, On = Icon }) => {

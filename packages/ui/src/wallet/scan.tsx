@@ -44,11 +44,14 @@ async function reader(): Promise<Reader> {
 
 export default function Scan({
   code,
+  named,
   onFound,
   onClose,
 }: {
   /** They're after a site's code, and not somebody's address. */
   code?: boolean
+  /** The drawer it's in already says what it is. */
+  named?: boolean
   onFound: (text: string) => void
   onClose: () => void
 }) {
@@ -96,7 +99,7 @@ export default function Scan({
 
   return (
     <>
-      <Title className="sc-title">{t`Scan a code`}</Title>
+      {!named && <Title className="sc-title">{t`Scan a code`}</Title>}
       {problem ? (
         <>
           <p className="sc-say" role="alert">

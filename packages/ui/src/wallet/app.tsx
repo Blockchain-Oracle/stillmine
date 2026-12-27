@@ -25,7 +25,7 @@ import { Away, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
-import { approves, useAsked, useLink } from './link.ts'
+import { approves, plain, useAsked, useLink } from './link.ts'
 import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
@@ -48,11 +48,12 @@ export { approves, openAsk, openLink } from './link.ts'
 export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
-const Arrived = lazy(() => import('./arrived.tsx').then((m) => ({ default: m.Arrived })))
+const Arrived = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.Arrived })))
 const Bring = lazy(() => import('./bring.tsx'))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = lazy(paying)
+const Over = lazy(() => paying().then((m) => ({ default: m.Over })))
 const reading = () => import('./activity.tsx')
 const ActivityPage = lazy(() => reading().then((m) => ({ default: m.ActivityPage })))
 const beside = () => import('./pages.tsx')
@@ -156,6 +157,8 @@ function Now() {
 const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
+/** A receipt, or a payment on its way, opens over any of these and leaves it as it was. */
+const STAYS = /^\/((activity|swap|earn|people)?|(coin|item|people)\/.+)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
@@ -183,7 +186,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
   // Something finished while they were on another page.
   const running = useRef(new Set<string>())
-  const watching = /^\/(?:payment|swap\/on)\/(.+)$/.exec(at)?.[1]
+  const watching = /^\/(?:payment|(?:swap|send)\/on)\/(.+)$/.exec(at)?.[1]
   useEffect(() => {
     for (const a of actions) {
       if (isRunning(a)) running.current.add(a.id)
@@ -196,6 +199,17 @@ function Open({ isNew }: { isNew: boolean }) {
     return () => clearTimeout(id)
   }, [ended])
 
+  const [, list, one = ''] = (inDrawer && /^\/(activity|payment)\/(.+)$/.exec(at)) || []
+  const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
+  // A swap and a pool have places of their own.
+  const lifted = !!list && (!paid || paid === 'send' || paid === 'give')
+  // Once it has been there it stays, so it can go the way it came.
+  const [drawer, setDrawer] = useState(lifted)
+  if (lifted && !drawer) setDrawer(true)
+  const from = lifted && window.history.state?.from
+  /** The page that's really in sight. */
+  const under = !lifted ? at : STAYS.test(from) ? (from as string) : list === 'activity' ? '/activity' : '/'
+
   useWaitingTitle()
   const wide = useWide()
   const busy = actions.some(isRunning)
@@ -205,14 +219,14 @@ function Open({ isNew }: { isNew: boolean }) {
   const [choosing, setChoosing] = useState(false)
   const side = useOver()
   const top =
-    wide && at !== '/' ? (
-      <Away key={tab(at)} />
+    wide && under !== '/' ? (
+      <Away key={tab(under)} />
     ) : (
       <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
     )
   if (arrived) return soon(<Arrived link={asked.link} />)
-  const pay = soon(<Pay />)
-  const pages = soon(<Pages />)
+  const pay = soon(<Pay at={under} />)
+  const pages = soon(<Pages at={under} />)
   const across = soon(<Across />)
   const onTab = (page: ReactNode) => (
     <Suspense
@@ -227,16 +241,16 @@ function Open({ isNew }: { isNew: boolean }) {
   )
   return (
     <>
-      <Switch>
+      <Switch location={under}>
         <Route path="/">
           <HomePage seen={seen} free={!asked && !busy && !side.shut} over={side} {...{ top, isNew }} />
         </Route>
         <Route path="/activity">{onTab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>
-        <Route path="/swap/:step?/:id?">{onTab(<Pay top={top} />)}</Route>
-        <Route path="/earn">{onTab(<Pay top={top} />)}</Route>
+        <Route path="/swap/:step?/:id?">{onTab(<Pay top={top} at={under} />)}</Route>
+        <Route path="/earn">{onTab(<Pay top={top} at={under} />)}</Route>
         <Route path="/earn/:does/:step?">{pay}</Route>
-        <Route path="/send/:step?">{pay}</Route>
+        <Route path="/send/:step?/:id?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
         <Route path="/receive">{wiped ? <Redirect to="/" replace /> : pages}</Route>
         <Route path="/receive/ask/:step?">{pay}</Route>
@@ -255,7 +269,12 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {TABS.includes(tab(at)) && !wide && !side.shut && <Tabs busy={busy} />}
+      {TABS.includes(tab(under)) && !wide && !side.shut && <Tabs at={under} busy={busy} />}
+      {drawer && (
+        <Suspense>
+          <Over at={lifted ? at : ''} />
+        </Suspense>
+      )}
       {choosing && (
         <Suspense>
           <Wallets onClose={() => setChoosing(false)} />

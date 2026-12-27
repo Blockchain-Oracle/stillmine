@@ -166,7 +166,7 @@ export const approves = (at: string) =>
   ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
   /^\/earn\/.+\/check$/.test(at) ||
   // Another wallet may be asking them right now, or another site.
-  /^\/(add\/from|(payment|sites|activity)\/.)/.test(at)
+  /^\/(add\/from|(payment|(send|swap)\/on|sites|activity)\/.)/.test(at)
 
 /** Part of a page's address that may have anything in it. The router may have read it already. */
 export function plain(part: string): string {

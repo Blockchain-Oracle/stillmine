@@ -8,8 +8,7 @@ import { OTHERS, type OtherId, SWAP, USDC } from '@stillmine/core/config'
 import { ACROSS, placeAt } from '@stillmine/core/config/others'
 import { type Out, openLike, type Swap } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
-import { moneyIn } from '@stillmine/core/prefs'
-import { locale, ltr, percent } from '@stillmine/core/say'
+import { ltr, percent } from '@stillmine/core/say'
 import { checkAmount } from '@stillmine/core/send/check'
 import { atLeast } from '@stillmine/core/swap/check'
 import { FIX, sendProblem, WHY } from '@stillmine/core/words'
@@ -26,11 +25,12 @@ import { isWritten, useMost, useSwitched, useThere, type Written } from '../acro
 import { useFlow, writeFlow } from '../across/flow.ts'
 import { inAbout, nearly } from '../across/says.ts'
 import { useAroundWallet, useHide, useMoney, useNetwork, useSaved, useWallet } from '../bindings.tsx'
+import { useCash } from '../cash.ts'
 import { Digits } from '../digits.tsx'
 import { useAlsoLent } from '../earn/loan.ts'
 import { useFor, useReadTo } from '../frame.tsx'
 import { Keys } from '../pay/keys.tsx'
-import { TypedInput, useAmount, useKeys } from '../pay/typed.tsx'
+import { TypedInput, useKeys } from '../pay/typed.tsx'
 import { brief, codeOf } from '../pieces.tsx'
 import { Sheet, type Shown } from '../sheet.tsx'
 import { Address, Line, Lines, many } from './deal.tsx'
@@ -71,7 +71,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const cache = useQueryClient()
   const [, go] = useLocation()
   const hide = useHide()
-  const { money, currency, rates } = useMoney()
+  const { money } = useMoney()
   const page = useReadTo()
   const keys = useKeys(ROOM)
   const dollar = USDC[network]
@@ -125,24 +125,13 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
 
   /* ---- The amount, in the coin or in their own money ---- */
   const usd = home?.prices[give.coin]?.usd
-  const cashOf = moneyIn(1, currency, rates)
-  const rate = cashOf.used === 'USD' ? 1 : rates?.of[cashOf.used]
-  /** One of the coin in their money. */
-  const each = usd !== undefined && rate ? usd * rate : undefined
-  const [cash, setCash] = useState<string>()
-  if (cash !== undefined && (!each || (!draft.amount && Number(cash) > 0))) setCash(undefined)
+  const cash = useCash({
+    ...{ amount: draft.amount, usd, write: (amount) => writeSwap(id, { amount }) },
+    ...(crosses && { keep: whole }),
+  })
+  const { typed, each, put } = cash
   /** Turned back with nothing typed since: it's what they wrote, and not that amount priced twice. */
   const last = useRef<{ was: string; now: string }>(undefined)
-  const typed = useAmount(cash ?? draft.amount, (text) => {
-    if (cash === undefined || !each) return writeSwap(id, { amount: text })
-    setCash(text)
-    const n = Math.floor((Number(text) / each) * 1e7)
-    writeSwap(id, { amount: n > 0 ? fromUnits(crosses ? whole(BigInt(n)) : BigInt(n)) : '' })
-  })
-  const put = (amount: string) => {
-    setCash(undefined)
-    writeSwap(id, { amount })
-  }
   const part = (n: number) => {
     const some = (free * BigInt(n)) / 100n
     put(some ? fromUnits(crosses ? whole(some) : some) : '')
@@ -228,7 +217,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const see = (to: string) => (one: string) => {
     setBusy(false)
     go(`/swap/${to}/${one}`, { replace: true, state: window.history.state })
-    setCash(undefined)
+    cash.inCoin()
     writeSwap(id, { amount: '', of: undefined })
   }
 
@@ -255,7 +244,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
     let next = q.gets !== undefined && units ? fromUnits(q.gets) : now
     if (last.current?.now === now) next = last.current.was
     last.current = { was: now, now: next }
-    setCash(undefined)
+    cash.inCoin()
     turnSides(id, sides, next)
     // Dollars that would go to a network where their wallet is connected most likely go to that wallet.
     if (from && by && !draft.to) writeSwap(id, { to: by })
@@ -288,7 +277,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   }
   const pick = (which: 'give' | 'get', side: Side) => {
     setView(undefined)
-    if (which === 'give' && side.coin !== give.coin) setCash(undefined)
+    if (which === 'give' && side.coin !== give.coin) cash.inCoin()
     last.current = undefined
     pickSide(id, which, side, sides, dollar)
   }
@@ -456,10 +445,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
         <span className="sr-only">{t`You have`}</span> {hide(brief(fromUnits(units)))}
       </span>
     )
-  const sign = new Intl.NumberFormat(locale(), cashOf.format)
-    .formatToParts(0)
-    .find((p) => p.type === 'currency')
-  const worth = cash === undefined ? inMoney(units, usd) : many(units, give.coin)
+  const worth = cash.sign ? many(units, give.coin) : inMoney(units, usd)
   const detailed = more && !wrong
   return (
     <main className="sc sw" ref={page} data-keys={keys || undefined}>
@@ -478,11 +464,11 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
             </div>
             <div className="sw-line sw-big">
               <span className="sw-amount">
-                <span style={fit(typed.shown.length + (cash === undefined ? 0 : 1.2))}>
-                  {cash !== undefined && <i aria-hidden="true">{sign?.value}</i>}
+                <span style={fit(typed.shown.length + (cash.sign ? 1.2 : 0))}>
+                  {cash.sign && <i aria-hidden="true">{cash.sign}</i>}
                   <TypedInput
                     of={typed}
-                    code={cash === undefined ? a : cashOf.used}
+                    code={cash.sign ? cash.money : a}
                     wrong={says?.field === 'amount' || !!wrongThere}
                     {...{ keys }}
                     waits
@@ -498,14 +484,8 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
                     <button
                       type="button"
                       className="sw-worth"
-                      aria-label={cash === undefined ? t`Type it in ${cashOf.used}` : t`Type it in ${a}`}
-                      onClick={() =>
-                        setCash(
-                          cash === undefined
-                            ? (Math.floor(Number(fromUnits(units)) * each * 100) / 100 || '').toString()
-                            : undefined,
-                        )
-                      }
+                      aria-label={t`Type it in ${cash.sign ? a : cash.money}`}
+                      onClick={() => cash.turn(units)}
                     >
                       {worth}
                       <Turn size={13} />

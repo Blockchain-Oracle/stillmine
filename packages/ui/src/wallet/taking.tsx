@@ -5,60 +5,23 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME } from '@stillmine/core/config'
-import { toUnits } from '@stillmine/core/money'
-import { readTake } from '@stillmine/core/people/links'
-import { ltr } from '@stillmine/core/say'
 import { goesByLink } from '@stillmine/core/send/check'
 import type { Held } from '@stillmine/core/send/link'
 import { called as plainly, short } from '@stillmine/core/words'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Check, ChevronRight } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useCalled, useHome, useSaved, useWaited } from './bindings.tsx'
+import { amountOf, useBehind, useTake } from './behind.ts'
+import { useCalled, useHome, useSaved } from './bindings.tsx'
 import { Cross, Steps } from './drawn.tsx'
 import { Title } from './frame.tsx'
-import { tap } from './landing.ts'
-import { closeAsk, emptied, putOff, saw, useAsked, wipe } from './link.ts'
+import { closeAsk, putOff, useAsked } from './link.ts'
 import { onTop, sentIn } from './on-top.tsx'
-import { exact, Fact, Facts, fullDate, offline, TextButton, Wrong } from './pieces.tsx'
+import { Fact, Facts, fullDate, offline, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
 import { Scene } from './scene.tsx'
-
-/** Straight after it's sent, Stellar's public record can take this long to know it. */
-const NEW = 12_000
-
-function useBehind(text: string) {
-  const { wallet } = useAroundWallet()
-  const from = useMemo(() => readTake(text), [text])
-  const waited = useWaited(NEW)
-  const q = useQuery({
-    queryKey: ['behind', text],
-    queryFn: async ({ signal }) => (from && (await wallet.behind(from, signal))) ?? null,
-    // Somebody else can take it while they're reading.
-    refetchInterval: ({ state: { data } }) =>
-      data === null
-        ? waited
-          ? 10_000
-          : 2_000
-        : data?.state === 'open'
-          ? 10_000
-          : // The history says who took it a few seconds after it's gone.
-            data?.state === 'gone' && 3_000,
-    // Its name holds the key, so it never goes to the disk.
-    ...{ gcTime: 0, staleTime: 0, retry: false, meta: { passing: true } },
-  })
-  const { data } = q
-  useEffect(() => {
-    if (data) saw(text, data)
-  }, [data, text])
-  return { ...q, from, looking: data === null && !waited }
-}
-
-const amountOf = (h: Held) => ltr(`${exact(toUnits(h.amount))}\u00a0${h.coin.code}`)
 
 /** `first`: the ways to a wallet, for someone who has none. */
 export default function Taking({ text, first }: { text: string; first?: ReactNode }) {
@@ -267,12 +230,7 @@ function InWallet({ h, text }: { h: Held; text: string }) {
   )
 }
 
-type Now = 'taking' | 'taken' | 'unsent' | { still: string | undefined } | { gone: Held }
-
-/**
- * From the press until the money is in. Nothing is called failed before Stellar shows that it's still there and that our
- * try can't land any more. `isNew`: the wallet was made for this, a moment ago.
- */
+/** `isNew`: the wallet was made for this, a moment ago. */
 function Take({
   h,
   text,
@@ -286,45 +244,11 @@ function Take({
   onDone: () => void
   onLater: () => void
 }) {
-  const { wallet } = useAroundWallet()
-  const { owner, network } = useSaved()
+  const { owner } = useSaved()
   const { online } = useAround()
   const called = useCalled()
   const stands = useStands()
-  const cache = useQueryClient()
-  const [is, setIs] = useState<Now>('taking')
-  const slow = useWaited(TIME.slow, is === 'taking')
-  const begun = useRef(false)
-  const start = async () => {
-    const from = readTake(text)
-    if (!from) return
-    setIs('taking')
-    // Our live line can hear of it before Stellar has answered us.
-    emptied.add(h.address)
-    try {
-      const end = await wallet.take(from, h)
-      if (end.type === 'still-there') {
-        emptied.delete(h.address)
-        return setIs({ still: end.why })
-      }
-      // The link holds nothing now, so it leaves this device before anything else happens.
-      wipe(text)
-      void cache.invalidateQueries({ queryKey: [network, owner, 'home'] })
-      if (end.type === 'gone') return setIs({ gone: end.now })
-      tap()
-      setIs('taken')
-    } catch {
-      // It only fails like this before anything was sent, and then nobody knows how the link stands.
-      emptied.delete(h.address)
-      setIs('unsent')
-    }
-  }
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the page comes up
-  useEffect(() => {
-    if (begun.current) return
-    begun.current = true
-    void start()
-  }, [])
+  const { is, slow, start } = useTake(h, text)
   if (typeof is === 'object' && 'gone' in is) return <Gone h={is.gone} mine={owner} onDone={onDone} />
   const top = sentIn(h, called)
   const done = is === 'taken'

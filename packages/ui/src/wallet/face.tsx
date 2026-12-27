@@ -27,7 +27,7 @@ export function weaveOf(address: string) {
 
 /** Below this, fewer and thicker lines: more would run into each other. */
 const SMALL = 32
-function drawn(address: string, small: boolean, named: boolean): string {
+export function drawn(address: string, small: boolean, named: boolean): string {
   const next = numbers(address)
   pick(next)
   const waves = 5 + Math.floor(next() * 7)

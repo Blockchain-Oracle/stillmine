@@ -6,9 +6,10 @@ import { plain } from './link.ts'
 import { PeoplePage, PersonPage } from './people.tsx'
 import { ReceivePage } from './receive.tsx'
 
-export default function Pages() {
+/** `at`: which of them, while a receipt stands over it. */
+export default function Pages({ at }: { at: string }) {
   return (
-    <Switch>
+    <Switch location={at}>
       <Route path="/receive" component={ReceivePage} />
       <Route path="/coin/:id">{(p) => <CoinPage id={p.id} />}</Route>
       <Route path="/items/find" component={FindItemPage} />

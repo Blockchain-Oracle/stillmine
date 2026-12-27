@@ -4,13 +4,20 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Tick } from '../../icons/bold-more.tsx'
 import { Face } from '../face.tsx'
 import { codeOf, exact, Soon, Wrong } from '../pieces.tsx'
-import { Crossing, type Goes } from './crossing.tsx'
+import { Crossing, type Ends, type Goes } from './crossing.tsx'
+import { Coin } from './note.tsx'
 import { ends, nameOf, type Side, type Sides } from './sides.ts'
 
 export const many = (units: bigint | string, coin: string) => ltr(`${exact(units)}\u00a0${codeOf(coin)}`)
 
+const coins = ({ give, get }: Sides): Ends => ({
+  from: <Coin of={give} size={52} />,
+  to: <Coin of={get} size={52} />,
+  goes: (done) => <Coin of={{ ...(done > 0.5 ? get : give), at: 'stellar' }} size={30} />,
+  at: [give.at, get.at],
+})
 /** It starts where the page before it left the coin, and moves from there. */
-export function Moving({ of, done, state }: { of: Sides; done: number; state: Goes }) {
+export function Moving({ of, done, state }: { of: Sides | Ends; done: number; state: Goes }) {
   const box = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(0)
   useLayoutEffect(() => {
@@ -20,7 +27,7 @@ export function Moving({ of, done, state }: { of: Sides; done: number; state: Go
   }, [done])
   return (
     <div ref={box}>
-      <Crossing of={of} done={now} state={state} />
+      <Crossing of={'give' in of ? coins(of) : of} done={now} state={state} />
     </div>
   )
 }
