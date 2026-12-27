@@ -6,7 +6,7 @@ import { type NetworkId, TIME } from '../config/index.ts'
 import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
 import type { Rates } from '../prefs/index.ts'
-import type { Collectibles } from '../read/collectibles.ts'
+import type { Collectibles, Seen } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
 import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
 import type { Moves } from '../read/moves.ts'
@@ -165,6 +165,13 @@ export interface OurServer extends Server {
     w: { owner: string; guard: string },
     p: { collection: string; number?: string },
   ): Promise<number>
+  /** The same question, and nothing is added: what it would find, with their names and pictures. */
+  seeCollectible(
+    network: NetworkId,
+    w: { owner: string; guard: string },
+    p: { collection: string; number?: string },
+    signal?: AbortSignal,
+  ): Promise<Seen>
   /** Links to pictures it fetches for us, so whoever hosts them never learns who looked. */
   logo(network: NetworkId, coin: string): string
   /** The logo of a wallet somebody can connect. */
@@ -306,6 +313,13 @@ export function ourServer(base: string): OurServer {
           await ask(`/${network}/collectibles/${owner}`, { body: { ...body, guard }, ms: SLOW }),
         )
       ).found,
+    seeCollectible: async (network, { owner, guard }, p, signal) =>
+      good(
+        await ask(`/${network}/collectibles/${owner}`, {
+          ...{ body: { ...p, guard, look: true }, ms: SLOW },
+          ...(signal && { signal }),
+        }),
+      ),
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
     walletLogo: (id) => `${base}/wallet-logo/${id}`,
     phones: {

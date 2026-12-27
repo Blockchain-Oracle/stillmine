@@ -188,15 +188,16 @@ export const mayGive = async (stellar: Stellar, owner: string, by: string, colle
 /** Everything of theirs in it, for collections that keep such a list. */
 export async function allIn(
   stellar: Stellar,
-  owner: string,
+  /** `as`: the account that asks. Stellar takes no question from a contract, and a guard is one. */
+  { owner, as }: { owner: string; as: string },
   collection: string,
   most: number,
 ): Promise<string[]> {
-  const count = Number((await asks(stellar, owner, leaf(collection, 'balance', [address(owner)]))) ?? 0)
+  const count = Number((await asks(stellar, as, leaf(collection, 'balance', [address(owner)]))) ?? 0)
   const found: string[] = []
   const one = async (i: number) => {
     const call = leaf(collection, 'get_owner_token_id', [address(owner), u32(i)])
-    const { result } = await dryRun(stellar, owner, call).catch((e) => {
+    const { result } = await dryRun(stellar, as, call).catch((e) => {
       if (e instanceof Refused) return { result: undefined }
       throw e
     })

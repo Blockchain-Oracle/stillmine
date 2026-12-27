@@ -28,7 +28,7 @@ import { useAroundWallet, useCalled, useCamera, useHome, useSaved } from '../bin
 import { useDraft, withMemo, writeDraft, writeLink, writeWho } from '../draft.ts'
 import { Face } from '../face.tsx'
 import { useBack, useFor, useReadTo, useWide } from '../frame.tsx'
-import { itemPath } from '../items.tsx'
+import { itemPath } from '../items.ts'
 import { openAsk } from '../link.ts'
 import {
   ABOUT_WHO,

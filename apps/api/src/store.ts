@@ -10,6 +10,7 @@ import type { Coming } from '@stillmine/core/across/coming'
 import type { Handed } from '@stillmine/core/chain'
 import { atMinute, type NetworkId } from '@stillmine/core/config'
 import type { Balance, ByLink, Onward, Reason, Way } from '@stillmine/core/flow'
+import type { Trait } from '@stillmine/core/read/collectibles'
 import type { ChangePapers } from '@stillmine/core/server'
 import { FILE } from './settings.ts'
 
@@ -695,7 +696,7 @@ const handedPut = prepare(
 )
 /** The newest word on each thing, newest first. */
 const handedLast = prepare(
-  `select collection, item, receiver, block, max(block * 1000000 + rowid % 1000000) as n, at from handed
+  `select collection, item, sender, receiver, block, max(block * 1000000 + rowid % 1000000) as n, at from handed
    where network = ? and owner = ? group by collection, item order by n desc`,
 )
 const handedBetween = prepare(
@@ -732,12 +733,14 @@ export interface About {
   about?: string
   /** Where its picture is. */
   picture?: string
+  traits?: Trait[]
+  site?: string
   collection?: string
   at: number
   /** It answered. If not, it's asked again sooner. */
   done: boolean
 }
-type HandedRow = Pick<Handed, 'collection' | 'id' | 'to' | 'block' | 'at'>
+type HandedRow = Pick<Handed, 'collection' | 'id' | 'from' | 'to' | 'block' | 'at'>
 /** `sure`: the wallet itself approved it. What a collection announces is only its own word. */
 export type Move = Handed & { sure: boolean }
 const nameOfItem = (collection: unknown, id: unknown) => `${collection} ${id}`
@@ -760,6 +763,7 @@ export const items = {
       .map((r) => ({
         collection: String(r.collection),
         id: String(r.item),
+        ...(r.sender && { from: String(r.sender) }),
         to: String(r.receiver),
         block: Number(r.block),
         at: Number(r.at),

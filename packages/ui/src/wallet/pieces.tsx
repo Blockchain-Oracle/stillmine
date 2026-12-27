@@ -178,8 +178,8 @@ export const Outside = ({
   </li>
 )
 /** What everyone can read about an address, its own key's weight included. */
-export const addressOf = (network: NetworkId, owner: string) =>
-  `${NETWORKS[network].explorer}/account/${owner}`
+export const addressOf = (network: NetworkId, of: string) =>
+  `${NETWORKS[network].explorer}/${of.startsWith('C') ? 'contract' : 'account'}/${of}`
 /** Stellar's own words for what went wrong, for whoever wants them. */
 export const Details = ({ children }: { children: string }) => (
   <details className="wl-more">

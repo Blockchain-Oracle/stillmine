@@ -1421,3 +1421,97 @@
     animation: none !important;
   }
 }
+
+/* Adding a collectible: what they pasted, and what of theirs is there */
+.ms .pk-find {
+  margin: 0 -4px;
+}
+.ms-found .pk-find {
+  width: 200px;
+  margin: 16px auto 0;
+}
+.sh .pk-find > .ms-paste {
+  width: auto;
+  padding-inline: 14px;
+  margin-inline-end: -8px;
+  font-size: 15px;
+  font-weight: 580;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 99px;
+}
+.ms-found {
+  display: grid;
+  align-content: center;
+  min-height: 236px;
+  padding-block: 16px;
+}
+.ms-found > p {
+  max-width: 330px;
+  margin-inline: auto;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.ms-found > p > .wl-text {
+  margin: 4px auto 0;
+}
+.ms-found > ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+.ms-found li {
+  min-width: 0;
+  text-align: center;
+}
+.ms-found .pc-in {
+  place-items: end center;
+  height: 104px;
+  margin-bottom: 8px;
+}
+.ms-found :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms-found small {
+  font-weight: 400;
+  color: var(--color-soft);
+}
+.ms-found > [data-one] {
+  grid-template-columns: 1fr;
+}
+.ms-found > [data-one] .pc-in {
+  height: 220px;
+  margin-bottom: 14px;
+}
+.ms-found > [data-one] b {
+  font-size: 19px;
+  font-weight: 620;
+  line-height: 25px;
+}
+.ms-found li > .ghost {
+  display: block;
+  width: 130px;
+  height: 20px;
+  margin-inline: auto;
+}
+.ms-more {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--color-soft);
+}
+/* A picture has its own shape, and no coin's circle round it. */
+.sw .cr-end:has(> .cr-picture) {
+  background: none;
+}
+.cr-picture {
+  width: 64px;
+  height: 64px;
+}

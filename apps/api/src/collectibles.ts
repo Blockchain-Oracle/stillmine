@@ -19,7 +19,7 @@ import {
   type Stellar,
 } from '@stillmine/core/chain'
 import { type NetworkId, TIME } from '@stillmine/core/config'
-import type { Collectible, Collectibles } from '@stillmine/core/read/collectibles'
+import type { Collectible, Collectibles, Trait } from '@stillmine/core/read/collectibles'
 import type { History } from '@stillmine/core/read/home'
 import type { Row } from '@stillmine/core/read/rows'
 import { giftIn } from './carry/allowed.ts'
@@ -44,6 +44,8 @@ const MOST_OF_ONE = 20
 /** Collections whose first one gets in on a day that's already full. */
 const MOST_FIRST = 300
 const MOST_BY_HAND = 500
+/** Shown before they're added. */
+const MOST_LOOKED = 12
 /** Transactions looked up for who sent them, in one stretch of the log. */
 const LOOKUPS = 40
 const AT_ONCE = 6
@@ -51,6 +53,7 @@ const CARD = 400_000
 /** What we keep of a picture: a link, or the drawing itself when it's written inside. */
 const LINK = 2_000
 const DRAWING = 40_000
+const MOST_TRAITS = 12
 /** Approved by them, up to this long before it landed. */
 const SOON = 10 * MINUTE
 /**
@@ -211,21 +214,33 @@ export class Collected {
     const found = await each(shown, async (h): Promise<Collectible[]> => {
       const has = await this.ownerNow(owner, h)
       if (has !== owner && !guards.includes(has ?? '')) return []
-      const { collection, id } = h
-      const a = await this.about(owner, collection, id)
+      const wants = asked.has(items.nameOf(h))
       return [
         {
-          ...{ collection, id, number: numberIn(id), at: h.at },
-          ...(a.name && { name: a.name }),
-          ...(a.collection && { from: a.collection }),
-          ...(a.about && { about: a.about }),
-          ...(a.picture && { picture: true }),
-          ...(asked.has(items.nameOf(h)) && { asked: true }),
+          ...(await this.described(owner, h)),
+          // One they typed in has no day: it came before we were watching.
+          ...(h.at && { at: h.at }),
+          ...(wants && { asked: true }),
+          ...(wants && h.from && !theirs.includes(h.from) && { who: h.from }),
           ...(has !== owner && { held: 'guard' as const }),
         },
       ]
     })
     return { items: found.flat(), ...(this.reading.has(owner) && { looking: true }) }
+  }
+
+  private async described(owner: string, h: Pick<Handed, 'collection' | 'id'>): Promise<Collectible> {
+    const { collection, id } = h
+    const a = await this.about(owner, collection, id)
+    return {
+      ...{ collection, id, number: numberIn(id) },
+      ...(a.name && { name: a.name }),
+      ...(a.collection && { from: a.collection }),
+      ...(a.about && { about: a.about }),
+      ...(a.picture && { picture: true }),
+      ...(a.traits && { traits: a.traits }),
+      ...(a.site && { site: a.site }),
+    }
   }
 
   /** The collection's own word, asked again after a while, or as soon as it moved. */
@@ -259,7 +274,10 @@ export class Collected {
     const a: About = {
       ...{ at: Date.now(), done: !!card },
       ...(called && { collection: short(called, 60) }),
-      ...(card ?? { name: before?.name, about: before?.about, picture: before?.picture }),
+      ...(card ??
+        (({ name, about, picture, traits, site }) => ({ name, about, picture, traits, site }))(
+          before ?? ({} as Partial<About>),
+        )),
     }
     items.describe(this.network, collection, id, a)
     return a
@@ -275,14 +293,20 @@ export class Collected {
 
   /**
    * One somebody types in, for what came before we were watching, or decides to keep. Without a number, everything
-   * the collection says is theirs. Only what's really theirs is written down.
+   * the collection says is theirs. Only what's really theirs is written down, and nothing is while they `look`.
    */
-  async find(owner: string, collection: string, typed?: string): Promise<number> {
+  async find(
+    owner: string,
+    collection: string,
+    { number: typed, look }: { number?: string | undefined; look?: boolean | undefined } = {},
+  ): Promise<{ found: number; items?: Collectible[] }> {
     const guards = wallets.guardsOf(this.network, owner)
     const theirs = [owner, ...guards]
     const ids = typed
       ? idsFor(typed)
-      : (await Promise.all(theirs.map((w) => allIn(this.stellar, w, collection, 50)))).flat()
+      : (
+          await Promise.all(theirs.map((w) => allIn(this.stellar, { owner: w, as: owner }, collection, 50)))
+        ).flat()
     const found = await each(ids, async (id) => {
       const has = await few(owner, () => ownerOf(this.stellar, owner, { collection, id })).catch(
         () => undefined,
@@ -290,8 +314,12 @@ export class Collected {
       const by = { hash: '', block: 0, at: 0, sure: false }
       return has && theirs.includes(has) ? [{ collection, id, to: has, ...by }] : []
     })
+    if (look) {
+      const seen = found.flat().slice(0, MOST_LOOKED)
+      return { found: found.flat().length, items: await each(seen, (h) => this.described(owner, h)) }
+    }
     if (items.byHand(this.network, owner) < MOST_BY_HAND) items.save(this.network, owner, found.flat())
-    return found.flat().length
+    return { found: found.flat().length }
   }
 
   /** Puts them where they belong between the payments. Stellar's own history leaves out what a guard sends. */
@@ -353,7 +381,9 @@ const words = (v: unknown, most: number) =>
   typeof v === 'string' && v.trim() ? short(v.trim(), most) : undefined
 
 /** The little file it points to. Some point straight at the picture. */
-async function readCard(link: string): Promise<Pick<About, 'name' | 'about' | 'picture'>> {
+async function readCard(
+  link: string,
+): Promise<Pick<About, 'name' | 'about' | 'picture' | 'traits' | 'site'>> {
   const { body } = await fromAnywhere(link, CARD).catch(async (e) => {
     // Too large to be a card: maybe it's the picture itself.
     if (/too large|bytes/i.test(String(e))) return { body: undefined }
@@ -364,5 +394,28 @@ async function readCard(link: string): Promise<Pick<About, 'name' | 'about' | 'p
   const card = JSON.parse(body.toString('utf8')) as Record<string, unknown>
   const picture = [card.image, card.image_url, card.image_data].find((x) => typeof x === 'string') as string
   const [name, about] = [words(card.name, 80), words(card.description, 400)]
-  return { ...(name && { name }), ...(about && { about }), ...(picture && fits(picture) && { picture }) }
+  const [traits, site] = [traitsIn(card.attributes ?? card.traits), siteIn(card.external_url)]
+  return {
+    ...(name && { name }),
+    ...(about && { about }),
+    ...(picture && fits(picture) && { picture }),
+    ...(traits.length > 0 && { traits }),
+    ...(site && { site }),
+  }
+}
+/** A list of names and values, the way every shop for these has them. A bare word in it is a value too. */
+function traitsIn(list: unknown): Trait[] {
+  if (!Array.isArray(list)) return []
+  return list.slice(0, MOST_TRAITS).flatMap((t: unknown): Trait[] => {
+    const { trait_type, value } = (t && typeof t === 'object' ? t : { value: t }) as Record<string, unknown>
+    const is = words(typeof value === 'number' ? String(value) : value, 40)
+    const name = words(trait_type, 40)
+    return is ? [{ is, ...(name && { name }) }] : []
+  })
+}
+/** Only a plain page on the web. */
+function siteIn(link: unknown): string | undefined {
+  if (typeof link !== 'string' || link.length > LINK) return undefined
+  const { protocol, username, href } = URL.canParse(link) ? new URL(link) : ({} as Partial<URL>)
+  return protocol === 'https:' && !username ? href : undefined
 }

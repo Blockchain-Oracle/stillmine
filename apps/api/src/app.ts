@@ -550,13 +550,19 @@ app.get('/:network/collectibles/:address', async (c) => {
 app.post('/:network/collectibles/:address', finds, body, async (c) => {
   const address = c.req.param('address')
   const s = served.get(c.req.param('network') as NetworkId)
-  const { collection, number, guard } = await json<{ collection: string; number?: string; guard: string }>(c)
+  const { collection, number, guard, look } = await json<{
+    collection: string
+    number?: string
+    guard: string
+    /** Only shows them. Nothing is added yet. */
+    look?: boolean
+  }>(c)
   if (!s || !isAddress(address) || !text(collection, 56) || !isContract(collection))
     return c.json({ error: 'address' }, 400)
   if (guard !== undefined && !(text(guard, 56) && isContract(guard))) return c.json({ error: 'address' }, 400)
   if (number !== undefined && !/^\d{1,39}$/.test(number)) return c.json({ error: 'shape' }, 400)
   if (!(await s.collected.meet(address, guard))) return c.json({ found: 0 })
-  return c.json({ found: await s.collected.find(address, collection, number) })
+  return c.json(await s.collected.find(address, collection, { number, look: look === true }))
 })
 /** `id`: its number in Stellar's own bytes, in the letters a link can have. */
 app.get('/:network/picture/:collection/:id', async (c) => {

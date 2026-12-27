@@ -20,7 +20,7 @@ import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
 import { LeavePage } from './leave.tsx'
 import { Own, useSure } from './own.tsx'
-import { healing, on, onlyCoin, trouble } from './says.ts'
+import { healing, on, onlyA, trouble } from './says.ts'
 import { WordsPage } from './words.tsx'
 
 /** `asked`: Home's question about a backup, which can be put off. */
@@ -28,7 +28,7 @@ export default function Protection({ asked }: { asked?: boolean }) {
   const { change } = useWallet()
   const { page } = useParams<{ page?: string }>()
   if (asked) return change ? <Redirect to="/protection" replace /> : <WordsPage asked />
-  if (change && inDrawer && onlyCoin(change)) return <Redirect to="/protection/coin" replace />
+  if (change && inDrawer && onlyA('coin', change)) return <Redirect to="/protection/coin" replace />
   if (change) return <ChangingPage key={change.at} change={change} />
   switch (page) {
     case undefined:

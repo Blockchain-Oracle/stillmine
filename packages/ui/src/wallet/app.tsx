@@ -24,7 +24,7 @@ import {
 import { DID } from './earn/words.ts'
 import { Away, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
-import { HomePage } from './home.tsx'
+import { HomePage, Wall } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { later } from './later.tsx'
 import { approves, plain, useAsked, useLink } from './link.ts'
@@ -66,7 +66,7 @@ const Pages = later(() => import('./pages.tsx').then((m) => m.default))
 const crossing = () => import('./across/index.tsx')
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(() => import('./wallets.tsx').then((m) => m.default))
-const AHEAD = [Pay, Over, Arriving, ActivityPage, Pages, Across, Wallets, Arrived]
+const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Pages, Across, Wallets, Arrived]
 const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
@@ -182,8 +182,9 @@ function Now() {
 const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
-/** A receipt, a payment on its way, getting paid, or adding a coin. */
-const OVER = /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?|protection\/coin)$/
+/** A receipt, a payment on its way, getting paid, adding a coin or a collectible, or letting a collection be sent. */
+const OVER =
+  /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/receive(\/ask\/link)?$/
 /** They open over any of these and leave it as it was. */
@@ -244,7 +245,15 @@ function Open({ isNew }: { isNew: boolean }) {
   if (lifted && !drawer) setDrawer(true)
   const from = lifted && window.history.state?.from
   /** The page that's really in sight. */
-  const under = !lifted ? at : STAYS.test(from) ? (from as string) : list === 'activity' ? '/activity' : '/'
+  const under = !lifted
+    ? at
+    : STAYS.test(from)
+      ? (from as string)
+      : list === 'activity'
+        ? '/activity'
+        : at.endsWith('/allow')
+          ? at.slice(0, -'/allow'.length)
+          : '/'
 
   useWaitingTitle()
   const wide = useWide()

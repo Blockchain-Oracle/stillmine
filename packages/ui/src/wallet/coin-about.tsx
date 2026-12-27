@@ -8,13 +8,12 @@ import { ago, short } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
 import { useAround } from '../data.tsx'
 import { Caret } from '../icons/bold.tsx'
-import { Tick } from '../icons/bold-more.tsx'
-import { Copy, LinkExternal } from '../icons.tsx'
 import { useAroundWallet, useHide, useMaker, usePool, useSaved, useWallet } from './bindings.tsx'
 import { useFound } from './coin-asks.ts'
 import { DID } from './earn/words.ts'
 import { useOpen } from './frame.tsx'
-import { addressOf, brief, codeOf, exact, useCopy, Whole } from './pieces.tsx'
+import { MadeBy } from './made-by.tsx'
+import { brief, codeOf, exact } from './pieces.tsx'
 
 const HOUR = 3_600_000
 
@@ -115,40 +114,21 @@ const Line = ({ name, under, children }: { name: string; under?: string; childre
   </li>
 )
 
-/** Anyone can give a coin any name, so who made it is what tells the real one. All of it opens in the row. */
+/** Anyone can give a coin any name, so who made it is what tells the real one. */
 function Maker({ id, issuer, unlisted }: { id: string; issuer: string; unlisted: boolean }) {
-  const { network } = useSaved()
   const by = useMaker()({ id, issuer })
   const [open, setOpen] = useState(false)
-  const { copy, is } = useCopy()
   const { data } = useFound(id, open)
   const freezes = data?.find((c) => c.id === id)?.freezes
   return (
-    <li>
-      <button type="button" className="cn-line" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>{t`Made by`}</span>
-        <b>{by === short(issuer) && unlisted ? t`Nobody we know` : by}</b>
-        <Caret size={16} />
-      </button>
-      <div className="pk-fold" data-open={open || undefined} inert={!open}>
-        <div>
-          <div className="cn-maker">
-            <Whole of={issuer} />
-            {freezes && <p>{t`It can freeze this coin, or take it back.`}</p>}
-            <div>
-              <button type="button" onClick={() => void copy(issuer)}>
-                {is === 'copied' ? <Tick size={16} /> : <Copy size={16} />}
-                <span role="status">
-                  {is === 'copied' ? t`Copied` : is === 'refused' ? t`Couldn’t copy` : t`Copy address`}
-                </span>
-              </button>
-              <a href={addressOf(network, issuer)} target="_blank" rel="noreferrer">
-                {t`Public record`} <LinkExternal size={16} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </li>
+    <MadeBy
+      name={t`Made by`}
+      by={by === short(issuer) && unlisted ? t`Nobody we know` : by}
+      of={issuer}
+      open={open}
+      onOpen={setOpen}
+    >
+      {freezes && <p>{t`It can freeze this coin, or take it back.`}</p>}
+    </MadeBy>
   )
 }

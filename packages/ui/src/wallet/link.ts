@@ -164,7 +164,7 @@ export const useMore = () => useSyncExternalStore(watch, () => Math.max(asks.len
  */
 export const approves = (at: string) =>
   ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
-  /^\/earn\/.+\/check$/.test(at) ||
+  /^\/(earn\/.+\/check|item\/.+\/allow)$/.test(at) ||
   // Another wallet may be asking them right now, or another site.
   /^\/(add\/from|(payment|(send|swap)\/on|sites|activity)\/.)/.test(at)
 

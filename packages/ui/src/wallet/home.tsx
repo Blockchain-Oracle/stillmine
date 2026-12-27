@@ -13,7 +13,7 @@ import type { Line } from '@stillmine/core/read/moves'
 import type { Span } from '@stillmine/core/read/price'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
-import { type CSSProperties, type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Plant, Plus, Swap, Up } from '../icons/bold.tsx'
@@ -35,8 +35,9 @@ import { Digits, type Sign } from './digits.tsx'
 import { aboutMoney } from './draft.ts'
 import { Face } from './face.tsx'
 import { Title, useKept, useOpen, useReadTo, useWide } from './frame.tsx'
-import { ItemsGrid, useItems } from './items.tsx'
+import { useItems } from './items.ts'
 import { useLanding } from './landing.ts'
+import { later } from './later.tsx'
 import { BalanceLine, type Touch } from './line.tsx'
 import { HomeNeeds, useNeeds } from './need.tsx'
 import { NetworkSwitch, type Over, shutSays } from './network.tsx'
@@ -56,6 +57,9 @@ import {
 import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
 import { inDrawer } from './swap/over.ts'
+
+/** Their collectibles. It comes a moment after Home, before anyone can press the word. */
+export const Wall = later(() => import('./wall.tsx').then((m) => m.Wall))
 
 const NOBODY: Mark[] = []
 /** What happened last, on a computer. The rest is on its own page. */
@@ -445,21 +449,24 @@ function Lists({
 }) {
   const [seeing, setSeeing] = useKept<Listed>('seeing', 'coins')
   const open = useOpen()
-  const { data } = useItems(!empty && !loading)
+  // Asked for already, so they're there when the word is pressed.
+  useItems(!empty && !loading)
   const words: (readonly [Listed, string])[] = [
     ['coins', t`Coins`],
-    ...(data?.items.length ? ([['items', t`Collectibles`]] as const) : []),
+    ['items', t`Collectibles`],
     ...(wide ? ([['activity', t`Activity`]] as const) : []),
   ]
   const is = words.some(([w]) => w === seeing) ? seeing : 'coins'
   if (empty) return <p className="sc-say">{t`No money here yet. It shows the moment it lands.`}</p>
   return (
     <section aria-label={words.find(([w]) => w === is)?.[1]}>
-      {words.length > 1 && <Words name={t`What you have`} all={words} now={is} onPick={setSeeing} />}
+      <Words name={t`What you have`} all={words} now={is} onPick={setSeeing} />
       {is === 'coins' ? (
         children
       ) : is === 'items' ? (
-        <ItemsGrid />
+        <Suspense>
+          <Wall />
+        </Suspense>
       ) : read ? (
         <>
           <Rows

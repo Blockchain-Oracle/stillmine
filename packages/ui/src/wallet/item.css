@@ -1,0 +1,252 @@
+/* One collectible in its room. What a coin's page has already, its colour, its lines and what folds open, is in coin.css. */
+.cn.rm {
+  /* The colour opens from behind the picture. */
+  --at: 58%;
+  --across: 50%;
+}
+.rm > .sc-field {
+  flex: none;
+  padding-bottom: 34px;
+}
+.rm-net {
+  color: var(--quiet);
+}
+.rm-wall {
+  position: relative;
+  height: min(100cqw - 72px, 46cqh);
+  margin-top: 6px;
+}
+/* The extension's window is short, and what the page warns about has to be read before the buttons. */
+@container (max-height: 640px) {
+  .rm-wall {
+    height: 34cqh;
+  }
+  .rm > .sc-field {
+    padding-bottom: 24px;
+  }
+  .rm-body {
+    padding-top: 16px;
+  }
+}
+.rm-wall > button {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  cursor: zoom-in;
+}
+/* It hangs a little off the wall. */
+.rm-wall .pc {
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.14)) drop-shadow(0 18px 28px rgb(0 0 0 / 0.24));
+}
+.rm-wall .pc > img {
+  border-radius: inherit;
+}
+.rm-wall .pc.ghost {
+  background: var(--raised);
+  filter: none;
+}
+.rm-wall .wa-empty {
+  filter: none;
+}
+.rm-wall .wa-empty::after {
+  border-color: color-mix(in srgb, var(--on) 34%, transparent);
+}
+
+/* The shadow of what hangs above it stays up there. */
+.rm-body {
+  position: relative;
+  display: flex;
+  background: var(--color-page);
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: 24px 20px var(--end);
+}
+.rm-name {
+  font-size: 32px;
+  font-weight: 640;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.rm-name:focus {
+  outline: none;
+}
+/* Its collection, right under its name. Whose that really is opens under it. */
+.rm-by .cn-line {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  gap: 5px;
+  font-size: 17px;
+  color: var(--color-soft);
+}
+.rm-by .cn-line:hover {
+  color: var(--color-ink);
+}
+.rm-by .cn-line > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rm-by .cn-line > b {
+  font-weight: inherit;
+}
+.rm-says {
+  margin-top: 6px;
+  line-height: 25px;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.rm-body > .wl-wrong {
+  margin-top: 10px;
+}
+.rm-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.rm-traits > li {
+  max-width: 100%;
+  padding: 9px 15px 10px;
+  background: var(--color-fill);
+  border-radius: 18px;
+}
+.rm-traits :is(small, b) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rm-traits small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.rm-traits b {
+  font-size: 15px;
+  font-weight: 580;
+  line-height: 20px;
+}
+.rm .cn-about {
+  margin-block: 14px 6px;
+}
+.rm-who {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 66px;
+  text-align: start;
+}
+.rm-who > span:not(.wl-face) {
+  flex: 1;
+  min-width: 0;
+}
+.rm-who > span > b:only-child,
+.rm-who > span:not(.wl-face) > b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rm-who small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.rm-who > svg,
+.rm-on {
+  flex: none;
+  rotate: -90deg;
+}
+.rm-who > svg {
+  color: var(--color-soft);
+}
+[dir="rtl"] :is(.rm-who > svg, .rm-on) {
+  rotate: 90deg;
+}
+.rm-waits {
+  display: grid;
+  gap: 12px;
+}
+.rm-waits > .ghost {
+  width: 190px;
+  height: 30px;
+}
+.rm-waits > .ghost + .ghost {
+  width: 110px;
+  height: 18px;
+}
+
+/* Nothing but the picture */
+.rm-closer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: var(--field, var(--color-off));
+  border: 0;
+  outline: 0;
+}
+.rm-closer > button {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  cursor: zoom-out;
+  outline: 0;
+}
+.rm-closer .pc {
+  border-radius: 0;
+}
+
+/* The picture's room fills one half, and what's said about it is on the other. */
+@container (min-width: 700px) and (min-height: 481px) {
+  .rm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 38%);
+    align-items: start;
+  }
+  .cn.rm > .sc-field {
+    --at: 50%;
+    --across: 50%;
+    position: sticky;
+    top: 0;
+    height: 100cqh;
+    padding-inline: 32px;
+  }
+  .rm-wall {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    margin: 8px 20px 52px;
+  }
+  .rm-body {
+    min-height: 100cqh;
+    padding: 84px 44px var(--end);
+  }
+  .rm-name {
+    font-size: 40px;
+    line-height: 44px;
+  }
+}
+/* One without a picture: its collection's drawing is on the wall itself. */
+.rm-wall .pc-drawn {
+  background: none;
+  filter: none;
+}
+.rm-wall .pc-drawn::after {
+  content: none;
+}
+.rm-wall .pc-drawn > svg {
+  width: 100%;
+  stroke: var(--on);
+  opacity: 0.72;
+}

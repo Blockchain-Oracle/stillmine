@@ -1,0 +1,64 @@
+/* Whatever it hangs in has a size, and the picture is as large as its own shape lets it be in there. */
+.pc-in {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.pc {
+  position: relative;
+  display: block;
+  width: min(100cqw, 100cqh * var(--ratio, 1));
+  aspect-ratio: var(--ratio, 1);
+  overflow: hidden;
+  border-radius: 6px;
+}
+.pc > img {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.24s;
+}
+.pc.ghost > img {
+  opacity: 0;
+}
+.pc[data-dots] > img {
+  image-rendering: pixelated;
+}
+/* A white picture on a white wall still has an edge. */
+.pc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+/* Nobody made a picture for it, so it has its collection's. */
+.pc-drawn {
+  display: grid;
+  place-items: center;
+  background: var(--disc);
+}
+.pc-drawn > svg {
+  width: 78%;
+  fill: none;
+  stroke: var(--cut);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.pc-covered {
+  display: grid;
+  place-items: center;
+  color: var(--color-soft);
+  background: var(--color-fill);
+}
+
+/* From page to page */
+::view-transition-group(picture) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.22, 0.9, 0.26, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.26s;
+}

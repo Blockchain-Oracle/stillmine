@@ -1,0 +1,135 @@
+/* Equal places on a plain wall, so nothing moves while the pictures come. Each hangs from the top of its place, on the
+   same edge as its name, which is right under it. */
+.wa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 20px;
+  padding-block: 14px 10px;
+}
+.wa > li {
+  container-type: inline-size;
+  min-width: 0;
+}
+.wa button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  /* The place, and one line under it. */
+  min-height: calc(100cqw + 30px);
+  text-align: start;
+}
+.wa-place {
+  display: block;
+  margin-bottom: 10px;
+}
+.wa-place > .pc {
+  width: calc(100cqw * min(1, var(--ratio, 1)));
+}
+.wa-place > .pc {
+  transition: scale 0.32s cubic-bezier(0.22, 0.9, 0.26, 1);
+}
+.wa button:active .pc {
+  scale: 0.97;
+}
+@media (hover: hover) {
+  .wa button:hover .pc {
+    scale: 1.025;
+  }
+}
+.wa :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wa b {
+  font-weight: 580;
+}
+.wa small {
+  font-size: 14px;
+  color: var(--color-soft);
+}
+.wa :is(b, small) {
+  max-width: 100%;
+}
+.wa button:has(.wa-empty) > b {
+  white-space: normal;
+}
+.wa-empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-soft);
+}
+.wa-empty::after {
+  border: 1.5px dashed color-mix(in srgb, var(--color-ink) 24%, transparent);
+  box-shadow: none;
+}
+.wa button:hover .wa-empty {
+  color: var(--color-ink);
+}
+
+/* One collection at a time */
+.wa-sets {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin-inline: -20px;
+  padding: 12px 20px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wa-sets > button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding-inline: 15px;
+  font-size: 15px;
+  font-weight: 580;
+  white-space: nowrap;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.wa-sets > button:not(:first-child) {
+  padding-inline-start: 8px;
+}
+.wa-sets .pc-in {
+  width: 28px;
+  height: 28px;
+}
+.wa-sets i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.wa-sets [aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+
+.wa-new {
+  margin-top: 14px;
+}
+.wa-new > svg {
+  flex: none;
+  color: var(--color-soft);
+  transition: rotate 0.3s;
+}
+.wa-new[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+@container (min-width: 700px) and (min-height: 481px) {
+  .wa {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-place > .pc,
+  .wa-new > svg,
+  .pc > img {
+    transition: none;
+  }
+}

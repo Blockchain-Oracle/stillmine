@@ -1,12 +1,14 @@
 /**
- * A coin's own colour, for the top of its page. It's read off the coin's logo, and comes in two shades: a light one with
- * dark writing for a white page, and a deep one with light writing for a black page. The logo is seen on both.
+ * A coin's own colour, for the top of its page, and a collectible's, for the room it hangs in. It's read off the logo or
+ * the picture, and comes in two shades: a light one with dark writing for a white page, and a deep one with light writing
+ * for a black page. The logo is seen on both.
  */
 import { USDC } from '@stillmine/core/config'
+import type { Collectible } from '@stillmine/core/read/collectibles'
 import { inks } from '@stillmine/tokens/inks'
 import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
-import { usePicture } from './bindings.tsx'
+import { useAroundWallet, usePicture, useSaved } from './bindings.tsx'
 import { inkOf } from './face.tsx'
 
 /** Lightness, and how far to green or red and to blue or yellow, the way an eye sees them. */
@@ -105,7 +107,7 @@ export const tinted = (colour: string) =>
 
 const SIDE = 40
 const HUES = 24
-/** What a logo is mostly made of, leaving out its white and its black. */
+/** What a picture is mostly made of, leaving out its white and its black. */
 async function mainOf(picture: string): Promise<string | null> {
   const img = new Image()
   img.crossOrigin = 'anonymous'
@@ -156,4 +158,17 @@ export function useTint(id: string, waits: boolean): string | undefined {
     ...{ staleTime: Number.POSITIVE_INFINITY, refetchInterval: false, retry: 1 },
   })
   return ours ?? data ?? (isError || (!picture && !waits) ? inks[inkOf(id)].light.field : undefined)
+}
+
+/** Nothing while it's being read. One without a picture has the colour its collection is drawn in. */
+export function useRoom(i: Collectible | undefined): string | undefined {
+  const { server } = useAroundWallet()
+  const { network } = useSaved()
+  const { data, isError } = useQuery({
+    queryKey: ['room', network, i?.collection, i?.id],
+    queryFn: async () => (i && (await mainOf(server.picture(network, i)))) || GRAPHITE,
+    enabled: !!i?.picture,
+    ...{ staleTime: Number.POSITIVE_INFINITY, refetchInterval: false, retry: 1 },
+  })
+  return i && (data ?? (isError || !i.picture ? inks[inkOf(i.collection)].light.field : undefined))
 }

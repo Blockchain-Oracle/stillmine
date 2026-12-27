@@ -3,17 +3,17 @@
  * is. The phone's app has a page of its own for it.
  */
 import { t } from '@lingui/core/macro'
-import { MOST_COINS, RESERVE, TIME } from '@stillmine/core/config'
+import { MOST_COINS, RESERVE } from '@stillmine/core/config'
 import { ltr } from '@stillmine/core/say'
 import type { ChangeNow } from '@stillmine/core/wallet'
-import { CHANGING, changeStopped, short } from '@stillmine/core/words'
-import { useEffect, useRef } from 'react'
+import { short } from '@stillmine/core/words'
+import { useEffect } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHome, useMaker, useNow, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useHome, useMaker, useSaved, useWallet } from '../bindings.tsx'
 import { useFound, useReported } from '../coin-asks.ts'
 import { Face } from '../face.tsx'
 import { useWhileHere } from '../frame.tsx'
@@ -21,14 +21,15 @@ import { openAsk, useAsked } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import type { Asked } from '../paid/asked.ts'
 import { codeOf, exact, offline, Soon, TextButton } from '../pieces.tsx'
-import { onlyCoin } from '../protection/says.ts'
+import { onlyA } from '../protection/says.ts'
 import type { Shown } from '../sheet.tsx'
 import { useCoinName } from '../swap/coins-there.ts'
 import type { Ends } from '../swap/crossing.tsx'
-import { Foot, Line, Lines, Way } from '../swap/deal.tsx'
-import { useTap, View } from '../swap/going.tsx'
+import { Foot, Line, Lines } from '../swap/deal.tsx'
+import { View } from '../swap/going.tsx'
 import { Coin } from '../swap/note.tsx'
 import { Find } from './find.tsx'
+import { Going, useDeep } from './going.tsx'
 
 export const ADDING = '/protection/coin'
 /** What the page before it asked for. */
@@ -41,35 +42,14 @@ interface Wanted {
   ask?: Asked
   from?: string
 }
-/** How far along the line the coin is. */
-const FAR: Record<ChangeNow['step'], number> = {
-  reading: 0.14,
-  storing: 0.3,
-  opening: 0.52,
-  changing: 0.78,
-  done: 1,
-}
-
 export function useAdding(at: string, onClose: () => void): Shown | undefined {
-  const { wallet } = useAroundWallet()
   const { change } = useWallet()
   const { data: home } = useHome()
   const [, go] = useLocation()
   const wanted = useHistoryState<Wanted | null>() ?? {}
   const here = at === ADDING
   const coins = change?.want.kind === 'coin' ? change : undefined
-  // What left the wallet halfway, or can't be done from here at all, is about the wallet and not about a coin.
-  const deep = here && !!change && !onlyCoin(change)
-  useEffect(() => {
-    if (deep) go('/protection', { replace: true })
-  }, [deep, go])
-  // However they leave it, they've seen how it ended.
-  const over = !!coins && (coins.step === 'done' || !!coins.stopped)
-  const was = useRef(here)
-  useEffect(() => {
-    if (was.current && !here && over && !deep) void wallet.seen()
-    was.current = here
-  }, [here, over, deep, wallet])
+  const deep = useDeep(here, change, !!change && onlyA('coin', change))
 
   const coin = coins?.want.kind === 'coin' ? coins.want.coin : wanted.meant
   const has = !!coin && !!home?.coins.some((c) => c.id === coin)
@@ -116,7 +96,7 @@ export function useAdding(at: string, onClose: () => void): Shown | undefined {
         </Foot>
       </div>
     ) : coins ? (
-      <Going change={coins} coin={coin ?? ''} has={has} onClose={onClose} onAsk={ask && (() => asks(coin))} />
+      <Added change={coins} coin={coin ?? ''} has={has} onClose={onClose} onAsk={ask && (() => asks(coin))} />
     ) : (
       <Before key={coin} coin={coin ?? ''} />
     ),
@@ -208,9 +188,8 @@ function Before({ coin }: { coin: string }) {
   )
 }
 
-/** The same steps as everything else that waits for Stellar. */
-function Going({
-  change: c,
+function Added({
+  change,
   coin,
   has,
   onClose,
@@ -225,83 +204,18 @@ function Going({
   onAsk?: (() => void) | undefined
 }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
-  const { busy, problem, ask } = usePasskey()
-  const [, go] = useLocation()
-  const here = useWhileHere()
-  const now = useNow()
-  const sides = useEnds(coin)
-  const says = CHANGING.coin(c.want)
-  const done = c.step === 'done'
   /** Money by a link that couldn't come in before, and that this was for. */
   const link = useAsked()
   const waits = link?.link.kind === 'take' && link.held?.coin.id === coin
-  useTap(done)
-  if (c.stopped) {
-    const { title, text } = changeStopped(c.stopped)
-    const low = c.stopped.code === 'too-little'
-    return (
-      <View {...{ sides }} state="stopped" done={0} big={title} says={text}>
-        <Foot wrong={online ? problem : offline()}>
-          {low ? (
-            <Button onClick={() => go('/receive', { replace: true, state: window.history.state })}>
-              {t`Get paid`}
-            </Button>
-          ) : (
-            <Button
-              busy={!!busy}
-              disabled={!online}
-              onClick={() => void ask('change', () => wallet.change(c.want, here()))}
-            >
-              {t`Try again`} {!busy && <FaceId size={20} />}
-            </Button>
-          )}
-          <TextButton disabled={!!busy} onClick={onClose}>{t`Not now`}</TextButton>
-        </Foot>
-      </View>
-    )
-  }
-  if (done)
-    return (
-      <View {...{ sides }} state="done" done={1} good big={says.done} says={says.note}>
-        <Foot>
-          {onAsk ? (
-            <Button busy={!has} onClick={onAsk}>{t`Continue`}</Button>
-          ) : waits ? (
-            <Button onClick={() => void wallet.seen().then(() => openAsk(link.link))}>{t`Take it`}</Button>
-          ) : (
-            <Button onClick={onClose}>{t`Done`}</Button>
-          )}
-        </Foot>
-      </View>
-    )
-  const at = c.step === 'reading' || c.step === 'storing' ? 0 : 1
   return (
-    <View
-      {...{ sides }}
-      state="moving"
-      done={FAR[c.step]}
-      big={says.doing}
-      says={
-        !online
-          ? t`You’re offline. It carries on when you’re back.`
-          : now - c.at > TIME.bringing
-            ? t`Taking longer than usual. Your money is fine.`
-            : c.alone
-              ? t`Keep this open. Our server is away, so this device does it.`
-              : at
-                ? t`You can leave this. It finishes by itself.`
-                : t`Keep this open for a moment.`
-      }
-    >
-      <Way
-        steps={[t`Approved`, t`Get your wallet ready`, t`Make the change and lock it`]}
-        done={at + 1}
-        waits={!online}
-      />
-      <Foot>
-        <Button quiet disabled={!at || c.alone} onClick={onClose}>{t`Close`}</Button>
-      </Foot>
-    </View>
+    <Going {...{ change, onClose }} sides={useEnds(coin)}>
+      {onAsk ? (
+        <Button busy={!has} onClick={onAsk}>{t`Continue`}</Button>
+      ) : waits ? (
+        <Button onClick={() => void wallet.seen().then(() => openAsk(link.link))}>{t`Take it`}</Button>
+      ) : (
+        <Button onClick={onClose}>{t`Done`}</Button>
+      )}
+    </Going>
   )
 }

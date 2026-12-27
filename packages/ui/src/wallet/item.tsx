@@ -1,65 +1,75 @@
-/** One collectible up close, the permission to send from its collection, and finding one that's missing. */
+/**
+ * One collectible, in a room of its own: the picture large, on a colour that's read off it, and beside it what it is, who
+ * made it and who gave it. One nobody asked for hangs in a grey room, and keeping it is what lights that.
+ */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
-import { isContract } from '@stillmine/core/address'
 import { isRunning, paidTo } from '@stillmine/core/flow'
-import type { Collectible } from '@stillmine/core/read/collectibles'
+import { day } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
-import { Redirect, useLocation } from 'wouter'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { ArrowUp, FaceId } from '../icons.tsx'
+import { Caret, Up } from '../icons/bold.tsx'
+import { ArrowLeft, LinkExternal } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useAroundWallet, useCalled, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useCalled, useNames, useSaved, useWallet } from './bindings.tsx'
+import { tinted, useRoom } from './coin-tint.ts'
 import { writeWho } from './draft.ts'
-import { Title, useBack, useFollow, useOpen, useWhileHere } from './frame.tsx'
-import { itemPath, markOf, useSorted } from './items.tsx'
-import { usePasskey } from './outside.tsx'
-import { Fact, Facts, itemName, offline, Tag, TextButton, Thumb, unasked, Waiting, Wrong } from './pieces.tsx'
-import { Own, useStands } from './protection/own.tsx'
-import { Scene } from './scene.tsx'
+import { Face } from './face.tsx'
+import { Title, useBack, useFollow, useOpen, useReadTo } from './frame.tsx'
+import { useAdd, useAllowed } from './item-asks.ts'
+import { Picture } from './item-picture.tsx'
+import { itemPath, markOf, useSorted } from './items.ts'
+import { MadeBy } from './made-by.tsx'
+import { itemName, offline, unasked, Wrong } from './pieces.tsx'
+import { travels, travelsBack } from './travel.ts'
+import './swap/swap.css'
+import './coin.css'
+import './item.css'
+
+/** Its colour opens from behind it the first time. Coming back to it isn't news. */
+const opened = new Set<string>()
 
 export function ItemPage({ collection, number }: { collection: string; number: string }) {
-  const { wallet, server } = useAroundWallet()
-  const { network, id, owner, guard } = useSaved()
+  const { wallet } = useAroundWallet()
+  const { network, id } = useSaved()
   const { online } = useAround()
   const { data, hidden, stranger, isError, isFetching, refetch } = useSorted()
   const { actions } = useWallet()
   const called = useCalled()
+  const named = useNames()
   const follow = useFollow()
-  const stands = useStands()
+  const add = useAdd()
   const [, go] = useLocation()
   const open = useOpen()
   /** To the tab they came from. */
-  const back = useBack('/', { seeing: 'items' })
+  const was = useBack('/', { seeing: 'items' })
+  const back = () => travelsBack(was)
+  const [behind, setBehind] = useState(false)
+  const [closer, setCloser] = useState(false)
   const i = data?.items.find((x) => x.collection === collection && x.number === number)
-  const allowed = useAllowed(i)
-  const gives = allowed.data
-  // Its own payment is still being carried out, so it's not to give again.
-  const going = actions.find(
-    (a) =>
-      isRunning(a) &&
-      a.what.kind === 'give' &&
-      a.what.item.collection === collection &&
-      a.what.item.id === i?.id,
-  )
-  // A list that couldn't be read again proves nothing about what's not on it.
-  const gone = data && !isError && online
-  if (!i && (data?.looking || (!data && !isError && online)))
+  const strange = !!i && stranger(i)
+  const allowed = useAllowed(strange ? undefined : i)
+  const colour = useRoom(strange ? undefined : i)
+  if (!i) {
+    if (data?.looking || (!data && !isError && online))
+      return (
+        <Room onBack={back} picture={<span className="pc ghost" />}>
+          <div className="rm-waits" role="status" aria-label={t`Loading your collectibles`}>
+            <span className="ghost" />
+            <span className="ghost" />
+          </div>
+        </Room>
+      )
+    // A list that couldn't be read again proves nothing about what's not on it.
+    const gone = data && !isError && online
     return (
-      <Own step="opening" onBack={back}>
-        <Waiting label={t`Loading your collectibles`} of={[132, 96]} />
-      </Own>
-    )
-  if (!i)
-    return (
-      <Own step="gone" onBack={back}>
-        <Title className="sc-title">{gone ? t`It’s not in this wallet` : t`Couldn’t load it`}</Title>
-        <p className="sc-say">
+      <Room onBack={back} picture={<span className="pc wa-empty" />}>
+        <Title className="rm-name">{gone ? t`It’s not in this wallet` : t`Couldn’t load it`}</Title>
+        <p className="rm-says">
           {gone ? t`If it was sent, Activity shows where.` : t`It’s still yours. This is only the list.`}
         </p>
-        <div className="sc-foot">
+        <footer className="sc-foot">
           <Wrong>{!online && offline()}</Wrong>
           {gone ? (
             <Button onClick={() => go('/activity')}>{t`See Activity`}</Button>
@@ -68,71 +78,149 @@ export function ItemPage({ collection, number }: { collection: string; number: s
               {t`Try again`}
             </Button>
           )}
-        </div>
-      </Own>
+        </footer>
+      </Room>
     )
+  }
   const mark = markOf(network, i)
   const away = hidden.includes(i)
-  /** The picture is here because they opened it. */
-  const strange = stranger(i)
-  /** Back where it was. A stranger's is still a stranger's. */
-  const unhide = () =>
-    wallet.prefer((p) => ({ hiddenItems: p.hiddenItems.filter((x) => x !== mark) })).then(back)
-  /** `keep`: it's shown with the others from now on. */
-  const sort = (keep: boolean) => {
+  // Its own payment is still being carried out, so it's not to give again.
+  const going = actions.find(
+    (a) =>
+      isRunning(a) &&
+      a.what.kind === 'give' &&
+      a.what.item.collection === collection &&
+      a.what.item.id === i.id,
+  )
+  const keep = () => {
     // Our server lists what they chose first, however many strangers send. This device remembers it either way.
-    if (keep) void server.findCollectible(network, { owner, guard }, { collection, number }).catch(() => 0)
-    return wallet
-      .prefer((p) => ({
-        keptItems: keep ? [...new Set([...p.keptItems, mark])] : p.keptItems.filter((x) => x !== mark),
-        hiddenItems: keep ? p.hiddenItems.filter((x) => x !== mark) : [...new Set([...p.hiddenItems, mark])],
-      }))
-      .then(back)
+    void add({ collection, number }).catch(() => 0)
+    void wallet.prefer((p) => ({
+      keptItems: [...new Set([...p.keptItems, mark])],
+      hiddenItems: p.hiddenItems.filter((x) => x !== mark),
+    }))
   }
+  const hides = (is: boolean) =>
+    wallet.prefer((p) => ({
+      hiddenItems: is ? [...new Set([...p.hiddenItems, mark])] : p.hiddenItems.filter((x) => x !== mark),
+    }))
   const send = () => {
+    if (allowed.data === false) return open(`${itemPath(i)}/allow`)
     writeWho(id, '', { item: i, amount: '' })
     open('/send')
   }
+  const name = strange ? t`Unknown collectible` : itemName(i)
+  const from = !strange && i.from?.slice(0, 60)
+  const site = i.site && new URL(i.site).host.replace(/^www\./, '')
+  const picture = <Picture of={i} travels={!closer} />
   return (
-    <Scene
-      state={stands}
+    <Room
       onBack={back}
-      held={<Picture of={strange ? { ...i, name: undefined } : i} />}
-      // Under a picture there's nothing to say about the money.
-      chip={<></>}
+      of={mark}
+      colour={colour}
+      picture={
+        i.picture ? (
+          <button type="button" aria-label={t`Look closer`} onClick={() => travels(() => setCloser(true))}>
+            {picture}
+          </button>
+        ) : (
+          picture
+        )
+      }
+      over={
+        closer && (
+          <Closer name={name} onClose={() => travels(() => setCloser(false))}>
+            <Picture of={i} travels />
+          </Closer>
+        )
+      }
     >
-      <Title className="sc-title">{strange ? t`Unknown collectible` : itemName(i)}</Title>
+      <Title className="rm-name">{name}</Title>
+      <ul className="rm-by">
+        <MadeBy
+          name={t`Collection`}
+          by={from || short(collection)}
+          of={collection}
+          open={behind}
+          onOpen={setBehind}
+        >
+          <p>{t`This is number ${number} in it. Names can be copied, so check the address.`}</p>
+        </MadeBy>
+      </ul>
       {strange ? (
-        <div className="sc-under">
-          <Wrong>{unasked()}</Wrong>
-        </div>
+        <Wrong>{unasked()}</Wrong>
       ) : (
         i.about && (
-          <p className="sc-say" dir="auto">
-            {i.about.slice(0, 200)}
+          <p className="rm-says" dir="auto">
+            {i.about}
           </p>
         )
       )}
-      <Facts>
-        <Fact name={t`Collection`} whole={i.collection}>
-          {(!strange && i.from?.slice(0, 60)) || short(i.collection)}
-        </Fact>
-        <Fact name={t`Number`}>{i.number}</Fact>
-      </Facts>
-      <div className="sc-foot">
-        <Wrong>{!online && !away && !strange && offline()}</Wrong>
-        {away ? (
-          <Button onClick={() => void unhide()}>{t`Show it again`}</Button>
-        ) : strange ? (
-          <div className="sc-two">
-            <Button quiet onClick={() => void sort(true)}>{t`Keep it`}</Button>
-            <Button onClick={() => void sort(false)}>{t`Hide it`}</Button>
+      {!strange && i.traits && (
+        <ul className="rm-traits" aria-label={t`Traits`}>
+          {i.traits.map((x) => (
+            <li key={`${x.name} ${x.is}`} dir="auto">
+              {x.name && <small>{x.name}</small>}
+              <b>{x.is}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul className="cn-about">
+        {i.who ? (
+          <li>
+            <button type="button" className="rm-who" onClick={() => open(`/people/${i.who}`)}>
+              <Face of={i.who} name={named(i.who)} size={42} />
+              <span>
+                <b>{t`From ${called(i.who)}`}</b>
+                {i.at && <small>{day(i.at, 'long')}</small>}
+              </span>
+              <Caret size={16} />
+            </button>
+          </li>
+        ) : (
+          i.at && (
+            <li className="cn-line">
+              <span>{t`Yours since`}</span>
+              <b>{day(i.at, 'long')}</b>
+            </li>
+          )
+        )}
+        {!strange && site && (
+          <li>
+            <a className="cn-line" href={i.site} target="_blank" rel="noreferrer">
+              <span>{t`Its website`}</span>
+              <b dir="ltr">{site}</b>
+              <LinkExternal size={16} />
+            </a>
+          </li>
+        )}
+        {!strange && (
+          <li>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!away}
+              className="cn-line"
+              onClick={() => void hides(!away)}
+            >
+              <span>{t`Show on Home`}</span>
+              <i className="sc-toggle" />
+            </button>
+          </li>
+        )}
+      </ul>
+      <footer className="sc-foot">
+        <Wrong>{!online && !strange && offline()}</Wrong>
+        {strange ? (
+          <div className={away ? undefined : 'sc-two'}>
+            {!away && <Button quiet onClick={() => void hides(true).then(back)}>{t`Hide it`}</Button>}
+            <Button onClick={keep}>{t`Keep it`}</Button>
           </div>
         ) : going ? (
-          <>
-            <p className="sc-say text-center">{t`On its way to ${called(paidTo(going.what))}`}</p>
-            <Button onClick={() => follow(going.id)}>{t`See it`}</Button>
-          </>
+          <Button quiet onClick={() => follow(going.id)}>
+            {t`On its way to ${called(paidTo(going.what))}`} <Caret size={16} className="rm-on" />
+          </Button>
         ) : allowed.isError && online ? (
           <>
             <Wrong>{t`Couldn’t check if you can send this.`}</Wrong>
@@ -140,182 +228,90 @@ export function ItemPage({ collection, number }: { collection: string; number: s
               {t`Try again`}
             </Button>
           </>
-        ) : gives === false ? (
-          <>
-            <p className="sc-say text-center">
-              <Trans>Sending is off for this collection.</Trans>
-            </p>
-            <Button disabled={!online} onClick={() => open(`${itemPath(i)}/allow`)}>
-              {t`Turn on sending`}
-            </Button>
-            <TextButton onClick={() => void sort(false)}>{t`Hide it`}</TextButton>
-          </>
         ) : (
-          <div className="sc-two">
-            <Button quiet onClick={() => void sort(false)}>{t`Hide it`}</Button>
-            <Button disabled={!online || !gives} onClick={send}>
-              <ArrowUp size={20} /> {t`Send`}
-            </Button>
-          </div>
-        )}
-      </div>
-    </Scene>
-  )
-}
-
-/** It takes the number's place on the field, with the light behind it. */
-const Picture = ({ of }: { of: Parameters<typeof Thumb>[0]['item'] }) => (
-  <span className="sc-picture">
-    <Thumb item={of} big />
-  </span>
-)
-
-/** Whether the collection already lets this wallet send. One the guard holds itself needs no permission. */
-function useAllowed(i?: Collectible) {
-  const { wallet } = useAroundWallet()
-  const { network, owner } = useSaved()
-  return useQuery({
-    queryKey: [network, owner, 'gives', i?.collection, i?.held],
-    queryFn: async () =>
-      i?.held === 'guard' ||
-      (await wallet.health({ kind: 'collection', collection: i?.collection ?? '' })).gives === true,
-    enabled: !!i,
-    refetchInterval: false,
-    meta: { passing: true },
-  })
-}
-
-export function AllowPage({ collection, number }: { collection: string; number: string }) {
-  const { wallet } = useAroundWallet()
-  const { online } = useAround()
-  const { data, isError, stranger } = useSorted()
-  const { change } = useWallet()
-  const { busy, problem, ask } = usePasskey()
-  const here = useWhileHere()
-  const stands = useStands()
-  const back = useBack(itemPath({ collection, number }))
-  const i = data?.items.find((x) => x.collection === collection && x.number === number)
-  // It's a change to the wallet itself, and those are all followed in one place.
-  if (change) return <Redirect to="/protection" replace />
-  if (!data && !isError && online)
-    return (
-      <Own step="opening" onBack={back}>
-        <Waiting label={t`Loading your collectibles`} of={[132, 96]} />
-      </Own>
-    )
-  // Only for one that's theirs and that they chose to keep. A link can name any contract there is.
-  if (!i || stranger(i)) return <Redirect to={itemPath({ collection, number })} replace />
-  return (
-    <Scene state={stands} onBack={back} held={<Picture of={i} />} chip={<></>}>
-      <Title className="sc-title">{t`Turn on sending?`}</Title>
-      <p className="sc-say">
-        <Trans>This collection needs your yes before you can send. It lasts half a year.</Trans>
-      </p>
-      <div className="sc-foot">
-        <Wrong>{online ? problem : offline()}</Wrong>
-        <Button
-          busy={!!busy}
-          disabled={!online}
-          onClick={() => ask('change', () => wallet.change({ kind: 'collection', collection }, here()))}
-        >
-          {t`Turn on`} {!busy && <FaceId size={20} />}
-        </Button>
-      </div>
-    </Scene>
-  )
-}
-
-/** The public log only goes back so far, so an old one is found by its collection's address. */
-export function FindItemPage() {
-  const { server } = useAroundWallet()
-  const { network, owner, guard } = useSaved()
-  const { online } = useAround()
-  const client = useQueryClient()
-  const back = useBack('/', { seeing: 'items' })
-  const [typed, setTyped] = useState({ collection: '', number: '' })
-  const [is, setIs] = useState<'busy' | 'none' | 'silent'>()
-  const collection = typed.collection.trim().toUpperCase()
-  const wrong = collection.length >= 56 && !isContract(collection)
-  const here = useWhileHere()
-  /** Which question an answer belongs to. One that was changed since, or left, isn't theirs anymore. */
-  const turn = useRef(0)
-  const find = async () => {
-    const [page, mine] = [here(), ++turn.current]
-    const old = () => page.aborted || mine !== turn.current
-    setIs('busy')
-    try {
-      const number = typed.number.trim()
-      const n = await server.findCollectible(
-        network,
-        { owner, guard },
-        { collection, ...(number && { number }) },
-      )
-      if (old()) return
-      if (!n) return setIs('none')
-      await client.invalidateQueries({ queryKey: [network, owner, 'items'] })
-      if (!old()) back()
-    } catch {
-      if (!old()) setIs('silent')
-    }
-  }
-  const type = (name: 'collection' | 'number') => (text: string) => {
-    turn.current++
-    setIs(undefined)
-    setTyped({ ...typed, [name]: text })
-  }
-  const plain = { spellCheck: false, autoComplete: 'off', autoCapitalize: 'none' }
-  return (
-    <Own step="find" onBack={back}>
-      <form
-        className="contents"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void find()
-        }}
-      >
-        <Title className="sc-title">{t`Add a collectible`}</Title>
-        <div className="wl-field">
-          <span className="wl-grow">
-            <span aria-hidden="true">{typed.collection || t`Collection’s address`}</span>
-            <textarea
-              rows={1}
-              value={typed.collection}
-              aria-label={t`Collection’s address`}
-              placeholder={t`Collection’s address`}
-              onChange={(e) => type('collection')(e.target.value.replace(/\s/g, ''))}
-              {...plain}
-            />
-          </span>
-        </div>
-        <label className="wl-field">
-          <Tag on={!!typed.number}>{t`Number`}</Tag>
-          <input
-            className="w-full outline-none placeholder:text-soft"
-            placeholder={t`Its number, if you know it`}
-            value={typed.number}
-            onChange={(e) => type('number')(e.target.value)}
-            {...plain}
-          />
-        </label>
-        <div className="sc-under">
-          <Wrong>
-            {!online
-              ? offline()
-              : wrong
-                ? t`That isn’t a collection’s address. It starts with C.`
-                : is === 'none'
-                  ? typed.number.trim()
-                    ? t`Couldn’t find one of yours there.`
-                    : t`Couldn’t find one of yours there. Try adding its number.`
-                  : is === 'silent' && t`Couldn’t look right now. Try again.`}
-          </Wrong>
-        </div>
-        <div className="sc-foot">
-          <Button type="submit" busy={is === 'busy'} disabled={!online || !isContract(collection)}>
-            {t`Find it`}
+          <Button disabled={!online || allowed.data === undefined} onClick={send}>
+            <Up size={20} /> {t`Send`}
           </Button>
-        </div>
-      </form>
-    </Own>
+        )}
+      </footer>
+    </Room>
+  )
+}
+/** Never pages here: they open over the page they're about. */
+export const AllowPage = (_: { collection: string; number: string }) => null
+export const FindItemPage = () => null
+
+/** The picture on its colour, and beside it, or under it on a phone, what there is to say. */
+function Room({
+  of = '',
+  colour,
+  picture,
+  over,
+  onBack,
+  children,
+}: {
+  /** Which one. */
+  of?: string
+  /** Without one it's grey. */
+  colour?: string | undefined
+  picture: ReactNode
+  over?: ReactNode
+  onBack: () => void
+  children: ReactNode
+}) {
+  const { network } = useSaved()
+  const page = useReadTo()
+  const lit = !!colour
+  const [already] = useState(() => opened.has(of))
+  useEffect(() => {
+    if (lit) opened.add(of)
+  }, [lit, of])
+  return (
+    <main
+      ref={page}
+      className="sc sw cn rm"
+      data-lit={lit ? 'on' : 'off'}
+      data-already={already || undefined}
+      style={colour ? tinted(colour) : undefined}
+    >
+      <div className="sc-field">
+        <span className="sc-light" aria-hidden="true" />
+        <header className="sc-top sw-top">
+          <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
+            <ArrowLeft size={24} />
+          </button>
+          {network === 'testnet' && <span className="rm-net">{t`Testnet`}</span>}
+        </header>
+        <div className="rm-wall pc-in">{picture}</div>
+      </div>
+      <div className="rm-body">{children}</div>
+      {over}
+    </main>
+  )
+}
+
+/** Nothing but the picture, as large as the screen. */
+function Closer({ name, onClose, children }: { name: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const d = box.current
+    d?.showModal()
+    // Closing it, and not only taking it away, gives the keyboard its place back.
+    return () => d?.close()
+  }, [])
+  return (
+    <dialog
+      ref={box}
+      className="rm-closer"
+      aria-label={name}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+    >
+      <button type="button" className="pc-in" aria-label={t`Close`} onClick={onClose}>
+        {children}
+      </button>
+    </dialog>
   )
 }
