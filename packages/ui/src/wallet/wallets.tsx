@@ -19,11 +19,17 @@ export default function WalletMenu({ onClose }: { onClose: () => void }) {
   const [at, go] = useLocation()
   const open = useOpen()
   const menu = useRef<HTMLDivElement>(null)
+  /** It's closing by itself and giving the keyboard back, so nobody walked out of it. */
+  const over = useRef(false)
   // The keyboard goes into it, and back to the name once it's closed.
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null
+    over.current = false
     menu.current?.focus({ preventScroll: true })
-    return () => from?.focus?.({ preventScroll: true })
+    return () => {
+      over.current = true
+      from?.focus?.({ preventScroll: true })
+    }
   }, [])
   const home = () => at !== '/' && go('/')
   const keys = (e: KeyboardEvent) => {
@@ -41,7 +47,10 @@ export default function WalletMenu({ onClose }: { onClose: () => void }) {
         tabIndex={-1}
         onKeyDown={keys}
         // The keyboard went on to the page behind it.
-        onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && onClose()}
+        onBlur={(e) => {
+          const to = e.relatedTarget
+          if (to && !over.current && !e.currentTarget.contains(to)) onClose()
+        }}
       >
         <ul>
           {wallets.map((w) => (
