@@ -30,6 +30,16 @@ interface Held {
   units: bigint
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+/** Two blocks without it, and it's offered again. */
+const AGAIN = 10_000
+/**
+ * Runs beside a wait for Stellar's decision. On a busy day Stellar can forget one it said yes to, and then nobody would
+ * hear of it until its time runs out. The same bytes can go in as often as needed: they only ever count once.
+ */
+export async function offering<T>(decision: Promise<T>, offer: () => unknown): Promise<T> {
+  const again = setInterval(() => void offer(), AGAIN)
+  return decision.finally(() => clearInterval(again))
+}
 
 export class Ours {
   readonly stellar: Stellar
@@ -58,7 +68,9 @@ export class Ours {
       await wait(700)
     }
     const dies = Number(inner.timeBounds?.maxTime) || Math.floor(Date.now() / 1000) + LIFE
-    const outcome = await this.blocks.settled(hash, dies)
+    const outcome = await offering(this.blocks.settled(hash, dies), () =>
+      this.stellar.ask((s) => s.sendTransaction(t)).catch(() => undefined),
+    )
     if (outcome === 'dead') return 'Its time ran out'
     this.paid(what, outcome.resultXdr.feeCharged, guard)
     return outcome.status === 'SUCCESS' ? undefined : JSON.stringify(outcome.resultXdr.toJson())

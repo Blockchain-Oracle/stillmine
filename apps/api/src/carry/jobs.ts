@@ -31,7 +31,7 @@ import type { Settings } from '../settings.ts'
 import { type Halfway, jobs, links, type Row, wallets } from '../store.ts'
 import { type Guards, known, NotAllowed } from './allowed.ts'
 import type { Blocks } from './blocks.ts'
-import type { Ours } from './ours.ts'
+import { type Ours, offering } from './ours.ts'
 import type { Pool } from './pool.ts'
 
 /** Seconds our own transaction lives. Then it's certain it can't land, and the same approval gets a new one. */
@@ -328,14 +328,12 @@ export class Jobs {
 
   /** Waits for Stellar's decision. Comes back with a row only if the same approval should get a new transaction. */
   private async follow(r: Row): Promise<Row | undefined> {
-    const again = setInterval(() => {
+    const outcome = await offering(this.blocks.settled(r.hash as string, r.dies as number), () => {
       if (r.envelope)
         void this.pass(
           TransactionBuilder.fromXdr(r.envelope, this.stellar.network.passphrase) as FeeBumpTransaction,
         )
-    }, 10_000)
-    const outcome = await this.blocks.settled(r.hash as string, r.dies as number)
-    clearInterval(again)
+    })
     const n = r.carrier as number
     if (outcome === 'dead') {
       void this.pool.give(n)

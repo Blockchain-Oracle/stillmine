@@ -4,7 +4,7 @@ import type { Settings } from '../settings.ts'
 
 process.env.DATA = ':memory:'
 const { spent, wallets } = await import('../store.ts')
-const { Ours } = await import('./ours.ts')
+const { offering, Ours } = await import('./ours.ts')
 
 const XLM = 10_000_000n
 const pays = { all: 100n * XLM, each: 3n * XLM, late: XLM / 2n, last: XLM / 10n, strangers: 30n * XLM }
@@ -113,4 +113,23 @@ test('Until its address is locked, a wallet lives on what we set aside for makin
   spent.add('mainnet', 'setup', XLM / 4n, 'CNEW')
   assert.equal(ours.may('setup', 'CNEW'), false)
   assert.deepEqual([ours.kindOf(true, 'COTHER'), ours.kindOf(false, 'COTHER')], ['safety', 'pay'])
+})
+
+test('One that Stellar said yes to and forgot is offered again until it lands, and not after', async (c) => {
+  c.mock.timers.enable({ apis: ['setInterval'] })
+  let offered = 0
+  let land: (how: string) => void = () => undefined
+  const decision = new Promise<string>((done) => {
+    land = done
+  })
+  const over = offering(decision, () => {
+    // It took the second one.
+    if (++offered === 2) land('landed')
+  })
+  c.mock.timers.tick(10_000)
+  assert.equal(offered, 1)
+  c.mock.timers.tick(10_000)
+  assert.equal(await over, 'landed')
+  c.mock.timers.tick(60_000)
+  assert.equal(offered, 2)
 })
