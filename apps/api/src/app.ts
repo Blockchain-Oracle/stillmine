@@ -6,7 +6,8 @@ import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
-import { readChart, readWorth, realCoin, SPANS, type Span } from '@stillmine/core/read/price'
+import { readMoves } from '@stillmine/core/read/moves'
+import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
 import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
@@ -22,6 +23,7 @@ import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
 import { letIn, recordPermissions } from './permissions.ts'
 import { bringFrom, Phones, taskFrom } from './phone/index.ts'
+import { keepPrices, lineOf, pricesOf, quotes } from './prices.ts'
 import {
   gather,
   isListed,
@@ -68,7 +70,8 @@ app.onError((e, c) => {
 for (const network of Object.values(NETWORKS)) void recordPermissions(network)
 
 gather(() => {
-  for (const coin of WARM) void readChart(coin, '1Y').catch(() => undefined)
+  for (const coin of WARM) void lineOf('mainnet', coin, '1Y').catch(() => undefined)
+  keepPrices()
 })
 
 const messages = new Messages()
@@ -127,6 +130,7 @@ app.use('/proof', often(20, cameFrom))
 app.use('/:network/home/*', often(240, cameFrom))
 app.use('/:network/money/*', often(240, cameFrom))
 app.use('/:network/history/*', often(240, cameFrom))
+app.use('/:network/moves/*', often(60, cameFrom))
 app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
@@ -431,7 +435,7 @@ const homeOf = (part: 'money' | 'whole') => async (c: Context) => {
   }
   if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
   const line = on(c)?.stellar
-  const money = readMoney(network, address, undefined, (coin) => isListed(network.id, coin))
+  const money = readMoney(network, address, undefined, (coin) => isListed(network.id, coin), pricesOf)
   const whole = Promise.all([
     readHome(network, address, undefined, money),
     line ? leftovers(line, network.id, address).catch(() => []) : [],
@@ -462,6 +466,17 @@ app.get('/:network/history/:address', async (c) => {
   return c.json(told(network.id, await readHistory(network, address, before), address, before))
 })
 
+/** What moved here and when, for the line of the whole balance. */
+app.get('/:network/moves/:address', async (c) => {
+  const network = NETWORKS[c.req.param('network') as NetworkId]
+  const address = c.req.param('address')
+  if (!network || !isAddress(address)) return c.json({ error: 'address' }, 400)
+  if (!mayAsk(network.id, address)) return c.json({ error: 'limit' }, 429)
+  // It only changes when something lands, and then the wallet names that as the last thing it knows.
+  const name = `moves ${network.id} ${address} ${(c.req.query('last') ?? '').slice(0, 40)}`
+  return c.json(await remembered(name, 300_000, () => readMoves(network, address)))
+})
+
 /** A coin as Stellar writes it: "native", or "CODE:ISSUER". */
 const isCoin = (v: unknown): v is string =>
   v === 'native' ||
@@ -474,7 +489,9 @@ app.get('/:network/chart', async (c) => {
   const network = c.req.param('network') as NetworkId
   const real = realCoin(network, coin)
   c.header('Cache-Control', minutes(span === '1D' ? 2 : 15))
-  return c.json(real && (real === 'native' || isListed(network, coin)) ? await readChart(real, span) : [])
+  return c.json(
+    real && (real === 'native' || isListed(network, coin)) ? await lineOf(network, coin, span) : [],
+  )
 })
 app.get('/:network/worth', async (c) => {
   const [coin, at] = [c.req.query('coin'), Number(c.req.query('at'))]
@@ -498,6 +515,11 @@ app.get('/known/:two', (c) => {
 app.get('/coins', (c) => {
   c.header('Cache-Control', minutes(60))
   return c.json(listedCoins())
+})
+/** What they cost, with a small line of the week. One nobody trades isn't in it. */
+app.get('/quotes', (c) => {
+  c.header('Cache-Control', minutes(5))
+  return c.json(quotes())
 })
 app.get('/rates', (c) => {
   const r = rates()

@@ -9,7 +9,8 @@ import type { Rates } from '../prefs/index.ts'
 import type { Collectibles } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
 import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
-import type { Point, Span } from '../read/price.ts'
+import type { Moves } from '../read/moves.ts'
+import type { Point, Quote, Span } from '../read/price.ts'
 import type { Language } from '../say.ts'
 import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
@@ -140,9 +141,13 @@ export interface OurServer extends Server {
   known(address: string): Promise<KnownAddress | undefined>
   /** The coins wallets put on their lists, with whose they are. */
   coins(): Promise<ListedCoin[]>
+  /** What those cost today, by coin as mainnet names it. One that hardly anybody trades isn't in it. */
+  quotes(): Promise<Record<string, Quote>>
   /** What a dollar buys in other money. */
   rates(): Promise<Rates>
   chart(network: NetworkId, coin: string, span: Span, signal?: AbortSignal): Promise<Point[]>
+  /** What moved at an address, and when. `last`: the newest thing they know of, so the answer has it too. */
+  moves(network: NetworkId, address: string, last?: string, signal?: AbortSignal): Promise<Moves>
   /** In dollars, at a moment. */
   worth(network: NetworkId, coin: string, at: number): Promise<number | undefined>
   /** `guard`: whose wallet this is, for a server that has never met it. Stellar says if it's true. */
@@ -281,6 +286,9 @@ export function ourServer(base: string): OurServer {
     known: async (address) =>
       (await good<Record<string, KnownAddress>>(await ask(`/known/${nearby(address)}`)))[address],
     coins: async () => good(await ask('/coins')),
+    quotes: async () => good(await ask('/quotes')),
+    moves: async (network, address, last, signal) =>
+      good(await ask(`/${network}/moves/${address}${last ? `?last=${last}` : ''}`, { ms: SLOW, signal })),
     rates: async () => good(await ask('/rates')),
     chart: async (network, coin, span, signal) =>
       good(await ask(`/${network}/chart?coin=${coin}&span=${span}`, { ms: SLOW, signal })),

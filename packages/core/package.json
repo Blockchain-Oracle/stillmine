@@ -17,6 +17,7 @@
     "./read/came": "./src/read/came.ts",
     "./read/query": "./src/read/query.ts",
     "./read/price": "./src/read/price.ts",
+    "./read/moves": "./src/read/moves.ts",
     "./read/known": "./src/read/known.ts",
     "./read/assets": "./src/read/assets.ts",
     "./read/view": "./src/read/view.ts",

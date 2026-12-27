@@ -113,19 +113,22 @@ async function asked(network: Network, all: Operation[], me: string, signal?: Ab
  *
  * `listed`: whether big wallets list a coin. A maker can trade a coin with themselves until it looks dear and then give
  * some away, so one that nobody lists has no price here. Only our server has the lists.
+ *
+ * `ask`: who knows the prices. Our server asks for everyone at once, so it has its own way.
  */
 export async function readMoney(
   network: Network,
   address: string,
   signal?: AbortSignal,
   listed = (coin: string) => coin in MARKET.same,
+  ask: typeof readPrices = readPrices,
 ): Promise<Home> {
   // Nearly everyone holds these, so they're on their way before we know. What's lent has a price too, with none left here.
   const known = [...new Set(['native', USDC[network.id], ...Object.keys(LEND[network.id].coins)])]
-  const usual = readPrices(network.id, known, signal)
+  const usual = ask(network.id, known, signal)
   const account = await readAccount(network, address, signal)
   const others = account.coins.filter((c) => Number(c.amount) > 0 && listed(c.id)).map((c) => c.id)
-  const prices = { ...(await usual), ...(await readPrices(network.id, others, signal)) }
+  const prices = { ...(await usual), ...(await ask(network.id, others, signal)) }
   return { ...account, prices }
 }
 

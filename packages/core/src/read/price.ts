@@ -27,7 +27,7 @@ interface Trade {
 
 const [MINUTE, HOUR, DAY] = [60_000, 3_600_000, 86_400_000]
 /** How long ago each picture starts, and how far apart its points are. Stellar only counts in these steps. */
-const LOOKS: Record<Span, { back: number; step: number }> = {
+export const LOOKS: Record<Span, { back: number; step: number }> = {
   '1D': { back: DAY, step: 15 * MINUTE },
   '1W': { back: 7 * DAY, step: HOUR },
   '1M': { back: 30 * DAY, step: DAY },
@@ -145,29 +145,79 @@ export async function readPrices(
   return Object.fromEntries(found.flat())
 }
 
+/**
+ * A price for every step, from what was paid in both markets together. One tiny trade at a silly price isn't one: it
+ * goes back until enough money changed hands. So a step without a trade keeps the price from before it.
+ */
+export function lineFrom(
+  list: { at: number; coins: number; usd: number }[],
+  step: number,
+  to: number,
+): Point[] {
+  const all = [...list].sort((a, b) => a.at - b.at)
+  const [first] = all
+  if (!first) return []
+  const line: Point[] = []
+  let next = 0
+  for (let at = first.at; at <= to; at += step) {
+    while (next < all.length && (all[next]?.at ?? 0) <= at) next++
+    let [coins, usd] = [0, 0]
+    for (let i = next - 1; i >= 0 && usd < MARKET.shows; i--) {
+      coins += all[i]?.coins ?? 0
+      usd += all[i]?.usd ?? 0
+    }
+    if (coins > 0) line.push([at, usd / coins])
+  }
+  return line
+}
+
+/** Every trade of a coin in this time, against the dollar and against XLM, and what XLM cost then. */
+async function sold(coin: string, span: Span, signal?: AbortSignal) {
+  const { back, step } = LOOKS[span]
+  const now = Date.now()
+  const range = { limit: 200, from: now - back, to: now }
+  const [dollars, xlms, xlm] = await Promise.all([
+    trades(coin, USDC.mainnet, step, range, signal),
+    coin === 'native' ? [] : trades(coin, 'native', step, range, signal),
+    coin === 'native' ? [] : readChart('native', span, signal),
+  ])
+  const each = new Map(xlm)
+  const inDollars = (list: Trade[], worth: (at: number) => number) =>
+    list.map((t) => {
+      const at = Number(t.timestamp)
+      return { at, coins: Number(t.base_volume), usd: Number(t.counter_volume) * worth(at) }
+    })
+  const through = xlm.length ? inDollars(xlms, (at) => each.get(at) ?? xlm[0]?.[1] ?? 0) : []
+  return {
+    ...{ dollars, xlms, now, xlm: xlm.at(-1)?.[1] },
+    line: lineFrom([...inDollars(dollars, () => 1), ...through], step, now),
+  }
+}
+
 /** The line on a coin's page. Empty when nobody trades it. */
 export const readChart = (coin: string, span: Span, signal?: AbortSignal): Promise<Point[]> =>
   remembered(`chart ${coin} ${span}`, LOOKS[span].step / 4, async () => {
-    const { back, step } = LOOKS[span]
-    const now = Date.now()
-    const range = { limit: 200, from: now - back, to: now }
-    if (coin === USDC.mainnet) return [now - back, now].map((at): Point => [at, 1])
-    const direct = trades(coin, USDC.mainnet, step, range, signal)
-    if (coin === 'native') return line(await direct)
-    const [dollars, xlms, xlm] = await Promise.all([
-      direct,
-      trades(coin, 'native', step, range, signal),
-      trades('native', USDC.mainnet, step, range, signal),
-    ])
-    const worth = new Map(xlm.map((t) => [t.timestamp, Number(t.close)]))
-    const through = xlms.flatMap((t) => {
-      const usd = worth.get(t.timestamp)
-      return usd ? [{ ...t, close: String(Number(t.close) * usd) }] : []
-    })
-    return line(through.length > dollars.length ? through : dollars)
+    if (coin === USDC.mainnet) return [Date.now() - LOOKS[span].back, Date.now()].map((at): Point => [at, 1])
+    return (await sold(coin, span, signal)).line
   })
-const line = (list: Trade[]): Point[] =>
-  list.map((t): Point => [Number(t.timestamp), Number(t.close)]).reverse()
+
+/** A coin in a list: what it costs, how that changed in a day, and a small line of its last week. */
+export interface Quote extends Omit<Price, 'at'> {
+  week: number[]
+}
+/**
+ * What a coin costs, and its last week an hour apart. Both from the same two questions, because Stellar answers one
+ * address only a hundred of these in five minutes (its own answer, 2026-12-27).
+ */
+export async function readWeek(
+  coin: string,
+  signal?: AbortSignal,
+): Promise<{ price?: Price; line: Point[] }> {
+  if (coin === USDC.mainnet) return { price: { usd: 1, day: 0 }, line: await readChart(coin, '1W') }
+  const { dollars, xlms, xlm, now, line } = await sold(coin, '1W', signal)
+  const best = busier(priceFrom(dollars, 1, now), xlm ? priceFrom(xlms, xlm, now) : undefined)
+  return { price: best && { usd: best.usd, day: best.day, at: best.at }, line }
+}
 
 /** What one coin was worth on the day of a payment: what people really paid around then, and nothing if hardly anyone did. */
 export const readWorth = (coin: string, at: number, signal?: AbortSignal): Promise<number | undefined> =>

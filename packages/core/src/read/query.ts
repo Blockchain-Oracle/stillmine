@@ -9,6 +9,7 @@ import { newerHistory } from './arrivals.ts'
 import { behindLink } from './helpers.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, get, newer, ReadError, readAccount } from './index.ts'
+import { readMoves } from './moves.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
 import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
@@ -198,6 +199,26 @@ export const chartOf = (
     () => readChart(real, span, signal),
   )
 }
+/** What moved here and when, for the line of the whole balance. `last`: the newest thing they know of. */
+export const movesQuery = (server: OurServer, network: NetworkId, address: string, last?: string) => ({
+  queryKey: [network, address, 'moves', last ?? ''] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    shared(
+      network,
+      () => server.moves(network, address, last, signal),
+      () => readMoves(placeOf(network), address, signal),
+    ),
+  // What's past stays as it was. Something new has another name, and is asked for again.
+  staleTime: Number.POSITIVE_INFINITY,
+  refetchInterval: false as const,
+})
+/** What the coins on the lists cost. Only our server has them all, and somebody with their own doesn't ask it. */
+export const quotesQuery = (server: OurServer, network: NetworkId) => ({
+  queryKey: ['quotes'] as const,
+  queryFn: async () => (hasOwnServers(network) ? {} : server.quotes()),
+  staleTime: TIME.pool,
+  refetchInterval: TIME.pool,
+})
 /** What one coin was worth on that day, in dollars. */
 export const worthOn = (server: OurServer, network: NetworkId, coin: string, at: number) => {
   const real = realCoin(network, coin)

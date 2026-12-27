@@ -218,6 +218,8 @@ export const MARKET = {
   least: 1_000,
   /** Dollars of the newest trades a price is made of, so a tiny one at a silly price changes nothing. */
   enough: 250,
+  /** Dollars behind each point of a line. Less than for a price, or a small coin's line would be a flat one. */
+  shows: 25,
   /** Milliseconds. A coin nobody bought for a week has no price. */
   old: 604_800_000,
   /** Prices asked for at once. */

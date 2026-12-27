@@ -1,0 +1,247 @@
+/**
+ * What an address had, day by day. Stellar only tells what moved, so it's worked out from today's amounts, going back
+ * one move at a time. Our server asks and keeps the answer for a moment; without it, the wallet asks the same itself.
+ */
+import type { Network } from '../config/index.ts'
+import { toUnits } from '../money.ts'
+import { coinOf } from './helpers.ts'
+import { get, ReadError } from './index.ts'
+import { LOOKS, type Point, type Span } from './price.ts'
+import { type Moved, type Operation, rowsFrom } from './rows.ts'
+
+/** One transaction, and what it did to each coin here. */
+export interface Move {
+  /** The same for every step of a transaction, so a row of the history finds its move by `moveOf`. */
+  id: string
+  at: number
+  /** By coin: smallest units, below zero for what left. */
+  by: Record<string, string>
+  /** Into the pool, or back from there, through this contract. If that's their own guard, it stayed theirs. */
+  within?: string
+}
+export interface Moves {
+  /** Newest first. */
+  list: Move[]
+  /** Everything after this is in the list. */
+  since: number
+  /** That's when the address was opened: before it there was nothing. */
+  opened: boolean
+}
+
+interface Effect extends Partial<Moved> {
+  id: string
+  type: string
+  created_at: string
+  starting_balance?: string
+  sold_amount?: string
+  sold_asset_type?: string
+  sold_asset_code?: string
+  sold_asset_issuer?: string
+  bought_amount?: string
+  bought_asset_type?: string
+  bought_asset_code?: string
+  bought_asset_issuer?: string
+  reserves_deposited?: { asset: string; amount: string }[]
+  reserves_received?: { asset: string; amount: string }[]
+}
+
+const PAGE = 200
+/** An address with more moves than fit in these has a line that starts later. */
+const PAGES = 5
+
+/** Stellar numbers each step of a transaction after it. What's left without the step is the transaction's own number. */
+export const moveOf = (step: string) => String(BigInt(step.split('-')[0] ?? '0') >> 12n)
+
+/** What one step did here. Nothing is counted twice: where money was moved, the trades on its way don't count. */
+function changes(list: Effect[]): [coin: string, units: bigint][] {
+  const moved = list.flatMap((e): [string, bigint][] => {
+    if (e.type === 'account_created') return [['native', toUnits(e.starting_balance ?? '0')]]
+    if (e.type === 'account_credited') return [[coinOf(e).id, toUnits(e.amount ?? '0')]]
+    if (e.type === 'account_debited') return [[coinOf(e).id, -toUnits(e.amount ?? '0')]]
+    const [put, got] = [e.reserves_deposited ?? [], e.reserves_received ?? []]
+    return [
+      ...put.map((r): [string, bigint] => [r.asset, -toUnits(r.amount)]),
+      ...got.map((r): [string, bigint] => [r.asset, toUnits(r.amount)]),
+    ]
+  })
+  if (moved.length) return moved
+  return list.flatMap((e): [string, bigint][] =>
+    e.type !== 'trade'
+      ? []
+      : [
+          [sideOf(e, 'sold'), -toUnits(e.sold_amount ?? '0')],
+          [sideOf(e, 'bought'), toUnits(e.bought_amount ?? '0')],
+        ],
+  )
+}
+const sideOf = (e: Effect, side: 'sold' | 'bought') =>
+  coinOf({
+    asset_type: e[`${side}_asset_type`],
+    asset_code: e[`${side}_asset_code`],
+    asset_issuer: e[`${side}_asset_issuer`],
+  }).id
+
+async function records<T>(url: string, signal?: AbortSignal): Promise<T[]> {
+  const r = await get(url, signal)
+  if (r.status === 404) return []
+  if (!r.ok) throw new ReadError(r.status === 429 || r.status >= 500 ? 'busy' : 'refused', `HTTP ${r.status}`)
+  return ((await r.json()) as { _embedded: { records: T[] } })._embedded.records
+}
+/** Newest first, page after page, until `last` says it's enough. */
+async function pages<T extends { paging_token?: string }>(
+  url: string,
+  last: (all: T[]) => boolean,
+  signal?: AbortSignal,
+): Promise<{ all: T[]; end: boolean }> {
+  const all: T[] = []
+  for (let n = 0; n < PAGES; n++) {
+    const from = all.at(-1)?.paging_token
+    const page = await records<T>(
+      `${url}order=desc&limit=${PAGE}${from ? `&cursor=${from}` : ''}`,
+      signal,
+    ).catch((e) => {
+      // The newest is what counts. Without an older page the line only starts later.
+      if (!from || signal?.aborted) throw e
+    })
+    if (!page) return { all, end: false }
+    all.push(...page)
+    if (page.length < PAGE || last(all)) return { all, end: true }
+  }
+  return { all, end: false }
+}
+
+export async function readMoves(network: Network, address: string, signal?: AbortSignal): Promise<Moves> {
+  const at = `${network.horizon}/accounts/${address}`
+  type Read = Effect & { paging_token: string }
+  const isStart = (e: Effect) => e.type === 'account_created'
+  const [effects, paid] = await Promise.all([
+    pages<Read>(`${at}/effects?`, (all) => all.some(isStart), signal),
+    pages<Operation>(`${at}/payments?join=transactions&`, () => false, signal),
+  ])
+  const start = effects.all.findIndex(isStart)
+  const opened = start >= 0
+  const list = opened ? effects.all.slice(0, start + 1) : effects.all
+  const within = new Map(
+    rowsFrom(paid.all, address).flatMap((r) =>
+      // A reward is new money. All the rest went from one pocket to the other.
+      r.kind === 'earn' && r.does !== 'collect' && r.who ? [[moveOf(r.id), r.who] as const] : [],
+    ),
+  )
+  const steps = new Map<string, Effect[]>()
+  for (const e of list) {
+    const step = String(BigInt(e.id.split('-')[0] ?? '0'))
+    steps.set(step, [...(steps.get(step) ?? []), e])
+  }
+  const moves = new Map<string, { at: number; by: Map<string, bigint> }>()
+  for (const [step, found] of steps) {
+    const id = moveOf(step)
+    const move = moves.get(id) ?? { at: Date.parse(found[0]?.created_at ?? ''), by: new Map() }
+    for (const [coin, units] of changes(found)) move.by.set(coin, (move.by.get(coin) ?? 0n) + units)
+    moves.set(id, move)
+  }
+  // What was lent can only be told from what was sent as far back as both were read.
+  const known = (all: { created_at: string }[], end: boolean) =>
+    end ? 0 : Date.parse(all.at(-1)?.created_at ?? '')
+  const since = Math.max(
+    opened ? Date.parse(list.at(-1)?.created_at ?? '') : known(effects.all, false),
+    known(paid.all, paid.end),
+  )
+  return {
+    list: [...moves].flatMap(([id, m]) => {
+      const by = [...m.by].filter(([, units]) => units)
+      const inside = within.get(id)
+      return by.length && m.at >= since
+        ? [
+            {
+              ...{ id, at: m.at, by: Object.fromEntries(by.map(([c, u]) => [c, String(u)])) },
+              ...(inside && { within: inside }),
+            },
+          ]
+        : []
+    }),
+    since: since || Date.now(),
+    opened: opened && since === Date.parse(list.at(-1)?.created_at ?? ''),
+  }
+}
+
+/** One coin of theirs: what's here and in the pool together, less what's owed. */
+export interface Now {
+  id: string
+  units: bigint
+  /** What one costs right now. One without a price isn't in the line, as it isn't in the total. */
+  each?: number
+}
+export interface Line {
+  /** Dollars, oldest first. Two at the same moment where money came or went. The last one is now. */
+  points: Point[]
+  /** What it gained by itself, in dollars. Money that was paid in or out isn't a gain. */
+  gained: number
+  /** The same as a part of what there was. Missing when there was nothing. */
+  part?: number
+  /** The address wasn't there yet at the start of this span. */
+  young: boolean
+}
+
+const FULL = 10_000_000
+/** What a coin cost at that time: the last price before it. */
+function costAt(line: Point[] | undefined, each: number, at: number): number {
+  if (!line?.length) return each
+  let [low, high] = [0, line.length - 1]
+  while (low < high) {
+    const mid = (low + high + 1) >> 1
+    if ((line[mid]?.[0] ?? 0) <= at) low = mid
+    else high = mid - 1
+  }
+  return line[low]?.[1] ?? each
+}
+
+export function balanceLine(p: {
+  span: Span
+  now: number
+  coins: readonly Now[]
+  moves: Moves
+  /** Their own guard. What went through it into the pool is still theirs. */
+  guard?: string
+  charts: Readonly<Record<string, Point[] | undefined>>
+}): Line {
+  const { back, step } = LOOKS[p.span]
+  const from = Math.max(p.now - back, p.moves.since)
+  const each = new Map(p.coins.flatMap((c) => (c.each === undefined ? [] : [[c.id, c.each] as const])))
+  const have = new Map(p.coins.map((c) => [c.id, c.units]))
+  const cost = (coin: string, at: number) => {
+    const now = each.get(coin)
+    return now === undefined ? 0 : at >= p.now ? now : costAt(p.charts[coin], now, at)
+  }
+  // Fees aren't in the list, so going back can end a hair below nothing.
+  const total = (at: number) =>
+    [...have].reduce((sum, [c, u]) => sum + (u > 0n || at >= p.now ? Number(u) / FULL : 0) * cost(c, at), 0)
+
+  const moves = p.moves.list.filter((m) => m.at >= from && !(m.within && m.within === p.guard))
+  const points: Point[] = [[p.now, total(p.now)]]
+  let paidIn = 0
+  let flows = 0
+  let next = 0
+  const undo = (m: Move) => {
+    points.push([m.at, total(m.at)])
+    const by = Object.entries(m.by).map(([c, u]) => [c, BigInt(u)] as const)
+    for (const [c, u] of by) have.set(c, (have.get(c) ?? 0n) - u)
+    points.push([m.at, total(m.at)])
+    // One coin out and another in is a swap: nothing was paid in or out.
+    if (by.some(([, u]) => u > 0n) && by.some(([, u]) => u < 0n)) return
+    const worth = by.reduce((sum, [c, u]) => sum + (Number(u) / FULL) * cost(c, m.at), 0)
+    flows += worth
+    if (worth > 0) paidIn += worth
+  }
+  for (let at = Math.floor(p.now / step) * step; at > from; at -= step) {
+    for (let m = moves[next]; m && m.at >= at; m = moves[++next]) undo(m)
+    if (at < p.now) points.push([at, total(at)])
+  }
+  for (let m = moves[next]; m; m = moves[++next]) undo(m)
+  const young = p.moves.opened && p.moves.since > p.now - back
+  if (!young) points.push([from, total(from)])
+  points.reverse()
+  const [first, last] = [points[0]?.[1] ?? 0, points.at(-1)?.[1] ?? 0]
+  const gained = last - first - flows
+  const base = first + paidIn
+  return { points, gained, ...(base > 0 && { part: gained / base }), young }
+}
