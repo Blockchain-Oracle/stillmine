@@ -7,6 +7,7 @@ import {
   contractKey,
   dueHome,
   keepAwake,
+  LONGEST,
   makeContract,
   payFor,
   readAccount,
@@ -31,8 +32,11 @@ const WEEK = 7 * 1_440 * MINUTE
 /** Blocks until another look at one that would have failed: about an hour. */
 const AGAIN = 720
 const AT_ONCE = 5
-/** Blocks: 30 days. What every wallet shares gets another 60 long before it could fall asleep. */
-const EARLY = 518_400
+/**
+ * Blocks: 150 days. What every wallet shares is paid for 180 days ahead, once a month. So if we stopped from one day to
+ * the next, it would still work for five months.
+ */
+const EARLY = 2_592_000
 
 export class Keeper {
   private readonly ours: Ours
@@ -60,7 +64,8 @@ export class Keeper {
     try {
       if (Date.now() - this.cared > 60 * MINUTE) {
         await this.wallets.resume()
-        await this.wakeAll(await shared(this.ours.stellar), { soon: EARLY })
+        await this.counts()
+        await this.wakeAll(await shared(this.ours.stellar), { soon: EARLY, to: LONGEST })
         this.cared = Date.now()
       }
       const waiting = links.due(this.settings.network)
@@ -77,6 +82,16 @@ export class Keeper {
       this.turning = false
     }
   }
+
+  /** Says when our own money is running out. Without it nothing is carried, and what every wallet shares isn't paid for. */
+  private async counts() {
+    const { stellar, pool } = this.ours
+    const { xlm } = await readAccount(stellar, pool.main.publicKey())
+    this.short = xlm < this.settings.low
+    if (this.short) log('running-low', { network: this.settings.network, xlm: Number(xlm) / 1e7 })
+  }
+  /** We need more XLM soon. Whoever watches our server sees it on `/health`. */
+  short = false
 
   private notYet(l: LinkRow, why: string, ms = 5 * MINUTE) {
     links.later(l, ms)
@@ -158,8 +173,9 @@ export class Keeper {
    */
   private async wakeAll(
     keys: xdr.LedgerKey[],
-    { soon, most, owner, guard }: { soon?: number; most?: bigint; owner?: string; guard?: string } = {},
+    p: { soon?: number; to?: number; most?: bigint; owner?: string; guard?: string } = {},
   ) {
+    const { soon, to, most, owner, guard } = p
     const { stellar } = this.ours
     const { asleep, tired } = await rest(stellar, keys, soon)
     if (owner && (asleep.length || tired.length)) {
@@ -179,7 +195,7 @@ export class Keeper {
     )
       throw new Error('Could not wake its contracts')
     if (tired.length)
-      await this.ours.carry('renewal', (c) => within(keepAwake(stellar, c.key, c.next, tired)), guard)
+      await this.ours.carry('renewal', (c) => within(keepAwake(stellar, c.key, c.next, tired, to)), guard)
     if (asleep.length || tired.length) log('woken', { asleep: asleep.length, tired: tired.length })
   }
 

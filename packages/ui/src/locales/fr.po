@@ -5355,6 +5355,10 @@ msgstr "Stillmine n’a pas accès à la caméra. Autorisez-la dans les réglage
 msgid "Stillmine isn’t open for real money yet."
 msgstr "Stillmine n’est pas encore ouvert pour l’argent réel."
 
+#: packages/core/src/words/index.ts
+msgid "Stillmine’s contract is asleep on Stellar, and somebody has to wake it first. You can still leave."
+msgstr "Le contrat de Stillmine est endormi sur Stellar, et quelqu’un doit d’abord le réveiller. Vous pouvez toujours partir."
+
 #: packages/ui/src/wallet/across/from.tsx
 #: packages/ui/src/wallet/join.tsx
 msgid "Stop"

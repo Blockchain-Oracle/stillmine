@@ -16,12 +16,16 @@ import {
   approval,
   block,
   carry,
+  codeKey,
   coinContract,
   connect,
   readAccount,
+  readGuard,
   readPermissions,
   send,
+  sleeps,
   type Tree,
+  wake,
   withQuantumKey,
 } from '../src/chain/index.ts'
 import { hex } from '../src/chain/value.ts'
@@ -180,16 +184,36 @@ async function changes(want: Want & { kind: 'leave' | 'renew' }) {
 
 const xlmOf = async (who: string) => toUnits((await holds(network, who)).coins[0]?.amount ?? '0')
 /** The guard can't pay Stellar's fee, so the small key does. It's asked for once, and again if it ever runs low. */
-async function payerReady() {
-  if ((await xlmOf(payer.publicKey())) >= PAYER_LOW) return
+async function payerReady(more = 0n) {
+  const need = PAYER_LOW + more
+  if ((await xlmOf(payer.publicKey())) >= need) return
   if (network.friendbot) await fetch(`${network.friendbot}?addr=${payer.publicKey()}`)
   else {
-    say('\nYour address can’t pay Stellar’s fee for that itself. Send 3 XLM from anywhere to')
+    const asks = Number(more / 10_000_000n) + (more ? 4 : 3)
+    say(`\nYour address can’t pay Stellar’s fee for that itself. Send ${asks} XLM from anywhere to`)
     say(`  ${payer.publicKey()}`)
     say('It’s yours: these words always make it. What’s left goes to your address at the end.')
   }
   say('Waiting for it …')
-  while ((await xlmOf(payer.publicKey())) < PAYER_LOW) await pause(4_000)
+  while ((await xlmOf(payer.publicKey())) < need) await pause(4_000)
+}
+/**
+ * Only the guard can get something out of the pool, and its code sleeps once nobody has paid for it for half a year.
+ * Then it's woken here, for everybody who has a wallet.
+ */
+async function awake() {
+  const code = (await readGuard(stellar, guard))?.code
+  if (!code || !(await sleeps(stellar, code))) return
+  const key = [codeKey(code)]
+  const { fee } = await wake(stellar, payer, 1n, key)
+  say(
+    '\nStillmine’s contract is asleep, because nobody has paid Stellar to keep it. It has to be woken first.',
+  )
+  say(`That costs about ${showUnits(BigInt(fee), 'en')} XLM, once, and wakes it for everybody.`)
+  await payerReady(BigInt(fee))
+  say('Waking it …')
+  const number = (await readAccount(stellar, payer.publicKey())).sequence + 1n
+  await send(stellar, await wake(stellar, payer, number, key))
 }
 /** Something the guard does with the pool. */
 async function does(what: Earn) {
@@ -233,6 +257,7 @@ if (hasAny(pool) || collects) {
   }
   stands =
     'Your address is still yours, with the same passkey and backup words. Run this again with them: it carries on.'
+  await awake()
   // The guard pays a loan back out of the address, and may do that only for as long as it has permission.
   const owes = kept(pool, 'owed').map(([id]) => coinContract(id, network.passphrase))
   if (owes.length) {

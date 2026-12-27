@@ -60,6 +60,7 @@ import {
   sealTo,
   send,
   signedFor,
+  sleeps,
   strongKeys,
   type Tree,
   toJob,
@@ -538,7 +539,11 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
     middle: Transaction[],
     close: Transaction,
     after: string[],
-    { waiting = [], releases = [] }: { waiting?: Transaction[]; releases?: string[] } = {},
+    {
+      waiting = [],
+      releases = [],
+      last = 0,
+    }: { waiting?: Transaction[]; releases?: string[]; last?: number } = {},
   ) => {
     const opening = way.at === 'locked' ? ways.first : undefined
     const spare = way.at === 'open' ? undefined : ways.spare
@@ -548,7 +553,7 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
       ...(spare && { spare: paper(spare) }),
       middle: middle.map((t, i) => ({
         ...paper(t),
-        ...(releases.length > 0 && i >= middle.length - 2 && { releases: true }),
+        ...(i >= middle.length - last && { releases: true }),
       })),
       closing: paper(close),
       renewals: waiting.map(paper),
@@ -613,13 +618,18 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
         return back ? [back] : []
       }),
     )
-    const middle = await inOrder([
-      ...(await ends()),
-      ...back.flat(),
-      ...(live.length ? [release, release] : []),
-    ])
+    // With nobody to look after it, the guard's code falls asleep, and waking it costs more than most people have. Each
+    // coin takes the permission back by itself too. It's one step for each, so it's only done when it has to be.
+    const alone = live.length > 0 && (await sleeps(stellar, state.code))
+    const frees = alone
+      ? live.map((contract) => takeBack(owner, { contract, to: guard, of: 'coin' }, state.block))
+      : live.length
+        ? [release, release]
+        : []
+    const middle = await inOrder([...(await ends()), ...back.flat(), ...frees])
     const to = hex(StrKey.decodeEd25519PublicKey(want.to))
-    return whole(middle, handOver({ ...during, to: want.to }), [to], { releases: live })
+    const last = frees.length
+    return whole(middle, handOver({ ...during, to: want.to }), [to], { releases: live, last })
   }
 
   const adds = want.kind === 'coin' && !coins.includes(want.coin) ? want.coin : undefined
@@ -770,8 +780,12 @@ async function run(p: Asking, made: Made): Promise<End | 'open' | 'visiting'> {
 
       if (alone && n.do === 'store') await store(p, made, account, state.block)
       if (alone && n.do === 'send') {
-        // Once it's open there's no way back, so the guard is asked first whether it will take the next safe.
-        if (n.as === 'opening' && !stored && !(await wouldStore(p, made, state.block))) return 'overtaken'
+        // Once it's open there's no way back, so the guard is asked first whether it will take the next safe. It would
+        // say yes while its code sleeps too, and the open address would have to pay for waking it.
+        if (n.as === 'opening' && !stored) {
+          if (await sleeps(stellar, state.code)) throw stop('not-allowed', 'asleep')
+          if (!(await wouldStore(p, made, state.block))) return 'overtaken'
+        }
         if (n.as === 'middle') sent.add(n.paper.hash)
         await send(stellar, signedFor(n.paper.transaction, account)).catch(() => undefined)
       }

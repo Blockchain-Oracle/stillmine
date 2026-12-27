@@ -11,7 +11,7 @@ So your address agrees to four renewals on the day its old key goes off.
 
 <Drawing of="renewals" alt="A line of 814 days. The first permission starts with the switch and lasts 174 days. Each of four renewals starts 160 days after the one before, so they always overlap, and the last one ends on day 814." />
 
-A renewal needs no key and can do one thing only. Our server sends each one when its day comes. With nobody there, all four together carry your address for about two years and two months. That starts over whenever your address is opened and closed again: when you add a coin, shut out a device, renew by hand or [use another site](/use/other-sites).
+A renewal needs no key and can do one thing only. Our server sends each one when its day comes, and [anybody else can too](#keep-a-copy). All four together carry your address for about two years and two months. That starts over whenever your address is opened and closed again: when you add a coin, shut out a device, renew by hand or [use another site](/use/other-sites).
 
 ## Keep a copy
 
@@ -24,6 +24,17 @@ stellar tx send --network testnet "PASTE ONE transaction FROM THE FILE"
 Sent too early, Stellar answers `TxTooEarly` and nothing happens. Your address pays for it, so keep 2 XLM free, and 0.1 more for each coin you hold. Most of that comes back.
 
 **Save a new copy after any of the changes above.** Each of them replaces all four, and an old copy is worth nothing then.
+
+### If we’ve been gone for more than five months
+
+Every guard runs the same code, and Stellar charges rent for keeping it. We pay for 180 days ahead, again every month. If nobody paid any more, the code would fall asleep after five to six months. Your money stays where it is, but a renewal sent then would fail and be used up. So wake the code first. Anybody can, and it’s awake for every wallet again:
+
+```bash
+stellar contract restore --network testnet --source-account YOUR_KEY \
+  --wasm-hash 7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e
+```
+
+On the main network that costs about 23 XLM. [Leaving](/check/leave) doesn’t need it, unless you have money in the lending pool.
 
 ## Changing a locked address
 

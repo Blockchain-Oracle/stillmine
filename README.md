@@ -192,7 +192,7 @@ Built, and tried in the iPhone simulator and the Android emulator. It isn’t gi
 |---|---|---|
 | Backup words | 24 words that are a key of their own, and not a copy of your passkey. Asked about once, when the first money lands | [`packages/core/src/keys/words.ts`](packages/core/src/keys/words.ts) |
 | Shut out a device | About half a minute later its key can do nothing any more, and it can’t read the next ways in | [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) (`keep_only`) |
-| Renewals | Four, agreed to in advance. They carry an address for about two years and two months with nobody there | [Renewals](https://docs.stillmine.xyz/how/renewals) |
+| Renewals | Four, agreed to in advance. They carry an address for about two years and two months. Our server sends them, and anybody with a copy can | [Renewals](https://docs.stillmine.xyz/how/renewals) |
 | Leaving | Takes the address out of Stillmine with a new ordinary key. Also without us: `pnpm leave` needs only the backup words, and asks only Stellar | [`packages/core/tools/leave.ts`](packages/core/tools/leave.ts) |
 
 </details>

@@ -349,6 +349,13 @@ export function changeStopped(
       text: say(msg`Stellar didn’t answer in time. Nothing is lost.`),
     }
   if (detail === 'in-pool') return IN_POOL
+  if (detail === 'asleep')
+    return {
+      title: say(msg`Nothing changed`),
+      text: say(
+        msg`Stillmine’s contract is asleep on Stellar, and somebody has to wake it first. You can still leave.`,
+      ),
+    }
   const fix = fixOf({ code, detail })
   return { title: say(msg`Nothing changed`), text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
 }

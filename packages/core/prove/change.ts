@@ -1,7 +1,7 @@
 /**
  * Changes locked wallets through our own server on Stellar's test network, and breaks things at the worst moment.
  * `pnpm prove:change`, or some of: keys, coin, renewals, asleep, wakes, server, alone, both, spare,
- * bare, thief, lent, behind, liar, swapped, gone, two, leave, goodbye, greedy, over, sleepy, burned
+ * bare, thief, lent, behind, liar, swapped, gone, slept, two, leave, goodbye, greedy, over, sleepy, burned
  */
 import {
   Account,
@@ -19,6 +19,7 @@ import {
   asOwner,
   block,
   carry,
+  codeKey,
   coinContract,
   contractKey,
   does,
@@ -841,6 +842,62 @@ async function gone() {
   await opensWith('G', w, mine)
 }
 
+/**
+ * Our server has been gone for so long that the guard's own code fell asleep. Nobody can put that to sleep here, so
+ * Stellar is made to say it, and to count who still asks for the guard. Nothing opens for a change. They can still leave.
+ */
+async function slept() {
+  const me = new Person()
+  const w = await wallet('N', main.server, me)
+  const code = codeKey((await readGuard(stellar, w.guard))?.code ?? '').toXdr('base64')
+  let used = 0
+  const late: Stellar = {
+    ...stellar,
+    ask: (question) =>
+      stellar.ask((s) =>
+        question(
+          new Proxy(s, {
+            get(of, name) {
+              if (name === 'getLedgerEntries')
+                return async (...keys: xdr.LedgerKey[]) => {
+                  const said = await of.getLedgerEntries(...keys)
+                  const entries = said.entries.map((e) =>
+                    e.key.toXdr('base64') === code ? { ...e, liveUntilLedgerSeq: 0 } : e,
+                  )
+                  return { ...said, entries }
+                }
+              if (name === 'sendTransaction')
+                return (t: Transaction) => {
+                  if (touches(t).some((k) => k.toXdr('base64') === code)) used++
+                  return of.sendTransaction(t)
+                }
+              const it = Reflect.get(of, name)
+              return typeof it === 'function' ? it.bind(of) : it
+            },
+          }),
+        ),
+      ),
+  }
+  const nobody = new Proxy({} as OurServer, {
+    get: () => async () => {
+      throw new Error('no server')
+    },
+  })
+  const doing = { stellar: late, server: nobody, keys: me, wallet: w }
+  const no = await change({ ...doing, want: { kind: 'renew' } }).catch((e) => e)
+  must(`a change says why (${no?.reason?.detail})`, no?.reason?.detail === 'asleep')
+  await sound(w)
+  const mine = Keypair.random()
+  await change({ ...doing, want: { kind: 'leave', to: mine.publicKey() } })
+  must('they left without the guard’s code', used === 0)
+  const left = await readPermissions(stellar, [XLM, usdc], w.owner, w.guard)
+  must(
+    'and it can move nothing any more',
+    left.every((p) => p.amount === 0n),
+  )
+  await opensWith('N', w, mine)
+}
+
 /** Two devices change the same wallet in the same moment, one of them without our server. */
 async function two() {
   const [phone, laptop] = [new Person(), new Person()]
@@ -1008,6 +1065,7 @@ const all = {
   liar,
   swapped,
   gone,
+  slept,
   two,
   leave,
   goodbye,

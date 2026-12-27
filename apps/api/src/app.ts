@@ -84,6 +84,8 @@ app.get('/health', (c) =>
     ok: true,
     commit: process.env.SOURCE_COMMIT ?? 'local',
     networks: Object.fromEntries([...served].map(([id, s]) => [id, s.ready])),
+    // Networks where our own XLM is running out.
+    low: [...served].flatMap(([id, s]) => (s.keeper.short ? [id] : [])),
     messages: messages.kinds,
   }),
 )

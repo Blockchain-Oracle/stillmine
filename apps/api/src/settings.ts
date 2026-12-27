@@ -21,6 +21,8 @@ export interface Settings {
   secret: string
   /** Accounts that carry actions. Each carries one per block, so this is how many people can act at once. */
   carriers: number
+  /** With less than this we say that we're running out: enough to pay for what every wallet shares for half a year. */
+  low: bigint
   /** What a new wallet gets, in smallest units. Stellar holds most of it for the wallet's own keys. */
   gift: bigint
   /** The most we give away like that in all, ever. After it, only addresses that have their own XLM are opened. */
@@ -80,6 +82,7 @@ const secrets: Record<NetworkId, string | undefined> = {
 export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   testnet: {
     carriers: 50,
+    low: 1_000_000_000n,
     gift: GIFT.testnet,
     // In whole XLM. Only the proof of a wallet that opens with its owner's own takes them all away.
     gifts: BigInt(env.GIFTS ?? 100_000_000) * 10_000_000n,
@@ -122,6 +125,7 @@ export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   },
   mainnet: {
     carriers: 10,
+    low: 500_000_000n,
     // Stellar holds 4.5 of it for what a locked wallet keeps, and one stays aside for changes.
     gift: GIFT.mainnet,
     // 25 wallets. `MAINNET_GIFTS` is in whole XLM.

@@ -20,6 +20,8 @@ import { fromHex } from './value.ts'
 const SOON = 720
 /** 60 days more. */
 const LONGER = 1_036_800
+/** 180 days, the most Stellar takes. For what every wallet shares: this is how long it works with nobody there. */
+export const LONGEST = 3_110_399
 
 export interface Rest {
   asleep: xdr.LedgerKey[]
@@ -54,9 +56,13 @@ export async function rest(stellar: Stellar, keys: xdr.LedgerKey[], soon = SOON)
 export const codeKey = (hash: string) =>
   xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: fromHex(hash) }))
 
+/** Whether this code has to be woken before anything can use it. */
+export const sleeps = async (stellar: Stellar, code: string) =>
+  (await rest(stellar, [codeKey(code)])).asleep.length > 0
+
 /**
  * What every wallet leans on: the factory, its code and the guard's. Waking the guard's code costs more than a waiting
- * renewal may spend, so nobody but us should ever have to.
+ * renewal may spend, about 23 XLM on the real network, so nobody but us should ever have to.
  */
 export async function shared(stellar: Stellar): Promise<xdr.LedgerKey[]> {
   const { factory } = stellar.network
@@ -68,13 +74,19 @@ export async function shared(stellar: Stellar): Promise<xdr.LedgerKey[]> {
 /** Anyone may do either of these for any contract. */
 export const wake = (stellar: Stellar, payer: Keypair, number: bigint, keys: xdr.LedgerKey[]) =>
   build(stellar, payer, number, new SorobanDataBuilder().setReadWrite(keys), Operation.restoreFootprint({}))
-export const keepAwake = (stellar: Stellar, payer: Keypair, number: bigint, keys: xdr.LedgerKey[]) =>
+export const keepAwake = (
+  stellar: Stellar,
+  payer: Keypair,
+  number: bigint,
+  keys: xdr.LedgerKey[],
+  extendTo = LONGER,
+) =>
   build(
     stellar,
     payer,
     number,
     new SorobanDataBuilder().setReadOnly(keys),
-    Operation.extendFootprintTtl({ extendTo: LONGER }),
+    Operation.extendFootprintTtl({ extendTo }),
   )
 
 /** Gives a coin its contract. Anyone may, once. */
