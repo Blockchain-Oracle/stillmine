@@ -127,7 +127,7 @@ function checkSwap(args: unknown[], guard: string, network: Network) {
   if (only.contract !== router || only.function !== 'swap_chained') no('Not an exchange we know')
   const [who, way, from, amount, least, ...rest] = only.args
   if (rest.length || who !== guard) no('Not for this wallet')
-  if (!Array.isArray(way) || !way.length || way.length > pools) no('Not a way we take')
+  if (!Array.isArray(way) || !way.length || way.length > Math.max(...pools)) no('Not a way we take')
   if (give.coin === get.coin || give.take <= 0n || give.least !== 0n || get.take !== 0n || get.least <= 0n)
     no('Not a swap')
   if (from !== give.coin || amount !== give.take || least !== get.least) no('Not what it says')

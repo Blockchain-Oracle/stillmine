@@ -10,7 +10,9 @@ import polygon from '../../logos/networks/polygon.svg'
 import solana from '../../logos/networks/solana.svg'
 import usdc from '../../logos/usdc.svg'
 
-const MARKS: Record<OtherId, string> = { ethereum, base, arbitrum, polygon, optimism, avalanche, arc, solana }
+export const MARKS: Record<OtherId, string> = {
+  ...{ ethereum, base, arbitrum, polygon, optimism, avalanche, arc, solana },
+}
 
 export const PlaceMark = ({ id }: { id: OtherId }) => (
   <span className="wl-logo sc-place">

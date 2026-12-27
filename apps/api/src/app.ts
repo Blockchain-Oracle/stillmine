@@ -40,6 +40,7 @@ import {
 import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { jobs, papers, perVisitor, wallets } from './store.ts'
+import { keepTraded, traded } from './trading.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
@@ -72,6 +73,7 @@ for (const network of Object.values(NETWORKS)) void recordPermissions(network)
 gather(() => {
   for (const coin of WARM) void lineOf('mainnet', coin, '1Y').catch(() => undefined)
   keepPrices()
+  keepTraded()
 })
 
 const messages = new Messages()
@@ -515,6 +517,15 @@ app.get('/known/:two', (c) => {
 app.get('/coins', (c) => {
   c.header('Cache-Control', minutes(60))
   return c.json(listedCoins())
+})
+/** What can be swapped for something else right now, the deepest first. */
+app.get('/:network/traded', (c) => {
+  const network = NETWORKS[c.req.param('network') as NetworkId]
+  if (!network) return c.json({ error: 'network' }, 404)
+  const list = traded(network.id)
+  if (!list) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', minutes(10))
+  return c.json(list)
 })
 /** What they cost, with a small line of the week. One nobody trades isn't in it. */
 app.get('/quotes', (c) => {

@@ -24,7 +24,6 @@ import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { Leaving } from '../across/leaving.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
 import { Cross, type Step, Steps } from '../drawn.tsx'
@@ -35,7 +34,7 @@ import { tap } from '../landing.ts'
 import { Details, exact, Fact, Facts, fullDate, OnRecord, sum, TextButton, Wrong } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Scene } from '../scene.tsx'
-import { Swapping } from '../swap/following.tsx'
+import { Follow as InDrawer } from '../swap/index.tsx'
 import { JustMade } from './bylink.tsx'
 import { useWorth } from './payee.ts'
 import { Held } from './top.tsx'
@@ -76,9 +75,8 @@ export function Following({ id }: { id: string }) {
   const [looked, setLooked] = useState(false)
   useEffect(() => void wallet.catchUp().then(() => setLooked(true)), [wallet])
   if (a?.job.link && a.state === 'done') return <JustMade of={a} />
-  if (a?.what.kind === 'swap') return <Swapping of={a} what={a.what} />
+  if (a?.what.kind === 'swap' || a?.what.kind === 'out') return <InDrawer of={a} />
   if (a?.what.kind === 'earn') return <Earning of={a} what={a.what} />
-  if (a?.what.kind === 'out') return <Leaving of={a} what={a.what} />
   return a ? <Follow a={a} /> : looked ? <Redirect to="/" replace /> : null
 }
 

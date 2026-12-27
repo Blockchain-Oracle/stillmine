@@ -253,19 +253,20 @@ export const MOST_COINS = 40
 
 /**
  * The exchange people swap on. `router` moves the coins, and `prices` finds the way with the most at its end. Both from
- * its own documentation, 2026-12-24. `pools`: how many a swap may go through. More than one hardly ever pays more on
- * mainnet, and on the test network the others hold play money at prices that mean nothing (looked at 2026-12-26).
+ * its own documentation, 2026-12-24. `pools`: how many a swap may go through. The first number is asked for first, and
+ * the next one only when these two have never met. On Testnet the pools in between hold play money at prices that mean
+ * nothing, so a straight way always wins there (looked at 2026-12-26).
  */
-export const EXCHANGE: Record<NetworkId, { router: string; prices: string; pools: number }> = {
+export const EXCHANGE: Record<NetworkId, { router: string; prices: string; pools: readonly number[] }> = {
   mainnet: {
     router: 'CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK',
     prices: 'https://amm-api.aqua.network',
-    pools: 3,
+    pools: [3],
   },
   testnet: {
     router: 'CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD',
     prices: 'https://amm-api-testnet.aqua.network',
-    pools: 1,
+    pools: [1, 3],
   },
 }
 export const SWAP = {

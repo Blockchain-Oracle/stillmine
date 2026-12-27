@@ -83,6 +83,22 @@
 .wl-letter {
   background: var(--color-fill);
 }
+.wl-minted {
+  position: relative;
+  color: var(--disc);
+  background: var(--mark);
+}
+.wl-minted > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--disc);
+  opacity: 0.4;
+}
+.wl-minted > b {
+  position: relative;
+  font-weight: 700;
+}
 .wl-comes > * {
   grid-area: 1 / 1;
 }

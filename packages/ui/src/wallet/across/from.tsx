@@ -4,41 +4,42 @@
  */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type Bringing, bringHere, type OtherError } from '@stillmine/core/across/bring'
 import { toCircle, toStellar } from '@stillmine/core/across/circle'
-import type { Announced } from '@stillmine/core/across/coming'
-import { askThere, follow } from '@stillmine/core/across/phone'
-import { OTHERS, type OtherId, type Shows, USDC } from '@stillmine/core/config'
-import { ACROSS, PLACES, placeAt, SOLANA } from '@stillmine/core/config/others'
+import { OTHERS, type OtherId, USDC } from '@stillmine/core/config'
+import { ACROSS, placeAt } from '@stillmine/core/config/others'
 import { fromUnits } from '@stillmine/core/money'
 import { listed } from '@stillmine/core/say'
 import { parseAmount } from '@stillmine/core/send/check'
 import { ON_ITS_WAY } from '@stillmine/core/words'
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { AlertCircle } from '../../icons.tsx'
 import { Button, ButtonLink } from '../../parts.tsx'
-import { useAroundWallet, useHome, useMoney, usePaused, useSaved, useWaited } from '../bindings.tsx'
+import { useHome, useMoney, usePaused, useSaved } from '../bindings.tsx'
 import { Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { Coins, Steps } from '../drawn.tsx'
-import { Title, useOpen, useWhileHere } from '../frame.tsx'
+import { Title, useOpen } from '../frame.tsx'
 import { From } from '../pay/from.tsx'
 import { Keys, TypedCoins, useAmount, useKeys } from '../pay/typed.tsx'
 import { Fact, Facts, Letter, Soon, Waiting, Wrong } from '../pieces.tsx'
 import { Own, useStands } from '../protection/own.tsx'
 import { Scene } from '../scene.tsx'
-import { type Flow, isAlike, newId, useFlow, writeFlow } from './flow.ts'
-import { onSwitch, type Their } from './here.ts'
-import { keep } from './kept.ts'
+import {
+  askingSays,
+  isWritten,
+  useBringing,
+  useMost,
+  useSwitched,
+  useThere,
+  type Written,
+} from './bringing.ts'
+import { useFlow, writeFlow } from './flow.ts'
 import { DollarAt } from './marks.tsx'
-import { dollars, feesQuery, holdsQuery, inAbout, isSoon, nearly, wayQuery, whyNot } from './says.ts'
+import { dollars, inAbout, isSoon, nearly, wayQuery } from './says.ts'
 import { WhichWallet } from './which.tsx'
-
-type Written = Flow & { their: Their; at: Shows }
-const isWritten = (f: Flow): f is Written => !!f.their && !!f.at
 
 export function FromOther({ step }: { step?: string }) {
   const { id } = useSaved()
@@ -54,34 +55,6 @@ export function FromOther({ step }: { step?: string }) {
 }
 
 /* ---- How much ---- */
-
-/** One slow network doesn't keep the others waiting. */
-const ENOUGH = 2_500
-
-/** What their addresses have on every network we can bring it from, the most first. */
-function useThere(at: Shows) {
-  const { network } = useSaved()
-  const places = [...PLACES[network], SOLANA[network]].flatMap(({ id }) => {
-    const by = at[id]
-    return by ? [{ id, by }] : []
-  })
-  const all = useQueries({ queries: places.map((p) => holdsQuery(network, p.id, p.by)) })
-  const waited = useWaited(ENOUGH)
-  const rich = places
-    .flatMap((p, i) => {
-      const its = all[i]?.data
-      return its && its.units > 0n ? [{ id: p.id, ...its }] : []
-    })
-    .sort((a, b) => Number(b.units - a.units))
-  const silent = places.flatMap((p, i) => (all[i]?.isError ? [{ id: p.id, again: all[i].refetch }] : []))
-  const over = all.every((q) => !q.isPending)
-  const ready = over || (waited && rich.length > 0)
-  return { places, rich, silent, ready, asks: all.some((q) => q.isFetching) }
-}
-/** Dollars are what fees are paid with there, so some have to stay. */
-const spends = (network: Parameters<typeof placeAt>[0], at: OtherId) => placeAt(network, at).fees === 'USDC'
-/** From the smallest unit of what fees are paid with to Circle's, never less than it is. */
-const inCircles = (fuel: bigint) => (fuel + 10n ** 12n - 1n) / 10n ** 12n
 
 function HowMuch({ f }: { f: Written }) {
   const { network, id, name } = useSaved()
@@ -108,10 +81,9 @@ function HowMuch({ f }: { f: Written }) {
   useSwitched(f, id)
 
   const its = rich.find((r) => r.id === from)
-  const fees = useQuery({ ...feesQuery(network, from ?? 'base'), enabled: !!from })
+  // Without any of what pays its fee, their wallet can't even ask them. With very little, it's worth a word.
+  const { fuel, stays, most, waits, dry } = useMost(from, its)
   const place = from ? OTHERS[from].name : ''
-  const stays = from && spends(network, from) ? inCircles(fees.data ?? 0n) : 0n
-  const most = its && its.units > stays ? its.units - stays : 0n
   const units = toCircle(parseAmount(f.amount) ?? 0n)
   const asked = usePaused(units >= ACROSS.least ? units : ACROSS.least, 300)
   const way = useQuery({ ...wayQuery(network, from ?? 'base', asked), enabled: !!from })
@@ -127,9 +99,6 @@ function HowMuch({ f }: { f: Written }) {
           : units < ACROSS.least
             ? t`Bring at least ${dollars(toStellar(ACROSS.least))}.`
             : undefined
-  /** Without any of it, their wallet can't even ask them. With very little, it's worth a word. */
-  const fuel = from ? placeAt(network, from).fees : ''
-  const dry = !!its && !stays && fees.data !== undefined && its.fuel < fees.data
   const usd = home?.prices[USDC[network]]?.usd
   const above = t`From ${f.their.name}`
   const field = {
@@ -232,7 +201,7 @@ function HowMuch({ f }: { f: Written }) {
               <button
                 type="button"
                 className="wl-pill"
-                disabled={!most || (!!stays && !fees.data)}
+                disabled={!most || waits}
                 onClick={() => {
                   const value = fromUnits(toStellar(most))
                   typed.take({ value, at: value.length })
@@ -275,134 +244,25 @@ function HowMuch({ f }: { f: Written }) {
   )
 }
 
-/** They picked another of its addresses in there. Then it's that one's money we're looking at. */
-function useSwitched(f: Written, id: string) {
-  const { network } = useSaved()
-  const { their, at } = f
-  useEffect(() => {
-    // Our server looks at the one on a phone, right before it's asked.
-    if (their.phone) return
-    return onSwitch(network, their, (now) => {
-      if (!now) writeFlow(id, { at: undefined, their: undefined })
-      else if (!isAlike(now, at)) writeFlow(id, { at: now, from: undefined, amount: '' })
-    })
-  }, [network, their, at, id])
-}
-/** It brings the whole of Stellar's own library with it, for one key. Only these few ever need it. */
-const solana = () => import('@stillmine/core/across/bring-solana')
-
 /* ---- A last look, and then it's asked ---- */
 function Check({ f, from, by, units }: { f: Written; from: OtherId; by: string; units: bigint }) {
-  const { network, id, owner, guard } = useSaved()
-  const { server } = useAroundWallet()
+  const { network } = useSaved()
   const { online } = useAround()
   const [, go] = useLocation()
   const state = useStands()
-  const here = useWhileHere()
-  const [asking, setAsking] = useState<{ at: Bringing; twice: boolean; stop: AbortController }>()
-  const [silent, setSilent] = useState(false)
-  const [problem, setProblem] = useState<string>()
-  const [gone, setGone] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const pressed = busy || !!asking
-  const still = pressed && { refetchInterval: false as const, refetchOnWindowFocus: false }
-  const way = useQuery({ ...wayQuery(network, from, units), ...still })
-  const held = useQuery({ ...holdsQuery(network, from, by), ...still })
-  useSwitched(f, id)
-
+  const asks = useBringing({
+    ...{ f, from, by, units },
+    onSent: (id) => go(`/coming/${id}`, { replace: true }),
+  })
+  const { held, known, twice, asking, silent, problem, gone, busy, soon, away } = asks
   const place = OTHERS[from].name
   const { name } = f.their
-  const known = way.data
-  const twice = !!held.data && held.data.allowed < units
   const amount = dollars(toStellar(units))
-  const soon = !!known && isSoon(from, known.quick)
-
-  /** `again`: our server was asking for it already when a phone threw this page away. */
-  const bring = async (again?: Flow['asked']) => {
-    const quick = again?.quick ?? known?.quick
-    if (quick === undefined || (!again && !known)) return
-    const page = here()
-    const stop = new AbortController()
-    setBusy(true)
-    setProblem(undefined)
-    const say = { id: f.id, owner, guard, from, by, units: `${units}` }
-    const on = (at: Bringing) => setAsking({ at, twice: again?.twice ?? twice, stop })
-    try {
-      const { kin, sol, phone } = f.their
-      let hash = ''
-      if (phone) {
-        // A page that's gone stops following. The next one picks it up, and it goes on without either.
-        const signal = AbortSignal.any([stop.signal, page])
-        const line = { server, network, phone: phone.id, id: f.id, on, signal, silent: setSilent }
-        if (known && !again) {
-          const { by: _, ...asks } = say
-          await askThere(line, { ...asks, quick, most: `${known.most}` })
-          writeFlow(id, { asked: { quick, twice } })
-          on('moving')
-        }
-        hash = await follow(line)
-      } else if (known) {
-        const announce = (p: Announced) => server.announce(network, p)
-        const asks = { network, say, way: known, signal: stop.signal, announce, on }
-        if (from !== 'solana') hash = kin ? await bringHere({ ...asks, from, wallet: kin }) : ''
-        else if (sol) hash = await (await solana()).bringFromSolana({ ...asks, wallet: sol })
-      }
-      keep({ ...say, quick, hash, network })
-      // Whatever became of this page, our server looks for it from here.
-      void server.sent(network, say.id, hash).catch(() => undefined)
-      if (!page.aborted) go(`/coming/${say.id}`, { replace: true })
-      writeFlow(id)
-    } catch (e) {
-      if (page.aborted || stop.signal.aborted) return
-      setAsking(undefined)
-      setSilent(false)
-      setBusy(false)
-      writeFlow(id, { asked: undefined })
-      // They were asked to send it, and what came back says neither yes nor no. Only their network knows.
-      if ((e as OtherError).why === 'unsure') {
-        go(`/coming/${say.id}`, { replace: true })
-        return writeFlow(id)
-      }
-      setProblem(whyNot(e, name, place, placeAt(network, from).fees))
-      setGone((e as OtherError).why === 'gone')
-      void held.refetch()
-    }
-  }
-
-  const { asked } = f
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, for a page that was thrown away while it was asked.
-  useEffect(() => {
-    if (asked) void bring(asked)
-  }, [])
-
   const field = { state, above: t`From ${name}`, held: <Coins amount={exactly(units)} code="USDC" /> }
   if (asking) {
     const { phone } = f.their
     const { at } = asking
-    const sol = from === 'solana'
-    const [title, note]: [string, ReactNode] =
-      at === 'moving' && (phone || !sol)
-        ? phone
-          ? [t`Asking ${name}`, t`Open it on your phone.`]
-          : [t`Say yes in ${name}`, t`It has to be on ${place} for this.`]
-        : at === 'allowing'
-          ? [t`Say yes in ${name}`, t`This one lets Circle take ${amount}. Nothing moves yet.`]
-          : at === 'allowed'
-            ? [t`Waiting for ${place}`, t`Then ${name} asks once more. Keep this open.`]
-            : at === 'signed'
-              ? // Their yes is only a paper there, and somebody has to hand it in: this page, or our server.
-                [
-                  t`Waiting for ${place}`,
-                  phone ? t`You can close this.` : t`Keep this open until it has left.`,
-                ]
-              : [
-                  asking.twice ? t`Now say yes to send it` : t`Say yes in ${name}`,
-                  !sol
-                    ? t`After that you can close this.`
-                    : phone
-                      ? t`Answer within 30 seconds. After that you can close this.`
-                      : t`Answer within 30 seconds, and keep this open.`,
-                ]
+    const [title, note] = askingSays({ at, twice: asking.twice, from, name, amount, phone: !!phone })
     return (
       <Scene {...field} says="" step="asking">
         <Title className="sc-title">{title}</Title>
@@ -426,17 +286,7 @@ function Check({ f, from, by, units }: { f: Written; from: OtherId; by: string; 
               inHand() &&
               at !== 'allowed' && <ButtonLink href={phone.link}>{t`Open ${name}`}</ButtonLink>
             }
-            onStop={() => {
-              asking.stop.abort()
-              if (phone) void server.phones.stop(network, phone.id).catch(() => undefined)
-              // Its question may still be open somewhere, and a late yes would send it. Our server keeps looking for that
-              // one, so another try gets a number of its own.
-              writeFlow(id, { asked: undefined, ...((at === 'sending' || phone) && { id: newId() }) })
-              setAsking(undefined)
-              setSilent(false)
-              setBusy(false)
-              void held.refetch()
-            }}
+            onStop={asks.stop}
           >
             {(at === 'allowed' || phone) && t`Stop`}
           </Stuck>
@@ -444,7 +294,6 @@ function Check({ f, from, by, units }: { f: Written; from: OtherId; by: string; 
       </Scene>
     )
   }
-  const away = way.isError || held.isError
   return (
     <Scene {...field} says="" step="check" onBack={() => !busy && go('/add/from/amount')}>
       <Title className="sc-title">{t`Check and bring it over`}</Title>
@@ -486,14 +335,11 @@ function Check({ f, from, by, units }: { f: Written; from: OtherId; by: string; 
         {!online ? (
           <Button disabled>{ON_ITS_WAY.offline.title}</Button>
         ) : away ? (
-          <Button
-            busy={way.isFetching || held.isFetching}
-            onClick={() => [void way.refetch(), void held.refetch()]}
-          >{t`Try again`}</Button>
+          <Button busy={asks.way.isFetching || held.isFetching} onClick={asks.again}>{t`Try again`}</Button>
         ) : gone ? (
           <Button onClick={() => go('/add/from')}>{t`Connect it again`}</Button>
         ) : (
-          <Button busy={busy} disabled={!known || !held.data} onClick={() => void bring()}>
+          <Button busy={busy} disabled={!known || !held.data} onClick={() => void asks.bring()}>
             {t`Bring it over`}
           </Button>
         )}

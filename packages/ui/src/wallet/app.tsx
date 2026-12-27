@@ -33,6 +33,7 @@ import { Own } from './protection/own.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.ts'
 import { Locked, Made, Start } from './start.tsx'
+import { inDrawer } from './swap/over.ts'
 
 export {
   type Around,
@@ -153,6 +154,8 @@ function Now() {
 }
 
 const TABS = ['/', '/swap', '/earn', '/activity']
+/** What opens over a tab leaves the tab under it as it was. */
+const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
@@ -180,7 +183,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
   // Something finished while they were on another page.
   const running = useRef(new Set<string>())
-  const watching = at.startsWith('/payment/') ? at.slice('/payment/'.length) : undefined
+  const watching = /^\/(?:payment|swap\/on)\/(.+)$/.exec(at)?.[1]
   useEffect(() => {
     for (const a of actions) {
       if (isRunning(a)) running.current.add(a.id)
@@ -203,7 +206,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const side = useOver()
   const top =
     wide && at !== '/' ? (
-      <Away key={at} />
+      <Away key={tab(at)} />
     ) : (
       <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
     )
@@ -211,7 +214,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const pay = soon(<Pay />)
   const pages = soon(<Pages />)
   const across = soon(<Across />)
-  const tab = (page: ReactNode) => (
+  const onTab = (page: ReactNode) => (
     <Suspense
       fallback={
         <Own step="opening" top={top}>
@@ -228,11 +231,10 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/">
           <HomePage seen={seen} free={!asked && !busy && !side.shut} over={side} {...{ top, isNew }} />
         </Route>
-        <Route path="/activity">{tab(<ActivityPage top={top} />)}</Route>
+        <Route path="/activity">{onTab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>
-        <Route path="/swap">{tab(<Pay top={top} />)}</Route>
-        <Route path="/swap/check">{pay}</Route>
-        <Route path="/earn">{tab(<Pay top={top} />)}</Route>
+        <Route path="/swap/:step?/:id?">{onTab(<Pay top={top} />)}</Route>
+        <Route path="/earn">{onTab(<Pay top={top} />)}</Route>
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
@@ -253,7 +255,7 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {TABS.includes(at) && !wide && !side.shut && <Tabs busy={busy} />}
+      {TABS.includes(tab(at)) && !wide && !side.shut && <Tabs busy={busy} />}
       {choosing && (
         <Suspense>
           <Wallets onClose={() => setChoosing(false)} />

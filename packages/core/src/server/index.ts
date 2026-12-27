@@ -11,6 +11,7 @@ import type { History, Home } from '../read/home.ts'
 import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
 import type { Moves } from '../read/moves.ts'
 import type { Point, Quote, Span } from '../read/price.ts'
+import type { Traded } from '../read/trading.ts'
 import type { Language } from '../say.ts'
 import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
@@ -141,6 +142,8 @@ export interface OurServer extends Server {
   known(address: string): Promise<KnownAddress | undefined>
   /** The coins wallets put on their lists, with whose they are. */
   coins(): Promise<ListedCoin[]>
+  /** What can be swapped on the exchange right now, the deepest first. */
+  traded(network: NetworkId, signal?: AbortSignal): Promise<Traded[]>
   /** What those cost today, by coin as mainnet names it. One that hardly anybody trades isn't in it. */
   quotes(): Promise<Record<string, Quote>>
   /** What a dollar buys in other money. */
@@ -286,6 +289,7 @@ export function ourServer(base: string): OurServer {
     known: async (address) =>
       (await good<Record<string, KnownAddress>>(await ask(`/known/${nearby(address)}`)))[address],
     coins: async () => good(await ask('/coins')),
+    traded: async (network, signal) => good(await ask(`/${network}/traded`, { signal })),
     quotes: async () => good(await ask('/quotes')),
     moves: async (network, address, last, signal) =>
       good(await ask(`/${network}/moves/${address}${last ? `?last=${last}` : ''}`, { ms: SLOW, signal })),

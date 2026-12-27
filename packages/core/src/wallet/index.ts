@@ -336,6 +336,13 @@ export interface Wallet extends Devices, OnPhones, OnSites {
    * that ends, nothing is asked, signed or sent any more.
    */
   pay(p: Prepared, here?: AbortSignal): Promise<string>
+  /**
+   * Swaps into a coin this wallet has never held. One yes does both: the coin is added, and as soon as Stellar has it
+   * the price is asked again and the swap goes. Never for less than `what.least`, which is what they read. Gives back the
+   * swap's number. Nothing, when the coin couldn't be added: `change` says why. `WouldFail`, when it was, and the swap
+   * can't happen any more.
+   */
+  swapInto(what: Swap, page?: AbortSignal): Promise<string | undefined>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
   retry(a: Action, here?: AbortSignal): Promise<void>
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
@@ -1363,6 +1370,39 @@ export function createWallet(p: {
       return job.id
     },
 
+    async swapInto(what, page) {
+      const w = state.wallet as Saved
+      let made: string | undefined
+      await more.change({ kind: 'coin', coin: what.into.id }, page, async (k) => {
+        const [{ swapTree }, { approve }, { stellar, block }] = await Promise.all([
+          import('../swap/index.ts'),
+          import('../send/index.ts'),
+          chain(w.network, true),
+        ])
+        const tried = await onceItsThere(async () => dryRun(w, await withWay(w, what)))
+        const now = tried !== 'already' && tried.what.kind === 'swap' ? tried.what : undefined
+        // They said yes to this much. For less, only they can say it again.
+        if (!now || tried === 'already' || BigInt(now.gets) < BigInt(what.least))
+          throw new WouldFail({ code: 'price-moved' })
+        const its = BigInt(now.least) < BigInt(what.least) ? { ...now, least: what.least } : now
+        const tree = swapTree(stellar.network, { guard: w.guard, what: its }, tried.number)
+        const newest = await block(stellar).catch(() => tried.block)
+        const job = approve(
+          stellar,
+          { tree, number: tried.number },
+          w.guard,
+          k,
+          Math.max(tried.block, newest),
+        )
+        await actions.start(begin({ network: w.network, owner: w.owner, what: its, job }, Date.now()))
+        made = job.id
+      })
+      const { wallet: on, change } = state
+      if (made && change?.step === 'done' && on?.owner === w.owner && on.network === w.network)
+        await more.seen()
+      return made
+    },
+
     async retry(a, here) {
       const w = state.wallet as Saved
       const [{ approve, approveHelped, numberIn }, { stellar }] = await Promise.all([
@@ -1457,6 +1497,17 @@ export function createWallet(p: {
       const [{ take }, { stellar }] = await Promise.all([import('../send/link.ts'), chain(w.network)])
       return take(stellar, from, held, w.owner)
     },
+  }
+}
+/** Whoever tries it out can be a block or two behind the coin that was just added. */
+async function onceItsThere<T>(ask: () => Promise<T>): Promise<T> {
+  for (let left = 4; ; left--) {
+    try {
+      return await ask()
+    } catch (e) {
+      if (!left || !(e instanceof WouldFail) || e.reason.code !== 'not-accepted') throw e
+      await new Promise((next) => setTimeout(next, TIME.block))
+    }
   }
 }
 /** Another try of a link goes back as many days from now as they chose. */

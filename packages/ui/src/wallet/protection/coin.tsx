@@ -56,7 +56,7 @@ export function CoinPage() {
   const mine = new Set(home?.coins.map((c) => c.id))
   /** For a swap they're writing. It has to be able to arrive first. */
   const pick = (a: Asset) => {
-    if (swaps) writeSwap(wallet, { into: a.id })
+    if (swaps) writeSwap(wallet, { into: a.id, giveAt: undefined, intoAt: undefined })
     if (!mine.has(a.id)) open('/protection/coin', { picked: a, typed, swaps })
     else if (swaps) go('/swap')
     else open(`/coin/${a.id}`)

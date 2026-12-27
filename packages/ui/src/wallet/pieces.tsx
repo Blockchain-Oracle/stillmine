@@ -37,7 +37,7 @@ import {
   useWallet,
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
-import { initial } from './face.tsx'
+import { initial, Minted } from './face.tsx'
 
 const DOLLARS: string[] = Object.values(USDC)
 
@@ -76,7 +76,7 @@ export function Logo({ id, code, big }: { id: string; code: string; big?: boolea
         />
       </span>
     )
-  return <Letter of={code} big={big} />
+  return <Minted {...{ id, code }} big={big} />
 }
 /** What they copied. With nothing there, or no leave to look, the field is theirs to type in: a press is never met with silence. */
 export const copied = async (at: HTMLElement) => {

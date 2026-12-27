@@ -20,6 +20,8 @@
     "./read/price": "./src/read/price.ts",
     "./read/moves": "./src/read/moves.ts",
     "./read/known": "./src/read/known.ts",
+    "./read/logos": "./src/read/logos.ts",
+    "./read/trading": "./src/read/trading.ts",
     "./read/assets": "./src/read/assets.ts",
     "./read/view": "./src/read/view.ts",
     "./keys/words": "./src/keys/words.ts",

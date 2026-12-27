@@ -48,24 +48,27 @@ export async function findRoute(
   signal?: AbortSignal,
 ): Promise<Route | undefined> {
   const { prices, pools } = EXCHANGE[id]
-  const late = AbortSignal.timeout(TIME.request)
-  const r = await fetch(`${prices}/api/external/v2/find-path/`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    ...{ credentials: 'omit', referrerPolicy: 'no-referrer' },
-    body: JSON.stringify({
-      token_in_address: coinContract(p.give, passphrase),
-      token_out_address: coinContract(p.get, passphrase),
-      amount: String(p.units),
-      max_depth: pools,
-    }),
-    signal: signal ? AbortSignal.any([signal, late]) : late,
-  })
-  // It has never heard of one of them.
-  if (r.status === 400) return undefined
-  if (!r.ok) throw new Error(`Prices of swaps: ${r.status}`)
-  const a = (await r.json()) as { success: boolean; swap_chain_xdr: string; amount: number | string }
-  return a.success && BigInt(a.amount) > 0n ? { route: a.swap_chain_xdr, gets: String(a.amount) } : undefined
+  for (const most of pools) {
+    const late = AbortSignal.timeout(TIME.request)
+    const r = await fetch(`${prices}/api/external/v2/find-path/`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      ...{ credentials: 'omit', referrerPolicy: 'no-referrer' },
+      body: JSON.stringify({
+        token_in_address: coinContract(p.give, passphrase),
+        token_out_address: coinContract(p.get, passphrase),
+        amount: String(p.units),
+        max_depth: most,
+      }),
+      signal: signal ? AbortSignal.any([signal, late]) : late,
+    })
+    // It has never heard of one of them, so a longer way won't help either.
+    if (r.status === 400) return undefined
+    if (!r.ok) throw new Error(`Prices of swaps: ${r.status}`)
+    const a = (await r.json()) as { success: boolean; swap_chain_xdr: string; amount: number | string }
+    if (a.success && BigInt(a.amount) > 0n) return { route: a.swap_chain_xdr, gets: String(a.amount) }
+  }
+  return undefined
 }
 
 /**

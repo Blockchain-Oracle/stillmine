@@ -1,5 +1,5 @@
 /** A swap being written, and what's known about both of its coins. */
-import { SWAP, USDC } from '@stillmine/core/config'
+import { type OtherId, SWAP, USDC } from '@stillmine/core/config'
 import { openLike, type Swap } from '@stillmine/core/flow'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { checkAmount, parseAmount } from '@stillmine/core/send/check'
@@ -7,7 +7,7 @@ import { useHome, useListed, useSaved, useWallet } from '../bindings.tsx'
 import { codeOf } from '../pieces.tsx'
 import { written } from '../written.ts'
 
-interface Draft {
+export interface Draft {
   /** The coins they picked. Until then the page picks two that are likely. */
   give?: string
   into?: string
@@ -16,6 +16,11 @@ interface Draft {
   moves: number
   /** The one that stopped, when this is another try of it. */
   of?: string
+  /** One side is dollars on another network. Then the other side is dollars here, and the coins above wait. */
+  giveAt?: OtherId
+  intoAt?: OtherId
+  /** Whose address there gets them. */
+  to?: string
 }
 export const {
   read: readSwap,

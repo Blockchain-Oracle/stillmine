@@ -47,9 +47,10 @@ export interface Devices {
    * passkey the change has a page of its own.
    *
    * `page`, here and below: the one they're on. Leaving it before the passkey answers calls it off, and nothing after
-   * that does.
+   * that does. `then`: what the same yes is also for. It only happens once Stellar has the change, and what goes wrong
+   * in it is thrown here, because the change itself is done.
    */
-  change(want: Want, page?: AbortSignal): Promise<void>
+  change(want: Want, page?: AbortSignal, then?: (keys: Keys) => Promise<void>): Promise<void>
   /** They've seen how the last change ended. After leaving, this device forgets the wallet. */
   seen(): Promise<void>
   /** This device forgets the wallet. On Stellar nothing changes. */
@@ -337,7 +338,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       return h
     },
 
-    async change(asked, page) {
+    async change(asked, page, then) {
       const w = here()
       const { asking, answered } = whileAsking(page)
       // What this device added itself counts as seen, even if it isn't on Stellar's list yet. Unless nothing else stays.
@@ -356,6 +357,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       let c: Changing = { owner: w.owner, want, at: Date.now(), ...(id && { id }) }
       /** We've stopped waiting, and it may still go through. */
       let goesOn = false
+      let is = false
       await alone(() =>
         p.withKeys(
           w.passkey,
@@ -381,6 +383,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
                 },
               })
               await finished(w, c)
+              is = true
             } catch (e) {
               const reason: Reason =
                 e instanceof Unfinished
@@ -393,6 +396,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
               if (!goesOn)
                 put(w, { ...c, step: 'changing', stopped: { ...reason, open: h?.stands === 'open' } })
             }
+            if (is) await then?.(keys)
           },
           asking,
         ),

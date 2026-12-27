@@ -5,23 +5,22 @@ import { OTHERS } from '@stillmine/core/config'
 import { FIRST } from '@stillmine/core/config/others'
 import { either } from '@stillmine/core/say'
 import type { PhoneApp } from '@stillmine/core/server'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useLocation } from 'wouter'
 import { ChevronRight } from '../../icons.tsx'
 import { Button, Spinner } from '../../parts.tsx'
-import { useAroundWallet, useHome, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { Title } from '../frame.tsx'
 import { site } from '../link.ts'
 import { CopyButton, Letter, Waiting, Wrong } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
+import { useConnecting } from './connecting.ts'
 import { writeFlow } from './flow.ts'
-import { opens, type Their, useHere } from './here.ts'
-import { useApps, usePhoneThere } from './phone.ts'
-import { whyNot } from './says.ts'
+import type { Their } from './here.ts'
 
-const TheirMark = ({ of: w }: { of: Their }) =>
+export const TheirMark = ({ of: w }: { of: Their }) =>
   w.picture ? <img className="sc-logo" src={w.picture} alt="" /> : <Letter of={w.name} />
 
 const reaches = (w: Their) => {
@@ -32,44 +31,17 @@ const reaches = (w: Their) => {
 
 export function WhichWallet() {
   const { extension, site: isSite } = useAroundWallet()
-  const { id, network } = useSaved()
+  const { id } = useSaved()
   const [, go] = useLocation()
-  const { data: home } = useHome()
-  const here = useHere()
-  const apps = useApps()
-  const [open, setOpen] = useState<string>()
-  const [problem, setProblem] = useState<string>()
   const [others, setOthers] = useState(false)
-  const [asked, setAsked] = useState<{ app: PhoneApp; nos?: number }>()
-  const press = useRef(0)
-
-  const hand = inHand()
-  const closed = !!home && !home.opened
-  /** With no wallet in a computer's browser, a phone is the only way there is. */
-  const scans = !hand && !!apps?.length && (others || here?.length === 0)
-  const phone = usePhoneThere(!closed && !!apps?.length && (hand || scans), (their, at) => {
-    press.current++
-    writeFlow(id, { their, at, from: undefined })
-    go('/add/from/amount')
-  })
-  const waits = asked?.nos === phone.nos ? asked?.app : undefined
-
-  const connect = async (their: Their) => {
-    press.current++
-    const mine = press.current
-    setOpen(their.id)
-    setProblem(undefined)
-    try {
-      const at = await opens(network, their)
-      if (press.current !== mine) return
+  const { here, apps, open, closed, scans, phone, waits, trouble, connect, ask, stop } = useConnecting(
+    (their, at) => {
       writeFlow(id, { their, at, from: undefined })
       go('/add/from/amount')
-    } catch (e) {
-      if (press.current !== mine) return
-      setProblem(whyNot(e, their.name))
-      setOpen(undefined)
-    }
-  }
+    },
+    { others },
+  )
+  const hand = inHand()
   const back = () => (others ? setOthers(false) : go('/add'))
   if (closed)
     return (
@@ -84,13 +56,7 @@ export function WhichWallet() {
       </Own>
     )
 
-  const name = asked?.app.name ?? t`your wallet`
-  const trouble = phone.silent
-    ? t`No answer from our server. Trying again.`
-    : phone.nos && !waits
-      ? t`You said no in ${name}. Nothing was sent.`
-      : problem
-  if (scans)
+  if (scans && apps)
     return (
       <Own step="scan" onBack={back}>
         <Title className="sc-title sc-middle">{t`Scan this with your wallet`}</Title>
@@ -168,17 +134,14 @@ export function WhichWallet() {
               key={app.id}
               {...{ app, uri: phone.uri }}
               waits={waits?.id === app.id}
-              onOpen={() => {
-                setProblem(undefined)
-                setAsked({ app, nos: phone.nos })
-              }}
+              onOpen={() => ask(app)}
             />
           ))}
           {!others && !!apps.length && (
             <MoreRow
               disabled={!!open}
               onClick={() => {
-                setAsked(undefined)
+                ask()
                 setOthers(true)
               }}
             />
@@ -187,15 +150,7 @@ export function WhichWallet() {
       ) : (
         <Waiting label={t`Looking for wallets`} of={[96, 124]} />
       )}
-      {open && (
-        <Stuck
-          key={open}
-          onStop={() => {
-            press.current++
-            setOpen(undefined)
-          }}
-        />
-      )}
+      {open && <Stuck key={open} onStop={stop} />}
       {others && phone.uri && (
         <div className="sc-foot">
           <CopyButton link text={phone.uri} />

@@ -206,7 +206,7 @@ export function Tabs({ busy }: { busy: boolean }) {
   return (
     <nav className="wl-tabs" aria-label={t`Wallet`}>
       {TABS.map(({ to, name, Icon, On = Icon }) => {
-        const here = at === to
+        const here = at === to || (to !== '/' && at.startsWith(`${to}/`))
         const Now = here ? On : Icon
         return (
           <Link

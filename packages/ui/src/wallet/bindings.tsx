@@ -18,6 +18,7 @@ import type { ListedCoin } from '@stillmine/core/read/known'
 import { realCoin } from '@stillmine/core/read/price'
 import { homeQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
+import { KNOWN_THERE } from '@stillmine/core/read/trading'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type Nearby, type OurServer, ourServer, type PhoneKind } from '@stillmine/core/server'
@@ -229,7 +230,7 @@ export function useMaker() {
   const { network } = useSaved()
   const listed = useListed()
   return (a: { id: string; issuer: string }) =>
-    a.id === USDC[network] ? 'Circle' : (listed.get(a.id)?.by ?? short(a.issuer))
+    a.id === USDC[network] ? 'Circle' : (KNOWN_THERE[a.id]?.by ?? listed.get(a.id)?.by ?? short(a.issuer))
 }
 /** Whether our guard and server work on a network. Undefined while nobody has said. */
 export function useOpenOn(network: NetworkId): boolean | undefined {
@@ -259,6 +260,8 @@ export function WithPictures({ children }: { children: ReactNode }) {
   const listed = useListed()
   const picture = useCallback(
     (coin: string) => {
+      // Our server has these itself, so no list has to be read first.
+      if (KNOWN_THERE[coin]) return server.logo(network, coin)
       const real = realCoin(network, coin)
       return real && listed.get(real)?.logo ? server.logo(network, coin) : undefined
     },

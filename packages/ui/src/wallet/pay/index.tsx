@@ -10,8 +10,7 @@ import { CollectPage, EarnCheckPage } from '../earn/check.tsx'
 import { EarnPage } from '../earn/tab.tsx'
 import type { Does } from '../earn/words.ts'
 import { plain } from '../link.ts'
-import { SwapPage } from '../swap/amount.tsx'
-import { SwapCheckPage } from '../swap/check.tsx'
+import { SwapPage } from '../swap/index.tsx'
 import { AmountPage } from './amount.tsx'
 import { AskLinkPage, AskPage } from './ask.tsx'
 import { CheckPage } from './check.tsx'
@@ -40,10 +39,8 @@ function LastLook() {
 export default function Pay({ top }: { top?: ReactNode }) {
   return (
     <Switch>
-      <Route path="/swap">
-        <SwapPage top={top} />
-      </Route>
-      <Route path="/swap/check" component={SwapCheckPage} />
+      {/* One route for all of it: what opens over the card leaves the card where it is. */}
+      <Route path="/swap/:step?/:id?">{({ step, id }) => <SwapPage {...{ top, step, id }} />}</Route>
       <Route path="/earn">
         <EarnPage top={top} />
       </Route>

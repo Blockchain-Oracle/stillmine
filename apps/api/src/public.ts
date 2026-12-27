@@ -10,6 +10,7 @@ import { isAddress, isContract } from '@stillmine/core/address'
 import { MARKET, NETWORKS, type NetworkId, USDC } from '@stillmine/core/config'
 import { CURRENCIES, type Currency, type Rates } from '@stillmine/core/prefs'
 import { type KnownAddress, type ListedCoin, meaning, nearby } from '@stillmine/core/read/known'
+import { OUR_LOGOS } from '@stillmine/core/read/logos'
 import { realCoin } from '@stillmine/core/read/price'
 import type { PhoneApp, PhoneFor } from '@stillmine/core/server'
 import { gate, gates } from './limits.ts'
@@ -345,6 +346,8 @@ export const pictures = new Pictures()
 
 const iconOf = db.prepare('select icon from listed where id = ?')
 export const logo = (network: NetworkId, coin: string) => {
+  const ours = OUR_LOGOS[coin]
+  if (ours) return Promise.resolve({ type: 'image/png', body: Buffer.from(ours, 'base64') })
   const real = realCoin(network, coin) ?? ''
   return pictures.get(`logo ${real}`, async () => (iconOf.get(real)?.icon as string | null) ?? undefined)
 }

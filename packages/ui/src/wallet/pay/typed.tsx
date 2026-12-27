@@ -59,12 +59,14 @@ export function useAmount(value: string, onChange: (text: string) => void) {
 }
 type Amount = ReturnType<typeof useAmount>
 
-export function TypedCoins({
+/** The field itself, for a page that draws the amount in its own way. */
+export function TypedInput({
   of: a,
   code,
   wrong,
   keys,
   waits,
+  id,
 }: {
   of: Amount
   code: string
@@ -73,6 +75,7 @@ export function TypedCoins({
   keys: boolean
   /** A tab, which they may only be looking at: a phone's keyboard comes when they press the number. */
   waits?: boolean
+  id?: string
 }) {
   const { box, shown, at, point } = a
   // The marks between groups move as digits come, so the cursor is put back behind the same digit.
@@ -84,41 +87,50 @@ export function TypedCoins({
     const i = cursorIn(shown, at.n, point)
     el.setSelectionRange(i, i)
   }, [at])
+  return (
+    <input
+      ref={box}
+      id={id}
+      // biome-ignore lint/a11y/noAutofocus: the page has one question, and this is its answer
+      autoFocus={!waits || !byHand()}
+      inputMode={keys ? 'none' : 'decimal'}
+      enterKeyHint="next"
+      autoComplete="off"
+      placeholder="0"
+      aria-label={t`Amount in ${code}`}
+      aria-invalid={wrong}
+      value={shown}
+      onPaste={(e) => {
+        e.preventDefault()
+        const el = e.currentTarget
+        const came = pastedAmount(e.clipboardData.getData('text'), locale())
+        const [from, to] = [el.selectionStart ?? 0, el.selectionEnd ?? 0]
+        a.take(pressed(shown, from, to, came, point))
+      }}
+      onChange={(e) => {
+        const { inputType, data } = e.nativeEvent as InputEvent
+        const el = e.currentTarget
+        const end = el.selectionStart ?? el.value.length
+        a.take(
+          inputType === 'deleteContentForward'
+            ? erasedAhead(shown, el.value, end, point)
+            : changed(el.value, end, data, point),
+        )
+      }}
+    />
+  )
+}
+
+export function TypedCoins({ of, code, ...how }: Omit<Parameters<typeof TypedInput>[0], 'id'>) {
+  const { shown } = of
   const wide = (shown || '0').length + (code.length + 1) * 0.5
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the input is inside it
     <label className="sc-money sc-typed" style={{ '--signs': wide } as CSSProperties}>
       <span dir="ltr">
         <span>
           <span aria-hidden="true">{shown || '0'}</span>
-          <input
-            ref={box}
-            // biome-ignore lint/a11y/noAutofocus: the page has one question, and this is its answer
-            autoFocus={!waits || !byHand()}
-            inputMode={keys ? 'none' : 'decimal'}
-            enterKeyHint="next"
-            autoComplete="off"
-            placeholder="0"
-            aria-label={t`Amount in ${code}`}
-            aria-invalid={wrong}
-            value={shown}
-            onPaste={(e) => {
-              e.preventDefault()
-              const el = e.currentTarget
-              const came = pastedAmount(e.clipboardData.getData('text'), locale())
-              const [from, to] = [el.selectionStart ?? 0, el.selectionEnd ?? 0]
-              a.take(pressed(shown, from, to, came, point))
-            }}
-            onChange={(e) => {
-              const { inputType, data } = e.nativeEvent as InputEvent
-              const el = e.currentTarget
-              const end = el.selectionStart ?? el.value.length
-              a.take(
-                inputType === 'deleteContentForward'
-                  ? erasedAhead(shown, el.value, end, point)
-                  : changed(el.value, end, data, point),
-              )
-            }}
-          />
+          <TypedInput {...{ of, code, ...how }} />
         </span>
         <i>{` ${code}`}</i>
       </span>

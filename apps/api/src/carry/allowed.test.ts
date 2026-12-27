@@ -283,7 +283,10 @@ const notSwaps: [string, () => Job][] = [
   ['of less than it takes', () => bent({ args: { 3: sum(499) } })],
   ['with a lower least at the exchange', () => bent({ args: { 4: sum(1) } })],
   ['with a word more', () => bent({ args: { 5: sum(1) } })],
-  ['through more pools than we go', () => job(swaps({ route: way(EXCHANGE.testnet.pools + 1) }))],
+  [
+    'through more pools than we go',
+    () => job(swaps({ route: way(Math.max(...EXCHANGE.testnet.pools) + 1) })),
+  ],
   ['through none', () => job(swaps({ route: way(0) }))],
   ['that ends in another coin', () => job(swaps({ route: way(1, coin) }))],
   ['of a coin for itself', () => job(swaps({ into: swap.coin }))],
@@ -298,19 +301,11 @@ const notSwaps: [string, () => Job][] = [
   ],
 ]
 test('a swap through a coin that’s somebody’s own code isn’t paid for', async () => {
-  // On the test network one pool is the most. On the real one there can be coins in between.
-  const exchange = EXCHANGE.testnet as { pools: number }
-  const { pools } = exchange
-  exchange.pools = 3
-  try {
-    await assert.rejects(
-      read(job(swaps({ route: through(stranger, dollar) }))),
-      (e) => e instanceof NotAllowed && e.code === 'no-route',
-    )
-    await read(job(swaps({ route: through(coin, dollar) })))
-  } finally {
-    exchange.pools = pools
-  }
+  await assert.rejects(
+    read(job(swaps({ route: through(stranger, dollar) }))),
+    (e) => e instanceof NotAllowed && e.code === 'no-route',
+  )
+  await read(job(swaps({ route: through(coin, dollar) })))
 })
 for (const [what, make] of notSwaps)
   test(`refuses a swap ${what}`, () => assert.rejects(read(make()), forWhatItSays))

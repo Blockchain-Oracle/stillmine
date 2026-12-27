@@ -1,0 +1,1407 @@
+/* Swap and Bridge, and the drawer over them. It comes with the page, so Home doesn't fetch it. */
+@property --t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.sw {
+  /* One small overshoot, then still. */
+  --spring: linear(
+    0,
+    0.036,
+    0.122,
+    0.234,
+    0.355,
+    0.474,
+    0.584,
+    0.681,
+    0.763,
+    0.83,
+    0.884,
+    0.926,
+    0.957,
+    0.979,
+    0.995,
+    1.005,
+    1.011,
+    1.014,
+    1.015,
+    1.015,
+    1.014,
+    1.012,
+    1.01,
+    1.008,
+    1.007,
+    1
+  );
+  /* The first line of the page is on paper here, so it's written in ink. */
+  --on: var(--color-ink);
+  --quiet: var(--color-soft);
+  --raised: var(--color-fill);
+  color: var(--color-ink);
+  background: var(--color-page);
+  padding: env(safe-area-inset-top) 0 0;
+}
+
+/* Where the money is. This wallet's own colour comes from the stage. White on each of these is 4.5 or more. */
+.sw :is(.sw-note, .cr-end)[data-place="ethereum"] {
+  --field: #4356c4;
+}
+.sw :is(.sw-note, .cr-end)[data-place="base"] {
+  --field: #0b3cff;
+}
+.sw :is(.sw-note, .cr-end)[data-place="solana"] {
+  --field: #1b1030;
+}
+.sw :is(.sw-note, .cr-end)[data-place="arbitrum"] {
+  --field: #0f4a8a;
+}
+.sw :is(.sw-note, .cr-end)[data-place="polygon"] {
+  --field: #6a2bd6;
+}
+.sw :is(.sw-note, .cr-end)[data-place="optimism"] {
+  --field: #d10a22;
+}
+.sw :is(.sw-note, .cr-end)[data-place="avalanche"] {
+  --field: #b3272c;
+}
+.sw :is(.sw-note, .cr-end)[data-place="arc"] {
+  --field: #0c2a52;
+}
+.sw .sw-note:not([data-place="stellar"]) {
+  --field-ink: #fff;
+  --field-quiet: color-mix(in oklab, var(--field) 18%, #fff);
+  --field-raised: color-mix(in oklab, var(--field) 80%, #fff);
+}
+.sw .sw-note[data-place="solana"] {
+  --weave: #14f195;
+}
+
+.sw-top {
+  flex: none;
+  padding-inline: 20px;
+}
+.sw-main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 0 8px var(--end);
+}
+.sw-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 12px 10px;
+}
+.sw-title h1 {
+  font-size: 28px;
+  font-weight: 640;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+}
+.sw-title span {
+  font-size: 14px;
+  color: var(--color-soft);
+}
+/* Our own keys need its room. The button still says which of the two it is. */
+.sw[data-keys] .sw-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The two sides */
+.sw-notes {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.sw-note {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 14px 14px 13px 20px;
+  color: var(--field-ink);
+  background: var(--field);
+  border-radius: 34px;
+  transition: background 0.35s;
+}
+.sw-notes[data-turns] .sw-note {
+  transition: none;
+}
+.sw-note :focus-visible {
+  outline-color: currentColor;
+}
+.sw-weave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  mask: linear-gradient(100deg, transparent 22%, #000 78%);
+}
+[dir="rtl"] .sw-weave {
+  scale: -1 1;
+}
+.sw-weave path {
+  fill: none;
+  stroke: var(--weave, var(--field-ink));
+  stroke-width: 0.7;
+  opacity: 0.2;
+  vector-effect: non-scaling-stroke;
+}
+.sw-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 15px;
+  font-weight: 520;
+}
+.sw-line > span:first-child:not(.sw-amount, .sw-parts) {
+  color: var(--field-quiet);
+}
+.sw-line > :last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+.sw-has {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline-end: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sw-has svg {
+  opacity: 0.75;
+}
+.sw-big {
+  margin-block: 2px 4px;
+}
+.sw-amount {
+  --most: 52px;
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 60px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.sw-amount > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.04;
+}
+.sw-amount > span:has(input) {
+  flex: 1;
+  height: 100%;
+}
+.sw-amount i {
+  font-style: normal;
+}
+.sw-amount input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  color: inherit;
+  caret-color: currentColor;
+  background: none;
+  outline: 0;
+}
+.sw-amount input::placeholder {
+  color: currentColor;
+  opacity: 0.38;
+}
+.sw-amount {
+  transition: opacity 0.2s;
+}
+.sw-amount[data-about] {
+  opacity: 0.55;
+}
+.sw-zero {
+  opacity: 0.38;
+}
+.sw .sw-ghost {
+  width: 120px;
+  height: 34px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  border-radius: 12px;
+}
+.sw-small {
+  justify-content: space-between;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sw-parts {
+  display: flex;
+  gap: 6px;
+}
+.sw .sw-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--field-raised);
+  border-radius: 99px;
+}
+.sw .sw-pill[data-has] {
+  padding-inline-start: 5px;
+}
+.sw .sw-pill:disabled {
+  opacity: 0.5;
+}
+.sw-worth {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: var(--field-quiet);
+}
+/* A thing on paper, so it's read the same on every colour. */
+.sw .sw-pick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 54px;
+  padding: 0 14px 0 9px;
+  color: var(--color-ink);
+  text-align: start;
+  background: var(--color-page);
+  border-radius: 99px;
+}
+[dir="rtl"] .sw .sw-pick {
+  padding: 0 9px 0 14px;
+}
+.sw-pick b {
+  display: block;
+  max-width: 104px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 640;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sw-pick small {
+  display: block;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+.sw .sw-turn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  translate: -50% -50%;
+  background: var(--color-page);
+  border-radius: 50%;
+}
+.sw-turn svg {
+  transition: transform 0.5s var(--spring);
+}
+.sw-turn:active svg {
+  transform: rotate(180deg);
+}
+
+/* A coin, with its network in the corner */
+.sw-coin {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+}
+.sw .sw-coin > .wl-logo {
+  width: 100%;
+  height: 100%;
+  font-size: calc(var(--size) * 0.42);
+}
+.sw .sw-coin > .wl-xlm img {
+  width: 60%;
+}
+.sw-coin > i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  height: 46%;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.sw-net {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-hair);
+}
+.sw-coin .sw-net {
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  box-shadow: none;
+}
+
+/* What it costs, and one place that's either the keys or the details */
+.sw .sw-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 540;
+  text-align: center;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+.sw-price:not(.sw-wrong) span {
+  white-space: nowrap;
+}
+.sw-price span + span {
+  color: var(--color-soft);
+}
+.sw-price span svg {
+  display: inline-block;
+  margin-inline-start: 6px;
+  vertical-align: -2px;
+  transition: rotate 0.3s;
+}
+.sw-price[aria-expanded] svg {
+  color: var(--color-soft);
+}
+.sw-price[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.sw .sw-wrong {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-block: 0;
+  line-height: 20px;
+  color: var(--color-out);
+  text-align: start;
+}
+.sw-place {
+  display: grid;
+}
+.sw-keys,
+.sw-more {
+  grid-area: 1 / 1;
+  min-height: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--spring);
+}
+.sw-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s var(--spring),
+    opacity 0.2s;
+}
+.sw-more > div {
+  min-height: 0;
+  padding-inline: 12px;
+  overflow: hidden;
+}
+[data-more] > .sw-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+[data-more] > .sw-keys {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.sw-keys .sc-keys {
+  margin: 0;
+}
+.sw-go {
+  margin-top: 10px;
+}
+.sw-moves {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: 174px;
+  height: 34px;
+  padding: 3px;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.sw-moves > i {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc((100% - 6px) / var(--n));
+  background: var(--color-page);
+  border-radius: 99px;
+  transition: translate 0.4s var(--spring);
+  translate: calc(var(--at) * 100%);
+}
+[dir="rtl"] .sw-moves > i {
+  translate: calc(var(--at) * -100%);
+}
+.sw-moves button {
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.sw-moves [aria-checked="true"] {
+  color: var(--color-ink);
+}
+
+/* The one drawer */
+.sh {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+.sh::backdrop {
+  background: rgb(10 10 8 / 0.42);
+  animation: wl-shows 0.25s;
+}
+.sh[data-leaves]::backdrop {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.sh .sh-away {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  scale: 1;
+}
+.sh-box {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  height: var(--sheet);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--color-page);
+  border-radius: 38px;
+  translate: 0 var(--pull, 0);
+  animation: sh-comes 0.5s var(--spring);
+  transition:
+    height 0.5s var(--spring),
+    translate 0.4s var(--spring);
+}
+.sh[data-held] .sh-box {
+  transition: height 0.5s var(--spring);
+}
+.sh[data-leaves] .sh-box {
+  translate: 0 calc(100% + 16px);
+  transition: translate 0.26s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes sh-comes {
+  from {
+    translate: 0 calc(100% + 16px);
+  }
+}
+.sh-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 6px 12px 0;
+  padding-inline-start: 22px;
+  touch-action: none;
+  cursor: grab;
+}
+.sh-top:has(> .sh-round:first-child) {
+  padding-inline-start: 12px;
+}
+.sh-top h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh .sh-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.sh-round:disabled {
+  opacity: 0.4;
+}
+.sh-view {
+  animation: sh-view 0.3s;
+}
+@keyframes sh-view {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+/* In the dark a drawer is lifted, or its edge is lost in the page. */
+[data-theme="dark"] .sh {
+  --color-page: #1c1c1a;
+  --color-fill: #2a2a27;
+  --color-hair: #3a3936;
+  --color-soft: #aeaca5;
+}
+
+/* Which coin */
+.pk {
+  display: flex;
+  flex-direction: column;
+  height: min(calc(100dvh - 130px), 660px);
+}
+.pk-side {
+  display: contents;
+}
+.pk-find {
+  display: flex;
+  flex: none;
+  order: 0;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  margin: 6px 16px 0;
+  padding: 0 16px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.pk-find:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.pk-find input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: none;
+  outline: 0;
+}
+.pk-find input::placeholder {
+  color: var(--color-soft);
+}
+.pk-find button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-inline-end: -10px;
+}
+.pk-nets {
+  display: flex;
+  flex: none;
+  order: 1;
+  gap: 6px;
+  padding: 12px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sh .pk-nets button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 9px;
+  font-size: 14px;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.pk-nets b {
+  font-weight: 580;
+  white-space: nowrap;
+}
+.pk-nets button:not(:first-child, [aria-pressed="true"]) b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sh .pk-nets [aria-pressed="true"] {
+  padding-inline-end: 15px;
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.pk-all {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  width: 24px;
+}
+.pk-all .sw-net {
+  width: 11.5px;
+  height: 11.5px;
+  padding: 1.5px;
+}
+.pk-list {
+  flex: 1;
+  order: 2;
+  padding: 0 8px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pk-list h3 {
+  padding: 14px 12px 6px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--color-soft);
+}
+.sh .pk-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 12px;
+  text-align: start;
+  border-radius: 22px;
+}
+.sh .pk-row:is(:active, [aria-current]) {
+  background: var(--color-fill);
+}
+.sh .pk-row:focus-visible {
+  outline-offset: -2px;
+}
+.pk-row > svg {
+  flex: none;
+  color: var(--color-soft);
+  transition: rotate 0.3s;
+}
+.pk-row[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+.pk-what {
+  flex: 1;
+  min-width: 0;
+}
+.pk-what b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-what small {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-has {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.pk-has b {
+  display: block;
+  font-weight: 580;
+}
+.pk-has small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.pk-marks {
+  display: flex;
+  align-items: center;
+  transition: opacity 0.2s;
+}
+.pk-marks .sw-net {
+  margin-inline-start: -6px;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.pk-marks i {
+  margin-inline-start: 5px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 580;
+  color: var(--color-soft);
+}
+[aria-expanded="true"] > .pk-marks {
+  opacity: 0;
+}
+.pk-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--spring);
+}
+.pk-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.pk-fold[data-open] {
+  grid-template-rows: 1fr;
+}
+.pk-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px 12px 10px;
+}
+.sh .pk-places button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 13px;
+  font-size: 15px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 18px;
+}
+.sh .pk-places [aria-current] {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.pk-places b {
+  overflow: hidden;
+  font-weight: 580;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-places small {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--color-soft);
+  font-variant-numeric: tabular-nums;
+}
+.sh .pk-more {
+  display: block;
+  width: calc(100% - 24px);
+  height: 48px;
+  margin: 6px 12px 0;
+  font-size: 15px;
+  font-weight: 580;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.pk-none {
+  padding: 32px 24px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.pk-waits p {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 64px;
+  padding: 8px 12px;
+}
+.pk-waits .ghost:first-child {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.pk-waits .ghost:last-child {
+  height: 16px;
+}
+
+/* Looking it over, and on its way */
+.ck {
+  container-type: inline-size;
+  padding: 8px 20px 20px;
+}
+.ck-waits {
+  min-height: 360px;
+}
+.cr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  align-items: center;
+  height: 96px;
+  transition: --t 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* The two ends change places by themselves. The line between them and the coin on it don't. */
+[dir="rtl"] .cr {
+  --way: -1;
+}
+[dir="rtl"] .cr > svg {
+  scale: -1 1;
+}
+.cr > svg {
+  width: calc(100% + 24px);
+  height: 64px;
+  margin: 0 -12px;
+  overflow: visible;
+}
+.cr > svg path {
+  fill: none;
+  stroke: var(--color-ink);
+  vector-effect: non-scaling-stroke;
+}
+.cr-all {
+  stroke-width: 2.5;
+  opacity: 0.16;
+}
+.cr-gone {
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--t));
+}
+.cr:is([data-state="ready"], [data-state="stopped"]) .cr-gone {
+  opacity: 0;
+}
+.cr-shade {
+  stroke-width: 0.7;
+  opacity: 0.22;
+}
+.cr-end {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  background: var(--field);
+  border-radius: 50%;
+}
+.cr-end > i {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--color-page);
+  background: var(--color-in);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-page);
+  scale: 0;
+  transition: scale 0.5s var(--spring) 0.8s;
+}
+.cr-end[data-landed] > i {
+  scale: 1;
+}
+/* As far along the line as the money is. The same curve as in `crossing.tsx`. */
+.cr-coin {
+  position: absolute;
+  top: 33px;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-page);
+  transition: opacity 0.2s;
+  inset-inline-start: 49px;
+  translate: calc(var(--way, 1) * var(--t) * (100cqw - 128px))
+    calc((sin(var(--t) * 558deg) * 7 - 14) * sin(var(--t) * 180deg) * 1px);
+}
+.cr:not([data-state="moving"]) .cr-coin {
+  opacity: 0;
+}
+.cr[data-state="done"] .cr-coin {
+  transition-delay: 0.9s;
+}
+.ck-two {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 12px;
+  font-size: 14px;
+  color: var(--color-soft);
+}
+.ck-two b {
+  display: block;
+  min-height: 26px;
+  font-size: 18px;
+  font-weight: 640;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ck-two > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ck-two > span:last-child {
+  text-align: end;
+}
+.ck-says {
+  min-height: 22px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+/* Whatever is above it, the button is in sight. */
+.ck-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 8px 20px 20px;
+  margin: 0 -20px -20px;
+  background: var(--color-page);
+}
+.ck-says + :is(button, a) {
+  margin-top: 8px;
+}
+:is(.ck, .ck-foot) > .wl-wrong {
+  margin-bottom: 12px;
+}
+:is(.ck, .ck-foot) > .wl-text {
+  display: flex;
+  justify-content: center;
+  margin: 4px auto -6px;
+}
+.ck-says[data-warns] {
+  color: var(--color-out);
+}
+.ck-lines {
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.ck-lines > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 46px;
+}
+.ck-lines dt {
+  flex: none;
+  color: var(--color-soft);
+}
+.ck-lines dd {
+  min-width: 0;
+  font-weight: 580;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.sw-more .ck-lines {
+  margin: 0;
+}
+.ad {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sh .ad b {
+  display: inline;
+  font-weight: 640;
+}
+.ad i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.sl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 64px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 640;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.sl::before {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--x, 0px) + 64px);
+  content: "";
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.45s var(--spring);
+}
+.sl > span {
+  position: relative;
+  mask: linear-gradient(90deg, transparent calc(var(--x, 0px) - 40px), #000 var(--x, 0px));
+}
+.sl[data-gone] > span {
+  color: var(--on-accent);
+  mask: none;
+}
+.sl[data-off] {
+  color: var(--color-soft);
+}
+.sl > button {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 50%;
+  cursor: grab;
+}
+.sw .sl > button {
+  transition: translate 0.45s var(--spring);
+  translate: var(--x, 0px) 0;
+  scale: 1;
+}
+.sl[data-off] > button {
+  opacity: 0.35;
+}
+.sl[data-held]::before,
+.sw .sl[data-held] > button {
+  transition: none;
+}
+.go-says {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 14px 0 12px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.go-says b {
+  font-size: 30px;
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+/* An amount stays in one piece, however long it is. */
+.go-says b[style] {
+  font-size: clamp(17px, calc(168cqw / var(--n)), 30px);
+  white-space: nowrap;
+}
+.go-says[data-done] b {
+  color: var(--color-in);
+}
+.go-says span {
+  min-height: 21px;
+}
+.go {
+  margin-bottom: 16px;
+}
+.go li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 15px;
+  color: var(--color-soft);
+  transition: color 0.3s;
+}
+.go li:is([data-done], [data-now]) {
+  color: var(--color-ink);
+}
+.go i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: transparent;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--color-hair);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.go [data-now] i {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.go [data-done] i {
+  color: var(--color-page);
+  background: var(--color-ink);
+  box-shadow: none;
+}
+
+/* The other network's wallet, and the address there */
+.ot,
+.wh {
+  padding: 6px 20px 20px;
+}
+.ot-now {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 8px;
+  padding: 10px 8px 10px 14px;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.ot-now .wl-text {
+  width: auto;
+  height: 42px;
+  padding: 0 12px;
+}
+.ot-says {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.ot-scan .wl-code {
+  max-width: 260px;
+  margin-inline: auto;
+}
+.wh-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 64px;
+  padding: 0 9px 0 18px;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.wh-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.wh-field[data-wrong] {
+  box-shadow: inset 0 0 0 2px var(--color-out);
+}
+.wh-field input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  background: none;
+  outline: 0;
+}
+.wh-field input::placeholder {
+  color: var(--color-soft);
+}
+.wh-field .ad {
+  flex: 1;
+  font-size: 17px;
+}
+.sw .wh-field :is(.sw-pill, .sh-round) {
+  background: var(--color-page);
+}
+.wh-says {
+  min-height: 44px;
+  padding: 8px 4px 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.wh-says[data-wrong] {
+  color: var(--color-out);
+}
+
+@media (hover: hover) {
+  .sh .pk-row:hover {
+    background: var(--color-fill);
+  }
+  .sh .pk-places button:hover,
+  .sh .pk-more:hover {
+    background: var(--color-hair);
+  }
+  .sw .sw-pill:enabled:hover {
+    background: color-mix(in oklab, var(--field-raised) 86%, var(--field-ink));
+  }
+  .sw-turn:hover svg {
+    transform: rotate(180deg);
+  }
+}
+@media (max-width: 379px) {
+  .sw .sw-turn {
+    width: 46px;
+    height: 46px;
+  }
+  .sw-parts {
+    gap: 4px;
+  }
+  .sw-parts .sw-pill.sw-pill {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .pk-marks {
+    display: none;
+  }
+  .sw-pick b {
+    max-width: 72px;
+  }
+}
+@media (max-height: 700px) {
+  .sh .ck-lines > div {
+    min-height: 38px;
+  }
+  .sw-note {
+    padding-block: 9px 8px;
+  }
+  .sw-amount {
+    --most: 44px;
+    height: 50px;
+  }
+  .sw .sw-pick {
+    height: 48px;
+  }
+}
+/* A computer: the same card in the middle, typed on real keys, and the networks always in sight. */
+@media (min-width: 700px) and (min-height: 481px) {
+  .sw-top {
+    width: 100%;
+    max-width: 1040px;
+    height: 84px;
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+  .sw-main {
+    flex: none;
+    width: 516px;
+    margin-top: max(0px, 6vh - 32px);
+    padding-bottom: 48px;
+  }
+  .sw-title {
+    padding: 0 8px 14px;
+  }
+  .sw-title h1 {
+    font-size: 34px;
+    line-height: 40px;
+  }
+  .sw-note {
+    padding: 18px 18px 16px 26px;
+  }
+  .sw-amount {
+    --most: 60px;
+    height: 72px;
+  }
+  .sh-box {
+    inset: 50% auto auto 50%;
+    width: 440px;
+    max-height: calc(100dvh - 64px);
+    translate: -50% calc(-50% + var(--pull, 0px));
+    animation-name: sh-opens;
+  }
+  .sh[data-wide] .sh-box {
+    width: 700px;
+  }
+  .sh[data-leaves] .sh-box {
+    opacity: 0;
+    transition:
+      translate 0.2s,
+      opacity 0.2s;
+    translate: -50% -48%;
+  }
+  @keyframes sh-opens {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: -50% -46%;
+    }
+  }
+  .sh-top {
+    cursor: default;
+  }
+  .pk {
+    flex-direction: row;
+    height: min(calc(100dvh - 160px), 600px);
+  }
+  .pk-nets {
+    flex-direction: column;
+    order: 0;
+    gap: 2px;
+    width: 196px;
+    padding: 4px 0 16px 14px;
+    overflow: hidden auto;
+  }
+  .sh .pk-nets button {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 15px;
+    background: none;
+  }
+  .sh .pk-nets button b {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .sh .pk-nets button:hover {
+    background: var(--color-fill);
+  }
+  .sh .pk-nets [aria-pressed="true"] {
+    color: var(--color-ink);
+    background: var(--color-fill);
+  }
+  .pk-side {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .pk-find {
+    margin: 4px 16px 0 10px;
+  }
+  .pk-list {
+    padding-inline: 2px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr,
+  .cr *,
+  .sh-box,
+  .sh-view,
+  .pk-fold,
+  .sw-more,
+  .sw-moves > i,
+  .sw-turn svg {
+    transition: none !important;
+    animation: none !important;
+  }
+}

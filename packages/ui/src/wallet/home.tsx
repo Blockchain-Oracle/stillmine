@@ -55,6 +55,7 @@ import {
 } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
+import { inDrawer } from './swap/over.ts'
 
 const NOBODY: Mark[] = []
 /** What happened last, on a computer. The rest is on its own page. */
@@ -435,7 +436,7 @@ function Acts({
     ? [
         [t`Pay`, Up, pay, !empty, cannot],
         [t`Get paid`, Down, () => go('/receive')],
-        [t`Bridge`, Bridge, () => go('/add/from')],
+        [t`Bridge`, Bridge, () => go(inDrawer ? '/swap' : '/add/from', { state: 'bridge' })],
         [add, Plus, () => go('/add'), empty],
       ]
     : empty
