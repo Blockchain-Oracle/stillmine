@@ -2,12 +2,11 @@
 import { t } from '@lingui/core/macro'
 import { useLocation } from 'wouter'
 import { Caret, Eye, EyeOff, Scan, Search } from '../icons/bold.tsx'
-import { ArrowLeft } from '../icons.tsx'
 import { useStanding } from './balance.tsx'
 import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { Face } from './face.tsx'
-import { useBack, useOpen } from './frame.tsx'
+import { useOpen } from './frame.tsx'
 import { inDrawer } from './swap/over.ts'
 
 export function First({
@@ -65,19 +64,6 @@ export function First({
           </button>
         )}
       </span>
-    </>
-  )
-}
-
-/** On a computer there's no bar at the bottom, so what a phone has in it is opened from Home and closed again. */
-export function Away() {
-  const back = useBack()
-  return (
-    <>
-      <button type="button" onClick={back} aria-label={t`Back`} className="sc-back">
-        <ArrowLeft size={24} />
-      </button>
-      <Find />
     </>
   )
 }

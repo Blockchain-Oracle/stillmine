@@ -1,0 +1,216 @@
+/* Adding money: a row for each way, and a line from each that runs down a lane of its own into their face. */
+.tu {
+  --row: 68px;
+  --mine: 84px;
+  --thin: color-mix(in oklab, var(--color-ink) 26%, var(--color-page));
+  position: relative;
+  height: calc(var(--rows) * var(--row) + var(--mine));
+  margin: 0 -8px;
+}
+.tu > svg {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 8px;
+  overflow: visible;
+}
+[dir="rtl"] .tu > svg {
+  scale: -1 1;
+}
+.tu path {
+  fill: none;
+  stroke: var(--thin);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: tu-runs 0.7s calc(var(--at) * 70ms) cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
+  transition: stroke 0.25s;
+}
+.tu circle {
+  fill: var(--thin);
+  transition: fill 0.25s;
+}
+@keyframes tu-runs {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* As far as the money on it really is. */
+.tu .tu-full {
+  stroke: var(--line);
+  stroke-width: 3;
+  animation: none;
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.tu g[data-shut] :is(path, circle) {
+  opacity: 0.55;
+}
+.tu g[data-shut] path {
+  stroke-dasharray: none;
+}
+.tu > ul {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 60px 0;
+  transition: translate 0.5s var(--spring);
+}
+.tu[data-out] > ul {
+  translate: 0 var(--mine);
+}
+.sh .tu-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: var(--row);
+  padding-inline: 12px;
+  text-align: start;
+  border-radius: 20px;
+}
+.sh .tu-way:active {
+  background: var(--color-fill);
+}
+.sh .tu-way:disabled:not([data-runs]) {
+  color: var(--color-soft);
+  opacity: 1;
+}
+.tu-way:disabled:not([data-runs]) .tu-marks {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.tu li .pk-what small {
+  display: -webkit-box;
+  line-height: 17px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tu .pk-what b {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.tu-marks {
+  display: flex;
+  flex: none;
+  transition: opacity 0.2s;
+}
+.tu-marks > img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  background: #fff;
+  border-radius: 50%;
+  outline: 1px solid var(--color-hair);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2.5px var(--color-page);
+}
+.tu-marks > img + img {
+  margin-inline-start: -10px;
+}
+.tu-act {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 64px;
+  height: 40px;
+  padding-inline: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 99px;
+}
+.tu-mine {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--mine);
+  pointer-events: none;
+  translate: 0 calc(var(--rows) * var(--row));
+  transition: translate 0.5s var(--spring);
+}
+.tu[data-out] .tu-mine {
+  translate: 0 0;
+}
+.tu-mine .wl-face {
+  position: relative;
+  box-shadow: 0 0 0 4px var(--color-page);
+}
+
+@media (max-width: 359px) {
+  .tu-marks > img {
+    width: 28px;
+    height: 28px;
+  }
+  .tu .pk-what b {
+    font-size: 16px;
+  }
+  .tu-act {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+}
+
+/* What an exchange asks, and the answers. */
+.tu-asks > div {
+  align-items: start;
+  min-height: 0;
+  padding-block: 13px;
+  border-top: 1px solid var(--color-hair);
+}
+.tu-asks > div:first-child {
+  border-top: 0;
+}
+.tu-asks :is(dt, dd) {
+  line-height: 24px;
+}
+.tu-asks dd {
+  font-size: 17px;
+}
+.tu-asks small {
+  display: block;
+  padding-top: 2px;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.tu-coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tu-coin .wl-logo {
+  --size: 24px;
+  width: 24px;
+  height: 24px;
+}
+.tu-waits {
+  padding-top: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .sh .tu-way:enabled:hover {
+    background: var(--color-fill);
+  }
+  /* The line of whichever one they're looking at. */
+  .tu:has(li:nth-child(1) > :enabled:hover) g:nth-of-type(1) path,
+  .tu:has(li:nth-child(2) > :enabled:hover) g:nth-of-type(2) path,
+  .tu:has(li:nth-child(3) > :enabled:hover) g:nth-of-type(3) path,
+  .tu:has(li:nth-child(4) > :enabled:hover) g:nth-of-type(4) path {
+    stroke: var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tu,
+  .tu * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

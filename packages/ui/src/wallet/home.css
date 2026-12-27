@@ -477,12 +477,8 @@
   .hm > .sc-field {
     padding-inline: 32px;
   }
-  .hm > .sc-field > .sc-top {
-    height: 76px;
-  }
   .hm-top {
     justify-items: center;
-    padding-top: 6px;
     text-align: center;
   }
   .hm-side {

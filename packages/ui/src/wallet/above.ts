@@ -4,12 +4,12 @@
  */
 import { inDrawer } from './swap/over.ts'
 
-/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, or letting a collection be sent. */
+/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, or adding money and taking it out. */
 const OVER =
-  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
+  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
-  /^\/((activity|swap|earn|people|add|settings)?|send(\/(amount|check))?|(coin|earn|item|settings)\/.+|sites|protection(\/(?!coin$).+)?)$/
+  /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|earn|item|settings)\/.+|sites|protection(\/(?!coin$).+)?)$/
 /** Search can open over it, or be the next thing in the drawer that's there. */
 export const canFind = (at: string) => inDrawer && (STAYS.test(at) || OVER.test(at))
 export const opensOver = (at: string) => (inDrawer ? OVER.exec(at) : null)

@@ -120,6 +120,10 @@ export function usePlaces(): Place[] {
       ],
     },
     { id: 'add', name: t`Add money`, words: t`top up, deposit`, Icon: Plus, run: to('/add') },
+    {
+      ...{ id: 'out', name: t`Take money out`, words: t`withdraw, cash out, bank`, Icon: Up },
+      run: to('/add/out'),
+    },
     { id: 'earn', name: t`Earn`, words: t`lend, interest, yield, savings`, Icon: Plant, run: to('/earn') },
     { id: 'borrow', name: t`Borrow`, words: t`loan, debt, pay back`, Icon: Loan, run: to('/earn') },
     {

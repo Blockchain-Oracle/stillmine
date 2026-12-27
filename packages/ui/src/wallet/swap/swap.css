@@ -1320,6 +1320,10 @@
     margin-inline: auto;
     padding-inline: 32px;
   }
+  /* The account stays where it is on Home, as the row between them does. */
+  .sw-top:has(> .sc-who) {
+    max-width: none;
+  }
   .sw-main {
     flex: none;
     width: 516px;

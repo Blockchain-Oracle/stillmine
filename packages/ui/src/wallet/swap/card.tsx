@@ -292,7 +292,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
     : from && !by
       ? [t`Connect a wallet on ${place}`, () => setView('wallets')]
       : nothing
-        ? [t`Add money`, () => go('/add')]
+        ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
         : from && unread
           ? [t`Look again`, () => far.silent.forEach((x) => void x.again()), far.asks]
           : richer

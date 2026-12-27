@@ -308,7 +308,7 @@ function Writing({
     : lacks
       ? spendable.length
         ? [t`Choose another coin`, () => open('coin')]
-        : [t`Add money`, () => go('/add')]
+        : [t`Add money`, () => go('/add', { state: { from: '/send/amount' } })]
       : unread
         ? [t`Try again`, () => void receiver.refetch(), receiver.isFetching]
         : fix
@@ -316,7 +316,7 @@ function Writing({
           : asks
             ? [says.button, () => open('memo')]
             : problem === 'needs-xlm' && coin?.id !== 'native'
-              ? [says?.button ?? '', () => go('/add')]
+              ? [says?.button ?? '', () => go('/add', { state: { from: '/send/amount' } })]
               : problem && ABOUT_WHO.includes(problem)
                 ? [says?.button ?? '', () => go('/send')]
                 : says

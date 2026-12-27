@@ -23,7 +23,7 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
-import { Away, asksToFind, First } from './first.tsx'
+import { asksToFind, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { Everyone, HomePage, Wall } from './home.tsx'
 import { beforeFirst } from './landing.ts'
@@ -33,6 +33,7 @@ import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
+import { ROW, Row } from './row.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.ts'
 import { inDrawer } from './swap/over.ts'
@@ -184,7 +185,7 @@ const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
-const TELLS = /^\/receive(\/ask\/link)?$/
+const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
@@ -268,12 +269,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const arrived = asked && !asked.later && !approves(at) && !wiped
   const [choosing, setChoosing] = useState(false)
   const side = useOver()
-  const top =
-    wide && under !== '/' ? (
-      <Away key={tab(under)} />
-    ) : (
-      <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
-    )
+  const top = <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
   if (arrived) return soon(<Arrived link={asked.link} />)
   const pay = soon(<Pay at={under} />)
   const pages = soon(<Pages at={under} />)
@@ -323,7 +319,10 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {TABS.includes(tab(under)) && !wide && !side.shut && <Tabs at={under} busy={busy} />}
+      {!side.shut &&
+        (wide
+          ? ROW.test(tab(under)) && <Row at={tab(under)} busy={busy} />
+          : TABS.includes(tab(under)) && <Tabs at={under} busy={busy} />)}
       {drawer && (
         <Suspense>
           <Over at={lifted ? at : ''} />

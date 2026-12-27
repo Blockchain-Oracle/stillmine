@@ -212,6 +212,77 @@ ul.wl-whole-lines .wl-row.wl-row {
   background: var(--color-fill);
 }
 
+/* The same bar on a computer: at the top, and only words. */
+.wl-row-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 18px;
+  z-index: 5;
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  padding: 4px;
+  border-radius: 24px;
+  background: color-mix(in oklab, var(--color-page) 86%, transparent);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 0 0 1px var(--color-hair);
+}
+.wl-row-top button {
+  position: relative;
+  height: 40px;
+  padding: 0 17px;
+  font-size: 15px;
+  font-weight: 580;
+  color: var(--color-soft);
+  border-radius: 20px;
+  transition: color 0.2s;
+}
+.wl-row-top button:is(:hover, [aria-current]) {
+  color: var(--color-ink);
+}
+.wl-row-top > i {
+  position: absolute;
+  inset-block: 4px;
+  left: 0;
+  width: var(--w);
+  background: var(--color-fill);
+  border-radius: 20px;
+  translate: var(--x) 0;
+  transition:
+    translate 0.42s var(--spring),
+    width 0.42s var(--spring);
+}
+/* The row and what's beside it, before there's room for every word. */
+@media (max-width: 999px) {
+  .wl:has(> .wl-row-top) .sc-find > span {
+    display: none;
+  }
+  .wl:has(> .wl-row-top) .sc-top .sc-find {
+    width: 44px;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    background: none;
+  }
+  .wl:has(> .wl-row-top) .sc-find > svg {
+    width: 22px;
+    height: 22px;
+  }
+  .wl-row-top button {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 859px) {
+  .wl:has(> .wl-row-top) .sc-whose {
+    max-width: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-row-top > i {
+    transition: none;
+  }
+}
+
 /* People and wallets, drawn from their addresses. */
 .wl-face {
   position: relative;

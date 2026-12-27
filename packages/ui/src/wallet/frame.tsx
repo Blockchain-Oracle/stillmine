@@ -83,7 +83,7 @@ export function useReadTo(step?: string) {
 
 const reading = () => document.querySelector('.sc')
 /** The tab they're on already only goes back to its top. Opened anew, it would forget what they picked there. */
-const onlyUp = (e: MouseEvent) => {
+export const onlyUp = (e: MouseEvent) => {
   e.preventDefault()
   reading()?.scrollTo(0, 0)
 }
@@ -194,7 +194,7 @@ const TABS: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
   },
 ]
 
-const Busy = () => (
+export const Busy = () => (
   <span className="wl-busy">
     <span className="sr-only">
       <Trans>, something is on its way</Trans>

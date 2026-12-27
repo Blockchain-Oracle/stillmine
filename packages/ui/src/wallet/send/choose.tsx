@@ -98,7 +98,9 @@ export function Coins({
       {!mine.length && (
         <div className="pk-none">
           <p>{t`There’s nothing in this wallet to pay with yet.`}</p>
-          <TextButton onClick={() => go('/add')}>{t`Add money`}</TextButton>
+          <TextButton
+            onClick={() => go('/add', { state: { from: '/send/amount' } })}
+          >{t`Add money`}</TextButton>
         </div>
       )}
       {!!mine.length && !fits.length && <p className="pk-none">{t`You don’t have a coin like that.`}</p>}

@@ -55,7 +55,7 @@ export function Wallets({
         <p className="ck-says">
           {t`Stellar opens an address with a few XLM. After that, dollars can come over from anywhere.`}
         </p>
-        <Button onClick={() => go('/add')}>{t`Get some XLM`}</Button>
+        <Button onClick={() => go('/add', { state: { from: '/swap' } })}>{t`Get some XLM`}</Button>
       </div>
     )
   const mine = now?.by && !others && (

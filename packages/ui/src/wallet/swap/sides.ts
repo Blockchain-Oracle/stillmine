@@ -13,8 +13,7 @@ export interface Side {
   coin: string
   at: Place
 }
-/** Where a bridge starts, until they pick another network. */
-export const USUAL: OtherId = 'base'
+export { USUAL } from './usual.ts'
 export const nameOf = (at: Place) => (at === 'stellar' ? 'Stellar' : OTHERS[at].name)
 export const isSide = (a: Side, b: Side) => a.coin === b.coin && a.at === b.at
 /** The one that isn't here. */

@@ -198,9 +198,8 @@ function Getting({
   onMake: (amount: string) => void
   onClose: () => void
 }) {
-  const { owner, network, name, id } = useSaved()
-  const { data: home } = useHome()
-  const [, go] = useLocation()
+  const { owner, network, name } = useSaved()
+  const receiptOf = useReceiptOf()
   const called = useCalled()
   const request = step === 'link' ? made : undefined
 
@@ -225,14 +224,7 @@ function Getting({
         ...{ by: paid.who, says: t`${who} paid you` },
       }
     : fresh
-      ? {
-          ...{ hash: fresh.hashes[0] ?? '', coin: fresh.coin, code: fresh.code, amount: fresh.amount },
-          by: fresh.hashes.length === 1 && !fresh.across ? fresh.from : undefined,
-          says:
-            fresh.hashes.length === 1 && !fresh.across
-              ? t`${who} paid you`
-              : t`From ${fromWhom(fresh, called)}`,
-        }
+      ? landed(fresh, called)
       : undefined
 
   const now = request ?? asked
@@ -264,16 +256,7 @@ function Getting({
             else onRead()
           }}
           onClose={onClose}
-          onReceipt={() => {
-            const row = home?.history?.rows.find(
-              (r) => r.hash === arrived.hash && r.coin?.id === arrived.coin,
-            )
-            if (row)
-              go(`/activity/${encodeURIComponent(row.id)}`, {
-                replace: true,
-                state: { row, of: id, ...way() },
-              })
-          }}
+          onReceipt={receiptOf(arrived)}
         />
       ) : step === 'ask' ? (
         <Asking {...{ asked, units, onAsked, onDo, onMake }} />
@@ -353,7 +336,7 @@ function Mine({ onAsk }: { onAsk: () => void }) {
             )}
             {/* On a phone it's one of Home's round buttons. */}
             {wide && (
-              <TextButton onClick={() => go('/add', { replace: true })}>
+              <TextButton onClick={() => go('/add', { replace: true, state: way() })}>
                 {t`Add money from elsewhere`}
               </TextButton>
             )}
@@ -575,6 +558,66 @@ const Sum = ({ of }: { of: string }) => (
   </p>
 )
 
+const landed = (a: Arrival, called: ReturnType<typeof useCalled>): In => {
+  const one = a.hashes.length === 1 && !a.across
+  const who = called(a.from)
+  return {
+    ...{ hash: a.hashes[0] ?? '', coin: a.coin, code: a.code, amount: a.amount },
+    ...{ by: one ? a.from : undefined, says: one ? t`${who} paid you` : t`From ${fromWhom(a, called)}` },
+  }
+}
+/** Nothing, until Stellar's public record has it too. */
+function useReceiptOf() {
+  const { id } = useSaved()
+  const { data: home } = useHome()
+  const [, go] = useLocation()
+  return (a: In) => {
+    const row = home?.history?.rows.find((r) => r.hash === a.hash && r.coin?.id === a.coin)
+    if (!row) return undefined
+    return () =>
+      go(`/activity/${encodeURIComponent(row.id)}`, { replace: true, state: { row, of: id, ...way() } })
+  }
+}
+
+/** The same moment, when they were adding money and not showing their code. */
+export function Landed({
+  of: a,
+  free,
+  again,
+  onAgain,
+  onClose,
+}: {
+  of?: Arrival | undefined
+  /** How many free coins they asked for and got. The balance knows it before the record does. */
+  free?: string | undefined
+  again: string
+  onAgain: () => void
+  onClose: () => void
+}) {
+  const { owner, name } = useSaved()
+  const called = useCalled()
+  const receiptOf = useReceiptOf()
+  const it = a && landed(a, called)
+  const now: In | undefined = free
+    ? { hash: it?.hash ?? '', coin: 'native', code: 'XLM', amount: free, says: t`Free Testnet coins` }
+    : it
+  if (!now) return null
+  const by = now.by
+  return (
+    <div className="ck gp" data-step="paid">
+      <Medal
+        {...{ of: owner, name, text: owner }}
+        is="paid"
+        says={t`Code for your address`}
+        by={by ? { of: by, name: called(by) === short(by) ? undefined : called(by) } : undefined}
+      >
+        <Coin of={{ coin: now.coin, at: 'stellar' }} size={132} />
+      </Medal>
+      <It of={now} note="" onReceipt={receiptOf(now)} {...{ again, onAgain, onClose }} />
+    </div>
+  )
+}
+
 /** It's there, and Stellar says so. */
 function It({
   of: a,
@@ -588,7 +631,7 @@ function It({
   note: string
   again: string
   onAgain: () => void
-  onReceipt: () => void
+  onReceipt?: (() => void) | undefined
   onClose: () => void
 }) {
   return (
@@ -604,7 +647,10 @@ function It({
           <Button onClick={onClose}>{t`Done`}</Button>
         </div>
         <div className="pp-more">
-          <TextButton onClick={onReceipt}>{t`See the receipt`}</TextButton>
+          {/* Its place is kept, so nothing moves when the record has it. */}
+          <span className={onReceipt ? 'contents' : 'invisible contents'}>
+            <TextButton onClick={() => onReceipt?.()}>{t`See the receipt`}</TextButton>
+          </span>
         </div>
       </Foot>
     </div>

@@ -16,7 +16,7 @@ import { short } from '@stillmine/core/words'
 import { type CSSProperties, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { Bridge, Down, Plant, Plus, Swap, Up } from '../icons/bold.tsx'
+import { Bridge, Down, Plus, Up } from '../icons/bold.tsx'
 import { ChevronRight } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useBalance } from './balance.tsx'
@@ -385,7 +385,7 @@ function Landed({ of: a }: { of: Arrival }) {
 /** Closing what it opened is going back. */
 const FROM_HOME = { state: { from: '/' } }
 
-/** A phone has Swap and Earn in its bar. A computer has no bar, so there they're two of the four. */
+/** What starts from Home. A computer has Bridge in the row at the top, next to Swap. */
 function Acts({
   empty,
   cannot,
@@ -400,27 +400,17 @@ function Acts({
 }) {
   const { id } = useSaved()
   const [, go] = useLocation()
-  const open = useOpen()
   const pay = () => [aboutMoney(id), go('/send')]
   const add = t({ message: 'Add money', context: 'One or two short words, under a round button' })
-  const acts: Act[] = !wide
-    ? [
-        [t`Pay`, Up, pay, !empty, cannot],
-        [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
-        [t`Bridge`, Bridge, () => go(inDrawer ? '/swap' : '/add/from', { state: 'bridge' })],
-        [add, Plus, () => go('/add'), empty],
-      ]
-    : empty
-      ? [
-          [add, Plus, () => go('/add'), true],
-          [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
-        ]
-      : [
-          [t`Pay`, Up, pay, true, cannot],
-          [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
-          [t`Swap`, Swap, () => open('/swap')],
-          [t`Earn`, Plant, () => open('/earn')],
-        ]
+  const paid: Act = [t`Get paid`, Down, () => go('/receive', FROM_HOME)]
+  const more: Act = [add, Plus, () => go('/add', FROM_HOME), empty]
+  const pays: Act = [t`Pay`, Up, pay, !empty, cannot]
+  const bridge = () => go(inDrawer ? '/swap' : '/add/from', { state: 'bridge' })
+  const acts = wide
+    ? empty
+      ? [more, paid]
+      : [pays, paid, more]
+    : [pays, paid, [t`Bridge`, Bridge, bridge] satisfies Act, more]
   return <Round {...{ acts, wide, away }} />
 }
 
