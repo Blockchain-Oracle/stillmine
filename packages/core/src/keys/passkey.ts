@@ -6,6 +6,8 @@ export const PRF_INPUT = 'stillmine.xyz/key/v1'
 /** Why a passkey gave no key. Each one has its own words and its own way out. */
 export type PasskeyProblem =
   | 'unsupported'
+  /** A phone where no app keeps passkeys. */
+  | 'no-keeper'
   /** This passkey can't give secret bytes. Chrome's own profile passkeys never do. */
   | 'no-secret'
   | 'cancelled'

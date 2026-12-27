@@ -15,7 +15,7 @@ import { useHome, useListed, useMoney, usePool, useSaved, useWallet } from '../b
 import { Act, Coins, Cross } from '../drawn.tsx'
 import { Title, useOpen } from '../frame.tsx'
 import { type Need, One, Place } from '../need.tsx'
-import { brief, codeOf, exact, Fact, Facts, Logo, Soon, Unread, Waiting } from '../pieces.tsx'
+import { brief, codeOf, Fact, Facts, Logo, Soon, Unread, Waiting } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Money, Scene } from '../scene.tsx'
 import { writeEarn } from './draft.ts'
@@ -30,7 +30,6 @@ const MARK: Partial<Record<Does, Icon>> = {
 /** A hundred of a coin, to say what it brings to somebody who has none. */
 const HUNDRED = 1_000_000_000n
 const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
-const many = (units: bigint, coin: string) => ltr(`${exact(units)}\u00a0${codeOf(coin)}`)
 
 export function EarnPage({ top }: { top: ReactNode }) {
   const { id, network } = useSaved()

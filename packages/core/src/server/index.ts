@@ -10,7 +10,8 @@ import type { Collectibles } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
 import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
 import type { Point, Span } from '../read/price.ts'
-import type { OnPhone, PhoneApp, Phones } from './phone.ts'
+import type { Language } from '../say.ts'
+import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
 export * from './live.ts'
 export * from './phone.ts'
@@ -165,6 +166,10 @@ export interface OurServer extends Server {
   /** Other people's sites. */
   sites: Sites
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
+  /** Which phones it can tell something while their app is closed. */
+  reaches(): Promise<PhoneKind[]>
+  /** `token`: the phone's number for that, from Apple or Google. Nothing to hear about: it forgets the phone. */
+  tellPhone(p: Hears & { token: string; kind: PhoneKind; language: Language }): Promise<boolean>
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
 }
@@ -324,6 +329,9 @@ export function ourServer(base: string): OurServer {
     },
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
+    reaches: async () => (await good<{ messages?: PhoneKind[] }>(await ask('/health'))).messages ?? [],
+    tellPhone: async (body) =>
+      (await told<{ ok: boolean }>(await ask('/messages', { body, keepalive: true }))).ok,
     ready: async () =>
       (await good<{ networks: Partial<Record<NetworkId, boolean>> }>(await ask('/health'))).networks,
   }

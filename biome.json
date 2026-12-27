@@ -93,6 +93,29 @@
           }
         }
       }
+    },
+    {
+      "includes": ["apps/mobile/src/instead/**"],
+      "linter": {
+        "domains": {
+          "reactNative": "none"
+        },
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/mobile/look/phone.css"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnknownProperty": "off"
+          }
+        }
+      }
     }
   ]
 }

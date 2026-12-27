@@ -1,61 +1,67 @@
-import './global.css'
-import type { NetworkId } from '@stillmine/core/config'
-import { StatusBar } from 'expo-status-bar'
-import { useState } from 'react'
-import { Pressable, ScrollView, View } from 'react-native'
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-import { Balance } from './balance'
-import { DataProvider } from './data'
-import { Mark, Text } from './parts'
-import { Proof } from './proof'
-import { Trial } from './trial'
+/** The wallet on a phone: the same pages as on the web, drawn by the phone itself. */
+import { drawSentences, withWords } from '@stillmine/ui'
+import * as Splash from 'expo-splash-screen'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
+import { BackHandler, Platform } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { pages, theRoot } from './browser/window.ts'
+import { arrow } from './draw/arrow.ts'
+import { Chooser } from './draw/choose.tsx'
+import { Edge } from './draw/edge.tsx'
+import { Sentence } from './draw/element.tsx'
+import { Page } from './draw/page.tsx'
 
-/** An account we locked while testing: its old key has no say left. The same one the website opens with. */
-const LOCKED = 'GDOLK63EHVEXVAY6TWZ7EHCEVORMTZ5WHCCACSCMX3MJVXBDVFUAZH72'
+drawSentences(Sentence)
+void Splash.preventAutoHideAsync()
+const Wallet = lazy(withWords(() => import('./wallet.tsx')))
+/** The walk through every state, when that's running on the computer this is built on. */
+const WALK = Platform.OS === 'android' ? 'http://10.0.2.2:8099' : 'http://localhost:8099'
+const Walk = __DEV__ ? lazy(withWords(() => import('./walk.tsx'))) : undefined
+const Start = () => {
+  const [walks, set] = useState<boolean | undefined>(__DEV__ ? undefined : false)
+  useEffect(() => {
+    if (__DEV__)
+      fetch(WALK).then(
+        () => set(true),
+        () => set(false),
+      )
+  }, [])
+  return walks === undefined ? null : walks && Walk ? <Walk from={WALK} /> : <Wallet />
+}
 
-export const App = () => (
-  <SafeAreaProvider>
-    <DataProvider>
-      <Check />
-    </DataProvider>
-  </SafeAreaProvider>
-)
+/** Where the arrow on this page leads, or else the page before it, if there is one in the app. */
+const back = () => {
+  if (arrow.now) {
+    arrow.now()
+    return true
+  }
+  if (!pages.deep) return false
+  history.back()
+  return true
+}
 
-function Check() {
-  const [network, setNetwork] = useState<NetworkId>('testnet')
+export function App() {
+  const { theme, dir } = useSyncExternalStore(theRoot.watch, theRoot.get)
+  useEffect(() => {
+    const pressed = BackHandler.addEventListener('hardwareBackPress', back)
+    return () => pressed.remove()
+  }, [])
   return (
-    <View className="flex-1 bg-page">
-      <StatusBar style="auto" />
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerClassName="gap-8 p-6">
-          <Mark />
-          <View className="gap-4">
-            <View accessibilityRole="tablist" className="flex-row gap-4">
-              {(['testnet', 'mainnet'] as const).map((n) => (
-                <Pressable
-                  key={n}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: n === network }}
-                  hitSlop={12}
-                  onPress={() => setNetwork(n)}
-                >
-                  <Text size="title" tone={n === network ? 'ink' : 'faint'}>
-                    {n === 'testnet' ? 'Testnet' : 'Mainnet'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <View className="gap-1 rounded-chip bg-fill p-3">
-              <Text size="small" mono lines={1}>
-                {LOCKED}
-              </Text>
-            </View>
-            <Balance key={network} network={network} address={LOCKED} />
-          </View>
-          <Proof />
-          {network === 'testnet' && <Trial to={LOCKED} />}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+    <SafeAreaProvider>
+      <Page dark={theme === 'dark'} right={dir === 'rtl'}>
+        <Edge right={dir === 'rtl'} back={back}>
+          <Suspense>
+            <Start />
+            <Ready />
+          </Suspense>
+        </Edge>
+        <Chooser />
+      </Page>
+    </SafeAreaProvider>
   )
+}
+/** The picture the phone shows while the app starts stays until there's something under it. */
+function Ready() {
+  useEffect(() => void Splash.hideAsync(), [])
+  return null
 }

@@ -12,7 +12,6 @@ import { Title, useKept } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
 import { Again, Unread, Waiting, Words } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
 import { Scene } from './scene.tsx'
 

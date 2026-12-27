@@ -246,7 +246,7 @@ export class Across {
     const age = Date.now() - (t.left ?? t.made)
     const all = (await passed(t.network, t.from, t.hash ?? '')) ?? []
     const ours = all.find((m) => m.message && dollarsIn(t.network, m.message)?.to === t.owner)
-    if (ours?.there?.sure) return this.over(t, ours.there.hash)
+    if (ours?.there?.sure) return this.over(t, ours.there.hash, ours.message)
     // Their network can take back a block it had shown. Then it's looked for again.
     if (!all.length && age > 30 * MINUTE && !(await this.isStill(t)))
       return this.save({ ...t, state: 'asked', made: Date.now(), next: Date.now() + MINUTE })
@@ -274,7 +274,7 @@ export class Across {
       // Whether it would work is asked first: one that fails on Stellar costs us all the same.
       await dryRun(stellar, this.ours.pool.main.publicKey(), tree)
       const hash = await this.ours.carry('bring', (c) => carry(stellar, c.key, c.next, tree), t.guard)
-      if (hash) return this.over(t, hash)
+      if (hash) return this.over(t, hash, ours.message)
       this.later(t, pace(age, [10 * MINUTE, 5 * SECOND], [DAY, 5 * MINUTE]))
     } catch (e) {
       if (!(e instanceof Refused)) throw e
@@ -289,8 +289,10 @@ export class Across {
       this.busy.delete(name)
     }
   }
-  private over(t: Transfer, here: string) {
-    this.save({ ...t, state: 'here', here, waits: undefined })
+  private over(t: Transfer, here: string, paper = '') {
+    const { units, fee } = dollarsIn(t.network, paper) ?? {}
+    const came = units && fee !== undefined && fee < units ? String(units - fee) : undefined
+    this.save({ ...t, state: 'here', here, came, waits: undefined })
     log('across-here', { from: t.from, seconds: Math.round((Date.now() - (t.left ?? t.made)) / 1_000) })
   }
 }
@@ -308,10 +310,24 @@ interface Found {
 }
 const isHash = (from: OtherId, h?: string) =>
   h === undefined || (from === 'solana' ? !!fromLetters(h, 64) : /^0x[0-9a-f]{64}$/.test(h))
-const told = ({ id, from, by, units, quick, state, made, left, hash, here, waits }: Transfer): Coming => ({
+const told = ({
+  id,
+  from,
+  by,
+  units,
+  quick,
+  state,
+  made,
+  left,
+  hash,
+  here,
+  came,
+  waits,
+}: Transfer): Coming => ({
   ...{ id, from, by, units, quick, state, made },
   ...(left && { left }),
   ...(hash && { hash }),
   ...(here && { here }),
+  ...(came && { came }),
   ...(waits && { waits }),
 })

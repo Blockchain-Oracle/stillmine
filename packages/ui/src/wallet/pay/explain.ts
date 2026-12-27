@@ -9,5 +9,5 @@ export const approving = (e: unknown) =>
   e instanceof PasskeyError
     ? passkeyProblem(e.problem, 'pay')
     : e instanceof NotSaved
-      ? t`This browser can’t save anything right now. Nothing was sent.`
+      ? t`This device can’t save anything right now. Nothing was sent.`
       : unreached()

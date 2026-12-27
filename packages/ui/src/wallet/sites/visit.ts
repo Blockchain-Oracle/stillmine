@@ -4,7 +4,7 @@ import { ltr } from '@stillmine/core/say'
 import type { SiteWho } from '@stillmine/core/server'
 import { isNear, type SiteNow, type YesNow } from '@stillmine/core/wallet'
 import { useEffect } from 'react'
-import { useAroundWallet, useNow, useWallet } from '../bindings.tsx'
+import { LOADED, useAroundWallet, useHealth, useNow, useWallet } from '../bindings.tsx'
 import { useBack } from '../frame.tsx'
 import type { Need } from '../need.tsx'
 import { initial } from '../pieces.tsx'
@@ -38,11 +38,24 @@ export const closes = (left: number | undefined) => {
     ? t`Closes in less than a minute`
     : plural(minutes, { one: 'Closes by itself in # minute', other: 'Closes by itself in # minutes' })
 }
+/**
+ * It was last read as open, and that's this device's own doing: it still is, or it closed since. Anything else was done
+ * on another device of theirs.
+ */
+export function useOurs(): boolean {
+  const { sites } = useWallet()
+  const { data: h, dataUpdatedAt } = useHealth(false)
+  // One from the last time they were here has probably closed since.
+  return !!h?.visit && (!!sites?.visit || dataUpdatedAt < Math.max(LOADED, sites?.shut ?? 0))
+}
 export function useVisit(): Need | undefined {
   const { wallet } = useAroundWallet()
   const { sites } = useWallet()
+  const { data: h, dataUpdatedAt, isError, isPaused } = useHealth(false)
   const now = useNow(5_000)
-  const v = sites?.visit
+  // Closed, and the wallet is being read again. The row stays until then, so it goes as the light comes on.
+  const over = !!h?.visit && dataUpdatedAt < (sites?.shut ?? 0) && !isError && !isPaused
+  const v = sites?.visit ?? (over ? { closing: true as const } : undefined)
   if (!v) return undefined
   return {
     id: 'visit',

@@ -158,6 +158,16 @@ export const useAsked = () => useSyncExternalStore(watch, front)
 /** How many wait after that one. */
 export const useMore = () => useSyncExternalStore(watch, () => Math.max(asks.length - 1, 0))
 
+/**
+ * Whether they're about to approve something on this page, or just did. A link from outside never comes over that: it
+ * waits until they leave. A receipt can bring money back, with the passkey.
+ */
+export const approves = (at: string) =>
+  ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
+  /^\/earn\/.+\/check$/.test(at) ||
+  // Another wallet may be asking them right now, or another site.
+  /^\/(add\/from|(payment|sites|activity)\/.)/.test(at)
+
 /** Part of a page's address that may have anything in it. The router may have read it already. */
 export function plain(part: string): string {
   try {

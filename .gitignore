@@ -18,6 +18,7 @@ target/
 *.tsbuildinfo
 apps/mobile/ios/
 apps/mobile/android/
+apps/mobile/modules/*/android/build/
 .DS_Store
 .env
 .env.*
@@ -31,7 +32,7 @@ google-services.json
 GoogleService-Info.plist
 .source/
 next-env.d.ts
-apps/mobile/src/generated/*.d.ts
+apps/mobile/src/draw/*.gen.json
 contracts/target
 contracts/collection/target
 apps/api/data/

@@ -27,6 +27,7 @@ interface Line {
 const MOST = 12
 
 const lines = new Map<Line, Set<string>>()
+const others = new Set<(m: Message) => void>()
 const watchers = new Map<string, Set<Line>>()
 const name = (network: string, owner: string) => `${network} ${owner}`
 
@@ -57,7 +58,10 @@ export const live = {
   tell(m: Message) {
     const text = JSON.stringify(m)
     for (const line of watchers.get(name(m.network, m.owner)) ?? []) line.send(text)
+    for (const hear of others) hear(m)
   },
+  /** Everything that's told, for whoever takes it further than an open wallet. */
+  each: (hear: (m: Message) => void) => void others.add(hear),
   /** Every address someone is looking at right now. */
   watched: (network: NetworkId) =>
     [...watchers.keys()].filter((n) => n.startsWith(`${network} `)).map((n) => n.slice(network.length + 1)),

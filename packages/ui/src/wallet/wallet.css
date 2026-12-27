@@ -17,7 +17,21 @@
   min-height: 0;
   overflow: hidden;
   background: var(--color-page);
-  --end: max(24px, env(safe-area-inset-bottom));
+  --under: env(safe-area-inset-bottom);
+  --end: max(24px, var(--under));
+  /* What the phone keeps for itself. The colours go under it, but no size and no rule for a short screen counts it. */
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+/* The row of tabs already stands clear of what's under it. */
+.wl:has(> .wl-tabs) {
+  --under: 0px;
+}
+.wl > .sc {
+  margin-top: calc(-1 * env(safe-area-inset-top));
+}
+.wl:not(:has(> .wl-tabs)) > .sc,
+.wl > .wl-tabs {
+  margin-bottom: calc(-1 * env(safe-area-inset-bottom));
 }
 .wl button,
 .wl a {
@@ -393,7 +407,8 @@ button.wl-text {
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -12px -14px -12px 0;
+  margin-block: -12px;
+  margin-inline: 0 -14px;
   vertical-align: middle;
   color: var(--color-soft);
 }
@@ -958,7 +973,7 @@ button:not(:disabled) > .wl-end {
 
 /* ---- Arabic, and anything else that runs the other way ----
    Everything above says start and end. What's left here is what doesn't turn with the page, and what has to be told. */
-[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .sc-chart, .sc-words) {
+[dir="rtl"] :is(.wl-address, .wl-whole, .wl-code, .sc-chart, .sc-words, .sc-keys) {
   direction: ltr;
 }
 /* A name in Latin letters keeps its beginning when there's no room for all of it. */

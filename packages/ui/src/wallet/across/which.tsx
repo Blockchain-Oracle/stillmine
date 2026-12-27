@@ -31,7 +31,7 @@ const reaches = (w: Their) => {
 }
 
 export function WhichWallet() {
-  const { extension } = useAroundWallet()
+  const { extension, site: isSite } = useAroundWallet()
   const { id, network } = useSaved()
   const [, go] = useLocation()
   const { data: home } = useHome()
@@ -119,9 +119,11 @@ export function WhichWallet() {
       <Own step="none" onBack={back}>
         <Title className="sc-title">{t`No wallet for other networks here`}</Title>
         <p className="sc-say">
-          {hand
-            ? t`Open this page in the browser inside your wallet’s app.`
-            : t`Open this page in the browser that has yours.`}
+          {!isSite
+            ? t`Couldn’t look for one. Try again.`
+            : hand
+              ? t`Open this page in the browser inside your wallet’s app.`
+              : t`Open this page in the browser that has yours.`}
         </p>
         <div className="sc-foot">
           <Button quiet onClick={back}>{t`Go back`}</Button>

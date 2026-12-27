@@ -135,3 +135,16 @@ test('a wallet that a site asked for is only shown in this window', async () => 
   await d.w.pick(B)
   assert.equal(d.kept().current, walletId(B))
 })
+
+test('a site that ends its connection to one wallet isn’t listed under another', async () => {
+  const d = await device(open({ [walletId(A)]: [SHOP] }))
+  d.says(SHOP, { at: 'here', who, owner: 'A', asks: [] })
+  await until(() => d.w.get().sites?.all?.some((s) => s.at === 'here'))
+  d.says(SHOP, { at: 'gone', who })
+  await until(() => d.w.get().sites?.all?.some((s) => s.at === 'gone') && !d.kept().sites?.[walletId(A)])
+  await d.w.pick(B)
+  await until(() => d.w.get().sites?.all)
+  assert.deepEqual(d.w.get().sites?.all, [])
+  await d.w.pick(A)
+  await until(() => d.w.get().sites?.all?.some((s) => s.id === SHOP))
+})

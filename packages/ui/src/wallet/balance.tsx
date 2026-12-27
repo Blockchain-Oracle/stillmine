@@ -29,15 +29,17 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const missing = !pool.data && (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
   return {
     ...{ every, there },
-    above: !home?.opened
-      ? ''
-      : missing && every
-        ? t`Without what’s in the pool`
-        : total === undefined
-          ? t`No price right now`
-          : none
-            ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
-            : '',
+    // Until it has all been read there's nothing to say about it.
+    above:
+      !home?.opened || !every
+        ? ''
+        : missing
+          ? t`Without what’s in the pool`
+          : total === undefined
+            ? t`No price right now`
+            : none
+              ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
+              : '',
     held: every ? (
       <Cross of={total === undefined ? 'coins' : money(total)}>
         {total === undefined ? (

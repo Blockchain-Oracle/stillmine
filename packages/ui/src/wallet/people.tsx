@@ -359,7 +359,7 @@ function Form({ was, address }: { was?: Person; address: string }) {
           </>
         )}
         <div className="sc-foot">
-          {stuck && <Wrong>{t`This browser can’t save anything right now.`}</Wrong>}
+          {stuck && <Wrong>{t`This device can’t save anything right now.`}</Wrong>}
           {silent ? (
             <Button busy={star.isFetching} onClick={() => void star.refetch()}>
               {t`Try again`}

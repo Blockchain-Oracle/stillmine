@@ -13,6 +13,17 @@ import type { Handed } from '../make/handed.ts'
 import type { Agreed, Step } from '../make/index.ts'
 import type { TheirTrouble } from '../wallet/outside.ts'
 
+/** Whose phone our own app is on. */
+export type PhoneKind = 'ios' | 'android'
+/**
+ * What an app wants to be told about while it's closed. Only a wallet knows the numbers of its sites. `mark`: what this
+ * phone calls it. That's all a message carries, so whoever brings it can't tell which address or site it's about.
+ */
+export interface Hears {
+  addresses: { network: NetworkId; id: string; mark: string }[]
+  sites: { network: NetworkId; id: string; mark: string }[]
+}
+
 /** A wallet app that can be opened from here. */
 export interface PhoneApp {
   id: string

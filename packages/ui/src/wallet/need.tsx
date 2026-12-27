@@ -10,13 +10,12 @@ import type { Home } from '@stillmine/core/read/home'
 import { clock } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine/core/words'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
 import {
-  LOADED,
   useAroundWallet,
   useCalled,
   useHealth,
@@ -34,8 +33,9 @@ import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
 import { trouble } from './protection/says.ts'
-import { useSiteNeed, useVisit } from './sites/visit.ts'
+import { useOurs, useSiteNeed, useVisit } from './sites/visit.ts'
 import { useTip } from './tips.tsx'
+import { useCanTell } from './told.tsx'
 
 export interface Need {
   id: string
@@ -105,9 +105,12 @@ export function One({ of: n }: { of: Need }) {
  * own room, so nothing below it jumps.
  */
 export function Place({ id, children }: { id?: string; children?: ReactNode }) {
-  const [kept, setKept] = useState({ id, children })
-  if (id && kept.id !== id) setKept({ id, children })
-  const is = id ? { id, children } : kept
+  // What was last here stays while its room closes.
+  const last = useRef({ id, children })
+  useEffect(() => {
+    if (id) last.current = { id, children }
+  })
+  const is = id ? { id, children } : last.current
   return (
     <div className="sc-needs" data-open={!!id || undefined} inert={!id} role="status">
       <div>{is.id && <Cross of={is.id}>{is.children}</Cross>}</div>
@@ -130,7 +133,8 @@ function useAsk(ready: boolean): Ask | undefined {
   const seen = useWaited(4_000)
   const { data: was } = useHealth(false)
   // Being open is over in minutes, so an answer that says so can't wait.
-  const { data: h, dataUpdatedAt } = useHealth(ready && (seen || !!was?.visit) && !change)
+  const { data: h } = useHealth(ready && (seen || !!was?.visit) && !change)
+  const ours = useOurs()
   const go = '/protection'
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
@@ -161,10 +165,9 @@ function useAsk(ready: boolean): Ask | undefined {
       unsure: h.stands === 'open' || h.stands === 'loose' ? notFully() : undefined,
     }
   // Opened from here, it has a row of its own, with the time that's left.
-  // One from the last time they were here has probably closed since.
   // If closing it doesn't work, their passkey can still do it, as with any other trouble.
   const stuck = sites?.visit?.stuck
-  if (h?.visit && !stuck && (sites?.visit || dataUpdatedAt < LOADED)) return undefined
+  if (ours && !stuck) return undefined
   const wrong = trouble(h, stuck) ?? (h?.stands === 'left' ? STANDS.left : undefined)
   if (!h || !wrong) return undefined
   return {
@@ -182,7 +185,8 @@ function useAsk(ready: boolean): Ask | undefined {
 
 /** Everything waiting for the person, for Home and the top of Activity. `first`: the good news goes before it. */
 export function useNeeds(home?: Home, first?: boolean) {
-  const { actions, change } = useWallet()
+  const { actions, change, prefs } = useWallet()
+  const { told } = prefs
   const { network, words, asked } = useSaved()
   const settled = !!home?.opened && !first
   const ask = useAsk(settled && !home.oldKey)
@@ -206,6 +210,8 @@ export function useNeeds(home?: Home, first?: boolean) {
     backup: settled && !home.oldKey && !words && !!asked,
     /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
     due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
+    /** Money of their own came, so they know what it would be about. Asked once, ever. */
+    untold: settled && !told && theirOwn(home, network),
   }
 }
 
@@ -295,6 +301,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   const coming = useOnItsWay()
   const site = useSiteNeed()
   const visit = useVisit()
+  const tells = useCanTell(needs.untold)
   if (connection) return connection
   if (warn) return undefined
   if (ask && !ask.calm) return ask
@@ -334,6 +341,11 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
       go: () => openAsk(link.link),
     }
   }
+  if (tells && needs.untold)
+    return {
+      ...{ id: 'told', go: '/settings/notifications' },
+      ...{ title: t`Know when money arrives`, text: t`Even while Stillmine is closed` },
+    }
   if (backup)
     return {
       ...{ id: 'backup', go: '/backup' },

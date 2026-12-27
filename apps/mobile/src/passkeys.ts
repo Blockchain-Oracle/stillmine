@@ -30,9 +30,10 @@ const PROBLEMS: Record<string, PasskeyProblem> = {
   UserCancelled: 'cancelled',
   Aborted: 'cancelled',
   Interrupted: 'cancelled',
-  NotSupported: 'unsupported',
-  NoCreateOption: 'unsupported',
-  TimedOut: 'no-answer',
+  NotSupported: 'no-keeper',
+  NoCreateOption: 'no-keeper',
+  // Nobody answered for two minutes.
+  TimedOut: 'cancelled',
 }
 
 async function ask<T>(run: () => Promise<T>): Promise<T> {

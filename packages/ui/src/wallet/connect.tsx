@@ -61,7 +61,7 @@ const troubleOnPhone = ({ silent, no }: Partial<PhoneNow>, name: string, network
   silent ? t`No answer from our server. Trying again.` : no && capital(troubleWith(no.why, name, network))
 
 export function ConnectPage({ onBack, onCreate }: { onBack: () => void; onCreate: () => void }) {
-  const { wallet } = useAroundWallet()
+  const { wallet, site } = useAroundWallet()
   const network = useNetwork()
   const [open, setOpen] = useState<TheirWallet>()
   const [problem, setProblem] = useState<string>()
@@ -109,7 +109,9 @@ export function ConnectPage({ onBack, onCreate }: { onBack: () => void; onCreate
       <Scene title={t`Connect your wallet`} onBack={onBack}>
         <Title className="sc-title">{t`No Stellar wallet here`}</Title>
         <p className="sc-say">
-          {isError ? t`Couldn’t look for one. Try again.` : t`Open this page in the browser that has yours.`}
+          {isError || !site
+            ? t`Couldn’t look for one. Try again.`
+            : t`Open this page in the browser that has yours.`}
         </p>
         <div className="sc-foot">
           <Button

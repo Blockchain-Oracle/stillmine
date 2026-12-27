@@ -1,0 +1,166 @@
+/** The few ways something moves here. Named in `look/phone.css`, and none of them when somebody asked for less. */
+import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AccessibilityInfo, Animated, Easing, type HostInstance, View } from 'react-native'
+
+let still = false
+void AccessibilityInfo.isReduceMotionEnabled().then((is) => {
+  still = is
+})
+AccessibilityInfo.addEventListener('reduceMotionChanged', (is) => {
+  still = is
+})
+export const isStill = () => still
+/** For photographs, which are only right once everything has arrived. */
+export const beStill = () => {
+  still = true
+}
+
+const PRESS = Easing.bezier(0.2, 0.8, 0.2, 1)
+type Style = ComponentProps<typeof Animated.View>['style']
+const WAYS: Record<
+  string,
+  {
+    ms: number
+    ease?: (n: number) => number
+    /** `round`: from the start again. `back`: there and back. */
+    again?: 'round' | 'back'
+    /** It changes the room it takes, which the phone can't do by itself. */
+    room?: true
+    /** For somebody who asked for less movement: this too, because it says something. */
+    always?: true
+    is: (at: Animated.Value) => Style
+  }
+> = {
+  in: {
+    ms: 320,
+    ease: PRESS,
+    is: (at) => ({
+      opacity: at,
+      transform: [{ translateY: at.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
+    }),
+  },
+  down: {
+    ms: 260,
+    ease: PRESS,
+    is: (at) => ({
+      opacity: at,
+      transform: [{ translateY: at.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }],
+    }),
+  },
+  comes: { ms: 220, is: (at) => ({ opacity: at }) },
+  goes: { ms: 220, is: (at) => ({ opacity: at.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }) },
+  breathes: {
+    ms: 1100,
+    ease: Easing.inOut(Easing.ease),
+    again: 'back',
+    is: (at) => ({ opacity: at.interpolate({ inputRange: [0, 1], outputRange: [1, 0.65] }) }),
+  },
+  spins: {
+    ms: 1000,
+    ease: Easing.linear,
+    again: 'round',
+    always: true,
+    is: (at) => ({
+      transform: [{ rotate: at.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
+    }),
+  },
+  pops: {
+    ms: 360,
+    ease: Easing.out(Easing.back(1.4)),
+    is: (at) => ({ transform: [{ scale: at }] }),
+  },
+  opens: {
+    ms: 420,
+    ease: PRESS,
+    room: true,
+    is: (at) => ({ opacity: at, height: at.interpolate({ inputRange: [0, 1], outputRange: [0, 64] }) }),
+  },
+  closes: {
+    ms: 420,
+    ease: PRESS,
+    room: true,
+    is: (at) => ({ height: at.interpolate({ inputRange: [0, 1], outputRange: [64, 0] }) }),
+  },
+}
+
+export function Moves({
+  how,
+  onEnd,
+  style,
+  ...rest
+}: ComponentProps<typeof Animated.View> & { how: string | undefined; onEnd?: (() => void) | undefined }) {
+  const [at] = useState(() => new Animated.Value(0))
+  const began = useRef(false)
+  const way = how ? WAYS[how] : undefined
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, as it comes on screen, and again when it's to leave
+  useEffect(() => {
+    if (!way) return
+    // It starts at nought by itself. Saying so again would put what's only half drawn on screen.
+    if (began.current) at.setValue(0)
+    began.current = true
+    if (still && !way.always) {
+      at.setValue(way.again ? 0 : 1)
+      return onEnd?.()
+    }
+    const to = (toValue: number) =>
+      Animated.timing(at, {
+        ...{ toValue, duration: way.ms, easing: way.ease ?? Easing.ease },
+        useNativeDriver: !way.room,
+      })
+    const run =
+      way.again === 'round'
+        ? Animated.loop(to(1))
+        : way.again === 'back'
+          ? Animated.loop(Animated.sequence([to(1), to(0)]))
+          : to(1)
+    // Once the page it's on is there. Laying that out can take as long as the whole movement.
+    const next = requestAnimationFrame(() => run.start(({ finished }) => finished && onEnd?.()))
+    return () => {
+      cancelAnimationFrame(next)
+      run.stop()
+    }
+  }, [how])
+  return <Animated.View {...rest} style={way ? [style, way.is(at)] : style} />
+}
+
+/** As high as it wants to be. In a box that's still closed it would shrink with it, and its height is asked for then. */
+const FREE = { position: 'absolute', top: 0, left: 0, right: 0 } as const
+/** Its room opens and closes, so what stands under it never jumps. Once it's open it's as high as what's in it. */
+export function Opening({
+  open,
+  style,
+  children,
+  ...rest
+}: Omit<ComponentProps<typeof Animated.View>, 'children'> & { open: boolean; children: ReactNode }) {
+  const [high] = useState(() => new Animated.Value(0))
+  const [was, setWas] = useState(open)
+  const [moves, setMoves] = useState(false)
+  const inside = useRef<HostInstance>(null)
+  if (was !== open) {
+    setWas(open)
+    setMoves(!still)
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `moves` begins with `open`, and its end asks for nothing
+  useLayoutEffect(() => {
+    if (!moves) return
+    const full = inside.current?.getBoundingClientRect().height ?? 0
+    high.setValue(open ? 0 : full)
+    const run = Animated.timing(high, {
+      ...{ toValue: open ? full : 0, duration: 320, easing: PRESS },
+      // It changes the room it takes, which the phone can't do by itself.
+      useNativeDriver: false,
+    })
+    const next = requestAnimationFrame(() => run.start(({ finished }) => finished && setMoves(false)))
+    return () => {
+      cancelAnimationFrame(next)
+      run.stop()
+    }
+  }, [open])
+  return (
+    <Animated.View {...rest} style={[style, { height: moves ? high : open ? 'auto' : 0 }]}>
+      <View ref={inside} style={moves || !open ? FREE : undefined}>
+        {children}
+      </View>
+    </Animated.View>
+  )
+}

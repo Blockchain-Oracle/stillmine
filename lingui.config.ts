@@ -8,7 +8,7 @@ export default defineConfig({
   catalogs: [
     {
       path: '<rootDir>/packages/ui/src/locales/{locale}',
-      include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src'],
+      include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src', '<rootDir>/apps/mobile/src'],
       exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**'],
     },
     // Whoever only reads our front page doesn't download the wallet's sentences.

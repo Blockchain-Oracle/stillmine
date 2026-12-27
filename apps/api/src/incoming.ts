@@ -16,19 +16,28 @@ const FILTERS = 5
 const FEW = 50
 const PAGE = 5_000
 const PAGES = 3
-/** After a pause, only the newest blocks. Home shows the rest. */
-const BACK = 10
+/** After a pause, about the last ten minutes. Home shows the rest. */
+const BACK = 120
 
 const chunks = <T>(list: T[], size: number) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size))
 
-export async function incoming(stellar: Stellar, network: NetworkId, first: number, to: number) {
+/** Answers the last block that was read to its end. */
+export async function incoming(
+  stellar: Stellar,
+  network: NetworkId,
+  first: number,
+  to: number,
+  /** Phones whose app is closed. */
+  others: ReadonlySet<string>,
+): Promise<number> {
   const from = Math.max(first, to - BACK)
-  const watched = new Set(live.watched(network))
+  const watched = new Set([...live.watched(network), ...others])
   const patterns = watched.size > FEW ? cameTo() : [...watched].flatMap((a) => cameTo(a))
   const ask = async (group: string[][][]) => {
     const filters = group.map((topics) => ({ type: 'contract' as const, topics }))
     const all: rpc.Api.EventResponse[] = []
+    let read = to
     let cursor: string | undefined
     for (let page = 0; page < PAGES; page++) {
       const r = await stellar.ask((s) =>
@@ -39,20 +48,26 @@ export async function incoming(stellar: Stellar, network: NetworkId, first: numb
         ),
       )
       all.push(...r.events)
-      if (r.events.length < PAGE || (r.events.at(-1)?.ledger ?? 0) > to) break
+      const last = r.events.at(-1)?.ledger ?? to
+      if (r.events.length < PAGE || last > to) break
       cursor = r.cursor
+      // More than we read in one go. The block it stopped in may have more, so it comes again with the next ones.
+      if (page === PAGES - 1) read = Math.max(from, last - 1)
     }
-    return all
+    return { all, read }
   }
   const groups = chunks(chunks(patterns, PATTERNS), FILTERS)
-  for (const events of await Promise.all(groups.map(ask)))
-    for (const e of events) {
+  const answers = await Promise.all(groups.map(ask))
+  const read = Math.min(to, ...answers.map((a) => a.read))
+  for (const { all } of answers)
+    for (const e of all) {
       const c = heard(e, stellar.network.passphrase)
-      if (!c || !watched.has(c.to) || c.block > to) continue
+      if (!c || !watched.has(c.to) || c.block > read) continue
       live.tell({
         type: 'received',
         network,
         ...{ owner: c.to, coin: c.coin, units: String(c.units), from: c.from, hash: c.hash, block: c.block },
       })
     }
+  return read
 }

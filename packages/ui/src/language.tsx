@@ -1,8 +1,9 @@
+/// <reference path="./files.d.ts" />
 /** The language on screen: the device's, or the one somebody chose. Only that one is downloaded. */
 import { i18n, type Messages } from '@lingui/core'
-import { I18nProvider } from '@lingui/react'
+import { I18nProvider, type TransRenderProps } from '@lingui/react'
 import { deviceLanguage, isLanguage, isRight, type Language, language } from '@stillmine/core/say'
-import { Fragment, type ReactNode, useSyncExternalStore } from 'react'
+import { type ComponentType, Fragment, type ReactNode, useSyncExternalStore } from 'react'
 
 export type LanguageChoice = 'device' | Language
 const KEPT = 'stillmine-language'
@@ -19,7 +20,16 @@ const meant = (c: LanguageChoice) => (c === 'device' ? deviceLanguage() : c)
 
 /** Some pages' sentences, in one language. The wallet's are here. Our front page brings its own few. */
 type Words = (l: Language) => Promise<{ messages: Messages }>
-const wallets: Words = (l) => import(`./locales/${l}.po`)
+const WALLETS: Record<Language, () => ReturnType<Words>> = {
+  en: () => import('./locales/en.po'),
+  es: () => import('./locales/es.po'),
+  pt: () => import('./locales/pt.po'),
+  fr: () => import('./locales/fr.po'),
+  id: () => import('./locales/id.po'),
+  ar: () => import('./locales/ar.po'),
+}
+// Each by its name: the phone's builder can't look for one it's only told at the last moment.
+const wallets: Words = (l) => WALLETS[l]()
 
 let asked: Language | undefined
 let spoken: Language | undefined
@@ -97,12 +107,18 @@ export async function pickLanguage(c: LanguageChoice) {
   await setLanguage(c)
 }
 
+/** What a sentence is drawn with by itself. A browser needs nothing for that, and a phone does. */
+let sentence: ComponentType<TransRenderProps> | undefined
+export const drawSentences = (With: typeof sentence) => {
+  sentence = With
+}
+
 const watch = (f: () => void) => i18n.on('change', f)
 /** Drawn again from the start in a new language: core's words are plain functions, which React can't see changing. */
 export function InLanguage({ children }: { children: ReactNode }) {
   const now = useSyncExternalStore(watch, language)
   return (
-    <I18nProvider i18n={i18n}>
+    <I18nProvider i18n={i18n} {...(sentence && { defaultComponent: sentence })}>
       <Fragment key={now}>{children}</Fragment>
     </I18nProvider>
   )

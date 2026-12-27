@@ -749,6 +749,10 @@ msgstr "A pool on Blend"
 msgid "A real-money one starts empty."
 msgstr "A real-money one starts empty."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "A site asks for something"
+msgstr "A site asks for something"
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "A wallet on your phone"
 msgstr "A wallet on your phone"
@@ -983,6 +987,7 @@ msgstr "Already open in another window"
 msgid "Already quantum-safe"
 msgstr "Already quantum-safe"
 
+#: apps/mobile/src/instead/wallet/pay/typed.tsx
 #: packages/ui/src/wallet/pay/typed.tsx
 msgid "Amount in {code}"
 msgstr "Amount in {code}"
@@ -1543,6 +1548,7 @@ msgstr "Circle takes it for {place}’s own fee"
 msgid "Clear"
 msgstr "Clear"
 
+#: apps/mobile/src/draw/choose.tsx
 #: packages/ui/src/wallet/across/arriving.tsx
 #: packages/ui/src/wallet/across/leaving.tsx
 #: packages/ui/src/wallet/arrived.tsx
@@ -1877,6 +1883,7 @@ msgstr "Couldn’t load your activity"
 msgid "Couldn’t load your collectibles"
 msgstr "Couldn’t load your collectibles"
 
+#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "Couldn’t look for one. Try again."
@@ -1901,6 +1908,7 @@ msgstr "Couldn’t reach our server. Nothing was sent."
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/sites/connect.tsx
 #: packages/ui/src/wallet/sites/visit.ts
+#: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Couldn’t reach our server. Try again."
 
@@ -2022,7 +2030,7 @@ msgstr "Cutting them off"
 msgid "Dark"
 msgstr "Dark"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Delete"
 msgstr "Delete"
 
@@ -2164,6 +2172,10 @@ msgstr "End old permissions"
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
 msgstr "Enter an amount"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Even while Stillmine is closed"
+msgstr "Even while Stillmine is closed"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Every payment asks for it"
@@ -2387,6 +2399,7 @@ msgstr "Getting the price"
 msgid "Getting your coins ready"
 msgstr "Getting your coins ready"
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/across/out.tsx
 #: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/bring.tsx
@@ -2500,6 +2513,10 @@ msgstr "How far may the price move?"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "How much do you put down?"
 msgstr "How much do you put down?"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "How much, and who from"
+msgstr "How much, and who from"
 
 #: packages/ui/src/wallet/across/from.tsx
 #: packages/ui/src/wallet/across/out.tsx
@@ -3099,6 +3116,11 @@ msgstr "Keep your paper."
 msgid "Know there’s one? Use its secret key. It starts with S."
 msgstr "Know there’s one? Use its secret key. It starts with S."
 
+#: packages/ui/src/wallet/need.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Know when money arrives"
+msgstr "Know when money arrives"
+
 #: packages/ui/src/wallet/settings.tsx
 msgid "Language"
 msgstr "Language"
@@ -3434,6 +3456,10 @@ msgstr "Memo"
 msgid "Memo, if they need one"
 msgstr "Memo, if they need one"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Money comes in"
+msgstr "Money comes in"
+
 #. placeholder {0}: p.name ?? short(p.contract)
 #: packages/ui/src/wallet/bring.tsx
 msgid "Money in {0}"
@@ -3748,6 +3774,7 @@ msgstr "Not money we know"
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/taking.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Not now"
 msgstr "Not now"
 
@@ -3830,6 +3857,14 @@ msgstr "Nothing changed"
 msgid "Nothing else changed."
 msgstr "Nothing else changed."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Apple delivers them, so it can read them."
+msgstr "Nothing else. Apple delivers them, so it can read them."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Google delivers them, so it can read them."
+msgstr "Nothing else. Google delivers them, so it can read them."
+
 #: packages/core/src/words/index.ts
 msgid "Nothing goes to that network right now"
 msgstr "Nothing goes to that network right now"
@@ -3908,6 +3943,15 @@ msgstr "Nothing was signed. You can ask for it there again."
 msgid "Nothing, until you approve it here"
 msgstr "Nothing, until you approve it here"
 
+#: apps/mobile/src/messages.tsx
+#: packages/ui/src/wallet/settings.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Notifications are on"
+msgstr "Notifications are on"
+
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Now cut off the old one"
 msgstr "Now cut off the old one"
@@ -3924,9 +3968,13 @@ msgstr "Now say yes to send it"
 msgid "Number"
 msgstr "Number"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Numbers"
 msgstr "Numbers"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "Off"
+msgstr "Off"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -3967,6 +4015,10 @@ msgstr "Old words are off"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Old words still work"
 msgstr "Old words still work"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "On"
+msgstr "On"
 
 #. placeholder {0}: placeName(far.id)
 #: packages/ui/src/wallet/pay/receipt.tsx
@@ -4028,6 +4080,10 @@ msgstr "On the site, press Connect and pick Stillmine. If it isn’t there, pick
 #: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick WalletConnect. Then bring its code here."
 msgstr "On the site, press Connect and pick WalletConnect. Then bring its code here."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "On this phone, even while Stillmine is closed."
+msgstr "On this phone, even while Stillmine is closed."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -4092,6 +4148,10 @@ msgstr "Only possible now"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Only test money shows here."
 msgstr "Only test money shows here."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Only the sites you connected"
+msgstr "Only the sites you connected"
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe."
@@ -4189,6 +4249,11 @@ msgstr "Open offers"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Open payment links here"
 msgstr "Open payment links here"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Open settings"
+msgstr "Open settings"
 
 #: packages/ui/src/extension/index.tsx
 msgid "Open the tab"
@@ -4673,6 +4738,7 @@ msgstr "Say yes there, then come back here."
 msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
 msgstr "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
@@ -5104,6 +5170,10 @@ msgstr "Something new on your address"
 msgid "Something we sent can still arrive. Try again in a minute."
 msgstr "Something we sent can still arrive. Try again in a minute."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Something you put down may be sold"
+msgstr "Something you put down may be sold"
+
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "Somewhere else?"
 msgstr "Somewhere else?"
@@ -5263,6 +5333,14 @@ msgstr "Stillmine can’t use the camera. Allow it in your browser, or paste the
 #: packages/ui/src/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your browser, or paste the code."
 msgstr "Stillmine can’t use the camera. Allow it in your browser, or paste the code."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+msgstr "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
+msgstr "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
 
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Stillmine isn’t open for real money yet."
@@ -5811,10 +5889,12 @@ msgstr "Then your address is as it was. It costs a tiny part of an XLM."
 msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
 msgstr "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the address instead."
 msgstr "There’s no camera here. Paste the address instead."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the code instead."
 msgstr "There’s no camera here. Paste the code instead."
@@ -5972,14 +6052,6 @@ msgstr "This balance hasn’t been loaded on this device before."
 msgid "This browser can’t make a passkey. Use Chrome or Safari."
 msgstr "This browser can’t make a passkey. Use Chrome or Safari."
 
-#: packages/ui/src/wallet/people.tsx
-msgid "This browser can’t save anything right now."
-msgstr "This browser can’t save anything right now."
-
-#: packages/ui/src/wallet/pay/explain.ts
-msgid "This browser can’t save anything right now. Nothing was sent."
-msgstr "This browser can’t save anything right now. Nothing was sent."
-
 #: packages/ui/src/wallet/asks.tsx
 msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
 msgstr "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
@@ -6007,6 +6079,14 @@ msgstr "This collection needs your yes before you can send. It lasts half a year
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "This device"
 msgstr "This device"
+
+#: packages/ui/src/wallet/people.tsx
+msgid "This device can’t save anything right now."
+msgstr "This device can’t save anything right now."
+
+#: packages/ui/src/wallet/pay/explain.ts
+msgid "This device can’t save anything right now. Nothing was sent."
+msgstr "This device can’t save anything right now. Nothing was sent."
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "This device can’t tell if you saved any. If you did, they still work."
@@ -6161,6 +6241,10 @@ msgstr "This only looks like an address you know."
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "This passkey already has a wallet. Start again, then open it."
+
+#: packages/core/src/words/index.ts
+msgid "This phone has nowhere to keep a passkey. Turn on a password manager in its settings."
+msgstr "This phone has nowhere to keep a passkey. Turn on a password manager in its settings."
 
 #: packages/ui/src/wallet/taking.tsx
 msgid "This takes a few seconds."
@@ -6394,7 +6478,12 @@ msgstr "Turn it off"
 msgid "Turn it off to be quantum-safe"
 msgstr "Turn it off to be quantum-safe"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Turn off"
+msgstr "Turn off"
+
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Turn on"
 msgstr "Turn on"
 
@@ -6773,6 +6862,7 @@ msgstr "What you put down is being sold"
 msgid "What you send stays yours."
 msgstr "What you send stays yours."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
 msgstr "What your camera sees"
@@ -6843,6 +6933,10 @@ msgstr "Which wallet has it?"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Which wallet?"
 msgstr "Which wallet?"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "While there’s time to stop it"
+msgstr "While there’s time to stop it"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
@@ -7550,6 +7644,10 @@ msgstr "Your passkey opens this wallet"
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."
 msgstr "Your phone is still checking that this app is ours. Try again in a minute."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Your phone keeps Stillmine quiet. Change it in its settings."
+msgstr "Your phone keeps Stillmine quiet. Change it in its settings."
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Your protection renews itself"

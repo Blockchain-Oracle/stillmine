@@ -18,9 +18,9 @@ import {
   WeStop,
 } from '../chain/index.ts'
 import { address, choice, i128, list, read, struct, u32 } from '../chain/value.ts'
-import { LEND, type NetworkId } from '../config/index.ts'
+import { LEND } from '../config/index.ts'
 import { type Earn, goesIn } from '../flow/action.ts'
-import { loanOf, loanStops, type PoolNow, type Priced, risks } from './check.ts'
+import { loanOf, loanStops, type Priced, risks } from './check.ts'
 import { poolCoins, readPool } from './read.ts'
 
 export * from './check.ts'

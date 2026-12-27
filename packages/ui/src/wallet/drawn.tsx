@@ -1,5 +1,5 @@
 /** Parts of a page that only draw what they're given. They know of no wallet, so our front page shows the same ones. */
-import { type CSSProperties, type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, type Icon } from '../icons/few.tsx'
 
 interface Said {
@@ -11,19 +11,18 @@ interface Said {
  * says, so words that didn't change stay perfectly still.
  */
 export function Cross({ of, children }: { of: string; children: ReactNode }) {
-  const [now, setNow] = useState<Said & { was?: Said }>({ of, is: children })
-  if (now.of !== of) setNow({ of, is: children, was: { of: now.of, is: now.is } })
+  const [now, setNow] = useState<{ of: string; was?: Said }>({ of })
+  // It goes as it was last seen, and not as it once came: what it said can have changed since.
+  const last = useRef(children)
+  if (now.of !== of) setNow({ of, was: { of: now.of, is: last.current } })
+  useEffect(() => {
+    last.current = children
+  })
   const { was } = now
   return (
     <div className="sc-cross">
       {was && was.of !== of && (
-        <div
-          key={was.of}
-          className="sc-goes"
-          aria-hidden="true"
-          inert
-          onAnimationEnd={() => setNow({ of, is: children })}
-        >
+        <div key={was.of} className="sc-goes" aria-hidden="true" inert onAnimationEnd={() => setNow({ of })}>
           {was.is}
         </div>
       )}

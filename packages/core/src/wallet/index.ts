@@ -50,10 +50,18 @@ import { say } from '../say.ts'
 import type { Prepared } from '../send/index.ts'
 import type { Cancelled, Held, Took } from '../send/link.ts'
 import type { Stranded } from '../send/onward.ts'
-import { type LiveLine, type LiveMessage, liveLine, type Nearby, type OurServer } from '../server/index.ts'
+import {
+  type Hears,
+  type LiveLine,
+  type LiveMessage,
+  liveLine,
+  type Nearby,
+  type OurServer,
+} from '../server/index.ts'
 import type { Route } from '../swap/index.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
+import { markOf, newMarks } from './marks.ts'
 import { type Asks, type Outside, TheirsError, type TheirWallet } from './outside.ts'
 import { type OnPhones, type PhoneNow, phones } from './phone.ts'
 import { type KeptSites, type OnSites, onSites, type SitesNow } from './sites.ts'
@@ -136,6 +144,8 @@ export interface Kept extends KeptSites {
   changes?: Record<string, Changing>
   /** When someone last used it. */
   used: number
+  /** What the marks in a phone's messages are made with. Nobody else has it, our server neither. */
+  marks?: string
 }
 
 /** One address can have a wallet on both networks, so it takes both to name one. */
@@ -288,6 +298,10 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   /** Back to the wallet they came from. */
   back(): Promise<void>
   rename(name: string): Promise<void>
+  /** Every address on this device and every site they connected, for the messages a closed app gets. */
+  hears(): Promise<Hears>
+  /** Which address a message is about, and which of its sites. Nothing: neither is on this phone anymore. */
+  heard(mark: string): Promise<(Pick<Saved, 'network' | 'owner'> & { site?: string }) | undefined>
   /** Changes what they chose. A function gets what's there now, which another window may have changed. */
   prefer(change: Partial<Prefs> | ((p: Prefs) => Partial<Prefs>)): Promise<void>
   /** Saves someone, or changes them: one address has one name on each network. */
@@ -508,6 +522,9 @@ export function createWallet(p: {
     }
     gone()
     const { id: passkey, secret } = await passkeys.read(id, here)
+    // A browser closes its prompt when they leave the page. A phone leaves it there, and it can still be answered.
+    if (here?.aborted) wipe(secret)
+    gone()
     const made = await keysFrom(passkey, secret, must, use)
     // They left while it was being signed. What was made is dropped, and nothing has gone anywhere.
     gone()
@@ -527,6 +544,22 @@ export function createWallet(p: {
     } finally {
       wipe(secret, signing, sealing)
     }
+  }
+
+  /** Everything on this device that a phone's messages can be about, with what they call it. */
+  const marked = async () => {
+    let k = await stored.read()
+    if (!k.marks) {
+      await stored.change((now) => ({ ...now, marks: now.marks ?? newMarks() }))
+      k = await stored.read()
+    }
+    const { wallets, sites = {}, marks = '' } = k
+    return wallets.flatMap(({ network, owner }) => [
+      { network, owner, site: undefined, mark: markOf(marks, network, owner) },
+      ...(sites[walletId({ network, owner })] ?? []).map((site) => ({
+        ...{ network, owner, site, mark: markOf(marks, network, site) },
+      })),
+    ])
   }
 
   const show = async (w: Saved, made?: State['made']) => {
@@ -1177,6 +1210,17 @@ export function createWallet(p: {
         wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, name: said } : x)),
       }))
       set({ wallet: { ...w, name: said } })
+    },
+    async hears() {
+      const all = await marked()
+      const plain = ({ network, owner, site, mark }: (typeof all)[number]) => ({
+        ...{ network, id: site ?? owner, mark },
+      })
+      return { addresses: all.filter((x) => !x.site).map(plain), sites: all.filter((x) => x.site).map(plain) }
+    },
+    async heard(mark) {
+      const it = (await marked()).find((x) => x.mark === mark)
+      return it && { network: it.network, owner: it.owner, ...(it.site && { site: it.site }) }
     },
     async prefer(change) {
       await stored.change((k) => {

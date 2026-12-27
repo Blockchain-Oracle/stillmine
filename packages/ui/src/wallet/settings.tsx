@@ -17,12 +17,14 @@ import { useAround } from '../data.tsx'
 import { Check, LinkExternal } from '../icons.tsx'
 import { setLanguage } from '../language.tsx'
 import { Button } from '../parts.tsx'
+import { saveFile } from '../save.ts'
 import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } from './bindings.tsx'
 import { Title, useBack, useFollow, useOpen } from './frame.tsx'
 import { useSorted } from './items.tsx'
 import { onWeb, site } from './link.ts'
 import { itemName, Logo, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
+import { ToldPage, useAllowed, useCanTell } from './told.tsx'
 
 export default function SettingsPages() {
   const { page } = useParams<{ page?: string }>()
@@ -33,6 +35,8 @@ export default function SettingsPages() {
       return <HiddenPage />
     case 'remove':
       return <RemovePage />
+    case 'notifications':
+      return <ToldPage />
     case 'about':
       return <AboutPage />
     default:
@@ -126,6 +130,8 @@ function Settings() {
   const hidden = useHidden()
   const open = useOpen()
   const back = useBack()
+  const tells = useCanTell()
+  const allowed = useAllowed()
   const [typed, setTyped] = useState(name)
   const [links, setLinks] = useState(false)
   const file = useFile()
@@ -149,6 +155,7 @@ function Settings() {
             <Said name={t`Name`} />
             <input
               className="sc-end"
+              aria-label={t`Name`}
               value={typed}
               maxLength={40}
               autoComplete="off"
@@ -207,6 +214,13 @@ function Settings() {
           all={LOCKS.map((ms) => [String(ms), long(ms)] as const)}
           onPick={(ms) => void wallet.prefer({ lock: Number(ms) })}
         />
+        {tells && (
+          <Go
+            to="/settings/notifications"
+            name={t`Notifications`}
+            now={prefs.told === 'on' && allowed !== 'no' ? t`On` : t`Off`}
+          />
+        )}
         <Go to="/settings/network" name={t`Network`} now={place.friendbot ? t`Test network` : 'Stellar'} />
         {hidden > 0 && <Go to="/settings/hidden" name={t`Hidden`} now={String(hidden)} />}
         {onWeb && 'registerProtocolHandler' in navigator && (
@@ -251,13 +265,8 @@ function useFile() {
     try {
       const all = await historySince(server, network, owner, Date.now() - YEAR, setRows, guard)
       // The mark at the front tells spreadsheets it's UTF-8.
-      const url = URL.createObjectURL(new Blob(['\ufeff', asFile(all)], { type: 'text/csv;charset=utf-8' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `stillmine-${new Date().toISOString().slice(0, 10)}.csv`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      setIs('done')
+      const name = `stillmine-${new Date().toISOString().slice(0, 10)}.csv`
+      setIs((await saveFile(name, `\ufeff${asFile(all)}`, 'text/csv')) ? 'done' : undefined)
     } catch {
       setIs('failed')
     }

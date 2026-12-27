@@ -60,6 +60,8 @@ export interface SitesNow {
   /** Our server isn't answering. It's asked again by itself. */
   silent?: true
   visit?: VisitNow
+  /** When this device saw on Stellar that its last opening is over. Whatever was read before that isn't true anymore. */
+  shut?: number
   yes?: YesNow
   /** What this device has said yes to lately, by `askId`. Another window of it may have been the one. */
   signed?: string[]
@@ -184,8 +186,8 @@ export function onSites(p: Inside): OnSites & {
   const by = (site: string) => (nearby && isNear(site) ? nearby : server.sites)
   /** How each wallet of this device stands. The one on screen is in the state. */
   const now = new Map<string, SitesNow>()
-  /** Turned down, or let go, while this page was open. Our server has forgotten them. */
-  const past = new Map<string, SiteNow>()
+  /** Turned down, or let go, while this page was open, and by which wallet. Our server has forgotten them. */
+  const past = new Map<string, { of: string; site: SiteNow }>()
   /** Which wallet, and which of its sites, each side is being asked about. */
   const lines = new Map<'near' | 'far', { hears: string; stop: AbortController }>()
   /** Whose open address, and which signed paper, this page is already looking after. */
@@ -233,7 +235,9 @@ export function onSites(p: Inside): OnSites & {
     })
   const mine = (w: Saved, all: SiteNow[]) => [
     ...all,
-    ...[...past.values()].filter((s) => !all.some((x) => x.id === s.id)),
+    ...[...past.values()]
+      .filter((p) => p.of === walletId(w) && !all.some((s) => s.id === p.site.id))
+      .map((p) => p.site),
   ]
 
   /** What one side says about its own sites. The other side's stay as they were last heard. */
@@ -260,7 +264,7 @@ export function onSites(p: Inside): OnSites & {
         if (signal.aborted) return
         for (const { id, seen: n } of all) seen.set(id, n)
         const over = all.filter((s) => s.at === 'gone' || s.at === 'no')
-        for (const s of over) past.set(s.id, s)
+        for (const site of over) past.set(site.id, { of: walletId(w), site })
         heard(w, ids, all)
         if (far) tell(w, { silent: undefined })
         if (over.length) {
@@ -295,10 +299,12 @@ export function onSites(p: Inside): OnSites & {
     }
     return false
   }
+  /** Nothing of ours is open anymore. Another window of this device may have been the one that closed it. */
+  const over = (w: Saved) => tell(w, { visit: undefined, ...(of(w).visit && { shut: Date.now() }) })
   async function closed(w: Saved, id: string) {
     await note(w, 'visits', (v) => (v?.id === id ? undefined : v))
     // The next one may be open by now.
-    if (!stored.get().visits?.[walletId(w)]) tell(w, { visit: undefined })
+    if (!stored.get().visits?.[walletId(w)]) over(w)
   }
   /** Our server first: it has nothing else to wait for. Without it, this device sends the same closing. */
   async function shutNow(w: Saved, v: OpenOne): Promise<boolean> {
@@ -325,7 +331,7 @@ export function onSites(p: Inside): OnSites & {
     try {
       for (;;) {
         const v = stored.get().visits?.[id]
-        if (!v) return tell(w, { visit: undefined })
+        if (!v) return over(w)
         const told = await server.changed(w.network, v.id).catch(() => 'silent' as const)
         const left = told === 'silent' ? undefined : told?.left
         if (left !== undefined && !v.off) {

@@ -19,7 +19,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { Backspace } from '../../icons.tsx'
 
 /**
  * A finger, and room for keys that don't cover anything. Anyone else has a keyboard, or their phone's own. `tall`: the
@@ -127,20 +126,4 @@ export function TypedCoins({
   )
 }
 
-const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-export const Keys = ({ of: a }: { of: Amount }) => (
-  <fieldset className="sc-keys" aria-label={t`Numbers`}>
-    {[...DIGITS, a.point, '0', 'erase'].map((key) => (
-      <button
-        key={key}
-        type="button"
-        aria-label={key === 'erase' ? t`Delete` : undefined}
-        // The cursor stays in the amount.
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => a.press(key)}
-      >
-        {key === 'erase' ? <Backspace size={26} /> : key}
-      </button>
-    ))}
-  </fieldset>
-)
+export { Keys } from './keys.tsx'

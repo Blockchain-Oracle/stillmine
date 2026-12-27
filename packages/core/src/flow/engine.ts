@@ -7,7 +7,6 @@ import {
   type Action,
   after,
   type Event,
-  goesFurther,
   isRunning,
   type Job,
   mayChange,

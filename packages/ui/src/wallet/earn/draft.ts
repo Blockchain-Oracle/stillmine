@@ -1,23 +1,15 @@
 /** What they want to do with the pool, as far as it's written, and what's known about it. */
 import { t } from '@lingui/core/macro'
 import { EARN, LEND } from '@stillmine/core/config'
-import {
-  allOwed,
-  badPrice,
-  freeDown,
-  leastDown,
-  mostOwed,
-  poolCoin,
-  type Sides,
-} from '@stillmine/core/earn/check'
+import { allOwed, freeDown, leastDown, mostOwed, poolCoin } from '@stillmine/core/earn/check'
 import { type Earn, isRunning, openLike } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
 import { checkAmount, parseAmount } from '@stillmine/core/send/check'
 import { FIX, sendProblem, WHY } from '@stillmine/core/words'
-import { useHome, useNow, usePool, usePoolPrices, useSaved, useWallet } from '../bindings.tsx'
-import { brief, codeOf, exact } from '../pieces.tsx'
+import { useHome, usePool, useSaved, useWallet } from '../bindings.tsx'
+import { brief, codeOf } from '../pieces.tsx'
 import { written } from '../written.ts'
 import { useLoan } from './loan.ts'
 import type { Does } from './words.ts'
@@ -45,7 +37,6 @@ export const writeEarn = (wallet: string, change?: Partial<Draft>) => {
 const smaller = (a: bigint, b: bigint) => (a < b ? a : b)
 const XLM = 'native'
 const ONE = 10_000_000n
-const many = (units: bigint, coin: string) => ltr(`${exact(units)}\u00a0${codeOf(coin)}`)
 const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
 
 export function useEarn(does: Does) {

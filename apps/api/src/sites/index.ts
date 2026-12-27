@@ -152,7 +152,10 @@ export class Sites {
   private readonly count = new Map<string, number>()
   private readonly boot = Date.now()
   private readonly waiting = new Set<() => void>()
-  constructor() {
+  private readonly told: (s: Site, name: string, left: number) => void
+  /** `told`: takes it to a phone whose app is closed. */
+  constructor(told: (s: Site, name: string, left: number) => void) {
+    this.told = told
     onLine((client) => {
       client.on('session_proposal', (p) => void this.proposed(client, p as unknown as Proposal))
       client.on('session_request', (r) => void this.asked(client, r))
@@ -290,6 +293,7 @@ export class Sites {
     const until = Math.min(wants, Date.now() + WAITS)
     asks.add(s, { id: r.id, envelope, sends: method === SENDS, until })
     this.bump(s.id)
+    this.told(s, s.who.real || s.who.says || s.who.name, until - Date.now())
     log('site-asks', { network: s.network, method })
   }
   private drop(site: string, id: number) {

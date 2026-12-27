@@ -19,6 +19,8 @@ export interface Coming {
   hash?: string
   /** Its record on Stellar. */
   here?: string
+  /** In Circle's units: what arrived. On the quick way Circle keeps a little of it. */
+  came?: string
   /** What it's waiting for: their address can't hold the dollar yet. */
   waits?: 'coin'
 }

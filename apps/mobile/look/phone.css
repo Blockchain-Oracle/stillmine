@@ -1,0 +1,185 @@
+/* What a phone does in its own way. Read after everything the website has, so it wins. */
+
+/* ---- How things move. The ways themselves are in `src/draw/moves.tsx`. ---- */
+.sc-work {
+  -rn-moves: in;
+}
+.sc-comes {
+  -rn-moves: comes;
+}
+.sc-goes {
+  -rn-moves: goes;
+}
+.ghost {
+  -rn-moves: breathes;
+}
+.animate-spin {
+  -rn-moves: spins;
+}
+.wl-toast {
+  -rn-moves: down;
+}
+.wl-fresh {
+  -rn-moves: opens;
+}
+.wl-leaving {
+  -rn-moves: closes;
+}
+[data-is="now"] .sc-ring circle + circle {
+  -rn-moves: draws;
+}
+.sc-renews circle + circle {
+  -rn-moves: empties;
+}
+[data-is="done"] .sc-ring > span,
+[data-is="stopped"] .sc-ring > span {
+  -rn-moves: pops;
+}
+
+/* A ring starts at the top. Here it's the drawing that's turned, not the line in it. */
+.sc-ring > svg {
+  rotate: -90deg;
+}
+
+/* A mark in one colour is drawn in it, where a page would turn its colours around. */
+.wl-xlm img {
+  --ink: #fff;
+}
+[data-theme="dark"] .wl-xlm img {
+  --ink: #000;
+}
+
+/* Its room, open or closed. */
+.sc-needs {
+  -rn-moves: room;
+  height: 0;
+  overflow: hidden;
+}
+.sc-needs[data-open] {
+  height: auto;
+}
+
+/* Four letters stay together, and may take some of the room between them. */
+.wl-address > span:first-child > span {
+  margin-inline-end: -14px;
+}
+
+/* The address comes from a part of its own, so what stands after it can't be told by what's before it. */
+.sc-held:has(.wl-address) > .sc-chip {
+  margin-top: 10px;
+}
+
+/* It comes from a part of its own here too, so what the buttons under it do is asked of the page. */
+@container (max-height: 720px) {
+  .sc:has(.sc-address) .sc-foot {
+    bottom: calc(var(--under) - 56px - var(--end));
+  }
+  .sc:has(.sc-address) .sc-foot > :last-child {
+    margin-top: 14px;
+  }
+}
+@container (max-height: 600px) {
+  .sc:has(.sc-address) .sc-foot {
+    padding-top: 6px;
+    background: var(--color-page);
+  }
+  .sc:has(.sc-address) .sc-foot:has(.wl-wrong) {
+    position: static;
+    gap: 6px;
+  }
+}
+/* An app has no other keys for an amount, so on a short phone these stand closer, and what it's paid with stays in
+   sight. */
+@container (max-height: 619px) {
+  .sc-keys button {
+    height: 36px;
+  }
+}
+
+/* A swap has two coins to show above those keys, and what they get matters more than how large the amount is. */
+@container (max-height: 770px) {
+  .sc:has(.sc-swaps) {
+    --money: 58px;
+  }
+  .sc:has(.sc-swaps) .sc-held {
+    padding-block: 4px 16px;
+  }
+  .sc:has(.sc-swaps) .sc-sheet {
+    padding-top: 18px;
+  }
+}
+@container (max-height: 690px) {
+  .sc:has(.sc-swaps) {
+    --money: 44px;
+  }
+  .sc:has(.sc-swaps) .sc-held {
+    gap: 2px;
+    padding-block: 0 10px;
+  }
+  .sc:has(.sc-swaps) .sc-sheet {
+    padding-top: 12px;
+  }
+  .sc-swaps > .sc-from > .sc-row {
+    min-height: 46px;
+    padding-block: 2px;
+  }
+  .sc-turn {
+    height: 20px;
+  }
+  .sc-turn svg {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+  .sc-work:has(.sc-swaps) .sc-keys button {
+    height: 38px;
+  }
+  .sc-work:has(.sc-swaps) .sc-foot {
+    padding-top: 10px;
+  }
+}
+
+/* What's wrong comes from a part of its own, so nobody knows beforehand that it takes the whole line. It's laid out like
+   this from the start: changing how a place is laid out makes everything in it anew. */
+.sc-two {
+  display: flex;
+  flex-wrap: wrap;
+}
+.sc-two > * {
+  flex: 1 1 40%;
+}
+.sc-two > :is(.wl-wrong, .wl-field) {
+  flex: 1 1 100%;
+}
+/* A word that's pressed gets a place of its own, so a finger can find it. */
+small:has(> .wl-change) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* In a line of words nothing can stand over the edge, as the copy button does. */
+.wl-facts dd:has(> .wl-copy) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* A field scrolls by itself here, so what's around it doesn't have to. */
+.wl-words {
+  overflow-y: hidden;
+}
+
+/* Each number has its own room before its word. */
+.sc-words li {
+  display: flex;
+}
+
+/* One page to a screen, as wide as it. */
+.wl-stage {
+  flex-direction: column;
+}
+/* It stands on the line with the words, and a page has it a little lower. */
+dd .wl-copy {
+  translate: 0 3px;
+}

@@ -41,11 +41,16 @@ export class Blocks {
     this.readAt = Date.now()
   }
 
-  /** Called with every new block for as long as `wanted` says so. */
-  each(wanted: () => boolean, block: (from: number, to: number) => Promise<void>) {
+  /**
+   * Called with every new block for as long as `wanted` says so. It answers how far it read: what it didn't read comes
+   * again. `last`: where it was before our server started over.
+   */
+  each(wanted: () => boolean, block: (from: number, to: number) => Promise<number>, last = 0) {
     this.listener = { wanted, block }
+    this.told = last
   }
-  private listener?: { wanted: () => boolean; block: (from: number, to: number) => Promise<void> }
+  private listener?: { wanted: () => boolean; block: (from: number, to: number) => Promise<number> }
+  private told = 0
   /** Call it when someone starts listening. */
   wake = () => void this.turn()
 
@@ -53,20 +58,23 @@ export class Blocks {
     if (this.turning) return
     this.turning = true
     let seen = 0
-    let told = 0
     let telling = false
     while (this.waiting.size || this.listener?.wanted()) {
       try {
         const { sequence } = await this.stellar.ask((s) => s.getLatestLedger())
         this.saw(sequence)
-        if (this.listener?.wanted() && sequence > told && !telling) {
+        if (this.listener?.wanted() && sequence > this.told && !telling) {
           telling = true
-          const from = told ? told + 1 : sequence
-          told = sequence
           // Beside the payments, never before them: how many people are looking mustn't make anyone's payment wait.
-          void this.listener.block(from, sequence).finally(() => {
-            telling = false
-          })
+          void this.listener
+            .block(this.told ? this.told + 1 : sequence, sequence)
+            .then((read) => {
+              this.told = read
+            })
+            .catch(() => undefined)
+            .finally(() => {
+              telling = false
+            })
         }
         if (sequence > seen) {
           const all = [...this.waiting].map(([hash, w]) => this.look(hash, w, sequence))
@@ -79,6 +87,8 @@ export class Blocks {
       await wait(this.waiting.size ? PACE : 2 * PACE)
     }
     this.turning = false
+    // Nobody listens anymore, so whoever comes next starts at the newest.
+    this.told = 0
   }
 
   private async look(hash: string, w: { dies: number; done: (o: Outcome) => void }, block: number) {

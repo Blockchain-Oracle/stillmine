@@ -20,7 +20,7 @@ import { homeQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
-import { type Nearby, type OurServer, ourServer } from '@stillmine/core/server'
+import { type Nearby, type OurServer, ourServer, type PhoneKind } from '@stillmine/core/server'
 import {
   createWallet,
   type Outside,
@@ -69,12 +69,25 @@ export interface Extension {
   /** Drawn where a wallet can't be made or opened, because one click elsewhere closes it. */
   Instead?: ComponentType
 }
+/** What only our app on a phone can do: say something while it's closed. */
+export interface PhoneTells {
+  kind: PhoneKind
+  /** What its owner lets us do, as the phone says. */
+  allowed(): Promise<'yes' | 'no' | 'unasked'>
+  /** The phone's own question. It asks once, ever. */
+  ask(): Promise<boolean>
+  /** Tells our server what to listen for, or to forget this phone. `false`: it couldn't. */
+  tell(on: boolean): Promise<boolean>
+  /** The phone's own settings for this app. */
+  settings(): void
+}
 export interface Around {
   wallet: Wallet
   server: OurServer
-  /** A website: other wallets in the browser can be reached, and nobody's words are ever typed. */
+  /** A website: other wallets in the browser can be reached, and nobody's words are ever typed. Not so in an app. */
   site: boolean
   extension?: Extension | undefined
+  tells?: PhoneTells | undefined
 }
 const Context = createContext<Around | undefined>(undefined)
 
@@ -85,12 +98,17 @@ export function browserWallet({
   outside,
   nearby,
   extension,
+  app,
+  tells,
 }: {
   base: string
   passkeys: Passkeys
   outside?: Outside
   nearby?: Nearby
   extension?: Extension
+  /** The phone's own app. */
+  app?: boolean
+  tells?: (a: Pick<Around, 'wallet' | 'server'>) => PhoneTells
 }): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
@@ -116,7 +134,7 @@ export function browserWallet({
     setLanguage(prefs.language).catch(() => undefined)
   })
   void wallet.start()
-  return { server, wallet, extension, site: !extension }
+  return { server, wallet, extension, site: !extension && !app, tells: tells?.({ wallet, server }) }
 }
 
 export const WalletProvider = ({ value, children }: { value: Around; children: ReactNode }) => (
@@ -349,7 +367,7 @@ export function useKeepFresh() {
   const { wallet } = useAroundWallet()
   const { actions, wallet: saved, change, sites } = useWallet()
   const cache = useQueryClient()
-  const done = useRef(new Set<string>())
+  const done = useRef(new Map<string, 'over' | 'read'>())
   const owner = saved?.owner
   const network = saved?.network
 
@@ -357,8 +375,11 @@ export function useKeepFresh() {
     for (const a of actions) {
       // Another try of one keeps its name, and brings an end of its own.
       if (isRunning(a)) done.current.delete(a.id)
-      if (isRunning(a) || done.current.has(a.id)) continue
-      done.current.add(a.id)
+      // Stellar's word that it happened and the new balances come apart, and either can be first.
+      const now = a.end?.balances ? 'read' : 'over'
+      const was = done.current.get(a.id)
+      if (isRunning(a) || was === now || was === 'read') continue
+      done.current.set(a.id, now)
       if (a.state === 'done') settle(cache, a)
     }
   }, [actions, cache])
@@ -392,7 +413,11 @@ export function useKeepFresh() {
       wallet.onReceived((m, landed) => {
         if (m.owner !== owner || m.network !== network) return
         const key = [m.network, m.owner, 'home']
-        if (landed !== undefined)
+        // What a swap brought came with what it took. This would show the one without the other.
+        const theirs = wallet
+          .get()
+          .actions.some((a) => a.owner === owner && (a.sent === m.hash || a.end?.hash === m.hash))
+        if (landed !== undefined && !theirs)
           cache.setQueryData<Home>(key, (h) => h && withReceived(h, m, Date.now(), landed))
         void cache.invalidateQueries({ queryKey: key })
       }),

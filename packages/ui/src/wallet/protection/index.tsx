@@ -7,12 +7,13 @@ import { useAround } from '../../data.tsx'
 import { ArrowRight } from '../../icons/more.tsx'
 import { ClockRewind, FaceId, type Icon, Key, Lock } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { LOADED, useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
+import { saveFile } from '../../save.ts'
+import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, offline, TextButton, Wrong } from '../pieces.tsx'
-import { useVisit } from '../sites/visit.ts'
+import { useOurs, useVisit } from '../sites/visit.ts'
 import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
@@ -54,16 +55,16 @@ function Hub() {
   const saved = useSaved()
   const { online } = useAround()
   const { data: home } = useHome()
-  const { data: h, dataUpdatedAt, isError, isFetching, refetch } = useHealth()
+  const { data: h, isError, isFetching, refetch } = useHealth()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const turnOff = useTurnOff()
   const back = useBack()
   const visit = useVisit()
+  const ours = useOurs()
   // Opened from this device, it's closed without a passkey, and has a row of its own.
-  // An answer from the last time they were here says nothing about being open now.
   const stuck = !!useWallet().sites?.visit?.stuck && !!h?.visit
-  const wrong = h?.visit && !stuck && (visit || dataUpdatedAt < LOADED) ? undefined : trouble(h, stuck)
+  const wrong = ours && !stuck ? undefined : trouble(h, stuck)
   const cut = h && !h.keys.includes(saved.key)
   const words = h?.keys.filter((k) => saved.keys?.[k]?.is === 'words').length ?? 0
   // A key nobody named could be backup words, so then they aren't all called devices.
@@ -184,13 +185,8 @@ function RenewPage() {
     setCopy('making')
     say(undefined)
     try {
-      const url = URL.createObjectURL(new Blob([await wallet.renewals()], { type: 'application/json' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'stillmine-renewals.json'
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      setCopy('saved')
+      const kept = await saveFile('stillmine-renewals.json', await wallet.renewals(), 'application/json')
+      setCopy(kept ? 'saved' : undefined)
     } catch {
       setCopy(undefined)
       say(t`Couldn’t get them right now. Try again.`)

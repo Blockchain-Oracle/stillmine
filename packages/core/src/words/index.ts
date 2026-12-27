@@ -725,6 +725,9 @@ export const PASSKEY: Record<PasskeyProblem, string> = {
   get unsupported() {
     return say(msg`This browser can’t make a passkey. Use Chrome or Safari.`)
   },
+  get 'no-keeper'() {
+    return say(msg`This phone has nowhere to keep a passkey. Turn on a password manager in its settings.`)
+  },
   get 'no-secret'() {
     return say(msg`That passkey won’t work. Save it on your phone instead.`)
   },

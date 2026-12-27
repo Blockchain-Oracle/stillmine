@@ -17,6 +17,7 @@ import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
 import { live } from './live.ts'
+import { Messages, phoneFrom } from './messages/index.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
 import { letIn, recordPermissions } from './permissions.ts'
@@ -36,7 +37,7 @@ import {
 } from './public.ts'
 import { PHONES, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
-import { jobs, papers, wallets } from './store.ts'
+import { jobs, papers, perVisitor, wallets } from './store.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
@@ -66,10 +67,14 @@ gather(() => {
   for (const coin of WARM) void readChart(coin, '1Y').catch(() => undefined)
 })
 
-const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s)]))
+const messages = new Messages()
+live.each((m) => messages.hear(m))
+const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s, messages)]))
 
 const phones = new Phones(served)
-const sites = new Sites()
+const sites = new Sites((s, name, left) =>
+  messages.asks({ network: s.network, owner: s.owner, site: s.id, name, left }),
+)
 phones.resume()
 sites.resume()
 
@@ -79,6 +84,7 @@ app.get('/health', (c) =>
     ok: true,
     commit: process.env.SOURCE_COMMIT ?? 'local',
     networks: Object.fromEntries([...served].map(([id, s]) => [id, s.ready])),
+    messages: messages.kinds,
   }),
 )
 
@@ -134,6 +140,7 @@ app.use('/:network/phone/*', often(60, cameFrom))
 app.use('/:network/sites', often(120, cameFrom))
 app.use('/:network/site/*', often(60, cameFrom))
 app.use('/trip/*', often(60, cameFrom))
+app.use('/messages', often(30, cameFrom))
 /** Every one asks Stellar about up to fifty things. */
 const finds = often(20, cameFrom)
 const NOT_HERE = { type: 'refused', public: false, reason: { code: 'busy' } } as const
@@ -583,6 +590,25 @@ app.get(
     }
   }),
 )
+
+/** Phones that want messages for the first time, in a day. A whole phone network can share one place. */
+const NEW_PHONES = { each: 60, all: 5_000 }
+/** What a phone wants to hear about while its app is closed. It says all of it each time, and nothing means nothing. */
+app.post('/messages', body, async (c) => {
+  const from = phoneFrom(await json(c))
+  if (!from) return c.json({ error: 'shape' }, 400)
+  const { phone, wants } = from
+  if (!messages.kinds.includes(phone.kind)) return c.json({ ok: false }, 503)
+  // One that's here already may always say it again. New ones are counted, or a stranger could take up all the room.
+  if (wants.length && !messages.knows(phone.token)) {
+    const [network, who] = [settings[0]?.network ?? 'testnet', visitor(c)]
+    if (!perVisitor.may(network, 'phone', who, NEW_PHONES)) return c.json({ ok: false }, 429)
+    perVisitor.add(network, 'phone', who)
+  }
+  if (!messages.want(phone, wants)) return c.json({ ok: false }, 503)
+  for (const { network } of wants) served.get(network)?.blocks.wake()
+  return c.json({ ok: true })
+})
 
 /** How long our server waits for Stellar. The app times the whole trip and compares. */
 app.get('/trip/:network', async (c) => {

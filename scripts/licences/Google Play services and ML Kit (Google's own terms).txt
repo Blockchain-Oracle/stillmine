@@ -1,0 +1,4 @@
+Google's parts of the Android app. They read codes, keep passkeys and bring notifications.
+
+Android Software Development Kit License: https://developer.android.com/studio/terms.html
+ML Kit Terms of Service: https://developers.google.com/ml-kit/terms

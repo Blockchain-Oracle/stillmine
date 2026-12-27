@@ -12,8 +12,10 @@ import { incoming } from './incoming.ts'
 import { Keeper } from './keeper.ts'
 import { live } from './live.ts'
 import { log } from './log.ts'
+import type { Messages } from './messages/index.ts'
+import { heardTo } from './messages/store.ts'
 import type { Settings } from './settings.ts'
-import { jobs, tidy } from './store.ts'
+import { jobs, wallets as known, tidy } from './store.ts'
 import { TestMoney } from './test-money.ts'
 import { Wallets } from './wallets.ts'
 
@@ -33,7 +35,7 @@ export interface Served {
 
 const HOUR = 3_600_000
 
-export function serveNetwork(settings: Settings): Served {
+export function serveNetwork(settings: Settings, messages: Messages): Served {
   const { network } = settings
   const stellar = connect(NETWORKS[network])
   const blocks = new Blocks(stellar)
@@ -65,11 +67,27 @@ export function serveNetwork(settings: Settings): Served {
     money: NETWORKS[network].friendbot ? new TestMoney(ours) : undefined,
     ready: false,
   }
+  let deaf = false
   blocks.each(
-    () => live.watched(network).length > 0,
-    (from, to) => incoming(stellar, network, from, to).catch(() => undefined),
+    () => live.watched(network).length > 0 || messages.owners(network).size > 0,
+    async (from, to) => {
+      try {
+        const read = await incoming(stellar, network, from, to, messages.owners(network))
+        heardTo.set(network, read)
+        deaf = false
+        return read
+      } catch (e) {
+        if (!deaf) log('payments-unheard', { network, why: String(e).slice(0, 200) })
+        deaf = true
+        throw e
+      }
+    },
+    heardTo.of(network),
   )
+  // Closed phones are waiting from the first moment, and none of them will say so.
+  blocks.wake()
 
+  messages.watch(network, stellar, (owner) => known.guardsOf(network, owner))
   tidy(network)
   setInterval(() => tidy(network), HOUR).unref()
   const left = jobs.running(network)

@@ -749,6 +749,10 @@ msgstr "مجمّع على Blend"
 msgid "A real-money one starts empty."
 msgstr "محفظة المال الحقيقي تبدأ فارغة."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "A site asks for something"
+msgstr "موقع يطلب شيئًا"
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "A wallet on your phone"
 msgstr "محفظة على هاتفك"
@@ -983,6 +987,7 @@ msgstr "مفتوحة في نافذة أخرى"
 msgid "Already quantum-safe"
 msgstr "آمن كمّيًا بالفعل"
 
+#: apps/mobile/src/instead/wallet/pay/typed.tsx
 #: packages/ui/src/wallet/pay/typed.tsx
 msgid "Amount in {code}"
 msgstr "المبلغ بـ {code}"
@@ -1543,6 +1548,7 @@ msgstr "تأخذها Circle مقابل رسوم {place} نفسها"
 msgid "Clear"
 msgstr "مسح"
 
+#: apps/mobile/src/draw/choose.tsx
 #: packages/ui/src/wallet/across/arriving.tsx
 #: packages/ui/src/wallet/across/leaving.tsx
 #: packages/ui/src/wallet/arrived.tsx
@@ -1877,6 +1883,7 @@ msgstr "تعذّر تحميل نشاطك"
 msgid "Couldn’t load your collectibles"
 msgstr "تعذّر تحميل مقتنياتك"
 
+#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "تعذّر البحث. حاول مجددًا."
@@ -1901,6 +1908,7 @@ msgstr "تعذر الوصول إلى خادمنا. لم يُرسل شيء."
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/sites/connect.tsx
 #: packages/ui/src/wallet/sites/visit.ts
+#: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "تعذّر الوصول إلى خادمنا. حاول مجددًا."
 
@@ -2022,7 +2030,7 @@ msgstr "يُقطع وصولهم"
 msgid "Dark"
 msgstr "داكن"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Delete"
 msgstr "حذف"
 
@@ -2164,6 +2172,10 @@ msgstr "إنهاء الأذونات القديمة"
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
 msgstr "أدخل مبلغًا"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Even while Stillmine is closed"
+msgstr "حتى عندما يكون Stillmine مغلقًا"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Every payment asks for it"
@@ -2387,6 +2399,7 @@ msgstr "جارٍ جلب السعر"
 msgid "Getting your coins ready"
 msgstr "جارٍ تجهيز عملاتك"
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/across/out.tsx
 #: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/bring.tsx
@@ -2500,6 +2513,10 @@ msgstr "كم يُسمح للسعر أن يتحرك؟"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "How much do you put down?"
 msgstr "كم تضع كضمان؟"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "How much, and who from"
+msgstr "كم المبلغ، وممّن"
 
 #: packages/ui/src/wallet/across/from.tsx
 #: packages/ui/src/wallet/across/out.tsx
@@ -3099,6 +3116,11 @@ msgstr "احتفظ بورقتك."
 msgid "Know there’s one? Use its secret key. It starts with S."
 msgstr "تعرف أن هناك واحدة؟ استخدم مفتاحها السري. يبدأ بحرف S."
 
+#: packages/ui/src/wallet/need.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Know when money arrives"
+msgstr "اعرف متى يصل المال"
+
 #: packages/ui/src/wallet/settings.tsx
 msgid "Language"
 msgstr "اللغة"
@@ -3434,6 +3456,10 @@ msgstr "مذكرة"
 msgid "Memo, if they need one"
 msgstr "مذكرة، إن احتاجوها"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Money comes in"
+msgstr "وصول المال"
+
 #. placeholder {0}: p.name ?? short(p.contract)
 #: packages/ui/src/wallet/bring.tsx
 msgid "Money in {0}"
@@ -3748,6 +3774,7 @@ msgstr "مال لا نعرفه"
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/taking.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Not now"
 msgstr "ليس الآن"
 
@@ -3830,6 +3857,14 @@ msgstr "لم يتغير شيء"
 msgid "Nothing else changed."
 msgstr "لم يتغير شيء آخر."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Apple delivers them, so it can read them."
+msgstr "لا شيء غير ذلك. تُوصلها Apple، لذا يمكنها قراءتها."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Google delivers them, so it can read them."
+msgstr "لا شيء غير ذلك. تُوصلها Google، لذا يمكنها قراءتها."
+
 #: packages/core/src/words/index.ts
 msgid "Nothing goes to that network right now"
 msgstr "لا يمكن الإرسال إلى تلك الشبكة الآن"
@@ -3908,6 +3943,15 @@ msgstr "لم يُوقَّع شيء. يمكنك طلبه هناك مجددًا."
 msgid "Nothing, until you approve it here"
 msgstr "لا شيء، حتى توافق هنا"
 
+#: apps/mobile/src/messages.tsx
+#: packages/ui/src/wallet/settings.tsx
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Notifications are on"
+msgstr "الإشعارات مفعّلة"
+
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Now cut off the old one"
 msgstr "والآن اقطع مفتاح المرور القديم"
@@ -3924,9 +3968,13 @@ msgstr "وافق الآن على إرساله"
 msgid "Number"
 msgstr "الرقم"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Numbers"
 msgstr "الأرقام"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "Off"
+msgstr "متوقفة"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -3967,6 +4015,10 @@ msgstr "الكلمات القديمة متوقفة"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Old words still work"
 msgstr "الكلمات القديمة ما زالت تعمل"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "On"
+msgstr "مفعّلة"
 
 #. placeholder {0}: placeName(far.id)
 #: packages/ui/src/wallet/pay/receipt.tsx
@@ -4028,6 +4080,10 @@ msgstr "في الموقع، اضغط Connect واختر Stillmine. إن لم ت�
 #: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick WalletConnect. Then bring its code here."
 msgstr "في الموقع، اضغط Connect واختر WalletConnect. ثم أحضر رمزه إلى هنا."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "On this phone, even while Stillmine is closed."
+msgstr "على هذا الهاتف، حتى عندما يكون Stillmine مغلقًا."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -4092,6 +4148,10 @@ msgstr "ممكن الآن فقط"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Only test money shows here."
 msgstr "يظهر هنا المال التجريبي فقط."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Only the sites you connected"
+msgstr "فقط المواقع التي ربطتها"
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe."
@@ -4189,6 +4249,11 @@ msgstr "العروض المفتوحة"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Open payment links here"
 msgstr "فتح روابط الدفع هنا"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Open settings"
+msgstr "افتح الإعدادات"
 
 #: packages/ui/src/extension/index.tsx
 msgid "Open the tab"
@@ -4673,6 +4738,7 @@ msgstr "وافق هناك، ثم عد إلى هنا."
 msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
 msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب كلماتك إلا في إضافة Stillmine للمتصفح، على حاسوب."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
@@ -5104,6 +5170,10 @@ msgstr "شيء جديد في عنوانك"
 msgid "Something we sent can still arrive. Try again in a minute."
 msgstr "ما زال من الممكن أن يصل شيء أرسلناه. حاول بعد دقيقة."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Something you put down may be sold"
+msgstr "قد يُباع شيء مما وضعته ضمانًا"
+
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "Somewhere else?"
 msgstr "في مكان آخر؟"
@@ -5263,6 +5333,14 @@ msgstr "لا يستطيع Stillmine استخدام الكاميرا. اسمح ب
 #: packages/ui/src/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your browser, or paste the code."
 msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح بها في متصفحك، أو الصق الرمز."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح بذلك في إعدادات هاتفك، أو ارجع والصق العنوان."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
+msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح بذلك في إعدادات هاتفك، أو ارجع والصق الرمز."
 
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Stillmine isn’t open for real money yet."
@@ -5811,10 +5889,12 @@ msgstr "عندها يعود عنوانك كما كان. يكلف جزءًا صغ
 msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
 msgstr "لا يوجد ما يكفي من {fuel} على {place} لرسومها. لم يُرسل شيء."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the address instead."
 msgstr "لا كاميرا هنا. ألصق العنوان بدلًا من ذلك."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the code instead."
 msgstr "لا توجد كاميرا هنا. الصق الرمز بدلًا من ذلك."
@@ -5972,14 +6052,6 @@ msgstr "لم يُحمَّل هذا الرصيد على هذا الجهاز من 
 msgid "This browser can’t make a passkey. Use Chrome or Safari."
 msgstr "لا يستطيع هذا المتصفح إنشاء مفتاح مرور. استخدم Chrome أو Safari."
 
-#: packages/ui/src/wallet/people.tsx
-msgid "This browser can’t save anything right now."
-msgstr "لا يستطيع هذا المتصفح حفظ أي شيء الآن."
-
-#: packages/ui/src/wallet/pay/explain.ts
-msgid "This browser can’t save anything right now. Nothing was sent."
-msgstr "لا يستطيع هذا المتصفح حفظ شيء الآن. لم يُرسل شيء."
-
 #: packages/ui/src/wallet/asks.tsx
 msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
 msgstr "يلغي هذا العروض القديمة ويستلم المال الذي ينتظرك. يكلف جزءًا صغيرًا جدًا من XLM واحد."
@@ -6007,6 +6079,14 @@ msgstr "تحتاج هذه المجموعة موافقتك قبل الإرسال.
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "This device"
 msgstr "هذا الجهاز"
+
+#: packages/ui/src/wallet/people.tsx
+msgid "This device can’t save anything right now."
+msgstr "لا يمكن لهذا الجهاز حفظ أي شيء الآن."
+
+#: packages/ui/src/wallet/pay/explain.ts
+msgid "This device can’t save anything right now. Nothing was sent."
+msgstr "لا يمكن لهذا الجهاز حفظ أي شيء الآن. لم يُرسل شيء."
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "This device can’t tell if you saved any. If you did, they still work."
@@ -6161,6 +6241,10 @@ msgstr "هذا العنوان يشبه فقط عنوانًا تعرفه."
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "لهذا المفتاح محفظة بالفعل. ابدأ من جديد، ثم افتحها."
+
+#: packages/core/src/words/index.ts
+msgid "This phone has nowhere to keep a passkey. Turn on a password manager in its settings."
+msgstr "لا مكان في هذا الهاتف لحفظ مفتاح مرور. فعّل مدير كلمات مرور من إعداداته."
 
 #: packages/ui/src/wallet/taking.tsx
 msgid "This takes a few seconds."
@@ -6394,7 +6478,12 @@ msgstr "أوقفه"
 msgid "Turn it off to be quantum-safe"
 msgstr "أوقفه لتصبح آمنًا كمّيًا"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Turn off"
+msgstr "إيقاف"
+
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Turn on"
 msgstr "تفعيل"
 
@@ -6773,6 +6862,7 @@ msgstr "يجري بيع ضمانك"
 msgid "What you send stays yours."
 msgstr "ما ترسله يبقى لك."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
 msgstr "ما تراه كاميرتك"
@@ -6843,6 +6933,10 @@ msgstr "في أي محفظة هو؟"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Which wallet?"
 msgstr "أي محفظة؟"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "While there’s time to stop it"
+msgstr "ما دام هناك وقت لمنع ذلك"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
@@ -7550,6 +7644,10 @@ msgstr "مفتاح مرورك يفتح هذه المحفظة"
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."
 msgstr "ما زال هاتفك يتحقق أن هذا التطبيق لنا. حاول بعد دقيقة."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Your phone keeps Stillmine quiet. Change it in its settings."
+msgstr "هاتفك يمنع إشعارات Stillmine. غيّر ذلك في إعداداته."
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Your protection renews itself"

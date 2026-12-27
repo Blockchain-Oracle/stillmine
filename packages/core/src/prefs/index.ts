@@ -17,6 +17,8 @@ export interface Prefs {
   hiddenItems: string[]
   /** The test network or the real one, when there's no wallet on screen to say. */
   network?: NetworkId
+  /** On a phone: hearing about it while the app is closed. Missing until they've been asked. */
+  told?: 'on' | 'off'
   servers?: Partial<Record<NetworkId, Servers>>
 }
 

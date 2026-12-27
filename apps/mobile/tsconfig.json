@@ -5,5 +5,7 @@
     "types": ["react-native", "expo/types"],
     "customConditions": ["react-native"]
   },
-  "include": ["src", "app.config.ts"]
+  "include": ["src", "app.config.ts"],
+  // Those run in Node, so they have a look of their own.
+  "exclude": ["src/**/*.test.ts"]
 }

@@ -26,7 +26,7 @@ import { DID } from './earn/words.ts'
 import { First, Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
-import { useAsked, useLink } from './link.ts'
+import { approves, useAsked, useLink } from './link.ts'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
@@ -34,7 +34,17 @@ import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.ts'
 import { Locked, Made, Start } from './start.tsx'
 
-export { browserWallet, useAroundWallet, useWallet } from './bindings.tsx'
+export {
+  type Around,
+  browserWallet,
+  type PhoneTells,
+  useAroundWallet,
+  useHome,
+  useWallet,
+} from './bindings.tsx'
+export { useOpen } from './frame.tsx'
+export { approves, openAsk, openLink } from './link.ts'
+export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
 const Bring = lazy(() => import('./bring.tsx'))
@@ -103,8 +113,10 @@ function Now() {
   }, [wallet])
 
   if (phase === 'starting') return null
-  // Making a wallet isn't stopped for it. The link still works a quarter of an hour later.
-  if (link && phase !== 'making' && phase !== 'checking-key')
+  // Making a wallet isn't stopped for it, and neither is anything they may be approving. The link works for a quarter of
+  // an hour, so it can wait until they leave that page.
+  const busy = phase === 'open' && (approves(at) || at.startsWith('/protection/'))
+  if (link && phase !== 'making' && phase !== 'checking-key' && !busy)
     return (
       <Suspense fallback={<Opening />}>
         <Join key={link} link={link} />
@@ -181,18 +193,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const busy = actions.some(isRunning)
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
-  // A link from outside never comes over something they're about to approve, or just did: it waits until they leave.
-  // A receipt can bring money back, with the passkey.
-  const approves =
-    !!watching ||
-    ['/send/check', '/swap/check', '/earn/collect'].includes(at) ||
-    /^\/earn\/.+\/check$/.test(at) ||
-    // Another wallet may be asking them right now.
-    at.startsWith('/add/from') ||
-    // So may another site.
-    at.startsWith('/sites/') ||
-    at.startsWith('/activity/')
-  const arrived = asked && !asked.later && !approves && !wiped
+  const arrived = asked && !asked.later && !approves(at) && !wiped
   const top = (
     <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => open('/wallets')} />
   )

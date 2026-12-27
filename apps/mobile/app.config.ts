@@ -2,27 +2,39 @@ import type { ExpoConfig } from 'expo/config'
 
 /** The website the passkeys belong to. Kept as text: Expo reads this file before our packages are built. */
 const HOME = 'stillmine.xyz'
-const WEIGHTS = { 400: '400Regular', 500: '500Medium', 600: '600SemiBold' }
-const inter = (name: string) => `./node_modules/@expo-google-fonts/inter/${name}/Inter_${name}.ttf`
+/** The file Google gives an app that wants to hear from it. Without one, Android phones aren't offered messages. */
+const GOOGLE = process.env.GOOGLE_SERVICES
+const WEIGHTS = { 500: '500Medium', 600: '600SemiBold' }
+const font = (name: string) => `./node_modules/@expo-google-fonts/mona-sans/${name}/MonaSans_${name}.ttf`
 
 const config: ExpoConfig = {
   name: 'Stillmine',
   slug: 'stillmine',
-  scheme: 'stillmine',
+  // The second is Stellar's own, for any payment link.
+  scheme: ['stillmine', 'web+stellar'],
   version: '0.0.1',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   icon: './assets/icon.png',
   ios: {
     bundleIdentifier: 'xyz.stillmine.app',
-    associatedDomains: [`webcredentials:${HOME}`],
+    associatedDomains: [`webcredentials:${HOME}`, `applinks:${HOME}`],
     supportsTablet: false,
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: 'xyz.stillmine.app',
+    // A site's code. Android asks which wallet to open it with, an iPhone wouldn't: there a site names ours.
+    scheme: 'wc',
+    intentFilters: [
+      {
+        ...{ action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'] },
+        data: { scheme: 'https', host: HOME, path: '/app' },
+      },
+    ],
+    ...(GOOGLE && { googleServicesFile: GOOGLE }),
     adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#ffcb50' },
-    // A backup must never copy a wallet's saved data to another phone by itself.
+    // A backup must never copy a wallet's saved data to another phone by itself. On an iPhone `modules/quiet` sees to it.
     allowBackup: false,
   },
   plugins: [
@@ -37,14 +49,14 @@ const config: ExpoConfig = {
     [
       'expo-font',
       {
-        ios: { fonts: Object.values(WEIGHTS).map(inter) },
+        ios: { fonts: Object.values(WEIGHTS).map(font) },
         // Android doesn't read the family from the files, so it's told which weight is which.
         android: {
           fonts: [
             {
-              fontFamily: 'Inter',
+              fontFamily: 'Mona Sans',
               fontDefinitions: Object.entries(WEIGHTS).map(([weight, name]) => ({
-                path: inter(name),
+                path: font(name),
                 weight: Number(weight),
               })),
             },
@@ -61,7 +73,17 @@ const config: ExpoConfig = {
         dark: { image: './assets/splash.png', backgroundColor: '#181613' },
       },
     ],
+    'expo-notifications',
     'expo-sqlite',
+    'expo-localization',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'To scan a code: an address, a payment, or a site that wants to connect.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     './plugins/signing.js',
   ],
 }

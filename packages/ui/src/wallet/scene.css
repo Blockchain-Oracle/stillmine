@@ -433,7 +433,7 @@ button.sc-chip:hover {
   gap: 10px;
   /* On a short screen the rest scrolls behind it, so what to press is always in sight. */
   position: sticky;
-  bottom: calc(12px + env(safe-area-inset-bottom) - var(--end));
+  bottom: calc(12px + var(--under) - var(--end));
   margin-top: auto;
   margin-bottom: calc(-1 * var(--end));
   padding-top: 22px;
@@ -471,7 +471,8 @@ button.sc-chip:hover {
   margin-inline: -8px;
   font-size: 26px;
   font-weight: 600;
-  touch-action: manipulation;
+  /* Two thumbs on it are typing, and not pulling the page bigger. */
+  touch-action: pan-y;
   user-select: none;
 }
 .sc-keys button {
@@ -529,7 +530,8 @@ button.sc-chip:hover {
   margin-block: -7px;
 }
 .sc-turn svg {
-  box-sizing: content-box;
+  width: 34px;
+  height: 34px;
   padding: 7px;
   border-radius: 50%;
   background: var(--color-fill);
@@ -1097,7 +1099,7 @@ button.sc-need:enabled:hover {
 .sc-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
+  gap: 14px 16px;
   margin-top: 16px;
   font-size: 15px;
   line-height: 20px;
@@ -1424,7 +1426,7 @@ button.sc-need:enabled:hover {
     --size: 148px;
   }
   .sc-address ~ .sc-foot {
-    bottom: calc(env(safe-area-inset-bottom) - 56px - var(--end));
+    bottom: calc(var(--under) - 56px - var(--end));
   }
   .sc-address ~ .sc-foot > :last-child {
     margin-top: 14px;

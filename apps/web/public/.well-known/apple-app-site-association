@@ -3,5 +3,21 @@
     "apps": [
       "86C6ZFJ6V6.xyz.stillmine.app"
     ]
+  },
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "86C6ZFJ6V6.xyz.stillmine.app"
+        ],
+        "components": [
+          {
+            "/": "/app",
+            "#": "?*",
+            "comment": "Only a link with something in it. Someone on their way to the website stays there."
+          }
+        ]
+      }
+    ]
   }
 }

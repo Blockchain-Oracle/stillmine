@@ -749,6 +749,10 @@ msgstr "Sebuah pool di Blend"
 msgid "A real-money one starts empty."
 msgstr "Dompet uang asli mulai dari kosong."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "A site asks for something"
+msgstr "Sebuah situs meminta sesuatu"
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "A wallet on your phone"
 msgstr "Dompet di ponsel Anda"
@@ -983,6 +987,7 @@ msgstr "Sudah terbuka di jendela lain"
 msgid "Already quantum-safe"
 msgstr "Sudah tahan kuantum"
 
+#: apps/mobile/src/instead/wallet/pay/typed.tsx
 #: packages/ui/src/wallet/pay/typed.tsx
 msgid "Amount in {code}"
 msgstr "Jumlah dalam {code}"
@@ -1543,6 +1548,7 @@ msgstr "Diambil Circle untuk biaya {place} sendiri"
 msgid "Clear"
 msgstr "Hapus"
 
+#: apps/mobile/src/draw/choose.tsx
 #: packages/ui/src/wallet/across/arriving.tsx
 #: packages/ui/src/wallet/across/leaving.tsx
 #: packages/ui/src/wallet/arrived.tsx
@@ -1877,6 +1883,7 @@ msgstr "Gagal memuat aktivitas Anda"
 msgid "Couldn’t load your collectibles"
 msgstr "Gagal memuat koleksi Anda"
 
+#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "Tidak bisa mencarinya. Coba lagi."
@@ -1901,6 +1908,7 @@ msgstr "Server kami tidak terjangkau. Tidak ada yang terkirim."
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/sites/connect.tsx
 #: packages/ui/src/wallet/sites/visit.ts
+#: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Tidak bisa menghubungi server kami. Coba lagi."
 
@@ -2022,7 +2030,7 @@ msgstr "Memutuskan semuanya"
 msgid "Dark"
 msgstr "Gelap"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Delete"
 msgstr "Hapus"
 
@@ -2164,6 +2172,10 @@ msgstr "Akhiri izin lama"
 #: packages/core/src/words/index.ts
 msgid "Enter an amount"
 msgstr "Masukkan jumlah"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Even while Stillmine is closed"
+msgstr "Bahkan saat Stillmine tertutup"
 
 #: packages/ui/src/wallet/tips.tsx
 msgid "Every payment asks for it"
@@ -2387,6 +2399,7 @@ msgstr "Mengambil harga"
 msgid "Getting your coins ready"
 msgstr "Menyiapkan koin Anda"
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/across/out.tsx
 #: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/bring.tsx
@@ -2500,6 +2513,10 @@ msgstr "Seberapa jauh harga boleh bergerak?"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "How much do you put down?"
 msgstr "Berapa yang Anda jaminkan?"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "How much, and who from"
+msgstr "Berapa, dan dari siapa"
 
 #: packages/ui/src/wallet/across/from.tsx
 #: packages/ui/src/wallet/across/out.tsx
@@ -3099,6 +3116,11 @@ msgstr "Simpan kertas Anda."
 msgid "Know there’s one? Use its secret key. It starts with S."
 msgstr "Yakin ada? Pakai kunci rahasianya. Diawali huruf S."
 
+#: packages/ui/src/wallet/need.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Know when money arrives"
+msgstr "Tahu saat uang masuk"
+
 #: packages/ui/src/wallet/settings.tsx
 msgid "Language"
 msgstr "Bahasa"
@@ -3434,6 +3456,10 @@ msgstr "Memo"
 msgid "Memo, if they need one"
 msgstr "Memo, jika perlu"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Money comes in"
+msgstr "Uang masuk"
+
 #. placeholder {0}: p.name ?? short(p.contract)
 #: packages/ui/src/wallet/bring.tsx
 msgid "Money in {0}"
@@ -3748,6 +3774,7 @@ msgstr "Uang yang tidak kami kenal"
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/taking.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Not now"
 msgstr "Nanti saja"
 
@@ -3830,6 +3857,14 @@ msgstr "Tak ada yang berubah"
 msgid "Nothing else changed."
 msgstr "Tak ada lagi yang berubah."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Apple delivers them, so it can read them."
+msgstr "Tidak ada yang lain. Apple yang mengantarkannya, jadi Apple bisa membacanya."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Nothing else. Google delivers them, so it can read them."
+msgstr "Tidak ada yang lain. Google yang mengantarkannya, jadi Google bisa membacanya."
+
 #: packages/core/src/words/index.ts
 msgid "Nothing goes to that network right now"
 msgstr "Saat ini tidak bisa kirim ke jaringan itu"
@@ -3908,6 +3943,15 @@ msgstr "Tidak ada yang ditandatangani. Anda bisa memintanya lagi di sana."
 msgid "Nothing, until you approve it here"
 msgstr "Tidak ada, sampai Anda setujui di sini"
 
+#: apps/mobile/src/messages.tsx
+#: packages/ui/src/wallet/settings.tsx
+msgid "Notifications"
+msgstr "Notifikasi"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Notifications are on"
+msgstr "Notifikasi aktif"
+
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Now cut off the old one"
 msgstr "Sekarang putuskan yang lama"
@@ -3924,9 +3968,13 @@ msgstr "Sekarang setujui untuk mengirimnya"
 msgid "Number"
 msgstr "Nomor"
 
-#: packages/ui/src/wallet/pay/typed.tsx
+#: packages/ui/src/wallet/pay/keys.tsx
 msgid "Numbers"
 msgstr "Angka"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "Off"
+msgstr "Nonaktif"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -3967,6 +4015,10 @@ msgstr "Kata lama sudah mati"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Old words still work"
 msgstr "Kata lama masih aktif"
+
+#: packages/ui/src/wallet/settings.tsx
+msgid "On"
+msgstr "Aktif"
 
 #. placeholder {0}: placeName(far.id)
 #: packages/ui/src/wallet/pay/receipt.tsx
@@ -4028,6 +4080,10 @@ msgstr "Di situs itu, tekan Connect dan pilih Stillmine. Kalau tidak ada, pilih 
 #: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick WalletConnect. Then bring its code here."
 msgstr "Di situs itu, tekan Connect dan pilih WalletConnect. Lalu bawa kodenya ke sini."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "On this phone, even while Stillmine is closed."
+msgstr "Di ponsel ini, bahkan saat Stillmine tertutup."
 
 #: packages/ui/src/wallet/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -4092,6 +4148,10 @@ msgstr "Hanya bisa sekarang"
 #: packages/ui/src/wallet/bring.tsx
 msgid "Only test money shows here."
 msgstr "Hanya uang uji coba yang muncul di sini."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Only the sites you connected"
+msgstr "Hanya situs yang Anda hubungkan"
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe."
@@ -4189,6 +4249,11 @@ msgstr "Penawaran terbuka"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Open payment links here"
 msgstr "Buka tautan pembayaran di sini"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/told.tsx
+msgid "Open settings"
+msgstr "Buka setelan"
 
 #: packages/ui/src/extension/index.tsx
 msgid "Open the tab"
@@ -4673,6 +4738,7 @@ msgstr "Setujui di sana, lalu kembali ke sini."
 msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
 msgstr "Penipu meniru situs web untuk mencuri kata-kata. Jadi kata Anda hanya diketik di ekstensi browser Stillmine, di komputer."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/people.tsx
@@ -5104,6 +5170,10 @@ msgstr "Ada yang baru di alamat Anda"
 msgid "Something we sent can still arrive. Try again in a minute."
 msgstr "Kiriman kami masih bisa tiba. Coba lagi sebentar lagi."
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Something you put down may be sold"
+msgstr "Sebagian jaminan Anda mungkin dijual"
+
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "Somewhere else?"
 msgstr "Di tempat lain?"
@@ -5263,6 +5333,14 @@ msgstr "Stillmine tak bisa memakai kamera. Izinkan di peramban, atau tempel alam
 #: packages/ui/src/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your browser, or paste the code."
 msgstr "Stillmine tidak bisa memakai kamera. Izinkan di browser Anda, atau tempel kodenya."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+msgstr "Stillmine tidak bisa memakai kamera. Izinkan di setelan ponsel Anda, atau kembali dan tempel alamatnya."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
+msgstr "Stillmine tidak bisa memakai kamera. Izinkan di setelan ponsel Anda, atau kembali dan tempel kodenya."
 
 #: packages/ui/src/wallet/arrived.tsx
 msgid "Stillmine isn’t open for real money yet."
@@ -5811,10 +5889,12 @@ msgstr "Lalu alamat Anda kembali seperti semula. Biayanya sebagian sangat kecil 
 msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
 msgstr "{fuel} di {place} tidak cukup untuk biayanya. Tidak ada yang terkirim."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the address instead."
 msgstr "Tak ada kamera di sini. Tempel alamatnya saja."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Paste the code instead."
 msgstr "Tidak ada kamera di sini. Tempel kodenya saja."
@@ -5972,14 +6052,6 @@ msgstr "Saldo ini belum pernah dimuat di perangkat ini."
 msgid "This browser can’t make a passkey. Use Chrome or Safari."
 msgstr "Peramban ini tak bisa membuat kunci sandi. Pakai Chrome atau Safari."
 
-#: packages/ui/src/wallet/people.tsx
-msgid "This browser can’t save anything right now."
-msgstr "Peramban ini tak bisa menyimpan apa pun saat ini."
-
-#: packages/ui/src/wallet/pay/explain.ts
-msgid "This browser can’t save anything right now. Nothing was sent."
-msgstr "Peramban ini tak bisa menyimpan apa pun saat ini. Tak ada yang terkirim."
-
 #: packages/ui/src/wallet/asks.tsx
 msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
 msgstr "Ini membatalkan penawaran lama dan mengambil uang yang menunggu Anda. Biayanya sebagian sangat kecil dari satu XLM."
@@ -6007,6 +6079,14 @@ msgstr "Koleksi ini perlu izin Anda sebelum bisa dikirim. Berlaku setengah tahun
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "This device"
 msgstr "Perangkat ini"
+
+#: packages/ui/src/wallet/people.tsx
+msgid "This device can’t save anything right now."
+msgstr "Perangkat ini tidak bisa menyimpan apa pun saat ini."
+
+#: packages/ui/src/wallet/pay/explain.ts
+msgid "This device can’t save anything right now. Nothing was sent."
+msgstr "Perangkat ini tidak bisa menyimpan apa pun saat ini. Tidak ada yang dikirim."
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "This device can’t tell if you saved any. If you did, they still work."
@@ -6161,6 +6241,10 @@ msgstr "Ini hanya mirip dengan alamat yang Anda kenal."
 #: packages/core/src/words/index.ts
 msgid "This passkey already has a wallet. Start again, then open it."
 msgstr "Kunci sandi ini sudah punya dompet. Mulai lagi, lalu buka."
+
+#: packages/core/src/words/index.ts
+msgid "This phone has nowhere to keep a passkey. Turn on a password manager in its settings."
+msgstr "Ponsel ini tidak punya tempat menyimpan kunci sandi. Aktifkan pengelola sandi di setelannya."
 
 #: packages/ui/src/wallet/taking.tsx
 msgid "This takes a few seconds."
@@ -6394,7 +6478,12 @@ msgstr "Matikan"
 msgid "Turn it off to be quantum-safe"
 msgstr "Matikan agar tahan kuantum"
 
+#: packages/ui/src/wallet/told.tsx
+msgid "Turn off"
+msgstr "Matikan"
+
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/told.tsx
 msgid "Turn on"
 msgstr "Hidupkan"
 
@@ -6773,6 +6862,7 @@ msgstr "Jaminan Anda sedang dijual"
 msgid "What you send stays yours."
 msgstr "Yang Anda kirim tetap milik Anda."
 
+#: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
 msgstr "Yang dilihat kamera Anda"
@@ -6843,6 +6933,10 @@ msgstr "Ada di dompet mana?"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Which wallet?"
 msgstr "Dompet yang mana?"
+
+#: packages/ui/src/wallet/told.tsx
+msgid "While there’s time to stop it"
+msgstr "Selagi masih sempat dicegah"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Who can take your coins today"
@@ -7550,6 +7644,10 @@ msgstr "Kunci sandi Anda membuka dompet ini"
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."
 msgstr "Ponsel Anda masih memeriksa apakah aplikasi ini milik kami. Coba lagi sebentar lagi."
+
+#: packages/ui/src/wallet/told.tsx
+msgid "Your phone keeps Stillmine quiet. Change it in its settings."
+msgstr "Ponsel Anda membungkam Stillmine. Ubah di setelannya."
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Your protection renews itself"
