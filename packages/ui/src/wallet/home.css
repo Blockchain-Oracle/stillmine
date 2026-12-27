@@ -443,6 +443,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.hm-all {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 50%;
+}
 .hm-people small {
   font-size: 13px;
   line-height: 18px;

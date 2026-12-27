@@ -1,0 +1,147 @@
+/* Everybody they know. Equal places, the face large, one line under it. */
+.ev {
+  padding-top: 14px;
+}
+.ev .wh-field {
+  height: 56px;
+  padding-inline: 18px 7px;
+  color: var(--color-soft);
+  border-radius: 99px;
+}
+.ev .wh-field > svg {
+  flex: none;
+  margin-inline-end: 4px;
+}
+.ev .wh-field input {
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+}
+.ev .wh-field .sh-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 50%;
+}
+.ev-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 8px;
+  padding-block: 26px 12px;
+}
+.ev-wall li {
+  display: grid;
+  container-type: inline-size;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+}
+.ev-wall button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  border-radius: 24px;
+}
+.ev-wall button > :is(b, small) {
+  max-width: 100%;
+  overflow: hidden;
+}
+.ev-wall button > small {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ev-wall button > b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  margin-top: 11px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.ev-wall button > b[data-plain] {
+  white-space: nowrap;
+}
+.ev-wall button > small {
+  /* A long sum gets smaller until it fits under its face. */
+  font-size: clamp(10px, calc(100cqi / (var(--letters, 1) * 0.6)), 14px);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ev-wall button > small:not([data-tone]) {
+  color: var(--color-soft);
+}
+.ev-wall .wl-face,
+.ev-face {
+  transition: scale 0.4s var(--spring);
+}
+.ev-face {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+}
+.ev-wall .ghost:last-child {
+  width: 64px;
+  height: 16px;
+  margin-top: 13px;
+}
+.ev-empty {
+  color: var(--color-soft);
+  border: 2px dashed color-mix(in srgb, var(--color-ink) 26%, transparent);
+}
+.ev-wall button:active :is(.wl-face, .ev-face) {
+  scale: 0.95;
+}
+.ev-none {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 44px 24px 24px;
+  text-align: center;
+  text-wrap: balance;
+}
+.ev-none .pt {
+  margin-bottom: 38px;
+}
+.ev-none h2 {
+  font-size: 22px;
+  font-weight: 640;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.ev-none p {
+  color: var(--color-soft);
+}
+.ev-none > button {
+  width: auto;
+  min-width: 180px;
+  margin-top: 14px;
+}
+@media (hover: hover) {
+  .ev-wall button:hover :is(.wl-face, .ev-face) {
+    scale: 1.05;
+  }
+  .ev-wall button:hover .ev-empty {
+    color: var(--color-ink);
+  }
+}
+@container (min-width: 700px) and (min-height: 481px) {
+  .ev-wall {
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 34px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-wall .wl-face,
+  .ev-face {
+    transition: none;
+  }
+}

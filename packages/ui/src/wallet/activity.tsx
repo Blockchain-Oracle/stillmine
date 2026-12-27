@@ -5,12 +5,13 @@ import { choices, fits, startOf } from '@stillmine/core/read/find'
 import { memo, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { Button, Spinner } from '../parts.tsx'
+import { Button } from '../parts.tsx'
 import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
 import { Field, Filter, type Picked, Sums, useMarked, useSays } from './finding.tsx'
 import { Title, useKept, useReadTo } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
+import { BY_ITSELF, Older } from './older.tsx'
 import { Again, Unread, Waiting } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { useView } from './send/view.ts'
@@ -19,8 +20,6 @@ import { Spam } from './spam.tsx'
 import './swap/swap.css'
 import './activity.css'
 
-/** Pages read by themselves while nothing on them fits. Then they decide whether to go on. */
-const BY_ITSELF = 5
 /** The same, on the way to a month they picked. */
 const TO_A_MONTH = 25
 
@@ -181,69 +180,6 @@ export function ActivityPage({ top }: { top: ReactNode }) {
 }
 /** What's on its way too, newest first. */
 const flat = (a: Activity) => [...a.now, ...a.months.flatMap((m) => m.items)]
-
-/** Reads the next page before they reach the end of this one. */
-function Older({
-  older,
-  is,
-  count,
-  most,
-  online,
-}: {
-  older: () => Promise<void>
-  is: 'idle' | 'busy' | 'failed'
-  count: number
-  most: number
-  online: boolean
-}) {
-  const end = useRef<HTMLDivElement>(null)
-  const [near, setNear] = useState(false)
-  const empty = useRef({ count, pages: 0 })
-  useEffect(() => {
-    if (!end.current) return
-    const seen = new IntersectionObserver(([e]) => setNear(!!e?.isIntersecting), { rootMargin: '600px' })
-    seen.observe(end.current)
-    return () => seen.disconnect()
-  }, [])
-  if (empty.current.count !== count) empty.current = { count, pages: 0 }
-  const tired = empty.current.pages >= most
-  useEffect(() => {
-    if (!near || is !== 'idle' || !online || tired) return
-    empty.current.pages++
-    void older()
-  }, [near, is, online, tired, older])
-  return (
-    <div ref={end} className="wl-older">
-      {is === 'failed' ? (
-        <Again
-          onClick={() => {
-            empty.current.pages = 0
-            void older()
-          }}
-        >
-          {t`Couldn’t load older ones.`}
-        </Again>
-      ) : tired ? (
-        <button
-          type="button"
-          className="wl-text"
-          onClick={() => {
-            empty.current.pages = 0
-            void older()
-          }}
-        >
-          {t`Look further back`}
-        </button>
-      ) : (
-        online && (
-          <span role="status" aria-label={t`Loading older ones`}>
-            <Spinner />
-          </span>
-        )
-      )}
-    </div>
-  )
-}
 
 /** `fresh`: what landed while they were looking opens its own room. */
 const Group = memo(({ name, items, fresh }: { name: string; items: Item[]; fresh?: string[] }) => (

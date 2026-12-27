@@ -1,13 +1,15 @@
 /** Paying on the website and in the extension. The phone's app has pages of its own, under the same names. */
 import { useEffect } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { ALLOWING, useAllowing } from '../adding/allowing.tsx'
+import { leave, pageUnder, way } from '../above.ts'
+import { useAllowing } from '../adding/allowing.tsx'
 import { useAdding } from '../adding/index.tsx'
 import { useMissing } from '../adding/missing.tsx'
 import { useWallet } from '../bindings.tsx'
 import { Earning } from '../earn/following.tsx'
 import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
+import { usePerson } from '../person/index.tsx'
 import { Sheet } from '../sheet.tsx'
 import { Follow } from '../swap/index.tsx'
 import { usePaying } from './going.tsx'
@@ -38,16 +40,15 @@ export function PaymentPage({ id }: { id: string }) {
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, a payment on its way, something that's being added, or getting paid, in one drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, a person, something that's being added, or getting paid, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
   const id = name && plain(name)
   const shut = () => {
-    const was: { from?: unknown } | null = window.history.state
-    if (typeof was?.from === 'string') window.history.back()
-    else if (at === '/items/find') go('/', { replace: true, state: { seeing: 'items' } })
-    else go(kind === 'activity' ? '/activity' : (ALLOWING.exec(at)?.[1] ?? '/'), { replace: true })
+    if (leave()) return
+    if (at === '/items/find') go('/', { replace: true, state: { seeing: 'items' } })
+    else go(pageUnder(at), { replace: true })
   }
   const paying = usePaying(kind === 'payment' ? id : undefined, shut)
   const { shown, lost } = useReceipt(kind === 'activity' ? id : undefined, shut)
@@ -55,12 +56,19 @@ export function Over({ at }: { at: string }) {
   const allowing = useAllowing(at, shut)
   const missing = useMissing(at, shut)
   const getting = useGetting(at, shut)
+  const person = usePerson(at, shut)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
+  const now = paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? getting
+  /** Opened from what was in the drawer before it, so there's a way back to that. */
+  const nested = way().under !== undefined
   return (
     <div className="sw contents">
-      <Sheet of={paying ?? shown ?? adding ?? allowing ?? missing ?? getting} onClose={shut} />
+      <Sheet
+        of={now && nested && !now.onBack ? { ...now, onBack: () => window.history.back() } : now}
+        onClose={shut}
+      />
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
+import { opensOver, pageUnder } from './above.ts'
 import {
   type Around,
   useAroundWallet,
@@ -24,7 +25,7 @@ import {
 import { DID } from './earn/words.ts'
 import { Away, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
-import { HomePage, Wall } from './home.tsx'
+import { Everyone, HomePage, Wall } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { later } from './later.tsx'
 import { approves, plain, useAsked, useLink } from './link.ts'
@@ -66,7 +67,7 @@ const Pages = later(() => import('./pages.tsx').then((m) => m.default))
 const crossing = () => import('./across/index.tsx')
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(() => import('./wallets.tsx').then((m) => m.default))
-const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Pages, Across, Wallets, Arrived]
+const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Everyone, Pages, Across, Wallets, Arrived]
 const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
@@ -182,14 +183,8 @@ function Now() {
 const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
-/** A receipt, a payment on its way, getting paid, adding a coin or a collectible, or letting a collection be sent. */
-const OVER =
-  /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/receive(\/ask\/link)?$/
-/** They open over any of these and leave it as it was. */
-const STAYS =
-  /^\/((activity|swap|earn|people|add|settings)?|send(\/(amount|check))?|(coin|earn|item|people|settings)\/.+)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
@@ -235,25 +230,16 @@ function Open({ isNew }: { isNew: boolean }) {
   const news = useNews()
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
-  const shows = inDrawer && OVER.exec(at)
-  const [, list, one = ''] = shows || []
+  const shows = opensOver(at)
+  const [, list, one = ''] = shows ?? []
   const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
   // A swap and a pool have places of their own.
   const lifted = list ? !paid || paid === 'send' || paid === 'give' : !!shows && !wiped
   // Once it has been there it stays, so it can go the way it came.
   const [drawer, setDrawer] = useState(lifted)
   if (lifted && !drawer) setDrawer(true)
-  const from = lifted && window.history.state?.from
   /** The page that's really in sight. */
-  const under = !lifted
-    ? at
-    : STAYS.test(from)
-      ? (from as string)
-      : list === 'activity'
-        ? '/activity'
-        : at.endsWith('/allow')
-          ? at.slice(0, -'/allow'.length)
-          : '/'
+  const under = lifted ? pageUnder(at) : at
 
   useWaitingTitle()
   const wide = useWide()

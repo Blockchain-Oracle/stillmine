@@ -16,6 +16,8 @@ export interface Asked {
   to?: string
   network?: NetworkId
   at?: number
+  /** Whoever they mean to send it to. It isn't in the link: anyone who has that can pay it. */
+  who?: string
   /** What paid it. Kept once it's seen: newer payments push it out of the history's first page. */
   paid?: Row
   /** The page Back goes to. */

@@ -325,6 +325,18 @@ const same = (a: One, b: One) =>
     ? b.item.from === 'here' && a.item.action === b.item.action
     : b.item.from === 'stellar' && a.item.row === b.item.row && a.item.stranger === b.item.stranger)
 
+/** Opens its receipt, or follows it while it's on its way. */
+export function useReceiptOf() {
+  const open = useOpen()
+  const follow = useFollow()
+  const { id: of } = useSaved()
+  return (i: Item) =>
+    i.from === 'here'
+      ? follow(i.id)
+      : // The row goes along: it may be on a page of the history that a reload doesn't bring back.
+        open(`/activity/${encodeURIComponent(i.id)}`, { row: i.row, of })
+}
+
 /** Who it's for may only be known from the moment their address was looked up. */
 function Mine({ action: a, names, now, under }: Pick<One, 'names' | 'now' | 'under'> & { action: Action }) {
   const to = paidTo(a.what)
@@ -333,12 +345,21 @@ function Mine({ action: a, names, now, under }: Pick<One, 'names' | 'now' | 'und
   return <Line {...mine(a, name, names(to), now, under)} onPress={() => follow(a.id)} />
 }
 
+/** What one between two people comes to, for a list that says with its sides who paid. */
+export function useSaid() {
+  const called = useCalled()
+  const names = useNames()
+  const now = useNow(10_000)
+  return (i: Item) => {
+    const { end, tone, note } =
+      i.from === 'here' ? mine(i.action, '', undefined, now) : past(i, called, names, now)
+    return { end, tone, note }
+  }
+}
+
 function Past({ item: i, called, names, now, under }: One & { item: Extract<Item, { from: 'stellar' }> }) {
-  const open = useOpen()
-  const { id: of } = useSaved()
-  // The row goes along: it may be on a page of the history that a reload doesn't bring back.
-  const receipt = () => open(`/activity/${encodeURIComponent(i.id)}`, { row: i.row, of })
-  return <Line {...past(i, called, names, now, under)} onPress={receipt} />
+  const receipt = useReceiptOf()
+  return <Line {...past(i, called, names, now, under)} onPress={() => receipt(i)} />
 }
 
 const Happened = memo(
@@ -353,7 +374,7 @@ export const kindOf = (r: Row) => (cameIn(r) ? 'came' : r.kind)
  * What our live line told us gets another id once Stellar's own history has it, and it's still the same line. One
  * transaction can pay twice, so the second one is told apart.
  */
-function withKeys(items: Item[]): [string, Item][] {
+export function withKeys(items: Item[]): [string, Item][] {
   const times = new Map<string, number>()
   return items.map((i) => {
     const id = i.from === 'here' ? i.id : `${i.row.hash} ${kindOf(i.row)} ${i.row.coin?.id ?? ''}`

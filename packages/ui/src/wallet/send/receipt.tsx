@@ -359,7 +359,7 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
         <div className="pp-more">
           {them && !known && !strange && (
             <TextButton // Many people can share an exchange's address. Only this payment's own memo says whose it was.
-              onClick={() => open(`/people/${them}`, { memo: (!came && r.memo) || null })}
+              onClick={() => open(`/people/${them}/edit`, { memo: (!came && r.memo) || null })}
             >{t`Save person`}</TextButton>
           )}
           {r.unsure && <OnRecord network={network} hash={r.hash} />}

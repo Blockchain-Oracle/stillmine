@@ -1,0 +1,287 @@
+/* One person: the face, and the thread that comes out of it. */
+.pn-top {
+  display: grid;
+  justify-items: center;
+  /* The rings reach up beside the round buttons. */
+  margin-top: -62px;
+  text-align: center;
+  pointer-events: none;
+}
+.pn-top > * {
+  pointer-events: auto;
+}
+.pn-top > .pt {
+  margin-bottom: 30px;
+  pointer-events: none;
+}
+.pn-top h2 {
+  max-width: 100%;
+  font-size: 28px;
+  font-weight: 640;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.pn-top h2[data-long] {
+  font-size: 21px;
+  line-height: 27px;
+}
+.pn-top p {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+  overflow-wrap: anywhere;
+}
+.pn-top p b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.pn-top > .sw-pill {
+  margin-top: 6px;
+}
+.pn > section {
+  margin-top: 10px;
+}
+
+/* The thread. Theirs on one side, yours on the other. */
+.th {
+  container-type: inline-size;
+  padding-bottom: 6px;
+}
+.th > li {
+  position: relative;
+}
+.th-way {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 88px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+[dir="rtl"] .th-way {
+  scale: -1 1;
+}
+.th-way > svg {
+  position: absolute;
+  left: 0;
+}
+.th-way > svg + svg {
+  top: 46px;
+  width: 88px;
+  height: calc(100% - 46px);
+}
+.th-way path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+.th > li:first-child .th-way > svg:first-child {
+  mask: linear-gradient(transparent, #000 70%);
+}
+.th[data-more] > li:last-child .th-way > svg + svg {
+  mask: linear-gradient(#000, transparent);
+}
+.th-one {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+  width: 100%;
+  min-height: 92px;
+  padding-block: 32px 12px;
+  text-align: start;
+  border-radius: 20px;
+}
+.th-bead {
+  position: absolute;
+  top: 46px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--color-page);
+  border-radius: 50%;
+  translate: 0 -50%;
+  inset-inline-start: calc(50% - 44px + 26px - 19px);
+}
+.th [data-side="yours"] .th-bead {
+  inset-inline-start: calc(50% - 44px + 62px - 19px);
+}
+.sw .th-bead .wl-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.th-says {
+  display: grid;
+  grid-column: 1;
+  align-content: start;
+  justify-items: end;
+  text-align: end;
+}
+.th [data-side="yours"] .th-says {
+  grid-column: 3;
+  justify-items: start;
+  text-align: start;
+}
+.th-says > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.th-says b {
+  /* A long sum gets smaller until it fits on its side. */
+  font-size: clamp(12px, calc((50cqi - 48px) / (var(--letters) * 0.6)), 19px);
+  font-weight: 640;
+  line-height: 27px;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.th-says > span:not(.sr-only, .ghost) {
+  font-size: 15px;
+  line-height: 21px;
+}
+.th-says small {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.th-says > .ghost {
+  width: 92px;
+  height: 18px;
+  margin-top: 5px;
+}
+.th-none {
+  padding-block: 22px 26px;
+  color: var(--color-soft);
+  text-align: center;
+}
+@media (hover: hover) {
+  .th-one:is(button):hover .th-says b {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* A name for an address: the frame their face comes into, which is also where the camera opens. */
+.pn-frame {
+  margin: -10px 0 4px;
+}
+.pn-frame .pt {
+  margin-bottom: 36px;
+}
+.pn-scan {
+  border-radius: 50%;
+}
+.pn-nobody {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-fill);
+  border-radius: 50%;
+  transition: scale 0.4s var(--spring);
+}
+.pn-scan:active .pn-nobody {
+  scale: 0.95;
+}
+.pn-frame[data-somebody] > .pt {
+  animation: py-comes 0.5s var(--spring);
+}
+.pn-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  animation: sh-view 0.3s;
+}
+.sw .pn-name {
+  width: 100%;
+  height: 64px;
+  padding-inline: 18px;
+  font-size: 24px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  text-align: center;
+  background: var(--color-fill);
+  border-radius: 24px;
+  outline: 0;
+}
+.pn-name:focus {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.pn-name::placeholder {
+  color: var(--color-soft);
+}
+.pn-at {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 10px;
+}
+.pn-at > span {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.pn-at > span > b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sh .pn-at .sh-round {
+  width: 32px;
+  height: 32px;
+}
+.pn-says {
+  min-height: 28px;
+  padding: 8px 6px 4px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.pn-says .wl-wrong {
+  text-align: start;
+  text-wrap: wrap;
+  justify-content: center;
+  color: var(--color-out);
+}
+.pn-form > .wl-text {
+  justify-self: center;
+}
+.sw .pn-memo {
+  padding-inline: 18px;
+}
+.pn-memo > span {
+  flex: none;
+  margin-inline-end: 6px;
+  color: var(--color-soft);
+}
+.pn-as {
+  padding: 8px 6px 0;
+  font-size: 15px;
+  color: var(--color-soft);
+}
+.pn-alike {
+  padding-bottom: 6px;
+}
+/* The extension's window: a smaller face leaves room for the thread. */
+@media (max-height: 640px) {
+  .pn-top .pt {
+    zoom: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-frame > .pt,
+  .pn-form {
+    animation: none;
+  }
+  .pn-nobody {
+    transition: none;
+  }
+}

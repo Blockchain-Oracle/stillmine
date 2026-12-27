@@ -17,6 +17,7 @@ import { type CSSProperties, type ReactNode, type RefObject, Suspense, useEffect
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Plant, Plus, Swap, Up } from '../icons/bold.tsx'
+import { ChevronRight } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useBalance } from './balance.tsx'
 import { type Act, moment, Round, Spans, signed, useTeller } from './beside.tsx'
@@ -58,8 +59,9 @@ import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
 import { inDrawer } from './swap/over.ts'
 
-/** Their collectibles. It comes a moment after Home, before anyone can press the word. */
+/** Their collectibles, and the people they know. They come a moment after Home, before anyone can press the word. */
 export const Wall = later(() => import('./wall.tsx').then((m) => m.Wall))
+export const Everyone = later(() => import('./everyone.tsx').then((m) => m.Everyone))
 
 const NOBODY: Mark[] = []
 /** What happened last, on a computer. The rest is on its own page. */
@@ -422,7 +424,7 @@ function Acts({
   return <Round {...{ acts, wide, away }} />
 }
 
-type Listed = 'coins' | 'items' | 'activity'
+type Listed = 'coins' | 'items' | 'people' | 'activity'
 /** What they hold. Collectibles have their word only when there are any, and what happened when there's no bar for it. */
 function Lists({
   wide,
@@ -454,7 +456,13 @@ function Lists({
   const words: (readonly [Listed, string])[] = [
     ['coins', t`Coins`],
     ['items', t`Collectibles`],
-    ...(wide ? ([['activity', t`Activity`]] as const) : []),
+    // A phone has them as faces under this, and in its bar.
+    ...(wide
+      ? ([
+          ['people', t`People`],
+          ['activity', t`Activity`],
+        ] as const)
+      : []),
   ]
   const is = words.some(([w]) => w === seeing) ? seeing : 'coins'
   if (empty) return <p className="sc-say">{t`No money here yet. It shows the moment it lands.`}</p>
@@ -466,6 +474,10 @@ function Lists({
       ) : is === 'items' ? (
         <Suspense>
           <Wall />
+        </Suspense>
+      ) : is === 'people' ? (
+        <Suspense>
+          <Everyone />
         </Suspense>
       ) : read ? (
         <>
@@ -524,6 +536,14 @@ function People({ all }: { all: Mark[] }) {
           </button>
         </li>
       ))}
+      <li>
+        <button type="button" onClick={() => open('/people')}>
+          <span className="hm-all">
+            <ChevronRight size={22} />
+          </span>
+          <b>{t`See all`}</b>
+        </button>
+      </li>
     </ul>
   )
 }

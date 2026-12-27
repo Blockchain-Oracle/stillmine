@@ -65,7 +65,7 @@ export interface Look {
 export type Part = Exclude<keyof Look, 'words'>
 
 /** `é` is found by an `e`, and a capital by a small letter. */
-const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const isNumber = (w: string) => /^[\d.,]+$/.test(w)
 
 /** Everything about it that can be typed. Numbers are found from their first digit, so "5" doesn't find 0.0005. */

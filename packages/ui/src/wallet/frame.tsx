@@ -15,6 +15,7 @@ import {
 import { Link, useLocation } from 'wouter'
 import { Clock, Grown, House, Plant, Swap } from '../icons/bold.tsx'
 import { type Icon, XClose } from '../icons.tsx'
+import { goesOn } from './above.ts'
 import { useWallet } from './bindings.tsx'
 import { inkOf } from './face.tsx'
 
@@ -93,7 +94,8 @@ export function useOpen() {
   return (to: string, more?: object) => {
     keep({ read: reading()?.scrollTop })
     // `far`: this page was opened from one of ours too, so there's somewhere to go past it.
-    go(to, { state: { ...more, from: at, ...(typeof keeps().from === 'string' && { far: true }) } })
+    const far = typeof keeps().from === 'string' && { far: true }
+    go(to, { state: { ...more, from: at, ...far, ...goesOn(at) } })
   }
 }
 export function useFollow() {

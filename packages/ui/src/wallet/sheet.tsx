@@ -19,6 +19,10 @@ export interface Shown {
   /** Room for a list with something beside it. */
   wide?: boolean
   onBack?: () => void
+  /** What's in it already says whose it is, larger. */
+  plain?: boolean
+  /** A round button beside the one that closes it. */
+  also?: { name: string; mark: ReactNode; onPress: () => void } | undefined
   children: ReactNode
 }
 export function Sheet({
@@ -116,7 +120,17 @@ export function Sheet({
                 <ArrowLeft size={22} />
               </button>
             )}
-            <h2>{now.name}</h2>
+            {now.plain ? <span className="sh-gap" /> : <h2>{now.name}</h2>}
+            {now.also && (
+              <button
+                type="button"
+                className="sh-round"
+                aria-label={now.also.name}
+                onClick={now.also.onPress}
+              >
+                {now.also.mark}
+              </button>
+            )}
             <button type="button" className="sh-round" aria-label={t`Close`} disabled={stays} onClick={shut}>
               <Close size={18} />
             </button>

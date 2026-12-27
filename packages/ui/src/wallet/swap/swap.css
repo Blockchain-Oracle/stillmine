@@ -552,6 +552,9 @@
 .sh-top:has(> .sh-round:first-child) {
   padding-inline-start: 12px;
 }
+.sh-gap {
+  flex: 1;
+}
 .sh-top h2 {
   flex: 1;
   min-width: 0;

@@ -19,6 +19,7 @@ import { Caret } from '../../icons/bold.tsx'
 import { Tick, Turn } from '../../icons/bold-more.tsx'
 import { ArrowDown, Copy, WifiOff } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
+import { way } from '../above.ts'
 import { useCalled, useHome, useMoney, useNews, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { useWide } from '../frame.tsx'
@@ -47,6 +48,7 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
   const { data: home } = useHome()
   const [, go] = useLocation()
   const kept: unknown = useHistoryState()
+  const called = useCalled()
   const step: Step | undefined = at.startsWith('/receive')
     ? at.endsWith('/link')
       ? 'link'
@@ -80,11 +82,10 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
   if (home?.opened && !coin && asked.coin !== 'native')
     setAsked((a) => ({ ...a, coin: 'native', amount: '' }))
 
-  const { from } = (kept ?? {}) as { from?: unknown }
   const to = (next: Step, more?: object) =>
     go(next === 'code' ? '/receive' : next === 'ask' ? '/receive/ask' : '/receive/ask/link', {
       replace: true,
-      state: { ...(typeof from === 'string' && { from }), ...more },
+      state: { ...more, ...way() },
     })
   // Nothing but XLM can arrive before the address is open, and then there's nothing to ask for either.
   const lost =
@@ -110,7 +111,7 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
           onOther={() =>
             go('/protection/coin', {
               replace: true,
-              state: { ask: asked, ...(typeof from === 'string' && { from }) },
+              state: { ask: asked, ...way() },
             })
           }
         />
@@ -130,13 +131,23 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
       ),
     }
   const paid = step === 'link' && made?.paid
+  const whom = (step === 'link' ? made : asked)?.who
+  const { from } = way()
   return {
     ...{
-      name: paid || fresh ? t`Arrived` : step === 'code' ? t`Get paid` : t`Ask for money`,
+      name:
+        paid || fresh
+          ? t`Arrived`
+          : step === 'code'
+            ? t`Get paid`
+            : whom
+              ? t`Ask ${called(whom)}`
+              : t`Ask for money`,
       view: 'code',
     },
-    ...(step === 'ask' && { onBack: () => to('code') }),
-    ...(step === 'link' && !paid && { onBack: () => to('ask', { ...made, at: undefined, from }) }),
+    // Whoever they ask was in the drawer before this.
+    ...(step === 'ask' && { onBack: () => (whom && from ? window.history.back() : to('code')) }),
+    ...(step === 'link' && !paid && { onBack: () => to('ask', { ...made, at: undefined }) }),
     children: (
       <Getting
         {...{ step, asked, made, fresh, onClose, onAsked: setAsked, onDo: setDoing }}
@@ -257,11 +268,10 @@ function Getting({
             const row = home?.history?.rows.find(
               (r) => r.hash === arrived.hash && r.coin?.id === arrived.coin,
             )
-            const { from } = window.history.state ?? {}
             if (row)
               go(`/activity/${encodeURIComponent(row.id)}`, {
                 replace: true,
-                state: { row, of: id, ...(typeof from === 'string' && { from }) },
+                state: { row, of: id, ...way() },
               })
           }}
         />
