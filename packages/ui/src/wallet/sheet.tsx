@@ -18,8 +18,6 @@ export interface Shown {
   view: string
   /** Room for a list with something beside it. */
   wide?: boolean
-  /** In the wallet's own colour, for paper to lie on. */
-  lit?: boolean
   onBack?: () => void
   children: ReactNode
 }
@@ -93,7 +91,6 @@ export function Sheet({
       aria-label={now.name}
       data-leaves={!open || undefined}
       data-wide={now.wide || undefined}
-      data-lit={now.lit || undefined}
       onCancel={(e) => {
         e.preventDefault()
         shut()

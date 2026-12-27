@@ -57,7 +57,7 @@ export function WherePage() {
         <Way
           Icon={Wallet}
           name={t`Exchange or Stellar wallet`}
-          onPress={() => go('/receive', { state: '/add' })}
+          onPress={() => go('/receive', { state: { from: '/add' } })}
         >
           {t`Send it to your address`}
         </Way>

@@ -14,6 +14,7 @@ import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
 import { Again, Unread, Waiting, Words } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { Scene } from './scene.tsx'
+import { inDrawer } from './swap/over.ts'
 
 const NAMES: Record<Filter, string> = {
   get all() {
@@ -107,7 +108,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
     <Scene
       state={q.data?.opened && !q.data.oldKey && !unsure ? 'safe' : undefined}
       {...{ top, above, held }}
-      chip={said && <Came of={said} />}
+      chip={!inDrawer && said && <Came of={said} />}
     >
       <Title className="sr-only">{t`Activity`}</Title>
       <ActivityNeeds need={need} />
@@ -168,7 +169,9 @@ export function ActivityPage({ top }: { top: ReactNode }) {
             <>
               <p className="sc-say">{t`Money you send and receive shows here.`}</p>
               <div className="sc-foot">
-                <Button onClick={() => go('/receive', { state: '/activity' })}>{t`Get paid`}</Button>
+                <Button
+                  onClick={() => go('/receive', { state: { from: '/activity' } })}
+                >{t`Get paid`}</Button>
               </div>
             </>
           )}

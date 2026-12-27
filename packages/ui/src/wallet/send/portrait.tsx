@@ -8,14 +8,14 @@ import type { Ends } from '../swap/crossing.tsx'
 import { Coin } from '../swap/note.tsx'
 
 const [LINES, STEPS] = [5, 220]
-/** Fine rings round it that never meet, waved by the address they're for. */
-function rings(of: string) {
+/** Fine rings round it that never meet, waved by the address they're for. `near`: the first one. `deep`: how far it waves. */
+export function rings(of: string, near = 82, deep = 13) {
   const { wave, turn } = weaveOf(of)
   const waves = 14 + Math.round((wave - 74) / 6)
   return Array.from({ length: LINES }, (_, n) =>
     Array.from({ length: STEPS + 1 }, (_, i) => {
       const a = (i / STEPS) * Math.PI * 2
-      const r = 82 + n * 1.5 + Math.cos(a * waves + n * turn * 2.4) * (13 - n * 0.6)
+      const r = near + n * 1.5 + Math.cos(a * waves + n * turn * 2.4) * (deep - n * 0.6)
       return `${i ? 'L' : 'M'}${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`
     }).join(''),
   ).join('')

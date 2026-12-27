@@ -481,9 +481,12 @@ export function CopyButton({
   half,
   link,
   quiet,
+  onRefused,
 }: {
   text: string
   half?: boolean
+  /** It has to be somewhere they can select it. */
+  onRefused?: () => void
   /** It's a link, and not their address. */
   link?: boolean
   /** Nobody asked for this page, so its button isn't the one to press. */
@@ -503,6 +506,7 @@ export function CopyButton({
       setCopied(Date.now())
     } catch {
       setRefused(true)
+      onRefused?.()
     }
   }
   return (

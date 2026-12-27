@@ -8,7 +8,7 @@ import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
 import { activity } from '@stillmine/core/read/activity'
 import { short } from '@stillmine/core/words'
-import { type FormEvent, lazy, Suspense, useState } from 'react'
+import { type FormEvent, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
@@ -18,13 +18,14 @@ import { useAroundWallet, useCalled, useCamera, useHome, useNow, useSaved, useWa
 import { memoIn, withMemo, writeWho } from './draft.ts'
 import { Title, useBack, useOpen, useTwoBack } from './frame.tsx'
 import { useHistory } from './history.ts'
+import { later } from './later.tsx'
 import { nobody, useReceiver, useStar, useStranger } from './pay/payee.ts'
 import { AsWhat, copied, Fact, Facts, Letter, memoSaid, Tag, TextButton, Wrong } from './pieces.tsx'
 import { Own, useStands } from './protection/own.tsx'
 import { Rows } from './rows.tsx'
 import { Scene } from './scene.tsx'
 
-const Scan = lazy(() => import('./scan.tsx'))
+const Scan = later(() => import('./scan.tsx').then((m) => m.default))
 
 export function PeoplePage() {
   const { people } = useWallet()
@@ -133,6 +134,7 @@ function Known({ who: p }: { who: Person }) {
 function Form({ was, address }: { was?: Person; address: string }) {
   const { wallet } = useAroundWallet()
   const camera = useCamera()
+  useEffect(() => void (camera && Scan.load().catch(() => undefined)), [camera])
   const { network, owner } = useSaved()
   const { people } = useWallet()
   const { data: home } = useHome()

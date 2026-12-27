@@ -43,7 +43,7 @@ import { Ends } from './ends.tsx'
 import { FromHistory } from './link.tsx'
 import { Paper, Said } from './paper.tsx'
 import { Portrait } from './portrait.tsx'
-import { Share } from './share.tsx'
+import { ShareReceipt } from './share.tsx'
 
 const HOUR = 3_600_000
 
@@ -90,7 +90,7 @@ export function useReceipt(
   if (row)
     return {
       shown: {
-        ...{ name: t`Receipt`, view: 'paper', lit: true },
+        ...{ name: t`Receipt`, view: 'paper' },
         children: (
           <Receipt key={id} of={row} onClose={onClose} stranger={!!prices && isTiny(row, prices, known)} />
         ),
@@ -99,7 +99,7 @@ export function useReceipt(
   if (rows || q.isError || !online || (q.data && !q.isFetching)) return { lost: true }
   return {
     shown: {
-      ...{ name: t`Receipt`, view: 'paper', lit: true },
+      ...{ name: t`Receipt`, view: 'paper' },
       children: <div className="ck ck-waits" role="status" aria-label={t`Loading your activity`} />,
     },
   }
@@ -348,11 +348,11 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
           </Button>
         ) : mayAgain ? (
           <div className="sc-two">
-            <Share of={picture} said={saidOf(title, big, r.at)} />
+            <ShareReceipt of={picture} said={saidOf(title, big, r.at)} />
             <Button onClick={again}>{came ? t`Send back` : t`Send again`}</Button>
           </div>
         ) : mayShare ? (
-          <Share of={picture} said={saidOf(title, big, r.at)} />
+          <ShareReceipt of={picture} said={saidOf(title, big, r.at)} />
         ) : (
           <Button onClick={onClose}>{t`Done`}</Button>
         )}

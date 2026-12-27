@@ -7,7 +7,7 @@ import { either } from '@stillmine/core/say'
 import type { PhoneApp } from '@stillmine/core/server'
 import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
 import { Close, Purse } from '../../icons/bold-more.tsx'
@@ -21,11 +21,12 @@ import { TheirMark } from '../across/which.tsx'
 import { useAroundWallet, useCamera, useHome, useSaved } from '../bindings.tsx'
 import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
+import { later } from '../later.tsx'
 import { site } from '../link.ts'
 import { CopyButton, copied, TextButton, Waiting, Wrong } from '../pieces.tsx'
 import { Address, Foot } from './deal.tsx'
 
-const Camera = lazy(() => import('../scan.tsx'))
+const Camera = later(() => import('../scan.tsx').then((m) => m.default))
 /** Addresses they've sent to there, that are one press away. */
 const FEW = 3
 
@@ -183,6 +184,7 @@ export function Where({
   const { network } = useSaved()
   const { data: home } = useHome()
   const camera = useCamera()
+  useEffect(() => void (camera && Camera.load().catch(() => undefined)), [camera])
   const [text, setText] = useState(now ?? '')
   const [left, setLeft] = useState(false)
   const [scanning, setScanning] = useState(false)

@@ -1,8 +1,8 @@
-/** Draws the receipt on a canvas: the same paper, on the wallet's own colour. Nothing in it comes from anywhere else. */
+/** Draws the receipt on a canvas: the same paper, on white with the wallet's own lines. Nothing in it comes from anywhere else. */
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { encode } from 'uqr'
-import { drawn, initial, inkOf, weaveOf } from '../face.tsx'
 import { recordOf } from '../pieces.tsx'
+import { blob, faceOn, font, fonts, INK, linesOn, PAPER, SOFT, W, words } from './canvas.ts'
 
 export interface Drawn {
   network: NetworkId
@@ -23,26 +23,12 @@ export interface Drawn {
   proof: string
 }
 
-const [W, PAD, IN] = [1080, 96, 72]
-const FONT = '"Host Grotesk Variable", system-ui, sans-serif'
-const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`
-const [PAPER, INK, SOFT] = ['#fcfbf8', '#161512', '#6a675f']
+const [PAD, IN] = [96, 72]
 /** So many teeth fit exactly, or one side would lean. */
 const TOOTH = (W - PAD * 2) / 30
 
-/** What a colour's name stands for, on this page. */
-function coloursOf(attribute: string, ink: string, names: readonly string[]) {
-  const el = document.createElement('span')
-  el.setAttribute(attribute, ink)
-  document.body.append(el)
-  const css = getComputedStyle(el)
-  const all = names.map((n) => css.getPropertyValue(n).trim())
-  el.remove()
-  return all
-}
-
 export async function pictureOf(d: Drawn): Promise<Blob> {
-  await Promise.all([document.fonts.load(font(640, 40)), document.fonts.load(font(500, 40))])
+  await fonts()
   const { data, size: squares } = encode(recordOf(d.network, d.hash), { ecc: 'M', border: 0 })
   const each = Math.floor(230 / squares)
   const code = each * squares
@@ -55,25 +41,7 @@ export async function pictureOf(d: Drawn): Promise<Blob> {
   const c = canvas.getContext('2d')
   if (!c) throw new Error('No canvas')
   const rtl = document.documentElement.dir === 'rtl'
-  const [field = '#0f5c4a', fieldInk = '#fff'] = coloursOf('data-ink', inkOf(d.owner), [
-    '--field',
-    '--field-ink',
-  ])
-
-  c.fillStyle = field
-  c.fillRect(0, 0, W, canvas.height)
-  // The wallet's own lines, as on its Home.
-  const { wave, turn } = weaveOf(d.owner)
-  c.strokeStyle = fieldInk
-  c.globalAlpha = 0.2
-  c.lineWidth = 1.6
-  for (let n = 0; n < 34; n++) {
-    c.beginPath()
-    for (let x = 0; x <= W; x += 12)
-      c.lineTo(x, 180 + Math.sin(x / (wave * 2.2) + n * turn) * (90 - n * 1.6) + n * (canvas.height / 34))
-    c.stroke()
-  }
-  c.globalAlpha = 1
+  linesOn(c, d.owner, canvas.height)
 
   // The paper, torn at both ends.
   const [left, right, top, bottom] = [PAD, W - PAD, PAD, PAD + height]
@@ -90,42 +58,18 @@ export async function pictureOf(d: Drawn): Promise<Blob> {
   }
   c.closePath()
   c.fillStyle = PAPER
+  c.shadowColor = 'rgb(10 10 8 / 0.24)'
+  c.shadowBlur = 48
+  c.shadowOffsetY = 14
   c.fill()
+  c.shadowColor = 'transparent'
 
   const middle = W / 2
-  const text = (say: string, x: number, y: number, how: string, colour: string, align: CanvasTextAlign) => {
-    c.font = how
-    c.fillStyle = colour
-    c.textAlign = align
-    c.fillText(say, x, y)
-  }
+  const text = words(c)
   let y = top + 110
   if (d.who) {
-    const size = 210
-    const [disc = '#ddd', letter = '#444', lines = '#fff'] = coloursOf('data-face', inkOf(d.who), [
-      '--disc',
-      '--mark',
-      '--cut',
-    ])
-    c.save()
-    c.translate(middle - size / 2, y)
-    c.beginPath()
-    c.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
-    c.fillStyle = disc
-    c.fill()
-    c.clip()
-    c.scale(size / 100, size / 100)
-    c.strokeStyle = lines
-    c.lineWidth = 1.3
-    c.lineJoin = 'round'
-    c.stroke(new Path2D(drawn(d.who, false, !!d.name)))
-    c.restore()
-    if (d.name) {
-      c.textBaseline = 'middle'
-      text(initial(d.name) ?? '', middle, y + size / 2 + 4, font(600, 84), letter, 'center')
-      c.textBaseline = 'alphabetic'
-    }
-    y += size
+    faceOn(c, d.who, d.name, middle, y + 105, 210)
+    y += 210
   }
   y += 84
   text(d.title, middle, y, font(560, 42), SOFT, 'center')
@@ -171,11 +115,10 @@ export async function pictureOf(d: Drawn): Promise<Blob> {
   text('Stillmine', beside, y + 58, font(660, 50), INK, start ?? 'left')
   const { friendbot, name: net } = NETWORKS[d.network]
   if (friendbot) text(net, to, y + 56, font(580, 38), SOFT, end ?? 'right')
-  const words = d.proof.split(' ')
   let [line, under] = ['', y + 116]
   c.font = font(480, 34)
   const wide = Math.abs(to - beside)
-  for (const w of words) {
+  for (const w of d.proof.split(' ')) {
     if (c.measureText(`${line} ${w}`).width > wide) {
       text(line, beside, under, font(480, 34), SOFT, start ?? 'left')
       under += 46
@@ -184,7 +127,5 @@ export async function pictureOf(d: Drawn): Promise<Blob> {
   }
   text(line, beside, under, font(480, 34), SOFT, start ?? 'left')
 
-  return new Promise((yes, no) =>
-    canvas.toBlob((b) => (b ? yes(b) : no(new Error('No picture'))), 'image/png'),
-  )
+  return blob(canvas)
 }

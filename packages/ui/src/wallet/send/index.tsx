@@ -4,6 +4,7 @@ import { Redirect, useLocation } from 'wouter'
 import { useWallet } from '../bindings.tsx'
 import { Earning } from '../earn/following.tsx'
 import { plain } from '../link.ts'
+import { useGetting } from '../paid/index.tsx'
 import { Sheet } from '../sheet.tsx'
 import { Follow } from '../swap/index.tsx'
 import { usePaying } from './going.tsx'
@@ -34,7 +35,7 @@ export function PaymentPage({ id }: { id: string }) {
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, or a payment on its way, in a drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, or getting paid, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
@@ -46,12 +47,13 @@ export function Over({ at }: { at: string }) {
   }
   const paying = usePaying(kind === 'payment' ? id : undefined, shut)
   const { shown, lost } = useReceipt(kind === 'activity' ? id : undefined, shut)
+  const getting = useGetting(at, shut)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
   return (
     <div className="sw contents">
-      <Sheet of={paying ?? shown} onClose={shut} />
+      <Sheet of={paying ?? shown ?? getting} onClose={shut} />
     </div>
   )
 }

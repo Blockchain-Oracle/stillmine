@@ -2,17 +2,13 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import type { NetworkId } from '@stillmine/core/config'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { type Ask, toLink, toPage } from '@stillmine/core/people/links'
-import { cameSince } from '@stillmine/core/read/arrivals'
 import { holdings } from '@stillmine/core/read/holdings'
-import { shownSince } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { ltr } from '@stillmine/core/say'
 import { parseAmount } from '@stillmine/core/send/check'
 import { sendProblem } from '@stillmine/core/words'
-import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
@@ -20,12 +16,13 @@ import { useAround } from '../../data.tsx'
 import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { Came } from '../balance.tsx'
-import { ownOf, useCalled, useHome, useNews, useSaved, useWallet } from '../bindings.tsx'
+import { useCalled, useHome, useNews, useSaved, useWallet } from '../bindings.tsx'
 import { Code } from '../code.tsx'
 import { Coins } from '../drawn.tsx'
 import { Title, useBack } from '../frame.tsx'
 import { tap } from '../landing.ts'
 import { site } from '../link.ts'
+import { type Asked, isAsked, NOTE, NOTHING, useCameSince } from '../paid/asked.ts'
 import { codeOf, exact, Fact, Facts, fullDate, recordOf, TextButton } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
 import { Give, Offline } from '../receive.tsx'
@@ -33,23 +30,6 @@ import { Scene } from '../scene.tsx'
 import { From, WhichCoin } from './from.tsx'
 import { useWorth } from './payee.ts'
 import { Keys, TypedCoins, useAmount, useKeys } from './typed.tsx'
-
-/** What they ask for. It's kept with the page itself, so Back and a reload find it, however long they were away. */
-interface Asked {
-  coin: string
-  amount: string
-  note: string
-  /** Whose address is in it, where, and when the link was made. */
-  to?: string
-  network?: NetworkId
-  at?: number
-  /** What paid it. Kept once it's seen: newer payments push it out of the history's first page. */
-  paid?: Row
-  /** The page Back goes to. */
-  from?: string
-}
-const isAsked = (s: unknown): s is Asked => !!s && typeof s === 'object' && 'amount' in s && 'coin' in s
-const NOTHING: Asked = { coin: 'native', amount: '', note: '' }
 
 export function AskPage() {
   const { owner, network } = useSaved()
@@ -167,7 +147,7 @@ function Note({ now, onDone }: { now: string; onDone: (note: string) => void }) 
           autoFocus
           className="w-full outline-none placeholder:text-soft"
           placeholder={t`Dinner on Friday`}
-          maxLength={80}
+          maxLength={NOTE}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           autoComplete="off"
@@ -189,24 +169,6 @@ export function AskLinkPage() {
   if (!isAsked(kept) || kept.to !== owner || kept.network !== network || !parseAmount(kept.amount))
     return <Redirect to="/receive/ask" replace />
   return <Made of={kept} />
-}
-
-/** Every payment since the link was made, however many there were. */
-function useCameSince(at: number, enough: boolean): Row[] {
-  const { owner, network, guard } = useSaved()
-  const { actions } = useWallet()
-  const { data: home } = useHome()
-  const { rows = [], more } = home?.history ?? {}
-  const last = rows.at(-1)
-  const { data: older = [] } = useQuery({
-    queryKey: [network, owner, 'since', at],
-    queryFn: ({ signal }) => shownSince(network, owner, at, signal),
-    // Home's page of the history goes back far enough for nearly everyone.
-    enabled: !enough && !!more && !!last && (last.landed ?? last.at) > at,
-    ...{ staleTime: Number.POSITIVE_INFINITY, gcTime: 0, refetchInterval: false, meta: { passing: true } },
-  })
-  const has = new Set(rows.map((r) => r.hash))
-  return cameSince([...rows, ...older.filter((r) => !has.has(r.hash))], at, ownOf(actions, guard))
 }
 
 function Made({ of: asked }: { of: Asked }) {

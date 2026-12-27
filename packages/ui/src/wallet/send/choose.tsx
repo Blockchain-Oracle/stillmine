@@ -18,10 +18,13 @@ const FEW = 7
 export function Coins({
   of,
   now,
+  all,
   onPick,
 }: {
   of: readonly Held[]
   now?: string | undefined
+  /** Also what they've added and have none of: it can still come in. */
+  all?: boolean
   onPick: (coin: string) => void
 }) {
   const { money } = useMoney()
@@ -29,7 +32,7 @@ export function Coins({
   const named = useCoinName()
   const [, go] = useLocation()
   const [text, setText] = useState('')
-  const mine = of.filter((h) => h.free > 0n)
+  const mine = all ? of : of.filter((h) => h.free > 0n)
   const find = text.trim().toLowerCase()
   const fits = mine.filter(
     (h) => !find || [h.code, h.name, named(h.id), h.id].some((x) => x?.toLowerCase().includes(find)),

@@ -129,9 +129,8 @@
   gap: 8px;
   width: 100%;
   padding: 4px 18px 4px 6px;
-  color: var(--field-ink);
   text-align: start;
-  background: var(--field);
+  background: var(--color-fill);
   border-radius: 28px;
 }
 [dir="rtl"] .sw .py-link {
@@ -147,7 +146,7 @@
 .py-link small {
   display: block;
   font-size: 14px;
-  color: var(--field-quiet);
+  color: var(--color-soft);
 }
 .py-says {
   display: grid;
@@ -462,35 +461,23 @@
   color: var(--color-soft);
 }
 
-/* The receipt. The drawer is the wallet's own colour, and the paper lies on it, light in the dark theme too. */
-.sw .sh[data-lit] {
-  --color-page: var(--field);
-  --color-ink: var(--field-ink);
-  --color-soft: var(--field-quiet);
-  --color-fill: var(--field-raised);
-  --color-press: var(--field-raised);
-  --accent: var(--field-ink);
-  --on-accent: var(--field);
-}
+/* The receipt: a sheet of paper lying in the drawer. White on white by day, so its shadow is what lifts it. */
 .pp {
+  --paper: #ffffff;
   position: relative;
-  padding-inline: 2px;
-  margin-bottom: 14px;
-  overflow: clip;
+  padding: 2px 4px 0;
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 0.7px rgb(10 10 8 / 0.5)) drop-shadow(0 8px 18px rgb(10 10 8 / 0.1));
+}
+[data-theme="dark"] .pp {
+  --paper: #2b2b28;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.35));
 }
 .pp-sheet {
   --tooth: 10px;
-  --color-page: #fcfbf8;
-  --color-ink: #161512;
-  --color-soft: #6a675f;
-  --color-fill: #efede6;
-  --color-hair: #dedbd1;
-  --color-in: #0a7f45;
-  --color-out: #c92a2f;
   position: relative;
   padding: 26px 18px 20px;
-  color: var(--color-ink);
-  background: var(--color-page);
+  background: var(--paper);
   /* Torn at both ends. */
   mask:
     conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--tooth)
@@ -498,6 +485,10 @@
     conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
     calc(var(--tooth) / 2) repeat-x,
     linear-gradient(#000 0 0) 0 calc(var(--tooth) / 2) / 100% calc(100% - var(--tooth)) no-repeat;
+}
+[data-theme="dark"] .pp-sheet {
+  --color-fill: #3a3a36;
+  --color-hair: #4a4a45;
 }
 .pp-sheet :focus-visible {
   outline-color: var(--color-ink);
@@ -596,16 +587,24 @@
   margin-top: 14px;
   padding-top: 22px;
   text-align: start;
-  background: radial-gradient(circle, #c9c5b9 1.6px, #0000 2px) 0 0 / 9px 4px repeat-x;
+  background:
+    radial-gradient(circle, color-mix(in oklab, currentColor 28%, #0000) 1.6px, #0000 2px) 0 0 / 9px 4px
+    repeat-x;
 }
 .sw .pp-stub .wl-code {
   --size: 92px;
   flex: none;
   margin: 0;
   padding: 0;
-  color: var(--color-ink);
+  color: #161512;
   background: none;
   border-radius: 0;
+}
+/* A code is read dark on light, so in the dark it keeps a white ground. */
+[data-theme="dark"] .sw .pp-stub .wl-code {
+  padding: 7px;
+  background: #fff;
+  border-radius: 10px;
 }
 .pp-stub b {
   display: flex;
@@ -641,6 +640,21 @@
 /* Sent by link: the same note, with the link's code where the face will be. */
 .lk .py-bill {
   margin-inline: -8px;
+}
+/* In a drawer the note is only its frame: the drawer stays white or black, and the lines have the colour. */
+.sh .sw-note {
+  --field-ink: var(--color-ink);
+  --field-quiet: var(--color-soft);
+  --field-raised: var(--color-fill);
+  padding-top: 0;
+  background: none;
+}
+.sh .sw-note > svg {
+  display: none;
+}
+.sh .sw-note .pt > svg:first-child path {
+  stroke: color-mix(in oklab, var(--accent) 72%, var(--color-ink));
+  opacity: 1;
 }
 .lk-code {
   position: relative;

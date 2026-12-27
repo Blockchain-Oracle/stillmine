@@ -1,22 +1,38 @@
-/** The receipt as a picture: into whatever they talk with on a phone, and as a file on a computer. */
+/** Something of theirs as a picture: into whatever they talk with on a phone, and as a file on a computer. */
 import { t } from '@lingui/core/macro'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../parts.tsx'
-import { recordOf } from '../pieces.tsx'
+import { recordOf, TextButton } from '../pieces.tsx'
 import type { Drawn } from './picture.ts'
 
-const inHand = () => matchMedia('(pointer: coarse)').matches
+export const inHand = () => matchMedia('(pointer: coarse)').matches
 
-export function Share({ of, said }: { of: Drawn; said: string }) {
+/** Another picture needs another `key`. */
+export function Share({
+  name,
+  text,
+  draw,
+  plain,
+}: {
+  /** The file's. */
+  name: string
+  /** What goes along with it. */
+  text: string
+  draw: () => Promise<Blob>
+  /** Another button is the one to press. */
+  plain?: boolean
+}) {
   const [file, setFile] = useState<File>()
   const [is, setIs] = useState<'busy' | 'saved' | 'failed'>()
-  const record = recordOf(of.network, of.hash)
+  const drawing = useRef(draw)
+  drawing.current = draw
+  const make = async () => new File([await drawing.current()], `${name}.png`, { type: 'image/png' })
   // Ready before it's asked for: a browser only opens its own menu straight after a press.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once for each payment
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once
   useEffect(() => {
     let here = true
     const soon = setTimeout(() => {
-      void draw()
+      void make()
         .then((f) => here && setFile(f))
         .catch(() => undefined)
     }, 1_200)
@@ -24,17 +40,13 @@ export function Share({ of, said }: { of: Drawn; said: string }) {
       here = false
       clearTimeout(soon)
     }
-  }, [of.hash])
-  const draw = async () => {
-    const { pictureOf } = await import('./picture.ts')
-    return new File([await pictureOf(of)], 'stillmine-receipt.png', { type: 'image/png' })
-  }
+  }, [])
   const press = async () => {
     setIs('busy')
     try {
-      const f = file ?? (await draw())
+      const f = file ?? (await make())
       if (inHand() && navigator.canShare?.({ files: [f] })) {
-        await navigator.share({ files: [f], text: `${said}\n${record}` })
+        await navigator.share({ files: [f], text })
         return setIs(undefined)
       }
       const at = URL.createObjectURL(f)
@@ -48,15 +60,32 @@ export function Share({ of, said }: { of: Drawn; said: string }) {
       setIs((e as Error).name === 'AbortError' ? undefined : 'failed')
     }
   }
-  return (
+  const says =
+    is === 'saved'
+      ? t`Saved`
+      : is === 'failed'
+        ? t`Couldn’t make it`
+        : !inHand()
+          ? t`Save picture`
+          : plain
+            ? t`Share as a picture`
+            : t`Share`
+  return plain ? (
+    <TextButton busy={is === 'busy'} onClick={() => void press()}>
+      {says}
+    </TextButton>
+  ) : (
     <Button quiet busy={is === 'busy'} onClick={() => void press()}>
-      {is === 'saved'
-        ? t`Saved`
-        : is === 'failed'
-          ? t`Couldn’t make it`
-          : inHand()
-            ? t`Share`
-            : t`Save picture`}
+      {says}
     </Button>
   )
 }
+
+export const ShareReceipt = ({ of, said }: { of: Drawn; said: string }) => (
+  <Share
+    key={of.hash}
+    name="stillmine-receipt"
+    text={`${said}\n${recordOf(of.network, of.hash)}`}
+    draw={async () => (await import('./picture.ts')).pictureOf(of)}
+  />
+)

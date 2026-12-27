@@ -15,6 +15,7 @@ import {
   useAroundWallet,
   useHome,
   useKeepFresh,
+  useNews,
   useSaved,
   useWallet,
   WalletProvider,
@@ -25,6 +26,7 @@ import { Away, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
+import { later } from './later.tsx'
 import { approves, plain, useAsked, useLink } from './link.ts'
 import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
@@ -48,20 +50,19 @@ export { approves, openAsk, openLink } from './link.ts'
 export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
-const Arrived = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.Arrived })))
+const Arrived = later(() => import('./send/opening.tsx').then((m) => m.Arrived))
 const Bring = lazy(() => import('./bring.tsx'))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
-const Pay = lazy(paying)
-const Over = lazy(() => paying().then((m) => ({ default: m.Over })))
-const reading = () => import('./activity.tsx')
-const ActivityPage = lazy(() => reading().then((m) => ({ default: m.ActivityPage })))
-const beside = () => import('./pages.tsx')
-const Pages = lazy(beside)
+const Pay = later(() => paying().then((m) => m.default))
+const Over = later(() => paying().then((m) => m.Over))
+const Arriving = later(() => paying().then((m) => m.Arriving))
+const ActivityPage = later(() => import('./activity.tsx').then((m) => m.ActivityPage))
+const Pages = later(() => import('./pages.tsx').then((m) => m.default))
 const crossing = () => import('./across/index.tsx')
-const Across = lazy(crossing)
-const picking = () => import('./wallets.tsx')
-const Wallets = lazy(picking)
+const Across = later(() => crossing().then((m) => m.default))
+const Wallets = later(() => import('./wallets.tsx').then((m) => m.default))
+const AHEAD = [Pay, Over, Arriving, ActivityPage, Pages, Across, Wallets, Arrived]
 const Join = lazy(() => import('./join.tsx'))
 const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
 const Protection = lazy(() => import('./protection/index.tsx'))
@@ -157,8 +158,13 @@ function Now() {
 const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
-/** A receipt, or a payment on its way, opens over any of these and leaves it as it was. */
-const STAYS = /^\/((activity|swap|earn|people)?|(coin|item|people)\/.+)$/
+/** A receipt, a payment on its way, or getting paid. */
+const OVER = /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?)$/
+/** The code and the request turn into whoever paid, so nothing else has to say it. */
+const TELLS = /^\/receive(\/ask\/link)?$/
+/** They open over any of these and leave it as it was. */
+const STAYS =
+  /^\/((activity|swap|earn|people|add|settings)?|send(\/(amount|check))?|(coin|item|people|settings)\/.+)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
@@ -178,7 +184,9 @@ function Open({ isNew }: { isNew: boolean }) {
   if (isNew && data?.history && !seen.current?.history) seen.current = beforeFirst(data)
 
   const follow = useFollow()
-  useEffect(() => void [paying(), reading(), beside(), picking()], [])
+  useEffect(() => {
+    for (const page of AHEAD) page.load().catch(() => undefined)
+  }, [])
   // What this browser saw leave another network is told to our server again, if it has lost it.
   useEffect(() => void crossing().then((m) => m.remind(server)), [server])
 
@@ -199,10 +207,14 @@ function Open({ isNew }: { isNew: boolean }) {
     return () => clearTimeout(id)
   }, [ended])
 
-  const [, list, one = ''] = (inDrawer && /^\/(activity|payment)\/(.+)$/.exec(at)) || []
+  const news = useNews()
+  /** Nothing sent to this address would arrive, so nobody is handed it. */
+  const wiped = !!data && !data.opened && !!saved.place.friendbot
+  const shows = inDrawer && OVER.exec(at)
+  const [, list, one = ''] = shows || []
   const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
   // A swap and a pool have places of their own.
-  const lifted = !!list && (!paid || paid === 'send' || paid === 'give')
+  const lifted = list ? !paid || paid === 'send' || paid === 'give' : !!shows && !wiped
   // Once it has been there it stays, so it can go the way it came.
   const [drawer, setDrawer] = useState(lifted)
   if (lifted && !drawer) setDrawer(true)
@@ -213,8 +225,6 @@ function Open({ isNew }: { isNew: boolean }) {
   useWaitingTitle()
   const wide = useWide()
   const busy = actions.some(isRunning)
-  /** Nothing sent to this address would arrive, so nobody is handed it. */
-  const wiped = !!data && !data.opened && !!saved.place.friendbot
   const arrived = asked && !asked.later && !approves(at) && !wiped
   const [choosing, setChoosing] = useState(false)
   const side = useOver()
@@ -252,8 +262,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?/:id?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
-        <Route path="/receive">{wiped ? <Redirect to="/" replace /> : pages}</Route>
-        <Route path="/receive/ask/:step?">{pay}</Route>
+        <Route path="/receive/*?">{wiped ? <Redirect to="/" replace /> : pay}</Route>
         <Route path="/add/*?">{across}</Route>
         <Route path="/coming/:id">{across}</Route>
         <Route path="/coin/:id">{pages}</Route>
@@ -275,6 +284,9 @@ function Open({ isNew }: { isNew: boolean }) {
           <Over at={lifted ? at : ''} />
         </Suspense>
       )}
+      <Suspense>
+        <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
+      </Suspense>
       {choosing && (
         <Suspense>
           <Wallets onClose={() => setChoosing(false)} />

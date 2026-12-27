@@ -8,13 +8,14 @@ import { EarnAmountPage } from '../earn/amount.tsx'
 import { CollectPage, EarnCheckPage } from '../earn/check.tsx'
 import { EarnPage } from '../earn/tab.tsx'
 import type { Does } from '../earn/words.ts'
+import { GetPaidPage } from '../paid/index.tsx'
 import { PaymentPage, ReceiptPage, SendPage } from '../send/index.tsx'
 import { SwapPage } from '../swap/index.tsx'
-import { AskLinkPage, AskPage } from './ask.tsx'
 
 const TYPED: readonly string[] = ['lend', 'take-out', 'borrow', 'pay-back', 'put-down', 'take-back']
 const isDoes = (does: string): does is Does => TYPED.includes(does)
 
+export { Arriving } from '../paid/arriving.tsx'
 export { Over } from '../send/index.tsx'
 
 /** `top`: the first line of a tab. `at`: which of them, while a receipt stands over it. */
@@ -38,8 +39,7 @@ export default function Pay({ top, at }: { top?: ReactNode; at: string }) {
         }
       </Route>
       <Route path="/send/:step?/:id?">{({ step, id }) => <SendPage {...{ step, id }} />}</Route>
-      <Route path="/receive/ask" component={AskPage} />
-      <Route path="/receive/ask/link" component={AskLinkPage} />
+      <Route path="/receive/:ask?/:step?">{({ ask, step }) => <GetPaidPage step={step ?? ask} />}</Route>
       <Route path="/payment/:id">{(p) => <PaymentPage key={p.id} id={p.id} />}</Route>
       <Route path="/activity/:id">{(p) => <ReceiptPage key={p.id} id={p.id} />}</Route>
       <Route>

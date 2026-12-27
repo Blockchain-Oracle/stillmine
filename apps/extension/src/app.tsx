@@ -2,7 +2,7 @@ import { DataProvider } from '@stillmine/ui'
 import { Beside, Elsewhere, Fuller } from '@stillmine/ui/extension'
 import { browserWallet, WalletApp } from '@stillmine/ui/wallet'
 import { Router } from 'wouter'
-import { useHashLocation } from 'wouter/use-hash-location'
+import { useAddress } from './address.ts'
 import { Answers } from './answers.tsx'
 import { Prompted, passkeysIn } from './prompts.tsx'
 import { signed } from './sites/here.ts'
@@ -44,7 +44,7 @@ const wallet = (place: Place, who?: string) =>
 
 export const inPlace = (place: Place, who?: string) => (
   <DataProvider>
-    <Router hook={useHashLocation}>
+    <Router hook={useAddress}>
       <WalletApp value={wallet(place, who)}>
         {place === 'asks' && <Answers />}
         {(place === 'popup' || place === 'panel') && <Prompted />}

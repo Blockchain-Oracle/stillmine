@@ -414,6 +414,9 @@ function Spans({ spans, span, onPick }: { spans: readonly Span[]; span: Span; on
   )
 }
 
+/** Closing what it opened is going back. */
+const FROM_HOME = { state: { from: '/' } }
+
 /** A phone has Swap and Earn in its bar. A computer has no bar, so there they're two of the four. */
 function Acts({
   empty,
@@ -435,18 +438,18 @@ function Acts({
   const acts: [name: string, Icon: Icon, press: () => void, main?: boolean, disabled?: boolean][] = !wide
     ? [
         [t`Pay`, Up, pay, !empty, cannot],
-        [t`Get paid`, Down, () => go('/receive')],
+        [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
         [t`Bridge`, Bridge, () => go(inDrawer ? '/swap' : '/add/from', { state: 'bridge' })],
         [add, Plus, () => go('/add'), empty],
       ]
     : empty
       ? [
           [add, Plus, () => go('/add'), true],
-          [t`Get paid`, Down, () => go('/receive')],
+          [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
         ]
       : [
           [t`Pay`, Up, pay, true, cannot],
-          [t`Get paid`, Down, () => go('/receive')],
+          [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
           [t`Swap`, Swap, () => open('/swap')],
           [t`Earn`, Plant, () => open('/earn')],
         ]

@@ -39,7 +39,7 @@ import { JustMade } from './link.tsx'
 import { Paper, Said } from './paper.tsx'
 import { aCoin, anItem, between, Portrait } from './portrait.tsx'
 import { proof, saidOf } from './receipt.tsx'
-import { Share } from './share.tsx'
+import { ShareReceipt } from './share.tsx'
 
 /** How long the coin stands where it landed before the paper comes, in milliseconds. */
 const LANDS = 1_500
@@ -78,7 +78,7 @@ export function usePaying(id: string | undefined, onClose: () => void): Shown | 
     return { name: t`By link`, view: 'link', children: <JustMade of={a} onClose={onClose} /> }
   if (over && (!watched || landed))
     return {
-      ...{ name: t`Receipt`, view: 'paper', lit: true },
+      ...{ name: t`Receipt`, view: 'paper' },
       children: <Printed of={a} prints={watched} onClose={onClose} />,
     }
   return {
@@ -305,7 +305,7 @@ function Printed({ of: a, prints, onClose }: { of: Action; prints: boolean; onCl
       <Foot>
         <div className="sc-two">
           {code && (
-            <Share
+            <ShareReceipt
               of={{
                 ...{ ...code, who: to, name, big, title, owner: a.owner, at: a.at, came: false },
                 ...{ under: coin && worth(coin), proof: proof() },

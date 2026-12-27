@@ -14,7 +14,7 @@ import { goesByLink, type SendProblem } from '@stillmine/core/send/check'
 import { siteCode } from '@stillmine/core/sites/code'
 import { sendProblem, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
@@ -42,14 +42,12 @@ import {
 } from '../pay/payee.ts'
 import { Compared, copied, offline, TextButton, Thumb, Wrong } from '../pieces.tsx'
 import { when } from '../rows.tsx'
-import { Sheet } from '../sheet.tsx'
+import Camera from '../scan.tsx'
 import { writeSwap } from '../swap/draft.ts'
 import { Bar } from './bar.tsx'
 import { Ends } from './ends.tsx'
 import { Portrait } from './portrait.tsx'
 import { useView } from './view.ts'
-
-const Camera = lazy(() => import('../scan.tsx'))
 
 /** The lists can be wrong, so the last word is theirs. */
 const THEIR_CALL: readonly SendProblem[] = ['only-sends', 'retired', 'fraud']
@@ -422,31 +420,19 @@ export function WhoPage() {
           </div>
         )}
       </form>
-      <Sheet
-        of={
-          view === 'scan' || scans
-            ? {
-                ...{ name: t`Scan a code`, view: 'scan' },
-                children: (
-                  <div className="ck">
-                    <Suspense fallback={<div className="ck-waits" />}>
-                      <Camera
-                        named
-                        onClose={() => [setScans(false), close()]}
-                        onFound={(text) => {
-                          setScans(false)
-                          close()
-                          type(text)
-                        }}
-                      />
-                    </Suspense>
-                  </div>
-                ),
-              }
-            : undefined
-        }
-        onClose={() => [setScans(false), close()]}
-      />
+      {(view === 'scan' || scans) && (
+        <Camera
+          sites
+          // From Home it's one step back to Home, whether they close it or show their own.
+          onClose={() => (scans ? window.history.back() : close())}
+          {...(scans && { onMine: () => go('/receive', { replace: true, state: { from: '/' } }) })}
+          onFound={(text) => {
+            setScans(false)
+            close()
+            type(text)
+          }}
+        />
+      )}
     </main>
   )
 }

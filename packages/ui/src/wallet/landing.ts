@@ -10,7 +10,7 @@ const GATHER = 150
 const LATE = 120_000
 
 /** Money that comes while you're in another tab waits, and is news when you're back to see it. */
-const watched = () =>
+export const watched = () =>
   new Promise<void>((done) => {
     if (!document.hidden) return done()
     const back = () => {
