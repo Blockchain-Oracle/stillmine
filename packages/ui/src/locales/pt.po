@@ -1345,10 +1345,6 @@ msgstr "Trazendo para casa"
 msgid "Browser"
 msgstr "Navegador"
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Buy XLM from MoonPay"
-msgstr "Comprar XLM na MoonPay"
-
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "By itself"
 msgstr "Automático"
@@ -1417,10 +1413,6 @@ msgstr "Cancelado. O primeiro ainda está a caminho."
 #: packages/core/src/words/index.ts
 msgid "Cancelled. The words don’t work yet."
 msgstr "Cancelado. As palavras ainda não funcionam."
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Card or bank"
-msgstr "Cartão ou banco"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Carry on"
@@ -1776,10 +1768,6 @@ msgstr "Cópia salva. Salve outra depois de qualquer mudança."
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copy the address"
 msgstr "Copiar o endereço"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Copy your address, and paste it on their page. The XLM lands here."
-msgstr "Copie seu endereço e cole na página deles. Os XLM chegam aqui."
 
 #. placeholder {0}: dollars(fee.data)
 #: packages/ui/src/wallet/across/places.tsx
@@ -4073,10 +4061,6 @@ msgstr "Em outras redes"
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "No papel, nesta ordem. Quem tiver estas palavras tem seu dinheiro."
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "On Stellar"
-msgstr "Na Stellar"
-
 #: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick Stillmine. If it isn’t there, pick WalletConnect and bring its code here."
 msgstr "No site, toque em Connect e escolha Stillmine. Se não aparecer, escolha WalletConnect e traga o código para cá."
@@ -4229,10 +4213,6 @@ msgstr "Abra no seu celular."
 #: packages/ui/src/wallet/start.tsx
 msgid "Open it with my passkey"
 msgstr "Abrir com minha chave de acesso"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Open MoonPay"
-msgstr "Abrir MoonPay"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/join.tsx
@@ -4454,10 +4434,6 @@ msgstr "Toque em Mostrar para conferir."
 #: packages/ui/src/wallet/coin.tsx
 msgid "Price"
 msgstr "Preço"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Price and fee"
-msgstr "Preço e taxa"
 
 #: packages/ui/src/wallet/coin.tsx
 msgid "Price over time"
@@ -5879,10 +5855,6 @@ msgstr "O caminho de volta se perder sua chave"
 msgid "Their memo"
 msgstr "O memo"
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Theirs. They show it before you pay."
-msgstr "Deles. Mostram antes de você pagar."
-
 #: packages/ui/src/wallet/across/from.tsx
 msgid "Then {name} asks once more. Keep this open."
 msgstr "Depois {name} pergunta mais uma vez. Deixe isto aberto."
@@ -5929,10 +5901,6 @@ msgstr "São palavras reais, mas não na ordem de uma carteira, ou uma está err
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "These stay"
 msgstr "Estes ficam"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "They ask for"
-msgstr "Eles pedem"
 
 #: packages/core/src/words/index.ts
 msgid "They can’t open this wallet anymore."
@@ -7459,7 +7427,6 @@ msgstr "Você já recebeu o dinheiro de teste de hoje. Envie de outra carteira."
 msgid "Your 24 words"
 msgstr "Suas 24 palavras"
 
-#: packages/ui/src/wallet/across/where.tsx
 #: packages/ui/src/wallet/look.tsx
 #: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/sites/request.tsx
@@ -7497,10 +7464,6 @@ msgstr "Seu banco"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Your browser asks"
 msgstr "Seu navegador pergunta"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Your card or bank, and who you are"
-msgstr "Seu cartão ou banco, e quem você é"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Your coins"

@@ -4,15 +4,14 @@ import { t } from '@lingui/core/macro'
 import { OTHERS, USDC } from '@stillmine/core/config'
 import { FIRST } from '@stillmine/core/config/others'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Redirect, useLocation } from 'wouter'
-import { Bank, Card, Wallet } from '../../icons/more.tsx'
+import { useLocation } from 'wouter'
+import { Bank, Wallet } from '../../icons/more.tsx'
 import { ChevronRight, Globe, type Icon } from '../../icons.tsx'
-import { ButtonLink } from '../../parts.tsx'
 import { TestMoney } from '../add.tsx'
 import { useHome, useNews, useSaved } from '../bindings.tsx'
 import { aboutMoney, writeDraft } from '../draft.ts'
 import { Title } from '../frame.tsx'
-import { Fact, Facts, TextButton } from '../pieces.tsx'
+import { TextButton } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
 
 const Way = ({
@@ -65,41 +64,10 @@ export function WherePage() {
         <Way Icon={Globe} name={t`Another network`} onPress={() => go('/add/from')}>
           {t`Dollars on ${one}, ${two}, ${three} and more`}
         </Way>
-        {!place.friendbot && (
-          <Way Icon={Card} name={t`Card or bank`} onPress={() => go('/add/card')}>
-            {t`Buy XLM from MoonPay`}
-          </Way>
-        )}
       </ul>
       <div className="sc-foot">
         {place.friendbot && <TestMoney onCame={() => setCame(true)} />}
         {!!data?.opened && <TextButton onClick={() => go('/add/out')}>{t`Take money out`}</TextButton>}
-      </div>
-    </Own>
-  )
-}
-
-/** Their own page: it takes the payment and asks who they are. All we do is hand over the address. */
-const SELLER = 'https://www.moonpay.com/buy/xlm'
-export function CardPage() {
-  const { place, owner } = useSaved()
-  const [, go] = useLocation()
-  if (place.friendbot) return <Redirect to="/add" replace />
-  return (
-    <Own step="card" onBack={() => go('/add')}>
-      <Title className="sc-title">{t`Buy XLM from MoonPay`}</Title>
-      <p className="sc-say">{t`Copy your address, and paste it on their page. The XLM lands here.`}</p>
-      <Facts>
-        <Fact name={t`Your address`} whole={owner} copies>
-          {t`On Stellar`}
-        </Fact>
-        <Fact name={t`They ask for`}>{t`Your card or bank, and who you are`}</Fact>
-        <Fact name={t`Price and fee`}>{t`Theirs. They show it before you pay.`}</Fact>
-      </Facts>
-      <div className="sc-foot">
-        <ButtonLink href={SELLER} away>
-          {t`Open MoonPay`}
-        </ButtonLink>
       </div>
     </Own>
   )

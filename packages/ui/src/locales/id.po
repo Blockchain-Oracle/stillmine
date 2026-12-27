@@ -1345,10 +1345,6 @@ msgstr "Membawanya pulang"
 msgid "Browser"
 msgstr "Peramban"
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Buy XLM from MoonPay"
-msgstr "Beli XLM dari MoonPay"
-
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "By itself"
 msgstr "Otomatis"
@@ -1417,10 +1413,6 @@ msgstr "Dibatalkan. Yang pertama masih berjalan."
 #: packages/core/src/words/index.ts
 msgid "Cancelled. The words don’t work yet."
 msgstr "Dibatalkan. Kata-katanya belum aktif."
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Card or bank"
-msgstr "Kartu atau bank"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Carry on"
@@ -1776,10 +1768,6 @@ msgstr "Salinan tersimpan. Simpan yang baru setelah ada perubahan."
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copy the address"
 msgstr "Salin alamatnya"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Copy your address, and paste it on their page. The XLM lands here."
-msgstr "Salin alamat Anda, lalu tempel di halaman mereka. XLM tiba di sini."
 
 #. placeholder {0}: dollars(fee.data)
 #: packages/ui/src/wallet/across/places.tsx
@@ -4073,10 +4061,6 @@ msgstr "Di jaringan lain"
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "Di kertas, sesuai urutan. Siapa pun yang punya kata ini punya uang Anda."
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "On Stellar"
-msgstr "Di Stellar"
-
 #: packages/ui/src/wallet/sites/connect.tsx
 msgid "On the site, press Connect and pick Stillmine. If it isn’t there, pick WalletConnect and bring its code here."
 msgstr "Di situs itu, tekan Connect dan pilih Stillmine. Kalau tidak ada, pilih WalletConnect dan bawa kodenya ke sini."
@@ -4229,10 +4213,6 @@ msgstr "Buka di ponsel Anda."
 #: packages/ui/src/wallet/start.tsx
 msgid "Open it with my passkey"
 msgstr "Buka dengan kunci sandi saya"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Open MoonPay"
-msgstr "Buka MoonPay"
 
 #: packages/ui/src/wallet/arrived.tsx
 #: packages/ui/src/wallet/join.tsx
@@ -4454,10 +4434,6 @@ msgstr "Tekan Tampilkan untuk memeriksanya."
 #: packages/ui/src/wallet/coin.tsx
 msgid "Price"
 msgstr "Harga"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Price and fee"
-msgstr "Harga dan biaya"
 
 #: packages/ui/src/wallet/coin.tsx
 msgid "Price over time"
@@ -5879,10 +5855,6 @@ msgstr "Jalan kembali jika kunci sandi hilang"
 msgid "Their memo"
 msgstr "Memo mereka"
 
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Theirs. They show it before you pay."
-msgstr "Dari mereka. Ditampilkan sebelum Anda membayar."
-
 #: packages/ui/src/wallet/across/from.tsx
 msgid "Then {name} asks once more. Keep this open."
 msgstr "Lalu {name} bertanya sekali lagi. Biarkan ini terbuka."
@@ -5929,10 +5901,6 @@ msgstr "Semua kata ini memang ada, tetapi urutannya bukan urutan dompet, atau ad
 #: packages/ui/src/wallet/protection/keys.tsx
 msgid "These stay"
 msgstr "Yang ini tetap"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "They ask for"
-msgstr "Mereka meminta"
 
 #: packages/core/src/words/index.ts
 msgid "They can’t open this wallet anymore."
@@ -7459,7 +7427,6 @@ msgstr "Uang uji coba hari ini sudah Anda ambil. Kirim dari dompet lain."
 msgid "Your 24 words"
 msgstr "24 kata Anda"
 
-#: packages/ui/src/wallet/across/where.tsx
 #: packages/ui/src/wallet/look.tsx
 #: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/sites/request.tsx
@@ -7497,10 +7464,6 @@ msgstr "Bank Anda"
 #: packages/ui/src/wallet/settings.tsx
 msgid "Your browser asks"
 msgstr "Peramban Anda bertanya"
-
-#: packages/ui/src/wallet/across/where.tsx
-msgid "Your card or bank, and who you are"
-msgstr "Kartu atau bank Anda, dan identitas Anda"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Your coins"
