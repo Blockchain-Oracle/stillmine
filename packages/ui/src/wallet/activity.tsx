@@ -1,96 +1,70 @@
 /** Everything that happened, newest first, back to the first one ever. */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
-import { activity, FILTERS, type Filter, type Item } from '@stillmine/core/read/activity'
-import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type Activity, activity, type Item } from '@stillmine/core/read/activity'
+import { choices, fits, startOf } from '@stillmine/core/read/find'
+import { memo, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
-import { Came, useBalance } from './balance.tsx'
-import { useHome, useKnown, useNews, useSaid, useSaved, useWallet } from './bindings.tsx'
-import { Title, useKept } from './frame.tsx'
+import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
+import { Field, Filter, type Picked, Sums, useMarked, useSays } from './finding.tsx'
+import { Title, useKept, useReadTo } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
-import { Again, Unread, Waiting, Words } from './pieces.tsx'
+import { Again, Unread, Waiting } from './pieces.tsx'
 import { Rows } from './rows.tsx'
-import { Scene } from './scene.tsx'
-import { inDrawer } from './swap/over.ts'
+import { useView } from './send/view.ts'
+import { Sheet } from './sheet.tsx'
+import { Spam } from './spam.tsx'
+import './swap/swap.css'
+import './activity.css'
 
-const NAMES: Record<Filter, string> = {
-  get all() {
-    return t`All`
-  },
-  get sent() {
-    return t`Sent`
-  },
-  get received() {
-    return t`Received`
-  },
-  get swaps() {
-    return t`Swaps`
-  },
-  get earn() {
-    return t`Earn`
-  },
-  get security() {
-    return t`Security`
-  },
-}
-const NONE: Record<Filter, string> = {
-  get all() {
-    return t`Nothing here yet`
-  },
-  get sent() {
-    return t`Nothing sent yet`
-  },
-  get received() {
-    return t`Nothing received yet`
-  },
-  get swaps() {
-    return t`No swaps yet`
-  },
-  get earn() {
-    return t`Nothing lent or borrowed yet`
-  },
-  get security() {
-    return t`No security changes yet`
-  },
-}
 /** Pages read by themselves while nothing on them fits. Then they decide whether to go on. */
 const BY_ITSELF = 5
+/** The same, on the way to a month they picked. */
+const TO_A_MONTH = 25
 
 /** `top`: whose wallet this is, and the way to the others. */
 export function ActivityPage({ top }: { top: ReactNode }) {
   const q = useHome()
   const { actions } = useWallet()
-  const { guard } = useSaved()
+  const { guard, network } = useSaved()
   const { pages, older, is } = useHistory()
   const around = useAround()
   const { online } = around
   const [, go] = useLocation()
-  const [filter, setFilter] = useKept<Filter>('filter', 'all')
+  const page = useReadTo()
+  const box = useRef<HTMLDivElement>(null)
+  const { view, open, close } = useView<'filter'>('/activity')
+  const [picked, setPicked] = useKept<Picked>('picked', {})
+  const [words, setWords] = useKept('words', '')
   const [strangers, setStrangers] = useKept('strangers', false)
+  const says = useSays()
   const news = useNews()
-  /** The news they've seen come in. Picking other words draws the list again, and that isn't news. */
+  /** The news they've seen come in. Looking for something draws the list again, and that isn't news. */
   const [told, setTold] = useState<typeof news>()
   // The time only matters for "Today", so a list of a thousand isn't sorted again every few seconds.
   const now = Math.floor(around.now / 60_000) * 60_000
   const known = useKnown(pages?.rows)
   const prices = q.data?.prices
+  // Typing never waits for a long list.
+  const typed = useDeferredValue(words.trim())
+  const looks = !!typed || Object.keys(picked).length > 0
+  const how = useMemo(
+    () => ({ ...{ now, known, guard, strangers }, ...(prices && { prices }) }),
+    [now, known, guard, strangers, prices],
+  )
+  const whole = useMemo(() => activity(actions, pages?.rows ?? [], how), [actions, pages, how])
   const list = useMemo(
     () =>
-      activity(actions, pages?.rows ?? [], {
-        now,
-        filter,
-        known,
-        guard,
-        strangers,
-        ...(prices && { prices }),
-      }),
-    [actions, pages, now, filter, known, guard, strangers, prices],
+      looks
+        ? activity(actions, pages?.rows ?? [], { ...how, only: fits({ ...picked, words: typed }, says) })
+        : whole,
+    [looks, actions, pages, how, picked, typed, says, whole],
   )
-  const count = list.months.reduce((n, m) => n + m.items.length, 0)
-  const nothing = !list.now.length && !count
+  const [everything, found] = useMemo(() => [whole, list].map(flat) as [Item[], Item[]], [whole, list])
+  const has = useMemo(() => choices(everything), [everything])
+  const count = found.length
   const needs = useNeeds(q.data)
   const need = useWrong(needs, q.data)
   /** On top already. */
@@ -99,98 +73,127 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   const loading = !q.data && !unread
   /** The money is told first. Until the list has had its turn too, nothing is wrong with it. */
   const reading = loading || (!!q.data && !pages && q.isFetching)
-  const { above, held } = useBalance(q.data, unread)
-  const { unsure } = needs
-  const said = useSaid(news)
+  const oldest = pages?.rows.at(-1)?.at
+  /** There's more to read that could be what they're looking for. */
+  const more = !!pages?.more && !(picked.month && oldest && oldest < startOf(picked.month))
   const fresh = news === told ? undefined : news?.hashes
+  /** Nothing ever happened here, so there's nothing to look for either. */
+  const never = !!pages && !everything.length && !pages.more && !list.tiny
+  useMarked(box, typed, found)
 
+  const pick = (p: Picked) => [setTold(news), setPicked(p)]
   return (
-    <Scene
-      state={q.data?.opened && !q.data.oldKey && !unsure ? 'safe' : undefined}
-      {...{ top, above, held }}
-      chip={!inDrawer && said && <Came of={said} />}
-    >
-      <Title className="sr-only">{t`Activity`}</Title>
-      <ActivityNeeds need={need} />
-      <div className="sc-days">
-        {(pages ? pages.rows.length > 0 : reading) && (
-          <Words
-            name={t`Show`}
-            all={FILTERS.map((f) => [f, NAMES[f]] as const)}
-            now={filter}
-            onPick={(f) => [setTold(news), setFilter(f)]}
+    <main className="sc sw ac" ref={page}>
+      <header className="sc-top sw-top">{top}</header>
+      <div className="sw-main">
+        <div className="sw-title">
+          <Title className="">{t`Activity`}</Title>
+          {network === 'testnet' && <span>{t`Testnet`}</span>}
+        </div>
+        <ActivityNeeds need={need} />
+        {(reading || (pages && !never)) && (
+          <Field
+            {...{ picked, words, has }}
+            inert={!pages}
+            onPicked={pick}
+            onWords={(w) => [setTold(news), setWords(w)]}
+            onFilter={() => open('filter')}
           />
         )}
-        {q.data?.history?.behind && !need?.stale && (
-          <Again busy={q.isFetching} onClick={() => void q.refetch()}>
-            {t`Couldn’t load the newest ones.`}
-          </Again>
+        {looks && <Sums items={found} coin={picked.coin} since={more ? oldest : undefined} />}
+        <div className="ac-list" ref={box}>
+          {q.data?.history?.behind && !need?.stale && (
+            <Again busy={q.isFetching} onClick={() => void q.refetch()}>
+              {t`Couldn’t load the newest ones.`}
+            </Again>
+          )}
+          {going.length > 0 && <Group name={t`On its way`} items={going} />}
+          {list.tiny > 0 && (
+            <Spam count={list.tiny} shown={strangers} onTurn={() => setStrangers(!strangers)} />
+          )}
+          {list.months.map((m) => (
+            <Group key={m.name} name={m.name} items={m.items} fresh={fresh} />
+          ))}
+          {reading && (
+            <section>
+              <h2>
+                <span className="ghost" style={{ width: 88, height: 14 }} />
+              </h2>
+              <Waiting label={t`Loading your activity`} of={[132, 120, 126, 110, 138]} />
+            </section>
+          )}
+          {more && (
+            <Older
+              key={`${typed} ${Object.values(picked).join()}`}
+              // A month is somewhere for certain, so it's read until it's there.
+              most={picked.month ? TO_A_MONTH : BY_ITSELF}
+              {...{ older, is, count, online }}
+            />
+          )}
+          {pages && looks && !count && !more && !list.tiny && (
+            <div className="ac-none">
+              <h2>{t`Nothing like that`}</h2>
+              <Button quiet onClick={() => [pick({}), setWords('')]}>{t`Show everything`}</Button>
+            </div>
+          )}
+        </div>
+        {unread && (
+          <div className="ac-none">
+            <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />
+          </div>
         )}
-        {going.length > 0 && <Group name={t`On its way`} items={going} />}
-        {list.tiny > 0 && (
-          <button
-            type="button"
-            className="wl-extra"
-            aria-expanded={strangers}
-            onClick={() => setStrangers(!strangers)}
-          >
-            <Trans>
-              {list.tiny} likely spam · <u>{strangers ? t`Hide` : t`Show`}</u>
-            </Trans>
-          </button>
-        )}
-        {list.months.map((m) => (
-          <Group key={m.name} name={m.name} items={m.items} fresh={fresh} />
-        ))}
-        {reading && (
-          <section>
-            <h2>
-              <span className="ghost" style={{ width: 88, height: 14 }} />
-            </h2>
-            <Waiting label={t`Loading your activity`} of={[132, 120, 126, 110, 138]} />
-          </section>
-        )}
-        {pages?.more && <Older key={filter} older={older} is={is} count={count} online={online} />}
-      </div>
-      {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
-      {q.data && !pages && !reading && (
-        <>
-          <h2 className="sc-title">{t`Couldn’t load your activity`}</h2>
-          <p className="sc-say">{t`Your money is fine. This is only the list.`}</p>
-          <div className="sc-foot">
+        {q.data && !pages && !reading && (
+          <div className="ac-none">
+            <h2>{t`Couldn’t load your activity`}</h2>
+            <p>{t`Your money is fine. This is only the list.`}</p>
             <Button busy={q.isFetching} onClick={() => q.refetch()}>{t`Try again`}</Button>
           </div>
-        </>
-      )}
-      {pages && nothing && !pages.more && (
-        <>
-          <h2 className="sc-title">{NONE[filter]}</h2>
-          {filter === 'all' && (
-            <>
-              <p className="sc-say">{t`Money you send and receive shows here.`}</p>
-              <div className="sc-foot">
-                <Button
-                  onClick={() => go('/receive', { state: { from: '/activity' } })}
-                >{t`Get paid`}</Button>
-              </div>
-            </>
-          )}
-        </>
-      )}
-    </Scene>
+        )}
+        {never && (
+          <div className="ac-none">
+            <h2>{t`Nothing here yet`}</h2>
+            <p>{t`Money you send and receive shows here.`}</p>
+            <Button onClick={() => go('/receive', { state: { from: '/activity' } })}>{t`Get paid`}</Button>
+          </div>
+        )}
+      </div>
+      <Sheet
+        of={
+          view && pages
+            ? {
+                ...{ name: t`Filter`, view: 'filter' },
+                children: (
+                  <Filter
+                    {...{ picked, count, more, says }}
+                    words={typed}
+                    items={everything}
+                    onPicked={pick}
+                    onClose={close}
+                  />
+                ),
+              }
+            : undefined
+        }
+        onClose={close}
+      />
+    </main>
   )
 }
+/** What's on its way too, newest first. */
+const flat = (a: Activity) => [...a.now, ...a.months.flatMap((m) => m.items)]
 
 /** Reads the next page before they reach the end of this one. */
 function Older({
   older,
   is,
   count,
+  most,
   online,
 }: {
   older: () => Promise<void>
   is: 'idle' | 'busy' | 'failed'
   count: number
+  most: number
   online: boolean
 }) {
   const end = useRef<HTMLDivElement>(null)
@@ -203,7 +206,7 @@ function Older({
     return () => seen.disconnect()
   }, [])
   if (empty.current.count !== count) empty.current = { count, pages: 0 }
-  const tired = empty.current.pages >= BY_ITSELF
+  const tired = empty.current.pages >= most
   useEffect(() => {
     if (!near || is !== 'idle' || !online || tired) return
     empty.current.pages++

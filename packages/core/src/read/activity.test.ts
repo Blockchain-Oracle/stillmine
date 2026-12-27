@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Action, Swap } from '../flow/index.ts'
 import { activity, asFile, isTiny, joined } from './activity.ts'
+import { choices, fits, type Look, monthOf, totals } from './find.ts'
 import type { Row } from './rows.ts'
 
 const NOW = new Date(2026, 11, 24, 15).getTime()
@@ -13,12 +14,14 @@ const row = (at: number, more: Partial<Row> = {}): Row => ({
 })
 const prices = { native: { usd: 0.12, day: 0 } }
 
-test('today, yesterday, then months, with a year only when it’s another one', () => {
-  const rows = [NOW - 60_000, NOW - DAY, NOW - 3 * DAY, NOW - 40 * DAY, NOW - 400 * DAY].map((at) => row(at))
+test('today, yesterday, the days of the week, then months, with a year only when it’s another one', () => {
+  const rows = [NOW - 60_000, NOW - DAY, NOW - 3 * DAY, NOW - 7 * DAY, NOW - 40 * DAY, NOW - 400 * DAY].map(
+    (at) => row(at),
+  )
   const { months } = activity([], rows, NOW)
   assert.deepEqual(
     months.map((m) => m.name),
-    ['Today', 'Yesterday', 'December', 'November', 'November 2025'],
+    ['Today', 'Yesterday', 'Monday', 'December', 'November', 'November 2025'],
   )
 })
 
@@ -32,48 +35,106 @@ test('a crumb from a stranger is counted, not listed', () => {
     a.months[0]?.items.map((i) => i.id),
     [fromFriend.id],
   )
-  assert.equal(activity([], [crumb], { now: NOW, prices, known, filter: 'sent' }).tiny, 0)
+  assert.equal(activity([], [crumb], { now: NOW, prices, known, only: fits({ kind: 'sent' }) }).tiny, 0)
   // Nobody knows its price, so nobody can say it's worth nothing.
   assert.equal(isTiny(row(NOW, { who: 'X', coin: { id: 'A:B', code: 'A' } }), prices, known), false)
 })
 
-test('filters and one coin’s own list', () => {
+const [XLM, USD] = [
+  { id: 'native', code: 'XLM' },
+  { id: 'USDC:C', code: 'USDC' },
+]
+/** How long before now each one was. */
+const found = (actions: Action[], rows: Row[], look: Look, says?: Parameters<typeof fits>[1]) => {
+  const a = activity(actions, rows, { now: NOW, only: fits(look, says) })
+  return [...a.now, ...a.months.flatMap((m) => m.items)].map((i) => NOW - i.at)
+}
+
+test('found by kind, coin, person, month and words, and all of it has to fit', () => {
   const rows = [
     row(NOW - 1),
-    row(NOW - 2, { kind: 'sent', coin: { id: 'USDC:C', code: 'USDC' } }),
+    row(NOW - 2, {
+      kind: 'sent',
+      coin: USD,
+      amount: '1250.5',
+      memo: { kind: 'text', value: 'Café, table 5' },
+    }),
     row(NOW - 3, { kind: 'coin-added', amount: undefined }),
     row(NOW - 4, { kind: 'swapped' }),
+    row(NOW - 40 * DAY, { who: 'OTHER', amount: '0.0005' }),
+    // An app's address isn't a person, and neither is a link's own.
+    row(NOW - 6, { kind: 'app' }),
+    row(NOW - 7, { kind: 'sent', link: { until: 0, address: 'FRIEND', state: 'taken' } }),
   ]
-  const ids = (how: object) =>
-    activity([], rows, { now: NOW, ...how }).months.flatMap((m) => m.items.map((i) => NOW - i.at))
-  assert.deepEqual(ids({ filter: 'received' }), [1])
-  assert.deepEqual(ids({ filter: 'sent' }), [2])
-  assert.deepEqual(ids({ filter: 'swaps' }), [4])
-  assert.deepEqual(ids({ filter: 'security' }), [3])
+  const ids = (look: Look) => found([], rows, look)
+  assert.deepEqual(ids({ kind: 'received' }), [1, 40 * DAY])
+  assert.deepEqual(ids({ kind: 'swaps' }), [4])
+  assert.deepEqual(ids({ kind: 'security' }), [3, 6])
   assert.deepEqual(ids({ coin: 'USDC:C' }), [2])
+  assert.deepEqual(ids({ who: 'FRIEND' }), [1, 2])
+  assert.deepEqual(ids({ who: 'FRIEND', kind: 'sent' }), [2])
+  assert.deepEqual(ids({ month: monthOf(NOW - 40 * DAY) }), [40 * DAY])
+  assert.deepEqual(ids({ words: 'cafe TABLE' }), [2])
+  assert.deepEqual(ids({ words: '1250' }), [2])
+  assert.deepEqual(ids({ words: 'pizza' }), [])
+  const says = (i: { at: number }) => [i.at === NOW - 1 ? 'Ana Lopes' : undefined]
+  assert.deepEqual(found([], rows, { words: 'ana' }, says), [1])
+  const has = choices(activity([], rows, NOW).months.flatMap((m) => m.items))
+  assert.deepEqual(has.who, ['FRIEND', 'OTHER'])
+  assert.deepEqual(has.kind, ['sent', 'received', 'swaps', 'security'])
+  assert.deepEqual(has.month, ['2026-12', '2026-11'])
 })
 
+const what: Swap = {
+  ...{ kind: 'swap', coin: XLM, amount: '1000000000', into: USD, moves: 100 },
+  ...{ gets: '400000000', least: '396000000', route: '' },
+}
+const going = { id: 'a', at: NOW - 1, state: 'sending', what, job: {} } as Action
+const failed = { ...going, id: 'b', at: NOW - 2, state: 'failed' } as Action
+const swapped = row(NOW - 3, { kind: 'swapped', coin: USD, amount: '40', gave: { coin: XLM, amount: '100' } })
+
 test('a swap is under Swaps, and on the pages of both coins', () => {
-  const [xlm, usd] = [
-    { id: 'native', code: 'XLM' },
-    { id: 'USDC:C', code: 'USDC' },
-  ]
-  const what: Swap = {
-    ...{ kind: 'swap', coin: xlm, amount: '1000000000', into: usd, moves: 100 },
-    ...{ gets: '400000000', least: '396000000', route: '' },
-  }
-  const going = { id: 'a', at: NOW - 1, state: 'sending', what, job: {} } as Action
-  const failed = { ...going, id: 'b', at: NOW - 2, state: 'failed' } as Action
-  const done = row(NOW - 3, { kind: 'swapped', coin: usd, amount: '40', gave: { coin: xlm, amount: '100' } })
-  const seen = (how: object) => {
-    const a = activity([going, failed], [done], { now: NOW, ...how })
-    return [...a.now, ...a.months.flatMap((m) => m.items)].map((i) => NOW - i.at)
-  }
-  assert.deepEqual(seen({ filter: 'swaps' }), [1, 2, 3])
-  assert.deepEqual(seen({ filter: 'sent' }), [])
+  const seen = (look: Look) => found([going, failed], [swapped], look)
+  assert.deepEqual(seen({ kind: 'swaps' }), [1, 2, 3])
+  assert.deepEqual(seen({ kind: 'sent' }), [])
   assert.deepEqual(seen({ coin: 'native' }), [1, 2, 3])
   assert.deepEqual(seen({ coin: 'USDC:C' }), [1, 2, 3])
   assert.deepEqual(seen({ coin: 'EURC:C' }), [])
+})
+
+test('what it comes to: only what really moved, and what came back wasn’t spent', () => {
+  const sum = (actions: Action[], rows: Row[], coin?: string) => {
+    const { now, months } = activity(actions, rows, NOW)
+    const all = totals([...now, ...months.flatMap((m) => m.items)], coin)
+    return all.map((s) => [s.coin.code, s.came, s.went])
+  }
+  // One that's on its way and one that failed moved nothing yet.
+  assert.deepEqual(sum([going, failed], [swapped]), [
+    ['USDC', 400000000n, 0n],
+    ['XLM', 0n, 1000000000n],
+  ])
+  assert.deepEqual(sum([], [swapped], 'native'), [['XLM', 0n, 1000000000n]])
+  const rows = [
+    row(NOW - 1, { kind: 'back', amount: '30' }),
+    row(NOW - 2, { kind: 'sent', amount: '30' }),
+    row(NOW - 3, { kind: 'sent', amount: '12.5' }),
+    row(NOW - 4, { amount: '7', unsure: true }),
+    row(NOW - 5, { amount: '2' }),
+    row(NOW - 6, { kind: 'offer', amount: '999' }),
+  ]
+  assert.deepEqual(sum([], rows), [['XLM', 20000000n, 125000000n]])
+  const lent = row(NOW - 1, { kind: 'earn', does: 'lend', amount: '10' })
+  const loan = row(NOW - 2, {
+    kind: 'earn',
+    does: 'borrow',
+    coin: USD,
+    amount: '4',
+    gave: { coin: XLM, amount: '50' },
+  })
+  assert.deepEqual(sum([], [lent, loan]), [
+    ['XLM', 0n, 600000000n],
+    ['USDC', 40000000n, 0n],
+  ])
 })
 
 test('what their own guard hands back isn’t money from someone', () => {

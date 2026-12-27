@@ -100,6 +100,10 @@
   line-height: 34px;
   letter-spacing: -0.03em;
 }
+/* It takes the focus so that it's read out. There's nothing in it to press. */
+.sw-title h1:focus {
+  outline: none;
+}
 .sw-title span {
   font-size: 14px;
   color: var(--color-soft);

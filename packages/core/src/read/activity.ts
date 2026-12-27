@@ -15,35 +15,10 @@ export type Item =
 
 export interface Activity {
   now: Item[]
-  /** Newest first: today, yesterday, then under the month it happened in. */
+  /** Newest first: today, yesterday, the days of the last week, then under the month it happened in. */
   months: { name: string; items: Item[] }[]
   /** Payments too small to be worth anything, from people they don't know. */
   tiny: number
-}
-
-export const FILTERS = ['all', 'sent', 'received', 'swaps', 'earn', 'security'] as const
-export type Filter = (typeof FILTERS)[number]
-const SWAPS: readonly Row['kind'][] = ['swapped', 'offer', 'offer-ended', 'pool']
-const kindOf = (r: Row): Filter =>
-  cameIn(r) || r.kind === 'picked-up'
-    ? 'received'
-    : r.kind === 'sent' || r.kind === 'left'
-      ? 'sent'
-      : SWAPS.includes(r.kind)
-        ? 'swaps'
-        : r.kind === 'earn'
-          ? 'earn'
-          : 'security'
-export const filterOf = (i: Item): Filter =>
-  i.from === 'stellar' ? kindOf(i.row) : ACTIONS[i.action.what.kind]
-const ACTIONS = { swap: 'swaps', earn: 'earn', send: 'sent', give: 'sent', out: 'sent' } as const
-
-/** Every coin it moved, so a swap stands on the pages of both. */
-const coinsOf = (i: Item): (string | undefined)[] => {
-  if (i.from === 'stellar') return [i.row.coin?.id, i.row.gave?.coin.id]
-  const { what: w } = i.action
-  if (w.kind === 'give') return []
-  return [w.coin.id, w.kind === 'swap' ? w.into.id : w.kind === 'earn' ? w.down?.coin.id : undefined]
 }
 
 /** The pages someone has read so far. New rows come in on top, and nothing they scrolled past goes missing. */
@@ -78,9 +53,8 @@ export function isTiny(r: Row, prices: Record<string, Price>, known: ReadonlySet
 
 export interface Shown {
   now: number
-  filter?: Filter
-  /** Only this coin's, on its own page. */
-  coin?: string
+  /** Only these: what they're looking for, or one coin's on its own page. `find.ts` has the tests for it. */
+  only?: ((i: Item) => boolean) | undefined
   prices?: Record<string, Price>
   /** Who they've paid or saved. Together with `prices`, tiny payments from anyone else are counted, not listed. */
   known?: ReadonlySet<string>
@@ -94,8 +68,7 @@ export interface Shown {
 export function activity(actions: readonly Action[], rows: readonly Row[], how: number | Shown): Activity {
   const {
     now,
-    filter = 'all',
-    coin,
+    only = () => true,
     prices,
     known,
     guard,
@@ -114,17 +87,15 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
       !(r.kind === 'app' && r.who && r.who === guard),
   )
   const small = prices && known ? new Set(seen.filter((r) => isTiny(r, prices, known))) : undefined
-  const about = (i: Item) => !coin || coinsOf(i).includes(coin)
+  const item = (row: Row, stranger?: boolean): Item => {
+    const { id, at } = row
+    return { from: 'stellar', id, at, row, ...(stranger && { stranger }) }
+  }
   const items: Item[] = [
     ...mine.filter((a) => !isRunning(a)).map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a })),
-    ...seen
-      .filter((r) => strangers || !small?.has(r))
-      .map((r): Item => {
-        const stranger = small?.has(r)
-        return { from: 'stellar', id: r.id, at: r.at, row: r, ...(stranger && { stranger }) }
-      }),
+    ...seen.filter((r) => strangers || !small?.has(r)).map((r) => item(r, small?.has(r))),
   ]
-    .filter((i) => about(i) && (filter === 'all' || filterOf(i) === filter))
+    .filter(only)
     .sort((a, b) => b.at - a.at)
   const nameOf = days(now, locale)
   const months: Activity['months'] = []
@@ -137,19 +108,29 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
     now: mine
       .filter(isRunning)
       .map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a }))
-      .filter((i) => about(i) && (filter === 'all' || filterOf(i) === filter)),
+      .filter(only),
     months,
-    tiny: filter === 'all' || filter === 'received' ? (small?.size ?? 0) : 0,
+    tiny: [...(small ?? [])].filter((r) => only(item(r, true))).length,
   }
 }
 
-/** Today, Yesterday, then the month. Its year only when it's another one. */
+/** Days ago that still go by the day's own name. A week ago it would be the same name as today's. */
+const NAMED = 6
+/** From here on a heading names the day, and the lines under it only say the hour. */
+export const weekOf = (now: number) => {
+  const d = new Date(now)
+  d.setHours(0, 0, 0, 0)
+  return d.setDate(d.getDate() - NAMED)
+}
+/** Today, Yesterday, Thursday, then the month. Its year only when it's another one. */
 function days(now: number, locale: string) {
   const midnight = new Date(now).setHours(0, 0, 0, 0)
   const before = new Date(midnight - 1).setHours(0, 0, 0, 0)
+  const week = weekOf(now)
   const year = new Date(now).getFullYear()
   const word = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const big = (t: string) => t.charAt(0).toLocaleUpperCase(locale) + t.slice(1)
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' })
   const near = new Intl.DateTimeFormat(locale, { month: 'long' })
   const far = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
   return (at: number) =>
@@ -157,7 +138,9 @@ function days(now: number, locale: string) {
       ? big(word.format(0, 'day'))
       : at >= before
         ? big(word.format(-1, 'day'))
-        : (new Date(at).getFullYear() === year ? near : far).format(at)
+        : at >= week
+          ? big(weekday.format(at))
+          : big((new Date(at).getFullYear() === year ? near : far).format(at))
 }
 
 /** One line for each, as a spreadsheet reads it. Text that starts like a formula is made plain text. */

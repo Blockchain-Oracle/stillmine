@@ -15,6 +15,7 @@
     "./money": "./src/money.ts",
     "./read/home": "./src/read/home.ts",
     "./read/arrivals": "./src/read/arrivals.ts",
+    "./read/find": "./src/read/find.ts",
     "./read/came": "./src/read/came.ts",
     "./read/query": "./src/read/query.ts",
     "./read/price": "./src/read/price.ts",

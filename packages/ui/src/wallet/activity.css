@@ -1,0 +1,363 @@
+/* Everything that happened: a field that holds what's being looked for, what that comes to, and the days under it. */
+.ac-find {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 2px 4px 10px;
+  background: linear-gradient(var(--color-page) 82%, transparent);
+}
+.ac-find[inert] {
+  opacity: 0.5;
+}
+.ac-field {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 8px 7px 18px;
+  color: var(--color-soft);
+  cursor: text;
+  background: var(--color-fill);
+  border-radius: 27px;
+}
+.ac-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.ac-field > svg {
+  flex: none;
+  margin-inline-end: 4px;
+  pointer-events: none;
+}
+.ac-field input {
+  flex: 1 1 60px;
+  min-width: 0;
+  height: 40px;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: none;
+  outline: 0;
+}
+.ac-field input::placeholder {
+  color: var(--color-soft);
+}
+/* Beside a picture it only needs room for the line that blinks. Once there are words it takes a line of its own if it has to. */
+.ac-pill ~ input {
+  flex-basis: 100px;
+}
+.ac-pill ~ input:placeholder-shown {
+  flex-basis: 8px;
+}
+/* What's being looked for, as its picture. */
+.ac-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 38px;
+  padding: 0 12px 0 13px;
+  font-size: 15px;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 99px;
+  animation: ac-in 0.42s var(--spring);
+}
+.ac-pill:is([data-part="who"], [data-part="coin"]) {
+  padding-inline-start: 6px;
+}
+.ac-pill b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-pill > svg {
+  flex: none;
+}
+.ac-pill > svg:last-child {
+  color: var(--color-soft);
+}
+.ac .wl-logo {
+  width: 26px;
+  height: 26px;
+}
+.ac-list .wl-logo {
+  width: 42px;
+  height: 42px;
+}
+@keyframes ac-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.ac-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+.ac-more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+
+/* What it comes to. */
+.ac-sums {
+  margin: 0 4px 8px;
+  padding: 14px 18px 12px;
+  background: var(--color-fill);
+  border-radius: 28px;
+  animation: ac-in-sums 0.32s;
+}
+@keyframes ac-in-sums {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.ac-sums header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ac-sums header p {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ac-sums table {
+  width: 100%;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.ac-sums thead th {
+  height: 30px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-soft);
+  text-align: end;
+}
+.ac-sums tbody :is(th, td) {
+  height: 46px;
+}
+.ac-sums tbody th {
+  font-weight: 600;
+  text-align: start;
+}
+.ac-sums tbody th > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ac-sums td {
+  padding-inline-start: 12px;
+  text-align: end;
+}
+.ac-sums td b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ac-sums td i {
+  font-style: normal;
+  color: var(--color-soft);
+}
+.ac [data-tone="in"] {
+  color: var(--color-in);
+}
+.ac [data-tone="out"] {
+  color: var(--color-out);
+}
+
+/* The days. */
+.ac-list {
+  padding: 0 16px;
+}
+.ac-list h2 {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.ac-list .sc-what :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+::highlight(found) {
+  background: color-mix(in oklab, var(--accent, var(--color-press)) 50%, transparent);
+}
+.ac-none {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px 24px;
+  text-align: center;
+  text-wrap: balance;
+}
+.ac-none h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 640;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.ac-none p {
+  color: var(--color-soft);
+}
+.ac-none .wl-broken {
+  display: grid;
+  justify-items: center;
+}
+.ac-none button {
+  width: auto;
+  min-width: 180px;
+  margin-top: 14px;
+}
+
+/* The drawer to pick from. */
+.ac-filter {
+  display: flex;
+  flex-direction: column;
+  max-height: min(76dvh, 680px);
+}
+.ac-parts {
+  flex: 1;
+  min-height: 0;
+  padding: 0 20px 8px;
+  overflow: hidden auto;
+}
+.ac-parts header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+.ac-parts section + section {
+  margin-top: 10px;
+}
+.ac-parts h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.ac-parts header .wl-text {
+  width: auto;
+  font-size: 15px;
+}
+.ac-faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 4px;
+}
+.ac-faces button {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding-top: 5px;
+  border-radius: 20px;
+}
+.ac-faces b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-faces .wl-face {
+  transition: box-shadow 0.2s;
+}
+.ac-faces [aria-pressed="true"] .wl-face {
+  box-shadow:
+    0 0 0 2.5px var(--color-page),
+    0 0 0 5px var(--color-ink);
+}
+.ac-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ac-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  background: var(--color-fill);
+  border-radius: 99px;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.ac-pills button:has(> .wl-logo) {
+  padding-inline-start: 9px;
+}
+.ac-pills b {
+  font-weight: 600;
+}
+.ac-pills [aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.ac-parts button:disabled {
+  opacity: 0.35;
+}
+.ac-filter footer {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+.ac-filter footer button {
+  flex: 1;
+}
+.ac-show {
+  display: inline-flex;
+  gap: 0.28em;
+}
+.ac-show .hm-digits {
+  display: inline-flex;
+  /* As tall as one line of the column that rolls. */
+  line-height: 1.04;
+}
+.ac-show {
+  align-items: baseline;
+}
+
+@media (min-width: 700px) and (min-height: 481px) {
+  .ac-filter {
+    max-height: min(calc(100dvh - 140px), 760px);
+  }
+}
+@media (hover: hover) {
+  .ac-more:hover,
+  .ac-pills button:enabled:not([aria-pressed="true"]):hover {
+    background: var(--color-press);
+  }
+  .ac-faces button:enabled:hover .wl-face {
+    scale: 1.05;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-pill,
+  .ac-sums {
+    animation: none;
+  }
+}

@@ -1051,6 +1051,9 @@ button:not(:disabled) > .wl-end {
 }
 /* A thousand rows: the ones nobody can see aren't laid out. */
 .wl-many li {
+  /* What isn't on the screen isn't drawn. That also cuts at the line's edge, so the line is as wide as the grey under the pointer. */
+  margin-inline: -10px;
+  padding-inline: 10px;
   content-visibility: auto;
   contain-intrinsic-size: auto 64px;
 }

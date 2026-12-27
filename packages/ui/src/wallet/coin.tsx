@@ -5,6 +5,7 @@ import { Trans } from '@lingui/react/macro'
 import { USDC } from '@stillmine/core/config'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
+import { fits } from '@stillmine/core/read/find'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { type Point, SPANS, type Span } from '@stillmine/core/read/price'
 import { chartOf } from '@stillmine/core/read/query'
@@ -78,7 +79,7 @@ function One({ coin: h, back }: { coin: Held; back: () => void }) {
   const kept = h.units - h.free - h.leaving
   const mark = inNetwork(network, h.id)
   const isHidden = prefs.hiddenCoins.includes(mark)
-  const about = activity(actions, pages?.rows ?? [], { now, coin: h.id, guard })
+  const about = activity(actions, pages?.rows ?? [], { now, only: fits({ coin: h.id }), guard })
   const last = [...about.now, ...about.months.flatMap((m) => m.items)].slice(0, LAST)
   const maker = h.id === USDC[network] ? 'Circle' : listed?.by
   const facts = [

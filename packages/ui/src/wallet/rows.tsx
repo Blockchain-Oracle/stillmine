@@ -2,9 +2,18 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type Action, goesIn, isRunning, moved, needsLastLook, paidTo, wayOn } from '@stillmine/core/flow'
+import {
+  type Action,
+  goesIn,
+  isRunning,
+  type Memo,
+  moved,
+  needsLastLook,
+  paidTo,
+  wayOn,
+} from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
-import type { Item } from '@stillmine/core/read/activity'
+import { type Item, weekOf } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
 import type { Row } from '@stillmine/core/read/rows'
 import { clock } from '@stillmine/core/read/view'
@@ -87,11 +96,11 @@ export const named = (r: Row) =>
 
 const DAY = 86_400_000
 
-/** `under`: the heading over it already says which day, when that's today or yesterday. */
+/** `under`: the heading over it already says which day, when that's in the last week. */
 export function when(at: number, now = Date.now(), under?: boolean) {
   if (now - at < 3_600_000) return capital(ago(at, now))
   const midnight = new Date(now).setHours(0, 0, 0, 0)
-  if (under && at >= midnight - DAY) return clock(at, at)
+  if (under && at >= weekOf(now)) return clock(at, at)
   if (at >= midnight) return t`Today, ${clock(at, now)}`
   return at >= midnight - DAY ? t`Yesterday, ${clock(at, at)}` : day(at, 'short')
 }
@@ -212,7 +221,7 @@ function mine(a: Action, name: string, known: string | undefined, now: number, u
               : t`Sending`
       : waits
         ? untaken()
-        : when(a.at, now, under),
+        : noted(when(a.at, now, under), under && w.kind === 'send' ? w.memo : undefined),
     // What's still coming from the pool isn't theirs to spend yet.
     end:
       w.kind === 'give' || (pool && running && !goesIn(pool.does))
@@ -223,6 +232,8 @@ function mine(a: Action, name: string, known: string | undefined, now: number, u
   }
 }
 
+/** With what they wrote on it. An exchange's number says nothing to anyone, and a stranger's words aren't repeated. */
+const noted = (at: string, memo?: Memo) => (memo?.kind === 'text' ? `${at} · ${memo.value}` : at)
 const isDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString()
 const byLink = () => t`By link`
 const untaken = () => t`Not taken yet`
@@ -290,7 +301,7 @@ function past(
         <span className="wl-same"> · {clock(r.at, now)}</span>
       </>
     ) : (
-      when(r.at, now, under)
+      noted(when(r.at, now, under), under && (r.kind === 'sent' || names(r.who ?? '')) ? r.memo : undefined)
     ),
     end: sum && (r.kind === 'back' || r.unsure ? sum : ltr(`${sign}${sum}`)),
     tone: r.kind === 'back' || r.unsure ? 'quiet' : r.does || !sign ? undefined : sign === '+' ? 'in' : 'out',
