@@ -75,9 +75,11 @@ export class Changes {
     if (this.busy.has(owner)) return refuse('busy', 'Another change is running')
     // Past these the device does it alone and pays for it, so nobody is stuck. It's money that's counted, before it's
     // spent: one change can carry many steps, and many can be asked for at once.
-    const { each, all } = changes.since(network, p.guard, Date.now() - DAY)
+    const { each, all, strangers } = changes.since(network, p.guard, Date.now() - DAY)
     const may = this.settings.changes
     if (each + most > may.each || all + most > may.all) return refuse('limit', TODAY)
+    // Anyone can make a wallet without us, as many as they like. Together they never use up everyone else's day.
+    if (!this.ours.isOurs(p.guard) && strangers + most > may.strangers) return refuse('limit', TODAY)
     const row: ChangeRow = {
       network,
       id: read.id,

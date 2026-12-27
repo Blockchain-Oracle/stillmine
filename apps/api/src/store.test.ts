@@ -50,8 +50,12 @@ test('changes are counted in money, for one wallet and for all of them', () => {
   changes.save({ ...row, id: 'b', guard: 'C1', most: 12 })
   changes.save({ ...row, id: 'c', guard: 'C2', most: 5 })
   changes.save({ ...row, id: 'd', guard: 'C1', most: 99, made: 1 })
-  assert.deepEqual(changes.since('testnet', 'C1', 1_000), { each: 42, all: 47 })
-  assert.deepEqual(changes.since('testnet', 'C3', 1_000), { each: 0, all: 47 })
+  assert.deepEqual(changes.since('testnet', 'C1', 1_000), { each: 42, all: 47, strangers: 47 })
+  assert.deepEqual(changes.since('testnet', 'C3', 1_000), { each: 0, all: 47, strangers: 47 })
+  // One made through us is nobody's stranger.
+  wallets.made('testnet', 'C1')
+  wallets.locked('testnet', 'G1', 'C1')
+  assert.equal(changes.since('testnet', 'C2', 1_000).strangers, 5)
 })
 test('each kind of thing we pay for is counted by itself', () => {
   for (const who of ['1.2.3.4', '1.2.3.5', 'coin 1.2.3.4', 'lock C1', 'renew G1', 'renew G1'])

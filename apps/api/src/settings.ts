@@ -32,10 +32,11 @@ export interface Settings {
   /** Actions we carry for one wallet. */
   acts: { minute: number; day: number }
   /**
-   * What changes may cost us in a day, in smallest units: one wallet's, and everyone's. An everyday one is held at
-   * about 0.5 XLM and costs a tenth of that. Past it their own device finishes, so payments never wait for it.
+   * What changes may cost us in a day, in smallest units: one wallet's, everyone's, and all of those together that
+   * weren't made through us. An everyday one is held at about 0.5 XLM and costs a tenth of that. Past it their own
+   * device finishes, so payments never wait for it.
    */
-  changes: { each: number; all: number }
+  changes: { each: number; all: number; strangers: number }
   /** Milliseconds an address stays open for another site. */
   stays: number
   /** Coins we give a contract, for whoever adds them first. */
@@ -72,7 +73,11 @@ const secrets: Record<NetworkId, string | undefined> = {
   testnet: env.TESTNET_SECRET,
   mainnet: env.MAINNET_SECRET,
 }
-const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
+/**
+ * Stellar charges for the room an entry takes, and a new one is paid for in advance: 7 days on the test network, and 120
+ * on the real one. So what makes new entries costs up to 17 times more there, and a payment costs about the same.
+ */
+export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   testnet: {
     carriers: 50,
     gift: GIFT.testnet,
@@ -82,7 +87,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     opens: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     own: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     acts: { minute: 20, day: 500 },
-    changes: { each: Number(env.CHANGES ?? 50) * XLM, all: 2_000 * XLM },
+    changes: { each: Number(env.CHANGES ?? 50) * XLM, all: 2_000 * XLM, strangers: 500 * XLM },
     // Only the proof shortens it.
     stays: Number(env.STAYS ?? SITES.open),
     coins: { each: Number(env.COINS ?? 20), all: 500 },
@@ -125,7 +130,7 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     opens: { each: 2, all: Number(env.MAINNET_OPENS ?? 25) },
     own: { each: 5, all: 200 },
     acts: { minute: 6, day: 60 },
-    changes: { each: 5 * XLM, all: 50 * XLM },
+    changes: { each: 5 * XLM, all: 50 * XLM, strangers: 10 * XLM },
     stays: SITES.open,
     coins: { each: 3, all: 20 },
     // A permission outlives its renewal by 13 days, so one put off for a week is still in time.
@@ -134,26 +139,41 @@ const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     look: 60_000,
     apart: BLOCKS.renewal / 2,
     soon: BLOCKS.renewal / 2,
-    most: 5_000_000n,
+    // The dearest is 1.2 XLM: a new safe for two keys, in a wallet that has only paid for half a year. `settings.test.ts`
+    // has what each costs. Stellar's price is at its lowest, and goes up when it holds more than it does now.
+    most: 20_000_000n,
     each: 2_000_000n,
     pays: {
       all: 1_000_000_000n,
       each: 30_000_000n,
       late: 5_000_000n,
-      last: 1_000_000n,
+      last: 2_000_000n,
       strangers: 300_000_000n,
     },
-    // One costs about 0.05 XLM. A wallet does a few in its life.
+    // 0.5 XLM for backup words, and up to 1 for shutting out a device. A wallet does a few in its life.
     safety: {
-      all: 600_000_000n,
-      each: 10_000_000n,
-      late: 3_000_000n,
-      last: 1_000_000n,
-      strangers: 150_000_000n,
+      all: 1_000_000_000n,
+      each: 30_000_000n,
+      late: 20_000_000n,
+      last: 15_000_000n,
+      strangers: 250_000_000n,
     },
-    starts: { all: 200_000_000n, each: 2_500_000n, late: 2_500_000n, last: 1_500_000n, strangers: 0n },
-    brings: { all: 200_000_000n, each: 4_000_000n, late: 1_000_000n, last: 500_000n, strangers: 60_000_000n },
-    renewals: { all: 300_000_000n, strangers: 100_000_000n },
+    // About 0.7 XLM each.
+    starts: {
+      all: 300_000_000n,
+      each: 15_000_000n,
+      late: 15_000_000n,
+      last: 10_000_000n,
+      strangers: 0n,
+    },
+    brings: {
+      all: 300_000_000n,
+      each: 5_000_000n,
+      late: 2_000_000n,
+      last: 1_000_000n,
+      strangers: 80_000_000n,
+    },
+    renewals: { all: 500_000_000n, strangers: 100_000_000n },
   },
 }
 

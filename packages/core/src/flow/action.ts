@@ -477,6 +477,8 @@ export const canClose = (a: Action) => a.state !== 'handing'
 const MAY_PASS: readonly ReasonCode[] = ['busy', 'limit', 'too-old', 'other']
 /** Beside a limit that only a new day lifts. */
 export const TODAY = 'Enough for today'
+/** Beside a refusal that's only about our own money: this one costs more than we pay for. */
+export const TOO_DEAR = 'Costs too much'
 const DAY = 86_400_000
 /** The person can fix these by changing the payment. */
 const CHANGES: readonly ReasonCode[] = [

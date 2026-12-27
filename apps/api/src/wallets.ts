@@ -14,7 +14,7 @@ import {
   wouldWork,
 } from '@stillmine/core/chain'
 import { GUARD_CODES, type NetworkId, TIME } from '@stillmine/core/config'
-import { type Reason, TODAY } from '@stillmine/core/flow'
+import { type Reason, TODAY, TOO_DEAR } from '@stillmine/core/flow'
 import { NotAllowed, readAllow, readLock } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
@@ -165,7 +165,7 @@ export class Wallets {
     const who = `allow ${p.guard}`
     if (wallets.openedSince(network, who, Date.now() - DAY).each >= LOCKS) return refuse('limit', TODAY)
     const outer = payFor(stellar, pool.main, transaction)
-    if (BigInt(outer.fee) > most + each * BigInt(gives)) return refuse('not-allowed', 'Costs too much')
+    if (BigInt(outer.fee) > most + each * BigInt(gives)) return refuse('not-allowed', TOO_DEAR)
     const units = this.ours.priceOf(outer)
     const what = this.ours.kindOf(false, p.guard)
     if (!this.ours.may(what, p.guard, { units, gives })) return refuse('limit', TODAY)

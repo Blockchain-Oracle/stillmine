@@ -71,7 +71,7 @@ import { address, hex } from '../chain/value.ts'
 import { BLOCKS, DEAREST, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
 import { hasAny } from '../earn/check.ts'
 import { readPool } from '../earn/read.ts'
-import type { Job } from '../flow/action.ts'
+import { type Job, TOO_DEAR } from '../flow/action.ts'
 import type { Report } from '../flow/engine.ts'
 import { type Keys, nameOf, nameOfPublic, sign, verify } from '../keys/derive.ts'
 import { Unfinished } from '../make/index.ts'
@@ -745,9 +745,11 @@ async function run(p: Asking, made: Made): Promise<End | 'open' | 'visiting'> {
         const asked = !!job
         job ??= approved(stellar, guard, keys, safe.tree, state.block).job
         const report = await (asked ? server.ask(network, job.id) : server.hand(job)).catch(() => undefined)
-        const no = report?.type === 'refused' ? report.reason.code : undefined
-        // The guard said no, most likely because something changed in the same moment. Signed again, it may not.
-        if (no && no !== 'busy' && no !== 'limit') return 'overtaken'
+        const reason = report?.type === 'refused' ? report.reason : undefined
+        const no = reason?.code
+        // The guard said no, most likely because something changed in the same moment. Signed again, it may not. A no
+        // that's about our server's money or time says nothing about the guard: then this device does it alone.
+        if (no && no !== 'busy' && no !== 'limit' && reason?.detail !== TOO_DEAR) return 'overtaken'
         alone = !!no
       } else if (!alone && !handed) {
         handed = true

@@ -23,7 +23,7 @@ import {
   whyStuck,
 } from '@stillmine/core/chain'
 import { TIME } from '@stillmine/core/config'
-import { type Event, type Job, TODAY, type Way } from '@stillmine/core/flow'
+import { type Event, type Job, TODAY, TOO_DEAR, type Way } from '@stillmine/core/flow'
 import { story } from '@stillmine/core/read/helpers'
 import { wayNow } from '@stillmine/core/send/onward'
 import { log } from '../log.ts'
@@ -247,7 +247,7 @@ export class Jobs {
           this.refuse(r, {
             type: 'refused',
             public: r.public,
-            reason: { code: 'not-allowed', detail: 'Costs too much' },
+            reason: { code: 'not-allowed', detail: TOO_DEAR },
           })
           void this.pool.give(c.n, c.next)
           return undefined

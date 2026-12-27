@@ -600,6 +600,10 @@ const changesSince = prepare(
   `select coalesce(sum(most), 0) as n, coalesce(sum(case when guard = ? then most end), 0) as mine
    from changes where network = ? and made > ?`,
 )
+const changesStrange = prepare(
+  `select coalesce(sum(most), 0) as n from changes c where network = ? and made > ?
+   and not exists (select 1 from made m where m.network = c.network and m.guard = c.guard and m.locked = 1)`,
+)
 const changeOut = (r: Raw | undefined): ChangeRow | undefined =>
   r && {
     ...(r as unknown as ChangeRow),
@@ -627,7 +631,8 @@ export const changes = {
   /** What was held back for changes since then. */
   since: (network: NetworkId, guard: string, at: number) => {
     const { n, mine } = changesSince(network).get(guard, network, at) as Raw
-    return { each: Number(mine), all: Number(n) }
+    const { n: strangers } = changesStrange(network).get(network, at) as Raw
+    return { each: Number(mine), all: Number(n), strangers: Number(strangers) }
   },
 }
 

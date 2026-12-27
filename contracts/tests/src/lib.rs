@@ -2,5 +2,6 @@
 //! Build first: `stellar contract build`, then `cargo test -p tests`.
 #![cfg(test)]
 #![allow(clippy::too_many_arguments)]
+mod cost;
 mod refuses;
 mod world;
