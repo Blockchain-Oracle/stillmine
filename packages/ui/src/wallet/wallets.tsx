@@ -1,87 +1,109 @@
-/** Behind the wallet's name: every wallet on this device, one more, and what they chose. */
+/** Behind the wallet's name: every wallet on this device, one more, and what they chose. It opens over the page. */
 import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
-import type { ReactNode } from 'react'
+import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { ArrowsOut, Settings } from '../icons/more.tsx'
-import { Check, Plus } from '../icons.tsx'
-import { useAroundWallet, useMoney, useSaved, useWallet } from './bindings.tsx'
-import { Title, useBack, useOpen } from './frame.tsx'
-import { Letter, TextButton } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
+import { Check, Lock, Plus } from '../icons.tsx'
+import { useAroundWallet, useHide, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { Face } from './face.tsx'
+import { useOpen } from './frame.tsx'
 import { useTheirs } from './theirs-money.tsx'
 
-export default function WalletsPage() {
+export default function WalletMenu({ onClose }: { onClose: () => void }) {
   const { wallet, extension } = useAroundWallet()
   const { wallets, looking } = useWallet()
   const { id } = useSaved()
-  const [, go] = useLocation()
+  const [at, go] = useLocation()
   const open = useOpen()
-  const back = useBack()
-  const home = () => go('/', { replace: true })
+  const menu = useRef<HTMLDivElement>(null)
+  // The keyboard goes into it, and back to the name once it's closed.
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null
+    menu.current?.focus({ preventScroll: true })
+    return () => from?.focus?.({ preventScroll: true })
+  }, [])
+  const home = () => at !== '/' && go('/')
+  const keys = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') onClose()
+  }
   return (
-    <Own step="wallets" onBack={back}>
-      <Title className="sc-title">{t`Wallets`}</Title>
-      <ul className="sc-list">
-        {wallets.map((w) => (
-          <li key={walletId(w)}>
-            <One
-              of={w}
-              here={walletId(w) === id}
-              mixed={wallets.some((x) => x.network !== w.network)}
-              onPress={() => (walletId(w) === id ? back() : void wallet.pick(w).then(home))}
+    <div className="wl-over">
+      <button type="button" className="wl-away" tabIndex={-1} aria-label={t`Close`} onClick={onClose} />
+      <div
+        ref={menu}
+        className="wl-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t`Wallets`}
+        tabIndex={-1}
+        onKeyDown={keys}
+        // The keyboard went on to the page behind it.
+        onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && onClose()}
+      >
+        <ul>
+          {wallets.map((w) => (
+            <li key={walletId(w)}>
+              <One
+                of={w}
+                here={walletId(w) === id}
+                mixed={wallets.some((x) => x.network !== w.network)}
+                onPress={() => {
+                  onClose()
+                  if (walletId(w) !== id) void wallet.pick(w).then(home)
+                }}
+              />
+            </li>
+          ))}
+          {looking && (
+            <Do
+              mark={<Face of={looking.owner} size={38} />}
+              name={short(looking.owner)}
+              note={t`Not quantum-safe yet`}
+              onPress={() => [onClose(), void wallet.lookAgain().then(home)]}
             />
-          </li>
-        ))}
-        {looking && (
-          <Do
-            mark={<Letter of={looking.by.name} />}
-            name={short(looking.owner)}
-            note={t`Not quantum-safe yet`}
-            onPress={() => void wallet.lookAgain().then(home)}
-          />
-        )}
-        <Do
-          mark={
-            <span className="sc-mark">
-              <Plus size={20} />
-            </span>
-          }
-          name={t`Add a wallet`}
-          onPress={() => [home(), wallet.add()]}
-        />
-      </ul>
-      <ul className="sc-list sc-apart">
-        <Do
-          mark={
-            <span className="sc-mark">
-              <Settings size={20} />
-            </span>
-          }
-          name={t`Settings`}
-          onPress={() => open('/settings')}
-        />
-        {extension && extension.place !== 'tab' && (
+          )}
           <Do
             mark={
               <span className="sc-mark">
-                <ArrowsOut size={20} />
+                <Plus size={20} />
               </span>
             }
-            name={t`Open in a full tab`}
-            onPress={() => extension.tab()}
+            name={t`Add a wallet`}
+            onPress={() => [onClose(), home(), wallet.add()]}
           />
-        )}
-      </ul>
-      <div className="sc-foot">
-        <TextButton onClick={() => void wallet.lock()}>{t`Lock now`}</TextButton>
+        </ul>
+        <ul>
+          <Do
+            mark={<Mark Icon={Settings} />}
+            name={t`Settings`}
+            onPress={() => [onClose(), open('/settings')]}
+          />
+          {extension && extension.place !== 'tab' && (
+            <Do
+              mark={<Mark Icon={ArrowsOut} />}
+              name={t`Open in a full tab`}
+              onPress={() => [onClose(), extension.tab()]}
+            />
+          )}
+          <Do
+            mark={<Mark Icon={Lock} />}
+            name={t`Lock now`}
+            onPress={() => [onClose(), void wallet.lock()]}
+          />
+        </ul>
       </div>
-    </Own>
+    </div>
   )
 }
 
+const Mark = ({ Icon }: { Icon: typeof Lock }) => (
+  <span className="sc-mark">
+    <Icon size={20} />
+  </span>
+)
 const Do = ({
   mark,
   name,
@@ -94,7 +116,7 @@ const Do = ({
   onPress: () => void
 }) => (
   <li>
-    <button type="button" className="sc-row" onClick={onPress}>
+    <button type="button" onClick={onPress}>
       {mark}
       <span className="sc-what">
         <b>{name}</b>
@@ -112,25 +134,23 @@ function One({
 }: {
   of: Saved
   here: boolean
-  /** Some hold real money and some don't, so each says which. */
+  /** They aren't all on one network, so each says which. */
   mixed: boolean
   onPress: () => void
 }) {
   const { money } = useMoney()
+  const hide = useHide()
   const { data, total } = useTheirs(w)
-  const test = NETWORKS[w.network].friendbot
+  const holds = total === undefined ? data && '—' : hide(money(total))
+  const kind = mixed && NETWORKS[w.network].name
   return (
-    <button type="button" className="sc-row" aria-current={here || undefined} onClick={onPress}>
-      <Letter of={w.name} />
+    <button type="button" aria-current={here || undefined} onClick={onPress}>
+      <Face of={w.owner} name={w.name} size={38} />
       <span className="sc-what">
         <b>{w.name}</b>
-        <small>
-          {mixed && `${test ? t`Test` : t`Real money`} · `}
-          <span className="whitespace-nowrap">{short(w.owner)}</span>
-        </small>
+        <small>{[kind, holds].filter(Boolean).join(' · ') || '\u00a0'}</small>
       </span>
       {here && <Check size={20} className="flex-none" />}
-      <b>{total === undefined ? (data ? '—' : ' ') : money(total)}</b>
     </button>
   )
 }

@@ -1,0 +1,194 @@
+/** The whole balance over time, and who made it go up or down. */
+import { t } from '@lingui/core/macro'
+import { fromUnits } from '@stillmine/core/money'
+import type { Pooled } from '@stillmine/core/read/holdings'
+import type { Home } from '@stillmine/core/read/home'
+import { balanceLine, type Line, type Move, type Moves } from '@stillmine/core/read/moves'
+import { LOOKS, SPANS, type Span } from '@stillmine/core/read/price'
+import { chartOf, movesQuery } from '@stillmine/core/read/query'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef } from 'react'
+import { useAround } from '../data.tsx'
+import { useAroundWallet, useNames, useSaved } from './bindings.tsx'
+
+/** How far back a line goes, said after how much changed. */
+export const SAID: Record<Span, string> = {
+  get '1D'() {
+    return t`in 24h`
+  },
+  get '1W'() {
+    return t`this week`
+  },
+  get '1M'() {
+    return t`this month`
+  },
+  get '1Y'() {
+    return t`this year`
+  },
+}
+/** Somebody who paid or was paid, or a swap, where it happened on the line. */
+export interface Mark {
+  id: string
+  at: number
+  /** Dollars, below zero when it went out. */
+  worth: number
+  who?: string
+  /** What they're called, when there's a name for them. */
+  name?: string | undefined
+  /** The coin that came, or that went. */
+  coin: string
+  amount: string
+  /** For a swap: what was given for it. */
+  gave?: { coin: string; amount: string }
+}
+
+const MINUTE = 60_000
+/** Adverts arrive as a few millionths of a coin. Whoever sent those doesn't stand on the line. */
+const CRUMB = 0.01
+
+/** What moved here. Something new in the history means there's something new in this too. */
+function useMoves(home?: Home) {
+  const { server } = useAroundWallet()
+  const { network, owner } = useSaved()
+  const last = home?.history?.rows[0]?.id
+  const q = useQuery({ ...movesQuery(server, network, owner, last), enabled: !!home?.opened && !!last })
+  const { data, refetch } = q
+  const old = !!data && !!last && data.last !== last
+  useEffect(() => {
+    if (old) void refetch()
+  }, [old, refetch])
+  return q
+}
+
+type Part = { id: string; units: bigint; each?: number }
+/** Each coin once: what's here and what's in the pool, less what's owed. */
+function together(every: readonly Part[], there: readonly Pooled[], home?: Home): Part[] {
+  const units = new Map(every.map((h) => [h.id, h.units]))
+  for (const p of there) units.set(p.id, (units.get(p.id) ?? 0n) + (p.as === 'owed' ? -p.units : p.units))
+  return [...units].map(([id, u]) => {
+    const each = home?.prices[id]?.usd
+    return { id, units: u, ...(each !== undefined && { each }) }
+  })
+}
+
+export function useOverTime({
+  home,
+  every,
+  there,
+  span,
+}: {
+  home: Home | undefined
+  /** Missing while part of it is still being read. */
+  every: readonly Part[] | undefined
+  there: readonly Pooled[]
+  span: Span
+}) {
+  const { server } = useAroundWallet()
+  const { network, guard } = useSaved()
+  const minute = Math.floor(useAround().now / MINUTE)
+  const names = useNames()
+  const moves = useMoves(home)
+  const coins = every ? together(every, there, home) : []
+  const priced = coins.filter((c) => c.units !== 0n && c.each !== undefined).map((c) => c.id)
+  const charts = useQueries({
+    queries: priced.map((coin) => ({
+      queryKey: ['chart', network, coin, span],
+      queryFn: ({ signal }: { signal: AbortSignal }) => chartOf(server, network, coin, span, signal),
+      ...{ staleTime: 5 * MINUTE, refetchInterval: 5 * MINUTE },
+    })),
+  })
+  const read = charts.every((c) => c.data)
+  /** Answers come every few seconds, and most of them say the same again. The line is only worked out for new ones. */
+  const what = [
+    ...[span, minute, moves.dataUpdatedAt, read, every ? 'all' : ''],
+    ...coins.map((c) => `${c.id} ${c.units} ${c.each}`),
+    ...charts.map((c) => c.dataUpdatedAt),
+  ].join(' ')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `what` is all of them, in words
+  const line = useMemo<Line | undefined>(() => {
+    if (!every || !moves.data || !read || !priced.length) return undefined
+    return balanceLine({
+      ...{ span, guard, coins, moves: moves.data, now: Date.now() },
+      charts: Object.fromEntries(priced.map((id, i) => [id, charts[i]?.data])),
+    })
+  }, [what])
+  // The last one stays until the next is there, so the line bends into it and never goes away in between.
+  const last = useRef<{ line: Line; span: Span }>(undefined)
+  if (line) last.current = { line, span }
+  const shown = last.current
+
+  const prices = home?.prices
+  const marks = useMemo(
+    () => (shown && moves.data ? marksIn(moves.data, shown.line, prices ?? {}, guard, names) : []),
+    [shown, moves.data, prices, guard, names],
+  )
+  return {
+    shown,
+    marks,
+    moves: moves.data,
+    failed: !shown && (moves.isError || charts.some((c) => c.isError)),
+    busy: moves.isFetching || charts.some((c) => c.isFetching),
+    again: () => {
+      if (moves.isError) void moves.refetch()
+      for (const c of charts) if (c.isError) void c.refetch()
+    },
+  }
+}
+
+const whole = (units: string) => {
+  const n = BigInt(units)
+  return fromUnits(n < 0n ? -n : n)
+}
+/** What a move did, when a person did it or it was a swap. The rest of what moves a balance has no face. */
+function markOf(m: Move, prices: Home['prices']): Omit<Mark, 'name'> | undefined {
+  const all = Object.entries(m.by).filter(([, u]) => u !== '0')
+  const came = all.find(([, u]) => !u.startsWith('-'))
+  const went = all.find(([, u]) => u.startsWith('-'))
+  const main = came ?? went
+  if (!main) return undefined
+  const [coin, units] = main
+  const worth = all.reduce((sum, [c, u]) => sum + (Number(u) / 1e7) * (prices[c]?.usd ?? 0), 0)
+  const is = { id: m.id, at: m.at, worth, coin, amount: whole(units) }
+  if (m.who) return { ...is, who: m.who }
+  if (!came || !went) return undefined
+  return { ...is, gave: { coin: went[0], amount: whole(went[1]) } }
+}
+const marksIn = (
+  { list }: Moves,
+  { points }: Line,
+  prices: Home['prices'],
+  guard: string,
+  names: (address: string) => string | undefined,
+): Mark[] =>
+  list
+    .filter((m) => m.at >= (points[0]?.[0] ?? 0) && m.within !== guard)
+    .flatMap((m) => {
+      const is = markOf(m, prices)
+      if (!is || (Math.abs(is.worth) < CRUMB && !is.gave)) return []
+      return [is.who ? { ...is, name: names(is.who) } : is]
+    })
+
+/** Everybody they've paid or been paid by, the last one first, with the last payment of each. */
+export function useLastPeople(
+  moves: Moves | undefined,
+  prices: Home['prices'] | undefined,
+  most = 12,
+): Mark[] {
+  const names = useNames()
+  return useMemo(() => {
+    const met = new Map<string, Mark>()
+    for (const m of moves?.list ?? []) {
+      if (met.size === most) break
+      const is = m.who && !met.has(m.who) ? markOf(m, prices ?? {}) : undefined
+      // A coin without a price counts too: it's still somebody.
+      if (is?.who && Number(is.amount) >= CRUMB) met.set(is.who, { ...is, name: names(is.who) })
+    }
+    return [...met.values()]
+  }, [moves, prices, most, names])
+}
+
+/** How much of the past there is to show. A wallet from this morning has one picture of it, not four of the same. */
+export function spansOf(moves: Moves | undefined): readonly Span[] {
+  const age = !moves ? 0 : moves.opened ? Date.now() - moves.since : Number.POSITIVE_INFINITY
+  return SPANS.filter((_, i) => i === 0 || age > LOOKS[SPANS[i - 1] as Span].back)
+}

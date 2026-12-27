@@ -18,6 +18,8 @@ export interface Move {
   by: Record<string, string>
   /** Into the pool, or back from there, through this contract. If that's their own guard, it stayed theirs. */
   within?: string
+  /** Who paid, or was paid. Missing for a swap, and for anything that isn't somebody's money. */
+  who?: string
 }
 export interface Moves {
   /** Newest first. */
@@ -45,6 +47,8 @@ interface Effect extends Partial<Moved> {
   reserves_received?: { asset: string; amount: string }[]
 }
 
+/** What somebody paid, or was paid. */
+const PEOPLE = new Set(['sent', 'received', 'picked-up', 'back'])
 const PAGE = 200
 /** An address with more moves than fit in these has a line that starts later. */
 const PAGES = 5
@@ -121,8 +125,12 @@ export async function readMoves(network: Network, address: string, signal?: Abor
   const start = effects.all.findIndex(isStart)
   const opened = start >= 0
   const list = opened ? effects.all.slice(0, start + 1) : effects.all
+  const rows = rowsFrom(paid.all, address)
+  const who = new Map(
+    rows.flatMap((r) => (PEOPLE.has(r.kind) && r.who ? [[moveOf(r.id), r.who] as const] : [])),
+  )
   const within = new Map(
-    rowsFrom(paid.all, address).flatMap((r) =>
+    rows.flatMap((r) =>
       // A reward is new money. All the rest went from one pocket to the other.
       r.kind === 'earn' && r.does !== 'collect' && r.who ? [[moveOf(r.id), r.who] as const] : [],
     ),
@@ -150,11 +158,13 @@ export async function readMoves(network: Network, address: string, signal?: Abor
     list: [...moves].flatMap(([id, m]) => {
       const by = [...m.by].filter(([, units]) => units)
       const inside = within.get(id)
+      const other = who.get(id)
       return by.length && m.at >= since
         ? [
             {
               ...{ id, at: m.at, by: Object.fromEntries(by.map(([c, u]) => [c, String(u)])) },
               ...(inside && { within: inside }),
+              ...(other && { who: other }),
             },
           ]
         : []

@@ -21,6 +21,7 @@ import { writeDraft } from './draft.ts'
 import { Coins } from './drawn.tsx'
 import { Title, useBack, useOpen } from './frame.tsx'
 import { useHistory } from './history.ts'
+import { SAID } from './over-time.ts'
 import {
   Again,
   changed,
@@ -40,20 +41,6 @@ import { Scene } from './scene.tsx'
 import { writeSwap } from './swap/draft.ts'
 
 const HOUR = 3_600_000
-const SAID: Record<Span, string> = {
-  get '1D'() {
-    return t`in 24h`
-  },
-  get '1W'() {
-    return t`this week`
-  },
-  get '1M'() {
-    return t`this month`
-  },
-  get '1Y'() {
-    return t`this year`
-  },
-}
 /** A few of its last ones. The rest is in Activity. */
 const LAST = 5
 

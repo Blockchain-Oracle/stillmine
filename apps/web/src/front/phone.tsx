@@ -165,7 +165,7 @@ const Field = ({
       <span className="sc-light" />
       <div className="sc-top">
         {top}
-        <span>{t`Test money`}</span>
+        <span>Testnet</span>
       </div>
       {children}
     </div>
@@ -190,8 +190,8 @@ function Home({ now, moment }: { now: Now; moment: Moment }) {
         lit={moment.lit && now.off}
         page="home"
         top={
-          <span className="sc-who">
-            <span className="sc-face">{short.charAt(0)}</span>
+          <span className="fp-who">
+            <span className="fp-face">{short.charAt(0)}</span>
             <span dir="ltr">{short}</span>
           </span>
         }
@@ -252,7 +252,7 @@ function Home({ now, moment }: { now: Now; moment: Moment }) {
           </Act>
         </div>
       </Field>
-      <div className="wl-tabs">
+      <div className="fp-bar">
         {(
           [
             [t`Home`, HomeFilled],

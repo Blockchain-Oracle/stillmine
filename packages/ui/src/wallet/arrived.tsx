@@ -28,31 +28,14 @@ import {
   useWallet,
 } from './bindings.tsx'
 import { withMemo, writeWho } from './draft.ts'
-import { Coins } from './drawn.tsx'
 import { Title } from './frame.tsx'
-import { type Asked, closeAsk, putOff } from './link.ts'
+import { closeAsk, putOff } from './link.ts'
+import { onTop } from './on-top.tsx'
 import { codeOf, exact, Fact, Facts, memoSaid, TextButton, Wrong } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
 import { Opening, Scene } from './scene.tsx'
 
 const Taking = lazy(() => import('./taking.tsx'))
-
-/** What they were asked for, where their money will be. Nothing when the link leaves the amount to them. */
-export const onTop = (asked: Pick<Asked, 'link' | 'held'> | undefined, called = plainly) =>
-  asked?.link.kind === 'take'
-    ? asked.held && sentIn(asked.held, called)
-    : asked?.link.kind === 'ask' && asked.link.ask.amount
-      ? {
-          above: t`To ${called(asked.link.ask.to)}`,
-          held: <Coins amount={exact(toUnits(asked.link.ask.amount))} code={codeOf(asked.link.ask.coin)} />,
-        }
-      : undefined
-
-/** What somebody sent. Their address says nothing to whoever doesn't know them, so it isn't what's on top. */
-export const sentIn = (h: NonNullable<Asked['held']>, called = plainly) => ({
-  above: called(h.by) === plainly(h.by) ? t`Sent to you` : t`${called(h.by)} sent you`,
-  held: <Coins amount={exact(toUnits(h.amount))} code={h.coin.code} />,
-})
 
 /** Nothing to do here but read it. */
 const Nope = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -74,10 +57,7 @@ const no = (why: Extract<Link, { kind: 'no' }>['why']): [title: string, text: st
       t`We can’t pay this link`,
       t`It sends your approval to a stranger’s server. Ask for a plain one.`,
     ] as [string, string],
-    network: [t`Not a network we know`, t`Ask them for a link on Stellar’s main network.`] as [
-      string,
-      string,
-    ],
+    network: [t`Not a network we know`, t`Ask them for a link on Mainnet.`] as [string, string],
     broken: [t`This link is broken`, t`Ask them for a new one.`] as [string, string],
     cut: [t`Part of this link is missing`, t`Some apps cut a long link short. Ask them for it again.`] as [
       string,
@@ -115,34 +95,22 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
   const [, go] = useLocation()
   const open = useOpenOn(to)
   const there = wallets.find((w) => w.network === to)
-  const test = NETWORKS[to].friendbot
+  const { friendbot: test, name: net } = NETWORKS[to]
   const then = there
     ? brings
       ? t`“${there.name}” can take it.`
       : t`“${there.name}” can pay it.`
     : open === false
-      ? t`Stillmine isn’t open for real money yet.`
-      : test
-        ? brings
-          ? t`You need a test wallet to take it.`
-          : t`You need a test wallet to pay it.`
-        : brings
-          ? t`You need a real-money one to take it.`
-          : t`A real-money one starts empty.`
+      ? t`Stillmine isn’t open on ${net} yet.`
+      : brings
+        ? t`You need a ${net} wallet to take it.`
+        : test
+          ? t`You need a ${net} wallet to pay it.`
+          : t`A new ${net} wallet starts empty.`
   return (
-    <Scene
-      title={
-        brings
-          ? test
-            ? t`This is test money`
-            : t`This is real money`
-          : test
-            ? t`This is for test money`
-            : t`This is for real money`
-      }
-    >
+    <Scene title={brings ? t`This money is on ${net}` : t`This is for ${net}`}>
       <p className="sc-say">
-        {here && (test ? t`This wallet holds real money.` : t`This wallet holds test money.`)} {then}
+        {here && t`This wallet is on ${NETWORKS[here.network].name}.`} {then}
       </p>
       <div className="sc-foot">
         {there || open !== false ? (
@@ -151,11 +119,10 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
               busy={!there && open === undefined}
               onClick={() => {
                 go('/', { replace: true })
-                if (there) void wallet.pick(there)
-                else wallet.add(to)
+                void wallet.turn(to)
               }}
             >
-              {there ? t`Switch to ${there.name}` : test ? t`Add a test wallet` : t`Add a real-money wallet`}
+              {there ? t`Switch to ${there.name}` : t`Add a ${net} wallet`}
             </Button>
             <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
           </>

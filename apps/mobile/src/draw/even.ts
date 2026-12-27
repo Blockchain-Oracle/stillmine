@@ -2,6 +2,9 @@
 import LOOK from './look.gen.json' with { type: 'json' }
 import type { Letters, Node } from './style.ts'
 
+/** The phone has two weights of it. From here on a word is drawn in the heavier one. */
+export const BOLD = 550
+
 const WIDTHS = LOOK.letters as Record<string, Record<string, number>>
 
 /** How many, and how long the last one is. */
@@ -29,7 +32,7 @@ export const wordsOf = (text: string) =>
     .split(/[ \n\t]+/)
 /** How wide a space is, and then each word. Nothing in a script whose letters aren't in our typeface. */
 export function widths(text: string, l: Letters): number[] | undefined {
-  const of = WIDTHS[l.weight >= 600 ? '600' : '500'] ?? {}
+  const of = WIDTHS[l.weight >= BOLD ? '600' : '500'] ?? {}
   const all = [((of[' '] ?? 250) * l.size) / 1000 + l.spacing]
   for (const word of wordsOf(text)) {
     let w = 0

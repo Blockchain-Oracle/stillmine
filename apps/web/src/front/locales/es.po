@@ -143,8 +143,8 @@ msgid "In under 10 seconds"
 msgstr "En menos de 10 segundos"
 
 #: apps/web/src/front/questions.tsx
-msgid "Is this real money?"
-msgstr "¿Es dinero real?"
+msgid "Is Stillmine on Mainnet?"
+msgstr "¿Stillmine está en Mainnet?"
 
 #: apps/web/src/front/phone.tsx
 msgid "It earns from now on"
@@ -191,8 +191,8 @@ msgid "Not quantum-safe yet"
 msgstr "Aún no es a prueba de cuántica"
 
 #: apps/web/src/front/questions.tsx
-msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
-msgstr "Todavía no. Stillmine funciona en la red de prueba de Stellar hasta que alguien más revise nuestro contrato. Ahí recibes monedas de prueba gratis. No valen nada. En la red principal tu clave antigua todavía abre tu dirección, así que guárdala bien."
+msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Todavía no. Funciona en Testnet hasta que alguien más revise nuestro contrato. Las monedas de ahí son gratis y no valen nada. En Mainnet tu clave antigua todavía abre tu dirección, así que guárdala bien."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
@@ -214,6 +214,10 @@ msgstr "Clave antigua"
 #: apps/web/src/front/questions.tsx
 msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
 msgstr "En Stellar, tu dirección es tu clave pública, y una computadora cuántica lo bastante grande podría deducir de ella tu clave antigua. Hoy ninguna puede. Stillmine apaga esa clave, y la reemplaza una nueva hecha para esto. La propia red de Stellar aún no es a prueba de cuántica. Tus palabras de respaldo y tu teléfono desbloqueado siguen abriendo tu billetera, así que cuida ambos."
+
+#: apps/web/src/front/stage.tsx
+msgid "On Testnet, for now."
+msgstr "En Testnet, por ahora."
 
 #: apps/web/src/front/phone.tsx
 msgid "Only you can move this money"
@@ -249,13 +253,13 @@ msgid "Quantum-safe"
 msgstr "A prueba de cuántica"
 
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network just now."
-msgstr "Leído de la red de prueba de Stellar ahora mismo."
+msgid "Read from Stellar’s Testnet just now."
+msgstr "Leído ahora mismo en Testnet de Stellar."
 
 #. placeholder {0}: day(Date.parse(real.holds.at))
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network on {0}."
-msgstr "Leído de la red de prueba de Stellar el {0}."
+msgid "Read from Stellar’s Testnet on {0}."
+msgstr "Leído en Testnet de Stellar el {0}."
 
 #: apps/web/src/front/end.tsx
 msgid "Same as my device"
@@ -321,14 +325,6 @@ msgstr "Retirarlo"
 #: apps/web/src/front/phone.tsx
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Tarda menos de 10 segundos. Puedes cerrar esto."
-
-#: apps/web/src/front/phone.tsx
-msgid "Test money"
-msgstr "Dinero de prueba"
-
-#: apps/web/src/front/stage.tsx
-msgid "Test money, for now."
-msgstr "Dinero de prueba, por ahora."
 
 #: apps/web/src/front/phone.tsx
 msgid "They put down more than they take"

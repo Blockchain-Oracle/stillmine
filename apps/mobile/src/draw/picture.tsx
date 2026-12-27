@@ -69,7 +69,7 @@ export function Shape({ tag, props }: { tag: string; props: Props }) {
         style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 } as ViewStyle]}
       >
         <Here value={inside}>
-          <Drawn {...given(props)} width="100%" height="100%" color={d.letters.color}>
+          <Drawn {...given(props)} {...d.ink} width="100%" height="100%" color={d.letters.color}>
             {props.children as ReactNode}
           </Drawn>
         </Here>

@@ -15,7 +15,7 @@
 
 Stillmine switches off the ordinary key of a normal Stellar address and lets a quantum-safe one take over. **The address stays the same.** From then on a small contract on Stellar, the guard, moves the money only when it has checked an ML-DSA-65 signature. Around that is a whole wallet: pay, get paid, swap, lend and borrow, bring dollars in from other networks, and use other Stellar sites.
 
-Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how-stillmine-meets-the-hackathon). It runs on Stellar’s test network.
+Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how-stillmine-meets-the-hackathon). It runs on Stellar’s Testnet.
 
 ## At a glance
 
@@ -29,7 +29,7 @@ Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how
 | **What our server can do** | Pay the fee and carry your approval. It can’t move a protected address’s money, change an amount or add a key. [`apps/api/src`](apps/api/src) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`, without an owner and without a way to change it. It makes one guard for each wallet |
 | **Checked by** | 26 contract tests and 694 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
-| **Try it in two minutes** | Open the wallet, press **Make my wallet**, take the free test money, pay someone. Then press **Quantum-safe** and **See for yourself**: on Stellar’s public record the address’s own key stands with `w:0` |
+| **Try it in two minutes** | Open the wallet, press **Make my wallet**, take the free coins, pay someone. Then press **Quantum-safe** and **See for yourself**: on Stellar’s public record the address’s own key stands with `w:0` |
 
 **Reviewing with an AI assistant?** Give it this README and [`llms-full.txt`](https://docs.stillmine.xyz/llms-full.txt), the whole documentation as one text file. Every claim below links to the code that does it. [Everything Stillmine does](#everything-stillmine-does) and [Under the hood](#under-the-hood) are the full reference, and the [code map](#code-map) says where each piece lives.
 
@@ -146,7 +146,7 @@ Out of a wallet in this browser or on a phone, through Circle’s own transfer, 
 
 The calls to the other networks are written by hand and held byte for byte against another tool, instead of adding two large libraries: [`packages/core/src/across`](packages/core/src/across).
 
-[What has been tried with real test money, and what hasn’t](#what-is-not-finished).
+[What has been tried with Testnet coins, and what hasn’t](#what-is-not-finished).
 
 </details>
 
@@ -249,17 +249,17 @@ The passkey answers with 32 secret bytes. HKDF-SHA256 turns them into an ML-DSA-
 
 | The event asks | How Stillmine meets it | Check it |
 |---|---|---|
-| “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Two contracts of ours on the test network, and every action a transaction there | [Proof](#proof) |
+| “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Two contracts of ours on Testnet, and every action a transaction there | [Proof](#proof) |
 | “what it does, who it is for, and how to run it” | This page | [At a glance](#at-a-glance), [How to run](#how-to-run) |
 | “If something is unfinished or mocked, say so.” | Nothing in the wallet is mocked. What’s unfinished is listed | [What is not finished](#what-is-not-finished) |
-| **Working product** (30) | Make a wallet, get test money, pay, swap, lend, and read each one on Stellar’s public record | [Open the wallet](https://stillmine.xyz/app) |
+| **Working product** (30) | Make a wallet, get free coins, pay, swap, lend, and read each one on Stellar’s public record | [Open the wallet](https://stillmine.xyz/app) |
 | **Innovation** (25) | ML-DSA protection for a normal `G…` address that keeps its number. Stellar plans its own for early 2027 | [`contracts/guard`](contracts/guard/src/lib.rs), [an address](https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB) with a 0 beside its own key |
 | **Market fit** (25) | It’s a wallet first. People keep the address they’re paid at, and need no second app to pay, swap, lend or use a Stellar site | [Everything Stillmine does](#everything-stillmine-does) |
 | **Code quality** (20) | A guard of 341 lines, one shared core for four surfaces, tests where a mistake would cost money, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 
 ## Proof
 
-All on Stellar’s test network. Stellar wipes it now and then, so these links won’t last forever.
+All on Stellar’s Testnet. Stellar wipes it now and then, so these links won’t last forever.
 
 **Contracts**
 
@@ -286,7 +286,7 @@ All on Stellar’s test network. Stellar wipes it now and then, so these links w
 
 **Tests:** 26 for the contracts, against the compiled code, and 694 for the rest (core 453, server 219, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
 
-**Proofs** make real transactions on the test network and stop at the first thing that isn’t true. In `packages/core`:
+**Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. In `packages/core`:
 
 | Command | What it proves |
 |---|---|
@@ -311,13 +311,13 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm
 pnpm start
 ```
 
-Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing to set up: the first time, the server makes itself a key for the test network and gets free test coins for it. That takes about ten seconds, and then it prints `"at":"ready"`.
+Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing to set up: the first time, the server makes itself a key for Testnet and gets free coins for it. That takes about ten seconds, and then it prints `"at":"ready"`.
 
 | Also | |
 |---|---|
 | `pnpm check` | Linter, types, tests, builds, size limits, search for secrets |
 | `cd contracts && stellar contract build && cargo test -p tests` | The contracts’ own tests. Needs Rust and [Stellar’s command-line tool](https://developers.stellar.org/docs/tools/cli) |
-| `cd packages/core && pnpm prove` | The first proof, on the public test network |
+| `cd packages/core && pnpm prove` | The first proof, on Testnet |
 | `pnpm dev:extension` | Chrome with the extension in it |
 | `pnpm dev:docs` | The docs |
 
@@ -326,7 +326,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 | Name | What it turns on |
 |---|---|
 | `WALLETCONNECT_PROJECT_ID` | Connecting a wallet on a phone, and other Stellar sites. Needs a free project at [WalletConnect](https://dashboard.walletconnect.com) |
-| `TESTNET_SECRET` | The server’s own key for the test network. Made for you if it’s missing |
+| `TESTNET_SECRET` | The server’s own key for Testnet. Made for you if it’s missing |
 | `ORIGINS`, `SITE` | The website’s address, when it isn’t `http://localhost:5180` |
 | `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_TEAM`, `GOOGLE_KEY` | Messages to phones while the app is closed. Needs accounts at Apple and Firebase |
 
@@ -364,12 +364,12 @@ LICENSES/           The one licence that isn’t MIT’s kind
 
 ## What is not finished
 
-- **It runs on the test network only.** Nobody outside Stillmine has reviewed the contracts yet.
+- **It runs on Testnet only.** Nobody outside Stillmine has reviewed the contracts yet.
 - **The guard checks ML-DSA, not Stellar itself.** The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not the network.
 - **For about ten minutes at a time an address isn’t quantum-safe:** while it’s open for another site. A few seconds, too, during a change such as adding a coin.
 - **The phone app** hasn’t been on a real phone yet and isn’t given out. **The extension** isn’t in the Chrome Web Store yet.
 - **Other networks:** Arc has been tried both ways, and Base and Solana outwards. The rest is built and hasn’t had a real test transfer yet.
-- **Connecting a wallet on a phone trusts our server** to ask it for the right thing, so that way stays off for real money until your own device writes each question.
+- **Connecting a wallet on a phone trusts our server** to ask it for the right thing, so that way stays off on Mainnet until your own device writes each question.
 - **Paying, swapping, lending and making a wallet need our server.** Seeing your money, getting paid, changing keys and leaving don’t.
 - **There’s no spending limit.** Any one of your keys can do everything, so look after each of them.
 

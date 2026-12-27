@@ -28,6 +28,22 @@ export const icon =
     </svg>
   )
 
+/** One that's a shape and not a line. */
+export const solid =
+  (d: string): Icon =>
+  ({ size = 16, className = '' }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`block shrink-0 ${className}`}
+    >
+      <path d={d} />
+    </svg>
+  )
+
 /** Points along the line, so it turns round in a language that runs the other way. */
 export const ALONG = [24, 'wl-turns'] as const
 

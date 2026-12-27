@@ -95,7 +95,7 @@ function Hub() {
       {off && <p className="sc-say">{t`This address’s old key is off for good.`}</p>}
       {home?.oldKey && !wrong ? (
         <div className="mt-3">
-          <OldKey on onPress={turnOff} />
+          <OldKey onPress={turnOff} />
         </div>
       ) : (
         wrong &&

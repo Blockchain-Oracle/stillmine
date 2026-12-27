@@ -45,7 +45,7 @@ export function TestMoney({ onCame }: { onCame?: () => void }) {
     setBusy(false)
     setProblem(
       a?.reason.code === 'limit'
-        ? t`You’ve had today’s test money. Send some here from another wallet.`
+        ? t`You’ve had today’s free coins. Send some here from another wallet.`
         : a
           ? t`${WHY[a.reason.code]}. Try again in a minute.`
           : t`Couldn’t reach our server. Try again.`,

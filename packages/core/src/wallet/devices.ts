@@ -7,7 +7,7 @@ import type { Transaction } from '@stellar/stellar-sdk'
 import type { DeviceCode, Health, Pairing, Step, Want } from '../change/index.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Reason } from '../flow/action.ts'
-import { type Keys, nameOf, nameOfPublic, sealingKey, signingKey, wipe } from '../keys/derive.ts'
+import { type Keys, nameOf, nameOfPublic, wipe } from '../keys/derive.ts'
 import type { Passkeys } from '../keys/passkey.ts'
 import type { OurServer } from '../server/index.ts'
 import { type Kept, type KeyNote, type Saved, type State, walletId } from './index.ts'
@@ -120,6 +120,8 @@ const SURE = { stopped: 6_000, unknown: 6_000, closed: 45_000, silent: 60_000 }
 /** How far behind a finished change Stellar's public list may be. */
 const LAG = 20_000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+/** What makes keys from a secret. Fetched before anybody is asked for their face or finger. */
+const signs = () => import('../keys/sign.ts')
 const engine = () => import('../change/index.ts')
 
 export function devices(p: Inside): Devices & { load(): void; forget(): void } {
@@ -408,7 +410,11 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
     async saveWords(words, page) {
       const w = here()
-      const [{ deviceCode }, { secretIn }] = await Promise.all([engine(), import('../keys/words.ts')])
+      const [{ deviceCode }, { secretIn }, { keysOf }] = await Promise.all([
+        engine(),
+        import('../keys/words.ts'),
+        signs(),
+      ])
       const secret = secretIn(words)
       if (!secret) throw new Error('Not 24 words')
       const theirs = keysOf(secret)
@@ -471,6 +477,8 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     },
 
     async makeKey(owner) {
+      // First, or a new passkey could be left without a wallet.
+      const { keysOf } = await signs()
       const { id, secret } = await passkeys.create(`Stillmine …${owner.slice(-4)}`)
       const keys = keysOf(secret)
       const key = nameOf(keys)
@@ -522,7 +530,8 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
 
     async whose(network, words) {
       forget()
-      const secret = (await import('../keys/words.ts')).secretIn(words)
+      const [{ secretIn }, { keysOf }] = await Promise.all([import('../keys/words.ts'), signs()])
+      const secret = secretIn(words)
       if (!secret) return undefined
       const keys = keysOf(secret)
       try {
@@ -539,7 +548,7 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     async restore(fresh) {
       if (!typed) throw new Error('What was typed is gone')
       const { network, owner, guard, secret } = typed
-      const { deviceCode } = await engine()
+      const [{ deviceCode }, { keysOf }] = await Promise.all([engine(), signs()])
       const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, guard))
       const words = keysOf(secret)
       const key = nameOf(words)
@@ -626,8 +635,3 @@ export class LinkUsed extends Error {
 export class LinkOver extends Error {
   override name = 'LinkOver'
 }
-
-const keysOf = (secret: Uint8Array): Keys => ({
-  signing: signingKey(secret),
-  sealing: sealingKey(secret),
-})

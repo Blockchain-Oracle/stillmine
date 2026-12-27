@@ -6,7 +6,7 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Button, Spinner } from '../parts.tsx'
-import { State, useBalance } from './balance.tsx'
+import { Came, useBalance } from './balance.tsx'
 import { useHome, useKnown, useNews, useSaid, useSaved, useWallet } from './bindings.tsx'
 import { Title, useKept } from './frame.tsx'
 import { useHistory } from './history.ts'
@@ -107,7 +107,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
     <Scene
       state={q.data?.opened && !q.data.oldKey && !unsure ? 'safe' : undefined}
       {...{ top, above, held }}
-      chip={<State {...{ loading }} news={said} home={q.data} unsure={unsure} />}
+      chip={said && <Came of={said} />}
     >
       <Title className="sr-only">{t`Activity`}</Title>
       <ActivityNeeds need={need} />

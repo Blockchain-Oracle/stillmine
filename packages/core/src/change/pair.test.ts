@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { coinContract } from '../chain/index.ts'
 import { NETWORKS } from '../config/index.ts'
-import { sealingKey, signingKey } from '../keys/derive.ts'
+import { sealingKey, signingKey } from '../keys/sign.ts'
 import { ask, newWords, secretIn, wordsOf } from '../keys/words.ts'
 import { deviceCode, newPairing, openCode, packCode, pairingText, readPairing } from './index.ts'
 

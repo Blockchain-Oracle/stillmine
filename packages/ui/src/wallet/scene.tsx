@@ -1,13 +1,12 @@
 /** A page in two parts: what they have, on a field of colour, and the work, in a sheet below it. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { locale } from '@stillmine/core/say'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useState } from 'react'
 import { ArrowLeft, Key, Lock, ShieldTick } from '../icons.tsx'
 import { useMoney, useNetwork } from './bindings.tsx'
-import { Title, useReadTo } from './frame.tsx'
+import { Title, useReadTo, useWide } from './frame.tsx'
 
 const STATES = {
   safe: {
@@ -39,8 +38,8 @@ const STATES = {
 
 /** More signs than this don't fit on a phone at full size. */
 const LONG = 7.6
-/** The biggest thing on its page. `usd` is left out while the wallet is locked: it's there, but it isn't shown. */
-export function Money({ usd }: { usd?: number }) {
+/** The biggest thing on its page. `usd` is left out while it's there, but not shown: the wallet is locked, or the eye is closed. */
+export function Money({ usd, says }: { usd?: number | undefined; says?: string }) {
   const { money, parts } = useMoney()
   const { value, format } = parts(usd ?? 0)
   const all = new Intl.NumberFormat(locale(), format as Intl.NumberFormatOptions).formatToParts(value)
@@ -55,7 +54,7 @@ export function Money({ usd }: { usd?: number }) {
   return (
     // A fortune gets smaller, because it never wraps and never moves.
     <p className="sc-money" style={signs > LONG ? ({ '--signs': signs } as CSSProperties) : undefined}>
-      <span className="sr-only">{hidden ? t`Hidden until you unlock` : money(usd)}</span>
+      <span className="sr-only">{hidden ? (says ?? t`Hidden until you unlock`) : money(usd)}</span>
       {/* The whole amount is big and what follows its point is small, on whichever side a language puts the currency. */}
       <span dir="ltr" aria-hidden="true">
         {!after && symbol}
@@ -80,8 +79,21 @@ export function Money({ usd }: { usd?: number }) {
 /** Letters that still fit on two lines as big as money. */
 const LONG_NAME = 20
 
-/** The page before this one had the light on. */
+/** The page before this one had its colour. */
 let lit = false
+/** The next page opens its colour again, because it's another wallet's. */
+export const goesDark = () => {
+  lit = false
+}
+/** From one coloured page to the next it's simply there. It opens once, when Stellar says so. */
+export function useStays(safe: boolean): boolean {
+  const [already, setAlready] = useState(lit)
+  useLayoutEffect(() => {
+    lit = safe
+    if (!lit) setAlready(false)
+  }, [safe])
+  return already
+}
 
 /**
  * `state` is said in words under what they have, so nobody has to see the colour. Only `safe` turns the light on, and
@@ -95,6 +107,7 @@ export function Scene({
   says,
   step,
   onBack,
+  side,
   top,
   chip,
   acts,
@@ -112,6 +125,8 @@ export function Scene({
   /** Which part of a way this is. A new one starts at the top of the sheet, however far the last was read. */
   step?: string
   onBack?: () => void
+  /** Across from the way back, in place of the network's name. */
+  side?: ReactNode
   /** The field's first line, in place of our name. */
   top?: ReactNode
   /** In place of the state's own words, when they can be pressed. */
@@ -121,14 +136,13 @@ export function Scene({
   children: ReactNode
 }) {
   const page = useReadTo(step)
-  // From one lit page to the next it's simply on. It comes on once, when Stellar says so.
-  const [already, setAlready] = useState(lit)
-  useLayoutEffect(() => {
-    lit = state === 'safe'
-    if (!lit) setAlready(false)
-  }, [state])
-  const test = NETWORKS[useNetwork()].friendbot
-  const said = state && STATES[state]
+  const already = useStays(state === 'safe')
+  const net = NETWORKS[useNetwork()]
+  // On a phone's tab the line under the wallet's name says how it stands. Nobody has to read that twice.
+  const wide = useWide()
+  const own = !!top && !wide
+  const said = own ? undefined : state && STATES[state]
+  const label = [top && net.friendbot && net.name, above].filter(Boolean).join(' · ')
   return (
     <main
       ref={page}
@@ -148,16 +162,12 @@ export function Scene({
               ) : (
                 <span className="sc-name">Stillmine</span>
               )}
-              {test && (
-                <span>
-                  <Trans>Test money</Trans>
-                </span>
-              )}
+              {side ?? (net.friendbot && <span>{net.name}</span>)}
             </>
           )}
         </header>
         <div className="sc-held">
-          {above !== undefined && <span className="sc-above">{above}</span>}
+          {(above !== undefined || label) && <span className="sc-above">{label}</span>}
           {title ? (
             <Title className="sc-hello" long={title.length > LONG_NAME}>
               {title}

@@ -41,7 +41,8 @@ import {
   rewards,
 } from '../src/earn/index.ts'
 import type { Earn } from '../src/flow/action.ts'
-import { type Keys, sealingKey, signingKey, wipe } from '../src/keys/derive.ts'
+import { type Keys, wipe } from '../src/keys/derive.ts'
+import { sealingKey, signingKey } from '../src/keys/sign.ts'
 import { ask as pick, secretIn, wordsOf } from '../src/keys/words.ts'
 import { find, Unfinished } from '../src/make/index.ts'
 import { fromUnits, showUnits, toUnits } from '../src/money.ts'

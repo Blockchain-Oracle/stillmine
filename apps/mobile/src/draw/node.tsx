@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react'
 import { PixelRatio, Platform, type TextStyle, View, type ViewStyle } from 'react-native'
+import { BOLD } from './even.ts'
 import { changed, Room, useHere, useSeen } from './page.tsx'
 import { draw, isAtEnd, type Kid, type Letters, type Node, type Props, place, split, tell } from './style.ts'
 
@@ -128,8 +129,8 @@ const sizeOf = (size: number) => {
   return Math.floor(size * pixels + 0.01) / pixels - 0.001
 }
 export const lettersOf = (l: Letters, inWords = false): TextStyle => ({
-  fontFamily: 'Mona Sans',
-  fontWeight: l.weight >= 600 ? '600' : '500',
+  fontFamily: 'Host Grotesk',
+  fontWeight: l.weight >= BOLD ? '600' : '500',
   fontSize: sizeOf(l.size),
   color: l.color,
   letterSpacing: l.spacing,
@@ -163,8 +164,8 @@ export const apart = (dir: unknown, words: ReactNode) => {
     </>
   )
 }
-/** How tall Mona Sans is by itself, from its own file: what it needs over and under the line it's written on. */
-const TALL = 1.41
+/** How tall Host Grotesk is by itself, from its own file: what it needs over and under the line it's written on. */
+const TALL = 1.35
 /**
  * Where lines stand close, the phone would cut off what reaches out of them. So they get room, and give it back around.
  * An iPhone also takes what's missing off the top alone, so there they go down by half of that, to where a browser has

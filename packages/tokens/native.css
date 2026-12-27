@@ -31,16 +31,16 @@
   --text-title--font-weight: 600;
   --text-title--letter-spacing: -0.48px;
   --text-body: 16px;
-  --text-body--line-height: 23px;
-  --text-body--font-weight: 500;
+  --text-body--line-height: 22px;
+  --text-body--font-weight: 450;
   --text-body--letter-spacing: 0px;
   --text-button: 17px;
   --text-button--line-height: 24px;
   --text-button--font-weight: 600;
   --text-button--letter-spacing: 0px;
   --text-line: 16px;
-  --text-line--line-height: 23px;
-  --text-line--font-weight: 500;
+  --text-line--line-height: 22px;
+  --text-line--font-weight: 450;
   --text-line--letter-spacing: 0px;
   --text-heading: 17px;
   --text-heading--line-height: 24px;
@@ -48,11 +48,11 @@
   --text-heading--letter-spacing: 0px;
   --text-small: 14px;
   --text-small--line-height: 20px;
-  --text-small--font-weight: 500;
+  --text-small--font-weight: 450;
   --text-small--letter-spacing: 0px;
   --text-tab: 12px;
   --text-tab--line-height: 16px;
-  --text-tab--font-weight: 600;
+  --text-tab--font-weight: 560;
   --text-tab--letter-spacing: 0px;
   --radius-chip: 20px;
   --radius-box: 16px;
@@ -66,33 +66,41 @@
 @layer theme {
   :root {
     @variant light {
-      --color-page: #fffefb;
-      --color-ink: #1f1a12;
-      --color-soft: #6d675c;
-      --color-fill: #f4f2ec;
-      --color-press: #eae7de;
-      --color-hair: #ebe8e0;
-      --color-ghost: #e6e3da;
-      --color-surround: #edece8;
-      --color-ask: #f4f2ec;
-      --color-ask-ink: #1f1a12;
-      --color-off: #dcdbd7;
-      --color-off-low: #cfcec9;
+      --color-page: #ffffff;
+      --color-ink: #111110;
+      --color-soft: #63635e;
+      --color-fill: #f2f2f0;
+      --color-press: #e8e8e5;
+      --color-hair: #e6e5e1;
+      --color-ghost: #ebebe8;
+      --color-surround: #ededea;
+      --color-ask: #f2f2f0;
+      --color-ask-ink: #111110;
+      --color-in: #0a7f45;
+      --color-out: #c92a2f;
+      --color-off: #e3e3df;
+      --color-off-ink: #111110;
+      --color-off-quiet: #55554f;
+      --color-off-raised: #d2d2cd;
     }
 
     @variant dark {
-      --color-page: #181613;
-      --color-ink: #f5f1e8;
-      --color-soft: #a8a297;
-      --color-fill: #25221d;
-      --color-press: #302c26;
-      --color-hair: #2b2823;
-      --color-ghost: #322e28;
-      --color-surround: #0f0e0c;
-      --color-ask: #25221d;
-      --color-ask-ink: #f5f1e8;
-      --color-off: #b0aea8;
-      --color-off-low: #a09e98;
+      --color-page: #0f0f0e;
+      --color-ink: #f2f1ee;
+      --color-soft: #a3a19b;
+      --color-fill: #1d1d1b;
+      --color-press: #282825;
+      --color-hair: #2b2a27;
+      --color-ghost: #252523;
+      --color-surround: #080807;
+      --color-ask: #1d1d1b;
+      --color-ask-ink: #f2f1ee;
+      --color-in: #45cf86;
+      --color-out: #ff7a74;
+      --color-off: #2a2a28;
+      --color-off-ink: #f2f1ee;
+      --color-off-quiet: #b3b1aa;
+      --color-off-raised: #3b3b38;
     }
   }
 }

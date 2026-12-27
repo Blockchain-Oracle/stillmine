@@ -10,8 +10,6 @@ import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
-import { ActivityPage } from './activity.tsx'
-import { Arrived } from './arrived.tsx'
 import {
   type Around,
   useAroundWallet,
@@ -23,10 +21,12 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
-import { First, Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
+import { Away, First } from './first.tsx'
+import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { approves, useAsked, useLink } from './link.ts'
+import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
@@ -47,10 +47,13 @@ export { approves, openAsk, openLink } from './link.ts'
 export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
+const Arrived = lazy(() => import('./arrived.tsx').then((m) => ({ default: m.Arrived })))
 const Bring = lazy(() => import('./bring.tsx'))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = lazy(paying)
+const reading = () => import('./activity.tsx')
+const ActivityPage = lazy(() => reading().then((m) => ({ default: m.ActivityPage })))
 const beside = () => import('./pages.tsx')
 const Pages = lazy(beside)
 const crossing = () => import('./across/index.tsx')
@@ -112,6 +115,9 @@ function Now() {
     }
   }, [wallet])
 
+  // Whatever they do next, a passkey may be asked for. What makes its keys is too heavy to wait for before this is drawn.
+  useEffect(() => void import('@stillmine/core/keys/sign').catch(() => undefined), [])
+
   if (phase === 'starting') return null
   // Making a wallet isn't stopped for it, and neither is anything they may be approving. The link works for a quarter of
   // an hour, so it can wait until they leave that page.
@@ -166,8 +172,7 @@ function Open({ isNew }: { isNew: boolean }) {
   if (isNew && data?.history && !seen.current?.history) seen.current = beforeFirst(data)
 
   const follow = useFollow()
-  const open = useOpen()
-  useEffect(() => void [paying(), beside(), picking()], [])
+  useEffect(() => void [paying(), reading(), beside(), picking()], [])
   // What this browser saw leave another network is told to our server again, if it has lost it.
   useEffect(() => void crossing().then((m) => m.remind(server)), [server])
 
@@ -194,14 +199,19 @@ function Open({ isNew }: { isNew: boolean }) {
   /** Nothing sent to this address would arrive, so nobody is handed it. */
   const wiped = !!data && !data.opened && !!saved.place.friendbot
   const arrived = asked && !asked.later && !approves(at) && !wiped
-  const top = (
-    <First name={saved.name} test={!!saved.place.friendbot} busy={busy} onWallets={() => open('/wallets')} />
-  )
-  if (arrived) return <Arrived link={asked.link} />
+  const [choosing, setChoosing] = useState(false)
+  const side = useOver()
+  const top =
+    wide && at !== '/' ? (
+      <Away key={at} />
+    ) : (
+      <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
+    )
+  if (arrived) return soon(<Arrived link={asked.link} />)
   const pay = soon(<Pay />)
   const pages = soon(<Pages />)
   const across = soon(<Across />)
-  const tab = (
+  const tab = (page: ReactNode) => (
     <Suspense
       fallback={
         <Own step="opening" top={top}>
@@ -209,22 +219,20 @@ function Open({ isNew }: { isNew: boolean }) {
         </Own>
       }
     >
-      <Pay top={top} />
+      {page}
     </Suspense>
   )
   return (
     <>
       <Switch>
         <Route path="/">
-          <HomePage seen={seen} free={!asked && !busy} {...{ top, isNew }} />
+          <HomePage seen={seen} free={!asked && !busy && !side.shut} over={side} {...{ top, isNew }} />
         </Route>
-        <Route path="/activity">
-          <ActivityPage top={top} />
-        </Route>
+        <Route path="/activity">{tab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>
-        <Route path="/swap">{tab}</Route>
+        <Route path="/swap">{tab(<Pay top={top} />)}</Route>
         <Route path="/swap/check">{pay}</Route>
-        <Route path="/earn">{tab}</Route>
+        <Route path="/earn">{tab(<Pay top={top} />)}</Route>
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?">{pay}</Route>
         <Route path="/payment/:id">{pay}</Route>
@@ -236,7 +244,6 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/items/find">{pages}</Route>
         <Route path="/item/*">{pages}</Route>
         <Route path="/people/*?">{pages}</Route>
-        <Route path="/wallets">{soon(<Wallets />)}</Route>
         <Route path="/settings/:page?">{soon(<Settings />)}</Route>
         <Route path="/sites/:id?">{soon(<Sites />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
@@ -246,7 +253,12 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {TABS.includes(at) && !wide && <Tabs busy={busy} />}
+      {TABS.includes(at) && !wide && !side.shut && <Tabs busy={busy} />}
+      {choosing && (
+        <Suspense>
+          <Wallets onClose={() => setChoosing(false)} />
+        </Suspense>
+      )}
       {over && (
         <Toast onOpen={() => [setEnded(undefined), follow(over.id)]} onClose={() => setEnded(undefined)}>
           {over.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}

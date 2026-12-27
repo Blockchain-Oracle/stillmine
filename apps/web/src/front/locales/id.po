@@ -143,8 +143,8 @@ msgid "In under 10 seconds"
 msgstr "Kurang dari 10 detik"
 
 #: apps/web/src/front/questions.tsx
-msgid "Is this real money?"
-msgstr "Apakah ini uang sungguhan?"
+msgid "Is Stillmine on Mainnet?"
+msgstr "Apakah Stillmine sudah ada di Mainnet?"
 
 #: apps/web/src/front/phone.tsx
 msgid "It earns from now on"
@@ -191,8 +191,8 @@ msgid "Not quantum-safe yet"
 msgstr "Belum tahan kuantum"
 
 #: apps/web/src/front/questions.tsx
-msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
-msgstr "Belum. Stillmine berjalan di jaringan uji Stellar sampai kontrak kami diperiksa pihak lain. Di sana Anda mendapat koin uji gratis. Nilainya nol. Di jaringan utama, kunci lama Anda masih membuka alamat Anda, jadi simpan baik-baik."
+msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Belum. Stillmine berjalan di Testnet sampai kontrak kami diperiksa pihak lain. Koin di sana gratis dan nilainya nol. Di Mainnet, kunci lama Anda masih membuka alamat Anda, jadi simpan baik-baik."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
@@ -214,6 +214,10 @@ msgstr "Kunci lama"
 #: apps/web/src/front/questions.tsx
 msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
 msgstr "Di Stellar, alamat Anda adalah kunci publik Anda, dan komputer kuantum yang cukup besar bisa menebak kunci lama Anda darinya. Saat ini belum ada yang bisa. Stillmine mematikan kunci itu, dan kunci baru yang dibuat untuk ini menggantikannya. Jaringan Stellar sendiri belum tahan kuantum. Kata cadangan dan ponsel Anda yang tidak terkunci tetap membuka dompet Anda, jadi jaga keduanya."
+
+#: apps/web/src/front/stage.tsx
+msgid "On Testnet, for now."
+msgstr "Di Testnet, untuk saat ini."
 
 #: apps/web/src/front/phone.tsx
 msgid "Only you can move this money"
@@ -249,13 +253,13 @@ msgid "Quantum-safe"
 msgstr "Tahan kuantum"
 
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network just now."
-msgstr "Baru saja dibaca dari jaringan uji Stellar."
+msgid "Read from Stellar’s Testnet just now."
+msgstr "Baru saja dibaca dari Testnet Stellar."
 
 #. placeholder {0}: day(Date.parse(real.holds.at))
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network on {0}."
-msgstr "Dibaca dari jaringan uji Stellar pada {0}."
+msgid "Read from Stellar’s Testnet on {0}."
+msgstr "Dibaca dari Testnet Stellar pada {0}."
 
 #: apps/web/src/front/end.tsx
 msgid "Same as my device"
@@ -321,14 +325,6 @@ msgstr "Menariknya"
 #: apps/web/src/front/phone.tsx
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Kurang dari 10 detik. Boleh ditutup."
-
-#: apps/web/src/front/phone.tsx
-msgid "Test money"
-msgstr "Uang uji coba"
-
-#: apps/web/src/front/stage.tsx
-msgid "Test money, for now."
-msgstr "Uang uji coba, untuk saat ini."
 
 #: apps/web/src/front/phone.tsx
 msgid "They put down more than they take"

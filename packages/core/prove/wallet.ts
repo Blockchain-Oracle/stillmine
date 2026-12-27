@@ -36,7 +36,7 @@ import {
 } from '../src/chain/index.ts'
 import { address, hex } from '../src/chain/value.ts'
 import { BLOCKS, PAPERS } from '../src/config/index.ts'
-import { sign } from '../src/keys/derive.ts'
+import { sign } from '../src/keys/sign.ts'
 import { fund, log, must, net, type Payer, type Person, stellar, XLM } from './kit.ts'
 
 export interface Wallet {

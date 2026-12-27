@@ -15,7 +15,7 @@ import {
 } from '../chain/index.ts'
 import { hex } from '../chain/value.ts'
 import { NETWORKS, USDC } from '../config/index.ts'
-import { sealingKey, signingKey } from '../keys/derive.ts'
+import { sealingKey, signingKey } from '../keys/sign.ts'
 import type { OurServer } from '../server/index.ts'
 import { addKey, decided, deviceCode, letters } from './index.ts'
 import { lacks, next, type Parts } from './steps.ts'

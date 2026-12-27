@@ -1,9 +1,10 @@
 /** Does one passkey give the same key everywhere? Used by the "what works so far" page on every surface. */
 
 import { PASSKEY } from '../words/index.ts'
-import { type KeyPair, sealingKey, shortName, sign, signingKey, wipe } from './derive.ts'
+import { type KeyPair, shortName, wipe } from './derive.ts'
 import { makesRightKeys, timeKeys } from './known.ts'
 import { PasskeyError, type Passkeys } from './passkey.ts'
+import { sealingKey, sign, signingKey } from './sign.ts'
 
 /** What to tell the person when a passkey gave no key. */
 export function passkeyWords(e: unknown): string {

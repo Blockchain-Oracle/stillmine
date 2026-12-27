@@ -3,6 +3,12 @@ import { test } from 'node:test'
 import { setTimeout as later } from 'node:timers/promises'
 import { inTurn } from './hand.ts'
 
+/** Until everything that waited had its turn, however busy the computer is. */
+const settled = async () => {
+  await new Promise<void>((done) => inTurn(done))
+  await later(5)
+}
+
 test('presses that come at once each find the page as the one before left it', async () => {
   // What's typed, and what of it has been drawn. A press works from what was drawn.
   let typed = ''
@@ -15,7 +21,7 @@ test('presses that come at once each find the page as the one before left it', a
   }
   for (const key of ['1', '.', '5']) inTurn(press(key))
   assert.equal(typed, '1', 'only the first at once')
-  await later(30)
+  await settled()
   assert.equal(drawn, '1.5')
 })
 
@@ -27,6 +33,6 @@ test('one that goes wrong doesn’t hold up the next', async () => {
     }),
   )
   inTurn(() => done++)
-  await later(30)
+  await settled()
   assert.equal(done, 1)
 })

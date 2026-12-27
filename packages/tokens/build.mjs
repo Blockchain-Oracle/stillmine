@@ -11,6 +11,24 @@ const vars = (theme, pad) =>
   Object.entries(t[theme])
     .map(([k, v]) => `${pad}--color-${k}: ${v};`)
     .join('\n')
+const own = (values, pad) =>
+  Object.entries(values)
+    .map(([k, v]) => `${pad}--${k}: ${v};`)
+    .join('\n')
+/** A wallet's own colour, on whatever says `data-ink`, and the picture of an address, on whatever says `data-face`. */
+const inks = Object.entries(t.inks)
+  .map(
+    ([name, { light, dark, face }]) => `  [data-ink="${name}"] {
+${own(light, '    ')}
+  }
+  [data-theme="dark"] [data-ink="${name}"] {
+${own(dark, '    ')}
+  }
+  [data-face="${name}"] {
+${own(face, '    ')}
+  }`,
+  )
+  .join('\n')
 const curve = (c) => `cubic-bezier(${c.join(', ')})`
 const px = (n) => `${n}px`
 const scale = [
@@ -32,7 +50,7 @@ writeFileSync(
 ${vars('light', '  ')}
 ${vars('both', '  ')}
 ${scale}
-  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
   --ease-press: ${curve(t.press.curve)};
   --ease-lamp: ${curve(t.lamp.curve)};
   --lamp-ms: ${t.lamp.ms}ms;
@@ -42,6 +60,7 @@ ${scale}
   [data-theme="dark"] {
 ${vars('dark', '    ')}
   }
+${inks}
 }
 `,
 )
@@ -73,9 +92,12 @@ ${vars('dark', '      ')}
 writeFileSync(
   at('index.ts'),
   `// Made by build.mjs from tokens.json. Change that file, then run \`pnpm tokens\`.
-export const tokens = ${JSON.stringify(t, null, 2)} as const
+export const tokens = ${JSON.stringify({ ...t, inks: undefined }, null, 2)} as const
+/** Apart from the rest, so a page that only needs the plain colours doesn't carry them. */
+export const inks = ${JSON.stringify(t.inks, null, 2)} as const
 
 export type Theme = 'light' | 'dark'
 export type ColorName = keyof typeof tokens.light
+export type InkName = keyof typeof inks
 `,
 )

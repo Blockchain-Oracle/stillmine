@@ -13,18 +13,29 @@ import { useAround } from '../data.tsx'
 import { FaceId } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { BigAddress } from './address.tsx'
-import { Arrived, onTop } from './arrived.tsx'
-import { useAroundWallet, useHome, useNetwork, useNow, useSaved, useToWords, useWallet } from './bindings.tsx'
+import {
+  useAroundWallet,
+  useHome,
+  useNetwork,
+  useNow,
+  useOpenOn,
+  useSaved,
+  useToWords,
+  useWallet,
+} from './bindings.tsx'
 import { writeDraft } from './draft.ts'
 import { type Step, Steps } from './drawn.tsx'
 import { Title } from './frame.tsx'
 import { openAsk, useAsked } from './link.ts'
+import { NetworkSwitch, otherOf } from './network.tsx'
 import { NotTyped } from './not-typed.tsx'
+import { onTop } from './on-top.tsx'
 import { canTake, usePasskey } from './outside.tsx'
 import { CopyButton, exact, offline, TextButton, Wrong } from './pieces.tsx'
 import { Opening, Scene } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
 
+const Arrived = lazy(() => import('./arrived.tsx').then((m) => ({ default: m.Arrived })))
 const Bring = lazy(() => import('./bring.tsx'))
 const Connect = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectPage })))
 const ConnectAgain = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectAgain })))
@@ -56,6 +67,8 @@ export function Start() {
   const [never, setNever] = useState(false)
   const asked = useAsked()
   const top = useOnTop()
+  const other = otherOf(network)
+  const both = useOpenOn(other)
 
   if (phase === 'checking-key')
     return (
@@ -165,11 +178,17 @@ export function Start() {
       </div>
     </div>
   )
-  if (asked && !asked.aside) return <Arrived link={asked.link} first={ways} />
+  if (asked && !asked.aside)
+    return (
+      <Suspense fallback={<Opening />}>
+        <Arrived link={asked.link} first={ways} />
+      </Suspense>
+    )
   return (
     <Scene
       title={t`Start with your face or finger`}
       onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}
+      {...(both && { side: <NetworkSwitch now={network} onPress={() => void wallet.turn(other)} /> })}
     >
       <p className="sc-say">
         {site

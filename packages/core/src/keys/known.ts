@@ -1,5 +1,6 @@
 /** The recipe's known answer. Every device must get the same letters from the same 32 bytes, or its keys are wrong. */
-import { firstSeed, type KeyPair, sealingKey, shortName, sign, signingKey, verify } from './derive.ts'
+import { firstSeed, type KeyPair, shortName } from './derive.ts'
+import { sealingKey, sign, signingKey, verify } from './sign.ts'
 
 const SECRET = Uint8Array.from({ length: 32 }, (_, i) => i)
 const ANSWER = { signing: '667f ae3a 0566', sealing: 'd758 4da6 b49e', first: '973b 8ccb eec2' }

@@ -199,16 +199,21 @@ export const chartOf = (
     () => readChart(real, span, signal),
   )
 }
-/** What moved here and when, for the line of the whole balance. `last`: the newest thing they know of. */
+/**
+ * What moved here and when, for the line of the whole balance. `last`: the newest thing they know of. The answer says
+ * which one it was asked with, so whoever shows it knows when there's more.
+ */
 export const movesQuery = (server: OurServer, network: NetworkId, address: string, last?: string) => ({
-  queryKey: [network, address, 'moves', last ?? ''] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) =>
-    shared(
+  queryKey: [network, address, 'moves'] as const,
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const moves = await shared(
       network,
       () => server.moves(network, address, last, signal),
       () => readMoves(placeOf(network), address, signal),
-    ),
-  // What's past stays as it was. Something new has another name, and is asked for again.
+    )
+    return { ...moves, last }
+  },
+  // What's past stays as it was.
   staleTime: Number.POSITIVE_INFINITY,
   refetchInterval: false as const,
 })

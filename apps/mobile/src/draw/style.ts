@@ -584,6 +584,14 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
           box[side] = len(parts[i] ?? parts[i - 2] ?? parts[0] ?? '')
         }
         break
+      case 'inset-inline':
+      case 'inset-block': {
+        const [from = '', to = from] = words(v)
+        const [first, last] = p === 'inset-block' ? (['top', 'bottom'] as const) : (['start', 'end'] as const)
+        box[first] = len(from)
+        box[last] = len(to)
+        break
+      }
       case 'overflow':
       case 'overflow-y':
       case 'overflow-x': {
@@ -755,11 +763,11 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       }
       case 'transform':
-        turns.transform = [...v.matchAll(/(translate[XY]|rotate|scale[XY]?)\(([^)]*)\)/g)].map(
-          ([, how = '', by = '']) => ({
-            [how]: /^t/.test(how) ? len(by) : /^r/.test(how) ? by : Number(by),
-          }),
-        )
+        turns.transform = [
+          ...v.matchAll(/(translate[XY]|rotate|scale[XY]?)\(((?:[^()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)\)/g),
+        ].map(([, how = '', by = '']) => ({
+          [how]: /^t/.test(how) ? len(by) : /^r/.test(how) ? by : Number(by),
+        }))
         break
       case 'font-weight':
         letters.weight = v === 'inherit' ? from.weight : v === 'bold' || v === 'bolder' ? 600 : Number(v)

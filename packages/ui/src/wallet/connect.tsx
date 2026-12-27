@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { type NetworkId, TIME } from '@stillmine/core/config'
+import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { capital, either } from '@stillmine/core/say'
 import { opening, type PhoneApp } from '@stillmine/core/server'
 import { type PhoneNow, TheirsError, type TheirTrouble, type TheirWallet } from '@stillmine/core/wallet'
@@ -18,7 +18,7 @@ import { Title } from './frame.tsx'
 import { CopyButton, Letter, TextButton, Wrong } from './pieces.tsx'
 import { Scene } from './scene.tsx'
 
-const onNet = (network: NetworkId) => (network === 'testnet' ? t`the test network` : t`the main network`)
+const onNet = (network: NetworkId) => NETWORKS[network].name
 
 /** What went wrong over there, and what to do. Never whose fault it was. */
 export const troubleWith = (trouble: TheirTrouble, name: string, network: NetworkId): string => {

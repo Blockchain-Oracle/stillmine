@@ -8,6 +8,8 @@ export interface Prefs {
   currency: Currency
   theme: 'device' | 'light' | 'dark'
   language: 'device' | Language
+  /** The eye on Home: what they have isn't shown to whoever looks along. What a payment does always is. */
+  hidden: boolean
   /** Unused this long, it locks itself. Milliseconds. */
   lock: number
   /** `network coin`. */
@@ -34,8 +36,9 @@ export type Currency = (typeof CURRENCIES)[number]
 
 export const PREFS: Prefs = {
   currency: 'USD',
-  theme: 'device',
+  theme: 'light',
   language: 'device',
+  hidden: false,
   lock: 12 * HOUR,
   hiddenCoins: [],
   keptItems: [],

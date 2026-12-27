@@ -301,8 +301,61 @@
 .fp-body .sc-field {
   padding-top: 50px;
 }
-.fp-body .wl-tabs {
-  padding-bottom: 26px;
+/* The drawn phone keeps the light it was drawn with. */
+.fp-body .sc-field {
+  --on: var(--color-money);
+  --quiet: var(--color-money);
+  --raised: color-mix(in srgb, var(--color-money) 10%, transparent);
+  --ground: var(--color-lamp-core);
+}
+.fp-body .sc-light {
+  background: radial-gradient(
+    115% 92% at 50% var(--at, 48%),
+    var(--color-lamp-core),
+    color-mix(in oklab, var(--color-lamp-core), var(--color-lamp) 62%) 26%,
+    var(--color-lamp) 56%,
+    var(--color-lamp-edge)
+  );
+}
+.fp-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.fp-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  color: var(--color-lamp-core);
+  border-radius: 50%;
+  background: var(--color-money);
+}
+.fp-bar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px 26px;
+  border-top: 1px solid var(--color-hair);
+}
+.fp-bar a {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-block: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--color-soft);
+}
+.fp-bar [aria-current] {
+  font-weight: 600;
+  color: var(--color-ink);
 }
 .fp-money i {
   font-size: 0.46em;

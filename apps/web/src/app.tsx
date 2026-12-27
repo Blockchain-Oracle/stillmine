@@ -32,7 +32,7 @@ export const App = () => (
 /** While a page's own code comes: the same two parts it's about to have, and nothing said about it. */
 const Coming = () =>
   location.pathname.startsWith('/app') ? (
-    <main className="fixed inset-0 flex flex-col justify-end bg-linear-to-b from-off to-off-low" aria-busy>
+    <main className="fixed inset-0 flex flex-col justify-end bg-off" aria-busy>
       <div className="h-[min(340px,48dvh)] rounded-t-[30px] bg-page md:rounded-t-[40px]" />
     </main>
   ) : (

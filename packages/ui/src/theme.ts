@@ -1,4 +1,6 @@
-/** The colours: the device's, or the ones somebody chose. */
+import { tokens } from '@stillmine/tokens'
+
+/** Light, until somebody chooses the dark, or whatever their device has. */
 export type Theme = 'device' | 'light' | 'dark'
 const KEPT = 'stillmine-theme'
 const dark = () => matchMedia('(prefers-color-scheme: dark)')
@@ -6,14 +8,17 @@ const dark = () => matchMedia('(prefers-color-scheme: dark)')
 const kept = (): Theme => {
   try {
     const t = localStorage.getItem(KEPT)
-    return t === 'light' || t === 'dark' ? t : 'device'
+    return t === 'device' || t === 'dark' ? t : 'light'
   } catch {
-    return 'device'
+    return 'light'
   }
 }
 const paint = () => {
   const t = kept()
-  document.documentElement.dataset.theme = t === 'device' ? (dark().matches ? 'dark' : 'light') : t
+  const now = t === 'device' ? (dark().matches ? 'dark' : 'light') : t
+  document.documentElement.dataset.theme = now
+  // The browser's own bar goes with it.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens[now].page)
 }
 
 /** Called before the first render, so no screen flashes the wrong colour. That's why the choice is kept here too. */

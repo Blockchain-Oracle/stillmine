@@ -114,13 +114,9 @@ function No({ s: { why, who } }: { s: Extract<SiteNow, { at: 'no' }> }) {
         </Nope>
       )
     case 'network':
-      return place.friendbot ? (
-        <Nope step={why} title={t`${site} is for real money`}>
-          {t`This wallet holds test money. Nothing was shared.`}
-        </Nope>
-      ) : (
-        <Nope step={why} title={t`${site} is for test money`}>
-          {t`This wallet holds real money. Nothing was shared.`}
+      return (
+        <Nope step={why} title={t`${site} isn’t on ${place.name}`}>
+          {t`This wallet is. Nothing was shared.`}
         </Nope>
       )
     case 'needs':
@@ -291,7 +287,7 @@ function WhichOne({ onBack }: { onBack: () => void }) {
               <span className="sc-what">
                 <b>{w.name}</b>
                 <small>
-                  {mixed && `${NETWORKS[w.network].friendbot ? t`Test` : t`Real money`} · `}
+                  {mixed && `${NETWORKS[w.network].name} · `}
                   <span className="whitespace-nowrap">{short(w.owner)}</span>
                 </small>
               </span>

@@ -40,7 +40,7 @@ import { across, evenly, sticksOut, widths, wordsOf } from './even.ts'
 import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { Light } from './light.tsx'
-import { isStill, Moves, Opening } from './moves.tsx'
+import { isStill, Moves, Opening, Slides } from './moves.tsx'
 import {
   apart,
   BIGGER,
@@ -66,7 +66,7 @@ import { type Sheet, sheet } from './sheet.ts'
 import { type Drawn, draw, isAtEnd, type Letters, type Node, type Props, split, stand } from './style.ts'
 import { Clock, Top, useTop } from './top.tsx'
 import { Unseen } from './unseen.tsx'
-import type { Screen } from './values.ts'
+import { color, type Screen } from './values.ts'
 
 /* ---- Words ---- */
 
@@ -491,7 +491,10 @@ function Element({ tag, props }: { tag: string; props: Props }) {
   }, [found, node, tag, onPress])
 
   // Home's button to scan looks the same, and stands among the tools on the other side.
-  const isBack = tag === 'button' && node.cls.includes('sc-back') && node.up?.tag === 'header'
+  // The phone's own way back closes the wallets, as pressing beside them does.
+  const isBack =
+    tag === 'button' &&
+    ((node.cls.includes('sc-back') && node.up?.tag === 'header') || node.cls.includes('wl-away'))
   useEffect(() => (isBack ? arrow.is(onPress) : undefined), [isBack, onPress])
 
   // What's in it isn't made anew when it has arrived.
@@ -624,11 +627,12 @@ function Element({ tag, props }: { tag: string; props: Props }) {
       ...(props.inert ? { pointerEvents: 'none' as const } : undefined),
       ...touches(props, view),
       ...(tag === 'summary' && { 'aria-expanded': !!here.node.props.open }),
-      ...(cls.includes('sc-sheet') && {
+      ...((cls.includes('sc-sheet') || cls.includes('hm-body')) && {
         onLayout: (e: LayoutChangeEvent) =>
           tops?.sheet({
             y: e.nativeEvent.layout.y,
-            color: `${d.box.backgroundColor}`,
+            // Home has no sheet of its own: what follows its field is the page.
+            color: `${d.box.backgroundColor ?? color(d.vars['--color-page'] ?? '', { screen, vars: d.vars, em: 0, line: 0, color: '' })}`,
             round: num(d.box.borderTopStartRadius),
           }),
       }),
@@ -669,6 +673,12 @@ function Element({ tag, props }: { tag: string; props: Props }) {
           </ScrollView>
         )
       if (d.scrolls === 'y') return scrolling(inn, at)
+      if (d.moves === 'slides')
+        return (
+          <Slides {...at} style={style}>
+            {inn}
+          </Slides>
+        )
       if (d.moves === 'room')
         return (
           <Opening {...at} open={d.box.height !== 0} style={style}>
@@ -750,7 +760,7 @@ function Scrolling({
   within: ViewStyle
   to: RefObject<Sheet | undefined>
 }) {
-  const { tops, edge, scrolled, passed, under } = useTop()
+  const { tops, edge, scrolled, passed, under, field } = useTop()
   const [most, setMost] = useState(0)
   const { bar, holds, settled } = useHold(scrolled, most)
   const { node } = useHere()
@@ -783,6 +793,7 @@ function Scrolling({
         go(y, false)
       },
       scrollBy: (y) => go(top.current + y, !isStill()),
+      hold: (still) => (box() as HostInstance | null | undefined)?.setNativeProps({ scrollEnabled: !still }),
     }
   })
   useLayoutEffect(() => {
@@ -829,7 +840,7 @@ function Scrolling({
           <Top value={main ? tops : undefined}>{inn}</Top>
         </Animated.ScrollView>
         {main && edge}
-        {main && <Clock under={under} dark={isDark(node)} />}
+        {main && <Clock {...{ under, field }} dark={isDark(node)} />}
         {bar}
       </View>
     </Bar>

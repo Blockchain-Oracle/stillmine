@@ -53,11 +53,11 @@ export interface Need {
 }
 
 /** The product's own idea, as a switch. Pressing it only asks: nothing about a key ever changes by one press. */
-export const OldKey = ({ on, onPress }: { on?: boolean; onPress: () => void }) => (
-  <button type="button" role="switch" aria-checked={!!on} className="sc-row sc-need" onClick={onPress}>
+export const OldKey = ({ onPress }: { onPress: () => void }) => (
+  <button type="button" role="switch" aria-checked="true" className="sc-row sc-need" onClick={onPress}>
     <span className="sc-what">
-      <b>{on ? t`Your old key is on` : t`Your old key is off`}</b>
-      <small>{on ? t`Turn it off to be quantum-safe` : t`Only you can move this money`}</small>
+      <b>{t`Your old key is on`}</b>
+      <small>{t`Turn it off to be quantum-safe`}</small>
     </span>
     <span className="sc-toggle" aria-hidden="true" />
   </button>
@@ -181,6 +181,12 @@ function useAsk(ready: boolean): Ask | undefined {
             ? t`Not quantum-safe`
             : undefined,
   }
+}
+
+/** What stands under the wallet's name in place of "Quantum-safe". */
+export function useUnsure(home?: Home): string | undefined {
+  const ask = useAsk(!!home?.opened && !home.oldKey)
+  return useOpened() ? t`Not quantum-safe right now` : ask?.unsure
 }
 
 /** Everything waiting for the person, for Home and the top of Activity. `first`: the good news goes before it. */
@@ -363,8 +369,6 @@ export function HomeNeeds({
   home?: Home
   first?: boolean
 }) {
-  const [, go] = useLocation()
-  const { brought } = useSaved()
   const turnOff = useTurnOff()
   const need = useNeed(needs, home, first)
   if (need)
@@ -376,14 +380,10 @@ export function HomeNeeds({
   if (needs.warn)
     return (
       <Place id="on">
-        <OldKey on onPress={turnOff} />
+        <OldKey onPress={turnOff} />
       </Place>
     )
-  return (
-    <Place id={brought && home?.opened && !home.oldKey ? 'off' : undefined}>
-      <OldKey onPress={() => go('/protection')} />
-    </Place>
-  )
+  return <Place />
 }
 
 /** Something that's wrong, the most pressing first. The list may be missing the very payment they came to look for. */

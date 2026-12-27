@@ -177,7 +177,7 @@ export function Stage() {
                 <Away to={RECORD} narrow>{t`Check a real address`}</Away>
               </div>
               <small>
-                {NETWORKS[FIRST_NETWORK].friendbot && <span>{t`Test money, for now.`}</span>}{' '}
+                {NETWORKS[FIRST_NETWORK].friendbot && <span>{t`On Testnet, for now.`}</span>}{' '}
                 <span>{t`We never ask for your secret words on a website.`}</span>
               </small>
             </section>
@@ -211,8 +211,8 @@ export function Stage() {
               <Away to={RECORD}>{t`See it on Stellar’s record`}</Away>
               <small>
                 {now.live
-                  ? t`Read from Stellar’s test network just now.`
-                  : t`Read from Stellar’s test network on ${day(Date.parse(real.holds.at))}.`}
+                  ? t`Read from Stellar’s Testnet just now.`
+                  : t`Read from Stellar’s Testnet on ${day(Date.parse(real.holds.at))}.`}
               </small>
             </section>
             {/* Not to be seen beside the first part, so whoever gets here with a keyboard is taken to the next. */}

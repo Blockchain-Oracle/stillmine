@@ -1,6 +1,6 @@
 ---
 title: Run it yourself
-description: Start the whole wallet on your own computer, and run the proofs that make real transactions on the test network.
+description: Start the whole wallet on your own computer, and run the proofs that make real transactions on Testnet.
 ---
 
 You need [Node.js](https://nodejs.org) 24.5 or newer and [pnpm](https://pnpm.io) 11.
@@ -13,13 +13,13 @@ git clone https://github.com/Blockchain-Oracle/stillmine
 cd stillmine && pnpm install
 ```
 
-Then one command starts the server and the website. The first time, the server makes itself a key for the test network and gets free test coins for it:
+Then one command starts the server and the website. The first time, the server makes itself a key for Testnet and gets free coins for it:
 
 ```bash
 pnpm start
 ```
 
-Open `http://localhost:5180/app`. Everything runs on Stellar’s test network. Connecting a wallet on your phone, or another site, also needs a project number from [WalletConnect](https://dashboard.walletconnect.com), as `WALLETCONNECT_PROJECT_ID` in `apps/api/.env`.
+Open `http://localhost:5180/app`. Everything runs on Stellar’s Testnet. Connecting a wallet on your phone, or another site, also needs a project number from [WalletConnect](https://dashboard.walletconnect.com), as `WALLETCONNECT_PROJECT_ID` in `apps/api/.env`.
 
 ## Check the code
 
@@ -35,7 +35,7 @@ cd contracts && stellar contract build && cargo test -p tests
 
 ## Proofs
 
-A proof makes real transactions on the test network and stops at the first thing that isn’t true. Run them inside `packages/core`:
+A proof makes real transactions on Testnet and stops at the first thing that isn’t true. Run them inside `packages/core`:
 
 | Command | What it proves |
 |---|---|

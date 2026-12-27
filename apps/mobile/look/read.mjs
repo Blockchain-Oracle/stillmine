@@ -20,7 +20,7 @@ export const TO = join(here, '../src/draw/look.gen.json')
 
 /** A phone has none of these, or does them its own way. */
 const NOT_HERE = new Set(
-  `accent-color animation animation-delay appearance border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size container-type content
+  `accent-color animation animation-delay appearance backdrop-filter border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size container-type content
    content-visibility cursor filter font-variant-numeric isolation list-style-type mask-image outline outline-color
    outline-offset outline-style outline-width resize scroll-margin-bottom scrollbar-width text-decoration-thickness
    text-underline-offset touch-action transition transition-delay transition-duration transition-property
@@ -34,7 +34,8 @@ const KNOWN = new Set(
    border-block-start border-bottom border-color border-radius border-top border-top-color border-top-width border-width
    bottom box-shadow box-sizing color column-gap direction display fill flex flex-basis flex-direction flex-grow
    flex-shrink flex-wrap font-size font-style font-weight gap grid-area grid-auto-flow grid-column grid-template-columns grid-template-rows height
-   inset inset-block-end inset-block-start inset-inline-end inset-inline-start justify-content justify-items justify-self
+   inset inset-block inset-block-end inset-block-start inset-inline inset-inline-end inset-inline-start
+   justify-content justify-items justify-self
    left letter-spacing line-height list-style margin margin-block margin-bottom margin-inline margin-inline-end margin-inline-start
    margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity overflow
    overflow-wrap overflow-x overflow-y padding padding-block padding-block-end padding-block-start padding-bottom
@@ -171,6 +172,9 @@ function ask(inner) {
   return i
 }
 
+/** A colour mixed from ours has one without them before it, for old browsers. What counts is the one behind `@supports`. */
+const real = (d) => (d.name === 'supports' && d.params.includes('color-mix') ? d.nodes : [d])
+
 const rules = []
 function walk(container, { layer, now, above }) {
   for (const n of container.nodes ?? []) {
@@ -191,7 +195,7 @@ function walk(container, { layer, now, above }) {
       const mine = names.flatMap(spread).filter((s) => !NO_SUCH.test(s))
       if (!mine.length) continue
       const does = []
-      for (const d of n.nodes ?? []) {
+      for (const d of (n.nodes ?? []).flatMap(real)) {
         if (d.type !== 'decl') continue
         if (!d.prop.startsWith('--') && !KNOWN.has(d.prop)) {
           if (!NOT_HERE.has(d.prop) && !/^-(webkit|moz)/.test(d.prop))
@@ -234,7 +238,7 @@ export async function readLook() {
       `The phone can't draw these. Say what it does instead in look/phone.css:\n${[...new Set(wrong)].join('\n')}`,
     )
   rules.sort((a, b) => a.w[0] - b.w[0] || a.w[1] - b.w[1] || a.w[2] - b.w[2])
-  const font = (name) => widthsOf(find(`@expo-google-fonts/mona-sans/${name}/MonaSans_${name}.ttf`))
+  const font = (name) => widthsOf(find(`@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`))
   return {
     rules: rules.map(({ w: _, ...r }) => r),
     asked: asked.map(({ inner: _, ...a }) => a),

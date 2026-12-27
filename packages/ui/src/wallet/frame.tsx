@@ -13,23 +13,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { Link, useLocation } from 'wouter'
-import {
-  ChevronDown,
-  ClockRewind,
-  Home,
-  HomeFilled,
-  type Icon,
-  Percent,
-  QrCode,
-  Repeat,
-  XClose,
-} from '../icons.tsx'
-import { useAroundWallet, useSaved } from './bindings.tsx'
-import { aboutMoney } from './draft.ts'
-import { initial } from './pieces.tsx'
+import { Clock, Grown, House, Plant, Swap } from '../icons/bold.tsx'
+import { type Icon, XClose } from '../icons.tsx'
+import { useWallet } from './bindings.tsx'
+import { inkOf } from './face.tsx'
 
-/** Room for the tabs at the top, and for lists side by side. A phone on its side is wide too, but has no height for it. */
-const WIDE = '(min-width: 820px) and (min-height: 481px)'
+/** One column in the middle, with every way on in it, so no bar. A phone on its side is wide too, but has no height for it. */
+const WIDE = '(min-width: 700px) and (min-height: 481px)'
 const onWide = (tell: () => void) => {
   const m = matchMedia(WIDE)
   m.addEventListener('change', tell)
@@ -38,6 +28,8 @@ const onWide = (tell: () => void) => {
 export const useWide = () => useSyncExternalStore(onWide, () => matchMedia(WIDE).matches)
 export function Frame({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null)
+  const { wallet, looking } = useWallet()
+  const owner = wallet?.owner ?? looking?.owner
   // An iPhone's keyboard covers the page instead of shrinking it, so the page makes room and its button stays in sight.
   useEffect(() => {
     const seen = window.visualViewport
@@ -52,7 +44,8 @@ export function Frame({ children }: { children: ReactNode }) {
     return () => seen.removeEventListener('resize', fit)
   }, [])
   return (
-    <div className="wl-stage" ref={stage}>
+    // Every page is in the colour of the wallet it's about. Before there's one, nothing on it is lit.
+    <div className="wl-stage" ref={stage} data-ink={owner ? inkOf(owner) : 'teal'}>
       <div className="wl">{children}</div>
     </div>
   )
@@ -173,29 +166,29 @@ const TABS: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
     get name() {
       return t`Home`
     },
-    Icon: Home,
-    On: HomeFilled,
+    Icon: House,
   },
   {
     to: '/swap',
     get name() {
       return t`Swap`
     },
-    Icon: Repeat,
+    Icon: Swap,
   },
   {
     to: '/earn',
     get name() {
       return t`Earn`
     },
-    Icon: Percent,
+    Icon: Plant,
+    On: Grown,
   },
   {
     to: '/activity',
     get name() {
       return t`Activity`
     },
-    Icon: ClockRewind,
+    Icon: Clock,
   },
 ]
 
@@ -206,70 +199,6 @@ const Busy = () => (
     </span>
   </span>
 )
-
-/** The tabs in a line, where there's room for them at the top. */
-const Line = ({ busy }: { busy: boolean }) => {
-  const [at] = useLocation()
-  return (
-    <nav className="sc-tabs" aria-label={t`Wallet`}>
-      {TABS.map(({ to, name }) => (
-        <Link
-          key={to}
-          href={to}
-          aria-current={at === to ? 'page' : undefined}
-          onClick={at === to ? onlyUp : undefined}
-        >
-          {name}
-          {busy && to === '/activity' && <Busy />}
-        </Link>
-      ))}
-    </nav>
-  )
-}
-
-/** Whose wallet this is, the tabs when there's room, and a code to scan or a bigger place to be in. The first line of Home, and of every tab on a computer. */
-export function First({
-  name,
-  test,
-  busy,
-  onWallets,
-}: {
-  name: string
-  test: boolean
-  busy: boolean
-  onWallets: () => void
-}) {
-  const { id } = useSaved()
-  const { Next } = useAroundWallet().extension ?? {}
-  const [, go] = useLocation()
-  return (
-    <>
-      <button type="button" className="sc-who" onClick={onWallets}>
-        <span className="sc-face" aria-hidden="true">
-          {initial(name)}
-        </span>
-        <span>{name}</span>
-        <ChevronDown size={18} />
-      </button>
-      {useWide() && <Line busy={busy} />}
-      <span className="sc-tools">
-        {test && <Trans>Test money</Trans>}
-        {Next ? (
-          <Next />
-        ) : (
-          <button
-            type="button"
-            className="sc-back"
-            aria-label={t`Scan a code`}
-            onClick={() => [aboutMoney(id), go('/send', { state: 'scan' })]}
-          >
-            <QrCode size={24} />
-          </button>
-        )}
-      </span>
-    </>
-  )
-}
 
 /** `busy` puts a dot on Activity while something is on its way. */
 export function Tabs({ busy }: { busy: boolean }) {
@@ -286,7 +215,7 @@ export function Tabs({ busy }: { busy: boolean }) {
             aria-current={here ? 'page' : undefined}
             onClick={here ? onlyUp : undefined}
           >
-            <Now size={24} />
+            <Now size={23} />
             {name}
             {busy && to === '/activity' && <Busy />}
           </Link>

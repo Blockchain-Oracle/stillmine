@@ -1,6 +1,14 @@
 /** The few ways something moves here. Named in `look/phone.css`, and none of them when somebody asked for less. */
 import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing, type HostInstance, View } from 'react-native'
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  type HostInstance,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native'
 
 let still = false
 void AccessibilityInfo.isReduceMotionEnabled().then((is) => {
@@ -164,3 +172,29 @@ export function Opening({
     </Animated.View>
   )
 }
+
+/** The pill under a row of words. It's as wide as one of them, and goes over when another is picked. */
+export function Slides({ style, ...rest }: ComponentProps<typeof Animated.View>) {
+  const { transform, ...box } = (StyleSheet.flatten(style as ViewStyle) ?? {}) as ViewStyle
+  const by = (transform as { translateX?: string }[] | undefined)?.[0]?.translateX ?? '0'
+  const to = Number.parseFloat(by) / 100
+  const [at] = useState(() => new Animated.Value(to, { useNativeDriver: true }))
+  const [wide, setWide] = useState(0)
+  const stood = useRef(to)
+  useLayoutEffect(() => {
+    if (stood.current === to) return
+    stood.current = to
+    if (still) return at.setValue(to)
+    const run = Animated.timing(at, { toValue: to, duration: 380, easing: SLIDES, useNativeDriver: true })
+    run.start()
+    return () => run.stop()
+  }, [to, at])
+  return (
+    <Animated.View
+      {...rest}
+      onLayout={(e) => setWide(e.nativeEvent.layout.width)}
+      style={[box, { transform: [{ translateX: Animated.multiply(at, wide) }] }]}
+    />
+  )
+}
+const SLIDES = Easing.bezier(0.34, 1.16, 0.5, 1)

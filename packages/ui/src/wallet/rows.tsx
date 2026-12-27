@@ -11,12 +11,14 @@ import { clock } from '@stillmine/core/read/view'
 import { capital, day, ltr } from '@stillmine/core/say'
 import { ago, ON_ITS_WAY, placeName } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
+import { Grown, Swap } from '../icons/bold.tsx'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Percent, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
-import { type Called, useCalled, useNameOf, useNow, useSaved } from './bindings.tsx'
+import { type Called, useCalled, useHide, useNameOf, useNames, useNow, useSaved } from './bindings.tsx'
 import { DID, DO, DOING } from './earn/words.ts'
+import { Face } from './face.tsx'
 import { useFollow, useOpen } from './frame.tsx'
-import { brief, itemName } from './pieces.tsx'
+import { Badged, brief, itemName } from './pieces.tsx'
 
 /** What a row is called when it isn't money going to or from someone. */
 export const SAYS: Record<Row['kind'], string> = {
@@ -105,32 +107,41 @@ export function markOf(r: Row, size: number) {
   return r.kind === 'app' ? <Globe size={size} /> : <ShieldTick size={size} />
 }
 
-const Line = ({
-  mark,
-  title,
-  note,
-  end,
-  onPress,
-}: {
-  mark: ReactNode
+interface Said {
+  /** An icon, or a picture that needs no ground under it. */
+  mark?: ReactNode
+  picture?: ReactNode
   title: ReactNode
   note: ReactNode
-  end?: ReactNode
-  onPress: () => void
-}) => (
-  <button type="button" className="sc-row" onClick={onPress}>
-    <span className="sc-mark">{mark}</span>
-    <span className="sc-what">
-      <b>{title}</b>
-      <small>{note}</small>
-    </span>
-    {end && <b>{end}</b>}
-  </button>
-)
+  /** What it comes to, and whether that came or went. What only changed its place has no colour. */
+  end?: string | false | undefined
+  tone?: 'in' | 'out' | 'quiet' | undefined
+  /** What was given for it. */
+  gave?: string | undefined
+}
+function Line({ mark, picture, title, note, end, tone, gave, onPress }: Said & { onPress: () => void }) {
+  const hide = useHide()
+  return (
+    <button type="button" className="sc-row" onClick={onPress}>
+      {picture ?? <span className="sc-mark">{mark}</span>}
+      <span className="sc-what">
+        <b>{title}</b>
+        <small>{note}</small>
+      </span>
+      {end && (
+        <span className="wl-worth">
+          <b data-tone={tone}>{hide(end)}</b>
+          {gave && <small>{hide(gave)}</small>}
+        </span>
+      )}
+    </button>
+  )
+}
 
+/** Which way it went is in the sign and the colour. Whoever hears it is told in a word. */
 const Who = ({ word, name }: { word: string; name: string }) => (
   <>
-    <span className="wl-word">{word} </span>
+    <span className="sr-only">{word} </span>
     {name}
   </>
 )
@@ -138,14 +149,14 @@ const Who = ({ word, name }: { word: string; name: string }) => (
 /** It's true while it's happening, once it's over, and if it never does. */
 const intoWhat = (gave: { code: string }, got: { code: string }) => t`${gave.code} to ${got.code}`
 
-function mine(a: Action, name: string, now: number, under?: boolean) {
+function mine(a: Action, name: string, known: string | undefined, now: number, under?: boolean): Said {
   const { what: w } = a
   const swap = w.kind === 'swap' ? w : undefined
   const pool = w.kind === 'earn' ? w : undefined
   const sum =
     w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
-  const stayed = <span className="text-soft">{sum}</span>
+  const stayed = { end: sum, tone: 'quiet' as const }
   const link = w.kind === 'send' && !!w.link
   const over = a.state === 'done'
   const title = pool ? (
@@ -160,14 +171,14 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
   // Its approval still works for a moment, so it isn't called failed yet.
   if (needsLastLook(a)) {
     const { title: note } = wayOn(a, now) === 'retry' ? ON_ITS_WAY.unsent : ON_ITS_WAY.still
-    return { mark: <AlertCircle size={20} />, title, note, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note, ...stayed }
   }
   if (a.state === 'failed')
-    return { mark: <AlertCircle size={20} />, title, note: t`Didn’t go through`, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note: t`Didn’t go through`, ...stayed }
   if (a.state === 'halfway' && a.stuck)
-    return { mark: <AlertCircle size={20} />, title, note: t`They didn’t take it`, end: stayed }
+    return { mark: <AlertCircle size={20} />, title, note: t`They didn’t take it`, ...stayed }
   if (a.back)
-    return { mark: <ArrowDown size={20} />, title: SAYS.back, note: when(a.at, now, under), end: stayed }
+    return { mark: <ArrowDown size={20} />, title: SAYS.back, note: when(a.at, now, under), ...stayed }
   const running = isRunning(a)
   // The history says what became of it, and takes this line over a few seconds from now.
   const waits = link && !running && !a.emptied
@@ -177,18 +188,17 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
       ? `${brief(fromUnits(BigInt(a.end?.got ?? swap.gets)))} ${swap.into.code}`
       : pool && !goesIn(pool.does) && `${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`
   const went = pool && !running ? ltr(`${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`) : sum
+  const paid = paidTo(w)
   return {
-    mark: running ? (
-      <Spinner />
-    ) : pool ? (
-      <Percent size={20} />
-    ) : swap ? (
-      <Repeat size={20} />
-    ) : waits ? (
-      <Link size={20} />
-    ) : (
-      <ArrowUp size={20} />
-    ),
+    mark: running ? <Spinner /> : waits ? <Link size={20} /> : <ArrowUp size={20} />,
+    picture:
+      running || waits ? undefined : pool ? (
+        <Badged id={pool.coin.id} Icon={Grown} />
+      ) : swap ? (
+        <Badged id={swap.into.id} Icon={Swap} />
+      ) : w.kind !== 'out' && paid ? (
+        <Face of={paid} name={known} />
+      ) : undefined,
     title,
     note: running
       ? a.state === 'checking'
@@ -208,6 +218,8 @@ function mine(a: Action, name: string, now: number, under?: boolean) {
       w.kind === 'give' || (pool && running && !goesIn(pool.does))
         ? sum
         : ltr(came ? `+${came}` : `−${went}`),
+    tone: pool || w.kind === 'give' ? undefined : came ? 'in' : 'out',
+    gave: swap && !running ? ltr(`−${sum}`) : undefined,
   }
 }
 
@@ -218,9 +230,10 @@ const untaken = () => t`Not taken yet`
 function past(
   { row: r, stranger }: Extract<Item, { from: 'stellar' }>,
   called: Called,
+  names: (address: string) => string | undefined,
   now: number,
   under?: boolean,
-) {
+): Said {
   const came = cameIn(r)
   const money = r.amount && Number(r.amount) > 0
   const sum = r.item
@@ -243,6 +256,14 @@ function past(
   const link = came ? undefined : r.link
   return {
     mark: link?.state === 'open' ? <Link size={20} /> : markOf(r, 20),
+    picture:
+      link?.state === 'open' || r.across ? undefined : r.does && r.coin ? (
+        <Badged id={r.coin.id} Icon={Grown} />
+      ) : r.gave && r.coin ? (
+        <Badged id={r.coin.id} Icon={Swap} />
+      ) : r.who && (came || r.kind === 'sent') ? (
+        <Face of={r.who} name={names(r.who)} />
+      ) : undefined,
     title:
       link && r.kind === 'sent' ? (
         byLink()
@@ -271,39 +292,42 @@ function past(
     ) : (
       when(r.at, now, under)
     ),
-    end:
-      sum &&
-      (r.kind === 'back' || r.unsure ? <span className="text-soft">{sum}</span> : ltr(`${sign}${sum}`)),
+    end: sum && (r.kind === 'back' || r.unsure ? sum : ltr(`${sign}${sum}`)),
+    tone: r.kind === 'back' || r.unsure ? 'quiet' : r.does || !sign ? undefined : sign === '+' ? 'in' : 'out',
+    gave: r.gave && !r.does && !r.unsure ? ltr(`−${brief(r.gave.amount)} ${r.gave.coin.code}`) : undefined,
   }
 }
 
 interface One {
   item: Item
   called: Called
+  names: (address: string) => string | undefined
   now: number
   under?: boolean
 }
 /** After two days a line says its date, which the clock can't change. So an old one is drawn once. */
 const same = (a: One, b: One) =>
   a.called === b.called &&
+  a.names === b.names &&
   (a.now === b.now || a.now - a.item.at > 2 * DAY) &&
   (a.item.from === 'here'
     ? b.item.from === 'here' && a.item.action === b.item.action
     : b.item.from === 'stellar' && a.item.row === b.item.row && a.item.stranger === b.item.stranger)
 
 /** Who it's for may only be known from the moment their address was looked up. */
-function Mine({ action: a, now, under }: Pick<One, 'now' | 'under'> & { action: Action }) {
-  const name = useNameOf(paidTo(a.what))
+function Mine({ action: a, names, now, under }: Pick<One, 'names' | 'now' | 'under'> & { action: Action }) {
+  const to = paidTo(a.what)
+  const name = useNameOf(to)
   const follow = useFollow()
-  return <Line {...mine(a, name, now, under)} onPress={() => follow(a.id)} />
+  return <Line {...mine(a, name, names(to), now, under)} onPress={() => follow(a.id)} />
 }
 
-function Past({ item: i, called, now, under }: One & { item: Extract<Item, { from: 'stellar' }> }) {
+function Past({ item: i, called, names, now, under }: One & { item: Extract<Item, { from: 'stellar' }> }) {
   const open = useOpen()
   const { id: of } = useSaved()
   // The row goes along: it may be on a page of the history that a reload doesn't bring back.
   const receipt = () => open(`/activity/${encodeURIComponent(i.id)}`, { row: i.row, of })
-  return <Line {...past(i, called, now, under)} onPress={receipt} />
+  return <Line {...past(i, called, names, now, under)} onPress={receipt} />
 }
 
 const Happened = memo(
@@ -340,12 +364,13 @@ export function Rows({
   look?: (i: Item, n: number) => string
 }) {
   const called = useCalled()
+  const names = useNames()
   const now = useNow(10_000)
   return (
     <ul className={many ? 'wl-many' : undefined}>
       {withKeys(items).map(([key, i], n) => (
         <li key={key} className={look?.(i, n)}>
-          <Happened item={i} called={called} now={now} under={many} />
+          <Happened item={i} {...{ called, names, now }} under={many} />
         </li>
       ))}
     </ul>

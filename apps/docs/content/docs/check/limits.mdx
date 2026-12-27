@@ -5,7 +5,7 @@ description: Where the protection ends, what could still go wrong, and what isn�
 
 ## Not checked by anyone else yet
 
-Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the test network only. We have our own tests, and [you can run them](/check/run).
+Nobody outside Stillmine has reviewed the contracts. That’s why it runs on Testnet only. We have our own tests, and [you can run them](/check/run).
 
 ## What isn’t quantum-safe
 
@@ -15,7 +15,7 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 | Your address while it’s open for another site | [About ten minutes](/use/other-sites) at a time |
 | Your address during a change | A few seconds, whenever you add a coin, shut out a device, renew by hand or leave. Longer if your device and our server both stop halfway |
 | A new wallet while it’s being made | About 20 seconds. Like every Stellar address, it starts with an ordinary key |
-| Your old key elsewhere | It still opens this address on the main network, and any other address made from the same words |
+| Your old key elsewhere | It still opens this address on Mainnet, and any other address made from the same words |
 | Money waiting at a link | Until somebody takes it, or it comes back |
 | A payment to an exchange with a memo | It passes through an ordinary address for some seconds, or up to an hour if the exchange refuses it |
 | Whoever you pay | Their address is as safe as their own wallet makes it |
@@ -27,7 +27,7 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 - **Somebody gets one key.** Your unlocked phone or your 24 words are enough to take everything. There’s no limit and no waiting time.
 - **A mistake in the guard.** Your guard may move all your coins, so a bug in it would reach all of them. The wallet has no way to update a guard yet.
 - **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. [The extension](/use/extension) is harder to attack this way, because it doesn’t load its code from a website.
-- **Someone takes over our server while you connect a wallet on your phone.** It could ask that wallet for something you didn’t want. [Only this way in depends on it](/how/server#one-time-when-you-do-trust-it), and it’s off for real money.
+- **Someone takes over our server while you connect a wallet on your phone.** It could ask that wallet for something you didn’t want. [Only this way in depends on it](/how/server#one-time-when-you-do-trust-it), and it’s off on Mainnet.
 - **Another extension in your browser.** One that may change every site can change ours too, and ask for your passkey there. Every website has this problem, so only install extensions you trust.
 - **A server lies.** Your device believes one Stellar server at a time. A lying one could show you a wrong balance. It couldn’t move your money.
 - **A coin’s maker.** Whoever made a coin may be able to freeze it or take it back, as Circle can with USDC. That’s true in every wallet.
@@ -35,7 +35,7 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 
 ## What isn’t there yet
 
-- Real money
+- Mainnet
 - The phone app. It’s built, but not given out yet. Until then you need a computer to type backup words, because that’s done in the extension
 - The extension in the Chrome Web Store. Until it’s there, you install it from a file
 - Notifications when money arrives or a loan gets close to being sold. They come with the phone app

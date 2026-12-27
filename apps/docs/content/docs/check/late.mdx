@@ -14,15 +14,15 @@ You need the transaction that left the other network. Your other wallet shows it
 
 **Fetch Circle’s note.** Put in the number of the network it left from, and the transaction’s hash.
 
-<Tabs items={['Main network', 'Test network']}>
-<Tab value="Main network">
+<Tabs items={['Mainnet', 'Testnet']}>
+<Tab value="Mainnet">
 
 ```bash
 curl -s "https://iris-api.circle.com/v2/messages/NUMBER?transactionHash=HASH"
 ```
 
 </Tab>
-<Tab value="Test network">
+<Tab value="Testnet">
 
 ```bash
 curl -s "https://iris-api-sandbox.circle.com/v2/messages/NUMBER?transactionHash=HASH"
@@ -52,8 +52,8 @@ curl -s "https://iris-api-sandbox.circle.com/v2/messages/NUMBER?transactionHash=
 
 **Hand them to Circle’s contract on Stellar.**
 
-<Tabs items={['Main network', 'Test network']}>
-<Tab value="Main network">
+<Tabs items={['Mainnet', 'Testnet']}>
+<Tab value="Mainnet">
 
 ```bash
 stellar contract invoke --source-account YOUR_KEY_NAME \
@@ -64,7 +64,7 @@ stellar contract invoke --source-account YOUR_KEY_NAME \
 ```
 
 </Tab>
-<Tab value="Test network">
+<Tab value="Testnet">
 
 ```bash
 stellar contract invoke --network testnet --source-account YOUR_KEY_NAME \
@@ -80,22 +80,22 @@ stellar contract invoke --network testnet --source-account YOUR_KEY_NAME \
 </Step>
 </Steps>
 
-We tried exactly this on 26 December 2026. 2 USDC left Arc’s test network, we stopped our server, and a stranger’s address brought them home 13 seconds later.
+We tried exactly this on 26 December 2026. 2 USDC left Arc’s testnet, we stopped our server, and a stranger’s address brought them home 13 seconds later.
 
 ### If Stellar refuses
 
 - **The address can’t hold USDC yet.** Add USDC to it in your wallet, then try again. Nothing is lost.
 - **The note is too old.** A note for a quick transfer is good for one day. Take the `eventNonce` out of Circle’s answer, ask for a new note with the command below, and start again at the first step.
 
-<Tabs items={['Main network', 'Test network']}>
-<Tab value="Main network">
+<Tabs items={['Mainnet', 'Testnet']}>
+<Tab value="Mainnet">
 
 ```bash
 curl -s -X POST "https://iris-api.circle.com/v2/reattest/EVENT_NONCE"
 ```
 
 </Tab>
-<Tab value="Test network">
+<Tab value="Testnet">
 
 ```bash
 curl -s -X POST "https://iris-api-sandbox.circle.com/v2/reattest/EVENT_NONCE"
@@ -114,6 +114,6 @@ cast send 0x81D40F21F12A8F0E3252Bccb954D722d4c464B64 \
   --rpc-url THEIR_NETWORK --account YOUR_KEY_NAME
 ```
 
-That address is for the main networks. On the test networks it’s `0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275`. Here the texts keep their `0x`, and `YOUR_KEY_NAME` is a key you saved with `cast wallet import`. It needs that network’s own coin for the fee.
+That address is for the mainnets. On the testnets it’s `0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275`. Here the texts keep their `0x`, and `YOUR_KEY_NAME` is a key you saved with `cast wallet import`. It needs that network’s own coin for the fee.
 
 We haven’t worked out these steps for Solana.

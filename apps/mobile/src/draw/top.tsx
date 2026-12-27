@@ -96,12 +96,18 @@ export function useTop() {
       {strip}
     </>
   )
-  return { tops, edge, scrolled, passed, under }
+  return { tops, edge, scrolled, passed, under, field }
 }
 const SOFT = 28
 const EDGE = { position: 'absolute', top: 0, start: 0, end: 0, overflow: 'hidden' } as const
 
-/** The clock is dark on the field in both themes. On a dark sheet it has to be light. */
-export function Clock({ under, dark }: { under: boolean; dark: boolean }) {
-  return <StatusBar style={under && dark ? 'light' : 'dark'} animated />
+/** The clock has to be read on whatever is under it: the wallet's own colour, and then the page. */
+export function Clock({ under, dark, field }: { under: boolean; dark: boolean; field: string | undefined }) {
+  const light = under || !field ? dark : isDeep(field)
+  return <StatusBar style={light ? 'light' : 'dark'} animated />
+}
+/** Whether what's written on it is white, as the eye weighs its colours. */
+const isDeep = (rgba: string) => {
+  const [r = 0, g = 0, b = 0] = rgba.match(/[\d.]+/g)?.map(Number) ?? []
+  return r * 0.299 + g * 0.587 + b * 0.114 < 140
 }

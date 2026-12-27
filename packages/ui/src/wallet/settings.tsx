@@ -2,7 +2,7 @@
 
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import type { NetworkId } from '@stillmine/core/config'
+import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { CURRENCIES, type Currency, inNetwork, LOCKS, type Prefs } from '@stillmine/core/prefs'
 import { checkServers, type ServerProblem } from '@stillmine/core/reach'
@@ -18,12 +18,13 @@ import { Check } from '../icons.tsx'
 import { setLanguage } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { saveFile } from '../save.ts'
-import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useUnsaid, useWallet } from './bindings.tsx'
 import { Title, useBack, useFollow, useOpen } from './frame.tsx'
 import { useSorted } from './items.tsx'
 import { onWeb, site } from './link.ts'
 import { addressOf, itemName, Logo, Outside, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
+import { goesDark } from './scene.tsx'
 import { ToldPage, useAllowed, useCanTell } from './told.tsx'
 
 export default function SettingsPages() {
@@ -221,7 +222,7 @@ function Settings() {
             now={prefs.told === 'on' && allowed !== 'no' ? t`On` : t`Off`}
           />
         )}
-        <Go to="/settings/network" name={t`Network`} now={place.friendbot ? t`Test network` : 'Stellar'} />
+        <Go to="/settings/network" name={t`Network`} now={place.name} />
         {hidden > 0 && <Go to="/settings/hidden" name={t`Hidden`} now={String(hidden)} />}
         {onWeb && 'registerProtocolHandler' in navigator && (
           <li>
@@ -346,7 +347,7 @@ const SERVER: Record<ServerProblem, string> = {
 
 function NetworkPage() {
   const { wallet } = useAroundWallet()
-  const { wallets, prefs } = useWallet()
+  const { prefs } = useWallet()
   const { network, place } = useSaved()
   const { online } = useAround()
   const [, go] = useLocation()
@@ -359,14 +360,14 @@ function NetworkPage() {
   const done = () => window.history.back()
   const [typed, setTyped] = useState({ horizon: '', rpc: '' })
   const [is, setIs] = useState<ServerProblem | 'busy'>()
-  // Real money opens when our guard is there and has been checked. Nobody gets a wallet that can't work.
+  // Mainnet opens when our guard is there and has been checked. Nobody gets a wallet that can't work.
   const works = { mainnet: useOpenOn('mainnet'), testnet: useOpenOn('testnet') }
+  const unsaid = useUnsaid()
   const pick = (to: NetworkId) => {
     if (to === network) return
-    const there = wallets.find((w) => w.network === to)
     go('/', { replace: true })
-    if (there) void wallet.pick(there)
-    else wallet.add(to)
+    goesDark()
+    void wallet.turn(to)
   }
   const use = async (servers?: typeof typed) => {
     await wallet.prefer((p) => ({ servers: { ...p.servers, [network]: servers } }))
@@ -399,9 +400,16 @@ function NetworkPage() {
       />
     </label>
   )
-  const all: [NetworkId, string, string][] = [
-    ['mainnet', 'Stellar', works.mainnet === false ? t`Real money. Not open yet` : t`Real money`],
-    ['testnet', t`Test network`, t`Test money, for trying things`],
+  const all: [NetworkId, string?][] = [
+    [
+      'mainnet',
+      works.mainnet === false
+        ? t`Not open yet`
+        : unsaid
+          ? t`Couldn’t reach our server. We keep trying.`
+          : undefined,
+    ],
+    ['testnet', t`Free coins, for trying things`],
   ]
   if (typing)
     return (
@@ -423,7 +431,7 @@ function NetworkPage() {
                 ? offline()
                 : is &&
                   is !== 'busy' &&
-                  [SERVER[is], is === 'other-network' && place.friendbot && t`Use a test network one.`]
+                  [SERVER[is], is === 'other-network' && place.friendbot && t`Use a Testnet one.`]
                     .filter(Boolean)
                     .join(' ')}
             </Wrong>
@@ -438,7 +446,7 @@ function NetworkPage() {
     <Own step="network" onBack={back}>
       <Title className="sc-title">{t`Network`}</Title>
       <ul className="sc-list">
-        {all.map(([n, name, note]) => (
+        {all.map(([n, note]) => (
           <li key={n}>
             <button
               type="button"
@@ -448,8 +456,8 @@ function NetworkPage() {
               onClick={() => pick(n)}
             >
               <span className="sc-what">
-                <b>{name}</b>
-                <small>{note}</small>
+                <b>{NETWORKS[n].name}</b>
+                {note && <small>{note}</small>}
               </span>
               {n === network && <Check size={20} />}
             </button>

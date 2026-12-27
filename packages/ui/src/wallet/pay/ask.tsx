@@ -19,6 +19,7 @@ import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { Check } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
+import { Came } from '../balance.tsx'
 import { ownOf, useCalled, useHome, useNews, useSaved, useWallet } from '../bindings.tsx'
 import { Code } from '../code.tsx'
 import { Coins } from '../drawn.tsx'
@@ -27,7 +28,7 @@ import { tap } from '../landing.ts'
 import { site } from '../link.ts'
 import { codeOf, exact, Fact, Facts, fullDate, recordOf, TextButton } from '../pieces.tsx'
 import { useStands } from '../protection/own.tsx'
-import { Came, Give, Offline } from '../receive.tsx'
+import { Give, Offline } from '../receive.tsx'
 import { Scene } from '../scene.tsx'
 import { From, WhichCoin } from './from.tsx'
 import { useWorth } from './payee.ts'
@@ -258,7 +259,7 @@ function Made({ of: asked }: { of: Asked }) {
       <Title className="sc-title">{t`Show this code`}</Title>
       <p className="sc-say">
         {place.friendbot
-          ? t`Or send the link. Only a test wallet can pay it.`
+          ? t`Or send the link. Only a Testnet wallet can pay it.`
           : t`Or send the link. Any Stellar wallet can pay it.`}
       </p>
       <Code text={toLink(ask)} name={t`Code asking for ${ltr(`${exact(units)}\u00a0${code}`)}`} />

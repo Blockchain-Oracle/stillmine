@@ -10,7 +10,7 @@
     "typecheck": "fumadocs-mdx && next typegen && tsc"
   },
   "dependencies": {
-    "@fontsource-variable/mona-sans": "5.3.1",
+    "@fontsource-variable/host-grotesk": "5.3.1",
     "@stillmine/tokens": "workspace:*",
     "fumadocs-core": "16.20.2",
     "fumadocs-mdx": "15.6.6",

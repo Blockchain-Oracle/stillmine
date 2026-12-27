@@ -143,8 +143,8 @@ msgid "In under 10 seconds"
 msgstr "In under 10 seconds"
 
 #: apps/web/src/front/questions.tsx
-msgid "Is this real money?"
-msgstr "Is this real money?"
+msgid "Is Stillmine on Mainnet?"
+msgstr "Is Stillmine on Mainnet?"
 
 #: apps/web/src/front/phone.tsx
 msgid "It earns from now on"
@@ -191,8 +191,8 @@ msgid "Not quantum-safe yet"
 msgstr "Not quantum-safe yet"
 
 #: apps/web/src/front/questions.tsx
-msgid "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
-msgstr "Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe."
+msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
@@ -214,6 +214,10 @@ msgstr "Old key"
 #: apps/web/src/front/questions.tsx
 msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
 msgstr "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+
+#: apps/web/src/front/stage.tsx
+msgid "On Testnet, for now."
+msgstr "On Testnet, for now."
 
 #: apps/web/src/front/phone.tsx
 msgid "Only you can move this money"
@@ -249,13 +253,13 @@ msgid "Quantum-safe"
 msgstr "Quantum-safe"
 
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network just now."
-msgstr "Read from Stellar’s test network just now."
+msgid "Read from Stellar’s Testnet just now."
+msgstr "Read from Stellar’s Testnet just now."
 
 #. placeholder {0}: day(Date.parse(real.holds.at))
 #: apps/web/src/front/stage.tsx
-msgid "Read from Stellar’s test network on {0}."
-msgstr "Read from Stellar’s test network on {0}."
+msgid "Read from Stellar’s Testnet on {0}."
+msgstr "Read from Stellar’s Testnet on {0}."
 
 #: apps/web/src/front/end.tsx
 msgid "Same as my device"
@@ -321,14 +325,6 @@ msgstr "Take it out"
 #: apps/web/src/front/phone.tsx
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Takes under 10 seconds. You can close this."
-
-#: apps/web/src/front/phone.tsx
-msgid "Test money"
-msgstr "Test money"
-
-#: apps/web/src/front/stage.tsx
-msgid "Test money, for now."
-msgstr "Test money, for now."
 
 #: apps/web/src/front/phone.tsx
 msgid "They put down more than they take"

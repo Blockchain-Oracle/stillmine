@@ -13,7 +13,8 @@ import {
   withQuantumKey,
 } from '../src/chain/index.ts'
 import { BLOCKS, NETWORKS } from '../src/config/index.ts'
-import { type KeyPair, nameOf, sealingKey, signingKey } from '../src/keys/derive.ts'
+import { type KeyPair, nameOf } from '../src/keys/derive.ts'
+import { sealingKey, signingKey } from '../src/keys/sign.ts'
 
 export const net = NETWORKS.testnet
 export const stellar = connect(net)

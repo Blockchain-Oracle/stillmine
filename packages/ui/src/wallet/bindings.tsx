@@ -180,6 +180,14 @@ export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[Netwo
   return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
 }
 
+/** Stands where an amount would, while they've closed the eye. */
+export const DOTS = '•••'
+/** What they have, unless they've hidden it. What a payment does is never hidden. */
+export function useHide(): (amount: string) => string {
+  const { hidden } = useWallet().prefs
+  return useCallback((amount) => (hidden ? DOTS : amount), [hidden])
+}
+
 const HOUR = 3_600_000
 /** Dollars, in the money they chose. */
 export function useMoney() {
@@ -225,10 +233,21 @@ export function useMaker() {
 }
 /** Whether our guard and server work on a network. Undefined while nobody has said. */
 export function useOpenOn(network: NetworkId): boolean | undefined {
-  const { server } = useAroundWallet()
-  const { data } = useQuery({ queryKey: ['ready'], queryFn: () => server.ready(), refetchInterval: false })
+  const { data } = useServed()
   // A network it doesn't serve isn't in its answer at all.
   return data && data[network] === true
+}
+/** Our server gave no answer to that. It's asked again until it does. */
+export function useUnsaid(): boolean {
+  const { data, failureCount, isError } = useServed()
+  return !data && (isError || failureCount > 0)
+}
+function useServed() {
+  const { server } = useAroundWallet()
+  return useQuery({
+    ...{ queryKey: ['ready'], queryFn: () => server.ready() },
+    refetchInterval: ({ state }) => (state.data ? false : TIME.refresh),
+  })
 }
 
 type Picture = (coin: string) => string | undefined
@@ -249,8 +268,8 @@ export function WithPictures({ children }: { children: ReactNode }) {
 }
 
 export type Called = (address: string) => string
-/** What an address is called: a name they gave it, their own wallet, a known exchange, or its first and last letters. */
-export function useCalled(): Called {
+/** The name for an address, when there is one: what they called it, their own wallet, or a known exchange. */
+export function useNames(): (address: string) => string | undefined {
   const { people, wallets, wallet } = useWallet()
   const { data } = useHome()
   const names = data?.history?.names
@@ -261,8 +280,13 @@ export function useCalled(): Called {
       ...wallets.filter(here).map((w) => [w.owner, w.name] as const),
       ...people.filter(here).map((p) => [p.address, p.name] as const),
     ])
-    return (address) => known.get(address) ?? called(address)
+    return (address) => known.get(address)
   }, [people, wallets, wallet?.network, names])
+}
+/** That name, or its first and last letters. */
+export function useCalled(): Called {
+  const names = useNames()
+  return useMemo(() => (address) => names(address) ?? called(address), [names])
 }
 
 /** The same, with what the public lists said when this address was looked up to be paid. */

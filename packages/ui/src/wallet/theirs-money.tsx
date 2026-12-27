@@ -5,7 +5,7 @@ import { holdings, pooled, worth } from '@stillmine/core/read/holdings'
 import { homeQuery } from '@stillmine/core/read/query'
 import type { Looking } from '@stillmine/core/wallet'
 import { useQuery } from '@tanstack/react-query'
-import { useAroundWallet, useMoney, usePool, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHide, useMoney, usePool, useWallet } from './bindings.tsx'
 import { Coins, Cross } from './drawn.tsx'
 import { brief } from './pieces.tsx'
 import { Money } from './scene.tsx'
@@ -32,12 +32,18 @@ export function useTheirs({ network, owner }: Pick<Looking, 'network' | 'owner'>
 export function MoneyAt(at: Pick<Looking, 'network' | 'owner'>) {
   const { list, total } = useTheirs(at)
   const { money } = useMoney()
+  const { hidden } = useWallet().prefs
+  const hide = useHide()
   if (!list) return <span className="ghost sc-waits" role="status" aria-label={t`Loading your balance`} />
   const xlm = brief(list.find((h) => h.id === 'native')?.amount ?? '0')
   // Money can come while they're looking.
   return (
-    <Cross of={total === undefined ? xlm : money(total)}>
-      {total === undefined ? <Coins amount={xlm} code="XLM" /> : <Money usd={total} />}
+    <Cross of={hide(total === undefined ? xlm : money(total))}>
+      {total === undefined ? (
+        <Coins amount={hide(xlm)} code="XLM" />
+      ) : (
+        <Money usd={hidden ? undefined : total} says={t`Hidden`} />
+      )}
     </Cross>
   )
 }

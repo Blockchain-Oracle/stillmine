@@ -7,6 +7,8 @@ export interface Sheet {
   readonly settled: boolean
   scrollTo(top: number): void
   scrollBy(by: number): void
+  /** It stays where it is while a finger goes across something on it. */
+  hold(still: boolean): void
 }
 let now: Sheet | undefined
 /** Lists that aren't drawn to their end yet. What seems to be the end of the page isn't. */

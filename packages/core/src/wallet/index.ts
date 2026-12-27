@@ -38,7 +38,7 @@ import {
   type What,
 } from '../flow/action.ts'
 import { type Engine, engine, type GoOn, type Judge, type Store } from '../flow/engine.ts'
-import { helperSeed, type Keys, nameOf as keyName, sealingKey, signingKey, wipe } from '../keys/derive.ts'
+import { helperSeed, type Keys, nameOf as keyName, wipe } from '../keys/derive.ts'
 import { PasskeyError, type Passkeys } from '../keys/passkey.ts'
 import type { Agreed, Deposit, Making, Print, Step, Theirs } from '../make/index.ts'
 import type { Person } from '../people/index.ts'
@@ -123,6 +123,8 @@ export interface Kept extends KeptSites {
   wallets: Saved[]
   /** The one on screen, by `walletId`. */
   current?: string
+  /** The one they used last on each network, by `walletId`. */
+  last?: Partial<Record<NetworkId, string>>
   prefs?: Partial<Prefs>
   people?: Person[]
   /** One that isn't finished. Its old key inside is sealed to the passkey. */
@@ -293,6 +295,8 @@ export interface Wallet extends Devices, OnPhones, OnSites {
    * next one opens with the wallet they chose themselves.
    */
   pick(w: Pick<Saved, 'network' | 'owner'>, how?: { once: boolean }): Promise<void>
+  /** Over to the other network: the wallet they used there last, or its first page when they have none there. */
+  turn(to: NetworkId): Promise<void>
   /** The first page again, for one more wallet. */
   add(network?: NetworkId): void
   /** Back to the wallet they came from. */
@@ -449,6 +453,16 @@ export function createWallet(p: {
     for (const w of watchers) w()
   }
   const write = (next: Partial<Kept>) => stored.change((k) => ({ ...k, ...next }))
+  const inUse = (k: Kept, w: Saved) => ({
+    current: walletId(w),
+    // The one they're leaving counts too: it may have been in use since before this was kept.
+    last: {
+      ...k.last,
+      ...(state.wallet && { [state.wallet.network]: walletId(state.wallet) }),
+      [w.network]: walletId(w),
+    },
+    used: Date.now(),
+  })
   let locking = false
   /** Adds to what's known about the wallet being made. */
   const note = (more: Partial<NonNullable<Kept['making']>>) =>
@@ -510,6 +524,9 @@ export function createWallet(p: {
       throw new WouldFail({ code: 'one-first' })
   }
 
+  /** What makes the keys and signs with them. Heavy, so the app fetches it once there's something to look at. */
+  const signs = () => import('../keys/sign.ts')
+
   /** Reads the passkey, and hands its keys to `use`. They're wiped whatever happens. `here`: only for a `use` that signs. */
   async function withKeys<T>(
     id: string | undefined,
@@ -521,6 +538,8 @@ export function createWallet(p: {
       if (here?.aborted) throw new PasskeyError('cancelled')
     }
     gone()
+    // Fetched before they're asked for their face or finger, so nobody is asked for nothing.
+    await signs()
     const { id: passkey, secret } = await passkeys.read(id, here)
     // A browser closes its prompt when they leave the page. A phone leaves it there, and it can still be answered.
     if (here?.aborted) wipe(secret)
@@ -536,13 +555,13 @@ export function createWallet(p: {
     must: string | undefined,
     use: (k: Keys, passkey: string) => Promise<T> | T,
   ): Promise<T> {
-    const signing = signingKey(secret)
-    const sealing = sealingKey(secret)
+    let k: Keys | undefined
     try {
-      if (must && keyName({ signing, sealing }) !== must) throw new PasskeyError('wrong-passkey')
-      return await use({ signing, sealing }, passkey)
+      k = (await signs()).keysOf(secret)
+      if (must && keyName(k) !== must) throw new PasskeyError('wrong-passkey')
+      return await use(k, passkey)
     } finally {
-      wipe(secret, signing, sealing)
+      wipe(secret, ...(k ? [k.signing, k.sealing] : []))
     }
   }
 
@@ -573,8 +592,7 @@ export function createWallet(p: {
       wallets: k.wallets.some((x) => walletId(x) === walletId(w))
         ? k.wallets.map((x) => (walletId(x) === walletId(w) ? w : x))
         : [...k.wallets, w],
-      current: walletId(w),
-      used: Date.now(),
+      ...inUse(k, w),
     }))
     set({ ...NOTHING_ON, phase: 'open', wallet: w, made, actions: [], adding: false })
     listen()
@@ -958,6 +976,7 @@ export function createWallet(p: {
 
     async create(network) {
       const brings = typed?.network === network ? typed.yes?.owner : undefined
+      await signs()
       // Someone with several addresses has to be able to tell their passkeys apart.
       const { id, secret } = await passkeys.create(brings ? `Stillmine …${brings.slice(-4)}` : 'Stillmine')
       const key = await keysFrom(id, secret, undefined, keyName)
@@ -1186,15 +1205,24 @@ export function createWallet(p: {
       ready = undefined
       drop()
       once = how?.once ? walletId(w) : undefined
-      const chosen = once ? {} : { current: walletId(w) }
       // Looking needs no unlocking, so it must not be a way around it.
       if (state.phase === 'looking' && Date.now() - stored.get().used > state.prefs.lock) {
-        await write(chosen)
+        if (!once) await write({ current: walletId(w) })
         return load()
       }
-      await write({ ...chosen, used: Date.now() })
+      await stored.change((k) => ({ ...k, ...(once ? { used: Date.now() } : inUse(k, w)) }))
       set({ ...NOTHING_ON, phase: 'open', wallet: w, actions: [], adding: false })
       listen()
+    },
+    async turn(to) {
+      const { wallets, last } = stored.get()
+      const there = wallets.filter((w) => w.network === to)
+      const w =
+        there.find((x) => walletId(x) === last?.[to]) ??
+        there.find((x) => x.owner === state.wallet?.owner) ??
+        there[0]
+      if (w) await this.pick(w)
+      else if (state.phase !== 'locked') first(to)
     },
     add: (network) => first(network),
     async back() {

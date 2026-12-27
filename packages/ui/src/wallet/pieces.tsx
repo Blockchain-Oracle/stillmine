@@ -12,6 +12,7 @@ import { locale, ltr, percent } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
+import { Down, Grown } from '../icons/bold.tsx'
 import {
   AlertCircle,
   ArrowDown,
@@ -28,6 +29,7 @@ import { Button, Spinner } from '../parts.tsx'
 import {
   type Called,
   useAroundWallet,
+  useHide,
   useMoney,
   usePicture,
   useSaved,
@@ -35,6 +37,7 @@ import {
   useWallet,
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
+import { initial } from './face.tsx'
 
 const DOLLARS: string[] = Object.values(USDC)
 
@@ -81,9 +84,6 @@ export const copied = async (at: HTMLElement) => {
   if (!text) at.closest('.wl-field')?.querySelector('textarea')?.focus()
   return text
 }
-
-/** Account 1 and Account 2 aren't both "A". */
-export const initial = (name: string) => name.match(/ (\d{1,2})$/)?.[1] ?? [...name][0]?.toUpperCase()
 
 export const Letter = ({ of, big }: { of: string; big?: boolean }) => (
   <span className={`wl-logo wl-letter ${big ? 'wl-big' : ''}`} aria-hidden="true">
@@ -191,36 +191,63 @@ export const Details = ({ children }: { children: string }) => (
   </details>
 )
 
-/** What a line about one coin says, wherever coins are listed. */
-export function CoinLine({ of: h }: { of: Held }) {
+/** A coin with a small mark in its corner, for what was done with it. */
+export const Badged = ({ id, Icon }: { id: string; Icon: Icon }) => (
+  <span className="wl-badged">
+    <Logo id={id} code={codeOf(id)} />
+    <i>
+      <Icon size={12} />
+    </i>
+  </span>
+)
+
+/** "+2.4%", in the colour of money that came or went. Nothing, when it hardly moved. */
+export const Moved = ({ by }: { by: number | undefined }) =>
+  by === undefined || Math.abs(by) < 5e-4 ? null : (
+    <small data-tone={by > 0 ? 'in' : 'out'}>{ltr(`${by > 0 ? '+' : '−'}${percent(Math.abs(by))}`)}</small>
+  )
+
+/**
+ * What a line about one coin says, wherever coins are listed. `day`: on Home, with what its price did today. What's on
+ * its way has a line of its own there.
+ */
+export function CoinLine({ of: h, day }: { of: Held; day?: boolean }) {
   const { money } = useMoney()
+  const hide = useHide()
   return (
     <>
       <Logo id={h.id} code={h.code} />
       <span className="sc-what">
         <b>{h.name}</b>
         <small>
-          {h.going > 0n
+          {h.going > 0n && !day
             ? t`Sending ${ltr(`${brief(fromUnits(h.going))} ${h.code}`)}`
-            : ltr(`${brief(h.amount)} ${h.code}`)}
+            : ltr(`${hide(brief(h.amount))} ${h.code}`)}
         </small>
       </span>
-      <b>{h.usd === undefined ? '—' : money(h.usd)}</b>
+      <span className="wl-worth">
+        <b>{h.usd === undefined ? '—' : hide(money(h.usd))}</b>
+        {day && <Moved by={h.day} />}
+      </span>
     </>
   )
 }
 
 /** Money of theirs that's in the pool, or that they owe it. It's in the number on top, so it's in the list. */
-export function PoolLine({ of: p }: { of: Pooled }) {
+export function PoolLine({ of: p, day }: { of: Pooled; day?: number | undefined }) {
   const { money } = useMoney()
+  const hide = useHide()
   return (
     <>
-      <Logo id={p.id} code={p.code} />
+      <Badged id={p.id} Icon={p.as === 'owed' ? Down : Grown} />
       <span className="sc-what">
         <b>{p.as === 'lent' ? DID.lend : p.as === 'down' ? DID['put-down'] : DID.borrow}</b>
-        <small>{ltr(`${brief(fromUnits(p.units))} ${p.code}`)}</small>
+        <small>{ltr(`${hide(brief(fromUnits(p.units)))} ${p.code}`)}</small>
       </span>
-      <b>{p.usd === undefined ? '—' : p.usd < 0 ? ltr(`−${money(-p.usd)}`) : money(p.usd)}</b>
+      <span className="wl-worth">
+        <b>{p.usd === undefined ? '—' : ltr(`${p.usd < 0 ? '−' : ''}${hide(money(Math.abs(p.usd)))}`)}</b>
+        <Moved by={p.as === 'owed' ? undefined : day} />
+      </span>
     </>
   )
 }

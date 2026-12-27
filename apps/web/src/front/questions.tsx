@@ -32,8 +32,8 @@ const asked = (): [string, string][] => [
   ...((NETWORKS[FIRST_NETWORK].friendbot
     ? [
         [
-          t`Is this real money?`,
-          t`Not yet. Stillmine runs on Stellar’s test network until somebody else has checked our contract. You get free test coins there. They’re worth nothing. On the main network your address still opens with your old key, so keep that key safe.`,
+          t`Is Stillmine on Mainnet?`,
+          t`Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe.`,
         ],
       ]
     : []) as [string, string][]),

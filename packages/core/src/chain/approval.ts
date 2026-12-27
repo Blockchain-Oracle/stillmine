@@ -12,7 +12,8 @@ import {
   scValToNative,
   xdr,
 } from '@stellar/stellar-sdk'
-import { type Keys, nameFrom, sign, verify } from '../keys/derive.ts'
+import { type Keys, nameFrom } from '../keys/derive.ts'
+import { sign, verify } from '../keys/sign.ts'
 import type { Tree } from './guard.ts'
 import { bytes, hex, list, random, struct } from './value.ts'
 

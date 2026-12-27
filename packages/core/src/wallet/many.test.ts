@@ -46,6 +46,27 @@ test('the same address on two networks is two wallets', async () => {
   assert.equal(w.get().wallet?.owner, 'A')
 })
 
+test('the other network opens the wallet they used there last', async () => {
+  const B_REAL = saved('B', 'mainnet')
+  const { w } = await device({ wallets: [A, B, A_REAL, B_REAL], current: walletId(A), used: Date.now() })
+  await w.turn('mainnet')
+  // The same address, while none was used there yet.
+  assert.deepEqual([w.get().wallet?.owner, w.get().network], ['A', 'mainnet'])
+  await w.pick(B_REAL)
+  await w.turn('testnet')
+  assert.deepEqual([w.get().wallet?.owner, w.get().network], ['A', 'testnet'])
+  await w.turn('mainnet')
+  assert.deepEqual([w.get().wallet?.owner, w.get().network], ['B', 'mainnet'])
+})
+
+test('a network without a wallet starts at its first page, with a way back', async () => {
+  const { w } = await device({ wallets: [A], current: walletId(A), used: Date.now() })
+  await w.turn('mainnet')
+  assert.deepEqual([w.get().phase, w.get().network, w.get().adding], ['none', 'mainnet', true])
+  await w.turn('testnet')
+  assert.deepEqual([w.get().phase, w.get().wallet?.owner], ['open', 'A'])
+})
+
 test('adding one more has a way back, and nothing is lost on the way', async () => {
   const { w, on } = await device({ wallets: [A, B], current: walletId(B), used: Date.now() })
   w.add('testnet')

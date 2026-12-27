@@ -49,6 +49,11 @@
   --ink: #000;
 }
 
+/* Nothing is blurred behind it here, so less of that comes through. */
+.wl-tabs {
+  background: color-mix(in oklab, var(--color-page) 95%, transparent);
+}
+
 /* Its room, open or closed. */
 .sc-needs {
   -rn-moves: room;
@@ -57,6 +62,14 @@
 }
 .sc-needs[data-open] {
   height: auto;
+}
+
+/* The pill under a day, a week, a month and a year. */
+.hm-spans i {
+  -rn-moves: slides;
+}
+.hm-shut {
+  -rn-moves: comes;
 }
 
 /* Four letters stay together, and may take some of the room between them. */

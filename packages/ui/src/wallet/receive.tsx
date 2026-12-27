@@ -2,17 +2,17 @@
 
 import { t } from '@lingui/core/macro'
 import { FIRST_COINS } from '@stillmine/core/config'
-import type { Arrival } from '@stillmine/core/read/arrivals'
-import { listed, ltr } from '@stillmine/core/say'
+import { listed } from '@stillmine/core/say'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { ArrowDown, WifiOff } from '../icons.tsx'
+import { WifiOff } from '../icons.tsx'
 import { Button } from '../parts.tsx'
-import { useCalled, useHome, useNews, useSaved } from './bindings.tsx'
+import { Came } from './balance.tsx'
+import { useHome, useNews, useSaved } from './bindings.tsx'
 import { Code } from './code.tsx'
-import { Title, useBack } from './frame.tsx'
-import { brief, CopyButton, codeOf, fromWhom, TextButton, Whole } from './pieces.tsx'
+import { Title, useBack, useWide } from './frame.tsx'
+import { CopyButton, codeOf, TextButton, Whole } from './pieces.tsx'
 import { useStands } from './protection/own.tsx'
 import { Scene } from './scene.tsx'
 import { MoneyAt } from './theirs-money.tsx'
@@ -24,6 +24,7 @@ export function ReceivePage() {
   const state = useStands()
   const news = useNews()
   const back = useBack()
+  const wide = useWide()
   const [, go] = useLocation()
   // Anything the address hasn't added is refused by Stellar, so only what it holds is promised.
   const codes = data?.opened ? data.coins.map((c) => c.code) : FIRST_COINS[network].map(codeOf)
@@ -51,25 +52,16 @@ export function ReceivePage() {
         <Give text={owner} />
         {/* Its place is kept while that's being read, so nothing jumps when it comes. */}
         {data?.opened !== false && (
-          <span className={data ? 'grid' : 'invisible grid'}>
+          <span className={data ? 'sc-pairs' : 'sc-pairs invisible'}>
             <TextButton
               onClick={() => go('/receive/ask', { state: { from: '/receive' } })}
             >{t`Ask for an amount`}</TextButton>
+            {/* On a phone it's one of Home's round buttons. */}
+            {wide && <TextButton onClick={() => go('/add')}>{t`Add money from elsewhere`}</TextButton>}
           </span>
         )}
       </div>
     </Scene>
-  )
-}
-
-/** Money that landed while they were looking. Read out at once. */
-export function Came({ of: a }: { of: Pick<Arrival, 'amount' | 'code' | 'hashes' | 'from' | 'across'> }) {
-  const called = useCalled()
-  return (
-    <span className="sc-chip sc-comes" role="alert">
-      <ArrowDown size={18} />
-      <span>{t`${ltr(`+${brief(a.amount)} ${a.code}`)} from ${fromWhom(a, called)}`}</span>
-    </span>
   )
 }
 

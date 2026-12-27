@@ -1,0 +1,577 @@
+/* Home: the money and its line on the wallet's own colour, and everything they hold on plain page below it. */
+
+/* ---- The money ---- */
+.hm {
+  --at: 150px;
+}
+.hm > .sc-field {
+  flex: none;
+  padding-bottom: 14px;
+}
+.hm-top {
+  position: relative;
+  display: grid;
+  align-items: start;
+  padding-top: 10px;
+}
+.hm-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.hm-label {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--quiet);
+}
+
+/* ---- Testnet or Mainnet ---- */
+@property --nw-a {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --nw-b {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+.nw {
+  position: relative;
+  flex: none;
+  width: 176px;
+  height: 36px;
+  padding: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--quiet);
+  border-radius: 18px;
+  background: var(--raised);
+}
+/* A finger needs more than what's drawn. */
+.nw::before {
+  position: absolute;
+  inset: -6px -4px;
+  content: "";
+}
+.nw > span {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  height: 100%;
+}
+.nw > .nw-pill {
+  position: absolute;
+  inset: 3px;
+  height: auto;
+  color: var(--ground);
+  background: var(--on);
+  clip-path: inset(0 calc(100% - var(--nw-b)) 0 var(--nw-a) round 15px);
+  transition:
+    --nw-a 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+    --nw-b 0.5s linear(0, 0.18 14%, 0.72 34%, 1 48%, 1.05 58%, 1.02 74%, 1) 0.11s;
+}
+/* The edge in front goes first, and the one behind lets go after it. */
+.nw[data-at="mainnet"] > .nw-pill {
+  --nw-a: 50%;
+  --nw-b: 100%;
+  transition:
+    --nw-a 0.5s linear(0, 0.18 14%, 0.72 34%, 1 48%, 1.05 58%, 1.02 74%, 1) 0.11s,
+    --nw-b 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+[dir="rtl"] .nw > .nw-pill {
+  clip-path: inset(0 var(--nw-a) 0 calc(100% - var(--nw-b)) round 15px);
+}
+
+/* A long amount gets smaller. It never wraps, and it takes the same room. */
+.hm-big {
+  --big: clamp(52px, 16.4cqw, 68px);
+  display: flex;
+  align-items: center;
+  height: calc(var(--big) * 1.04);
+  font-size: min(var(--big), calc((100cqw - 40px) / (var(--signs, 1) * 0.58)));
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.hm-big [data-quiet] {
+  color: var(--quiet);
+}
+.hm-big > .ghost {
+  width: 4.2ch;
+  height: 0.7em;
+  background: var(--raised);
+}
+/* Once the switch was pressed, what's written on the colour changes along with it. */
+.hm[data-turns] > .sc-field {
+  transition:
+    --on 0.3s 0.22s,
+    --quiet 0.3s 0.22s,
+    --raised 0.3s 0.22s,
+    --ground 0.3s 0.22s;
+}
+/* On a network with nothing of theirs, what they have goes as the words come. */
+.hm-has {
+  display: grid;
+}
+.hm-has > * {
+  grid-area: 1 / 1;
+}
+.hm-has > .hm-big:first-child,
+.hm-acts {
+  transition:
+    opacity 0.22s,
+    visibility 0.22s;
+}
+.hm-has[data-away] > .hm-big:first-child,
+.hm-acts[data-away] {
+  visibility: hidden;
+  opacity: 0;
+}
+.hm-shut {
+  animation: sc-fade 0.35s 0.16s backwards;
+}
+.hm-digits {
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.hm-digit {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  /* Room for what hangs over a digit's box, and soft edges where digits come and go. */
+  margin-block: -0.06em;
+  padding-block: 0.06em;
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+.hm-room {
+  visibility: hidden;
+}
+.hm-roll {
+  position: absolute;
+  top: 0.06em;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--to) * 1.04em));
+  transition: transform 0.95s linear(0, 0.21 9%, 0.62 20%, 0.9 31%, 1.01 41%, 1.03 50%, 1.01 65%, 1)
+    var(--late);
+}
+.hm-roll i {
+  height: 1.04em;
+  font-style: normal;
+}
+[data-still] .hm-roll {
+  transition: none;
+}
+.hm-gain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  margin-top: 8px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.hm-gain b {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--on);
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.hm-gain > span {
+  flex: none;
+}
+.hm-gain > .ghost {
+  width: 144px;
+  height: 14px;
+  background: var(--raised);
+}
+
+/* ---- The line, from one edge of the page to the other ---- */
+.hm-line {
+  /* Whoever stands on it stays under a menu that opens over the page. */
+  isolation: isolate;
+  position: relative;
+  direction: ltr;
+  height: 172px;
+  margin-inline: -20px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.hm-line[role="slider"] {
+  cursor: crosshair;
+}
+.hm-line:focus-visible {
+  outline-offset: -3px;
+}
+.hm-line > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hm-path {
+  fill: none;
+  stroke: var(--on);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hm-weave {
+  fill: none;
+  stroke: var(--on);
+  stroke-width: 0.6;
+  opacity: 0.55;
+}
+/* What comes after the finger goes pale. */
+.hm-veil {
+  fill: var(--ground);
+  opacity: 0.78;
+}
+.hm-rule {
+  stroke: var(--quiet);
+  stroke-width: 1;
+}
+.hm-dot {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--ground);
+  border-radius: 50%;
+  background: var(--on);
+  box-shadow: 0 0 0 1.5px var(--on);
+  transition: opacity 0.15s;
+}
+.hm-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.hm-stands {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--ground);
+}
+.hm-stands > .wl-logo {
+  width: 28px;
+  height: 28px;
+}
+.hm-stands > .wl-xlm img {
+  width: 17px;
+}
+/* In and out are read on white, because every colour of a wallet is too close to one of them. */
+.hm-stands > i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  color: #17160f;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ground);
+}
+.hm-stands > [data-in="true"] {
+  color: #0a7f45;
+}
+.hm-stands > [data-in="false"] {
+  color: #c92a2f;
+}
+/* The first time, it's drawn from left to right, and everyone lands as it gets to them. */
+[data-first] > svg > .hm-path {
+  animation: hm-draws 0.9s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+[data-first] > .hm-dot {
+  animation: sc-fade 0.3s 0.8s backwards;
+}
+[data-first] .hm-stands {
+  animation: hm-lands 0.6s linear(0, 0.35 14%, 0.86 32%, 1.05 46%, 1.03 58%, 0.99 74%, 1) var(--late)
+    backwards;
+}
+@keyframes hm-draws {
+  from {
+    clip-path: inset(-50px 100% -50px 0);
+  }
+  to {
+    clip-path: inset(-50px 0);
+  }
+}
+@keyframes hm-lands {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) scale(0.4);
+  }
+}
+.hm-over {
+  position: relative;
+}
+.hm-again {
+  position: absolute;
+  top: 28px;
+  inset-inline: 0;
+}
+.hm-again :is(p, small, span) {
+  color: var(--quiet);
+}
+
+/* How much of the past it shows. One pill slides under the words. */
+.hm-spans {
+  position: relative;
+  display: flex;
+  height: 36px;
+  margin-top: 4px;
+}
+.hm-spans i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(100% / var(--n));
+  border-radius: 18px;
+  background: var(--raised);
+  transform: translateX(calc(var(--now) * 100%));
+  transition: transform 0.38s cubic-bezier(0.34, 1.16, 0.5, 1);
+}
+[dir="rtl"] .hm-spans i {
+  transform: translateX(calc(var(--now) * -100%));
+}
+.hm-spans button {
+  position: relative;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--quiet);
+}
+.hm-spans [aria-checked="true"] {
+  color: var(--on);
+}
+
+/* ---- The four things to do ---- */
+.hm {
+  --main: var(--color-ink);
+  --on-main: var(--color-page);
+}
+.hm[data-lit="on"] {
+  --main: var(--accent);
+  --on-main: var(--on-accent);
+}
+.hm-acts {
+  display: flex;
+  margin: 0 -8px 18px;
+}
+.hm-acts button {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 540;
+  line-height: 19px;
+}
+.hm-acts button > span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-fill);
+}
+.hm-acts button:hover > span {
+  background: var(--color-press);
+}
+.hm-acts [data-main] > span,
+.hm-acts [data-main]:hover > span {
+  color: var(--on-main);
+  background: var(--main);
+}
+.hm-acts button:disabled {
+  opacity: 0.4;
+}
+
+/* ---- What they hold, and who they paid ---- */
+.hm-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: 22px 20px var(--end);
+}
+.hm-body .wl-filter {
+  margin-top: 0;
+}
+.hm-body > section + section {
+  margin-top: 10px;
+}
+.hm-people {
+  display: flex;
+  gap: 6px;
+  margin: 22px -20px 0;
+  padding: 2px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hm-people li {
+  flex: none;
+}
+.hm-people button {
+  display: grid;
+  justify-items: center;
+  width: 92px;
+}
+.hm-people b {
+  max-width: 100%;
+  margin-top: 7px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-people small {
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- An extension's window: what can be done has to be in sight above the bar, with its names ---- */
+@container (max-height: 640px) {
+  .hm-line {
+    height: 118px;
+  }
+  .hm > .sc-field {
+    padding-bottom: 20px;
+  }
+  .hm-body {
+    padding-top: 18px;
+  }
+}
+
+/* ---- A tablet and a computer: one column in the middle, and only the line runs from edge to edge ---- */
+@container (min-width: 700px) and (min-height: 481px) {
+  .hm > .sc-field {
+    padding-inline: 32px;
+  }
+  .hm > .sc-field > .sc-top {
+    height: 76px;
+  }
+  .hm-top {
+    justify-items: center;
+    padding-top: 6px;
+    text-align: center;
+  }
+  .hm-side {
+    position: relative;
+    width: max-content;
+    margin: 0 auto 14px;
+  }
+  /* Beside the switch, which stays in the middle. */
+  .hm-label {
+    position: absolute;
+    inset-inline-start: 100%;
+    margin-inline-start: 14px;
+    white-space: nowrap;
+  }
+  .hm-big {
+    --big: 88px;
+    justify-content: center;
+  }
+  .hm-gain {
+    justify-content: center;
+    margin-top: 10px;
+    font-size: 18px;
+  }
+  .hm-acts {
+    gap: 8px;
+    margin: 26px 0 0;
+  }
+  .hm-acts button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    height: 52px;
+    padding: 0 24px 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 26px;
+    background: var(--raised);
+  }
+  .hm-acts button:hover {
+    background: color-mix(in srgb, var(--on) 10%, var(--raised));
+  }
+  .hm-acts [data-main],
+  .hm-acts [data-main]:hover {
+    color: var(--ground);
+    background: var(--on);
+  }
+  .hm-acts button > span,
+  .hm-acts button:hover > span,
+  .hm-acts [data-main] > span,
+  .hm-acts [data-main]:hover > span {
+    width: auto;
+    height: auto;
+    color: inherit;
+    background: none;
+  }
+  .hm-line {
+    height: 190px;
+    margin-inline: -32px;
+  }
+  .hm-spans {
+    width: 264px;
+    margin-inline: auto;
+  }
+  .hm-body {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .hm-body .wl-filter {
+    margin-bottom: 8px;
+  }
+  .hm-body .wl-filter button {
+    height: 40px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+}
+/* The smallest phones, in the languages with the longest words. */
+@container (max-width: 359px) {
+  .hm-acts button {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-roll,
+  .hm-spans i,
+  .nw > .nw-pill,
+  .nw[data-at="mainnet"] > .nw-pill {
+    transition: none;
+  }
+  [data-first] > svg > .hm-path,
+  [data-first] > .hm-dot,
+  [data-first] .hm-stands,
+  .wl-menu {
+    animation: none;
+  }
+}

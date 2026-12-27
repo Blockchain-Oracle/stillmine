@@ -5,9 +5,9 @@ import type { SiteWho } from '@stillmine/core/server'
 import { isNear, type SiteNow, type YesNow } from '@stillmine/core/wallet'
 import { useEffect } from 'react'
 import { LOADED, useAroundWallet, useHealth, useNow, useWallet } from '../bindings.tsx'
+import { initial } from '../face.tsx'
 import { useBack } from '../frame.tsx'
 import type { Need } from '../need.tsx'
-import { initial } from '../pieces.tsx'
 
 /** Its web address leads, because its name is only what it says about itself. Checked before claimed. */
 const called = (w: SiteWho) => w.real || w.says || w.name || t`Unnamed site`

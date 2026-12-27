@@ -10,6 +10,7 @@
     "./read": "./src/read/index.ts",
     "./keys": "./src/keys/index.ts",
     "./keys/derive": "./src/keys/derive.ts",
+    "./keys/sign": "./src/keys/sign.ts",
     "./keys/web": "./src/keys/web.ts",
     "./money": "./src/money.ts",
     "./read/home": "./src/read/home.ts",

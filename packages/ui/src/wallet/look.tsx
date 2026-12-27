@@ -36,7 +36,7 @@ export function LookPage({ at }: { at: Looking }) {
     <WithPictures>
       <Scene state="not-yet" above={short(at.owner)} held={<MoneyAt {...at} />}>
         <Title className="sr-only">{t`Your address`}</Title>
-        <OldKey on onPress={() => go('/switch')} />
+        <OldKey onPress={() => go('/switch')} />
         <p className="sc-say sc-only">
           {online
             ? t`You’re only looking. Nothing has changed, and ${at.by.name} works as before.`

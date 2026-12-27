@@ -85,7 +85,7 @@ export const NOTS: Record<string, Not> = {
     fix: 'Go back to ours',
     on: ['home-own-server-down', 'home-own-server-first'],
   },
-  'not-on-mainnet': { says: 'Not open yet', fix: 'Use the test network', on: ['network-page'] },
+  'not-on-mainnet': { says: 'Not open yet', fix: 'Go back to Testnet', on: ['network-page'] },
   trouble: { says: 'Stellar has a problem right now', fix: 'Your money is safe', on: ['home-trouble'] },
   locked: { says: 'Stillmine is locked', fix: 'Unlock', on: ['start-locked'] },
   'no-route': {

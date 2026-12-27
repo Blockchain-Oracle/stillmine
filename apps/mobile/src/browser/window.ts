@@ -206,8 +206,8 @@ put(globalThis, {
         set theme(theme: string) {
           paint({ theme })
           // The keyboard and the phone's own lists follow it too. Back on the phone's colours, it says which those are.
-          const chosen = localStorage.getItem('stillmine-theme')
-          Appearance.setColorScheme(chosen === 'dark' || chosen === 'light' ? chosen : 'unspecified')
+          const follows = localStorage.getItem('stillmine-theme') === 'device'
+          Appearance.setColorScheme(follows ? 'unspecified' : (theme as 'light' | 'dark'))
         },
       },
       get dir() {

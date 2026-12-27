@@ -345,7 +345,7 @@ const proofs: Record<string, () => Promise<void>> = {
   /** What our server must never carry. */
   async greedy() {
     const { approveHelped, prepareSend } = await import('../src/send/index.ts')
-    const { sealingKey, signingKey } = await import('../src/keys/derive.ts')
+    const { sealingKey, signingKey } = await import('../src/keys/sign.ts')
     const { secret } = await me.passkeys.read()
     const keys = { signing: signingKey(secret), sealing: sealingKey(secret) }
     const w = me.w.get().wallet

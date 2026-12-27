@@ -5,7 +5,8 @@ const HOME = 'stillmine.xyz'
 /** The file Google gives an app that wants to hear from it. Without one, Android phones aren't offered messages. */
 const GOOGLE = process.env.GOOGLE_SERVICES
 const WEIGHTS = { 500: '500Medium', 600: '600SemiBold' }
-const font = (name: string) => `./node_modules/@expo-google-fonts/mona-sans/${name}/MonaSans_${name}.ttf`
+const font = (name: string) =>
+  `./node_modules/@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`
 
 const config: ExpoConfig = {
   name: 'Stillmine',
@@ -54,7 +55,7 @@ const config: ExpoConfig = {
         android: {
           fonts: [
             {
-              fontFamily: 'Mona Sans',
+              fontFamily: 'Host Grotesk',
               fontDefinitions: Object.entries(WEIGHTS).map(([weight, name]) => ({
                 path: font(name),
                 weight: Number(weight),
@@ -69,8 +70,8 @@ const config: ExpoConfig = {
       {
         image: './assets/splash.png',
         imageWidth: 72,
-        backgroundColor: '#fffefb',
-        dark: { image: './assets/splash.png', backgroundColor: '#181613' },
+        backgroundColor: '#ffffff',
+        dark: { image: './assets/splash.png', backgroundColor: '#0f0f0e' },
       },
     ],
     'expo-notifications',

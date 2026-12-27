@@ -127,7 +127,7 @@ function Typed({ onBack, onCreate }: Props) {
     return (
       <Scene step="none" title={t`No wallet found`} onBack={() => setAccounts(undefined)}>
         <p className="sc-say">
-          {NETWORKS[network].friendbot && `${t`Only test money shows here.`} `}
+          {NETWORKS[network].friendbot && `${t`You’re on Testnet, so only what’s there shows.`} `}
           {typing.typed.is === 'secret'
             ? t`Nobody has sent anything to this key’s address.`
             : t`Know there’s one? Use its secret key. It starts with S.`}
@@ -486,7 +486,9 @@ function Agree({
     ...(ready.length
       ? [[t`Waiting for you`, t`${list(ready.map((w) => sum(w.amount, w.coin)))}, picked up`] as const]
       : []),
-    ...(test ? [[t`Main network`, words ? t`Old words still work` : t`Old key still works`] as const] : []),
+    ...(test
+      ? [[NETWORKS.mainnet.name, words ? t`Old words still work` : t`Old key still works`] as const]
+      : []),
   ].map(([a, b]) => [a, b])
 
   return (

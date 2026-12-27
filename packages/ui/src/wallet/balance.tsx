@@ -1,4 +1,4 @@
-/** What they have and how the wallet stands. The same on Home and on Activity, so nothing moves from one to the other. */
+/** What they have, and how the wallet stands. */
 
 import { plural, t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
@@ -6,17 +6,20 @@ import type { Arrival } from '@stillmine/core/read/arrivals'
 import { holdings, pooled, unpriced, worth } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { ltr } from '@stillmine/core/say'
-import { ArrowDown, type Icon, Key, ShieldTick } from '../icons.tsx'
-import { useCalled, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
+import { useAround } from '../data.tsx'
+import { Seal } from '../icons/bold.tsx'
+import { ArrowDown, type Icon, Key } from '../icons.tsx'
+import { useCalled, useHide, useHome, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
 import { Coins, Cross } from './drawn.tsx'
-import { useOpen } from './frame.tsx'
+import { useUnsure } from './need.tsx'
 import { brief, fromWhom } from './pieces.tsx'
 import { Money } from './scene.tsx'
 
 /** `failed`: nothing is known, and nothing answers. */
 export function useBalance(home: Home | undefined, failed: boolean) {
-  const { actions } = useWallet()
+  const { actions, prefs } = useWallet()
   const { money } = useMoney()
+  const hide = useHide()
   const pool = usePool()
   /** What's lent is part of what they have. It's asked for at the same time, so the number is right the first time. */
   const asked = !pool.data && pool.isFetching && !pool.failureCount
@@ -28,7 +31,7 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const { history } = home ?? {}
   const missing = !pool.data && (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
   return {
-    ...{ every, there },
+    ...{ every, there, total },
     // Until it has all been read there's nothing to say about it.
     above:
       !home?.opened || !every
@@ -41,11 +44,11 @@ export function useBalance(home: Home | undefined, failed: boolean) {
               ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
               : '',
     held: every ? (
-      <Cross of={total === undefined ? 'coins' : money(total)}>
+      <Cross of={hide(total === undefined ? 'coins' : money(total))}>
         {total === undefined ? (
-          <Coins amount={brief(every.find((h) => h.id === 'native')?.amount ?? '0')} code="XLM" />
+          <Coins amount={hide(brief(every.find((h) => h.id === 'native')?.amount ?? '0'))} code="XLM" />
         ) : (
-          <Money usd={total} />
+          <Money usd={prefs.hidden ? undefined : total} says={t`Hidden`} />
         )}
       </Cross>
     ) : failed ? (
@@ -56,50 +59,29 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   }
 }
 
-/** One line under the number: money that just came, or how the wallet stands. Its room is there before its words are. */
-export function State({
-  news,
-  home,
-  unsure,
-  loading,
-}: {
-  news?: Arrival
-  home?: Home
-  unsure?: string
-  loading: boolean
-}) {
-  const called = useCalled()
+/** How the wallet stands: a mark, and the words for it. No words until Stellar has been read. */
+export function useStanding(isNew: boolean): [mark: Icon | undefined, words: string] {
+  const { data: home, isError } = useHome()
+  const { online } = useAround()
   // A fresh answer usually takes less than this. Said any sooner, the line would only flicker.
-  const slow = useWaited(TIME.slow) && loading
-  const open = useOpen()
-  const [Mark, words]: [Icon | undefined, string] = news
-    ? [ArrowDown, t`${ltr(`+${brief(news.amount)} ${news.code}`)} from ${fromWhom(news, called)}`]
-    : slow
-      ? [undefined, t`Still trying to reach Stellar`]
-      : !home?.opened
-        ? [undefined, '']
-        : home.oldKey
-          ? [Key, t`Not quantum-safe yet`]
-          : unsure
-            ? [undefined, unsure]
-            : [ShieldTick, t`Quantum-safe`]
-  const inside = (
-    <>
-      {Mark && <Mark size={18} />}
-      {words && <span>{words}</span>}
-    </>
-  )
+  const slow = useWaited(TIME.slow)
+  const unsure = useUnsure(home)
+  if (!home)
+    return isNew
+      ? [Seal, t`Quantum-safe`]
+      : [undefined, slow && online && !isError ? t`Still trying to reach Stellar` : '']
+  if (!home.opened) return [undefined, '']
+  if (home.oldKey) return [Key, t`Not quantum-safe yet`]
+  return unsure ? [undefined, unsure] : [Seal, t`Quantum-safe`]
+}
+
+/** Money that landed while they were looking. Read out at once. */
+export function Came({ of: a }: { of: Pick<Arrival, 'amount' | 'code' | 'hashes' | 'from' | 'across'> }) {
+  const called = useCalled()
   return (
-    <div role="status">
-      <Cross of={words}>
-        {home?.opened && !news ? (
-          <button type="button" className="sc-chip" onClick={() => open('/protection')}>
-            {inside}
-          </button>
-        ) : (
-          <span className="sc-chip">{inside}</span>
-        )}
-      </Cross>
-    </div>
+    <span className="sc-chip sc-comes" role="alert">
+      <ArrowDown size={18} />
+      <span>{t`${ltr(`+${brief(a.amount)} ${a.code}`)} from ${fromWhom(a, called)}`}</span>
+    </span>
   )
 }
