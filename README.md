@@ -216,7 +216,7 @@ Every one of these is a test against the compiled code: [`contracts/tests/src/re
 
 Stellar can’t undo a key that’s off, so nothing depends on one device or on us. The next way in is always stored, and read back from Stellar, before the last one is used. There are two of them, because Stellar uses one up even when it fails. If our server stops halfway, the device finishes. If both stop, any other key of the wallet can finish.
 
-[`packages/core/src/change`](packages/core/src/change) · proof: [`packages/core/prove/change.ts`](packages/core/prove/change.ts), 23 changes, most of them interrupted or attacked on the way
+[`packages/core/src/change`](packages/core/src/change) · proof: [`packages/core/prove/change.ts`](packages/core/prove/change.ts), 24 changes, most of them interrupted or attacked on the way
 
 </details>
 
@@ -292,7 +292,7 @@ All on Stellar’s test network. Stellar wipes it now and then, so these links w
 |---|---|
 | `pnpm prove` | The same address pays with the new key, and its old key is refused |
 | `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
-| `pnpm prove:change` | 23 changes, most of them interrupted or attacked on the way |
+| `pnpm prove:change` | 24 changes, most of them interrupted or attacked on the way |
 | `pnpm prove:thief` | What a stranger without a key can try |
 | `pnpm prove:link` | Money by link, with races and thieves |
 | `pnpm prove:leave` | Leaving with nothing but backup words, stopped and killed on the way |
