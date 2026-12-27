@@ -64,7 +64,7 @@ export function serveNetwork(settings: Settings, messages: Messages): Served {
     keeper: new Keeper({ ours, wallets, settings }),
     across: new Across({ ours, wallets, settings }),
     collected,
-    money: NETWORKS[network].friendbot ? new TestMoney(ours) : undefined,
+    money: NETWORKS[network].friendbot ? new TestMoney(ours, settings) : undefined,
     ready: false,
   }
   let deaf = false

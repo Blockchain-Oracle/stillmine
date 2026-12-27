@@ -3,7 +3,7 @@
  * network, so only public addresses are ever connected to, checked where the connection is made. A name that answers
  * one thing first and another later gains nothing.
  */
-import { lookup } from 'node:dns'
+import { Resolver } from 'node:dns/promises'
 import { get, type RequestOptions } from 'node:https'
 import { BlockList, isIP } from 'node:net'
 
@@ -42,16 +42,31 @@ export const isPublic = (ip: string) =>
     ? !PRIVATE.check(ip)
     : isIP(ip) === 6 && PUBLIC6.check(ip, 'ipv6') && !HIDES.check(ip, 'ipv6')
 
+/**
+ * Our own questions to the name servers. Node's usual way has a few threads for everything the server does, so a
+ * stranger's name that's slow to answer would also hold up our own calls to Stellar.
+ */
+const names = new Resolver({ timeout: 1_500, tries: 2 })
+export async function addressesOf(name: string) {
+  const [older, newer] = await Promise.allSettled([names.resolve4(name), names.resolve6(name)])
+  const list = (r: PromiseSettledResult<string[]>, family: 4 | 6) =>
+    r.status === 'fulfilled' ? r.value.map((address) => ({ address, family })) : []
+  const found = [...list(older, 4), ...list(newer, 6)]
+  if (!found.length) throw new Error('No such name')
+  if (!found.every((f) => isPublic(f.address))) throw new Error('Not a public address')
+  return found
+}
 const onlyPublic: RequestOptions['lookup'] = (name, options, done) =>
-  lookup(name, { ...options, all: true }, (e, found) => {
-    if (e) return done(e, '', 0)
-    const fine = found.filter((f) => isPublic(f.address))
-    const [first] = fine
-    if (!first || fine.length < found.length) return done(new Error('Not a public address'), '', 0)
-    // Node asks for a list when it wants to try several.
-    if ('all' in options && options.all) (done as unknown as (e: null, all: typeof fine) => void)(null, fine)
-    else done(null, first.address, first.family)
-  })
+  void addressesOf(name).then(
+    (found) => {
+      const [first] = found
+      // Node asks for a list when it wants to try several.
+      if ('all' in options && options.all)
+        (done as unknown as (e: null, all: typeof found) => void)(null, found)
+      else done(null, first?.address ?? '', first?.family)
+    },
+    (e) => done(e, '', 0),
+  )
 
 export interface Fetched {
   type: string

@@ -19,7 +19,7 @@ import { letIn } from '../permissions.ts'
 import { appBehind } from '../public.ts'
 import { CHAINS, PHONES } from '../settings.ts'
 import { jobs } from '../store.ts'
-import { type Client, onLine, openLine } from './line.ts'
+import { type Client, end, endStrays, onLine, openLine } from './line.ts'
 import { askOthers, type Line, seenOn, signs, speaks } from './other.ts'
 import { type Connection, connections, type Task } from './store.ts'
 
@@ -97,7 +97,10 @@ export class Phones {
         if (Date.now() - c.made > DAY && !this.busy.has(c.id)) void this.forget(c.id)
     }
     tidy()
-    setInterval(tidy, 60 * MINUTE).unref()
+    setInterval(() => {
+      tidy()
+      endStrays().catch(() => undefined)
+    }, 60 * MINUTE).unref()
   }
 
   /** A wallet let go of us, or its connection ran out. */
@@ -170,7 +173,7 @@ export class Phones {
       Object.values(places ?? {})[0] ?? accounts.find((a) => a.startsWith(chain))?.slice(chain.length) ?? ''
     const wanted = this.codes.get(id) === code
     this.codes.delete(id)
-    if (!wanted || (what === 'other' ? !places : !isAddress(address))) return this.leave(session.topic)
+    if (!wanted || (what === 'other' ? !places : !isAddress(address))) return end(session.topic)
     const { metadata } = session.peer
     const name = plain(metadata.name)
     const opens = appBehind(network, what, name, [metadata.redirect?.native, metadata.redirect?.universal])
@@ -264,7 +267,7 @@ export class Phones {
       const wanted = this.asking.get(c.id) === stop
       note({ hash })
       log('phone-brings', { network: c.network, from: say.from })
-      if (wanted) await this.leave(c.topic)
+      if (wanted) await end(c.topic)
     } catch (e) {
       const no = e instanceof OtherError ? e.why : 'other'
       if (!stop.signal.aborted) log('phone-brings-not', { network: c.network, from: say.from, no })
@@ -290,17 +293,7 @@ export class Phones {
     this.stop(id)
     const c = connections.get(id)
     connections.forget(id)
-    if (c) await this.leave(c.topic)
-  }
-  /** They see in their wallet that we're gone. */
-  private async leave(topic: string) {
-    try {
-      const client = await openLine()
-      if (client.session.keys.includes(topic))
-        await client.disconnect({ topic, reason: { code: 6000, message: 'It’s done' } })
-    } catch (e) {
-      log('not-disconnected', { why: String((e as Error)?.message ?? e).slice(0, 200) })
-    }
+    if (c) await end(c.topic)
   }
 
   /** From start to end, or to somewhere safe to stop. It reads Stellar each time, so starting again only carries on. */
@@ -358,7 +351,7 @@ export class Phones {
     }
     log('phone-worked', { network, does: task.does, end: work.end, stopped: work.stopped?.detail })
     // There's nothing left that wallet should be asked for.
-    if (work.end === 'done' || work.end === 'undone') await this.leave(first.topic)
+    if (work.end === 'done' || work.end === 'undone') await end(first.topic)
   }
 
   /** The old key, in the wallet on that phone. */

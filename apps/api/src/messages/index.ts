@@ -171,24 +171,27 @@ export class Messages {
     setInterval(() => void round(), every).unref()
   }
   private async look(network: NetworkId, stellar: Stellar, owner: string, guards: string[]) {
-    for (const guard of guards) {
-      const pool = await readPool(NETWORKS[network], guard).catch(() => undefined)
-      // It can't be read right now, which says nothing about the loan.
-      if (!pool) return
-      if (!hasLoan(pool)) continue
-      const { borrows } = LEND[network]
-      const prices = await poolPrices(stellar, pool.oracle, ['native', borrows]).catch(() => undefined)
-      const sides = sidesOf(pool, borrows, prices)
-      if (!sides) return
-      if (!isClose(loanOf(pool, borrows), sides)) return warned.over(network, owner)
+    const { borrows } = LEND[network]
+    /** Undefined while it can't be read, which says nothing about the loan. */
+    const close = await Promise.all(
+      guards.map(async (guard) => {
+        const pool = await readPool(NETWORKS[network], guard).catch(() => undefined)
+        if (!pool) return undefined
+        if (!hasLoan(pool)) return false
+        const prices = await poolPrices(stellar, pool.oracle, ['native', borrows]).catch(() => undefined)
+        const sides = sidesOf(pool, borrows, prices)
+        return sides && isClose(loanOf(pool, borrows), sides)
+      }),
+    )
+    if (close.includes(true)) {
       if (warned.is(network, owner)) return
       // One that didn't get there is sent again at the next look.
       if (await this.tell({ network, owner }, { what: 'loan' }, { opens: 'earn', about: 'loan', good: DAY }))
         warned.set(network, owner)
-      return
+    } else if (!close.includes(undefined)) {
+      // Safe again or paid back, so the next time starts anew.
+      warned.over(network, owner)
     }
-    // Paid back, so the next loan starts anew.
-    warned.over(network, owner)
   }
 }
 

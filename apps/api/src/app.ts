@@ -51,7 +51,11 @@ app.use(async (c, next) => {
   await next()
   // This address shares its parent with the wallet, so a browser would let it ask for the wallet's passkey. It never may.
   c.header('Permissions-Policy', 'publickey-credentials-get=(), publickey-credentials-create=()')
-  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+  // Nothing here is a page. A stranger's drawing opened by itself would be one, under our name.
+  c.header(
+    'Content-Security-Policy',
+    "default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; sandbox",
+  )
   c.header('X-Content-Type-Options', 'nosniff')
 })
 app.onError((e, c) => {
@@ -383,7 +387,7 @@ app.post('/:network/test-money', body, async (c) => {
   const s = on(c)
   if (!s?.money || !s.ready) return c.json({ ok: false, reason: { code: 'not-allowed' } }, 404)
   const { address } = await json<{ address: string }>(c)
-  return text(address, 56) ? c.json(await s.money.give(address)) : c.json({ error: 'shape' }, 400)
+  return text(address, 56) ? c.json(await s.money.give(address, visitor(c))) : c.json({ error: 'shape' }, 400)
 })
 
 const asks = { mainnet: shares(600, 90, 60), testnet: shares(600, 300, 120) }
@@ -524,8 +528,11 @@ app.post('/:network/collectibles/:address', finds, body, async (c) => {
 /** `id`: its number in Stellar's own bytes, in the letters a link can have. */
 app.get('/:network/picture/:collection/:id', async (c) => {
   const s = served.get(c.req.param('network') as NetworkId)
-  const id = Buffer.from(c.req.param('id'), 'base64url').toString('base64')
-  const p = await s?.collected.picture(c.req.param('collection'), id).catch(() => undefined)
+  const { collection, id: letters } = c.req.param()
+  // The longest number there is takes 48 letters.
+  if (!isContract(collection) || letters.length > 64) return c.json({ error: 'shape' }, 400)
+  const id = Buffer.from(letters, 'base64url').toString('base64')
+  const p = await s?.collected.picture(collection, id).catch(() => undefined)
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
 app.get('/:network/logo/:coin', async (c) => {
@@ -538,11 +545,23 @@ app.get('/wallet-logo/:id', async (c) => {
   const p = await walletLogo(c.req.param('id')).catch(() => undefined)
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
-/** Drawn inside a page, never run: a drawing can hold a script. */
-const picture = (c: Context, p: { type: string; body: Buffer }) => {
+/** Drawn inside a page, never run and never a page: a drawing can hold a script, or words that look like ours. */
+const picture = (c: Context, { type, body }: { type: string; body: Buffer }) => {
   c.header('Cache-Control', 'public, max-age=604800')
   c.header('Cross-Origin-Resource-Policy', 'cross-origin')
-  return c.body(new Uint8Array(p.body), 200, { 'Content-Type': p.type })
+  c.header('Content-Disposition', 'attachment')
+  c.header('Content-Type', type)
+  c.header('Content-Length', String(body.length))
+  // The one we remember, handed on as it is. Hono copies a plain body once for every answer, and somebody who reads
+  // slowly on a hundred lines would keep a hundred copies here.
+  return c.body(
+    new ReadableStream({
+      start(to) {
+        to.enqueue(body)
+        to.close()
+      },
+    }),
+  )
 }
 
 /** Lines one place may hold open, and all of them together. */

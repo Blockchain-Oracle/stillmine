@@ -239,9 +239,10 @@ export const isListed = (network: NetworkId, coin: string) => {
   const real = realCoin(network, coin)
   return !!real && !!listedAs.get(real)
 }
+/** Only those. Whatever is in it gets a name and a logo in the wallet, and loses the words "Nobody we know". */
 export const listedCoins = (): ListedCoin[] =>
   db
-    .prepare('select coin from listed order by place')
+    .prepare('select coin from listed where chosen = 1 order by place')
     .all()
     .map((r) => JSON.parse(String(r.coin)))
 
@@ -293,16 +294,21 @@ const logos = gate(8)
 /** Of one collection. Slow ones only hold up their own. */
 const ofOne = gates(2)
 
+/** One we remember. It weighs nothing until it's here, or when it couldn't be had. */
+interface Kept {
+  answer: Promise<Fetched>
+  size: number
+}
 /** Pictures in memory, newest kept. A browser keeps its own for a week, so this only has to catch bursts. */
-class Pictures {
-  private readonly kept = new Map<string, Promise<Fetched>>()
+export class Pictures {
+  private readonly kept = new Map<string, Kept>()
   private size = 0
   private readonly room = 96_000_000
   private readonly largest = 6_000_000
   /** `of`: the collection it's from. */
   get(name: string, link: () => Promise<string | undefined>, of?: string): Promise<Fetched> {
     const before = this.kept.get(name)
-    if (before) return before
+    if (before) return before.answer
     const answer = (async () => {
       const at = await link()
       if (!at) throw new Error('No picture')
@@ -312,22 +318,27 @@ class Pictures {
       if (!type) throw new Error('Not a picture')
       return { type, body: got.body }
     })()
-    this.kept.set(name, answer)
+    const own: Kept = { answer, size: 0 }
+    this.kept.set(name, own)
     answer.then(
       (p) => {
-        this.size += p.body.length
-        for (const [old, a] of this.kept) {
-          if (this.size <= this.room || old === name) break
+        own.size = p.body.length
+        this.size += own.size
+        for (const [old, k] of this.kept) {
+          if (this.size <= this.room) break
+          if (k === own || !k.size) continue
           this.kept.delete(old)
-          void a.then((x) => {
-            this.size -= x.body.length
-          })
+          this.size -= k.size
         }
       },
       // Asked again after a while: the place it lives may only be slow today.
       () => setTimeout(() => this.kept.delete(name), 5 * 60_000).unref(),
     )
     return answer
+  }
+  /** How many are remembered, and what they weigh. */
+  get holds() {
+    return { count: this.kept.size, bytes: this.size }
   }
 }
 export const pictures = new Pictures()

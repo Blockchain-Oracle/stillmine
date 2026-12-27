@@ -265,8 +265,10 @@ export class Collected {
     return a
   }
 
-  picture(collection: string, id: string) {
+  /** Only of something we know. Anybody can make up a name, and each one would be remembered for a while. */
+  async picture(collection: string, id: string) {
     const link = items.about(this.network, collection, id)?.picture
+    if (!link) throw new Error('No picture')
     const name = `item ${this.network} ${collection} ${id} ${link?.slice(0, 80)}`
     return pictures.get(name, async () => link, collection)
   }

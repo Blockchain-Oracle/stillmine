@@ -24,7 +24,7 @@ import type { Answer } from '@stillmine/core/server'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
-import { type LinkRow, links, type Paper, papers, perVisitor, spent, wallets } from './store.ts'
+import { type Cost, type LinkRow, links, type Paper, papers, perVisitor, spent, wallets } from './store.ts'
 import type { Wallets } from './wallets.ts'
 
 const MINUTE = 60_000
@@ -173,9 +173,9 @@ export class Keeper {
    */
   private async wakeAll(
     keys: xdr.LedgerKey[],
-    p: { soon?: number; to?: number; most?: bigint; owner?: string; guard?: string } = {},
+    p: { soon?: number; to?: number; most?: bigint; owner?: string; guard?: string; what?: Cost } = {},
   ) {
-    const { soon, to, most, owner, guard } = p
+    const { soon, to, most, owner, guard, what = 'renewal' } = p
     const { stellar } = this.ours
     const { asleep, tired } = await rest(stellar, keys, soon)
     if (owner && (asleep.length || tired.length)) {
@@ -191,11 +191,11 @@ export class Keeper {
     }
     if (
       asleep.length &&
-      !(await this.ours.carry('renewal', (c) => within(wake(stellar, c.key, c.next, asleep)), guard))
+      !(await this.ours.carry(what, (c) => within(wake(stellar, c.key, c.next, asleep)), guard))
     )
       throw new Error('Could not wake its contracts')
     if (tired.length)
-      await this.ours.carry('renewal', (c) => within(keepAwake(stellar, c.key, c.next, tired, to)), guard)
+      await this.ours.carry(what, (c) => within(keepAwake(stellar, c.key, c.next, tired, to)), guard)
     if (asleep.length || tired.length) log('woken', { asleep: asleep.length, tired: tired.length })
   }
 
@@ -230,7 +230,8 @@ export class Keeper {
       return { ok: false, reason: { code: 'limit', detail: TODAY } }
     perVisitor.add(network, 'coin', visitor)
     if (entries.length) {
-      await this.wakeAll([key], { most })
+      // From what's there for new wallets and coins. A day of these mustn't put off anybody's renewal.
+      await this.wakeAll([key], { most, what: 'setup' })
       return { ok: true }
     }
     const made = await this.ours.carry('setup', (c) => makeContract(stellar, c.key, c.next, coin))
