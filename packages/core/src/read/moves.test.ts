@@ -64,6 +64,6 @@ test('the line: a payment moves it, a swap and the pool don’t, and only prices
   assert.equal(at(4), 1_000 * 0.4)
   assert.equal(line.points[0]?.[1], 0)
   assert.equal(line.young, true)
-  // 600 XLM went up a dime each. The swap was 10 dollars better than the market, and that's a gain too.
-  assert.equal(Math.round(line.gained), 70)
+  // 600 XLM went up a dime each. The swap was 10 dollars better than the market, and that's nobody's gain.
+  assert.equal(Math.round(line.gained), 60)
 })

@@ -174,7 +174,7 @@ export interface Now {
 export interface Line {
   /** Dollars, oldest first. Two at the same moment where money came or went. The last one is now. */
   points: Point[]
-  /** What it gained by itself, in dollars. Money that was paid in or out isn't a gain. */
+  /** What the coins gained by their prices, in dollars. Money that was paid in or out, or swapped, isn't a gain. */
   gained: number
   /** The same as a part of what there was. Missing when there was nothing. */
   part?: number
@@ -226,8 +226,7 @@ export function balanceLine(p: {
     const by = Object.entries(m.by).map(([c, u]) => [c, BigInt(u)] as const)
     for (const [c, u] of by) have.set(c, (have.get(c) ?? 0n) - u)
     points.push([m.at, total(m.at)])
-    // One coin out and another in is a swap: nothing was paid in or out.
-    if (by.some(([, u]) => u > 0n) && by.some(([, u]) => u < 0n)) return
+    // A swap that paid more or less than the market isn't a coin going up or down, so it's no gain either.
     const worth = by.reduce((sum, [c, u]) => sum + (Number(u) / FULL) * cost(c, m.at), 0)
     flows += worth
     if (worth > 0) paidIn += worth
