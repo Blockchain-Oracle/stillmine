@@ -19,6 +19,10 @@ export interface Shown {
   /** Room for a list with something beside it. */
   wide?: boolean
   onBack?: () => void
+  /** What was in it before this is over, so there's no arrow back to it. */
+  last?: boolean
+  /** Something in it is being answered, so it can't be waved away. */
+  stays?: boolean
   /** What's in it already says whose it is, larger. */
   plain?: boolean
   /** Something to type in, where the name would stand. On a phone that's at the bottom, by the thumb. */

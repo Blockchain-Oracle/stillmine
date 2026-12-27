@@ -1,382 +1,428 @@
-/** Earn: what they lent and what it brings, what they borrowed and what that takes, and what anyone new wants to know. */
+/**
+ * Earn: two notes. What they lend, with a line that runs from today into the year ahead, and what they borrow, with a
+ * ruler that says how far XLM may fall. Whatever they press opens in the drawer over it.
+ */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
-import { LEND } from '@stillmine/core/config'
-import { hasLent, hasLoan, hasPutDown, isClose, type PoolCoin, soldAt } from '@stillmine/core/earn/check'
+import { EARN, LEND } from '@stillmine/core/config'
+import { hasLoan, isClose, soldAt } from '@stillmine/core/earn/check'
+import type { Earn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
-import { holdings, pooled, worth } from '@stillmine/core/read/holdings'
+import { holdings } from '@stillmine/core/read/holdings'
+import { lentIn } from '@stillmine/core/read/moves'
 import { clock } from '@stillmine/core/read/view'
-import { locale, ltr, percent } from '@stillmine/core/say'
+import { day, ltr, percent } from '@stillmine/core/say'
+import { WouldFail } from '@stillmine/core/wallet'
 import { FIX, WHY } from '@stillmine/core/words'
-import type { ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useAround } from '../../data.tsx'
-import { ArrowDown, ArrowUp, ChevronRight, Globe, type Icon, Percent, Plus } from '../../icons.tsx'
-import { useHome, useListed, useMoney, usePool, useSaved, useWallet } from '../bindings.tsx'
-import { Act, Coins, Cross } from '../drawn.tsx'
-import { Title, useOpen } from '../frame.tsx'
-import { type Need, One, Place } from '../need.tsx'
-import { brief, codeOf, Fact, Facts, Logo, Soon, Unread, Waiting } from '../pieces.tsx'
-import { useStands } from '../protection/own.tsx'
-import { Money, Scene } from '../scene.tsx'
-import { writeEarn } from './draft.ts'
-import { closeToSale, useLoan, useRewards } from './loan.ts'
-import { useToday, useYearly } from './says.ts'
-import { act, DO, type Does } from './words.ts'
+import { ChevronRight, Globe } from '../../icons.tsx'
+import { Button } from '../../parts.tsx'
+import { useAroundWallet, useHide, useHome, usePool, useSaved, useWallet } from '../bindings.tsx'
+import { useOpen, useReadTo, useWhileHere } from '../frame.tsx'
+import { Place } from '../need.tsx'
+import { useMoves } from '../over-time.ts'
+import { approving } from '../pay/explain.ts'
+import { brief, codeOf, Logo, Unread, Wrong } from '../pieces.tsx'
+import { writeSwap } from '../swap/draft.ts'
+import { Coin } from '../swap/note.tsx'
+import { Ahead, Growing } from './ahead.tsx'
+import { useEarn, writeEarn } from './draft.ts'
+import { Fall } from './fall.tsx'
+import { useLoan, useRewards } from './loan.ts'
+import { fixEarn, whyEarn } from './says.ts'
+import { DO, type Does } from './words.ts'
+import '../swap/swap.css'
+import './earn.css'
 
 const XLM = 'native'
-const MARK: Partial<Record<Does, Icon>> = {
-  ...{ lend: Percent, 'take-out': ArrowDown, borrow: Plus, 'pay-back': ArrowUp, 'take-back': ArrowDown },
-}
 /** A hundred of a coin, to say what it brings to somebody who has none. */
 const HUNDRED = 1_000_000_000n
 const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
 
 export function EarnPage({ top }: { top: ReactNode }) {
   const { id, network } = useSaved()
-  const { actions } = useWallet()
-  const { data: home } = useHome()
   const q = usePool(true)
   const pool = q.data
   const { online, now } = useAround()
-  const { money } = useMoney()
-  const state = useStands()
+  const page = useReadTo()
   const open = useOpen()
-  const { units: extra } = useRewards()
-  const loans = hasLoan(pool)
-  const { loan, sides, borrows } = useLoan(loans)
-  const list = home ? holdings(home, actions) : []
-  const { lends, reward } = LEND[network]
   const start = (does: Does, coin?: string) => {
     writeEarn(id, { does, amount: '', all: undefined, of: undefined, ...(coin && { coin }) })
     open(`/earn/${does}`)
   }
-
-  const lent = pooled(pool?.mine, home?.prices ?? {}).filter((p) => p.as === 'lent')
-  const total = worth(lent)
-  const inPool = worth(pooled(pool?.mine, home?.prices ?? {}).filter((p) => p.as === 'down'))
-  const has = (coin: string) => list.find((h) => h.id === coin)?.free ?? 0n
-  /** The coin this is about for them: what they lent most of, or what they could lend. */
-  const main =
-    [...lent].sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0))[0]?.id ?? lends.find((c) => has(c) > 0n) ?? lends[0]
-  const of = (coin?: string) => pool?.coins.find((c) => c.id === coin)
-  const [coin, dollars] = [of(main), of(borrows)]
-  /** What all of it brings in a year. Each coin has a rate of its own. */
-  const gets = lent.every((l) => l.usd !== undefined)
-    ? lent.reduce((sum, l) => sum + (l.usd ?? 0) * (of(l.id)?.lends ?? 0), 0)
-    : undefined
-  const shut = !!pool && (pool.status > 3 || !coin?.open)
-
-  const field =
-    !pool || !coin
-      ? {
-          above: '',
-          held:
-            q.isError || !online ? (
-              <p className="sc-money">—</p>
-            ) : (
-              <span className="ghost sc-waits" role="status" aria-label={t`Reading the pool`} />
-            ),
-          chip: '',
-        }
-      : hasLent(pool)
-        ? {
-            above: t`Lent`,
-            held:
-              total === undefined ? (
-                <Coins amount={brief(fromUnits(lent[0]?.units ?? 0n))} code={lent[0]?.code ?? ''} />
-              ) : (
-                <Cross of={money(total)}>
-                  <Money usd={total} />
-                </Cross>
-              ),
-            chip:
-              lent.length > 1 && gets !== undefined
-                ? t`About ${money(gets)} a year, today`
-                : t`${percent(coin.lends)} a year today`,
-          }
-        : loans
-          ? {
-              above: t`Borrowed`,
-              held: <Coins amount={brief(fromUnits(loan.owed))} code={codeOf(borrows)} />,
-              chip: dollars ? t`Costs ${percent(dollars.borrows)} a year today` : '',
-            }
-          : hasPutDown(pool)
-            ? {
-                above: t`Put down`,
-                held: <Coins amount={brief(fromUnits(loan.down))} code="XLM" />,
-                chip: inPool === undefined ? '' : money(inPool),
-              }
-            : {
-                above: t`Lend ${coin.code}, and earn`,
-                held: <Rate of={coin.lends} />,
-                chip: t`a year today. It moves`,
-              }
-
-  const may = !!pool && !!home && online
-  /** What this person most likely came for goes first. The rest is in the list below. */
-  const acts: Does[] = hasLent(pool)
-    ? ['lend', 'take-out', loans ? 'pay-back' : 'borrow']
-    : loans
-      ? ['pay-back', 'borrow', 'lend']
-      : hasPutDown(pool)
-        ? ['take-back', 'lend', 'borrow']
-        : ['lend', 'borrow']
-  /** The pool takes no more XLM. What stands behind a loan can't grow then, so paying back is the way. */
-  const noMore = !!pool && (pool.status > 3 || !of('native')?.open)
-  const cant = (does: Does) =>
-    !may ||
-    (does === 'lend' && shut) ||
-    (does === 'put-down' && noMore) ||
-    (does === 'borrow' && pool.status > 1)
-  const need: Need | undefined =
-    loans && sides && isClose(loan, sides)
-      ? { ...closeToSale(), go: () => start(noMore ? 'pay-back' : 'put-down') }
-      : extra
-        ? {
-            ...{ id: 'rewards', go: '/earn/collect', mark: <Logo id={reward} code={codeOf(reward)} /> },
-            ...{ title: t`Collect ${about(extra, reward)}`, text: t`The pool pays this on top` },
-          }
-        : undefined
-
+  const quiet = !pool && (q.isError || !online)
+  /** Somebody who only borrowed came for that. */
+  const owes = hasLoan(pool) && !Object.values(pool?.mine?.lent ?? {}).some((x) => x > 0n)
   return (
-    <Scene
-      {...{ state, top }}
-      above={field.above}
-      held={field.held}
-      says={field.chip}
-      acts={acts.map((does, n) => (
-        <Act
-          key={does}
-          Icon={MARK[does] ?? Percent}
-          main={!n}
-          disabled={cant(does)}
-          onPress={() => start(does, does === 'lend' || does === 'take-out' ? main : undefined)}
-        >
-          {act(does)}
-        </Act>
-      ))}
-    >
-      <Title className="sr-only">{t`Earn`}</Title>
-      {!pool ? (
-        q.isError || !online ? (
+    <main className="sc sw er" ref={page}>
+      <header className="sc-top sw-top">{top}</header>
+      <div className="sw-main er-main">
+        <div className="sw-title">
+          <h1>{t`Earn`}</h1>
+          {network === 'testnet' && <span>{t`Testnet`}</span>}
+        </div>
+        {quiet ? (
           <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />
         ) : (
-          <Waiting label={t`Reading the pool`} of={[132, 120, 126]} />
-        )
-      ) : (
-        <>
-          <Place id={need?.id}>{need && <One of={need} />}</Place>
-          {!online && (
-            <p className="sc-say">{`${t`You’re offline`}. ${t`This is from ${clock(q.dataUpdatedAt, now)}`}.`}</p>
-          )}
-          <div className="sc-lists">
-            {/* Somebody who only borrowed came for that. */}
-            {acts[0] !== 'lend' && <Loans onStart={start} {...{ acts, cant }} />}
-            <Lending
-              coin={coin}
-              {...{ lent, gets }}
-              free={main ? has(main) : 0n}
-              shut={shut}
-              onOut={(c) => start('take-out', c)}
-            />
-            {acts[0] === 'lend' && <Loans onStart={start} {...{ acts, cant }} />}
-            <section>
-              <h2 className="sc-head">{t`Somewhere else?`}</h2>
-              <button type="button" className="sc-row" onClick={() => open('/sites')}>
-                <span className="sc-mark">
-                  <Globe size={20} />
-                </span>
-                <span className="sc-what">
-                  <b>{t`Use another Stellar site`}</b>
-                  <small>{t`With this same address`}</small>
-                </span>
-                <ChevronRight size={20} />
-              </button>
-            </section>
-          </div>
-        </>
-      )}
-    </Scene>
+          <>
+            {!online && (
+              <p className="er-old">{`${t`You’re offline`}. ${t`This is from ${clock(q.dataUpdatedAt, now)}`}.`}</p>
+            )}
+            <Extra />
+            <div className="er-two">
+              {(owes ? [Borrowing, Lending] : [Lending, Borrowing]).map((Part) => (
+                <Part key={Part === Lending ? 'lend' : 'borrow'} onStart={start} />
+              ))}
+            </div>
+            <button type="button" className="sc-row" onClick={() => open('/sites')}>
+              <span className="sc-mark">
+                <Globe size={20} />
+              </span>
+              <span className="sc-what">
+                <b>{t`Use another Stellar site`}</b>
+                <small>{t`With this same address`}</small>
+              </span>
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
+      </div>
+    </main>
   )
 }
 
-/** As big as money, because it's the one number somebody new came for. */
-function Rate({ of }: { of: number }) {
-  const parts = new Intl.NumberFormat(locale(), {
-    style: 'percent',
-    ...{ minimumFractionDigits: 1, maximumFractionDigits: 1 },
-  }).formatToParts(of)
-  return (
-    <p className="sc-money">
-      <span className="sr-only">{percent(of)}</span>
-      <span dir="ltr" aria-hidden="true">
-        {parts
-          .filter((p) => !['percentSign', 'literal'].includes(p.type))
-          .map((p) => p.value)
-          .join('')}
-        <i>%</i>
+/** The room of what isn't read yet, so nothing moves when it is. */
+const Reading = ({ tall }: { tall?: boolean }) => (
+  <section className="sw-note er-note" data-tall={tall || undefined}>
+    <span role="status" className="sr-only">{t`Reading the pool`}</span>
+    <span className="ghost" style={{ width: 96, height: 16 }} />
+    <span className="ghost" style={{ width: 168, height: 44 }} />
+    <span className="ghost" style={{ width: 132, height: 16 }} />
+    <i />
+    <span className="ghost er-press" />
+  </section>
+)
+
+const Big = ({ says, children, under }: { says?: string; children: ReactNode; under?: ReactNode }) => (
+  <div className="er-big">
+    {says && <small>{says}</small>}
+    <p className="sw-amount">{children}</p>
+    <span>{under}</span>
+  </div>
+)
+const Plain = ({ children }: { children: string }) => (
+  <span
+    style={
+      { fontSize: `min(var(--most), ${(100 / (children.length * 0.58)).toFixed(1)}cqw)` } as CSSProperties
+    }
+  >
+    {children}
+  </span>
+)
+
+/** Which coin all of it is about, when there's more than one. */
+function Which({ of, now, onPick }: { of: readonly string[]; now: string; onPick: (coin: string) => void }) {
+  if (of.length < 2)
+    return (
+      <span className="er-coin">
+        <Coin of={{ coin: now, at: 'stellar' }} size={24} />
+        <b>{codeOf(now)}</b>
       </span>
-    </p>
+    )
+  return (
+    <span
+      className="er-which"
+      role="radiogroup"
+      aria-label={t`Which coin?`}
+      style={{ '--n': of.length, '--at': of.indexOf(now) } as CSSProperties}
+    >
+      <i />
+      {of.map((c) => (
+        // biome-ignore lint/a11y/useSemanticElements: a pill slides under them
+        <button key={c} type="button" role="radio" aria-checked={c === now} onClick={() => onPick(c)}>
+          <Coin of={{ coin: c, at: 'stellar' }} size={22} />
+          {codeOf(c)}
+        </button>
+      ))}
+    </span>
   )
 }
 
-/** The four things anyone wants to know first: how much, who has it, when it's back, and what can go wrong. */
-function Lending({
-  coin: c,
-  lent,
-  gets,
-  free,
-  shut,
-  onOut,
-}: {
-  coin?: PoolCoin
-  lent: ReturnType<typeof pooled>
-  /** Dollars a year for all of it, when every price is known. */
-  gets?: number
-  free: bigint
-  shut: boolean
-  onOut: (coin: string) => void
-}) {
-  const { network } = useSaved()
-  const listed = useListed(network === 'mainnet')
-  const { money } = useMoney()
-  const yearly = useYearly()
+function Lending({ onStart }: { onStart: (does: Does, coin?: string) => void }) {
+  const { id, network, guard } = useSaved()
+  const { actions } = useWallet()
+  const { data: home } = useHome()
+  const { data: moves } = useMoves(home)
   const { data: pool } = usePool(true)
-  if (!c) return null
-  const on = free > 0n ? free : HUNDRED
-  const mine = lent.find((l) => l.id === c.id)
-  const several = lent.length > 1
-  const coins = several ? lent.flatMap((l) => pool?.coins.find((x) => x.id === l.id) ?? []) : [c]
+  const { online } = useAround()
+  const hide = useHide()
+  const open = useOpen()
+  const [picked, pick] = useState<string>()
+  if (!pool || !home) return <Reading tall />
+  const list = holdings(home, actions)
+  const has = (c: string) => list.find((h) => h.id === c)?.free ?? 0n
+  const mine = pool.mine?.lent ?? {}
+  const lentOf = (c: string) => mine[c] ?? 0n
+  const { lends } = LEND[network]
+  /** Those that can be lent, and any they lent before that was so. */
+  const coins = [...lends, ...Object.keys(mine).filter((c) => lentOf(c) > 0n && !lends.includes(c))]
+  // What they lent, or could lend. If that's both, the one that brings the most.
+  const coin =
+    coins.find((c) => c === picked) ??
+    coins.find((c) => lentOf(c) > 0n) ??
+    coins.find((c) => has(c) > 0n) ??
+    coins[0]
+  const c = pool.coins.find((x) => x.id === coin)
+  if (!coin || !c) return null
+  const [lent, free] = [lentOf(coin), has(coin)]
+  const code = codeOf(coin)
+  const shut = pool.status > 3 || !c.open
+  const put = moves && guard ? lentIn(moves, coin, guard) : undefined
+  // In the seconds after another one, the record and the pool don't know of the same things yet.
+  const earned = put && lent > put.units ? lent - put.units : 0n
+  const shown = lent > 0n ? lent : free > 0n ? free : HUNDRED
   return (
-    <section>
-      <h2 className="sc-head">{lent.length ? t`What you lent` : t`Lend what you don’t need today`}</h2>
-      {lent.length > 0 && (
-        <ul>
-          {lent.map((l) => (
-            <li key={l.id}>
-              <button type="button" className="sc-row" onClick={() => onOut(l.id)}>
-                <Logo id={l.id} code={l.code} />
-                <span className="sc-what">
-                  <b>{l.id === XLM ? 'Stellar Lumens' : (listed.get(l.id)?.name ?? l.code)}</b>
-                  <small>
-                    {about(l.units, l.id)}
-                    {several && ` · ${percent(pool?.coins.find((x) => x.id === l.id)?.lends ?? 0)}`}
-                  </small>
-                </span>
-                <b>{l.usd === undefined ? '—' : money(l.usd)}</b>
-              </button>
-            </li>
-          ))}
-        </ul>
+    <section className="sw-note er-note" data-tall>
+      <div className="er-top">
+        <Which of={coins} now={coin} onPick={pick} />
+        {lent > 0n && <span>{t`${percent(c.lends)} a year today`}</span>}
+      </div>
+      {lent > 0n ? (
+        <Big
+          says={t`You lent`}
+          under={
+            earned > 0n && put ? (
+              <>
+                <b>{hide(ltr(`+${brief(fromUnits(earned))}\u00a0${code}`))}</b>{' '}
+                {t`since ${day(put.since, 'short')}`}
+              </>
+            ) : (
+              t`Growing every second`
+            )
+          }
+        >
+          {hide('') ? (
+            <Plain>{hide('')}</Plain>
+          ) : (
+            <Growing units={lent} rate={c.lends} at={pool.at} coin={coin} />
+          )}
+        </Big>
+      ) : (
+        <Big says={t`Lend ${code}, and earn`} under={t`a year today. It moves`}>
+          <Plain>{percent(c.lends)}</Plain>
+        </Big>
       )}
-      {shut && <p className="sc-say">{`${WHY['pool-closed']}. ${FIX['pool-closed'] ?? ''}`}</p>}
-      <Facts>
-        <Fact name={t`You get`}>
-          {t`About ${several && gets !== undefined ? money(gets) : yearly(mine?.units ?? on, c.id, c.lends)} a year`}
-          <small>
-            {several
-              ? t`At today’s rates. They move`
-              : mine
-                ? t`${percent(c.lends)} today. It moves`
-                : t`On ${about(on, c.id)}, at today’s rate`}
-          </small>
-        </Fact>
-        <Fact name={t`Who has it`}>
-          {t`People who borrow on Blend`}
-          <small>{t`They put down more than they take`}</small>
-        </Fact>
-        <Fact name={t`Take it out`}>
-          {coins.some((x) => (lent.find((l) => l.id === x.id)?.units ?? 0n) > x.left)
-            ? t`Not all of it right now`
-            : t`Any time there’s enough`}
-          {coins.map((x) => (
-            <small key={x.id}>{t`${about(x.left, x.id)} right now`}</small>
-          ))}
-        </Fact>
-        <Fact name={t`What can go wrong`}>
-          {t`You can lose money`}
-          <small>{t`If loans aren’t paid back`}</small>
-        </Fact>
-      </Facts>
-      {pool && pool.status > 1 && !shut && <p className="sc-say">{`${t`Nobody can borrow right now`}.`}</p>}
+      <div className="er-with">
+        <small>{lent > 0n ? t`At today’s rate` : t`With ${hide(about(shown, coin))}`}</small>
+        <Ahead units={shown} coin={coin} rate={c.lends} />
+      </div>
+      <div className="er-acts">
+        {shut ? (
+          <p className="er-shut">{`${WHY['pool-closed']}. ${FIX['pool-closed'] ?? ''}`}</p>
+        ) : free > 0n ? (
+          <Button disabled={!online} onClick={() => onStart('lend', coin)}>
+            {lent > 0n ? t`Lend more` : t`Lend ${code}`}
+          </Button>
+        ) : (
+          <Button
+            quiet={lent > 0n}
+            onClick={() => {
+              writeSwap(id, { give: XLM, into: coin, amount: '', giveAt: undefined, intoAt: undefined })
+              open(coin === XLM ? '/add' : '/swap')
+            }}
+          >
+            {coin === XLM ? t`Add money` : t`Swap for ${code}`}
+          </Button>
+        )}
+        {lent > 0n && (
+          <Button quiet disabled={!online} onClick={() => onStart('take-out', coin)}>
+            {t`Take out`}
+          </Button>
+        )}
+      </div>
+      <p className="er-who">
+        {/* Who has it, and what can go wrong, before they press anything. */}
+        {lent > c.left && `${t`Only ${about(c.left, coin)} can come out right now.`} `}
+        {t`People who borrow on Blend have it, and they put down more than they take. You can lose money, if loans aren’t paid back.`}
+      </p>
     </section>
   )
 }
-
-/** What borrowing takes, or how their own loan stands. */
-function Loans({
-  onStart,
-  acts,
-  cant,
-}: {
-  onStart: (does: Does) => void
-  /** What the round buttons do already. */
-  acts: Does[]
-  cant: (does: Does) => boolean
-}) {
-  const { price } = useMoney()
-  const today = useToday()
+function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
+  const { network } = useSaved()
+  const { data: home } = useHome()
   const { data: pool } = usePool(true)
-  const loans = hasLoan(pool)
-  const { loan, sides, borrows, unread } = useLoan(loans)
+  const { online } = useAround()
+  const hide = useHide()
+  const { loan, sides, borrows, unread } = useLoan()
+  const { most, noPrice } = useEarn('borrow', true)
   const c = pool?.coins.find((x) => x.id === borrows)
+  if (!pool || !home) return <Reading />
   if (!c) return null
-  const at = sides && soldAt(loan, sides)
-  if (!loans && !loan.down)
+  const code = codeOf(borrows)
+  const costs = t`Costs ${percent(c.borrows)} a year today. It moves`
+  const off = !online
+  /** Nobody can borrow, or the price can't be trusted. */
+  const shut = pool.status > 1
+  /** The pool takes no more XLM. What stands behind a loan can't grow then, so paying back is the way. */
+  const noMore = pool.status > 3 || !pool.coins.find((x) => x.id === XLM)?.open
+  const today = sides?.down.usd
+
+  if (loan.owed > 0n) {
+    const at = sides && soldAt(loan, sides)
+    const close = !!sides && isClose(loan, sides)
+    const more = (
+      <Button key="more" quiet={!close} disabled={off || noMore} onClick={() => onStart('put-down')}>
+        {t`Put down more`}
+      </Button>
+    )
+    const back = (
+      <Button key="back" quiet={close && !noMore} disabled={off} onClick={() => onStart('pay-back')}>
+        {t`Pay back`}
+      </Button>
+    )
     return (
-      <section>
-        <h2 className="sc-head">{t`Or borrow, and keep your XLM`}</h2>
-        <p className="sc-say">
-          <Trans>
-            Put XLM down and take {c.code} for it, without selling. If XLM falls too far, some of yours is
-            sold to pay it back.
-          </Trans>
-        </p>
-        <Facts>
-          <Fact name={t`It costs`}>
-            {t`${percent(c.borrows)} a year today`}
-            <small>{t`It moves`}</small>
-          </Fact>
-        </Facts>
+      <section className="sw-note er-note">
+        <div className="er-top">
+          <span className="er-coin">
+            <Coin of={{ coin: borrows, at: 'stellar' }} size={24} />
+            <b>{code}</b>
+          </span>
+          <span>{t`Costs ${percent(c.borrows)} a year today`}</span>
+        </div>
+        <Big says={t`You owe`} under={t`${hide(about(loan.down, XLM))} put down, and still yours`}>
+          {hide('') ? (
+            <Plain>{hide('')}</Plain>
+          ) : (
+            <Growing units={loan.owed} rate={c.borrows} at={pool.at} coin={borrows} />
+          )}
+        </Big>
+        <Fall sold={at} today={today} close={close} />
+        {unread && !sides && <p className="er-shut">{t`Couldn’t read the price of XLM.`}</p>}
+        <i />
+        <div className="er-acts">
+          {close ? [more, back] : [back, more]}
+          {/* This close to a sale there's nothing more to borrow, and nothing to take back. */}
+          {!close && (
+            <>
+              <Button quiet disabled={off || shut || noPrice} onClick={() => onStart('borrow')}>
+                {t`Borrow more`}
+              </Button>
+              <Button quiet disabled={off} onClick={() => onStart('take-back')}>
+                {DO['take-back']}
+              </Button>
+            </>
+          )}
+        </div>
       </section>
     )
-  const all: [Does, string][] = [
-    ['put-down', t`So XLM can fall further before any is sold`],
-    ['borrow', t`Costs ${percent(c.borrows)} a year today`],
-    ['take-back', t`${about(loan.down, XLM)} is put down`],
-  ]
-  // Nothing is here twice.
-  const does = all.filter(([one]) => !acts.includes(one) && (loans || one === 'take-back'))
+  }
+  const borrow = (quiet: boolean) => (
+    <Button quiet={quiet} disabled={off || shut || noPrice || most === 0n} onClick={() => onStart('borrow')}>
+      {t`Borrow ${code}`}
+    </Button>
+  )
+  if (loan.down > 0n)
+    return (
+      <section className="sw-note er-note">
+        <div className="er-top">
+          <span className="er-coin">
+            <Coin of={{ coin: XLM, at: 'stellar' }} size={24} />
+            <b>XLM</b>
+          </span>
+        </div>
+        <Big says={t`Still put down`} under={t`You owe nothing. Take it back when you like.`}>
+          <Plain>{hide(about(loan.down, XLM))}</Plain>
+        </Big>
+        <i />
+        <div className="er-acts">
+          <Button disabled={off} onClick={() => onStart('take-back')}>{t`Take your XLM back`}</Button>
+          {borrow(true)}
+        </div>
+      </section>
+    )
   return (
-    <section>
-      <h2 className="sc-head">{loans ? t`Your loan` : t`Your XLM is still there`}</h2>
-      {!loans && <p className="sc-say">{t`You owe nothing. Take it back when you like.`}</p>}
-      {loans && (
-        <Facts>
-          <Fact name={t`You owe`}>
-            {about(loan.owed, borrows)}
-            <small>{t`${percent(c.borrows)} a year today. It moves`}</small>
-          </Fact>
-          <Fact name={t`Put down`}>{about(loan.down, XLM)}</Fact>
-          <Fact name={t`XLM is sold at`}>
-            {at ? price(at) : unread ? '—' : <Soon label={t`Reading the price`} />}
-            {sides && <small>{today(sides.down.usd).short}</small>}
-          </Fact>
-        </Facts>
-      )}
-      <ul className="sc-list">
-        {does.map(([one, note]) => (
-          <li key={one}>
-            <button type="button" className="sc-row" disabled={cant(one)} onClick={() => onStart(one)}>
-              <span className="sc-what">
-                <b>{one === 'put-down' ? t`Put down more` : one === 'borrow' ? t`Borrow more` : DO[one]}</b>
-                <small>{note}</small>
-              </span>
-              <ChevronRight size={20} className="flex-none text-soft" />
-            </button>
-          </li>
-        ))}
-      </ul>
+    <section className="sw-note er-note">
+      <div className="er-top">
+        <span className="er-coin">
+          <Coin of={{ coin: borrows, at: 'stellar' }} size={24} />
+          <b>{code}</b>
+        </span>
+      </div>
+      <Big says={t`Borrow ${code}, and keep your XLM`} under={most ? costs : t`a year today. It moves`}>
+        {most ? (
+          <Plain>{t`Up to ${hide(brief(fromUnits(most)))}`}</Plain>
+        ) : most === undefined && !unread && !noPrice ? (
+          <span className="ghost sw-ghost" />
+        ) : (
+          <Plain>{percent(c.borrows)}</Plain>
+        )}
+      </Big>
+      <Fall sold={today && today / EARN.covers / EARN.over} today={today} />
+      <i />
+      <div className="er-acts">
+        {shut ? (
+          <p className="er-shut">{`${t`Nobody can borrow right now`}.`}</p>
+        ) : noPrice ? (
+          <p className="er-shut">{`${WHY['no-price']}. ${FIX['no-price'] ?? ''}`}</p>
+        ) : (
+          borrow(false)
+        )}
+      </div>
+      <p className="er-who">
+        {network === 'testnet'
+          ? t`You put XLM down with Blend and take ${code} for it. On Testnet, Blend sets the price of XLM itself.`
+          : t`You put XLM down with Blend and take ${code} for it. Nothing is sold unless XLM falls that far.`}
+      </p>
     </section>
+  )
+}
+
+/** What the pool pays on top. One press and the passkey, because there's nothing to choose. */
+function Extra() {
+  const { wallet } = useAroundWallet()
+  const { network } = useSaved()
+  const { online } = useAround()
+  const { data: home } = useHome()
+  const { ids, units } = useRewards()
+  const open = useOpen()
+  const here = useWhileHere()
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string>()
+  const { reward } = LEND[network]
+  const collect = async () => {
+    // A coin this wallet has never held is said first, in the drawer.
+    if (!units || !home) return
+    if (!home.coins.some((c) => c.id === reward)) return open('/earn/collect')
+    const page = here()
+    setBusy(true)
+    setProblem(undefined)
+    const coin = { id: reward, code: codeOf(reward) }
+    const what: Earn = { kind: 'earn', does: 'collect', coin, amount: `${units}`, ids }
+    try {
+      const made = await wallet.pay(await wallet.prepare(what), page)
+      if (!page.aborted) open(`/payment/${made}`)
+    } catch (e) {
+      if (!page.aborted)
+        setProblem(e instanceof WouldFail ? `${whyEarn(e.reason)}. ${fixEarn(e.reason) ?? ''}` : approving(e))
+    }
+    setBusy(false)
+  }
+  return (
+    <Place id={units && home ? 'rewards' : undefined}>
+      {!!units && home && (
+        <>
+          <div className="er-extra">
+            <Logo id={reward} code={codeOf(reward)} />
+            <span className="sc-what">
+              <b>{about(units, reward)}</b>
+              <small>{t`The pool pays this on top`}</small>
+            </span>
+            <Button busy={busy} disabled={!online} onClick={() => void collect()}>{t`Collect`}</Button>
+          </div>
+          <Wrong>{problem}</Wrong>
+        </>
+      )}
+    </Place>
   )
 }

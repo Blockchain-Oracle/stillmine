@@ -8,6 +8,7 @@ import type { Transaction } from '@stellar/stellar-sdk'
 import type { Coming } from '../across/coming.ts'
 import { turnOf } from '../bring/count.ts'
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
+import type { Stellar } from '../chain/index.ts'
 import type { Asked, OldKey } from '../chain/oldkey.ts'
 import {
   FIRST_NETWORK,
@@ -24,6 +25,7 @@ import {
   type Action,
   again,
   begin,
+  type Earn,
   isDue,
   isPriced,
   isRunning,
@@ -343,6 +345,8 @@ export interface Wallet extends Devices, OnPhones, OnSites {
    * can't happen any more.
    */
   swapInto(what: Swap, page?: AbortSignal): Promise<string | undefined>
+  /** The same for what the pool gives: a loan, or what it pays on top, in a coin this wallet has never held. */
+  earnInto(what: Earn, page?: AbortSignal): Promise<string | undefined>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
   retry(a: Action, here?: AbortSignal): Promise<void>
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
@@ -687,6 +691,31 @@ export function createWallet(p: {
     if (!way || !(await goesThroughCoins(stellar, way.route, into.id)))
       throw new WouldFail({ code: 'no-route' })
     return { ...what, ...way }
+  }
+
+  /** One yes for two things: the coin is added, and once Stellar has it, `ready` tries out what it was for and it goes. */
+  async function withItsCoin(
+    coin: { id: string },
+    page: AbortSignal | undefined,
+    ready: (w: Saved, stellar: Stellar) => Promise<Prepared>,
+  ): Promise<string | undefined> {
+    const w = state.wallet as Saved
+    let made: string | undefined
+    await more.change({ kind: 'coin', coin: coin.id }, page, async (k) => {
+      const [{ approve }, { stellar, block }] = await Promise.all([
+        import('../send/index.ts'),
+        chain(w.network, true),
+      ])
+      const p = await ready(w, stellar)
+      const newest = await block(stellar).catch(() => p.block)
+      const job = approve(stellar, p, w.guard, k, Math.max(p.block, newest))
+      await actions.start(begin({ network: w.network, owner: w.owner, what: p.what, job }, Date.now()))
+      made = job.id
+    })
+    const { wallet: on, change } = state
+    if (made && change?.step === 'done' && on?.owner === w.owner && on.network === w.network)
+      await more.seen()
+    return made
   }
 
   /** `number`: another try of a payment that already has one. "already" means that one has paid. */
@@ -1370,38 +1399,35 @@ export function createWallet(p: {
       return job.id
     },
 
-    async swapInto(what, page) {
-      const w = state.wallet as Saved
-      let made: string | undefined
-      await more.change({ kind: 'coin', coin: what.into.id }, page, async (k) => {
-        const [{ swapTree }, { approve }, { stellar, block }] = await Promise.all([
+    swapInto: (what, page) =>
+      withItsCoin(what.into, page, async (w, stellar) => {
+        const [{ swapTree }, tried] = await Promise.all([
           import('../swap/index.ts'),
-          import('../send/index.ts'),
-          chain(w.network, true),
+          onceItsThere(async () => dryRun(w, await withWay(w, what))),
         ])
-        const tried = await onceItsThere(async () => dryRun(w, await withWay(w, what)))
         const now = tried !== 'already' && tried.what.kind === 'swap' ? tried.what : undefined
         // They said yes to this much. For less, only they can say it again.
         if (!now || tried === 'already' || BigInt(now.gets) < BigInt(what.least))
           throw new WouldFail({ code: 'price-moved' })
         const its = BigInt(now.least) < BigInt(what.least) ? { ...now, least: what.least } : now
-        const tree = swapTree(stellar.network, { guard: w.guard, what: its }, tried.number)
-        const newest = await block(stellar).catch(() => tried.block)
-        const job = approve(
-          stellar,
-          { tree, number: tried.number },
-          w.guard,
-          k,
-          Math.max(tried.block, newest),
+        return {
+          ...tried,
+          what: its,
+          tree: swapTree(stellar.network, { guard: w.guard, what: its }, tried.number),
+        }
+      }),
+
+    earnInto: (what, page) =>
+      withItsCoin(what.coin, page, async (w) => {
+        // Its rules for a loan are asked again here, at the prices of this moment.
+        const tried = await onceItsThere(() => dryRun(w, what))
+        if (
+          tried === 'already' ||
+          BigInt(tried.what.kind === 'earn' ? tried.what.amount : 0) < BigInt(what.amount)
         )
-        await actions.start(begin({ network: w.network, owner: w.owner, what: its, job }, Date.now()))
-        made = job.id
-      })
-      const { wallet: on, change } = state
-      if (made && change?.step === 'done' && on?.owner === w.owner && on.network === w.network)
-        await more.seen()
-      return made
-    },
+          throw new WouldFail({ code: 'other', detail: 'The pool gives less than what was read' })
+        return tried
+      }),
 
     async retry(a, here) {
       const w = state.wallet as Saved

@@ -4,12 +4,12 @@
  */
 import { inDrawer } from './swap/over.ts'
 
-/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, or adding money and taking it out. */
+/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, adding money and taking it out, or lending and borrowing. */
 const OVER =
-  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
+  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/coin|items\/find|item\/[^/]+\/[^/]+\/allow)$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
-  /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|earn|item|settings)\/.+|sites|protection(\/(?!coin$).+)?)$/
+  /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|item|settings)\/.+|sites|protection(\/(?!coin$).+)?)$/
 /** Search can open over it, or be the next thing in the drawer that's there. */
 export const canFind = (at: string) => inDrawer && (STAYS.test(at) || OVER.test(at))
 export const opensOver = (at: string) => (inDrawer ? OVER.exec(at) : null)
@@ -39,6 +39,7 @@ export function pageUnder(at: string): string {
   if (is && STAYS.test(is)) return is
   if (at.startsWith('/activity/')) return '/activity'
   if (at.startsWith('/people/')) return '/people'
+  if (at.startsWith('/earn/')) return '/earn'
   return at.endsWith('/allow') ? at.slice(0, -'/allow'.length) : '/'
 }
 /** For whatever is opened from `at`: when that's in the drawer, it takes the page under it along. */

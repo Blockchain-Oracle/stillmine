@@ -4,16 +4,11 @@
  */
 import type { ReactNode } from 'react'
 import { Redirect, Route, Switch } from 'wouter'
-import { EarnAmountPage } from '../earn/amount.tsx'
-import { CollectPage, EarnCheckPage } from '../earn/check.tsx'
+import { EarnDoes } from '../earn/pages.tsx'
 import { EarnPage } from '../earn/tab.tsx'
-import type { Does } from '../earn/words.ts'
 import { GetPaidPage } from '../paid/index.tsx'
 import { PaymentPage, ReceiptPage, SendPage } from '../send/index.tsx'
 import { SwapPage } from '../swap/index.tsx'
-
-const TYPED: readonly string[] = ['lend', 'take-out', 'borrow', 'pay-back', 'put-down', 'take-back']
-const isDoes = (does: string): does is Does => TYPED.includes(does)
 
 export { Arriving } from '../paid/arriving.tsx'
 export { Over } from '../send/index.tsx'
@@ -27,17 +22,7 @@ export default function Pay({ top, at }: { top?: ReactNode; at: string }) {
       <Route path="/earn">
         <EarnPage top={top} />
       </Route>
-      <Route path="/earn/collect" component={CollectPage} />
-      <Route path="/earn/:does">
-        {({ does }) =>
-          isDoes(does) ? <EarnAmountPage key={does} does={does} /> : <Redirect to="/earn" replace />
-        }
-      </Route>
-      <Route path="/earn/:does/check">
-        {({ does }) =>
-          isDoes(does) ? <EarnCheckPage key={does} does={does} /> : <Redirect to="/earn" replace />
-        }
-      </Route>
+      <Route path="/earn/:does/:step?">{(p) => <EarnDoes {...p} />}</Route>
       <Route path="/send/:step?/:id?">{({ step, id }) => <SendPage {...{ step, id }} />}</Route>
       <Route path="/receive/:ask?/:step?">{({ ask, step }) => <GetPaidPage step={step ?? ask} />}</Route>
       <Route path="/payment/:id">{(p) => <PaymentPage key={p.id} id={p.id} />}</Route>

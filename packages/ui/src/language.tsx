@@ -4,6 +4,7 @@ import { i18n, type Messages } from '@lingui/core'
 import { I18nProvider, type TransRenderProps } from '@lingui/react'
 import { deviceLanguage, isLanguage, isRight, type Language, language } from '@stillmine/core/say'
 import { type ComponentType, Fragment, type ReactNode, useSyncExternalStore } from 'react'
+import { more } from './more-words.ts'
 
 export type LanguageChoice = 'device' | Language
 const KEPT = 'stillmine-language'
@@ -29,7 +30,10 @@ const WALLETS: Record<Language, () => ReturnType<Words>> = {
   ar: () => import('./locales/ar.po'),
 }
 // Each by its name: the phone's builder can't look for one it's only told at the last moment.
-const wallets: Words = (l) => WALLETS[l]()
+const wallets: Words = async (l) => {
+  const [all, own] = await Promise.all([WALLETS[l](), more?.(l)])
+  return own ? { messages: { ...all.messages, ...own.messages } } : all
+}
 
 let asked: Language | undefined
 let spoken: Language | undefined

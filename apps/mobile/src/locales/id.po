@@ -1,0 +1,1218 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-27 23:52+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: id\n"
+
+#. placeholder {0}: hidden.length
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "{0, plural, one {# hidden} other {# hidden}}"
+msgstr "{0, plural, other {# disembunyikan}}"
+
+#. placeholder {0}: Math.round((now - price.at) / HOUR)
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "{0, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{0, plural, other {# jam lalu}}"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(coin.lends)
+#. placeholder {0}: percent(its.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} a year today"
+msgstr "{0} setahun hari ini"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(there.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} a year today. It moves"
+msgstr "{0} setahun hari ini. Berubah-ubah"
+
+#. placeholder {0}: about(most)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} can come back"
+msgstr "{0} bisa diambil"
+
+#. placeholder {0}: to.split('*')[1] ?? ''
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "{0} didn’t answer."
+msgstr "{0} tidak menjawab."
+
+#. placeholder {0}: about(after.down, XLM)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "{0} in all"
+msgstr "{0} semuanya"
+
+#. placeholder {0}: about(loan.down, XLM)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} is put down"
+msgstr "{0} dijaminkan"
+
+#. placeholder {0}: about(lent)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} lent"
+msgstr "{0} dipinjamkan"
+
+#. placeholder {0}: about(loan.down)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} put down"
+msgstr "{0} dijaminkan"
+
+#. placeholder {0}: about(there.left, coin)
+#. placeholder {0}: about(x.left, x.id)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} right now"
+msgstr "{0} saat ini"
+
+#. placeholder {0}: about(lent - (units ?? 0n))
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} stays lent"
+msgstr "{0} tetap dipinjamkan"
+
+#. placeholder {0}: ltr(`${exact(kept)} ${h.code}`)
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "{0} stays to keep the wallet working"
+msgstr "{0} tetap di sini agar dompet berfungsi"
+
+#. placeholder {0}: times(covers)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} times what you borrow"
+msgstr "{0} kali pinjaman Anda"
+
+#. placeholder {0}: about(free)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} to spend"
+msgstr "{0} bisa dipakai"
+
+#. placeholder {0}: percent(c.lends)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} today. It moves"
+msgstr "{0} hari ini. Berubah-ubah"
+
+#. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "{0}, still yours"
+msgstr "{0}, tetap milik Anda"
+
+#. placeholder {0}: count(n)
+#. placeholder {1}: count(n)
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "{n, plural, one {{0} holder} other {{1} holders}}"
+msgstr "{n, plural, other {{1} pemegang}}"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "a year today. It moves"
+msgstr "setahun hari ini. Berubah-ubah"
+
+#. placeholder {0}: several && gets !== undefined ? money(gets) : yearly(mine?.units ?? on, c.id, c.lends)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "About {0} a year"
+msgstr "Sekitar {0} setahun"
+
+#. placeholder {0}: money(gets)
+#. placeholder {0}: yearly(units, coin.id, there.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "About {0} a year, today"
+msgstr "Sekitar {0} setahun, hari ini"
+
+#. placeholder {0}: yearly(after.owed, coin, there.borrows)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "About {0} a year. It moves"
+msgstr "Sekitar {0} setahun. Berubah-ubah"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Activity"
+msgstr "Aktivitas"
+
+#. placeholder {0}: a.code
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add {0}"
+msgstr "Tambah {0}"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Add {0} first"
+msgstr "Tambahkan {0} dulu"
+
+#. placeholder {0}: a.code
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add {0}?"
+msgstr "Tambah {0}?"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Add {code}"
+msgstr "Tambahkan {code}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Add {code} first"
+msgstr "Tambahkan {code} dulu"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add a coin"
+msgstr "Tambah koin"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Add a collectible"
+msgstr "Tambah barang koleksi"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add it anyway"
+msgstr "Tetap tambahkan"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Add one that’s missing"
+msgstr "Tambah yang belum muncul"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Add someone"
+msgstr "Tambah orang"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Address"
+msgstr "Alamat"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "All"
+msgstr "Semua"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "All of it, with what it earned until now."
+msgstr "Semuanya, dengan hasilnya sampai sekarang."
+
+#: apps/mobile/src/instead/wallet/pay/typed.tsx
+msgid "Amount in {code}"
+msgstr "Jumlah dalam {code}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Any time there’s enough"
+msgstr "Kapan saja selama cukup"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Approve"
+msgstr "Setujui"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "At today’s rates. They move"
+msgstr "Dengan suku bunga hari ini. Berubah-ubah"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Before you get any"
+msgstr "Sebelum terima"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Between you"
+msgstr "Di antara kalian"
+
+#. placeholder {0}: many(units, coin)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Borrow {0}"
+msgstr "Pinjam {0}"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Borrow more"
+msgstr "Pinjam lagi"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Borrowed"
+msgstr "Pinjaman"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Check the spelling, or paste its maker’s address after it."
+msgstr "Periksa ejaannya, atau tempel alamat pembuatnya di belakangnya."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Checking who made it"
+msgstr "Memeriksa siapa pembuatnya"
+
+#: apps/mobile/src/draw/choose.tsx
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Close"
+msgstr "Tutup"
+
+#. placeholder {0}: about(extra, reward)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Collect {0}"
+msgstr "Ambil {0}"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Collection"
+msgstr "Koleksi"
+
+#. placeholder {0}: short(i.collection)
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Collection {0}"
+msgstr "Koleksi {0}"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Collection’s address"
+msgstr "Alamat koleksi"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Continue"
+msgstr "Lanjut"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(dollars.borrows)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Costs {0} a year today"
+msgstr "Biayanya {0} setahun hari ini"
+
+#. placeholder {0}: percent(there.borrows)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Costs {0} a year today. It moves"
+msgstr "Biayanya {0} setahun hari ini. Berubah-ubah"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Couldn’t check if its maker was reported. Names can be copied."
+msgstr "Tidak bisa memeriksa apakah pembuatnya pernah dilaporkan. Nama bisa ditiru."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t check if you can send this."
+msgstr "Tidak bisa memeriksa apakah Anda bisa mengirim ini."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t find one of yours there."
+msgstr "Tidak ada milik Anda di sana."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t find one of yours there. Try adding its number."
+msgstr "Tidak ada milik Anda di sana. Coba tambahkan nomornya."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t load it"
+msgstr "Gagal memuat"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load older ones."
+msgstr "Gagal memuat yang lebih lama."
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Couldn’t load the chart."
+msgstr "Gagal memuat grafik."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load the newest ones."
+msgstr "Gagal memuat yang terbaru."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load your activity"
+msgstr "Gagal memuat aktivitas Anda"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Couldn’t load your collectibles"
+msgstr "Gagal memuat koleksi Anda"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t look right now. Try again."
+msgstr "Belum bisa melihatnya. Coba lagi."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Couldn’t reach Stellar."
+msgstr "Stellar tidak menjawab."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Couldn’t reach the pool."
+msgstr "Tidak bisa menghubungi pool."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Didn’t go through"
+msgstr "Tidak berhasil"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Done"
+msgstr "Selesai"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Earn"
+msgstr "Hasilkan"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Edit"
+msgstr "Ubah"
+
+#. placeholder {0}: was.name
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Edit {0}"
+msgstr "Ubah {0}"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Fee"
+msgstr "Biaya"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Find it"
+msgstr "Cari"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "for your passkey"
+msgstr "kunci sandi Anda"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Freeze it or take it back"
+msgstr "Membekukan atau mengambilnya kembali"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Get paid"
+msgstr "Terima"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Getting all of it back at once may take a while. You can lose money, if loans aren’t paid back."
+msgstr "Mengambil semuanya sekaligus bisa butuh waktu. Anda bisa rugi kalau pinjaman tidak dibayar."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+#: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Go back"
+msgstr "Kembali"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Hide from Home"
+msgstr "Sembunyikan dari Beranda"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Hide it"
+msgstr "Sembunyikan"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "How far back"
+msgstr "Sejak kapan"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "How much do you put down?"
+msgstr "Berapa yang Anda jaminkan?"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "If it was sent, Activity shows where."
+msgstr "Jika sudah dikirim, Aktivitas menunjukkan ke mana."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "If loans aren’t paid back"
+msgstr "Kalau pinjaman tidak dibayar"
+
+#. placeholder {0}: price(at)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "If XLM falls to {0}, some of yours is sold"
+msgstr "Kalau XLM turun ke {0}, sebagian milik Anda dijual"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It all stays yours, and earns nothing there."
+msgstr "Semuanya tetap milik Anda, dan tidak menghasilkan di sana."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It all stays yours."
+msgstr "Semuanya tetap milik Anda."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It comes back to your wallet"
+msgstr "Kembali ke dompet Anda"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "It costs"
+msgstr "Biayanya"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It earns from now on"
+msgstr "Mulai menghasilkan dari sekarang"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "It moves"
+msgstr "Berubah-ubah"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It stands behind what you borrow"
+msgstr "Ini menjamin pinjaman Anda"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It stands behind your loan now"
+msgstr "Sekarang menjamin pinjaman Anda"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It stays there until you’ve paid"
+msgstr "Tetap di sana sampai Anda melunasi"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It’s in your wallet"
+msgstr "Sudah di dompet Anda"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "It’s not in this wallet"
+msgstr "Tidak ada di dompet ini"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It’s paid back"
+msgstr "Sudah dibayar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "It’s still yours. This is only the list."
+msgstr "Tetap milik Anda. Ini hanya daftarnya."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It’s the pool’s own coin. It can stop paying it any day."
+msgstr "Ini koin milik pool. Bisa berhenti dibayar kapan saja."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Its maker can"
+msgstr "Pembuatnya bisa"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Its maker has to say yes"
+msgstr "Pembuatnya harus setuju"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Its number, if you know it"
+msgstr "Nomornya, jika tahu"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Keep it"
+msgstr "Simpan"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Last traded"
+msgstr "Transaksi terakhir"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Latest"
+msgstr "Terbaru"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lend {0}, and earn"
+msgstr "Pinjamkan {0}, dapat hasil"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lend what you don’t need today"
+msgstr "Pinjamkan yang tak Anda perlukan hari ini"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lent"
+msgstr "Dipinjamkan"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Lent now"
+msgstr "Dipinjamkan sekarang"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Loading older ones"
+msgstr "Memuat yang lebih lama"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Loading the chart"
+msgstr "Memuat grafik"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Loading your activity"
+msgstr "Memuat aktivitas Anda"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Loading your coins"
+msgstr "Memuat koin Anda"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Loading your collectibles"
+msgstr "Memuat koleksi Anda"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Look further back"
+msgstr "Lihat lebih jauh ke belakang"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Looking for coins"
+msgstr "Mencari koin"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Made by"
+msgstr "Dibuat oleh"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Max"
+msgstr "Maks"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Memo"
+msgstr "Memo"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Memo, if they need one"
+msgstr "Memo, jika perlu"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Money you send and receive shows here."
+msgstr "Uang yang Anda kirim dan terima muncul di sini."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "More than you have"
+msgstr "Lebih dari yang Anda punya"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "More XLM means its price can fall further before any of it is sold. It all stays yours."
+msgstr "Makin banyak XLM, harganya bisa turun lebih jauh sebelum ada yang dijual. Semuanya tetap milik Anda."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Name"
+msgstr "Nama"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Name, like AQUA"
+msgstr "Nama, misalnya AQUA"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Names can be copied."
+msgstr "Nama bisa ditiru."
+
+#. placeholder {0}: strange.length
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "New · {0}"
+msgstr "Baru · {0}"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "No collectibles yet"
+msgstr "Belum ada barang koleksi"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "No price right now"
+msgstr "Belum ada harga"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "No price. It isn’t on the lists we check."
+msgstr "Tak ada harga. Koin ini tak ada di daftar yang kami periksa."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "No room for another coin"
+msgstr "Tak muat koin lain"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "No security changes yet"
+msgstr "Belum ada perubahan keamanan"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "No swaps yet"
+msgstr "Belum ada penukaran"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Nobody can borrow right now"
+msgstr "Saat ini tak ada yang bisa meminjam"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Nobody holds a coin with that name."
+msgstr "Tak ada yang memegang koin dengan nama itu."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Nobody saved yet"
+msgstr "Belum ada orang tersimpan"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Nobody we know"
+msgstr "Tidak kami kenal"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "None"
+msgstr "Tidak ada"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "None. We pay it."
+msgstr "Tidak ada. Kami yang bayar."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Not all of it right now"
+msgstr "Belum semuanya saat ini"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Not enough trades to draw a line."
+msgstr "Transaksi terlalu sedikit untuk dibuat grafik."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing"
+msgstr "Tidak ada"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing here yet"
+msgstr "Belum ada apa-apa"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing lent or borrowed yet"
+msgstr "Belum ada pinjaman apa pun"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing more"
+msgstr "Tidak ada tambahan"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing received yet"
+msgstr "Belum ada yang diterima"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing sent yet"
+msgstr "Belum ada yang dikirim"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Nothing to take out"
+msgstr "Tak ada yang bisa ditarik"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing was sent."
+msgstr "Tak ada yang terkirim."
+
+#: apps/mobile/src/messages.tsx
+msgid "Notifications"
+msgstr "Notifikasi"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Number"
+msgstr "Nomor"
+
+#. placeholder {0}: about(on, c.id)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "On {0}, at today’s rate"
+msgstr "Untuk {0}, dengan suku bunga hari ini"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "On its way"
+msgstr "Dalam perjalanan"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "On its way out"
+msgstr "Sedang keluar"
+
+#. placeholder {0}: called(paidTo(going.what))
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "On its way to {0}"
+msgstr "Dalam perjalanan ke {0}"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Ones you get on Stellar show here."
+msgstr "Yang Anda terima di Stellar muncul di sini."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Open settings"
+msgstr "Buka setelan"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Or borrow, and keep your XLM"
+msgstr "Atau pinjam, dan tetap punya XLM Anda"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Paste"
+msgstr "Tempel"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Pay"
+msgstr "Bayar"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "People"
+msgstr "Orang"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "People have reported whoever made this coin for fraud."
+msgstr "Pembuat koin ini pernah dilaporkan atas penipuan."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "People who borrow on Blend"
+msgstr "Orang yang meminjam di Blend"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Price"
+msgstr "Harga"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Price over time"
+msgstr "Harga dari waktu ke waktu"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put down"
+msgstr "Dijaminkan"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Put down in all"
+msgstr "Total jaminan"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put down more"
+msgstr "Tambah jaminan"
+
+#. placeholder {0}: c.code
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put XLM down and take {0} for it, without selling. If XLM falls too far, some of yours is sold to pay it back."
+msgstr "Jaminkan XLM dan ambil {0}, tanpa menjual. Kalau XLM turun terlalu jauh, sebagian milik Anda dijual untuk melunasinya."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Rate"
+msgstr "Suku bunga"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Reading the pool"
+msgstr "Membaca pool"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Reading the price"
+msgstr "Membaca harga"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Reading what happened from Stellar."
+msgstr "Membaca yang terjadi dari Stellar."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Received"
+msgstr "Diterima"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Remove"
+msgstr "Hapus"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Renew it"
+msgstr "Perbarui"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save"
+msgstr "Simpan"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save someone"
+msgstr "Simpan orang"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save someone, and pay them by name."
+msgstr "Simpan seseorang, lalu bayar dengan namanya."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Scan a code"
+msgstr "Pindai kode"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Security"
+msgstr "Keamanan"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "See Activity"
+msgstr "Lihat Aktivitas"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "See it"
+msgstr "Lihat"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Send"
+msgstr "Kirim"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Sending is off for this collection."
+msgstr "Pengiriman mati untuk koleksi ini."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Sent"
+msgstr "Terkirim"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Sent by someone you don’t know"
+msgstr "Dikirim orang yang tidak Anda kenal"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Set aside"
+msgstr "Disisihkan"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Show"
+msgstr "Tampilkan"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Show it again"
+msgstr "Tampilkan lagi"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Show it on Home"
+msgstr "Tampilkan di Beranda"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "So XLM can fall further before any is sold"
+msgstr "Agar XLM bisa turun lebih jauh sebelum dijual"
+
+#. placeholder {0}: price(at)
+#. placeholder {0}: price(next)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Sold if XLM falls to {0}"
+msgstr "Dijual kalau XLM turun ke {0}"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Someone else has that name."
+msgstr "Nama itu sudah dipakai orang lain."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Somewhere else?"
+msgstr "Di tempat lain?"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
+msgstr "Stellar belum menjawab. Jangan ulangi sampai kami tahu. Anda bisa menutup ini."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Still lent"
+msgstr "Masih dipinjamkan"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Still looking through Stellar"
+msgstr "Masih mencari di Stellar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Still put down"
+msgstr "Masih dijaminkan"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+msgstr "Stillmine tidak bisa memakai kamera. Izinkan di setelan ponsel Anda, atau kembali dan tempel alamatnya."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
+msgstr "Stillmine tidak bisa memakai kamera. Izinkan di setelan ponsel Anda, atau kembali dan tempel kodenya."
+
+#. placeholder {0}: h.code
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Swap {0}"
+msgstr "Tukar {0}"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Swap for {0}"
+msgstr "Tukar ke {0}"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Swap for some, or get paid in it. Then you can lend it."
+msgstr "Tukar dulu, atau terima bayaran dengannya. Lalu Anda bisa meminjamkannya."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Swaps"
+msgstr "Penukaran"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Take it back when you like"
+msgstr "Ambil kapan pun Anda mau"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Take it out"
+msgstr "Menariknya"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Take your XLM back"
+msgstr "Ambil XLM Anda kembali"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "That isn’t a collection’s address. It starts with C."
+msgstr "Itu bukan alamat koleksi. Diawali huruf C."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That isn’t a Stellar address."
+msgstr "Itu bukan alamat Stellar."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That memo is too long."
+msgstr "Memo itu terlalu panjang."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "That pays this back."
+msgstr "Itu melunasi pinjaman ini."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "That’s a big part of this pool"
+msgstr "Itu bagian besar dari pool ini"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That’s this wallet’s own address."
+msgstr "Itu alamat dompet ini sendiri."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "The coin’s name"
+msgstr "Nama koin"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "The pool pays in its own coin, {code}. Your wallet needs to be able to receive it. Then you can swap it."
+msgstr "Pool membayar dengan koinnya sendiri, {code}. Dompet Anda harus bisa menerimanya. Lalu Anda bisa menukarnya."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "The pool pays this on top"
+msgstr "Pool membayar ini sebagai tambahan"
+
+#. placeholder {0}: about(after.owed, coin)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Then you owe {0}"
+msgstr "Lalu utang Anda {0}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Then you owe nothing"
+msgstr "Lalu utang Anda lunas"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "There’s no camera here. Paste the address instead."
+msgstr "Tak ada kamera di sini. Tempel alamatnya saja."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "There’s no camera here. Paste the code instead."
+msgstr "Tidak ada kamera di sini. Tempel kodenya saja."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "They put down more than they take"
+msgstr "Jaminan mereka lebih besar dari pinjamannya"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "They’re still yours. This is only the list."
+msgstr "Tetap milik Anda. Ini hanya daftarnya."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "This collection needs your yes before you can send. It lasts half a year."
+msgstr "Koleksi ini perlu izin Anda sebelum bisa dikirim. Berlaku setengah tahun."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This device can’t save anything right now."
+msgstr "Perangkat ini tidak bisa menyimpan apa pun saat ini."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
+msgstr "Ini sedikit lebih dari utang Anda, karena bertambah tiap detik. Sisanya langsung kembali."
+
+#. placeholder {0}: clock(q.dataUpdatedAt, now)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "This is from {0}"
+msgstr "Terakhir dibaca: {0}"
+
+#. placeholder {0}: called(like)
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This isn’t {0}. It only looks like their address."
+msgstr "Ini bukan {0}. Hanya mirip alamatnya."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This only looks like an address you know."
+msgstr "Ini hanya mirip dengan alamat yang Anda kenal."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "This wallet holds {MOST_COINS} at most."
+msgstr "Dompet ini memuat paling banyak {MOST_COINS}."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/people.tsx
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Try again"
+msgstr "Coba lagi"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on"
+msgstr "Hidupkan"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on sending"
+msgstr "Hidupkan pengiriman"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on sending?"
+msgstr "Hidupkan pengiriman?"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Unknown collectible"
+msgstr "Barang koleksi tak dikenal"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Until then it all stays yours."
+msgstr "Sampai saat itu semuanya tetap milik Anda."
+
+#. placeholder {0}: about(most)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Up to {0}"
+msgstr "Hingga {0}"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Use another Stellar site"
+msgstr "Pakai situs Stellar lain"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Waiting"
+msgstr "Menunggu"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "What can go wrong"
+msgstr "Risikonya"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "What you lent"
+msgstr "Yang Anda pinjamkan"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "What your camera sees"
+msgstr "Yang dilihat kamera Anda"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "When"
+msgstr "Kapan"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Which coin?"
+msgstr "Koin yang mana?"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Who has it"
+msgstr "Siapa yang memegang"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "With this same address"
+msgstr "Dengan alamat yang sama ini"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "XLM is sold at"
+msgstr "XLM dijual di"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You can lose money"
+msgstr "Anda bisa rugi"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "Anda bisa rugi kalau pinjaman tidak dibayar."
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You can send"
+msgstr "Bisa Anda kirim"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You get"
+msgstr "Anda dapat"
+
+#. placeholder {0}: there ? yearly(units, coin, there.lends) : ''
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You get about {0} a year"
+msgstr "Anda dapat sekitar {0} setahun"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You have"
+msgstr "Anda punya"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "You have it"
+msgstr "Sudah punya"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You have no {0} here"
+msgstr "Anda tak punya {0} di sini"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You have now"
+msgstr "Kini Anda punya"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You owe"
+msgstr "Utang Anda"
+
+#. placeholder {0}: about(loan.owed)
+#. placeholder {0}: about(owed[1], owed[0])
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe {0}"
+msgstr "Utang Anda {0}"
+
+#. placeholder {0}: about(loan.owed)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe {0}. Swap for some, or get paid in it."
+msgstr "Utang Anda {0}. Tukar dulu, atau terima bayaran dengannya."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe nothing"
+msgstr "Anda tak punya utang"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You owe nothing now"
+msgstr "Utang Anda sudah lunas"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You owe nothing. Take it back when you like."
+msgstr "Anda tak punya utang. Ambil kapan pun Anda mau."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You put down"
+msgstr "Anda jaminkan"
+
+#. placeholder {0}: has.name
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "You saved this one already, as {0}."
+msgstr "Anda sudah menyimpan alamat ini sebagai {0}."
+
+#. placeholder {0}: about(owed[1], owed[0])
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You still owe {0}"
+msgstr "Utang Anda masih {0}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You’ll owe"
+msgstr "Utang Anda nanti"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You’re offline"
+msgstr "Anda offline"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You’re offline. No chart for now."
+msgstr "Anda offline. Belum ada grafik."
+
+#: apps/mobile/src/instead/wallet/line.tsx
+msgid "Your balance over time"
+msgstr "Saldo Anda dari waktu ke waktu"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Your loan"
+msgstr "Pinjaman Anda"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Your money didn’t move."
+msgstr "Uang Anda tidak berpindah."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Your money hasn’t moved."
+msgstr "Uang Anda belum berpindah."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Your money is fine. This is only the list."
+msgstr "Uang Anda baik-baik saja. Ini hanya daftarnya."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Your XLM is still there"
+msgstr "XLM Anda masih di sana"

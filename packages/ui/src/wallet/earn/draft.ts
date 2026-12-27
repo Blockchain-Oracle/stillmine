@@ -1,8 +1,8 @@
 /** What they want to do with the pool, as far as it's written, and what's known about it. */
 import { t } from '@lingui/core/macro'
-import { EARN, LEND } from '@stillmine/core/config'
+import { EARN, LEND, RESERVE } from '@stillmine/core/config'
 import { allOwed, freeDown, leastDown, mostOwed, poolCoin } from '@stillmine/core/earn/check'
-import { type Earn, isRunning, openLike } from '@stillmine/core/flow'
+import { type Earn, goesIn, isRunning, openLike } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
@@ -40,7 +40,8 @@ const ONE = 10_000_000n
 const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
 const many = (units: bigint, coin: string) => ltr(`${exact(units)}\u00a0${codeOf(coin)}`)
 
-export function useEarn(does: Does) {
+/** `adds`: a coin this wallet has never held is added with the same yes, so not having it is no reason to stop. */
+export function useEarn(does: Does, adds = false) {
   const { id, network } = useSaved()
   const kept = useIt(id)
   const d = kept.does === does ? kept : EMPTY
@@ -70,7 +71,12 @@ export function useEarn(does: Does) {
   const coin = { id: coinId, code: codeOf(coinId) }
   const there = pool && poolCoin(pool, coin.id)
   const free = held(coin.id)?.free ?? 0n
-  const xlm = held(XLM)?.free ?? 0n
+  /** What comes in can't arrive yet. */
+  const isNew = !!home && !goesIn(does) && !held(coin.id)
+  const allXlm = held(XLM)?.free ?? 0n
+  // Stellar sets some XLM aside for a new coin, before any is put down.
+  const aside = adds && isNew ? RESERVE.each : 0n
+  const xlm = allXlm > aside ? allXlm - aside : 0n
   const lent = mine?.lent[coin.id] ?? 0n
   const covers = d.covers ?? EARN.covers
   const least = pool?.least ?? 0
@@ -173,7 +179,7 @@ export function useEarn(does: Does) {
   const what = ((): Earn | undefined => {
     // What can come back depends on prices. Until they're here, nothing is offered.
     if (does === 'take-back' && most === undefined) return undefined
-    if (!units || !there || wrong || shut || (does === 'borrow' && (more === undefined || !held(coin.id))))
+    if (!units || !there || wrong || shut || (does === 'borrow' && (more === undefined || (isNew && !adds))))
       return undefined
     const amount = !all ? units : does === 'pay-back' ? allOwed(loan.owed) : whole
     return {
@@ -185,7 +191,7 @@ export function useEarn(does: Does) {
 
   return {
     ...{ draft: d, home, pool, there, coin, from, free, xlm, lent, loan, sides, covers, needs, most },
-    ...{ units, more, all, shut, wrong, what, least, noPrice },
+    ...{ units, more, all, shut, wrong, what, least, noPrice, isNew },
     /** Everything that decides whether this can be done. */
     known: !!home && !!pool && (!aboutLoan || !!sides || noPrice || !loansAsk),
     /** The coin in their wallet. Missing while this wallet can't receive it yet. */

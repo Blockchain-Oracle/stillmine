@@ -3,6 +3,7 @@
  * one move at a time. Our server asks and keeps the answer for a moment; without it, the wallet asks the same itself.
  */
 import type { Network } from '../config/index.ts'
+import type { Earn } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { coinOf } from './helpers.ts'
 import { get, ReadError } from './index.ts'
@@ -18,6 +19,8 @@ export interface Move {
   by: Record<string, string>
   /** Into the pool, or back from there, through this contract. If that's their own guard, it stayed theirs. */
   within?: string
+  /** What it did there. */
+  does?: Earn['does']
   /** Who paid, or was paid. Missing for a swap, and for anything that isn't somebody's money. */
   who?: string
 }
@@ -132,7 +135,9 @@ export async function readMoves(network: Network, address: string, signal?: Abor
   const within = new Map(
     rows.flatMap((r) =>
       // A reward is new money. All the rest went from one pocket to the other.
-      r.kind === 'earn' && r.does !== 'collect' && r.who ? [[moveOf(r.id), r.who] as const] : [],
+      r.kind === 'earn' && r.does !== 'collect' && r.who
+        ? [[moveOf(r.id), { within: r.who, does: r.does }] as const]
+        : [],
     ),
   )
   const steps = new Map<string, Effect[]>()
@@ -163,7 +168,7 @@ export async function readMoves(network: Network, address: string, signal?: Abor
         ? [
             {
               ...{ id, at: m.at, by: Object.fromEntries(by.map(([c, u]) => [c, String(u)])) },
-              ...(inside && { within: inside }),
+              ...inside,
               ...(other && { who: other }),
             },
           ]
@@ -253,4 +258,32 @@ export function balanceLine(p: {
   const gained = last - first - flows
   const base = first + paidIn
   return { points, gained, ...(base > 0 && { part: gained / base }), young }
+}
+
+/**
+ * What they put into the pool to lend and left there, in a coin's smallest units, and since when. Nothing, while
+ * Stellar's record isn't here from the address's first day: then nobody can say what it earned.
+ */
+export function lentIn(
+  { list, opened }: Moves,
+  coin: string,
+  guard: string,
+): { units: bigint; since: number } | undefined {
+  if (!opened) return undefined
+  let units = 0n
+  let since: number | undefined
+  for (const m of [...list].reverse()) {
+    if (m.within !== guard || (m.does !== 'lend' && m.does !== 'take-out')) continue
+    const by = BigInt(m.by[coin] ?? 0)
+    if (!by) continue
+    // Everything came out, with what it earned. What's lent from here on starts again.
+    if (m.does === 'take-out' && units - by <= 0n) {
+      units = 0n
+      since = undefined
+      continue
+    }
+    units -= by
+    since ??= m.at
+  }
+  return since === undefined ? undefined : { units, since }
 }

@@ -114,3 +114,28 @@ export const YOU: Words = {
     return t`You collect`
   },
 }
+
+/** On the slide, the last thing before the passkey. */
+export const SLIDE: Words = {
+  get lend() {
+    return t`Slide to lend`
+  },
+  get 'take-out'() {
+    return t`Slide to take it out`
+  },
+  get borrow() {
+    return t`Slide to borrow`
+  },
+  get 'pay-back'() {
+    return t`Slide to pay back`
+  },
+  get 'put-down'() {
+    return t`Slide to put it down`
+  },
+  get 'take-back'() {
+    return t`Slide to take it back`
+  },
+  get collect() {
+    return t`Slide to collect`
+  },
+}

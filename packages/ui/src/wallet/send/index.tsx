@@ -6,7 +6,7 @@ import { useAllowing } from '../adding/allowing.tsx'
 import { useAdding } from '../adding/index.tsx'
 import { useMissing } from '../adding/missing.tsx'
 import { useWallet } from '../bindings.tsx'
-import { Earning } from '../earn/following.tsx'
+import { useEarning } from '../earn/index.tsx'
 import { useFinding } from '../find/index.tsx'
 import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
@@ -32,17 +32,16 @@ export const SendPage = ({ step, id }: { step?: string | undefined; id?: string 
     <NotePage {...{ step }} on={step === 'on' && id ? plain(id) : undefined} />
   )
 
-/** One of a pool or a swap, opened from anywhere. The rest are in the drawer below. */
+/** A swap, opened from anywhere. The rest are in the drawer below. */
 export function PaymentPage({ id }: { id: string }) {
   const { actions } = useWallet()
   const a = actions.find((x) => x.id === plain(id))
-  if (a?.what.kind === 'swap' || a?.what.kind === 'out') return <Follow of={a} />
-  return a?.what.kind === 'earn' ? <Earning of={a} what={a.what} /> : null
+  return a?.what.kind === 'swap' || a?.what.kind === 'out' ? <Follow of={a} /> : null
 }
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, a payment on its way, a person, something that's being added, getting paid, or adding money, in one drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, a person, something that's being added, getting paid, adding money, or lending and borrowing, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
@@ -52,7 +51,11 @@ export function Over({ at }: { at: string }) {
     if (at === '/items/find') go('/', { replace: true, state: { seeing: 'items' } })
     else go(pageUnder(at), { replace: true })
   }
-  const paying = usePaying(kind === 'payment' ? id : undefined, shut)
+  const { actions } = useWallet()
+  const followed = kind === 'payment' ? id : undefined
+  const pool = actions.find((a) => a.id === followed)?.what.kind === 'earn'
+  const earning = useEarning(at, pool ? followed : undefined, shut)
+  const paying = usePaying(pool ? undefined : followed, shut)
   const { shown, lost } = useReceipt(kind === 'activity' ? id : undefined, shut)
   const adding = useAdding(at, shut)
   const allowing = useAllowing(at, shut)
@@ -64,13 +67,15 @@ export function Over({ at }: { at: string }) {
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
-  const now = paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? finding ?? getting ?? topping
+  const now =
+    earning ?? paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? finding ?? getting ?? topping
   /** Opened from what was in the drawer before it, so there's a way back to that. */
   const nested = way().under !== undefined
   return (
     <div className="sw contents">
       <Sheet
-        of={now && nested && !now.onBack ? { ...now, onBack: () => window.history.back() } : now}
+        of={now && nested && !now.onBack && !now.last ? { ...now, onBack: () => window.history.back() } : now}
+        stays={!!now?.stays}
         onClose={shut}
       />
     </div>

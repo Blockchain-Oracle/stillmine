@@ -1,0 +1,1218 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-27 23:52+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. placeholder {0}: hidden.length
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "{0, plural, one {# hidden} other {# hidden}}"
+msgstr "{0, plural, one {# oculto} other {# ocultos}}"
+
+#. placeholder {0}: Math.round((now - price.at) / HOUR)
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "{0, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{0, plural, one {hace # hora} other {hace # horas}}"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(coin.lends)
+#. placeholder {0}: percent(its.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} a year today"
+msgstr "{0} al año hoy"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(there.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} a year today. It moves"
+msgstr "{0} al año hoy. Cambia"
+
+#. placeholder {0}: about(most)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} can come back"
+msgstr "Puedes recuperar {0}"
+
+#. placeholder {0}: to.split('*')[1] ?? ''
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "{0} didn’t answer."
+msgstr "{0} no respondió."
+
+#. placeholder {0}: about(after.down, XLM)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "{0} in all"
+msgstr "{0} en total"
+
+#. placeholder {0}: about(loan.down, XLM)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} is put down"
+msgstr "{0} en garantía"
+
+#. placeholder {0}: about(lent)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} lent"
+msgstr "{0} prestados"
+
+#. placeholder {0}: about(loan.down)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} put down"
+msgstr "{0} en garantía"
+
+#. placeholder {0}: about(there.left, coin)
+#. placeholder {0}: about(x.left, x.id)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} right now"
+msgstr "{0} ahora mismo"
+
+#. placeholder {0}: about(lent - (units ?? 0n))
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} stays lent"
+msgstr "{0} siguen prestados"
+
+#. placeholder {0}: ltr(`${exact(kept)} ${h.code}`)
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "{0} stays to keep the wallet working"
+msgstr "{0} se quedan para que la billetera funcione"
+
+#. placeholder {0}: times(covers)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} times what you borrow"
+msgstr "{0} veces lo que pides"
+
+#. placeholder {0}: about(free)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "{0} to spend"
+msgstr "{0} para gastar"
+
+#. placeholder {0}: percent(c.lends)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "{0} today. It moves"
+msgstr "{0} hoy. Cambia"
+
+#. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "{0}, still yours"
+msgstr "{0}, siguen siendo tuyos"
+
+#. placeholder {0}: count(n)
+#. placeholder {1}: count(n)
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "{n, plural, one {{0} holder} other {{1} holders}}"
+msgstr "{n, plural, one {{0} titular} other {{1} titulares}}"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "a year today. It moves"
+msgstr "al año hoy. Cambia"
+
+#. placeholder {0}: several && gets !== undefined ? money(gets) : yearly(mine?.units ?? on, c.id, c.lends)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "About {0} a year"
+msgstr "Unos {0} al año"
+
+#. placeholder {0}: money(gets)
+#. placeholder {0}: yearly(units, coin.id, there.lends)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "About {0} a year, today"
+msgstr "Unos {0} al año, hoy"
+
+#. placeholder {0}: yearly(after.owed, coin, there.borrows)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "About {0} a year. It moves"
+msgstr "Unos {0} al año. Cambia"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Activity"
+msgstr "Actividad"
+
+#. placeholder {0}: a.code
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add {0}"
+msgstr "Añadir {0}"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Add {0} first"
+msgstr "Primero añade {0}"
+
+#. placeholder {0}: a.code
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add {0}?"
+msgstr "¿Añadir {0}?"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Add {code}"
+msgstr "Añadir {code}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Add {code} first"
+msgstr "Primero añade {code}"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add a coin"
+msgstr "Añadir una moneda"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Add a collectible"
+msgstr "Añadir un coleccionable"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Add it anyway"
+msgstr "Añadirla igual"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Add one that’s missing"
+msgstr "Añadir uno que falta"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Add someone"
+msgstr "Añadir a alguien"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Address"
+msgstr "Dirección"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "All"
+msgstr "Todo"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "All of it, with what it earned until now."
+msgstr "Todo, con lo que ganó hasta ahora."
+
+#: apps/mobile/src/instead/wallet/pay/typed.tsx
+msgid "Amount in {code}"
+msgstr "Cantidad en {code}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Any time there’s enough"
+msgstr "Cuando haya suficiente"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Approve"
+msgstr "Aprobar"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "At today’s rates. They move"
+msgstr "Con las tasas de hoy. Cambian"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Before you get any"
+msgstr "Antes de recibirla"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Between you"
+msgstr "Entre ustedes"
+
+#. placeholder {0}: many(units, coin)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Borrow {0}"
+msgstr "Pedir {0} prestados"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Borrow more"
+msgstr "Pedir más"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Borrowed"
+msgstr "Pediste prestado"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Check the spelling, or paste its maker’s address after it."
+msgstr "Revisa cómo se escribe, o pega detrás la dirección de su creador."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Checking who made it"
+msgstr "Comprobando quién la hizo"
+
+#: apps/mobile/src/draw/choose.tsx
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Close"
+msgstr "Cerrar"
+
+#. placeholder {0}: about(extra, reward)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Collect {0}"
+msgstr "Cobrar {0}"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Collection"
+msgstr "Colección"
+
+#. placeholder {0}: short(i.collection)
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Collection {0}"
+msgstr "Colección {0}"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Collection’s address"
+msgstr "Dirección de la colección"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Continue"
+msgstr "Continuar"
+
+#. placeholder {0}: percent(c.borrows)
+#. placeholder {0}: percent(dollars.borrows)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Costs {0} a year today"
+msgstr "Cuesta {0} al año hoy"
+
+#. placeholder {0}: percent(there.borrows)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Costs {0} a year today. It moves"
+msgstr "Cuesta {0} al año hoy. Cambia"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Couldn’t check if its maker was reported. Names can be copied."
+msgstr "No pudimos comprobar si han denunciado a quien la hizo. Los nombres se pueden copiar."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t check if you can send this."
+msgstr "No pudimos comprobar si puedes enviarlo."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t find one of yours there."
+msgstr "Ahí no encontramos ninguno tuyo."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t find one of yours there. Try adding its number."
+msgstr "Ahí no encontramos ninguno tuyo. Prueba con su número."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t load it"
+msgstr "No se pudo cargar"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load older ones."
+msgstr "No se pudieron cargar los anteriores."
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Couldn’t load the chart."
+msgstr "No se pudo cargar el gráfico."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load the newest ones."
+msgstr "No se pudieron cargar los más recientes."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Couldn’t load your activity"
+msgstr "No se pudo cargar tu actividad"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Couldn’t load your collectibles"
+msgstr "No se pudieron cargar tus coleccionables"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Couldn’t look right now. Try again."
+msgstr "No se pudo mirar ahora. Inténtalo de nuevo."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Couldn’t reach Stellar."
+msgstr "Stellar no responde."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Couldn’t reach the pool."
+msgstr "Sin conexión con el fondo."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Didn’t go through"
+msgstr "No se completó"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Done"
+msgstr "Listo"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Earn"
+msgstr "Ganar"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Edit"
+msgstr "Editar"
+
+#. placeholder {0}: was.name
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Edit {0}"
+msgstr "Editar {0}"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Fee"
+msgstr "Comisión"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Find it"
+msgstr "Buscarlo"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "for your passkey"
+msgstr "a tu llave de acceso"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Freeze it or take it back"
+msgstr "Congelarla o quitártela"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Get paid"
+msgstr "Cobrar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Getting all of it back at once may take a while. You can lose money, if loans aren’t paid back."
+msgstr "Recuperarlo todo de una vez puede tardar. Puedes perder dinero si los préstamos no se devuelven."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+#: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Go back"
+msgstr "Volver"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Hide from Home"
+msgstr "Ocultar de Inicio"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Hide it"
+msgstr "Ocultarlo"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "How far back"
+msgstr "Desde cuándo"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "How much do you put down?"
+msgstr "¿Cuánto dejas en garantía?"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "If it was sent, Activity shows where."
+msgstr "Si se envió, Actividad muestra a dónde."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "If loans aren’t paid back"
+msgstr "Si los préstamos no se devuelven"
+
+#. placeholder {0}: price(at)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "If XLM falls to {0}, some of yours is sold"
+msgstr "Si XLM baja a {0}, se vende parte del tuyo"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It all stays yours, and earns nothing there."
+msgstr "Todo sigue siendo tuyo, y ahí no gana nada."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It all stays yours."
+msgstr "Todo sigue siendo tuyo."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It comes back to your wallet"
+msgstr "Vuelve a tu billetera"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "It costs"
+msgstr "Cuesta"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It earns from now on"
+msgstr "Gana desde ahora"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "It moves"
+msgstr "Cambia"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It stands behind what you borrow"
+msgstr "Respalda lo que pides"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It stands behind your loan now"
+msgstr "Ahora respalda tu préstamo"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It stays there until you’ve paid"
+msgstr "Se queda ahí hasta que pagues"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It’s in your wallet"
+msgstr "Está en tu billetera"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "It’s not in this wallet"
+msgstr "No está en esta billetera"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "It’s paid back"
+msgstr "Está devuelto"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "It’s still yours. This is only the list."
+msgstr "Sigue siendo tuyo. Esto es solo la lista."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "It’s the pool’s own coin. It can stop paying it any day."
+msgstr "Es la moneda del propio fondo. Puede dejar de pagarla cualquier día."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Its maker can"
+msgstr "Su creador puede"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Its maker has to say yes"
+msgstr "Su creador tiene que aceptar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Its number, if you know it"
+msgstr "Su número, si lo sabes"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Keep it"
+msgstr "Conservarlo"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Last traded"
+msgstr "Última operación"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Latest"
+msgstr "Lo último"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lend {0}, and earn"
+msgstr "Presta {0} y gana"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lend what you don’t need today"
+msgstr "Presta lo que hoy no necesitas"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Lent"
+msgstr "Prestado"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Lent now"
+msgstr "Prestado ahora"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Loading older ones"
+msgstr "Cargando los anteriores"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Loading the chart"
+msgstr "Cargando el gráfico"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Loading your activity"
+msgstr "Cargando tu actividad"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Loading your coins"
+msgstr "Cargando tus monedas"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Loading your collectibles"
+msgstr "Cargando tus coleccionables"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Look further back"
+msgstr "Mirar más atrás"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Looking for coins"
+msgstr "Buscando monedas"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Made by"
+msgstr "Creada por"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Max"
+msgstr "Máx."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Memo"
+msgstr "Memo"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Memo, if they need one"
+msgstr "Memo, si lo necesita"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Money you send and receive shows here."
+msgstr "Aquí aparece el dinero que envías y recibes."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "More than you have"
+msgstr "Más de lo que tienes"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "More XLM means its price can fall further before any of it is sold. It all stays yours."
+msgstr "Con más XLM, su precio puede bajar más antes de que se venda algo. Todo sigue siendo tuyo."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Name"
+msgstr "Nombre"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Name, like AQUA"
+msgstr "Nombre, como AQUA"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Names can be copied."
+msgstr "Los nombres se pueden copiar."
+
+#. placeholder {0}: strange.length
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "New · {0}"
+msgstr "Nuevos · {0}"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "No collectibles yet"
+msgstr "Aún no hay coleccionables"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "No price right now"
+msgstr "Sin precio por ahora"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "No price. It isn’t on the lists we check."
+msgstr "Sin precio. No está en las listas que revisamos."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "No room for another coin"
+msgstr "No cabe otra moneda"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "No security changes yet"
+msgstr "Aún no hay cambios de seguridad"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "No swaps yet"
+msgstr "Aún no hay canjes"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Nobody can borrow right now"
+msgstr "Nadie puede pedir prestado ahora"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Nobody holds a coin with that name."
+msgstr "Nadie tiene una moneda con ese nombre."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Nobody saved yet"
+msgstr "Aún no has guardado a nadie"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Nobody we know"
+msgstr "Nadie que conozcamos"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "None"
+msgstr "Nada"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "None. We pay it."
+msgstr "Nada. La pagamos nosotros."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Not all of it right now"
+msgstr "No todo ahora mismo"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Not enough trades to draw a line."
+msgstr "Hay muy pocas operaciones para dibujar la línea."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing"
+msgstr "Nada"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing here yet"
+msgstr "Aún no hay nada"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing lent or borrowed yet"
+msgstr "Aún no prestaste ni pediste nada"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing more"
+msgstr "Nada más"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing received yet"
+msgstr "Aún no has recibido nada"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Nothing sent yet"
+msgstr "Aún no has enviado nada"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Nothing to take out"
+msgstr "Nada que retirar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Nothing was sent."
+msgstr "No se envió nada."
+
+#: apps/mobile/src/messages.tsx
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Number"
+msgstr "Número"
+
+#. placeholder {0}: about(on, c.id)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "On {0}, at today’s rate"
+msgstr "Por {0}, con la tasa de hoy"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "On its way"
+msgstr "En camino"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "On its way out"
+msgstr "Saliendo"
+
+#. placeholder {0}: called(paidTo(going.what))
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "On its way to {0}"
+msgstr "En camino a {0}"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Ones you get on Stellar show here."
+msgstr "Aquí aparecen los que recibas en Stellar."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Open settings"
+msgstr "Abrir ajustes"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Or borrow, and keep your XLM"
+msgstr "O pide prestado y conserva tus XLM"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Paste"
+msgstr "Pegar"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Pay"
+msgstr "Pagar"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "People"
+msgstr "Personas"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "People have reported whoever made this coin for fraud."
+msgstr "Han denunciado por fraude a quien creó esta moneda."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "People who borrow on Blend"
+msgstr "Quienes piden prestado en Blend"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Price"
+msgstr "Precio"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Price over time"
+msgstr "Precio a lo largo del tiempo"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put down"
+msgstr "En garantía"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Put down in all"
+msgstr "En garantía en total"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put down more"
+msgstr "Dejar más en garantía"
+
+#. placeholder {0}: c.code
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Put XLM down and take {0} for it, without selling. If XLM falls too far, some of yours is sold to pay it back."
+msgstr "Deja XLM en garantía y toma {0} a cambio, sin vender. Si XLM baja demasiado, se vende parte del tuyo para devolverlo."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Rate"
+msgstr "Tasa"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Reading the pool"
+msgstr "Leyendo el fondo"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Reading the price"
+msgstr "Leyendo el precio"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Reading what happened from Stellar."
+msgstr "Leyendo en Stellar lo que pasó."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Received"
+msgstr "Recibido"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Remove"
+msgstr "Quitar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Renew it"
+msgstr "Renovarla"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save"
+msgstr "Guardar"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save someone"
+msgstr "Guardar a alguien"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Save someone, and pay them by name."
+msgstr "Guarda a alguien y págale por su nombre."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Scan a code"
+msgstr "Escanear un código"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Security"
+msgstr "Seguridad"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "See Activity"
+msgstr "Ver Actividad"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "See it"
+msgstr "Verlo"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Send"
+msgstr "Enviar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Sending is off for this collection."
+msgstr "El envío está apagado para esta colección."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Sent"
+msgstr "Enviado"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Sent by someone you don’t know"
+msgstr "Enviado por alguien que no conoces"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "Set aside"
+msgstr "Apartado"
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Show"
+msgstr "Mostrar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Show it again"
+msgstr "Mostrarlo de nuevo"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Show it on Home"
+msgstr "Mostrar en Inicio"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "So XLM can fall further before any is sold"
+msgstr "Así XLM puede bajar más antes de venderse"
+
+#. placeholder {0}: price(at)
+#. placeholder {0}: price(next)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Sold if XLM falls to {0}"
+msgstr "Se vende si XLM baja a {0}"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "Someone else has that name."
+msgstr "Ese nombre ya lo tiene otra persona."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Somewhere else?"
+msgstr "¿En otro lugar?"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
+msgstr "Stellar aún no ha respondido. No lo repitas hasta que lo sepamos. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Still lent"
+msgstr "Sigue prestado"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Still looking through Stellar"
+msgstr "Aún buscando en Stellar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Still put down"
+msgstr "Sigue en garantía"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
+msgstr "Stillmine no puede usar la cámara. Permítelo en los ajustes del teléfono, o vuelve y pega la dirección."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
+msgstr "Stillmine no puede usar la cámara. Permítelo en los ajustes del teléfono, o vuelve y pega el código."
+
+#. placeholder {0}: h.code
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "Swap {0}"
+msgstr "Canjear {0}"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Swap for {0}"
+msgstr "Canjear por {0}"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Swap for some, or get paid in it. Then you can lend it."
+msgstr "Canjea por algo, o cobra en ella. Luego podrás prestarla."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Swaps"
+msgstr "Canjes"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Take it back when you like"
+msgstr "Recupéralo cuando quieras"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Take it out"
+msgstr "Retirarlo"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Take your XLM back"
+msgstr "Recuperar tus XLM"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "That isn’t a collection’s address. It starts with C."
+msgstr "Esa no es la dirección de una colección. Empieza por C."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That isn’t a Stellar address."
+msgstr "Esa no es una dirección de Stellar."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That memo is too long."
+msgstr "Ese memo es demasiado largo."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "That pays this back."
+msgstr "Con eso se devuelve esto."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "That’s a big part of this pool"
+msgstr "Es una gran parte de este fondo"
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "That’s this wallet’s own address."
+msgstr "Es la dirección de esta misma billetera."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "The coin’s name"
+msgstr "El nombre de la moneda"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "The pool pays in its own coin, {code}. Your wallet needs to be able to receive it. Then you can swap it."
+msgstr "El fondo paga en su propia moneda, {code}. Tu billetera tiene que poder recibirla. Luego puedes canjearla."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "The pool pays this on top"
+msgstr "El fondo paga esto además"
+
+#. placeholder {0}: about(after.owed, coin)
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Then you owe {0}"
+msgstr "Luego debes {0}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Then you owe nothing"
+msgstr "Luego no debes nada"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "There’s no camera here. Paste the address instead."
+msgstr "Aquí no hay cámara. Pega la dirección."
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "There’s no camera here. Paste the code instead."
+msgstr "Aquí no hay cámara. Pega el código."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "They put down more than they take"
+msgstr "Dejan en garantía más de lo que toman"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "They’re still yours. This is only the list."
+msgstr "Siguen siendo tuyos. Esto es solo la lista."
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "This collection needs your yes before you can send. It lasts half a year."
+msgstr "Esta colección necesita tu permiso para que puedas enviar. Dura medio año."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This device can’t save anything right now."
+msgstr "Este dispositivo no puede guardar nada ahora mismo."
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
+msgstr "Es una pizca más de lo que debes, porque crece cada segundo. Lo que sobra vuelve al instante."
+
+#. placeholder {0}: clock(q.dataUpdatedAt, now)
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "This is from {0}"
+msgstr "Última lectura: {0}"
+
+#. placeholder {0}: called(like)
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This isn’t {0}. It only looks like their address."
+msgstr "No es {0}. Solo se parece a su dirección."
+
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "This only looks like an address you know."
+msgstr "Solo se parece a una dirección que conoces."
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "This wallet holds {MOST_COINS} at most."
+msgstr "Esta billetera guarda {MOST_COINS} como máximo."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/people.tsx
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Try again"
+msgstr "Reintentar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on"
+msgstr "Activar"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on sending"
+msgstr "Activar envíos"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+msgid "Turn on sending?"
+msgstr "¿Activar los envíos?"
+
+#: apps/mobile/src/instead/wallet/item.tsx
+#: apps/mobile/src/instead/wallet/wall.tsx
+msgid "Unknown collectible"
+msgstr "Coleccionable desconocido"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Until then it all stays yours."
+msgstr "Hasta entonces todo sigue siendo tuyo."
+
+#. placeholder {0}: about(most)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Up to {0}"
+msgstr "Hasta {0}"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Use another Stellar site"
+msgstr "Usar otro sitio de Stellar"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "Waiting"
+msgstr "Esperando"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "What can go wrong"
+msgstr "Qué puede salir mal"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "What you lent"
+msgstr "Lo que prestaste"
+
+#: apps/mobile/src/instead/wallet/scan.tsx
+msgid "What your camera sees"
+msgstr "Lo que ve tu cámara"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "When"
+msgstr "Cuándo"
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "Which coin?"
+msgstr "¿Qué moneda?"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Who has it"
+msgstr "Quién lo tiene"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "With this same address"
+msgstr "Con esta misma dirección"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "XLM is sold at"
+msgstr "XLM se vende a"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You can lose money"
+msgstr "Puedes perder dinero"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "Puedes perder dinero si los préstamos no se devuelven."
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You can send"
+msgstr "Puedes enviar"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You get"
+msgstr "Recibes"
+
+#. placeholder {0}: there ? yearly(units, coin, there.lends) : ''
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You get about {0} a year"
+msgstr "Recibes unos {0} al año"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You have"
+msgstr "Tienes"
+
+#: apps/mobile/src/instead/wallet/protection/coin.tsx
+msgid "You have it"
+msgstr "Ya la tienes"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You have no {0} here"
+msgstr "Aquí no tienes {0}"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You have now"
+msgstr "Ahora tienes"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You owe"
+msgstr "Debes"
+
+#. placeholder {0}: about(loan.owed)
+#. placeholder {0}: about(owed[1], owed[0])
+#: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe {0}"
+msgstr "Debes {0}"
+
+#. placeholder {0}: about(loan.owed)
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe {0}. Swap for some, or get paid in it."
+msgstr "Debes {0}. Canjea por algo, o cobra en ella."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+msgid "You owe nothing"
+msgstr "No debes nada"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You owe nothing now"
+msgstr "Ya no debes nada"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You owe nothing. Take it back when you like."
+msgstr "No debes nada. Recupéralo cuando quieras."
+
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You put down"
+msgstr "Dejas en garantía"
+
+#. placeholder {0}: has.name
+#: apps/mobile/src/instead/wallet/people.tsx
+msgid "You saved this one already, as {0}."
+msgstr "Ya guardaste esta dirección como {0}."
+
+#. placeholder {0}: about(owed[1], owed[0])
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "You still owe {0}"
+msgstr "Aún debes {0}"
+
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+msgid "You’ll owe"
+msgstr "Deberás"
+
+#: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "You’re offline"
+msgstr "Sin conexión"
+
+#: apps/mobile/src/instead/wallet/coin.tsx
+msgid "You’re offline. No chart for now."
+msgstr "Sin conexión. Por ahora no hay gráfico."
+
+#: apps/mobile/src/instead/wallet/line.tsx
+msgid "Your balance over time"
+msgstr "Tu saldo a lo largo del tiempo"
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Your loan"
+msgstr "Tu préstamo"
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Your money didn’t move."
+msgstr "Tu dinero no se movió."
+
+#: packages/ui/src/wallet/earn/phone/following.tsx
+msgid "Your money hasn’t moved."
+msgstr "Tu dinero no se ha movido."
+
+#: apps/mobile/src/instead/wallet/activity.tsx
+msgid "Your money is fine. This is only the list."
+msgstr "Tu dinero está bien. Esto es solo la lista."
+
+#: packages/ui/src/wallet/earn/phone/tab.tsx
+msgid "Your XLM is still there"
+msgstr "Tus XLM siguen ahí"

@@ -8,8 +8,14 @@ export default defineConfig({
   catalogs: [
     {
       path: '<rootDir>/packages/ui/src/locales/{locale}',
-      include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src', '<rootDir>/apps/mobile/src'],
-      exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**'],
+      include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src'],
+      exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**', '**/phone/**'],
+    },
+    // Nor does anybody on the website download what only the phone's app says.
+    {
+      path: '<rootDir>/apps/mobile/src/locales/{locale}',
+      include: ['<rootDir>/apps/mobile/src', '<rootDir>/packages/ui/src/wallet/earn/phone'],
+      exclude: ['**/node_modules/**', '**/walk.tsx'],
     },
     // Whoever only reads our front page doesn't download the wallet's sentences.
     {

@@ -234,8 +234,8 @@ function Open({ isNew }: { isNew: boolean }) {
   const shows = opensOver(at)
   const [, list, one = ''] = shows ?? []
   const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
-  // A swap and a pool have places of their own.
-  const lifted = list ? !paid || paid === 'send' || paid === 'give' : !!shows && !wiped
+  // A swap has a place of its own.
+  const lifted = list ? paid !== 'swap' && paid !== 'out' : !!shows && !wiped
   // Once it has been there it stays, so it can go the way it came.
   const [drawer, setDrawer] = useState(lifted)
   if (lifted && !drawer) setDrawer(true)
