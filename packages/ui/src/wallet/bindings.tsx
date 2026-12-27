@@ -174,9 +174,11 @@ export function useNetwork(): NetworkId {
   return useSyncExternalStore(v?.wallet.watch ?? none, () => v?.wallet.get().network ?? 'testnet')
 }
 
-/** The wallet on screen. Only for screens that show when there is one. */
+/** The wallet on screen, or the address they're looking at. Only for screens that show when there is one. */
 export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[NetworkId] } {
-  const { wallet } = useWallet()
+  const { wallet: open, looking } = useWallet()
+  // An address they only look at has no guard yet. It's read the same way.
+  const wallet = open ?? (looking && ({ ...looking, name: looking.by.name, guard: '' } as unknown as Saved))
   if (!wallet) throw new Error('No wallet')
   return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
 }

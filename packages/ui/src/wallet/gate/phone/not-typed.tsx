@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { DOCS } from '@stillmine/core/config'
-import { ButtonLink } from '../parts.tsx'
-import { TextButton } from './pieces.tsx'
-import { Scene } from './scene.tsx'
+import { ButtonLink } from '../../../parts.tsx'
+import { TextButton } from '../../pieces.tsx'
+import { Scene } from '../../scene.tsx'
 
 /** Their backup words open their wallet. The place to type them isn't a website, and this one says so. */
 export const NotTyped = ({ onBack }: { onBack: () => void }) => (

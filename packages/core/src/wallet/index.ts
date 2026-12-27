@@ -190,6 +190,8 @@ export interface State {
   stopped?: Reason
   /** An address they already had, from the moment they agreed until it's finished. */
   brings?: string
+  /** The address that's being made or switched, from the first moment it's known until it's finished. */
+  makes?: string
   /** The address they connected, whether or not it's on screen. */
   looking?: Looking
   /** The wallet that has the old key of the address being brought in. Missing when its words were typed. */
@@ -395,6 +397,7 @@ const NOTHING_ON = {
   since: undefined,
   stopped: undefined,
   brings: undefined,
+  makes: undefined,
   by: undefined,
   asks: undefined,
   waits: undefined,
@@ -847,7 +850,7 @@ export function createWallet(p: {
     const first = brings ? 'cleaning' : 'opening'
     set({
       ...{ phase: 'making', step: m.step ?? first, since: Date.now(), brings, by: m.by, asks: undefined },
-      ...{ stopped: undefined, waits: undefined },
+      ...{ stopped: undefined, waits: undefined, makes: m.owner },
     })
     await note({ waits: undefined })
     const reach = (step: Step) => {
@@ -907,6 +910,7 @@ export function createWallet(p: {
       step: making?.step,
       ends: making?.ends,
       brings: making?.brought && making.owner,
+      makes: making?.owner,
       by: making?.by,
       stopped: making?.waits,
       waits: making?.waits && making.owner,

@@ -3,12 +3,12 @@
 import { t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
 import type { Asks } from '@stillmine/core/wallet'
-import { Button, ButtonLink } from '../parts.tsx'
-import { useAroundWallet, useNetwork, useWaited } from './bindings.tsx'
+import { Button, ButtonLink } from '../../../parts.tsx'
+import { useAroundWallet, useNetwork, useWaited } from '../../bindings.tsx'
+import { inHand } from '../../device.ts'
+import { Title } from '../../frame.tsx'
+import { TextButton, Wrong } from '../../pieces.tsx'
 import { Stuck, TheirLogo, troubleWith } from './connect.tsx'
-import { inHand } from './device.ts'
-import { Title } from './frame.tsx'
-import { TextButton, Wrong } from './pieces.tsx'
 
 /** Their wallet shows a fee on each. Only the tidying is really paid by the address. */
 const saysOf = ({ why, by: { name } }: Asks): [string, string] => {

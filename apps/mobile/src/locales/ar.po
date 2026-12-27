@@ -7,6 +7,23 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar\n"
 
+#. placeholder {0}: asks.tidy + asks.ends + asks.allow + asks.off
+#. placeholder {1}: by.name
+#. placeholder {2}: by.name
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0, plural, one {{1} will ask you # time} other {{2} will ask you # times}}"
+msgstr "{0, plural, one {ستسألك {1} مرة واحدة} other {ستسألك {2} عدد # مرات}}"
+
+#. placeholder {0}: f.offers.length
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0, plural, one {# cancelled} other {# cancelled}}"
+msgstr "{0, plural, zero {لم يُلغَ شيء} one {أُلغي عرض واحد} two {أُلغي عرضان} few {أُلغيت # عروض} many {أُلغي # عرضًا} other {أُلغي # عرض}}"
+
+#. placeholder {0}: taken.length
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0, plural, one {# ended} other {# ended}}"
+msgstr "{0, plural, zero {لم ينتهِ شيء} one {انتهى إذن واحد} two {انتهى إذنان} few {انتهت # أذونات} many {انتهى # إذنًا} other {انتهى # إذن}}"
+
 #. placeholder {0}: hidden.length
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "{0, plural, one {# hidden} other {# hidden}}"
@@ -16,6 +33,31 @@ msgstr "{0, plural, zero {لا شيء مخفي} one {واحد مخفي} two {ا�
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "{0, plural, one {# hour ago} other {# hours ago}}"
 msgstr "{0, plural, zero {الآن} one {قبل ساعة} two {قبل ساعتين} few {قبل # ساعات} many {قبل # ساعة} other {قبل # ساعة}}"
+
+#. placeholder {0}: others.length
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0, plural, one {# other coin} other {# other coins}}"
+msgstr "{0, plural, zero {لا عملات أخرى} one {عملة أخرى} two {عملتان أخريان} few {# عملات أخرى} many {# عملة أخرى} other {# عملة أخرى}}"
+
+#. placeholder {0}: still.length
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "{0, plural, one {# permission still works} other {# permissions still work}}"
+msgstr "{0, plural, zero {لا أذونات سارية} one {ما زال إذن واحد ساريًا} two {ما زال إذنان ساريين} few {ما زالت # أذونات سارية} many {ما زال # إذنًا ساريًا} other {ما زال # إذن ساريًا}}"
+
+#. placeholder {0}: typed.count
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
+msgid "{0, plural, one {# word so far} other {# words so far}}"
+msgstr "{0, plural, zero {لا كلمات بعد} one {كلمة واحدة حتى الآن} two {كلمتان حتى الآن} few {# كلمات حتى الآن} many {# كلمة حتى الآن} other {# كلمة حتى الآن}}"
+
+#. placeholder {0}: asks.ends
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0, plural, one {End an old permission} other {End # old permissions, one by one}}"
+msgstr "{0, plural, one {إنهاء إذن قديم} other {إنهاء # أذونات قديمة، واحدًا تلو الآخر}}"
+
+#. placeholder {0}: list(f.left.map((c) => c.code))
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0} (we can hold {MOST_COINS} coins)"
+msgstr "{0} (نتسع لـ {MOST_COINS} عملة)"
 
 #. placeholder {0}: percent(c.borrows)
 #. placeholder {0}: percent(coin.lends)
@@ -33,10 +75,26 @@ msgstr "{0} سنويًا اليوم"
 msgid "{0} a year today. It moves"
 msgstr "{0} سنويًا اليوم. يتغيّر"
 
+#. placeholder {0}: xlm(came.units)
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "{0} arrived"
+msgstr "وصل {0}"
+
+#. placeholder {0}: xlm(came.units)
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "{0} arrived. It all stays yours."
+msgstr "وصل {0}. كله يبقى لك."
+
 #. placeholder {0}: about(most)
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "{0} can come back"
 msgstr "يمكن استرداد {0}"
+
+#. placeholder {0}: one.name
+#. placeholder {1}: ltr(`${exact(one.amount)} ${code}`)
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "{0} can still take {1}"
+msgstr "ما زال بإمكان {0} أخذ {1}"
 
 #. placeholder {0}: to.split('*')[1] ?? ''
 #: apps/mobile/src/instead/wallet/people.tsx
@@ -48,6 +106,11 @@ msgstr "لم يرد {0}."
 msgid "{0} in all"
 msgstr "{0} إجمالًا"
 
+#. placeholder {0}: found.shared
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0} is on for this address. Turn it off there, then come back."
+msgstr "{0} مفعّل لهذا العنوان. أوقفه هناك ثم عُد."
+
 #. placeholder {0}: about(loan.down, XLM)
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "{0} is put down"
@@ -57,6 +120,11 @@ msgstr "{0} موضوعة كضمان"
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "{0} lent"
 msgstr "أقرضت {0}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "{0} may still open your address."
+msgstr "قد تكون {0} ما زالت تفتح عنوانك."
 
 #. placeholder {0}: about(loan.down)
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
@@ -70,6 +138,11 @@ msgstr "{0} كضمان"
 msgid "{0} right now"
 msgstr "{0} الآن"
 
+#. placeholder {0}: sum(w.amount, w.coin)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0} sent to you"
+msgstr "أُرسل إليك {0}"
+
 #. placeholder {0}: about(lent - (units ?? 0n))
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "{0} stays lent"
@@ -79,6 +152,17 @@ msgstr "يبقى {0} مُقرَضًا"
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "{0} stays to keep the wallet working"
 msgstr "يبقى {0} لتعمل المحفظة"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "{0} still opens your address."
+msgstr "ما زالت {0} تفتح عنوانك."
+
+#. placeholder {0}: p.code
+#. placeholder {1}: short(p.contract)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0} that lives in an app ({1})"
+msgstr "{0} التي تعيش في تطبيق ({1})"
 
 #. placeholder {0}: times(covers)
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
@@ -95,16 +179,89 @@ msgstr "{0} للإنفاق"
 msgid "{0} today. It moves"
 msgstr "{0} اليوم. يتغيّر"
 
+#. placeholder {0}: list(ready.map((w) => sum(w.amount, w.coin)))
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{0}, picked up"
+msgstr "{0}، استُلم"
+
 #. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "{0}, still yours"
 msgstr "{0}، تبقى لك"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{aside} set aside"
+msgstr "{aside} محفوظة جانبًا"
 
 #. placeholder {0}: count(n)
 #. placeholder {1}: count(n)
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "{n, plural, one {{0} holder} other {{1} holders}}"
 msgstr "{n, plural, zero {لا حاملين} one {حامل واحد} two {حاملان} few {{1} حاملين} many {{1} حاملًا} other {{1} حامل}}"
+
+#. placeholder {0}: onNet(network)
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "{name} is on another network. Switch it to {0}, then try again."
+msgstr "{name} على شبكة أخرى. بدّلها إلى {0} ثم حاول مجددًا."
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "{name} is showing another address. Switch it to the one you connected, then try again."
+msgstr "{name} تعرض عنوانًا آخر. ارجع إلى العنوان الذي ربطته ثم حاول مجددًا."
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "{name} isn’t answering. Open it, unlock it, then try again."
+msgstr "{name} لا تجيب. افتحها وافتح قفلها ثم حاول مجددًا."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "{name} may show a fee. We pay it. Your old key still works after this."
+msgstr "قد تعرض {name} رسومًا. نحن ندفعها. سيظل مفتاحك القديم يعمل بعد هذا."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "{name} may warn you that this turns a key off. That’s what you’re doing. We pay the fee."
+msgstr "قد تحذرك {name} من أن هذا يوقف مفتاحًا. وهذا ما تفعله بالضبط. نحن ندفع الرسوم."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "{nth} of {of}"
+msgstr "{nth} من {of}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "{nth} of {of}. Stay in {0} until the last one."
+msgstr "{nth} من {of}. ابقَ في {0} حتى الأخير."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "{nth} of {of}. The next follows on your phone."
+msgstr "{nth} من {of}. يصل التالي إلى هاتفك."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{opens, plural, one {It still opens # other address.} other {It still opens # other addresses.}}"
+msgstr "{opens, plural, zero {لا يفتح عناوين أخرى.} one {ما زال يفتح عنوانًا آخر.} two {ما زال يفتح عنوانين آخرين.} few {ما زال يفتح # عناوين أخرى.} many {ما زال يفتح # عنوانًا آخر.} other {ما زال يفتح # عنوان آخر.}}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{opens, plural, one {They still open # other address.} other {They still open # other addresses.}}"
+msgstr "{opens, plural, zero {لا تفتح عناوين أخرى.} one {ما زالت تفتح عنوانًا آخر.} two {ما زالت تفتح عنوانين آخرين.} few {ما زالت تفتح # عناوين أخرى.} many {ما زالت تفتح # عنوانًا آخر.} other {ما زالت تفتح # عنوان آخر.}}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "{rest, plural, one {# more} other {# more}}"
+msgstr "{rest, plural, zero {لا مزيد} one {واحدة أخرى} two {اثنتان أخريان} few {# أخرى} many {# أخرى} other {# أخرى}}"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "A code your wallet can scan"
+msgstr "رمز يمكن لمحفظتك مسحه"
+
+#. placeholder {0}: short(p.contract)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "A coin that lives in an app ({0})"
+msgstr "عملة تعيش في تطبيق ({0})"
+
+#. placeholder {0}: p.name ?? short(p.contract)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "A loan in {0}"
+msgstr "قرض في {0}"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "A wallet on your phone"
+msgstr "محفظة على هاتفك"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "a year today. It moves"
@@ -126,6 +283,18 @@ msgstr "نحو {0} سنويًا، اليوم"
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "About {0} a year. It moves"
 msgstr "نحو {0} سنويًا. يتغيّر"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "About 20 seconds."
+msgstr "نحو 20 ثانية."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "About a minute. If it closes, you carry on from here."
+msgstr "نحو دقيقة. إن أُغلقت، تكمل من هنا."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Accept digital dollars"
+msgstr "قبول الدولار الرقمي"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Activity"
@@ -174,9 +343,17 @@ msgstr "أضف واحدًا ناقصًا"
 msgid "Add someone"
 msgstr "إضافة شخص"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Add your new key"
+msgstr "إضافة مفتاحك الجديد"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Address"
 msgstr "العنوان"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Afterwards you can’t."
+msgstr "بعدها لن تستطيع."
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "All"
@@ -190,6 +367,18 @@ msgstr "كلها، مع ما ربحته حتى الآن."
 msgid "Amount in {code}"
 msgstr "المبلغ بـ {code}"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Another passkey"
+msgstr "مفتاح مرور آخر"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "another Stellar wallet"
+msgstr "محفظة Stellar أخرى"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Another wallet"
+msgstr "محفظة أخرى"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Any time there’s enough"
@@ -198,6 +387,11 @@ msgstr "في أي وقت يتوفر فيه ما يكفي"
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Approve"
 msgstr "الموافقة"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Ask {0} again"
+msgstr "اسأل {0} مجددًا"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "At today’s rates. They move"
@@ -224,9 +418,33 @@ msgstr "اقترض المزيد"
 msgid "Borrowed"
 msgstr "تم الاقتراض"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Carry on"
+msgstr "متابعة"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Carry on tomorrow"
+msgstr "تابع غدًا"
+
+#: packages/ui/src/wallet/gate/phone/newkey.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Check my passkey"
+msgstr "تحقق من مفتاحي"
+
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Check the spelling, or paste its maker’s address after it."
 msgstr "راجع التهجئة، أو ألصق عنوان الصانع بعدها."
+
+#: packages/ui/src/wallet/gate/phone/newkey.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Check your new passkey"
+msgstr "تحقق من مفتاح المرور الجديد"
+
+#. placeholder {0}: day(f.since.signed)
+#. placeholder {1}: day(f.since.sent)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Checked back to {0} for what it signed, and {1} for what others sent."
+msgstr "راجعنا ما وقّعه منذ {0}، وما أرسله الآخرون منذ {1}."
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Checking who made it"
@@ -234,8 +452,17 @@ msgstr "نتحقق ممن أصدرها"
 
 #: apps/mobile/src/draw/choose.tsx
 #: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/gate/phone/join.tsx
 msgid "Close"
 msgstr "إغلاق"
+
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Code for your new address"
+msgstr "رمز عنوانك الجديد"
+
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "Coins"
+msgstr "العملات"
 
 #. placeholder {0}: about(extra, reward)
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -255,13 +482,44 @@ msgstr "المجموعة {0}"
 msgid "Collection’s address"
 msgstr "عنوان المجموعة"
 
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Compare it with your other device."
+msgstr "قارنه بجهازك الآخر."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Confirm"
 msgstr "التأكيد"
 
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Connect {0}"
+msgstr "اربط {0}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Connect {0} again"
+msgstr "اربط {0} من جديد"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Connect my wallet"
+msgstr "اربط محفظتي"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Connect my wallet instead"
+msgstr "اربط محفظتي بدلًا من ذلك"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Connect your wallet"
+msgstr "اربط محفظتك"
+
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Continue"
 msgstr "متابعة"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Copy link"
+msgstr "نسخ الرابط"
 
 #. placeholder {0}: percent(c.borrows)
 #. placeholder {0}: percent(dollars.borrows)
@@ -273,6 +531,10 @@ msgstr "يكلّف {0} سنويًا اليوم"
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "Costs {0} a year today. It moves"
 msgstr "يكلّف {0} سنويًا اليوم. يتغيّر"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Couldn’t check everything"
+msgstr "تعذّر فحص كل شيء"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Couldn’t check if its maker was reported. Names can be copied."
@@ -289,6 +551,10 @@ msgstr "لم نجد شيئًا لك هناك."
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Couldn’t find one of yours there. Try adding its number."
 msgstr "لم نجد شيئًا لك هناك. جرّب إضافة رقمه."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Couldn’t find that wallet"
+msgstr "لم نجد تلك المحفظة"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Couldn’t load it"
@@ -314,6 +580,10 @@ msgstr "تعذّر تحميل نشاطك"
 msgid "Couldn’t load your collectibles"
 msgstr "تعذّر تحميل مقتنياتك"
 
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Couldn’t look for one. Try again."
+msgstr "تعذّر البحث. حاول مجددًا."
+
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Couldn’t look right now. Try again."
 msgstr "تعذّر البحث الآن. حاول مجددًا."
@@ -322,15 +592,41 @@ msgstr "تعذّر البحث الآن. حاول مجددًا."
 msgid "Couldn’t reach Stellar."
 msgstr "تعذّر الوصول إلى Stellar."
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Couldn’t reach Stellar. Try again."
+msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
+
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "Couldn’t reach the pool."
 msgstr "تعذّر الوصول إلى المجمّع."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Create a new wallet"
+msgstr "إنشاء محفظة جديدة"
+
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
+msgid "Did you mean"
+msgstr "هل تقصد"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Didn’t allow this? Move it now."
+msgstr "لم تسمح بهذا؟ انقلها الآن."
 
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Didn’t go through"
 msgstr "لم يكتمل"
 
+#. placeholder {0}: at.by.name
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "Disconnect {0}"
+msgstr "افصل {0}"
+
+#: packages/ui/src/wallet/gate/phone/not-typed.tsx
+msgid "Does any device still have your passkey? That opens your wallet without them."
+msgstr "هل ما زال مفتاح المرور على أحد أجهزتك؟ فهو يفتح محفظتك دونها."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Done"
 msgstr "تم"
 
@@ -348,6 +644,18 @@ msgstr "تعديل"
 msgid "Edit {0}"
 msgstr "تعديل {0}"
 
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "End an old permission"
+msgstr "إنهاء إذن قديم"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "End old permissions"
+msgstr "إنهاء الأذونات القديمة"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Everything it signed in half a year. Nothing changes yet."
+msgstr "كل ما وقّعه خلال نصف سنة. لا شيء يتغير بعد."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Fee"
@@ -357,18 +665,47 @@ msgstr "الرسوم"
 msgid "Find it"
 msgstr "ابحث عنه"
 
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Finish my wallet"
+msgstr "أكمل محفظتي"
+
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Finish now, and only your passkey can move it."
+msgstr "أكمل الآن، ولن ينقله إلا مفتاح مرورك."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "For good"
+msgstr "نهائيًا"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "For this address"
+msgstr "لهذا العنوان"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "for your passkey"
 msgstr "مفتاح مرورك"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Found your wallet"
+msgstr "وجدنا محفظتك"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Freeze it or take it back"
 msgstr "تجميدها أو استردادها"
 
+#. placeholder {0}: called(r.who)
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "From {0}"
+msgstr "من {0}"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Get paid"
 msgstr "استلام"
+
+#: packages/ui/src/wallet/gate/phone/not-typed.tsx
+msgid "Get the extension"
+msgstr "احصل على الإضافة"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Getting all of it back at once may take a while. You can lose money, if loans aren’t paid back."
@@ -378,8 +715,18 @@ msgstr "قد يستغرق استرداد المبلغ كله دفعة واحدة
 #: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/not-typed.tsx
 msgid "Go back"
 msgstr "رجوع"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Go to the payment"
+msgstr "انتقل إلى الدفعة"
+
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
+msgid "Hide"
+msgstr "إخفاء"
 
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Hide from Home"
@@ -396,6 +743,14 @@ msgstr "منذ متى"
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "How much do you put down?"
 msgstr "كم تضع كضمان؟"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "I don’t have that passkey"
+msgstr "ليس لديّ ذلك المفتاح"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "I have a Stellar address"
+msgstr "لديّ عنوان Stellar"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "If it was sent, Activity shows where."
@@ -427,14 +782,30 @@ msgstr "يعود إلى محفظتك"
 msgid "It costs"
 msgstr "التكلفة"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "It costs you nothing"
+msgstr "لا يكلفك شيئًا"
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "It earns from now on"
 msgstr "بدأ يربح من الآن"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute."
+msgstr "هكذا تُنشأ محفظتك، آمنة كمّيًا من دقيقتها الأولى."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "It makes your wallet, quantum-safe from its first minute. There’s nothing to install."
+msgstr "هكذا تُنشأ محفظتك، آمنة كمّيًا من دقيقتها الأولى. لا شيء لتثبيته."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "It moves"
 msgstr "يتغيّر"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "It never leaves this device."
+msgstr "لا يغادر هذا الجهاز أبدًا."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "It stands behind what you borrow"
@@ -448,6 +819,22 @@ msgstr "يضمن قرضك الآن"
 msgid "It stays there until you’ve paid"
 msgstr "يبقى هناك حتى تسدّد"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "It will be the only key to this address, so try it once first."
+msgstr "سيكون المفتاح الوحيد لهذا العنوان، فجرّبه مرة أولًا."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "It will be the only key to your wallet, so try it once first."
+msgstr "سيكون المفتاح الوحيد لمحفظتك، فجرّبه مرة أولًا."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "It will be the only key, and your old words stop working. Try it once first."
+msgstr "سيكون المفتاح الوحيد، وستتوقف كلماتك القديمة عن العمل. جرّبه مرة أولًا."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "It’s already here"
+msgstr "موجودة هنا بالفعل"
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "It’s in your wallet"
 msgstr "إنه في محفظتك"
@@ -459,6 +846,10 @@ msgstr "ليس في هذه المحفظة"
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "It’s paid back"
 msgstr "تم السداد"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "It’s set aside, and stays yours."
+msgstr "يُوضع جانبًا، ويبقى لك."
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "It’s still yours. This is only the list."
@@ -480,15 +871,32 @@ msgstr "يجب أن يوافق صانعها"
 msgid "Its number, if you know it"
 msgstr "رقمه، إن كنت تعرفه"
 
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Its window is gone"
+msgstr "اختفت نافذتها"
+
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Keep it"
 msgstr "احتفظ به"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Keep your old key"
+msgstr "احتفظ بمفتاحك القديم"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Keep your old words"
+msgstr "احتفظ بكلماتك القديمة"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Know there’s one? Use its secret key. It starts with S."
+msgstr "تعرف أن هناك واحدة؟ استخدم مفتاحها السري. يبدأ بحرف S."
 
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Last traded"
 msgstr "آخر تداول"
 
 #: apps/mobile/src/instead/wallet/coin.tsx
+#: packages/ui/src/wallet/gate/phone/look.tsx
 msgid "Latest"
 msgstr "الأحدث"
 
@@ -508,6 +916,11 @@ msgstr "تم الإقراض"
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Lent now"
 msgstr "المُقرَض الآن"
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Let your new key look after this address"
+msgstr "دع مفتاحك الجديد يعتني بهذا العنوان"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Loading older ones"
@@ -530,18 +943,69 @@ msgstr "تُحمَّل عملاتك"
 msgid "Loading your collectibles"
 msgstr "تُحمَّل مقتنياتك"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+#: packages/ui/src/wallet/gate/phone/join.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Look again"
+msgstr "انظر مجددًا"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Look again after {free}"
+msgstr "انظر مجددًا بعد {free}"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Look at Activity"
+msgstr "انظر في النشاط"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Look further back"
 msgstr "انظر أبعد في الماضي"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Looking"
+msgstr "جارٍ النظر"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Looking at your address"
+msgstr "ننظر في عنوانك"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Looking for coins"
 msgstr "جارٍ البحث عن العملات"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Lost that passkey?"
+msgstr "فقدت ذلك المفتاح؟"
+
 #: apps/mobile/src/instead/wallet/coin.tsx
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Made by"
 msgstr "صانعها"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Make a new wallet"
+msgstr "إنشاء محفظة جديدة"
+
+#: packages/ui/src/wallet/gate/phone/newkey.tsx
+msgid "Make a passkey"
+msgstr "إنشاء مفتاح مرور"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Make it quantum-safe"
+msgstr "اجعله آمنًا كمّيًا"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Make my wallet"
+msgstr "أنشئ محفظتي"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Make your Stellar address"
+msgstr "إنشاء عنوان Stellar الخاص بك"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Making your wallet"
+msgstr "تُنشأ محفظتك"
 
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "Max"
@@ -555,6 +1019,15 @@ msgstr "مذكرة"
 msgid "Memo, if they need one"
 msgstr "مذكرة، إن احتاجوها"
 
+#. placeholder {0}: p.name ?? short(p.contract)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Money in {0}"
+msgstr "مال في {0}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Money in other apps? Take it out first. That needs your old key."
+msgstr "لديك مال في تطبيقات أخرى؟ أخرجه أولًا. يحتاج ذلك إلى مفتاحك القديم."
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Money you send and receive shows here."
 msgstr "يظهر هنا المال الذي ترسله وتستلمه."
@@ -563,9 +1036,25 @@ msgstr "يظهر هنا المال الذي ترسله وتستلمه."
 msgid "More than you have"
 msgstr "أكثر مما لديك"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "More to know"
+msgstr "تفاصيل أكثر"
+
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "More XLM means its price can fall further before any of it is sold. It all stays yours."
 msgstr "كلما زاد XLM، أمكن لسعره أن ينخفض أكثر قبل بيع أي منه. يبقى كله لك."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Move my {code}"
+msgstr "انقل {code} لديّ"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Move my money"
+msgstr "انقل أموالي"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Move these out first"
+msgstr "أخرج هذه أولًا"
 
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Name"
@@ -579,10 +1068,22 @@ msgstr "الاسم، مثل AQUA"
 msgid "Names can be copied."
 msgstr "الأسماء يمكن تقليدها."
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Nearly done"
+msgstr "أوشكنا"
+
 #. placeholder {0}: strange.length
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "New · {0}"
 msgstr "جديد · {0}"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "No answer from {name}. Try again."
+msgstr "لا إجابة من {name}. حاول مجددًا."
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "No answer from our server. Trying again."
+msgstr "لا رد من خادمنا. نحاول مجددًا."
 
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "No collectibles yet"
@@ -604,13 +1105,29 @@ msgstr "لا مكان لعملة أخرى"
 msgid "No security changes yet"
 msgstr "لا تغييرات أمان بعد"
 
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "No Stellar wallet here"
+msgstr "لا توجد محفظة Stellar هنا"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "No swaps yet"
 msgstr "لا مبادلات بعد"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "No wallet found"
+msgstr "لم نجد محفظة"
+
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Nobody can borrow right now"
 msgstr "لا يمكن لأحد الاقتراض الآن"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Nobody has sent anything to this key’s address."
+msgstr "لم يرسل أحد شيئًا إلى عنوان هذا المفتاح."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Nobody has to be told"
+msgstr "لا حاجة لإخبار أحد"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Nobody holds a coin with that name."
@@ -640,6 +1157,18 @@ msgstr "ليس كله الآن"
 msgid "Not enough trades to draw a line."
 msgstr "التداولات أقل من أن ترسم خطًا."
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Not now"
+msgstr "ليس الآن"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Not ready yet. Wait, or leave it behind"
+msgstr "ليست جاهزة بعد. انتظر، أو اتركها"
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Not you? Press “They differ” on your other device."
+msgstr "لست أنت؟ اضغط “مختلفان” على جهازك الآخر."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Nothing"
@@ -648,6 +1177,10 @@ msgstr "لا شيء"
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Nothing here yet"
 msgstr "لا شيء هنا بعد"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Nothing is moved"
+msgstr "لا شيء يُنقل"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Nothing lent or borrowed yet"
@@ -665,6 +1198,12 @@ msgstr "لم تستلم شيئًا بعد"
 msgid "Nothing sent yet"
 msgstr "لم ترسل شيئًا بعد"
 
+#. placeholder {0}: app.name
+#. placeholder {1}: onNet(network)
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Nothing there? Switch {0} to {1}, then open it from here again."
+msgstr "لا شيء هناك؟ حوّل {0} إلى {1}، ثم افتحها من هنا مجددًا."
+
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "Nothing to take out"
 msgstr "لا شيء لسحبه"
@@ -677,9 +1216,29 @@ msgstr "لم يُرسل شيء."
 msgid "Notifications"
 msgstr "الإشعارات"
 
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Now say yes on your other device"
+msgstr "والآن وافق على جهازك الآخر"
+
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Number"
 msgstr "الرقم"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Old key already off"
+msgstr "المفتاح القديم متوقف بالفعل"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Old key still works"
+msgstr "المفتاح القديم ما زال يعمل"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Old permissions"
+msgstr "الأذونات القديمة"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Old words still work"
+msgstr "الكلمات القديمة ما زالت تعمل"
 
 #. placeholder {0}: about(on, c.id)
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -699,19 +1258,68 @@ msgstr "في طريقه للخروج"
 msgid "On its way to {0}"
 msgstr "في الطريق إلى {0}"
 
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "On your other device, open Devices and make a new code."
+msgstr "على جهازك الآخر، افتح الأجهزة وأنشئ رمزًا جديدًا."
+
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "Ones you get on Stellar show here."
 msgstr "ما تستلمه على Stellar يظهر هنا."
 
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Only if you made this code. Whoever made it can spend from this wallet."
+msgstr "فقط إن أنشأت هذا الرمز بنفسك. من أنشأه يستطيع الإنفاق من هذه المحفظة."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Only possible now"
+msgstr "ممكن الآن فقط"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Only your passkey can move what’s in it."
+msgstr "مفتاح المرور الخاص بك وحده يمكنه نقل ما فيها."
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Open {0}"
+msgstr "افتح {0}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Open it with my passkey"
+msgstr "افتحه بمفتاح مروري"
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Open my wallet"
+msgstr "افتح محفظتي"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Open now. Say yes there."
+msgstr "مفتوحة الآن. وافق هناك."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Open offers"
+msgstr "العروض المفتوحة"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Open settings"
 msgstr "افتح الإعدادات"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Open this page in the browser that has yours."
+msgstr "افتح هذه الصفحة في المتصفح الذي فيه محفظتك."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Open your wallet here"
+msgstr "افتح محفظتك هنا"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Or borrow, and keep your XLM"
 msgstr "أو اقترض واحتفظ بـ XLM"
 
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
 msgid "Paste"
 msgstr "لصق"
 
@@ -741,6 +1349,14 @@ msgstr "السعر"
 msgid "Price over time"
 msgstr "السعر عبر الزمن"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Protected. Look at Activity"
+msgstr "محمي. انظر في النشاط"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Protecting your address"
+msgstr "نحمي عنوانك الآن"
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -759,6 +1375,11 @@ msgstr "ضع ضمانًا أكبر"
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Put XLM down and take {0} for it, without selling. If XLM falls too far, some of yours is sold to pay it back."
 msgstr "ضع XLM كضمان وخذ {0} مقابله دون بيع. إذا انخفض XLM كثيرًا، يُباع بعض ما لديك للسداد."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Put your address in order"
+msgstr "ترتيب عنوانك"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Rate"
@@ -790,6 +1411,18 @@ msgstr "إزالة"
 msgid "Renew it"
 msgstr "جددها"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Same address"
+msgstr "العنوان نفسه"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Same address. New key."
+msgstr "العنوان نفسه. مفتاح جديد."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Same code on both?"
+msgstr "الرمز نفسه على الاثنين؟"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Save"
 msgstr "حفظ"
@@ -802,10 +1435,31 @@ msgstr "حفظ شخص"
 msgid "Save someone, and pay them by name."
 msgstr "احفظ شخصًا، وادفع له باسمه."
 
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Say yes in {0}"
+msgstr "وافق في {0}"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Say yes there, then come back here."
+msgstr "وافق هناك، ثم عد إلى هنا."
+
+#: packages/ui/src/wallet/gate/phone/not-typed.tsx
+msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
+msgstr "ينسخ المحتالون المواقع لسرقة الكلمات. لذلك لا تُكتب كلماتك إلا في إضافة Stillmine للمتصفح، على حاسوب."
+
 #: apps/mobile/src/instead/wallet/people.tsx
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Scan a code"
 msgstr "مسح رمز"
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Scan the code with your new device instead."
+msgstr "امسح الرمز بجهازك الجديد بدلًا من ذلك."
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Scan this with your wallet"
+msgstr "امسح هذا بمحفظتك"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Security"
@@ -819,9 +1473,28 @@ msgstr "عرض النشاط"
 msgid "See it"
 msgstr "عرض"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "See what you were sent"
+msgstr "شاهد ما أُرسل لك"
+
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Send"
 msgstr "إرسال"
+
+#. placeholder {0}: xlm(asks(came.missing))
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Send {0} more"
+msgstr "أرسل {0} أخرى"
+
+#. placeholder {0}: xlm(asks(FINISHES))
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Send {0} to start"
+msgstr "أرسل {0} للبدء"
+
+#. placeholder {0}: ltr(`${exact(found.missing)} XLM`)
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Send it {0} more"
+msgstr "أرسل إليه {0} أخرى"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Sending is off for this collection."
@@ -841,6 +1514,7 @@ msgstr "يُوضع جانبًا"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
 msgid "Show"
 msgstr "إظهار"
 
@@ -862,17 +1536,59 @@ msgstr "ليتمكن XLM من الانخفاض أكثر قبل بيع أي من�
 msgid "Sold if XLM falls to {0}"
 msgstr "يُباع إذا انخفض XLM إلى {0}"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Some answers never came. Nothing has changed."
+msgstr "بعض الردود لم تصل. لم يتغير شيء."
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Somebody can still take a coin of yours. After this they can’t. It costs a tiny part of an XLM."
+msgstr "ما زال بإمكان أحدهم أخذ عملة لك. بعد هذا لن يستطيع. يكلف جزءًا صغيرًا جدًا من XLM واحد."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Someone already used this code"
+msgstr "استخدم أحدهم هذا الرمز"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Someone else has that name."
 msgstr "هذا الاسم لشخص آخر."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Something we sent can still arrive. Try again in a minute."
+msgstr "ما زال من الممكن أن يصل شيء أرسلناه. حاول بعد دقيقة."
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Somewhere else?"
 msgstr "في مكان آخر؟"
 
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Start again"
+msgstr "ابدأ من جديد"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Start again after {free}"
+msgstr "ابدأ من جديد بعد {free}"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Start with your face or finger"
+msgstr "ابدأ بوجهك أو إصبعك"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Stay in {0} until the last one."
+msgstr "ابقَ في {0} حتى الأخير."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Stellar didn’t show it. Nothing has changed."
+msgstr "لم تُظهره Stellar. لم يتغير شيء."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
 msgstr "لم تُجب Stellar بعد. لا تكرّر ذلك حتى نعرف. يمكنك إغلاق هذا."
+
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Stellar isn’t answering. We keep looking."
+msgstr "Stellar لا ترد. نواصل المحاولة."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Still lent"
@@ -886,6 +1602,14 @@ msgstr "ما زلنا نبحث في Stellar"
 msgid "Still put down"
 msgstr "ما يبقى كضمان"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Still reading. A busy address takes longer."
+msgstr "ما زلنا نقرأ. العنوان النشط يستغرق وقتًا أطول."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Still yours"
+msgstr "تبقى لك"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the address."
 msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح بذلك في إعدادات هاتفك، أو ارجع والصق العنوان."
@@ -893,6 +1617,18 @@ msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح �
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or go back and paste the code."
 msgstr "لا يمكن لـ Stillmine استخدام الكاميرا. اسمح بذلك في إعدادات هاتفك، أو ارجع والصق الرمز."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "Stop"
+msgstr "توقف"
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Stop here"
+msgstr "توقف هنا"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Stuck there while you’re here"
+msgstr "يبقى عالقًا هناك ما دمت هنا"
 
 #. placeholder {0}: h.code
 #: apps/mobile/src/instead/wallet/coin.tsx
@@ -912,6 +1648,15 @@ msgstr "بادل للحصول على بعضها، أو استلم بها. ثم �
 msgid "Swaps"
 msgstr "المبادلات"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Switch the old key off. It may warn you about this one"
+msgstr "إيقاف المفتاح القديم. قد تحذرك بشأن هذه الخطوة"
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Switch your old key off"
+msgstr "إيقاف مفتاحك القديم"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Take it back when you like"
 msgstr "استردّه متى شئت"
@@ -921,9 +1666,25 @@ msgstr "استردّه متى شئت"
 msgid "Take it out"
 msgstr "السحب"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Take my pool money out"
+msgstr "أخرج أموالي من المجمّع"
+
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Take our permission back"
+msgstr "سحب إذننا"
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Take your XLM back"
 msgstr "استرد XLM الخاص بك"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Taking longer than usual. If it closes, you carry on from here."
+msgstr "يستغرق أطول من المعتاد. إن أُغلقت، تكمل من هنا."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "That code is broken"
+msgstr "ذلك الرمز تالف"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "That isn’t a collection’s address. It starts with C."
@@ -937,9 +1698,31 @@ msgstr "ليس هذا عنوان Stellar."
 msgid "That memo is too long."
 msgstr "تلك المذكرة طويلة جدًا."
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "That passkey has no Stillmine wallet."
+msgstr "ليس لذلك المفتاح محفظة Stillmine."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "That passkey is for another wallet. Try the one you made for this address."
+msgstr "ذلك المفتاح لمحفظة أخرى. جرّب الذي أنشأته لهذا العنوان."
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "That pays this back."
 msgstr "وبذلك يُسدَّد هذا القرض."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "That took too long"
+msgstr "استغرق وقتًا طويلًا"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "That wallet was never finished. Finish it where you started."
+msgstr "لم تكتمل تلك المحفظة. أكملها حيث بدأت."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "That wallet was never finished. Use your address again."
+msgstr "لم تكتمل تلك المحفظة. استخدم عنوانك مجددًا."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "That’s a big part of this pool"
@@ -953,6 +1736,14 @@ msgstr "هذا عنوان هذه المحفظة نفسها."
 msgid "The coin’s name"
 msgstr "اسم العملة"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "The old key stops"
+msgstr "المفتاح القديم يتوقف"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "The old words stop"
+msgstr "الكلمات القديمة تتوقف"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "The pool pays in its own coin, {code}. Your wallet needs to be able to receive it. Then you can swap it."
 msgstr "يدفع المجمّع بعملته، {code}. يجب أن تتمكن محفظتك من استلامها. ثم يمكنك مبادلتها."
@@ -961,6 +1752,10 @@ msgstr "يدفع المجمّع بعملته، {code}. يجب أن تتمكن م
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "The pool pays this on top"
 msgstr "يدفع المجمّع هذا فوق ذلك"
+
+#: packages/ui/src/wallet/gate/phone/newkey.tsx
+msgid "Then this passkey opens it on this device."
+msgstr "ثم يفتحه مفتاح المرور هذا على هذا الجهاز."
 
 #. placeholder {0}: about(after.owed, coin)
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
@@ -971,6 +1766,10 @@ msgstr "بعدها يبقى عليك {0}"
 msgid "Then you owe nothing"
 msgstr "بعدها لا يبقى عليك شيء"
 
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "Then your address is as it was. It costs a tiny part of an XLM."
+msgstr "عندها يعود عنوانك كما كان. يكلف جزءًا صغيرًا جدًا من XLM واحد."
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Paste the address instead."
 msgstr "لا كاميرا هنا. ألصق العنوان بدلًا من ذلك."
@@ -978,6 +1777,22 @@ msgstr "لا كاميرا هنا. ألصق العنوان بدلًا من ذلك
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Paste the code instead."
 msgstr "لا توجد كاميرا هنا. الصق الرمز بدلًا من ذلك."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "They differ"
+msgstr "مختلفان"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "They look alike there. If it ever asks for something else, say no."
+msgstr "تبدو متشابهة هناك. إن طلبت شيئًا آخر فارفض."
+
+#: packages/ui/src/wallet/gate/phone/join.tsx
+msgid "They match"
+msgstr "متطابقان"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "They never leave this device."
+msgstr "لا تغادر هذا الجهاز أبدًا."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -988,6 +1803,10 @@ msgstr "يضعون ضمانًا أكبر مما يأخذون"
 msgid "They’re still yours. This is only the list."
 msgstr "ما زالت لك. هذه القائمة فقط."
 
+#: packages/ui/src/wallet/gate/phone/asks.tsx
+msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
+msgstr "يلغي هذا العروض القديمة ويستلم المال الذي ينتظرك. يكلف جزءًا صغيرًا جدًا من XLM واحد."
+
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "This collection needs your yes before you can send. It lasts half a year."
 msgstr "تحتاج هذه المجموعة موافقتك قبل الإرسال. تدوم نصف سنة."
@@ -995,6 +1814,10 @@ msgstr "تحتاج هذه المجموعة موافقتك قبل الإرسال.
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "This device can’t save anything right now."
 msgstr "لا يمكن لهذا الجهاز حفظ أي شيء الآن."
+
+#: packages/ui/src/wallet/gate/phone/newkey.tsx
+msgid "This device gets a passkey of its own."
+msgstr "يحصل هذا الجهاز على مفتاح مرور خاص به."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
@@ -1018,6 +1841,15 @@ msgstr "هذا العنوان يشبه فقط عنوانًا تعرفه."
 msgid "This wallet holds {MOST_COINS} at most."
 msgstr "تتسع هذه المحفظة لـ {MOST_COINS} على الأكثر."
 
+#. placeholder {0}: called(r.who)
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "To {0}"
+msgstr "إلى {0}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "To put it in order first"
+msgstr "لترتيبه أولًا"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/item.tsx
 #: apps/mobile/src/instead/wallet/people.tsx
@@ -1026,8 +1858,17 @@ msgstr "تتسع هذه المحفظة لـ {MOST_COINS} على الأكثر."
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Try something else"
+msgstr "جرّب شيئًا آخر"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Turn it off"
+msgstr "أوقفه"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Turn on"
@@ -1041,27 +1882,134 @@ msgstr "تفعيل الإرسال"
 msgid "Turn on sending?"
 msgstr "تفعيل الإرسال؟"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Turn your old key off?"
+msgstr "هل توقف مفتاحك القديم؟"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Turn your old words off?"
+msgstr "هل توقف كلماتك القديمة؟"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Type all 24, in order."
+msgstr "اكتب الـ 24 كلها، بالترتيب."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Type its 12 or 24 words, or its secret key."
+msgstr "اكتب كلماته الـ 12 أو الـ 24، أو مفتاحه السري."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Type my words after {free}"
+msgstr "اكتب كلماتي بعد {free}"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Type my words again"
+msgstr "اكتب كلماتي مجددًا"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Undo after {free}"
+msgstr "تراجع بعد {free}"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Undo it"
+msgstr "تراجع"
+
 #: apps/mobile/src/instead/wallet/item.tsx
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "Unknown collectible"
 msgstr "مقتنى مجهول"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Unlock"
+msgstr "فتح القفل"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Unlock to answer {who}"
+msgstr "افتح القفل لترد على {who}"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Unlock to see the payment"
+msgstr "افتح القفل لترى الدفعة"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Unlock to take it"
+msgstr "افتح القفل لتأخذه"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Until then it all stays yours."
 msgstr "حتى ذلك الحين يبقى كله لك."
 
 #. placeholder {0}: about(most)
+#. placeholder {0}: ltr(`${exact(f.cost)} XLM`)
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
+#: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Up to {0}"
 msgstr "حتى {0}"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "USDC. Half an XLM of that"
+msgstr "USDC. نصف XLM من ذلك"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Use another address"
+msgstr "استخدم عنوانًا آخر"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Use another Stellar site"
 msgstr "استخدام موقع Stellar آخر"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Use backup words"
+msgstr "الكلمات الاحتياطية"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Use the scanner in {wallets}. We only see your address."
+msgstr "استخدم الماسح في {wallets}. لا نرى إلا عنوانك."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Use your backup words"
+msgstr "استخدم كلماتك الاحتياطية"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Use your Stellar address"
+msgstr "استخدم عنوانك على Stellar"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Waiting"
 msgstr "بانتظار"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Waiting for you"
+msgstr "بانتظارك"
+
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "Waiting for your XLM"
+msgstr "بانتظار XLM منك"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "We can’t end these. Move the coin to stop them"
+msgstr "لا نستطيع إنهاء هذه. انقل العملة لإيقافها"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "We couldn’t check for new permissions."
+msgstr "لم نتمكن من التحقق من وجود أذونات جديدة."
+
+#: packages/ui/src/wallet/gate/phone/not-typed.tsx
+msgid "We never ask for words here"
+msgstr "لا نطلب الكلمات هنا أبدًا"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "We only see your address. Nothing changes, and we never ask for your words."
+msgstr "نرى عنوانك فقط. لا شيء يتغير، ولا نطلب كلماتك أبدًا."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "We pay the fee"
+msgstr "نحن ندفع الرسوم"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "We undid it. Anything already ended stays ended."
+msgstr "تراجعنا عنه. ما انتهى يبقى منتهيًا."
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "What can go wrong"
@@ -1071,6 +2019,10 @@ msgstr "ما قد يسوء"
 msgid "What you lent"
 msgstr "ما أقرضته"
 
+#: packages/ui/src/wallet/gate/phone/deposit.tsx
+msgid "What you send stays yours."
+msgstr "ما ترسله يبقى لك."
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "What your camera sees"
 msgstr "ما تراه كاميرتك"
@@ -1079,23 +2031,52 @@ msgstr "ما تراه كاميرتك"
 msgid "When"
 msgstr "متى"
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Which address?"
+msgstr "أي عنوان؟"
+
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 msgid "Which coin?"
 msgstr "أي عملة؟"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Who can take your coins today"
+msgstr "من يستطيع أخذ عملاتك اليوم"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Who has it"
 msgstr "عند من"
 
+#. placeholder {0}: list(freezes.map((c) => c.code))
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Whoever makes {0} can freeze it or take it back, before and after this."
+msgstr "يمكن لصانع {0} تجميدها أو استردادها، قبل هذا وبعده."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "With a new key"
+msgstr "بمفتاح جديد"
+
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "With this same address"
 msgstr "بهذا العنوان نفسه"
+
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
+msgid "Words or secret key"
+msgstr "كلمات أو مفتاح سري"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "XLM is sold at"
 msgstr "يُباع XLM عند"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "You can bring in the others later."
+msgstr "يمكنك إدخال الباقي لاحقًا."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "You can leave later"
+msgstr "يمكنك المغادرة لاحقًا"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "You can lose money"
@@ -1168,6 +2149,10 @@ msgstr "ليس عليك شيء. استردّه متى شئت."
 msgid "You put down"
 msgstr "تضع كضمان"
 
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "You said no in {name}. Nothing has changed."
+msgstr "رفضت في {name}. لم يتغير شيء."
+
 #. placeholder {0}: has.name
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "You saved this one already, as {0}."
@@ -1189,13 +2174,46 @@ msgstr "سيكون عليك"
 msgid "You’re offline"
 msgstr "لا اتصال لديك"
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "You’re offline. It carries on when you’re back."
+msgstr "لا اتصال لديك. يتابع حين تعود."
+
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "You’re offline. No chart for now."
 msgstr "لا اتصال لديك. لا رسم بياني الآن."
 
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "You’re offline. Nothing has changed."
+msgstr "لا اتصال لديك. لم يتغير شيء."
+
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "You’re offline. This is what we last saw."
+msgstr "أنت غير متصل. هذا آخر ما رأيناه."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "You’re on Testnet, so only what’s there shows."
+msgstr "أنت على Testnet، لذا يظهر ما عليها فقط."
+
+#. placeholder {0}: at.by.name
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "You’re only looking. Nothing has changed, and {0} works as before."
+msgstr "أنت تنظر فقط. لم يتغير شيء، و{0} تعمل كما كانت."
+
+#: packages/ui/src/wallet/gate/phone/words-field.tsx
+msgid "Your 24 words"
+msgstr "كلماتك الـ24"
+
+#: packages/ui/src/wallet/gate/phone/look.tsx
+msgid "Your address"
+msgstr "عنوانك"
+
 #: apps/mobile/src/instead/wallet/line.tsx
 msgid "Your balance over time"
 msgstr "رصيدك عبر الوقت"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Your key becomes quantum-safe. Stellar’s own network isn’t yet."
+msgstr "يصبح مفتاحك آمنًا كمّيًا. شبكة Stellar نفسها ليست كذلك بعد."
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Your loan"
@@ -1213,6 +2231,50 @@ msgstr "لم تتحرك أموالك."
 msgid "Your money is fine. This is only the list."
 msgstr "أموالك بخير. هذه القائمة فقط."
 
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your money is where you left it"
+msgstr "أموالك حيث تركتها"
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Your money stays put"
+msgstr "مالك يبقى مكانه"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your old key is already off. Carry on to finish."
+msgstr "مفتاحك القديم متوقف بالفعل. تابع لتكمل."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your old key is off for good. Only you can move this money."
+msgstr "مفتاحك القديم متوقف نهائيًا. أنت وحدك من يمكنه نقل هذا المال."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your old key still works"
+msgstr "مفتاحك القديم ما زال يعمل"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your old words may still open your address."
+msgstr "قد تظل كلماتك القديمة تفتح عنوانك."
+
+#: packages/ui/src/wallet/gate/phone/bring.tsx
+msgid "Your old words still open any other address made from them. Keep them safe."
+msgstr "كلماتك القديمة ما زالت تفتح أي عناوين أخرى أُنشئت منها. احتفظ بها في مكان آمن."
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your old words still open your address."
+msgstr "كلماتك القديمة ما زالت تفتح عنوانك."
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "your wallet"
+msgstr "محفظتك"
+
+#: packages/ui/src/wallet/gate/phone/start.tsx
+msgid "Your wallet is ready"
+msgstr "محفظتك جاهزة"
+
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Your XLM is still there"
 msgstr "ما زال XLM الخاص بك هناك"
+
+#: packages/ui/src/wallet/gate/phone/connect.tsx
+msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
+msgstr "محفظتك ليست هنا؟ انسخ الرابط، والصقه حيث تمسح محفظتك الرموز."

@@ -22,7 +22,8 @@ export function useTheirs({ network, owner }: Pick<Looking, 'network' | 'owner'>
   const data = waits ? undefined : home.data
   const list = data && holdings(data, [])
   return {
-    ...{ data, list },
+    ...{ data, list, busy: home.isFetching, again: () => void home.refetch() },
+    failed: !home.data && home.isError,
     /** With what's in the pool, the same as on Home. Nothing when a price is missing, or the pool can't be read. */
     total: list && data && (!own || pool.data) && worth([...list, ...pooled(pool.data?.mine, data.prices)]),
   }

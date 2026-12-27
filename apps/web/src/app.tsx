@@ -5,7 +5,7 @@ import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 const Front = lazy(
   withWords(
     () => import('./front/index.tsx'),
-    (l) => import(`./front/locales/${l}.po`),
+    (l) => import(`./front/locales/words-${l}.po`),
   ),
 )
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))

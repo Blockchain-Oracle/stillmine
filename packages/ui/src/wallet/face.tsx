@@ -14,7 +14,7 @@ function numbers(address: string) {
   }
 }
 /** Eight, and their order never changes, or people's wallets would change colour. Green and red say in and out. */
-const INKS = [
+export const INKS = [
   ...(['teal', 'indigo', 'cobalt', 'plum', 'slate', 'yellow', 'sky', 'apricot'] as const),
 ] satisfies InkName[]
 const pick = (next: () => number): InkName => INKS[Math.floor(next() * INKS.length)] ?? 'teal'
@@ -25,28 +25,33 @@ export function weaveOf(address: string) {
   return { wave: 74 + next() * 60, turn: 0.32 + next() * 0.3 }
 }
 
+/** What makes one address's lines its own: how often they wave round, how deep, and how far each is turned. */
+export function shapeOf(address: string) {
+  const next = numbers(address)
+  pick(next)
+  return { waves: 5 + Math.floor(next() * 7), deep: 0.1 + next() * 0.12, lean: 0.45 + next() * 0.55 }
+}
+type Shape = ReturnType<typeof shapeOf>
+/** One ring of them, a line for each copy. The second ring lies inside the first, and leans the other way. */
+export const ring = ({ waves, deep, lean }: Shape, inside: boolean, copies: number) =>
+  Array.from({ length: copies }, (_, c) => {
+    const steps = waves * 14
+    let d = ''
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2
+      const turned = ((inside ? -c : c) * lean * Math.PI * 2) / copies
+      const r = (inside ? 17 : 36) * (1 + deep * Math.cos(waves * a + turned))
+      d += `${i ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`
+    }
+    return `${d}Z`
+  })
+
 /** Below this, fewer and thicker lines: more would run into each other. */
 const SMALL = 32
 export function drawn(address: string, small: boolean, named: boolean): string {
-  const next = numbers(address)
-  pick(next)
-  const waves = 5 + Math.floor(next() * 7)
-  const deep = 0.1 + next() * 0.12
-  const copies = small ? 4 : 7
-  const turn = (0.45 + next() * 0.55) / copies
-  const ring = (radius: number, way: number) =>
-    Array.from({ length: copies }, (_, c) => {
-      const steps = waves * 14
-      let d = ''
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * Math.PI * 2
-        const r = radius * (1 + deep * Math.cos(waves * a + way * c * turn * Math.PI * 2))
-        d += `${i ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`
-      }
-      return `${d}Z`
-    }).join('')
-  // Without a letter there's room for a second one inside, turned the other way.
-  return ring(36, 1) + (named ? '' : ring(17, -1))
+  const [shape, copies] = [shapeOf(address), small ? 4 : 7]
+  // Without a letter there's room for the second ring.
+  return [...ring(shape, false, copies), ...(named ? [] : ring(shape, true, copies))].join('')
 }
 
 /** Account 1 and Account 2 aren't both "A". */

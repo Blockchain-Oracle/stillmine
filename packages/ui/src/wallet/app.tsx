@@ -8,7 +8,7 @@ import { placeName } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
-import { InLanguage } from '../language.tsx'
+import { InLanguage, withWords } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import {
@@ -25,6 +25,7 @@ import {
 import { DID } from './earn/words.ts'
 import { asksToFind, First } from './first.tsx'
 import { Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
+import { firstWords } from './gate/words.ts'
 import { Everyone, HomePage, Wall } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { later } from './later.tsx'
@@ -52,12 +53,12 @@ export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
 // Only for somebody whose wallet isn't open. Everyone else goes straight to their money and never downloads these.
-const outside = () => import('./start.tsx')
+const outside = withWords(() => import('./gate/index.tsx'), firstWords)
 const Start = later(() => outside().then((m) => m.Start))
 const Made = later(() => outside().then((m) => m.Made))
 const Locked = later(() => outside().then((m) => m.Locked))
 const Arrived = later(() => import('./send/opening.tsx').then((m) => m.Arrived))
-const Bring = lazy(() => import('./bring.tsx'))
+const Bring = lazy(withWords(() => import('./gate/bring.tsx'), firstWords))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = () => import('./pay/index.tsx')
 const Pay = later(() => paying().then((m) => m.default))
@@ -69,8 +70,10 @@ const crossing = () => import('./across/index.tsx')
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(() => import('./wallets.tsx').then((m) => m.default))
 const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Everyone, Pages, Across, Wallets, Arrived]
-const Join = lazy(() => import('./join.tsx'))
-const Look = lazy(() => import('./look.tsx').then((m) => ({ default: m.LookPage })))
+const Join = lazy(withWords(() => import('./gate/join.tsx'), firstWords))
+const Look = lazy(
+  withWords(() => import('./gate/look.tsx').then((m) => ({ default: m.LookPage })), firstWords),
+)
 const Protection = lazy(() => import('./protection/index.tsx'))
 const Settings = lazy(() => import('./settings.tsx'))
 const Sites = lazy(() => import('./sites/index.tsx'))

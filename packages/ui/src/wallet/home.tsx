@@ -271,7 +271,7 @@ function Shut({ shut, onBack }: { shut: NonNullable<Over['shut']>; onBack: () =>
     </>
   )
 }
-const xlmIn = (every: { id: string; amount: string }[] | undefined) =>
+export const xlmIn = (every: { id: string; amount: string }[] | undefined) =>
   brief(every?.find((h) => h.id === 'native')?.amount ?? '0')
 
 /** The marks a language puts around an amount to say which way it runs. We say that ourselves. */
@@ -279,7 +279,7 @@ const MARKS = /[\u200e\u200f\u061c]/g
 /** How wide a sign is, beside a digit. */
 const wideOf = (sign: string) => (/[.,\s'’]/.test(sign) ? 0.42 : 1)
 /** What they have in all. The last digits roll first, and under a finger it follows at once. */
-function Big({
+export function Big({
   usd,
   xlm,
   failed,
@@ -330,7 +330,7 @@ function Big({
 }
 
 /** Under the amount: what it gained in that time, or whoever they're touching and when that was. */
-function useTold(touch: Touch | undefined, line: Line | undefined, span: Span): ReactNode {
+export function useTold(touch: Touch | undefined, line: Line | undefined, span: Span): ReactNode {
   const { money } = useMoney()
   const hide = useHide()
   const tell = useTeller()

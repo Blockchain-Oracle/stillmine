@@ -1,0 +1,1125 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-28 00:23+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt\n"
+
+#. placeholder {0}: asks.tidy + asks.ends + asks.allow + asks.off
+#. placeholder {1}: by.name
+#. placeholder {2}: by.name
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0, plural, one {{1} will ask you # time} other {{2} will ask you # times}}"
+msgstr "{0, plural, one {{1} vai perguntar # vez} other {{2} vai perguntar # vezes}}"
+
+#. placeholder {0}: f.offers.length
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0, plural, one {# cancelled} other {# cancelled}}"
+msgstr "{0, plural, one {# cancelada} other {# canceladas}}"
+
+#. placeholder {0}: taken.length
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0, plural, one {# ended} other {# ended}}"
+msgstr "{0, plural, one {# encerrada} other {# encerradas}}"
+
+#. placeholder {0}: others.length
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "{0, plural, one {# other coin} other {# other coins}}"
+msgstr "{0, plural, one {mais # moeda} other {mais # moedas}}"
+
+#. placeholder {0}: still.length
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "{0, plural, one {# permission still works} other {# permissions still work}}"
+msgstr "{0, plural, one {# permissão ainda funciona} other {# permissões ainda funcionam}}"
+
+#. placeholder {0}: typed.count
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "{0, plural, one {# word so far} other {# words so far}}"
+msgstr "{0, plural, one {# palavra até agora} other {# palavras até agora}}"
+
+#. placeholder {0}: asks.ends
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0, plural, one {End an old permission} other {End # old permissions, one by one}}"
+msgstr "{0, plural, one {Encerrar uma permissão antiga} other {Encerrar # permissões antigas, uma por uma}}"
+
+#. placeholder {0}: list(f.left.map((c) => c.code))
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0} (we can hold {MOST_COINS} coins)"
+msgstr "{0} (cabem {MOST_COINS} moedas)"
+
+#. placeholder {0}: xlm(came.units)
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "{0} arrived"
+msgstr "Chegaram {0}"
+
+#. placeholder {0}: xlm(came.units)
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "{0} arrived. It all stays yours."
+msgstr "Chegaram {0}. Tudo continua seu."
+
+#. placeholder {0}: one.name
+#. placeholder {1}: ltr(`${exact(one.amount)} ${code}`)
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "{0} can still take {1}"
+msgstr "{0} ainda pode pegar {1}"
+
+#. placeholder {0}: found.shared
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0} is on for this address. Turn it off there, then come back."
+msgstr "{0} está ativo neste endereço. Desligue lá e volte."
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "{0} may still open your address."
+msgstr "{0} talvez ainda abra seu endereço."
+
+#. placeholder {0}: sum(w.amount, w.coin)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0} sent to you"
+msgstr "{0} enviados para você"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "{0} still opens your address."
+msgstr "{0} ainda abre seu endereço."
+
+#. placeholder {0}: p.code
+#. placeholder {1}: short(p.contract)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0} that lives in an app ({1})"
+msgstr "{0} que vive em um app ({1})"
+
+#. placeholder {0}: list(ready.map((w) => sum(w.amount, w.coin)))
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{0}, picked up"
+msgstr "{0}, recolhido"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{aside}, still yours"
+msgstr "{aside}, ainda são seus"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "{name} may show a fee. We pay it. Your old key still works after this."
+msgstr "{name} pode mostrar uma taxa. Nós pagamos. Sua chave antiga ainda funciona depois disso."
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "{name} may warn you that this turns a key off. That’s what you’re doing. We pay the fee."
+msgstr "{name} pode avisar que isto desliga uma chave. É isso mesmo que você quer. Nós pagamos a taxa."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{opens, plural, one {It still opens # other address.} other {It still opens # other addresses.}}"
+msgstr "{opens, plural, one {Ainda abre mais # endereço.} other {Ainda abre mais # endereços.}}"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{opens, plural, one {They still open # other address.} other {They still open # other addresses.}}"
+msgstr "{opens, plural, one {Ainda abrem mais # endereço.} other {Ainda abrem mais # endereços.}}"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "{rest, plural, one {# more} other {# more}}"
+msgstr "{rest, plural, one {mais #} other {mais #}}"
+
+#: packages/ui/src/wallet/gate/again.tsx
+msgid "A code your wallet can scan"
+msgstr "Um código que sua carteira pode ler"
+
+#. placeholder {0}: short(p.contract)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "A coin that lives in an app ({0})"
+msgstr "Uma moeda que vive em um app ({0})"
+
+#. placeholder {0}: p.name ?? short(p.contract)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "A loan in {0}"
+msgstr "Um empréstimo em {0}"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "A Stillmine wallet from before"
+msgstr "Uma carteira Stillmine de antes"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "About 20 seconds."
+msgstr "Cerca de 20 segundos."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "About a minute. If it closes, you carry on from here."
+msgstr "Cerca de um minuto. Se fechar, você continua daqui."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Accept digital dollars"
+msgstr "Aceitar dólares digitais"
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "Activity"
+msgstr "Atividade"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Adding your new key"
+msgstr "Adicionando sua chave nova"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Afterwards you can’t."
+msgstr "Depois não dá mais."
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Another passkey"
+msgstr "Outra chave de acesso"
+
+#: packages/ui/src/wallet/gate/again.tsx
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "another Stellar wallet"
+msgstr "outra carteira Stellar"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Another wallet"
+msgstr "Outra carteira"
+
+#: packages/ui/src/wallet/gate/have.tsx
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Another way in"
+msgstr "Outro jeito de entrar"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Any time, with a new key"
+msgstr "Quando quiser, com uma chave nova"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Ask {0} again"
+msgstr "Perguntar a {0} de novo"
+
+#: packages/ui/src/wallet/gate/gate.tsx
+msgid "Back"
+msgstr "Voltar"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Backup words, or an old wallet’s"
+msgstr "De backup, ou de uma carteira antiga"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Before you switch"
+msgstr "Antes de trocar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Carry on"
+msgstr "Continuar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Carry on tomorrow"
+msgstr "Continue amanhã"
+
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/newkey.tsx
+msgid "Check my passkey"
+msgstr "Conferir minha chave"
+
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/newkey.tsx
+msgid "Check your new passkey"
+msgstr "Confira sua chave nova"
+
+#. placeholder {0}: day(f.since.signed)
+#. placeholder {1}: day(f.since.sent)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Checked back to {0} for what it signed, and {1} for what others sent."
+msgstr "Verificado desde {0} o que ele assinou, e desde {1} o que outros enviaram."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Close"
+msgstr "Fechar"
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Code for your new address"
+msgstr "Código do seu novo endereço"
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "Coins"
+msgstr "Moedas"
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Compare it with your other device."
+msgstr "Compare com seu outro dispositivo."
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Connect {0}"
+msgstr "Conectar {0}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/again.tsx
+msgid "Connect {0} again"
+msgstr "Conecte {0} de novo"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Connect my wallet"
+msgstr "Conectar minha carteira"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Connect my wallet instead"
+msgstr "Prefiro conectar minha carteira"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Connect your wallet"
+msgstr "Conecte sua carteira"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Continue"
+msgstr "Continuar"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Copy its link, and open it in this browser."
+msgstr "Copie o link dele e abra neste navegador."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Couldn’t check everything"
+msgstr "Não deu para verificar tudo"
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Couldn’t find that wallet"
+msgstr "Não achamos essa carteira"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Couldn’t look for one. Try again."
+msgstr "Não deu para procurar. Tente de novo."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Couldn’t reach Stellar. Try again."
+msgstr "Sem contato com a Stellar. Tente de novo."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Create a new wallet"
+msgstr "Criar uma carteira nova"
+
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Did you mean"
+msgstr "Você quis dizer"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Didn’t allow this? Move it now."
+msgstr "Não permitiu isto? Mova agora."
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Does any device still have your passkey? That opens your wallet without them."
+msgstr "Algum aparelho ainda tem sua passkey? Ela abre sua carteira sem as palavras."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Done"
+msgstr "Pronto"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "End an old permission"
+msgstr "Encerrar uma permissão antiga"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Ending old permissions"
+msgstr "Encerrando permissões antigas"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Every wallet has a face of its own"
+msgstr "Cada carteira tem um rosto próprio"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Everything else stays"
+msgstr "Todo o resto continua igual"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Everything it signed in half a year. Nothing changes yet."
+msgstr "Tudo o que assinou em meio ano. Nada muda ainda."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Fee"
+msgstr "Taxa"
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Finish my wallet"
+msgstr "Terminar minha carteira"
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Finish now, and only your passkey can move it."
+msgstr "Termine agora, e só sua chave de acesso poderá movê-lo."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Found your wallet"
+msgstr "Achamos sua carteira"
+
+#. placeholder {0}: called(r.who)
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "From {0}"
+msgstr "De {0}"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "From my other device"
+msgstr "Do meu outro dispositivo"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Get the extension"
+msgstr "Baixar a extensão"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Go back"
+msgstr "Voltar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Go to the payment"
+msgstr "Ir para o pagamento"
+
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Hide"
+msgstr "Ocultar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "I don’t have that passkey"
+msgstr "Não tenho essa chave"
+
+#: packages/ui/src/wallet/gate/have.tsx
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "I have a wallet"
+msgstr "Já tenho uma carteira"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Isn’t moved"
+msgstr "Não é movido"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "It never leaves this device."
+msgstr "Nunca sai deste dispositivo."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "It takes about 20 seconds, with your face or finger. It’s quantum-safe from the start."
+msgstr "Leva uns 20 segundos, com seu rosto ou dedo. É à prova de quântica desde o início."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "It will be the only key to this address, so try it once first."
+msgstr "Ela será a única chave deste endereço, então teste uma vez antes."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "It will be the only key to your wallet, so try it once first."
+msgstr "Ela será a única chave da sua carteira, então teste uma vez antes."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "It will be the only key, and your old words stop working. Try it once first."
+msgstr "Ela será a única chave, e suas palavras antigas param de funcionar. Teste uma vez antes."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "It’s already here"
+msgstr "Já está aqui"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "It’s on my other device"
+msgstr "Está no meu outro dispositivo"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "It’s set aside, and stays yours."
+msgstr "Fica separado, e continua seu."
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Its window is open. It only shows us your address."
+msgstr "A janela dela está aberta. Ela só nos mostra seu endereço."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Keep your old key"
+msgstr "Guarde sua chave antiga"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Keep your old words"
+msgstr "Guarde suas palavras antigas"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Know there’s one? Use its secret key. It starts with S."
+msgstr "Sabe que existe uma? Use a chave secreta. Começa com S."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Leaving Stillmine"
+msgstr "Sair da Stillmine"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Let your new key look after this address"
+msgstr "Deixe sua chave nova cuidar deste endereço"
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "Loading your coins"
+msgstr "Carregando suas moedas"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/join.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Look again"
+msgstr "Olhar de novo"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Look again after {free}"
+msgstr "Olhar de novo depois das {free}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Look at Activity"
+msgstr "Ver Atividade"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Looking"
+msgstr "Olhando"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Looking at your address"
+msgstr "Olhando seu endereço"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Looking for wallets"
+msgstr "Procurando carteiras"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Lost that passkey?"
+msgstr "Perdeu essa chave?"
+
+#: packages/ui/src/wallet/gate/newkey.tsx
+msgid "Make a passkey"
+msgstr "Criar uma chave de acesso"
+
+#: packages/ui/src/wallet/gate/look.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Make it quantum-safe"
+msgstr "Deixar à prova de quântica"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Make my wallet"
+msgstr "Criar minha carteira"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Make your wallet"
+msgstr "Crie sua carteira"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Making it quantum-safe"
+msgstr "Deixando à prova de quântica"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Making your Stellar address"
+msgstr "Criando seu endereço Stellar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Making your wallet"
+msgstr "Criando sua carteira"
+
+#. placeholder {0}: p.name ?? short(p.contract)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Money in {0}"
+msgstr "Dinheiro em {0}"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Money in other apps? Take it out first. That needs your old key."
+msgstr "Dinheiro em outros apps? Tire antes. Isso precisa da sua chave antiga."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "More to know"
+msgstr "Mais detalhes"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Move my {code}"
+msgstr "Mover meu {code}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Move my money"
+msgstr "Mover meu dinheiro"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Move these out first"
+msgstr "Tire estes antes"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Nearly done"
+msgstr "Quase pronto"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "No Stellar wallet here"
+msgstr "Nenhuma carteira Stellar aqui"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "No wallet found"
+msgstr "Nenhuma carteira encontrada"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Nobody has sent anything to this key’s address."
+msgstr "Ninguém enviou nada para o endereço desta chave."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Not now"
+msgstr "Agora não"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Not on a website"
+msgstr "Em um site, não"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Not ready yet. Wait, or leave it behind"
+msgstr "Ainda não está pronto. Espere, ou deixe para trás"
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Not you? Press “They differ” on your other device."
+msgstr "Não é você? Toque em “São diferentes” no seu outro dispositivo."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Nothing. We pay it"
+msgstr "Nada. Nós pagamos"
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Now say yes on your other device"
+msgstr "Agora aceite no seu outro dispositivo"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Old key already off"
+msgstr "A chave antiga já está desligada"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Old key still works"
+msgstr "A chave antiga ainda funciona"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Old permissions"
+msgstr "Permissões antigas"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Old words still work"
+msgstr "As palavras antigas ainda funcionam"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "On our website, next to its extension"
+msgstr "No nosso site, ao lado da extensão dela"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "On that device, open Settings, then Devices."
+msgstr "Nesse dispositivo, abra Ajustes e depois Dispositivos."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "On your other device, open Devices and make a new code."
+msgstr "No seu outro dispositivo, abra Dispositivos e crie um código novo."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Only if you made this code. Whoever made it can spend from this wallet."
+msgstr "Só se você criou este código. Quem criou pode gastar desta carteira."
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Only in our browser extension"
+msgstr "Só na nossa extensão de navegador"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Only possible now"
+msgstr "Só dá para fazer agora"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Only your passkey can move what’s in it."
+msgstr "Só a sua chave pode mover o que está nela."
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/again.tsx
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Open {0}"
+msgstr "Abrir {0}"
+
+#: packages/ui/src/wallet/gate/have.tsx
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Open it with my passkey"
+msgstr "Abrir com minha chave de acesso"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Open its code here"
+msgstr "Abra o código dele aqui"
+
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Open my wallet"
+msgstr "Abrir carteira"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Open offers"
+msgstr "Ofertas abertas"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Open this page in the browser that has yours."
+msgstr "Abra esta página no navegador que tem a sua."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Open your wallet here"
+msgstr "Abra sua carteira aqui"
+
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Paste"
+msgstr "Colar"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Point this phone’s camera at it, and open what it finds."
+msgstr "Aponte a câmera deste celular para ele e abra o que aparecer."
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Press Add a device. It shows a code."
+msgstr "Toque em Adicionar um dispositivo. Aparece um código."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Protected. Look at Activity"
+msgstr "Protegido. Veja a Atividade"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Protecting your address"
+msgstr "Protegendo seu endereço"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Put your address in order"
+msgstr "Colocar seu endereço em ordem"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Same address. New key."
+msgstr "Mesmo endereço. Chave nova."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Same code on both?"
+msgstr "O mesmo código nos dois?"
+
+#. placeholder {0}: by.name
+#. placeholder {0}: open.name
+#: packages/ui/src/wallet/gate/asking.tsx
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Say yes in {0}"
+msgstr "Diga sim em {0}"
+
+#: packages/ui/src/wallet/gate/again.tsx
+msgid "Say yes there, then come back here."
+msgstr "Diga sim lá e volte aqui."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer."
+msgstr "Golpes copiam sites para roubar palavras. Por isso as suas só são digitadas na extensão de navegador da Stillmine, em um computador."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Scan the code with your new device instead."
+msgstr "Leia o código com seu novo dispositivo."
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Scan this with your wallet"
+msgstr "Leia isto com sua carteira"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "See what you were sent"
+msgstr "Veja o que enviaram para você"
+
+#. placeholder {0}: xlm(asks(came.missing))
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Send {0} more"
+msgstr "Envie mais {0}"
+
+#. placeholder {0}: xlm(asks(FINISHES))
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Send {0} to start"
+msgstr "Comece com {0}"
+
+#. placeholder {0}: ltr(`${exact(found.missing)} XLM`)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Send it {0} more"
+msgstr "Envie mais {0}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Sent to you"
+msgstr "Enviaram para você"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Set aside"
+msgstr "Separado"
+
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Show"
+msgstr "Mostrar"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Some answers never came. Nothing has changed."
+msgstr "Algumas respostas não vieram. Nada mudou."
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Somebody can still take a coin of yours. After this they can’t. It costs a tiny part of an XLM."
+msgstr "Alguém ainda pode pegar uma moeda sua. Depois disso, não pode mais. Custa uma parte mínima de um XLM."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Someone already used this code"
+msgstr "Alguém já usou este código"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Something we sent can still arrive. Try again in a minute."
+msgstr "Algo que enviamos ainda pode chegar. Tente em um minuto."
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Start again"
+msgstr "Começar de novo"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Start again after {free}"
+msgstr "Começar de novo depois das {free}"
+
+#. placeholder {0}: by.name
+#: packages/ui/src/wallet/gate/asking.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Stay in {0} until the last one."
+msgstr "Fique em {0} até a última."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Stellar didn’t show it. Nothing has changed."
+msgstr "A Stellar não mostrou. Nada mudou."
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Stellar isn’t answering. We keep looking."
+msgstr "A Stellar não responde. Continuamos olhando."
+
+#. placeholder {0}: parts.at + 1
+#. placeholder {1}: parts.of
+#: packages/ui/src/wallet/gate/gate.tsx
+msgid "Step {0} of {1}"
+msgstr "Etapa {0} de {1}"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Still reading. A busy address takes longer."
+msgstr "Ainda lendo. Um endereço movimentado demora mais."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "Stop"
+msgstr "Parar"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Stop here"
+msgstr "Parar aqui"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Stuck there while you’re here"
+msgstr "Fica preso lá enquanto você estiver aqui"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Switch the old key off. It may warn you about this one"
+msgstr "Desligar a chave antiga. Ela pode avisar sobre esta"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Switch your old key off"
+msgstr "Desligar sua chave antiga"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Switching your old key off"
+msgstr "Desligando sua chave antiga"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Take my pool money out"
+msgstr "Tirar meu dinheiro do fundo"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Take our permission back"
+msgstr "Retirar nossa permissão"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Taking longer than usual. If it closes, you carry on from here."
+msgstr "Demorando mais que o normal. Se fechar, você continua daqui."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "That code is broken"
+msgstr "Esse código está quebrado"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "That passkey has no Stillmine wallet."
+msgstr "Essa chave não tem carteira Stillmine."
+
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "That passkey is for another wallet. Try the one you made for this address."
+msgstr "Essa chave é de outra carteira. Tente a que você criou para este endereço."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "That took too long"
+msgstr "Demorou demais"
+
+#: packages/ui/src/wallet/gate/have.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "That wallet was never finished. Finish it where you started."
+msgstr "Essa carteira não foi terminada. Termine onde você começou."
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "The next follows on your phone."
+msgstr "A próxima chega no seu celular."
+
+#: packages/ui/src/wallet/gate/newkey.tsx
+msgid "Then this passkey opens it on this device."
+msgstr "Depois esta chave o abre neste dispositivo."
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "Then your address is as it was. It costs a tiny part of an XLM."
+msgstr "Assim seu endereço fica como era. Custa uma parte mínima de um XLM."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "These 56 letters are still your address, so nobody has to be told."
+msgstr "Estas 56 letras continuam sendo seu endereço, então não precisa avisar ninguém."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "They differ"
+msgstr "São diferentes"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "They look alike there. If it ever asks for something else, say no."
+msgstr "Lá elas parecem iguais. Se pedir outra coisa, diga não."
+
+#: packages/ui/src/wallet/gate/join.tsx
+msgid "They match"
+msgstr "São iguais"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "They never leave this device."
+msgstr "Nunca saem deste dispositivo."
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "This address isn’t quantum-safe yet"
+msgstr "Este endereço ainda não é à prova de quântica"
+
+#: packages/ui/src/wallet/gate/asking.tsx
+msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
+msgstr "Isto cancela ofertas antigas e recolhe o dinheiro que espera por você. Custa uma parte mínima de um XLM."
+
+#: packages/ui/src/wallet/gate/newkey.tsx
+msgid "This device gets a passkey of its own."
+msgstr "Este dispositivo ganha a própria chave."
+
+#. placeholder {0}: called(r.who)
+#. placeholder {0}: called(to)
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "To {0}"
+msgstr "Para {0}"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Try again"
+msgstr "Tentar de novo"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Try something else"
+msgstr "Tentar outra coisa"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Type all 24, in order."
+msgstr "Digite todas as 24, em ordem."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Type its 12 or 24 words, or its secret key."
+msgstr "Digite as 12 ou 24 palavras, ou a chave secreta."
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "Type my words"
+msgstr "Digitar minhas palavras"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Type my words after {free}"
+msgstr "Digitar depois das {free}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Type my words again"
+msgstr "Digitar minhas palavras de novo"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Undo after {free}"
+msgstr "Desfazer depois das {free}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Undo it"
+msgstr "Desfazer"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Unlock"
+msgstr "Desbloquear"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Unlock to answer {who}"
+msgstr "Desbloqueie para responder a {who}"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Unlock to see the payment"
+msgstr "Desbloqueie para ver o pagamento"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Unlock to take it"
+msgstr "Desbloqueie para pegar"
+
+#. placeholder {0}: ltr(`${exact(f.cost)} XLM`)
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Up to {0}"
+msgstr "Até {0}"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "USDC. Half an XLM of that"
+msgstr "USDC. Meio XLM disso"
+
+#: packages/ui/src/wallet/gate/index.tsx
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Use another address"
+msgstr "Usar outro endereço"
+
+#. placeholder {0}: either([...apps.filter((a) => a.known).map((a) => a.name), t`another Stellar wallet`])
+#: packages/ui/src/wallet/gate/again.tsx
+msgid "Use the scanner in {0}. We only see your address."
+msgstr "Use o leitor da {0}. Só vemos seu endereço."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Use your backup words"
+msgstr "Use suas palavras de backup"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Use your Stellar address"
+msgstr "Use seu endereço Stellar"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Waiting for you"
+msgstr "Esperando você"
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "Waiting for your XLM"
+msgstr "Esperando seu XLM"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "We can’t end these. Move the coin to stop them"
+msgstr "Estas não podemos encerrar. Mova a moeda para pará-las"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "We couldn’t check for new permissions."
+msgstr "Não conseguimos verificar se há permissões novas."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "We never ask for words here"
+msgstr "Aqui nunca pedimos palavras"
+
+#: packages/ui/src/wallet/gate/have.tsx
+msgid "We only see its address"
+msgstr "Só vemos o endereço dela"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "We only see your address. Nothing changes until you say so."
+msgstr "Só vemos seu endereço. Nada muda até você dizer."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "We undid it. Anything already ended stays ended."
+msgstr "Desfizemos. O que já foi encerrado continua encerrado."
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "What you have"
+msgstr "O que você tem"
+
+#: packages/ui/src/wallet/gate/deposit.tsx
+msgid "What you send stays yours."
+msgstr "O que você enviar continua seu."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Which address?"
+msgstr "Qual endereço?"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Who can take your coins today"
+msgstr "Quem pode pegar suas moedas hoje"
+
+#. placeholder {0}: list(freezes.map((c) => c.code))
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Whoever makes {0} can freeze it or take it back, before and after this."
+msgstr "Quem cria {0} pode congelar ou tomar de volta, antes e depois disto."
+
+#. placeholder {0}: at + 1
+#. placeholder {0}: i + 1
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Word {0}"
+msgstr "Palavra {0}"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "You can bring in the others later."
+msgstr "Você pode trazer os outros depois."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "You’re offline. It carries on when you’re back."
+msgstr "Sem internet. Continua quando você voltar."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "You’re offline. Nothing has changed."
+msgstr "Sem internet. Nada mudou."
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "You’re offline. This is what we last saw."
+msgstr "Você está sem conexão. Isto é o que vimos por último."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "You’re on Testnet, so only what’s there shows."
+msgstr "Você está na Testnet, então só aparece o que há nela."
+
+#. placeholder {0}: at.by.name
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "You’re only looking. Nothing has changed, and {0} works as before."
+msgstr "Você só está olhando. Nada mudou, e {0} funciona como antes."
+
+#: packages/ui/src/wallet/gate/look.tsx
+msgid "Your address"
+msgstr "Seu endereço"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your face or finger takes over, with a key that’s quantum-safe."
+msgstr "Seu rosto ou dedo assume, com uma chave à prova de quântica."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your key becomes quantum-safe. Stellar’s own network isn’t yet."
+msgstr "Sua chave fica à prova de quântica. A rede da Stellar ainda não é."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your money"
+msgstr "Seu dinheiro"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your old key is already off. Carry on to finish."
+msgstr "Sua chave antiga já está desligada. Continue para terminar."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your old key is off for good. Only you can move this money."
+msgstr "Sua chave antiga está desligada para sempre. Só você pode mover este dinheiro."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your old key still works"
+msgstr "Sua chave antiga ainda funciona"
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your old key stops working"
+msgstr "Sua chave antiga para de funcionar"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your old words may still open your address."
+msgstr "Suas palavras antigas talvez ainda abram seu endereço."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your old words still open any other address made from them. Keep them safe."
+msgstr "Suas palavras antigas ainda abrem outros endereços criados com elas. Guarde-as bem."
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your old words still open your address."
+msgstr "Suas palavras antigas ainda abrem seu endereço."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Your old words stop working"
+msgstr "Suas palavras antigas param de funcionar"
+
+#: packages/ui/src/wallet/gate/words.tsx
+msgid "Your secret key"
+msgstr "Sua chave secreta"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "your wallet"
+msgstr "sua carteira"
+
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Your wallet is ready"
+msgstr "Sua carteira está pronta"
+
+#: packages/ui/src/wallet/gate/connect.tsx
+msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
+msgstr "A sua não está aqui? Copie o link e cole onde sua carteira lê códigos."

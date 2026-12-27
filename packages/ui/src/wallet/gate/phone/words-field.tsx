@@ -4,7 +4,7 @@ import { Trans } from '@lingui/react/macro'
 import { putWord, readTyped } from '@stillmine/core/bring/words'
 import { typedProblem } from '@stillmine/core/words'
 import { type ReactNode, useRef, useState } from 'react'
-import { copied, Wrong } from './pieces.tsx'
+import { copied, Wrong } from '../../pieces.tsx'
 
 export function useTyped() {
   const [text, setText] = useState('')

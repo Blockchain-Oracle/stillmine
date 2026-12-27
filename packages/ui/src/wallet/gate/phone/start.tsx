@@ -9,10 +9,10 @@ import { ELSEWHERE, type Stopped as Said, short, stopped, stoppedBringing } from
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
-import { FaceId } from '../icons.tsx'
-import { Button } from '../parts.tsx'
-import { BigAddress } from './address.tsx'
+import { useAround } from '../../../data.tsx'
+import { FaceId } from '../../../icons.tsx'
+import { Button } from '../../../parts.tsx'
+import { BigAddress } from '../../address.tsx'
 import {
   useAroundWallet,
   useHome,
@@ -22,20 +22,20 @@ import {
   useSaved,
   useToWords,
   useWallet,
-} from './bindings.tsx'
-import { writeDraft } from './draft.ts'
-import { type Step, Steps } from './drawn.tsx'
-import { Title } from './frame.tsx'
-import { openAsk, useAsked } from './link.ts'
-import { NetworkSwitch, otherOf } from './network.tsx'
+} from '../../bindings.tsx'
+import { writeDraft } from '../../draft.ts'
+import { type Step, Steps } from '../../drawn.tsx'
+import { Title } from '../../frame.tsx'
+import { openAsk, useAsked } from '../../link.ts'
+import { NetworkSwitch, otherOf } from '../../network.tsx'
+import { onTop } from '../../on-top.tsx'
+import { canTake, usePasskey } from '../../outside.tsx'
+import { CopyButton, exact, offline, TextButton, Wrong } from '../../pieces.tsx'
+import { Opening, Scene } from '../../scene.tsx'
+import { MoneyAt } from '../../theirs-money.tsx'
 import { NotTyped } from './not-typed.tsx'
-import { onTop } from './on-top.tsx'
-import { canTake, usePasskey } from './outside.tsx'
-import { CopyButton, exact, offline, TextButton, Wrong } from './pieces.tsx'
-import { Opening, Scene } from './scene.tsx'
-import { MoneyAt } from './theirs-money.tsx'
 
-const Arrived = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.Arrived })))
+const Arrived = lazy(() => import('../../send/opening.tsx').then((m) => ({ default: m.Arrived })))
 const Bring = lazy(() => import('./bring.tsx'))
 const Connect = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectPage })))
 const ConnectAgain = lazy(() => import('./connect.tsx').then((m) => ({ default: m.ConnectAgain })))
@@ -43,7 +43,7 @@ const TheyAsk = lazy(() => import('./asks.tsx').then((m) => ({ default: m.TheyAs
 /** The money at the address they're bringing, the same as when they looked at it. */
 const Its = ({ owner }: { owner: string }) => <MoneyAt network={useNetwork()} owner={owner} />
 const Deposit = lazy(() => import('./deposit.tsx'))
-const IntoNew = lazy(() => import('./send/opening.tsx').then((m) => ({ default: m.IntoNew })))
+const IntoNew = lazy(() => import('../../send/opening.tsx').then((m) => ({ default: m.IntoNew })))
 
 /** What stays on the field while a wallet is made: the money at the address they're bringing, or what they came to pay. */
 function useOnTop() {

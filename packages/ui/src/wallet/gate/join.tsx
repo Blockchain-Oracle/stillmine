@@ -1,21 +1,20 @@
 /** A new device opens a wallet that's already there: with a link from another device, or with backup words. */
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { type Pairing, readPairing } from '@stillmine/core/change'
 import { LinkOver, LinkUsed } from '@stillmine/core/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
-import { Button, Spinner } from '../parts.tsx'
-import { BigAddress } from './address.tsx'
-import { useAroundWallet, useWallet } from './bindings.tsx'
-import { thisDevice } from './device.ts'
-import { Title } from './frame.tsx'
-import { closeLink } from './link.ts'
+import { useAround } from '../../data.tsx'
+import { Button, Spinner } from '../../parts.tsx'
+import { useAroundWallet, useWallet } from '../bindings.tsx'
+import { thisDevice } from '../device.ts'
+import { closeLink } from '../link.ts'
+import { usePasskey } from '../outside.tsx'
+import { offline, TextButton, Wrong } from '../pieces.tsx'
+import { Figure } from './figure.tsx'
+import { Gate } from './gate.tsx'
 import { NewKey } from './newkey.tsx'
-import { usePasskey } from './outside.tsx'
-import { offline, TextButton, Wrong } from './pieces.tsx'
-import { Scene } from './scene.tsx'
+import { Whose } from './whose.tsx'
 
 export default function Join({ link }: { link: string }) {
   const { wallet } = useAroundWallet()
@@ -63,7 +62,8 @@ export default function Join({ link }: { link: string }) {
 
   if (!pairing || ended)
     return (
-      <Scene
+      <Gate
+        art={<Figure of={owner} />}
         step={ended ?? 'broken'}
         title={
           ended === 'over'
@@ -72,73 +72,77 @@ export default function Join({ link }: { link: string }) {
               ? t`Someone already used this code`
               : t`That code is broken`
         }
-      >
-        <p className="sc-say">
-          {ended === 'used'
+        says={
+          ended === 'used'
             ? t`Not you? Press “They differ” on your other device.`
-            : t`On your other device, open Devices and make a new code.`}
-        </p>
-        <div className="sc-foot">
-          <Button onClick={close}>{t`Close`}</Button>
-        </div>
-      </Scene>
+            : t`On your other device, open Devices and make a new code.`
+        }
+        acts={<Button onClick={close}>{t`Close`}</Button>}
+      />
     )
   if (here?.guard === pairing.guard)
     return (
-      <Scene step="here" held={<BigAddress of={here.owner} />}>
-        <Title className="sc-title">{t`It’s already here`}</Title>
-        <p className="sc-say">
-          <Trans>Scan the code with your new device instead.</Trans>
-        </p>
-        <div className="sc-foot">
-          <Button onClick={close}>{t`Open my wallet`}</Button>
-        </div>
-      </Scene>
+      <Gate
+        art={<Figure of={here.owner} lit />}
+        under={<Whose owner={here.owner} />}
+        title={t`It’s already here`}
+        says={t`Scan the code with your new device instead.`}
+        acts={<Button onClick={close}>{t`Open my wallet`}</Button>}
+      />
     )
   if (letters)
     return (
-      <Scene step="same" state="locked" held={owner && <BigAddress of={owner} />}>
-        <Title className="sc-title">{t`Same code on both?`}</Title>
-        <p className="wl-same-code">{letters}</p>
-        {same ? (
-          <p className="sc-say">
-            <Trans>Compare it with your other device.</Trans>
-          </p>
-        ) : (
-          <div role="status" className="sc-say">
-            {online && (
-              <p className="flex items-center gap-2">
-                <Spinner /> {t`Now say yes on your other device`}
-              </p>
+      <Gate
+        step="same"
+        art={<Figure of={owner} lit />}
+        under={owner && <Whose owner={owner} />}
+        title={t`Same code on both?`}
+        says={
+          same ? (
+            t`Compare it with your other device.`
+          ) : online ? (
+            <span className="gt-still">
+              <Spinner /> {t`Now say yes on your other device`}
+            </span>
+          ) : undefined
+        }
+        acts={
+          <>
+            <Wrong>{!online && offline()}</Wrong>
+            {same && (
+              <Button
+                onClick={() => {
+                  same()
+                  setSame(undefined)
+                }}
+              >
+                {t`They match`}
+              </Button>
             )}
-          </div>
-        )}
-        <div className="sc-foot">
-          <Wrong>{!online && offline()}</Wrong>
-          {same && (
-            <Button
-              onClick={() => {
-                same()
-                setSame(undefined)
-              }}
-            >
-              {t`They match`}
-            </Button>
-          )}
-          <TextButton onClick={close}>{same ? t`They differ` : t`Stop`}</TextButton>
-        </div>
-      </Scene>
+            <TextButton onClick={close}>{same ? t`They differ` : t`Stop`}</TextButton>
+          </>
+        }
+      >
+        <p className="gt-four">
+          <span className="sr-only">{letters}</span>
+          {letters.split(' ').map((four) => (
+            <b key={four} aria-hidden="true">
+              {four}
+            </b>
+          ))}
+        </p>
+      </Gate>
     )
   if (silent && online)
     return (
-      <Scene step="silent" title={t`Couldn’t find that wallet`} onBack={close}>
-        <p className="sc-say">
-          <Trans>Stellar didn’t show it. Nothing has changed.</Trans>
-        </p>
-        <div className="sc-foot">
-          <Button onClick={() => setTurn((n) => n + 1)}>{t`Look again`}</Button>
-        </div>
-      </Scene>
+      <Gate
+        art={<Figure />}
+        step="silent"
+        title={t`Couldn’t find that wallet`}
+        onBack={close}
+        says={t`Stellar didn’t show it. Nothing has changed.`}
+        acts={<Button onClick={() => setTurn((n) => n + 1)}>{t`Look again`}</Button>}
+      />
     )
   return (
     <NewKey
