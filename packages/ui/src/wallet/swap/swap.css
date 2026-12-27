@@ -513,9 +513,9 @@
 .sh-box {
   position: absolute;
   inset-inline: 8px;
-  bottom: max(8px, env(safe-area-inset-bottom));
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--keys, 0px));
   height: var(--sheet);
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - 48px - var(--keys, 0px));
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;

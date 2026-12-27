@@ -21,6 +21,10 @@ export interface Shown {
   onBack?: () => void
   /** What's in it already says whose it is, larger. */
   plain?: boolean
+  /** Something to type in, where the name would stand. On a phone that's at the bottom, by the thumb. */
+  field?: ReactNode
+  /** While there's something typed, the cross only takes that away. */
+  onClear?: () => void
   /** A round button beside the one that closes it. */
   also?: { name: string; mark: ReactNode; onPress: () => void } | undefined
   children: ReactNode
@@ -71,6 +75,21 @@ export function Sheet({
     return () => watch.disconnect()
   }, [shows, now?.view])
 
+  // A phone's keyboard covers the page instead of shrinking it, so the drawer stands on it.
+  useEffect(() => {
+    const seen = window.visualViewport
+    if (!shows || !seen) return
+    const fit = () => {
+      const covered = seen.scale === 1 ? window.innerHeight - seen.height - seen.offsetTop : 0
+      box.current?.style.setProperty('--keys', `${covered > 120 ? Math.round(covered) : 0}px`)
+    }
+    fit()
+    for (const e of ['resize', 'scroll']) seen.addEventListener(e, fit)
+    return () => {
+      for (const e of ['resize', 'scroll']) seen.removeEventListener(e, fit)
+    }
+  }, [shows])
+
   const shut = () => !stays && onClose()
   const pull = useRef<{ y: number; at: number }>(undefined)
   const put = (by: number) => box.current?.style.setProperty('--pull', `${by}px`)
@@ -95,6 +114,7 @@ export function Sheet({
       aria-label={now.name}
       data-leaves={!open || undefined}
       data-wide={now.wide || undefined}
+      data-field={!!now.field || undefined}
       onCancel={(e) => {
         e.preventDefault()
         shut()
@@ -106,7 +126,7 @@ export function Sheet({
           <header
             className="sh-top"
             onPointerDown={(e) => {
-              if ((e.target as Element).closest('button')) return
+              if ((e.target as Element).closest('button, form')) return
               e.currentTarget.setPointerCapture(e.pointerId)
               pull.current = { y: e.clientY, at: e.timeStamp }
               if (box.current) box.current.dataset.held = ''
@@ -120,7 +140,7 @@ export function Sheet({
                 <ArrowLeft size={22} />
               </button>
             )}
-            {now.plain ? <span className="sh-gap" /> : <h2>{now.name}</h2>}
+            {now.field ?? (now.plain ? <span className="sh-gap" /> : <h2>{now.name}</h2>)}
             {now.also && (
               <button
                 type="button"
@@ -131,7 +151,13 @@ export function Sheet({
                 {now.also.mark}
               </button>
             )}
-            <button type="button" className="sh-round" aria-label={t`Close`} disabled={stays} onClick={shut}>
+            <button
+              type="button"
+              className="sh-round"
+              aria-label={now.onClear ? t`Clear` : t`Close`}
+              disabled={stays}
+              onClick={now.onClear ?? shut}
+            >
               <Close size={18} />
             </button>
           </header>

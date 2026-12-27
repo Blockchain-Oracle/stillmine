@@ -76,15 +76,22 @@ function textIn(i: Item): (string | undefined)[] {
     const memo = w.kind === 'send' ? w.memo?.value : undefined
     const item = w.kind === 'give' ? w.item : undefined
     const amounts = 'amount' in w ? [fromUnits(BigInt(w.amount))] : []
-    return [...codes, ...amounts, paidTo(w), memo, item?.name, item?.number, i.action.end?.hash]
+    return [...codes, ...amounts, memo, item?.name, item?.number]
   }
   const { row: r } = i
   return [
-    ...[...codes, r.amount, r.gave?.amount, r.who, r.across?.who, r.through, r.hash],
+    ...[...codes, r.amount, r.gave?.amount],
     // What a stranger wrote isn't searched either: it's there to be found.
     ...(i.stranger ? [] : [r.memo?.value, r.item?.name, r.item?.number]),
   ]
 }
+
+/** Its addresses and its own number. Any two letters are in one of those, so only a longer part of it counts. */
+const PART = 4
+const idsIn = (i: Item): (string | undefined)[] =>
+  i.from === 'here'
+    ? [paidTo(i.action.what), i.action.end?.hash]
+    : [i.row.who, i.row.across?.who, i.row.through, i.row.hash]
 
 /** `says`: what the screen calls it, so a name finds it and so does the word on its line. */
 export function fits(look: Look, says: (i: Item) => (string | undefined)[] = () => []) {
@@ -99,7 +106,12 @@ export function fits(look: Look, says: (i: Item) => (string | undefined)[] = () 
     if (month && monthOf(i.at) !== month) return false
     if (!words.length) return true
     const all = [...textIn(i), ...says(i)].flatMap((x) => (x ? [plain(x)] : []))
-    return words.every((w) => all.some((x) => (isNumber(w) ? x.startsWith(w) : x.includes(w))))
+    const ids = idsIn(i).flatMap((x) => (x ? [plain(x)] : []))
+    return words.every(
+      (w) =>
+        all.some((x) => (isNumber(w) ? x.startsWith(w) : x.includes(w))) ||
+        (w.length >= PART && ids.some((x) => x.includes(w))),
+    )
   }
 }
 

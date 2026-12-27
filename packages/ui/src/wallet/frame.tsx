@@ -56,12 +56,12 @@ export function Frame({ children }: { children: ReactNode }) {
  * What a page keeps with itself, in the browser's own list of pages. A path alone is the page that opened it. Any other
  * word is a page's own, such as `on` or `check`, and stays as it is.
  */
-function keeps(): Record<string, unknown> {
+export function keeps(): Record<string, unknown> {
   const s: unknown = window.history.state
   return s && typeof s === 'object' ? { ...s } : isWord(s) || !s ? {} : { from: s }
 }
 const isWord = (s: unknown) => typeof s === 'string' && !s.startsWith('/')
-const keep = (more: object) => {
+export const keep = (more: object) => {
   if (!isWord(window.history.state)) window.history.replaceState({ ...keeps(), ...more }, '')
 }
 /** Back, Forward and a reload find it as it was. Opening the page anew doesn't. */

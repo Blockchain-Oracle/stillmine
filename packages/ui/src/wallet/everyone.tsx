@@ -8,8 +8,8 @@ import { plain } from '@stillmine/core/read/find'
 import { ltr } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { type CSSProperties, useMemo, useRef } from 'react'
-import { Plus } from '../icons/bold.tsx'
-import { Close, Search } from '../icons/bold-more.tsx'
+import { Plus, Search } from '../icons/bold.tsx'
+import { Close } from '../icons/bold-more.tsx'
 import { Link } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useHide, useHome, useNames, useSaved, useWallet } from './bindings.tsx'
@@ -22,14 +22,14 @@ import './swap/swap.css'
 import './send/send.css'
 import './everyone.css'
 
-interface Someone {
+export interface Someone {
   of: string
   name?: string | undefined
   star?: string | undefined
   /** The last thing between them. */
   last?: Mark | undefined
 }
-function useEveryone() {
+export function useEveryone() {
   const { data: home } = useHome()
   const moves = useMoves(home)
   const met = useLastPeople(moves.data, home?.prices, Number.POSITIVE_INFINITY)

@@ -10,7 +10,7 @@ import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
-import { opensOver, pageUnder } from './above.ts'
+import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import {
   type Around,
   useAroundWallet,
@@ -23,8 +23,8 @@ import {
   WithPictures,
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
-import { Away, First } from './first.tsx'
-import { Frame, Tabs, Toast, useFollow, useWide } from './frame.tsx'
+import { Away, asksToFind, First } from './first.tsx'
+import { Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
 import { Everyone, HomePage, Wall } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { later } from './later.tsx'
@@ -241,6 +241,27 @@ function Open({ isNew }: { isNew: boolean }) {
   /** The page that's really in sight. */
   const under = lifted ? pageUnder(at) : at
 
+  const open = useOpen()
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      const key = asksToFind(e)
+      if (!key) return
+      if (at === '/find') {
+        if (key !== 'keys') return
+        e.preventDefault()
+        if (!leave()) go(pageUnder(at), { replace: true })
+        return
+      }
+      // Something else is being answered, or approved.
+      const asks = document.querySelector('dialog[open]') && !lifted
+      if (asks || wiped || approves(at) || !canFind(at)) return
+      e.preventDefault()
+      open('/find')
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [at, lifted, wiped, go, open])
+
   useWaitingTitle()
   const wide = useWide()
   const busy = actions.some(isRunning)
@@ -272,7 +293,12 @@ function Open({ isNew }: { isNew: boolean }) {
     <>
       <Switch location={under}>
         <Route path="/">
-          <HomePage seen={seen} free={!asked && !busy && !side.shut} over={side} {...{ top, isNew }} />
+          {/* With a drawer over it they're busy with that, and Home's own question waits. */}
+          <HomePage
+            {...{ seen, top, isNew }}
+            free={at === '/' && !asked && !busy && !side.shut}
+            over={side}
+          />
         </Route>
         <Route path="/activity">{onTab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>

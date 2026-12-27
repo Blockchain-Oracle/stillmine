@@ -4,6 +4,7 @@ import { type Activity, activity, type Item } from '@stillmine/core/read/activit
 import { choices, fits, startOf } from '@stillmine/core/read/find'
 import { memo, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
+import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
 import { Button } from '../parts.tsx'
 import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
@@ -39,6 +40,13 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   const [words, setWords] = useKept('words', '')
   const [strangers, setStrangers] = useKept('strangers', false)
   const says = useSays()
+  // Search can send them here while the page is open already.
+  const came = useHistoryState<{ sent?: number; words?: string } | null>()
+  const sent = came?.sent
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once each time they're sent
+  useEffect(() => {
+    if (sent) setWords(came?.words ?? '')
+  }, [sent])
   const news = useNews()
   /** The news they've seen come in. Looking for something draws the list again, and that isn't news. */
   const [told, setTold] = useState<typeof news>()

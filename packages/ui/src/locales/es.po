@@ -548,6 +548,16 @@ msgstr "{minutes, plural, one {hace # minuto} other {hace # minutos}}"
 msgid "{minutes, plural, one {Closes by itself in # minute} other {Closes by itself in # minutes}}"
 msgstr "{minutes, plural, one {Se cierra sola en # minuto} other {Se cierra sola en # minutos}}"
 
+#: packages/ui/src/wallet/find/index.tsx
+msgctxt "An example of what can be typed, like “100 XLM in USDC”. Use only words from the list of small words"
+msgid "{money} in {code}"
+msgstr "{money} en {code}"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgctxt "An example of what can be typed, like “20 USDC to Ana”. Use only words from the list of small words"
+msgid "{money} to {name}"
+msgstr "{money} a {name}"
+
 #: packages/ui/src/wallet/earn/loan.ts
 msgid "{more} more is lent. Take it out first."
 msgstr "Tienes {more} más prestados. Retíralos primero."
@@ -821,6 +831,10 @@ msgstr "Un dispositivo o tus palabras de respaldo"
 msgid "A key was added just now. Look at the list again."
 msgstr "Se acaba de añadir una clave. Revisa la lista de nuevo."
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A letter is missing or wrong."
+msgstr "Falta una letra o hay una equivocada."
+
 #: packages/core/src/words/index.ts
 msgid "A link needs {amount} to spare."
 msgstr "Un enlace necesita {amount} de margen."
@@ -864,6 +878,10 @@ msgstr "Ahora la abre una clave normal, no Stillmine"
 msgid "A one-time address"
 msgstr "Dirección de un uso"
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A payment link"
+msgstr "Un enlace de pago"
+
 #: packages/ui/src/wallet/pay/receipt.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "A pool on Blend"
@@ -877,6 +895,10 @@ msgstr "Un sitio"
 msgid "A site asks for something"
 msgstr "Un sitio te pide algo"
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A site wants to connect"
+msgstr "Un sitio quiere conectarse"
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "A wallet on your phone"
 msgstr "Una billetera en tu teléfono"
@@ -885,9 +907,15 @@ msgstr "Una billetera en tu teléfono"
 msgid "a year today. It moves"
 msgstr "al año hoy. Cambia"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "About"
 msgstr "Acerca de"
+
+#. placeholder {0}: sum(fromUnits(got.gets), into)
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "About {0}"
+msgstr "Unos {0}"
 
 #. placeholder {0}: several && gets !== undefined ? money(gets) : yearly(mine?.units ?? on, c.id, c.lends)
 #: packages/ui/src/wallet/earn/tab.tsx
@@ -928,6 +956,7 @@ msgstr "Cuenta {n}"
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/finding.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -989,11 +1018,13 @@ msgstr "Añadir una billetera en {net}"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
 msgid "Add a coin"
 msgstr "Añadir una moneda"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 #: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/find/places.tsx
 msgid "Add a collectible"
 msgstr "Añadir un coleccionable"
 
@@ -1037,6 +1068,7 @@ msgid "Add it anyway"
 msgstr "Añadirla igual"
 
 #: packages/ui/src/wallet/arrived.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/pay/amount.tsx
 #: packages/ui/src/wallet/send/choose.tsx
 #: packages/ui/src/wallet/send/note.tsx
@@ -1071,6 +1103,7 @@ msgstr "Añadir uno que falta"
 
 #: apps/mobile/src/instead/wallet/people.tsx
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
 msgid "Add someone"
 msgstr "Añadir a alguien"
 
@@ -1166,6 +1199,10 @@ msgstr "Después puedes cerrar esto."
 msgid "Afterwards you can’t."
 msgstr "Después no podrás."
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "alerts, messages"
+msgstr "alertas, avisos, mensajes"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/wall.tsx
 msgid "All"
@@ -1175,6 +1212,11 @@ msgstr "Todo"
 msgctxt "All networks, on a small button"
 msgid "All"
 msgstr "Todas"
+
+#. placeholder {0}: paid.items.length
+#: packages/ui/src/wallet/find/index.tsx
+msgid "All {0} in Activity"
+msgstr "Ver los {0} en Actividad"
 
 #: packages/ui/src/wallet/finding.tsx
 msgid "All {more}"
@@ -1210,6 +1252,12 @@ msgstr "Ya es a prueba de cuántica"
 msgid "Amount in {code}"
 msgstr "Cantidad en {code}"
 
+#. placeholder {0}: OTHERS[on].name
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "An address on {0}"
+msgstr "Una dirección en {0}"
+
+#: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/scan.tsx
 msgid "An address on another network"
 msgstr "Una dirección en otra red"
@@ -1300,6 +1348,7 @@ msgid "Another maker gave it the same name. Ask them for another link."
 msgstr "Otro creador le puso el mismo nombre. Pide otro enlace."
 
 #: packages/core/src/words/index.ts
+#: packages/ui/src/wallet/find/places.tsx
 msgid "another network"
 msgstr "otra red"
 
@@ -1442,6 +1491,7 @@ msgstr "Como número"
 msgid "As text"
 msgstr "Como texto"
 
+#: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/person/index.tsx
 msgctxt "A button: ask this person for money"
 msgid "Ask"
@@ -1486,6 +1536,7 @@ msgstr "Pedir {code}. Cambiar"
 msgid "Ask for an amount"
 msgstr "Pedir una cantidad"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/pay/ask.tsx
 msgid "Ask for money"
@@ -1510,6 +1561,11 @@ msgstr "Pide uno nuevo."
 #: packages/ui/src/wallet/send/going.tsx
 msgid "Ask them which coin they take."
 msgstr "Pregunta qué moneda acepta."
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to ask somebody for money. Words with commas between"
+msgid "ask, request, charge"
+msgstr "pedir, pide, solicitar, cobrar, cobra"
 
 #: packages/ui/src/wallet/across/bringing.ts
 msgid "Asking {name}"
@@ -1586,6 +1642,7 @@ msgstr "Volver al canje"
 msgid "Back up your wallet"
 msgstr "Respalda tu billetera"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.tsx
 #: packages/ui/src/wallet/protection/words.tsx
@@ -1595,6 +1652,10 @@ msgstr "Palabras de respaldo"
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Backup words saved"
 msgstr "Palabras de respaldo guardadas"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "balance, start"
+msgstr "saldo, inicio"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/adding/index.tsx
@@ -1607,6 +1668,7 @@ msgid "Between you"
 msgstr "Entre ustedes"
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/find/places.tsx
 msgid "Borrow"
 msgstr "Pedir prestado"
 
@@ -1638,6 +1700,7 @@ msgid "Borrowing"
 msgstr "Pidiendo prestado"
 
 #: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Bridge"
@@ -1694,6 +1757,11 @@ msgstr "Trayéndolo a casa"
 msgid "Browser"
 msgstr "Navegador"
 
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type before the coin they want. Words with commas between"
+msgid "buy, get"
+msgstr "comprar, compra, obtener"
+
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "By itself"
 msgstr "Automático"
@@ -1722,6 +1790,10 @@ msgstr "Dice llamarse"
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Came back"
 msgstr "Volvió"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "camera, QR code"
+msgstr "cámara, código QR"
 
 #: packages/ui/src/wallet/pay/bylink.tsx
 #: packages/ui/src/wallet/send/link.tsx
@@ -1842,6 +1914,7 @@ msgid "Check that you have all of it, or ask for a new one."
 msgstr "Comprueba que lo tienes entero, o pide uno nuevo."
 
 #: packages/core/src/words/index.ts
+#: packages/ui/src/wallet/find/answers.tsx
 msgid "Check the address"
 msgstr "Revisa la dirección"
 
@@ -1922,6 +1995,7 @@ msgstr "Circle la cobra por la comisión de {place}"
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/send/choose.tsx
 #: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/sheet.tsx
 #: packages/ui/src/wallet/sites/connect.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
@@ -2075,6 +2149,10 @@ msgstr "Colecciones"
 msgid "Compare it with your other device."
 msgstr "Compáralo con tu otro dispositivo."
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Compare them"
+msgstr "Compararlas"
+
 #: packages/ui/src/wallet/earn/following.tsx
 #: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/swap/following.tsx
@@ -2140,10 +2218,18 @@ msgstr "Conecta tu billetera"
 msgid "Connected"
 msgstr "Conectado"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "connected apps, dapps, WalletConnect"
+msgstr "apps conectadas, dapps, WalletConnect"
+
 #. placeholder {0}: siteName(who)
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Connected to {0}"
 msgstr "Conectado a {0}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "contacts, friends, address book"
+msgstr "contactos, amigos, agenda"
 
 #: packages/ui/src/wallet/across/from.tsx
 #: packages/ui/src/wallet/across/out.tsx
@@ -2455,6 +2541,7 @@ msgstr "No se pudo. Reintentar"
 msgid "Create a new wallet"
 msgstr "Crear una billetera nueva"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Currency"
 msgstr "Moneda local"
@@ -2505,6 +2592,8 @@ msgstr "Cortando el acceso"
 msgid "Cutting them off"
 msgstr "Cortando los accesos"
 
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Dark"
 msgstr "Oscuro"
@@ -2513,6 +2602,11 @@ msgstr "Oscuro"
 msgid "Delete"
 msgstr "Borrar"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "delete, sign out"
+msgstr "borrar, eliminar, cerrar sesión"
+
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/protection/devices.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Devices"
@@ -2625,6 +2719,7 @@ msgstr "Baja {0}"
 msgid "Download"
 msgstr "Descargar"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Download my history"
 msgstr "Descargar mi historial"
@@ -2639,6 +2734,7 @@ msgstr "Cada uno dura 15 minutos."
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/finding.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
@@ -2707,9 +2803,17 @@ msgstr "Exchange o billetera de Stellar"
 msgid "Exchange rates: {0}, {1}."
 msgstr "Tipos de cambio: {0}, {1}."
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "exchange, trade, convert, buy, sell"
+msgstr "cambiar, intercambiar, convertir, comprar, vender"
+
 #: packages/core/src/words/index.ts
 msgid "Exchanges need {amount} to spare."
 msgstr "Los exchanges necesitan {amount} de margen."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "export, spreadsheet, CSV, tax"
+msgstr "exportar, hoja de cálculo, CSV, impuestos"
 
 #: packages/ui/src/wallet/across/arriving.tsx
 #: packages/ui/src/wallet/across/from.tsx
@@ -2796,6 +2900,11 @@ msgstr "Primero la llave nueva, luego la que usas ahora."
 msgid "First time here? Try a small amount first."
 msgstr "¿Primera vez aquí? Prueba con poco."
 
+#. placeholder {0}: amount ? sum(amount, give) : codeOf(give)
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "For {0}"
+msgstr "Por {0}"
+
 #. placeholder {0}: ltr(`${brief(fromUnits(BigInt(w.gets)))}\u00a0${w.into.code}`)
 #: packages/ui/src/wallet/swap/following.tsx
 msgid "For about {0}"
@@ -2865,6 +2974,7 @@ msgid "From {0}"
 msgstr "De {0}"
 
 #: packages/ui/src/wallet/across/from.tsx
+#: packages/ui/src/wallet/find/answers.tsx
 msgid "From {name}"
 msgstr "De {name}"
 
@@ -2907,6 +3017,8 @@ msgstr "Prepararla"
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Get paid"
@@ -2946,6 +3058,10 @@ msgstr "Consultando el precio"
 msgid "Getting your coins ready"
 msgstr "Preparando tus monedas"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "gift, someone without a wallet"
+msgstr "regalo, alguien sin billetera"
+
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 #: apps/mobile/src/instead/wallet/scan.tsx
 #: packages/ui/src/wallet/across/out.tsx
@@ -2972,6 +3088,10 @@ msgstr "Volver al nuestro"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Go on there. Whatever it asks for shows up here."
 msgstr "Sigue allí. Lo que pida aparece aquí."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Go to"
+msgstr "Ir a"
 
 #: packages/ui/src/wallet/protection/changing.tsx
 #: packages/ui/src/wallet/protection/leave.tsx
@@ -3033,6 +3153,10 @@ msgstr "Entregándola"
 msgid "Happening now"
 msgstr "En curso"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "help, source code, version"
+msgstr "ayuda, código fuente, versión"
+
 #: packages/ui/src/wallet/balance.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/settings.tsx
@@ -3049,6 +3173,7 @@ msgstr "Oculto hasta que desbloquees"
 msgid "Hide"
 msgstr "Ocultar"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/first.tsx
 msgid "Hide amounts"
 msgstr "Ocultar importes"
@@ -3062,6 +3187,11 @@ msgstr "Ocultar de Inicio"
 msgid "Hide it"
 msgstr "Ocultarlo"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "history, transactions, receipts"
+msgstr "historial, transacciones, recibos"
+
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
 msgid "Home"
@@ -3769,6 +3899,7 @@ msgstr "Entérate cuando llegue dinero"
 msgid "Known coins"
 msgstr "Monedas conocidas"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Language"
 msgstr "Idioma"
@@ -3848,6 +3979,10 @@ msgstr "Presta {0} y gana"
 msgid "Lend what you don’t need today"
 msgstr "Presta lo que hoy no necesitas"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "lend, interest, yield, savings"
+msgstr "prestar, interés, rendimiento, ahorro"
+
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Lending"
 msgstr "Prestando"
@@ -3874,11 +4009,14 @@ msgstr "Dejándolo entrar"
 msgid "Libraries, icons and lists"
 msgstr "Bibliotecas, iconos y listas"
 
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/scan.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Light"
 msgstr "Claro"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Like this device"
 msgstr "Como este dispositivo"
@@ -3892,6 +4030,7 @@ msgid "Link or address"
 msgstr "Enlace o dirección"
 
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/person/thread.tsx
 msgid "Loading"
 msgstr "Cargando"
@@ -3939,10 +4078,16 @@ msgstr "Cargando tus coleccionables"
 msgid "Loading your sites"
 msgstr "Cargando tus sitios"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "loan, debt, pay back"
+msgstr "préstamo, deuda, devolver"
+
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Lock after"
 msgstr "Bloquear tras"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Lock now"
@@ -3960,6 +4105,11 @@ msgstr "Bloqueada de nuevo"
 msgid "Locking it"
 msgstr "Bloqueándola"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "log out"
+msgstr "cerrar sesión"
+
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Look"
 msgstr "Apariencia"
@@ -3995,9 +4145,26 @@ msgstr "Verlo de cerca"
 msgid "Look further back"
 msgstr "Mirar más atrás"
 
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Look in all your activity"
+msgstr "Buscar en toda tu actividad"
+
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/answers.tsx
 msgid "Look them up"
 msgstr "Buscar"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Look twice"
+msgstr "Mira dos veces"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "look, theme, day"
+msgstr "apariencia, tema, día"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "look, theme, night"
+msgstr "apariencia, tema, noche"
 
 #: packages/ui/src/wallet/bring.tsx
 msgid "Looking"
@@ -4020,6 +4187,7 @@ msgstr "Mirando tu enlace."
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/adding/find.tsx
 #: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Looking for coins"
 msgstr "Buscando monedas"
@@ -4217,11 +4385,20 @@ msgstr "Dinero enviado con un enlace"
 msgid "Money sent there could never come back out."
 msgstr "El dinero enviado ahí nunca podría salir."
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Money sent to you by link"
+msgstr "Dinero que te enviaron con un enlace"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/activity.tsx
 msgid "Money you send and receive shows here."
 msgstr "Aquí aparece el dinero que envías y recibes."
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "money, dollars"
+msgstr "dinero, dólares, divisa"
+
+#: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "More coins"
 msgstr "Más monedas"
@@ -4299,6 +4476,7 @@ msgstr "Casi listo"
 msgid "Needs you"
 msgstr "Te necesita"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Network"
 msgstr "Red"
@@ -4326,6 +4504,10 @@ msgstr "Las direcciones nuevas necesitan 1 XLM"
 msgid "New coin on your address"
 msgstr "Moneda nueva en tu dirección"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "new contact"
+msgstr "nuevo contacto"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "New to this wallet"
 msgstr "Nueva en esta billetera"
@@ -4344,6 +4526,10 @@ msgstr "Nueva. Esto la abre."
 #: packages/ui/src/wallet/tips.tsx
 msgid "Next"
 msgstr "Siguiente"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "NFT, picture"
+msgstr "NFT, imagen"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
@@ -4489,6 +4675,7 @@ msgid "Nobody here with that address."
 msgstr "Nadie aquí con esa dirección."
 
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
 msgid "Nobody here with that name."
 msgstr "Nadie aquí con ese nombre."
 
@@ -4640,6 +4827,7 @@ msgid "Not ready yet. Wait, or leave it behind"
 msgstr "Aún no está listo. Espera, o déjalo atrás"
 
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/person/index.tsx
 msgid "Not saved"
 msgstr "Sin guardar"
@@ -4707,6 +4895,10 @@ msgstr "Todavía no hay nada entre ustedes."
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Nothing called “{0}” trades here."
 msgstr "Aquí no se negocia nada llamado “{0}”."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Nothing called “{text}”."
+msgstr "No hay nada llamado “{text}”."
 
 #: packages/core/src/words/index.ts
 msgid "Nothing changed"
@@ -4812,6 +5004,7 @@ msgid "Nothing, until you approve it here"
 msgstr "Nada, hasta que lo apruebes aquí"
 
 #: apps/mobile/src/messages.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Notifications"
 msgstr "Notificaciones"
@@ -5172,6 +5365,7 @@ msgstr "O envía el enlace. Cualquier cartera Stellar puede pagarlo."
 msgid "Or send the link. Only a Testnet wallet can pay it."
 msgstr "O envía el enlace. Solo puede pagarlo una billetera en Testnet."
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/sites/list.tsx
 msgid "Other sites"
@@ -5215,6 +5409,7 @@ msgstr "Falta parte de este enlace"
 #: apps/mobile/src/instead/wallet/people.tsx
 #: packages/ui/src/wallet/adding/missing.tsx
 #: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/send/memo.tsx
@@ -5229,6 +5424,8 @@ msgstr "Pegar"
 #: apps/mobile/src/instead/wallet/people.tsx
 #: packages/ui/src/wallet/across/out.tsx
 #: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/pay/check.tsx
 #: packages/ui/src/wallet/person/index.tsx
@@ -5304,6 +5501,11 @@ msgstr "Pagar con {code}. Cambiar"
 msgid "Pay your own address at an exchange, and cash out there"
 msgstr "Paga a tu dirección en un exchange y retira allí"
 
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to pay somebody. As many words as are usual, with commas between"
+msgid "pay, send, give, transfer"
+msgstr "pagar, paga, enviar, envía, mandar, manda, dar, transferir"
+
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paying back"
 msgstr "Devolviendo"
@@ -5314,7 +5516,13 @@ msgstr "Devolviendo"
 msgid "Paying it all back takes {0}. You have {1}."
 msgstr "Para devolverlo todo hacen falta {0}. Tienes {1}."
 
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Payments"
+msgstr "Pagos"
+
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/finding.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/people.tsx
@@ -5350,6 +5558,10 @@ msgstr "Permiso terminado"
 msgid "Permission given"
 msgstr "Permiso dado"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "phone, computer, passkey"
+msgstr "teléfono, ordenador, computadora, clave de acceso"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Picked up money"
 msgstr "Dinero recogido"
@@ -5361,6 +5573,10 @@ msgstr "Apunta al código de alguien."
 #: packages/ui/src/wallet/scan.tsx
 msgid "Point it at the code on the site."
 msgstr "Apunta al código que muestra el sitio."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "preferences, options, name of this wallet"
+msgstr "preferencias, opciones, nombre de esta billetera"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Press Connect on the site if you still want to use it."
@@ -5379,6 +5595,10 @@ msgstr "Precio"
 #: packages/ui/src/wallet/coin.tsx
 msgid "Price over time"
 msgstr "Precio a lo largo del tiempo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "private, balance"
+msgstr "privado, saldo"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "Protected. Look at Activity"
@@ -5486,6 +5706,10 @@ msgstr "Leyendo en Stellar lo que diste y recibiste."
 msgid "Receipt"
 msgstr "Recibo"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "receive, my address, my code, QR code, deposit"
+msgstr "recibir, mi dirección, mi código, código QR, depositar"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/finding.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -5495,6 +5719,10 @@ msgstr "Recibido"
 #: packages/ui/src/wallet/pay/receipt.tsx
 msgid "Received {amount}"
 msgstr "Recibiste {amount}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "recovery phrase, seed phrase, secret"
+msgstr "frase de recuperación, frase semilla, secreto"
 
 #: packages/ui/src/wallet/pay/receipt.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
@@ -5534,6 +5762,7 @@ msgstr "Quitar la nota"
 msgid "Remove the other key in the wallet that added it, then come back."
 msgstr "Quita la otra clave en la billetera que la añadió y vuelve."
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Remove this wallet"
 msgstr "Quitar esta billetera"
@@ -5573,6 +5802,10 @@ msgstr "Renovando"
 msgid "Replaced {0}"
 msgstr "Reemplazada: {0}"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "request, invoice, payment link"
+msgstr "solicitar, factura, enlace de pago"
+
 #: packages/ui/src/wallet/send/note.tsx
 msgid "Review"
 msgstr "Revisar"
@@ -5585,6 +5818,7 @@ msgstr "Revisar puente"
 msgid "Review swap"
 msgstr "Revisar canje"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Safety"
@@ -5634,6 +5868,7 @@ msgid "Save picture"
 msgstr "Guardar imagen"
 
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/person/index.tsx
 msgid "Save someone"
 msgstr "Guardar a alguien"
@@ -5651,6 +5886,7 @@ msgstr "Guardarlas"
 msgid "Save these words"
 msgstr "Guarda estas palabras"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Save your words"
 msgstr "Guarda tus palabras"
@@ -5700,6 +5936,7 @@ msgstr "Las estafas copian sitios web para robar palabras. Por eso las tuyas sol
 
 #: apps/mobile/src/instead/wallet/people.tsx
 #: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/first.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/person/saving.tsx
@@ -5727,6 +5964,15 @@ msgstr "Escanea esto con tu billetera"
 msgid "Scan with the new device"
 msgstr "Escanea con el dispositivo nuevo"
 
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/first.tsx
+msgid "Search"
+msgstr "Buscar"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Search anything"
+msgstr "Busca algo"
+
 #: packages/ui/src/wallet/finding.tsx
 msgid "Search by name, note, amount or address"
 msgstr "Busca por nombre, nota, monto o dirección"
@@ -5734,6 +5980,10 @@ msgstr "Busca por nombre, nota, monto o dirección"
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Search coins and networks"
 msgstr "Busca monedas y redes"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Search for a person, a coin, a payment or a setting"
+msgstr "Busca una persona, una moneda, un pago o un ajuste"
 
 #: packages/ui/src/wallet/send/choose.tsx
 msgid "Search your coins"
@@ -5747,6 +5997,10 @@ msgstr "Seguridad"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Security changed"
 msgstr "Cambió la seguridad"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "security, passkey, protection, quantum"
+msgstr "protección, clave de acceso, cuántica"
 
 #. placeholder {0}: has.name
 #: packages/ui/src/wallet/person/saving.tsx
@@ -5818,6 +6072,10 @@ msgstr "Ver qué dice Circle"
 #: packages/ui/src/wallet/sites/visit.ts
 msgid "See what happened"
 msgstr "Mira qué pasó"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "See what it asks for"
+msgstr "Mira qué pide"
 
 #: packages/ui/src/wallet/sites/visit.ts
 msgid "See what it wants"
@@ -5934,6 +6192,7 @@ msgstr "Envíale este enlace"
 msgid "Send there anyway"
 msgstr "Enviar ahí igual"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/pay/who.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/note.tsx
@@ -5957,6 +6216,10 @@ msgstr "Envía antes XLM"
 #: packages/core/src/words/index.ts
 msgid "Send XLM, or ask them to add this coin."
 msgstr "Envía XLM, o pide que añada esta moneda."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "send, transfer"
+msgstr "enviar, transferir, mandar"
 
 #: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/rows.tsx
@@ -6044,6 +6307,7 @@ msgstr "Apartado"
 msgid "Set the money aside"
 msgstr "Apartar el dinero"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings.tsx
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Settings"
@@ -6087,6 +6351,7 @@ msgstr "Ver {shown}"
 msgid "Show <0/>"
 msgstr "Ver <0/>"
 
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/first.tsx
 msgid "Show amounts"
 msgstr "Mostrar importes"
@@ -6472,6 +6737,8 @@ msgid "Stuck there while you’re here"
 msgstr "Se queda atrapado mientras estés aquí"
 
 #: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/frame.tsx
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/swap/amount.tsx
@@ -6508,6 +6775,11 @@ msgstr "Canjea menos, o recibe algo primero."
 #: packages/ui/src/wallet/across/out.tsx
 msgid "Swap to {0}"
 msgstr "Cambiar a {0}"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to swap one coin for another. Words with commas between"
+msgid "swap, exchange, convert, change, trade, sell"
+msgstr "canjear, canjea, cambiar, cambia, convertir, convierte, vender, vende, swap"
 
 #: packages/ui/src/wallet/rows.tsx
 #: packages/ui/src/wallet/swap/following.tsx
@@ -6731,6 +7003,10 @@ msgstr "Testnet"
 msgid "Testnet started over"
 msgstr "Testnet empezó de nuevo"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Testnet, Mainnet, server"
+msgstr "Testnet, Mainnet, servidor"
+
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "That address isn’t on {place}."
 msgstr "Esa dirección no está en {place}."
@@ -6787,6 +7063,10 @@ msgstr "Esa clave secreta no está completa. Empieza por S y tiene 56 letras y n
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "That memo is too long."
 msgstr "Ese memo es demasiado largo."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "That opens a wallet"
+msgstr "Eso abre una billetera"
 
 #: packages/ui/src/wallet/start.tsx
 msgid "That passkey has no Stillmine wallet."
@@ -7186,6 +7466,10 @@ msgstr "Siguen siendo tuyos. Esto es solo la lista."
 msgid "Thieves copy both ends."
 msgstr "Los ladrones copian el principio y el final."
 
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Things to try"
+msgstr "Cosas para probar"
+
 #: packages/core/src/words/index.ts
 msgid "This address already has the number inside. It doesn’t need a memo."
 msgstr "Esta dirección ya lleva el número dentro. No necesita memo."
@@ -7363,6 +7647,10 @@ msgstr "Esta dirección no es de nadie. El dinero enviado allí se pierde."
 msgid "This is number {number} in it. Names can be copied, so check the address."
 msgstr "Es el número {number} de la colección. Los nombres se pueden copiar, así que comprueba la dirección."
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "This is your address"
+msgstr "Esta es tu dirección"
+
 #. placeholder {0}: siteName({ ...who, real: undefined })
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This isn’t {0}"
@@ -7537,6 +7825,10 @@ msgstr "Esas dos están en redes distintas."
 msgid "Time ran out"
 msgstr "Venció"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "time, automatic"
+msgstr "tiempo, automático"
+
 #: packages/ui/src/wallet/pay/receipt.tsx
 #: packages/ui/src/wallet/rows.tsx
 #: packages/ui/src/wallet/send/going.tsx
@@ -7567,6 +7859,10 @@ msgstr "Para {0}. Cambiar"
 msgid "to {name}"
 msgstr "a {name}"
 
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "To {name}"
+msgstr "A {name}"
+
 #: packages/ui/src/wallet/pay/following.tsx
 #: packages/ui/src/wallet/pay/payee.ts
 #: packages/ui/src/wallet/pay/receipt.tsx
@@ -7577,6 +7873,11 @@ msgstr "Para {who}"
 #: packages/ui/src/wallet/bring.tsx
 msgid "To put it in order first"
 msgstr "Para ponerla en orden antes"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "Small words around a name, an amount or a coin. Words with commas between"
+msgid "to, for, from, in, into, of, with, is, how, much, worth, the, me, my"
+msgstr "a, al, para, por, de, del, en, con, es, son, cuánto, vale, valen, el, la, me, mi, mis"
 
 #. placeholder {0}: price(usd)
 #: packages/ui/src/wallet/earn/says.ts
@@ -7600,6 +7901,10 @@ msgstr "Hoy, {time}"
 #: packages/core/src/words/index.ts
 msgid "Today’s free XLM is gone."
 msgstr "El XLM gratis de hoy se acabó."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "token, trustline"
+msgstr "token, línea de confianza"
 
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Too little to bridge"
@@ -7629,6 +7934,10 @@ msgstr "Sobran palabras"
 msgid "Too much of it is lent out right now"
 msgstr "Ahora hay demasiado prestado"
 
+#: packages/ui/src/wallet/find/places.tsx
+msgid "top up, deposit"
+msgstr "recargar, depositar, ingresar"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trading pool"
 msgstr "Fondo de intercambio"
@@ -7636,6 +7945,10 @@ msgstr "Fondo de intercambio"
 #: packages/ui/src/wallet/item.tsx
 msgid "Traits"
 msgstr "Rasgos"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "translate"
+msgstr "idioma, traducir"
 
 #: packages/ui/src/wallet/earn/says.ts
 msgid "Try a smaller amount, or receive some first."
@@ -8060,6 +8373,10 @@ msgstr "Aún no pudimos ver el dinero de tu enlace."
 #: packages/core/src/words/index.ts
 msgid "We didn’t get an answer in time. Nothing is lost."
 msgstr "No llegó la respuesta a tiempo. No se perdió nada."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "We didn’t keep it. Never paste a secret key or backup words anywhere they can be read."
+msgstr "No lo guardamos. Nunca pegues una clave secreta ni palabras de respaldo donde se puedan leer."
 
 #: packages/ui/src/wallet/across/arriving.tsx
 #: packages/ui/src/wallet/swap/going.tsx
@@ -8563,6 +8880,11 @@ msgstr "Tenías"
 msgid "You have"
 msgstr "Tienes"
 
+#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "You have {0}"
+msgstr "Tienes {0}"
+
 #. placeholder {0}: about(free, coin.id)
 #: packages/ui/src/wallet/earn/draft.ts
 msgid "You have {0}."
@@ -8582,6 +8904,10 @@ msgstr "Te queda"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "You have no {0} here"
 msgstr "Aquí no tienes {0}"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "You have none of it"
+msgstr "No tienes nada de esta"
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "You have nothing here yet."

@@ -7,6 +7,7 @@ import { useAdding } from '../adding/index.tsx'
 import { useMissing } from '../adding/missing.tsx'
 import { useWallet } from '../bindings.tsx'
 import { Earning } from '../earn/following.tsx'
+import { useFinding } from '../find/index.tsx'
 import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
 import { usePerson } from '../person/index.tsx'
@@ -57,10 +58,11 @@ export function Over({ at }: { at: string }) {
   const missing = useMissing(at, shut)
   const getting = useGetting(at, shut)
   const person = usePerson(at, shut)
+  const finding = useFinding(at)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
-  const now = paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? getting
+  const now = paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? finding ?? getting
   /** Opened from what was in the drawer before it, so there's a way back to that. */
   const nested = way().under !== undefined
   return (

@@ -18,7 +18,8 @@ import {
 import { capital, day, locale, ltr } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Close, Search, Sliders } from '../icons/bold-more.tsx'
+import { Search } from '../icons/bold.tsx'
+import { Close, Sliders } from '../icons/bold-more.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { ArrowDown, ArrowUp, Percent, Repeat, ShieldTick } from '../icons.tsx'
 import { Button } from '../parts.tsx'
@@ -458,7 +459,7 @@ export function useMarked(list: RefObject<HTMLElement | null>, words: string, of
     while (walk.nextNode()) {
       const { currentNode: text } = walk
       const is = text.nodeValue?.toLowerCase() ?? ''
-      if (!text.parentElement?.closest('.sc-row')) continue
+      if (!text.parentElement?.closest('.sc-row, .pk-row')) continue
       for (const w of looked) {
         const at = is.indexOf(w)
         if (at < 0) continue

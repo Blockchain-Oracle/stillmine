@@ -1,0 +1,416 @@
+/* Search: a field that never moves, and the answers that grow away from it. */
+
+.sh[data-field] .sh-in {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.sh[data-field] .sh-top {
+  flex: none;
+  height: auto;
+  padding: 8px;
+}
+.sh-top > search {
+  flex: 1;
+  min-width: 0;
+}
+.fd-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 9px 0 18px;
+  background: var(--color-fill);
+  border-radius: 30px;
+}
+[dir="rtl"] .fd-field {
+  padding: 0 18px 0 9px;
+}
+.fd-field > svg {
+  color: var(--color-soft);
+}
+.fd-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  background: none;
+  outline: 0;
+}
+.fd-field input::placeholder {
+  color: var(--color-soft);
+  opacity: 1;
+}
+.sw .fd-field .sw-pill {
+  height: 42px;
+  background: var(--color-page);
+}
+/* The field has the drawer's own round corner to itself. A press beside the drawer closes it, and so does pulling. */
+.sh[data-field] .sh-top > .sh-round:last-child {
+  width: 60px;
+  height: 60px;
+}
+
+.fd {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 140px - var(--keys, 0px));
+}
+.fd-list {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 8px 8px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fd-list > * {
+  flex: none;
+}
+/* Nearest to the field is the first of them, in every list. */
+.fd-list > ul:not([class]),
+.fd-paid,
+.fd-paid > ul {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+/* One shape behind the line that Enter takes */
+.fd-lens {
+  position: absolute;
+  inset: 0 8px auto;
+  height: var(--h, 0);
+  background: var(--color-fill);
+  border-radius: 24px;
+  opacity: 0;
+  transition:
+    translate 0.32s var(--spring),
+    height 0.32s var(--spring);
+  translate: 0 var(--y, 0);
+}
+.fd-lens[data-on] {
+  opacity: 1;
+}
+.fd-list > :not(.fd-lens) {
+  position: relative;
+}
+
+/* The first answer */
+.fd-slip {
+  overflow: hidden;
+  border-radius: 28px;
+}
+.sh .fd-tap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 18px 10px 7px;
+  text-align: start;
+}
+[dir="rtl"] .fd-tap {
+  padding: 10px 7px 10px 18px;
+}
+/* Every picture stands on one line, the first answer's with its fine lines round it. */
+.sh .fd-tap > .pt {
+  margin: 9px;
+}
+.fd-tap > .fd-mark {
+  margin: 8px;
+}
+.fd-what {
+  flex: 1;
+  min-width: 0;
+}
+.fd-what b {
+  display: block;
+  font-size: 24px;
+  font-weight: 640;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.fd-what .ghost {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: 22px;
+  margin: 3px 0;
+}
+.fd-what b[data-long] {
+  font-size: 19px;
+  line-height: 24px;
+}
+.fd-what small {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.fd small[data-wrong],
+.fd-slip[data-wrong] .fd-what small:only-of-type {
+  color: var(--color-out);
+}
+.fd-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--color-page);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-hair);
+}
+.fd-mark .sw-net {
+  width: 60%;
+  height: 60%;
+}
+.fd-enter {
+  display: none;
+}
+.fd-acts {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.sh .fd-acts button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--color-page);
+  border-radius: 99px;
+}
+.sh .fd-acts [data-main] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+
+/* The other lines */
+.sh .fd :is(.pk-row, .sc-row) {
+  gap: 13px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 18px 8px 22px;
+  border: 0;
+  border-radius: 22px;
+}
+[dir="rtl"] .sh .fd :is(.pk-row, .sc-row) {
+  padding: 8px 22px 8px 18px;
+}
+.sh .fd .sc-row {
+  margin: 0;
+}
+.fd .sc-what :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fd-list .pk-row svg {
+  color: inherit;
+}
+.fd-paid > .wl-text {
+  align-self: flex-start;
+  margin: 0 22px;
+}
+.sh .fd :is(.pk-row, .sc-row):is(:active, [data-on], :enabled:hover) {
+  background: none;
+}
+
+/* Nothing typed yet */
+.fd-faces,
+.fd-tries {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fd-faces {
+  gap: 2px;
+  padding: 10px 4px 6px;
+}
+.sh .fd-faces button {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 80px;
+  padding: 6px 2px;
+  border-radius: 20px;
+}
+.fd-faces .ghost:first-child {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.fd-faces li:has(> .ghost) {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  width: 80px;
+  padding: 6px 2px;
+}
+.fd-faces .ghost:last-child {
+  width: 48px;
+  height: 14px;
+}
+.fd-faces button > span:last-child {
+  width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fd-tries {
+  gap: 6px;
+  padding: 4px 6px 6px;
+}
+.sh .fd-tries button {
+  height: 40px;
+  padding: 0 15px;
+  font-size: 15px;
+  font-weight: 560;
+  white-space: nowrap;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px var(--color-hair);
+}
+.fd-places {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 2px 4px 4px;
+}
+.sh .fd-places button {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 14px 4px 12px;
+  font-size: 14px;
+  font-weight: 560;
+  border-radius: 20px;
+}
+
+/* A secret that was pasted here, and nothing found */
+.fd-caught {
+  display: flex;
+  gap: 14px;
+  padding: 18px 16px;
+  color: var(--color-out);
+}
+.fd-caught svg {
+  flex: none;
+}
+.fd-caught b {
+  display: block;
+  font-size: 19px;
+  font-weight: 640;
+  line-height: 25px;
+}
+.fd-caught p {
+  font-size: 15px;
+  line-height: 22px;
+}
+.fd-none {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 20px 22px;
+  color: var(--color-soft);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fd-wait {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 14px;
+}
+.fd-wait .ghost {
+  width: 140px;
+  height: 16px;
+}
+.fd-wait .ghost:first-child {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+/* A mouse moves the shape, so a line needs no colour of its own. A finger has no shape, so the first answer has one. */
+@media (hover: hover) {
+  .sh :is(.fd-faces, .fd-places) button:hover {
+    background: var(--color-fill);
+  }
+  .sh .fd-tries button:hover {
+    background: var(--color-fill);
+    box-shadow: none;
+  }
+  /* The shape has moved on, and what's under them is the panel itself. */
+  .sh .fd-slip:not([data-on]) .fd-acts button:not([data-main]) {
+    background: var(--color-fill);
+  }
+  .fd-slip[data-on] .fd-enter {
+    display: block;
+    color: var(--color-soft);
+  }
+}
+@media (hover: none) {
+  .fd-lens {
+    display: none;
+  }
+  .fd-slip {
+    background: var(--color-fill);
+  }
+}
+
+@media (min-width: 700px) and (min-height: 481px) {
+  .sh[data-field] .sh-box {
+    top: 13vh;
+    width: 580px;
+    max-height: 74vh;
+    border-radius: 34px;
+    translate: -50% var(--pull, 0);
+    animation-name: fd-opens;
+  }
+  .sh[data-field][data-leaves] .sh-box {
+    translate: -50% -8px;
+  }
+  .sh[data-field] :is(.sh-in, .fd-list, .fd-list > ul:not([class]), .fd-paid, .fd-paid > ul) {
+    flex-direction: column;
+  }
+  .sh[data-field] .sh-in {
+    max-height: 74vh;
+  }
+  .sh[data-field] .sh-top {
+    padding: 10px;
+  }
+  .fd {
+    max-height: calc(74vh - 80px);
+  }
+  .fd-list {
+    padding: 0 10px 10px;
+  }
+  .fd-lens {
+    inset-inline: 10px;
+  }
+}
+@keyframes fd-opens {
+  from {
+    opacity: 0;
+    scale: 0.98;
+    translate: -50% -14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-lens {
+    transition: none;
+  }
+}

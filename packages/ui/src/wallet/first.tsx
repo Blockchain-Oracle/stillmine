@@ -1,13 +1,14 @@
 /** The first line of a page: whose wallet it is and how it stands, the eye, and a code to scan. */
 import { t } from '@lingui/core/macro'
 import { useLocation } from 'wouter'
-import { Caret, Eye, EyeOff, Scan } from '../icons/bold.tsx'
+import { Caret, Eye, EyeOff, Scan, Search } from '../icons/bold.tsx'
 import { ArrowLeft } from '../icons.tsx'
 import { useStanding } from './balance.tsx'
 import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { Face } from './face.tsx'
-import { useBack } from './frame.tsx'
+import { useBack, useOpen } from './frame.tsx'
+import { inDrawer } from './swap/over.ts'
 
 export function First({
   isNew,
@@ -42,6 +43,7 @@ export function First({
         </span>
       </button>
       <span className="sc-tools">
+        <Find />
         <button
           type="button"
           className="sc-back"
@@ -71,8 +73,37 @@ export function First({
 export function Away() {
   const back = useBack()
   return (
-    <button type="button" onClick={back} aria-label={t`Back`} className="sc-back">
-      <ArrowLeft size={24} />
+    <>
+      <button type="button" onClick={back} aria-label={t`Back`} className="sc-back">
+        <ArrowLeft size={24} />
+      </button>
+      <Find />
+    </>
+  )
+}
+
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iP/.test(navigator.platform)
+/** `/`, or ⌘K, which is Ctrl K where there's no ⌘. On a Mac, Ctrl K rubs out the rest of a line. */
+export function asksToFind(e: KeyboardEvent): 'keys' | 'slash' | undefined {
+  if (e.altKey || e.isComposing) return undefined
+  const [mine, other] = IS_MAC ? [e.metaKey, e.ctrlKey] : [e.ctrlKey, e.metaKey]
+  // Where the keys have other letters on them, it's the one in the same place.
+  const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() === 'k' : e.code === 'KeyK'
+  if (k && mine && !other && !e.shiftKey) return 'keys'
+  const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')
+  return e.key === '/' && !mine && !other && !typing ? 'slash' : undefined
+}
+
+/** Opens the search over whatever page this is. With a keyboard at hand it says which keys do the same. */
+function Find() {
+  const open = useOpen()
+  if (!inDrawer) return null
+  return (
+    <button type="button" className="sc-back sc-find" aria-label={t`Search`} onClick={() => open('/find')}>
+      <Search size={22} />
+      <span aria-hidden="true">
+        {t`Search`} <kbd dir="ltr">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
+      </span>
     </button>
   )
 }

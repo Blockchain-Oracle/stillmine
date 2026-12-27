@@ -4,12 +4,10 @@
  */
 import { t } from '@lingui/core/macro'
 import type { Person } from '@stillmine/core/people'
-import { useLocation } from 'wouter'
 import { Pencil } from '../../icons/bold-more.tsx'
 import { ArrowDown, ArrowUp } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useNames, useSaved, useWallet } from '../bindings.tsx'
-import { withMemo, writeWho } from '../draft.ts'
 import { useOpen } from '../frame.tsx'
 import { NOTHING } from '../paid/asked.ts'
 import { useStranger } from '../pay/payee.ts'
@@ -19,6 +17,7 @@ import { Portrait } from '../send/portrait.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { Alike, useAlikeSays } from './alike.tsx'
+import { usePays } from './pays.ts'
 import { Saving } from './saving.tsx'
 import { Thread } from './thread.tsx'
 import './person.css'
@@ -47,20 +46,11 @@ export function usePerson(at: string, onClose: () => void): Shown | undefined {
 }
 
 function One({ of, name, saved }: { of: string; name?: string | undefined; saved?: Person | undefined }) {
-  const { id } = useSaved()
   const { wallets } = useWallet()
-  const [, go] = useLocation()
+  const pays = usePays()
   const open = useOpen()
   const { known: like } = useStranger({ to: saved ? '' : of, said: {} })
   const says = useAlikeSays(like)
-  const pay = () => {
-    // How much, and of what, was meant for whoever it was written for.
-    const clean = { amount: '', coin: 'native', item: undefined }
-    // A name is looked up again. An address goes straight to the amount.
-    if (saved?.star) writeWho(id, '', { typed: saved.star, ...clean })
-    else writeWho(id, of, { ...withMemo(saved?.memo), ...clean })
-    go('/send', { state: 'on' })
-  }
   if (like)
     return (
       <div className="ck pn">
@@ -95,7 +85,7 @@ function One({ of, name, saved }: { of: string; name?: string | undefined; saved
           <Button quiet onClick={() => open('/receive/ask', { ...NOTHING, who: of })}>
             <ArrowDown size={20} /> {t({ message: 'Ask', context: 'A button: ask this person for money' })}
           </Button>
-          <Button onClick={pay}>
+          <Button onClick={() => pays(of)}>
             <ArrowUp size={20} /> {t`Pay`}
           </Button>
         </div>

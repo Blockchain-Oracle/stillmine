@@ -42,7 +42,7 @@ import { Picker } from './picker.tsx'
 import { useQuote } from './quote.ts'
 import { BridgeIn, BridgeOut, HeldSwap, leaving, NewSwap } from './review.tsx'
 import { costs, trying } from './says.ts'
-import { ends, nameOf, pickSide, type Side, type Sides, turnSides, useSides } from './sides.ts'
+import { ends, nameOf, pickSide, type Side, type Sides, turnSides, USUAL, useSides } from './sides.ts'
 import './swap.css'
 
 /** Our own keys only where the tabs under them leave the room. In pixels. */
@@ -50,7 +50,6 @@ const ROOM = 780
 /** Parts of what they have, one press each. */
 const PARTS = [25, 50, 75, 100] as const
 /** Where a bridge starts, until they pick another one. */
-const USUAL: OtherId = 'base'
 const TURNS = 560
 
 /** What they chose, as it stood when they went to look it over. Money that comes or goes doesn't change it then. */

@@ -184,6 +184,39 @@
 .sc-tools > .sc-back:last-child {
   margin-inline-end: -10px;
 }
+/* On a computer the way to search says its name and its keys. */
+.sc-find > span {
+  display: none;
+}
+@media (min-width: 700px) and (min-height: 481px) and (hover: hover) {
+  .sc-top .sc-find {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    width: auto;
+    margin-inline: 0 6px;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 560;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border-radius: 99px;
+  }
+  .sc-top > .sc-find {
+    margin-inline-end: 0;
+  }
+  .sc-find > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sc-find > span {
+    display: flex;
+    gap: 9px;
+  }
+  .sc-find kbd {
+    font: inherit;
+    opacity: 0.7;
+  }
+}
 
 /* The old words and the new ones stand in one place, so nothing around them moves. */
 .sc-cross {

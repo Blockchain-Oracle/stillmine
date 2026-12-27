@@ -158,7 +158,14 @@ const Who = ({ word, name }: { word: string; name: string }) => (
 /** It's true while it's happening, once it's over, and if it never does. */
 const intoWhat = (gave: { code: string }, got: { code: string }) => t`${gave.code} to ${got.code}`
 
-function mine(a: Action, name: string, known: string | undefined, now: number, under?: boolean): Said {
+function mine(
+  a: Action,
+  name: string,
+  known: string | undefined,
+  now: number,
+  under?: boolean,
+  notes?: boolean,
+): Said {
   const { what: w } = a
   const swap = w.kind === 'swap' ? w : undefined
   const pool = w.kind === 'earn' ? w : undefined
@@ -221,7 +228,7 @@ function mine(a: Action, name: string, known: string | undefined, now: number, u
               : t`Sending`
       : waits
         ? untaken()
-        : noted(when(a.at, now, under), under && w.kind === 'send' ? w.memo : undefined),
+        : noted(when(a.at, now, under), (under || notes) && w.kind === 'send' ? w.memo : undefined),
     // What's still coming from the pool isn't theirs to spend yet.
     end:
       w.kind === 'give' || (pool && running && !goesIn(pool.does))
@@ -244,6 +251,7 @@ function past(
   names: (address: string) => string | undefined,
   now: number,
   under?: boolean,
+  notes?: boolean,
 ): Said {
   const came = cameIn(r)
   const money = r.amount && Number(r.amount) > 0
@@ -301,7 +309,10 @@ function past(
         <span className="wl-same"> · {clock(r.at, now)}</span>
       </>
     ) : (
-      noted(when(r.at, now, under), under && (r.kind === 'sent' || names(r.who ?? '')) ? r.memo : undefined)
+      noted(
+        when(r.at, now, under),
+        (under || notes) && (r.kind === 'sent' || names(r.who ?? '')) ? r.memo : undefined,
+      )
     ),
     end: sum && (r.kind === 'back' || r.unsure ? sum : ltr(`${sign}${sum}`)),
     tone: r.kind === 'back' || r.unsure ? 'quiet' : r.does || !sign ? undefined : sign === '+' ? 'in' : 'out',
@@ -315,6 +326,8 @@ interface One {
   names: (address: string) => string | undefined
   now: number
   under?: boolean
+  /** With what was written on it. */
+  notes?: boolean
 }
 /** After two days a line says its date, which the clock can't change. So an old one is drawn once. */
 const same = (a: One, b: One) =>
@@ -338,11 +351,17 @@ export function useReceiptOf() {
 }
 
 /** Who it's for may only be known from the moment their address was looked up. */
-function Mine({ action: a, names, now, under }: Pick<One, 'names' | 'now' | 'under'> & { action: Action }) {
+function Mine({
+  action: a,
+  names,
+  now,
+  under,
+  notes,
+}: Pick<One, 'names' | 'now' | 'under' | 'notes'> & { action: Action }) {
   const to = paidTo(a.what)
   const name = useNameOf(to)
   const follow = useFollow()
-  return <Line {...mine(a, name, names(to), now, under)} onPress={() => follow(a.id)} />
+  return <Line {...mine(a, name, names(to), now, under, notes)} onPress={() => follow(a.id)} />
 }
 
 /** What one between two people comes to, for a list that says with its sides who paid. */
@@ -357,9 +376,16 @@ export function useSaid() {
   }
 }
 
-function Past({ item: i, called, names, now, under }: One & { item: Extract<Item, { from: 'stellar' }> }) {
+function Past({
+  item: i,
+  called,
+  names,
+  now,
+  under,
+  notes,
+}: One & { item: Extract<Item, { from: 'stellar' }> }) {
   const receipt = useReceiptOf()
-  return <Line {...past(i, called, names, now, under)} onPress={() => receipt(i)} />
+  return <Line {...past(i, called, names, now, under, notes)} onPress={() => receipt(i)} />
 }
 
 const Happened = memo(
@@ -388,9 +414,12 @@ export function withKeys(items: Item[]): [string, Item][] {
 export function Rows({
   items,
   many,
+  notes,
   look,
 }: {
   items: Item[]
+  /** What was written on it stands beside the day. */
+  notes?: boolean
   /** Long enough that lines out of sight shouldn't be laid out. Each has its day over it. */
   many?: boolean
   look?: (i: Item, n: number) => string
@@ -402,7 +431,7 @@ export function Rows({
     <ul className={many ? 'wl-many' : undefined}>
       {withKeys(items).map(([key, i], n) => (
         <li key={key} className={look?.(i, n)}>
-          <Happened item={i} {...{ called, names, now }} under={many} />
+          <Happened item={i} {...{ called, names, now }} under={many} notes={notes} />
         </li>
       ))}
     </ul>
