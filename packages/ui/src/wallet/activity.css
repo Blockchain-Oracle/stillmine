@@ -198,7 +198,9 @@
   white-space: nowrap;
 }
 ::highlight(found) {
-  background: color-mix(in oklab, var(--accent, var(--color-press)) 50%, transparent);
+  /* Green or red on it would be hard to read, so what is marked takes the colour of plain words. */
+  color: var(--color-ink);
+  background: color-mix(in oklab, var(--accent, var(--color-press)) 32%, transparent);
 }
 .ac-none {
   display: grid;
