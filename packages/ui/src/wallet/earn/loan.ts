@@ -1,7 +1,7 @@
 /** What they borrowed, how close it is to being paid back by a sale, and what Home says when it's close. */
 import { t } from '@lingui/core/macro'
 import { EARN, LEND, TIME } from '@stillmine/core/config'
-import { badPrice, loanOf, rewardIds, sidesOf } from '@stillmine/core/earn/check'
+import { badPrices, loanOf, type Market, rewardIds, sidesOf } from '@stillmine/core/earn/check'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
 import { useQuery } from '@tanstack/react-query'
@@ -19,11 +19,13 @@ export function useLoan(when = true) {
   const { borrows } = LEND[network]
   const loan = loanOf(pool, borrows)
   const q = usePoolPrices(when)
-  const [a, b] = [q.data?.[XLM], q.data?.[borrows]]
   const sides = sidesOf(pool, borrows, q.data)
-  // Test money has no market of its own, so there's nothing to hold those prices against.
-  const market = (coin: string) => (network === 'mainnet' ? home?.prices[coin]?.usd : undefined)
-  const bad = q.data && (badPrice(a, market(XLM), now) ?? badPrice(b, market(borrows), now))
+  const market: Market =
+    network === 'mainnet'
+      ? { [XLM]: home?.prices[XLM]?.usd, [borrows]: home?.prices[borrows]?.usd }
+      : 'untraded'
+  // Until Home is here, the market's price is only on its way.
+  const bad = home && q.data && badPrices(q.data, borrows, market, now)
   return { loan, sides, borrows, unread: q.isError && !q.data, prices: q, noPrice: !!bad }
 }
 

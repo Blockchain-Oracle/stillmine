@@ -13,6 +13,7 @@ import {
   leastDown,
   lentOf,
   loanStops,
+  type Market,
   mostOwed,
   owedOf,
   type PoolNow,
@@ -95,7 +96,9 @@ test('nobody borrows on a price that’s missing, old, or not what the market sa
   assert.equal(badPrice({ usd: 0.4, at: at - 700 }, 0.4, now), 'old')
   assert.equal(badPrice({ usd: 0.42, at }, 0.4, now), 'off')
   assert.equal(badPrice({ usd: 0.405, at }, 0.4, now), undefined)
-  assert.equal(badPrice({ usd: 0.4, at }, undefined, now), undefined)
+  // A market that can't be read says nothing, so nobody knows whether the pool is right. Test money has none.
+  assert.equal(badPrice({ usd: 0.4, at }, undefined, now), 'none')
+  assert.equal(badPrice({ usd: 0.4, at }, 'untraded', now), undefined)
 })
 
 test('what was just done shows at once, and an older answer never undoes it', () => {
@@ -146,8 +149,12 @@ test('a loan that isn’t covered well enough is stopped, whatever the page had 
     mine: { lent: {}, down: { native: down * ONE }, owed: { usd: owed * ONE } },
   })
   const good = { native: { usd: 0.42, at }, usd: { usd: 1, at } }
-  const says = (p: PoolNow, w: Omit<Earn, 'kind'>, prices: Parameters<typeof loanStops>[3] = good) =>
-    loanStops(p, { kind: 'earn', ...w }, 'usd', prices, now)
+  const says = (
+    p: PoolNow,
+    w: Omit<Earn, 'kind'>,
+    prices: Parameters<typeof loanStops>[3] = good,
+    market: Market = 'untraded',
+  ) => loanStops(p, { kind: 'earn', ...w }, 'usd', prices, market, now)
   const back = (n: bigint) => ({ does: 'take-back', coin: xlm, amount: `${n * ONE}` }) as const
   const borrow = (n: bigint, down: bigint) =>
     ({
@@ -168,6 +175,12 @@ test('a loan that isn’t covered well enough is stopped, whatever the page had 
   assert.equal(says(holds(400n, 50n), back(1n), {}), 'no-price')
   assert.equal(says(holds(400n, 50n), back(1n), { ...good, native: { usd: 0.42, at: at - 700 } }), 'no-price')
   assert.equal(says(holds(400n, 0n), { ...back(0n), all: true }, {}), undefined)
+  // With real money the pool's price has to be the market's too, also when the market can't be read.
+  const real = (market: Market) => says(holds(0n, 0n), borrow(50n, 260n), good, market)
+  assert.equal(real({ native: 0.42, usd: 1 }), undefined)
+  assert.equal(real({ native: 0.4, usd: 1 }), 'no-price')
+  assert.equal(real({ usd: 1 }), 'no-price')
+  assert.equal(real({}), 'no-price')
   // Paying back and putting down more are always fine.
   assert.equal(says(holds(1n, 50n), { does: 'pay-back', coin: usd, amount: '1' }, {}), undefined)
   assert.equal(says(holds(1n, 50n), { does: 'put-down', coin: xlm, amount: '1' }, {}), undefined)

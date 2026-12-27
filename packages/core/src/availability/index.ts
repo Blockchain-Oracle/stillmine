@@ -102,6 +102,11 @@ export const NOTS: Record<string, Not> = {
     fix: 'Borrow less',
     on: ['borrow-too-much'],
   },
+  'just-short': {
+    says: 'Paying it all back takes a speck more than was owed',
+    fix: 'Pay back a little less, or add some first',
+    on: ['pay-back-just-short'],
+  },
   'still-owed': { says: 'Some has to stay while you owe', fix: 'Pay back first', on: ['take-back-too-much'] },
   'close-to-sale': {
     says: 'Some of your XLM may be sold soon',

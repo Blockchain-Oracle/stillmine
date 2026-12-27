@@ -4403,6 +4403,12 @@ msgstr "أرسل إلى عنوانك في منصة تداول، واسحب نق�
 msgid "Paying back"
 msgstr "جارٍ السداد"
 
+#. placeholder {0}: many(allOwed(loan.owed), coin.id)
+#. placeholder {1}: many(free, coin.id)
+#: packages/ui/src/wallet/earn/draft.ts
+msgid "Paying it all back takes {0}. You have {1}."
+msgstr "سداد المبلغ كله يحتاج إلى {0}. لديك {1}."
+
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "People"

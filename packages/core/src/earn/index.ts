@@ -18,9 +18,10 @@ import {
   WeStop,
 } from '../chain/index.ts'
 import { address, choice, i128, list, read, struct, u32 } from '../chain/value.ts'
-import { LEND } from '../config/index.ts'
+import { LEND, type NetworkId } from '../config/index.ts'
 import { type Earn, goesIn } from '../flow/action.ts'
-import { loanOf, loanStops, type Priced, risks } from './check.ts'
+import { readPrices } from '../read/price.ts'
+import { loanOf, loanStops, type Market, type Priced, risks } from './check.ts'
 import { poolCoins, readPool } from './read.ts'
 
 export * from './check.ts'
@@ -136,19 +137,24 @@ export function earnIn(
   return { what: is, contracts: coins.map((c) => c.coin) }
 }
 
-/** Our own rule for a loan, on what the pool and its prices say at this moment. */
+/** Read from Stellar's own trades, not from our server: its word is never proof. */
+async function market(network: NetworkId, coins: string[]): Promise<Market> {
+  if (network !== 'mainnet') return 'untraded'
+  const now = await readPrices(network, coins)
+  return Object.fromEntries(coins.map((c) => [c, now[c]?.usd]))
+}
+/** Our own rule for a loan, on what the pool, its prices and the market say at this moment. */
 async function keepsApart(stellar: Stellar, guard: string, what: Earn) {
   if (what.does !== 'borrow' && what.does !== 'take-back') return
   const { borrows } = LEND[stellar.network.id]
   const pool = await readPool(stellar.network, guard)
   if (!risks(what, loanOf(pool, borrows))) return
-  const why = loanStops(
-    pool,
-    what,
-    borrows,
-    await poolPrices(stellar, pool.oracle, ['native', borrows]),
-    Date.now(),
-  )
+  const both = ['native', borrows]
+  const [prices, now] = await Promise.all([
+    poolPrices(stellar, pool.oracle, both),
+    market(stellar.network.id, both),
+  ])
+  const why = loanStops(pool, what, borrows, prices, now, Date.now())
   if (why) throw new WeStop(why)
 }
 

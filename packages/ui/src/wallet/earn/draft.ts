@@ -9,7 +9,7 @@ import { ltr } from '@stillmine/core/say'
 import { checkAmount, parseAmount } from '@stillmine/core/send/check'
 import { FIX, sendProblem, WHY } from '@stillmine/core/words'
 import { useHome, usePool, useSaved, useWallet } from '../bindings.tsx'
-import { brief, codeOf } from '../pieces.tsx'
+import { brief, codeOf, exact } from '../pieces.tsx'
 import { written } from '../written.ts'
 import { useLoan } from './loan.ts'
 import type { Does } from './words.ts'
@@ -38,6 +38,7 @@ const smaller = (a: bigint, b: bigint) => (a < b ? a : b)
 const XLM = 'native'
 const ONE = 10_000_000n
 const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
+const many = (units: bigint, coin: string) => ltr(`${exact(units)}\u00a0${codeOf(coin)}`)
 
 export function useEarn(does: Does) {
   const { id, network } = useSaved()
@@ -87,7 +88,12 @@ export function useEarn(does: Does) {
     if (!there || !home) return undefined
     if (does === 'lend' || does === 'put-down') return free
     if (does === 'take-out') return smaller(lent, there.left)
-    if (does === 'pay-back') return smaller(free, loan.owed)
+    if (does === 'pay-back') {
+      const grows = allOwed(loan.owed)
+      if (free >= grows) return loan.owed
+      const some = smaller(free, loan.owed + loan.owed - grows)
+      return some > 0n ? some : 0n
+    }
     if (does === 'take-back') {
       const back = loan.owed > 0n ? sides && freeDown(loan, sides, least) : loan.down
       return back === undefined ? undefined : smaller(back, there.left)
@@ -102,7 +108,9 @@ export function useEarn(does: Does) {
   const more = does === 'borrow' && units ? needs(units) : undefined
   /** All of what's there, or owed. */
   const whole = does === 'take-out' ? lent : does === 'pay-back' ? loan.owed : loan.down
-  const may = ['take-out', 'pay-back', 'take-back'].includes(does) && whole > 0n && (most ?? 0n) >= whole
+  const enough = does !== 'pay-back' || free >= allOwed(whole)
+  const may =
+    ['take-out', 'pay-back', 'take-back'].includes(does) && whole > 0n && (most ?? 0n) >= whole && enough
   const all = may && !!units && (!!d.all || units === whole || (does === 'pay-back' && units > whole))
 
   /** Another one would count on the same money, and on a loan that's about to change. */
@@ -133,7 +141,13 @@ export function useEarn(does: Does) {
     }
     if (does === 'pay-back') {
       if (units > allOwed(loan.owed)) return { text: t`You only owe ${about(loan.owed, coin.id)}.` }
-      return units > free ? { text: t`You have ${about(free, coin.id)}.` } : undefined
+      if (units > free) return { text: t`You have ${about(free, coin.id)}.` }
+      // It grows by the second. Paid with exactly as much as it was a moment ago, a speck would stay owed.
+      return units >= loan.owed && !enough
+        ? {
+            text: t`Paying it all back takes ${many(allOwed(loan.owed), coin.id)}. You have ${many(free, coin.id)}.`,
+          }
+        : undefined
     }
     if (does === 'take-out') {
       if (units > lent && !d.all) return { text: t`You lent ${about(lent, coin.id)}.` }
@@ -161,7 +175,7 @@ export function useEarn(does: Does) {
     if (does === 'take-back' && most === undefined) return undefined
     if (!units || !there || wrong || shut || (does === 'borrow' && (more === undefined || !held(coin.id))))
       return undefined
-    const amount = !all ? units : does === 'pay-back' ? smaller(allOwed(loan.owed), free) : whole
+    const amount = !all ? units : does === 'pay-back' ? allOwed(loan.owed) : whole
     return {
       ...{ kind: 'earn', does, coin, amount: `${amount}` },
       ...(all && { all: true }),

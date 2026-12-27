@@ -4403,6 +4403,12 @@ msgstr "Pay your own address at an exchange, and cash out there"
 msgid "Paying back"
 msgstr "Paying back"
 
+#. placeholder {0}: many(allOwed(loan.owed), coin.id)
+#. placeholder {1}: many(free, coin.id)
+#: packages/ui/src/wallet/earn/draft.ts
+msgid "Paying it all back takes {0}. You have {1}."
+msgstr "Paying it all back takes {0}. You have {1}."
+
 #: packages/ui/src/wallet/people.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "People"

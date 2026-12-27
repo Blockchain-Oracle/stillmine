@@ -183,17 +183,33 @@ export function freeDown(l: Loan, s: Sides, least = 0): bigint {
   return free > 0n ? free : 0n
 }
 
+/**
+ * What the market pays for each coin, to hold the pool's own prices against. One that's missing couldn't be read, and
+ * then nobody can say whether the pool is right. `untraded`: test money, which has no market.
+ */
+export type Market = Record<string, number | undefined> | 'untraded'
 /** Why nobody should borrow on these prices: the pool has none, it's old, or it isn't what the market says. */
 export function badPrice(
   p: Priced | undefined,
-  market: number | undefined,
+  market: number | undefined | 'untraded',
   now: number,
 ): 'none' | 'old' | 'off' | undefined {
   if (!p || !(p.usd > 0)) return 'none'
   if (now - p.at * 1_000 > EARN.stale) return 'old'
-  if (market && Math.abs(p.usd / market - 1) > EARN.off) return 'off'
-  return undefined
+  if (market === 'untraded') return undefined
+  if (!market || !(market > 0)) return 'none'
+  return Math.abs(p.usd / market - 1) > EARN.off ? 'off' : undefined
 }
+/** Either of the two a loan hangs on. */
+export const badPrices = (
+  prices: Record<string, Priced | undefined>,
+  borrows: string,
+  market: Market,
+  now: number,
+) =>
+  [XLM, borrows]
+    .map((coin) => badPrice(prices[coin], market === 'untraded' ? market : market[coin], now))
+    .find(Boolean)
 
 /** What they put down, and what they owe. */
 export const loanOf = (p: PoolNow | undefined, borrows: string): Loan => ({
@@ -232,13 +248,13 @@ export function loanStops(
   w: Earn,
   borrows: string,
   prices: Record<string, Priced | undefined>,
+  market: Market,
   now: number,
 ): ReasonCode | undefined {
   const loan = loanOf(p, borrows)
   if (!risks(w, loan)) return undefined
   const sides = sidesOf(p, borrows, prices)
-  if (!sides || badPrice(prices[XLM], undefined, now) || badPrice(prices[borrows], undefined, now))
-    return 'no-price'
+  if (!sides || badPrices(prices, borrows, market, now)) return 'no-price'
   return covers(loanAfter(w, loan), sides) < EARN.covers ? 'too-much' : undefined
 }
 
