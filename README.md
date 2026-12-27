@@ -327,6 +327,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 |---|---|
 | `WALLETCONNECT_PROJECT_ID` | Connecting a wallet on a phone, and other Stellar sites. Needs a free project at [WalletConnect](https://dashboard.walletconnect.com) |
 | `TESTNET_SECRET` | The server’s own key for the test network. Made for you if it’s missing |
+| `ORIGINS`, `SITE` | The website’s address, when it isn’t `http://localhost:5180` |
 | `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_TEAM`, `GOOGLE_KEY` | Messages to phones while the app is closed. Needs accounts at Apple and Firebase |
 
 ## Code map
