@@ -28,7 +28,7 @@ Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how
 | **How you act** | One look or touch for each payment. The key is made from your passkey, used once and wiped. [`packages/core/src/keys`](packages/core/src/keys) |
 | **What our server can do** | Pay the fee and carry your approval. It can’t move a protected address’s money, change an amount or add a key. [`apps/api/src`](apps/api/src) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`, without an owner and without a way to change it. It makes one guard for each wallet |
-| **Checked by** | 26 contract tests and 681 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
+| **Checked by** | 26 contract tests and 694 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
 | **Try it in two minutes** | Open the wallet, press **Make my wallet**, take the free test money, pay someone. Then press **Quantum-safe** and **See for yourself**: on Stellar’s public record the address’s own key stands with `w:0` |
 
 **Reviewing with an AI assistant?** Give it this README and [`llms-full.txt`](https://docs.stillmine.xyz/llms-full.txt), the whole documentation as one text file. Every claim below links to the code that does it. [Everything Stillmine does](#everything-stillmine-does) and [Under the hood](#under-the-hood) are the full reference, and the [code map](#code-map) says where each piece lives.
@@ -284,7 +284,7 @@ All on Stellar’s test network. Stellar wipes it now and then, so these links w
 | 26 Dec 2026, 14:58:45 | Open again, for a contract call in the Laboratory | [`f2f264ff…`](https://stellar.expert/explorer/testnet/tx/f2f264ff47762c3a5780f7ebd88f8f6c5efb4591081acffa88a021acdafd0752) |
 | 26 Dec 2026, 15:08:30 | And closed again by itself | [`17791198…`](https://stellar.expert/explorer/testnet/tx/17791198aad07f8fd254e4bc24d52f2608e5bf79f871dce6fe354715a9bf6885) |
 
-**Tests:** 26 for the contracts, against the compiled code, and 681 for the rest (core 443, server 216, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
+**Tests:** 26 for the contracts, against the compiled code, and 694 for the rest (core 453, server 219, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
 
 **Proofs** make real transactions on the test network and stop at the first thing that isn’t true. In `packages/core`:
 

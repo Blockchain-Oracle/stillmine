@@ -57,7 +57,7 @@ Factory on the test network: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYY
 | **Working product** | Make a wallet, get test money, pay, swap, lend, and read each one on Stellar’s public record. From a fresh clone, `pnpm start` runs all of it |
 | **Innovation** | ML-DSA protection for a normal `G…` address that stays the same. Stellar plans its own for early 2027 |
 | **Market fit** | It’s a wallet first. People keep the address they’re paid at, and need no second app to pay, swap, lend or use a Stellar site |
-| **Code quality** | One shared core for the website, the extension and the phone app. 26 contract tests, 681 others, and proofs that make real transactions, some of them with our server killed on the way |
+| **Code quality** | One shared core for the website, the extension and the phone app. 26 contract tests, 694 others, and proofs that make real transactions, some of them with our server killed on the way |
 
 ## What isn’t finished
 
