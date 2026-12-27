@@ -1,8 +1,8 @@
 /** The wallet on a phone: the same pages as on the web, drawn by the phone itself. */
-import { drawSentences, withWords } from '@stillmine/ui'
+import { drawSentences } from '@stillmine/ui'
 import * as Splash from 'expo-splash-screen'
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
-import { BackHandler, Platform } from 'react-native'
+import { Suspense, useEffect, useSyncExternalStore } from 'react'
+import { BackHandler } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { pages, theRoot } from './browser/window.ts'
 import { arrow } from './draw/arrow.ts'
@@ -10,24 +10,10 @@ import { Chooser } from './draw/choose.tsx'
 import { Edge } from './draw/edge.tsx'
 import { Sentence } from './draw/element.tsx'
 import { Page } from './draw/page.tsx'
+import { Start } from './start.tsx'
 
 drawSentences(Sentence)
 void Splash.preventAutoHideAsync()
-const Wallet = lazy(withWords(() => import('./wallet.tsx')))
-/** The walk through every state, when that's running on the computer this is built on. */
-const WALK = Platform.OS === 'android' ? 'http://10.0.2.2:8099' : 'http://localhost:8099'
-const Walk = __DEV__ ? lazy(withWords(() => import('./walk.tsx'))) : undefined
-const Start = () => {
-  const [walks, set] = useState<boolean | undefined>(__DEV__ ? undefined : false)
-  useEffect(() => {
-    if (__DEV__)
-      fetch(WALK).then(
-        () => set(true),
-        () => set(false),
-      )
-  }, [])
-  return walks === undefined ? null : walks && Walk ? <Walk from={WALK} /> : <Wallet />
-}
 
 /** Where the arrow on this page leads, or else the page before it, if there is one in the app. */
 const back = () => {

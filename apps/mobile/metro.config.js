@@ -25,6 +25,9 @@ const INSTEAD = {
 const STAND_IN = join(__dirname, 'src/stand-in.ts')
 const TRIAL = process.env.TRIAL === '1'
 
+/** Another way to start, for whoever works on the app and has one on this computer. Never in a build anyone else gets. */
+const OWN_START = join(__dirname, 'src/start.own.tsx')
+
 const SHARED = join(__dirname, '../../packages/ui/src')
 const OWN = join(__dirname, 'src/instead')
 
@@ -40,6 +43,8 @@ module.exports = {
       const instead = INSTEAD[name]
       if ((context.dev || TRIAL) && name === './passkeys.ts' && from !== STAND_IN)
         return { type: 'sourceFile', filePath: STAND_IN }
+      if (context.dev && name === './start.tsx' && existsSync(OWN_START))
+        return { type: 'sourceFile', filePath: OWN_START }
       if (instead && from !== instead) return { type: 'sourceFile', filePath: instead }
       // Our files name each other in full. What the phone does differently has the same place and name in `instead`.
       if (name.startsWith('.') && /\.tsx?$/.test(name) && from.startsWith(SHARED)) {

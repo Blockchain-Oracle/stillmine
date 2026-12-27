@@ -1,5 +1,5 @@
 import { Unbroken, withWords } from '@stillmine/ui'
-import { lazy, Suspense } from 'react'
+import { type ComponentType, lazy, Suspense } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 
 const Front = lazy(
@@ -9,7 +9,11 @@ const Front = lazy(
   ),
 )
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))
-const States = import.meta.env.DEV ? lazy(withWords(() => import('./pages/states.tsx'))) : undefined
+/** Pages only for whoever works on the wallet, if this computer has any. Never in a built website. */
+const own = import.meta.env.DEV
+  ? import.meta.glob<{ default: ComponentType }>('./pages/states.tsx')['./pages/states.tsx']
+  : undefined
+const Own = own && lazy(withWords(own))
 const Wallet = lazy(withWords(() => import('./pages/wallet.tsx')))
 
 export const App = () => (
@@ -19,7 +23,7 @@ export const App = () => (
         <Route path="/" component={Front} />
         <Route path="/app/*?" component={Wallet} />
         <Route path="/proof" component={Proof} />
-        {States && <Route path="/dev/:name?" component={States} />}
+        {Own && <Route path="/dev/:name?" component={Own} />}
         <Route path="/look">
           <Redirect to="/app" replace />
         </Route>

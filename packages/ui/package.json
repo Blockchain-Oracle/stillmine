@@ -16,7 +16,6 @@
     "./wallet": "./src/wallet/app.tsx",
     "./extension": "./src/extension/index.tsx",
     "./keep": "./src/wallet/keep.ts",
-    "./wallet/states": "./src/wallet/states.tsx",
     "./proof": "./src/proof.tsx",
     "./check": "./src/check.tsx"
   },
