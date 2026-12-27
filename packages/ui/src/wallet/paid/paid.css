@@ -1,9 +1,5 @@
 /* Getting paid: their code is printed round their own face, inside the rings of their note. */
 .gp {
-  /* What the note is made of, on a drawer and not on the note. */
-  --field-ink: var(--color-ink);
-  --field-quiet: var(--color-soft);
-  --field-raised: var(--color-fill);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -60,10 +56,9 @@
   width: 100%;
   height: 100%;
 }
-/* The rings are where their colour is. A light one is darkened by day, or it's lost on white. */
 .md > svg path {
   fill: none;
-  stroke: color-mix(in oklab, var(--accent) 72%, var(--color-ink));
+  stroke: var(--line);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }

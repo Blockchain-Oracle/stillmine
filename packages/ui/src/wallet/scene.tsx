@@ -79,13 +79,13 @@ export function Money({ usd, says }: { usd?: number | undefined; says?: string }
 /** Letters that still fit on two lines as big as money. */
 const LONG_NAME = 20
 
-/** The page before this one had its colour. */
+/** Home has shown its colour. */
 let lit = false
-/** The next page opens its colour again, because it's another wallet's. */
+/** It opens again, because it's another wallet's. */
 export const goesDark = () => {
   lit = false
 }
-/** From one coloured page to the next it's simply there. It opens once, when Stellar says so. */
+/** Coming back to Home it's simply there. It opens once, when Stellar says so. */
 export function useStays(safe: boolean): boolean {
   const [already, setAlready] = useState(lit)
   useLayoutEffect(() => {
@@ -136,7 +136,6 @@ export function Scene({
   children: ReactNode
 }) {
   const page = useReadTo(step)
-  const already = useStays(state === 'safe')
   const net = NETWORKS[useNetwork()]
   // On a phone's tab the line under the wallet's name says how it stands. Nobody has to read that twice.
   const wide = useWide()
@@ -144,14 +143,8 @@ export function Scene({
   const said = own ? undefined : state && STATES[state]
   const label = [top && net.friendbot && net.name, above].filter(Boolean).join(' · ')
   return (
-    <main
-      ref={page}
-      className="sc"
-      data-lit={state === 'safe' ? 'on' : 'off'}
-      data-already={already || undefined}
-    >
+    <main ref={page} className="sc sc-plain">
       <div className="sc-field">
-        <span className="sc-light" aria-hidden="true" />
         <header className="sc-top">
           {top ?? (
             <>
@@ -198,11 +191,10 @@ export function Scene({
   )
 }
 
-/** While a page's own code comes. The light stays as the last page had it, and nothing is said about it. */
+/** While a page's own code comes. */
 export const Opening = ({ onBack }: { onBack?: () => void }) => (
-  <main className="sc sc-opening" data-lit={lit ? 'on' : 'off'} data-already={lit || undefined} aria-busy>
+  <main className="sc sc-plain sc-opening" aria-busy>
     <div className="sc-field">
-      <span className="sc-light" aria-hidden="true" />
       <header className="sc-top">
         {onBack ? (
           <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">

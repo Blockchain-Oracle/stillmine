@@ -45,9 +45,8 @@
 }
 .pt > svg:first-child path {
   fill: none;
-  stroke: currentColor;
+  stroke: var(--line);
   stroke-width: 0.8;
-  opacity: 0.55;
   vector-effect: non-scaling-stroke;
 }
 .pt > .wl-face,
@@ -285,9 +284,6 @@
 }
 
 /* The banknote */
-.py-bill {
-  color: var(--field-ink);
-}
 .sw .py-bill .sw-note {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -348,7 +344,7 @@
   font-variant-numeric: tabular-nums;
 }
 .py-worth {
-  color: var(--field-quiet);
+  color: var(--color-soft);
 }
 .py-foot {
   display: flex;
@@ -375,8 +371,8 @@
   text-overflow: ellipsis;
 }
 .sw .sw-pill[data-asks] {
-  color: var(--field);
-  background: var(--field-ink);
+  color: var(--color-page);
+  background: var(--color-ink);
 }
 .sw .py-bill .wl-thumb {
   width: 148px;
@@ -641,20 +637,13 @@
 .lk .py-bill {
   margin-inline: -8px;
 }
-/* In a drawer the note is only its frame: the drawer stays white or black, and the lines have the colour. */
+/* In a drawer the note is only its frame. */
 .sh .sw-note {
-  --field-ink: var(--color-ink);
-  --field-quiet: var(--color-soft);
-  --field-raised: var(--color-fill);
   padding-top: 0;
   background: none;
 }
 .sh .sw-note > svg {
   display: none;
-}
-.sh .sw-note .pt > svg:first-child path {
-  stroke: color-mix(in oklab, var(--accent) 72%, var(--color-ink));
-  opacity: 1;
 }
 .lk-code {
   position: relative;
@@ -711,7 +700,7 @@
 }
 .op-coin > b {
   font-weight: 640;
-  color: var(--field-ink);
+  color: var(--color-ink);
 }
 .op-coin {
   padding-bottom: 8px;
@@ -742,10 +731,7 @@
 }
 /* Nothing in it any more, or nobody has looked yet. */
 .op-note:is([data-is="over"], [data-is="unread"]) {
-  --field: var(--color-fill);
-  --field-ink: var(--color-ink);
-  --field-quiet: var(--color-soft);
-  --field-raised: var(--color-press);
+  --line: var(--color-soft);
 }
 .op-note[data-is="over"] .py-amount {
   text-decoration: line-through;

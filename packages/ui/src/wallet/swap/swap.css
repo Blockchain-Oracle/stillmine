@@ -43,7 +43,7 @@
   padding: env(safe-area-inset-top) 0 0;
 }
 
-/* Where the money is. This wallet's own colour comes from the stage. White on each of these is 4.5 or more. */
+/* Where the money is. This wallet's own colour comes from the stage. */
 .sw :is(.sw-note, .cr-end)[data-place="ethereum"] {
   --field: #4356c4;
 }
@@ -69,12 +69,10 @@
   --field: #0c2a52;
 }
 .sw .sw-note:not([data-place="stellar"]) {
-  --field-ink: #fff;
-  --field-quiet: color-mix(in oklab, var(--field) 18%, #fff);
-  --field-raised: color-mix(in oklab, var(--field) 80%, #fff);
+  --line: color-mix(in oklab, var(--field) 64%, var(--color-ink));
 }
 .sw .sw-note[data-place="solana"] {
-  --weave: #14f195;
+  --line: color-mix(in oklab, #14f195 64%, var(--color-ink));
 }
 
 .sw-top {
@@ -127,13 +125,8 @@
   isolation: isolate;
   overflow: hidden;
   padding: 14px 14px 13px 20px;
-  color: var(--field-ink);
-  background: var(--field);
+  background: var(--color-fill);
   border-radius: 34px;
-  transition: background 0.35s;
-}
-.sw-notes[data-turns] .sw-note {
-  transition: none;
 }
 .sw-note :focus-visible {
   outline-color: currentColor;
@@ -151,9 +144,10 @@
 }
 .sw-weave path {
   fill: none;
-  stroke: var(--weave, var(--field-ink));
-  stroke-width: 0.7;
-  opacity: 0.2;
+  stroke: var(--line);
+  stroke-width: 0.8;
+  opacity: 0.5;
+  transition: stroke 0.35s;
   vector-effect: non-scaling-stroke;
 }
 .sw-line {
@@ -165,7 +159,7 @@
   font-weight: 520;
 }
 .sw-line > span:first-child:not(.sw-amount, .sw-parts) {
-  color: var(--field-quiet);
+  color: var(--color-soft);
 }
 .sw-line > :last-child:not(:first-child) {
   margin-inline-start: auto;
@@ -257,7 +251,7 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  background: var(--field-raised);
+  background: var(--color-press);
   border-radius: 99px;
 }
 .sw .sw-pill[data-has] {
@@ -271,7 +265,7 @@
   align-items: center;
   gap: 6px;
   min-height: 34px;
-  color: var(--field-quiet);
+  color: var(--color-soft);
 }
 /* A thing on paper, so it's read the same on every colour. */
 .sw .sw-pick {
@@ -1258,7 +1252,7 @@
     background: var(--color-hair);
   }
   .sw .sw-pill:enabled:hover {
-    background: color-mix(in oklab, var(--field-raised) 86%, var(--field-ink));
+    background: var(--color-hair);
   }
   .sw-turn:hover svg {
     transform: rotate(180deg);
