@@ -5,14 +5,14 @@ import { useState } from 'react'
 import { Redirect, useParams } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { ArrowRight } from '../../icons/more.tsx'
-import { ClockRewind, FaceId, type Icon, Key, Lock } from '../../icons.tsx'
+import { ClockRewind, FaceId, type Icon, Key, Lock, ShieldTick } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { saveFile } from '../../save.ts'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
-import { Again, offline, TextButton, Wrong } from '../pieces.tsx'
+import { Again, addressOf, Outside, offline, TextButton, Wrong } from '../pieces.tsx'
 import { useOurs, useVisit } from '../sites/visit.ts'
 import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
@@ -72,6 +72,7 @@ function Hub() {
   const devices = h ? h.keys.length - words : 0
   /** Said only while nothing on this page says otherwise. */
   const sure = useSure()
+  const off = !!home && sure && !visit && !home.oldKey
 
   if (h?.stands === 'left' || cut)
     return (
@@ -91,9 +92,7 @@ function Hub() {
   return (
     <Own step="safety" onBack={back}>
       <Title className="sc-title">{t`Safety`}</Title>
-      {home && sure && !visit && !home.oldKey && (
-        <p className="sc-say">{t`This address’s old key is off for good.`}</p>
-      )}
+      {off && <p className="sc-say">{t`This address’s old key is off for good.`}</p>}
       {home?.oldKey && !wrong ? (
         <div className="mt-3">
           <OldKey on onPress={turnOff} />
@@ -121,6 +120,11 @@ function Hub() {
         <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t check on Stellar.`}</Again>
       )}
       <ul className="sc-list">
+        {off && (
+          <Outside href={addressOf(saved.network, saved.owner)} Mark={ShieldTick} name={t`See for yourself`}>
+            {t`Stellar’s public record`}
+          </Outside>
+        )}
         <Part to="/protection/words" Mark={Key} name={t`Backup words`}>
           {words > 1 ? t`Old ones still work` : saw[saved.words ?? 'no']}
         </Part>

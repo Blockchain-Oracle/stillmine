@@ -8,6 +8,7 @@
     "node": ">=24.5"
   },
   "scripts": {
+    "start": "pnpm --parallel --filter @stillmine/api --filter @stillmine/web dev",
     "dev": "pnpm --filter @stillmine/web dev",
     "dev:docs": "pnpm --filter @stillmine/docs dev",
     "dev:api": "pnpm --filter @stillmine/api dev",

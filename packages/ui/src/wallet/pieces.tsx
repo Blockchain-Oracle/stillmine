@@ -12,7 +12,16 @@ import { locale, ltr, percent } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'wouter'
-import { AlertCircle, ArrowDown, Check, CheckCircle, ChevronRight, Copy } from '../icons.tsx'
+import {
+  AlertCircle,
+  ArrowDown,
+  Check,
+  CheckCircle,
+  ChevronRight,
+  Copy,
+  type Icon,
+  LinkExternal,
+} from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
 import { Button, Spinner } from '../parts.tsx'
@@ -141,6 +150,36 @@ export const OnRecord = ({ network, hash }: { network: NetworkId; hash: string }
     <Trans>See the public record</Trans>
   </a>
 )
+/** A row in a list that opens a page of somebody else's. */
+export const Outside = ({
+  href,
+  Mark,
+  name,
+  children,
+}: {
+  href: string
+  Mark?: Icon
+  name: string
+  children?: string
+}) => (
+  <li>
+    <a href={href} target="_blank" rel="noreferrer" className="sc-row">
+      {Mark && (
+        <span className="sc-mark">
+          <Mark size={20} />
+        </span>
+      )}
+      <span className="sc-what">
+        <b>{name}</b>
+        {children && <small>{children}</small>}
+      </span>
+      <LinkExternal size={18} className="flex-none text-soft" />
+    </a>
+  </li>
+)
+/** What everyone can read about an address, its own key's weight included. */
+export const addressOf = (network: NetworkId, owner: string) =>
+  `${NETWORKS[network].explorer}/account/${owner}`
 /** Stellar's own words for what went wrong, for whoever wants them. */
 export const Details = ({ children }: { children: string }) => (
   <details className="wl-more">

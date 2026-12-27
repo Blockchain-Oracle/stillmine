@@ -13,14 +13,10 @@ git clone https://github.com/Blockchain-Oracle/stillmine
 cd stillmine && pnpm install
 ```
 
-Start the server in one terminal and the website in another. The first time, the server makes itself a key for the test network and gets free test coins for it:
+Then one command starts the server and the website. The first time, the server makes itself a key for the test network and gets free test coins for it:
 
 ```bash
-pnpm dev:api
-```
-
-```bash
-pnpm dev
+pnpm start
 ```
 
 Open `http://localhost:5180/app`. Everything runs on Stellar’s test network. Connecting a wallet on your phone, or another site, also needs a project number from [WalletConnect](https://dashboard.walletconnect.com), as `WALLETCONNECT_PROJECT_ID` in `apps/api/.env`.

@@ -18,7 +18,7 @@ export default function Home() {
         </p>
         <Drawing
           of="change"
-          alt="Before: your old key can do everything, and your address is public to all. After: your quantum-safe passkey approves, your guard checks the approval, and your address is the same as before. Your old key counts for nothing."
+          alt="Before: your old key can do everything, and your address is public to all. After: your new quantum-safe key approves, your guard checks the approval, and your address is the same as before. Your old key counts for nothing."
         />
         <div className="mt-16 grid gap-x-10 gap-y-14 md:grid-cols-3">
           {book.map(({ name, pages }) => (

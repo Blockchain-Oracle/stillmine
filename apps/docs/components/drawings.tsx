@@ -166,7 +166,7 @@ const change = (
       {before(0, 0, 354)}
       <Way d="M358 69h22" />
       <Around x={385} y={1} w={486} h={232} name="After" />
-      <Box x={403} y={48} name="Your passkey" says="quantum-safe" />
+      <Box x={403} y={48} name="Your new key" says="quantum-safe" />
       <Way d="M541 80h17" />
       <Box x={560} y={48} name="Your guard" says="checks it" />
       <Way d="M698 80h15" />
@@ -179,7 +179,7 @@ const change = (
       {before(0, 0, 338)}
       <Way d="M170 141v20" />
       <Around x={1} y={166} w={338} h={352} name="After" />
-      <Box x={101} y={196} name="Your passkey" says="quantum-safe" />
+      <Box x={101} y={196} name="Your new key" says="quantum-safe" />
       <Way d="M170 260v14" />
       <Box x={101} y={276} name="Your guard" says="checks it" />
       <Way d="M170 340q0 12 60 12q24 0 24 6" />

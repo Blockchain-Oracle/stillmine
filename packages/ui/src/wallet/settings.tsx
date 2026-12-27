@@ -14,7 +14,7 @@ import { type ReactNode, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
-import { Check, LinkExternal } from '../icons.tsx'
+import { Check } from '../icons.tsx'
 import { setLanguage } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { saveFile } from '../save.ts'
@@ -22,7 +22,7 @@ import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useWallet } fr
 import { Title, useBack, useFollow, useOpen } from './frame.tsx'
 import { useSorted } from './items.tsx'
 import { onWeb, site } from './link.ts'
-import { itemName, Logo, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
+import { addressOf, itemName, Logo, Outside, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { ToldPage, useAllowed, useCanTell } from './told.tsx'
 
@@ -533,20 +533,9 @@ function RemovePage() {
 }
 
 function AboutPage() {
-  const { place, owner } = useSaved()
+  const { network, owner } = useSaved()
   const { rates } = useMoney()
   const back = useBack('/settings')
-  const out = (href: string, name: string, note?: string) => (
-    <li>
-      <a href={href} target="_blank" rel="noreferrer" className="sc-row">
-        <span className="sc-what">
-          <b>{name}</b>
-          {note && <small>{note}</small>}
-        </span>
-        <LinkExternal size={18} className="flex-none text-soft" />
-      </a>
-    </li>
-  )
   return (
     <Own step="about" onBack={back}>
       <Title className="sc-title">{t`About`}</Title>
@@ -557,18 +546,18 @@ function AboutPage() {
         </Trans>
       </p>
       <ul className="sc-list">
-        {out(
-          `${place.explorer}/account/${owner}`,
-          t`Your address, for everyone to see`,
-          t`Stellar’s public record`,
-        )}
-        {out('https://github.com/Blockchain-Oracle/stillmine', t`Source code`, t`Public, on GitHub`)}
-        {out(
-          'https://github.com/Blockchain-Oracle/stillmine/issues/new',
-          t`Tell us something`,
-          t`Public, on GitHub`,
-        )}
-        {out('/credits.txt', t`What it’s made with`, t`Libraries, icons and lists`)}
+        <Outside href={addressOf(network, owner)} name={t`Your address, for everyone to see`}>
+          {t`Stellar’s public record`}
+        </Outside>
+        <Outside href="https://github.com/Blockchain-Oracle/stillmine" name={t`Source code`}>
+          {t`Public, on GitHub`}
+        </Outside>
+        <Outside href="https://github.com/Blockchain-Oracle/stillmine/issues/new" name={t`Tell us something`}>
+          {t`Public, on GitHub`}
+        </Outside>
+        <Outside href="/credits.txt" name={t`What it’s made with`}>
+          {t`Libraries, icons and lists`}
+        </Outside>
       </ul>
       {rates && (
         <p className="sc-say">

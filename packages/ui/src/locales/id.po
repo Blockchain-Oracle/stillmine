@@ -4781,6 +4781,10 @@ msgstr "Lihat semua"
 msgid "See details"
 msgstr "Lihat detail"
 
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "See for yourself"
+msgstr "Lihat sendiri"
+
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/settings.tsx
@@ -5284,6 +5288,7 @@ msgstr "Stellar mencobanya dan menolak. Mungkin harga bergerak, atau ada yang ku
 msgid "Stellar was too busy"
 msgstr "Stellar terlalu sibuk"
 
+#: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Stellar’s public record"
 msgstr "Catatan publik Stellar"

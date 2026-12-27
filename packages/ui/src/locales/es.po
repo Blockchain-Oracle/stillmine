@@ -4781,6 +4781,10 @@ msgstr "Ver todo"
 msgid "See details"
 msgstr "Ver detalles"
 
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "See for yourself"
+msgstr "Compruébalo tú mismo"
+
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/settings.tsx
@@ -5284,6 +5288,7 @@ msgstr "Stellar lo probó y lo rechazó. Quizá cambió un precio o falta algo."
 msgid "Stellar was too busy"
 msgstr "Stellar estaba saturado"
 
+#: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/settings.tsx
 msgid "Stellar’s public record"
 msgstr "Registro público de Stellar"
