@@ -104,7 +104,7 @@
   [data-ink="teal"] {
     --field: #00616a;
     --field-ink: #ffffff;
-    --field-quiet: #a5dadf;
+    --field-quiet: #cdedf0;
     --field-raised: #14767f;
     --accent: #00616a;
     --on-accent: #ffffff;
@@ -125,7 +125,7 @@
   [data-ink="indigo"] {
     --field: #4338b8;
     --field-ink: #ffffff;
-    --field-quiet: #cfcaff;
+    --field-quiet: #dedbff;
     --field-raised: #584dcc;
     --accent: #4338b8;
     --on-accent: #ffffff;
@@ -146,7 +146,7 @@
   [data-ink="cobalt"] {
     --field: #1a4fd6;
     --field-ink: #ffffff;
-    --field-quiet: #c9d8ff;
+    --field-quiet: #e4ebff;
     --field-raised: #3a69e2;
     --accent: #1a4fd6;
     --on-accent: #ffffff;

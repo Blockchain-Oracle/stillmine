@@ -2,11 +2,15 @@
 
 import { t } from '@lingui/core/macro'
 import { day } from '@stillmine/core/say'
-import type { Health } from '@stillmine/core/wallet'
-import { STANDS } from '@stillmine/core/words'
+import type { ChangeNow, Health } from '@stillmine/core/wallet'
+import { changeStopped, STANDS } from '@stillmine/core/words'
 import { codeOf } from '../pieces.tsx'
 
 export const on = (at: number) => day(at)
+
+/** It's about one coin, and not about the wallet: nothing was left halfway, and this device still opens it. */
+export const onlyCoin = ({ want, stopped }: ChangeNow) =>
+  want.kind === 'coin' && !stopped?.open && !(stopped && changeStopped(stopped).over)
 
 /** What's wrong with a wallet, with the day it matters. Nothing if all is well, or it has left. */
 /** `stuck`: this device opened it, and closing it hasn't worked. */

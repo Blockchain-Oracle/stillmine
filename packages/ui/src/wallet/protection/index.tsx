@@ -14,12 +14,13 @@ import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, addressOf, Outside, offline, TextButton, Wrong } from '../pieces.tsx'
 import { useOurs, useVisit } from '../sites/visit.ts'
+import { inDrawer } from '../swap/over.ts'
 import { ChangingPage, Gone } from './changing.tsx'
 import { CoinPage } from './coin.tsx'
 import { AddPage, DevicesPage, LostPage } from './devices.tsx'
 import { LeavePage } from './leave.tsx'
 import { Own, useSure } from './own.tsx'
-import { healing, on, trouble } from './says.ts'
+import { healing, on, onlyCoin, trouble } from './says.ts'
 import { WordsPage } from './words.tsx'
 
 /** `asked`: Home's question about a backup, which can be put off. */
@@ -27,6 +28,7 @@ export default function Protection({ asked }: { asked?: boolean }) {
   const { change } = useWallet()
   const { page } = useParams<{ page?: string }>()
   if (asked) return change ? <Redirect to="/protection" replace /> : <WordsPage asked />
+  if (change && inDrawer && onlyCoin(change)) return <Redirect to="/protection/coin" replace />
   if (change) return <ChangingPage key={change.at} change={change} />
   switch (page) {
     case undefined:

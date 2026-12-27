@@ -1,0 +1,383 @@
+/* One coin: its name, two numbers of which one is big, Home's own line between them, and what there is to know. The top
+   is filled with the coin's own colour, as Home's is with the wallet's. */
+.cn {
+  /* Where its logo is: the colour opens from there. */
+  --at: 104px;
+  --across: 42px;
+  padding: 0;
+}
+.cn[data-lit] {
+  --main: var(--color-ink);
+  --on-main: var(--color-page);
+}
+.cn[data-lit="on"] {
+  --field: var(--day-field);
+  --field-ink: var(--day-ink);
+  --field-quiet: var(--day-quiet);
+  --field-raised: var(--day-raised);
+}
+[data-theme="dark"] .cn[data-lit="on"] {
+  --field: var(--night-field);
+  --field-ink: var(--night-ink);
+  --field-quiet: var(--night-quiet);
+  --field-raised: var(--night-raised);
+}
+/* It opens over a deeper shade of itself, so what's written on it can be read from the first moment. */
+.cn[data-lit="on"] > .sc-field {
+  background: var(--field-raised);
+}
+[dir="rtl"] .cn {
+  --across: calc(100% - 42px);
+}
+.cn-top {
+  position: relative;
+}
+.cn .sw-top {
+  padding-inline: 0;
+}
+.cn-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cn-name > .wl-logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+/* A drawn one is in the colour of the writing, so it's seen on any field. */
+.cn-name > .wl-minted {
+  color: var(--ground);
+  background: var(--on);
+}
+.cn-name > .wl-minted > svg {
+  stroke: currentColor;
+}
+.cn-name > div {
+  flex: 1;
+  min-width: 0;
+}
+.cn-name h1 {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 640;
+  line-height: 25px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cn-name h1:focus {
+  outline: none;
+}
+.cn-name small {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--quiet);
+}
+.cn-name > span:last-child {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+/* ---- The two numbers. The one that's pressed is big, and the other is a tile. ---- */
+.cn-halves {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 126px;
+  margin-top: 10px;
+}
+.cn-half {
+  position: relative;
+  display: block;
+  width: var(--w);
+  padding: 12px 0;
+  text-align: start;
+  border-radius: 24px;
+  transition:
+    width 0.52s var(--spring),
+    padding 0.52s var(--spring),
+    background-color 0.22s;
+}
+.cn-half[aria-pressed="false"] {
+  padding-inline: 14px;
+  background: var(--raised);
+}
+.cn-half[aria-pressed="false"]:hover {
+  background: color-mix(in srgb, var(--on) 10%, var(--raised));
+}
+.cn-half > small,
+.cn-under {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cn-under {
+  height: 20px;
+  font-size: min(14px, var(--least, 14px));
+  font-variant-numeric: tabular-nums;
+}
+.cn-under b {
+  font-weight: 600;
+  color: var(--on);
+}
+/* The pill under the line says it too, and the tile has no room for it in every language. */
+.cn-half[aria-pressed="false"] > .cn-under > span:not(.ghost) {
+  display: none;
+}
+.cn-under > .ghost {
+  display: block;
+  width: 84px;
+  height: 12px;
+  margin-top: 4px;
+}
+/* It's always laid out big, and only drawn smaller, so nothing around it is worked out again while it changes. */
+.cn-num {
+  display: flex;
+  align-items: flex-end;
+  height: var(--high);
+  margin-block: 2px;
+  transition: height 0.52s var(--spring);
+}
+.cn-num > .hm-digits,
+.cn-num > .ghost {
+  flex: none;
+  font-size: var(--size);
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  white-space: pre;
+  transform: scale(var(--k));
+  transform-origin: 0 92%;
+  transition: transform 0.52s var(--spring);
+}
+[dir="rtl"] .cn-num > .hm-digits {
+  transform-origin: 100% 92%;
+}
+.cn-num > .ghost {
+  width: 3.2em;
+  height: 0.72em;
+  margin-bottom: 0.14em;
+}
+.cn-num [data-quiet] {
+  color: var(--quiet);
+}
+.cn-halves[data-still] * {
+  transition: none;
+}
+
+/* ---- The line, with its highest and its lowest ---- */
+.cn-end {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  pointer-events: none;
+}
+.cn-end > i {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 16px;
+  color: var(--quiet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side, var(--ground) 60%, transparent);
+  transform: translateX(-50%);
+  animation: sc-fade 0.3s 0.3s backwards;
+}
+.cn-end[data-low] > i {
+  top: 9px;
+  bottom: auto;
+}
+.cn-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  text-align: center;
+}
+.cn-none > * {
+  padding: 6px 16px;
+  background: var(--ground);
+  border-radius: 99px;
+}
+
+/* ---- Below it ---- */
+.cn .hm-body {
+  padding-top: 18px;
+}
+.cn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.cn-head h2 {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.cn-head button {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--color-soft);
+}
+.cn-head button:hover {
+  color: var(--color-ink);
+}
+.cn .hm-body > :is(section, .wl-wrong) + section {
+  margin-top: 16px;
+}
+.cn-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding-block: 8px;
+  text-align: start;
+}
+.cn-line > span {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-soft);
+}
+.cn-line > span > small {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+}
+.cn-line > b {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 580;
+  text-align: end;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.cn-line > svg {
+  flex: none;
+  color: var(--color-soft);
+  transition: rotate 0.3s;
+}
+.cn-line > svg[data-on] {
+  rotate: -90deg;
+}
+[dir="rtl"] .cn-line > svg[data-on] {
+  rotate: 90deg;
+}
+.cn-line[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+.cn-maker {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 16px;
+  font-size: 15px;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.cn-maker p {
+  color: var(--color-soft);
+}
+.cn-maker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cn-maker :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 580;
+  background: var(--color-page);
+  border-radius: 99px;
+}
+.cn-maker :is(button, a):hover {
+  background: var(--color-press);
+}
+.cn .sc-toggle,
+.cn .sc-toggle::after {
+  transition:
+    background-color 0.24s,
+    inset 0.4s var(--spring);
+}
+
+@container (max-height: 640px) {
+  .cn-halves {
+    height: 112px;
+    margin-top: 2px;
+  }
+}
+@container (min-width: 700px) and (min-height: 481px) {
+  .cn > .sc-field {
+    --at: 96px;
+    --across: calc(50% - 254px);
+  }
+  [dir="rtl"] .cn > .sc-field {
+    --across: calc(50% + 254px);
+  }
+  .cn > .sc-field {
+    padding-inline: 32px;
+  }
+  .cn .sw-top {
+    height: 64px;
+  }
+  .cn-top,
+  .cn .hm-body {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .cn .hm-body {
+    padding-inline: 0;
+  }
+  .cn-name > .wl-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .cn-name h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .cn-halves {
+    height: 158px;
+  }
+  .cn-half > small,
+  .cn-under {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .cn-under {
+    height: 22px;
+    font-size: min(16px, var(--least, 16px));
+  }
+  .cn .hm-acts {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cn-half,
+  .cn-num,
+  .cn-num > .hm-digits,
+  .cn .sc-toggle,
+  .cn .sc-toggle::after {
+    transition: none;
+  }
+}

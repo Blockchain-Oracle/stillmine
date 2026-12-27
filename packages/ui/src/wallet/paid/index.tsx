@@ -65,9 +65,9 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
     setWas(step)
     setRead(news)
     setDoing(undefined)
-    // Going back from a request finds it as it was, and one that's closed is over.
+    // Going back from a request finds it as it was, a coin's page asks for that coin, and one that's closed is over.
     if (!step) setAsked(NOTHING)
-    else if (step === 'ask' && isAsked(kept)) setAsked(kept)
+    else if ((!was || step === 'ask') && isAsked(kept)) setAsked(kept)
   }
   /** Opened by its address, or with another wallet since: the link would be for somebody else's. */
   const made =
@@ -107,6 +107,12 @@ export function useGetting(at: string, onClose: () => void): Shown | undefined {
             setAsked((a) => (picked === a.coin ? a : { ...a, coin: picked, amount: '' }))
             setDoing(undefined)
           }}
+          onOther={() =>
+            go('/protection/coin', {
+              replace: true,
+              state: { ask: asked, ...(typeof from === 'string' && { from }) },
+            })
+          }
         />
       ),
     }

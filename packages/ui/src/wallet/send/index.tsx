@@ -1,6 +1,7 @@
 /** Paying on the website and in the extension. The phone's app has pages of its own, under the same names. */
 import { useEffect } from 'react'
 import { Redirect, useLocation } from 'wouter'
+import { useAdding } from '../adding/index.tsx'
 import { useWallet } from '../bindings.tsx'
 import { Earning } from '../earn/following.tsx'
 import { plain } from '../link.ts'
@@ -35,7 +36,7 @@ export function PaymentPage({ id }: { id: string }) {
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, a payment on its way, or getting paid, in one drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, a coin that's being added, or getting paid, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
@@ -47,13 +48,14 @@ export function Over({ at }: { at: string }) {
   }
   const paying = usePaying(kind === 'payment' ? id : undefined, shut)
   const { shown, lost } = useReceipt(kind === 'activity' ? id : undefined, shut)
+  const adding = useAdding(at, shut)
   const getting = useGetting(at, shut)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
   return (
     <div className="sw contents">
-      <Sheet of={paying ?? shown ?? getting} onClose={shut} />
+      <Sheet of={paying ?? shown ?? adding ?? getting} onClose={shut} />
     </div>
   )
 }

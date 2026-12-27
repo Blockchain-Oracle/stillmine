@@ -34,6 +34,7 @@ import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
 import { trouble } from './protection/says.ts'
 import { useOurs, useSiteNeed, useVisit } from './sites/visit.ts'
+import { inDrawer } from './swap/over.ts'
 import { useTip } from './tips.tsx'
 import { useCanTell } from './told.tsx'
 
@@ -135,10 +136,10 @@ function useAsk(ready: boolean): Ask | undefined {
   // Being open is over in minutes, so an answer that says so can't wait.
   const { data: h } = useHealth(ready && (seen || !!was?.visit) && !change)
   const ours = useOurs()
-  const go = '/protection'
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
     const coin = change.want.kind === 'coin' ? change.want.coin : undefined
+    const go = coin && inDrawer ? '/protection/coin' : '/protection'
     const mark = coin && <Logo id={coin} code={codeOf(coin)} />
     if (change.stopped)
       return {
@@ -159,6 +160,7 @@ function useAsk(ready: boolean): Ask | undefined {
           text: stay ? t`Keep this open` : t`It finishes by itself`,
         }
   }
+  const go = '/protection'
   if (h && h.stands !== 'left' && !h.keys.includes(key))
     return {
       ...{ id: 'cut', go, title: t`This device was removed`, text: t`See what you can do`, cut: true },

@@ -10,16 +10,16 @@ import type { Arrival } from '@stillmine/core/read/arrivals'
 import { worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
 import type { Line } from '@stillmine/core/read/moves'
-import { SPANS, type Span } from '@stillmine/core/read/price'
-import { day, locale, ltr, percent } from '@stillmine/core/say'
+import type { Span } from '@stillmine/core/read/price'
+import { locale, ltr, percent } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Plant, Plus, Swap, Up } from '../icons/bold.tsx'
-import type { Icon } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useBalance } from './balance.tsx'
+import { type Act, moment, Round, Spans, signed, useTeller } from './beside.tsx'
 import {
   ownOf,
   useAroundWallet,
@@ -323,24 +323,11 @@ function Big({
   )
 }
 
-/** "Today, 14:05", or the day alone where a day is less than a finger's width. */
-function moment(at: number, span: Span) {
-  const now = Date.now()
-  const time = new Date(at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
-  const midnight = new Date(now).setHours(0, 0, 0, 0)
-  if (at >= midnight) return t`Today, ${time}`
-  if (at >= midnight - 86_400_000) return t`Yesterday, ${time}`
-  return span === '1W' ? `${day(at, 'short')}, ${time}` : day(at, 'long')
-}
-const signed = (usd: number, say: (usd: number) => string) =>
-  ltr(`${usd < 0 ? '−' : '+'}${say(Math.abs(usd))}`)
-
 /** Under the amount: what it gained in that time, or whoever they're touching and when that was. */
 function useTold(touch: Touch | undefined, line: Line | undefined, span: Span): ReactNode {
   const { money } = useMoney()
   const hide = useHide()
-  const called = useCalled()
-  const of = (coin: string, amount: string) => ltr(`${hide(brief(amount))}\u00a0${codeOf(coin)}`)
+  const tell = useTeller()
   const about = (marks: Mark[]) => {
     const [m] = marks
     if (!m) return ''
@@ -348,11 +335,7 @@ function useTold(touch: Touch | undefined, line: Line | undefined, span: Span): 
       const net = marks.reduce((sum, x) => sum + x.worth, 0)
       return `${plural(marks.length, { one: '# payment', other: '# payments' })}, ${signed(net, (n) => hide(money(n)))}`
     }
-    if (m.gave) return t`Swapped ${of(m.gave.coin, m.gave.amount)} for ${of(m.coin, m.amount)}`
-    const name = m.name ?? called(m.who ?? '')
-    return m.worth < 0
-      ? t`${ltr(`−${of(m.coin, m.amount)}`)} to ${name}`
-      : t`${ltr(`+${of(m.coin, m.amount)}`)} from ${name}`
+    return tell(m)
   }
   if (touch) {
     const said = about(touch.marks)
@@ -393,27 +376,6 @@ function Landed({ of: a }: { of: Arrival }) {
   return <b>{t`${ltr(`+${brief(a.amount)} ${a.code}`)} from ${fromWhom(a, called)}`}</b>
 }
 
-/** Only as far back as there's something to see. A wallet from today has one picture of it, and needs no choice. */
-function Spans({ spans, span, onPick }: { spans: readonly Span[]; span: Span; onPick: (s: Span) => void }) {
-  if (spans.length < 2) return <div className="hm-spans" />
-  return (
-    <div
-      className="hm-spans"
-      role="radiogroup"
-      aria-label={t`How far back`}
-      style={{ '--n': spans.length, '--now': Math.max(0, spans.indexOf(span)) } as CSSProperties}
-    >
-      <i />
-      {SPANS.filter((s) => spans.includes(s)).map((s) => (
-        // biome-ignore lint/a11y/useSemanticElements: a pill slides under them, and the phone's app draws them too
-        <button key={s} type="button" role="radio" aria-checked={s === span} onClick={() => onPick(s)}>
-          {s}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 /** Closing what it opened is going back. */
 const FROM_HOME = { state: { from: '/' } }
 
@@ -435,7 +397,7 @@ function Acts({
   const open = useOpen()
   const pay = () => [aboutMoney(id), go('/send')]
   const add = t({ message: 'Add money', context: 'One or two short words, under a round button' })
-  const acts: [name: string, Icon: Icon, press: () => void, main?: boolean, disabled?: boolean][] = !wide
+  const acts: Act[] = !wide
     ? [
         [t`Pay`, Up, pay, !empty, cannot],
         [t`Get paid`, Down, () => go('/receive', FROM_HOME)],
@@ -453,18 +415,7 @@ function Acts({
           [t`Swap`, Swap, () => open('/swap')],
           [t`Earn`, Plant, () => open('/earn')],
         ]
-  return (
-    <div className="hm-acts" data-away={away || undefined}>
-      {acts.map(([name, Icon, press, main, disabled]) => (
-        <button key={name} type="button" data-main={main || undefined} disabled={disabled} onClick={press}>
-          <span>
-            <Icon size={wide ? 20 : 24} />
-          </span>
-          {name}
-        </button>
-      ))}
-    </div>
-  )
+  return <Round {...{ acts, wide, away }} />
 }
 
 type Listed = 'coins' | 'items' | 'activity'

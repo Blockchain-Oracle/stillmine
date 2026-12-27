@@ -739,6 +739,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.pk-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
 .pk-has {
   text-align: end;
   font-variant-numeric: tabular-nums;
@@ -832,6 +841,9 @@
   color: var(--color-soft);
   text-align: center;
   text-wrap: balance;
+}
+.pk-none > .wl-text {
+  margin: 4px auto 0;
 }
 .pk-waits p {
   display: flex;

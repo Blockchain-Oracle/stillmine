@@ -40,14 +40,16 @@ export interface Mark {
   amount: string
   /** For a swap: what was given for it. */
   gave?: { coin: string; amount: string }
+  /** The coin whose picture stands there, when it isn't the one that came. */
+  shows?: string
 }
 
-const MINUTE = 60_000
+export const MINUTE = 60_000
 /** Adverts arrive as a few millionths of a coin. Whoever sent those doesn't stand on the line. */
-const CRUMB = 0.01
+export const CRUMB = 0.01
 
 /** What moved here. Something new in the history means there's something new in this too. */
-function useMoves(home?: Home) {
+export function useMoves(home?: Home) {
   const { server } = useAroundWallet()
   const { network, owner } = useSaved()
   const last = home?.history?.rows[0]?.id
@@ -140,7 +142,7 @@ const whole = (units: string) => {
   return fromUnits(n < 0n ? -n : n)
 }
 /** What a move did, when a person did it or it was a swap. The rest of what moves a balance has no face. */
-function markOf(m: Move, prices: Home['prices']): Omit<Mark, 'name'> | undefined {
+export function markOf(m: Move, prices: Home['prices']): Omit<Mark, 'name'> | undefined {
   const all = Object.entries(m.by).filter(([, u]) => u !== '0')
   const came = all.find(([, u]) => !u.startsWith('-'))
   const went = all.find(([, u]) => u.startsWith('-'))

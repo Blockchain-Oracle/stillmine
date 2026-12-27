@@ -5,6 +5,7 @@ import { fromUnits } from '@stillmine/core/money'
 import type { Held } from '@stillmine/core/read/holdings'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
+import { Plus } from '../../icons/bold.tsx'
 import { Close, Search, Tick } from '../../icons/bold-more.tsx'
 import { useHide, useMoney } from '../bindings.tsx'
 import { brief, fullDate, TextButton } from '../pieces.tsx'
@@ -20,12 +21,15 @@ export function Coins({
   now,
   all,
   onPick,
+  onOther,
 }: {
   of: readonly Held[]
   now?: string | undefined
   /** Also what they've added and have none of: it can still come in. */
   all?: boolean
   onPick: (coin: string) => void
+  /** For one they don't have yet. */
+  onOther?: () => void
 }) {
   const { money } = useMoney()
   const hide = useHide()
@@ -78,6 +82,18 @@ export function Coins({
             </button>
           </li>
         ))}
+        {onOther && (
+          <li>
+            <button type="button" className="pk-row" onClick={onOther}>
+              <span className="pk-plus">
+                <Plus size={20} />
+              </span>
+              <span className="pk-what">
+                <b>{t`Another coin`}</b>
+              </span>
+            </button>
+          </li>
+        )}
       </ul>
       {!mine.length && (
         <div className="pk-none">

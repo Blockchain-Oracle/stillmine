@@ -62,7 +62,8 @@
 [data-ink] {
   --line: color-mix(in oklab, var(--accent) 72%, var(--color-ink));
 }
-/* Only Home is filled with the wallet's colour. Everywhere else it's in faces and fine lines. */
+/* Only Home is filled with the wallet's colour, and only a coin's page with that coin's. Everywhere else it's in faces
+   and fine lines. */
 .sc-plain > .sc-field {
   --on: var(--color-ink);
   --quiet: var(--color-soft);

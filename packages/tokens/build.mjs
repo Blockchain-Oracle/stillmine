@@ -1,6 +1,7 @@
 /**
  * Turns tokens.json into the files each surface reads: web.css (Tailwind 4 for the website and extension),
- * native.css (Tailwind 4 through Uniwind for the phone) and index.ts (plain values for code).
+ * native.css (Tailwind 4 through Uniwind for the phone), index.ts (plain values for code) and inks.ts (the wallets' own
+ * colours, for code).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -93,11 +94,19 @@ writeFileSync(
   at('index.ts'),
   `// Made by build.mjs from tokens.json. Change that file, then run \`pnpm tokens\`.
 export const tokens = ${JSON.stringify({ ...t, inks: undefined }, null, 2)} as const
-/** Apart from the rest, so a page that only needs the plain colours doesn't carry them. */
-export const inks = ${JSON.stringify(t.inks, null, 2)} as const
 
 export type Theme = 'light' | 'dark'
 export type ColorName = keyof typeof tokens.light
-export type InkName = keyof typeof inks
+export type InkName = ${Object.keys(t.inks)
+    .map((k) => `'${k}'`)
+    .join(' | ')}
+`,
+)
+
+writeFileSync(
+  at('inks.ts'),
+  `// Made by build.mjs from tokens.json. Change that file, then run \`pnpm tokens\`.
+/** In a file of their own, so a page that only needs the plain colours doesn't carry them. */
+export const inks = ${JSON.stringify(t.inks, null, 2)} as const
 `,
 )

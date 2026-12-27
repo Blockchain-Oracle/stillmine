@@ -1,0 +1,188 @@
+// Made by build.mjs from tokens.json. Change that file, then run `pnpm tokens`.
+/** In a file of their own, so a page that only needs the plain colours doesn't carry them. */
+export const inks = {
+  teal: {
+    light: {
+      field: '#00616a',
+      'field-ink': '#ffffff',
+      'field-quiet': '#cdedf0',
+      'field-raised': '#14767f',
+      accent: '#00616a',
+      'on-accent': '#ffffff',
+    },
+    dark: {
+      field: '#0b474e',
+      'field-ink': '#ffffff',
+      'field-quiet': '#9fd2d7',
+      'field-raised': '#1b5d65',
+      accent: '#66ccd5',
+      'on-accent': '#0f0f0e',
+    },
+    face: {
+      disc: '#0d8c97',
+      mark: '#ffffff',
+      cut: '#a8e4ea',
+    },
+  },
+  indigo: {
+    light: {
+      field: '#4338b8',
+      'field-ink': '#ffffff',
+      'field-quiet': '#dedbff',
+      'field-raised': '#584dcc',
+      accent: '#4338b8',
+      'on-accent': '#ffffff',
+    },
+    dark: {
+      field: '#332b8c',
+      'field-ink': '#ffffff',
+      'field-quiet': '#c9c4fa',
+      'field-raised': '#483fa6',
+      accent: '#a39cff',
+      'on-accent': '#0f0f0e',
+    },
+    face: {
+      disc: '#6c60e0',
+      mark: '#ffffff',
+      cut: '#cdc8ff',
+    },
+  },
+  cobalt: {
+    light: {
+      field: '#1a4fd6',
+      'field-ink': '#ffffff',
+      'field-quiet': '#e4ebff',
+      'field-raised': '#3a69e2',
+      accent: '#1a4fd6',
+      'on-accent': '#ffffff',
+    },
+    dark: {
+      field: '#173b9a',
+      'field-ink': '#ffffff',
+      'field-quiet': '#c2d2fb',
+      'field-raised': '#2c51b4',
+      accent: '#86a8ff',
+      'on-accent': '#0f0f0e',
+    },
+    face: {
+      disc: '#2f6bf0',
+      mark: '#ffffff',
+      cut: '#bcd0ff',
+    },
+  },
+  plum: {
+    light: {
+      field: '#7c1f63',
+      'field-ink': '#ffffff',
+      'field-quiet': '#f3c4e4',
+      'field-raised': '#933679',
+      accent: '#7c1f63',
+      'on-accent': '#ffffff',
+    },
+    dark: {
+      field: '#5c1849',
+      'field-ink': '#ffffff',
+      'field-quiet': '#ecbfde',
+      'field-raised': '#75305f',
+      accent: '#ee92cc',
+      'on-accent': '#0f0f0e',
+    },
+    face: {
+      disc: '#b23a92',
+      mark: '#ffffff',
+      cut: '#f6c3e6',
+    },
+  },
+  slate: {
+    light: {
+      field: '#37475a',
+      'field-ink': '#ffffff',
+      'field-quiet': '#c7d2de',
+      'field-raised': '#4c5d71',
+      accent: '#37475a',
+      'on-accent': '#ffffff',
+    },
+    dark: {
+      field: '#2a3745',
+      'field-ink': '#ffffff',
+      'field-quiet': '#bfcad6',
+      'field-raised': '#3d4c5c',
+      accent: '#a5b8cc',
+      'on-accent': '#0f0f0e',
+    },
+    face: {
+      disc: '#566a82',
+      mark: '#ffffff',
+      cut: '#c9d5e2',
+    },
+  },
+  yellow: {
+    light: {
+      field: '#ffd81f',
+      'field-ink': '#17160f',
+      'field-quiet': '#5c4f0e',
+      'field-raised': '#f1c400',
+      accent: '#ffd81f',
+      'on-accent': '#17160f',
+    },
+    dark: {
+      field: '#f2cb12',
+      'field-ink': '#17160f',
+      'field-quiet': '#554908',
+      'field-raised': '#e0b900',
+      accent: '#ffd81f',
+      'on-accent': '#17160f',
+    },
+    face: {
+      disc: '#ffd81f',
+      mark: '#3d3300',
+      cut: '#a88900',
+    },
+  },
+  sky: {
+    light: {
+      field: '#9adcf2',
+      'field-ink': '#08222c',
+      'field-quiet': '#1f5264',
+      'field-raised': '#7fcbe5',
+      accent: '#9adcf2',
+      'on-accent': '#08222c',
+    },
+    dark: {
+      field: '#86cbe2',
+      'field-ink': '#08222c',
+      'field-quiet': '#1a4a5b',
+      'field-raised': '#6fb8d1',
+      accent: '#9adcf2',
+      'on-accent': '#08222c',
+    },
+    face: {
+      disc: '#8fd8f1',
+      mark: '#08313f',
+      cut: '#2f86a3',
+    },
+  },
+  apricot: {
+    light: {
+      field: '#ffb876',
+      'field-ink': '#2b1503',
+      'field-quiet': '#6e3d12',
+      'field-raised': '#f5a258',
+      accent: '#ffb876',
+      'on-accent': '#2b1503',
+    },
+    dark: {
+      field: '#f0a662',
+      'field-ink': '#2b1503',
+      'field-quiet': '#62350e',
+      'field-raised': '#e0914a',
+      accent: '#ffb876',
+      'on-accent': '#2b1503',
+    },
+    face: {
+      disc: '#ffb876',
+      mark: '#4a2404',
+      cut: '#b8671d',
+    },
+  },
+} as const

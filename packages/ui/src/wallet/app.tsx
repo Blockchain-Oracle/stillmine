@@ -34,7 +34,6 @@ import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.ts'
-import { Locked, Made, Start } from './start.tsx'
 import { inDrawer } from './swap/over.ts'
 
 export {
@@ -50,6 +49,11 @@ export { approves, openAsk, openLink } from './link.ts'
 export { asking } from './sites/visit.ts'
 export { browserOutside } from './theirs.ts'
 
+// Only for somebody whose wallet isn't open. Everyone else goes straight to their money and never downloads these.
+const outside = () => import('./start.tsx')
+const Start = later(() => outside().then((m) => m.Start))
+const Made = later(() => outside().then((m) => m.Made))
+const Locked = later(() => outside().then((m) => m.Locked))
 const Arrived = later(() => import('./send/opening.tsx').then((m) => m.Arrived))
 const Bring = lazy(() => import('./bring.tsx'))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
@@ -121,6 +125,12 @@ function Now() {
   // Whatever they do next, a passkey may be asked for. What makes its keys is too heavy to wait for before this is drawn.
   useEffect(() => void import('@stillmine/core/keys/sign').catch(() => undefined), [])
 
+  // One of them turns into the next, so they're all there with the first.
+  const isOutside = phase !== 'open' && phase !== 'starting'
+  useEffect(() => {
+    if (isOutside) for (const page of [Start, Made, Locked]) page.load().catch(() => undefined)
+  }, [isOutside])
+
   if (phase === 'starting') return null
   // Making a wallet isn't stopped for it, and neither is anything they may be approving. The link works for a quarter of
   // an hour, so it can wait until they leave that page.
@@ -131,22 +141,36 @@ function Now() {
         <Join key={link} link={link} />
       </Suspense>
     )
-  if (phase === 'locked') return <Locked />
+  if (phase === 'locked')
+    return (
+      <Suspense>
+        <Locked />
+      </Suspense>
+    )
   if (phase === 'looking' && looking)
     return (
       <Suspense fallback={<Opening />}>
         <Look at={looking} />
       </Suspense>
     )
-  if (phase !== 'open' || !saved) return extension?.Instead ? <extension.Instead /> : <Start />
+  if (phase !== 'open' || !saved)
+    return extension?.Instead ? (
+      <extension.Instead />
+    ) : (
+      <Suspense>
+        <Start />
+      </Suspense>
+    )
   if (made && !made.entered)
     return (
-      <Made
-        onEnter={(to = '/') => {
-          go(to, { replace: true })
-          setMade({ ...made, entered: true })
-        }}
-      />
+      <Suspense>
+        <Made
+          onEnter={(to = '/') => {
+            go(to, { replace: true })
+            setMade({ ...made, entered: true })
+          }}
+        />
+      </Suspense>
     )
   return (
     <WithPictures key={walletId(saved)}>
@@ -158,13 +182,13 @@ function Now() {
 const TABS = ['/', '/swap', '/earn', '/activity']
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
-/** A receipt, a payment on its way, or getting paid. */
-const OVER = /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?)$/
+/** A receipt, a payment on its way, getting paid, or adding a coin. */
+const OVER = /^\/(?:(activity|payment)\/(.+)|receive(?:\/.+)?|protection\/coin)$/
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/receive(\/ask\/link)?$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
-  /^\/((activity|swap|earn|people|add|settings)?|send(\/(amount|check))?|(coin|item|people|settings)\/.+)$/
+  /^\/((activity|swap|earn|people|add|settings)?|send(\/(amount|check))?|(coin|earn|item|people|settings)\/.+)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
 const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */

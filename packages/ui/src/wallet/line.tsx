@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -106,7 +107,7 @@ export function shapeOf(line: Line | undefined, marks: Mark[], width: number, he
   const low = Math.min(...values)
   const high = Math.max(...values)
   // A line that hardly moved is drawn as one that hardly moved.
-  const range = Math.max(high - low, high * 0.02, 0.01)
+  const range = Math.max(high - low, high * 0.02) || 1
   const mid = (high + low) / 2
   const ys = values.map((v) => (top + foot) / 2 - ((v - mid) / range) * (foot - top))
   return { ys, end, spots: stand(marks, across, ys, end, width) }
@@ -191,7 +192,11 @@ export const heightAt = ({ ys, end }: Shape, x: number) => {
 /** Who it was, or the coin that a swap brought, with what it did to the money. */
 export const Standing = ({ of: m }: { of: Spot }) => (
   <>
-    {m.who ? <Face of={m.who} name={m.name} size={28} /> : <Logo id={m.coin} code={codeOf(m.coin)} />}
+    {m.who ? (
+      <Face of={m.who} name={m.name} size={28} />
+    ) : (
+      <Logo id={m.shows ?? m.coin} code={codeOf(m.shows ?? m.coin)} />
+    )}
     {!m.behind && (
       <i data-in={m.gave ? undefined : m.worth > 0}>
         {m.gave ? <Swap size={9} /> : m.worth > 0 ? <Plus size={9} /> : <Minus size={9} />}
@@ -208,11 +213,15 @@ export interface LineProps {
   /** What a reader hears for where they are. */
   says: string
   onTouch: (touch: Touch | undefined) => void
+  /** What it's a line of. The whole balance, when nothing is said. */
+  name?: string
+  /** Something to stand on it, once it's known where it goes. */
+  over?: (shape: Shape) => ReactNode
 }
 
 const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function BalanceLine({ line, of, marks, says, onTouch }: LineProps) {
+export function BalanceLine({ line, of, marks, says, onTouch, name, over }: LineProps) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<[number, number]>()
   useLayoutEffect(() => {
@@ -315,7 +324,7 @@ export function BalanceLine({ line, of, marks, says, onTouch }: LineProps) {
       {...(line && {
         role: 'slider',
         tabIndex: 0,
-        'aria-label': t`Your balance over time`,
+        'aria-label': name ?? t`Your balance over time`,
         'aria-valuemin': 0,
         'aria-valuemax': 100,
         'aria-valuenow': 100,
@@ -349,6 +358,7 @@ export function BalanceLine({ line, of, marks, says, onTouch }: LineProps) {
         )}
       </svg>
       {line && <span ref={dot} className="hm-dot" />}
+      {line && to && over?.(to)}
       {to?.spots.map((m) => (
         <span
           key={m.id}
