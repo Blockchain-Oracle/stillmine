@@ -1,7 +1,7 @@
 /** How many coins one permission, and one renewal, can carry. Measured, not guessed. */
-import { Account, Asset, BASE_FEE, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
-import { block, readAccount, renewals, send } from '../src/chain/index.ts'
-import { fund, log, net, Payer, Person, stellar, XLM } from './kit.ts'
+import { Account, Asset, BASE_FEE, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
+import { block, type Renewal, readAccount, readPermissions, send } from '../src/chain/index.ts'
+import { fund, log, must, net, Payer, Person, stellar, XLM } from './kit.ts'
 import { make } from './wallet.ts'
 
 const factory = net.factory
@@ -35,13 +35,20 @@ log('many', `${coins.length} coin contracts made`)
 const grants = [{ coin: XLM }, ...coins.map((c) => ({ coin: c.contractId(net.passphrase) }))]
 for (const n of (process.argv[3] ?? '10,20,30,41').split(',').map(Number)) {
   try {
-    const w = await make(`n${n}`, factory, payer, new Person(), [], grants.slice(0, n))
-    const r = w.renewals[0]?.transaction
-    log(`n${n}`, `works; a renewal is ${Math.round((r?.toXdr() ?? '').length / 1024)} KB`)
+    const w = await make(`n${n}`, factory, payer, new Person(), [], grants.slice(0, n), 4)
+    const { transaction: r, from } = w.renewals[0] as Renewal
+    const all = grants.slice(0, n).map((g) => g.coin)
+    const ends = async () => (await readPermissions(stellar, all, w.owner, w.guard)).map((p) => p.until)
+    const before = await ends()
+    while ((await block(stellar)) <= from) await new Promise((next) => setTimeout(next, 1_000))
+    const { fee, hash } = await payer.waiting(r)
+    const after = await ends()
+    must(
+      `every one of ${n} coins ends later`,
+      after.every((until, i) => until > (before[i] as number)),
+    )
+    log(`n${n}`, `renewed: ${Math.round(r.toXdr().length / 1024)} KB, ${Number(fee) / 1e7} XLM`, hash)
   } catch (e) {
     log(`n${n}`, `STOPS: ${String((e as Error).message).slice(0, 300)}`)
   }
 }
-void Keypair
-void renewals
-void block

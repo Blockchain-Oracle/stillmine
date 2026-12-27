@@ -26,9 +26,9 @@ Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how
 | **What’s new** | A normal `G…` address, protected by ML-DSA today, without a new address and without waiting for the network’s own fix. [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **See it on Stellar** | [This address](https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB) has its own key at weight **0**. It has [paid](https://stellar.expert/explorer/testnet/tx/625c16cd2d46baa0f06bbd34bdb78570ac5673005d8e8b95e1e9655d78a355ac), [swapped](https://stellar.expert/explorer/testnet/tx/f4233f99f886ff502081dda92fc32b2d5acea4f155561c6bce092ae1f3b1fe06) and [lent](https://stellar.expert/explorer/testnet/tx/eb5c5f396d78a8c2b7b7633e031e935b0cb9dbdccaefb2359c1a1e2b2b361731) since |
 | **How you act** | One look or touch for each payment. The key is made from your passkey, used once and wiped. [`packages/core/src/keys`](packages/core/src/keys) |
-| **What our server can do** | Pay the fee and carry your approval. It can’t move money, change an amount or add a key. [`apps/api/src`](apps/api/src) |
+| **What our server can do** | Pay the fee and carry your approval. It can’t move a protected address’s money, change an amount or add a key. [`apps/api/src`](apps/api/src) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`, without an owner and without a way to change it. It makes one guard for each wallet |
-| **Checked by** | 25 contract tests and 675 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
+| **Checked by** | 26 contract tests and 681 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
 | **Try it in two minutes** | Open the wallet, press **Make my wallet**, take the free test money, pay someone. Then press **Quantum-safe** and **See for yourself**: on Stellar’s public record the address’s own key stands with `w:0` |
 
 **Reviewing with an AI assistant?** Give it this README and [`llms-full.txt`](https://docs.stillmine.xyz/llms-full.txt), the whole documentation as one text file. Every claim below links to the code that does it. [Everything Stillmine does](#everything-stillmine-does) and [Under the hood](#under-the-hood) are the full reference, and the [code map](#code-map) says where each piece lives.
@@ -284,7 +284,7 @@ All on Stellar’s test network. Stellar wipes it now and then, so these links w
 | 26 Dec 2026, 14:58:45 | Open again, for a contract call in the Laboratory | [`f2f264ff…`](https://stellar.expert/explorer/testnet/tx/f2f264ff47762c3a5780f7ebd88f8f6c5efb4591081acffa88a021acdafd0752) |
 | 26 Dec 2026, 15:08:30 | And closed again by itself | [`17791198…`](https://stellar.expert/explorer/testnet/tx/17791198aad07f8fd254e4bc24d52f2608e5bf79f871dce6fe354715a9bf6885) |
 
-**Tests:** 25 for the contracts, against the compiled code, and 675 for the rest (core 442, server 211, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
+**Tests:** 26 for the contracts, against the compiled code, and 681 for the rest (core 443, server 216, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
 
 **Proofs** make real transactions on the test network and stop at the first thing that isn’t true. In `packages/core`:
 
@@ -335,7 +335,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 contracts/          The guard and the factory, in Rust
   guard/              Checks ML-DSA signatures and moves the owner’s coins
   factory/            Makes one guard per wallet. No owner, can’t be changed
-  tests/              25 tests against the compiled code
+  tests/              26 tests against the compiled code
   common/             What both of them share
   collection/ liar/   A test collectible, and a hostile coin for the proofs
 packages/
@@ -368,6 +368,7 @@ LICENSES/           The one licence that isn’t MIT’s kind
 - **For about ten minutes at a time an address isn’t quantum-safe:** while it’s open for another site. A few seconds, too, during a change such as adding a coin.
 - **The phone app** hasn’t been on a real phone yet and isn’t given out. **The extension** isn’t in the Chrome Web Store yet.
 - **Other networks:** Arc has been tried both ways, and Base and Solana outwards. The rest is built and hasn’t had a real test transfer yet.
+- **Connecting a wallet on a phone trusts our server** to ask it for the right thing, so that way stays off for real money until your own device writes each question.
 - **Paying, swapping, lending and making a wallet need our server.** Seeing your money, getting paid, changing keys and leaving don’t.
 - **There’s no spending limit.** Any one of your keys can do everything, so look after each of them.
 

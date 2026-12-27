@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import type { Settings } from './settings.ts'
 
 process.env.DATA = ':memory:'
-const { limits } = await import('./settings.ts')
+process.env.WALLETCONNECT_PROJECT_ID = 'x'
+const { limits, phonesOn } = await import('./settings.ts')
 const { changes, spent, wallets } = await import('./store.ts')
 const { Ours } = await import('./carry/ours.ts')
 
@@ -36,6 +37,9 @@ function finish(guard: string) {
   wallets.protects('mainnet', guard, `G${guard}`)
   wallets.locked('mainnet', `G${guard}`, guard)
 }
+
+test('a wallet on a phone can’t be connected for real money while our server writes what it’s asked', () =>
+  assert.deepEqual([phonesOn('testnet'), phonesOn('mainnet')], [true, false]))
 
 test('nothing a wallet needs is dearer than we pay for on the real network', () => {
   for (const [what, xlm] of Object.entries(COSTS))

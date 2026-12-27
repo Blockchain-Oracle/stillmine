@@ -27,6 +27,7 @@ Nobody outside Stillmine has reviewed the contracts. That’s why it runs on the
 - **Somebody gets one key.** Your unlocked phone or your 24 words are enough to take everything. There’s no limit and no waiting time.
 - **A mistake in the guard.** Your guard may move all your coins, so a bug in it would reach all of them. The wallet has no way to update a guard yet.
 - **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. [The extension](/use/extension) is harder to attack this way, because it doesn’t load its code from a website.
+- **Someone takes over our server while you connect a wallet on your phone.** It could ask that wallet for something you didn’t want. [Only this way in depends on it](/how/server#one-time-when-you-do-trust-it), and it’s off for real money.
 - **Another extension in your browser.** One that may change every site can change ours too, and ask for your passkey there. Every website has this problem, so only install extensions you trust.
 - **A server lies.** Your device believes one Stellar server at a time. A lying one could show you a wrong balance. It couldn’t move your money.
 - **A coin’s maker.** Whoever made a coin may be able to freeze it or take it back, as Circle can with USDC. That’s true in every wallet.

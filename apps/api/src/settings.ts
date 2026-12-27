@@ -194,5 +194,12 @@ export const PHONES = {
   /** The website, exactly as people have it open. A wallet shows it, and signs for no other. */
   site: env.SITE ?? 'https://stillmine.xyz',
 }
+/**
+ * Where a wallet on a phone may be connected. Our server holds that line and writes what the wallet is asked to sign.
+ * The device checks the outcome on Stellar, but only afterwards. So whoever took our server over could ask for something
+ * else, and real money has to wait until the person's own device writes every question and locks it.
+ */
+const PHONES_ON: readonly NetworkId[] = ['testnet']
+export const phonesOn = (network: NetworkId) => !!PHONES.project && PHONES_ON.includes(network)
 /** Stellar's networks, the way WalletConnect writes them. */
 export const CHAINS: Record<NetworkId, string> = { testnet: 'stellar:testnet', mainnet: 'stellar:pubnet' }

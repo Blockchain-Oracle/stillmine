@@ -35,7 +35,7 @@ import {
   WARM,
   walletLogo,
 } from './public.ts'
-import { PHONES, settings } from './settings.ts'
+import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { jobs, papers, perVisitor, wallets } from './store.ts'
 
@@ -262,14 +262,14 @@ app.get('/:network/pairs/:place', (c) => {
 app.get('/:network/phone-apps', (c) => {
   c.header('Cache-Control', 'public, max-age=3600')
   const what = c.req.query('for') === 'other' ? 'other' : 'switch'
-  return c.json(PHONES.project && on(c) ? listedApps(c.req.param('network') as NetworkId, what) : [])
+  const network = c.req.param('network') as NetworkId
+  return c.json(phonesOn(network) && on(c) ? listedApps(network, what) : [])
 })
 app.post('/:network/phones', body, async (c) => {
-  if (!on(c)?.ready || !PHONES.project) return c.json({ error: 'closed' }, 503)
+  const network = c.req.param('network') as NetworkId
+  if (!on(c)?.ready || !phonesOn(network)) return c.json({ error: 'closed' }, 503)
   const what = (await json<{ for: string }>(c)).for === 'other' ? 'other' : 'switch'
-  const phone = await phones
-    .start(c.req.param('network') as NetworkId, visitor(c), what)
-    .catch(() => undefined)
+  const phone = await phones.start(network, visitor(c), what).catch(() => undefined)
   if (phone === 'full') return c.json({ error: 'full' }, 429)
   return phone ? c.json(phone) : c.json({ error: 'busy' }, 502)
 })
