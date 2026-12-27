@@ -50,3 +50,35 @@ jobs:
       - run: stellar contract build
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test -p tests
+
+  # What runs on our server: each one is made the way the server makes it, started, and asked something.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - { name: api, port: 8787 }
+          - { name: web, port: 8080 }
+          - { name: docs, port: 8080 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/${{ matrix.name }}.Dockerfile -t it .
+      - run: docker run -d --name it -p 9000:${{ matrix.port }} it
+      - name: It answers
+        run: |
+          for i in $(seq 1 20); do curl -fsS http://localhost:9000/health && exit 0; sleep 1; done
+          docker logs it
+          exit 1
+      - name: The website serves the wallet, the phones' two files and the extension
+        if: matrix.name == 'web'
+        run: |
+          curl -fsSi http://localhost:9000/app | grep -i "frame-ancestors 'none'"
+          curl -fsSi http://localhost:9000/.well-known/apple-app-site-association | grep -i "content-type: application/json"
+          curl -fsS -o it.zip http://localhost:9000/stillmine-extension.zip && unzip -tq it.zip
+      - name: The docs serve their pages, the whole text, and a page for what isn't there
+        if: matrix.name == 'docs'
+        run: |
+          curl -fsS http://localhost:9000/check/limits | grep -q "</html>"
+          curl -fsSi http://localhost:9000/llms-full.txt | grep -i "content-type: text/plain"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/nothing-here)" = 404

@@ -5,7 +5,6 @@
 **/.next
 **/out
 apps/mobile
-apps/extension
 context
 refs
 design
