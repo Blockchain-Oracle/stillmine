@@ -66,31 +66,61 @@ async function trades(
   return ((await r.json()) as { _embedded: { records: Trade[] } })._embedded.records
 }
 
-/** What was paid on average, going back from `list`'s first trade until enough money has changed hands. */
-function paid(list: Trade[], dollar: number): number {
-  let [coins, money] = [0, 0]
-  for (const t of list) {
-    coins += Number(t.base_volume)
-    money += Number(t.counter_volume)
-    if (money * dollar >= MARKET.enough) break
-  }
-  return coins > 0 ? (money / coins) * dollar : 0
+/**
+ * One trade at a silly price can be bigger than all the honest ones of a quiet week. A real change of price is still
+ * there an hour later, so what's far from everything around it is left out.
+ */
+function steady<T extends { coins: number; usd: number }>(list: T[]): T[] {
+  const priceOf = (t: T) => t.usd / t.coins
+  return list.filter((t, i) => {
+    const near = list.slice(Math.max(0, i - 2), i + 3).map(priceOf)
+    if (near.length < 3) return true
+    const middle = near.sort((a, b) => a - b)[near.length >> 1] ?? 0
+    return priceOf(t) <= middle * MARKET.wild && priceOf(t) >= middle / MARKET.wild
+  })
 }
+
+/**
+ * What was paid, going back from the newest until enough money has changed hands. Of a few that's the average. Where it
+ * goes back over many, it's what most of them say: a day of wild trading long ago had more money in it than all since.
+ */
+function paid(newestFirst: Iterable<{ coins: number; usd: number }>, enough: number): number {
+  let [coins, usd] = [0, 0]
+  const each: number[] = []
+  for (const t of newestFirst) {
+    if (!(t.coins > 0)) continue
+    coins += t.coins
+    usd += t.usd
+    each.push(t.usd / t.coins)
+    if (usd >= enough) break
+  }
+  if (each.length > 2) return each.sort((a, b) => a - b)[each.length >> 1] ?? 0
+  return coins > 0 ? usd / coins : 0
+}
+/** A step of the market, in dollars. */
+const inDollars = (list: Trade[], worth: (at: number) => number) =>
+  list.map((t) => {
+    const at = Number(t.timestamp)
+    return { at, coins: Number(t.base_volume), usd: Number(t.counter_volume) * worth(at) }
+  })
 
 /** A price from its last trades. One nobody has paid lately, or that a few dollars could have set, isn't a price. */
 export function priceFrom(
-  list: Trade[],
+  all: Trade[],
   dollar: number,
   now: number,
 ): (Price & { volume: number }) | undefined {
-  const fresh = list.filter((t) => now - Number(t.timestamp) < MARKET.old)
+  const list = steady(inDollars(all, () => dollar))
+  const fresh = list.filter((t) => now - t.at < MARKET.old)
   const [last] = fresh
-  const usd = paid(fresh, dollar)
-  const volume = fresh.reduce((sum, t) => sum + Number(t.counter_volume), 0) * dollar
+  const usd = paid(fresh, MARKET.enough)
+  const volume = fresh.reduce((sum, t) => sum + t.usd, 0)
   if (!last || !(usd > 0) || volume < MARKET.least) return undefined
-  const then = list.findIndex((t) => now - Number(t.timestamp) >= DAY)
-  const before = paid(list.slice(then), dollar)
-  return { usd, day: before > 0 ? usd / before - 1 : 0, at: Number(last.timestamp), volume }
+  const before = paid(
+    list.filter((t) => now - t.at >= DAY),
+    MARKET.enough,
+  )
+  return { usd, day: before > 0 ? usd / before - 1 : 0, at: last.at, volume }
 }
 
 const kept = new Map<string, { at: number; answer: Promise<unknown> }>()
@@ -145,6 +175,9 @@ export async function readPrices(
   return Object.fromEntries(found.flat())
 }
 
+function* backFrom<T>(list: T[], i: number) {
+  for (let at = i; at >= 0; at--) yield list[at] as T
+}
 /**
  * A price for every step, from what was paid in both markets together. One tiny trade at a silly price isn't one: it
  * goes back until enough money changed hands. So a step without a trade keeps the price from before it.
@@ -154,19 +187,15 @@ export function lineFrom(
   step: number,
   to: number,
 ): Point[] {
-  const all = [...list].sort((a, b) => a.at - b.at)
+  const all = steady([...list].sort((a, b) => a.at - b.at))
   const [first] = all
   if (!first) return []
   const line: Point[] = []
   let next = 0
   for (let at = first.at; at <= to; at += step) {
     while (next < all.length && (all[next]?.at ?? 0) <= at) next++
-    let [coins, usd] = [0, 0]
-    for (let i = next - 1; i >= 0 && usd < MARKET.shows; i--) {
-      coins += all[i]?.coins ?? 0
-      usd += all[i]?.usd ?? 0
-    }
-    if (coins > 0) line.push([at, usd / coins])
+    const usd = paid(backFrom(all, next - 1), MARKET.shows)
+    if (usd > 0) line.push([at, usd])
   }
   return line
 }
@@ -182,11 +211,6 @@ async function sold(coin: string, span: Span, signal?: AbortSignal) {
     coin === 'native' ? [] : readChart('native', span, signal),
   ])
   const each = new Map(xlm)
-  const inDollars = (list: Trade[], worth: (at: number) => number) =>
-    list.map((t) => {
-      const at = Number(t.timestamp)
-      return { at, coins: Number(t.base_volume), usd: Number(t.counter_volume) * worth(at) }
-    })
   const through = xlm.length ? inDollars(xlms, (at) => each.get(at) ?? xlm[0]?.[1] ?? 0) : []
   return {
     ...{ dollars, xlms, now, xlm: xlm.at(-1)?.[1] },

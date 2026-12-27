@@ -42,3 +42,19 @@ test('what an old payment was worth', async () => {
   traded([{ sold: 1, paid: 900, close: 900 }], [{ sold: 20_000, paid: 50_000, close: 2.5 }], XLM)
   assert.equal(await readWorth(coin('THREE'), at), 1)
 })
+
+test('one big trade at a silly price', async () => {
+  const honest = { sold: 300, paid: 300, close: 1 }
+  // It's bigger than all the others together, and still it isn't what the coin costs.
+  traded([honest, honest, { sold: 100, paid: 3_000, close: 30 }, honest, honest, honest], [], XLM)
+  assert.equal(await readWorth(coin('FOUR'), at), 1)
+  // This one really went up, and stayed there.
+  const up = { sold: 100, paid: 500, close: 5 }
+  traded([up, up, up, honest, honest, honest], [], XLM)
+  assert.equal(await readWorth(coin('FIVE'), at), 5)
+  // Days of wild trading with real money, and since then only pennies, all for the same price.
+  const pennies = { sold: 0.2, paid: 0.2, close: 1 }
+  const wild = { sold: 9_000, paid: 26_000, close: 3 }
+  traded([pennies, pennies, pennies, pennies, wild, wild, wild], [], XLM)
+  assert.equal(await readWorth(coin('SIX'), at), 1)
+})

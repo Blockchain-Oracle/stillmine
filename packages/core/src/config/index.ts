@@ -220,6 +220,8 @@ export const MARKET = {
   enough: 250,
   /** Dollars behind each point of a line. Less than for a price, or a small coin's line would be a flat one. */
   shows: 25,
+  /** So many times more, or less, than what was paid just before and after isn't a price but a mistake, or a trick. */
+  wild: 3,
   /** Milliseconds. A coin nobody bought for a week has no price. */
   old: 604_800_000,
   /** Prices asked for at once. */
