@@ -105,6 +105,10 @@ export function remembered<T>(name: string, forMs: number, ask: () => Promise<T>
   return answer
 }
 
+/** Wherever more money changed hands knows better. */
+const busier = (...all: ReturnType<typeof priceFrom>[]) =>
+  all.flatMap((x) => x ?? []).sort((a, b) => b.volume - a.volume)[0]
+
 const HOURS = 30
 /** `coin` as mainnet knows it. Nothing when nobody trades it. */
 export const readPrice = (coin: string, signal?: AbortSignal): Promise<Price | undefined> =>
@@ -121,8 +125,7 @@ export const readPrice = (coin: string, signal?: AbortSignal): Promise<Price | u
       trades(coin, 'native', HOUR, { limit: HOURS }, signal),
     ])
     const through = xlm && priceFrom(inXlm, xlm.usd, now)
-    // Wherever more money changed hands knows better.
-    const best = [direct, through].flatMap((x) => x ?? []).sort((a, b) => b.volume - a.volume)[0]
+    const best = busier(direct, through)
     return best && { usd: best.usd, day: best.day, at: best.at }
   })
 
@@ -166,18 +169,14 @@ export const readChart = (coin: string, span: Span, signal?: AbortSignal): Promi
 const line = (list: Trade[]): Point[] =>
   list.map((t): Point => [Number(t.timestamp), Number(t.close)]).reverse()
 
-/** What one coin was worth on the day of a payment. */
+/** What one coin was worth on the day of a payment: what people really paid around then, and nothing if hardly anyone did. */
 export const readWorth = (coin: string, at: number, signal?: AbortSignal): Promise<number | undefined> =>
   remembered(`worth ${coin} ${Math.floor(at / HOUR)}`, DAY, async () => {
     if (coin === USDC.mainnet) return 1
     const range = { limit: 8, from: at - 7 * DAY, to: at }
-    const near = async (a: string, b: string) =>
-      Number((await trades(a, b, DAY, range, signal))[0]?.close) || 0
-    if (coin === 'native') return (await near('native', USDC.mainnet)) || undefined
-    const [direct, xlms, xlm] = await Promise.all([
-      near(coin, USDC.mainnet),
-      near(coin, 'native'),
-      near('native', USDC.mainnet),
-    ])
-    return direct || xlms * xlm || undefined
+    const near = (a: string, b: string) => trades(a, b, DAY, range, signal)
+    const xlm = priceFrom(await near('native', USDC.mainnet), 1, at)
+    if (coin === 'native') return xlm?.usd
+    const [inDollars, inXlm] = await Promise.all([near(coin, USDC.mainnet), near(coin, 'native')])
+    return busier(priceFrom(inDollars, 1, at), xlm && priceFrom(inXlm, xlm.usd, at))?.usd
   })

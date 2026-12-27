@@ -380,7 +380,10 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
               })
               await finished(w, c)
             } catch (e) {
-              const reason: Reason = e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) }
+              const reason: Reason =
+                e instanceof Unfinished
+                  ? e.reason
+                  : { code: 'busy', detail: String((e as Error)?.message ?? e) }
               const h = await health(w).catch(() => undefined)
               if (h?.stands === 'left') return hasLeft(w, c)
               // Our server tries for longer than we do. Until it or Stellar says it's over, nobody may say it failed.

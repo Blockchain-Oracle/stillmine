@@ -1,14 +1,17 @@
 /** Money sent by link, as Stellar's public record tells it to both people. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { Address, StrKey } from '@stellar/stellar-sdk'
 import { atMinute, LINK, minuteOf, NETWORKS } from '../config/index.ts'
 import { keeps } from '../flow/action.ts'
 import { fromUnits } from '../money.ts'
 import { isPaid, recentPeople } from '../people/index.ts'
-import { behindLink, read, type Story } from './helpers.ts'
-import { type Operation, rowsFrom, toAsk } from './rows.ts'
+import { behindLink, read, type Story, story } from './helpers.ts'
+import { asTheirs, type Operation, rowsFrom, toAsk } from './rows.ts'
 
 const [BAYO, ADA, LINKED] = ['BAYO', 'ADA', 'LINKED']
+const [OURS, THEIRS] = [7, 9].map((n) => StrKey.encodeContract(Buffer.alloc(32, n))) as [string, string]
+const called = (contract: string) => new Address(contract).toScVal().toXdr('base64')
 const until = minuteOf(Date.UTC(2027, 0, 3))
 const coin = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'CIRCLE' }
 const native = { asset_type: 'native' }
@@ -148,6 +151,30 @@ test('a speck from a stranger isn’t the money leaving', () => {
   assert.equal(read([sent(), speck], LINKED)?.end, 'open')
 })
 
+test('a stranger who moves nothing from there isn’t who took it', () => {
+  // Stellar lets anyone move nothing from anyone, so this one is a stranger writing their own address in.
+  const nothing = op('nothing', 'invoke_host_function', {
+    source_account: 'THIEF',
+    asset_balance_changes: [{ ...coin, from: LINKED, to: 'THIEF', amount: '0.0000000' }],
+  })
+  assert.equal(read([sent(), nothing], LINKED)?.end, 'open')
+  const s = read([sent(), nothing, ...taken], LINKED)
+  assert.deepEqual([s?.end, s?.to, s?.hash], ['paid', ADA, 'taken'])
+  assert.equal(read([sent(), nothing, ...home], LINKED)?.end, 'back')
+})
+
+test('only the guard that sent it can say that money waits there and comes back', () => {
+  const by = (contract: string) => {
+    const o = sent()
+    return { ...o, parameters: [{ value: called(contract) }, ...(o.parameters?.slice(1) ?? [])] }
+  }
+  const row = (o: Operation) => asTheirs(rows(read([o], LINKED), o), OURS)[0]
+  assert.deepEqual([row(by(OURS))?.link?.state, row(by(OURS))?.via], ['open', undefined])
+  // Somebody who was let in to their coins once took these, and made it look the same.
+  const theft = row(by(THEIRS))
+  assert.deepEqual([theft?.kind, theft?.who, theft?.link, theft?.via], ['sent', LINKED, undefined, undefined])
+})
+
 test('no date on it means it was for an exchange, as before', () => {
   assert.equal(read([sent(0)], LINKED)?.link, undefined)
   assert.equal(read([sent(0, 'native')], LINKED)?.link, undefined)
@@ -162,11 +189,18 @@ test('whoever took a link isn’t somebody they know', () => {
 })
 
 /** Stellar's public record, holding `all` for whoever is asked about, a page at a time. Says how often it was asked. */
-async function recorded(all: Operation[] | undefined, work: () => Promise<void>) {
+async function recorded(all: Operation[] | undefined, work: () => Promise<void>, left = '0') {
   const real = globalThis.fetch
   let asked = 0
   globalThis.fetch = (async (url: string | URL | Request) => {
     asked++
+    if (!String(url).includes('/operations'))
+      return Response.json({
+        balances: [
+          { ...native, balance: '3.0' },
+          { ...coin, balance: left },
+        ],
+      })
     const q = new URL(String(url)).searchParams
     const list = q.get('order') === 'desc' ? [...(all ?? [])].reverse() : (all ?? [])
     const after = q.get('cursor') ? list.findIndex((o) => o.paging_token === q.get('cursor')) + 1 : 0
@@ -191,10 +225,45 @@ test('thousands of specks don’t hide how it ended', async () => {
   })
 })
 
+test('specks can’t hide that somebody took it either', async () => {
+  // Taken without closing the address, in the middle of more specks than we read.
+  const specks = (from: number, n: number) => Array.from({ length: n }, (_, i) => speck(from + i))
+  const all = [sent(), ...specks(0, 1_100), taken[0] as Operation, ...specks(2_000, 300)]
+  const state = async (left: string) => {
+    let end: string | undefined
+    const address = `${LINKED}${left}`
+    const there = JSON.parse(JSON.stringify(all).replaceAll(LINKED, address)) as Operation[]
+    const look = async () => {
+      end = (await behindLink(NETWORKS.testnet, address))?.end
+    }
+    await recorded(there, look, left)
+    return end
+  }
+  assert.equal(await state('0.0000300'), 'paid')
+  assert.equal(await state('20.0000300'), 'open')
+})
+
 test('a stranger who writes our words is looked up once, and one nobody has seen yet is looked up again', async () => {
   const look = async () => assert.equal(await behindLink(NETWORKS.testnet, 'THIEF'), undefined)
   const twice = async () => [await look(), await look()]
   assert.equal(await recorded(undefined, twice as () => Promise<never>), 2)
   const many = Array.from({ length: 1_000 }, (_, n) => speck(n))
   assert.equal(await recorded(many, twice as () => Promise<never>), 1)
+})
+
+test('one that a stranger opened first is still found once our money is there', async () => {
+  const address = 'EARLY'
+  const opened = op('opened', 'create_account', { account: address, funder: 'MAL', starting_balance: '1' })
+  const ours = JSON.parse(JSON.stringify(sent()).replaceAll(LINKED, address)) as Operation
+  const look = (list: Operation[], over: boolean, end?: string) =>
+    recorded(list, async () =>
+      assert.equal((await story(NETWORKS.testnet, address, BAYO, undefined, over))?.end, end),
+    )
+  await look([opened], false)
+  await look([opened, ours], false, 'open')
+  // One that was closed without ever being one of these is asked about once.
+  const gone = async () =>
+    assert.equal(await story(NETWORKS.testnet, 'GONE', BAYO, undefined, true), undefined)
+  const closing = [op('m', 'account_merge', { account: 'GONE', into: BAYO })]
+  assert.equal(await recorded(closing, async () => [await gone(), await gone()] as never), 1)
 })

@@ -80,6 +80,8 @@ export interface Row {
   again?: true
   /** The one-time address it went through. It's the sender an exchange sees. */
   through?: string
+  /** The contract that put money at an address where it still waits. Only their own guard can fetch it back. */
+  via?: string
   /** What Stellar charged, in XLM, and who paid that. */
   fee?: { xlm: string; by: string }
 }
@@ -131,13 +133,21 @@ export interface Aside {
 }
 export const NOTHING_ASIDE: Aside = { stories: new Map(), links: new Map(), merged: new Map() }
 
-/** Anyone can write those words with a payment, so only so many are looked up. The others are shown as they are. */
-const MOST_LINKS = 20
+/**
+ * Anyone can write those words with a payment, and anyone can close their own addresses into somebody else's. So only so
+ * many of each are looked up for one page. The others are shown as they are.
+ */
+const MOST = 20
 
 /** Addresses that may have been one-time ones of theirs, and the operations that closed any address into theirs. */
 export function toAsk(operations: Operation[], me: string) {
-  const closed = operations.filter((o) => o.type === 'account_merge' && o.into === me && o.account)
-  const used = operations.flatMap((o) => filled(o, me)?.address ?? [])
+  // Nobody else can write these: it's their own money that went there.
+  const used = new Set(operations.flatMap((o) => filled(o, me)?.address ?? []))
+  let others = 0
+  const closed = operations.filter(
+    (o) =>
+      o.type === 'account_merge' && o.into === me && !!o.account && (used.has(o.account) || others++ < MOST),
+  )
   const links = operations.flatMap((o) =>
     o.type === 'payment' && o.to === me && o.from && o.from !== me && o.transaction?.memo === LINK.memo
       ? [o.from]
@@ -145,13 +155,13 @@ export function toAsk(operations: Operation[], me: string) {
   )
   return {
     addresses: [...new Set([...closed.map((o) => o.account as string), ...used])],
-    links: [...new Set(links)].slice(0, MOST_LINKS),
+    links: [...new Set(links)].slice(0, MOST),
     closed,
   }
 }
 
 type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
-  Partial<Pick<Row, 'gave' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across'>>
+  Partial<Pick<Row, 'gave' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across' | 'via'>>
 
 function throughHelper(
   { address, money, number, link: until }: NonNullable<ReturnType<typeof filled>>,
@@ -248,9 +258,11 @@ function leftFor(o: Operation, me: string): Part | undefined {
   const calls = plain(asked.value) as { contract?: string; args?: unknown[] }[] | undefined
   const call = Array.isArray(calls) && calls.length === 2 ? calls[1] : undefined
   if (!call || !TAKES.has(call.contract ?? '')) return undefined
-  const [, , there, to, , , fee, , words] = call.args ?? []
+  const [, , there, to, , , fee, , words] = Array.isArray(call.args) ? call.args : []
   const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
-  if (!went || came || others || typeof there !== 'number' || typeof to !== 'string') return undefined
+  // Anybody's contract can be called with this, so it may hold anything at all.
+  if (!went || came || others || typeof there !== 'number') return undefined
+  if (typeof to !== 'string' || !/^[0-9a-f]{64}$/.test(to)) return undefined
   const id = otherBy(there)
   // Solana's side of it is only an account. Whose it is goes with it, and our guard signs for nothing else.
   const whose = id === 'solana' && typeof words === 'string' ? carriedTo(words)?.to : undefined
@@ -280,6 +292,12 @@ function cameFrom(o: Operation, me: string): Part | undefined {
  */
 export const asTheirs = (rows: Row[], guard?: string): Row[] =>
   rows.flatMap((r) => {
+    if (r.via) {
+      const { via, halfway, link, ...rest } = r
+      const at = halfway?.address ?? link?.address
+      // Somebody who was let in to a coin once can make it look the same. That money doesn't come back.
+      return [!guard || via === guard ? { ...rest, halfway, link } : { ...rest, ...(at && { who: at }) }]
+    }
     if (r.across && r.who) {
       const { who, across, ...rest } = r
       return [who === guard ? { ...rest, across } : { ...rest, who }]
@@ -315,7 +333,11 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   }
   if (o.type === 'invoke_host_function') {
     const used = filled(o, me)
-    if (used) return [throughHelper(used, aside.stories.get(used.address))]
+    if (used) {
+      const part = throughHelper(used, aside.stories.get(used.address))
+      const via = (part.halfway || part.link?.state === 'open') && contractIn(o.parameters?.[0]?.value ?? '')
+      return [{ ...part, ...(via && { via }) }]
+    }
     const known = pooledIn(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
     if (known) return [known]
     const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
@@ -333,11 +355,13 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (/^manage_(sell|buy)_offer$/.test(o.type)) return [{ kind: Number(o.amount) ? 'offer' : 'offer-ended' }]
   if (o.type === 'claim_claimable_balance') return [{ kind: 'picked-up' }]
   if (o.type.startsWith('liquidity_pool_')) return [{ kind: 'pool' }]
-  if (o.type.startsWith('path_payment_') && o.from === me && o.to === me) {
+  if (o.type.startsWith('path_payment_') && o.from === me) {
     const { source_asset_type: asset_type = '', source_asset_code, source_asset_issuer, source_amount } = o
     const went = coinOf({ asset_type, asset_code: source_asset_code, asset_issuer: source_asset_issuer })
-    const gave = source_amount ? { gave: { coin: went, amount: source_amount } } : {}
-    return [{ kind: 'swapped', coin: coinOf(o), amount: o.amount, ...gave }]
+    const gave = source_amount && { coin: went, amount: source_amount }
+    if (o.to === me) return [{ kind: 'swapped', coin: coinOf(o), amount: o.amount, ...(gave && { gave }) }]
+    // It changed into another coin on the way. What left here is what they paid.
+    if (gave) return [{ kind: 'sent', ...gave, who: o.to }]
   }
   // Coming back from a one-time address, or the speck it had left. The payment's own row tells it.
   if (o.to === me && aside.stories.has(o.from ?? '')) return []
@@ -346,7 +370,17 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   // Whoever takes a link has its key, and could go on paying others from there. Only the taking came from its sender.
   if (m && o.from && from?.link && from.to === me && from.hash === o.transaction_hash)
     return [{ ...m, who: from.by, link: { until: from.link, address: o.from, state: 'taken' } }]
-  return [m ?? { kind: 'app' }]
+  if (m) return [m]
+  // A coin's maker, or somebody who puts money aside for them, is in their history too. That's nothing they did.
+  return o.source_account === me ? [{ kind: 'app' }] : []
+}
+/** Strangers write in here too, and anything can be in it. One line nobody thought of may never hide all the others. */
+function partsOf(o: Operation, me: string, aside: Aside): Part[] {
+  try {
+    return parts(o, me, aside)
+  } catch {
+    return (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])
+  }
 }
 
 /** What a transaction with several steps was for. The first one found names the row. */
@@ -382,7 +416,7 @@ export function byTransaction(operations: Operation[]): Operation[][] {
 export function rowsFrom(operations: Operation[], me: string, aside = NOTHING_ASIDE): Row[] {
   return byTransaction(operations).flatMap((list) => {
     const first = list[0] as Operation
-    const all = list.flatMap((o) => parts(o, me, aside))
+    const all = list.flatMap((o) => partsOf(o, me, aside))
     const kind = SAYS_MOST.find((k) => all.some((p) => p.kind === k))
     const { transaction: t } = first
     // Ours are only a mark to find these by.

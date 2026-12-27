@@ -45,6 +45,20 @@ export async function readHistory(
   before?: string,
   signal?: AbortSignal,
 ): Promise<History> {
+  let page = await onePage(network, address, before, signal)
+  // Anyone can fill a page with payments of nothing. They're no lines, so the money is a page further on.
+  for (let more = 0; more < EMPTY && !page.rows.length && page.more; more++)
+    page = await onePage(network, address, page.more, signal)
+  return page
+}
+/** Pages with nothing to show that are read past at once. */
+const EMPTY = 5
+async function onePage(
+  network: Network,
+  address: string,
+  before?: string,
+  signal?: AbortSignal,
+): Promise<History> {
   const from = before ? `&cursor=${before}` : ''
   const r = await get(
     `${network.horizon}/accounts/${address}/operations?order=desc&limit=${HISTORY.operations}&join=transactions${from}`,
@@ -70,8 +84,9 @@ export async function readHistory(
 /** Fails if one can't be asked: a payment shown wrong is worse than a page that says it's old. */
 async function asked(network: Network, all: Operation[], me: string, signal?: AbortSignal): Promise<Aside> {
   const { addresses, links, closed } = toAsk(all, me)
+  const over = new Set(closed.map((o) => o.account))
   const found = await Promise.all(
-    addresses.map(async (a) => [a, await story(network, a, me, signal)] as const),
+    addresses.map(async (a) => [a, await story(network, a, me, signal, over.has(a))] as const),
   )
   const stories = new Map(found.flatMap(([a, s]) => (s ? [[a, s] as const] : [])))
   const others = closed.filter((o) => {

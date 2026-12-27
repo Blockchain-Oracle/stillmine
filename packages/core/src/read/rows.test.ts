@@ -4,7 +4,7 @@ import { Address, nativeToScVal } from '@stellar/stellar-sdk'
 import { outTree } from '../across/index.ts'
 import { BRIDGE, NETWORKS, USDC } from '../config/index.ts'
 import type { Out } from '../flow/action.ts'
-import { asTheirs, type Operation, rowsFrom } from './rows.ts'
+import { asTheirs, type Operation, rowsFrom, toAsk } from './rows.ts'
 
 const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
 const op = (hash: string, type: string, more: Partial<Operation> = {}): Operation => ({
@@ -257,4 +257,79 @@ test('dollars from another network say who sent them there, in Circle’s own wo
   )
   // Anyone can write a contract with that name. Only Circle's says where money came from.
   assert.equal(came(BRIDGE.mainnet.takes)[0]?.across, undefined)
+})
+
+test('whatever a stranger calls their contract with, the others are still there', () => {
+  const real = op('real', 'payment', {
+    ...{ from: 'ADA', to: ME, amount: '5.0000000', asset_type: 'native' },
+  })
+  const speck = [{ asset_type: 'native', from: 'MAL', to: ME, amount: '0.0000001' }]
+  const theirs = new Address(ME).toScVal()
+  const name = nativeToScVal('run', { type: 'symbol' })
+  const run = (calls: unknown) =>
+    op('odd', 'invoke_host_function', {
+      source_account: 'MAL',
+      // The speck went from them to us, and one of ours to them, so it looks like money that left.
+      asset_balance_changes: [...speck, { asset_type: 'native', from: ME, to: 'MAL', amount: '0.0000009' }],
+      parameters: [theirs, name, theirs, theirs, nativeToScVal(calls)].map((v) => ({
+        value: v.toXdr('base64'),
+      })),
+    })
+  const takes = BRIDGE.testnet.takes
+  const long = 'z'.repeat(100_000)
+  const odd: unknown[] = [
+    [{}, { contract: takes, args: 5 }],
+    [{}, { contract: takes, args: 'text' }],
+    [{}, { contract: takes }],
+    [{}, { contract: takes, args: [1, 2, 5, long, 0, 0, 1, 0, long] }],
+    [{ contract: takes, args: 5 }],
+    [1, 2],
+    [null, null],
+    'text',
+    5,
+  ]
+  for (const calls of odd) {
+    const start = performance.now()
+    const rows = rowsFrom([run(calls), real], ME)
+    assert.equal(rows.at(-1)?.hash, 'real', JSON.stringify(calls)?.slice(0, 60))
+    assert.ok(performance.now() - start < 200, 'It takes too long to read')
+  }
+  // Bytes that aren't even that.
+  const broken = op('odd', 'invoke_host_function', {
+    source_account: 'MAL',
+    asset_balance_changes: speck,
+    parameters: [{ value: '%%%' }, { value: '%%%' }, { value: '%%%' }, { value: '' }, { value: '%%%' }],
+  })
+  assert.deepEqual(
+    rowsFrom([broken, real], ME).map((r) => r.kind),
+    ['received', 'received'],
+  )
+})
+
+test('what a stranger does with an account in it isn’t something its owner did', () => {
+  assert.deepEqual(kinds(op('a', 'create_claimable_balance', { source_account: 'MAL' })), [])
+  assert.deepEqual(kinds(op('a', 'set_trust_line_flags', { source_account: 'MAL' })), [])
+  assert.deepEqual(kinds(op('a', 'create_claimable_balance', { source_account: ME })), ['app'])
+})
+
+test('one who pays in another coin than arrives sees what they paid', () => {
+  const o = op('a', 'path_payment_strict_receive', {
+    ...{ from: ME, to: 'ADA', source_account: ME, amount: '35.0000000' },
+    ...{ asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' },
+    ...{ source_asset_type: 'native', source_amount: '100.0000000' },
+  })
+  const [r] = rowsFrom([o], ME)
+  assert.deepEqual([r?.kind, r?.coin?.code, r?.amount, r?.who], ['sent', 'XLM', '100.0000000', 'ADA'])
+  const [there] = rowsFrom([o], 'ADA')
+  assert.deepEqual([there?.kind, there?.coin?.code, there?.amount], ['received', 'USDC', '35.0000000'])
+})
+
+test('closing many addresses into somebody else’s doesn’t make their page ask about all of them', () => {
+  const all = Array.from({ length: 60 }, (_, n) =>
+    op(`m${n}`, 'account_merge', { account: `A${n}`, into: ME, source_account: `A${n}` }),
+  )
+  const { addresses, closed } = toAsk(all, ME)
+  assert.deepEqual([addresses.length, closed.length], [20, 20])
+  // The others are still lines, without an amount nobody looked up.
+  assert.equal(rowsFrom(all, ME).length, 60)
 })

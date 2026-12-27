@@ -681,7 +681,13 @@ export function onSites(p: Inside): OnSites & {
           return g
         } catch (e) {
           if (e instanceof s.SiteStop) say({ no: e.why })
-          else say({ stopped: e instanceof Unfinished ? e.reason : { code: 'busy', detail: String(e) } })
+          else
+            say({
+              stopped:
+                e instanceof Unfinished
+                  ? e.reason
+                  : { code: 'busy', detail: String((e as Error)?.message ?? e) },
+            })
         }
         return undefined
       }
