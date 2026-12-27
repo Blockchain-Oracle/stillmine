@@ -1,7 +1,15 @@
 /** What can be said while someone is still typing. No network, no waiting. */
 import { accountOf, isAddress, isContract, isMany } from '../address.ts'
 import { type NetworkId, RESERVE, TIME, USDC } from '../config/index.ts'
-import { type Action, isRunning, keepsFor, type Memo, needsHelper, type Send } from '../flow/action.ts'
+import {
+  type Action,
+  isRunning,
+  keepsFor,
+  type Memo,
+  needsHelper,
+  needsLastLook,
+  type Send,
+} from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import type { KnownAddress } from '../read/known.ts'
 import type { Row } from '../read/rows.ts'
@@ -183,13 +191,21 @@ export function checkReceiver(
   return r.coins.includes(coin) ? undefined : 'cannot-receive'
 }
 
-/** When the same payment last went out, from this device or any other, if that was a moment ago or is still going. */
+/**
+ * A payment that could make this one the second. `going`: the same one is still on its way. `open`: our server says it
+ * never sent one to them, but its approval still works, and our word is no proof. Then any amount counts, because both
+ * could arrive. `over`: the same one went out a moment ago, from this device or any other.
+ */
+export interface Lately {
+  at: number
+  is: 'going' | 'open' | 'over'
+}
 export function sentLately(
   what: Send,
   actions: readonly Action[],
   rows: readonly Row[],
   now: number,
-): { at: number; running: boolean } | undefined {
+): Lately | undefined {
   const units = BigInt(what.amount)
   const same = actions.filter(
     (a) =>
@@ -202,7 +218,15 @@ export function sentLately(
       BigInt(a.what.amount) === units,
   )
   const running = same.filter(isRunning)
-  if (running.length) return { at: Math.max(...running.map((a) => a.at)), running: true }
+  if (running.length) return { at: Math.max(...running.map((a) => a.at)), is: 'going' }
+  const open = actions.filter(
+    (a) =>
+      needsLastLook(a) &&
+      a.what.kind === 'send' &&
+      // A link has an address of its own, so nobody can say that two of them are for the same person.
+      (what.link ? !!a.what.link : a.what.to === what.to),
+  )
+  if (open.length) return { at: Math.max(...open.map((a) => a.at)), is: 'open' }
   const times = [
     ...same.map((a) => a.at),
     ...rows
@@ -217,7 +241,7 @@ export function sentLately(
       )
       .map((r) => r.at),
   ].filter((at) => now - at < TIME.same)
-  return times.length ? { at: Math.max(...times), running: false } : undefined
+  return times.length ? { at: Math.max(...times), is: 'over' } : undefined
 }
 
 /** What Stellar has room for, as text. */

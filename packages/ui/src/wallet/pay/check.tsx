@@ -17,7 +17,7 @@ import {
 import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { isPaid, isPayable } from '@stillmine/core/people'
 import { ltr } from '@stillmine/core/say'
-import { sentLately } from '@stillmine/core/send/check'
+import { type Lately, sentLately } from '@stillmine/core/send/check'
 import { WouldFail } from '@stillmine/core/wallet'
 import { ago, fixOf, whyOf } from '@stillmine/core/words'
 import { useEffect, useState } from 'react'
@@ -97,7 +97,7 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
   const rows = home?.history?.rows ?? []
   const same = (list: readonly Action[]) => coin && sentLately(coin, list, rows, now)
   /** From the press on, it stays as they read it. Once approved, this payment would find itself. */
-  const [pressed, setPressed] = useState<{ lately: ReturnType<typeof same> }>()
+  const [pressed, setPressed] = useState<{ lately: Lately | undefined }>()
   const lately = pressed ? pressed.lately : same(actions)
   const busy = !!pressed
   const to = paidTo(what)
@@ -108,7 +108,11 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
     const cancelled = e instanceof PasskeyError && e.problem === 'cancelled'
     if (!(e instanceof PasskeyError || e instanceof NotSaved)) setCheck('unreachable')
     setProblem(
-      cancelled && lately && lately.running ? t`Cancelled. The first one is still on its way.` : approving(e),
+      cancelled && lately?.is === 'going'
+        ? t`Cancelled. The first one is still on its way.`
+        : cancelled && lately?.is === 'open'
+          ? t`Cancelled. The first one could still arrive.`
+          : approving(e),
     )
   }
   const ask = () => {
@@ -150,9 +154,11 @@ function Checked({ what, draft: d, back }: { what: What; draft: Draft; back: str
     : lately
       ? [
           t`Pay again?`,
-          lately.running
+          lately.is === 'going'
             ? t`The first one is still on its way.`
-            : t`You paid the same amount here ${ago(lately.at, now)}.`,
+            : lately.is === 'open'
+              ? t`The first one could still arrive. We’ll know in two minutes.`
+              : t`You paid the same amount here ${ago(lately.at, now)}.`,
         ]
       : [
           link ? t`Whoever has the link has the money` : coin ? t`Check and pay` : t`Check and send`,

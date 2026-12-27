@@ -1407,6 +1407,10 @@ msgid "Cancelled. Still locked."
 msgstr "Cancelled. Still locked."
 
 #: packages/ui/src/wallet/pay/check.tsx
+msgid "Cancelled. The first one could still arrive."
+msgstr "Cancelled. The first one could still arrive."
+
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Cancelled. The first one is still on its way."
 msgstr "Cancelled. The first one is still on its way."
 
@@ -5742,6 +5746,10 @@ msgstr "That’s too long. A memo has 28 letters at most."
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "The coin’s name"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "The first one could still arrive. We’ll know in two minutes."
+msgstr "The first one could still arrive. We’ll know in two minutes."
 
 #: packages/ui/src/wallet/pay/check.tsx
 msgid "The first one is still on its way."

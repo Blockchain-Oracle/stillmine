@@ -887,7 +887,6 @@ export async function addKey(p: Asked & { add: DeviceCode }): Promise<void> {
         continue
       }
       const { job } = approved(stellar, guard, keys, guardCalls(guard).addKey(add, secrets), state.block)
-      const before = usable
       usable = state.block + BLOCKS.approval
       const end = await decided({
         hand: () => server.hand(job),
@@ -896,8 +895,6 @@ export async function addKey(p: Asked & { add: DeviceCode }): Promise<void> {
       })
       if (end === 'in') return
       if (end === 'over') throw stop('busy', 'not-added')
-      // Nobody else ever saw it, so nobody can use it.
-      if (!end.public) usable = before
       // Another change can store a new safe in the same moment. Then this one missed it, and goes again.
       if (i >= TIMES - 1) throw new Unfinished(end.reason)
       await wait(PACE)

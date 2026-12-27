@@ -52,10 +52,26 @@ test('money already leaving isn’t blamed on what must stay', () => {
 test('the same payment asks first, and says if the first one is still going', () => {
   const what = { kind: 'send', coin: { id: 'native', code: 'XLM' }, amount: '10', to: ANA } as const
   const a = (state: Action['state'], at: number) => ({ state, at, what }) as Action
-  assert.deepEqual(sentLately(what, [a('waiting', 5)], [], TIME.same * 9), { at: 5, running: true })
-  assert.deepEqual(sentLately(what, [a('done', 5)], [], 10), { at: 5, running: false })
+  assert.deepEqual(sentLately(what, [a('waiting', 5)], [], TIME.same * 9), { at: 5, is: 'going' })
+  assert.deepEqual(sentLately(what, [a('done', 5)], [], 10), { at: 5, is: 'over' })
   assert.equal(sentLately(what, [a('done', 5)], [], TIME.same * 9), undefined)
-  assert.equal(sentLately(what, [a('failed', 5)], [], 10), undefined)
+})
+
+test('a refused payment counts for as long as its approval works', () => {
+  const what = { kind: 'send', coin: { id: 'native', code: 'XLM' }, amount: '10', to: ANA } as const
+  const failed = (more: Partial<Action> = {}) => ({ state: 'failed', at: 5, what, ...more }) as Action
+  // Only our server says it never sent it. If that's a lie, both would arrive.
+  assert.deepEqual(sentLately(what, [failed()], [], 10), { at: 5, is: 'open' })
+  // Another amount, or another coin, is still a second payment to the same person.
+  const other = { ...what, amount: '25', coin: { id: 'usdc', code: 'USDC' } }
+  assert.deepEqual(sentLately(other, [failed()], [], 10), { at: 5, is: 'open' })
+  assert.equal(sentLately({ ...what, to: ME }, [failed()], [], 10), undefined)
+  // Every approval has ended, so nothing can arrive any more.
+  assert.equal(sentLately(what, [failed({ final: true })], [], 10), undefined)
+  // Whoever takes a link isn't known, so any two of them count. A payment to a person isn't one of them.
+  const link = { ...what, to: '', link: 9 }
+  assert.deepEqual(sentLately(link, [failed({ what: { ...link, to: ANA } })], [], 10), { at: 5, is: 'open' })
+  assert.equal(sentLately(link, [failed()], [], 10), undefined)
 })
 
 test('by link nobody is named, and the bit of XLM that goes along has to be there', () => {

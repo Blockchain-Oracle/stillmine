@@ -109,13 +109,15 @@ export class Jobs {
       [...numbersIn(approvals, this.stellar.network.passphrase)].sort().join()
     const sameTry = !!before && tryOf(before.approvals) === tryOf(job.approvals)
     if (before && (before.state !== 'refused' || sameTry)) return reportOf(before)
+    /** An earlier try of the same number was in Stellar's hands, and can still be used until it ends. */
+    const seen = before?.public ?? false
 
     let k: Awaited<ReturnType<typeof known>>
     try {
       k = await known(job, this.stellar.network, await this.blocks.now(), this.guards)
     } catch (e) {
       if (!(e instanceof NotAllowed)) throw e
-      return { type: 'refused', public: false, reason: { code: e.code, detail: e.message } }
+      return { type: 'refused', public: seen, reason: { code: e.code, detail: e.message } }
     }
     // The same request can arrive twice at once, and reading took a moment.
     const meanwhile = jobs.get(network, job.id)
@@ -127,12 +129,12 @@ export class Jobs {
     const now = Date.now()
     const { minute, day } = this.settings.acts
     if (jobs.since(network, k.guard, now - MINUTE) >= minute)
-      return { type: 'refused', public: false, reason: { code: 'limit' } }
+      return { type: 'refused', public: seen, reason: { code: 'limit' } }
     if (
       jobs.since(network, k.guard, now - DAY) >= day ||
       !this.ours.may(this.ours.kindOf(SAFETY.includes(k.kind), k.guard), k.guard, { gives: k.gives })
     )
-      return { type: 'refused', public: false, reason: { code: 'limit', detail: TODAY } }
+      return { type: 'refused', public: seen, reason: { code: 'limit', detail: TODAY } }
     if (k.gives) wallets.brings(network, k.guard, k.gives)
     jobs.tried(network, k.guard)
 
@@ -146,7 +148,7 @@ export class Jobs {
       approvals: job.approvals,
       until: k.until,
       state: 'taken',
-      public: before?.public ?? false,
+      public: seen,
       made: before?.made ?? now,
       ...(before?.fails && { fails: before.fails }),
       ...(job.onward && { onward: { ...job.onward, since: now } }),
@@ -267,6 +269,8 @@ export class Jobs {
           envelope: outer.toXdr(),
           hash: Array.from(outer.hash(), (b) => b.toString(16).padStart(2, '0')).join(''),
           dies: Number(inner.timeBounds?.maxTime),
+          // From here on others can have it too, whether it lands or not.
+          public: true,
         }
         jobs.save(sent)
         await this.pass(outer)

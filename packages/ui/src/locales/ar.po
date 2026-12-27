@@ -1407,6 +1407,10 @@ msgid "Cancelled. Still locked."
 msgstr "أُلغي. ما زالت مقفلة."
 
 #: packages/ui/src/wallet/pay/check.tsx
+msgid "Cancelled. The first one could still arrive."
+msgstr "أُلغي. ما زال من الممكن أن يصل الأول."
+
+#: packages/ui/src/wallet/pay/check.tsx
 msgid "Cancelled. The first one is still on its way."
 msgstr "أُلغي. الأول ما زال في الطريق."
 
@@ -5742,6 +5746,10 @@ msgstr "هذا طويل جدًا. المذكرة 28 حرفًا على الأكث
 #: packages/ui/src/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "اسم العملة"
+
+#: packages/ui/src/wallet/pay/check.tsx
+msgid "The first one could still arrive. We’ll know in two minutes."
+msgstr "ما زال من الممكن أن يصل الأول. سنعرف خلال دقيقتين."
 
 #: packages/ui/src/wallet/pay/check.tsx
 msgid "The first one is still on its way."
