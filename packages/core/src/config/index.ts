@@ -52,7 +52,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
 /** Where a new wallet is made. Mainnet, from the moment our contracts are there. */
 export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : 'testnet'
 
-/** Our own accounts, which open wallets and give test money. Shown by our name, never as a stranger's address. */
+/** Our own accounts, which open wallets and give Testnet money. Shown by our name, never as a stranger's address. */
 export const OURS: readonly string[] = [
   'GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M',
   'GDMCNTKC6K6F2DVYAQVJR2ONGCWKMMDOM2SLOPSTMVBCSQFGHJQEQMV7',
@@ -218,7 +218,7 @@ export const BRIDGE: Record<NetworkId, { number: 27; takes: string; gives: strin
 /** The most one call on a stranger's contract may cost the person, in smallest units. A usual one costs a tenth of it. */
 export const DEAREST = 5_000_000n
 
-/** The dollar that Blend's own pool on the test network uses. It's another one than everyone else's there. */
+/** The dollar that Blend's own pool on Testnet uses. It's another one than everyone else's there. */
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
 
 /** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
@@ -243,7 +243,7 @@ export const MARKET = {
   } as Record<string, string>,
 } as const
 
-/** Our own collection on the test network, where anyone can have one made. `prove/stones.ts` puts it there. */
+/** Our own collection on Testnet, where anyone can have one made. `prove/stones.ts` puts it there. */
 export const STONES: Partial<Record<NetworkId, string>> = {
   testnet: 'CBY4UBOCRBXIFPSGU2SGDLZXCNYP2PUP3IGSFQ4HYCFM7OICS3THPS7D',
 }

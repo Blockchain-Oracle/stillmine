@@ -78,7 +78,7 @@ const secrets: Record<NetworkId, string | undefined> = {
   mainnet: env.MAINNET_SECRET,
 }
 /**
- * Stellar charges for the room an entry takes, and a new one is paid for in advance: 7 days on the test network, and 120
+ * Stellar charges for the room an entry takes, and a new one is paid for in advance: 7 days on Testnet, and 120
  * on the real one. So what makes new entries costs up to 17 times more there, and a payment costs about the same.
  */
 export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
@@ -202,7 +202,7 @@ export const PHONES = {
 /**
  * Where a wallet on a phone may be connected. Our server holds that line and writes what the wallet is asked to sign.
  * The device checks the outcome on Stellar, but only afterwards. So whoever took our server over could ask for something
- * else, and real money has to wait until the person's own device writes every question and locks it.
+ * else, and Mainnet has to wait until the person's own device writes every question and locks it.
  */
 const PHONES_ON: readonly NetworkId[] = ['testnet']
 export const phonesOn = (network: NetworkId) => !!PHONES.project && PHONES_ON.includes(network)

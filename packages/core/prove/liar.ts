@@ -1,4 +1,4 @@
-/** The contract that lies, on the test network. Built first: `stellar contract build` in `contracts/liar`. */
+/** The contract that lies, on Testnet. Built first: `stellar contract build` in `contracts/liar`. */
 import { readFileSync } from 'node:fs'
 import {
   Account,

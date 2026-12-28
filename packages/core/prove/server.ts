@@ -1,5 +1,5 @@
 /**
- * Proves the wallet's own code through our own server, on Stellar's test network: a wallet is made, it's paid, it
+ * Proves the wallet's own code through our own server, on Stellar's Testnet: a wallet is made, it's paid, it
  * pays, and Stellar alone can say what happened. `SERVER=http://localhost:8787 pnpm prove:server`
  */
 import { Keypair } from '@stellar/stellar-sdk'
@@ -42,8 +42,8 @@ line.watch([{ network, address: making.owner }])
 
 const asked = Date.now()
 const money = await server.testMoney(network, making.owner)
-must('test money', money.ok)
-log('S', `test money in ${((Date.now() - asked) / 1000).toFixed(1)} s`)
+must('Testnet money', money.ok)
+log('S', `Testnet money in ${((Date.now() - asked) / 1000).toFixed(1)} s`)
 
 async function pay(to: string, units: bigint, opens = false) {
   const what = {

@@ -1,4 +1,4 @@
-/** Our own transactions: opening a wallet, test money, topping up. Each goes out on a free account. */
+/** Our own transactions: opening a wallet, Testnet money, topping up. Each goes out on a free account. */
 
 import {
   Account,

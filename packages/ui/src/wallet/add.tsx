@@ -1,4 +1,4 @@
-/** Money to test with. On the test network it's free, so anyone can ask for some. */
+/** Money to test with. On Testnet it's free, so anyone can ask for some. */
 
 import { t } from '@lingui/core/macro'
 import { fromUnits, toUnits } from '@stillmine/core/money'

@@ -728,7 +728,7 @@ const isProof = (v: Partial<Proof> | null): v is Proof =>
 /** The last results of the passkey check from every device. Public letters only, kept until the next restart. */
 const proofs: (Proof & { at: string })[] = []
 
-// Only while there's no real money here.
+// Only while there's no Mainnet here.
 if (!served.has('mainnet')) app.get('/proof', (c) => c.json(proofs))
 if (!served.has('mainnet'))
   app.post('/proof', upTo(1_024), async (c) => {

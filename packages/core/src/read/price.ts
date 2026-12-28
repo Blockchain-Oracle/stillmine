@@ -34,7 +34,7 @@ export const LOOKS: Record<Span, { back: number; step: number }> = {
   '1Y': { back: 365 * DAY, step: 7 * DAY },
 }
 
-/** Test money borrows the real coin's price, and every screen says it's a test network. */
+/** On Testnet a coin borrows the real one's price, and every screen says Testnet. */
 export const realCoin = (network: NetworkId, coin: string): string | undefined =>
   coin === 'native' || network === 'mainnet' ? coin : MARKET.same[coin]
 

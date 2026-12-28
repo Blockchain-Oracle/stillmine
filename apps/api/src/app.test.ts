@@ -218,7 +218,7 @@ test('pairing details work once and a second device cannot replace the first one
   assert.equal((await request(path)).status, 404)
 })
 
-test('a pairing on the test network is never returned on the real network', async () => {
+test('a pairing on Testnet is never returned on Mainnet', async () => {
   const place = 'cd'.repeat(16)
   await request(`/testnet/pairs/${place}`, { key: 'aa', to: 'bb', proof: 'cc', mark: 'dd' })
   assert.equal((await request(`/mainnet/pairs/${place}`)).status, 404)

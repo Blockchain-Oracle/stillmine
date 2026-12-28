@@ -1,5 +1,5 @@
 /**
- * Changes locked wallets through our own server on Stellar's test network, and breaks things at the worst moment.
+ * Changes locked wallets through our own server on Stellar's Testnet, and breaks things at the worst moment.
  * `pnpm prove:change`, or some of: keys, coin, renewals, asleep, wakes, server, alone, both, spare,
  * bare, thief, lent, behind, liar, swapped, gone, slept, two, leave, goodbye, greedy, over, sleepy, burned
  */

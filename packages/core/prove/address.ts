@@ -1,6 +1,6 @@
 /**
  * An ordinary test wallet with a life already, for filming and for walking the app: test XLM, 50 real test USDC bought
- * on Stellar's own market, an open offer and a live permission. Prints its words. Test network only.
+ * on Stellar's own market, an open offer and a live permission. Prints its words. Testnet only.
  */
 import { generateMnemonic } from '@scure/bip39'
 import { wordlist } from '@scure/bip39/wordlists/english.js'

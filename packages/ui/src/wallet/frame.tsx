@@ -138,13 +138,6 @@ export function useBack(otherwise = '/', as?: object): () => void {
   return () => (named ? window.history.back() : go(otherwise, { state: as, replace: true }))
 }
 
-/** Past the page before this one too, when what both were about is gone. */
-export function useTwoBack(otherwise: string): () => void {
-  const [, go] = useLocation()
-  const [far] = useState(() => keeps().far === true)
-  return () => (far ? window.history.go(-2) : go(otherwise, { replace: true }))
-}
-
 /** A page's name takes the focus, so a screen reader says where you are. */
 export function Title({
   children,

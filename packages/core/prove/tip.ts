@@ -1,5 +1,5 @@
 /**
- * Somebody pays an address, on the test network: `node prove/tip.ts <address> [amount]`. For watching money arrive.
+ * Somebody pays an address, on Testnet: `node prove/tip.ts <address> [amount]`. For watching money arrive.
  * Always the same somebody within a day, kept in the folder for temporary files.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

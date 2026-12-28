@@ -30,11 +30,3 @@ export function showAmount(text: string, locale?: string): string {
 /** Smallest units to what a person reads: 123400000n to "12.34". */
 export const showUnits = (units: bigint | string, locale?: string) =>
   showAmount(fromUnits(BigInt(units)), locale)
-
-/** Dollars. Only ever shown beside the exact amount, so a normal number is enough. */
-export const showUsd = (usd: number, locale?: string) =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(usd)
-
-/** 0.0102 to "1.02%". */
-export const showChange = (part: number, locale?: string) =>
-  `${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(part) * 100)}%`

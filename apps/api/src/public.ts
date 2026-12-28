@@ -365,7 +365,7 @@ const KNOWN: Record<PhoneFor, string[]> = {
   switch: ['Varial', 'LOBSTR'],
   other: ['MetaMask', 'Trust Wallet', 'Uniswap Wallet', 'Rabby', 'Zerion'],
 }
-/** One that's on the big network can be put on its test network too, and hardly any of them says so. */
+/** One that's on Mainnet can be put on its Testnet too, and hardly any of them says so. */
 const MAIN = 'eip155:1'
 interface InApps {
   id: string

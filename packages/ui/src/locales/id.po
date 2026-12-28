@@ -206,11 +206,6 @@ msgstr "{0} disembunyikan"
 msgid "{0} in all"
 msgstr "{0} semuanya"
 
-#. placeholder {0}: price(usd)
-#: packages/ui/src/wallet/earn/says.ts
-msgid "{0} in the Testnet pool"
-msgstr "{0} di pool Testnet"
-
 #. placeholder {0}: ltr(`${exact(left.xlm)} XLM`)
 #: packages/ui/src/wallet/need.tsx
 msgid "{0} is at a safe address of yours"
@@ -1460,7 +1455,6 @@ msgstr "Otomatis"
 msgid "By itself, {0}"
 msgstr "Otomatis, {0}"
 
-#: packages/ui/src/wallet/pay/payee.ts
 #: packages/ui/src/wallet/rows.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -2782,11 +2776,6 @@ msgstr "Sekitar 30 detik lagi"
 #: packages/ui/src/wallet/inout.tsx
 msgid "In and out"
 msgstr "Masuk dan keluar"
-
-#. placeholder {0}: price(usd)
-#: packages/ui/src/wallet/earn/says.ts
-msgid "In the Testnet pool it’s {0}."
-msgstr "Di pool Testnet harganya {0}."
 
 #: packages/ui/src/wallet/send/check.tsx
 msgid "In under 10 seconds"
@@ -6626,7 +6615,6 @@ msgstr "ke {name}"
 msgid "To {name}"
 msgstr "Ke {name}"
 
-#: packages/ui/src/wallet/pay/payee.ts
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "To {who}"
 msgstr "Ke {who}"
@@ -6641,16 +6629,9 @@ msgid "Today"
 msgstr "Hari ini"
 
 #. placeholder {0}: price(today)
-#. placeholder {0}: price(usd)
 #: packages/ui/src/wallet/earn/fall.tsx
-#: packages/ui/src/wallet/earn/says.ts
 msgid "Today {0}"
 msgstr "Hari ini {0}"
-
-#. placeholder {0}: price(usd)
-#: packages/ui/src/wallet/earn/says.ts
-msgid "Today it’s {0}."
-msgstr "Hari ini harganya {0}."
 
 #. placeholder {0}: clock(at, now)
 #: packages/ui/src/wallet/rows.tsx

@@ -14,7 +14,7 @@ import type { Trait } from '@stillmine/core/read/collectibles'
 import type { ChangePapers } from '@stillmine/core/server'
 import { FILE } from './settings.ts'
 
-/** Test money is free, so anyone could fill a disk with it. Its file stops at 2 GB, and real money keeps its own. */
+/** Testnet money is free, so anyone could fill a disk with it. Its file stops at 2 GB, and Mainnet keeps its own. */
 const ROOM: Partial<Record<NetworkId, number>> = { testnet: 500_000 }
 mkdirSync(dirname(FILE), { recursive: true })
 function open(network: NetworkId) {

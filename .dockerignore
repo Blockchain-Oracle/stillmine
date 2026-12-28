@@ -5,11 +5,6 @@
 **/.next
 **/out
 apps/mobile
-context
-refs
-design
-.firecrawl
-.claude
 .git
 **/data
 **/.env

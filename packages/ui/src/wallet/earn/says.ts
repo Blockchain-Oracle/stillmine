@@ -6,7 +6,7 @@ import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
 import { Happened, type Wallet, WouldFail } from '@stillmine/core/wallet'
 import { fixOf, whyOf } from '@stillmine/core/words'
-import { useHome, useMoney, useSaved } from '../bindings.tsx'
+import { useHome, useMoney } from '../bindings.tsx'
 import { brief, codeOf } from '../pieces.tsx'
 
 /** So much of a coin, for a year at today's rate. In the coin itself when nobody has a price for it. */
@@ -18,16 +18,6 @@ export function useYearly() {
     const price = home?.prices[coin]?.usd
     return price === undefined ? ltr(`${brief(a.toFixed(7))}\u00a0${codeOf(coin)}`) : money(a * price)
   }
-}
-
-/** What XLM is at now. On test money the pool goes by a price of its own, so it says whose that is. */
-export function useToday() {
-  const { network } = useSaved()
-  const { price } = useMoney()
-  return (usd: number) =>
-    network === 'mainnet'
-      ? { line: t`Today it’s ${price(usd)}.`, short: t`Today ${price(usd)}` }
-      : { line: t`In the Testnet pool it’s ${price(usd)}.`, short: t`${price(usd)} in the Testnet pool` }
 }
 
 /** Tried out on Stellar with their own coins. What comes back is exactly what they'd sign. */

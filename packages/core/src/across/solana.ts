@@ -11,7 +11,7 @@ export const COINS = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 export const COINS_TOO = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
 /** What an ordinary address belongs to. */
 export const PLAIN = '1'.repeat(32)
-/** Circle's two programs: one carries words between networks, and one the money. The same on the test network. */
+/** Circle's two programs: one carries words between networks, and one the money. The same on Testnet. */
 export const WORDS = 'CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC'
 export const MONEY = 'CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe'
 /** The one that says which account is whose. */

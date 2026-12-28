@@ -1,6 +1,6 @@
 /**
  * Whose wallet 24 backup words open, asked of Stellar the way a new device asks. Prints its address, or null. The walks
- * hand it the words they read off the page. Test network only.
+ * hand it the words they read off the page. Testnet only.
  */
 import { sealingKey, signingKey } from '../src/keys/sign.ts'
 import { secretIn } from '../src/keys/words.ts'

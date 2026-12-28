@@ -7,7 +7,7 @@ import type { KinId, NetworkId, OtherId } from './index.ts'
 /** One of Ethereum's family. */
 export interface Other {
   id: KinId
-  /** What wallets call it. On the test network that's another name than ours. */
+  /** What wallets call it. On Testnet that's another name than ours. */
   called: string
   /** The number wallets know it by. */
   chain: number

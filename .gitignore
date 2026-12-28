@@ -1,12 +1,3 @@
-# Private working notes and references
-context/
-.firecrawl/
-refs/
-design/
-AGENTS.md
-CLAUDE.md
-.claude/
-
 node_modules/
 coverage/
 dist/

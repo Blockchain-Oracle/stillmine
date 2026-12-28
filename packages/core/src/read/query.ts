@@ -217,13 +217,6 @@ export const movesQuery = (server: OurServer, network: NetworkId, address: strin
   staleTime: Number.POSITIVE_INFINITY,
   refetchInterval: false as const,
 })
-/** What the coins on the lists cost. Only our server has them all, and somebody with their own doesn't ask it. */
-export const quotesQuery = (server: OurServer, network: NetworkId) => ({
-  queryKey: ['quotes'] as const,
-  queryFn: async () => (hasOwnServers(network) ? {} : server.quotes()),
-  staleTime: TIME.pool,
-  refetchInterval: TIME.pool,
-})
 /** What one coin was worth on that day, in dollars. */
 export const worthOn = (server: OurServer, network: NetworkId, coin: string, at: number) => {
   const real = realCoin(network, coin)

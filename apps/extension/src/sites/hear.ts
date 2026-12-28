@@ -57,7 +57,7 @@ export async function hear(m: ToBackground, from: chrome.runtime.MessageSender):
   const c = (await connected())[origin]
   switch (m.call) {
     case 'getNetwork':
-      // It would tell anybody that there's a wallet here, and whether it holds real money.
+      // It would tell anybody that there's a wallet here, and whether it holds anything on Mainnet.
       if (!c)
         return now(no('asked', 'Ask for the address first. Stillmine tells its network to connected sites.'))
       return now({

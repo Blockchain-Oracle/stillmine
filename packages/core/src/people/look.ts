@@ -26,7 +26,7 @@ export async function lookUp(
   const { network, server } = p
   if (isContract(p.to)) return { opened: true, coins: [], memo: false, contract: await whatIs(network, p.to) }
   const to = accountOf(p.to)
-  // The lists are about real money. On the test network they'd only get in the way.
+  // The lists are about real money. On Testnet they'd only get in the way.
   const real = network === 'mainnet'
   const [a, known] = await Promise.all([
     readAccount(NETWORKS[network], to, signal),

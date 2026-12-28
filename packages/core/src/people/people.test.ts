@@ -41,7 +41,7 @@ test('a code we make says the same when it’s read', () => {
   assert.deepEqual(ask(`  ${a} `), { to: a })
 })
 
-test('a money link carries its key after the #, and says when it’s test money', () => {
+test('a money link carries its key after the #, and says when it’s Testnet money', () => {
   const key = Uint8Array.from({ length: 32 }, (_, i) => 255 - i)
   for (const network of ['mainnet', 'testnet'] as const) {
     const page = toTake('https://example.com', { network, key })

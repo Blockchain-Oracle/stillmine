@@ -8,7 +8,6 @@ import ethereum from '../../logos/networks/ethereum.svg'
 import optimism from '../../logos/networks/optimism.svg'
 import polygon from '../../logos/networks/polygon.svg'
 import solana from '../../logos/networks/solana.svg'
-import usdc from '../../logos/usdc.svg'
 
 export const MARKS: Record<OtherId, string> = {
   ...{ ethereum, base, arbitrum, polygon, optimism, avalanche, arc, solana },
@@ -17,13 +16,5 @@ export const MARKS: Record<OtherId, string> = {
 export const PlaceMark = ({ id }: { id: OtherId }) => (
   <span className="wl-logo sc-place">
     <img src={MARKS[id]} alt="" />
-  </span>
-)
-export const DollarAt = ({ id }: { id: OtherId }) => (
-  <span className="sc-at">
-    <span className="wl-logo">
-      <img src={usdc} alt="" />
-    </span>
-    <PlaceMark id={id} />
   </span>
 )

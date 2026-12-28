@@ -1,4 +1,4 @@
-/** What the pool did for somebody, as Stellar's public record had it on the test network on 2026-12-26. */
+/** What the pool did for somebody, as Stellar's public record had it on Testnet on 2026-12-26. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { contractIn } from '../address.ts'

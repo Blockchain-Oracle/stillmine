@@ -62,7 +62,7 @@ export const sleeps = async (stellar: Stellar, code: string) =>
 
 /**
  * What every wallet leans on: the factory, its code and the guard's. Waking the guard's code costs more than a waiting
- * renewal may spend, about 23 XLM on the real network, so nobody but us should ever have to.
+ * renewal may spend, about 23 XLM on Mainnet, so nobody but us should ever have to.
  */
 export async function shared(stellar: Stellar): Promise<xdr.LedgerKey[]> {
   const { factory } = stellar.network

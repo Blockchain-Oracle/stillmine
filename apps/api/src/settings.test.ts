@@ -9,7 +9,7 @@ const { changes, spent, wallets } = await import('./store.ts')
 const { Ours } = await import('./carry/ours.ts')
 
 /**
- * What each asks for on the real network, in XLM: measured on the contracts with its own settings on 2026-12-27
+ * What each asks for on Mainnet, in XLM: measured on the contracts with its own settings on 2026-12-27
  * (`contracts/tests/src/cost.rs`), with the 15% that Stellar's servers add. Most of it is paid in advance, for 120 days.
  */
 const COSTS = {
@@ -38,10 +38,10 @@ function finish(guard: string) {
   wallets.locked('mainnet', `G${guard}`, guard)
 }
 
-test('a wallet on a phone can’t be connected for real money while our server writes what it’s asked', () =>
+test('a wallet on a phone can’t be connected on Mainnet while our server writes what it’s asked', () =>
   assert.deepEqual([phonesOn('testnet'), phonesOn('mainnet')], [true, false]))
 
-test('nothing a wallet needs is dearer than we pay for on the real network', () => {
+test('nothing a wallet needs is dearer than we pay for on Mainnet', () => {
   for (const [what, xlm] of Object.entries(COSTS))
     assert.ok(units(xlm) + PLACE <= limits.mainnet.most, `${what} costs ${xlm} XLM`)
 })

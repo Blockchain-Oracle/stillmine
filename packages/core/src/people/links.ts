@@ -18,7 +18,7 @@ export interface Ask {
   memo?: Memo
   /** What they wrote with it. Shown as somebody's words, never as ours. */
   note?: string
-  /** Missing: it didn't say. Everyone else then means the real network. */
+  /** Missing: it didn't say. Everyone else then means Mainnet. */
   network?: NetworkId
   /** The site that signed it. */
   by?: string
@@ -62,7 +62,7 @@ export function toLink(a: Ask): string {
 /** The same, as a page anyone can open. */
 export const toPage = (site: string, a: Ask) => `${site}/app${IN_PAGE}${encodeURIComponent(toLink(a))}`
 
-/** A page that hands its money to whoever opens it. Everything stands after the `#`, and it says when it's only test money. */
+/** A page that hands its money to whoever opens it. Everything stands after the `#`, and it says when it's only Testnet money. */
 const TAKE = 'take='
 const TEST = 'test.'
 export const toTake = (site: string, { network, key }: Take) =>

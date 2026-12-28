@@ -23,7 +23,7 @@ function holding(xlm: bigint) {
 const someone = () => Keypair.random().publicKey()
 globalThis.fetch = (async () => new Response('', { status: 500 })) as typeof fetch
 
-test('nobody gets all of the test money by asking for many addresses', async () => {
+test('nobody gets all of the Testnet money by asking for many addresses', async () => {
   const { ours, left } = holding(1_000_000n)
   const money = new TestMoney(ours as never, { network: 'testnet', opens: { each: 20, all: 2_000 } })
   let got = 0

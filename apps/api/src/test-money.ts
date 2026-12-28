@@ -15,7 +15,7 @@ const UNIT = 10_000_000n
 const LOW = 60_000n * UNIT
 const HIGH = 100_000n * UNIT
 const EACH = 10_000n * UNIT
-/** Never given away: it pays for everybody's wallets on the test network, and a few askers mustn't stop those. */
+/** Never given away: it pays for everybody's wallets on Testnet, and a few askers mustn't stop those. */
 const KEEPS = 30_000n * UNIT
 const DAY = 86_400_000
 

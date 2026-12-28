@@ -65,7 +65,7 @@ async function there(stellar: Stellar, code: Code) {
   return { guard: await has('guard'), factory: await has('factory') }
 }
 
-/** `most`: XLM each step may cost, when it's real money. */
+/** `most`: XLM each step may cost, when it's Mainnet. */
 export async function deploy(
   key: Keypair,
   stellar: Stellar = connect(NETWORKS.testnet),
@@ -99,7 +99,7 @@ export async function deploy(
   return { factory, guardCode, cost }
 }
 
-/** Real money. Nothing is sent without a person typing yes. */
+/** Mainnet. Nothing is sent without a person typing yes. */
 async function mainnet(back?: string) {
   if (!process.stdin.isTTY) throw new Error('Mainnet needs a person at the keyboard')
   const terminal = createInterface({ input: process.stdin, output: process.stdout })

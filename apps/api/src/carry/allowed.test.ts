@@ -83,7 +83,7 @@ const device = (n: number): Keys => {
 const [mine, thief] = [device(1), device(2)]
 const coin = coinContract('native', net.passphrase)
 const dollar = coinContract(USDC.testnet, net.passphrase)
-/** The dollar the pool on the test network lends. */
+/** The dollar the pool on Testnet lends. */
 const lent = { id: LEND.testnet.borrows, code: 'USDC' }
 const lentAt = coinContract(lent.id, net.passphrase)
 

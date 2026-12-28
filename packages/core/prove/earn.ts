@@ -98,7 +98,7 @@ const refused = (what: Omit<Earn, 'kind'>) =>
     () => 'went',
     (e) => e.reason?.code ?? String(e),
   )
-/** Interest comes by the second, and on the test network it's a lot. */
+/** Interest comes by the second, and on Testnet it's a lot. */
 const near = (a = 0n, b = 0n) => (a > b ? a - b : b - a) <= b / 10_000n
 
 const [free, dollars] = [await has('native'), await has(usd.id)]

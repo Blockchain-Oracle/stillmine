@@ -17,7 +17,7 @@ export interface Prefs {
   /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
   keptItems: string[]
   hiddenItems: string[]
-  /** The test network or the real one, when there's no wallet on screen to say. */
+  /** Testnet or the real one, when there's no wallet on screen to say. */
   network?: NetworkId
   /** On a phone: hearing about it while the app is closed. Missing until they've been asked. */
   told?: 'on' | 'off'

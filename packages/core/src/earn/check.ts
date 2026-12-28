@@ -185,7 +185,7 @@ export function freeDown(l: Loan, s: Sides, least = 0): bigint {
 
 /**
  * What the market pays for each coin, to hold the pool's own prices against. One that's missing couldn't be read, and
- * then nobody can say whether the pool is right. `untraded`: test money, which has no market.
+ * then nobody can say whether the pool is right. `untraded`: Testnet money, which has no market.
  */
 export type Market = Record<string, number | undefined> | 'untraded'
 /** Why nobody should borrow on these prices: the pool has none, it's old, or it isn't what the market says. */

@@ -18,8 +18,7 @@ import {
   type SendProblem,
 } from '@stillmine/core/send/check'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
-import { useLocation } from 'wouter'
+import { useMemo } from 'react'
 import { useAroundWallet, useHome, useMoney, useNameOf, useSaved, useWallet } from '../bindings.tsx'
 import { type Draft, memoIn } from '../draft.ts'
 import { codeOf, itemName } from '../pieces.tsx'
@@ -93,14 +92,6 @@ export function useStranger(d: Pick<Draft, 'to' | 'star' | 'said'>) {
   const all = [...paid, ...saved.map((p) => p.address), ...mine]
   return { recent, saved, moved, known: moved?.address ?? looksLike(d.to, all) }
 }
-/** For the pages after the first. The browser's own Forward gets there too. */
-export function useAnswered(d: Draft) {
-  const { known } = useStranger(d)
-  const [, go] = useLocation()
-  useEffect(() => {
-    if (known) go('/send', { replace: true })
-  }, [known, go])
-}
 
 /** The payment as it's written so far, and what's still wrong with it. */
 export function useWritten(d: Draft) {
@@ -157,12 +148,6 @@ export function usePayee(d: Pick<Draft, 'to' | 'star'>): string {
 
 /** What goes along, to show: a link's date is in it too, a long way behind the point. Never less than it is. */
 export const roundly = (units: bigint) => ((units + 99_999n) / 100_000n) * 100_000n
-
-/** Over the amount: who it's for. */
-export function useTowards(d: Pick<Draft, 'to' | 'star' | 'link'>): string {
-  const who = usePayee(d)
-  return d.link ? t`By link` : d.to ? t`To ${who}` : ''
-}
 
 /** The line under the amount: about how much money that is. Nothing, for a coin nobody has a price for. */
 export function useWorth() {

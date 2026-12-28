@@ -1,6 +1,6 @@
 /**
  * Bayo's whole way in, on the finished website, with the biggest Stellar wallet's real extension and its real windows.
- * His words are only ever typed into that extension, the way he did it long ago. Test network only.
+ * His words are only ever typed into that extension, the way he did it long ago. Testnet only.
  *
  *   EXT=<folder of the built extension> TOOLS=<folder with browser.mjs> OUT=<folder> node prove/connect.ts
  * Needs the site on 5180 and our server on 8787.

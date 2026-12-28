@@ -1,4 +1,4 @@
-/** Proves the money rules on Stellar's test network. Every line is a real transaction. `pnpm prove` */
+/** Proves the money rules on Stellar's Testnet. Every line is a real transaction. `pnpm prove` */
 
 import { Asset, Keypair, Operation } from '@stellar/stellar-sdk'
 import {

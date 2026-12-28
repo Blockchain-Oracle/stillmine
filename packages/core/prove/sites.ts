@@ -1,5 +1,5 @@
 /**
- * Opens a locked wallet for another site on Stellar's test network, signs what the site asks, and checks that it's
+ * Opens a locked wallet for another site on Stellar's Testnet, signs what the site asks, and checks that it's
  * closed again whatever happens. `pnpm prove:sites`, or some of: day, time, crash, gone, never,
  * refuses, other, coin, lost
  */
