@@ -378,8 +378,12 @@
     font-size: 24px;
     line-height: 30px;
   }
+  /* The menu hangs lower than the row it stands in. */
+  .cn-top {
+    padding-top: 14px;
+  }
   .cn-halves {
-    height: 158px;
+    height: 160px;
   }
   .cn-half > small,
   .cn-under {
@@ -387,7 +391,7 @@
     line-height: 22px;
   }
   .cn-under {
-    height: 22px;
+    height: 24px;
     font-size: min(16px, var(--least, 16px));
   }
   .cn .hm-acts {
