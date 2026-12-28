@@ -90,6 +90,10 @@ function useSize() {
   return { ...as, as, keys: Math.max(0, as.height - (height - keyboard)) }
 }
 
+/** For whoever asks about the look without standing on the page. */
+let screenNow: Screen = { w: 390, h: 844, top: 0, bottom: 0 }
+export const theScreen = () => screenNow
+
 /** Somebody's here, so the wallet doesn't close by itself. */
 const used = () => void window.dispatchEvent(new Event('pointerdown'))
 const NONE: ReadonlySet<string> = new Set()
@@ -100,6 +104,7 @@ export function Page({ dark, right, children }: { dark: boolean; right: boolean;
     () => ({ w: width, h: height - keys, top, bottom: keys ? 0 : bottom }),
     [width, height, keys, top, bottom],
   )
+  screenNow = screen
   const node = useMemo(() => {
     const make = (tag: string, props: Node['props'], up?: Node): Node => {
       const n = { ...{ tag, props, up, cls: [], kids: [], is: NONE }, found: new Set<number>() }

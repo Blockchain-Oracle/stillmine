@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { PixelRatio, Platform, type TextStyle, View, type ViewStyle } from 'react-native'
+import { PixelRatio, Platform, Text, type TextStyle, View, type ViewStyle } from 'react-native'
 import { BOLD } from './even.ts'
 import { changed, Room, useHere, useSeen } from './page.tsx'
 import { draw, isAtEnd, type Kid, type Letters, type Node, type Props, place, split, tell } from './style.ts'
@@ -73,7 +73,14 @@ function around(kids: readonly Kid[]) {
   }
   return is
 }
-export function useNode(tag: string, props: Props, kids: readonly Kid[], is = NOTHING): Node {
+/** `written`: what it was before something was changed on it. */
+export function useNode(
+  tag: string,
+  props: Props,
+  kids: readonly Kid[],
+  is = NOTHING,
+  written?: Props,
+): Node {
   const { node: up } = useHere()
   const screen = use(Room)
   const way = use(Way)
@@ -85,13 +92,13 @@ export function useNode(tag: string, props: Props, kids: readonly Kid[], is = NO
   const mine = signature(props)
   // Its place among the others matters to some rules, and those can change without it.
   const beside = around(up.kids)
-  const at = place({ props, up, through } as Node)
+  const at = place({ props, written, up, through } as Node)
   const empty = flat(props.children as ReactNode).length === 0
   const all = [tag, mine, up, is, screen, beside, at, empty]
   const last = useRef<{ of: unknown[]; node: Node }>(undefined)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `mine` stands for everything in `props` that a rule can ask about
   const node = useMemo(() => {
-    const n = { tag, props, up, through, kids, is, found, cls: split(props.className) }
+    const n = { tag, props, written, up, through, kids, is, found, cls: split(props.className) }
     const drawn = draw(n, screen)
     asks.current = drawn.asks
     const was = last.current
@@ -107,6 +114,7 @@ export function useNode(tag: string, props: Props, kids: readonly Kid[], is = NO
   }, [...all, seen])
   node.kids = kids
   node.props = props
+  node.written = written
   useLayoutEffect(() => {
     const untell = tell(node)
     if (!untell) return
@@ -209,7 +217,17 @@ const OVER: ViewStyle = {
 }
 
 const EMPTY: Props = {}
-export function Extra({ tag }: { tag: string }) {
+/** `count`: which one of its kind it stands in, for a look that numbers them. */
+export function Extra({ tag, count }: { tag: string; count?: number }) {
   const { drawn } = useNode(tag, EMPTY, [])
-  return <View style={drawn.box as ViewStyle} />
+  // Many elements are asked about and few have one: it's there only where the look says what's in it.
+  if (drawn.lay.is === 'none' || drawn.writes === undefined || drawn.writes === 'none') return null
+  const says = /^counter/.test(drawn.writes ?? '')
+    ? `${count ?? ''}`
+    : /^["'](.*)["']$/.exec(drawn.writes ?? '')?.[1]
+  return (
+    <View aria-hidden={!says} style={drawn.box as ViewStyle}>
+      {!!says && <Text style={lettersOf(drawn.letters)}>{says}</Text>}
+    </View>
+  )
 }

@@ -107,7 +107,7 @@ export function Clock({ under, dark, field }: { under: boolean; dark: boolean; f
   return <StatusBar style={light ? 'light' : 'dark'} animated />
 }
 /** Whether what's written on it is white, as the eye weighs its colours. */
-const isDeep = (rgba: string) => {
+export const isDeep = (rgba: string) => {
   const [r = 0, g = 0, b = 0] = rgba.match(/[\d.]+/g)?.map(Number) ?? []
   return r * 0.299 + g * 0.587 + b * 0.114 < 140
 }

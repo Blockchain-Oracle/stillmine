@@ -36,9 +36,12 @@ import {
 } from 'react-native'
 import { arrow } from './arrow.ts'
 import { Bar, useHold } from './bar.tsx'
+import { Canvas, Studio } from './canvas.tsx'
+import { AS_WRITTEN, changed, type Dom, isThere, makeDom, NOWHERE } from './dom.ts'
 import { across, evenly, sticksOut, widths, wordsOf } from './even.ts'
 import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
+import { Layer, Layers } from './layers.tsx'
 import { Light } from './light.tsx'
 import { isStill, Moves, Opening, Slides } from './moves.tsx'
 import {
@@ -61,17 +64,34 @@ import {
 import { Here, Room, useHere } from './page.tsx'
 import { Picture, Shape, shapes } from './picture.tsx'
 import { isPresent } from './present.ts'
+import { usePulled } from './pulled.tsx'
 import { Ring } from './ring.tsx'
 import { type Sheet, sheet } from './sheet.ts'
-import { type Drawn, draw, isAtEnd, type Letters, type Node, type Props, split, stand } from './style.ts'
+import {
+  type Drawn,
+  draw,
+  hasExtra,
+  isAtEnd,
+  type Letters,
+  type Node,
+  type Props,
+  split,
+  stand,
+  type Track,
+} from './style.ts'
 import { Clock, Top, useTop } from './top.tsx'
+import { Torn } from './torn.tsx'
 import { Unseen } from './unseen.tsx'
 import { color, type Screen } from './values.ts'
 
 /* ---- Words ---- */
 
 const lines = (l: Letters) =>
-  l.oneLine ? { numberOfLines: 1, ellipsizeMode: l.cut ? ('tail' as const) : ('clip' as const) } : undefined
+  l.most
+    ? { numberOfLines: l.most, ellipsizeMode: 'tail' as const }
+    : l.oneLine
+      ? { numberOfLines: 1, ellipsizeMode: l.cut ? ('tail' as const) : ('clip' as const) }
+      : undefined
 const NO_BOX = {}
 /** Words that stand by themselves in a box. */
 export function Words({
@@ -224,6 +244,16 @@ const breaks = (c: ReactNode, node: Node, screen: Screen) => {
   const lay = k?.tag ? draw(stand(k, node), screen).lay : undefined
   return !!lay && !lay.inline && /block|flex|grid/.test(lay.is)
 }
+/** Two or more things that are only letters, each in its own colour or weight. A page puts them on one line. */
+const areLetters = (all: ReactNode[], node: Node, screen: Screen) =>
+  all.length > 1 &&
+  all.every((c) => {
+    const k = kid(c)
+    if (!k?.tag || shapes.has(k.tag) || k.tag === 'img') return false
+    const { lay, box } = draw(stand(k, node), screen)
+    // Fainter letters are still letters.
+    return lay.inline && lay.is === 'line' && Object.keys(box).every((is) => /^(alignSelf|opacity)$/.test(is))
+  })
 /** Without the spaces a line starts and ends with. A browser leaves them out, and a phone draws them. */
 function trimmed(run: ReactNode[]): ReactNode[] {
   const line = [...run]
@@ -249,7 +279,9 @@ function filled(children: ReactNode, d: Drawn, node: Node, screen: Screen): Reac
       {c}
     </Words>
   )
-  const flows = d.lay.is !== 'flex' && d.lay.is !== 'grid' && all.some(([, c]) => isWord(c))
+  const said = all.map(([, c]) => c)
+  const flows =
+    d.lay.is !== 'flex' && d.lay.is !== 'grid' && (said.some(isWord) || areLetters(said, node, screen))
   const out: [string, ReactNode][] = []
   let run: ReactNode[] = []
   const end = () => {
@@ -268,10 +300,24 @@ function filled(children: ReactNode, d: Drawn, node: Node, screen: Screen): Reac
     }
   }
   end()
-  if (d.lay.cols) return <Beside {...{ out, d, node, screen }} many={d.lay.cols} />
+  sortByOrder(out, node, screen)
+  const { each } = d.lay
+  if (d.lay.cols) return <Beside {...{ out, d, node, screen }} cols={d.lay.cols} />
+  if (each) return <Beside {...{ out, d, node, screen }} cols={out.map(() => each)} />
   if (d.lay.rows) return <Down {...{ out, d }} many={d.lay.rows} />
   return out.length > FIRST ? <Long out={out} /> : some(out)
 }
+/** Some stand elsewhere than where they're written. */
+function sortByOrder(out: [string, ReactNode][], node: Node, screen: Screen) {
+  if (!node.cls.some((c) => TURNED.has(c))) return
+  const order = (c: ReactNode) => {
+    const k = kid(c)
+    return k?.tag ? draw(stand(k, node), screen).order : 0
+  }
+  out.sort((a, b) => order(a[1]) - order(b[1]))
+}
+/** Only these have any, and asking every element would take its time. */
+const TURNED = new Set(['pk'])
 const some = (out: [string, ReactNode][]) => out.map(([name, c]) => <Fragment key={name}>{c}</Fragment>)
 /** Of a long list, so many at first and so many more each time. */
 const FIRST = 24
@@ -300,42 +346,156 @@ function Long({ out }: { out: [string, ReactNode][] }) {
   )
 }
 const through = (c: ReactNode, up: Node, at: number) => <Through {...{ up, at }}>{c}</Through>
-type Lot = { out: [string, ReactNode][]; d: Drawn; many: number }
-/** So many to a line, each as wide as the others. One that spans them all has a line to itself. */
-function Beside({ out, d, node, screen, many }: Lot & { node: Node; screen: Screen }) {
-  const lines: { whole: boolean; of: Lot['out'] }[] = []
-  for (const o of out) {
-    const k = kid(o[1])
-    const whole = !!k?.tag && draw(stand(k, node), screen).whole
-    const last = lines.at(-1)
-    if (whole || !last || last.whole || last.of.length >= many) lines.push({ whole, of: [o] })
-    else last.of.push(o)
+type Lot = { out: [string, ReactNode][]; d: Drawn }
+/** How something wants to stand among the columns it's in. Nothing: it isn't there. */
+interface Stands {
+  whole?: boolean
+  wide?: number | undefined
+  col?: number | undefined
+  /** Beside all the lines, and not in one of them. */
+  tall?: boolean
+  apart?: boolean
+}
+/** A part of ours can't be asked before it's drawn, so what it draws says it as soon as it's there. */
+const Cell = createContext<{ of: Node; tell: (is: string | undefined) => void } | undefined>(undefined)
+const standsAs = (d: Drawn): Stands => ({
+  ...{ whole: d.whole, wide: d.wide, col: d.col, tall: d.tall },
+  apart: d.box.position === 'absolute' || d.lay.is === 'none',
+})
+function Told({
+  of,
+  tell,
+  children,
+}: {
+  of: Node
+  tell: (is: string | undefined) => void
+  children: ReactNode
+}) {
+  return <Cell value={useMemo(() => ({ of, tell }), [of, tell])}>{children}</Cell>
+}
+/**
+ * In columns, as the look says how wide each of them is. One that names its column stands in it, and one that spans them
+ * all has a line to itself.
+ */
+function Beside({ out, d, node, screen, cols }: Lot & { node: Node; screen: Screen; cols: Track[] }) {
+  const [told, setTold] = useState<Readonly<Record<string, string | undefined>>>({})
+  const tells = useRef(new Map<string, (is: string | undefined) => void>()).current
+  const tellFor = (name: string) => {
+    let is = tells.get(name)
+    if (!is) {
+      is = (says) => setTold((was) => (was[name] === says && name in was ? was : { ...was, [name]: says }))
+      tells.set(name, is)
+    }
+    return is
+  }
+  const lines: { whole?: Lot['out'][number]; of: { at: number; wide: number; is: Lot['out'][number] }[] }[] =
+    []
+  const tall: { at: number; is: Lot['out'][number] }[] = []
+  let next = cols.length
+  for (const [name, c] of out) {
+    const k = kid(c)
+    const is: Stands = k?.tag
+      ? standsAs(draw(stand(k, node), screen))
+      : told[name] !== undefined
+        ? JSON.parse(told[name])
+        : // It has drawn nothing. It stays where it can say so when it does.
+          { apart: name in told }
+    const o: Lot['out'][number] = [
+      name,
+      k && !k.tag ? (
+        <Told of={node} tell={tellFor(name)}>
+          {c}
+        </Told>
+      ) : (
+        c
+      ),
+    ]
+    if (is.whole || is.apart) {
+      lines.push({ whole: o, of: [] })
+      if (is.whole) next = cols.length
+      continue
+    }
+    if (is.tall) {
+      tall.push({ at: is.col ? is.col - 1 : cols.length - 1, is: o })
+      continue
+    }
+    const free = cols.length - tall.length
+    const wide = Math.min(free, is.wide ?? 1)
+    const at = is.col ? is.col - 1 : next + wide > free ? 0 : next
+    let line = lines.findLast((l) => !l.whole)
+    if (!line || at < next || next >= free) {
+      line = { of: [] }
+      lines.push(line)
+    }
+    line.of.push({ at, wide, is: o })
+    next = at + wide
   }
   const [down, side] = d.lay.gap
-  const one: ViewStyle = { flex: 1, minWidth: 0, alignItems: d.box.alignItems as ViewStyle['alignItems'] }
+  // Without a share for anyone, what's left is shared by all of them.
+  const free = !cols.some((c) => c !== 'auto' && 'share' in c)
+  const { items } = d.lay
+  const inner: ViewStyle = {
+    alignItems: d.box.alignItems as ViewStyle['alignItems'],
+    justifyContent: items === 'center' ? 'center' : items === 'end' ? 'flex-end' : undefined,
+  }
+  if (tall.length)
+    return (
+      <View style={{ flexDirection: 'row', columnGap: side, alignSelf: 'stretch' }}>
+        {cols.map((c, i) => {
+          const one = tall.find((t) => t.at === i)
+          const all = one ? [one.is] : lines.flatMap((l) => l.of.filter((o) => o.at === i).map((o) => o.is))
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a column is always in the same place
+            <View key={i} style={[inner, { rowGap: down, justifyContent: 'center' }, sized([c], side, free)]}>
+              {some(all)}
+            </View>
+          )
+        })}
+      </View>
+    )
   return (
-    <View style={{ rowGap: down, alignSelf: 'stretch' }}>
+    <View style={{ rowGap: down, alignSelf: 'stretch', flexGrow: 1 }}>
       {lines.map(({ whole, of }) =>
         whole ? (
-          <Fragment key={of[0]?.[0]}>{of[0]?.[1]}</Fragment>
+          <Fragment key={whole[0]}>{whole[1]}</Fragment>
         ) : (
-          <View key={of[0]?.[0]} style={{ flexDirection: 'row', columnGap: side }}>
-            {of.map(([name, c]) => (
-              <View key={name} style={one}>
-                {c}
-              </View>
-            ))}
-            {of.length < many && (
-              <View style={{ flex: many - of.length, marginStart: side * (many - of.length - 1) }} />
-            )}
+          <View key={of[0]?.is[0]} style={{ flexDirection: 'row', columnGap: side, flexGrow: 1 }}>
+            {cols.map((c, i) => {
+              const it = of.find((o) => o.at === i)
+              if (!it && of.some((o) => i > o.at && i < o.at + o.wide)) return null
+              const mine = it ? cols.slice(i, i + it.wide) : [c]
+              return (
+                <View key={it?.is[0] ?? `n${i}`} style={[inner, sized(mine, side, free)]}>
+                  {it?.is[1]}
+                </View>
+              )
+            })}
           </View>
         ),
       )}
     </View>
   )
 }
+const sized = (cols: readonly Track[], gap: number, free: boolean): ViewStyle => {
+  const share = cols.reduce((n, c) => n + (c !== 'auto' && 'share' in c ? c.share : 0), 0)
+  if (share) {
+    const least = cols.reduce((n, c) => n + (c !== 'auto' && 'share' in c ? (c.least ?? 0) : 0), 0)
+    return {
+      flexGrow: share,
+      flexShrink: 1,
+      flexBasis: 0,
+      minWidth: least && least + gap * (cols.length - 1),
+    }
+  }
+  const px = cols.reduce((n, c) => n + (c !== 'auto' && 'px' in c ? c.px : 0), gap * (cols.length - 1))
+  const [first] = cols
+  if (first !== 'auto' && first && 'part' in first) return { width: `${first.part}%`, flexShrink: 1 }
+  return cols.includes('auto')
+    ? { minWidth: px, flexGrow: free ? 1 : 0, flexShrink: 1 }
+    : { width: px, flexShrink: 0 }
+}
 /** Down one side, and then the other. */
-function Down({ out, d, many }: Lot) {
+function Down({ out, d, many }: Lot & { many: number }) {
   const [down, side] = d.lay.gap
   const sides = Array.from({ length: Math.ceil(out.length / many) }, (_, i) =>
     out.slice(i * many, (i + 1) * many),
@@ -417,19 +577,33 @@ const aria = (p: Props, tag: string, quiet?: boolean) => {
 }
 
 /** Fingers, for what follows them itself. Both phones know a finger's place on the whole screen. */
-const TOUCHES = ['onTouchStart', 'onTouchEnd', 'onTouchCancel'] as const
-function touches(p: Props, view: { current: HostInstance | null }) {
+const TOUCHES = ['onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel'] as const
+const POINTERS = {
+  ...{ onTouchStart: 'onPointerDown', onTouchMove: 'onPointerMove' },
+  ...{ onTouchEnd: 'onPointerUp', onTouchCancel: 'onPointerCancel' },
+} as const
+type Tell = ((e: object) => void) | undefined
+/** `still`: the page under it doesn't go along with the finger. */
+function touches(p: Props, dom: Dom, still: (is: boolean) => void) {
   const out: Props = {}
   for (const k of TOUCHES) {
-    const tell = p[k] as ((e: object) => void) | undefined
-    if (!tell) continue
+    const [tell, points] = [p[k] as Tell, p[POINTERS[k]] as Tell]
+    const own = p.onPointerDown !== undefined
+    if (!tell && !points && !(own && k !== 'onTouchMove')) continue
     out[k] = ({ nativeEvent: e }: GestureResponderEvent) => {
+      if (own && k !== 'onTouchMove') still(k === 'onTouchStart')
       const changedTouches = e.changedTouches.map((f) => ({
-        identifier: Number(f.identifier),
-        clientX: f.pageX,
-        clientY: f.pageY,
+        ...{ identifier: Number(f.identifier), clientX: f.pageX, clientY: f.pageY },
       }))
-      if (view.current) tell(event({ changedTouches, currentTarget: view.current }))
+      tell?.(event({ changedTouches, currentTarget: dom }))
+      const [f] = changedTouches
+      if (points && f)
+        points(
+          event({
+            ...{ clientX: f.clientX, clientY: f.clientY, pointerId: f.identifier, timeStamp: e.timestamp },
+            ...{ pointerType: 'touch', button: 0, isPrimary: true, currentTarget: dom, target: dom },
+          }),
+        )
     }
   }
   return out
@@ -443,16 +617,20 @@ function parted(box: Props): [outside: ViewStyle, inside: ViewStyle] {
   return [out as ViewStyle, inn as ViewStyle]
 }
 
-function Element({ tag, props }: { tag: string; props: Props }) {
+function Element({ tag, props: written }: { tag: string; props: Props }) {
+  const [changes, change] = useState(AS_WRITTEN)
+  const props = useMemo(() => changed(written, changes), [written, changes])
   const children = props.children as ReactNode
   const here = useHere()
-  const screen = use(Room)
+  const outside = use(Room)
   const kids = flat(children)
     .map(kid)
     .filter((k) => k !== undefined)
   const [press, setPress] = useState(false)
-  const node = useNode(tag, props, kids)
+  const node = useNode(tag, props, kids, undefined, props === written ? undefined : written)
   const d = node.drawn
+  const now = useRef(node)
+  now.current = node
   // It's no thing of its own on the screen, so what's in it has to be quiet itself.
   const quiet = d.box.display === 'contents' && !!props['aria-hidden']
   const inside = useMemo(() => ({ node, inWords: false, quiet }), [node, quiet])
@@ -463,19 +641,59 @@ function Element({ tag, props }: { tag: string; props: Props }) {
   const own = useRef<{ press?: () => void; says?: string }>({})
   const page = useRef<Sheet>(undefined)
   const { ref } = props
-  useEffect(() => {
-    if (!ref || tag === 'input' || tag === 'textarea') return
-    // Read aloud from here on, once what it belongs to is on screen. Nothing happens while nobody has that on.
-    const focus = () =>
-      void setTimeout(
-        () => view.current && AccessibilityInfo.sendAccessibilityEvent(view.current, 'focus'),
-        100,
-      )
-    give(ref, handle({ focus, scrollTo: (_, y) => page.current?.scrollTo(y) }))
-    return () => give(ref, null)
-  }, [ref, tag])
-
   const view = useRef<HostInstance>(null)
+  const [dom] = useState(() =>
+    makeDom({
+      ...{ node: () => now.current, view: () => view.current, put: change },
+      does: {
+        // Read aloud from here on, once what it belongs to is on screen. Nothing happens while nobody has that on.
+        focus: () =>
+          void setTimeout(
+            () => view.current && AccessibilityInfo.sendAccessibilityEvent(view.current, 'focus'),
+            100,
+          ),
+        scrollTo: (x, y) => page.current?.scrollTo(typeof x === 'number' ? (y ?? 0) : (x.top ?? 0)),
+      },
+    }),
+  )
+  // As soon as it's there: what it stands in may measure it before it's painted.
+  useLayoutEffect(() => isThere(now.current, dom), [dom])
+  useLayoutEffect(() => {
+    if (!ref) return
+    give(ref, dom)
+    return () => give(ref, null)
+  }, [ref, dom])
+  /** Its own size, where lengths in it go by that. */
+  const [holds, setHolds] = useState<{ cw: number; ch: number }>()
+  /** As much of what it stands in as it asks for, with the points that go with that. */
+  const [exact, setExact] = useState<{ of: Drawn['more']; w: number; is: ViewStyle }>()
+  const { more } = d
+  const fits = !more || (exact?.w === outside.w && JSON.stringify(exact.of) === JSON.stringify(more))
+  const measure = () => {
+    if (!d.holds && fits) return
+    const { width = 0, height = 0 } = view.current?.getBoundingClientRect() ?? {}
+    if (!fits && more && (width || height))
+      setExact({
+        ...{ of: more, w: outside.w },
+        is: {
+          ...(more.width !== undefined && { width: width + more.width }),
+          ...(more.height !== undefined && { height: height + more.height }),
+        },
+      })
+    if (!d.holds) return
+    if (width && (holds?.cw !== width || holds.ch !== height)) setHolds({ cw: width, ch: height })
+  }
+  useLayoutEffect(measure)
+  const screen = useMemo(() => (holds ? { ...outside, ...holds } : outside), [outside, holds])
+
+  const cell = use(Cell)
+  const mine = cell?.of.found === node.up?.found ? cell : undefined
+  const stands = mine && JSON.stringify(standsAs(d))
+  useLayoutEffect(() => {
+    mine?.tell(stands)
+    return () => mine?.tell(undefined)
+  }, [mine, stands])
+
   const act = useRef<(() => void) | undefined>(undefined)
   /** Nothing happens when what was pressed is gone by the time it's its turn, or can't be pressed any more. */
   const onPress = useCallback(() => inTurn(() => view.current && act.current?.()), [])
@@ -542,7 +760,7 @@ function Element({ tag, props }: { tag: string; props: Props }) {
       disabled?: boolean
     }
     const go = () => {
-      const e = event({ currentTarget: handle(), target: handle() })
+      const e = event({ currentTarget: dom, target: dom })
       onClick?.(e)
       if (tag === 'button' && props.type === 'submit') form?.send()
       if (href && !e.stopped) void Linking.openURL(href).catch(() => undefined)
@@ -553,9 +771,10 @@ function Element({ tag, props }: { tag: string; props: Props }) {
     const flows = d.lay.is === 'line' || d.lay.is === 'block'
     const pressed = PRESSED.has(tag) || !!onClick
     const all = flat(children)
-    const style = d.box as ViewStyle
+    const { backgroundColor: paper, boxShadow, borderColor: edge, ...rest } = d.box
+    const style = (more && fits ? { ...d.box, ...exact?.is } : d.tears ? rest : d.box) as ViewStyle
 
-    if (here.inWords && flows)
+    if (here.inWords && flows && !d.box.width)
       return (
         <Here value={among}>
           <Text
@@ -572,7 +791,9 @@ function Element({ tag, props }: { tag: string; props: Props }) {
     if (
       flows &&
       !pressed &&
-      ((WORDS.has(tag) && !cls.includes('sc-address')) || all.some(isWord)) &&
+      ((WORDS.has(tag) && !cls.includes('sc-address')) ||
+        all.some(isWord) ||
+        areLetters(all, node, screen)) &&
       !kids.some((k) => shapes.has(k.tag) || k.tag === 'img') &&
       !all.some((c) => breaks(c, node, screen))
     ) {
@@ -615,9 +836,16 @@ function Element({ tag, props }: { tag: string; props: Props }) {
     const whole = !pressed && !here.quiet && isSaid(all)
     const inn = (
       <Here value={inside}>
+        {d.tears && <Torn at={d.tears} paper={`${paper}`} edge={`${edge ?? paper}`} shadow={boxShadow} />}
         <BeforeAfter node={node}>
           {filled(whole ? all.filter((c) => !isUnseen(c)) : children, d, node, screen)}
         </BeforeAfter>
+        {cls.includes('wl-stage') && (
+          <>
+            <Layers />
+            <Studio />
+          </>
+        )}
       </Here>
     )
     if (tag === 'label') own.current.says = said(children).join(', ')
@@ -625,7 +853,15 @@ function Element({ tag, props }: { tag: string; props: Props }) {
       ...aria(props, tag, here.quiet),
       ...(whole && { accessible: true, 'aria-label': read(children).trim() }),
       ...(props.inert ? { pointerEvents: 'none' as const } : undefined),
-      ...touches(props, view),
+      ...touches(props, dom, (is) => {
+        if (d.mine) sheet.around(node)?.hold(is)
+      }),
+      ...((ref || d.holds || more) && {
+        onLayout: () => {
+          measure()
+          for (const f of [...dom.sizes]) f()
+        },
+      }),
       ...(tag === 'summary' && { 'aria-expanded': !!here.node.props.open }),
       ...((cls.includes('sc-sheet') || cls.includes('hm-body')) && {
         onLayout: (e: LayoutChangeEvent) =>
@@ -639,7 +875,7 @@ function Element({ tag, props }: { tag: string; props: Props }) {
     }
 
     if (d.stuck) return <Stuck style={style}>{inn}</Stuck>
-    const drawn = shown()
+    const drawn = d.holds ? <Room value={screen}>{shown()}</Room> : shown()
     if (!d.over) return drawn
     return <Placed node={node}>{drawn}</Placed>
 
@@ -687,7 +923,7 @@ function Element({ tag, props }: { tag: string; props: Props }) {
         )
       if (moved.current)
         return (
-          <Moves {...at} how={d.moves} onEnd={ends} style={style}>
+          <Moves ref={view} {...at} how={d.moves} onEnd={ends} style={style}>
             {inn}
           </Moves>
         )
@@ -701,7 +937,12 @@ function Element({ tag, props }: { tag: string; props: Props }) {
 
   function scrolling(inn: ReactNode, at: Props) {
     const [outside, within] = parted(d.box)
-    return <Scrolling {...{ inn, at, outside, within, to: page }} main={cls.includes('sc')} />
+    return (
+      <Scrolling
+        {...{ inn, at, outside, within, view, to: page }}
+        is={cls.includes('sc') ? 'page' : cls.includes('sh-box') ? 'drawer' : 'list'}
+      />
+    )
   }
 }
 /** Shut until its first line is pressed, and shut again by the same. */
@@ -733,37 +974,42 @@ const ACTIVE: ReadonlySet<string> = new Set(['active'])
 
 /** What the look adds in front of what's in an element, and behind it. */
 function BeforeAfter({ node, children }: { node: Node; children: ReactNode }) {
-  const has = (tag: string) => MORE[tag]?.some((c) => node.cls.includes(c) || node.tag === c)
-  if (!has('::before') && !has('::after')) return children
+  const [before, after] = [hasExtra(node, '::before'), hasExtra(node, '::after')]
+  if (!before && !after) return children
+  const count =
+    (node.up?.kids.filter((k) => k.tag === node.tag).findIndex((k) => k.props === node.props) ?? 0) + 1
   return (
     <>
-      {has('::before') && <Extra tag="::before" />}
+      {before && <Extra tag="::before" count={count} />}
       {children}
-      {has('::after') && <Extra tag="::after" />}
+      {after && <Extra tag="::after" count={count} />}
     </>
   )
 }
-const MORE: Record<string, string[]> = { '::after': ['sc-toggle'], '::before': [] }
-function Scrolling({
-  main,
+export function Scrolling({
+  is: what,
   inn,
   at,
   outside,
   within,
+  view: box,
   to,
 }: {
-  /** The page itself, and not a list in it. */
-  main: boolean
+  /** The page itself, a drawer over it, or a list in either. */
+  is: 'page' | 'drawer' | 'list'
   inn: ReactNode
   at: Props
   outside: ViewStyle
   within: ViewStyle
+  view?: RefObject<HostInstance | null>
   to: RefObject<Sheet | undefined>
 }) {
+  const main = what === 'page'
   const { tops, edge, scrolled, passed, under, field } = useTop()
   const [most, setMost] = useState(0)
   const { bar, holds, settled } = useHold(scrolled, most)
   const { node } = useHere()
+  const at0 = useRef(node)
   const view = useRef<ScrollViewInstance>(null)
   const top = useRef(0)
   const rests = useRef(settled)
@@ -798,15 +1044,22 @@ function Scrolling({
   })
   useLayoutEffect(() => {
     to.current = is
-    return main ? sheet.open(is) : undefined
-  }, [main, is, to])
+    const all = [sheet.is(at0.current, is), ...(what === 'list' ? [] : [sheet.open(is)])]
+    return () => {
+      for (const over of all) over()
+    }
+  }, [what, is, to])
+  const pulls = main && node.drawn.vars['--pulls'] === '1'
+  const { pull, hold, letGo, room, control, strings } = usePulled({
+    ...{ page: main, on: pulls, field, ink: node.drawn.letters.color },
+    go: (y) => view.current?.scrollTo({ y, animated: !isStill() }),
+  })
   // Measured before it's painted, so nothing on it changes in front of anyone.
   const measured = () => {
-    if (main) sheet.moved()
+    sheet.moved()
     setMost(Number.isFinite(is.long) ? Math.max(0, Math.round(is.long - is.tall)) : 0)
   }
   useLayoutEffect(measured)
-  const moved = main ? sheet.moved : undefined
   const onScroll = useMemo(
     () =>
       Animated.event<{ contentOffset: { y: number } }>(
@@ -815,30 +1068,39 @@ function Scrolling({
           useNativeDriver: true,
           listener: (e) => {
             top.current = e.nativeEvent.contentOffset.y
-            moved?.()
+            sheet.moved()
             if (main) passed(top.current)
+            pull(top.current)
           },
         },
       ),
-    [scrolled, moved, main, passed],
+    [scrolled, main, passed, pull],
   )
   return (
     <Bar value={holds}>
-      <View style={[outside, { flexBasis: 0, flexGrow: 1, flexShrink: 1 }]}>
+      <View
+        ref={box}
+        style={[outside, main ? { flexBasis: 0, flexGrow: 1, flexShrink: 1 } : { overflow: 'hidden' }]}
+      >
         <Animated.ScrollView
           ref={view}
           {...at}
-          style={{ flex: 1 }}
+          style={main ? { flex: 1 } : { flexGrow: 1, flexShrink: 1 }}
           contentContainerStyle={[within, { flexGrow: 1 }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
           onScroll={onScroll}
+          onTouchStart={hold}
+          onScrollEndDrag={letGo}
+          contentInset={room}
+          refreshControl={control}
           onLayout={measured}
           onContentSizeChange={measured}
         >
           <Top value={main ? tops : undefined}>{inn}</Top>
         </Animated.ScrollView>
+        {strings}
         {main && edge}
         {main && <Clock {...{ under, field }} dark={isDark(node)} />}
         {bar}
@@ -856,14 +1118,29 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
   const { hold, tall } = use(Bar) ?? {}
   const form = use(Form)
   const id = useRef({})
-  const { bottom, position: _, marginBottom, marginTop: __, ...rest } = style as Props
+  const {
+    bottom,
+    position: _,
+    marginBottom,
+    marginTop: __,
+    marginStart: ___,
+    marginEnd: ____,
+    ...rest
+  } = style as Props
   // Over the line at the bottom of a phone that has no button.
   const up = Math.max(0, num(bottom))
   const sinks = Math.max(0, -num(bottom))
   const sides = { paddingStart: 0, paddingEnd: 0, paddingBottom: num(rest.paddingBottom) + up }
-  for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up)
+  let under = num(marginBottom)
+  for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up) {
+    const { box } = u.drawn
     for (const side of ['Start', 'End'] as const)
-      sides[`padding${side}`] += num(u.drawn.box[`padding${side}`]) + num(u.drawn.box[`margin${side}`])
+      sides[`padding${side}`] += num(box[`padding${side}`]) + num(box[`margin${side}`])
+    under += num(box.paddingBottom)
+  }
+  // The room the page keeps under it is kept here too.
+  const lift = Math.max(0, under)
+  sides.paddingBottom += lift
   useLayoutEffect(() => {
     hold?.(
       id.current,
@@ -882,11 +1159,50 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
   if (!hold) return <View style={rest as ViewStyle}>{children}</View>
   return (
     <View
-      style={{ height: Math.max(0, (tall ?? 0) - up), marginTop: 'auto', marginBottom: num(marginBottom) }}
+      style={{
+        height: Math.max(0, (tall ?? 0) - up - lift),
+        marginTop: 'auto',
+        marginBottom: num(marginBottom),
+      }}
     />
   )
 }
 const num = (v: unknown) => (typeof v === 'number' ? v : 0)
+
+/** Over every page, from `showModal` until it's closed. */
+function Dialog({ tag, props }: { tag: string; props: Props }) {
+  const [open, setOpen] = useState(false)
+  const { ref } = props
+  const now = useRef(open)
+  now.current = open
+  /** What's drawn while it's open. */
+  const inside = useRef<Dom>(null)
+  useLayoutEffect(() => {
+    if (!ref) return
+    give(ref, {
+      ...handle(),
+      ...{ showModal: () => setOpen(true), close: () => setOpen(false) },
+      getBoundingClientRect: () => inside.current?.getBoundingClientRect() ?? NOWHERE,
+      querySelector: (what: string) => inside.current?.querySelector(what) ?? null,
+      querySelectorAll: (what: string) => inside.current?.querySelectorAll(what) ?? [],
+      get open() {
+        return now.current
+      },
+      ...{ dataset: {}, style: { setProperty: () => undefined, removeProperty: () => undefined } },
+    })
+    return () => give(ref, null)
+  }, [ref])
+  const cancel = useRef<() => void>(undefined)
+  cancel.current = () => (props.onCancel as Tell)?.(event())
+  useEffect(() => (open ? arrow.is(() => cancel.current?.()) : undefined), [open])
+  if (!open) return null
+  const { ref: _, ...rest } = props
+  return (
+    <Layer>
+      <Element tag={tag} props={{ ...rest, open: true, ref: inside }} />
+    </Layer>
+  )
+}
 
 /* ---- One for each tag ---- */
 
@@ -897,13 +1213,17 @@ export function of(tag: string): Drawable {
     const Draws =
       tag === 'input' || tag === 'textarea' || tag === 'select'
         ? Field
-        : tag === 'img'
-          ? Picture
-          : shapes.has(tag)
-            ? Shape
-            : tag === 'details'
-              ? Details
-              : Element
+        : tag === 'canvas'
+          ? Canvas
+          : tag === 'img'
+            ? Picture
+            : shapes.has(tag)
+              ? Shape
+              : tag === 'details'
+                ? Details
+                : tag === 'dialog'
+                  ? Dialog
+                  : Element
     is = Object.assign((props: Props) => <Draws tag={tag} props={props} />, { tag, displayName: tag })
     made.set(tag, is)
   }

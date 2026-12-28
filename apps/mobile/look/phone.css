@@ -49,18 +49,14 @@
   --ink: #000;
 }
 
-/* Nothing is blurred behind it here, so less of that comes through. */
-.wl-tabs {
-  background: color-mix(in oklab, var(--color-page) 95%, transparent);
-}
-
 /* Its room, open or closed. */
-.sc-needs {
+:is(.sc-needs, .pk-fold, .sw-more) {
   -rn-moves: room;
   height: 0;
   overflow: hidden;
 }
-.sc-needs[data-open] {
+:is(.sc-needs, .pk-fold)[data-open],
+[data-more] > .sw-more {
   height: auto;
 }
 
@@ -70,6 +66,16 @@
 }
 .hm-shut {
   -rn-moves: comes;
+}
+/* The coins they hold, and the sun over Mainnet with its light. */
+.hm:not([data-already]) .hm-held > span {
+  -rn-moves: pops;
+}
+.hm-dawn > i {
+  -rn-moves: dawns;
+}
+.hm-dawn > span > span {
+  -rn-moves: rises;
 }
 
 /* Four letters stay together, and may take some of the room between them. */
@@ -164,12 +170,6 @@
 .sc-two > :is(.wl-wrong, .wl-field) {
   flex: 1 1 100%;
 }
-/* A word that's pressed gets a place of its own, so a finger can find it. */
-small:has(> .wl-change) {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
 
 /* In a line of words nothing can stand over the edge, as the copy button does. */
 .wl-facts dd:has(> .wl-copy) {
@@ -195,4 +195,149 @@ small:has(> .wl-change) {
 /* It stands on the line with the words, and a page has it a little lower. */
 dd .wl-copy {
   translate: 0 3px;
+}
+
+/* ---- The drawer. How it comes, goes and follows a finger is in `src/instead/wallet/sheet.tsx`. ---- */
+.wl {
+  container-type: normal;
+}
+.sh-box {
+  height: auto;
+}
+.sh-view {
+  -rn-moves: comes;
+}
+
+/* ---- An amount while it's typed, drawn in `src/instead/wallet/pay/typed.tsx` ---- */
+.ty {
+  display: flex;
+  align-items: center;
+}
+/* They're drawn with a cursor of their own, so nothing has to hold their place. */
+.py-typed > span:not(.ty) {
+  display: none;
+}
+.py-typed > .ty {
+  visibility: visible;
+}
+.ty-none {
+  opacity: 0.38;
+}
+
+/* A name and its logo have to fit, and this is as wide as the wider of the two needs. */
+.er-which {
+  grid-template-columns: repeat(var(--n), minmax(94px, 1fr));
+}
+
+/* An address's two ends stay on one line. */
+.sw-pill > .ad,
+.ad > span {
+  flex-shrink: 0;
+}
+/* A phone casts no shadow from the shape of a picture, but from its box, and that's the same here. */
+.rm-wall .pc {
+  box-shadow:
+    0 2px 3px rgb(0 0 0 / 0.14),
+    0 18px 28px rgb(0 0 0 / 0.24);
+}
+.rm-wall :is(.pc.ghost, .wa-empty) {
+  box-shadow: none;
+}
+
+/* A receipt's paper. A phone has no masks for a box, so its outline is drawn, and its shadow lies under it. */
+.pp-sheet {
+  -rn-tears: both;
+  border-color: rgb(10 10 8 / 0.22);
+  box-shadow: 0 8px 18px rgb(10 10 8 / 0.1);
+}
+[data-theme="dark"] .pp-sheet {
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+}
+.ar > button {
+  -rn-tears: foot;
+  border-color: rgb(10 10 8 / 0.18);
+  box-shadow: 0 10px 22px rgb(10 10 8 / 0.22);
+}
+/* A label over the highest or the lowest of a line: as wide as its words, in the middle of where it was that. */
+.cn-end > i {
+  background: none;
+}
+.cn-under:has(> .wl-change) {
+  display: flex;
+  align-items: center;
+}
+
+/* The scanner. Its corners stand by their sides here, so the phone itself can move them onto a code. */
+.cm {
+  -rn-moves: in;
+}
+.cm > .cm-frame {
+  top: calc(var(--y) - var(--side) / 2);
+  left: calc(var(--x) - var(--side) / 2);
+  translate: none;
+}
+.cm-face {
+  -rn-moves: pops;
+}
+
+/* Pages with something from Stellar ask for all of it again when they're pulled down. */
+.wl:has(> .hm),
+.wl:has(> .sw) {
+  --pulls: 1;
+}
+.wl-back {
+  -rn-moves: pops;
+}
+
+/* Light or dark. A phone can't cut along a slant, so the dark half stands straight beside the light one. */
+.dn-field {
+  height: 57%;
+}
+.dn-home + .dn-home {
+  inset-inline-start: 50%;
+  border-radius: 0 20px 20px 0;
+}
+.dn-home + .dn-home > * {
+  position: relative;
+  inset-inline-start: -100%;
+  width: 200%;
+}
+
+/* Nothing is blurred behind it here, so words would be read through it. */
+.wl-tabs,
+.wl-back {
+  background: var(--color-page);
+}
+
+/* ---- Before a wallet is open ---- */
+/* The colour goes on under the clock and the bar at the bottom, so all of the screen changes together. */
+.gt-paint {
+  height: 100dvh;
+  margin-bottom: -100dvh;
+}
+/* The words are in the next colour at once here, so they come when that has reached them. */
+.said > div[data-now],
+.gt[data-over] .gt-under,
+.gt[data-over] .gt-step,
+.gt[data-over] .gt-go {
+  -rn-moves: follows;
+}
+/* A bar is full or it isn't. Nothing grows by itself here. */
+.gt-parts > i[data-is] {
+  background: var(--color-ink);
+}
+
+/* A phone has no line round the outside of a box. */
+.sf-mark[data-is="none"] {
+  border: 1.5px dashed var(--color-soft);
+}
+
+/* ---- The backup words, the walk-through, and pages with nothing in them yet ---- */
+.lf,
+.tr-card {
+  -rn-moves: in;
+}
+.lf-words li[data-is="found"] b {
+  -rn-moves: pops;
 }

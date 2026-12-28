@@ -3,6 +3,7 @@
  * from what it stands in, and what a phone needs to be told to draw that.
  */
 import LOOK from './look.gen.json' with { type: 'json' }
+import type { Tears } from './torn.tsx'
 import { type Around, color, length, named, type Screen, tall, within, words } from './values.ts'
 
 interface Test {
@@ -36,6 +37,8 @@ export interface Node {
   tag: string
   cls: readonly string[]
   props: Props
+  /** As it was written, when something was changed on it since. Its place among the others goes by that. */
+  written?: Props | undefined
   up: Node | undefined
   kids: readonly Kid[]
   /** Where the component of ours stands that it came through. */
@@ -64,6 +67,8 @@ export interface Letters {
   oneLine: boolean
   cut: boolean
   under: 'none' | 'underline' | 'line-through'
+  /** No more lines than this. */
+  most: number | undefined
   /** Its lines come out about as long as each other, or at least no word is left alone on the last one. */
   even: false | 'all' | 'last'
   /** Not for anyone looking over a shoulder: a dot for each letter. */
@@ -75,13 +80,20 @@ export interface Lay {
   /** It sits in a line of words, and is as wide as what's in it. */
   inline: boolean
   row: boolean
-  /** So many beside each other, or so many under each other before the next column starts. */
-  cols?: number
+  /** What stands beside each other, or how many under each other before the next column starts. */
+  cols?: Track[]
   rows?: number
+  /** Everything in it is in one line, each as wide as this. */
+  each?: Track
   gap: [row: number, column: number]
+  /** Where the ones beside each other stand from top to bottom. */
+  items?: string
   /** Its lines are numbered. */
   counts?: boolean
 }
+/** How wide a column is: so many points, a share of what's left, or as wide as what's in it. */
+/** `least`: a share that's never narrower than this. */
+export type Track = { px: number } | { part: number } | { share: number; least?: number } | 'auto'
 export interface Drawn {
   /** For the box, in the phone's own words. */
   box: Props
@@ -98,6 +110,25 @@ export interface Drawn {
   /** Over the ones before it, in the same place. */
   over: boolean
   whole: boolean
+  /** The column it's in, when it says so, and how many it takes. */
+  col?: number | undefined
+  wide?: number | undefined
+  /** It stands beside a few lines at once. */
+  tall: boolean
+  /** For a drawing: how much of it is seen where, as the look says it. */
+  fades?: string | undefined
+  /** It's paper, torn at these ends. */
+  tears?: Tears | undefined
+  /** Among the others, when it isn't where it's written. */
+  order: number
+  /** What the look writes in it: some words, or the next number. */
+  writes?: string | undefined
+  /** Lengths inside go by its own size. */
+  holds: boolean
+  /** Points that go with a part of what it stands in. A phone can't add those up, so it's done once it's laid out. */
+  more?: { width?: number; height?: number } | undefined
+  /** A finger on it is its own, so the page under it doesn't scroll. */
+  mine: boolean
   /** It asked what stands inside it, so it's worked out again when that changes. */
   asks: boolean
 }
@@ -135,7 +166,7 @@ function placesOf(all: readonly Kid[]) {
  */
 export const place = (n: Node): number => {
   const all = n.up?.kids ?? NOBODY
-  const same = placesOf(all).get(n.props)
+  const same = placesOf(all).get(n.written ?? n.props)
   if (same !== undefined) return same
   if (n.through !== undefined) return n.through
   const { className } = n.props
@@ -144,7 +175,8 @@ export const place = (n: Node): number => {
 const beside = (n: Node, by: number): Node | undefined => {
   const i = place(n)
   const k = i < 0 ? undefined : n.up?.kids[i + by]
-  return k && n.up && stand(k, n.up)
+  // What a component beside it draws isn't known here. In a list it's nearly always another of the same.
+  return k && n.up && stand(k.tag ? k : { ...k, tag: n.tag }, n.up)
 }
 /** One we only look at, to compare. */
 export const stand = (k: Kid, up: Node): Node => ({
@@ -181,6 +213,10 @@ function are(n: Node, is: string): boolean {
       return place(n) === 0
     case 'last-child':
       return !!n.up && place(n) === n.up.kids.length - 1
+    case 'only-child':
+      return n.up?.kids.length === 1
+    case 'only-of-type':
+      return !!n.up && n.up.kids.filter((k) => k.tag === n.tag).length === 1
     case 'last-of-type':
       return !!n.up && n.up.kids.findLastIndex((k) => k.tag === n.tag) === place(n)
     case 'placeholder-shown':
@@ -193,8 +229,12 @@ function are(n: Node, is: string): boolean {
       for (let t = typing; t; t = t.up) if (t.found === n.found) return true
       return false
     default: {
-      const nth = /^nth-child\((\d+)\)$/.exec(is)
-      return nth ? place(n) === Number(nth[1]) - 1 : n.is.has(is)
+      const nth = /^nth-(child|of-type)\((\d+)\)$/.exec(is)
+      if (!nth) return n.is.has(is)
+      const at = place(n)
+      const before =
+        nth[1] === 'child' ? at : (n.up?.kids.slice(0, at).filter((k) => k.tag === n.tag).length ?? 0)
+      return at >= 0 && before === Number(nth[2]) - 1
     }
   }
 }
@@ -295,6 +335,14 @@ function shelves<T extends Selector>(all: readonly T[]) {
   }
 }
 const rulesOf = shelves(RULES)
+/** Which elements the look adds something to, by the first thing it says about them. */
+const EXTRA = { '::before': new Set<string>(), '::after': new Set<string>() }
+for (const { parts } of RULES) {
+  const tag = parts[0]?.tag as keyof typeof EXTRA | undefined
+  if (tag && tag in EXTRA) EXTRA[tag].add(key(parts[1]))
+}
+export const hasExtra = (n: Node, tag: keyof typeof EXTRA) =>
+  EXTRA[tag].has(n.tag) || n.cls.some((c) => EXTRA[tag].has(`.${c}`))
 const askedOf = shelves(ASKED)
 
 /** What rules ask about that this is the last part of, and where the first part of that stands. */
@@ -344,6 +392,7 @@ export const FIRST: Letters = {
     oneLine: false,
     cut: false,
     under: 'none',
+    most: undefined,
     even: false,
     dots: false,
   },
@@ -395,6 +444,23 @@ const PLACE: Record<string, string> = {
 const SIZE: Record<string, string> = {
   ...{ width: 'width', height: 'height', 'min-width': 'minWidth', 'max-width': 'maxWidth' },
   ...{ 'min-height': 'minHeight', 'max-height': 'maxHeight', 'flex-basis': 'flexBasis' },
+}
+
+/** `minmax(0, 1fr)`, `auto`, `48px`. */
+function tracks(v: string, a: Around): Track[] {
+  return words(v).flatMap((w): Track[] => {
+    const many = /^repeat\((\d+),\s*(.*)\)$/.exec(w)
+    if (many) return Array.from({ length: Number(many[1]) }, () => tracks(many[2] ?? '', a)).flat()
+    const most = /^minmax\((.*)\)$/.exec(w)
+    if (most) {
+      const [from = '', to = 'auto'] = words(most[1] ?? '', ',')
+      const least = length(from, a)?.px
+      return tracks(to, a).map((t) => (least && t !== 'auto' && 'share' in t ? { ...t, least } : t))
+    }
+    if (/fr$/.test(w)) return [{ share: Number.parseFloat(w) }]
+    const l = /^(auto|min-content|max-content)$/.test(w) ? undefined : length(w, a)
+    return [!l ? 'auto' : l.part ? { part: l.part } : { px: l.px }]
+  })
 }
 
 type Lengths = number | `${number}%` | 'auto' | undefined
@@ -461,6 +527,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   if (tag === 'button') letters.align = 'center'
   // `u` has no line: the typeface's own file asks for one a third as thick as its letters, and a phone draws just that.
   letters.cut = false
+  letters.most = undefined
 
   const box: Props = {}
   const ink: Props = {}
@@ -472,6 +539,16 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   let isOver = false
   let whole = false
   let wide = false
+  let col: number | undefined
+  let takes: number | undefined
+  let down = false
+  let order = 0
+  let writes: string | undefined
+  let holds = false
+  let fades: string | undefined
+  let tears: Tears | undefined
+  let more: Drawn['more']
+  let mineOnly = false
   const turns: Record<string, unknown[]> = {}
 
   const say = (v: string) => named(v, vars)
@@ -537,9 +614,11 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       continue
     }
     if (p in SIZE) {
-      const least = /^min\(([\d.]+%),\s*([\d.]+px)\)$/.exec(v)
+      const least = /^min\(([\d.]+(?:%|px)),\s*([\d.]+(?:%|px))\)$/.exec(v)
       if (p === 'width' && least) {
-        Object.assign(box, { width: least[1], maxWidth: Number.parseFloat(least[2] as string) })
+        const part = least.find((x, i) => i && x.endsWith('%'))
+        const most = least.find((x, i) => i && x.endsWith('px'))
+        Object.assign(box, { width: part, maxWidth: Number.parseFloat(most as string) })
         continue
       }
       // All of it and what its margins take back: that's what filling it means.
@@ -552,6 +631,12 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       if (/^(fit|min|max)-content$/.test(v)) {
         delete box[SIZE[p] as string]
         if (p === 'width') whole = true
+        continue
+      }
+      const sum = p === 'width' || p === 'height' ? both(v) : undefined
+      if (sum) {
+        box[p] = `${sum.part}%`
+        more = { ...more, [p]: sum.px }
         continue
       }
       const l = v === 'none' ? undefined : len(v)
@@ -575,7 +660,8 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       case 'position':
         stuck = v === 'sticky'
-        if (!stuck) box.position = v
+        // Whatever stands still on the screen is drawn over the page, and that's as large as the screen.
+        if (!stuck) box.position = v === 'fixed' ? 'absolute' : v
         else delete box.position
         break
       case 'inset':
@@ -607,7 +693,15 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         const [grow = '0', shrink = '1', basis = parts.length === 1 ? '0px' : 'auto'] = parts
         Object.assign(box, { flexGrow: Number(grow), flexShrink: Number(shrink) })
         // The least it can do with: as much as is left, on a phone.
-        box.flexBasis = basis === 'min-content' ? 0 : /content/.test(basis) ? 'auto' : len(basis)
+        const sum = /%/.test(basis) ? both(basis) : undefined
+        // A part less the gap beside it. It grows into what's left of that by itself.
+        box.flexBasis = sum
+          ? `${sum.part + (sum.px * 100) / screen.w}%`
+          : basis === 'min-content'
+            ? 0
+            : /content/.test(basis)
+              ? 'auto'
+              : len(basis)
         break
       }
       case 'flex-grow':
@@ -629,12 +723,14 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       }
       case 'grid-template-columns': {
-        const same = /^repeat\((\d+)/.exec(v)
-        const n = same ? Number(same[1]) : words(v).length
-        if (n > 1) lay.cols = n
+        const all = v === 'none' ? [] : tracks(v, a)
+        if (all.length > 1) lay.cols = all
         else delete lay.cols
         break
       }
+      case 'grid-auto-columns':
+        line.each = v
+        break
       case 'grid-template-rows':
         // Only for a list that's read down one side and then the other.
         line.rows = /^repeat\((\d+)/.exec(v)?.[1] ?? ''
@@ -645,9 +741,45 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'grid-area':
         isOver = v.replace(/\s/g, '') === '1/1'
         break
-      case 'grid-column':
+      case 'grid-column': {
         whole = whole || /-1$/.test(v)
         if (/-1$/.test(v)) box.spans = true
+        const [from = '', to = ''] = v.split('/').map((x) => x.trim())
+        const span = /^span (\d+)$/.exec(to || from)
+        col = /^\d+$/.test(from) && !/-1$/.test(v) ? Number(from) : undefined
+        takes = span ? Number(span[1]) : /^\d+$/.test(to) && col ? Number(to) - col : undefined
+        break
+      }
+      case 'grid-row':
+        down = /^\d+ \/ (?:span )?([2-9])$/.test(v)
+        break
+      case 'order':
+        order = Number(v)
+        break
+      case 'mask':
+      case 'mask-image':
+        fades = v === 'none' ? undefined : v
+        break
+      case 'container-type':
+        holds = v !== 'normal'
+        break
+      case 'content':
+        writes = v
+        break
+      case 'touch-action':
+        mineOnly = v === 'none'
+        break
+      case 'zoom':
+        turns.zoom = [{ scale: Number(v) }]
+        break
+      case 'transform-origin':
+        box.transformOrigin = v
+        break
+      case 'text-anchor':
+        ink.textAnchor = v
+        break
+      case '-webkit-line-clamp':
+        letters.most = Number(v) || undefined
         break
       case 'align-items':
         across.items = v
@@ -678,13 +810,14 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
           Object.assign(box, { backgroundColor: 'transparent', experimental_backgroundImage: undefined })
         else if (/gradient/.test(v)) {
           const [image = '', size] = words(v, '/')
-          box.experimental_backgroundImage = within(image.replace(/\)\s+[a-z ]+$/, ')'), a)
+          const [, only = image, at = ''] = /^(.*\))\s+([^)]+)$/s.exec(image) ?? []
+          box.experimental_backgroundImage = within(only, a)
           if (size) {
-            const [w = 'auto', h = 'auto'] = words(size)
+            const [w = 'auto', h = 'auto', again = 'no-repeat'] = words(size)
             Object.assign(box, {
               experimental_backgroundSize: `${w} ${h}`,
-              experimental_backgroundPosition: 'center',
-              experimental_backgroundRepeat: 'no-repeat',
+              experimental_backgroundPosition: /\d/.test(at) ? at : 'center',
+              experimental_backgroundRepeat: again,
             })
           }
         }
@@ -694,6 +827,10 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         lay.counts = v === 'decimal'
         break
       case 'border-radius': {
+        if (v === 'inherit') {
+          for (const k in over?.box) if (/^border.*Radius$/.test(k)) box[k] = over?.box[k]
+          break
+        }
         const parts = words(v).map(len)
         if (parts.length === 1) box.borderRadius = parts[0]
         else {
@@ -713,8 +850,9 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'border-block-start':
       case 'border-block-end': {
         const side = p === 'border' ? '' : /top|start/.test(p) ? 'Top' : 'Bottom'
-        const [w = '0', , c] = words(v)
+        const [w = '0', how, c] = words(v)
         box[`border${side}Width`] = Number(len(w)) || 0
+        if (!side) box.borderStyle = how === 'dashed' || how === 'dotted' ? how : undefined
         if (c) box[`border${side}Color`] = color(c, a)
         break
       }
@@ -759,15 +897,21 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       }
       case 'translate': {
         const [x = '0', y = '0'] = words(v)
-        turns.translate = [{ translateX: len(x) }, { translateY: len(y) }]
+        turns.translate = [{ translateX: len(x) ?? 0 }, { translateY: len(y) ?? 0 }]
         break
       }
       case 'transform':
         turns.transform = [
-          ...v.matchAll(/(translate[XY]|rotate|scale[XY]?)\(((?:[^()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)\)/g),
-        ].map(([, how = '', by = '']) => ({
-          [how]: /^t/.test(how) ? len(by) : /^r/.test(how) ? by : Number(by),
-        }))
+          ...v.matchAll(
+            /(translate[XY]?|rotate|scale[XY]?)\(((?:[^()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)\)/g,
+          ),
+        ].flatMap(([, how = '', by = '']): object[] => {
+          if (how === 'translate') {
+            const [x = '0', y = '0'] = words(by, ',')
+            return [{ translateX: len(x) ?? 0 }, { translateY: len(y) ?? 0 }]
+          }
+          return [{ [how]: /^t/.test(how) ? (len(by) ?? 0) : /^r/.test(how) ? by : Number(by) }]
+        })
         break
       case 'font-weight':
         letters.weight = v === 'inherit' ? from.weight : v === 'bold' || v === 'bolder' ? 600 : Number(v)
@@ -814,8 +958,12 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'stroke':
         ink[p] = v === 'none' ? 'none' : (color(v, a) ?? v)
         break
+      case 'stroke-dasharray': {
+        const all = v.split(/[\s,]+/).map(Number.parseFloat)
+        ink.strokeDasharray = v === 'none' ? undefined : all.length > 1 ? all : all[0]
+        break
+      }
       case 'stroke-width':
-      case 'stroke-dasharray':
       case 'stroke-dashoffset':
         ink[camel(p)] = Number.parseFloat(v)
         break
@@ -824,18 +972,35 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'stroke-linejoin':
         ink[camel(p)] = v
         break
+      case '-rn-tears':
+        tears = v === 'none' ? undefined : (v as Tears)
+        break
       case '-rn-moves':
         moves = v === 'none' ? undefined : v
         break
     }
   }
 
-  const transform = [turns.translate, turns.rotate, turns.scale, turns.transform].flatMap((t) => t ?? [])
+  // Between two sides it's as large as they leave it. A phone would count a part of it without the room inside.
+  if (box.position === 'absolute') {
+    if (box.width === '100%' && box.start !== undefined && box.end !== undefined) delete box.width
+    if (box.height === '100%' && box.top !== undefined && box.bottom !== undefined) delete box.height
+  }
+
+  const transform = [turns.translate, turns.rotate, turns.scale, turns.zoom, turns.transform].flatMap(
+    (t) => t ?? [],
+  )
   if (transform.length) box.transform = transform
   if (line.flow === 'column' && line.rows) lay.rows = Number(line.rows)
+  else if (line.flow === 'column') lay.each = tracks(line.each ?? 'auto', a)[0] ?? 'auto'
 
   // How it lays out what's in it.
-  if (lay.is !== 'grid') Object.assign(lay, { cols: undefined, rows: undefined })
+  if (lay.is !== 'grid') Object.assign(lay, { cols: undefined, rows: undefined, each: undefined })
+  // Only what stays at the bottom is kept in sight. What would stay at the top goes away with the page here.
+  if (stuck && box.bottom === undefined) {
+    stuck = false
+    delete box.top
+  }
   if (lay.is === 'flex') {
     lay.row = !line.direction?.startsWith('column')
     box.flexDirection = line.direction ?? 'row'
@@ -843,12 +1008,21 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
     if (across.place) box.justifyContent = ALONG[across.place]
   } else if (lay.is === 'grid') {
     if (across.justify) box.alignItems = ALONG[across.justify]
-    const down = across.content ?? across.items
+    const down = across.content ?? (lay.cols || lay.each ? undefined : across.items)
     if (down) box.justifyContent = ALONG[down]
   } else if (tag === 'button') box.justifyContent = 'center'
   if (lay.gap[0]) box.rowGap = lay.gap[0]
   if (lay.gap[1]) box.columnGap = lay.gap[1]
 
+  // Beside others in columns it's as tall as they are, unless it says otherwise.
+  const beside = over?.lay.is === 'grid' && (over.lay.cols || over.lay.each)
+  if (beside && box.position !== 'absolute') {
+    const up = across.self ?? over.lay.items
+    if (up === 'center') Object.assign(box, { marginTop: 'auto', marginBottom: 'auto' })
+    else if (up === 'end') box.marginTop = 'auto'
+    else if ((!up || up === 'stretch' || up === 'normal') && box.height === undefined) box.flexGrow ??= 1
+  }
+  if (lay.is === 'grid' && across.items) lay.items = across.items
   // How it stands in what it's in.
   if (over && box.position !== 'absolute') {
     const { row, is } = over.lay
@@ -883,9 +1057,16 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   if (scrolls === 'y' || scrolls === 'x') delete box.overflow
 
   const out: Drawn = {
-    ...{ box, letters, lay, vars, ink, moves, scrolls, stuck, asks },
-    over: isOver,
-    whole: spans,
+    ...{ box, letters, lay, vars, ink, moves, scrolls, stuck, asks, col, order, writes, holds, fades, tears },
+    // Only a place that can hold a few at once has them over each other.
+    ...{
+      over: isOver && over?.lay.is === 'grid',
+      whole: spans,
+      wide: takes,
+      tall: down,
+      mine: mineOnly,
+      more,
+    },
   }
   asks = was
   return out

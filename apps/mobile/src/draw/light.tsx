@@ -5,7 +5,7 @@ import { seeThrough } from './ink.ts'
 import { isStill } from './moves.tsx'
 import type { Node } from './style.ts'
 import { Top } from './top.tsx'
-import { color, length, type Screen } from './values.ts'
+import { color, length, named, type Screen } from './values.ts'
 
 const OPENS = { duration: 1500, easing: Easing.bezier(0.4, 0.12, 0.3, 1) }
 const CLOSES = { duration: 620, easing: Easing.bezier(0.2, 0.5, 0.6, 1) }
@@ -18,7 +18,9 @@ export function Light({ node, screen }: { node: Node; screen: Screen }) {
   const { box, vars, letters } = node.drawn
   const on = box.opacity === 1
   // They've seen it come on, so coming back to it isn't news.
-  const already = node.up?.up?.props['data-already'] !== undefined
+  const already = [node.up?.up?.props['data-already'], node.props['data-first']].some(
+    (is) => is !== undefined,
+  )
   const [at] = useState(() => new Animated.Value(on && (already || isStill()) ? 1 : 0))
   const [size, setSize] = useState({ w: screen.w, h: screen.h / 2 })
   useEffect(() => {
@@ -32,12 +34,12 @@ export function Light({ node, screen }: { node: Node; screen: Screen }) {
   }, [at, on])
   const a = { screen, vars, em: letters.size, line: letters.size, color: letters.color }
   const place = (name: string, middle: string, all: number) => {
-    const { px, part } = length(vars[name] ?? middle, a) ?? { px: 0, part: 50 }
+    const { px, part } = length(named(`var(${name})`, vars) ?? middle, a) ?? { px: 0, part: 50 }
     return px + (part * all) / 100
   }
   const [x, y] = [place('--across', '50%', size.w), place('--at', '48%', size.h)]
   const far = Math.hypot(Math.max(x, size.w - x), Math.max(y, size.h - y)) / FULL
-  const is = (name: string) => color(vars[name] ?? '', a) ?? 'transparent'
+  const is = (name: string) => color(named(`var(${name})`, vars) ?? '', a) ?? 'transparent'
   const field = is('--field')
   const { opacity: _, ...rest } = box
   const off = is('--color-off')

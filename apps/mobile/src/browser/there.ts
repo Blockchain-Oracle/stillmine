@@ -9,4 +9,6 @@ export const there = <T>(is: T) => ({
     const next = then ? then(is) : is
     return typeof (next as { then?: unknown } | undefined)?.then === 'function' ? next : there(next)
   },
+  /** It can't fail to come. */
+  catch: () => there(is),
 })

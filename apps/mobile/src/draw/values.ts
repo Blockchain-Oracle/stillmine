@@ -7,6 +7,9 @@ export interface Screen {
   /** What the phone keeps for its own bars. */
   top: number
   bottom: number
+  /** Inside something whose own size is what counts there: how large that is. */
+  cw?: number
+  ch?: number
 }
 /** How tall it is inside those bars. What the look calls a short screen goes by this. */
 export const tall = (s: Screen) => s.h - s.top - s.bottom
@@ -67,10 +70,12 @@ const UNITS: Record<string, (n: number, a: Around) => number> = {
   lh: (n, a) => n * a.line,
   // A nought of Host Grotesk.
   ch: (n, a) => n * a.em * 0.65,
-  cqw: (n, a) => (n * a.screen.w) / 100,
+  cqw: (n, a) => (n * (a.screen.cw ?? a.screen.w)) / 100,
   vw: (n, a) => (n * a.screen.w) / 100,
-  cqh: (n, a) => (n * tall(a.screen)) / 100,
+  cqh: (n, a) => (n * (a.screen.ch ?? tall(a.screen))) / 100,
+  cqmin: (n, a) => (n * Math.min(a.screen.cw ?? a.screen.w, a.screen.ch ?? tall(a.screen))) / 100,
   dvh: (n, a) => (n * a.screen.h) / 100,
+  vmax: (n, a) => (n * Math.max(a.screen.w, a.screen.h)) / 100,
   vh: (n, a) => (n * a.screen.h) / 100,
   ms: (n) => n,
   s: (n) => n * 1000,

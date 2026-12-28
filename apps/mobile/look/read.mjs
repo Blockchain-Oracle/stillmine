@@ -3,9 +3,9 @@
  * `src/draw` puts them on. What a phone can't do stops this, until `phone.css` says what to do instead. That way the
  * two never drift apart without anyone noticing.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
@@ -20,29 +20,27 @@ export const TO = join(here, '../src/draw/look.gen.json')
 
 /** A phone has none of these, or does them its own way. */
 const NOT_HERE = new Set(
-  `accent-color animation animation-delay appearance backdrop-filter border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size container-type content
-   content-visibility cursor filter font-variant-numeric isolation list-style-type mask-image outline outline-color
-   outline-offset outline-style outline-width resize scroll-margin-bottom scrollbar-width text-decoration-thickness
-   text-underline-offset touch-action transition transition-delay transition-duration transition-property
-   transform-origin transition-timing-function user-select vector-effect vertical-align will-change word-spacing hyphens`.split(
-    /\s+/,
-  ),
+  `accent-color animation animation-delay appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
+   content-visibility counter-increment counter-reset cursor field-sizing filter font-variant-numeric image-rendering isolation list-style-type outline outline-color
+   outline-offset outline-style outline-width overscroll-behavior resize scroll-margin-bottom scrollbar-width text-decoration-color text-decoration-thickness
+   text-underline-offset transition transition-delay transition-duration transition-property
+   transition-timing-function user-select vertical-align will-change word-spacing hyphens`.split(/\s+/),
 )
 /** What `src/draw/style.ts` knows how to put on. */
 const KNOWN = new Set(
-  `-webkit-text-security align-content align-items align-self aspect-ratio background background-color border border-block-end
+  `-webkit-line-clamp -webkit-text-security align-content align-items align-self aspect-ratio background background-color border border-block-end
    border-block-start border-bottom border-color border-radius border-top border-top-color border-top-width border-width
-   bottom box-shadow box-sizing color column-gap direction display fill flex flex-basis flex-direction flex-grow
-   flex-shrink flex-wrap font-size font-style font-weight gap grid-area grid-auto-flow grid-column grid-template-columns grid-template-rows height
+   bottom box-shadow box-sizing color column-gap container-type content direction display fill flex flex-basis flex-direction flex-grow
+   flex-shrink flex-wrap font-size font-style font-weight gap grid-area grid-auto-columns grid-auto-flow grid-column grid-row grid-template-columns grid-template-rows height
    inset inset-block inset-block-end inset-block-start inset-inline inset-inline-end inset-inline-start
    justify-content justify-items justify-self
-   left letter-spacing line-height list-style margin margin-block margin-bottom margin-inline margin-inline-end margin-inline-start
-   margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity overflow
+   left letter-spacing line-height list-style mask mask-image margin margin-block margin-bottom margin-inline margin-inline-end margin-inline-start
+   margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order overflow
    overflow-wrap overflow-x overflow-y padding padding-block padding-block-end padding-block-start padding-bottom
    padding-inline padding-inline-end padding-inline-start padding-left padding-right padding-top place-items
-   pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-decoration
-   text-decoration-line text-overflow text-wrap top transform translate unicode-bidi visibility white-space width word-break z-index
-   -rn-moves font-family`.split(/\s+/),
+   pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-anchor text-decoration
+   text-decoration-line text-overflow text-wrap top touch-action transform transform-origin translate unicode-bidi vector-effect visibility white-space width word-break z-index zoom
+   -rn-moves -rn-tears font-family`.split(/\s+/),
 )
 /** A finger never rests on something without pressing it, and nothing here has a browser's own parts. */
 const NO_SUCH =
@@ -51,6 +49,9 @@ const ORDER = { properties: 0, theme: 0, base: 1, components: 2, utilities: 3 }
 const PLAIN = 4
 
 const wrong = []
+/** The ones other pages build on come before them, as in what those pages ask for. */
+const ORDERED = ['swap.css', 'send.css', 'settings.css', 'coin.css', 'paid.css', 'safety.css']
+const turn = (f) => (ORDERED.indexOf(basename(f)) + ORDERED.length + 1) % (ORDERED.length + 1)
 
 /** Whatever a rule asks of the screen, or nothing when no phone is ever like that. */
 function when(params, now) {
@@ -148,7 +149,7 @@ function take(selector) {
     } else if (n.type === 'pseudo') {
       const is = `${n}`.trim()
       if (
-        !/^:(first-child|last-child|last-of-type|nth-child\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
+        !/^:(first-child|last-child|only-child|only-of-type|last-of-type|nth-child\(\d+\)|nth-of-type\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
           is,
         )
       )
@@ -229,9 +230,16 @@ export async function readLook() {
     )
     .replace(/@import "@fontsource[^;]+;/, '')
     .replace('@stillmine/tokens/web.css', find('@stillmine/tokens/web.css'))
+  // Every page's own look too, which the website only downloads with that page. The front page isn't in the app, and
+  // nobody looks around in it without a wallet of their own.
+  const pages = globSync('wallet/**/*.css', { cwd: ui })
+    .filter((f) => !/^wallet\/(wallet|scene|home|guest)\.css$|\/front\//.test(f))
+    .sort((a, b) => turn(a) - turn(b) || a.localeCompare(b))
+    .map((f) => readFileSync(join(ui, f), 'utf8'))
   const made = await compile(css, { base: ui, onDependency: () => undefined })
   const words = new Scanner({ sources: [{ base: ui, pattern: '**/*', negated: false }] }).scan()
   walk(postcss.parse(made.build(words)), { layer: PLAIN })
+  for (const page of pages) walk(postcss.parse(page), { layer: PLAIN })
   walk(postcss.parse(readFileSync(join(here, 'phone.css'), 'utf8')), { layer: PLAIN + 1 })
   if (wrong.length)
     throw new Error(

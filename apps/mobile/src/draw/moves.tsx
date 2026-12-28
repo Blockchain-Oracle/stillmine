@@ -57,6 +57,22 @@ const WAYS: Record<
   },
   comes: { ms: 220, is: (at) => ({ opacity: at }) },
   goes: { ms: 220, is: (at) => ({ opacity: at.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }) },
+  dawns: {
+    ms: 1800,
+    is: (at) => ({ opacity: at.interpolate({ inputRange: [0, 1], outputRange: [0, 0.7] }) }),
+  },
+  follows: {
+    ms: 760,
+    ease: Easing.linear,
+    is: (at) => ({ opacity: at.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }) }),
+  },
+  rises: {
+    ms: 1900,
+    ease: Easing.bezier(0.2, 0.7, 0.2, 1),
+    is: (at) => ({
+      transform: [{ translateY: at.interpolate({ inputRange: [0, 1], outputRange: [116, 0] }) }],
+    }),
+  },
   breathes: {
     ms: 1100,
     ease: Easing.inOut(Easing.ease),
@@ -102,7 +118,8 @@ export function Moves({
   const way = how ? WAYS[how] : undefined
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as it comes on screen, and again when it's to leave
   useEffect(() => {
-    if (!way) return
+    // Back at the start while it isn't seen, so the next time doesn't open with a flash of how it ended.
+    if (!way) return began.current ? at.setValue(0) : undefined
     // It starts at nought by itself. Saying so again would put what's only half drawn on screen.
     if (began.current) at.setValue(0)
     began.current = true
@@ -128,7 +145,15 @@ export function Moves({
       run.stop()
     }
   }, [how])
-  return <Animated.View {...rest} style={way ? [style, way.is(at)] : style} />
+  return <Animated.View {...rest} style={[style, way ? way.is(at) : began.current && after(at, style)]} />
+}
+/**
+ * The phone moves it by itself and keeps what it last showed, whatever the page says from then on. So when a movement is
+ * taken away, how much is seen of it goes the same way in: words that should have left stood under the new ones.
+ */
+const after = (at: Animated.Value, style: unknown) => {
+  const { opacity = 1 } = (StyleSheet.flatten(style as ViewStyle) ?? {}) as { opacity?: number }
+  return { opacity: at.interpolate({ inputRange: [0, 1], outputRange: [opacity, opacity] }) }
 }
 
 /** As high as it wants to be. In a box that's still closed it would shrink with it, and its height is asked for then. */

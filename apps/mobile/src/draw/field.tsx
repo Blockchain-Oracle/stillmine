@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { choose } from './choose.tsx'
+import { isThere, makeDom } from './dom.ts'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { BIGGER, dotted, Extra, flat, lettersOf, Placed, useNode } from './node.tsx'
 import { Here, Room, typing } from './page.tsx'
@@ -51,12 +52,17 @@ function Typed({ tag, props }: { tag: string; props: Props }) {
       }),
     )
   const { ref } = props
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the field itself never changes
-  useEffect(() => {
+  const now = useRef(node)
+  now.current = node
+  const [dom] = useState(() =>
+    makeDom({ node: () => now.current, view: () => box.current, put: () => undefined, does: here() }),
+  )
+  useLayoutEffect(() => isThere(now.current, dom), [dom])
+  useLayoutEffect(() => {
     if (!ref) return
-    give(ref, here())
+    give(ref, dom)
     return () => give(ref, null)
-  }, [ref])
+  }, [ref, dom])
   useLayoutEffect(() => {
     if (label) label.press = () => box.current?.focus()
   }, [label])

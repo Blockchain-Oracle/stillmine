@@ -13,6 +13,7 @@ const { assetExts, sourceExts } = config.resolver
 const INSTEAD = {
   wouter: join(__dirname, 'src/browser/wouter.tsx'),
   'idb-keyval': join(__dirname, 'src/browser/keyval.ts'),
+  'react-dom': join(__dirname, 'src/browser/react-dom.tsx'),
   '@stillmine/mobile/there': join(__dirname, 'src/browser/there.ts'),
   '@stillmine/mobile/draw/jsx-runtime': join(__dirname, 'src/draw/jsx-runtime.ts'),
   '@stillmine/mobile/draw/jsx-dev-runtime': join(__dirname, 'src/draw/jsx-dev-runtime.ts'),
@@ -33,7 +34,14 @@ const OWN = join(__dirname, 'src/instead')
 
 module.exports = {
   ...config,
-  transformer: { ...config.transformer, babelTransformerPath: join(__dirname, 'look/transform.js') },
+  transformer: {
+    ...config.transformer,
+    babelTransformerPath: join(__dirname, 'look/transform.js'),
+    // Code is run when it's first used, and not all of it before the first page.
+    getTransformOptions: async () => ({
+      transform: { experimentalImportSupport: true, inlineRequires: true },
+    }),
+  },
   resolver: {
     ...config.resolver,
     assetExts: assetExts.filter((e) => e !== 'svg'),

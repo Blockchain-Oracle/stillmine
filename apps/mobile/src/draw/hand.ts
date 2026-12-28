@@ -43,14 +43,12 @@ export interface Handle {
   focus(): void
   blur(): void
   select(): void
-  scrollTo(x: number, y: number): void
+  scrollTo(x: number | { top?: number }, y?: number): void
   scrollIntoView(): void
-  /** Nobody looks around from here: what would be found isn't kept. */
-  closest(): undefined
 }
 export const handle = (more: Partial<Handle> = {}): Handle => ({
   ...{ focus: () => undefined, blur: () => undefined, select: () => undefined, scrollTo: () => undefined },
-  ...{ scrollIntoView: () => undefined, closest: () => undefined },
+  ...{ scrollIntoView: () => undefined },
   ...more,
 })
 export function give(ref: unknown, to: unknown) {
