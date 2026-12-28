@@ -8,7 +8,8 @@
     "build": "vite build",
     "start": "node dist/index.js",
     "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

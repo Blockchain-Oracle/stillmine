@@ -12,7 +12,8 @@
     "postinstall": "wxt prepare",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",
-    "size": "node ../../scripts/size.mjs .output/chrome-mv3 popup.html 200 app,en"
+    "size": "node ../../scripts/size.mjs .output/chrome-mv3 popup.html 200 app,en",
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@stillmine/core": "workspace:*",
