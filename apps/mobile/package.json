@@ -9,7 +9,8 @@
     "android": "expo run:android",
     "postinstall": "node look/read.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc && tsc -p look && node look/together.mjs"
+    "typecheck": "tsc && tsc -p look && node look/together.mjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@expo-google-fonts/host-grotesk": "0.4.1",

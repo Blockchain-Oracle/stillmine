@@ -24,7 +24,8 @@
     "size": "pnpm -r size",
     "test": "pnpm -r test",
     "secrets": "node scripts/secrets.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm secrets"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm secrets",
+    "coverage": "pnpm -r --if-present coverage"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
