@@ -51,11 +51,11 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 
 ```text
 ✓ 2  the libraries    3s  exactly the ones in the lockfile
-✓ 1  the record       4s  44 of 44 transactions as the README says, 19 of 19 signatures real
-✓ 3  the tests       26s  894 passed, 0 failed
-✓ 5  a new address   42s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/d6d0333e24a5e98f1a72cff0528475fd6fbf46dbe420127483f8ccc662164a8c
-✓ 4  the contracts   70s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 29 tests passed
+✓ 1  the record       5s  44 of 44 transactions as the README says, 19 of 19 signatures real
+✓ 3  the tests       29s  912 passed, 0 failed
+✓ 5  a new address   43s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/04aa7c249ee02973c94d8888a7b7187ac04f4482172be2519dac653a3a8ff918
+✓ 4  the contracts   69s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 29 tests passed
 
 Everything holds. 1.7 minutes.
 ```
@@ -83,7 +83,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Connects to** | Stellar dApps, by WalletConnect or through the extension. And MetaMask, Rabby, Phantom and other wallets, to bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana |
 | **What our server can do** | Pay the fee and carry an approval. It can’t change one, add a key, or move a protected address’s money: [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`. It has no owner and can’t be changed. It makes one guard for each wallet |
-| **Tested by** | 29 contract tests on the compiled code, 894 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
+| **Tested by** | 29 contract tests on the compiled code, 912 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
 | **Where it runs** | Web, Chrome, iPhone and Android, from one set of screens |
 | **Languages** | English, Español, Português, Français, Bahasa Indonesia and العربية, which runs from right to left. Every screen and message, the search’s sentences too, with amounts in 20 currencies: [`locales/`](packages/ui/src/locales) |
 
@@ -169,7 +169,7 @@ It also adds up what moved and whose coins they were, what it cost and who paid,
 | The code here is the code on Stellar | `cd contracts && stellar contract build` | `Wasm Hash:` `7351df8f…2494e` for the guard, and `a23d3572…1e235` for the factory. `check.mjs` asks Stellar for the same two, and [GitHub does both](.github/workflows/ci.yml) on every push |
 | The guard refuses what it should | then `cargo test -p tests` | 29 passed: a changed amount, a used approval, a stranger’s key, a swap that pays too little |
 | A brand-new address does it now | `cd packages/core && pnpm prove` | About two minutes. The new key pays, and `the real old key is refused` |
-| The rest of the code does what it says | `pnpm install && pnpm test` | 894 passed |
+| The rest of the code does what it says | `pnpm install && pnpm test` | 912 passed |
 | You can use it | [`pnpm start`](#how-to-run) | A wallet at `localhost:5180/app`, with free coins to try it |
 
 ## The problem
@@ -461,7 +461,7 @@ Bringing an address over takes two approvals in the wallet you have. When there�
 
 After it the device reads the address back from Stellar. It says that the old key is off only when the record shows these six signers and no other, the address’s own key at 0, and the three limits in place: [`change/steps.ts`](packages/core/src/change/steps.ts) (`asLeft`).
 
-**Until the last one lands, the old key is in charge, and you can stop.** The guard’s permission is then taken back. Before it, the page says what stops working, what stays, and how much is set aside: 4 XLM, which stay yours.
+**Until the last one lands, the old key is in charge, and you can stop.** The guard’s permission is then taken back. Before it, the page says what stops working, what stays, and that Stellar’s deposit and every fee are on us.
 
 Code: [`chain/change.ts`](packages/core/src/chain/change.ts) · [`core/src/bring`](packages/core/src/bring) · Proof: `pnpm prove:bring`
 
@@ -469,9 +469,9 @@ Code: [`chain/change.ts`](packages/core/src/chain/change.ts) · [`core/src/bring
 
 | It finds | What happens |
 |---|---|
-| Open offers, old permissions, money that waits to be claimed | Tidied up first. The address pays Stellar’s smallest fee for it, 0.00001 XLM a step |
+| Open offers, old permissions, money that waits to be claimed | Tidied up first, each step signed by the old key. Our server pays for it, and [refuses](apps/api/src/carry/allowed.ts) anything that isn’t tidying up (`readTidy`) |
 | Shares in a trading pool | You choose: take them out first, or leave them where they are |
-| Under 4 XLM that are free | It says how much is missing |
+| Hardly any XLM | Our deposit goes in first, then the key goes off |
 | A loan that’s still open | It can’t be paid back once the key is off, so it has to be paid back first |
 | Other people sign for it too, or it needs more than one key | Not switched. [`bring/look.ts`](packages/core/src/bring/look.ts) (`stopOf`) names each reason |
 | It makes a coin of its own | Not switched. The coin would lose its maker |
@@ -808,7 +808,7 @@ No ads, no counting of visits. [All of it, company by company](https://docs.stil
 | | What happens | Where |
 |---|---|---|
 | **Make my wallet** | A look or touch makes the passkey, a second one tries it, and about 20 seconds later the wallet is there. The transaction that finishes the wallet switches the address’s own key off, before anything is in it but our first XLM | [`core/src/make`](packages/core/src/make) |
-| **Bring the wallet you have**, in the same browser | Finds the ones that are installed. What stays, what changes and what’s set aside is said first, and until the last step you can stop | [`gate/connect.tsx`](packages/ui/src/wallet/gate/connect.tsx), [`gate/switch.tsx`](packages/ui/src/wallet/gate/switch.tsx) |
+| **Bring the wallet you have**, in the same browser | Finds the ones that are installed. What stays, what changes and what it costs is said first, and until the last step you can stop | [`gate/connect.tsx`](packages/ui/src/wallet/gate/connect.tsx), [`gate/switch.tsx`](packages/ui/src/wallet/gate/switch.tsx) |
 | **Bring it from a phone** | Opens that wallet’s app or shows a code to scan. Every approval is given in one visit | [`api/src/phone`](apps/api/src/phone) |
 | **Bring it by words or secret key** | In the extension and the phone app, and never on a website. It looks through ten addresses of the same words | [`gate/words.tsx`](packages/ui/src/wallet/gate/words.tsx), [`core/src/bring`](packages/core/src/bring) |
 | **Open my wallet** | The same passkey finds its wallet again, with nothing stored | [`factory/src/lib.rs`](contracts/factory/src/lib.rs) (`find`) |
@@ -955,7 +955,7 @@ A fix lands on all four. That’s why the wallet could be redrawn in two days.
 
 ### What it costs
 
-**Gas is on us.** Stellar charges a fee for every transaction, and our server pays it: for making the wallet, for the switch, and for every payment, swap, loan, new coin, device, backup and renewal after that. A wallet that holds dollars never has to buy XLM for gas. Stellar’s record says who paid. This is the swap from the run:
+**Gas is on us, and Stellar’s deposit too.** Stellar charges a fee for every transaction, and our server pays it: for making the wallet, for putting an old address in order, for the switch, and for every payment, swap, loan, new coin, device, backup and renewal after that. A wallet that holds dollars never has to buy XLM for gas. Stellar’s record says who paid. This is the swap from the run:
 
 ```bash
 curl -s https://horizon-testnet.stellar.org/transactions/a7fb7940a2c87c3a2e7499b29b2e98c6c936da670e9a5613b4474f0cbdfa3a5e | grep -E '"fee_(account|charged)"'
@@ -968,7 +968,7 @@ curl -s https://horizon-testnet.stellar.org/transactions/a7fb7940a2c87c3a2e7499b
 
 That account is ours, and the address that swapped is `GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT`. The table under [Every feature](#every-feature-with-its-transaction) has the real fee of each step, and who paid it. **Mainnet uses the same code,** with an account of its own and a budget for each kind of action, so nobody can use up what pays for everybody: [`settings.ts`](apps/api/src/settings.ts).
 
-What another wallet or site sends carries its own fee: the tidying that an old key signs before the switch, 0.00001 XLM a step, a transaction that a dApp wrote, and the network that dollars leave from.
+What another wallet or site sends carries its own fee: a transaction that a dApp wrote, and the network that dollars leave from.
 
 On Mainnet, storing something new costs more than on Testnet. So one of the contract tests works out what each step would cost there, with Mainnet’s own prices of 27 December 2026. Run it with `cargo test -p tests cost -- --nocapture`:
 
@@ -985,17 +985,17 @@ On Mainnet, storing something new costs more than on Testnet. So one of the cont
 
 Our server pays at most 2 XLM for one step, and 0.2 more for each coin that gets a permission in it.
 
-**What’s set aside stays yours:**
+**The number you see is the number you can use.** Stellar holds a deposit at every address, half an XLM for each thing the address keeps. We put it down, so it’s never counted in your balance:
 
-| | XLM |
+| Stellar’s deposit, on us | XLM |
 |---|---|
-| Four renewals and two ways in, at Stellar’s half XLM each | 3 |
-| Kept by the wallet, so that a later change can always be paid for | 1 |
-| **An address you bring** | **4** |
-| The address itself, and room for USDC, which every address on Stellar needs | 1.5 |
+| The address itself | 1 |
+| Four renewals and two ways in | 3 |
+| Kept ready, so that a later change always fits | 1 |
+| Each coin besides XLM. USDC comes with a new wallet | 0.5 |
 | **A new wallet, all together** | **5.5** |
 
-On Testnet a new wallet starts with 10 XLM from us. An address whose owner has XLM already can be opened without a gift: `pnpm prove:deposit`.
+Bring an address that has 9,999.9388364 XLM, two other coins, an offer and two permissions, and it has 9,999.9388364 XLM to use afterwards. `pnpm prove:bring` does exactly that on Testnet, and stops if a single unit is missing. The code: [`keptXlm`](packages/core/src/send/check.ts) says what Stellar holds, and [`cover`](apps/api/src/wallets.ts) puts it down. A wallet can also be opened with its owner’s own XLM: `pnpm prove:deposit`.
 
 A swap costs what Aquarius’s pools take, and the bridge what Circle takes. We add nothing.
 
@@ -1046,7 +1046,7 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | **Working product** (30): “Does it build, run and do what your README says?” | One command starts it, one command checks it from a fresh clone, and every feature has its transaction | [Quick start](#quick-start), [the 28 steps on Stellar](#every-feature-with-its-transaction) |
 | **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | ML-DSA on a normal `G…` address, which keeps its number | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [an address with its key at 0](#check-it-yourself) |
 | **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app | [Everything Stillmine does](#everything-stillmine-does) |
-| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 894 tests and 29 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
+| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 912 tests and 29 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 | “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Two contracts of ours, and every action a transaction | [Proof](#proof) |
 | “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
 
@@ -1071,7 +1071,7 @@ Three of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-
 
 GitHub builds both from this code on every push, and stops if a fingerprint is different from the one the wallet insists on. Then it runs `check.mjs`, which asks Stellar. [Compare them yourself](https://docs.stillmine.xyz/check/contracts#compare-it-yourself).
 
-**Tests:** 29 for the contracts, and 894 for the rest: core 489, server 284, the screens 88, extension 19, phone app 14. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
+**Tests:** 29 for the contracts, and 912 for the rest: core 490, server 301, the screens 88, extension 19, phone app 14. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
 
 **Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. The first one, `pnpm prove` in `packages/core`, ends like this:
 
@@ -1331,7 +1331,7 @@ New code from the first line, in this repository, with every step in [the histor
 
 **Can I leave?** Yes, inside the wallet, or with `pnpm leave` and your words if we’re gone. The address then has an ordinary key again.
 
-**What does it cost me?** Nothing for gas. It’s on us, for every payment, swap and loan. 4 XLM are set aside at your address, and they stay yours.
+**What does it cost me?** Nothing for gas. It’s on us, for every payment, swap and loan. Stellar’s deposit is on us too, so the balance you see is all yours to use.
 
 **How can you pay for everybody?** On Mainnet a payment costs us about 0.002 XLM, so a thousand of them cost 2. Making a wallet is the real cost, about 0.8 XLM, once. That’s why [each kind of action has its own budget](#what-our-server-may-do).
 
