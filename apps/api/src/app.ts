@@ -100,8 +100,11 @@ app.get('/health', (c) =>
   }),
 )
 
+/** Said here, because what the middleware throws would be answered as a fault of ours. */
+const upTo = (maxSize: number) =>
+  bodyLimit({ maxSize, onError: (c) => c.json({ error: 'large' }, 413) })
 /** The largest thing we take: a new wallet's protection, with a safe for each of its keys. */
-const body = bodyLimit({ maxSize: 200_000 })
+const body = upTo(200_000)
 const json = async <T>(c: Context): Promise<Partial<T>> => (await c.req.json().catch(() => null)) ?? {}
 const text = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= max
@@ -229,7 +232,7 @@ app.post('/:network/lock', body, async (c) => {
   return c.json(await s.wallets.lock({ guard, lock, renewals }))
 })
 /** The most papers a change can have: a way in, its spare, its steps, an end and four renewals. */
-app.post('/:network/changes', bodyLimit({ maxSize: 600_000 }), async (c) => {
+app.post('/:network/changes', upTo(600_000), async (c) => {
   const s = on(c)
   if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
   const p = await json<ChangePapers>(c)
@@ -716,7 +719,7 @@ const proofs: (Proof & { at: string })[] = []
 // Only while there's no real money here.
 if (!served.has('mainnet')) app.get('/proof', (c) => c.json(proofs))
 if (!served.has('mainnet'))
-  app.post('/proof', bodyLimit({ maxSize: 1_024 }), async (c) => {
+  app.post('/proof', upTo(1_024), async (c) => {
     const v = (await c.req.json().catch(() => null)) as Partial<Proof> | null
     if (!isProof(v)) return c.json({ error: 'shape' }, 400)
     const { surface, did, passkey, signing, sealing, ms } = v
