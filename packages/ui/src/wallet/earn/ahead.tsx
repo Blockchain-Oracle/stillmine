@@ -1,9 +1,9 @@
 /** What it brings from today on. Home's line shows the past, and this is the same line the other way: drag along it. */
 import { t } from '@lingui/core/macro'
 import { fromUnits } from '@stillmine/core/money'
-import { locale, ltr } from '@stillmine/core/say'
+import { locale, ltr, percent } from '@stillmine/core/say'
 import { useMemo, useState } from 'react'
-import { useNow, useSaved } from '../bindings.tsx'
+import { useHide, useNow, useSaved } from '../bindings.tsx'
 import { Digits } from '../digits.tsx'
 import { BalanceLine, type Touch } from '../line.tsx'
 import type { Mark } from '../over-time.ts'
@@ -28,8 +28,20 @@ function when(from: number, at: number): string {
 }
 
 /** `units` of a coin, at today's rate for a year. Without paying anything on what was added: that would be a promise. */
-export function Ahead({ units, coin, rate }: { units: bigint; coin: string; rate: number }) {
+export function Ahead({
+  units,
+  coin,
+  rate,
+  short,
+}: {
+  units: bigint
+  coin: string
+  rate: number
+  /** On a card: low, beside its words. It's either an amount they could lend, or what they lent already. */
+  short?: 'could' | 'did' | 'example'
+}) {
   const { owner } = useSaved()
+  const hide = useHide()
   const [from] = useState(Date.now)
   const [touch, setTouch] = useState<Touch>()
   const has = Number(fromUnits(units))
@@ -44,12 +56,20 @@ export function Ahead({ units, coin, rate }: { units: bigint; coin: string; rate
     [from, has, rate],
   )
   const at = touch?.at ?? from + YEAR
-  const gain = ltr(`+${brief(((has * rate * (at - from)) / YEAR).toFixed(7))}\u00a0${codeOf(coin)}`)
+  const sum = ltr(`+${brief(((has * rate * (at - from)) / YEAR).toFixed(7))}\u00a0${codeOf(coin)}`)
+  const gain = short === 'did' || short === 'could' ? hide(sum) : sum
   const then = when(from, at)
+  const amount = ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
   return (
-    <div className="er-ahead">
+    <div className="er-ahead" data-short={short}>
       <p>
-        <span>{then}</span>
+        <span>
+          {!short
+            ? then
+            : short === 'did'
+              ? t`${then}, at ${percent(rate)}`
+              : t`${then}, with ${short === 'could' ? hide(amount) : amount}`}
+        </span>
         <b>{gain}</b>
       </p>
       <BalanceLine

@@ -27,7 +27,7 @@ export function useToday() {
   return (usd: number) =>
     network === 'mainnet'
       ? { line: t`Today it’s ${price(usd)}.`, short: t`Today ${price(usd)}` }
-      : { line: t`In the test pool it’s ${price(usd)}.`, short: t`${price(usd)} in the test pool` }
+      : { line: t`In the Testnet pool it’s ${price(usd)}.`, short: t`${price(usd)} in the Testnet pool` }
 }
 
 /** Tried out on Stellar with their own coins. What comes back is exactly what they'd sign. */

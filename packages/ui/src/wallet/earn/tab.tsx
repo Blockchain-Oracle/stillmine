@@ -1,6 +1,7 @@
 /**
- * Earn: two notes. What they lend, with a line that runs from today into the year ahead, and what they borrow, with a
- * ruler that says how far XLM may fall. Whatever they press opens in the drawer over it.
+ * Earn: two cards that both fit on a phone. Each has its coin, one number, one line of words with a small picture of it,
+ * and what can be done. Lending's picture runs from today into the year ahead, borrowing's is a ruler that says how far
+ * XLM may fall. Both are there in full in the drawer, where the amount is typed.
  */
 import { t } from '@lingui/core/macro'
 import { EARN, LEND } from '@stillmine/core/config'
@@ -16,6 +17,7 @@ import { FIX, WHY } from '@stillmine/core/words'
 import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useAround } from '../../data.tsx'
 import { ChevronRight, Globe } from '../../icons.tsx'
+import blend from '../../logos/blend.png'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHide, useHome, usePool, useSaved, useWallet } from '../bindings.tsx'
 import { useOpen, useReadTo, useWhileHere } from '../frame.tsx'
@@ -74,6 +76,7 @@ export function EarnPage({ top }: { top: ReactNode }) {
                 <Part key={Part === Lending ? 'lend' : 'borrow'} onStart={start} />
               ))}
             </div>
+            {pool && <Who />}
             <button type="button" className="sc-row" onClick={() => open('/sites')}>
               <span className="sc-mark">
                 <Globe size={20} />
@@ -92,23 +95,63 @@ export function EarnPage({ top }: { top: ReactNode }) {
 }
 
 /** The room of what isn't read yet, so nothing moves when it is. */
-const Reading = ({ tall }: { tall?: boolean }) => (
-  <section className="sw-note er-note" data-tall={tall || undefined}>
+const Reading = () => (
+  <section className="sw-note er-note">
     <span role="status" className="sr-only">{t`Reading the pool`}</span>
-    <span className="ghost" style={{ width: 96, height: 16 }} />
-    <span className="ghost" style={{ width: 168, height: 44 }} />
-    <span className="ghost" style={{ width: 132, height: 16 }} />
+    <div className="er-top">
+      <span className="ghost" style={{ width: 96, height: 20 }} />
+    </div>
+    <span className="ghost" style={{ width: 148, height: 14 }} />
+    <span className="ghost" style={{ width: 176, height: 36 }} />
+    <span className="ghost" style={{ width: 118, height: 36 }} />
     <i />
     <span className="ghost er-press" />
   </section>
 )
 
-const Big = ({ says, children, under }: { says?: string; children: ReactNode; under?: ReactNode }) => (
+/** One number. What it is stands over it, and what belongs to it beside that, under it or right after it. */
+const Big = ({
+  says,
+  beside,
+  after,
+  under,
+  children,
+}: {
+  says: string
+  beside?: ReactNode
+  after?: string
+  under?: ReactNode
+  children: ReactNode
+}) => (
   <div className="er-big">
-    {says && <small>{says}</small>}
-    <p className="sw-amount">{children}</p>
-    <span>{under}</span>
+    <p>
+      <span>{says}</span>
+      {beside}
+    </p>
+    <div>
+      <p className="sw-amount">{children}</p>
+      {after && <small>{after}</small>}
+    </div>
+    {under && <small>{under}</small>}
   </div>
+)
+
+/** Who has it, and what can go wrong, before they press anything. */
+function Who() {
+  const { network } = useSaved()
+  return (
+    <p className="er-who">
+      {t`Through Blend. You can lose money, if loans aren’t paid back.`}
+      {network === 'testnet' && ` ${t`On Testnet, Blend sets the price of XLM itself.`}`}
+    </p>
+  )
+}
+/** Whose pool it is, on each card. */
+const OnBlend = () => (
+  <span className="er-on">
+    <img src={blend} alt="" />
+    Blend
+  </span>
 )
 const Plain = ({ children }: { children: string }) => (
   <span
@@ -158,7 +201,7 @@ function Lending({ onStart }: { onStart: (does: Does, coin?: string) => void }) 
   const hide = useHide()
   const open = useOpen()
   const [picked, pick] = useState<string>()
-  if (!pool || !home) return <Reading tall />
+  if (!pool || !home) return <Reading />
   const list = holdings(home, actions)
   const has = (c: string) => list.find((h) => h.id === c)?.free ?? 0n
   const mine = pool.mine?.lent ?? {}
@@ -182,22 +225,21 @@ function Lending({ onStart }: { onStart: (does: Does, coin?: string) => void }) 
   const earned = put && lent > put.units ? lent - put.units : 0n
   const shown = lent > 0n ? lent : free > 0n ? free : HUNDRED
   return (
-    <section className="sw-note er-note" data-tall>
+    <section className="sw-note er-note">
       <div className="er-top">
         <Which of={coins} now={coin} onPick={pick} />
-        {lent > 0n && <span>{t`${percent(c.lends)} a year today`}</span>}
+        <OnBlend />
       </div>
       {lent > 0n ? (
         <Big
           says={t`You lent`}
-          under={
-            earned > 0n && put ? (
-              <>
+          beside={
+            earned > 0n &&
+            put && (
+              <span>
                 <b>{hide(ltr(`+${brief(fromUnits(earned))}\u00a0${code}`))}</b>{' '}
                 {t`since ${day(put.since, 'short')}`}
-              </>
-            ) : (
-              t`Growing every second`
+              </span>
             )
           }
         >
@@ -208,14 +250,18 @@ function Lending({ onStart }: { onStart: (does: Does, coin?: string) => void }) 
           )}
         </Big>
       ) : (
-        <Big says={t`Lend ${code}, and earn`} under={t`a year today. It moves`}>
+        <Big says={t`Lend ${code}, and earn`} after={t`a year today. It moves`}>
           <Plain>{percent(c.lends)}</Plain>
         </Big>
       )}
-      <div className="er-with">
-        <small>{lent > 0n ? t`At today’s rate` : t`With ${hide(about(shown, coin))}`}</small>
-        <Ahead units={shown} coin={coin} rate={c.lends} />
-      </div>
+      <Ahead
+        units={shown}
+        coin={coin}
+        rate={c.lends}
+        short={lent > 0n ? 'did' : free > 0n ? 'could' : 'example'}
+      />
+      {lent > c.left && <p className="er-shut">{t`Only ${about(c.left, coin)} can come out right now.`}</p>}
+      <i />
       <div className="er-acts">
         {shut ? (
           <p className="er-shut">{`${WHY['pool-closed']}. ${FIX['pool-closed'] ?? ''}`}</p>
@@ -240,16 +286,10 @@ function Lending({ onStart }: { onStart: (does: Does, coin?: string) => void }) 
           </Button>
         )}
       </div>
-      <p className="er-who">
-        {/* Who has it, and what can go wrong, before they press anything. */}
-        {lent > c.left && `${t`Only ${about(c.left, coin)} can come out right now.`} `}
-        {t`People who borrow on Blend have it, and they put down more than they take. You can lose money, if loans aren’t paid back.`}
-      </p>
     </section>
   )
 }
 function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
-  const { network } = useSaved()
   const { data: home } = useHome()
   const { data: pool } = usePool(true)
   const { online } = useAround()
@@ -260,7 +300,7 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
   if (!pool || !home) return <Reading />
   if (!c) return null
   const code = codeOf(borrows)
-  const costs = t`Costs ${percent(c.borrows)} a year today. It moves`
+  const costs = t`Costs ${percent(c.borrows)} a year today`
   const off = !online
   /** Nobody can borrow, or the price can't be trusted. */
   const shut = pool.status > 1
@@ -288,19 +328,23 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
             <Coin of={{ coin: borrows, at: 'stellar' }} size={24} />
             <b>{code}</b>
           </span>
-          <span>{t`Costs ${percent(c.borrows)} a year today`}</span>
+          <OnBlend />
         </div>
-        <Big says={t`You owe`} under={t`${hide(about(loan.down, XLM))} put down, and still yours`}>
+        <Big
+          says={t`You owe`}
+          beside={<span>{costs}</span>}
+          under={t`${hide(about(loan.down, XLM))} put down, and still yours`}
+        >
           {hide('') ? (
             <Plain>{hide('')}</Plain>
           ) : (
             <Growing units={loan.owed} rate={c.borrows} at={pool.at} coin={borrows} />
           )}
         </Big>
-        <Fall sold={at} today={today} close={close} />
+        <Fall short sold={at} today={today} close={close} />
         {unread && !sides && <p className="er-shut">{t`Couldn’t read the price of XLM.`}</p>}
         <i />
-        <div className="er-acts">
+        <div className="er-acts" data-many={!close || undefined}>
           {close ? [more, back] : [back, more]}
           {/* This close to a sale there's nothing more to borrow, and nothing to take back. */}
           {!close && (
@@ -330,13 +374,16 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
             <Coin of={{ coin: XLM, at: 'stellar' }} size={24} />
             <b>XLM</b>
           </span>
+          <OnBlend />
         </div>
         <Big says={t`Still put down`} under={t`You owe nothing. Take it back when you like.`}>
           <Plain>{hide(about(loan.down, XLM))}</Plain>
         </Big>
         <i />
         <div className="er-acts">
-          <Button disabled={off} onClick={() => onStart('take-back')}>{t`Take your XLM back`}</Button>
+          <Button disabled={off} onClick={() => onStart('take-back')}>
+            {DO['take-back']}
+          </Button>
           {borrow(true)}
         </div>
       </section>
@@ -348,8 +395,13 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
           <Coin of={{ coin: borrows, at: 'stellar' }} size={24} />
           <b>{code}</b>
         </span>
+        <OnBlend />
       </div>
-      <Big says={t`Borrow ${code}, and keep your XLM`} under={most ? costs : t`a year today. It moves`}>
+      <Big
+        says={t`Borrow ${code}, and keep your XLM`}
+        {...(!most && (most === 0n || unread || noPrice) && { after: t`a year today. It moves` })}
+        {...(!!most && { under: costs })}
+      >
         {most ? (
           <Plain>{t`Up to ${hide(brief(fromUnits(most)))}`}</Plain>
         ) : most === undefined && !unread && !noPrice ? (
@@ -358,7 +410,7 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
           <Plain>{percent(c.borrows)}</Plain>
         )}
       </Big>
-      <Fall sold={today && today / EARN.covers / EARN.over} today={today} />
+      <Fall short sold={today && today / EARN.covers / EARN.over} today={today} />
       <i />
       <div className="er-acts">
         {shut ? (
@@ -369,11 +421,6 @@ function Borrowing({ onStart }: { onStart: (does: Does) => void }) {
           borrow(false)
         )}
       </div>
-      <p className="er-who">
-        {network === 'testnet'
-          ? t`You put XLM down with Blend and take ${code} for it. On Testnet, Blend sets the price of XLM itself.`
-          : t`You put XLM down with Blend and take ${code} for it. Nothing is sold unless XLM falls that far.`}
-      </p>
     </section>
   )
 }
