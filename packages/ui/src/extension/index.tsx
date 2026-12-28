@@ -1,12 +1,14 @@
 /** What only the extension shows: the way to its next bigger place, and what can't be done in a small one. */
 import { t } from '@lingui/core/macro'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation } from 'wouter'
 import { ArrowsOut, LayoutRight } from '../icons/more.tsx'
-import { Button } from '../parts.tsx'
+import { withWords } from '../language.tsx'
 import { useAroundWallet, useWallet } from '../wallet/bindings.tsx'
 import { Toast } from '../wallet/frame.tsx'
-import { Scene } from '../wallet/scene.tsx'
+import { firstWords } from '../wallet/gate/words.ts'
+
+const Waits = lazy(withWords(() => import('../wallet/gate/elsewhere.tsx'), firstWords))
 
 /** From the popup, which closes at the first click elsewhere, to beside the page. */
 export function Beside() {
@@ -66,19 +68,10 @@ export function Elsewhere() {
     return () => clearInterval(id)
   }, [wallet])
   if (popup || types || adding) return null
-  const { who } = extension ?? {}
   return (
-    <Scene>
-      <h1 className="sc-title">{who ? t`${who} is waiting for you` : t`You don’t have a wallet here yet`}</h1>
-      <p className="sc-say">
-        {who
-          ? t`Make your wallet or open it, in a full tab. Then you answer here.`
-          : t`Make your wallet or open it, in a full tab. Then it shows up here.`}
-      </p>
-      <div className="sc-foot">
-        <Button onClick={() => extension?.tab()}>{t`Open the tab`}</Button>
-      </div>
-    </Scene>
+    <Suspense>
+      <Waits />
+    </Suspense>
   )
 }
 

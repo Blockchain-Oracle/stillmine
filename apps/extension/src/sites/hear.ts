@@ -1,5 +1,6 @@
 /** What sites ask for. What can be said without anybody is said at once. The rest is written down, and one small window opens. */
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
+import { isIcon } from './icon.ts'
 import {
   ALL,
   change,
@@ -98,7 +99,11 @@ export async function hear(m: ToBackground, from: chrome.runtime.MessageSender):
       },
     }
     const site = c?.site ?? its[0]?.site ?? newSite()
-    const w = { ...{ site, ask, origin, tab: tab.id as number, page, id: m.id, until }, ...paper }
+    const w = {
+      ...{ site, ask, origin, tab: tab.id as number, page, id: m.id, until },
+      ...(isIcon(m.icon) && { icon: m.icon }),
+      ...paper,
+    }
     return { ...n, waiting: [...n.waiting, w] }
   })
   if (full) return now(no('asked', 'Stillmine still waits for an answer to the last ones.'))

@@ -33,11 +33,11 @@ import { Face } from '../face.tsx'
 import { Flag } from '../flag.tsx'
 import { Title, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { onWeb, site } from '../link.ts'
-import { addressOf, Letter, Whole } from '../pieces.tsx'
+import { addressOf, Whole } from '../pieces.tsx'
 import { trouble } from '../protection/says.ts'
 import { Bar } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
-import { siteLetter } from '../sites/visit.ts'
+import { SiteLogo } from '../sites/logo.tsx'
 import { ahead } from './drawer.tsx'
 import { useFile } from './file.ts'
 import { LockAfter, Looks } from './looks.tsx'
@@ -242,7 +242,7 @@ function Sites() {
       says={all?.length ? plural(all.length, { one: '# connected', other: '# connected' }) : t`Connect one`}
     >
       {all?.length ? (
-        all.slice(0, FACES).map((s) => <Letter key={s.id} of={siteLetter(s.who)} />)
+        all.slice(0, FACES).map((s) => <SiteLogo key={s.id} of={s.who} size={34} />)
       ) : (
         <i>
           <Plugs size={18} />

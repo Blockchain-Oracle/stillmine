@@ -8,6 +8,7 @@ import { LOADED, useAroundWallet, useHealth, useNow, useWallet } from '../bindin
 import { initial } from '../face.tsx'
 import { useBack } from '../frame.tsx'
 import type { Need } from '../need.tsx'
+import { SiteLogo } from './logo.tsx'
 
 /** Its web address leads, because its name is only what it says about itself. Checked before claimed. */
 const called = (w: SiteWho) => w.real || w.says || w.name || t`Unnamed site`
@@ -55,6 +56,8 @@ export function useVisit(): Need | undefined {
   const now = useNow(5_000)
   // Closed, and the wallet is being read again. The row stays until then, so it goes as the light comes on.
   const over = !!h?.visit && dataUpdatedAt < (sites?.shut ?? 0) && !isError && !isPaused
+  // Not every page reads the address by itself, and this would say so for ever on one that doesn't.
+  useHealth(over)
   const v = sites?.visit ?? (over ? { closing: true as const } : undefined)
   if (!v) return undefined
   return {
@@ -77,11 +80,14 @@ export const asking = (all: readonly SiteNow[] = []) =>
 export function useSiteNeed(): Need | undefined {
   const { sites } = useWallet()
   const yes = sites?.yes
-  if (yes) return { id: `yes ${yes.site}`, go: `/sites/${yes.site}`, ...saysYes(yes) }
+  if (yes) {
+    const mark = <SiteLogo of={yes.who} size={36} />
+    return { ...{ id: `yes ${yes.site}`, go: `/sites/${yes.site}`, mark }, ...saysYes(yes) }
+  }
   const s = asking(sites?.all)
   return (
     s && {
-      ...{ id: `asks ${s.id}`, go: `/sites/${s.id}` },
+      ...{ id: `asks ${s.id}`, go: `/sites/${s.id}`, mark: <SiteLogo of={s.who} size={36} /> },
       title: t`${siteName(s.who)} asks for something`,
       text: t`See what it wants`,
     }

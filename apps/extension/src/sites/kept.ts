@@ -12,6 +12,7 @@ export interface Connected {
   owner: string
   network: NetworkId
   at: number
+  icon?: string
 }
 /** One question that somebody has to answer. */
 export interface Waiting {
@@ -24,6 +25,7 @@ export interface Waiting {
   page: string
   id: string
   until: number
+  icon?: string
   /** Missing when it only asks for the address. */
   paper?: { envelope: string; sends: boolean; network?: NetworkId; address?: string }
 }

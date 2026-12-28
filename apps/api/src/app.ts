@@ -39,6 +39,7 @@ import {
 } from './public.ts'
 import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
+import { siteLogo } from './sites/logo.ts'
 import { jobs, papers, perVisitor, wallets } from './store.ts'
 import { keepTraded, traded } from './trading.ts'
 
@@ -137,6 +138,7 @@ app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
 app.use('/wallet-logo/*', often(120, cameFrom))
+app.use('/site-logo/*', often(300, cameFrom))
 app.use('/:network/chart', often(300, cameFrom))
 app.use('/:network/worth', often(300, cameFrom))
 app.use('/:network/changes', often(60, cameFrom))
@@ -582,6 +584,12 @@ app.get('/:network/logo/:coin', async (c) => {
 })
 app.get('/wallet-logo/:id', async (c) => {
   const p = await walletLogo(c.req.param('id')).catch(() => undefined)
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+/** Only for sites that somebody is connected to, or about to be. Anything else would make us fetch for strangers. */
+app.get('/site-logo/:host', async (c) => {
+  const host = c.req.param('host')
+  const p = sites.knows(host) ? await siteLogo(host).catch(() => undefined) : undefined
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
 /** Drawn inside a page, never run and never a page: a drawing can hold a script, or words that look like ours. */

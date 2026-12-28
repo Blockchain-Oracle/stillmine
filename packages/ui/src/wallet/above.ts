@@ -4,15 +4,17 @@
  */
 import { inDrawer } from './swap/over.ts'
 
-/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, adding money and taking it out, lending and borrowing, what opens the wallet and changing that, or a choice from Settings. */
+/** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, adding money and taking it out, lending and borrowing, what opens the wallet and changing that, another site, or a choice from Settings. */
 const OVER =
-  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/(?:coin|add|old|lost(?:\/(?:shared|rest))?|renewals|change|key\/[^/]+(?:\/cut)?)|settings\/(?:currency|language|hidden|network|remove)|items\/find|item\/[^/]+\/[^/]+\/allow)$/
+  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/(?:coin|add|old|lost(?:\/(?:shared|rest))?|renewals|change|key\/[^/]+(?:\/cut)?)|settings\/(?:currency|language|hidden|network|remove)|items\/find|item\/[^/]+\/[^/]+\/allow|sites\/[^/]+)$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
   /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|item)\/.+|settings\/about|sites|protection(\/(?:devices|words|leave))?)$/
 /** Search can open over it, or be the next thing in the drawer that's there. */
 export const canFind = (at: string) => inDrawer && (STAYS.test(at) || OVER.test(at))
-export const opensOver = (at: string) => (inDrawer ? OVER.exec(at) : null)
+/** The window that a site's request opens in the browser. Nothing lies under it, so what it's for is all there is. */
+const alone = (at: string) => at.startsWith('/sites/') && document.body.dataset.place === 'asks'
+export const opensOver = (at: string) => (inDrawer && !alone(at) ? OVER.exec(at) : null)
 
 /** Kept in the browser's own list of pages, with each of them. */
 interface Way {
@@ -41,6 +43,7 @@ export function pageUnder(at: string): string {
   if (at.startsWith('/people/')) return '/people'
   if (at.startsWith('/earn/')) return '/earn'
   if (at.startsWith('/settings/')) return '/settings'
+  if (at.startsWith('/sites/')) return '/sites'
   if (at.startsWith('/protection/') && at !== '/protection/coin') return '/protection'
   return at.endsWith('/allow') ? at.slice(0, -'/allow'.length) : '/'
 }

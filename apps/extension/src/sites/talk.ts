@@ -32,6 +32,8 @@ export type ToBackground = Omit<Asked, 'stillmine'> & {
   kind: 'ask'
   /** Someone has pressed something on this page. One that nobody touched opens no windows. */
   touched: boolean
+  /** The page's own icon, as a small picture. */
+  icon?: string | undefined
 }
 export type AtOnce = { is: Answer } | { waits: number }
 

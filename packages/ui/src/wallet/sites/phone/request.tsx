@@ -9,9 +9,9 @@ import type { Asked, Moves, SiteNo } from '@stillmine/core/sites'
 import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
-import { useAround } from '../../data.tsx'
-import { FaceId } from '../../icons.tsx'
-import { Button } from '../../parts.tsx'
+import { useAround } from '../../../data.tsx'
+import { FaceId } from '../../../icons.tsx'
+import { Button } from '../../../parts.tsx'
 import {
   useAroundWallet,
   useCalled,
@@ -21,16 +21,16 @@ import {
   useSaved,
   useWaited,
   useWallet,
-} from '../bindings.tsx'
-import { Coins } from '../drawn.tsx'
-import { Title, useWhileHere } from '../frame.tsx'
-import { usePasskey } from '../outside.tsx'
-import { codeOf, Details, Fact, Facts, offline, SeeRest, TextButton, Wrong } from '../pieces.tsx'
-import { Own, useStands } from '../protection/own.tsx'
-import { Scene } from '../scene.tsx'
-import { useWhole } from '../whole.ts'
-import { isContract, refusal, useSays } from './says.ts'
-import { closes, siteName, unreached, useSiteBack } from './visit.ts'
+} from '../../bindings.tsx'
+import { Coins } from '../../drawn.tsx'
+import { Title, useWhileHere } from '../../frame.tsx'
+import { usePasskey } from '../../outside.tsx'
+import { codeOf, Details, Fact, Facts, offline, SeeRest, TextButton, Wrong } from '../../pieces.tsx'
+import { Own, useStands } from '../../protection/own.tsx'
+import { Scene } from '../../scene.tsx'
+import { useWhole } from '../../whole.ts'
+import { isContract, refusal, useSays } from '../says.ts'
+import { closes, siteName, unreached, useSiteBack } from '../visit.tsx'
 
 /** Prices move while somebody reads. What's signed is the site's own paper either way. */
 const RENEWS = 20_000

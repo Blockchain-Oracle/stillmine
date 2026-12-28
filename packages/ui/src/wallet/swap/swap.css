@@ -1005,6 +1005,10 @@
 .ck-says + :is(button, a) {
   margin-top: 8px;
 }
+/* Two that both have a colour. One of only words brings its own room. */
+.ck-foot > :is(button, a):not(.wl-text) + :is(button, a):not(.wl-text) {
+  margin-top: 8px;
+}
 :is(.ck, .ck-foot) > .wl-wrong {
   margin-bottom: 12px;
 }

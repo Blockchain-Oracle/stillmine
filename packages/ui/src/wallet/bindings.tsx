@@ -21,7 +21,7 @@ import type { Row } from '@stillmine/core/read/rows'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
-import { type Nearby, type OurServer, ourServer, type PhoneKind } from '@stillmine/core/server'
+import { type Nearby, type OurServer, ourServer, type PhoneKind, type SiteWho } from '@stillmine/core/server'
 import {
   createWallet,
   type Keep,
@@ -62,8 +62,8 @@ export interface Extension {
   tab(to?: string, state?: string): void
   /** Beside the page they're on. */
   panel(): void
-  /** Another site is waiting for this window's answer. By its web address. */
-  who?: string
+  /** Another site is waiting for this window's answer. */
+  who?: SiteWho
   /** Says when another site brings this window to the front. */
   raised?(f: () => void): () => void
   /** Stands where the code is scanned: the way to its next bigger place. */

@@ -132,6 +132,7 @@ export function pictureType(b: Buffer): string | undefined {
   if (head.toString('latin1', 0, 4) === 'GIF8') return 'image/gif'
   if (head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8) === 'WEBP') return 'image/webp'
   if (/^ftypavi[fs]$/.test(head.toString('latin1', 4))) return 'image/avif'
+  if (head.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0]))) return 'image/x-icon'
   const start = b.toString('utf8', 0, 600).trimStart()
   return /^(<\?xml|<!--|<!doctype svg|<svg)/i.test(start) && /<svg[\s>]/i.test(b.toString('utf8', 0, 4_000))
     ? 'image/svg+xml'

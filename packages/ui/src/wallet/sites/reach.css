@@ -1,0 +1,52 @@
+/* A site's logo, a line, and the face it leads to. */
+.si-reach {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 118px;
+}
+.si-reach > .fg {
+  --fig: 112px;
+}
+.si-reach > svg {
+  flex: none;
+  margin-inline-end: -8px;
+  overflow: visible;
+}
+[dir="rtl"] .si-reach > svg,
+[dir="rtl"] .si-reach > .sf-ring > svg {
+  scale: -1 1;
+}
+.si-reach > svg path {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition:
+    stroke 0.4s,
+    transform 0.6s cubic-bezier(0.5, 0, 0.75, 0.4),
+    stroke-dashoffset 0.6s 0.3s var(--ease-press);
+  transform-origin: 7px 42px;
+}
+.si-reach > svg path:last-child {
+  stroke-dasharray: 1.2;
+  stroke-dashoffset: 1.2;
+}
+.si-reach[data-is="asks"] > svg path:first-child {
+  stroke-width: 2.5;
+  stroke-dasharray: 0.1 8;
+}
+.si-reach[data-is="off"] > svg path:first-child {
+  transform: rotate(48deg) scaleX(0.5);
+}
+.si-reach[data-is="in"] > svg path {
+  stroke: var(--line);
+}
+.si-reach[data-is="in"] > svg path:last-child {
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .si-reach > svg path {
+    transition: none;
+  }
+}

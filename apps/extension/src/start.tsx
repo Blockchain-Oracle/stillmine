@@ -16,7 +16,6 @@ async function start(place: Place) {
   const [first] = place === 'asks' ? (await now()).waiting : []
   const { inPlace } = await withWords(() => import('./app.tsx'))()
   const root = document.getElementById('root')
-  if (root)
-    createRoot(root).render(<StrictMode>{inPlace(place, first && new URL(first.origin).host)}</StrictMode>)
+  if (root) createRoot(root).render(<StrictMode>{inPlace(place, first)}</StrictMode>)
 }
 void start(document.body.dataset.place as Place)

@@ -338,6 +338,13 @@ export class Sites {
       await client.disconnect({ topic: s.topic, reason: { code: 6000, message: 'User disconnected.' } })
   }
 
+  /** Is this the web address of a site that somebody has here? */
+  knows(host: string): boolean {
+    const is = ({ real, says }: SiteWho) => host !== '' && (real === host || says === host)
+    for (const { now } of this.coming.values()) if ('who' in now && now.who && is(now.who)) return true
+    return sites.all().some((s) => is(s.who))
+  }
+
   private at(network: NetworkId, id: string): AtSite {
     const c = this.coming.get(id)
     if (c?.network === network) return c.now

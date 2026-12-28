@@ -6,8 +6,9 @@ import { useAddress } from './address.ts'
 import { Answers } from './answers.tsx'
 import { Prompted, passkeysIn } from './prompts.tsx'
 import { signed } from './sites/here.ts'
+import type { Waiting } from './sites/kept.ts'
 import { onRaised } from './sites/kept.ts'
-import { sitesHere } from './sites/near.ts'
+import { sitesHere, whoIs } from './sites/near.ts'
 import type { Place } from './start.tsx'
 
 /** `state`: what the page is opened for. */
@@ -27,14 +28,14 @@ const panel = () =>
   // Only right after they pressed something, so nothing may come before it.
   void chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT }).then(() => window.close())
 
-const wallet = (place: Place, who?: string) =>
+const wallet = (place: Place, first?: Waiting) =>
   browserWallet({
     base: import.meta.env.VITE_API,
     passkeys: passkeysIn(place),
     nearby: sitesHere(signed),
     extension: {
       ...{ place, tab, panel },
-      ...(who && { who }),
+      ...(first && { who: whoIs(first.origin, first.icon) }),
       ...(place === 'asks' && { raised: onRaised }),
       ...(place === 'popup' && { Next: Beside }),
       ...(place === 'panel' && { Next: Fuller }),
@@ -42,10 +43,10 @@ const wallet = (place: Place, who?: string) =>
     },
   })
 
-export const inPlace = (place: Place, who?: string) => (
+export const inPlace = (place: Place, first?: Waiting) => (
   <DataProvider>
     <Router hook={useAddress}>
-      <WalletApp value={wallet(place, who)}>
+      <WalletApp value={wallet(place, first)}>
         {place === 'asks' && <Answers />}
         {(place === 'popup' || place === 'panel') && <Prompted />}
       </WalletApp>

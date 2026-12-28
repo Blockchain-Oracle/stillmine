@@ -644,3 +644,31 @@
     transition: none !important;
   }
 }
+
+/* ---- The ring: other sites get as far as this ---- */
+.sf-ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--size) * 1.44);
+  height: calc(var(--size) * 1.44);
+}
+.sf-ring > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.sf-ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-linecap: round;
+  transition:
+    stroke-dasharray 0.7s var(--ease-press),
+    transform 0.7s var(--ease-press);
+}
+.sf-all > svg path[data-is="sees"] {
+  stroke: var(--color-soft);
+  stroke-dasharray: 1;
+  animation: sf-runs 1s var(--ease-press) backwards;
+}

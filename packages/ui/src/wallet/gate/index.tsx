@@ -29,6 +29,8 @@ import { NetworkSwitch, otherOf } from '../network.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
 import { CopyButton, codeOf, exact, offline, TextButton, Wrong } from '../pieces.tsx'
 import { Opening } from '../scene.tsx'
+import { Reaching } from '../sites/logo.tsx'
+import { siteName } from '../sites/visit.tsx'
 import { Asking } from './asking.tsx'
 import { Dial } from './dial.tsx'
 import { type Doing, Figure } from './figure.tsx'
@@ -566,7 +568,8 @@ export function Locked() {
   const came = useCameFor()
   const comes = asked && !asked.later
   const takes = comes && asked.link.kind === 'take'
-  const who = extension?.who
+  const site = extension?.who
+  const who = site && siteName(site)
   // The full tab was opened to type words in. Those don't need the passkey that's behind this page.
   const types = !!extension && at === '/bring'
   useEffect(() => {
@@ -577,7 +580,9 @@ export function Locked() {
   return (
     <>
       <Gate
-        art={<Figure of={owner} lit />}
+        art={
+          who ? <Reaching who={site} is="asks" to={<Figure of={owner} lit />} /> : <Figure of={owner} lit />
+        }
         under={takes ? came : <span dir="ltr">{short(owner)}</span>}
         title={
           comes

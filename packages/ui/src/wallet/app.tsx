@@ -36,7 +36,7 @@ import { sum } from './pieces.tsx'
 import { Own } from './protection/own.tsx'
 import { ROW, Row } from './row.tsx'
 import { Opening } from './scene.tsx'
-import { useWaitingTitle } from './sites/visit.ts'
+import { useWaitingTitle } from './sites/visit.tsx'
 import { inDrawer } from './swap/over.ts'
 
 export {
@@ -49,7 +49,7 @@ export {
 } from './bindings.tsx'
 export { useOpen } from './frame.tsx'
 export { approves, openAsk, openLink } from './link.ts'
-export { asking } from './sites/visit.ts'
+export { asking } from './sites/visit.tsx'
 export { browserOutside } from './theirs.ts'
 
 // Only for somebody whose wallet isn't open. Everyone else goes straight to their money and never downloads these.
@@ -314,7 +314,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/item/*">{pages}</Route>
         <Route path="/people/*?">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>
         <Route path="/settings/:page?">{(wide ? onTab : soon)(<Settings top={top} />)}</Route>
-        <Route path="/sites/:id?">{soon(<Sites />)}</Route>
+        <Route path="/sites/:id?">{(wide && under === '/sites' ? onTab : soon)(<Sites top={top} />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
         <Route path="/backup">{soon(<Protection asked />)}</Route>
         <Route path="/protection/:page?">{(wide ? onTab : soon)(<Protection top={top} />)}</Route>

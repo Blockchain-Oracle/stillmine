@@ -21,9 +21,9 @@ import { type Answer, no, OTHER_ADDRESS, REFUSED } from './talk.ts'
 const LOOK = 2_000
 
 /** The browser says where it is, so what it says and what it is are the same. */
-const whoIs = (origin: string): SiteWho => {
+export const whoIs = (origin: string, icon: string | undefined): SiteWho => {
   const { host } = new URL(origin)
-  return { name: '', says: host, real: host }
+  return { name: '', says: host, real: host, ...(icon && { logo: icon }) }
 }
 
 const ELSEWHERE = no('asked', 'Stillmine is on the other Stellar network. Nothing was shared.')
@@ -53,14 +53,20 @@ async function stands(site: string, signed: Signed): Promise<AtSite<SiteAsk>> {
   const [n, all] = await Promise.all([now(), connected()])
   const waiting = n.waiting.filter((w) => w.site === site && isOpen(w))
   const [origin, c] = Object.entries(all).find(([, c]) => c.site === site) ?? []
-  if (origin && c) return { at: 'here', who: whoIs(origin), owner: c.owner, asks: waiting.flatMap(wants) }
   const [one] = waiting
+  if (origin && c)
+    return {
+      at: 'here',
+      who: whoIs(origin, c.icon ?? one?.icon),
+      owner: c.owner,
+      asks: waiting.flatMap(wants),
+    }
   if (!one) return { at: 'gone' }
   const met = n.met[site]
   if (!met || waiting.every((w) => !w.paper?.network || w.paper.network === met.network))
-    return { at: 'asks', who: whoIs(one.origin) }
+    return { at: 'asks', who: whoIs(one.origin, one.icon) }
   await turnDown((w) => waiting.some(isSame(w)), ELSEWHERE, signed)
-  return { at: 'no', why: 'network', who: whoIs(one.origin) }
+  return { at: 'no', why: 'network', who: whoIs(one.origin, one.icon) }
 }
 
 /** What this page has said about each, so that only news is told. */
@@ -102,8 +108,9 @@ export const sitesHere = (signed: Signed): Nearby => ({
       await change((n) => without(n, waiting))
       return false
     }
-    const origin = waiting[0]?.origin ?? ''
-    await connect((all) => ({ ...all, [origin]: { site, owner, network, at: Date.now() } }))
+    const { origin = '', icon } = waiting[0] ?? {}
+    const c = { site, owner, network, at: Date.now(), ...(icon && { icon }) }
+    await connect((all) => ({ ...all, [origin]: c }))
     const others = papers.filter((w) => w.paper?.address && w.paper.address !== owner)
     await change((n) => without(n, only))
     await turnDown((w) => others.some(isSame(w)), OTHER_ADDRESS, signed)

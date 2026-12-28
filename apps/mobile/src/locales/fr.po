@@ -120,6 +120,12 @@ msgstr "{0} peut encore prendre {1}"
 msgid "{0} didn’t answer."
 msgstr "{0} n’a pas répondu."
 
+#. placeholder {0}: says(o.sells).text
+#. placeholder {1}: says(o.buys).text
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "{0} for {1}"
+msgstr "{0} contre {1}"
+
 #. placeholder {0}: about(after.down, XLM)
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "{0} in all"
@@ -188,6 +194,11 @@ msgstr "{0} restent pour que le portefeuille marche"
 msgid "{0} still opens your address."
 msgstr "{0} ouvre toujours votre adresse."
 
+#. placeholder {0}: siteName(s.who)
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "{0} stopped waiting"
+msgstr "{0} n’attend plus"
+
 #. placeholder {0}: p.code
 #. placeholder {1}: short(p.contract)
 #: packages/ui/src/wallet/gate/phone/bring.tsx
@@ -241,6 +252,14 @@ msgstr "{devices, plural, one {# clé} other {# clés}}"
 msgid "{n, plural, one {{0} holder} other {{1} holders}}"
 msgstr "{n, plural, one {{0} détenteur} other {{1} détenteurs}}"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "{name} asks for something"
+msgstr "{name} demande quelque chose"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "{name} asks for this"
+msgstr "{name} demande ceci"
+
 #. placeholder {0}: onNet(network)
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "{name} is on another network. Switch it to {0}, then try again."
@@ -290,6 +309,31 @@ msgstr "{rest, plural, one {# de plus} other {# de plus}}"
 #: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "{says} server"
 msgstr "Serveur {says}"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "{site} has your approval. You can leave this."
+msgstr "{site} a votre accord. Vous pouvez quitter cette page."
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "{site} hasn’t sent it yet"
+msgstr "{site} ne l’a pas encore envoyé"
+
+#. placeholder {0}: place.name
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "{site} isn’t on {0}"
+msgstr "{site} n’est pas sur {0}"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "{site} stopped waiting"
+msgstr "{site} n’attend plus"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "{site} takes long to send it. Keep its page open."
+msgstr "{site} tarde à l’envoyer. Gardez sa page ouverte."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "{site} won’t work with this wallet"
+msgstr "{site} ne marche pas avec ce portefeuille"
 
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "A code your wallet can scan"
@@ -425,6 +469,10 @@ msgstr "La totalité, avec ce qu’elle a rapporté jusqu’ici."
 msgid "Amount in {code}"
 msgstr "Montant en {code}"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "An app, not a person"
+msgstr "Une app, pas une personne"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Another passkey"
 msgstr "Une autre clé d’accès"
@@ -444,13 +492,32 @@ msgstr "Dès qu’il y en a assez"
 
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/protection/phone/changing.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Approve"
 msgstr "Approuver"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Approving it for {site}"
+msgstr "Accord en cours pour {site}"
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/phone/asks.tsx
 msgid "Ask {0} again"
 msgstr "Redemander à {0}"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Asking the site who it is"
+msgstr "Nous demandons au site qui il est"
+
+#: packages/ui/src/wallet/sites/phone/list.tsx
+msgid "Asks for something"
+msgstr "Demande quelque chose"
+
+#. placeholder {0}: says({ coin: 'native', units: a.fee }).text
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "At most {0}"
+msgstr "Au plus {0}"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "At today’s rates. They move"
@@ -498,6 +565,10 @@ msgstr "Emprunté"
 msgid "By itself"
 msgstr "Automatique"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Calls itself"
+msgstr "Se présente comme"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Carry on"
 msgstr "Continuer"
@@ -535,9 +606,16 @@ msgstr "Vérifié depuis le {0} pour ce qu’elle a signé, et depuis le {1} pou
 msgid "Checking who made it"
 msgstr "Vérification de son émetteur"
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "Clear"
+msgstr "Effacer"
+
 #: apps/mobile/src/draw/choose.tsx
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/gate/phone/join.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
+#: packages/ui/src/wallet/sites/phone/site.tsx
 msgid "Close"
 msgstr "Fermer"
 
@@ -548,6 +626,10 @@ msgstr "Code pour le nouvel appareil"
 #: packages/ui/src/wallet/gate/phone/deposit.tsx
 msgid "Code for your new address"
 msgstr "Code de votre nouvelle adresse"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Coin taken off your address"
+msgstr "Monnaie retirée de votre adresse"
 
 #: packages/ui/src/wallet/gate/phone/look.tsx
 msgid "Coins"
@@ -587,6 +669,11 @@ msgstr "Comparez avec votre autre appareil."
 msgid "Confirm"
 msgstr "Confirmer"
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Connect"
+msgstr "Connecter"
+
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Connect {0}"
@@ -597,6 +684,11 @@ msgstr "Connecter {0}"
 msgid "Connect {0} again"
 msgstr "Reconnectez {0}"
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+#: packages/ui/src/wallet/sites/phone/list.tsx
+msgid "Connect a site"
+msgstr "Connecter un site"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Connect my wallet"
 msgstr "Connecter mon portefeuille"
@@ -605,9 +697,27 @@ msgstr "Connecter mon portefeuille"
 msgid "Connect my wallet instead"
 msgstr "Plutôt connecter mon portefeuille"
 
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Connect to {0}?"
+msgstr "Se connecter à {0} ?"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Connect to this site?"
+msgstr "Se connecter à ce site ?"
+
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "Connect your wallet"
 msgstr "Connectez votre portefeuille"
+
+#: packages/ui/src/wallet/sites/phone/list.tsx
+msgid "Connected"
+msgstr "Connecté"
+
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Connected to {0}"
+msgstr "Connecté à {0}"
 
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 #: packages/ui/src/wallet/gate/phone/bring.tsx
@@ -702,9 +812,19 @@ msgstr "Recherche impossible. Réessayez."
 msgid "Couldn’t look right now. Try again."
 msgstr "Impossible de regarder pour l’instant. Réessayez."
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "Couldn’t reach our server. Try again."
+msgstr "Notre serveur ne répond pas. Réessayez."
+
 #: packages/ui/src/wallet/settings/phone/index.tsx
+#: packages/ui/src/wallet/sites/phone/list.tsx
+#: packages/ui/src/wallet/sites/phone/site.tsx
 msgid "Couldn’t reach our server. We keep trying."
 msgstr "Notre serveur ne répond pas. Nous réessayons."
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Couldn’t reach Stellar, so we can’t say what it would do yet."
+msgstr "Stellar ne répond pas, donc nous ne savons pas encore ce que ça ferait."
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 #: packages/ui/src/wallet/protection/phone/devices.tsx
@@ -791,6 +911,10 @@ msgstr "Vous n’avez pas autorisé ceci ? Déplacez-le maintenant."
 msgid "Didn’t go through"
 msgstr "N’a pas abouti"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Disconnect"
+msgstr "Déconnecter"
+
 #. placeholder {0}: at.by.name
 #: packages/ui/src/wallet/gate/phone/look.tsx
 msgid "Disconnect {0}"
@@ -800,13 +924,23 @@ msgstr "Déconnecter {0}"
 msgid "Does any device still have your passkey? That opens your wallet without them."
 msgstr "Un de vos appareils a encore votre clé d’accès ? Elle ouvre votre portefeuille sans les mots."
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Don’t connect"
+msgstr "Ne pas connecter"
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/gate/phone/start.tsx
 #: packages/ui/src/wallet/protection/phone/changing.tsx
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 #: packages/ui/src/wallet/protection/phone/words.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
+#: packages/ui/src/wallet/sites/phone/site.tsx
 msgid "Done"
 msgstr "Terminé"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Done on {site}"
+msgstr "C’est fait sur {site}"
 
 #: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Download my history"
@@ -862,6 +996,7 @@ msgstr "Taux de change : {0}, {1}."
 
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Fee"
 msgstr "Frais"
 
@@ -869,9 +1004,17 @@ msgstr "Frais"
 msgid "Find it"
 msgstr "Le trouver"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Finding out what it would do."
+msgstr "Nous regardons ce que ça ferait."
+
 #: packages/ui/src/wallet/protection/phone/changing.tsx
 msgid "Finish it"
 msgstr "Terminer"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Finish it on {site}"
+msgstr "Le terminer sur {site}"
 
 #: packages/ui/src/wallet/gate/phone/deposit.tsx
 msgid "Finish my wallet"
@@ -918,6 +1061,14 @@ msgstr "Le geler ou le reprendre"
 msgid "From {0}"
 msgstr "De {0}"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "From your own XLM"
+msgstr "Pris sur vos XLM"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Get a new code on the site if you still want to use it."
+msgstr "Prenez un nouveau code sur le site si vous voulez encore l’utiliser."
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Get paid"
@@ -928,6 +1079,7 @@ msgid "Get the extension"
 msgstr "Obtenir l’extension"
 
 #: packages/ui/src/wallet/protection/phone/changing.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
 msgid "Get your wallet ready"
 msgstr "Préparer votre portefeuille"
 
@@ -948,6 +1100,10 @@ msgstr "Retour"
 msgid "Go back to ours"
 msgstr "Revenir au nôtre"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Go on there. Whatever it asks for shows up here."
+msgstr "Continuez là-bas. Ce qu’il demande s’affiche ici."
+
 #: packages/ui/src/wallet/protection/phone/changing.tsx
 #: packages/ui/src/wallet/protection/phone/leave.tsx
 msgid "Go to Earn"
@@ -956,6 +1112,10 @@ msgstr "Aller à Gagner"
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Go to the payment"
 msgstr "Voir le paiement"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Goes to"
+msgstr "Va à"
 
 #. placeholder {0}: on(h.ends)
 #: packages/ui/src/wallet/protection/phone/index.tsx
@@ -1051,6 +1211,10 @@ msgstr "Tout reste à vous, et n’y rapporte rien."
 msgid "It all stays yours."
 msgstr "Tout reste à vous."
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It can take"
+msgstr "Il peut prendre"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "It comes back to your wallet"
 msgstr "Cela revient dans votre portefeuille"
@@ -1068,9 +1232,33 @@ msgstr "Cela ne vous coûte rien"
 msgid "It could be your backup words. If someone else has it, send your money first."
 msgstr "Ce sont peut-être vos mots de secours. Si quelqu’un d’autre les a, envoyez d’abord votre argent."
 
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "It didn’t go through"
+msgstr "Ça n’a pas abouti"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It doesn’t say where it is. Only go on if you copied the code there yourself."
+msgstr "Il ne dit pas où il se trouve. Continuez seulement si vous y avez copié le code vous-même."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "It earns from now on"
 msgstr "Cela rapporte dès maintenant"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "It finishes by itself. You can leave this."
+msgstr "Ça se termine tout seul. Vous pouvez quitter cette page."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It goes on there. If you closed that one, it goes on here."
+msgstr "Ça continue là-bas. Si vous avez fermé cette fenêtre, ça continue ici."
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "It has your approval, and can use it until your address closes."
+msgstr "Il a votre accord et peut s’en servir jusqu’à la fermeture de votre adresse."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It isn’t connected"
+msgstr "Il n’est pas connecté"
 
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 msgid "It isn’t here"
@@ -1089,9 +1277,36 @@ msgstr "Cela crée votre portefeuille, résistant au quantique dès la première
 msgid "It moves"
 msgstr "Ça varie"
 
+#. placeholder {0}: says(lacks).text
+#. placeholder {1}: says({ ...lacks, units: lacks.has }).text
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "It needs {0}, and you have {1}."
+msgstr "Il faut {0}, et vous avez {1}."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It needs something we don’t sign, like a message without an amount. Nothing was shared."
+msgstr "Il lui faut quelque chose que nous ne signons pas, comme un message sans montant. Rien n’a été partagé."
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "It never leaves this device."
 msgstr "Elle ne quitte jamais cet appareil."
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "It never reached Stellar"
+msgstr "Ça n’est jamais arrivé sur Stellar"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "It runs"
+msgstr "Il lance"
+
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It says so, and it’s really {0}. Don’t use it."
+msgstr "C’est ce qu’il dit, mais c’est en fait {0}. Ne l’utilisez pas."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It sees"
+msgstr "Il voit"
 
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 msgid "It shares this device’s passkey"
@@ -1137,6 +1352,10 @@ msgstr "C’est dans votre portefeuille"
 msgid "It’s not in this wallet"
 msgstr "Absent de ce portefeuille"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "It’s on a list of sites that steal. Nothing was shared."
+msgstr "Il est sur une liste de sites voleurs. Rien n’a été partagé."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "It’s paid back"
 msgstr "C’est remboursé"
@@ -1153,6 +1372,10 @@ msgstr "Il est toujours à vous. Ce n’est que la liste."
 msgid "It’s the pool’s own coin. It can stop paying it any day."
 msgstr "C’est la monnaie du fonds. Il peut cesser de la verser à tout moment."
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Its code may be old. Get a new one, and keep that page open."
+msgstr "Son code est peut-être ancien. Prenez-en un nouveau et gardez la page ouverte."
+
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Its maker can"
 msgstr "Son créateur peut"
@@ -1164,6 +1387,10 @@ msgstr "Son créateur doit dire oui"
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Its number, if you know it"
 msgstr "Son numéro, si vous l’avez"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Its time is up, so nothing can leave anymore."
+msgstr "Son délai est passé, donc plus rien ne peut partir."
 
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "Its window is gone"
@@ -1177,6 +1404,10 @@ msgstr "Juste verrouiller"
 msgid "Keep it"
 msgstr "Garder"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Keep its page open."
+msgstr "Gardez sa page ouverte."
+
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 msgid "Keep only this passkey"
 msgstr "Garder seulement cette clé"
@@ -1186,6 +1417,7 @@ msgid "Keep only this passkey?"
 msgstr "Garder seulement cette clé ?"
 
 #: packages/ui/src/wallet/protection/phone/changing.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
 msgid "Keep this open for a moment."
 msgstr "Gardez ceci ouvert un instant."
 
@@ -1239,6 +1471,10 @@ msgstr "Quitter Stillmine"
 #: packages/ui/src/wallet/protection/phone/leave.tsx
 msgid "Leave with this address"
 msgstr "Partir avec cette adresse"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Leaves an offer"
+msgstr "Laisse une offre"
 
 #. placeholder {0}: coin.code
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -1299,6 +1535,10 @@ msgstr "Chargement de vos jetons"
 msgid "Loading your collectibles"
 msgstr "Chargement de votre collection"
 
+#: packages/ui/src/wallet/sites/phone/list.tsx
+msgid "Loading your sites"
+msgstr "Chargement de vos sites"
+
 #: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Lock after"
 msgstr "Verrouiller après"
@@ -1348,8 +1588,13 @@ msgstr "Clé d’accès perdue ?"
 
 #: apps/mobile/src/instead/wallet/coin.tsx
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Made by"
 msgstr "Créé par"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Made by {by}"
+msgstr "Émise par {by}"
 
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 msgid "Make a new one"
@@ -1396,6 +1641,7 @@ msgid "Max"
 msgstr "Max"
 
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Memo"
 msgstr "Mémo"
 
@@ -1470,6 +1716,10 @@ msgstr "Réseau"
 msgid "New · {0}"
 msgstr "Nouveaux · {0}"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "New coin on your address"
+msgstr "Nouvelle monnaie sur votre adresse"
+
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "Pas de réponse de {name}. Réessayez."
@@ -1514,6 +1764,10 @@ msgstr "Aucun portefeuille trouvé"
 msgid "Nobody can borrow right now"
 msgstr "Personne ne peut emprunter en ce moment"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Nobody has checked this web address. Is it the site you have open?"
+msgstr "Personne n’a vérifié cette adresse web. Est-ce bien le site que vous avez ouvert ?"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Nobody has sent anything to this key’s address."
 msgstr "Personne n’a rien envoyé à l’adresse de cette clé."
@@ -1538,6 +1792,10 @@ msgstr "Inconnu de nous"
 msgid "None"
 msgstr "Aucun"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "None. The site pays it."
+msgstr "Aucuns. Le site les paie."
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "None. We pay it."
 msgstr "Aucuns. Nous les payons."
@@ -1557,12 +1815,17 @@ msgstr "Inconnu sur cet appareil"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 #: packages/ui/src/wallet/protection/phone/changing.tsx
 #: packages/ui/src/wallet/protection/phone/words.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
 msgid "Not now"
 msgstr "Pas maintenant"
 
 #: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Not open yet"
 msgstr "Pas encore ouvert"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Not quantum-safe until it closes"
+msgstr "Pas résistante au quantique d’ici là"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Not ready yet. Wait, or leave it behind"
@@ -1626,6 +1889,18 @@ msgstr "Rien à retirer"
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Nothing was sent."
 msgstr "Rien n’a été envoyé."
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Nothing was sent. You can ask for it there again."
+msgstr "Rien n’a été envoyé. Vous pouvez le redemander là-bas."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Nothing was signed. You can ask for it there again."
+msgstr "Rien n’a été signé. Vous pouvez le redemander là-bas."
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Nothing, until you approve it here"
+msgstr "Rien, sans votre accord ici"
 
 #: apps/mobile/src/messages.tsx
 #: packages/ui/src/wallet/settings/phone/index.tsx
@@ -1694,9 +1969,21 @@ msgstr "En route vers {0}"
 msgid "On paper, in this order. Whoever has them has your money."
 msgstr "Sur papier, dans cet ordre. Qui les a, a votre argent."
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "On the site, press Connect and pick Stillmine. If it isn’t there, pick WalletConnect and bring its code here."
+msgstr "Sur le site, appuyez sur Connect et choisissez Stillmine. S’il n’y est pas, choisissez WalletConnect et apportez son code ici."
+
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "On the site, press Connect and pick WalletConnect. Then bring its code here."
+msgstr "Sur le site, appuyez sur Connect et choisissez WalletConnect. Puis apportez son code ici."
+
 #: packages/ui/src/wallet/gate/phone/join.tsx
 msgid "On your other device, open Devices and make a new code."
 msgstr "Sur votre autre appareil, ouvrez Appareils et créez un nouveau code."
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Once your address is open, {name} has to ask again."
+msgstr "Une fois votre adresse ouverte, {name} doit redemander."
 
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "Ones you get on Stellar show here."
@@ -1744,6 +2031,14 @@ msgstr "Seule votre clé d’accès ouvre ce portefeuille. Sans elle, 24 mots su
 msgid "Open {0}"
 msgstr "Ouvrir {0}"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Open already"
+msgstr "Déjà ouverte"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Open it for ten minutes"
+msgstr "L’ouvrir dix minutes"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Open it with my passkey"
@@ -1778,11 +2073,16 @@ msgstr "Ouvrez cette page dans le navigateur où se trouve le vôtre."
 msgid "Open your wallet here"
 msgstr "Ouvrez votre portefeuille ici"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Opens for ten minutes"
+msgstr "S’ouvre dix minutes"
+
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Or borrow, and keep your XLM"
 msgstr "Ou empruntez, et gardez vos XLM"
 
 #: packages/ui/src/wallet/settings/phone/index.tsx
+#: packages/ui/src/wallet/sites/phone/list.tsx
 msgid "Other sites"
 msgstr "Autres sites"
 
@@ -1790,8 +2090,13 @@ msgstr "Autres sites"
 msgid "Our server is away. Trying again"
 msgstr "Notre serveur est absent. Nouvel essai"
 
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "Part of this code is missing. Copy it again on the site."
+msgstr "Il manque une partie du code. Recopiez-le sur le site."
+
 #: apps/mobile/src/instead/wallet/people.tsx
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
+#: packages/ui/src/wallet/sites/phone/connect.tsx
 msgid "Paste"
 msgstr "Coller"
 
@@ -1813,6 +2118,10 @@ msgstr "Le créateur de ce jeton a été signalé pour fraude."
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "People who borrow on Blend"
 msgstr "Ceux qui empruntent sur Blend"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Press Connect on the site if you still want to use it."
+msgstr "Appuyez sur Connect sur le site si vous voulez encore l’utiliser."
 
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Price"
@@ -1879,6 +2188,10 @@ msgstr "Lecture sur Stellar de ce qui s’est passé."
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Received"
 msgstr "Reçu"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Refuse"
+msgstr "Refuser"
 
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Remove"
@@ -1999,6 +2312,7 @@ msgstr "Des escrocs copient des sites pour voler les mots. Les vôtres ne se tap
 
 #: apps/mobile/src/instead/wallet/people.tsx
 #: apps/mobile/src/instead/wallet/scan.tsx
+#: packages/ui/src/wallet/sites/phone/connect.tsx
 msgid "Scan a code"
 msgstr "Scanner un code"
 
@@ -2038,6 +2352,10 @@ msgstr "Les revoir"
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "See what you were sent"
 msgstr "Voyez ce qu’on vous a envoyé"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "See what’s next"
+msgstr "Voir la suite"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Send"
@@ -2140,6 +2458,10 @@ msgstr "Quelqu’un peut encore prendre un de vos jetons. Après cela, non. Cela
 msgid "Someone already used this code"
 msgstr "Quelqu’un a déjà utilisé ce code"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Someone else gets"
+msgstr "Quelqu’un d’autre reçoit"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Someone else has that name."
 msgstr "Quelqu’un d’autre a ce nom."
@@ -2173,6 +2495,10 @@ msgstr "Recommencer après {free}"
 msgid "Start with your face or finger"
 msgstr "Commencez avec votre visage ou votre doigt"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Stay away from {site}"
+msgstr "N’approchez pas de {site}"
+
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Stay in {0} until the last one."
@@ -2190,6 +2516,10 @@ msgstr "Stellar le demande tous les quelques mois. Nous le faisons, gratuitement
 msgid "Stellar didn’t show it. Nothing has changed."
 msgstr "Stellar ne l’a pas montré. Rien n’a changé."
 
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Stellar didn’t take it. Nothing left your wallet."
+msgstr "Stellar ne l’a pas pris. Rien n’a quitté votre portefeuille."
+
 #: packages/ui/src/wallet/earn/phone/following.tsx
 msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
 msgstr "Stellar n’a pas encore répondu. Ne recommencez pas avant qu’on sache. Vous pouvez fermer."
@@ -2198,10 +2528,18 @@ msgstr "Stellar n’a pas encore répondu. Ne recommencez pas avant qu’on sach
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar ne répond pas. Nous continuons."
 
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "Stellar refused it. Only its small fee is gone."
+msgstr "Stellar l’a refusé. Seuls ses petits frais sont partis."
+
 #: packages/ui/src/wallet/protection/phone/index.tsx
 #: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Stellar’s public record"
 msgstr "Registre public de Stellar"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Still finding out what it would do."
+msgstr "Nous regardons encore ce que ça ferait."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Still lent"
@@ -2299,11 +2637,16 @@ msgstr "Retirer notre autorisation"
 msgid "Take your XLM back"
 msgstr "Récupérer vos XLM"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Takes back an offer"
+msgstr "Retire une offre"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Taking longer than usual. If it closes, you carry on from here."
 msgstr "Plus long que d’habitude. Si ça se ferme, vous reprenez ici."
 
 #: packages/ui/src/wallet/protection/phone/changing.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
 msgid "Taking longer than usual. Your money is fine."
 msgstr "Plus long que d’habitude. Votre argent va bien."
 
@@ -2406,6 +2749,14 @@ msgstr "Le fonds verse ceci en plus"
 msgid "The pool still has it for you. Once you leave, nobody can collect it."
 msgstr "Le fonds les garde encore pour vous. Après votre départ, personne ne pourra les encaisser."
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "The site didn’t answer"
+msgstr "Le site n’a pas répondu"
+
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "The site’s code"
+msgstr "Le code du site"
+
 #: packages/ui/src/wallet/gate/phone/newkey.tsx
 msgid "Then this passkey opens it on this device."
 msgstr "Ensuite, cette clé l’ouvre sur cet appareil."
@@ -2461,6 +2812,10 @@ msgstr "Ils ne quittent jamais cet appareil."
 msgid "They put down more than they take"
 msgstr "Ils mettent en garantie plus qu’ils ne prennent"
 
+#: packages/ui/src/wallet/sites/phone/list.tsx
+msgid "They see your address. They get nothing you don’t approve here."
+msgstr "Ils voient votre adresse. Ils n’obtiennent rien sans votre accord ici."
+
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "They’re still yours. This is only the list."
 msgstr "Ils sont toujours à vous. Ce n’est que la liste."
@@ -2472,6 +2827,10 @@ msgstr "L’ancienne clé de cette adresse est désactivée pour de bon."
 #: packages/ui/src/wallet/gate/phone/asks.tsx
 msgid "This cancels old offers and picks up money that waits for you. It costs a tiny part of an XLM."
 msgstr "Cela annule d’anciennes offres et récupère l’argent qui vous attend. Cela coûte une infime partie d’un XLM."
+
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "This code has run out. Get a new one on the site."
+msgstr "Ce code a expiré. Prenez-en un nouveau sur le site."
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "This collection needs your yes before you can send. It lasts half a year."
@@ -2510,10 +2869,19 @@ msgstr "C’est un tout petit peu plus que ce que vous devez, car cela augmente 
 msgid "This is from {0}"
 msgstr "Dernière lecture : {0}"
 
+#. placeholder {0}: siteName({ ...who, real: undefined })
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "This isn’t {0}"
+msgstr "Ce n’est pas {0}"
+
 #. placeholder {0}: called(like)
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "This isn’t {0}. It only looks like their address."
 msgstr "Ce n’est pas {0}. Ça ressemble seulement à son adresse."
+
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "This isn’t a code for connecting. The site’s one starts with “wc:”."
+msgstr "Ce n’est pas un code de connexion. Celui du site commence par « wc: »."
 
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "This only looks like an address you know."
@@ -2527,6 +2895,10 @@ msgstr "Ce portefeuille"
 msgid "This wallet holds {MOST_COINS} at most."
 msgstr "Ce portefeuille en garde {MOST_COINS} au maximum."
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "This wallet is. Nothing was shared."
+msgstr "Ce portefeuille, si. Rien n’a été partagé."
+
 #. placeholder {0}: called(r.who)
 #: packages/ui/src/wallet/gate/phone/look.tsx
 msgid "To {0}"
@@ -2535,6 +2907,10 @@ msgstr "À {0}"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "To put it in order first"
 msgstr "Pour la mettre en ordre d’abord"
+
+#: packages/ui/src/wallet/sites/phone/connect.tsx
+msgid "Too many sites are being connected right now. Try again in a few minutes."
+msgstr "Trop de sites se connectent en ce moment. Réessayez dans quelques minutes."
 
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/item.tsx
@@ -2548,7 +2924,13 @@ msgstr "Pour la mettre en ordre d’abord"
 #: packages/ui/src/wallet/protection/phone/changing.tsx
 #: packages/ui/src/wallet/protection/phone/devices.tsx
 #: packages/ui/src/wallet/protection/phone/words.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Try again"
+msgstr "Réessayer"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Try it again"
 msgstr "Réessayer"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
@@ -2625,6 +3007,10 @@ msgstr "Déverrouillez pour voir le paiement"
 msgid "Unlock to take it"
 msgstr "Déverrouillez pour le prendre"
 
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "Until somebody takes it"
+msgstr "Jusqu’à ce que quelqu’un l’accepte"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Until then it all stays yours."
 msgstr "D’ici là, tout reste à vous."
@@ -2639,6 +3025,10 @@ msgstr "Jusqu’à {0}"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "USDC. Half an XLM of that"
 msgstr "USDC. Un demi XLM de ce montant"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Use a new code"
+msgstr "Utiliser un nouveau code"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 #: packages/ui/src/wallet/gate/phone/start.tsx
@@ -2683,6 +3073,7 @@ msgid "Using {0}. Stellar’s public servers still check payments."
 msgstr "Vous utilisez {0}. Les serveurs publics de Stellar vérifient toujours les paiements."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Waiting"
 msgstr "En attente"
 
@@ -2717,6 +3108,10 @@ msgstr "Nous ne voyons que votre adresse. Rien ne change, et nous ne demandons j
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "We pay the fee"
 msgstr "Nous payons les frais"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "We see no money moving. It can still change something you have on that site."
+msgstr "Aucun argent ne bouge. Ça peut quand même changer quelque chose que vous avez sur ce site."
 
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "We undid it. Anything already ended stays ended."
@@ -2761,6 +3156,10 @@ msgstr "Lequel est perdu ?"
 #: packages/ui/src/wallet/protection/phone/written.tsx
 msgid "Which one is word {n}?"
 msgstr "Lequel est le mot {n} ?"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Which wallet?"
+msgstr "Quel portefeuille ?"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Who can take your coins today"
@@ -2809,6 +3208,10 @@ msgstr "XLM est vendu à"
 msgid "Yes, let it in"
 msgstr "Oui, l’ajouter"
 
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "You approved it in another window"
+msgstr "Vous l’avez approuvé dans une autre fenêtre"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "You can bring in the others later."
 msgstr "Vous pourrez ajouter les autres plus tard."
@@ -2833,14 +3236,34 @@ msgstr "Vous pouvez perdre de l’argent si des prêts ne sont pas remboursés."
 msgid "You can send"
 msgstr "Vous pouvez envoyer"
 
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "You gave"
+msgstr "Vous avez donné"
+
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "You get"
 msgstr "Vous recevez"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "You get about"
+msgstr "Vous recevez environ"
 
 #. placeholder {0}: there ? yearly(units, coin, there.lends) : ''
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "You get about {0} a year"
 msgstr "Vous recevez environ {0} par an"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "You get at least"
+msgstr "Vous recevez au moins"
+
+#: packages/ui/src/wallet/sites/phone/request.tsx
+msgid "You give"
+msgstr "Vous donnez"
+
+#: packages/ui/src/wallet/sites/phone/going.tsx
+msgid "You got about"
+msgstr "Vous avez reçu environ"
 
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "You have"
@@ -2918,11 +3341,13 @@ msgstr "Vous devrez"
 #: packages/ui/src/wallet/earn/phone/how-much.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "You’re offline"
 msgstr "Hors ligne"
 
 #: packages/ui/src/wallet/gate/phone/start.tsx
 #: packages/ui/src/wallet/protection/phone/changing.tsx
+#: packages/ui/src/wallet/sites/phone/going.tsx
 msgid "You’re offline. It carries on when you’re back."
 msgstr "Hors ligne. Ça reprend à votre retour."
 
@@ -2952,8 +3377,13 @@ msgid "Your 24 words"
 msgstr "Vos 24 mots"
 
 #: packages/ui/src/wallet/gate/phone/look.tsx
+#: packages/ui/src/wallet/sites/phone/request.tsx
 msgid "Your address"
 msgstr "Votre adresse"
+
+#: packages/ui/src/wallet/sites/phone/site.tsx
+msgid "Your address and what’s on it"
+msgstr "Votre adresse et son contenu"
 
 #: packages/ui/src/wallet/protection/phone/index.tsx
 msgid "Your address goes with you"

@@ -14,6 +14,7 @@ import { usePerson } from '../person/index.tsx'
 import { useGuarding } from '../protection/drawer.tsx'
 import { useSetting } from '../settings/drawer.tsx'
 import { Sheet } from '../sheet.tsx'
+import { useSiting } from '../sites/drawer.tsx'
 import { Follow } from '../swap/index.tsx'
 import { useTopUp } from '../topup/index.tsx'
 import { usePaying } from './going.tsx'
@@ -43,7 +44,7 @@ export function PaymentPage({ id }: { id: string }) {
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, a payment on its way, a person, something that's being added, getting paid, adding money, lending and borrowing, what opens the wallet, or a choice from Settings, in one drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, a person, something that's being added, getting paid, adding money, lending and borrowing, what opens the wallet, another site, or a choice from Settings, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
@@ -67,6 +68,7 @@ export function Over({ at }: { at: string }) {
   const person = usePerson(at, shut)
   const setting = useSetting(at, shut)
   const guarding = useGuarding(at, shut)
+  const siting = useSiting(at, shut)
   const finding = useFinding(at)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
@@ -81,6 +83,7 @@ export function Over({ at }: { at: string }) {
     person ??
     setting ??
     guarding ??
+    siting ??
     finding ??
     getting ??
     topping

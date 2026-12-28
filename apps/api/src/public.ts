@@ -306,18 +306,24 @@ export class Pictures {
   private size = 0
   private readonly room = 96_000_000
   private readonly largest = 6_000_000
-  /** `of`: the collection it's from. */
-  get(name: string, link: () => Promise<string | undefined>, of?: string): Promise<Fetched> {
+  /** `link`: where it is. With several, the first one that really is a picture. `of`: the collection or the site it's from. */
+  get(name: string, link: () => Promise<string | string[] | undefined>, of?: string): Promise<Fetched> {
     const before = this.kept.get(name)
     if (before) return before.answer
     const answer = (async () => {
-      const at = await link()
-      if (!at) throw new Error('No picture')
-      const fetched = () => fromAnywhere(at, this.largest)
-      const got = await (of ? ofOne(of, () => few(fetched)) : logos(fetched))
-      const type = pictureType(got.body)
-      if (!type) throw new Error('Not a picture')
-      return { type, body: got.body }
+      let last: unknown = new Error('No picture')
+      for (const at of [(await link()) ?? []].flat()) {
+        try {
+          const fetched = () => fromAnywhere(at, this.largest)
+          const got = await (of ? ofOne(of, () => few(fetched)) : logos(fetched))
+          const type = pictureType(got.body)
+          if (type) return { type, body: got.body }
+          last = new Error('Not a picture')
+        } catch (e) {
+          last = e
+        }
+      }
+      throw last
     })()
     const own: Kept = { answer, size: 0 }
     this.kept.set(name, own)

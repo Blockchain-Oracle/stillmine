@@ -1,14 +1,14 @@
 /** What this address is connected to. With nothing connected, it's the page to connect the first one. */
 import { t } from '@lingui/core/macro'
 import type { SiteNow } from '@stillmine/core/wallet'
-import { Button } from '../../parts.tsx'
-import { useWallet } from '../bindings.tsx'
-import { Title, useBack, useOpen } from '../frame.tsx'
-import { One } from '../need.tsx'
-import { Letter, Waiting, Wrong } from '../pieces.tsx'
-import { Own } from '../protection/own.tsx'
+import { Button } from '../../../parts.tsx'
+import { useWallet } from '../../bindings.tsx'
+import { Title, useBack, useOpen } from '../../frame.tsx'
+import { One } from '../../need.tsx'
+import { Letter, Waiting, Wrong } from '../../pieces.tsx'
+import { Own } from '../../protection/own.tsx'
+import { siteLetter, siteName, useVisit } from '../visit.tsx'
 import { ConnectPage } from './connect.tsx'
-import { siteLetter, siteName, useVisit } from './visit.ts'
 
 export function SitesPage() {
   const { sites } = useWallet()

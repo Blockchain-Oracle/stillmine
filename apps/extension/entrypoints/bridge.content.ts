@@ -1,5 +1,6 @@
-/** Between a page and the wallet. It reads nothing from the page, and passes on only what's asked of Stillmine. */
+/** Between a page and the wallet. It reads only the page's icon, and passes on only what's asked of Stillmine. */
 import { defineContentScript } from 'wxt/utils/define-content-script'
+import { pageIcon } from '../src/sites/icon.ts'
 import {
   type Answer,
   type Asked,
@@ -47,8 +48,9 @@ export default defineContentScript({
       try {
         // After a no of any kind, it takes another press. Otherwise a page could go on asking until they give in.
         const touched = navigator.userActivation.hasBeenActive && pressed >= ended
+        const icon = touched ? await pageIcon().catch(() => undefined) : undefined
         const now = await chrome.runtime.sendMessage<unknown, AtOnce>({
-          ...{ kind: 'ask', id, call, text, options, touched },
+          ...{ kind: 'ask', id, call, text, options, touched, icon },
         })
         if ('is' in now) return void answer(id, now.is)
         // Whatever happens to the wallet, the page isn't left waiting for ever.

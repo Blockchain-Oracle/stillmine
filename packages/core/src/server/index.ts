@@ -49,6 +49,8 @@ export interface SiteWho {
   real?: string
   /** It's on a list of sites that steal. */
   scam?: true
+  /** Its logo, inside the link itself. Only for a site in this same browser: our server fetches the others. */
+  logo?: string
 }
 /** Something another site wants signed. */
 export interface SiteAsk {
@@ -176,6 +178,8 @@ export interface OurServer extends Server {
   logo(network: NetworkId, coin: string): string
   /** The logo of a wallet somebody can connect. */
   walletLogo(id: string): string
+  /** The icon that a connected site has at its own web address. */
+  siteLogo(host: string): string
   /** Wallets on phones. */
   phones: Phones
   /** Other people's sites. */
@@ -322,6 +326,7 @@ export function ourServer(base: string): OurServer {
       ),
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
     walletLogo: (id) => `${base}/wallet-logo/${id}`,
+    siteLogo: (host) => `${base}/site-logo/${encodeURIComponent(host)}`,
     phones: {
       apps: async (network, what = 'switch') =>
         good<PhoneApp[]>(await ask(`/${network}/phone-apps?for=${what}`)),

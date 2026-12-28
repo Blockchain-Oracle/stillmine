@@ -120,6 +120,10 @@ msgstr "{opens, plural, one {Ainda abrem mais # endereço.} other {Ainda abrem m
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, one {mais #} other {mais #}}"
 
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "{who} is waiting for you"
+msgstr "{who} está esperando você"
+
 #: packages/ui/src/wallet/gate/again.tsx
 msgid "A code your wallet can scan"
 msgstr "Um código que sua carteira pode ler"
@@ -497,6 +501,14 @@ msgstr "Criar minha carteira"
 msgid "Make your wallet"
 msgstr "Crie sua carteira"
 
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Make your wallet or open it, in a full tab. Then it shows up here."
+msgstr "Crie sua carteira ou abra-a em uma aba inteira. Depois ela aparece aqui."
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Make your wallet or open it, in a full tab. Then you answer here."
+msgstr "Crie sua carteira ou abra-a em uma aba inteira. Depois você responde aqui."
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Making it quantum-safe"
 msgstr "Deixando à prova de quântica"
@@ -642,6 +654,10 @@ msgstr "Abrir carteira"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Open offers"
 msgstr "Ofertas abertas"
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Open the tab"
+msgstr "Abrir a aba"
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Open this page in the browser that has yours."
@@ -1038,6 +1054,10 @@ msgstr "Palavra {0}"
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "You can bring in the others later."
 msgstr "Você pode trazer os outros depois."
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "You don’t have a wallet here yet"
+msgstr "Você ainda não tem uma carteira aqui"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "You’re offline. It carries on when you’re back."

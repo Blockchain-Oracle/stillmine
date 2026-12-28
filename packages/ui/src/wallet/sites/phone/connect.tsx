@@ -4,16 +4,16 @@ import { Trans } from '@lingui/react/macro'
 import { brokenCode, siteCode } from '@stillmine/core/sites/code'
 import { Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
-import { QrCode } from '../../icons.tsx'
-import { Button } from '../../parts.tsx'
-import { useAroundWallet, useCamera } from '../bindings.tsx'
-import { Title, useBack, useKept, useWhileHere } from '../frame.tsx'
-import { later } from '../later.tsx'
-import { copied, offline, Wrong } from '../pieces.tsx'
-import { Own } from '../protection/own.tsx'
+import { useAround } from '../../../data.tsx'
+import { QrCode } from '../../../icons.tsx'
+import { Button } from '../../../parts.tsx'
+import { useAroundWallet, useCamera } from '../../bindings.tsx'
+import { Title, useBack, useKept, useWhileHere } from '../../frame.tsx'
+import { later } from '../../later.tsx'
+import { copied, offline, Wrong } from '../../pieces.tsx'
+import { Own } from '../../protection/own.tsx'
 
-const Scan = later(() => import('../scan.tsx').then((m) => m.default))
+const Scan = later(() => import('../../scan.tsx').then((m) => m.default))
 type Trouble = 'old' | 'full' | 'away' | 'broken' | 'other'
 
 /** `first`: nothing is connected yet, so this is the page itself. */

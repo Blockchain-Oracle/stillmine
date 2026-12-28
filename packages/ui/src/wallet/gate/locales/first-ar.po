@@ -120,6 +120,10 @@ msgstr "{opens, plural, zero {لا تفتح عناوين أخرى.} one {ما ز
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, zero {لا مزيد} one {واحدة أخرى} two {اثنتان أخريان} few {# أخرى} many {# أخرى} other {# أخرى}}"
 
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "{who} is waiting for you"
+msgstr "{who} في انتظارك"
+
 #: packages/ui/src/wallet/gate/again.tsx
 msgid "A code your wallet can scan"
 msgstr "رمز يمكن لمحفظتك مسحه"
@@ -497,6 +501,14 @@ msgstr "أنشئ محفظتي"
 msgid "Make your wallet"
 msgstr "أنشئ محفظتك"
 
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Make your wallet or open it, in a full tab. Then it shows up here."
+msgstr "أنشئ محفظتك أو افتحها في علامة تبويب كاملة. ثم تظهر هنا."
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Make your wallet or open it, in a full tab. Then you answer here."
+msgstr "أنشئ محفظتك أو افتحها في علامة تبويب كاملة. ثم أجب من هنا."
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Making it quantum-safe"
 msgstr "جعلها آمنة كمّيًا"
@@ -642,6 +654,10 @@ msgstr "افتح محفظتي"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Open offers"
 msgstr "العروض المفتوحة"
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "Open the tab"
+msgstr "افتح علامة التبويب"
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Open this page in the browser that has yours."
@@ -1038,6 +1054,10 @@ msgstr "الكلمة {0}"
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "You can bring in the others later."
 msgstr "يمكنك إدخال الباقي لاحقًا."
+
+#: packages/ui/src/wallet/gate/elsewhere.tsx
+msgid "You don’t have a wallet here yet"
+msgstr "ليست لديك محفظة هنا بعد"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "You’re offline. It carries on when you’re back."

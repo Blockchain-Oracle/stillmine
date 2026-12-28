@@ -1,0 +1,269 @@
+/* Other sites. Their logos are the only colour on them, and the wallet's own is in the ring and in a line that's let in. */
+
+/* ---- The page ---- */
+.si-page .sf-row .pk-what > b {
+  display: -webkit-box;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.si-shut {
+  margin-top: 16px;
+}
+.si-connect {
+  padding: 22px 20px 20px;
+  border-radius: 32px;
+}
+.si-connect > h2 {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+.si-connect > .ck {
+  padding: 0;
+}
+.si-connect .pk-find {
+  background: var(--color-page);
+}
+.si-connect button[type="submit"]:disabled:not([aria-busy="true"]) {
+  background: color-mix(in srgb, var(--color-ink) 7%, var(--color-fill));
+}
+.si-connect .ms-paste,
+.sh .si-connect .ms-paste {
+  background: var(--color-fill);
+}
+.si-connect .ck-foot {
+  position: static;
+  padding: 0;
+  margin: 12px 0 0;
+  background: none;
+}
+
+/* ---- A site's code ---- */
+.si-how {
+  margin-bottom: 14px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+.si-wc {
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+.si-wc > img {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-inline: 1px 5px;
+  vertical-align: -4px;
+}
+.si-brings .pk-find {
+  margin: 0;
+}
+.pk-find > .ms-paste {
+  width: auto;
+  padding-inline: 14px;
+  font-size: 15px;
+  font-weight: 580;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 99px;
+}
+.si-brings .pk-find > .ms-paste {
+  margin-inline-end: 0;
+}
+.pk-find > .si-scan {
+  color: var(--color-ink);
+}
+.si-brings > .ck-foot {
+  padding-top: 14px;
+}
+
+.si-brings .pk-find > input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+@container (max-width: 300px) {
+  .si-brings .pk-find > svg:first-child {
+    display: none;
+  }
+}
+
+/* ---- How far it gets ---- */
+.si-says {
+  margin-block: 16px 20px;
+}
+.si-says b {
+  font-size: 27px;
+}
+.ck > .si-unsure {
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  color: var(--color-ink);
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.si-sees {
+  margin-bottom: 14px;
+}
+.si-sees li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 46px;
+  font-size: 16px;
+  line-height: 21px;
+}
+.si-sees svg {
+  flex: none;
+}
+.si > .sc-need {
+  margin-bottom: 14px;
+  border-radius: 26px;
+}
+
+/* ---- What it asks for ---- */
+.si-from {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 14px;
+}
+.si-from h1 {
+  font-size: 18px;
+  font-weight: 640;
+  line-height: 22px;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.si-from h1:focus {
+  outline: 0;
+}
+.si-from small {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+/* In the drawer it stands on the first line, before the cross. A way back needs that room first. */
+.sh-top:not(:has(> .sh-round:first-child)) + .sh-view .si-from {
+  margin-top: -58px;
+  padding-inline-end: 52px;
+  pointer-events: none;
+}
+.si-moves {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  background: var(--color-fill);
+  border-radius: 28px;
+}
+.si-moves > h3 {
+  font-size: 14px;
+  color: var(--color-soft);
+}
+.si-moves li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 58px;
+}
+.si-moves .wl-thumb {
+  background: var(--color-page);
+}
+.si-much {
+  --room: 158px;
+  flex: 1;
+  min-width: 0;
+}
+.si-much[data-alone] {
+  --room: 92px;
+}
+.si-much b {
+  display: block;
+  /* It gets smaller before it touches what it's worth, and is never cut. */
+  font-size: clamp(11px, calc((100cqw - var(--room)) / var(--n) / 0.6), 24px);
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.si-moves [data-tone="out"] b {
+  color: var(--color-out);
+}
+.si-moves [data-tone="in"] b {
+  color: var(--color-in);
+}
+.si-much small,
+.si-worth {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.si-worth {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.si > .ck-lines {
+  padding-top: 6px;
+}
+.si > .wl-more {
+  margin-bottom: 12px;
+}
+
+/* ---- The window that a site opens ---- */
+.si-alone > .sc-top {
+  flex: none;
+  height: 64px;
+  padding-inline: 20px;
+}
+.si-alone > .sc-top > :first-child {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.si-alone > .sc-top b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-alone > .sc-top small {
+  flex: none;
+  font-size: 14px;
+  color: var(--color-soft);
+}
+.si-alone > .ck {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.si-alone > .ck > .ck-foot {
+  margin-top: auto;
+}
+.si-alone > .ck > h1 {
+  padding-block: 8px 14px;
+  font-size: 26px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 700px) and (min-height: 481px) {
+  .si-connect {
+    padding: 26px 26px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-ring circle {
+    transition: none;
+  }
+}

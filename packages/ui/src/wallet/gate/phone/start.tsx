@@ -584,7 +584,7 @@ export function Locked() {
   const toWords = useToWords()
   const asked = useAsked()
   const comes = asked && !asked.later
-  const who = extension?.who
+  const who = extension?.who?.says
   // The full tab was opened to type words in. Those don't need the passkey that's behind this page.
   const types = !!extension && at === '/bring'
   useEffect(() => {
