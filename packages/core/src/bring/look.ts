@@ -10,17 +10,7 @@ import { mayGive } from '../chain/items.ts'
 import { dryRun, Refused } from '../chain/send.ts'
 import { block, codeOf as kindOf, ledgerKey, type Stellar } from '../chain/stellar.ts'
 import { address, i128, u32 } from '../chain/value.ts'
-import {
-  BRING,
-  DEAREST,
-  LENDING,
-  MOST_COINS,
-  type Network,
-  PAPERS,
-  RESERVE,
-  TIME,
-  USDC,
-} from '../config/index.ts'
+import { BRING, DEAREST, LENDING, MOST_COINS, type Network, PAPERS, TIME, USDC } from '../config/index.ts'
 import { toUnits } from '../money.ts'
 import { get, ReadError } from '../read/index.ts'
 import { type Given, givenFilter, inEvent, type Signed, signedIn } from './given.ts'
@@ -130,9 +120,6 @@ export interface Found {
   places: Place[]
   /** Other addresses this same key signs for. They keep needing the old words. Missing when nobody could say. */
   signsFor?: string[]
-  /** Smallest units of XLM missing before it can be done, and the most that putting it in order costs. */
-  missing: bigint
-  cost: bigint
   /** Whether it can receive dollars, or has room to start. */
   dollars: 'has' | 'fits' | 'no-room'
   /** Everything it signed itself was read from the first moment on, and what others sent for it from the second. */
@@ -203,8 +190,6 @@ const VAULTS = {
 /** What a coin's maker may do to everybody who holds it, in the ledger's own numbers. */
 const [STOPS, TAKES_BACK] = [2, 8]
 
-/** The most each step of putting it in order costs. A coin's first contract is the dear one: 0.095 XLM on mainnet. */
-const COST = { bare: 1_500_000n, other: 500_000n }
 const ROWS = 200
 const AT_ONCE = 8
 /** Anyone can write a contract that says this address gave it something. Past this many, those are only noise. */
@@ -269,13 +254,9 @@ export async function look(
     readPlaces(stellar, owner, signed.contracts, contracts),
   ])
 
-  const xlm = toUnits(raw.balances.find((b) => b.asset_type === 'native')?.balance ?? '0')
-  const things = BigInt(raw.subentry_count - offers.length + raw.num_sponsoring - raw.num_sponsored)
-  const small = permissions.length + pools.length + (offers.length ? 1 : 0) + (waiting.length ? 1 : 0)
-  const cost = BigInt(kept.filter((c) => c.bare).length) * COST.bare + BigInt(small) * COST.other
-  const need = (2n + things + BigInt(PAPERS)) * RESERVE.each + RESERVE.change + cost
+  // Our server pays for every step and puts down what Stellar holds, so no XLM of theirs is needed.
   const has = raw.balances.some((b) => idOf(b) === USDC[network.id])
-  const fits = kept.length < MOST_COINS && xlm >= need + RESERVE.each
+  const fits = kept.length < MOST_COINS
   const time = (from: number) => Date.now() - (newest - from) * TIME.block
   return {
     owner,
@@ -289,8 +270,6 @@ export async function look(
     waiting: waiting.map((w) => ({ ...w, ready: w.ready && coins.some((c) => c.id === w.coin) })),
     places,
     ...(signsFor && { signsFor }),
-    missing: xlm < need ? need - xlm : 0n,
-    cost,
     dollars: has ? 'has' : fits ? 'fits' : 'no-room',
     since: {
       signed: time(newest - BRING.oldest),

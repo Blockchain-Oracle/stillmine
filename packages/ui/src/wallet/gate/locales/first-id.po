@@ -97,8 +97,8 @@ msgid "{0}, picked up"
 msgstr "{0}, diambil"
 
 #: packages/ui/src/wallet/gate/switch.tsx
-msgid "{aside}, still yours"
-msgstr "{aside}, tetap milik Anda"
+msgid "{holds}, on us"
+msgstr "{holds}, kami yang tanggung"
 
 #: packages/ui/src/wallet/gate/left.tsx
 msgid "{left, plural, one {second left} other {seconds left}}"
@@ -431,10 +431,6 @@ msgstr "Ada di perangkat saya yang lain"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "It’s quantum-safe, and our contract on Stellar checks it every time."
 msgstr "Kunci ini tahan kuantum, dan kontrak kami di Stellar memeriksanya setiap kali."
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "It’s set aside, and stays yours."
-msgstr "Disisihkan, dan tetap milik Anda."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Its window is open. It only shows us your address."
@@ -772,18 +768,9 @@ msgstr "Kirim {0} lagi"
 msgid "Send {0} to start"
 msgstr "Mulai dengan {0}"
 
-#. placeholder {0}: ltr(`${exact(found.missing)} XLM`)
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "Send it {0} more"
-msgstr "Kirimi {0} lagi"
-
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Sent to you"
 msgstr "Dikirim untuk Anda"
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "Set aside"
-msgstr "Disisihkan"
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Show"
@@ -827,6 +814,10 @@ msgstr "Stellar tidak menampilkannya. Tak ada yang berubah."
 #: packages/ui/src/wallet/gate/deposit.tsx
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar tidak menjawab. Kami terus mencoba."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Stellar’s deposit"
+msgstr "Deposit Stellar"
 
 #. placeholder {0}: parts.at + 1
 #. placeholder {1}: parts.of
@@ -1007,14 +998,9 @@ msgstr "Buka kunci untuk melihat pembayaran"
 msgid "Unlock to take it"
 msgstr "Buka kunci untuk mengambilnya"
 
-#. placeholder {0}: ltr(`${exact(f.cost)} XLM`)
 #: packages/ui/src/wallet/gate/switch.tsx
-msgid "Up to {0}"
-msgstr "Hingga {0}"
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "USDC. Half an XLM of that"
-msgstr "USDC. Setengah XLM dari itu"
+msgid "USDC, ready from the start"
+msgstr "USDC, siap sejak awal"
 
 #: packages/ui/src/wallet/gate/index.tsx
 #: packages/ui/src/wallet/gate/switch.tsx

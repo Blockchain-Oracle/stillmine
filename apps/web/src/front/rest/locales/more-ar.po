@@ -184,8 +184,8 @@ msgid "Not allowed"
 msgstr "غير مسموح"
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
-msgstr "لا شيء يذهب إلينا، ورسوم الغاز علينا: ندفع رسوم شبكة Stellar عن كل دفعة ومبادلة وقرض. قد يأخذ من تبادل أو تقرض أو تنقل المال عن طريقه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
+msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan, and Stellar’s deposit too. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "لا شيء يذهب إلينا، ورسوم الغاز علينا: ندفع رسوم شبكة Stellar عن كل دفعة ومبادلة وقرض، ووديعة Stellar أيضًا. قد يأخذ من تبادل أو تقرض أو تنقل المال عن طريقه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "Nothing. We don’t open the wallet until it’s over"
@@ -341,8 +341,8 @@ msgid "Yes. You lend through Blend, another app on Stellar. The rate moves every
 msgstr "نعم. تُقرض عبر Blend، وهو تطبيق آخر على Stellar. يتغير السعر كل يوم، وإذا لم تُسدَّد القروض فقد تخسر جزءًا منها."
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
-msgstr "يبقى عنوانك ومالك في مكانهما. تستطيع محفظتك القديمة العرض فقط، ولا تستطيع الدفع بعد ذلك. يُوضع نحو 4 XLM جانبًا ما دمت تستخدم Stillmine. لن يعمل مفتاحك القديم مرة أخرى أبدًا، حتى إن غادرت."
+msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. Stellar holds a small deposit at every address, and that’s on us. Your old key never works again, even if you leave."
+msgstr "يبقى عنوانك ومالك في مكانهما. تستطيع محفظتك القديمة العرض فقط، ولا تستطيع الدفع بعد ذلك. تحتفظ Stellar بوديعة صغيرة في كل عنوان، وهي علينا. لن يعمل مفتاحك القديم مرة أخرى أبدًا، حتى إن غادرت."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."

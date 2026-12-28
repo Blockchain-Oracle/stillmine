@@ -33,7 +33,7 @@ import { tap } from '../landing.ts'
 import { brief, codeOf, Details, OnRecord, TextButton } from '../pieces.tsx'
 import type { Ends, Goes } from './crossing.tsx'
 import { Address, Foot, Line, Lines, Moving, many, Way } from './deal.tsx'
-import { writeSwap } from './draft.ts'
+import { useSwapDraft, writeSwap } from './draft.ts'
 import { fixSwap, whySwap } from './says.ts'
 import { nameOf, type Sides } from './sides.ts'
 
@@ -161,6 +161,8 @@ const useReplace = () => {
 
 function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () => void }) {
   const { id } = useSaved()
+  const { onto } = useSwapDraft(id)
+  const [, go] = useLocation()
   const { data: home } = useHome()
   const { online } = useAround()
   const replace = useReplace()
@@ -213,6 +215,8 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
     // Once their money was read after it.
     const read = home && a.end && home.block >= a.end.block ? home.coins : []
     const has = read.find((c) => c.id === into.id)
+    // They swapped it to send it on. It can go once it has been read here.
+    const on = has && got && into.id === USDC[a.network] ? onto : undefined
     return (
       <View
         {...{ sides }}
@@ -234,7 +238,18 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
           <Line name={t`Fee`}>{t`None`}</Line>
         </Lines>
         <Foot>
-          <Button onClick={onClose}>{t`Done`}</Button>
+          {on && (
+            <Button
+              onClick={() => {
+                writeSwap(id, {
+                  ...{ giveAt: undefined, intoAt: on, onto: undefined, of: undefined },
+                  amount: fromUnits(BigInt(got ?? 0)),
+                })
+                go('/swap', { replace: true })
+              }}
+            >{t`Bridge it to ${OTHERS[on].name}`}</Button>
+          )}
+          <Button quiet={!!on} onClick={onClose}>{t`Done`}</Button>
           {a.end?.hash && <OnRecord network={a.network} hash={a.end.hash} />}
         </Foot>
       </View>

@@ -21,6 +21,8 @@ export interface Draft {
   intoAt?: OtherId
   /** Whose address there gets them. */
   to?: string
+  /** Only dollars go to other networks. This swap brings them, and then they go on to that one. */
+  onto?: OtherId
 }
 export const {
   read: readSwap,

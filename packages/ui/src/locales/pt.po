@@ -112,6 +112,11 @@ msgstr "Chegaram {0} na {1}"
 msgid "{0} asks for something"
 msgstr "{0} pede algo"
 
+#. placeholder {0}: hide(money(-owed))
+#: packages/ui/src/wallet/home.tsx
+msgid "{0} borrowed"
+msgstr "{0} tomados emprestados"
+
 #. placeholder {0}: sum(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} came back. They didn’t take it."
@@ -231,6 +236,11 @@ msgstr "{0} já está nela. Só sua chave de acesso pode mover."
 msgid "{0} is new here"
 msgstr "{0} é novo aqui"
 
+#. placeholder {0}: hide(money(lent))
+#: packages/ui/src/wallet/home.tsx
+msgid "{0} lent"
+msgstr "{0} emprestados"
+
 #. placeholder {0}: far.toFixed(1)
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "{0} m"
@@ -261,11 +271,6 @@ msgstr "{0} agora"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "{0} stays lent"
 msgstr "{0} seguem emprestados"
-
-#. placeholder {0}: many(kept)
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "{0} stays to keep the wallet working"
-msgstr "{0} ficam para a carteira funcionar"
 
 #. placeholder {0}: siteName(s.who)
 #: packages/ui/src/wallet/sites/inside.tsx
@@ -316,11 +321,13 @@ msgid "{0}, not checked"
 msgstr "{0}, não verificado"
 
 #. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#. placeholder {0}: ltr(`${exact(toUnits(r.deposit))} XLM`)
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/review.tsx
-msgid "{0}, still yours"
-msgstr "{0}, continuam seus"
+msgid "{0}, on us"
+msgstr "{0}, por nossa conta"
 
 #. placeholder {0}: OTHERS[p.there].name
 #. placeholder {1}: when(p.at)
@@ -640,10 +647,6 @@ msgstr "Um link precisa de {amount} de sobra."
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "A link, or the collection’s address"
 msgstr "Um link, ou o endereço da coleção"
-
-#: packages/core/src/words/index.ts
-msgid "A little must stay in the wallet. Use Max."
-msgstr "Um pouco precisa ficar na carteira. Use Máx."
 
 #: packages/core/src/words/index.ts
 msgid "A memo can’t go to this address."
@@ -1404,6 +1407,11 @@ msgstr "Ponte"
 msgid "Bridge fee"
 msgstr "Taxa da ponte"
 
+#. placeholder {0}: OTHERS[on].name
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Bridge it to {0}"
+msgstr "Levar para {0}"
+
 #. placeholder {0}: nearly(toStellar(ACROSS.least))
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Bring at least {0}."
@@ -2091,6 +2099,10 @@ msgstr "Não deu para ler o custo"
 msgid "Couldn’t read what it costs."
 msgstr "Não deu para ler o custo."
 
+#: packages/ui/src/wallet/balance.tsx
+msgid "Couldn’t read what’s lent"
+msgstr "Não deu para ler o que está emprestado"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Couldn’t. Try again"
 msgstr "Não deu. Tentar de novo"
@@ -2280,6 +2292,10 @@ msgstr "Digite um valor"
 #: packages/ui/src/wallet/need.tsx
 msgid "Even while Stillmine is closed"
 msgstr "Mesmo com o Stillmine fechado"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Every address on Stellar needs one"
+msgstr "Todo endereço na Stellar precisa de um"
 
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Every payment, with its receipt."
@@ -4254,6 +4270,10 @@ msgstr "Na página de saque deles, preencha:"
 msgid "On this phone, even while Stillmine is closed."
 msgstr "Neste celular, mesmo com o Stillmine fechado."
 
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "On top of your balance, while this wallet is open"
+msgstr "Além do seu saldo, enquanto esta carteira estiver aberta"
+
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Once your address is open, {name} has to ask again."
 msgstr "Quando seu endereço estiver aberto, {name} precisa pedir de novo."
@@ -4323,6 +4343,15 @@ msgstr "Só estas palavras novas vão abri-lo. Sua chave de acesso e suas palavr
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Only these open it"
 msgstr "Só estes a abrem"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks."
+msgstr "Só USDC vai para outras redes."
+
+#. placeholder {0}: nameOf(draft.onto)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks. Swap first, then it goes on to {0}."
+msgstr "Só USDC vai para outras redes. Troque primeiro e depois segue para {0}."
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Only use a server you trust."
@@ -5202,12 +5231,6 @@ msgstr "Enviaram para você"
 msgid "Server"
 msgstr "Servidor"
 
-#: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/swap/review.tsx
-msgid "Set aside"
-msgstr "Separado"
-
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -5529,6 +5552,15 @@ msgstr "Carteira Stellar"
 msgid "Stellar was too busy"
 msgstr "A Stellar estava muito ocupada"
 
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/rows.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Stellar’s deposit"
+msgstr "Depósito da Stellar"
+
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Stellar’s public servers still check payments."
 msgstr "Os servidores públicos da Stellar ainda conferem os pagamentos."
@@ -5600,6 +5632,11 @@ msgstr "Desconhecido"
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Swap"
 msgstr "Trocar"
+
+#. placeholder {0}: first.code
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Swap {0} for USDC first"
+msgstr "Troque {0} por USDC primeiro"
 
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Swap and bridge"
@@ -5707,6 +5744,8 @@ msgid "Take it back when you like"
 msgstr "Recupere quando quiser"
 
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
 msgid "Take it out"
 msgstr "Retirar"
 
@@ -6843,6 +6882,13 @@ msgstr "USDC em ~30 segundos"
 msgid "USDC on {0}"
 msgstr "USDC na {0}"
 
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${a}`)
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${code}`)
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Use {0}"
+msgstr "Usar {0}"
+
 #. placeholder {0}: nearly(toStellar(richer.units))
 #. placeholder {1}: OTHERS[richer.id].name
 #: packages/ui/src/wallet/swap/card.tsx
@@ -7210,10 +7256,6 @@ msgstr "Sem ele, {who} talvez não saiba que o dinheiro é seu."
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "Sem ele, uma corretora talvez não saiba que o dinheiro é seu."
 
-#: packages/ui/src/wallet/balance.tsx
-msgid "Without what’s in the pool"
-msgstr "Sem o que está no fundo"
-
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
 msgstr "A palavra {number} não é de recuperação."
@@ -7276,10 +7318,6 @@ msgstr "Pode sair daqui. Termina sozinho."
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "You can lose money, if loans aren’t paid back."
 msgstr "Você pode perder dinheiro se empréstimos não forem pagos."
-
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "You can send"
-msgstr "Você pode enviar"
 
 #: packages/core/src/words/index.ts
 msgid "You can send all of them now."

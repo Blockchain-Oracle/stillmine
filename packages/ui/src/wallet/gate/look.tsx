@@ -48,7 +48,7 @@ function Looks({ at, onSwitch, onLeave }: { at: Looking; onSwitch: () => void; o
   const [span, setSpan] = useState<Span>('1D')
   const [touch, setTouch] = useState<Touch>()
   const [seeing, setSeeing] = useState<'coins' | 'activity'>('coins')
-  const past = useOverTime({ home: data, every: list, there: [], span })
+  const past = useOverTime({ home: data, every: list, span })
   const line = total === undefined ? undefined : past.shown?.line
   const says = useTold(touch, line, past.shown?.span ?? span)
   const coins = list?.filter((h) => h.id === 'native' || Number(h.amount) > 0)

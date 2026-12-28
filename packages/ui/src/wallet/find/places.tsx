@@ -133,7 +133,7 @@ export function usePlaces(): Place[] {
       name: t`Swap`,
       words: t`exchange, trade, convert, buy, sell`,
       Icon: Swap,
-      run: () => [writeSwap(id, { giveAt: undefined, intoAt: undefined }), to('/swap')()],
+      run: () => [writeSwap(id, { giveAt: undefined, intoAt: undefined, onto: undefined }), to('/swap')()],
     },
     {
       id: 'bridge',
@@ -141,7 +141,7 @@ export function usePlaces(): Place[] {
       words: [t`another network`, ...Object.values(OTHERS).map((o) => o.name)].join(','),
       Icon: Bridge,
       run: () => [
-        writeSwap(id, { giveAt: USUAL, intoAt: undefined, amount: '', of: undefined }),
+        writeSwap(id, { giveAt: USUAL, intoAt: undefined, amount: '', of: undefined, onto: undefined }),
         to('/swap', 'bridge')(),
       ],
     },

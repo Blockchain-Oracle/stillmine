@@ -181,7 +181,7 @@ test('activity search keeps the matching payment and removes unrelated ones', as
   expect(screen.queryByText(/9\s*XLM/)).toBeNull()
 })
 
-test('a borrow that adds a dollar trustline leaves enough XLM for Stellar to hold', async () => {
+test('a borrow that adds a dollar trustline can put down every XLM they can use', async () => {
   const p = await walletPage()
   p.client.setQueryData(['testnet', OWNER, 'pool'], pool())
   p.client.setQueryData(['testnet', 'pool-prices', CONTRACT], {
@@ -191,7 +191,7 @@ test('a borrow that adds a dollar trustline leaves enough XLM for Stellar to hol
   const h = renderHook(() => ({ plain: useEarn('borrow'), adds: useEarn('borrow', true) }), {
     wrapper: p.wrapper,
   })
-  expect(h.result.current.adds.xlm).toBe(h.result.current.plain.xlm - 5_000000n)
+  expect(h.result.current.adds.xlm).toBe(h.result.current.plain.xlm)
   expect(h.result.current.adds.isNew).toBe(true)
 })
 

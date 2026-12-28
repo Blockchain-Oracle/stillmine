@@ -159,8 +159,8 @@ function One({ id }: { id: string }) {
     : t({ message: 'Add it', context: 'A coin, to this wallet. On a small button' })
   const swap = () => {
     writeSwap(mine, {
-      ...(free ? { give: id, giveAt: undefined } : { into: id, intoAt: undefined }),
-      amount: '',
+      ...(free ? { give: id } : { into: id }),
+      ...{ amount: '', giveAt: undefined, intoAt: undefined, onto: undefined },
     })
     open('/swap')
   }

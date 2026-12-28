@@ -95,7 +95,8 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
       // Their phone threw this page away while they were in their wallet.
       writeSwap(id, { giveAt: f.from, intoAt: undefined, amount: f.amount })
     else if (bridges && !d.giveAt && !d.intoAt) writeSwap(id, { giveAt: USUAL, amount: '' })
-    else if (!bridges && !d.amount && !step) writeSwap(id, { giveAt: undefined, intoAt: undefined })
+    else if (!bridges && !d.amount && !step)
+      writeSwap(id, { giveAt: undefined, intoAt: undefined, onto: undefined })
     if (f.asked && f.from && step !== 'check') go('/swap/check', { state: { over: true } })
   }, [])
 
@@ -114,9 +115,9 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const { fuel, stays, most, waits, dry } = useMost(from, its)
   const mine = list.find((h) => h.id === give.coin)
   const got = list.find((h) => h.id === get.coin)
-  /** What's there, and how much of it can go. Nothing: that isn't known. */
-  const has = from ? its && toStellar(its.units) : home && (mine?.units ?? 0n)
   const free = from ? (waits ? 0n : toStellar(most)) : (mine?.free ?? 0n)
+  /** What they can give, so it's the same number that Max writes. Nothing: that isn't known. */
+  const has = from ? its && toStellar(its.units) : home && free
 
   const q = useQuote(sides, units, draft.to)
   const [a, b] = [codeOf(give.coin), codeOf(get.coin)]
@@ -174,6 +175,18 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
       (q.failed && !q.sure && (crosses ? t`Couldn’t read what it costs.` : t`Couldn’t get a price.`)) ||
       (q.tells && t`You’d lose about ${percent(q.lost ?? 0, 0)} on this swap.`) ||
       undefined
+
+  /** Dollars are going to another network, and there are none here. Another coin of theirs can become some first. */
+  const bare = !!there && !!home && !free && !mine?.leaving
+  const first = bare ? (s.spendable.find((h) => h.id === s.giveId) ?? s.spendable[0]) : undefined
+  /** Before they type anything: why the card is as it is, when that isn't plain. */
+  const hint = units
+    ? undefined
+    : there && home
+      ? t`Only USDC goes to other networks.`
+      : draft.onto && !crosses && get.coin === dollar
+        ? t`Only USDC goes to other networks. Swap first, then it goes on to ${nameOf(draft.onto)}.`
+        : undefined
 
   const code = { id: give.coin, code: a }
   const deal = ((): Deal | undefined => {
@@ -291,39 +304,50 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
     ? [t`You’re offline`]
     : from && !by
       ? [t`Connect a wallet on ${place}`, () => setView('wallets')]
-      : nothing
-        ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
-        : from && unread
-          ? [t`Look again`, () => far.silent.forEach((x) => void x.again()), far.asks]
-          : richer
-            ? [
-                t`Use ${nearly(toStellar(richer.units))} on ${OTHERS[richer.id].name}`,
-                () => pick('give', { coin: dollar, at: richer.id }),
-              ]
-            : from && far.ready && its && !its.units
-              ? [t`No USDC in ${their?.their.name ?? ''}`]
-              : says
-                ? [says.button]
-                : !units
-                  ? [t`Enter an amount`]
-                  : wrongThere
-                    ? [circle < ACROSS.least ? t`Too little to bridge` : t`Not enough ${a}`]
-                    : dry && its?.fuel === 0n
-                      ? [t`Not enough ${fuel} on ${place}`]
-                      : none
-                        ? [t`Choose another coin`, () => setView('get')]
-                        : q.eaten
-                          ? [t`Too little to bridge`]
-                          : q.failed && !q.sure
-                            ? [t`Try again`, q.again, q.asks]
-                            : there && !draft.to
-                              ? [t`Add an address on ${place}`, () => setView('where')]
-                              : [
-                                  crosses ? t`Review bridge` : t`Review swap`,
-                                  deal && q.gets !== undefined
-                                    ? () => go('/swap/check', { state: { over: true } })
-                                    : undefined,
-                                ]
+      : lent && (!free || problem === 'too-much')
+        ? [t`Take it out`, () => go('/earn/take-out')]
+        : nothing
+          ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
+          : from && unread
+            ? [t`Look again`, () => far.silent.forEach((x) => void x.again()), far.asks]
+            : richer
+              ? [
+                  t`Use ${nearly(toStellar(richer.units))} on ${OTHERS[richer.id].name}`,
+                  () => pick('give', { coin: dollar, at: richer.id }),
+                ]
+              : from && far.ready && its && !its.units
+                ? [t`No USDC in ${their?.their.name ?? ''}`]
+                : first
+                  ? [
+                      t`Swap ${first.code} for USDC first`,
+                      () => pick('give', { coin: first.id, at: 'stellar' }),
+                    ]
+                  : bare
+                    ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
+                    : problem === 'on-its-way' && free
+                      ? [t`Use ${ltr(`${brief(fromUnits(free))}\u00a0${a}`)}`, () => part(100)]
+                      : says
+                        ? [says.button]
+                        : !units
+                          ? [t`Enter an amount`]
+                          : wrongThere
+                            ? [circle < ACROSS.least ? t`Too little to bridge` : t`Not enough ${a}`]
+                            : dry && its?.fuel === 0n
+                              ? [t`Not enough ${fuel} on ${place}`]
+                              : none
+                                ? [t`Choose another coin`, () => setView('get')]
+                                : q.eaten
+                                  ? [t`Too little to bridge`]
+                                  : q.failed && !q.sure
+                                    ? [t`Try again`, q.again, q.asks]
+                                    : there && !draft.to
+                                      ? [t`Add an address on ${place}`, () => setView('where')]
+                                      : [
+                                          crosses ? t`Review bridge` : t`Review swap`,
+                                          deal && q.gets !== undefined
+                                            ? () => go('/swap/check', { state: { over: true } })
+                                            : undefined,
+                                        ]
 
   /* ---- What's in the drawer ---- */
   const at = actions.find((x) => x.id === on)
@@ -445,6 +469,8 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
       </span>
     )
   const worth = cash.sign ? many(units, give.coin) : inMoney(units, usd)
+  /** With nothing to give there are no parts of it to press. Until that's read, their place is kept. */
+  const known = from ? !by || (far.ready && !waits) : !!home
   const detailed = more && !wrong
   return (
     <main className="sc sw" ref={page} data-keys={keys || undefined}>
@@ -492,11 +518,13 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
                   ) : (
                     <span />
                   )}
-                  <button type="button" className="sw-pill" disabled={!free} onClick={() => part(100)}>
-                    {t`Max`}
-                  </button>
+                  {(!known || free > 0n) && (
+                    <button type="button" className="sw-pill" disabled={!free} onClick={() => part(100)}>
+                      {t`Max`}
+                    </button>
+                  )}
                 </>
-              ) : (
+              ) : known && !free ? null : (
                 [PARTS.slice(0, 2), PARTS.slice(2)].map((two) => (
                   <span key={two[0]} className="sw-parts">
                     {two.map((n) => (
@@ -555,6 +583,10 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
           <p className="sw-price sw-wrong" role="alert">
             <AlertCircle size={18} />
             <span>{wrong}</span>
+          </p>
+        ) : hint ? (
+          <p className="sw-price sw-wrong sw-hint" role="status">
+            <span>{hint}</span>
           </p>
         ) : (
           <button

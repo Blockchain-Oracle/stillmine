@@ -17,7 +17,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Minus, Plus, Swap } from '../icons/bold.tsx'
+import { Grown, Minus, Plus, Swap } from '../icons/bold.tsx'
 import { Face, weaveOf } from './face.tsx'
 import type { Mark } from './over-time.ts'
 import { codeOf, Logo } from './pieces.tsx'
@@ -193,7 +193,7 @@ export const heightAt = ({ ys, end }: Shape, x: number) => {
   return mix(ys[Math.floor(i)] ?? 0, ys[Math.min(N, Math.ceil(i))] ?? 0, i % 1)
 }
 
-/** Who it was, or the coin that a swap brought, with what it did to the money. */
+/** Who it was, or the coin that was swapped or lent, with what it did to the money. */
 export const Standing = ({ of: m }: { of: Spot }) => (
   <>
     {m.who ? (
@@ -202,8 +202,16 @@ export const Standing = ({ of: m }: { of: Spot }) => (
       <Logo id={m.shows ?? m.coin} code={codeOf(m.shows ?? m.coin)} />
     )}
     {!m.behind && (
-      <i data-in={m.gave ? undefined : m.worth > 0}>
-        {m.gave ? <Swap size={9} /> : m.worth > 0 ? <Plus size={9} /> : <Minus size={9} />}
+      <i data-in={m.gave || m.does ? undefined : m.worth > 0}>
+        {m.does ? (
+          <Grown size={10} />
+        ) : m.gave ? (
+          <Swap size={9} />
+        ) : m.worth > 0 ? (
+          <Plus size={9} />
+        ) : (
+          <Minus size={9} />
+        )}
       </i>
     )}
   </>

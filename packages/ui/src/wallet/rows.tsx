@@ -46,6 +46,9 @@ export const SAYS: Record<Row['kind'], string> = {
   get protected() {
     return t`Made quantum-safe`
   },
+  get deposit() {
+    return t`Stellar’s deposit`
+  },
   get 'coin-added'() {
     return t`Coin added`
   },

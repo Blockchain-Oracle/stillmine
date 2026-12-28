@@ -241,7 +241,7 @@ function useAdded({
           {t`The same yes adds it`}
           <small title={issuer}>{t`Made by ${maker({ id, issuer })}`}</small>
         </Line>
-        <Line name={t`Set aside`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, still yours`}</Line>
+        <Line name={t`Stellar’s deposit`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, on us`}</Line>
       </>
     ),
   }

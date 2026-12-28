@@ -147,7 +147,8 @@ export function useAnswers(
   const inHand = (h: Held) => t`You have ${hide(sum(fromUnits(h.units), h.id))}`
   const swap = (d: { give?: string | undefined; into?: string | undefined; amount?: string | undefined }) => {
     writeSwap(id, {
-      ...{ amount: d.amount ?? '', giveAt: undefined, intoAt: undefined, of: undefined, to: undefined },
+      ...{ amount: d.amount ?? '', giveAt: undefined, intoAt: undefined },
+      ...{ of: undefined, to: undefined, onto: undefined },
       ...(d.give && { give: d.give }),
       ...(d.into && { into: d.into }),
     })

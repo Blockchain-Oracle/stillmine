@@ -419,6 +419,11 @@
   color: var(--color-out);
   text-align: start;
 }
+/* Why it is as it is. Nothing is wrong. */
+.sw .sw-hint {
+  color: var(--color-soft);
+  text-align: center;
+}
 .sw-place {
   display: grid;
 }

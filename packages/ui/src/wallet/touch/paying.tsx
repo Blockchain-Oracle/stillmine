@@ -38,7 +38,7 @@ import '../send/send.css'
 export type Asks = Extract<Link, { kind: 'ask' }>
 /** Put right here, by another number or another coin. */
 const NUMBER: readonly SendProblem[] = [
-  ...(['no-amount', 'bad-amount', 'too-much', 'kept-back'] as const),
+  ...(['no-amount', 'bad-amount', 'too-much'] as const),
   ...(['on-its-way', 'opens-with-more', 'needs-xlm'] as const),
 ]
 const COIN: readonly SendProblem[] = ['must-open-first', 'cannot-receive']
@@ -236,7 +236,7 @@ function Much({
       <Figure of={cash} code={code} wrong={says?.field === 'amount'} keys={keys} />
       <div className="py-parts">
         <Worth of={cash} {...{ units, code, usd }} />
-        <Parts of={cash} free={coin && coin.free > 0n ? coin.free : 0n} />
+        {(!coin || coin.free > 0n) && <Parts of={cash} free={coin?.free ?? 0n} />}
       </div>
       <p className="tp-wrong" role="alert">
         {unread ? t`Couldn’t check this address.` : lacks ? t`You don’t have ${code}.` : says?.text}

@@ -27,6 +27,8 @@ export interface Settings {
   gift: bigint
   /** The most we give away like that in all, ever. After it, only addresses that have their own XLM are opened. */
   gifts: bigint
+  /** The most we put down as Stellar's deposit for one wallet, in smallest units. Over it, its owner's own XLM is held. */
+  deposit: bigint
   /** New wallets we open per visitor and per day, all visitors together. */
   opens: { each: number; all: number }
   /** The same for an address that has its XLM already. We only make its guard, so these never run out with the others. */
@@ -86,6 +88,7 @@ export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     gift: GIFT.testnet,
     // In whole XLM. Only the proof of a wallet that opens with its owner's own takes them all away.
     gifts: BigInt(env.GIFTS ?? 100_000_000) * 10_000_000n,
+    deposit: 300_000_000n,
     // `pnpm dev` raises the first: there, every visitor is the same computer.
     opens: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
     own: { each: Number(env.TESTNET_OPENS ?? 20), all: 2_000 },
@@ -130,6 +133,8 @@ export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     gift: GIFT.mainnet,
     // 25 wallets. `MAINNET_GIFTS` is in whole XLM.
     gifts: BigInt(env.MAINNET_GIFTS ?? 150) * 10_000_000n,
+    // Nine coins beside dollars.
+    deposit: 100_000_000n,
     // Whoever makes one can walk off with its XLM, so this is also the most that can be carried away in a day.
     opens: { each: 2, all: Number(env.MAINNET_OPENS ?? 25) },
     own: { each: 5, all: 200 },

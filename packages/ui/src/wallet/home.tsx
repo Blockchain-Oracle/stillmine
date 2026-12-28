@@ -7,7 +7,7 @@ import { Trans } from '@lingui/react/macro'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import type { Arrival } from '@stillmine/core/read/arrivals'
-import { type Held as Coins, worth } from '@stillmine/core/read/holdings'
+import { type Held as Coins, type Pooled, worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
 import type { Line } from '@stillmine/core/read/moves'
 import type { Span } from '@stillmine/core/read/price'
@@ -16,7 +16,7 @@ import { short } from '@stillmine/core/words'
 import { type CSSProperties, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { Bridge, Down, Plus, Up } from '../icons/bold.tsx'
+import { Bridge, Down, Grown, Plus, Up } from '../icons/bold.tsx'
 import { ChevronRight } from '../icons.tsx'
 import { Button } from '../parts.tsx'
 import { useBalance } from './balance.tsx'
@@ -111,7 +111,7 @@ export function HomePage({
   const failed = !now && (q.isError || !around.online)
   const loading = !now && !failed
   const { every, there, total, above } = useBalance(now, failed)
-  const past = useOverTime({ home: now, every, there, span })
+  const past = useOverTime({ home: now, every, span })
   const people = useLastPeople(past.moves, now?.prices)
 
   const needs = useNeeds(now, first)
@@ -188,6 +188,7 @@ export function HomePage({
                 {!shut && !says && !news && loading && <span className="ghost" />}
               </p>
               {!shut && !touch && !news && <Held of={mine} />}
+              {!shut && !touch && <Lent of={there} onOpen={() => open('/earn')} />}
             </div>
           </div>
           {wide && acts}
@@ -272,6 +273,27 @@ export function HomePage({
     </main>
   )
 }
+/** Under what they can use: what they lent, and what they owe. A press away from taking it out or paying it back. */
+function Lent({ of, onOpen }: { of: Pooled[]; onOpen: () => void }) {
+  const { money } = useMoney()
+  const hide = useHide()
+  const owes = (p: Pooled) => p.as === 'owed'
+  const [lent, owed] = [of.filter((p) => !owes(p)), of.filter(owes)].map((l) =>
+    l.length ? worth(l) : undefined,
+  )
+  const says = [
+    lent !== undefined && t`${hide(money(lent))} lent`,
+    owed !== undefined && t`${hide(money(-owed))} borrowed`,
+  ].filter(Boolean)
+  if (!says.length) return null
+  return (
+    <button type="button" className="hm-lent" onClick={onOpen}>
+      <Grown size={16} />
+      {says.join(' · ')}
+    </button>
+  )
+}
+
 /** The most logos that stand together. With more coins than that, the last place says how many more there are. */
 const TOGETHER = 5
 /** The coins it's made of, laid over each other. They're in the list below with their names, so nobody's read them twice. */

@@ -2,13 +2,17 @@
 
 import {
   Account,
+  Asset,
   type FeeBumpTransaction,
+  Memo,
   Operation,
   type Transaction,
   TransactionBuilder,
   type xdr,
 } from '@stellar/stellar-sdk'
 import { hex, payFor, type Stellar } from '@stillmine/core/chain'
+import { DEPOSIT_MEMO } from '@stillmine/core/config'
+import { fromUnits } from '@stillmine/core/money'
 import { log } from '../log.ts'
 import type { Settings } from '../settings.ts'
 import { type Cost, spent, wallets } from '../store.ts'
@@ -157,11 +161,13 @@ export class Ours {
   }
 
   /** Classic operations by our main account, such as opening an address or paying one. */
-  fromMain = (...operations: xdr.Operation[]) =>
+  fromMain = (...operations: xdr.Operation[]) => this.fromMainSaying(undefined, ...operations)
+  private fromMainSaying = (memo: string | undefined, ...operations: xdr.Operation[]) =>
     this.carry('gift', async (c) => {
       const t = new TransactionBuilder(new Account(c.key.publicKey(), (c.next - 1n).toString()), {
         fee: '10000',
         networkPassphrase: this.stellar.network.passphrase,
+        ...(memo && { memo: Memo.text(memo) }),
       }).setTimeout(LIFE)
       for (const o of operations) t.addOperation(o)
       const built = t.build()
@@ -175,7 +181,18 @@ export class Ours {
       Operation.createAccount({
         source: this.pool.main.publicKey(),
         destination: to,
-        startingBalance: (Number(units) / 1e7).toFixed(7),
+        startingBalance: fromUnits(units),
+      }),
+    )
+  /** What Stellar holds at somebody's address, put down by us. It says so, or it would look like money for them. */
+  deposit = (to: string, units: bigint) =>
+    this.fromMainSaying(
+      DEPOSIT_MEMO,
+      Operation.payment({
+        source: this.pool.main.publicKey(),
+        destination: to,
+        asset: Asset.native(),
+        amount: fromUnits(units),
       }),
     )
 }

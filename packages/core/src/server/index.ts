@@ -105,6 +105,8 @@ export interface Nearby extends Omit<Sites, 'start'> {
 export interface OurServer extends Server {
   /** Opens a new address and makes its guard. Safe to repeat. */
   open(network: NetworkId, p: { owner: string; first: string }): Promise<Answer>
+  /** Pays for putting an address in order before its old key goes off. Answers when Stellar has decided. */
+  tidy(network: NetworkId, p: { guard: string; tidy: string }): Promise<Answer>
   /** Pays for the yes an address gave in its own wallet: our guard's permissions. Answers when Stellar has decided. */
   allow(network: NetworkId, p: { guard: string; allow: string }): Promise<Answer>
   /** Switches the old key off. Answers when Stellar has decided, so it can take a few blocks. */
@@ -261,6 +263,7 @@ export function ourServer(base: string): OurServer {
       if (!r.ok) throw new Error(`Our server said ${r.status}`)
     },
     open: async (network, body) => told(await ask(`/${network}/wallets`, { body })),
+    tidy: async (network, body) => told(await ask(`/${network}/tidy`, { body, ms: SLOW })),
     allow: async (network, body) => told(await ask(`/${network}/allow`, { body, ms: SLOW })),
     lock: async (network, body) => told(await ask(`/${network}/lock`, { body, ms: SLOW })),
     change: async (network, body) => told(await ask(`/${network}/changes`, { body, ms: SLOW })),

@@ -1,9 +1,9 @@
-/** The whole balance over time, and who made it go up or down. */
+/** What they could use over time, and what made it go up or down. */
 
 import { t } from '@lingui/core/macro'
 import { OURS } from '@stillmine/core/config'
+import type { Earn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
-import type { Pooled } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { balanceLine, type Line, type Move, type Moves } from '@stillmine/core/read/moves'
 import { LOOKS, SPANS, type Span } from '@stillmine/core/read/price'
@@ -42,6 +42,8 @@ export interface Mark {
   amount: string
   /** For a swap: what was given for it. */
   gave?: { coin: string; amount: string }
+  /** It went into the pool, or came back from there. */
+  does?: Earn['does']
   /** The coin whose picture stands there, when it isn't the one that came. */
   shows?: string
 }
@@ -64,36 +66,28 @@ export function useMoves(home?: Home) {
   return q
 }
 
-type Part = { id: string; units: bigint; each?: number }
-/** Each coin once: what's here and what's in the pool, less what's owed. */
-function together(every: readonly Part[], there: readonly Pooled[], home?: Home): Part[] {
-  const units = new Map(every.map((h) => [h.id, h.units]))
-  for (const p of there) units.set(p.id, (units.get(p.id) ?? 0n) + (p.as === 'owed' ? -p.units : p.units))
-  return [...units].map(([id, u]) => {
-    const each = home?.prices[id]?.usd
-    return { id, units: u, ...(each !== undefined && { each }) }
-  })
-}
+type Part = { id: string; units: bigint; kept?: bigint; each?: number }
 
 export function useOverTime({
   home,
   every,
-  there,
   span,
 }: {
   home: Home | undefined
   /** Missing while part of it is still being read. */
   every: readonly Part[] | undefined
-  there: readonly Pooled[]
   span: Span
 }) {
   const { server } = useAroundWallet()
-  const { network, guard } = useSaved()
+  const { network } = useSaved()
   const minute = Math.floor(useAround().now / MINUTE)
   const names = useNames()
   const moves = useMoves(home)
-  const coins = every ? together(every, there, home) : []
-  const priced = coins.filter((c) => c.units !== 0n && c.each !== undefined).map((c) => c.id)
+  const coins = (every ?? []).map(({ id, units, kept = 0n }): Part => {
+    const each = home?.prices[id]?.usd
+    return { id, units, kept, ...(each !== undefined && { each }) }
+  })
+  const priced = coins.filter((c) => (c.units || c.kept) && c.each !== undefined).map((c) => c.id)
   const charts = useQueries({
     queries: priced.map((coin) => ({
       queryKey: ['chart', network, coin, span],
@@ -105,14 +99,14 @@ export function useOverTime({
   /** Answers come every few seconds, and most of them say the same again. The line is only worked out for new ones. */
   const what = [
     ...[span, minute, moves.dataUpdatedAt, read, every ? 'all' : ''],
-    ...coins.map((c) => `${c.id} ${c.units} ${c.each}`),
+    ...coins.map((c) => `${c.id} ${c.units} ${c.kept} ${c.each}`),
     ...charts.map((c) => c.dataUpdatedAt),
   ].join(' ')
   // biome-ignore lint/correctness/useExhaustiveDependencies: `what` is all of them, in words
   const line = useMemo<Line | undefined>(() => {
     if (!every || !moves.data || !read || !priced.length) return undefined
     return balanceLine({
-      ...{ span, guard, coins, moves: moves.data, now: Date.now() },
+      ...{ span, coins, moves: moves.data, now: Date.now() },
       charts: Object.fromEntries(priced.map((id, i) => [id, charts[i]?.data])),
     })
   }, [what])
@@ -123,8 +117,8 @@ export function useOverTime({
 
   const prices = home?.prices
   const marks = useMemo(
-    () => (shown && moves.data ? marksIn(moves.data, shown.line, prices ?? {}, guard, names) : []),
-    [shown, moves.data, prices, guard, names],
+    () => (shown && moves.data ? marksIn(moves.data, shown.line, prices ?? {}, names) : []),
+    [shown, moves.data, prices, names],
   )
   return {
     shown,
@@ -143,7 +137,7 @@ const whole = (units: string) => {
   const n = BigInt(units)
   return fromUnits(n < 0n ? -n : n)
 }
-/** What a move did, when a person did it or it was a swap. The rest of what moves a balance has no face. */
+/** What a move did, when a person did it, or it was a swap or the pool. The rest of what moves a balance has no face. */
 export function markOf(m: Move, prices: Home['prices']): Omit<Mark, 'name'> | undefined {
   const all = Object.entries(m.by).filter(([, u]) => u !== '0')
   const came = all.find(([, u]) => !u.startsWith('-'))
@@ -154,6 +148,7 @@ export function markOf(m: Move, prices: Home['prices']): Omit<Mark, 'name'> | un
   const worth = all.reduce((sum, [c, u]) => sum + (Number(u) / 1e7) * (prices[c]?.usd ?? 0), 0)
   const is = { id: m.id, at: m.at, worth, coin, amount: whole(units) }
   if (m.who) return { ...is, who: m.who }
+  if (m.does) return { ...is, does: m.does }
   if (!came || !went) return undefined
   return { ...is, gave: { coin: went[0], amount: whole(went[1]) } }
 }
@@ -161,11 +156,10 @@ const marksIn = (
   { list }: Moves,
   { points }: Line,
   prices: Home['prices'],
-  guard: string,
   names: (address: string) => string | undefined,
 ): Mark[] =>
   list
-    .filter((m) => m.at >= (points[0]?.[0] ?? 0) && m.within !== guard)
+    .filter((m) => m.at >= (points[0]?.[0] ?? 0))
     .flatMap((m) => {
       const is = markOf(m, prices)
       if (!is || (Math.abs(is.worth) < CRUMB && !is.gave)) return []

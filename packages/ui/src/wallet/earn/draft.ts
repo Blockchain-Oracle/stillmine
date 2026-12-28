@@ -1,6 +1,6 @@
 /** What they want to do with the pool, as far as it's written, and what's known about it. */
 import { t } from '@lingui/core/macro'
-import { EARN, LEND, RESERVE } from '@stillmine/core/config'
+import { EARN, LEND } from '@stillmine/core/config'
 import { allOwed, freeDown, leastDown, mostOwed, poolCoin } from '@stillmine/core/earn/check'
 import { type Earn, goesIn, isRunning, openLike } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
@@ -73,10 +73,7 @@ export function useEarn(does: Does, adds = false) {
   const free = held(coin.id)?.free ?? 0n
   /** What comes in can't arrive yet. */
   const isNew = !!home && !goesIn(does) && !held(coin.id)
-  const allXlm = held(XLM)?.free ?? 0n
-  // Stellar sets some XLM aside for a new coin, before any is put down.
-  const aside = adds && isNew ? RESERVE.each : 0n
-  const xlm = allXlm > aside ? allXlm - aside : 0n
+  const xlm = held(XLM)?.free ?? 0n
   const lent = mine?.lent[coin.id] ?? 0n
   const covers = d.covers ?? EARN.covers
   const least = pool?.least ?? 0

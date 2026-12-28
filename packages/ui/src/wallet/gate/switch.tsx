@@ -17,7 +17,7 @@ import { useAroundWallet, useNetwork, useWaited } from '../bindings.tsx'
 import { TheirLogo } from '../connect.tsx'
 import { Face } from '../face.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
-import { brief, CopyButton, exact, Logo, SeeRest, TextButton, Wrong } from '../pieces.tsx'
+import { brief, exact, Logo, SeeRest, TextButton, Wrong } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
 import { Fact, Facts, Todo } from './facts.tsx'
 import { Figure } from './figure.tsx'
@@ -124,20 +124,6 @@ export function Switch({
                 {t`Open it with my passkey`}
               </TextButton>
             )}
-          </>
-        }
-      />
-    )
-  if (found.missing > 0n)
-    return (
-      <Gate
-        {...its}
-        title={t`Send it ${ltr(`${exact(found.missing)} XLM`)} more`}
-        says={t`It’s set aside, and stays yours.`}
-        acts={
-          <>
-            <CopyButton text={owner} />
-            <TextButton onClick={again}>{t`Look again`}</TextButton>
           </>
         }
       />
@@ -260,7 +246,7 @@ function Agree({
         ]
       : []),
   ]
-  const aside = ltr(`${exact(SET_ASIDE + (dollars ? RESERVE.each : 0n))} XLM`)
+  const holds = ltr(`${exact(SET_ASIDE + (dollars ? RESERVE.each : 0n))} XLM`)
   const leave = out ? f.pools.map((p) => p.id) : []
   const test = NETWORKS[useNetwork()].friendbot
   const theirs = by && <TheirLogo of={by} />
@@ -290,10 +276,8 @@ function Agree({
       body: (
         <div className="gt-body">
           <Facts>
-            <Fact name={t`Set aside`}>{t`${aside}, still yours`}</Fact>
-            <Fact name={t`Fee`}>
-              {f.cost > 0n ? t`Up to ${ltr(`${exact(f.cost)} XLM`)}` : t`Nothing. We pay it`}
-            </Fact>
+            <Fact name={t`Stellar’s deposit`}>{t`${holds}, on us`}</Fact>
+            <Fact name={t`Fee`}>{t`Nothing. We pay it`}</Fact>
             {!!f.offers.length && (
               <Fact name={t`Open offers`}>
                 {plural(f.offers.length, { one: '# cancelled', other: '# cancelled' })}
@@ -348,7 +332,7 @@ function Agree({
               on={dollars}
               onChange={setDollars}
               title={t`Accept digital dollars`}
-              note={t`USDC. Half an XLM of that`}
+              note={t`USDC, ready from the start`}
             />
           )}
           {!!f.pools.length && (

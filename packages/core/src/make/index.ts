@@ -44,6 +44,7 @@ import {
   type Stellar,
   safeValue,
   sealTo,
+  send,
   type Tree,
   toJob,
   unseal,
@@ -217,7 +218,7 @@ export interface Finished {
 
 export async function finish(p: {
   stellar: Stellar
-  server: Pick<OurServer, 'hand' | 'ask' | 'open' | 'allow' | 'lock' | 'coin' | 'permissions'>
+  server: Pick<OurServer, 'hand' | 'ask' | 'open' | 'tidy' | 'allow' | 'lock' | 'coin' | 'permissions'>
   keys: Hands
   making: Making
   step?: (s: Step) => void
@@ -299,6 +300,11 @@ export async function finish(p: {
     return a.ok ? undefined : a.reason
   }
 
+  const tidies = async (signed: Transaction) => {
+    const a = await server.tidy(network, { guard, tidy: signed.toXdr() })
+    // One that didn't work is found again by the next look.
+    if (!a.ok && a.reason.code !== 'busy') throw new Unfinished(a.reason)
+  }
   const see = async () =>
     look(stellar, owner, { known: await server.permissions(network, owner), mine: guard })
   /** What an address they already had needs first. Asked again right before the last step, in case it was used. */
@@ -325,7 +331,7 @@ export async function finish(p: {
           c.bare = false
         }
       // The extras are tried once. One that never works must not hold up the rest.
-      await clean(stellar, oldKey, found, extras ? { waiting: found.waiting, pools } : {})
+      await clean(stellar, oldKey, found, extras ? { waiting: found.waiting, pools } : {}, 'clean', tidies)
       // It comes back when Stellar has decided about every one of them, so none can still land.
       await ends(firm)
       extras = false
@@ -428,7 +434,6 @@ function oldKeyOf({ keys, making, theirs }: { keys?: Hands; making: Making; thei
 function asAgreed(found: Found, { coins, stays }: Agreed, passphrase: string) {
   const stop = (detail: string) => new Unfinished({ code: 'not-allowed', detail })
   if (found.stop) throw stop(found.stop)
-  if (found.missing > 0n) throw new Unfinished({ code: 'too-little', detail: found.missing.toString() })
   const held = found.coins.map((c) => c.id)
   const mine = held.map((id) => coinContract(id, passphrase))
   const fresh = found.permissions.filter(
@@ -447,8 +452,10 @@ export async function undo(p: {
   keys?: Keys
   making: Making
   theirs?: OldKey
+  /** Pays for it. Without one, or when it can't, the address pays that speck itself: stopping always works. */
+  server?: Pick<OurServer, 'tidy'>
 }): Promise<'undone' | 'off' | 'too-early'> {
-  const { stellar, making } = p
+  const { stellar, making, server } = p
   const { owner, guard } = making
   // Whatever was handed over can still land, so what Stellar shows now could change after we've looked.
   if (Date.now() < (making.ends ?? 0)) return 'too-early'
@@ -467,7 +474,14 @@ export async function undo(p: {
     if (!left.length) return 'undone'
     if (round === 3) throw new Unfinished({ code: 'busy', detail: 'A permission is still there' })
     const oldKey = oldKeyOf(p)
-    await answered(() => clean(stellar, oldKey, { offers: [], coins: [], permissions: left }, {}, 'undo'))
+    const sends = async (signed: Transaction) => {
+      const tidy = { guard, tidy: signed.toXdr() }
+      const a = await server?.tidy(making.network, tidy).catch(() => undefined)
+      return a?.ok ? undefined : send(stellar, signed)
+    }
+    await answered(() =>
+      clean(stellar, oldKey, { offers: [], coins: [], permissions: left }, {}, 'undo', sends),
+    )
   }
 }
 

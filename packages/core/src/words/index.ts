@@ -618,12 +618,6 @@ export function sendProblem(
       }
     case 'too-much':
       return { button: notEnough(), field: 'amount', text: say(msg`You don’t have that much ${{ coin }}.`) }
-    case 'kept-back':
-      return {
-        button: notEnough(),
-        field: 'amount',
-        text: say(msg`A little must stay in the wallet. Use Max.`),
-      }
     case 'on-its-way':
       return {
         button: notEnough(),

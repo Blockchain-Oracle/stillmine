@@ -21,8 +21,6 @@ export type SendProblem =
   | 'no-amount'
   | 'bad-amount'
   | 'too-much'
-  /** Enough in the wallet, but Stellar or a later change needs some of it. */
-  | 'kept-back'
   /** Enough in the wallet, but a payment that's still running takes some of it. */
   | 'on-its-way'
   /** Known after a look at the receiver. */
@@ -61,9 +59,14 @@ export interface Holding {
   leaving?: bigint
 }
 
-/** How much XLM can leave. `things` is what Stellar counts: coins added, keys, offers. */
-export const freeXlm = (units: bigint, things: number, offered = 0n, change = true): bigint => {
-  const kept = BigInt(2 + things) * RESERVE.each + offered + (change ? RESERVE.change : 0n)
+/**
+ * XLM that stays for as long as the address is open. Stellar's deposit for it and for each thing it keeps (`things`: coins
+ * added, keys, offers), and what a later change needs.
+ */
+export const keptXlm = (things: number): bigint => BigInt(2 + things) * RESERVE.each + RESERVE.change
+/** How much XLM can leave. */
+export const freeXlm = (units: bigint, things: number, offered = 0n): bigint => {
+  const kept = keptXlm(things) + offered
   return units > kept ? units - kept : 0n
 }
 
@@ -131,7 +134,7 @@ export function checkAmount(p: {
     (coin.id === 'native' ? units <= coin.free && units + borrows > coin.free : borrows > (p.xlm ?? 0n))
   )
     return 'needs-xlm'
-  if (units > coin.free) return units <= coin.free + (coin.leaving ?? 0n) ? 'on-its-way' : 'kept-back'
+  if (units > coin.free) return units <= coin.free + (coin.leaving ?? 0n) ? 'on-its-way' : 'too-much'
   return undefined
 }
 

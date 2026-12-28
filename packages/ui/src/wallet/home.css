@@ -200,6 +200,31 @@
   background: var(--raised);
 }
 
+/* ---- What's lent, under what can be used ---- */
+/* On a phone it stands in the room the line leaves at its top, so nothing moves when it comes. */
+.hm-lent {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--quiet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  animation: sc-fade 0.3s backwards;
+}
+/* A finger needs more than the words. */
+.hm-lent::after {
+  position: absolute;
+  inset: -10px;
+  content: "";
+}
+
 /* ---- What it's made of: every coin's logo over the one before it ---- */
 .hm-held {
   display: flex;
@@ -634,6 +659,12 @@
     justify-content: center;
     margin-top: 12px;
     font-size: 18px;
+  }
+  /* There's room for it in the same row. */
+  .hm-lent {
+    position: relative;
+    top: auto;
+    font-size: 16px;
   }
   .hm-gain .wl-change {
     height: 30px;

@@ -21,12 +21,11 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const { money } = useMoney()
   const hide = useHide()
   const pool = usePool()
-  /** What's lent is part of what they have. It's asked for at the same time, so the number is right the first time. */
-  const asked = !pool.data && pool.isFetching && !pool.failureCount
-  const every = home && !asked ? holdings(home, actions) : undefined
+  const every = home && holdings(home, actions)
   const there = home ? pooled(pool.data?.mine, home.prices) : []
-  const total = every && worth([...every, ...there])
-  const none = every ? unpriced([...every, ...there]) : 0
+  /** What they can use right now. Lent money is theirs too, but it has to be taken out first, so it's said on its own. */
+  const total = every && worth(every)
+  const none = every ? unpriced(every) : 0
   // Whoever never lent anything isn't told about a pool. With older pages still to come, nobody knows.
   const { history } = home ?? {}
   const missing = !pool.data && (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
@@ -37,7 +36,7 @@ export function useBalance(home: Home | undefined, failed: boolean) {
       !home?.opened || !every
         ? ''
         : missing
-          ? t`Without what’s in the pool`
+          ? t`Couldn’t read what’s lent`
           : total === undefined
             ? t`No price right now`
             : none

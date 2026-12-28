@@ -13,9 +13,10 @@ import {
   readGuard,
   wouldWork,
 } from '@stillmine/core/chain'
-import { GUARD_CODES, type NetworkId, TIME } from '@stillmine/core/config'
+import { FINISHES, GUARD_CODES, type NetworkId, PAPERS, TIME } from '@stillmine/core/config'
 import { type Reason, TODAY, TOO_DEAR } from '@stillmine/core/flow'
-import { NotAllowed, readAllow, readLock } from './carry/allowed.ts'
+import { keptXlm } from '@stillmine/core/send/check'
+import { NotAllowed, readAllow, readLock, readTidy } from './carry/allowed.ts'
 import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
@@ -30,6 +31,11 @@ const DAY = 1_440 * MINUTE
 const PLENTY = 1_000_000n
 /** Tries at switching one old key off, in a day. Each costs us, even one Stellar refuses. */
 const LOCKS = 20
+/** How many coins these add. */
+export const coinsIn = (all: Transaction[]) =>
+  all.flatMap((t) => t.operations).filter((o) => o.type === 'changeTrust' && Number(o.limit) > 0).length
+/** Steps we pay for while one address is put in order, in a day. Each permission it gave is one. */
+const TIDIES = 60
 
 /** Renewals, as we write them down. */
 export function waiting(
@@ -128,7 +134,7 @@ export class Wallets {
         if (spent.today(network, 'setup') >= starts.all) return refuse('limit', TODAY)
         perVisitor.add(network, what, p.visitor)
         // Counted before it goes, so asking many times at once gets nobody more.
-        if (!opened) this.ours.paid('gift', gift)
+        if (!opened) this.gave(guard, gift)
         if (!state) wallets.made(network, guard)
       }
       const make = factoryCalls(factory).create(p.first, 0)
@@ -138,7 +144,7 @@ export class Wallets {
         state || this.ours.carry('setup', (c) => carry(stellar, c.key, c.next, make)),
       ])
         .then(([a, b]) => {
-          if (!a) this.ours.paid('gift', -gift)
+          if (!a) this.gave(guard, -gift)
           log('opened', { network, address: !!a, guard: !!b })
         })
         .finally(() => this.busy.delete(guard))
@@ -146,6 +152,61 @@ export class Wallets {
     } finally {
       if (!working) this.busy.delete(guard)
     }
+  }
+
+  /** A new wallet's first XLM. Stellar's deposit is kept beside its guard, and the rest is simply theirs. */
+  private gave(guard: string, units: bigint) {
+    const held = units < 0n ? -FINISHES : FINISHES
+    this.ours.paid('gift', held, guard)
+    this.ours.paid('gift', units - held)
+  }
+
+  /**
+   * Stellar's deposit for all a wallet keeps (`things`), put down by us, so it never comes out of its owner's money. Only
+   * what's missing beside what we put down before. Past our limits nothing stops: then their own XLM is held, the way
+   * Stellar does it with every address.
+   */
+  async cover(owner: string, guard: string, things: number): Promise<void> {
+    const { network, gift, gifts, deposit, opens } = this.settings
+    const kept = keptXlm(things)
+    const over = kept > deposit ? kept - deposit : 0n
+    const units = kept - over - spent.by(network, 'gift', guard, 0)
+    if (units <= 0n) return
+    if (spent.ever(network, 'gift') + units > gifts) return
+    if (spent.today(network, 'gift') + units > gift * BigInt(opens.all)) return
+    // Counted before it goes, so asking twice at once gets nobody more.
+    this.ours.paid('gift', units, guard)
+    const done = await this.ours.deposit(owner, units).catch(() => undefined)
+    if (!done) this.ours.paid('gift', -units, guard)
+    log('deposit', { network, xlm: Number(units) / 1e7, landed: !!done })
+  }
+
+  /** What puts an address in order before its old key goes off. */
+  async tidy(p: { guard: string; tidy: string }): Promise<Answer> {
+    const { network } = this.settings
+    const { stellar, pool } = this.ours
+    let t: Transaction
+    try {
+      t = await readTidy(p, stellar.network.passphrase, { of: this.guardOf, open: this.isOpen })
+    } catch (e) {
+      if (e instanceof NotAllowed) return refuse(e.code, e.message)
+      throw e
+    }
+    const who = `tidy ${p.guard}`
+    if (wallets.openedSince(network, who, Date.now() - DAY).each >= TIDIES) return refuse('limit', TODAY)
+    // Many small steps don't each need a place of their own on Stellar's busiest day.
+    const outer = payFor(stellar, pool.main, t, t.operations.length > 1 ? '20000' : undefined)
+    const units = this.ours.priceOf(outer)
+    const what = this.ours.kindOf(false, p.guard)
+    if (!this.ours.may(what, p.guard, { units })) return refuse('limit', TODAY)
+    wallets.opened(network, who)
+    if (t.operations[0]?.type === 'invokeHostFunction' && (await wouldWork(stellar, t)) === undefined)
+      return refuse('busy', 'It wouldn’t work right now')
+    const id = hex(t.hash()).slice(0, 32)
+    this.ours.hold(id, what, p.guard, units)
+    const why = await this.ours.land(outer, what, p.guard).finally(() => this.ours.free(id))
+    log('tidied', { network, steps: t.operations.length, landed: !why, ...(why && { why }) })
+    return why ? refuse('busy', why) : { ok: true }
   }
 
   /** What an address allowed in its own wallet. It's written down like any other, as its safe is in there too. */
@@ -197,8 +258,9 @@ export class Wallets {
     const owner = (await this.guardOf(p.guard))?.owner
     if (!owner) return refuse('not-allowed', 'Not one of our wallets')
     let read: ReturnType<typeof readLock>
+    let account: Awaited<ReturnType<typeof readAccount>>
     try {
-      const account = await readAccount(stellar, owner)
+      account = await readAccount(stellar, owner)
       const when = { apart: this.settings.apart, newest: await this.ours.blocks.now() }
       read = readLock({ ...p, owner }, account, stellar.network.passphrase, when)
     } catch (e) {
@@ -209,6 +271,10 @@ export class Wallets {
     if (wallets.openedSince(network, who, Date.now() - DAY).each >= LOCKS) return refuse('limit', TODAY)
     wallets.opened(network, who)
     papers.offer(waiting(network, owner, read.renewals))
+    const things = account.things + PAPERS + coinsIn([read.lock])
+    const covered = this.cover(owner, p.guard, things)
+    // Usually side by side. An address with hardly any XLM needs it there first.
+    if (account.xlm - account.offered < keptXlm(things)) await covered
     const why = await this.ours.land(payFor(stellar, pool.main, read.lock), 'setup')
     log('locked', { network, landed: !why, ...(why && { why }) })
     if (!why) {

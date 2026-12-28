@@ -40,13 +40,13 @@ test('a memo that can’t go along is said, instead of asking for XLM first', ()
 const ME = 'GCVCY5KIXQ5DEZPWDNM3TJB3E46XVRXIFW5PBG7BJBGAKSY6ON7IJWQM'
 const ANA = 'GCGS5Z5IKLO6RE34PMBZI5KB56FLPTQOAQZ4JX7V4KIAKWGTE57HT5AX'
 
-test('money already leaving isn’t blamed on what must stay', () => {
+test('money already leaving is said to be on its way, and nothing else is', () => {
   const coin = { id: 'usdc', units: 100_0000000n, free: 80_0000000n, leaving: 20_0000000n }
   const ask = (amount: string) => checkTyped({ to: ANA, from: ME, amount, coin })
   assert.equal(ask('80'), undefined)
   assert.equal(ask('100'), 'on-its-way')
   assert.equal(ask('101'), 'too-much')
-  assert.equal(checkTyped({ to: ANA, from: ME, amount: '99', coin: { ...coin, leaving: 0n } }), 'kept-back')
+  assert.equal(checkTyped({ to: ANA, from: ME, amount: '99', coin: { ...coin, leaving: 0n } }), 'too-much')
 })
 
 test('the same payment asks first, and says if the first one is still going', () => {
@@ -80,7 +80,7 @@ test('by link nobody is named, and the bit of XLM that goes along has to be ther
     checkTyped({ to: '', from: ME, amount, link, coin: { id, units: 90_0000000n, free }, xlm })
   assert.equal(ask('20', 'native', 50_0000000n), undefined)
   assert.equal(ask('49.5', 'native', 50_0000000n), 'needs-xlm')
-  assert.equal(ask('60', 'native', 50_0000000n), 'kept-back')
+  assert.equal(ask('60', 'native', 50_0000000n), 'too-much')
   assert.equal(ask('20', USDC.testnet, 90_0000000n, 5_0000000n), undefined)
   assert.equal(ask('20', USDC.testnet, 90_0000000n, 1_0000000n), 'needs-xlm')
   assert.equal(ask('20', USDC.testnet, 90_0000000n), 'needs-xlm')

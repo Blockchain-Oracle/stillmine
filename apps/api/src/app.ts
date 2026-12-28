@@ -223,6 +223,13 @@ app.post('/:network/allow', body, async (c) => {
   if (!text(guard, 56) || !text(allow, 60_000)) return c.json({ error: 'shape' }, 400)
   return c.json(await s.wallets.allow({ guard, allow }))
 })
+app.post('/:network/tidy', body, async (c) => {
+  const s = on(c)
+  if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)
+  const { guard, tidy } = await json<{ guard: string; tidy: string }>(c)
+  if (!text(guard, 56) || !text(tidy, 60_000)) return c.json({ error: 'shape' }, 400)
+  return c.json(await s.wallets.tidy({ guard, tidy }))
+})
 app.post('/:network/lock', body, async (c) => {
   const s = on(c)
   if (!s?.ready) return c.json({ ok: false, reason: { code: 'busy' } }, 503)

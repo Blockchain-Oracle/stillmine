@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   Account,
   Address,
+  Asset,
   Keypair,
   nativeToScVal,
   Operation,
@@ -65,7 +66,7 @@ import { sealingKey, signingKey } from '@stillmine/core/keys/sign'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
 import { swapTree } from '@stillmine/core/swap'
-import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock } from './allowed.ts'
+import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock, readTidy } from './allowed.ts'
 
 const net = NETWORKS.testnet
 const NOW = 1_000
@@ -1036,3 +1037,73 @@ test('and one from an address whose key is already off', async () => {
       off = false
     })
 })
+
+const usdc = new Asset(...(USDC.testnet.split(':') as [string, string]))
+const endsIt = (amount: bigint, by = owner): Tree => ({
+  contract: stranger,
+  function: 'approve',
+  args: [
+    new Address(by).toScVal(),
+    new Address(to).toScVal(),
+    nativeToScVal(amount, { type: 'i128' }),
+    nativeToScVal(9, { type: 'u32' }),
+  ],
+  inside: [],
+})
+const cancels = (amount = '0') =>
+  Operation.manageSellOffer({ selling: Asset.native(), buying: usdc, amount, price: '1', offerId: '7' })
+const askedFor = (tree: Tree, auth = [asOwner(tree)]) =>
+  Operation.invokeHostFunction({ func: hostFunction(tree), auth })
+const tidied = (operations: xdr.Operation[], { by = ownerKey, seconds = 60, fee = '1000' } = {}) => {
+  const b = new TransactionBuilder(new Account(owner, '7'), {
+    fee,
+    networkPassphrase: net.passphrase,
+  })
+  for (const o of operations) b.addOperation(o)
+  const t = b.setTimeout(seconds).build()
+  t.sign(by)
+  return t.toXdr()
+}
+const tidy = (what: string, { g = guard, its = undefined as string | undefined, open = true } = {}) =>
+  readTidy({ guard: g, tidy: what }, net.passphrase, {
+    of: async (x) => (x === guard ? { owner: its } : undefined),
+    open: async () => open,
+  })
+const wait = Operation.claimClaimableBalance({ balanceId: '0'.repeat(72) })
+
+test('what puts an address in order is known, and we pay for it', async () => {
+  const gone = Operation.changeTrust({ asset: usdc, limit: '0' })
+  for (const some of [
+    [cancels(), cancels()],
+    [wait, gone],
+    [askedFor(endsIt(0n))],
+    [Operation.createStellarAssetContract({ asset: usdc })],
+  ])
+    assert.equal((await tidy(tidied(some))).source, owner)
+})
+
+const untidy: [string, () => string, Parameters<typeof tidy>[1]?][] = [
+  ['an offer', () => tidied([cancels('5')])],
+  [
+    'a payment beside it',
+    () => tidied([cancels(), Operation.payment({ destination: to, asset: usdc, amount: '1' })]),
+  ],
+  ['a coin that’s added', () => tidied([Operation.changeTrust({ asset: usdc })])],
+  ['a new key', () => tidied([Operation.setOptions({ masterWeight: 0 })])],
+  ['a permission that’s given', () => tidied([askedFor(endsIt(5n))])],
+  ['one that somebody else gave', () => tidied([askedFor(endsIt(0n, to))])],
+  ['two calls at once', () => tidied([askedFor(endsIt(0n)), cancels()])],
+  ['any other call', () => tidied([askedFor({ ...endsIt(0n), function: 'mint' })])],
+  ['one step for another address', () => tidied([Operation.bumpSequence({ bumpTo: '9', source: to })])],
+  ['one nobody of theirs signed', () => tidied([cancels()], { by: toKey })],
+  ['one that never ends', () => tidied([cancels()], { seconds: 0 })],
+  ['one that costs too much', () => tidied([askedFor(endsIt(0n))], { fee: '9000000' })],
+  ['a guard that isn’t ours', () => tidied([cancels()]), { g: stranger }],
+  ['a guard of somebody else', () => tidied([cancels()]), { its: to }],
+  ['a key that’s off already', () => tidied([cancels()]), { open: false }],
+  ['no transaction at all', () => 'AAAA'],
+]
+for (const [what, make, where] of untidy)
+  test(`when an address is put in order, we don’t pay for ${what}`, async () => {
+    await assert.rejects(async () => tidy(make(), where), NotAllowed)
+  })

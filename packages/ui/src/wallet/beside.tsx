@@ -5,6 +5,7 @@ import { day, locale, ltr } from '@stillmine/core/say'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Icon } from '../icons.tsx'
 import { useCalled, useHide } from './bindings.tsx'
+import { DID } from './earn/words.ts'
 import type { Mark } from './over-time.ts'
 import { brief, codeOf } from './pieces.tsx'
 
@@ -26,6 +27,7 @@ export function useTeller(): (m: Mark) => string {
   const called = useCalled()
   const of = (coin: string, amount: string) => ltr(`${hide(brief(amount))}\u00a0${codeOf(coin)}`)
   return (m) => {
+    if (m.does) return ltr(`${DID[m.does]} · ${of(m.coin, m.amount)}`)
     if (m.gave) return t`Swapped ${of(m.gave.coin, m.gave.amount)} for ${of(m.coin, m.amount)}`
     const name = m.name ?? called(m.who ?? '')
     return m.worth < 0

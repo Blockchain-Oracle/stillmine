@@ -35,9 +35,10 @@ export function Row({ at, busy }: { at: string; busy: boolean }) {
   }, [is, words])
   const open = (to: string) => {
     // Pressing Swap means a swap, also when a bridge was written there. What they typed stays with its own kind.
-    if (to === 'bridge') writeSwap(id, { giveAt: USUAL, intoAt: undefined, amount: '', of: undefined })
+    if (to === 'bridge')
+      writeSwap(id, { giveAt: USUAL, intoAt: undefined, amount: '', of: undefined, onto: undefined })
     else if (to === '/swap' && (giveAt || intoAt))
-      writeSwap(id, { giveAt: undefined, intoAt: undefined, amount: '', of: undefined })
+      writeSwap(id, { giveAt: undefined, intoAt: undefined, amount: '', of: undefined, onto: undefined })
     if (to !== 'bridge') return go(to)
     // The page opens as a swap unless it's told. When it's open already, what was just written turns it.
     if (at !== '/swap') go('/swap', { state: 'bridge' })

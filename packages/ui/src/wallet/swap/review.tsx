@@ -302,7 +302,7 @@ export function NewSwap({ what, ...at }: Asks & { what: Swap }) {
       <Line name={t`Made by`}>
         <span title={issuer}>{maker({ id: into.id, issuer })}</span>
       </Line>
-      <Line name={t`Set aside`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, still yours`}</Line>
+      <Line name={t`Stellar’s deposit`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, on us`}</Line>
       {facts?.freezes && <Line name={t`Its maker can`}>{t`Freeze it or take it back`}</Line>}
     </SwapView>
   )

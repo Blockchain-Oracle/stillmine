@@ -317,9 +317,12 @@ export class Phones {
     const theirs = this.keyOf(first, note)
     const { stellar } = s
     try {
-      if (task.does === 'undo') note({ end: await undo({ stellar, making, theirs }) })
-      else {
+      if (task.does === 'undo') {
+        const server = { tidy: (_: NetworkId, p: { guard: string; tidy: string }) => s.wallets.tidy(p) }
+        note({ end: await undo({ stellar, making, theirs, server }) })
+      } else {
         const server = {
+          tidy: (_: NetworkId, p: { guard: string; tidy: string }) => s.wallets.tidy(p),
           open: (_: NetworkId, p: { owner: string; first: string }) => s.wallets.open({ ...p, visitor }),
           allow: (_: NetworkId, p: { guard: string; allow: string }) => s.wallets.allow(p),
           lock: (_: NetworkId, p: { guard: string; lock: string; renewals: string[] }) => s.wallets.lock(p),

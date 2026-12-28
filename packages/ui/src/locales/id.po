@@ -112,6 +112,11 @@ msgstr "{0} tiba di {1}"
 msgid "{0} asks for something"
 msgstr "{0} meminta sesuatu"
 
+#. placeholder {0}: hide(money(-owed))
+#: packages/ui/src/wallet/home.tsx
+msgid "{0} borrowed"
+msgstr "{0} dipinjam"
+
 #. placeholder {0}: sum(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} came back. They didn’t take it."
@@ -231,6 +236,11 @@ msgstr "{0} ada di dalamnya. Hanya kunci sandi Anda yang bisa memindahkannya."
 msgid "{0} is new here"
 msgstr "{0} baru di sini"
 
+#. placeholder {0}: hide(money(lent))
+#: packages/ui/src/wallet/home.tsx
+msgid "{0} lent"
+msgstr "{0} dipinjamkan"
+
 #. placeholder {0}: far.toFixed(1)
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "{0} m"
@@ -261,11 +271,6 @@ msgstr "{0} saat ini"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "{0} stays lent"
 msgstr "{0} tetap dipinjamkan"
-
-#. placeholder {0}: many(kept)
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "{0} stays to keep the wallet working"
-msgstr "{0} tetap di sini agar dompet berfungsi"
 
 #. placeholder {0}: siteName(s.who)
 #: packages/ui/src/wallet/sites/inside.tsx
@@ -316,11 +321,13 @@ msgid "{0}, not checked"
 msgstr "{0}, belum diperiksa"
 
 #. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#. placeholder {0}: ltr(`${exact(toUnits(r.deposit))} XLM`)
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/review.tsx
-msgid "{0}, still yours"
-msgstr "{0}, tetap milik Anda"
+msgid "{0}, on us"
+msgstr "{0}, kami yang tanggung"
 
 #. placeholder {0}: OTHERS[p.there].name
 #. placeholder {1}: when(p.at)
@@ -640,10 +647,6 @@ msgstr "Tautan perlu sisa {amount}."
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "A link, or the collection’s address"
 msgstr "Tautan, atau alamat koleksinya"
-
-#: packages/core/src/words/index.ts
-msgid "A little must stay in the wallet. Use Max."
-msgstr "Sedikit harus tetap di dompet. Pakai Maks."
 
 #: packages/core/src/words/index.ts
 msgid "A memo can’t go to this address."
@@ -1404,6 +1407,11 @@ msgstr "Bridge"
 msgid "Bridge fee"
 msgstr "Biaya bridge"
 
+#. placeholder {0}: OTHERS[on].name
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Bridge it to {0}"
+msgstr "Bridge ke {0}"
+
 #. placeholder {0}: nearly(toStellar(ACROSS.least))
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Bring at least {0}."
@@ -2091,6 +2099,10 @@ msgstr "Biayanya tidak terbaca"
 msgid "Couldn’t read what it costs."
 msgstr "Biayanya tidak terbaca."
 
+#: packages/ui/src/wallet/balance.tsx
+msgid "Couldn’t read what’s lent"
+msgstr "Yang dipinjamkan tidak terbaca"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Couldn’t. Try again"
 msgstr "Gagal. Coba lagi"
@@ -2280,6 +2292,10 @@ msgstr "Masukkan jumlah"
 #: packages/ui/src/wallet/need.tsx
 msgid "Even while Stillmine is closed"
 msgstr "Bahkan saat Stillmine tertutup"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Every address on Stellar needs one"
+msgstr "Setiap alamat di Stellar memerlukannya"
 
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Every payment, with its receipt."
@@ -4254,6 +4270,10 @@ msgstr "Di halaman penarikan mereka, isi:"
 msgid "On this phone, even while Stillmine is closed."
 msgstr "Di ponsel ini, bahkan saat Stillmine tertutup."
 
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "On top of your balance, while this wallet is open"
+msgstr "Di luar saldo Anda, selama dompet ini terbuka"
+
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Once your address is open, {name} has to ask again."
 msgstr "Setelah alamat Anda terbuka, {name} harus meminta lagi."
@@ -4323,6 +4343,15 @@ msgstr "Hanya kata baru ini yang membukanya. Kunci sandi dan kata cadangan Anda 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Only these open it"
 msgstr "Hanya ini yang membukanya"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks."
+msgstr "Hanya USDC yang bisa ke jaringan lain."
+
+#. placeholder {0}: nameOf(draft.onto)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks. Swap first, then it goes on to {0}."
+msgstr "Hanya USDC yang bisa ke jaringan lain. Tukar dulu, lalu lanjut ke {0}."
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Only use a server you trust."
@@ -5202,12 +5231,6 @@ msgstr "Dikirim untuk Anda"
 msgid "Server"
 msgstr "Server"
 
-#: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/swap/review.tsx
-msgid "Set aside"
-msgstr "Disisihkan"
-
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -5529,6 +5552,15 @@ msgstr "Dompet Stellar"
 msgid "Stellar was too busy"
 msgstr "Stellar terlalu sibuk"
 
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/rows.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Stellar’s deposit"
+msgstr "Deposit Stellar"
+
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Stellar’s public servers still check payments."
 msgstr "Server publik Stellar tetap memeriksa pembayaran."
@@ -5600,6 +5632,11 @@ msgstr "Tidak dikenal"
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Swap"
 msgstr "Tukar"
+
+#. placeholder {0}: first.code
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Swap {0} for USDC first"
+msgstr "Tukar {0} ke USDC dulu"
 
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Swap and bridge"
@@ -5707,6 +5744,8 @@ msgid "Take it back when you like"
 msgstr "Ambil kapan pun Anda mau"
 
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
 msgid "Take it out"
 msgstr "Menariknya"
 
@@ -6843,6 +6882,13 @@ msgstr "USDC dalam ~30 detik"
 msgid "USDC on {0}"
 msgstr "USDC di {0}"
 
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${a}`)
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${code}`)
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Use {0}"
+msgstr "Pakai {0}"
+
 #. placeholder {0}: nearly(toStellar(richer.units))
 #. placeholder {1}: OTHERS[richer.id].name
 #: packages/ui/src/wallet/swap/card.tsx
@@ -7210,10 +7256,6 @@ msgstr "Tanpa itu, {who} mungkin tak tahu uang ini milik Anda."
 msgid "Without it, an exchange may not know the money is yours."
 msgstr "Tanpa itu, bursa mungkin tak tahu uang ini milik Anda."
 
-#: packages/ui/src/wallet/balance.tsx
-msgid "Without what’s in the pool"
-msgstr "Tanpa yang ada di pool"
-
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
 msgstr "Kata {number} bukan kata cadangan."
@@ -7276,10 +7318,6 @@ msgstr "Boleh ditinggal. Selesai dengan sendirinya."
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "You can lose money, if loans aren’t paid back."
 msgstr "Anda bisa rugi kalau pinjaman tidak dibayar."
-
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "You can send"
-msgstr "Bisa Anda kirim"
 
 #: packages/core/src/words/index.ts
 msgid "You can send all of them now."

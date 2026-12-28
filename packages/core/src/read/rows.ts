@@ -1,7 +1,16 @@
 /** Turns Stellar's public history into rows a person understands. */
 import { carriedTo, fromHex, inLetters } from '../across/letters.ts'
 import { contractIn } from '../address.ts'
-import { BRIDGE, LENDING, LINK, type OtherId, otherBy } from '../config/index.ts'
+import {
+  BRIDGE,
+  DEPOSIT_MEMO,
+  FINISHES,
+  LENDING,
+  LINK,
+  type OtherId,
+  OURS,
+  otherBy,
+} from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -20,6 +29,8 @@ export interface Row {
     | 'left'
     | 'opened'
     | 'protected'
+    /** Stellar's deposit, put down by our server. Nobody's money to spend, so it isn't money that came. */
+    | 'deposit'
     | 'coin-added'
     | 'security'
     /** Someone was given a permission to take a coin, or lost it. */
@@ -40,6 +51,8 @@ export interface Row {
   coin?: { id: string; code: string }
   /** Exact decimal text. */
   amount?: string
+  /** What our server put down as Stellar's deposit when it opened this wallet. It isn't in `amount`. */
+  deposit?: string
   does?: Earn['does']
   /** What a swap took for it, or what was put down for a loan. `coin` and `amount` are what it brought. */
   gave?: { coin: { id: string; code: string }; amount: string }
@@ -161,7 +174,12 @@ export function toAsk(operations: Operation[], me: string) {
 }
 
 type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
-  Partial<Pick<Row, 'gave' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across' | 'via'>>
+  Partial<
+    Pick<
+      Row,
+      'gave' | 'deposit' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across' | 'via'
+    >
+  >
 
 function throughHelper(
   { address, money, number, link: until }: NonNullable<ReturnType<typeof filled>>,
@@ -320,9 +338,11 @@ const ZERO = 'AAAACgAAAAAAAAAAAAAAAAAAAAA='
 function parts(o: Operation, me: string, aside: Aside): Part[] {
   if (o.type === 'create_account') {
     const coin = { id: 'native', code: 'XLM' }
-    return o.account === me
-      ? [{ kind: 'opened', coin, amount: o.starting_balance, who: o.funder }]
-      : [{ kind: 'sent', coin, amount: o.starting_balance, who: o.account }]
+    if (o.account !== me) return [{ kind: 'sent', coin, amount: o.starting_balance, who: o.account }]
+    const over = toUnits(o.starting_balance ?? '0') - FINISHES
+    return OURS.includes(o.funder ?? '') && over >= 0n
+      ? [{ kind: 'opened', coin, amount: fromUnits(over), deposit: fromUnits(FINISHES), who: o.funder }]
+      : [{ kind: 'opened', coin, amount: o.starting_balance, who: o.funder }]
   }
   if (o.type === 'account_merge') {
     const coin = { id: 'native', code: 'XLM' }
@@ -367,6 +387,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
   // Coming back from a one-time address, or the speck it had left. The payment's own row tells it.
   if (o.to === me && aside.stories.has(o.from ?? '')) return []
   const m = moved(o, me)
+  if (m?.kind === 'received' && OURS.includes(o.from ?? '') && o.transaction?.memo === DEPOSIT_MEMO)
+    return [{ kind: 'deposit', deposit: m.amount, who: o.from }]
   const from = o.to === me ? aside.links.get(o.from ?? '') : undefined
   // Whoever takes a link has its key, and could go on paying others from there. Only the taking came from its sender.
   if (m && o.from && from?.link && from.to === me && from.hash === o.transaction_hash)
@@ -391,6 +413,7 @@ const SAYS_MOST: Row['kind'][] = [
   'back',
   'received',
   'opened',
+  'deposit',
   'coin-added',
   'security',
   'swapped',
@@ -421,7 +444,7 @@ export function rowsFrom(operations: Operation[], me: string, aside = NOTHING_AS
     const kind = SAYS_MOST.find((k) => all.some((p) => p.kind === k))
     const { transaction: t } = first
     // Ours are only a mark to find these by.
-    const memo = all.some((p) => p.link) ? undefined : memoOf(first)
+    const memo = all.some((p) => p.link || p.kind === 'deposit') ? undefined : memoOf(first)
     const base = {
       hash: first.transaction_hash,
       at: Date.parse(first.created_at),

@@ -42,7 +42,6 @@ export function About({
   const code = codeOf(id)
   const many = (units: bigint) => ltr(`${hide(exact(units))}\u00a0${code}`)
   const price = home.prices[id]
-  const kept = h ? h.units - h.free - h.leaving : 0n
   const mark = inNetwork(network, id)
   const hidden = prefs.hiddenCoins.includes(mark)
   const there = pooled(pool?.mine, home.prices).filter((p) => p.id === id)
@@ -52,9 +51,13 @@ export function About({
         {many(h.going)}
       </Line>
     ),
-    h && kept > 0n && (
-      <Line key="free" name={t`You can send`} under={t`${many(kept)} stays to keep the wallet working`}>
-        {many(h.free)}
+    h && h.kept > 0n && (
+      <Line
+        key="kept"
+        name={t`Stellar’s deposit`}
+        under={t`On top of your balance, while this wallet is open`}
+      >
+        {many(h.kept)}
       </Line>
     ),
     ...there.map((p) => (

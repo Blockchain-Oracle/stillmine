@@ -36,34 +36,56 @@ test('money that went over a market isn’t counted twice', async () => {
   )
 })
 
-test('the line: a payment moves it, a swap and the pool don’t, and only prices make a gain', () => {
-  const guard = 'CGUARD'
+test('the line: payments and lending move it, a swap doesn’t, and only prices make a gain', () => {
   const moves: Moves = {
     since: now - 20 * HOUR,
     opened: true,
     list: [
-      { id: '4', at: now - HOUR, by: { [USD]: String(-20n * FULL) }, within: guard },
+      { id: '4', at: now - HOUR, by: { [USD]: String(-20n * FULL) }, within: 'CGUARD' },
       { id: '3', at: now - 2 * HOUR, by: { native: String(-100n * FULL), [USD]: String(50n * FULL) } },
       { id: '2', at: now - 3 * HOUR, by: { native: String(-300n * FULL) } },
       { id: '1', at: now - 20 * HOUR, by: { native: String(1_000n * FULL) } },
     ],
   }
-  // 600 XLM and 50 dollars, 20 of them lent. XLM was at 0.40 until an hour ago, and is at 0.50.
+  // 600 XLM and 30 dollars, after 20 of them were lent. XLM was at 0.40 until an hour ago, and is at 0.50.
   const line = balanceLine({
-    ...{ span: '1D', now, guard, moves },
+    ...{ span: '1D', now, moves },
     coins: [
       { id: 'native', units: 600n * FULL, each: 0.5 },
-      { id: USD, units: 50n * FULL, each: 1 },
+      { id: USD, units: 30n * FULL, each: 1 },
     ],
     charts: { native: [[now - 24 * HOUR, 0.4]] },
   })
   const at = (hours: number) => line.points.filter(([t]) => t <= now - hours * HOUR).at(-1)?.[1]
-  assert.equal(line.points.at(-1)?.[1], 350)
-  assert.equal(at(1), 600 * 0.4 + 50)
+  assert.equal(line.points.at(-1)?.[1], 330)
+  assert.equal(at(1), 600 * 0.4 + 30)
+  assert.equal(at(1.5), 600 * 0.4 + 50)
   assert.equal(at(2.5), 700 * 0.4)
   assert.equal(at(4), 1_000 * 0.4)
   assert.equal(line.points[0]?.[1], 0)
   assert.equal(line.young, true)
   // 600 XLM went up a dime each. The swap was 10 dollars better than the market, and that's nobody's gain.
   assert.equal(Math.round(line.gained), 60)
+})
+
+test('Stellar’s deposit is in the history and never in the line', () => {
+  const moves: Moves = {
+    since: now - 20 * HOUR,
+    opened: true,
+    list: [
+      { id: '3', at: now - HOUR, by: { native: '5000000' } },
+      { id: '2', at: now - 2 * HOUR, by: { native: String(40n * FULL) } },
+      { id: '1', at: now - 20 * HOUR, by: { native: String(5n * FULL) } },
+    ],
+  }
+  // We put down 5 when it opened and half of one for a coin. A friend sent 40, and that's what there is to use.
+  const line = balanceLine({
+    ...{ span: '1D', now, moves },
+    coins: [{ id: 'native', units: 40n * FULL, kept: 55_000_000n, each: 0.5 }],
+    charts: { native: [[now - 24 * HOUR, 0.5]] },
+  })
+  const at = (hours: number) => line.points.filter(([t]) => t <= now - hours * HOUR).at(-1)?.[1]
+  assert.equal(line.points.at(-1)?.[1], 20)
+  assert.equal(at(3), 0)
+  assert.equal(Math.round(line.gained), 0)
 })

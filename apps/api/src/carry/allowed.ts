@@ -464,6 +464,63 @@ export async function readAllow(
   return { transaction: t, owner, kind, call, gives: grants.length }
 }
 
+/** The most one step of putting an address in order may cost us: a coin's first contract is the dear one. */
+const MOST_TIDY = 5_000_000n
+/**
+ * What puts an address in order before its old key goes off, signed by that key. It only ends things and picks up what's
+ * its own, so nothing it does can cost its owner money, and we pay for no other errand.
+ */
+export async function readTidy(
+  p: { guard: string; tidy: string },
+  passphrase: string,
+  guards: Pick<Guards, 'of' | 'open'>,
+): Promise<Transaction> {
+  let t: Transaction
+  try {
+    t = new Transaction(p.tidy, passphrase)
+  } catch {
+    return no('Can’t be read')
+  }
+  if (!StrKey.isValidEd25519PublicKey(t.source)) no('Not an address')
+  const its = Keypair.fromPublicKey(t.source)
+  if (!t.signatures.some((s) => its.verify(t.hash(), s.signature.toBytes()))) no('Not signed by this address')
+  const ends = Number(t.timeBounds?.maxTime ?? 0)
+  if (!ends || ends > Date.now() / 1000 + THEIRS.seconds * 2) no('It never ends')
+  const state = (await guards.of(p.guard)) ?? no('Not one of our wallets')
+  if (state.owner && state.owner !== t.source) no('Another address')
+  if (!t.operations.length || t.operations.some((o) => o.source)) no('It touches another address')
+  const [only, ...more] = t.operations
+  if (only?.type === 'invokeHostFunction') {
+    const own = (only.auth ?? []).every((a) => a.credentials.type === 'sorobanCredentialsSourceAccount')
+    if (more.length || !own || !(makesCoin(only.func) || takesOne(only.func, t.source))) no('Not tidying up')
+    if (price(t) > MOST_TIDY) no('Costs too much')
+  } else {
+    for (const o of t.operations)
+      if (
+        o.type !== 'claimClaimableBalance' &&
+        o.type !== 'liquidityPoolWithdraw' &&
+        !(o.type === 'manageSellOffer' && Number(o.amount) === 0 && o.offerId !== '0') &&
+        !(o.type === 'changeTrust' && Number(o.limit) === 0)
+      )
+        no(`We don’t send ${o.type}`)
+  }
+  if (!(await guards.open(t.source))) no('That key is switched off')
+  return t
+}
+/** A coin's own contract, which anybody may make. */
+const makesCoin = (f: xdr.HostFunction) =>
+  f.type === 'hostFunctionTypeCreateContract' && f.value.executable.type === 'contractExecutableStellarAsset'
+/** One permission of theirs, down to nothing. */
+function takesOne(f: xdr.HostFunction, owner: string): boolean {
+  if (f.type !== 'hostFunctionTypeInvokeContract') return false
+  const { function: name, args } = readCall(f)
+  const [from, to, what, ...rest] = args.map((a) => scValToNative(a) as unknown)
+  if (from !== owner || typeof to !== 'string') return false
+  // An amount of nothing, or one collectible until no block at all.
+  if (name === 'approve') return rest.length === 1 && (what === 0n || rest[0] === 0)
+  return name === 'approve_for_all' && !rest.length && what === 0
+}
+
 /**
  * The transaction that switches an old key off, and the renewals it agrees to. We keep the renewals and pay for them
  * months later, so nothing is taken on trust: only the owner's own key, while it still works, can hand these in.

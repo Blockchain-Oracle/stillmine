@@ -325,6 +325,12 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
           </Said>
         )}
         {r.kind === 'opened' && <Said name={t`What it did`}>{t`Opened this wallet`}</Said>}
+        {r.deposit && (
+          <Said name={t`Stellar’s deposit`}>
+            {t`${ltr(`${exact(toUnits(r.deposit))} XLM`)}, on us`}
+            <small>{t`Every address on Stellar needs one`}</small>
+          </Said>
+        )}
         {r.kind === 'protected' && <Said name={t`What it did`}>{t`Only you can move this money`}</Said>}
         {/* Their support searches by the sender it saw, and that address is gone by the time anyone asks. */}
         {r.through && (

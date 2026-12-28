@@ -31,6 +31,8 @@ import {
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
 import { LENDING, USDC } from '../src/config/index.ts'
 import { type Agreed, begin, finish, protectedNow, type Step, Unfinished, undo } from '../src/make/index.ts'
+import { fromUnits } from '../src/money.ts'
+import { freeXlm } from '../src/send/check.ts'
 import { ourServer } from '../src/server/index.ts'
 import { fund, log, must, net, ONE, Payer, Person, refused, stellar, XLM } from './kit.ts'
 import { pay } from './wallet.ts'
@@ -148,7 +150,7 @@ async function bring(
   const found = await looked(owner)
   log(
     name,
-    `looked in ${Date.now() - start} ms: ${found.permissions.length} permissions, ${found.offers.length} offer, ${found.coins.filter((c) => c.bare).length} bare, missing ${found.missing}`,
+    `looked in ${Date.now() - start} ms: ${found.permissions.length} permissions, ${found.offers.length} offer, ${found.coins.filter((c) => c.bare).length} bare`,
   )
   must(
     'both permissions are found',
@@ -157,7 +159,8 @@ async function bring(
   must('the offer is found', found.offers.length === 1)
   must('coins without a contract are found', found.coins.filter((c) => c.bare).length === 2)
   must('money that waits is found', found.waiting.filter((x) => x.ready).length === 1)
-  must('nothing stops it', !found.stop && found.missing === 0n && found.dollars === 'fits')
+  must('nothing stops it', !found.stop && found.dollars === 'fits')
+  const { xlm: had } = await readAccount(stellar, owner)
 
   const me = new Person()
   const keys = { signing: me.signing, sealing: me.sealing }
@@ -221,6 +224,15 @@ async function bring(
   must('its key is off, and by us', after.stop === 'safe')
   must('nothing left to clean', isClean(after))
   must('no old permission still works', !after.permissions.length)
+  if (!halfway) {
+    const { xlm, things } = await readAccount(stellar, owner)
+    const free = freeXlm(xlm, things)
+    log(
+      name,
+      `${fromUnits(had)} XLM before, ${fromUnits(free)} to use now, and ${fromUnits(xlm - free)} of ours held`,
+    )
+    must('every bit of its XLM is there to use: no fee and no deposit came out of it', free === had)
+  }
   const has = after.coins.map((c) => Number(c.amount))
   must('same coins, and the money that waited', has.includes(500) && has.includes(507))
   for (const t of [w.thief, w.maker]) {

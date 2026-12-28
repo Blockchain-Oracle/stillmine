@@ -97,8 +97,8 @@ msgid "{0}, picked up"
 msgstr "{0}, récupérés"
 
 #: packages/ui/src/wallet/gate/switch.tsx
-msgid "{aside}, still yours"
-msgstr "{aside}, toujours à vous"
+msgid "{holds}, on us"
+msgstr "{holds}, à notre charge"
 
 #: packages/ui/src/wallet/gate/left.tsx
 msgid "{left, plural, one {second left} other {seconds left}}"
@@ -431,10 +431,6 @@ msgstr "Il est sur mon autre appareil"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "It’s quantum-safe, and our contract on Stellar checks it every time."
 msgstr "Elle résiste au quantique, et notre contrat sur Stellar la vérifie à chaque fois."
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "It’s set aside, and stays yours."
-msgstr "C’est mis de côté, et ça reste à vous."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Its window is open. It only shows us your address."
@@ -772,18 +768,9 @@ msgstr "Envoyez {0} de plus"
 msgid "Send {0} to start"
 msgstr "Débutez avec {0}"
 
-#. placeholder {0}: ltr(`${exact(found.missing)} XLM`)
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "Send it {0} more"
-msgstr "Envoyez-lui {0} de plus"
-
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Sent to you"
 msgstr "On vous a envoyé"
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "Set aside"
-msgstr "Mis de côté"
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Show"
@@ -827,6 +814,10 @@ msgstr "Stellar ne l’a pas montré. Rien n’a changé."
 #: packages/ui/src/wallet/gate/deposit.tsx
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar ne répond pas. Nous continuons."
+
+#: packages/ui/src/wallet/gate/switch.tsx
+msgid "Stellar’s deposit"
+msgstr "Dépôt de Stellar"
 
 #. placeholder {0}: parts.at + 1
 #. placeholder {1}: parts.of
@@ -1007,14 +998,9 @@ msgstr "Déverrouillez pour voir le paiement"
 msgid "Unlock to take it"
 msgstr "Déverrouillez pour le prendre"
 
-#. placeholder {0}: ltr(`${exact(f.cost)} XLM`)
 #: packages/ui/src/wallet/gate/switch.tsx
-msgid "Up to {0}"
-msgstr "Jusqu’à {0}"
-
-#: packages/ui/src/wallet/gate/switch.tsx
-msgid "USDC. Half an XLM of that"
-msgstr "USDC. Un demi XLM de ce montant"
+msgid "USDC, ready from the start"
+msgstr "USDC, prêt dès le début"
 
 #: packages/ui/src/wallet/gate/index.tsx
 #: packages/ui/src/wallet/gate/switch.tsx

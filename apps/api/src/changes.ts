@@ -21,7 +21,7 @@ import type { Ours } from './carry/ours.ts'
 import { log } from './log.ts'
 import type { Settings } from './settings.ts'
 import { type ChangeRow, changes, papers, spent, wallets } from './store.ts'
-import { type Wallets, waiting } from './wallets.ts'
+import { coinsIn, type Wallets, waiting } from './wallets.ts'
 
 const DAY = 86_400_000
 /** Before the account is open, giving up is free. After, only its own end can stop it. */
@@ -54,6 +54,8 @@ export class Changes {
     if (!owner) return refuse('not-allowed', 'Not one of our wallets')
     let read: Parts
     let most: number
+    /** What it will keep once a new coin is in. */
+    let adds = 0
     try {
       const when = { apart: this.settings.apart, newest: await this.ours.blocks.now() }
       read = readChange(p, owner, stellar.network.passphrase, when)
@@ -68,6 +70,8 @@ export class Changes {
       agreedTo(read, account)
       if (!guard || !hasNext(guard, read)) return refuse('not-allowed', 'The guard has no way back in yet')
       most = Number(costOf(read))
+      const coins = coinsIn(read.middle.map((m) => m.transaction))
+      if (coins) adds = account.things + coins
     } catch (e) {
       if (e instanceof NotAllowed) return refuse('not-allowed', e.message)
       throw e
@@ -92,6 +96,8 @@ export class Changes {
     }
     papers.offer(waiting(network, owner, read.renewals))
     changes.save(row)
+    // Before the coin is there, so what they can use never dips.
+    if (adds) void this.wallets.cover(owner, p.guard, adds)
     void this.run(row, read)
     return { ok: true }
   }

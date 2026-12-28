@@ -159,8 +159,14 @@ export function mostFor(inner: Transaction): bigint | undefined {
 }
 
 /** Pays the fee for a transaction that already has its approvals, such as an opening or a renewal. */
-export function payFor(stellar: Stellar, payer: Keypair, inner: Transaction): FeeBumpTransaction {
-  const t = TransactionBuilder.buildFeeBumpTransaction(payer, MOST_FEE, inner, stellar.network.passphrase)
+export function payFor(
+  stellar: Stellar,
+  payer: Keypair,
+  inner: Transaction,
+  /** For each step. */
+  fee = MOST_FEE,
+): FeeBumpTransaction {
+  const t = TransactionBuilder.buildFeeBumpTransaction(payer, fee, inner, stellar.network.passphrase)
   t.sign(payer)
   return t
 }

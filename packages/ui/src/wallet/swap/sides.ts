@@ -37,7 +37,7 @@ const away = (s: Side) => (s.at === 'stellar' ? undefined : s.at)
 export function turnSides(wallet: string, { give, get }: Sides, amount?: string) {
   const crosses = !!farOf(give, get)
   writeSwap(wallet, {
-    ...{ giveAt: away(get), intoAt: away(give), of: undefined },
+    ...{ giveAt: away(get), intoAt: away(give), of: undefined, onto: undefined },
     ...(!crosses && { give: get.coin, into: give.coin }),
     ...(amount !== undefined && { amount }),
   })
@@ -54,9 +54,11 @@ export function pickSide(wallet: string, which: 'give' | 'get', s: Side, now: Si
     mine[which === 'give' ? 'get' : 'give'] = { coin: dollars, at: 'stellar' }
   const { to } = readSwap(wallet)
   const there = away(mine.get)
+  // They wanted another coin to go there. It's swapped for dollars first, and where it was going isn't forgotten.
+  const onto = which === 'give' && s.coin !== dollars ? away(now.get) : undefined
   const crosses = !!farOf(mine.give, mine.get)
   writeSwap(wallet, {
-    ...{ giveAt: away(mine.give), intoAt: there, of: undefined },
+    ...{ giveAt: away(mine.give), intoAt: there, of: undefined, onto },
     ...(!crosses && { give: mine.give.coin, into: mine.get.coin }),
     // Another coin is another amount.
     ...(mine.give.coin !== now.give.coin && { amount: '' }),

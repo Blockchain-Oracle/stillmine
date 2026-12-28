@@ -155,7 +155,7 @@ function Before({ coin }: { coin: string }) {
         <Line name={t`Made by`}>
           <span title={issuer}>{by === short(issuer) ? by : `${by} · ${short(issuer)}`}</span>
         </Line>
-        <Line name={t`Set aside`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, still yours`}</Line>
+        <Line name={t`Stellar’s deposit`}>{t`${ltr(`${exact(RESERVE.each)} XLM`)}, on us`}</Line>
         {q.isLoading && (
           <Line name={t`Its maker can`}>
             <Soon label={t`Looking for coins`} />

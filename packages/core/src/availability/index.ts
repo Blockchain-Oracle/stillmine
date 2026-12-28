@@ -57,7 +57,6 @@ export const NOTS: Record<string, Not> = {
   'new-address': { ...typed('opens-with-more'), on: ['send-amount-new-address'] },
   'cant-receive-coin': { ...typed('cannot-receive'), on: ['send-amount-cannot-receive'] },
   'not-enough': { ...typed('too-much'), on: ['send-amount-too-much'] },
-  'keep-minimum': { ...typed('kept-back', 'XLM'), on: ['send-amount-kept-back'] },
   'on-its-way': { ...typed('on-its-way'), on: ['send-amount-on-its-way'] },
   'borrows-xlm': { ...typed('needs-xlm'), on: ['send-amount-borrows'] },
   'just-sent': { says: 'You sent the same amount here', fix: 'Send again, or cancel', on: ['review-twice'] },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, nativeToScVal } from '@stellar/stellar-sdk'
 import { outTree } from '../across/index.ts'
-import { BRIDGE, NETWORKS, USDC } from '../config/index.ts'
+import { BRIDGE, DEPOSIT_MEMO, NETWORKS, OURS, USDC } from '../config/index.ts'
 import type { Out } from '../flow/action.ts'
 import { asTheirs, type Operation, rowsFrom, toAsk } from './rows.ts'
 
@@ -38,6 +38,26 @@ test('An offer isn’t money moving, and swapping your own coins isn’t a payme
   assert.deepEqual(kinds(op('a', 'manage_buy_offer', { amount: '0.0000000' })), ['offer-ended'])
   const swap = { from: ME, to: ME, amount: '50.0000000', asset_type: 'credit_alphanum4', asset_code: 'USDC' }
   assert.deepEqual(kinds(op('a', 'path_payment_strict_receive', swap)), ['swapped'])
+})
+
+test('Stellar’s deposit, put down by us, is never money that came', () => {
+  const opened = (funder: string) =>
+    rowsFrom([op('a', 'create_account', { account: ME, funder, starting_balance: '10.0000000' })], ME)[0]
+  assert.deepEqual([opened(OURS[0] as string)?.amount, opened(OURS[0] as string)?.deposit], ['4.5', '5.5'])
+  assert.deepEqual([opened('GFRIEND')?.amount, opened('GFRIEND')?.deposit], ['10.0000000', undefined])
+  const paid = (from: string, memo: string) => {
+    const transaction = { memo, memo_type: 'text', fee_account: from, fee_charged: '100' }
+    const o = op('b', 'payment', { from, to: ME, amount: '0.5000000', asset_type: 'native', transaction })
+    return rowsFrom([o], ME)[0]
+  }
+  const ours = paid(OURS[1] as string, DEPOSIT_MEMO)
+  assert.deepEqual(
+    [ours?.kind, ours?.deposit, ours?.amount, ours?.memo],
+    ['deposit', '0.5000000', undefined, undefined],
+  )
+  // Free Testnet XLM comes from the same account, and is theirs. A stranger's note changes nothing.
+  assert.equal(paid(OURS[0] as string, '')?.kind, 'received')
+  assert.equal(paid('GSTRANGER', DEPOSIT_MEMO)?.kind, 'received')
 })
 
 test('The lock names the whole transaction it’s part of', () => {

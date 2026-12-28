@@ -11,7 +11,7 @@ const asked = (): [string, string][] => [
   ],
   [
     t`What happens to the wallet I have now?`,
-    t`Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave.`,
+    t`Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. Stellar holds a small deposit at every address, and that’s on us. Your old key never works again, even if you leave.`,
   ],
   [
     t`What does quantum-safe cover?`,
@@ -23,7 +23,7 @@ const asked = (): [string, string][] => [
   ],
   [
     t`What does it cost?`,
-    t`Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve.`,
+    t`Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan, and Stellar’s deposit too. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve.`,
   ],
   [
     t`Can I lose money when I earn?`,

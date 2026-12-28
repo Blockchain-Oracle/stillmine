@@ -1,9 +1,16 @@
 /**
  * Puts an address in order before its old key goes off: cancels open offers, takes old permissions back, picks up
  * money that waits for it, leaves trading pools, and makes the contract of any coin that never had one. Signed by the
- * old key and paid by the address itself.
+ * old key. Whoever `sends` it pays for it: our server, or the address itself when there's no server.
  */
-import { Account, LiquidityPoolAsset, Operation, TransactionBuilder, type xdr } from '@stellar/stellar-sdk'
+import {
+  Account,
+  LiquidityPoolAsset,
+  Operation,
+  type Transaction,
+  TransactionBuilder,
+  type xdr,
+} from '@stellar/stellar-sdk'
 import { asOwner } from '../chain/approval.ts'
 import { asset } from '../chain/coin.ts'
 import type { Asked, OldKey } from '../chain/oldkey.ts'
@@ -30,6 +37,7 @@ export async function clean(
   found: Pick<Found, 'offers' | 'permissions' | 'coins'>,
   extras: Partial<Pick<Found, 'waiting' | 'pools'>> = {},
   why: Asked = 'clean',
+  sends: (signed: Transaction) => Promise<unknown> = (signed) => send(stellar, signed),
 ): Promise<void> {
   const { offers, permissions, bare } = toClean(found)
   const owner = oldKey.address
@@ -54,7 +62,7 @@ export async function clean(
           for (const o of operations.slice(i, i + MOST)) t.addOperation(o)
           return t.build()
         }
-        return send(stellar, await oldKey.sign(make, why))
+        return sends(await oldKey.sign(make, why))
       })
   }
 
@@ -99,7 +107,7 @@ export async function clean(
           .build()
         return stellar.ask((s) => s.prepareTransaction(plain))
       }
-      return send(stellar, await oldKey.sign(make, why))
+      return sends(await oldKey.sign(make, why))
     })
 
   for (const p of permissions)
@@ -107,6 +115,6 @@ export async function clean(
       const tree = takeBack(owner, p, await block(stellar))
       // It's a stranger's contract, and it says itself what it costs. Too dear, and the permission stays, and is said.
       const make = async () => draft(stellar, owner, await next(), tree, [asOwner(tree)], seconds, DEAREST)
-      return send(stellar, await oldKey.sign(make, why === 'clean' ? 'end' : why))
+      return sends(await oldKey.sign(make, why === 'clean' ? 'end' : why))
     })
 }

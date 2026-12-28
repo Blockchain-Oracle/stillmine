@@ -8,6 +8,7 @@ import { minuteIn } from '@stillmine/core/config'
 import { type Action, keepsFor, paidTo, type What } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPayable } from '@stillmine/core/people'
+import { ltr } from '@stillmine/core/say'
 import { sendProblem, short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
@@ -301,27 +302,36 @@ function Writing({
   const asks = says?.field === 'memo' && !fix
   const [press, onPress, waiting]: [string, (() => void)?, boolean?] = !online
     ? [t`You’re offline`]
-    : lacks
-      ? spendable.length
-        ? [t`Choose another coin`, () => open('coin')]
-        : [t`Add money`, () => go('/add', { state: { from: '/send/amount' } })]
-      : unread
-        ? [t`Try again`, () => void receiver.refetch(), receiver.isFetching]
-        : fix
-          ? [says?.button ?? '', () => writeDraft(id, fix)]
-          : asks
-            ? [says.button, () => open('memo')]
-            : problem === 'needs-xlm' && coin?.id !== 'native'
-              ? [says?.button ?? '', () => go('/add', { state: { from: '/send/amount' } })]
-              : problem && ABOUT_WHO.includes(problem)
-                ? [says?.button ?? '', () => go('/send')]
-                : says
-                  ? [says.button]
-                  : [
-                      t`Review`,
-                      what && (() => go('/send/check', { state: { over: true } })),
-                      !what && (!coin || (!link && !receiver.data)),
-                    ]
+    : lent && (!free || problem === 'too-much')
+      ? [t`Take it out`, () => go('/earn/take-out')]
+      : lacks
+        ? spendable.length
+          ? [t`Choose another coin`, () => open('coin')]
+          : [t`Add money`, () => go('/add', { state: { from: '/send/amount' } })]
+        : unread
+          ? [t`Try again`, () => void receiver.refetch(), receiver.isFetching]
+          : fix
+            ? [says?.button ?? '', () => writeDraft(id, fix)]
+            : asks
+              ? [says.button, () => open('memo')]
+              : problem === 'needs-xlm' && coin?.id !== 'native'
+                ? [says?.button ?? '', () => go('/add', { state: { from: '/send/amount' } })]
+                : problem && ABOUT_WHO.includes(problem)
+                  ? [says?.button ?? '', () => go('/send')]
+                  : problem === 'on-its-way'
+                    ? free
+                      ? [
+                          t`Use ${ltr(`${brief(fromUnits(free))}\u00a0${code}`)}`,
+                          () => cash.put(fromUnits(free)),
+                        ]
+                      : [t`Add money`, () => go('/add', { state: { from: '/send/amount' } })]
+                    : says
+                      ? [says.button]
+                      : [
+                          t`Review`,
+                          what && (() => go('/send/check', { state: { over: true } })),
+                          !what && (!coin || (!link && !receiver.data)),
+                        ]
 
   const theirs = publicly(receiver.data)
   const must = receiver.data?.memo || theirs?.memo === 'must'
@@ -339,7 +349,7 @@ function Writing({
         <Figure of={cash} code={code} wrong={says?.field === 'amount'} keys={keys} />
         <div className="py-parts">
           <Worth of={cash} usd={home?.prices[d.coin]?.usd} {...{ units, code }} />
-          <Parts of={cash} free={free} />
+          {(!coin || free > 0n) && <Parts of={cash} free={free} />}
         </div>
         <div className="py-foot">
           <button

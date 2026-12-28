@@ -53,7 +53,10 @@ export const NETWORKS: Record<NetworkId, Network> = {
 export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : 'testnet'
 
 /** Our own accounts, which open wallets and give test money. Shown by our name, never as a stranger's address. */
-export const OURS: readonly string[] = ['GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M']
+export const OURS: readonly string[] = [
+  'GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M',
+  'GDMCNTKC6K6F2DVYAQVJR2ONGCWKMMDOM2SLOPSTMVBCSQFGHJQEQMV7',
+]
 
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
@@ -417,12 +420,17 @@ export const SITES = {
 export const RENEWALS = 4
 /** What a locked address has agreed to: the renewals, an opening, and a spare for when that one fails. */
 export const PAPERS = RENEWALS + 2
-/** What making an address quantum-safe sets aside: Stellar's half XLM for each paper it agrees to, and our own spare. */
+/**
+ * What making an address quantum-safe sets aside: Stellar's half XLM for each paper it agrees to, and our own spare. Our
+ * server puts it down, so it never comes out of anybody's own money.
+ */
 export const SET_ASIDE = BigInt(PAPERS) * RESERVE.each + RESERVE.change
 /** The least a new wallet can be finished with, in smallest units: the address itself, room for dollars, and that. */
 export const FINISHES = 3n * RESERVE.each + SET_ASIDE
 /** What our server gives a new wallet so that it exists, in smallest units. Anything over it is its owner's own money. */
 export const GIFT: Record<NetworkId, bigint> = { testnet: 100_000_000n, mainnet: 60_000_000n }
+/** Written with what our server puts down later, so the history can tell it from money for its owner. */
+export const DEPOSIT_MEMO = 'stellar deposit'
 
 /** Rows of history asked for at a time. One transaction can hold several operations, so this asks for more. */
 export const HISTORY = { rows: 20, operations: 60 } as const

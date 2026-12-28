@@ -10,8 +10,10 @@ export interface Held extends Holding {
   code: string
   name: string
   issuer?: string
-  /** Exact decimal text. */
+  /** Exact decimal text of what's theirs to use, the same as `units`. */
   amount: string
+  /** XLM on the address that nobody can use while it's open. It's Stellar's deposit, so it isn't in `units`. */
+  kept: bigint
   /** Missing when nobody trades it, or the price couldn't be read. */
   usd?: number
   /** What one of it costs, in dollars. */
@@ -28,19 +30,23 @@ const NAMES: Record<string, string> = { native: 'Stellar Lumens' }
 
 export function holdings(home: Home, actions: readonly Action[]): Held[] {
   return home.coins.map((c) => {
-    const units = toUnits(c.amount)
+    const there = toUnits(c.amount)
+    // With the old key on, it isn't a wallet of ours yet. Then it's the number their own wallet shows.
+    const units =
+      c.id === 'native' && !home.oldKey ? freeXlm(there, home.things, toUnits(home.offered)) : there
     const leaving = actions.reduce((sum, a) => sum + takes(a, c.id), 0n)
     const lent = actions.reduce((sum, a) => sum + lends(a, c.id), 0n)
-    const most = c.id === 'native' ? freeXlm(units, home.things, toUnits(home.offered)) : units
     const price = home.prices[c.id]
     return {
       ...c,
       name: NAMES[c.id] ?? c.code,
+      amount: fromUnits(units),
+      kept: there - units,
       units,
       leaving,
       going: leaving - lent,
-      free: most > leaving ? most - leaving : 0n,
-      ...(price && { usd: Number(c.amount) * price.usd, each: price.usd, day: price.day }),
+      free: units > leaving ? units - leaving : 0n,
+      ...(price && { usd: Number(fromUnits(units)) * price.usd, each: price.usd, day: price.day }),
     }
   })
 }
@@ -93,7 +99,6 @@ const ADVERT = 100_000n
 export function theirOwn(home: Home, network: NetworkId): boolean {
   const gift = GIFT[network]
   // Without its history nobody can tell, so what we may have given isn't counted.
-  const given =
-    home.history?.rows.some((r) => r.kind === 'opened' && toUnits(r.amount ?? '0') === gift) ?? true
+  const given = home.history?.rows.some((r) => r.kind === 'opened' && !!r.deposit) ?? true
   return home.coins.some((c) => toUnits(c.amount) > (c.id === 'native' ? ADVERT + (given ? gift : 0n) : 0n))
 }
