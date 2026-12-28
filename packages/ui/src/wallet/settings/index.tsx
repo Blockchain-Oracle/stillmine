@@ -278,7 +278,15 @@ function Choices() {
           <Row
             Mark={Speech}
             name={t`Language`}
-            end={prefs.language === 'device' ? t`Like this device` : LANGUAGES[prefs.language].name}
+            end={
+              prefs.language === 'device' ? (
+                t`Like this device`
+              ) : (
+                <>
+                  <Flag of={prefs.language} size={20} /> {LANGUAGES[prefs.language].name}
+                </>
+              )
+            }
             to="/settings/language"
           />
           <Row

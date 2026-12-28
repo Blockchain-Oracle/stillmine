@@ -60,7 +60,7 @@ export interface Place {
   words?: string
   Icon: Icon
   /** A currency has a logo of its own. */
-  flag?: Currency
+  flag?: Currency | Language
   /** What it's set to now. */
   now?: string | undefined
   /** It changes right here, and this is how it is now. */
@@ -283,7 +283,7 @@ export function usePlaces(): Place[] {
       run: () => void wallet.prefer({ currency: c }),
     })),
     ...(Object.keys(LANGUAGES) as Language[]).map((l) => ({
-      ...{ id: `in-${l}`, name: LANGUAGES[l].name, Icon: Speech, on: l === prefs.language },
+      ...{ id: `in-${l}`, name: LANGUAGES[l].name, Icon: Speech, flag: l, on: l === prefs.language },
       ...{ now: t`Language`, many: true },
       run: () => void pickLanguage(l).catch(() => undefined),
     })),

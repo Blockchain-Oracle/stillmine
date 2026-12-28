@@ -166,6 +166,7 @@ function Tongue({ onClose }: Way) {
   const one = (l: Prefs['language'], name: string, under: string) => (
     <One
       key={l}
+      mark={<Flag of={l === 'device' ? deviceLanguage() : l} />}
       name={name}
       under={under}
       end={busy === l && <i className="st-busy" />}

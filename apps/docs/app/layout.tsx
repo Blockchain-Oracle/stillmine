@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {/* The wallet's colours follow data-theme, the docs' own parts follow the class. */}
         <RootProvider
           search={{ SearchDialog: Search }}
-          theme={{ attribute: ['class', 'data-theme'], hotKey: false }}
+          theme={{ attribute: ['class', 'data-theme'], defaultTheme: 'light', hotKey: false }}
         >
           {children}
         </RootProvider>

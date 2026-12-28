@@ -60,6 +60,9 @@ async function speak(l: Language, words?: Words) {
   if (missing.length) i18n.activate(l, `${l}-u-nu-latn`)
 }
 
+/** Everything this page would say in it, fetched before it's asked for, so the change itself waits for nothing. */
+export const readyLanguage = (l: Language) => Promise.all([...needed].map((words) => words(l)))
+
 /** A page and its words, fetched side by side. If theirs can't be reached it's in English, and never without words. */
 export const withWords =
   <T,>(page: () => Promise<T>, words = wallets) =>
