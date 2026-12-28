@@ -6,23 +6,23 @@ description: Change one coin into another, lend coins to earn interest, or borro
 ## Swap
 
 <Shots>
-  <Shot now name="swap" alt="You give 500 XLM and get 197.85 USDC" says="The price is asked for again every 15 seconds." />
-  <Shot now name="swap-check" alt="You get 197.85 USDC, at least 195.8756428 USDC or nothing happens" says="At least this much arrives, or nothing happens." />
-  <Shot now name="swap-done" alt="You got 197.8541846 USDC" says="What really arrived, to the last digit." />
+  <Shot now name="swap" alt="You give 500 XLM and get 195.06 USDC, at least 193.11. One XLM is 0.3901 USDC" says="The price is asked for again every 15 seconds." />
+  <Shot now name="swap-check" alt="500 XLM for 195.0673759 USDC, at least 193.1167022 USDC, network fee paid by Stillmine, and Slide to swap" says="At least this much arrives, or nothing happens." />
+  <Shot now name="swap-done" alt="Plus 195.0673759 USDC. It’s in your wallet. You gave 500 XLM, no fee" says="What really arrived, to the last digit." />
 </Shots>
 
-Prices come from [Aquarius](https://aqua.network), an exchange that runs on Stellar. You approve once, and the whole swap happens or none of it does. If the price moves more than 1% against you, nothing is swapped. Press **Change** to allow 0.5% or 3% instead.
+Prices come from [Aquarius](https://aqua.network), an exchange that runs on Stellar. You approve once, and the whole swap happens or none of it does. If the price moves more than 1% against you, nothing is swapped. Press the price line under the amounts to allow 0.5% or 3% instead.
 
 We add no fee. The people whose coins you swap with earn a small one, and it’s already in the price you see. If a swap would lose you a lot, the page says how much, and the big button becomes **Change the amount**.
 
-A coin you’ve never held has to be added first. That’s an approval of its own and sets aside half an XLM.
+If you’ve never held the coin you’re getting, the same yes adds it to your address. That sets aside half an XLM, and it stays yours.
 
 ## Lend
 
 <Shots>
-  <Shot name="earn" alt="Lend XLM and earn, with today’s rate, who has it and what can go wrong" says="Today’s rate on Testnet, where rates mean little." />
-  <Shot name="lend-check" alt="Lend 500 XLM. You can lose money, if loans aren’t paid back" says="The risk is on the page where you approve." />
-  <Shot name="lend-done" alt="It earns from now on. Lent now: 500 XLM" says="Take it out any time there’s enough in the pool." />
+  <Shot name="earn" alt="Earn: lend XLM at today’s rate, or borrow USDC and keep your XLM, with how far XLM can fall before some is sold" says="Today’s rates on Testnet, where rates mean little." />
+  <Shot name="lend-check" alt="Lend 500 XLM. You can lose money, if loans aren’t paid back. What you get, who has it, and when you can take it out" says="The risk is on the page where you approve." />
+  <Shot name="lend-done" alt="500 XLM lent. It earns from now on, no fee" says="Take it out any time there’s enough in the pool." />
 </Shots>
 
 What you lend goes into one lending pool on [Blend](https://www.blend.capital). People borrow from it and pay interest, and they put down more than they take.

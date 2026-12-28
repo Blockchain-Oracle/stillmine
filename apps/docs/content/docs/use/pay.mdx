@@ -4,12 +4,12 @@ description: Pay an address, someone you saved, or someone with no wallet at all
 ---
 
 <Shots>
-  <Shot now name="pay-who" alt="Who’s it for? A field for an address or name, Send with a link, and Ada under Saved" says="Type an address, or pick someone you saved." />
-  <Shot now name="pay-check" alt="Check and pay: 20 USDC to Ada, her whole address, no fee, arrives in under 10 seconds" says="You see all of it before you approve." />
-  <Shot now name="pay-done" alt="You paid Ada 20 USDC. Arrived. Fee: none. You have left 220 USDC" says="It says Arrived when Stellar says so." />
+  <Shot now name="pay-who" alt="Who’s it for? A field for an address or a name, Ada who was saved before, and Send with a link" says="Type an address, or pick someone you saved." />
+  <Shot now name="pay-check" alt="Check and pay: 20 XLM to Ada, her address, no fee, in under 10 seconds, and Slide to pay" says="You see all of it before you slide." />
+  <Shot now name="pay-done" alt="The receipt: you paid Ada 20 XLM, when, to which address, no fee, 9,990 XLM left, and a code for the public record" says="The receipt comes when Stellar says that it arrived." />
 </Shots>
 
-Press **Pay**, choose who it’s for and type the amount. Before anything is sent you see who gets it, how much, and the fee. Press the address to see all of it. Then approve with your face or finger. Every payment asks for it.
+Press **Pay**, choose who it’s for and type the amount. Before anything is sent you see who gets it, how much, and the fee. Press the address to see all of it. Then slide to pay, and approve with your face or finger. Every payment asks for it.
 
 When it arrives you get a receipt, with a code anyone can scan to check the payment on Stellar’s public record. You can share it as a picture.
 
@@ -19,7 +19,7 @@ We pay Stellar’s network fee. On Testnet that covers 500 actions a day for one
 
 Many exchanges give everyone the same address and tell you apart by a short text, called a memo. Without it, your money can be lost.
 
-Stillmine knows many exchanges that need one, and stops until you’ve typed it. **It can’t know all of them.** If the exchange shows you a memo, always add it: press **Add a memo** under the amount. In the phone app it’s **Add one**, next to **Memo**.
+Stillmine knows many exchanges that need one, and stops until you’ve typed it. **It can’t know all of them.** If the exchange shows you a memo, always add it: press **Add a memo** under the amount.
 
 Such a payment takes about 15 seconds. 1.1 XLM travels with it, or 1.6 XLM if you pay in another coin, and comes back to you.
 
@@ -28,8 +28,8 @@ If the exchange doesn’t accept the payment, the money is still yours. It comes
 ## To someone without a wallet
 
 <Shots>
-  <Shot name="link-made" alt="Send them this link: 25 XLM, not taken yet, goes back on 2 January 2027 if nobody takes it" says="You send the link yourself, in any message." />
-  <Shot name="link-opened" alt="Sent to you: 25 XLM. Make a wallet to take it" says="They open it and see what’s waiting." />
+  <Shot name="link-made" alt="Send them this link: a code and 25 XLM. Whoever opens it first can take the money. It goes back on 4 January 2027 if nobody takes it" says="You send the link yourself, in any message." />
+  <Shot name="link-opened" alt="Sent to you: 25 XLM for you. Make a wallet and it goes straight in" says="They open it and see what’s waiting." />
   <Shot name="link-has" alt="Your wallet is ready. 25 XLM is in it" says="Their new wallet is ready with the money in it." />
 </Shots>
 
@@ -42,6 +42,11 @@ If nobody takes it, our server sends it back to you after 7 days, or 1 or 30 if 
 </Callout>
 
 ## Get paid
+
+<Shots>
+  <Shot name="get-paid" alt="Get paid: a code printed around the wallet’s own face, its address, and Ask for an amount" says="Anyone can scan it, or you copy the address." />
+  <Shot name="asked" alt="Ask for money: a code for exactly 25 XLM, with Copy and Share" says="This one asks for exactly 25 XLM." />
+</Shots>
 
 Press **Get paid** to show your code, printed around your wallet’s own face. Press your address to copy all of it, or share the code as a picture.
 
