@@ -1,46 +1,41 @@
 ---
-title: What we don’t claim
-description: Where the protection ends, what could still go wrong, and what isn’t finished.
+title: What it protects
+description: What a quantum computer can’t take from an address in Stillmine, and how to keep it that way.
 ---
 
-## Not checked by anyone else yet
+## What’s protected
 
-Nobody outside Stillmine has reviewed the contracts. That’s why it runs on Testnet only. We have our own tests, and [you can run them](/check/run).
+**Your address, and all the money in it.** Its ordinary key counts for 0 on Stellar, so somebody who works that key out can’t sign for anything. Every payment, swap and loan needs an ML-DSA-65 signature, and Stellar itself checks it. [Look at one on Stellar’s record](/check/contracts).
 
-## What isn’t quantum-safe
+Some moments and places work differently, and it’s good to know them:
 
-| | |
+| | How it works |
 |---|---|
-| Stellar’s own network | The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not Stellar |
-| Your address while it’s open for another site | [About ten minutes](/use/other-sites) at a time |
-| Your address during a change | A few seconds, whenever you add a coin, shut out a device, renew by hand or leave. Longer if your device and our server both stop halfway |
-| A new wallet while it’s being made | About 20 seconds. Like every Stellar address, it starts with an ordinary key |
-| Your old key elsewhere | It still opens this address on Mainnet, and any other address made from the same words |
-| Money waiting at a link | Until somebody takes it, or it comes back |
-| A payment to an exchange with a memo | It passes through an ordinary address for some seconds, or up to an hour if the exchange refuses it |
-| Whoever you pay | Their address is as safe as their own wallet makes it |
-| After you leave Stillmine | It’s an ordinary address again |
+| Another Stellar site | Sites can’t ask for a quantum-safe signature, so your address opens for one with a one-time key. It closes by itself after [about ten minutes](/use/other-sites), or sooner when you end it |
+| A new coin, or a device you shut out | The address opens for a few seconds and closes in the same go |
+| A new wallet | It’s an ordinary address for its first 20 seconds, like every address on Stellar. Money comes after |
+| Money by link, or to an exchange | It travels through a one-time address, and [comes home by itself](/use/pay) if nobody takes it |
+| Your old key | It still opens the same address on Mainnet, and other addresses from the same words. A switch is for one network |
+| Who you pay | Their address is as safe as their own wallet makes it |
 
-## What could still go wrong
+## How to stay safe
 
-- **You lose every key.** If your passkeys and your backup words are gone, so is the money. Nobody can reset a wallet.
-- **Somebody gets one key.** Your unlocked phone or your 24 words are enough to take everything. There’s no limit and no waiting time.
-- **A mistake in the guard.** Your guard may move all your coins, so a bug in it would reach all of them. The wallet has no way to update a guard yet.
-- **Someone takes over our website.** The page you open is the code that uses your passkey. An attacker who controlled it could trick people who open their wallet during that time. [The extension](/use/extension) is harder to attack this way, because it doesn’t load its code from a website.
-- **Someone takes over our server while you connect a wallet on your phone.** It could ask that wallet for something you didn’t want. [Only this way in depends on it](/how/server#one-time-when-you-do-trust-it), and it’s off on Mainnet.
-- **Another extension in your browser.** One that may change every site can change ours too, and ask for your passkey there. Every website has this problem, so only install extensions you trust.
-- **A server lies.** Your device believes one Stellar server at a time. A lying one could show you a wrong balance. It couldn’t move your money.
-- **A coin’s maker.** Whoever made a coin may be able to freeze it or take it back, as Circle can with USDC. That’s true in every wallet.
-- **Lending.** Money you lend is in Blend’s contract. [You can lose some of it](/use/swap-and-earn).
+- **Keep two ways in.** A second device, or your 24 backup words. Nobody can reset a wallet, and that includes us.
+- **Treat your 24 words like cash.** Whoever has them has the wallet. Only [the extension](/use/extension) and the phone app ever ask for them, so a website that does is a fake.
+- **Lost a phone? Shut it out.** Press **I lost a device** in Safety. Its key stops in about half a minute, and everything else stays.
+- **Only install browser extensions you trust.** One that may change every page can change any wallet’s page too. Our own extension keeps its code inside itself.
+- **Read what you approve.** The wallet says what leaves, what arrives and who gets it. What it can’t read, it won’t let you sign.
+- **Know the coin.** Whoever makes a coin may be able to freeze it, as Circle can with USDC. That’s true in every wallet, and ours says so.
+- **Lend what you can wait for.** Lending happens in Blend’s pool. [How it works, and what can go wrong there](/use/swap-and-earn).
 
-## What isn’t there yet
+## Who can move your money
 
-- Mainnet
-- The phone app in the App Store and on Google Play. The Android app can be [installed from a file](https://github.com/Blockchain-Oracle/stillmine/releases/latest), and the iPhone one runs in Apple’s simulator. Neither has been on a real phone yet, and tap to pay by NFC waits for that too
-- The extension in the Chrome Web Store. Until it’s there, you install it from a file
-- Notifications on the web. The phone app has them, for money that arrives and a loan that gets close to being sold
-- Hardware wallets, and addresses that several people sign for
-- Coins other than USDC from other networks
-- More than 40 coins in one wallet
+Only your own keys. Our server pays fees and carries approvals, and [can’t change one](/how/server). Your guard’s rules are [341 lines you can read](/check/contracts). If we’re gone tomorrow, [you can leave with everything](/check/leave).
 
-Only Arc has been tested both ways, and sending dollars out to Base and Solana. Everything else is built but hasn’t had a real test transfer yet: bringing dollars in from the other seven networks, and sending them to Ethereum, Arbitrum, Polygon, Optimism and Avalanche.
+For the strongest setup use [the extension](/use/extension) or the phone app. Their code is on your device already, so nothing is loaded from a website when you open your wallet.
+
+## What’s next
+
+- Mainnet, after an outside review of the contracts
+- The App Store, Google Play and the Chrome Web Store. Until then, [every app is here](https://github.com/Blockchain-Oracle/stillmine/releases/latest)
+- Tap to pay between two phones in two hands, and first transfers on more of the bridge’s networks

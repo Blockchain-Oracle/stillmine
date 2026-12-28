@@ -45,11 +45,11 @@ An approval is good for about two minutes and can be used once. It names the coi
 
 Your 24 words are 32 random bytes, written as words. They go through the same recipe and make a full key of their own, which your guard adds to its list. They aren’t a copy of your passkey, so you can switch one off and keep the other.
 
-A guard can hold up to ten keys. **Any one of them can do everything.** There’s no spending limit and no second approval, so look after each of them.
+A guard can hold up to ten keys. **Any one of them opens the whole wallet,** so look after each of them.
 
 ## What we rely on
 
 - **The passkey’s own protection.** If it syncs through an account with a phone maker or a password manager, whoever takes over that account may get the passkey too.
 - **Our website’s address.** A passkey only answers the site it was made for. If `stillmine.xyz` were gone, your passkey would answer nobody, and [your backup words](/use/safety) would be the way out.
-- **The page itself.** Your browser runs the code our website sends. Someone who took over the site could send different code. [What we don’t claim](/check/limits) says more.
+- **The page itself.** Your browser runs the code our website sends. Someone who took over the site could send different code. The extension and the phone app [carry their code with them](/check/safe#who-can-move-your-money).
 - **A passkey that can give the secret.** Not all can. If yours can’t, Stillmine says so before it makes a wallet.

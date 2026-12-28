@@ -21,6 +21,16 @@ pnpm start
 
 Open `http://localhost:5180/app`. Everything runs on Stellar’s Testnet. Connecting a wallet on your phone, or another site, also needs a project number from [WalletConnect](https://dashboard.walletconnect.com), as `WALLETCONNECT_PROJECT_ID` in `apps/api/.env`.
 
+## Prove all of it with one command
+
+From a clone, before you install anything:
+
+```bash
+node proof/all.mjs
+```
+
+It asks Stellar about every transaction in the README, installs the libraries, runs the tests, builds the contracts and compares them with the ones on Stellar, and makes a brand-new address that pays with its quantum-safe key. That takes two to five minutes and ends with `Everything holds.` It needs Node.js 24.8 or newer. For the contracts it also needs Rust and Stellar’s command-line tool, and skips that part, with a word about it, when they’re missing.
+
 ## Check the code
 
 ```bash
