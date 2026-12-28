@@ -1,6 +1,7 @@
 /** The wallet's own colour. It opens from behind what they have, or out of the switch that was pressed, with a soft edge. */
 import { use, useEffect, useState } from 'react'
 import { Animated, Easing, StyleSheet, View, type ViewStyle } from 'react-native'
+import { isOpening } from '../opening.tsx'
 import { seeThrough } from './ink.ts'
 import { isStill } from './moves.tsx'
 import type { Node } from './style.ts'
@@ -24,7 +25,8 @@ export function Light({ node, screen }: { node: Node; screen: Screen }) {
   const [at] = useState(() => new Animated.Value(on && (already || isStill()) ? 1 : 0))
   const [size, setSize] = useState({ w: screen.w, h: screen.h / 2 })
   useEffect(() => {
-    if (isStill()) return at.setValue(on ? 1 : 0)
+    // Behind the mark they come through, their colour is there already.
+    if (isStill() || (on && isOpening())) return at.setValue(on ? 1 : 0)
     const run = Animated.timing(at, {
       ...{ toValue: on ? 1 : 0, ...(on ? OPENS : CLOSES) },
       useNativeDriver: true,

@@ -35,6 +35,9 @@ interface Place {
   height: number
 }
 let known: (() => void) | undefined
+let isOver = false
+/** It's still over the page, so nothing under it has to make an entrance of its own. */
+export const isOpening = () => !isOver
 let isKnown = false
 /** The first page is there, with what was last known. */
 export function opened() {
@@ -50,6 +53,9 @@ export function Opening({ dark }: { dark: boolean }) {
   /** Where it goes. A place on the page, or through it. */
   const [to, setTo] = useState<Place | 'through'>()
   const [gone, setGone] = useState(false)
+  useEffect(() => {
+    if (gone) isOver = true
+  }, [gone])
   useEffect(() => {
     const since = Date.now()
     let next = 0
@@ -92,7 +98,13 @@ export function Opening({ dark }: { dark: boolean }) {
       <Path d={OTHER_LINE} />
     </>
   )
-  const own = { fill: 'none', stroke: ink, strokeWidth: THICK, strokeLinejoin: 'round' } as const
+  const own = {
+    fill: 'none',
+    stroke: ink,
+    strokeWidth: THICK,
+    strokeLinejoin: 'round',
+    strokeLinecap: 'round',
+  } as const
   if (to !== 'through') {
     const goes = (from: number, until: number) =>
       at.interpolate({ inputRange: [0, 1], outputRange: [from, until] })
