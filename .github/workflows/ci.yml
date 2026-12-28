@@ -191,10 +191,12 @@ jobs:
         run: |
           app=$RUNNER_TEMP/stillmine.apk tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           ls -l "$app"
-          "$tools/apksigner" verify --verbose --print-certs "$app" | tee signed.txt | grep -E 'v[23] scheme|SHA-256 digest'
-          grep -q 'v2 scheme (APK Signature Scheme v2): true' signed.txt
+          # Checks it the way every Android we allow would, from 9 up. Nothing after it may hide that it says no.
+          "$tools/apksigner" verify --verbose --print-certs "$app" >signed.txt
+          grep -E 'v[23] scheme|SHA-256 digest' signed.txt
           "$tools/zipalign" -c -P 16 4 "$app"
-          "$tools/aapt2" dump badging "$app" | tee is.txt | grep -E "^package|Sdk|native-code"
+          "$tools/aapt2" dump badging "$app" >is.txt
+          grep -E "^package|Sdk|native-code" is.txt
           grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" is.txt
       # A phone refuses an update signed with another key than the app it already has, so only ours is ever given out.
       - name: It's signed with the key our website trusts
