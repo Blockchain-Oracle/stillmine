@@ -15,7 +15,7 @@ Everybody who has your address can keep paying you there. Every invoice, saved c
 
 Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, with your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
 
-*[picture: banner]*
+![Stillmine: keep your Stellar address, make it quantum-safe](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
 
 ## Check it yourself
 
@@ -50,7 +50,7 @@ So somebody who’s been paid at one address for years has two choices today: gi
 
 **Keep the address. Change what may spend from it.**
 
-*[picture: before and after]*
+![The same address before and after: the old key counts for nothing, and a quantum-safe one takes over](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/switch-light.png)
 
 1. You connect the wallet you have. Its secret words stay in it.
 2. You approve a few steps there. The address lets its guard move its coins, then sets its own key’s weight to 0.
@@ -61,7 +61,11 @@ Somebody without a wallet skips the first two: two touches, about 20 seconds, no
 
 ## Everything it does, with a transaction for each
 
-*[picture: the pay page, the swap page, the Safety page]*
+![Checking a payment before it goes](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/pay-check.webp)
+
+![A swap, with the least that arrives](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/swap.webp)
+
+![The Safety page: the old Stellar key is switched off](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/protection.webp)
 
 One address on 28 December 2026, ordinary first and then quantum-safe:
 
@@ -87,7 +91,7 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 
 **Tap to pay.** Hold two phones together, and nobody types or scans an address. Between two Android phones, and from an iPhone to an Android, it’s NFC. Between two iPhones it’s Apple’s Nearby Interaction. The payer sees who it is, sets the amount, slides and approves. [A payment from one app to the other that way](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa).
 
-*[picture: tap to pay]*
+![Two phones held together, and a real payment](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/tap-to-pay.gif)
 
 **And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, and messages on your phone when money comes. **It speaks six languages:** English, Spanish, Portuguese, French, Indonesian, and Arabic from right to left. The phone apps are drawn with the phone’s own parts, with no web page inside. No ads, and no counting of visits.
 
@@ -97,7 +101,7 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 
 **Nobody else has a key.** The contract that makes the guards has no owner and can’t be changed. A guard’s code changes only with your own approval. And you can leave without us: 24 words and one command that asks only Stellar.
 
-**Gas is on us.** Stellar charges a fee for every payment, swap and loan, and our server pays it. Stellar’s record names our account as the payer of 39 of the 44 transactions above.
+**Gas is on us, and so is Stellar’s deposit.** Stellar charges a fee for every payment, swap and loan, and holds a few XLM at every address. Our server pays both, so the number you see is the number you can use. Stellar’s record names our account as the payer of 39 of the 44 transactions above.
 
 **It connects.** Stellar dApps connect by WalletConnect or through the extension, and you see what they ask for before you say yes. And you can connect MetaMask, Rabby, Phantom or another wallet, and bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana. Or paste one of their addresses into **Pay**, and USDC goes there.
 
@@ -109,7 +113,7 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 - **Blend v2.1** to lend and borrow, **Aquarius** to swap, **Circle’s CCTP** for dollars from eight other networks
 - **SEP-60 and SEP-43,** so a Stellar site can find the extension and ask it for a payment, and the **Stellar Wallets Kit** to bring an address over from Varial and others
 
-*[picture: the system]*
+![Who does what: your device signs, our server pays the fee, and the guard on Stellar decides](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/system-light.png)
 
 The guard’s rules are 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t change one, add a key, or move a protected address’s money, and the device asks Stellar and not us what really happened.
 

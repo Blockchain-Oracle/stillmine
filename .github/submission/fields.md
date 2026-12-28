@@ -1,38 +1,52 @@
 # Stillmine · the entry for Stellar Hacks: Full Orbit
 
-Ready to paste into DoraHacks. The form’s own questions and limits only show after its terms are accepted, so they aren’t confirmed here. The short text stays under 200 characters to be safe.
+Ready to paste into DoraHacks, in the order of its form, as its [own guide](https://dorahacks.io/hackathon/shehacks-9/submission-guide-) shows it. Starred fields are required.
 
-**Name:** Stillmine
+## 1. Profile
 
-**Logo:** [`logo.png`](logo.png) (512 × 512)
+| Field | What goes in |
+|---|---|
+| **Name** * | Stillmine |
+| **Logo** * | [`logo.png`](logo.png), 512 × 512 |
+| **Vision** * (“the problem which this project solves”) | On Stellar, your address is your public key, so a large quantum computer could spend your money. Stillmine keeps your address, switches its old key off, and a quantum-safe one takes over. |
+| **Category** * | Crypto / Web3 |
+| **Is this an AI agent?** * | No |
+| **GitHub** | https://github.com/Blockchain-Oracle/stillmine |
+| **Website** | https://stillmine.xyz |
+| **Demo video** | The YouTube link. It plays inside the page |
+| **Social links** * (one to three) | https://x.com/Chain_Oracle |
 
-**Short text:** Keep your Stellar address. Make it quantum-safe. The old key is switched off, a new one takes over, and everybody pays you as before. Pay, tap, swap, bridge, lend and borrow. Gas is on us.
+## 2. Details *
 
-**Problem it solves:** On Stellar, your address is your public key, so everyone who has ever paid you has it. A large enough quantum computer could work out the private key from it and spend your money. Stellar can check quantum-safe signatures already, but only for a new kind of address. So somebody who’s been paid at one address for years can give it up, or wait. With Stillmine they keep it: the old key is switched off, and a quantum-safe one takes over.
+All of [`story.md`](story.md), pasted as it is. The editor reads Markdown, and the pictures come from this repository.
 
-**What’s new:** ML-DSA on a normal `G…` address, today. A 341-line contract joins the check that came with Protocol 30 to the address people already have.
+## 3. Team *
 
-**Tags:** Payments · DeFi · Soroban · Rust · Stablecoins
+**Team information:** One builder, Blockchain Oracle: blockchain engineer, auditor and researcher. The contracts in Rust, the wallet on the web, in Chrome, on iPhone and on Android, the server and the docs were all written for this event.
 
-**Links**
+**Open recruitment:** No
+
+## 4. Contact
+
+Telegram *, and Discord, WhatsApp or WeChat *. Only DoraHacks sees these.
+
+## 5. Submission
+
+**Track:** the only one there is. **Need teammates?** No. Then the organiser’s own questions. Their answers can’t be changed afterwards; everything else can, until the deadline.
+
+If a question asks for it:
 
 | | |
 |---|---|
-| Code | https://github.com/Blockchain-Oracle/stillmine |
+| In one line | Keep your Stellar address. Make it quantum-safe. The old key is switched off, a new one takes over, and everybody pays you as before. Pay, tap, swap, bridge, lend and borrow. Gas is on us. |
+| What’s new | ML-DSA on a normal `G…` address, today. A 341-line contract joins the check that came with Protocol 30 to the address people already have. |
+| Network | Stellar Testnet |
+| Factory contract | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
+| An address with its old key off, and 44 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT |
+| How to run it | `git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm install && pnpm start` |
+| How to check it | `node proof/all.mjs`, with no account and no key |
 | The wallet | https://stillmine.xyz/app |
 | Look round ours, without signing up | https://stillmine.xyz/try |
 | Android, iPhone simulator, Chrome | https://github.com/Blockchain-Oracle/stillmine/releases/latest |
-| Docs | https://docs.stillmine.xyz |
-| Docs as one text file | https://docs.stillmine.xyz/llms-full.txt |
-| Factory contract, Testnet | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
-| An address with its old key off, and 44 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT |
-
-**Video:** on YouTube, 1 minute 30 at most. The link goes here and at the top of the long text.
-
-**Long text:** [`story.md`](story.md). Its pictures, in order:
-
-1. `.github/assets/banner.jpg`
-2. `.github/assets/switch-light.png`: the address before and after. The address stays, the old key counts for nothing.
-3. `apps/docs/public/shots/pay-check.webp`, `swap.webp` and `protection.webp`: checking a payment, a swap, and the Safety page with the old key off.
-4. `.github/assets/tap-to-pay.gif`: two phones held together, and a real payment.
-5. `.github/assets/system-light.png`: who does what. Our server pays the fee, and the guard on Stellar decides.
+| Docs, and all of them as one text file | https://docs.stillmine.xyz · https://docs.stillmine.xyz/llms-full.txt |
+| Tags | Payments · DeFi · Soroban · Rust · Stablecoins |
