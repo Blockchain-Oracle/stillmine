@@ -1,0 +1,5 @@
+# Two public keys that look like secrets. Everything else is still searched, and `pnpm secrets` runs on every push.
+# The fingerprint of an address's public keys, shown on the front page.
+414651e3169539494172e599f532ff99f2d7c465:apps/web/src/front/happened.json:generic-api-key:4
+# The extension's public key. Chrome works out its ID from it. The private one isn't in the repository.
+ccb8312451d3316c3f6b3aa905d8d26efc4b7f6c:apps/extension/wxt.config.ts:generic-api-key:9
