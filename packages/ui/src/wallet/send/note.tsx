@@ -8,23 +8,22 @@ import { minuteIn } from '@stillmine/core/config'
 import { type Action, keepsFor, paidTo, type What } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPayable } from '@stillmine/core/people'
-import { ltr, percent } from '@stillmine/core/say'
 import { sendProblem, short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
-import { Turn } from '../../icons/bold-more.tsx'
 import { AlertCircle } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useCalled, useHide, useHome, useMoney, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useCalled, useHide, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { type Draft, useDraft, writeDraft } from '../draft.ts'
 import { useAlsoLent } from '../earn/loan.ts'
 import { useReadTo } from '../frame.tsx'
+import { Figure, Parts, Worth } from '../pay/figure.tsx'
 import { Keys } from '../pay/keys.tsx'
 import { ABOUT_WHO, giving, publicly, roundly, useStranger, useWorth, useWritten } from '../pay/payee.ts'
-import { TypedInput, useKeys } from '../pay/typed.tsx'
+import { useKeys } from '../pay/typed.tsx'
 import { brief, codeOf, exact, itemName, Thumb } from '../pieces.tsx'
 import { Sheet, type Shown } from '../sheet.tsx'
 import { Coin, fit, Note } from '../swap/note.tsx'
@@ -38,8 +37,6 @@ import { useView } from './view.ts'
 
 /** Our own keys, only where the note and the button leave the room for them. In pixels. */
 const ROOM = 700
-/** Parts of what they have, one press each. */
-const PARTS = [25, 50, 75, 100] as const
 
 type View = 'coin' | 'memo' | 'date'
 
@@ -256,7 +253,6 @@ function Writing({
   const { id } = useSaved()
   const { online } = useAround()
   const { data: home } = useHome()
-  const { money } = useMoney()
   const hide = useHide()
   const [, go] = useLocation()
   const { receiver, list, coin, code, lacks, memo, problem, what } = w
@@ -275,7 +271,7 @@ function Writing({
     ...{ amount: d.amount, usd: home?.prices[d.coin]?.usd },
     write: (amount) => writeDraft(id, { amount }),
   })
-  const { typed, each, put } = cash
+  const { typed } = cash
 
   // The dry run starts while they're still looking at the number, so the drawer opens ready.
   const key = online && what && [what.coin.id, what.amount, what.to, what.memo?.kind, what.memo?.value].join()
@@ -331,10 +327,6 @@ function Writing({
   const must = receiver.data?.memo || theirs?.memo === 'must'
   // What opens a new address has no room for one. One that's written already stays, with what's wrong about it.
   const mayMemo = !link && !isMany(to) && !isContract(to) && (!!d.memo || receiver.data?.opened !== false)
-  const usd = home?.prices[d.coin]?.usd
-  const worth = cash.sign
-    ? ltr(`${exact(units)}\u00a0${code}`)
-    : usd !== undefined && money(Number(fromUnits(units)) * usd)
   return (
     <form
       className="contents"
@@ -344,52 +336,10 @@ function Writing({
       }}
     >
       <Bill to={to || undefined} name={d.star ?? theirs?.name} {...(!link && { onWho: () => go('/send') })}>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: the input is inside it */}
-        <label className="sw-amount py-amount">
-          <span style={fit((typed.shown.length || 1) + (cash.sign ? 0.9 : 0) + 0.3)} dir="ltr">
-            {cash.sign && <i aria-hidden="true">{cash.sign}</i>}
-            <span className="py-typed">
-              <span aria-hidden="true">{typed.shown || '0'}</span>
-              <TypedInput
-                of={typed}
-                code={cash.sign ? cash.money : code}
-                wrong={says?.field === 'amount'}
-                {...{ keys }}
-              />
-            </span>
-          </span>
-        </label>
+        <Figure of={cash} code={code} wrong={says?.field === 'amount'} keys={keys} />
         <div className="py-parts">
-          {typed.value ? (
-            <>
-              {each && (
-                <button
-                  type="button"
-                  className="sw-worth"
-                  aria-label={t`Type it in ${cash.sign ? code : cash.money}`}
-                  onClick={() => cash.turn(units)}
-                >
-                  {worth}
-                  <Turn size={13} />
-                </button>
-              )}
-              <button type="button" className="sw-pill" disabled={!free} onClick={() => put(fromUnits(free))}>
-                {t`Max`}
-              </button>
-            </>
-          ) : (
-            PARTS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="sw-pill"
-                disabled={!free}
-                onClick={() => put(fromUnits((free * BigInt(n)) / 100n))}
-              >
-                {n === 100 ? t`Max` : percent(n / 100, 0)}
-              </button>
-            ))
-          )}
+          <Worth of={cash} usd={home?.prices[d.coin]?.usd} {...{ units, code }} />
+          <Parts of={cash} free={free} />
         </div>
         <div className="py-foot">
           <button
