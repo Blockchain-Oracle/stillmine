@@ -22,6 +22,7 @@ import { ahead } from './drawer.tsx'
 import Inside from './inside.tsx'
 import { SiteLogo } from './logo.tsx'
 import { useOpenFor } from './parts.tsx'
+import { type Place, placesOn, whoOf } from './places.ts'
 import { siteName, useVisit } from './visit.tsx'
 import '../swap/swap.css'
 import '../send/send.css'
@@ -49,6 +50,11 @@ function All({ top }: { top: ReactNode }) {
   useEffect(ahead, [])
   const all = sites?.all
   const some = all?.some((s) => s.at === 'here')
+  const more = placesOn(
+    network,
+    all?.map((s) => ('who' in s ? s.who : undefined)),
+  )
+  const goTo = (p: Place) => open('/sites/connect', { place: p.id })
   const lines = all?.flatMap((s): Strand[] => {
     const to = { onPress: () => open(`/sites/${s.id}`) }
     if (s.at === 'waiting' || s.at === 'asks') {
@@ -74,17 +80,26 @@ function All({ top }: { top: ReactNode }) {
       },
     ]
   })
-  const strands =
-    lines &&
-    (wide || !lines.length
-      ? lines
+  // Before the first one, the lines are for where they could go.
+  const first = !!lines && !lines.length
+  const strands = lines && [
+    ...(first
+      ? more.map(
+          (p): Strand => ({
+            ...{ id: p.id, is: 'none', mark: <SiteLogo of={whoOf(p)} />, logo: true },
+            ...{ name: p.name, note: p.does(), onPress: () => goTo(p) },
+          }),
+        )
+      : lines),
+    ...(wide
+      ? []
       : [
-          ...lines,
           {
             ...{ id: 'connect', is: 'none' as const, mark: null, name: t`Connect a site`, note: '' },
             onPress: () => open('/sites/connect'),
           },
-        ])
+        ]),
+  ]
   const onSite = (id: string) => go(`/sites/${id}`, { state: { ...way(), from: at } })
   const brings = (
     <section className="st-box si-connect">
@@ -127,8 +142,24 @@ function All({ top }: { top: ReactNode }) {
             </div>
             <Wrong>{sites?.silent && t`Couldn’t reach our server. We keep trying.`}</Wrong>
             <Strands {...{ owner, name, ring }} of={strands} />
+            {!!lines?.length && !!more.length && (
+              <div className="si-more">
+                <h3>{t`More places`}</h3>
+                <ul>
+                  {more.map((p) => (
+                    <li key={p.id}>
+                      <button type="button" onClick={() => goTo(p)}>
+                        <SiteLogo of={whoOf(p)} size={52} />
+                        <b>{p.name}</b>
+                        <small>{p.does()}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
-          {(wide || (lines && !lines.length)) && <div className="st-all">{brings}</div>}
+          {wide && <div className="st-all">{brings}</div>}
         </div>
       </div>
     </main>

@@ -43,6 +43,45 @@
   background: none;
 }
 
+/* The ones they aren't connected to yet, once they have one. */
+.si-more {
+  width: 100%;
+  margin-top: 26px;
+}
+.si-more h3 {
+  padding-inline: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.si-more ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.si-more button {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 14px 4px 12px;
+  border-radius: 24px;
+}
+.si-more button:hover {
+  background: var(--color-fill);
+}
+.si-more b {
+  margin-top: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.si-more small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+
 /* ---- A site's code ---- */
 .si-how {
   margin-bottom: 14px;
@@ -266,4 +305,7 @@
   .sf-ring circle {
     transition: none;
   }
+}
+.si-brings > .si-reach {
+  margin-bottom: 16px;
 }

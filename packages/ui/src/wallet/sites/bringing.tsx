@@ -6,14 +6,18 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useAround } from '../../data.tsx'
 import { Scan } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
+import { LinkExternal } from '../../icons/few.tsx'
 import { Link } from '../../icons.tsx'
 import walletConnect from '../../logos/walletconnect.svg'
-import { Button } from '../../parts.tsx'
-import { useAroundWallet, useCamera } from '../bindings.tsx'
+import { Button, ButtonLink } from '../../parts.tsx'
+import { useAroundWallet, useCamera, useSaved } from '../bindings.tsx'
 import { useKept, useWhileHere } from '../frame.tsx'
 import { later } from '../later.tsx'
 import { offline } from '../pieces.tsx'
+import { Ringed } from '../protection/strands.tsx'
 import { Foot } from '../swap/deal.tsx'
+import { Reaching } from './logo.tsx'
+import { placeOf, whoOf } from './places.ts'
 
 const Camera = later(() => import('../scan.tsx').then((m) => m.default))
 type Trouble = 'old' | 'full' | 'away' | 'broken' | 'other'
@@ -28,6 +32,10 @@ const WalletConnect = () => (
 
 export function Bringing({ onSite, first }: { onSite: (id: string) => void; first?: boolean }) {
   const { wallet, extension } = useAroundWallet()
+  const { owner, name, network } = useSaved()
+  /** They pressed one we know, so its page is one press away. */
+  const [chosen] = useKept('place', '')
+  const place = first ? undefined : placeOf(network, chosen)
   const camera = useCamera()
   useEffect(() => void (camera && Camera.load().catch(() => undefined)), [camera])
   const { online } = useAround()
@@ -96,6 +104,13 @@ export function Bringing({ onSite, first }: { onSite: (id: string) => void; firs
         else if (typed) setIs(brokenCode(typed) ? 'broken' : 'other')
       }}
     >
+      {place && (
+        <Reaching
+          is="asks"
+          who={whoOf(place)}
+          to={<Ringed {...{ owner, name }} size={88} open={0} at={180} />}
+        />
+      )}
       <p className="si-how">
         {extension ? (
           <Trans>
@@ -158,9 +173,15 @@ export function Bringing({ onSite, first }: { onSite: (id: string) => void; firs
         )}
       </label>
       <Foot wrong={!online ? offline() : is && !busy && says[is]}>
-        <Button type="submit" busy={busy} disabled={!typed || !online}>
-          {t`Connect`}
-        </Button>
+        {place && !typed ? (
+          <ButtonLink href={`https://${place.host}`} away>
+            {t`Open ${place.name}`} <LinkExternal size={20} />
+          </ButtonLink>
+        ) : (
+          <Button type="submit" busy={busy} disabled={!typed || !online}>
+            {t`Connect`}
+          </Button>
+        )}
       </Foot>
     </form>
   )
