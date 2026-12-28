@@ -1,0 +1,8 @@
+<!-- F0, and our name. Nobody asks for this one: see the manifest. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/stillmine_tap"
+  android:requireDeviceUnlock="true">
+  <aid-group android:description="@string/stillmine_tap" android:category="other">
+    <aid-filter android:name="F05354494C4C4D494E45" />
+  </aid-group>
+</host-apdu-service>

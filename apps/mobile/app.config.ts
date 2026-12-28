@@ -21,7 +21,17 @@ const config: ExpoConfig = {
     bundleIdentifier: 'xyz.stillmine.app',
     associatedDomains: [`webcredentials:${HOME}`, `applinks:${HOME}`],
     supportsTablet: false,
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    // Reading an Android phone that shows itself as a tag. Between iPhones it's the distance chip.
+    entitlements: { 'com.apple.developer.nfc.readersession.formats': ['TAG'] },
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      // What our own app answers to on an Android phone. An iPhone only asks for what's named here.
+      'com.apple.developer.nfc.readersession.iso7816.select-identifiers': ['F05354494C4C4D494E4501'],
+      NFCReaderUsageDescription: 'To pay somebody by holding your phone to theirs.',
+      NSNearbyInteractionUsageDescription: 'To know that two phones are held together, and which one.',
+      NSLocalNetworkUsageDescription: 'To find the phone you hold yours to, to pay or get paid.',
+      NSBonjourServices: ['_stillmine-tap._tcp'],
+    },
   },
   android: {
     package: 'xyz.stillmine.app',

@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.NFC" />
+  <uses-feature android:name="android.hardware.nfc" android:required="false" />
+  <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
+
+  <application>
+    <!--
+      Named here under an address nobody asks for, so a phone that touches this one finds nothing, and the app isn't even
+      started. The address our own app asks for is added while the page for it is open, and taken away with it. It's never
+      the public one, so a phone without our app open doesn't react either. There's no filter for tags: a touch never
+      opens the app.
+    -->
+    <service
+      android:name=".TapService"
+      android:exported="true"
+      android:permission="android.permission.BIND_NFC_SERVICE">
+      <intent-filter>
+        <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.nfc.cardemulation.host_apdu_service"
+        android:resource="@xml/stillmine_tap" />
+    </service>
+  </application>
+</manifest>
