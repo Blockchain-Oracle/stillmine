@@ -110,6 +110,11 @@ export interface KeyNote {
   on?: string
   /** This device's own, until it moved to a new passkey. */
   old?: boolean
+  /**
+   * Backup words made or typed here, so they can be seen again. Sealed to the passkey of the key named in `to`, and
+   * nothing else opens it. It never leaves this device.
+   */
+  copy?: { to: string; sealed: string }
 }
 
 /** An address somebody connected from their own wallet. We can see it, as anyone can, and nothing about it has changed. */

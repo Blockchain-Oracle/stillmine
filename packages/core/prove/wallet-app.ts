@@ -93,6 +93,9 @@ async function lost() {
   must('words saved', phone.w.get().wallet?.words === 'saved')
   must('two keys', (await phone.w.health()).keys.length === 2)
   log('W', '24 words saved, as a key of their own')
+  const paper = (d: ReturnType<typeof device>) =>
+    Object.entries(d.w.get().wallet?.keys ?? {}).find(([, k]) => k.is === 'words')?.[0] ?? ''
+  must('and they can be read again', (await phone.w.wordsAgain(paper(phone))) === words)
 
   // Everything lost. A new device, with nothing but the words.
   const second = device()
@@ -105,6 +108,7 @@ async function lost() {
     'and it’s open, with no reminder',
     second.w.get().phase === 'open' && second.w.get().wallet?.words === 'saved',
   )
+  must('which has them to read too', (await second.w.wordsAgain(paper(second))) === words)
   log('W', 'lost everything, back with the words alone')
 
   // A laptop, by link.
@@ -155,6 +159,12 @@ async function lost() {
   await phone.w.change({ kind: 'renew' })
   must('the stolen phone is refused', phone.w.get().change?.stopped?.code === 'key-removed')
   log('W', 'the stolen phone is cut off, and says so')
+
+  // It never had them, only heard that there are some.
+  must('the laptop has no copy of the words', !laptop.w.get().wallet?.keys?.[paper(laptop)]?.copy)
+  await second.w.replace(await second.w.makeKey(wallet?.owner ?? ''))
+  must('a new passkey reads them as well', (await second.w.wordsAgain(paper(second))) === words)
+  log('W', 'moved to a new passkey, and the words went along')
 }
 
 async function coins() {

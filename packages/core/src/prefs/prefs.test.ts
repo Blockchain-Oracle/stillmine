@@ -15,6 +15,8 @@ test('money in their own currency, never more than there is', () => {
   assert.equal(showMoney(10, 'JPY', rates), '¥1,618')
   assert.equal(showMoney(1.999, 'USD'), '$1.99')
   assert.equal(showMoney(0.29, 'USD'), '$0.29')
+  assert.equal(showMoney(999_999_999.99, 'USD'), '$999,999,999.99')
+  assert.equal(showMoney(11_545_679_013.58, 'USD'), '$11.54B')
 })
 test('only dollars look like dollars', () => {
   assert.equal(plain(showMoney(1, 'ARS', rates)), 'ARS 1,628.66')

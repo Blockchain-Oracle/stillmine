@@ -72,7 +72,14 @@ const SHARES = new Set(['ARS', 'MXN', 'CAD', 'AUD'])
  */
 export function showMoney(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
   const { value, format } = moneyIn(usd, currency, rates)
-  return new Intl.NumberFormat(locale, format).format(value)
+  const short = value >= LONG && SHORT
+  return new Intl.NumberFormat(locale, { ...format, ...short }).format(value)
+}
+/** From here on nobody reads every digit, and there's no room for them: “$11.54B”. */
+const LONG = 1e9
+const SHORT: Intl.NumberFormatOptions = {
+  ...{ notation: 'compact', roundingMode: 'trunc' },
+  ...{ minimumFractionDigits: 0, maximumFractionDigits: 2 },
 }
 /** What one coin costs. Fewer digits for more money, and enough for a coin worth a crumb. */
 export function showPrice(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {

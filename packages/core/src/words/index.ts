@@ -765,6 +765,7 @@ export type Asked =
   | 'undo'
   | 'change'
   | 'save-words'
+  | 'show-words'
   | 'new-key'
 
 /** What closing the passkey prompt meant depends on what was being asked. */
@@ -776,6 +777,7 @@ export const passkeyProblem = (p: PasskeyProblem, asked: Asked): string => {
     case 'protect':
       return say(msg`Cancelled. Nothing changed on your address.`)
     case 'open':
+    case 'show-words':
       return say(msg`Cancelled.`)
     case 'unlock':
       return say(msg`Cancelled. Still locked.`)

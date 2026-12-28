@@ -55,8 +55,10 @@ export interface Devices {
   seen(): Promise<void>
   /** This device forgets the wallet. On Stellar nothing changes. */
   forgetWallet(): Promise<void>
-  /** Adds 24 words as a key of their own. */
+  /** Adds 24 words as a key of their own. This device keeps a copy that only its passkey opens. */
   saveWords(words: string, page?: AbortSignal): Promise<void>
+  /** Those words again, for as long as they're on screen. Asks for the passkey. `key`: which ones. */
+  wordsAgain(key: string, page?: AbortSignal): Promise<string>
   /** They've seen the page that asks for a backup. It comes up by itself only once. */
   wordsAsked(): Promise<void>
   /** What a new device needs to ask to be let in. `on`: this device, in plain words. */
@@ -199,17 +201,34 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
   }
 
   /** One more key for this wallet, with this device's passkey. */
-  const adds = (w: Saved, code: DeviceCode, page?: AbortSignal) => {
+  const adds = (w: Saved, code: DeviceCode, page?: AbortSignal, first?: (by: Keys) => Promise<unknown>) => {
     const { asking, answered } = whileAsking(page)
     return p.withKeys(
       w.passkey,
       w.key,
-      (by) => {
+      async (by) => {
         answered()
+        await first?.(by)
         return add(w, by, code)
       },
       asking,
     )
+  }
+
+  /** The secret of backup words, for one passkey. `to`: that passkey's name and its public sealing key. */
+  const copyOf = async (secret: Uint8Array, words: string, to: { key: string; public: Uint8Array }) => {
+    const [{ sealTo }, { hex }] = await Promise.all([import('../chain/safe.ts'), import('../chain/value.ts')])
+    return { copy: { to: to.key, sealed: hex(sealTo(to.public, secret, words)) } }
+  }
+  /** Which of its words this device can show again. */
+  const opened = async (words: string, note: KeyNote | undefined, by: Keys) => {
+    const { copy } = note ?? {}
+    if (copy?.to !== nameOf(by)) return undefined
+    const [{ unseal }, { fromHex }] = await Promise.all([
+      import('../chain/safe.ts'),
+      import('../chain/value.ts'),
+    ])
+    return unseal(fromHex(copy.sealed), by.sealing, words)
   }
 
   /**
@@ -427,11 +446,35 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
         const key = nameOf(theirs)
         // Named first: if this page is closed now, the next look at Stellar still knows what this key is.
         await know(w, named(key, 'words'))
-        await adds(w, code, page)
+        await adds(w, code, page, async (by) => {
+          const copy = await copyOf(secret, key, { key: w.key, public: by.sealing.publicKey })
+          await know(w, named(key, 'words', copy))
+        })
         await know(w, () => ({ words: 'saved' }))
       } finally {
         wipe(secret, theirs.signing, theirs.sealing)
       }
+    },
+
+    async wordsAgain(key, page) {
+      const w = here()
+      const [{ wordsOf }] = await Promise.all([import('../keys/words.ts'), import('../chain/safe.ts')])
+      const { asking, answered } = whileAsking(page)
+      return p.withKeys(
+        w.passkey,
+        w.key,
+        async (by) => {
+          answered()
+          const secret = await opened(key, written(w)?.keys?.[key], by)
+          if (!secret) throw new Error('No copy of these words here')
+          try {
+            return wordsOf(secret)
+          } finally {
+            wipe(secret)
+          }
+        },
+        asking,
+      )
     },
 
     async wordsAsked() {
@@ -553,13 +596,16 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
       if (!typed) throw new Error('What was typed is gone')
       const { network, owner, guard, secret } = typed
       const [{ deviceCode }, { keysOf }] = await Promise.all([engine(), signs()])
-      const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, guard))
       const words = keysOf(secret)
       const key = nameOf(words)
+      const [code, copy] = await p.withKeys(fresh.passkey, fresh.key, async (k) => [
+        deviceCode(k, guard),
+        await copyOf(secret, key, { key: fresh.key, public: k.sealing.publicKey }),
+      ])
       const w: Saved = {
         ...{ network, owner, guard, name: p.nameOf(owner), ...fresh },
         words: 'saved',
-        keys: { [key]: { is: 'words', at: 0 } },
+        keys: { [key]: { is: 'words', at: 0, ...copy } },
       }
       try {
         await add(w, words, code)
@@ -573,13 +619,23 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
     async replace(fresh, page) {
       const w = here()
       const { deviceCode } = await engine()
+      const moved: Record<string, KeyNote> = {}
       const code = await p.withKeys(fresh.passkey, fresh.key, (k) => deviceCode(k, w.guard), page)
       // Named first, like the words: if this page is closed now, it isn't a key nobody knows.
       await know(w, named(fresh.key, 'passkey'))
-      await adds(w, code, page)
+      await adds(w, code, page, async (by) => {
+        // Only the passkey it moves away from can read the words it has, so the new one gets them now.
+        for (const [key, note] of Object.entries(written(w)?.keys ?? {})) {
+          const secret = await opened(key, note, by).catch(() => undefined)
+          if (!secret) continue
+          const copy = await copyOf(secret, key, { key: fresh.key, public: code.to })
+          wipe(secret)
+          moved[key] = { ...note, ...copy }
+        }
+      })
       await know(w, (now) => {
         const { [fresh.key]: _, ...keys } = named(w.key, 'passkey', { old: true })(now).keys ?? {}
-        return { ...fresh, keys }
+        return { ...fresh, keys: { ...keys, ...moved } }
       })
     },
 
