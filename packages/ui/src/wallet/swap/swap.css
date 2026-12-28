@@ -574,7 +574,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sh .sh-round {
+:is(.sh, .wh-field) .sh-round {
   display: grid;
   flex: none;
   place-items: center;
