@@ -4328,6 +4328,10 @@ msgstr "Só estes a abrem"
 msgid "Only use a server you trust."
 msgstr "Use só um servidor em que você confia."
 
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Only you can move this money"
+msgstr "Só você pode mover este dinheiro"
+
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your devices open it. If you lose them all, 24 words bring your money back."
 msgstr "Só seus dispositivos a abrem. Se perder todos, 24 palavras trazem seu dinheiro de volta."
@@ -4335,10 +4339,6 @@ msgstr "Só seus dispositivos a abrem. Se perder todos, 24 palavras trazem seu d
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "Só suas chaves abrem esta carteira."
-
-#: packages/ui/src/wallet/send/receipt.tsx
-msgid "Only your passkey can move this money"
-msgstr "Só sua chave de acesso pode mover este dinheiro"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your passkey opens it. If you lose that, 24 words bring your money back."
@@ -5966,8 +5966,8 @@ msgid "The last year"
 msgstr "O último ano"
 
 #: packages/ui/src/wallet/send/opening.tsx
-msgid "The link is empty now. Only your passkey can move this money."
-msgstr "O link está vazio agora. Só sua chave de acesso pode mover esse dinheiro."
+msgid "The link is empty now. Only you can move this money."
+msgstr "O link está vazio agora. Só você pode mover esse dinheiro."
 
 #: packages/ui/src/wallet/send/link.tsx
 msgid "The link, as a code"

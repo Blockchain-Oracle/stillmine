@@ -583,7 +583,7 @@ function Take({
         says={
           isNew
             ? t`${amountOf(h)} is in it. Only your passkey can move it.`
-            : t`The link is empty now. Only your passkey can move this money.`
+            : t`The link is empty now. Only you can move this money.`
         }
         acts={<Button onClick={onDone}>{t`Open my wallet`}</Button>}
       />

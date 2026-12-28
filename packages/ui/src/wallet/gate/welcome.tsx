@@ -44,7 +44,7 @@ const scenes = (): Scene[] => [
   },
   {
     ...{ id: 'safe', ink: 'cobalt', name: t`Quantum-safe` },
-    title: t`Only your passkey moves your money`,
+    title: t`Your passkey moves your money`,
     says: t`It’s quantum-safe, and our contract on Stellar checks it every time.`,
   },
 ]

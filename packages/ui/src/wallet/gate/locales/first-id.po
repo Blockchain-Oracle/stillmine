@@ -644,10 +644,6 @@ msgstr "Hanya bisa sekarang"
 msgid "Only your passkey can move what’s in it."
 msgstr "Hanya kunci sandi Anda yang bisa memindahkan isinya."
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Only your passkey moves your money"
-msgstr "Hanya kunci sandi Anda yang memindahkan uang Anda"
-
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/again.tsx
 #: packages/ui/src/wallet/gate/asking.tsx
@@ -1181,6 +1177,10 @@ msgstr "Kata lama Anda masih membuka alamat Anda."
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Your old words stop working"
 msgstr "Kata-kata lama Anda berhenti berfungsi"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Your passkey moves your money"
+msgstr "Kunci sandi Anda memindahkan uang Anda"
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Your secret key"

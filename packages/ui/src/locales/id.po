@@ -4328,6 +4328,10 @@ msgstr "Hanya ini yang membukanya"
 msgid "Only use a server you trust."
 msgstr "Pakai hanya server yang Anda percaya."
 
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Only you can move this money"
+msgstr "Hanya Anda yang bisa memindahkan uang ini"
+
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your devices open it. If you lose them all, 24 words bring your money back."
 msgstr "Hanya perangkat Anda yang membukanya. Jika semuanya hilang, 24 kata mengembalikan uang Anda."
@@ -4335,10 +4339,6 @@ msgstr "Hanya perangkat Anda yang membukanya. Jika semuanya hilang, 24 kata meng
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "Hanya kunci Anda yang membuka dompet ini."
-
-#: packages/ui/src/wallet/send/receipt.tsx
-msgid "Only your passkey can move this money"
-msgstr "Hanya kunci sandi Anda yang bisa memindahkan uang ini"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your passkey opens it. If you lose that, 24 words bring your money back."
@@ -5966,8 +5966,8 @@ msgid "The last year"
 msgstr "Setahun terakhir"
 
 #: packages/ui/src/wallet/send/opening.tsx
-msgid "The link is empty now. Only your passkey can move this money."
-msgstr "Tautannya sekarang kosong. Hanya kunci sandi Anda yang bisa memindahkan uang ini."
+msgid "The link is empty now. Only you can move this money."
+msgstr "Tautannya sekarang kosong. Hanya Anda yang bisa memindahkan uang ini."
 
 #: packages/ui/src/wallet/send/link.tsx
 msgid "The link, as a code"

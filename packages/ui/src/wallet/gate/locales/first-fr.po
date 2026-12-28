@@ -644,10 +644,6 @@ msgstr "Possible seulement maintenant"
 msgid "Only your passkey can move what’s in it."
 msgstr "Seule votre clé peut déplacer son contenu."
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Only your passkey moves your money"
-msgstr "Seule votre clé d’accès déplace votre argent"
-
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/again.tsx
 #: packages/ui/src/wallet/gate/asking.tsx
@@ -1181,6 +1177,10 @@ msgstr "Vos anciens mots ouvrent encore votre adresse."
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Your old words stop working"
 msgstr "Vos anciens mots ne marchent plus"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Your passkey moves your money"
+msgstr "Votre clé d’accès déplace votre argent"
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Your secret key"
