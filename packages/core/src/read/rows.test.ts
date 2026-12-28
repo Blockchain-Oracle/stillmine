@@ -289,10 +289,11 @@ test('whatever a stranger calls their contract with, the others are still there'
     5,
   ]
   for (const calls of odd) {
-    const start = performance.now()
+    // Its own work, and not how busy the computer is.
+    const start = process.cpuUsage()
     const rows = rowsFrom([run(calls), real], ME)
     assert.equal(rows.at(-1)?.hash, 'real', JSON.stringify(calls)?.slice(0, 60))
-    assert.ok(performance.now() - start < 200, 'It takes too long to read')
+    assert.ok(process.cpuUsage(start).user < 200_000, 'It takes too long to read')
   }
   // Bytes that aren't even that.
   const broken = op('odd', 'invoke_host_function', {
