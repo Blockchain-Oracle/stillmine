@@ -35,7 +35,7 @@ import Svg, {
   Stop,
   SvgXml,
 } from 'react-native-svg'
-import { AS_WRITTEN, changed, isThere, makeDom } from './dom.ts'
+import { changed, isThere, makeDom, useChanges } from './dom.ts'
 import { event, give } from './hand.ts'
 import { isStill } from './moves.tsx'
 import { flat, kid, Placed, useNode } from './node.tsx'
@@ -168,8 +168,18 @@ function Fades({
   )
 }
 
+/** What a line may change by itself: its way, how thick it is, and how much of it is to be seen. */
+const LINES = /^(d|strokeWidth|(stroke|fill)Opacity)$/
 export function Shape({ tag, props: written }: { tag: string; props: Props }) {
-  const [changes, change] = useState(AS_WRITTEN)
+  const line = useRef<{ setNativeProps(is: Props): void }>(null)
+  const [changes, change] = useChanges((name, to, { marks }) => {
+    if (!line.current || !LINES.test(name) || marks[name] === undefined) return false
+    const { drawn } = now.current
+    // The look has its own idea of it, or its dashes go by how long it is.
+    if (name in drawn.ink || drawn.moves || now.current.props.pathLength) return false
+    line.current.setNativeProps({ [name]: name.endsWith('Opacity') ? Number(to) : to })
+    return true
+  })
   const props = useMemo(() => changed(written, changes), [written, changes])
   const kids = flat(props.children as ReactNode)
     .map(kid)
@@ -190,7 +200,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
       gone()
       give(ref, null)
     }
-  }, [ref])
+  }, [ref, change])
   const inside = useMemo(() => ({ node, inWords: false }), [node])
   const Drawn = shapes.get(tag) as ComponentType<Props & { children?: ReactNode }>
   if (d.lay.is === 'none') return null
@@ -251,6 +261,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
   const own = props.transform ? ` ${props.transform}` : ''
   const drawn = (
     <Drawn
+      {...(ref ? { ref: line } : undefined)}
       {...given(props)}
       {...ink}
       {...(tag === 'text' && {

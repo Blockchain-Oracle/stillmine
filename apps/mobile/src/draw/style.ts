@@ -469,6 +469,33 @@ type Lengths = number | `${number}%` | 'auto' | undefined
 const camel = (s: string) => s.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
 
 /** `up` is left out for the page itself. */
+/** `translate(4px, 50%) scale(0.9)`, as a phone wants it. */
+export const turnsOf = (v: string, len: (v: string) => number | string | undefined): object[] =>
+  [
+    ...v.matchAll(/(translate[XY]?|rotate|scale[XY]?)\(((?:[^()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)\)/g),
+  ].flatMap(([, how = '', by = '']): object[] => {
+    if (how === 'translate') {
+      const [x = '0', y = '0'] = words(by, ',')
+      return [{ translateX: len(x) ?? 0 }, { translateY: len(y) ?? 0 }]
+    }
+    return [{ [how]: /^t/.test(how) ? (len(by) ?? 0) : /^r/.test(how) ? by : Number(by) }]
+  })
+/**
+ * What an element is moved or shaded by, straight from its own code. Nothing when the look has a say in it too, or when
+ * it isn't in plain points and parts: then it's drawn again as a whole.
+ */
+export function straightTo(box: Drawn['box'], name: string, to: string): Props | undefined {
+  if (name === 'opacity') return typeof box.opacity === 'number' ? { opacity: Number(to) } : undefined
+  if (name !== 'transform' || !Array.isArray(box.transform)) return
+  let plain = true
+  const transform = turnsOf(to, (v) => {
+    const [, n, unit] = /^(-?[\d.]+)(px|%|)$/.exec(v.trim()) ?? []
+    plain &&= n !== undefined
+    return unit === '%' ? `${n}%` : Number(n)
+  })
+  return plain && transform.length === box.transform.length ? { transform } : undefined
+}
+
 export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   const was = asks
   asks = false
@@ -904,17 +931,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       }
       case 'transform':
-        turns.transform = [
-          ...v.matchAll(
-            /(translate[XY]?|rotate|scale[XY]?)\(((?:[^()]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)\)/g,
-          ),
-        ].flatMap(([, how = '', by = '']): object[] => {
-          if (how === 'translate') {
-            const [x = '0', y = '0'] = words(by, ',')
-            return [{ translateX: len(x) ?? 0 }, { translateY: len(y) ?? 0 }]
-          }
-          return [{ [how]: /^t/.test(how) ? (len(by) ?? 0) : /^r/.test(how) ? by : Number(by) }]
-        })
+        turns.transform = turnsOf(v, len)
         break
       case 'font-weight':
         letters.weight = v === 'inherit' ? from.weight : v === 'bold' || v === 'bolder' ? 600 : Number(v)

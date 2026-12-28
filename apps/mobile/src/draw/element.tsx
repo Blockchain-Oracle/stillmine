@@ -37,7 +37,7 @@ import {
 import { arrow } from './arrow.ts'
 import { Bar, useHold } from './bar.tsx'
 import { Canvas, Studio } from './canvas.tsx'
-import { AS_WRITTEN, changed, type Dom, isThere, makeDom, NOWHERE } from './dom.ts'
+import { changed, type Dom, isThere, makeDom, NOWHERE, useChanges } from './dom.ts'
 import { across, evenly, sticksOut, widths, wordsOf } from './even.ts'
 import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
@@ -77,6 +77,7 @@ import {
   type Props,
   split,
   stand,
+  straightTo,
   type Track,
 } from './style.ts'
 import { Clock, ClockOn, Top, useTop } from './top.tsx'
@@ -619,7 +620,14 @@ function parted(box: Props): [outside: ViewStyle, inside: ViewStyle] {
 }
 
 function Element({ tag, props: written }: { tag: string; props: Props }) {
-  const [changes, change] = useState(AS_WRITTEN)
+  /** A plain box, with nothing else that moves it. */
+  const plain = useRef(false)
+  const [changes, change] = useChanges((name, to, { style }) => {
+    const is = plain.current && name in style && straightTo(now.current.drawn.box, name, to)
+    if (is) view.current?.setNativeProps({ style: is })
+    return !!is && !!view.current
+  })
+  plain.current = false
   const props = useMemo(() => changed(written, changes), [written, changes])
   const children = props.children as ReactNode
   const here = useHere()
@@ -940,6 +948,7 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
             {inn}
           </Moves>
         )
+      plain.current = true
       return (
         <View ref={view} {...at} style={style}>
           {inn}

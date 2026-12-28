@@ -2,6 +2,7 @@
  * What a screen's own code can ask of something it has drawn, as in a browser: how large it is, what stands around it,
  * and to change a length or a mark on it. Every element has one, whether anyone asks or not.
  */
+import { useReducer, useRef, useState } from 'react'
 import type { HostInstance } from 'react-native'
 import type { Handle } from './hand.ts'
 import { sheet } from './sheet.ts'
@@ -18,10 +19,36 @@ export const changed = (written: Props, changes: Changes): Props =>
   changes === AS_WRITTEN
     ? written
     : { ...written, ...changes.marks, style: { ...(written.style as object), ...changes.style } }
+/** `name` and `to`: the one thing that's different. Without them something was taken away. */
+type Put = (change: (was: Changes) => Changes, name?: string, to?: string) => void
+/**
+ * What its own code has changed on it. Being drawn again takes too long for something that moves on every frame, so
+ * `straight` may put that on the screen by itself. It's remembered here either way, and the next time it's drawn it
+ * starts from there. `drawn`: what it had when it was last drawn.
+ */
+export function useChanges(straight: (name: string, to: string, drawn: Changes) => boolean): [Changes, Put] {
+  const [, again] = useReducer((n: number) => n + 1, 0)
+  const now = useRef(AS_WRITTEN)
+  const drawn = useRef(AS_WRITTEN)
+  drawn.current = now.current
+  const goes = useRef(straight)
+  goes.current = straight
+  const [put] = useState(() => {
+    const is: Put = (change, name, to) => {
+      const was = now.current
+      now.current = change(was)
+      if (now.current === was) return
+      if (name !== undefined && to !== undefined && goes.current(name, to, drawn.current)) return
+      again()
+    }
+    return is
+  })
+  return [now.current, put]
+}
 interface Is {
   node: () => Node
   view: () => HostInstance | null
-  put: (change: (was: Changes) => Changes) => void
+  put: Put
   does?: Partial<Handle> | undefined
 }
 export interface Dom extends Omit<Handle, 'closest'> {
@@ -109,8 +136,10 @@ export function makeDom({ node, view, put, does }: Is): Dom {
   const box = () => (view()?.getBoundingClientRect() as unknown as Box | undefined) ?? NOWHERE
   const around = () => domOf(node().up)?.getBoundingClientRect() ?? NOWHERE
   const mark = (name: string, to: string | undefined) =>
-    put((was) =>
-      was.marks[name] === to && name in was.marks ? was : { ...was, marks: { ...was.marks, [name]: to } },
+    put(
+      (was) =>
+        was.marks[name] === to && name in was.marks ? was : { ...was, marks: { ...was.marks, [name]: to } },
+      ...([name, to] as const),
     )
   const self: Dom = {
     isDom: true,
@@ -140,7 +169,10 @@ export function makeDom({ node, view, put, does }: Is): Dom {
     },
     style: {
       setProperty: (name, to) =>
-        put((was) => (was.style[name] === to ? was : { ...was, style: { ...was.style, [name]: to } })),
+        put(
+          (was) => (was.style[name] === to ? was : { ...was, style: { ...was.style, [name]: to } }),
+          ...([name, to] as const),
+        ),
       removeProperty: (name) =>
         put((was) => {
           if (!(name in was.style)) return was
