@@ -362,6 +362,7 @@ function Taken({ of: { wide, high, is, done } }: { of: Asked }) {
   )
 }
 function Ready({ tell, children }: { tell: () => void; children: ReactNode }) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it's said once, when it's there
   useLayoutEffect(tell, [])
   return children
 }

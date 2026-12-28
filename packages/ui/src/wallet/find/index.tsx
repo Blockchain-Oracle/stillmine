@@ -11,7 +11,6 @@ import { fits } from '@stillmine/core/read/find'
 import { ltr } from '@stillmine/core/say'
 import {
   type FormEvent,
-  type KeyboardEvent,
   type PointerEvent,
   type RefObject,
   useDeferredValue,
@@ -25,7 +24,7 @@ import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Enter, Warning } from '../../icons/bold-find.tsx'
-import { Close, Tick } from '../../icons/bold-more.tsx'
+import { Tick } from '../../icons/bold-more.tsx'
 import { pageUnder, way } from '../above.ts'
 import { useHome, useKnown, useMaker, usePaused, useSaved, useWallet } from '../bindings.tsx'
 import { useFound } from '../coin-asks.ts'
@@ -213,7 +212,6 @@ function Found({
   const [first, ...rest] = answers
   const none = !!text && !first && !paid.items.length && !coins.rows.length
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a mouse only moves the shape behind the lines
     <div className="fd" onPointerMove={move}>
       <div className="fd-list" ref={list}>
         <i className="fd-lens" ref={lens} aria-hidden="true" />

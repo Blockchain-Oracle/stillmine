@@ -44,6 +44,7 @@ export function Layer({ high = 0, children }: { high?: number; children: ReactNo
   const given = carried.map((c) => use(c))
   useLayoutEffect(() => {
     const is = carried.reduceRight<ReactNode>(
+      // biome-ignore lint/correctness/useJsxKeyInIterable: one inside the other, never a list
       (inside, C, i) => <C value={given[i]}>{inside}</C>,
       <Room value={screen}>
         <Here value={here}>{children}</Here>

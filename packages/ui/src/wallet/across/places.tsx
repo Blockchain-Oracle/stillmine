@@ -21,12 +21,15 @@ export interface Paid {
   at: number
 }
 /** Whom they paid on other networks, the last one first. */
-export const paidThere = (rows: readonly Row[]): Paid[] =>
-  rows.reduce<Paid[]>((all, r) => {
+export const paidThere = (rows: readonly Row[]): Paid[] => {
+  const all: Paid[] = []
+  for (const r of rows) {
     const { id, who } = r.across ?? {}
-    if (r.kind !== 'sent' || !id || !who || all.some((p) => p.there === id && isSame(p.to, who))) return all
-    return [...all, { to: who, there: id, at: r.at }]
-  }, [])
+    if (r.kind !== 'sent' || !id || !who || all.some((p) => p.there === id && isSame(p.to, who))) continue
+    all.push({ to: who, there: id, at: r.at })
+  }
+  return all
+}
 export const someOf = (all: readonly Paid[]) => all.slice(0, MOST)
 
 export function Places({

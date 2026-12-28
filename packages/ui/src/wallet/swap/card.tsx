@@ -24,7 +24,7 @@ import { Button } from '../../parts.tsx'
 import { isWritten, useMost, useSwitched, useThere, type Written } from '../across/bringing.ts'
 import { useFlow, writeFlow } from '../across/flow.ts'
 import { inAbout, nearly } from '../across/says.ts'
-import { useAroundWallet, useHide, useMoney, useNetwork, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useHide, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { Digits } from '../digits.tsx'
 import { useAlsoLent } from '../earn/loan.ts'
@@ -575,11 +575,9 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
                   </>
                 )
               : q.one && (
-                  <>
-                    <span>
-                      {ltr(costs(a, b, q.one))} <Caret size={14} />
-                    </span>
-                  </>
+                  <span>
+                    {ltr(costs(a, b, q.one))} <Caret size={14} />
+                  </span>
                 )}
           </button>
         )}

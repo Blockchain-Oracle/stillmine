@@ -405,8 +405,8 @@ const FIRST_LETTER = /([\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc])|[A-Za-z\u00c0-
 const wayOf = (dir: unknown, from: Letters, says: unknown): Letters['way'] => {
   if (dir === 'ltr' || dir === 'rtl') return dir
   if (dir !== 'auto') return from.way
-  const first = typeof says === 'string' && FIRST_LETTER.exec(says)
-  return first && first[1] ? 'rtl' : 'ltr'
+  const first = typeof says === 'string' ? FIRST_LETTER.exec(says) : undefined
+  return first?.[1] ? 'rtl' : 'ltr'
 }
 /** What stands beside or under each other, on the axis it goes along and the one across. */
 const ALONG: Record<string, string> = {

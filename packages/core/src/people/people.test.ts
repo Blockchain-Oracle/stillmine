@@ -179,7 +179,7 @@ test('somebody’s words or key are known by their look, and nobody’s address 
   const key = `S${'ABCDEFGH234567'.repeat(4)}`.slice(0, 56)
   for (const t of [words, words.replaceAll(' ', '\n'), 'a, b, c, d', key, `my key: ${key}`, key.slice(0, 20)])
     assert.ok(holdsKey(t), t)
-  for (const t of ['0x' + 'a1'.repeat(32), 'b2'.repeat(32), '5'.repeat(88)]) assert.ok(holdsKey(t), t)
+  for (const t of [`0x${'a1'.repeat(32)}`, 'b2'.repeat(32), '5'.repeat(88)]) assert.ok(holdsKey(t), t)
   const small = Keypair.random().secret().toLowerCase()
   for (const t of [small, small.slice(0, 40), `my key: ${small}`]) assert.ok(holdsKey(t), t)
   const fine = [

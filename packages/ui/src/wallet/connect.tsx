@@ -1,23 +1,19 @@
 /** Connecting the wallet somebody already has. We learn its address and nothing else, and nobody types a word. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
-import { capital, either } from '@stillmine/core/say'
+import { capital } from '@stillmine/core/say'
 import { opening, type PhoneApp } from '@stillmine/core/server'
-import { type PhoneNow, TheirsError, type TheirTrouble, type TheirWallet } from '@stillmine/core/wallet'
-import { useQuery } from '@tanstack/react-query'
+import type { PhoneNow, TheirTrouble, TheirWallet } from '@stillmine/core/wallet'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { Phone, Wallet } from '../icons/more.tsx'
 import { ChevronRight } from '../icons.tsx'
-import { Button, ButtonLink, Spinner } from '../parts.tsx'
+import { Button, Spinner } from '../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited, useWallet } from './bindings.tsx'
 import { Code } from './code.tsx'
 import { inHand } from './device.ts'
-import { Title } from './frame.tsx'
 import { knownLogo } from './known.ts'
 import { CopyButton, Letter, TextButton, Wrong } from './pieces.tsx'
-import { Scene } from './scene.tsx'
 
 const onNet = (network: NetworkId) => NETWORKS[network].name
 

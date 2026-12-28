@@ -72,7 +72,8 @@ function useLeaving(there: OtherId | undefined, to: string | undefined, typed: b
 function useComing(from: OtherId | undefined, typed: bigint): Quote {
   const { network } = useSaved()
   const units = toCircle(typed)
-  const asked = usePaused(units >= ACROSS.least ? units : ACROSS.least, PAUSE)
+  // biome-ignore lint/complexity/useMathMinMax: Math.max can't take a bigint
+  const asked = usePaused(units < ACROSS.least ? ACROSS.least : units, PAUSE)
   const way = useQuery({ ...wayQuery(network, from ?? 'base', asked), enabled: !!from })
   const known = way.data
   return {

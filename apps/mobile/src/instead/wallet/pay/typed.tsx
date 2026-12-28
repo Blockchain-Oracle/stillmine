@@ -45,6 +45,7 @@ export function TypedInput({
     return (
       <input
         id={id}
+        // biome-ignore lint/a11y/noAutofocus: the page asks for one thing, and this is where it's typed
         autoFocus={!waits}
         inputMode="decimal"
         enterKeyHint="next"

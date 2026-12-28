@@ -403,6 +403,7 @@ function Beside({ out, d, node, screen, cols }: Lot & { node: Node; screen: Scre
     const o: Lot['out'][number] = [
       name,
       k && !k.tag ? (
+        // biome-ignore lint/correctness/useJsxKeyInIterable: it goes in beside its name, which is its key
         <Told of={node} tell={tellFor(name)}>
           {c}
         </Told>

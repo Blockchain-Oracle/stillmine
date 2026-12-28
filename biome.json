@@ -29,7 +29,11 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noImportantStyles": "off"
+      },
       "style": {
+        "noDescendingSpecificity": "off",
         "noRestrictedGlobals": {
           "level": "error",
           "options": {
