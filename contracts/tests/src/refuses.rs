@@ -551,3 +551,52 @@ fn new_code_needs_the_guards_key_and_the_account() {
     assert_eq!(guard::Client::new(env, &w.guard).keys(), vec![env, w.ada.fingerprint(env)]);
     upgrade(std::vec![Quantum(&w.ada), Owner(&w.owner)]).unwrap();
 }
+
+#[test]
+fn a_refused_second_call_undoes_the_first_payment_and_its_mark() {
+    let w = World::new();
+    let env = &w.env;
+    let to = stranger(&w);
+    let number = w.number();
+    let bad = env.register(BadCoin, ());
+    let fails = Call {
+        contract: bad,
+        function: Symbol::new(env, "approve"),
+        args: (w.owner.clone(), w.guard.clone(), XLM, w.until()).into_val(env),
+    };
+    let result =
+        w.run(Quantum(&w.ada), &number, Vec::new(env), vec![env, w.send(&to, XLM), fails], std::vec![]);
+    assert!(result.is_err());
+    assert_eq!(w.balance(&w.coin, &to), 0);
+    assert_eq!(w.balance(&w.coin, &w.owner), 1_000 * XLM);
+    assert_eq!(guard::Client::new(env, &w.guard).done(&number), None);
+    w.pay_as(Quantum(&w.ada), &number, &to, XLM).unwrap();
+    assert_eq!(w.balance(&w.coin, &to), XLM);
+}
+
+#[test]
+fn a_payment_bigger_than_the_balance_does_not_use_up_its_number() {
+    let w = World::new();
+    let to = stranger(&w);
+    let number = w.number();
+    assert!(w.pay_as(Quantum(&w.ada), &number, &to, 1_001 * XLM).is_err());
+    assert_eq!(w.balance(&w.coin, &to), 0);
+    assert_eq!(guard::Client::new(&w.env, &w.guard).done(&number), None);
+    w.pay_as(Quantum(&w.ada), &number, &to, XLM).unwrap();
+    assert_eq!(w.balance(&w.coin, &w.owner), 999 * XLM);
+}
+
+#[test]
+fn a_removed_device_cannot_store_a_safe_or_let_itself_back_in() {
+    let w = World::new();
+    let env = &w.env;
+    let phone = Person::new(2);
+    add(&w, &w.ada, &phone.joins(env, &w.guard), &[1]).unwrap();
+    keep_only(&w, &phone, &[&phone], 1, w.safe(2, &[&phone])).unwrap();
+    assert_eq!(save(&w, &w.ada, 2, w.safe(3, &[&phone])), Err(not_approved()));
+    assert_eq!(add(&w, &w.ada, &w.ada.joins(env, &w.guard), &[1, 2]), Err(not_approved()));
+    let guard = guard::Client::new(env, &w.guard);
+    assert_eq!(guard.keys(), vec![env, phone.fingerprint(env)]);
+    assert_eq!(guard.safes().last_unchecked().id, w.hash(2));
+    assert_eq!(guard.safes().last_unchecked().secrets.keys(), vec![env, phone.fingerprint(env)]);
+}
