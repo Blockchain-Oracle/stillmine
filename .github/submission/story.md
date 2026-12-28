@@ -26,7 +26,7 @@ Somebody without a wallet skips the first two steps: one look or touch, about 15
 ## See it in two minutes
 
 1. Open the wallet and press **Make my wallet**.
-2. Take the free test money and pay someone.
+2. Take the free Testnet coins and pay someone.
 3. Press **Quantum-safe**, then **See for yourself**. On Stellar’s public record the address’s own key stands with `w:0`.
 
 Or look at [an address that did it](https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB). On 26 December 2026 it [switched its key off](https://stellar.expert/explorer/testnet/tx/50e9e676589eb3d2502e5e38c4b72c5458315c4a0033c87cf21ddb0fcb055946). Ten seconds later it [paid](https://stellar.expert/explorer/testnet/tx/625c16cd2d46baa0f06bbd34bdb78570ac5673005d8e8b95e1e9655d78a355ac) with its new key. Then it [swapped](https://stellar.expert/explorer/testnet/tx/f4233f99f886ff502081dda92fc32b2d5acea4f155561c6bce092ae1f3b1fe06) and [lent](https://stellar.expert/explorer/testnet/tx/eb5c5f396d78a8c2b7b7633e031e935b0cb9dbdccaefb2359c1a1e2b2b361731).
@@ -48,20 +48,20 @@ Or look at [an address that did it](https://horizon-testnet.stellar.org/accounts
 
 The guard is 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t move a protected address’s money, change an amount or add a key, and the device asks Stellar and not us what really happened.
 
-Factory on the test network: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
+Factory on Testnet: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
 
 ## How it answers the four questions
 
 | | |
 |---|---|
-| **Working product** | Make a wallet, get test money, pay, swap, lend, and read each one on Stellar’s public record. From a fresh clone, `pnpm start` runs all of it |
+| **Working product** | Make a wallet, get free Testnet coins, pay, swap, lend, and read each one on Stellar’s public record. From a fresh clone, `pnpm start` runs all of it |
 | **Innovation** | ML-DSA protection for a normal `G…` address that stays the same. Stellar plans its own for early 2027 |
 | **Market fit** | It’s a wallet first. People keep the address they’re paid at, and need no second app to pay, swap, lend or use a Stellar site |
 | **Code quality** | One shared core for the website, the extension and the phone app. 26 contract tests, 694 others, and proofs that make real transactions, some of them with our server killed on the way |
 
 ## What isn’t finished
 
-- **It runs on the test network only.** Nobody outside Stillmine has reviewed the contracts yet.
+- **It runs on Testnet only.** Nobody outside Stillmine has reviewed the contracts yet.
 - **The guard checks ML-DSA, not Stellar itself.** The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not the network.
 - **For about ten minutes at a time an address isn’t quantum-safe:** while it’s open for another site. A few seconds, too, during a change such as adding a coin.
 - **The phone app** hasn’t been on a real phone yet and isn’t given out. **The extension** isn’t in the Chrome Web Store yet.

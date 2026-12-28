@@ -1,6 +1,7 @@
 {
   "name": "stillmine",
   "private": true,
+  "description": "An everyday Stellar wallet that's already quantum-safe: pay, get paid, swap, bridge, lend and borrow, on the address people already have.",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",

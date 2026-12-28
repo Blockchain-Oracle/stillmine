@@ -106,7 +106,7 @@ The full story, with every step you can check yourself: [How Stillmine works](ht
 | **Make my wallet** | One look or touch, and about 15 seconds. The new address has its own key off from the start | [`packages/core/src/make`](packages/core/src/make) |
 | **Connect my wallet**, in the same browser | Finds the wallets that are installed, and switches after two or three approvals there | [`packages/ui/src/wallet/connect.tsx`](packages/ui/src/wallet/connect.tsx) |
 | **Connect my wallet**, on a phone | Opens the wallet’s app or shows a code to scan. Our server sends each approval as the last one is done, so it takes one visit | [`apps/api/src/phone`](apps/api/src/phone) |
-| Before the switch | It’s only looked at. What stays, what changes and what’s set aside is said first, and until the last step it can be undone | [`packages/ui/src/wallet/bring.tsx`](packages/ui/src/wallet/bring.tsx) |
+| Before the switch | It’s only looked at. What stays, what changes and what’s set aside is said first, and until the last step it can be undone | [`packages/ui/src/wallet/gate/bring.tsx`](packages/ui/src/wallet/gate/bring.tsx) |
 | **Open my wallet** | The same passkey finds its wallet again, with nothing stored | [`contracts/factory/src/lib.rs`](contracts/factory/src/lib.rs) |
 | Another device | Joins with its own key, by a link that works once and for 15 minutes | [`packages/core/src/change/pair.ts`](packages/core/src/change/pair.ts) |
 
@@ -293,7 +293,7 @@ All on Stellar’s Testnet. Stellar wipes it now and then, so these links won’
 | `pnpm prove` | The same address pays with the new key, and its old key is refused |
 | `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
 | `pnpm prove:change` | 24 changes, most of them interrupted or attacked on the way |
-| `pnpm prove:thief` | What a stranger without a key can try |
+| `pnpm prove:thief` | What a stranger without a key can try. Run `stellar contract build` in `contracts/liar` first |
 | `pnpm prove:link` | Money by link, with races and thieves |
 | `pnpm prove:leave` | Leaving with nothing but backup words, stopped and killed on the way |
 

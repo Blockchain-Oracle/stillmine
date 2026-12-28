@@ -20,7 +20,7 @@ Ready to paste into DoraHacks. The form’s own questions and limits only show a
 | The wallet | https://stillmine.xyz/app |
 | Docs | https://docs.stillmine.xyz |
 | Docs as one text file, for an AI reviewer | https://docs.stillmine.xyz/llms-full.txt |
-| Factory contract, test network | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
+| Factory contract, Testnet | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
 | An address with its old key off | https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB |
 
 **Long text:** [`story.md`](story.md). Its pictures, in order:
