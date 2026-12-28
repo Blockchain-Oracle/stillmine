@@ -6,7 +6,7 @@ Ready to paste into DoraHacks. The form’s own questions and limits only show a
 
 **Logo:** [`logo.png`](logo.png) (512 × 512)
 
-**Short text:** A Stellar wallet that makes the address you already have quantum-safe. Its old key is switched off, and the address stays the same. Pay, tap, swap, bridge, lend and borrow.
+**Short text:** Keep your Stellar address. Make it quantum-safe. The old key is switched off, a new one takes over, and everybody pays you as before. Pay, tap, swap, bridge, lend and borrow.
 
 **Problem it solves:** On Stellar, your address is your public key, so everyone who has ever paid you has it. A large enough quantum computer could work out the private key from it and spend your money. Stellar can check quantum-safe signatures already, but only for a new kind of address. So somebody who’s been paid at one address for years can give it up, or wait. With Stillmine they keep it: the old key is switched off, and a quantum-safe one takes over.
 

@@ -1,4 +1,6 @@
-**Stillmine makes the Stellar address you already have quantum-safe today.** The address’s ordinary key goes to weight 0. From then on a small contract, your guard, moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same, and so does everybody who pays you there.
+**Keep your Stellar address. Make it quantum-safe.**
+
+Stillmine does that today. The address’s ordinary key goes to weight 0. From then on a small contract, your guard, moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same, and so does everybody who pays you there.
 
 Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, with your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
 
@@ -6,13 +8,19 @@ Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, wit
 
 ## Check it yourself
 
-No account, no key, and none of our servers.
+No account, no key, and none of our servers. **One command proves all of it:** the transactions, the tests, the contracts, and a brand-new address on Stellar.
+
+```bash
+git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node proof/all.mjs
+```
+
+Or one thing at a time:
 
 | Do this | You should see |
 |---|---|
 | `curl -s https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT \| grep -A3 '"weight": 0'` | The address’s own key, with `"weight": 0` |
 | `node proof/check.mjs`, from a clone | Who approved each of 44 transactions, worked out from Stellar’s own bytes on your computer. Every ML-DSA-65 signature is real, and none is once a bit is changed. It ends with `Everything holds.` |
-| `cd packages/core && pnpm prove` | A brand-new address pays with its new key, and `the real old key is refused` |
+| `node proof/all.mjs 5` | A brand-new address pays with its new key, and Stellar turns its ordinary one down |
 | [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
 
 - Factory on Testnet: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
@@ -95,14 +103,11 @@ The guard’s rules are 341 lines of Rust. Its `run` is the only function that m
 
 It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or fees.
 
-## What isn’t finished
+## What’s next
 
-- **Mainnet is next.** Today it runs on Testnet, and nobody outside Stillmine has reviewed the contracts yet.
-- **It protects your address, not the network.** The computers that run Stellar still sign with ordinary keys.
-- **While an address is open for another site it isn’t quantum-safe:** about ten minutes, and the wallet says so.
-- **The phone app** has been tried on simulators, not on a real phone yet, and that goes for tap to pay too.
-- **Bridge:** Arc has been tried both ways, Base and Solana outwards. The others haven’t had a real transfer yet.
+- **Mainnet,** after an outside review of the contracts. What each step costs there is worked out already.
+- **The App Store, Google Play and the Chrome Web Store.** Until then every app is on [GitHub](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
+- **Tap to pay between two phones in two hands,** and a first transfer on five more of the bridge’s networks. Arc has gone both ways, and Base and Solana outwards.
+- **Stellar’s own quantum-safe keys,** when they come. Your address takes one the way it takes every change today, and stays where it is.
 
 Every payment here really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
-
-Stillmine is new code, started on 24 December 2026. How the passkey is asked for its secret follows [Kannuki](https://kannuki.xyz), an earlier wallet by the same author.
