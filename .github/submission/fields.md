@@ -25,7 +25,7 @@ Ready to paste into DoraHacks. The form’s own questions and limits only show a
 | Docs | https://docs.stillmine.xyz |
 | Docs as one text file | https://docs.stillmine.xyz/llms-full.txt |
 | Factory contract, Testnet | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
-| An address with its old key off, and 27 transactions | https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT |
+| An address with its old key off, and 44 transactions that anybody can check | https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT |
 
 **Video:** on YouTube, 1 minute 30 at most. The link goes here and at the top of the long text.
 

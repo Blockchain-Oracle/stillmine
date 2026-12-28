@@ -11,13 +11,13 @@ No account, no key, and none of our servers.
 | Do this | You should see |
 |---|---|
 | `curl -s https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT \| grep -A3 '"weight": 0'` | The address’s own key, with `"weight": 0` |
-| `node proof/check.mjs`, from a clone | 27 of 27 transactions are real, every ML-DSA-65 signature checks out on your own computer, and none does once a bit is changed |
+| `node proof/check.mjs`, from a clone | Who approved each of 44 transactions, worked out from Stellar’s own bytes on your computer. Every ML-DSA-65 signature is real, and none is once a bit is changed. It ends with `Everything holds.` |
 | `cd packages/core && pnpm prove` | A brand-new address pays with its new key, and `the real old key is refused` |
-| [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from its first second. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
+| [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
 
 - Factory on Testnet: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
 - Every guard’s code, SHA-256: `7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e`
-- The address that did everything below: `GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT`
+- The address that lived the life below: `GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT`
 
 ## The problem
 
@@ -49,16 +49,16 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 - **Before:** [Its ordinary key adds USDC, swaps for 150 of them and leaves an offer open](https://stellar.expert/explorer/testnet/tx/bf93091a025fb1baea4acf37bd5c0aa16ecfeb06017da58757ea538238917afa)
 - **The switch:** [The ordinary key sets its own weight to 0. The address stays the same](https://stellar.expert/explorer/testnet/tx/77bffb7a75226ec7acf1c91399c2d63f8210faea974fcd1685f4161998dbbd35)
 - **Pay:** [The same address pays 20 USDC with its new key](https://stellar.expert/explorer/testnet/tx/e62a05377c6603aab320f0802e6074db72f1a7f6a8b968296fcc906091af6312)
-- **Pay an exchange:** [5 XLM with the memo the exchange asks for](https://stellar.expert/explorer/testnet/tx/1d30371c1d56706b52580ad24fafa7c34632d8223e9603ae2278d21f517be78a)
+- **Pay an exchange:** [5 XLM for the exchange go to a one-time address, with 1.1 XLM that it borrows](https://stellar.expert/explorer/testnet/tx/1d30371c1d56706b52580ad24fafa7c34632d8223e9603ae2278d21f517be78a) · [they reach the exchange with its memo, and the 1.1 XLM come home](https://stellar.expert/explorer/testnet/tx/5c1a6c910f76028afe6000cced8f901c35b2d47352f5631952e0a15cf6e3c391)
 - **Get paid:** [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/7183c6cbda81690188d6b9ab89c3cbf4dbcae9c88653626bf223c697a933fd10)
-- **Make my wallet:** [A new wallet from one passkey. Its own ordinary key is off from the start](https://stellar.expert/explorer/testnet/tx/6826c5bb17091e13eaf35d2c1918d4c6341dac24ab783c3712c3c342489ab3f5)
+- **Make my wallet:** [A new wallet from one passkey. The transaction that finishes it switches its ordinary key off](https://stellar.expert/explorer/testnet/tx/6826c5bb17091e13eaf35d2c1918d4c6341dac24ab783c3712c3c342489ab3f5)
 - **Send with a link:** [25 XLM set aside for whoever has the link, back home in 7 days if nobody comes](https://stellar.expert/explorer/testnet/tx/0812ef430c6d414b8c5e76341ef8f3c920a9f6443dd27bfe35ba95b8ab509186) · [the new wallet takes them](https://stellar.expert/explorer/testnet/tx/2f0babae3d3db427882e730a6d2c1cde76d29540b54954d842fa0420d6aea9b0)
 - **Swap:** [500 XLM for USDC on Aquarius, or everything back](https://stellar.expert/explorer/testnet/tx/a7fb7940a2c87c3a2e7499b29b2e98c6c936da670e9a5613b4474f0cbdfa3a5e)
 - **Lend:** [50 USDC into Blend v2.1](https://stellar.expert/explorer/testnet/tx/5ea52efa8ff1defe9e26c6817d92f674ad2c6cab9c22b796ed11a2e76c88aa44) · [20 of them back out](https://stellar.expert/explorer/testnet/tx/fe134810ed15ccb99aa02f0d982bb9097804c28d289ba3a64ceb4990710da848)
 - **Borrow:** [60 USDC, with 500 XLM put down in the same approval](https://stellar.expert/explorer/testnet/tx/774daacb311efbf2d131f9c636be4b625d05d4741a6767024a740d00080c428a) · [all of it paid back](https://stellar.expert/explorer/testnet/tx/b573e4d86bfeb0b24d996dd7457decad5173866dd667c0f04e76d66675da10ca) · [and the XLM taken back](https://stellar.expert/explorer/testnet/tx/a5281d7dc03f869dafea9a360047aba8b50a5949affe4346739e8453d43958b3)
-- **Add a coin:** [Room for BLND, while the ordinary key stays off](https://stellar.expert/explorer/testnet/tx/9e0d31c1931a89520edce2ef14f73909a720a2f51e243f893e1171c59a36cbac)
-- **Collectibles:** [The collection lets the wallet send its pieces](https://stellar.expert/explorer/testnet/tx/c1febd8fefb6a3ed59a7ac6b1e54028a1e05ddc610eef6ced8bf41fca362b736) · [“Stone 40” goes to the other wallet](https://stellar.expert/explorer/testnet/tx/8856ffc39a4c88d78f9c102c7ec40a412def71c5754c3a97eedff18507d74e68)
-- **Other Stellar sites:** [The address opens for one visit, with a key made for it](https://stellar.expert/explorer/testnet/tx/c34249eeda4e04c1396508d8e066ef119e3a63d7956dc50bd75c9738d0d7959e) · [a payment that a site asks for, signed for it](https://stellar.expert/explorer/testnet/tx/bfcb2f2856cad6e5de0b209eafcf028c582c8068251d66912d66fbff3e38a801) · [it closes by itself, with a paper signed before it was opened](https://stellar.expert/explorer/testnet/tx/41d073dc68b05c0efdf16a4ca61eca8727ea668bcfa463c219631b104d38ace1)
+- **Add a coin:** [Room for BLND, while the ordinary key stays off](https://stellar.expert/explorer/testnet/tx/0a8936dfa6590ef857e22aff17b6c1da39d014cd6e8e2dc4ce2b5cee2bda4a91)
+- **Collectibles:** [The collection lets the wallet send its pieces](https://stellar.expert/explorer/testnet/tx/0c2bbdf106dbe01565d801ab12a920fea73d0f7c09c01e7b3ef102720689ad60) · [“Stone 40” goes to the other wallet](https://stellar.expert/explorer/testnet/tx/8856ffc39a4c88d78f9c102c7ec40a412def71c5754c3a97eedff18507d74e68)
+- **Other Stellar sites:** [The address opens for one visit, and lets in a key made for it](https://stellar.expert/explorer/testnet/tx/bfec3d8adc101a2e1a206da7b163f17f51d412ef1fada51890d78e59c07aaede) · [a payment that a site asks for, signed with that key](https://stellar.expert/explorer/testnet/tx/bfcb2f2856cad6e5de0b209eafcf028c582c8068251d66912d66fbff3e38a801) · [the address closes again. This was signed before it opened](https://stellar.expert/explorer/testnet/tx/41d073dc68b05c0efdf16a4ca61eca8727ea668bcfa463c219631b104d38ace1)
 - **Backup words:** [24 words become a second key of their own](https://stellar.expert/explorer/testnet/tx/3f4715b106ff8af3b41fbb09c61ac075e6d33ca606cdb73e685efa1a2849ee9b)
 - **Another device:** [A laptop joins with its own key, by a link that works once](https://stellar.expert/explorer/testnet/tx/31d33a391ca94f138a9a4152f49fae14e063d756a4ce6321e61b1e50483212b9) · [the laptop pays, with its own key](https://stellar.expert/explorer/testnet/tx/add7bb85146300aaa0b070be649106540f2478de8d34f8bfc3084a986a508916)
 - **Shut out a device:** [The laptop is lost, so its key goes](https://stellar.expert/explorer/testnet/tx/9ff472c1f4c4e185fe2706a7aabbe5c05b52850cd9aac2c66c78f2714b976d50)
@@ -78,11 +78,11 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 - **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts with `__check_auth`
 - **Signer weights and transactions agreed ahead,** for the switch, renewals and a way out
 - **Blend v2.1** to lend and borrow, **Aquarius** to swap, **Circle’s CCTP** for dollars from eight other networks
-- **SEP-60 and SEP-43,** so Stellar sites find the extension, and the **Stellar Wallets Kit** to bring an address over from Varial and others
+- **SEP-60 and SEP-43,** so a Stellar site can find the extension and ask it for a payment, and the **Stellar Wallets Kit** to bring an address over from Varial and others
 
 *[picture: the system]*
 
-The guard is 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t change one, add a key, or move a protected address’s money, and the device asks Stellar and not us what really happened.
+The guard’s rules are 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t change one, add a key, or move a protected address’s money, and the device asks Stellar and not us what really happened.
 
 ## How it answers the four questions
 
@@ -91,7 +91,7 @@ The guard is 341 lines of Rust. Its `run` is the only function that moves money,
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027 |
 | **Market fit:** who is it for, and would they use it? | Everybody with a Stellar address. It’s a wallet first: they keep the address they’re paid at, and need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 26 contract tests, 707 others, and proofs that make real transactions, some with our server killed on the way. GitHub rebuilds the contracts on every push and compares them with the ones on Stellar |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 26 contract tests, 707 others, and proofs that make real transactions, some with our server killed on the way. On every push GitHub rebuilds the contracts, compares their fingerprints, and asks Stellar about every transaction above again |
 
 It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or fees.
 
@@ -99,10 +99,10 @@ It also has three of the event’s own ideas inside: the quantum-safe account, a
 
 - **Mainnet is next.** Today it runs on Testnet, and nobody outside Stillmine has reviewed the contracts yet.
 - **It protects your address, not the network.** The computers that run Stellar still sign with ordinary keys.
-- **While an address is open for another site it isn’t quantum-safe:** ten minutes at most, and the wallet says so.
+- **While an address is open for another site it isn’t quantum-safe:** about ten minutes, and the wallet says so.
 - **The phone app** has been tried on simulators, not on a real phone yet, and that goes for tap to pay too.
 - **Bridge:** Arc has been tried both ways, Base and Solana outwards. The others haven’t had a real transfer yet.
 
-Nothing is mocked. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
+Every payment here really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
 
 Stillmine is new code, started on 24 December 2026. How the passkey is asked for its secret follows [Kannuki](https://kannuki.xyz), an earlier wallet by the same author.

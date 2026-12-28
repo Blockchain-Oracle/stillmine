@@ -35,13 +35,13 @@ cd contracts && stellar contract build && cargo test -p tests
 
 ## Check what already happened
 
-One address did everything the wallet can do, and each step is a transaction on Stellar. This asks Stellar about all of them again, and checks every quantum-safe signature on your own computer. There’s nothing to install, and it takes a few seconds:
+One address lived a whole life in the wallet, and each step is a transaction on Stellar. This asks Stellar about all of them again. It works out who approved each one, checks every quantum-safe signature on your own computer, adds up what moved, and compares the code of the contracts. There’s nothing to install, and it takes a few seconds:
 
 ```bash
 node proof/check.mjs
 ```
 
-The list is in `proof/testnet.json`. Checking the signatures needs Node.js 24.8 or newer.
+It ends with `Everything holds.`, or it names what doesn’t and stops with an error. GitHub runs it on every push. The list is in `proof/testnet.json`, and checking the signatures needs Node.js 24.8 or newer.
 
 ## Proofs
 
