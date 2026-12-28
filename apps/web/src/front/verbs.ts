@@ -49,7 +49,7 @@ export const verbs = (): Verb[] => [
   },
   {
     name: t`Bridge`,
-    says: t`USDC in from eight other networks, and out to them. It stays real USDC all the way.`,
+    says: t`Connect MetaMask or another wallet and bring USDC in from eight networks. Or send it out to them.`,
     ends: [dollars, { logo: arc, on: 'white', name: 'Arc' }],
     hash: real.bridge.hash,
     show: { at: '/swap', swap: { give: dollar, intoAt: 'arc', to: real.bridge.to, amount: '12' } },

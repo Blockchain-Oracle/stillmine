@@ -21,7 +21,9 @@ export function Open({ onLook }: { onLook: () => void }) {
             {t`Look around first`}
           </button>
         </div>
-        {NETWORKS[FIRST_NETWORK].friendbot && <small>{t`On Testnet, where coins are free.`}</small>}
+        {NETWORKS[FIRST_NETWORK].friendbot && (
+          <small>{t`Gas is on us. On Testnet, coins are free too.`}</small>
+        )}
       </div>
       <div className="ob-art">
         <Half of={real.address} />

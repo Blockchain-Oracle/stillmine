@@ -32,8 +32,8 @@ msgid "Bridge"
 msgstr "Ponte"
 
 #: apps/web/src/front/questions.tsx
-msgid "Can I still use other Stellar sites?"
-msgstr "Ainda posso usar outros sites da Stellar?"
+msgid "Can I connect it to Stellar dApps?"
+msgstr "Posso conectá-la a dApps da Stellar?"
 
 #: apps/web/src/front/open.tsx
 msgid "Check it on Stellar’s record"
@@ -43,6 +43,10 @@ msgstr "Confira no registro da Stellar"
 #: apps/web/src/front/head.tsx
 msgid "Chrome extension"
 msgstr "Extensão do Chrome"
+
+#: apps/web/src/front/verbs.ts
+msgid "Connect MetaMask or another wallet and bring USDC in from eight networks. Or send it out to them."
+msgstr "Conecte a MetaMask ou outra carteira e traga USDC de oito redes. Ou envie para elas."
 
 #: apps/web/src/front/end.tsx
 msgid "Couldn’t load that language."
@@ -83,6 +87,10 @@ msgstr "Tudo o que você tem em uma só linha, na moeda em que você pensa."
 #: apps/web/src/front/head.tsx
 msgid "From the source code"
 msgstr "Pelo código-fonte"
+
+#: apps/web/src/front/open.tsx
+msgid "Gas is on us. On Testnet, coins are free too."
+msgstr "O gas é por nossa conta. Na Testnet, as moedas também são grátis."
 
 #: apps/web/src/front/verbs.ts
 msgid "Get paid"
@@ -147,8 +155,8 @@ msgid "Nobody knows when"
 msgstr "Ninguém sabe quando"
 
 #: apps/web/src/front/questions.tsx
-msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
-msgstr "Nada vem para nós. Pagamos as taxas da rede Stellar, até um limite por dia. Quem troca, empresta ou move o dinheiro com você pode cobrar uma taxa própria. Você vê o que recebe antes de aprovar."
+msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "Nada vem para nós, e o gas é por nossa conta: pagamos a taxa da rede Stellar em cada pagamento, troca e empréstimo. Quem troca, empresta ou move o dinheiro com você pode cobrar uma taxa própria. Você vê o que recebe antes de aprovar."
 
 #: apps/web/src/front/head.tsx
 msgid "Nothing to install"
@@ -170,10 +178,6 @@ msgstr "Na Stellar, seu endereço é sua chave pública, e um computador quânti
 #: apps/web/src/front/why.tsx
 msgid "On Stellar, your address is your public key."
 msgstr "Na Stellar, seu endereço é sua chave pública."
-
-#: apps/web/src/front/open.tsx
-msgid "On Testnet, where coins are free."
-msgstr "Na Testnet, onde as moedas são grátis."
 
 #: apps/web/src/front/half.tsx
 msgid "One address, before and in Stillmine"
@@ -263,10 +267,6 @@ msgstr "Hoje"
 msgid "Try it"
 msgstr "Testar"
 
-#: apps/web/src/front/verbs.ts
-msgid "USDC in from eight other networks, and out to them. It stays real USDC all the way."
-msgstr "USDC vindo de outras oito redes, e indo para elas. É USDC de verdade o caminho todo."
-
 #: apps/web/src/front/head.tsx
 msgid "Website"
 msgstr "Site"
@@ -300,8 +300,8 @@ msgid "Will you ask for my secret words?"
 msgstr "Vocês vão pedir minhas palavras secretas?"
 
 #: apps/web/src/front/questions.tsx
-msgid "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
-msgstr "Sim, se tiverem WalletConnect e não precisarem que você assine uma mensagem. Seu endereço abre por uns dez minutos e depois nosso servidor o fecha. Nesses minutos ele é tão seguro quanto um endereço comum, não à prova de quântica."
+msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
+msgstr "Sim. Conecte com o WalletConnect, ou deixe que elas encontrem nossa extensão do Chrome. Você vê o que a dApp pede antes de dizer sim. Seu endereço abre por uns dez minutos e se fecha sozinho. Nesses minutos ele é tão seguro quanto um endereço comum."
 
 #: apps/web/src/front/verbs.ts
 msgid "You approve once, and we add no fee. A swap that fails costs you nothing."

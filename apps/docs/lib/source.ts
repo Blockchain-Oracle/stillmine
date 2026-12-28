@@ -5,7 +5,7 @@ export const SITE = 'https://docs.stillmine.xyz'
 export const APP = 'https://stillmine.xyz/app'
 export const REPO = 'https://github.com/Blockchain-Oracle/stillmine'
 export const SAYS =
-  'How the Stillmine wallet works: how your old Stellar key is switched off, what our server can and can’t do, and how to leave without us.'
+  'Keep your Stellar address, make it quantum-safe. How the old key is switched off, how to pay, swap, bridge and connect dApps with gas on us, and how to leave without us.'
 
 export const source = loader({ baseUrl: '/', source: docs.toFumadocsSource() })
 export type Page = InferPageType<typeof source>

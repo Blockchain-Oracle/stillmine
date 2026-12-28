@@ -38,7 +38,7 @@ import { arrow } from './arrow.ts'
 import { Bar, useHold } from './bar.tsx'
 import { Canvas, Studio } from './canvas.tsx'
 import { changed, type Dom, isThere, makeDom, NOWHERE, useChanges } from './dom.ts'
-import { across, evenly, sticksOut, widths, wordsOf } from './even.ts'
+import { across, evenly, startsOf, sticksOut, widths, wordsOf } from './even.ts'
 import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { Layer, Layers } from './layers.tsx'
@@ -188,7 +188,7 @@ function Even({ text = '', letters, box, room, style, ref, ...rest }: Known) {
   const sized = useMemo(() => widths(text, { ...l, size: l.size * scale }), [text, l, scale])
   const [found, setFound] = useState<{ of: string; words: number[] }>()
   const words = sized ?? (found?.of === of ? found.words : undefined)
-  const wide = inside > 0 && words && evenly(words, l, inside)
+  const wide = inside > 0 && words && evenly(words, l, inside, startsOf(text))
   const less = wide ? inside - wide : 0
   // It takes the same room as before, and leaves some of it free on the side its lines don't start from.
   const [start, end] = l.align === 'center' ? [0.5, 0.5] : isAtEnd(l) ? [1, 0] : [0, 1]

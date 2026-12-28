@@ -8,11 +8,11 @@ export const BOLD = 550
 const WIDTHS = LOOK.letters as Record<string, Record<string, number>>
 
 /** How many, and how long the last one is. */
-function lines(words: number[], space: number, room: number): [many: number, last: number] {
+function lines(words: number[], space: number, room: number, starts: number[]): [many: number, last: number] {
   let n = 1
   let x = 0
-  for (const w of words) {
-    if (x && x + space + w > room) {
+  for (const [i, w] of words.entries()) {
+    if (x && (starts.includes(i) || x + space + w > room)) {
       n++
       x = w
     } else x += (x ? space : 0) + w
@@ -30,6 +30,14 @@ export const wordsOf = (text: string) =>
     .replace(UNSEEN, '')
     .trim()
     .split(/[ \n\t]+/)
+/** Which words begin a line of their own, because the text breaks before them. */
+export function startsOf(text: string): number[] {
+  const all = text
+    .trim()
+    .split('\n')
+    .map((line) => wordsOf(line).filter(Boolean).length)
+  return all.slice(0, -1).map((_, i) => all.slice(0, i + 1).reduce((sum, n) => sum + n, 0))
+}
 /** How wide a space is, and then each word. Nothing in a script whose letters aren't in our typeface. */
 export function widths(text: string, l: Letters): number[] | undefined {
   const of = WIDTHS[l.weight >= BOLD ? '600' : '500'] ?? {}
@@ -52,14 +60,19 @@ export function sticksOut(text: string, l: Letters, room: number): number | unde
   return wide > room - 1 ? Math.ceil(wide) + 1 : undefined
 }
 /** How wide a text may be, so its lines come out even. Nothing when it's fine as it is. */
-export function evenly([space = 0, ...words]: number[], l: Letters, room: number): number | undefined {
-  const [n, last] = lines(words, space, room)
+export function evenly(
+  [space = 0, ...words]: number[],
+  l: Letters,
+  room: number,
+  starts: number[] = [],
+): number | undefined {
+  const [n, last] = lines(words, space, room, starts)
   if (n < 2) return undefined
   if (l.even === 'last') {
     // Narrower until the last line has company, and never so far that there's one more.
     const enough = room * LEAST
     for (let to = room; last < enough && to > room * (1 - LEAST); to -= 4) {
-      const [many, end] = lines(words, space, to)
+      const [many, end] = lines(words, space, to, starts)
       if (many > n) break
       if (end >= enough) return Math.ceil(to)
     }
@@ -71,7 +84,7 @@ export function evenly([space = 0, ...words]: number[], l: Letters, room: number
   if (least >= room) return undefined
   while (most - least > 1) {
     const half = (least + most) / 2
-    if (lines(words, space, half)[0] > n) least = half
+    if (lines(words, space, half, starts)[0] > n) least = half
     else most = half
   }
   // A little more than it needs: the phone puts some letters closer together than their widths say, and some not.

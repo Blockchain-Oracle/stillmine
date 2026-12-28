@@ -4,11 +4,12 @@
 
 The address's ordinary key goes to weight 0. From then on a contract moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same.
 
-It's one wallet on the web, in Chrome, on iPhone and on Android, in six languages. Your face or finger approves each payment, and we pay the fees.
+It's one wallet on the web, in Chrome, on iPhone and on Android, in six languages. Your face or finger approves each payment, and gas is on us: Stellar charges a fee for every payment, swap and loan, and our server pays it.
 
 - **Pay:** a person, a name, an exchange with its memo, a link for somebody without a wallet, or a phone held against yours.
 - **Swap, lend and borrow:** on Aquarius and Blend v2.1, with one approval each.
-- **Bridge:** USDC from eight other networks and back, through Circle.
+- **Bridge:** connect MetaMask, Rabby, Phantom or another wallet and bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana. Or send it out to them. Through Circle.
+- **Connect:** Stellar dApps, by WalletConnect or through the Chrome extension.
 - **Keep:** coins, collectibles, people, receipts, and a second device or 24 backup words of their own.
 - **Leave:** one command takes your address out again, without us.
 

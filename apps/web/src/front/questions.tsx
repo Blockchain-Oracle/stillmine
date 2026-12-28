@@ -23,11 +23,11 @@ const asked = (): [string, string][] => [
   ],
   [
     t`What does it cost?`,
-    t`Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve.`,
+    t`Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve.`,
   ],
   [
-    t`Can I still use other Stellar sites?`,
-    t`Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe.`,
+    t`Can I connect it to Stellar dApps?`,
+    t`Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address.`,
   ],
   ...((NETWORKS[FIRST_NETWORK].friendbot
     ? [

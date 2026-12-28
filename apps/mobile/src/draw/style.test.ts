@@ -1,7 +1,7 @@
 /** The shared look, read the way a phone needs it. What's checked here once came out wrong on a real screen. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { evenly, widths } from './even.ts'
+import { evenly, startsOf, widths } from './even.ts'
 import { draw, isAtEnd, type Node, type Props, split } from './style.ts'
 
 const PHONE = { w: 402, h: 874, top: 62, bottom: 34 }
@@ -82,4 +82,21 @@ test('what’s written into an element is known before any of it is drawn', () =
   assert.equal(sheet(false, tag('span', { className: 'sc-chip' })), 0)
   // What stands in a part of ours is only there if that part draws it.
   assert.equal(sheet(ours({ children: tag('span', { className: 'sc-above' }) })), 0)
+})
+
+test('a sentence on its own line stays there while the lines are evened', () => {
+  const letters = { ...page().drawn.letters, size: 34, weight: 640, even: 'all' as const }
+  const text = 'Keep your Stellar address.\nMake it quantum-safe.'
+  assert.deepEqual(startsOf(text), [4])
+  assert.deepEqual(startsOf('One line'), [])
+  assert.deepEqual(startsOf('One\nor two\nand three'), [1, 3])
+  const words = widths(text, letters) as number[]
+  const [space = 0, ...all] = words
+  const first = all.slice(0, 4).reduce((sum, w) => sum + w, 3 * space)
+  // Room for the first sentence as it stands, and not for a word more.
+  const to = evenly(words, letters, first * 1.2, startsOf(text)) as number
+  assert.ok(to >= first && to < first * 1.05)
+  // Where the first sentence takes two lines, all three stay, instead of two that the break would make four.
+  const small = evenly(words, letters, first * 0.8, startsOf(text)) as number
+  assert.ok(small <= first * 0.8 && small > first * 0.5)
 })

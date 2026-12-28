@@ -32,8 +32,8 @@ msgid "Bridge"
 msgstr "Bridge"
 
 #: apps/web/src/front/questions.tsx
-msgid "Can I still use other Stellar sites?"
-msgstr "Apakah saya masih bisa memakai situs Stellar lain?"
+msgid "Can I connect it to Stellar dApps?"
+msgstr "Bisakah saya menghubungkannya ke dApp Stellar?"
 
 #: apps/web/src/front/open.tsx
 msgid "Check it on Stellar’s record"
@@ -43,6 +43,10 @@ msgstr "Periksa di catatan Stellar"
 #: apps/web/src/front/head.tsx
 msgid "Chrome extension"
 msgstr "Ekstensi Chrome"
+
+#: apps/web/src/front/verbs.ts
+msgid "Connect MetaMask or another wallet and bring USDC in from eight networks. Or send it out to them."
+msgstr "Hubungkan MetaMask atau dompet lain dan bawa USDC masuk dari delapan jaringan. Atau kirim ke sana."
 
 #: apps/web/src/front/end.tsx
 msgid "Couldn’t load that language."
@@ -83,6 +87,10 @@ msgstr "Semua milik Anda dalam satu garis, dalam mata uang yang biasa Anda pakai
 #: apps/web/src/front/head.tsx
 msgid "From the source code"
 msgstr "Dari kode sumber"
+
+#: apps/web/src/front/open.tsx
+msgid "Gas is on us. On Testnet, coins are free too."
+msgstr "Gas kami yang tanggung. Di Testnet, koinnya juga gratis."
 
 #: apps/web/src/front/verbs.ts
 msgid "Get paid"
@@ -147,8 +155,8 @@ msgid "Nobody knows when"
 msgstr "Tak ada yang tahu kapan"
 
 #: apps/web/src/front/questions.tsx
-msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
-msgstr "Tidak ada yang masuk ke kami. Kami membayar biaya jaringan Stellar, sampai batas tertentu per hari. Layanan tempat Anda menukar, meminjamkan, atau memindahkan uang bisa mengambil biaya sendiri. Anda melihat apa yang didapat sebelum menyetujui."
+msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "Tidak ada yang masuk ke kami, dan gas kami yang tanggung: kami membayar biaya jaringan Stellar untuk setiap pembayaran, penukaran, dan pinjaman. Layanan tempat Anda menukar, meminjamkan, atau memindahkan uang bisa mengambil biaya sendiri. Anda melihat apa yang didapat sebelum menyetujui."
 
 #: apps/web/src/front/head.tsx
 msgid "Nothing to install"
@@ -170,10 +178,6 @@ msgstr "Di Stellar, alamat Anda adalah kunci publik Anda, dan komputer kuantum y
 #: apps/web/src/front/why.tsx
 msgid "On Stellar, your address is your public key."
 msgstr "Di Stellar, alamat Anda adalah kunci publik Anda."
-
-#: apps/web/src/front/open.tsx
-msgid "On Testnet, where coins are free."
-msgstr "Di Testnet, tempat koin gratis."
 
 #: apps/web/src/front/half.tsx
 msgid "One address, before and in Stillmine"
@@ -263,10 +267,6 @@ msgstr "Hari ini"
 msgid "Try it"
 msgstr "Coba"
 
-#: apps/web/src/front/verbs.ts
-msgid "USDC in from eight other networks, and out to them. It stays real USDC all the way."
-msgstr "USDC masuk dari delapan jaringan lain, dan keluar ke sana. Tetap USDC asli sepanjang jalan."
-
 #: apps/web/src/front/head.tsx
 msgid "Website"
 msgstr "Situs web"
@@ -300,8 +300,8 @@ msgid "Will you ask for my secret words?"
 msgstr "Apakah Anda akan meminta kata rahasia saya?"
 
 #: apps/web/src/front/questions.tsx
-msgid "Yes, if they have WalletConnect and don’t need you to sign a message. Your address opens for about ten minutes, then our server closes it. In those minutes it’s as safe as an ordinary address, not quantum-safe."
-msgstr "Ya, jika situsnya punya WalletConnect dan tidak meminta Anda menandatangani pesan. Alamat Anda terbuka sekitar sepuluh menit, lalu ditutup server kami. Selama itu, amannya sama seperti alamat biasa, tidak tahan kuantum."
+msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
+msgstr "Ya. Hubungkan dengan WalletConnect, atau biarkan dApp menemukan ekstensi Chrome kami. Anda melihat apa yang diminta sebelum setuju. Alamat Anda terbuka sekitar sepuluh menit lalu menutup sendiri. Selama itu, amannya sama seperti alamat biasa."
 
 #: apps/web/src/front/verbs.ts
 msgid "You approve once, and we add no fee. A swap that fails costs you nothing."
