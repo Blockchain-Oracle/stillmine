@@ -3,6 +3,7 @@ import { type ChildProcess, spawn } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { Keypair } from '@stellar/stellar-sdk'
 import { ourServer } from '../src/server/index.ts'
 
@@ -29,6 +30,17 @@ export function house(port: number, more: Record<string, string> = {}) {
     url,
     server,
     kill,
+    /** Every transaction it sent for a guard since then, oldest first: the ones a quantum-safe key said yes to. */
+    sent(guard: string, since: number) {
+      const db = new DatabaseSync(env.DATA, { readOnly: true })
+      const all = db
+        .prepare(
+          "select hash from jobs where guard = ? and made >= ? and state in ('happened', 'ended') order by made",
+        )
+        .all(guard, since) as { hash: string }[]
+      db.close()
+      return all.map((j) => j.hash)
+    },
     async up() {
       child = spawn(process.execPath, ['src/index.ts'], {
         cwd: api,

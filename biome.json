@@ -13,6 +13,7 @@
       "!**/logos",
       "!**/*.md",
       "!**/generated",
+      "!proof/testnet.json",
       "!**/.source",
       "!**/next-env.d.ts",
       "!apps/mobile/ios",

@@ -82,8 +82,7 @@
     "./read/collectibles": "./src/read/collectibles.ts",
     "./change": "./src/change/index.ts",
     "./change/steps": "./src/change/steps.ts",
-    "./chain": "./src/chain/index.ts",
-    "./chain/trial": "./src/chain/trial.ts"
+    "./chain": "./src/chain/index.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p prove && tsc -p tools",
@@ -106,6 +105,7 @@
     "prove:collect": "node prove/collect.ts",
     "prove:read": "node prove/read.ts",
     "prove:thief": "node prove/thief.ts",
+    "prove:life": "node prove/life.ts",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {

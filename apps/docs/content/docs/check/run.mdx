@@ -33,6 +33,16 @@ This runs the linter, the types, the tests, the builds, the size limits and a se
 cd contracts && stellar contract build && cargo test -p tests
 ```
 
+## Check what already happened
+
+One address did everything the wallet can do, and each step is a transaction on Stellar. This asks Stellar about all of them again, and checks every quantum-safe signature on your own computer. There’s nothing to install, and it takes a few seconds:
+
+```bash
+node proof/check.mjs
+```
+
+The list is in `proof/testnet.json`. Checking the signatures needs Node.js 24.8 or newer.
+
 ## Proofs
 
 A proof makes real transactions on Testnet and stops at the first thing that isn’t true. Run them inside `packages/core`:
@@ -40,6 +50,7 @@ A proof makes real transactions on Testnet and stops at the first thing that isn
 | Command | What it proves |
 |---|---|
 | `pnpm prove` | The same address pays with the new key, and its old key is refused |
+| `pnpm prove:life` | Everything a person can do, once, on one new address. About ten minutes |
 | `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
 | `pnpm prove:change` | 24 changes, most of them interrupted or attacked on the way |
 | `pnpm prove:thief` | What a stranger without a key can try |
@@ -55,6 +66,7 @@ Before `prove:change` and `prove:thief`, run `stellar contract build` in `contra
 |---|---|
 | `contracts` | The guard, the factory and their tests |
 | `packages/core` | Everything that isn’t a screen: keys, payments, changes, and the proofs |
+| `proof` | What one address did, and the program that checks it |
 | `packages/ui` | The screens |
 | `apps/api` | Our server |
 | `apps/web` | The website |

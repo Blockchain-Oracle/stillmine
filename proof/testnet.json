@@ -1,0 +1,255 @@
+{
+  "network": "testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "factory": "CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3",
+  "code": "7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e",
+  "address": "GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT",
+  "guard": "CBU2GYGQSI4V4IJPO5XC7WSB6LFBUPCICO54XPRJTYEKLRBVMILDDKVO",
+  "other": {
+    "address": "GDDGJT57HRXEELQS2CN7F6LFOV7RR3U7B76OYMBLJCEOVWNS35QCE2A7",
+    "guard": "CAMR6EABUEQDIAZF4VUMDGNIA6TMOQHWQ2Z5W6W7TKUFSE6DI7VP2ZGC"
+  },
+  "rows": [
+    {
+      "feature": "Before",
+      "what": "Its ordinary key adds USDC, swaps for 150 of them and leaves an offer open",
+      "by": "ordinary",
+      "hash": "bf93091a025fb1baea4acf37bd5c0aa16ecfeb06017da58757ea538238917afa",
+      "at": "2026-12-28T15:42:16Z"
+    },
+    {
+      "feature": "The switch",
+      "what": "The ordinary key sets its own weight to 0. The address stays the same",
+      "by": "ordinary",
+      "hash": "77bffb7a75226ec7acf1c91399c2d63f8210faea974fcd1685f4161998dbbd35",
+      "also": [
+        "cedd900003602f5cdff48889aec6333ea30c87c43da47246f8bbd7294f1212de",
+        "8607a6838e563a3da2dce607e3e2697bb0ee6e7ba67321a56917de7d35535d3a"
+      ],
+      "at": "2026-12-28T15:43:01Z"
+    },
+    {
+      "feature": "Pay",
+      "what": "The same address pays 20 USDC with its new key",
+      "by": "ml-dsa-65",
+      "hash": "e62a05377c6603aab320f0802e6074db72f1a7f6a8b968296fcc906091af6312",
+      "at": "2026-12-28T15:43:16Z"
+    },
+    {
+      "feature": "Pay an exchange",
+      "what": "5 XLM with the memo the exchange asks for",
+      "by": "ml-dsa-65",
+      "hash": "1d30371c1d56706b52580ad24fafa7c34632d8223e9603ae2278d21f517be78a",
+      "also": [
+        "5c1a6c910f76028afe6000cced8f901c35b2d47352f5631952e0a15cf6e3c391"
+      ],
+      "at": "2026-12-28T15:43:26Z"
+    },
+    {
+      "feature": "Get paid",
+      "what": "Somebody pays it 35 USDC, at the address they always had",
+      "by": "someone",
+      "hash": "7183c6cbda81690188d6b9ab89c3cbf4dbcae9c88653626bf223c697a933fd10",
+      "at": "2026-12-28T15:43:41Z"
+    },
+    {
+      "feature": "Make my wallet",
+      "what": "A new wallet from one passkey. Its own ordinary key is off from the start",
+      "by": "ordinary",
+      "hash": "6826c5bb17091e13eaf35d2c1918d4c6341dac24ab783c3712c3c342489ab3f5",
+      "of": "GDDGJT57HRXEELQS2CN7F6LFOV7RR3U7B76OYMBLJCEOVWNS35QCE2A7",
+      "at": "2026-12-28T15:43:56Z"
+    },
+    {
+      "feature": "Send with a link",
+      "what": "25 XLM set aside for whoever has the link, back home in 7 days if nobody comes",
+      "by": "ml-dsa-65",
+      "hash": "0812ef430c6d414b8c5e76341ef8f3c920a9f6443dd27bfe35ba95b8ab509186",
+      "at": "2026-12-28T15:44:06Z"
+    },
+    {
+      "feature": "Send with a link",
+      "what": "The new wallet takes them",
+      "by": "someone",
+      "hash": "2f0babae3d3db427882e730a6d2c1cde76d29540b54954d842fa0420d6aea9b0",
+      "of": "GDDGJT57HRXEELQS2CN7F6LFOV7RR3U7B76OYMBLJCEOVWNS35QCE2A7",
+      "at": "2026-12-28T15:44:16Z"
+    },
+    {
+      "feature": "Swap",
+      "what": "500 XLM for USDC on Aquarius, or everything back",
+      "by": "ml-dsa-65",
+      "hash": "a7fb7940a2c87c3a2e7499b29b2e98c6c936da670e9a5613b4474f0cbdfa3a5e",
+      "at": "2026-12-28T15:44:31Z"
+    },
+    {
+      "feature": "Lend",
+      "what": "50 USDC into Blend v2.1",
+      "by": "ml-dsa-65",
+      "hash": "5ea52efa8ff1defe9e26c6817d92f674ad2c6cab9c22b796ed11a2e76c88aa44",
+      "at": "2026-12-28T15:44:41Z"
+    },
+    {
+      "feature": "Lend",
+      "what": "20 of them back out",
+      "by": "ml-dsa-65",
+      "hash": "fe134810ed15ccb99aa02f0d982bb9097804c28d289ba3a64ceb4990710da848",
+      "at": "2026-12-28T15:44:56Z"
+    },
+    {
+      "feature": "Borrow",
+      "what": "60 USDC, with 500 XLM put down in the same approval",
+      "by": "ml-dsa-65",
+      "hash": "774daacb311efbf2d131f9c636be4b625d05d4741a6767024a740d00080c428a",
+      "at": "2026-12-28T15:45:06Z"
+    },
+    {
+      "feature": "Borrow",
+      "what": "All of it paid back",
+      "by": "ml-dsa-65",
+      "hash": "b573e4d86bfeb0b24d996dd7457decad5173866dd667c0f04e76d66675da10ca",
+      "at": "2026-12-28T15:45:16Z"
+    },
+    {
+      "feature": "Borrow",
+      "what": "And the XLM taken back",
+      "by": "ml-dsa-65",
+      "hash": "a5281d7dc03f869dafea9a360047aba8b50a5949affe4346739e8453d43958b3",
+      "at": "2026-12-28T15:45:31Z"
+    },
+    {
+      "feature": "Add a coin",
+      "what": "Room for BLND, while the ordinary key stays off",
+      "by": "ml-dsa-65",
+      "hash": "9e0d31c1931a89520edce2ef14f73909a720a2f51e243f893e1171c59a36cbac",
+      "also": [
+        "be3dd2db3e020c74a23adfdbeedbdaab595482d4760a7c1f64eef9b4a0df6822",
+        "0a8936dfa6590ef857e22aff17b6c1da39d014cd6e8e2dc4ce2b5cee2bda4a91",
+        "7949b7d5b08dec51518dd876818f3ca5417da37d620cfbd8c722da141a6ef4bf",
+        "8f60af3efcdd288a9e487316417ab7c2e4228c64a4ff29629f12c2fcaf8f34b1"
+      ],
+      "at": "2026-12-28T15:45:51Z"
+    },
+    {
+      "feature": "Collectibles",
+      "what": "The collection lets the wallet send its pieces",
+      "by": "ml-dsa-65",
+      "hash": "c1febd8fefb6a3ed59a7ac6b1e54028a1e05ddc610eef6ced8bf41fca362b736",
+      "also": [
+        "811e9c499bd9f30d2a88a41b1ea4ec80618084446d19d42e337988b78ebcfa0d",
+        "3f0e0e2fe3e47625dda2f5876462338bfb33e59d7ab509aa9320cdaa9ddaf01f",
+        "0c2bbdf106dbe01565d801ab12a920fea73d0f7c09c01e7b3ef102720689ad60",
+        "54d354373adb2d064168340f985084faea5cd0272464aea75cdec7436082dfe2"
+      ],
+      "at": "2026-12-28T15:46:46Z"
+    },
+    {
+      "feature": "Collectibles",
+      "what": "“Stone 40” goes to the other wallet",
+      "by": "ml-dsa-65",
+      "hash": "8856ffc39a4c88d78f9c102c7ec40a412def71c5754c3a97eedff18507d74e68",
+      "at": "2026-12-28T15:47:21Z"
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "The address opens for one visit, with a key made for it",
+      "by": "ml-dsa-65",
+      "hash": "c34249eeda4e04c1396508d8e066ef119e3a63d7956dc50bd75c9738d0d7959e",
+      "also": [
+        "b050f37f685ff93ef9ed6f1dcc978d3d04c06fb6b20c9f4a6976203b43169ede",
+        "bfec3d8adc101a2e1a206da7b163f17f51d412ef1fada51890d78e59c07aaede"
+      ],
+      "at": "2026-12-28T15:47:36Z"
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "A payment that a site asks for, signed for it",
+      "by": "visit",
+      "hash": "bfcb2f2856cad6e5de0b209eafcf028c582c8068251d66912d66fbff3e38a801",
+      "at": "2026-12-28T15:48:01Z"
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "It closes by itself, with a paper signed before it was opened",
+      "by": "ahead",
+      "hash": "41d073dc68b05c0efdf16a4ca61eca8727ea668bcfa463c219631b104d38ace1",
+      "also": [],
+      "at": "2026-12-28T15:48:56Z"
+    },
+    {
+      "feature": "Backup words",
+      "what": "24 words become a second key of their own",
+      "by": "ml-dsa-65",
+      "hash": "3f4715b106ff8af3b41fbb09c61ac075e6d33ca606cdb73e685efa1a2849ee9b",
+      "also": [],
+      "at": "2026-12-28T15:49:11Z"
+    },
+    {
+      "feature": "Another device",
+      "what": "A laptop joins with its own key, by a link that works once",
+      "by": "ml-dsa-65",
+      "hash": "31d33a391ca94f138a9a4152f49fae14e063d756a4ce6321e61b1e50483212b9",
+      "also": [],
+      "at": "2026-12-28T15:49:31Z"
+    },
+    {
+      "feature": "Another device",
+      "what": "The laptop pays, with its own key",
+      "by": "ml-dsa-65",
+      "hash": "add7bb85146300aaa0b070be649106540f2478de8d34f8bfc3084a986a508916",
+      "at": "2026-12-28T15:49:46Z"
+    },
+    {
+      "feature": "Shut out a device",
+      "what": "The laptop is lost, so its key goes",
+      "by": "ml-dsa-65",
+      "hash": "9ff472c1f4c4e185fe2706a7aabbe5c05b52850cd9aac2c66c78f2714b976d50",
+      "also": [
+        "7212ee4f6152e63ac744e6657b90ba67bc4f7f8959d28fb8c0c6ef02c43bf3f3",
+        "7eb343f1985dd6880ba4871f684e49891ef0617e42abf81d51bbf2514d85fb70"
+      ],
+      "at": "2026-12-28T15:50:01Z"
+    },
+    {
+      "feature": "To another network",
+      "what": "12 USDC to an address on Arc, through Circle’s CCTP",
+      "by": "ml-dsa-65",
+      "hash": "9fed69c9200e49b87ae365d665de10f317285ae0e4c2837b660524c4c5cc4c83",
+      "there": "0xe8bd1a28fd32d3d95153be104475fff02ff7cd3b5ec240f7ca9cafd4d1c12e1b",
+      "at": "2026-12-28T15:50:36Z"
+    },
+    {
+      "feature": "From another network",
+      "what": "5 USDC home from Arc, to the same Stellar address",
+      "by": "someone",
+      "hash": "e1e54b76d2ef6a39a44d1fb9ae26dcb7502bdb11c527e1adddb415351d87d6b2",
+      "there": "0x2a951a4c1bc9c9668d7a4d1cda5af0083bd4506d3401186d05805aff41235c4b",
+      "at": "2026-12-28T15:51:11Z"
+    },
+    {
+      "feature": "Leaving",
+      "what": "The other wallet goes back to an ordinary key, and out of Stillmine",
+      "by": "ahead",
+      "hash": "0025844e6cfa0c18b264a21e877d7e02011e2b08c6e9986ec829194f9b2049cb",
+      "of": "GDDGJT57HRXEELQS2CN7F6LFOV7RR3U7B76OYMBLJCEOVWNS35QCE2A7",
+      "also": [
+        "0485fb44e03b0e09a490cfcddd30833238d81193445863ed56683ab719afef82",
+        "3df50e7c060921544c1bf657ca0c508435690cedd1aa58a09d1311925402ec6f"
+      ],
+      "at": "2026-12-28T15:51:36Z"
+    }
+  ],
+  "refused": [
+    {
+      "feature": "The switch",
+      "what": "The ordinary key tries to pay afterwards",
+      "said": "tx_bad_auth"
+    },
+    {
+      "feature": "Shut out a device",
+      "what": "The lost laptop tries to pay",
+      "said": "key-removed"
+    }
+  ]
+}
