@@ -9,9 +9,10 @@ import { LANGUAGES } from '@stillmine/core/say'
 import type { SiteNow } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useParams } from 'wouter'
+import { useLocation, useParams } from 'wouter'
 import { Down, Eye, Plus, Seal } from '../../icons/bold.tsx'
 import {
+  About,
   Bin,
   Chain,
   Devices,
@@ -38,6 +39,7 @@ import { trouble } from '../protection/says.ts'
 import { Bar } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { SiteLogo } from '../sites/logo.tsx'
+import { again } from '../tour/seen.ts'
 import { ahead } from './drawer.tsx'
 import { useFile } from './file.ts'
 import { LockAfter, Looks } from './looks.tsx'
@@ -255,11 +257,14 @@ function Sites() {
 function Choices() {
   const { wallet } = useAroundWallet()
   const { prefs } = useWallet()
-  const { network } = useSaved()
+  const { network, words, key, keys } = useSaved()
+  /** They were made on this device, so it can show them. */
+  const shows = Object.values(keys ?? {}).some((k) => k.copy?.to === key)
   const here = (l: string[]) => l.filter((x) => x.startsWith(`${network} `)).length
   const hidden = here(prefs.hiddenCoins) + here(prefs.hiddenItems)
   const own = prefs.servers?.[network]
   const file = useFile()
+  const [, go] = useLocation()
   const [links, setLinks] = useState(false)
   return (
     <>
@@ -298,10 +303,24 @@ function Choices() {
             <LockAfter />
           </li>
           <Row Mark={Shut} name={t`Lock now`} onPress={() => void wallet.lock()} />
+          <Row
+            Mark={Keys}
+            name={t`Backup words`}
+            end={!words ? t`Not saved yet` : shows ? t`Show` : undefined}
+            to="/protection/words"
+          />
         </ul>
       </div>
       <div className="st-box">
         <ul>
+          <Row
+            Mark={About}
+            name={t`Show me around`}
+            onPress={() => {
+              again()
+              go('/')
+            }}
+          />
           <Row
             Mark={File}
             name={t`Download my history`}

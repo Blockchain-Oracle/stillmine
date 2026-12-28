@@ -3,8 +3,8 @@
  * corners and never cross. The address's old key is the one that's cut, and only once Stellar says it is.
  */
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
-import { Plus } from '../../icons/bold.tsx'
-import { Laptop, Mobile, Page, Unknown } from '../../icons/bold-safe.tsx'
+import { Page, Plus } from '../../icons/bold.tsx'
+import { Laptop, Mobile, Unknown } from '../../icons/bold-safe.tsx'
 import type { Icon } from '../../icons.tsx'
 import { Face } from '../face.tsx'
 import { Portrait } from '../send/portrait.tsx'

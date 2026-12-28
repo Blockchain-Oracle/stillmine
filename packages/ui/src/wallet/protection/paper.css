@@ -1,0 +1,328 @@
+/* A sheet as white as the page, or as black. Its border is what has the wallet's colour. */
+/* Beside a black page it's a little lighter. */
+.lf,
+.nv {
+  --sheet: var(--color-page);
+}
+[data-theme="dark"] :is(.lf, .nv) {
+  --sheet: var(--color-fill);
+}
+.lf {
+  --row: clamp(20px, calc((100cqh - 452px) / 12), 33px);
+  position: relative;
+  width: min(352px, 100%);
+  padding: 26px 30px 28px;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: var(--sheet);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 18px 36px -20px rgb(0 0 0 / 0.24);
+  animation: lf-comes 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes lf-comes {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+.lf-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.lf-cover {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.lf-frame path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+.lf-frame path[data-second] {
+  stroke: var(--field);
+  stroke-width: 2.4;
+}
+.lf-whose {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 36px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.lf-whose b {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 640;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lf-words {
+  display: grid;
+  grid-template-rows: repeat(12, var(--row));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 22px;
+}
+.lf-words li {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--color-hair);
+}
+.lf-words i {
+  flex: none;
+  width: 18px;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-soft);
+}
+.lf-words b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+}
+/* The questions need more room than what's said about the sheet. */
+.lf-words[data-check] {
+  --row: clamp(18px, calc((100cqh - 500px) / 12), 30px);
+}
+.lf-words[data-shut] {
+  user-select: none;
+}
+.lf-paint {
+  fill: var(--sheet);
+}
+.lf-one,
+.lf-two {
+  fill: none;
+  stroke-width: 4.5;
+}
+.lf-one {
+  stroke: var(--color-ink);
+}
+.lf-two {
+  stroke: var(--field);
+}
+.lf-face {
+  position: absolute;
+  top: calc(50% - 46px);
+  left: calc(50% - 46px);
+  width: 92px;
+  height: 92px;
+}
+/* The place that's asked for, and the words that are back in theirs. */
+.lf-words li[data-is="now"] {
+  z-index: 1;
+  margin-inline: -7px;
+  padding-inline: 7px;
+  background: var(--field);
+  border-color: transparent;
+  border-radius: 7px;
+}
+.lf-words li[data-is="now"] i {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--field-ink);
+}
+.lf-words li[data-is="found"] b {
+  animation: lf-lands 0.42s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes lf-lands {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.lf-words li > svg {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--color-in);
+}
+.lf-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+  direction: ltr;
+}
+.lf-pick button {
+  height: 54px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-fill);
+  border-radius: 27px;
+}
+.lf-pick button:disabled:not([data-right]) {
+  opacity: 0.45;
+}
+.lf-pick button[data-right] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.lf-hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---- The envelope ---- */
+.nv {
+  position: relative;
+  width: min(330px, 78cqw, 40cqh);
+  aspect-ratio: 1;
+}
+.nv-all {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.nv-inside {
+  fill: color-mix(in oklab, var(--field), #111110 34%);
+}
+.nv-back {
+  fill: color-mix(in oklab, var(--field), #111110 22%);
+}
+/* What's below its foot can't be seen. */
+.nv-room {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 4%;
+  left: 0;
+  overflow: hidden;
+}
+.nv-sheet {
+  box-shadow: 0 0 0 1px var(--color-hair);
+  position: absolute;
+  top: 6%;
+  left: 11.4%;
+  width: 77.2%;
+  background: var(--sheet);
+  border-radius: 9px;
+}
+.nv-sheet > svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 232 / 190;
+}
+.nv-lines {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.24;
+}
+.nv-edge {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.3;
+}
+.nv-edge[data-second] {
+  stroke: var(--field);
+  stroke-width: 2;
+}
+.nv-front {
+  fill: var(--field);
+}
+.nv-fold {
+  fill: none;
+  stroke: color-mix(in oklab, var(--field), #111110 16%);
+  stroke-width: 1.6;
+}
+.nv-flap {
+  fill: color-mix(in oklab, var(--field), #ffffff 16%);
+  stroke: color-mix(in oklab, var(--field), #111110 16%);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.nv-seal {
+  position: absolute;
+  top: calc(64% - 48px);
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 96px;
+}
+.nv-seal > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+}
+.nv-seal path {
+  fill: none;
+  stroke: var(--field-ink);
+  stroke-width: 3.6;
+}
+.nv-seal path[data-second] {
+  stroke: #ffffff;
+}
+.nv-seal > span {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 64px;
+  height: 64px;
+}
+@media (min-width: 860px) and (min-height: 481px) {
+  .lf {
+    --row: clamp(20px, calc((100cqh - 270px) / 12), 38px);
+    width: min(430px, 100%);
+    padding: 32px 38px 36px;
+  }
+  .lf-words {
+    column-gap: 34px;
+  }
+  .lf-words b {
+    font-size: 18px;
+  }
+  .nv {
+    width: min(480px, 36cqw, 58cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf,
+  .lf-words li b {
+    animation: none !important;
+  }
+}
+/* The answers have to be in sight without a scroll. */
+@media (max-height: 640px) {
+  .lf:has([data-check]) {
+    padding-block: 21px 22px;
+  }
+  .lf:has([data-check]) .lf-whose {
+    display: none;
+  }
+  .lf {
+    --row: 17px;
+    padding-block: 22px 22px;
+  }
+  .lf-words[data-check] {
+    --row: 17px;
+  }
+  .lf-pick {
+    margin-top: 12px;
+  }
+  .lf-pick button {
+    height: 46px;
+  }
+}

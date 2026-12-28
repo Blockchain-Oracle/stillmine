@@ -19,22 +19,22 @@ function Small({ by, owner }: { by: 'light' | 'dark'; owner: string }) {
     ...{ '--c': ink.field, '--o': ink['field-ink'] },
   } as CSSProperties
   return (
-    <span className="lk-home" style={colours}>
-      <span className="lk-field">
+    <span className="dn-home" style={colours}>
+      <span className="dn-field">
         <Face of={owner} size={14} />
         <b />
         <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 25C12 25 14 17 25 18s13 6 24 1S66 8 75 11s13-3 25-9" />
         </svg>
       </span>
-      <span className="lk-acts">
+      <span className="dn-acts">
         <i />
         <i />
         <i />
         <i />
       </span>
-      <span className="lk-row" />
-      <span className="lk-row" />
+      <span className="dn-row" />
+      <span className="dn-row" />
     </span>
   )
 }
@@ -51,7 +51,7 @@ export function Looks() {
     void wallet.prefer({ theme: look })
   }
   return (
-    <div className="lk" role="radiogroup" aria-label={t`Look`}>
+    <div className="dn" role="radiogroup" aria-label={t`Look`}>
       {(['light', 'dark', 'device'] as const).map((look) => (
         // biome-ignore lint/a11y/useSemanticElements: a picture is what's pressed
         <button
@@ -61,7 +61,7 @@ export function Looks() {
           aria-checked={look === theme}
           onClick={(e) => pick(e, look)}
         >
-          <span className="lk-picture" aria-hidden="true">
+          <span className="dn-picture" aria-hidden="true">
             <Small by={look === 'dark' ? 'dark' : 'light'} {...{ owner }} />
             {look === 'device' && <Small by="dark" {...{ owner }} />}
           </span>

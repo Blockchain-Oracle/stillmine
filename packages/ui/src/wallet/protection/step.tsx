@@ -1,49 +1,53 @@
 /** One step on the way to words on paper, or out of here: a picture, what it is in one line, and one thing to press. */
-import { type ReactNode, useEffect, useRef } from 'react'
-import { useReadTo } from '../frame.tsx'
-import { Bar } from '../send/bar.tsx'
-import '../swap/swap.css'
-import '../send/send.css'
+import type { ReactNode, Ref } from 'react'
+import { useSaved } from '../bindings.tsx'
+import { Gate } from '../gate/gate.tsx'
+import { Wrong } from '../pieces.tsx'
 import './safety.css'
 
 export function Step({
   is,
-  name,
   title,
   says,
   art,
+  parts,
   onBack,
+  wrong,
+  acts,
+  end,
   children,
 }: {
   /** Which step it is. Another one starts again from its top. */
   is: string
-  /** Of the whole page. */
-  name: string
   title: string
   says?: ReactNode
-  art?: ReactNode
+  art: ReactNode
+  /** How many questions there are, and which one this is. */
+  parts?: { of: number; at: number }
   onBack?: (() => void) | undefined
-  children: ReactNode
+  /** What went wrong, right above what to press. */
+  wrong?: ReactNode
+  acts: ReactNode
+  /** Where what has to be read ends. */
+  end?: Ref<HTMLSpanElement>
+  /** More to read, or to choose from. */
+  children?: ReactNode
 }) {
-  const page = useReadTo(is)
-  const head = useRef<HTMLHeadingElement>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another step is read out from its name
-  useEffect(() => {
-    head.current?.focus({ preventScroll: true })
-  }, [is, title])
+  const { owner } = useSaved()
   return (
-    <main className="sc sw sf" ref={page}>
-      <Bar title={name} onBack={onBack} />
-      <div className="sw-main sf-step" data-step={is}>
-        {art}
-        <div className="sf-says">
-          <h2 ref={head} tabIndex={-1}>
-            {title}
-          </h2>
-          {says && <p>{says}</p>}
-        </div>
-        {children}
-      </div>
-    </main>
+    <Gate
+      plain
+      {...{ of: owner, step: is, title, says, art, parts, onBack }}
+      much={!!children}
+      {...(end && { end })}
+      acts={
+        <>
+          <Wrong>{wrong}</Wrong>
+          {acts}
+        </>
+      }
+    >
+      {children && <div className="gt-body">{children}</div>}
+    </Gate>
   )
 }

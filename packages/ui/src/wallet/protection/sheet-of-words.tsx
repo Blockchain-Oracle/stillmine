@@ -1,33 +1,48 @@
 /** The sheet with the 24 words: covered until somebody holds it open, and then the check that they wrote them down. */
 import { t } from '@lingui/core/macro'
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Eye } from '../../icons/bold.tsx'
 import { Tick } from '../../icons/bold-more.tsx'
+import { Copy } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { SeeRest, TextButton, Wrong } from '../pieces.tsx'
-import { Foot } from '../swap/deal.tsx'
+import { useSaved } from '../bindings.tsx'
+import { SeeRest, TextButton } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
 import { useQuestions } from './new-words.ts'
-import { printOf } from './print.ts'
+import { HOLD, Paper } from './paper.tsx'
+import { Step } from './step.tsx'
 
-/** Milliseconds they hold it before it's open. As long as in the styles. */
-const HOLD = 900
 /** How long the right word stands in its place before the next one is asked. */
 const LANDS = 700
-
-const Print = ({ of }: { of: string }) => (
-  <svg className="sf-print" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path d={printOf(of, 360, 440)} />
-  </svg>
-)
+const NONE = '\u00a0'
 
 /**
  * Nobody says they wrote down words they haven't seen: on a small screen the button first shows the rest. Until it's
  * held, the words aren't on the page at all. They're covered again as soon as another window is in front.
  */
-export function Written({ all, owner, onDone }: { all: string[]; owner: string; onDone: () => void }) {
+export function Written({
+  all,
+  title,
+  says,
+  again,
+  onBack,
+  onDone,
+}: {
+  all: string[]
+  title: string
+  says: ReactNode
+  /** They've just asked for them with their passkey, so it opens by itself. */
+  again?: boolean
+  onBack: () => void
+  /** `copied`: they took them with them, so there's no handwriting to check. */
+  onDone: (copied: boolean) => void
+}) {
+  const { owner, name } = useSaved()
   const [held, setHeld] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!again)
+  /** They stay until the cover is over them. */
+  const [there, setThere] = useState(!!again)
+  const [copied, setCopied] = useState<'yes' | 'no'>()
   const { end, seen, down } = useWhole(open ? 'open' : 'shut')
   useEffect(() => {
     if (!held || open) return
@@ -38,6 +53,7 @@ export function Written({ all, owner, onDone }: { all: string[]; owner: string; 
     const cover = () => {
       setOpen(false)
       setHeld(false)
+      setThere(false)
     }
     const away = () => document.hidden && cover()
     window.addEventListener('blur', cover)
@@ -47,70 +63,96 @@ export function Written({ all, owner, onDone }: { all: string[]; owner: string; 
       document.removeEventListener('visibilitychange', away)
     }
   }, [])
+  const holds = () => {
+    setThere(true)
+    setHeld(true)
+  }
   const hold = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button) return
     // A finger that slides a little still holds it.
     e.currentTarget.setPointerCapture(e.pointerId)
-    setHeld(true)
+    holds()
   }
-  const there = held || open
+  const uncovered = held || open
+  const copy = () =>
+    navigator.clipboard.writeText(all.join(' ')).then(
+      () => setCopied('yes'),
+      () => setCopied('no'),
+    )
+  const took = copied === 'yes'
+  const saved = () => {
+    // Any other app can read what was copied, so it doesn't stay there.
+    void navigator.clipboard.writeText('').catch(() => undefined)
+    onDone(true)
+  }
   return (
-    <>
-      <div className="sf-sheet" data-open={open || undefined} data-held={held || undefined}>
-        <ol className="sf-words" dir="ltr" aria-hidden={!open}>
-          {all.map((w, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a word can come twice, its place can't
-            <li key={i}>
-              <i>{i + 1}</i>
-              <b>{there ? w : '\u00a0'}</b>
-            </li>
-          ))}
-        </ol>
-        <Print of={owner} />
-      </div>
-      <span ref={end} />
-      <Foot>
-        {!open ? (
-          <Button
-            className="sf-hold"
-            data-held={held || undefined}
-            onPointerDown={hold}
-            onPointerUp={() => setHeld(false)}
-            onPointerCancel={() => setHeld(false)}
-            onContextMenu={(e) => e.preventDefault()}
-            onKeyDown={(e) => {
-              if (e.key !== ' ' && e.key !== 'Enter') return
-              e.preventDefault()
-              if (!e.repeat) setHeld(true)
-            }}
-            onKeyUp={() => setHeld(false)}
-            // A screen reader presses, and has no way to hold.
-            onClick={(e) => e.detail === 0 && setOpen(true)}
-          >
-            <Eye size={22} /> {t`Hold to see them`}
-          </Button>
-        ) : seen ? (
-          <Button onClick={onDone}>{t`I wrote them down`}</Button>
+    <Step
+      {...{ is: 'written', title, onBack, end }}
+      says={took ? t`Copied. Paste them somewhere only you can open.` : says}
+      wrong={copied === 'no' ? t`Couldn’t copy. Write them down instead.` : undefined}
+      art={
+        <Paper {...{ owner, name }} cover open={uncovered} onShut={() => setThere(false)}>
+          <ol className="lf-words" dir="ltr" data-shut={!open || undefined} aria-hidden={!open}>
+            {all.map((w, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a word can come twice, its place can't
+              <li key={i}>
+                <i>{i + 1}</i>
+                <b>{there ? w : NONE}</b>
+              </li>
+            ))}
+          </ol>
+        </Paper>
+      }
+      acts={
+        // Pasting them somewhere takes them to another window, and that covers the words. They go on from here all the same.
+        took ? (
+          <>
+            <Button onClick={saved}>{t`I saved them`}</Button>
+            <TextButton onClick={copy}>{t`Copy again`}</TextButton>
+          </>
         ) : (
-          <SeeRest onClick={down} />
-        )}
-      </Foot>
-    </>
+          <>
+            {!open ? (
+              <Button
+                className="lf-hold"
+                data-held={held || undefined}
+                onPointerDown={hold}
+                onPointerUp={() => setHeld(false)}
+                onPointerCancel={() => setHeld(false)}
+                onContextMenu={(e) => e.preventDefault()}
+                onKeyDown={(e) => {
+                  if (e.key !== ' ' && e.key !== 'Enter') return
+                  e.preventDefault()
+                  if (!e.repeat) holds()
+                }}
+                onKeyUp={() => setHeld(false)}
+                // A screen reader presses, and has no way to hold.
+                onClick={(e) => {
+                  if (e.detail) return
+                  setThere(true)
+                  setOpen(true)
+                }}
+              >
+                <Eye size={22} /> {t`Hold to see them`}
+              </Button>
+            ) : seen ? (
+              <Button onClick={() => onDone(false)}>{again ? t`Done` : t`I wrote them down`}</Button>
+            ) : (
+              <SeeRest onClick={down} />
+            )}
+            <TextButton onClick={copy}>
+              <Copy size={18} /> {t`Copy`}
+            </TextButton>
+          </>
+        )
+      }
+    />
   )
 }
 
 /** Three of their places, one at a time, on the same sheet. `onDone` runs once all three were found. */
-export function Checked({
-  all,
-  owner,
-  onDone,
-  onAgain,
-}: {
-  all: string[]
-  owner: string
-  onDone: () => void
-  onAgain: () => void
-}) {
+export function Checked({ all, onBack, onDone }: { all: string[]; onBack: () => void; onDone: () => void }) {
+  const { owner, name } = useSaved()
   const asked = useQuestions(all)
   const [at, setAt] = useState(0)
   const [not, setNot] = useState<string[]>([])
@@ -132,48 +174,44 @@ export function Checked({
   const found = asked.slice(0, right ? at + 1 : at).map((a) => a.n)
   const wrong = not.at(-1)
   return (
-    <>
-      <div className="sf-sheet" data-check>
-        <ol className="sf-words" dir="ltr" aria-hidden="true">
-          {all.map((w, i) => {
-            const n = i + 1
-            const is = found.includes(n) ? 'found' : n === now?.n ? 'now' : undefined
-            return (
-              <li key={n} data-is={is}>
-                <i>{n}</i>
-                <b>{is === 'found' ? w : '\u00a0'}</b>
-                {is === 'found' && <Tick size={14} />}
-              </li>
-            )
-          })}
-        </ol>
-        <Print of={owner} />
+    <Step
+      is="checking"
+      title={now ? t`Which one is word ${now.n}?` : t`Look at your paper`}
+      onBack={onBack}
+      parts={{ of: asked.length, at }}
+      art={
+        <Paper {...{ owner, name }}>
+          <ol className="lf-words" data-check dir="ltr" aria-hidden="true">
+            {all.map((w, i) => {
+              const n = i + 1
+              const is = found.includes(n) ? 'found' : n === now?.n ? 'now' : undefined
+              return (
+                <li key={n} data-is={is}>
+                  <i>{n}</i>
+                  <b>{is === 'found' ? w : NONE}</b>
+                  {is === 'found' && <Tick size={14} />}
+                </li>
+              )
+            })}
+          </ol>
+        </Paper>
+      }
+      wrong={now && wrong ? t`“${wrong}” isn’t word ${now.n}.` : undefined}
+      acts={<TextButton onClick={onBack}>{t`See them again`}</TextButton>}
+    >
+      <div key={now?.n} className="lf-pick" data-n={now?.n}>
+        {now?.among.map((w) => (
+          <button
+            key={w}
+            type="button"
+            disabled={right || not.includes(w)}
+            data-right={(right && w === all[now.n - 1]) || undefined}
+            onClick={() => (w === all[now.n - 1] ? setRight(true) : setNot([...not, w]))}
+          >
+            {w}
+          </button>
+        ))}
       </div>
-      <Foot>
-        {now && (
-          <>
-            <p className="sf-asks" role="status">
-              <b>{t`Which one is word ${now.n}?`}</b>
-              <span>{t`${at + 1} of ${asked.length}`}</span>
-            </p>
-            <div key={now.n} className="sf-pick" data-n={now.n}>
-              {now.among.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  disabled={right || not.includes(w)}
-                  data-right={(right && w === all[now.n - 1]) || undefined}
-                  onClick={() => (w === all[now.n - 1] ? setRight(true) : setNot([...not, w]))}
-                >
-                  {w}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        <Wrong>{now && wrong ? t`“${wrong}” isn’t word ${now.n}.` : undefined}</Wrong>
-        <TextButton onClick={onAgain}>{t`See them again`}</TextButton>
-      </Foot>
-    </>
+    </Step>
   )
 }

@@ -5,11 +5,23 @@ import { CURRENCIES, type Currency } from '@stillmine/core/prefs'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
 import { goesByLink } from '@stillmine/core/send/check'
 import { useLocation } from 'wouter'
-import { Bridge, Clock, Down, Eye, EyeOff, House, Plant, Plus, Scan, Swap, Up } from '../../icons/bold.tsx'
+import {
+  Bell,
+  Bridge,
+  Clock,
+  Down,
+  Eye,
+  EyeOff,
+  House,
+  Plant,
+  Plus,
+  Scan,
+  Swap,
+  Up,
+} from '../../icons/bold.tsx'
 import {
   About,
   Asks,
-  Bell,
   Bin,
   Chain,
   Devices,
@@ -37,6 +49,7 @@ import { NOTHING } from '../paid/asked.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { USUAL } from '../swap/sides.ts'
 import { useCanTell } from '../told.tsx'
+import { again } from '../tour/seen.ts'
 
 export interface Place {
   id: string
@@ -172,7 +185,12 @@ export function usePlaces(): Place[] {
       run: to('/protection'),
     },
     {
-      ...{ id: 'words', name: t`Backup words`, words: t`recovery phrase, seed phrase, secret`, Icon: Keys },
+      ...{
+        id: 'words',
+        name: t`Backup words`,
+        words: t`private key, secret key, recovery phrase, seed phrase`,
+        Icon: Keys,
+      },
       now: saved?.words ? undefined : t`Save your words`,
       run: to('/protection/words'),
     },
@@ -208,6 +226,10 @@ export function usePlaces(): Place[] {
     {
       ...{ id: 'file', name: t`Download my history`, words: t`export, spreadsheet, CSV, tax`, Icon: File },
       run: to('/settings'),
+    },
+    {
+      ...{ id: 'around', name: t`Show me around`, words: t`help, tour, how it works, guide`, Icon: About },
+      run: () => [again(), to('/')()],
     },
     {
       id: 'about',

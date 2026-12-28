@@ -81,6 +81,7 @@ export const Says = ({ big, children }: { big: string; children?: ReactNode }) =
 function OneKey({ its, to, onClose }: Way & { its: string }) {
   const { all, isError, again } = useKeys()
   const { site } = useAroundWallet()
+  const { key, keys } = useSaved()
   const open = useOpen()
   const { online } = useAround()
   const k = all?.find((x) => x.key === its)
@@ -117,7 +118,9 @@ function OneKey({ its, to, onClose }: Way & { its: string }) {
         {k.is === 'here' ? (
           <Button quiet onClick={() => to('/protection/lost/shared')}>{t`One of them is lost`}</Button>
         ) : k.is === 'words' ? (
-          <Button quiet onClick={() => open('/protection/words')}>{t`Make new ones`}</Button>
+          <Button quiet onClick={() => open('/protection/words')}>
+            {keys?.[k.key]?.copy?.to === key ? t`Show my words` : t`Make new ones`}
+          </Button>
         ) : (
           <Button quiet disabled={!online} onClick={cut}>
             <Scissors size={20} /> {t`Cut it off`}
@@ -226,7 +229,7 @@ function asking(all: Listed[], gone: Listed[], rest: boolean): [string, string] 
       odd
         ? t`Everything else stops, maybe your backup words too. If someone can unlock a device, send your money first.`
         : words
-          ? t`Your backup words stay too. If someone can unlock a device, send your money first.`
+          ? t`Your backup words stay too. If someone can unlock a device, it can show them: send your money first, and make new words after.`
           : t`Everything else stops. If someone can unlock a device, send your money first.`,
     ]
   if (more.length)
@@ -245,7 +248,10 @@ function asking(all: Listed[], gone: Listed[], rest: boolean): [string, string] 
       : first?.kind
         ? t`Cut off ${first.name}?`
         : t`Cut off that device?`,
-    t`If someone can unlock it, send your money first.`,
+    // Words made on a device can be seen again on it.
+    words
+      ? t`If someone can unlock it, it can show your backup words too. Send your money first, and make new words after.`
+      : t`If someone can unlock it, send your money first.`,
   ]
 }
 

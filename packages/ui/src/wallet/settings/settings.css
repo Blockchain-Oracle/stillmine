@@ -190,7 +190,7 @@
   text-align: start;
 }
 .st-box li + li::before,
-.lk + ul::before {
+.dn + ul::before {
   display: block;
   height: 1px;
   margin-inline: 51px 18px;
@@ -202,7 +202,7 @@
   inset: 0 18px auto 51px;
   margin: 0;
 }
-.lk + ul::before {
+.dn + ul::before {
   margin-inline: 18px;
 }
 .st-row > svg {
@@ -242,13 +242,13 @@
 }
 
 /* Light or dark: their own Home, small */
-.lk {
+.dn {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding: 14px 14px 10px;
 }
-.lk > button {
+.dn > button {
   display: grid;
   gap: 8px;
   align-content: start;
@@ -258,10 +258,10 @@
   line-height: 18px;
   color: var(--color-soft);
 }
-.lk > [aria-checked="true"] {
+.dn > [aria-checked="true"] {
   color: var(--color-ink);
 }
-.lk-picture {
+.dn-picture {
   position: relative;
   display: block;
   width: 100%;
@@ -270,22 +270,22 @@
   box-shadow: 0 0 0 1px var(--color-hair);
   transition: scale 0.3s var(--spring);
 }
-.lk > button:active .lk-picture {
+.dn > button:active .dn-picture {
   scale: 0.97;
 }
-.lk > [aria-checked="true"] .lk-picture {
+.dn > [aria-checked="true"] .dn-picture {
   box-shadow:
     0 0 0 3px var(--color-fill),
     0 0 0 5.5px var(--color-ink);
 }
-.lk > button:focus-visible {
+.dn > button:focus-visible {
   outline: 0;
 }
-.lk > button:focus-visible .lk-picture {
+.dn > button:focus-visible .dn-picture {
   outline: 2px solid var(--color-ink);
   outline-offset: 7px;
 }
-.lk-home {
+.dn-home {
   position: absolute;
   inset: 0;
   display: grid;
@@ -296,10 +296,10 @@
   border-radius: inherit;
 }
 /* Half and half, as the device goes. */
-.lk-home + .lk-home {
+.dn-home + .dn-home {
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
-.lk-field {
+.dn-field {
   position: relative;
   display: grid;
   gap: 7px;
@@ -307,45 +307,45 @@
   padding: 9px 10px;
   background: var(--c);
 }
-.lk-field > b {
+.dn-field > b {
   width: 58%;
   height: 11px;
   background: var(--o);
   border-radius: 4px;
 }
-.lk-field > svg {
+.dn-field > svg {
   position: absolute;
   inset: auto 0 6px;
   width: 100%;
   height: 34%;
 }
-.lk-field path {
+.dn-field path {
   fill: none;
   stroke: var(--o);
   stroke-width: 1.8;
   vector-effect: non-scaling-stroke;
 }
-.lk-acts {
+.dn-acts {
   display: flex;
   justify-content: space-between;
   padding: 8px 10px 7px;
 }
-.lk-acts i {
+.dn-acts i {
   width: 14%;
   aspect-ratio: 1;
   background: var(--f);
   border-radius: 50%;
 }
-.lk-acts i:first-child {
+.dn-acts i:first-child {
   background: var(--c);
 }
-.lk-row {
+.dn-row {
   height: 5px;
   margin: 0 10px 5px;
   background: var(--s);
   border-radius: 3px;
 }
-.lk-row + .lk-row {
+.dn-row + .dn-row {
   margin-inline-end: 34%;
 }
 
@@ -551,11 +551,11 @@
   }
 }
 @container (min-width: 420px) {
-  .lk {
+  .dn {
     gap: 14px;
     padding: 20px 22px 14px;
   }
-  .lk-picture {
+  .dn-picture {
     aspect-ratio: 1.1;
   }
 }
@@ -567,7 +567,7 @@
 @media (prefers-reduced-motion: reduce) {
   .st-after > i,
   .st-tile,
-  .lk-picture,
+  .dn-picture,
   .sw .sc-toggle,
   .sw .sc-toggle::after {
     transition: none;

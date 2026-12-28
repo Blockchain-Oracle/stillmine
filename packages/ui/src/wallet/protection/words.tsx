@@ -1,5 +1,6 @@
 /** Backup words: a second key, on paper, for the day every device is gone. The sheet ends in an envelope with their face on it. */
 import { t } from '@lingui/core/macro'
+import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { type ReactNode, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
@@ -9,9 +10,8 @@ import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { useBack, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
 import { offline, SeeRest, Slow, TextButton } from '../pieces.tsx'
-import { Foot } from '../swap/deal.tsx'
 import { useWhole } from '../whole.ts'
-import { Envelope } from './envelope.tsx'
+import { Envelope, type Is } from './envelope.tsx'
 import { type Listed, namesOf, useKeys } from './keys.ts'
 import { useNewWords } from './new-words.ts'
 import { on } from './says.ts'
@@ -32,6 +32,8 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const back = useBack('/protection')
   const all = useNewWords()
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked' | 'saved'>('asks')
+  /** The ones they have, for as long as they're on screen. */
+  const [read, setRead] = useState<string[]>()
   // The ones from before this visit. New ones are added first, so there's never a moment without any.
   const [before] = useState(() => Object.entries(saved.keys ?? {}).filter(([, k]) => k.is === 'words'))
   // Written down before the passkey is asked for, so until the list is read it only says that they were made.
@@ -40,7 +42,7 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const fresh = Object.entries(saved.keys ?? {}).filter(
     ([k, x]) => x.is === 'words' && !before.some(([b]) => b === k),
   )
-  const read = sure && fresh.every(([k]) => order.includes(k))
+  const known = sure && fresh.every(([k]) => order.includes(k))
   const since = old.at(-1)?.[1].at
   const leave = () => (asked ? go('/') : back())
   const staying = (off: string[]) => keys?.filter((k) => !off.includes(k.key)) ?? []
@@ -53,134 +55,161 @@ export function WordsPage({ asked }: { asked?: boolean }) {
         here(),
       )
     })
-  const about = { read, isError, again, busy: !!busy, problem }
-  const name = t`Backup words`
-  const art = (is: 'out' | 'in' | 'sealed') => <Envelope {...{ is, owner }} name={whose} />
+  const save = () =>
+    ask('save-words', async () => {
+      if (!all) return
+      await wallet.saveWords(all.join(' '), here())
+      setNow('saved')
+      again()
+    })
+  const about = { known, isError, again, busy: !!busy, problem }
+  const art = (is: Is) => <Envelope {...{ is, owner }} name={whose} />
+  // The guard lists the oldest first. Dates can't tell: a device let in by link only knows the day.
+  const sets = order.filter((k) => saved.keys?.[k]?.is === 'words')
+  const newest = sets.at(-1) ?? old.at(-1)?.[0]
+  /** Made or typed on this device, so its passkey opens them. */
+  const mine = newest && saved.keys?.[newest]?.copy?.to === saved.key ? newest : undefined
 
+  if (read)
+    return (
+      <Written
+        {...{ all: read, again: true }}
+        title={t`Your backup words`}
+        says={t`Whoever has them has your money.`}
+        onBack={() => setRead(undefined)}
+        onDone={() => setRead(undefined)}
+      />
+    )
   if (now === 'written' && all)
     return (
-      <Step
-        {...{ is: now, name, onBack: () => setNow('asks') }}
-        title={t`Write these down`}
-        says={t`On paper, in this order. Whoever has them has your money.`}
-      >
-        <Written {...{ all, owner }} onDone={() => setNow('checking')} />
-      </Step>
+      <Written
+        {...{ all }}
+        title={t`Your backup words`}
+        says={t`Write them down or copy them. Whoever has them has your money.`}
+        onBack={() => setNow('asks')}
+        // A word written by hand can be wrong. One that was copied can't.
+        onDone={(copied) => {
+          setNow(copied ? 'checked' : 'checking')
+          if (copied) save()
+        }}
+      />
     )
   if (now === 'checking' && all)
-    return (
-      <Step
-        {...{ is: now, name, onBack: () => setNow('written') }}
-        title={t`Look at your paper`}
-        says={t`Three of your words, to be sure they’re all there.`}
-      >
-        <Checked {...{ all, owner }} onDone={() => setNow('checked')} onAgain={() => setNow('written')} />
-      </Step>
-    )
+    return <Checked {...{ all }} onBack={() => setNow('written')} onDone={() => setNow('checked')} />
   if (now === 'checked' && all)
     return (
       <Step
-        {...{ is: now, name, onBack: busy ? undefined : () => setNow('written'), art: art('in') }}
+        {...{ is: now, onBack: busy ? undefined : () => setNow('written'), art: art('in') }}
         title={t`Save these words`}
         says={t`They don’t open your wallet until you do.`}
-      >
-        <Slow busy={!!busy}>{t`Keep your paper.`}</Slow>
-        <Foot wrong={online ? problem : offline()}>
-          <Button
-            busy={!!busy}
-            disabled={!online}
-            onClick={() =>
-              ask('save-words', async () => {
-                await wallet.saveWords(all.join(' '), here())
-                setNow('saved')
-                again()
-              })
-            }
-          >
+        wrong={online ? problem : offline()}
+        acts={
+          <Button busy={!!busy} disabled={!online} onClick={save}>
             {!busy && <FaceId size={22} />} {busy ? t`Saving` : t`Save them`}
           </Button>
-        </Foot>
+        }
+      >
+        {busy && <Slow busy>{t`Keep them safe.`}</Slow>}
       </Step>
     )
   if (now === 'saved')
-    return (
-      <Step
-        {...{ is: now, name, art: art('sealed') }}
+    return old.length ? (
+      <OldOnes
+        {...about}
+        is={now}
+        art={art('sealed')}
         title={t`Backup words saved`}
-        says={
-          old.length
-            ? t`The old ones still work until you switch them off.`
-            : t`If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours.`
-        }
+        says={t`The old ones still work until you switch them off.`}
+        list={staying(old.map(([k]) => k))}
+        does={t`Switch off the old ones`}
+        onOff={() => switchOff(old.map(([k]) => k))}
       >
-        {old.length ? (
-          <OldOnes
-            {...about}
-            list={staying(old.map(([k]) => k))}
-            does={t`Switch off the old ones`}
-            onOff={() => switchOff(old.map(([k]) => k))}
-          >
-            <TextButton disabled={!!busy} onClick={leave}>{t`Not now`}</TextButton>
-          </OldOnes>
-        ) : (
-          <Foot>
-            <Button onClick={leave}>{t`Done`}</Button>
-          </Foot>
-        )}
-      </Step>
+        <TextButton disabled={!!busy} onClick={leave}>{t`Not now`}</TextButton>
+      </OldOnes>
+    ) : (
+      <Step
+        {...{ is: now, art: art('sealed') }}
+        title={t`Backup words saved`}
+        says={t`If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours.`}
+        acts={<Button onClick={leave}>{t`Done`}</Button>}
+      />
     )
   // Somebody went back to the question after answering it.
   if (asked && saved.words) return <Redirect to="/" replace />
   // They chose "Not now" before, or closed the page. The newest ones stay.
-  const sets = order.filter((k) => saved.keys?.[k]?.is === 'words')
-  // The guard lists the oldest first. Dates can't tell: a device let in by link only knows the day.
   const replaced = sets.slice(0, -1)
   if (replaced.length)
     return (
-      <Step
-        {...{ is: 'replaced', name, onBack: leave }}
+      <OldOnes
+        {...about}
+        is="replaced"
+        art={art('sealed')}
+        onBack={leave}
         title={t`Your old words still work`}
         says={t`Whoever has them can open this wallet.`}
+        list={staying(replaced)}
+        does={t`Switch them off`}
+        onOff={() => switchOff(replaced)}
       >
-        <OldOnes
-          {...about}
-          list={staying(replaced)}
-          does={t`Switch them off`}
-          onOff={() => switchOff(replaced)}
-        >
-          <TextButton disabled={!!busy || !all} onClick={() => setNow('written')}>
-            {t`Make new ones`}
-          </TextButton>
-        </OldOnes>
-      </Step>
+        <TextButton disabled={!!busy || !all} onClick={() => setNow('written')}>
+          {t`Make new ones`}
+        </TextButton>
+      </OldOnes>
     )
   const first = !old.length && saved.words !== 'unknown'
+  const make = first ? t`Show my words` : t`Make new ones`
+  const day = since ? t`Saved on ${on(since)}.` : t`Saved.`
   return (
     <Step
-      {...{ is: now, name, onBack: asked ? undefined : leave, art: art(old.length ? 'sealed' : 'out') }}
+      {...{ is: now, onBack: asked ? undefined : leave, art: art(old.length ? 'sealed' : 'out') }}
       title={first ? t`Back up your wallet` : old.length ? t`Your words are saved` : t`Backup words`}
       says={
         <>
           {first && order.length > 1
-            ? t`Only your devices open it. If you lose them all, 24 words on paper bring your money back.`
+            ? t`Only your devices open it. If you lose them all, 24 words bring your money back.`
             : first
-              ? t`Only your passkey opens it. If you lose that, 24 words on paper bring your money back.`
-              : old.length
-                ? since
-                  ? t`Saved on ${on(since)}. Lost or seen by someone? Make new ones.`
-                  : t`Saved. Lost or seen by someone? Make new ones.`
-                : t`This device can’t tell if you saved any. If you did, they still work.`}
-          {site && ` ${t`You type them only in our browser extension, never on a website.`}`}
+              ? t`Only your passkey opens it. If you lose that, 24 words bring your money back.`
+              : mine
+                ? `${day} ${t`Lost or seen by someone? Make new ones.`}`
+                : old.length
+                  ? `${day} ${t`They weren’t made on this device, so it can’t show them.`}`
+                  : t`This device can’t tell if you saved any. If you did, they still work.`}
+          {site && !mine && ` ${t`You type them only in our browser extension, never on a website.`}`}
         </>
       }
-    >
-      <Foot>
-        <Button quiet={!!old.length} disabled={!all} onClick={() => setNow('written')}>
-          {first ? t`Show my words` : t`Make new ones`}
-        </Button>
-        {asked && <TextButton onClick={leave}>{t`Not now`}</TextButton>}
-      </Foot>
-    </Step>
+      wrong={problem}
+      acts={
+        mine ? (
+          <>
+            <Button
+              busy={!!busy}
+              onClick={() =>
+                ask('show-words', async () => {
+                  try {
+                    setRead((await wallet.wordsAgain(mine, here())).split(' '))
+                  } catch (e) {
+                    if (e instanceof PasskeyError) throw e
+                    say(t`This device can’t open them anymore. Make new ones.`)
+                  }
+                })
+              }
+            >
+              {!busy && <FaceId size={22} />} {t`Show my words`}
+            </Button>
+            <TextButton disabled={!all || !!busy} onClick={() => setNow('written')}>
+              {make}
+            </TextButton>
+          </>
+        ) : (
+          <>
+            <Button quiet={!!old.length} disabled={!all} onClick={() => setNow('written')}>
+              {make}
+            </Button>
+            {asked && <TextButton onClick={leave}>{t`Not now`}</TextButton>}
+          </>
+        )
+      }
+    />
   )
 }
 
@@ -189,17 +218,24 @@ function OldOnes({
   list,
   does,
   onOff,
-  read,
+  known,
   isError,
   again,
   busy,
   problem,
   children,
+  ...page
 }: {
+  is: string
+  art: ReactNode
+  title: string
+  says: string
+  onBack?: () => void
   list: Listed[]
   does: string
   onOff: () => void
-  read: boolean
+  /** Every key is read, the newest one too. */
+  known: boolean
   isError: boolean
   again: () => void
   busy: boolean
@@ -207,23 +243,27 @@ function OldOnes({
   children: ReactNode
 }) {
   const { online } = useAround()
-  const { end, seen, down } = useWhole(read ? namesOf(list) : '')
+  const { end, seen, down } = useWhole(known ? namesOf(list) : '')
   return (
-    <>
-      <Stays list={read ? list : undefined} />
-      <span ref={end} />
-      <Foot wrong={online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}>
-        {isError && online ? (
-          <Button onClick={again}>{t`Try again`}</Button>
-        ) : !seen ? (
-          <SeeRest onClick={down} />
-        ) : (
-          <Button busy={busy || (online && !read)} disabled={!online || !read} onClick={onOff}>
-            {!busy && read && <FaceId size={22} />} {does}
-          </Button>
-        )}
-        {children}
-      </Foot>
-    </>
+    <Step
+      {...{ ...page, end }}
+      wrong={online ? (problem ?? (isError && t`Couldn’t reach Stellar.`)) : offline()}
+      acts={
+        <>
+          {isError && online ? (
+            <Button onClick={again}>{t`Try again`}</Button>
+          ) : !seen ? (
+            <SeeRest onClick={down} />
+          ) : (
+            <Button busy={busy || (online && !known)} disabled={!online || !known} onClick={onOff}>
+              {!busy && known && <FaceId size={22} />} {does}
+            </Button>
+          )}
+          {children}
+        </>
+      }
+    >
+      <Stays list={known ? list : undefined} />
+    </Step>
   )
 }
