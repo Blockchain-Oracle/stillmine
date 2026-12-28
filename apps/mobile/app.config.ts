@@ -54,7 +54,8 @@ const config: ExpoConfig = {
       {
         // Earlier iOS 18 versions could lose or change a passkey's secret between devices.
         ios: { deploymentTarget: '18.4' },
-        android: { minSdkVersion: 28 },
+        // Packed smaller, so the app downloads faster.
+        android: { minSdkVersion: 28, useLegacyPackaging: true },
       },
     ],
     [

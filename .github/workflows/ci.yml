@@ -1,33 +1,46 @@
 name: checks
 on:
   push:
+    branches: [main]
   pull_request:
+  # Makes all three apps, whether or not anything in them changed.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a build that's nearly done finishes first.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   code:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      extension: ${{ steps.changed.outputs.extension }}
+      android: ${{ steps.changed.outputs.android }}
+      iphone: ${{ steps.changed.outputs.iphone }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          # Every commit, but only the files of this one: enough to see what changed.
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
       - run: pnpm size
       - run: pnpm secrets
+      - name: Which apps have to be made again
+        id: changed
+        if: github.event_name == 'push'
+        run: scripts/changed.sh | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   contracts:
     runs-on: ubuntu-latest
@@ -36,7 +49,7 @@ jobs:
       run:
         working-directory: contracts
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Reads rust-toolchain.toml, so this is the compiler we build with too.
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -62,7 +75,7 @@ jobs:
           - { name: web, port: 8080 }
           - { name: docs, port: 8080 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build -f deploy/${{ matrix.name }}.Dockerfile -t it .
       - run: docker run -d --name it -p 9000:${{ matrix.port }} it
       - name: It answers
@@ -82,3 +95,189 @@ jobs:
           curl -fsS http://localhost:9000/check/limits | grep -q "</html>"
           curl -fsSi http://localhost:9000/llms-full.txt | grep -i "content-type: text/plain"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/nothing-here)" = 404
+
+  # The three apps people download. Each is made only when something in it changed and every check passed, and goes to
+  # github.com/Blockchain-Oracle/stillmine/releases, where the link to a file never changes.
+  extension:
+    needs: [code, contracts]
+    if: needs.code.outputs.extension == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @stillmine/extension zip
+      - run: scripts/release.sh apps/extension/.output/stillmine-extension.zip 'Chrome extension'
+
+  # A phone app is two parts: our screens, and the phone's own code around them. The second rarely changes and takes
+  # most of the time. It's made once and kept under a fingerprint of everything in it. While that stays the same, only
+  # the new screens are put in.
+  android:
+    needs: [code, contracts]
+    if: needs.code.outputs.android == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Our signing key
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::ANDROID_KEYSTORE isn't set, so this app is only tried and not given out."
+            exit 0
+          fi
+          umask 077 && mkdir -p "$RUNNER_TEMP/keys"
+          base64 -d <<<"$KEY" >"$RUNNER_TEMP/keys/android.keystore"
+          printf %s "$PASSWORD" >"$RUNNER_TEMP/keys/android.password"
+          echo "STILLMINE_KEYS=$RUNNER_TEMP/keys" >>"$GITHUB_ENV"
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_PASSWORD }}
+      - name: The fingerprint of the phone's own code
+        id: native
+        working-directory: apps/mobile
+        run: echo "hash=$(pnpm exec fingerprint fingerprint:generate --platform android | jq -re .hash)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: kept
+        with:
+          path: .native
+          key: android-1-${{ steps.native.outputs.hash }}
+
+      - name: Android's project
+        if: steps.kept.outputs.cache-hit != 'true'
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          cache-provider: basic
+      - name: The whole app
+        if: steps.kept.outputs.cache-hit != 'true'
+        working-directory: apps/mobile/android
+        # The two kinds of phone there are. Many cheaper ones still run 32-bit Android, and would say "not compatible".
+        run: |
+          JAVA_HOME=$JAVA_HOME_17_X64 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          mkdir -p "$GITHUB_WORKSPACE/.native"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/.native/app.apk"
+          cp app/debug.keystore "$GITHUB_WORKSPACE/.native/public.keystore"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/stillmine.apk"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: .native
+          key: android-1-${{ steps.native.outputs.hash }}
+
+      - name: Only the new screens
+        if: steps.kept.outputs.cache-hit == 'true'
+        working-directory: apps/mobile
+        run: |
+          sign=(--ks "$GITHUB_WORKSPACE/.native/public.keystore" --ks-pass pass:android)
+          if [ -n "${STILLMINE_KEYS:-}" ]; then
+            sign=(--ks "$STILLMINE_KEYS/android.keystore" --ks-pass "file:$STILLMINE_KEYS/android.password" --ks-key-alias stillmine)
+          fi
+          pnpm exec repack-app --platform android --source-app "$GITHUB_WORKSPACE/.native/app.apk" \
+            --output "$RUNNER_TEMP/stillmine.apk" --js-bundle-only --embed-bundle-assets "${sign[@]}" .
+
+      # Whatever makes a phone say "App not installed": no signature, a file packed wrongly, or a missing kind of phone.
+      - name: A phone will install it
+        run: |
+          app=$RUNNER_TEMP/stillmine.apk tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -l "$app"
+          "$tools/apksigner" verify --verbose --print-certs "$app" | tee signed.txt | grep -E 'v[23] scheme|SHA-256 digest'
+          grep -q 'v2 scheme (APK Signature Scheme v2): true' signed.txt
+          "$tools/zipalign" -c -P 16 4 "$app"
+          "$tools/aapt2" dump badging "$app" | tee is.txt | grep -E "^package|Sdk|native-code"
+          grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" is.txt
+      # A phone refuses an update signed with another key than the app it already has, so only ours is ever given out.
+      - name: It's signed with the key our website trusts
+        if: env.STILLMINE_KEYS != ''
+        run: |
+          trusted=$(jq -r '.[0].target.sha256_cert_fingerprints[0]' apps/web/public/.well-known/assetlinks.json | tr -d : | tr A-F a-f)
+          grep -q "SHA-256 digest: $trusted" signed.txt
+      - if: env.STILLMINE_KEYS != ''
+        run: scripts/release.sh "$RUNNER_TEMP/stillmine.apk" 'Android app'
+      # Without the key it waits here for whoever runs the workflow, to try it on an emulator.
+      - if: env.STILLMINE_KEYS == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-not-ours
+          path: ${{ runner.temp }}/stillmine.apk
+          retention-days: 3
+
+  iphone:
+    needs: [code, contracts]
+    if: needs.code.outputs.iphone == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      native: ${{ steps.native.outputs.hash }}
+      kept: ${{ steps.kept.outputs.cache-hit }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: The fingerprint of the phone's own code
+        id: native
+        working-directory: apps/mobile
+        run: echo "hash=$(pnpm exec fingerprint fingerprint:generate --platform ios | jq -re .hash)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: kept
+        with:
+          path: .native
+          key: iphone-1-${{ steps.native.outputs.hash }}
+      - name: Only the new screens
+        if: steps.kept.outputs.cache-hit == 'true'
+        working-directory: apps/mobile
+        run: |
+          pnpm exec repack-app --platform ios --source-app "$GITHUB_WORKSPACE/.native/Stillmine.app" \
+            --output "$RUNNER_TEMP/Stillmine.app" --js-bundle-only --embed-bundle-assets .
+          cd "$RUNNER_TEMP" && zip -qry stillmine-iphone-simulator.zip Stillmine.app
+      - if: steps.kept.outputs.cache-hit == 'true'
+        run: scripts/release.sh "$RUNNER_TEMP/stillmine-iphone-simulator.zip" 'iPhone app for the simulator on a Mac'
+
+  # A Mac costs ten times what Linux does, so it's only asked when the phone's own code changed.
+  iphone-native:
+    needs: iphone
+    if: needs.iphone.outputs.kept != 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: The iPhone's project
+        working-directory: apps/mobile
+        run: |
+          pnpm exec expo prebuild --platform ios --no-install
+          cd ios && pod install
+        env:
+          LANG: en_US.UTF-8
+      - name: The whole app
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Stillmine.xcworkspace -scheme Stillmine -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 build |
+            grep -E 'error:|warning: .*Stillmine|^\*\* BUILD'
+          mkdir -p "$GITHUB_WORKSPACE/.native"
+          cp -R build/Build/Products/Release-iphonesimulator/Stillmine.app "$GITHUB_WORKSPACE/.native/"
+          cd "$GITHUB_WORKSPACE/.native" && zip -qry "$RUNNER_TEMP/stillmine-iphone-simulator.zip" Stillmine.app
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .native
+          key: iphone-1-${{ needs.iphone.outputs.native }}
+      - run: scripts/release.sh "$RUNNER_TEMP/stillmine-iphone-simulator.zip" 'iPhone app for the simulator on a Mac'
