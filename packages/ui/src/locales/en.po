@@ -2675,6 +2675,14 @@ msgstr "Get a new code on the site if you still want to use it."
 msgid "Get it ready"
 msgstr "Get it ready"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "Get my own"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "Get my own wallet"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "Keep it open beside the page"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "Keep its page open."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "Keep looking"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "Only {0} can come back while you owe this much."
 msgid "Only {0} can come out right now."
 msgstr "Only {0} can come out right now."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "Only from this device. Your passkey is the only way back in."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "Only from this device. Your passkey or words open it again."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "This wallet holds {MOST_COINS} at most."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "This wallet is on {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "This wallet is ours"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "This wallet is ours, on Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

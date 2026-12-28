@@ -8,6 +8,7 @@ const Front = lazy(
     (l) => import(`./front/locales/words-${l}.po`),
   ),
 )
+const Try = lazy(withWords(() => import('./pages/try.tsx')))
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))
 /** Pages only for whoever works on the wallet, if this computer has any. Never in a built website. */
 const own = import.meta.env.DEV
@@ -22,6 +23,7 @@ export const App = () => (
       <Switch>
         <Route path="/" component={Front} />
         <Route path="/app/*?" component={Wallet} />
+        <Route path="/try/*?" component={Try} />
         <Route path="/proof" component={Proof} />
         {Own && <Route path="/dev/:name?" component={Own} />}
         <Route path="/look">
@@ -35,12 +37,12 @@ export const App = () => (
 
 /** While a page's own code comes: the same two parts it's about to have, and nothing said about it. */
 const Coming = () =>
-  location.pathname.startsWith('/app') ? (
+  /^\/(app|try)/.test(location.pathname) ? (
     <main className="fixed inset-0 flex flex-col justify-end bg-off" aria-busy>
       <div className="h-[min(340px,48dvh)] rounded-t-[30px] bg-page md:rounded-t-[40px]" />
     </main>
   ) : (
-    <main className="fixed inset-0 bg-surround" aria-busy />
+    <main className="fixed inset-0 bg-page" aria-busy />
   )
 
 const Missing = () => (

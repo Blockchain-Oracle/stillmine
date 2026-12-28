@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "size": "node ../../scripts/size.mjs dist index.html 200 wallet,en && node ../../scripts/size.mjs dist index.html 80 front"
+    "size": "node ../../scripts/size.mjs dist index.html 200 wallet,en && node ../../scripts/size.mjs dist index.html 80 front,words-en"
   },
   "dependencies": {
     "@lingui/core": "6.12.0",

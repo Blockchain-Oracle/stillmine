@@ -2675,6 +2675,14 @@ msgstr "Pegue um novo código no site se ainda quiser usá-lo."
 msgid "Get it ready"
 msgstr "Preparar"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "Quero a minha"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "Quero minha própria carteira"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "Deixar aberta ao lado da página"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "Deixe a página dele aberta."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "Continuar olhando"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "Só {0} podem voltar enquanto você dever tanto."
 msgid "Only {0} can come out right now."
 msgstr "Agora só dá para retirar {0}."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "Só deste dispositivo. Sua chave de acesso é o único jeito de voltar."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "Só deste dispositivo. Sua chave de acesso ou suas palavras abrem de novo."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "Só a passkey do dono pode aprovar isto. Na sua, é seu rosto, dedo ou código."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "Esta carteira guarda no máximo {MOST_COINS}."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "Esta carteira está na {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "Esta carteira é nossa"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "Esta carteira é nossa, na Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

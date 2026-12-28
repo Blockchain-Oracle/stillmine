@@ -315,13 +315,16 @@ function Mine({ onAsk }: { onAsk: () => void }) {
       {/* An exchange always asks for a memo, and somebody without one doesn't dare to go on. */}
       <p className="gp-takes">
         <span aria-hidden="true">
-          {ids.slice(0, 3).map((coin) => (
-            <Logo key={coin} id={coin} code={codeOf(coin)} />
-          ))}
+          {ids
+            .filter((c, i) => ids.findIndex((d) => codeOf(d) === codeOf(c)) === i)
+            .slice(0, 3)
+            .map((coin) => (
+              <Logo key={coin} id={coin} code={codeOf(coin)} />
+            ))}
         </span>
         {ids.length > 4
           ? t`Only coins you’ve added, on Stellar. No memo needed.`
-          : t`Only ${listed(ids.map(codeOf))}, on Stellar. No memo needed.`}
+          : t`Only ${listed([...new Set(ids.map(codeOf))])}, on Stellar. No memo needed.`}
       </p>
       {!online && <Offline />}
       <Foot>

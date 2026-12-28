@@ -2,7 +2,7 @@
 
 > An everyday Stellar wallet that's already quantum-safe. Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger.
 
-Stillmine runs on Stellar's test network only. Its contracts have not been reviewed by anyone else yet.
+Stillmine runs on Stellar's Testnet only. Its contracts have not been reviewed by anyone else yet.
 
 - [The docs, page by page](https://docs.stillmine.xyz/llms.txt)
 - [All of the docs in one file](https://docs.stillmine.xyz/llms-full.txt)

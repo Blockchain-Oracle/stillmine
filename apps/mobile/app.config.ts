@@ -34,7 +34,7 @@ const config: ExpoConfig = {
       },
     ],
     ...(GOOGLE && { googleServicesFile: GOOGLE }),
-    adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#ffcb50' },
+    adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#ffd81f' },
     // A backup must never copy a wallet's saved data to another phone by itself. On an iPhone `modules/quiet` sees to it.
     allowBackup: false,
   },

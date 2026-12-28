@@ -2675,6 +2675,14 @@ msgstr "احصل على رمز جديد من الموقع إن كنت لا تز�
 msgid "Get it ready"
 msgstr "جهّزها"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "احصل على محفظتي"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "احصل على محفظة خاصة بي"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "أبقها مفتوحة بجانب الصفحة"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "أبقِ صفحته مفتوحة."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "تابع التصفّح"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "يمكن استرداد {0} فقط ما دمت مدينًا بهذا ا�
 msgid "Only {0} can come out right now."
 msgstr "يمكن سحب {0} فقط الآن."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "من هذا الجهاز فقط. مفتاح مرورك هو طريق ا�
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "من هذا الجهاز فقط. مفتاح مرورك أو كلماتك تفتحها من جديد."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "لا يمكن الموافقة على هذا إلا بمفتاح مرور صاحبها. وفي محفظتك، هو وجهك أو إصبعك أو رمز المرور."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "تتسع هذه المحفظة لـ {MOST_COINS} على الأكثر."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "هذه المحفظة على {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "هذه المحفظة لنا"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "هذه المحفظة لنا، على Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

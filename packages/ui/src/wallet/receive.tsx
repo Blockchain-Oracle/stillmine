@@ -42,7 +42,7 @@ export function ReceivePage() {
       <p className="sc-say">
         {codes.length > 4
           ? t`Only coins you’ve added, on Stellar. No memo needed.`
-          : t`Only ${listed(codes)}, on Stellar. No memo needed.`}
+          : t`Only ${listed([...new Set(codes)])}, on Stellar. No memo needed.`}
       </p>
       <Code text={owner} name={t`Code for your address`} />
       <p className="sc-address">

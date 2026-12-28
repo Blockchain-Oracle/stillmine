@@ -30,10 +30,12 @@
 	}
 
 	# Only this website, on its own page, may ask for the wallet's passkey. Never inside someone else's page.
-	@wallet not path /outside.html
+	@wallet not path /outside.html /try /try/*
 	header @wallet Content-Security-Policy "frame-ancestors 'none'"
 	# Talks to places nobody listed, for the wallet, and holds nothing itself. Nobody else may use it.
 	header /outside.html Content-Security-Policy "frame-ancestors 'self'"
+	# The wallet anybody may look into, in the phone on our front page. It holds nothing and has no passkey.
+	header /try* Content-Security-Policy "frame-ancestors 'self'"
 
 	handle /health {
 		respond "ok"

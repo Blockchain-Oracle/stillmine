@@ -2675,6 +2675,14 @@ msgstr "Prenez un nouveau code sur le site si vous voulez encore l’utiliser."
 msgid "Get it ready"
 msgstr "Le préparer"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "Avoir le mien"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "Avoir mon propre portefeuille"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "La garder ouverte à côté de la page"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "Gardez sa page ouverte."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "Continuer à regarder"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "Seuls {0} peuvent revenir tant que vous devez autant."
 msgid "Only {0} can come out right now."
 msgstr "Seuls {0} peuvent être retirés en ce moment."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "Seulement de cet appareil. Votre clé d’accès est le seul moyen de re
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "Seulement de cet appareil. Votre clé d’accès ou vos mots le rouvrent."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "Seule la passkey de son propriétaire peut approuver cela. Dans le vôtre, c’est votre visage, votre doigt ou votre code."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "Ce portefeuille en garde {MOST_COINS} au maximum."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "Ce portefeuille est sur {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "Ce portefeuille est à nous"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "Ce portefeuille est à nous, sur Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

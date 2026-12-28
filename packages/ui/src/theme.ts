@@ -21,6 +21,17 @@ const paint = () => {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens[now].page)
 }
 
+/** The one they chose on this device, if they ever did. */
+export const pickedTheme = (): Theme | undefined => {
+  try {
+    return localStorage.getItem(KEPT) === null ? undefined : kept()
+  } catch {
+    return undefined
+  }
+}
+/** What's on screen now. */
+export const isDark = () => document.documentElement.dataset.theme === 'dark'
+
 /** Called before the first render, so no screen flashes the wrong colour. That's why the choice is kept here too. */
 export function followTheme() {
   paint()

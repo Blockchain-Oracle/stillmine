@@ -4,8 +4,8 @@
  */
 import { inks } from '@stillmine/tokens/inks'
 import { type PointerEvent, useCallback, useEffect, useRef } from 'react'
-import { INKS, shapeOf } from '../face.tsx'
-import './gate.css'
+import { INKS, shapeOf } from '../shape.ts'
+import './figure.css'
 
 /** Degrees from one face to the next. */
 const NEXT = 45
@@ -43,7 +43,7 @@ function lines(n: number, part: number): string {
           (1 - part) * one.deep * Math.cos(one.waves * a + t1) +
           part * two.deep * Math.cos(two.waves * a + t2)
         const r = radius * (1 + wave)
-        d += `${i ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`
+        d += `${i ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`
       }
       d += 'Z'
     }

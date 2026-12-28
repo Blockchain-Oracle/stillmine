@@ -5,7 +5,7 @@ import { accountOf } from '@stillmine/core/address'
 import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import { after } from '@stillmine/core/earn/check'
 import type { Pool } from '@stillmine/core/earn/read'
-import { type Action, isRunning, oneTimeOf } from '@stillmine/core/flow'
+import { type Action, isRunning, oneTimeOf, type Store } from '@stillmine/core/flow'
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
@@ -24,6 +24,7 @@ import type { Receiver } from '@stillmine/core/send/check'
 import { type Nearby, type OurServer, ourServer, type PhoneKind } from '@stillmine/core/server'
 import {
   createWallet,
+  type Keep,
   type Outside,
   type Saved,
   type State,
@@ -48,7 +49,7 @@ import {
 import { useLocation } from 'wouter'
 import { alsoKeeps, pickedLanguage, setLanguage } from '../language.tsx'
 import { throughFrame } from '../reach.ts'
-import { setTheme } from '../theme.ts'
+import { pickedTheme, setTheme } from '../theme.ts'
 import { comingAtKey, comingKey, withComing } from './across/keys.ts'
 import { browserActions, browserKeep } from './keep.ts'
 import { emptied } from './link.ts'
@@ -101,9 +102,14 @@ export function browserWallet({
   extension,
   app,
   tells,
+  keep = browserKeep,
+  store = browserActions,
 }: {
   base: string
   passkeys: Passkeys
+  /** Where it remembers things, if that's not this browser. */
+  keep?: Keep
+  store?: Store
   outside?: Outside
   nearby?: Nearby
   extension?: Extension
@@ -114,12 +120,13 @@ export function browserWallet({
   reachWith(throughFrame)
   const server = ourServer(base)
   const wallet = createWallet({
-    ...{ keep: browserKeep, store: browserActions, passkeys, server, base },
+    ...{ keep, store, passkeys, server, base },
     ...(outside && { outside }),
     ...(nearby && { nearby }),
   })
-  // Our front page has the same choice and no wallet to keep it in, so a pick from there is taken over once.
+  // Our front page has the same two choices and no wallet to keep them in, so a pick from there is taken over once.
   let picked = pickedLanguage()
+  let worn = pickedTheme()
   alsoKeeps((language) => {
     if (wallet.get().phase === 'starting') picked = language
     else void wallet.prefer({ language })
@@ -127,6 +134,9 @@ export function browserWallet({
   wallet.watch(() => {
     const { phase, prefs } = wallet.get()
     if (phase === 'starting') return
+    const other = worn
+    worn = undefined
+    if (other && other !== prefs.theme) return void wallet.prefer({ theme: other })
     setTheme(prefs.theme)
     const newer = picked
     picked = undefined

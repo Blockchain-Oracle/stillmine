@@ -1,7 +1,7 @@
-/** What people ask before they start, on a sheet that comes up over the stage. */
+/** What people ask before they start. */
 import { t } from '@lingui/core/macro'
 import { FIRST_NETWORK, NETWORKS } from '@stillmine/core/config'
-import { ChevronDown } from '@stillmine/ui/icons/few'
+import { Plus } from '@stillmine/ui/icons/few'
 import { unbroken } from './real.ts'
 
 const asked = (): [string, string][] => [
@@ -40,21 +40,19 @@ const asked = (): [string, string][] => [
 ]
 
 export const Questions = () => (
-  <section className="fp-sheet">
-    <div className="fp-asks">
-      <h2>{t`Before you start`}</h2>
-      <div>
-        {asked().map(([q, a], i) => (
-          // One at a time. The browser itself opens and closes them, so they work before our code does.
-          <details key={q} name="asks" open={i === 0}>
-            <summary>
-              <span>{unbroken(q)}</span>
-              <ChevronDown size={28} />
-            </summary>
-            <p>{a}</p>
-          </details>
-        ))}
-      </div>
+  <section className="qs">
+    <h2>{t`Before you start`}</h2>
+    <div>
+      {asked().map(([q, a], i) => (
+        // One at a time. The browser itself opens and closes them, so they work before our code does.
+        <details key={q} name="asks" open={i === 0}>
+          <summary>
+            <span>{unbroken(q)}</span>
+            <Plus size={26} />
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
     </div>
   </section>
 )

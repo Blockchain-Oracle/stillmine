@@ -2675,6 +2675,14 @@ msgstr "Saca un código nuevo en el sitio si aún quieres usarlo."
 msgid "Get it ready"
 msgstr "Prepararla"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "Quiero la mía"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "Quiero mi propia billetera"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "Dejarla abierta junto a la página"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "Deja su página abierta."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "Seguir mirando"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "Solo pueden volver {0} mientras debas tanto."
 msgid "Only {0} can come out right now."
 msgstr "Ahora solo se pueden retirar {0}."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "Solo de este dispositivo. Tu llave de acceso es la única forma de volve
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "Solo de este dispositivo. Tu llave de acceso o tus palabras la abren de nuevo."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "Solo la passkey de su dueño puede aprobar esto. En la tuya, es tu cara, tu dedo o tu código."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "Esta billetera guarda {MOST_COINS} como máximo."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "Esta billetera está en {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "Esta billetera es nuestra"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "Esta billetera es nuestra, en Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

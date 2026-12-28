@@ -2675,6 +2675,14 @@ msgstr "Ambil kode baru di situs itu jika masih ingin memakainya."
 msgid "Get it ready"
 msgstr "Siapkan"
 
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own"
+msgstr "Buat milik saya"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Get my own wallet"
+msgstr "Buat dompet saya sendiri"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/coin.tsx
@@ -3399,6 +3407,10 @@ msgstr "Biarkan terbuka di samping halaman"
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "Keep its page open."
 msgstr "Biarkan halamannya terbuka."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Keep looking"
+msgstr "Lanjut melihat"
 
 #: packages/ui/src/wallet/protection/devices.tsx
 msgid "Keep only this passkey"
@@ -4558,8 +4570,8 @@ msgstr "Hanya {0} yang bisa diambil selama utang Anda sebesar ini."
 msgid "Only {0} can come out right now."
 msgstr "Saat ini hanya {0} yang bisa ditarik."
 
-#. placeholder {0}: listed(codes)
-#. placeholder {0}: listed(ids.map(codeOf))
+#. placeholder {0}: listed([...new Set(codes)])
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
@@ -4581,6 +4593,10 @@ msgstr "Hanya dari perangkat ini. Kunci sandi Anda satu-satunya jalan kembali."
 #: packages/ui/src/wallet/settings.tsx
 msgid "Only from this device. Your passkey or words open it again."
 msgstr "Hanya dari perangkat ini. Kunci sandi atau kata Anda membukanya lagi."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
+msgstr "Hanya passkey pemiliknya yang bisa menyetujui ini. Di dompet Anda, itu wajah, jari, atau kode sandi Anda."
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -6888,6 +6904,14 @@ msgstr "Dompet ini memuat paling banyak {MOST_COINS}."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This wallet is on {0}."
 msgstr "Dompet ini ada di {0}."
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours"
+msgstr "Dompet ini milik kami"
+
+#: packages/ui/src/wallet/guest.tsx
+msgid "This wallet is ours, on Testnet"
+msgstr "Dompet ini milik kami, di Testnet"
 
 #: packages/ui/src/wallet/sites/site.tsx
 msgid "This wallet is. Nothing was shared."

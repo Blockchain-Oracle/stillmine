@@ -1,16 +1,20 @@
 /**
- * Everything the front page shows, done for real on testnet: an ordinary address with money on it has its old key
- * switched off, then pays, swaps and lends. What happened is written down beside the page, with each transaction, so
- * nothing there is made up. Run it again when the test network has started over. `node prove/front.ts`
+ * Everything the front page shows, done for real on Testnet: an ordinary address with money on it has its old key
+ * switched off, then is paid, pays, swaps, bridges, lends and borrows. What happened is written down beside the page,
+ * with each transaction, so nothing there is made up. The wallet in that page's phone is this very address. Run it again
+ * when Testnet has started over. `node prove/front.ts`
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Account, Asset, type Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
+import { Account, Asset, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
+import { inkOf, shapeOf } from '../../ui/src/wallet/shape.ts'
+import { feeTo } from '../src/across/circle.ts'
 import { coinContract, readAccount, send } from '../src/chain/index.ts'
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
 import { LEND, USDC } from '../src/config/index.ts'
 import type { Action, What } from '../src/flow/index.ts'
 import { isRunning } from '../src/flow/index.ts'
+import { newWords } from '../src/keys/words.ts'
 import { fromUnits } from '../src/money.ts'
 import { readAccount as holds } from '../src/read/index.ts'
 import { device } from './device.ts'
@@ -38,7 +42,15 @@ async function does(key: Keypair, operations: ReturnType<typeof Operation.paymen
   return send(stellar, ready)
 }
 
-const [key, bank, lender, ada] = await Promise.all([fund(), fund(), fund(), fund(), own.up()])
+/** Its face is the first thing anybody sees of us, so it's one that's yellow and wide open. Every address has one. */
+function goodLooking() {
+  for (;;) {
+    const key = Keypair.random()
+    const [ink, { waves, deep, lean }] = [inkOf(key.publicKey()), shapeOf(key.publicKey())]
+    if (ink === 'yellow' && waves === 6 && deep > 0.18 && lean > 0.62 && lean < 0.8) return key
+  }
+}
+const [key, bank, lender, ada] = await Promise.all([fund(goodLooking()), fund(), fund(), fund(), own.up()])
 const owner = key.publicKey()
 await Promise.all([
   does(key, [
@@ -76,7 +88,11 @@ me.w.agree(owner, { dollars: true, leave: [] })
 await me.w.create('testnet')
 const began = Date.now()
 await me.w.confirmKey()
-must('the old key is off', me.w.get().wallet?.owner === owner)
+for (let i = 0; i < 3 && me.w.get().phase === 'stopped'; i++) {
+  log('F', `it stopped, and carries on ${JSON.stringify(me.w.get().stopped ?? '')}`)
+  await me.w.carryOn()
+}
+must(`the old key is off ${JSON.stringify(me.w.get().stopped ?? '')}`, me.w.get().wallet?.owner === owner)
 log('F', `its old key went off in ${((Date.now() - began) / 1000).toFixed(1)} s`)
 
 const now = (id: string) => me.w.get().actions.find((a) => a.id === id) as Action
@@ -105,6 +121,32 @@ const swap = swapped.a.what as Extract<What, { kind: 'swap' }>
 const after = { usdc: await balance(usd.id), xlm: await balance('native') }
 const lent = await did({ kind: 'earn', does: 'lend', coin: theirs, amount: `${100n * ONE}` } as What)
 
+const [down, borrowed] = [500n, 60n]
+const loan = await did({
+  ...{ kind: 'earn', does: 'borrow', coin: theirs, amount: `${borrowed * ONE}` },
+  down: { coin: xlm, amount: `${down * ONE}` },
+} as What)
+
+/** Somebody's address on Arc. The key to it is thrown away: nothing on a test network is worth anything. */
+const there = `0x${Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex')}`
+const FAR = 12n * ONE
+const out = await did({
+  ...{ kind: 'out', coin: usd, amount: `${FAR}`, there: 'arc', to: there },
+  fee: String(await feeTo('testnet', 'arc', false)),
+} as What)
+
+const PAID = '35'
+const { hash: came } = await does(ada, [
+  Operation.pathPaymentStrictReceive({
+    ...{ sendAsset: Asset.native(), sendMax: '1000', destination: owner },
+    ...{ destAsset: asset(usd.id), destAmount: PAID },
+  }),
+])
+log('F', 'and somebody paid it', came)
+await pause(4_000)
+/** A backup, so what its own page says about that is true. The words are thrown away with everything else here. */
+await me.w.saveWords(newWords())
+
 const record = <T>(at: string) => fetch(`${net.horizon}${at}`).then((r) => r.json() as Promise<T>)
 /** When it landed, in Stellar's own words. */
 const when = async (hash: string) =>
@@ -116,8 +158,11 @@ const off = _embedded.records.find((o) => o.master_key_weight === 0)
 must('Stellar’s record says so too', !!off)
 
 const units = (n: string | undefined) => fromUnits(BigInt(n ?? 0))
+const { guard, key: name } = me.w.get().wallet ?? {}
 const happened = {
   address: owner,
+  // Both public: the contract that guards it, and the name its keys have there.
+  ...{ guard, key: name },
   off: { at: off?.created_at, hash: off?.transaction_hash },
   holds: { at: new Date().toISOString(), xlm: await balance('native'), usdc: await balance(usd.id) },
   pay: { hash: paid.hash, at: await when(paid.hash), to: ada.publicKey(), left },
@@ -125,7 +170,10 @@ const happened = {
     ...{ hash: swapped.hash, at: await when(swapped.hash) },
     ...{ gets: units(swap.gets), least: units(swap.least), got: units(swapped.a.end?.got), after },
   },
-  lend: { hash: lent.hash, at: await when(lent.hash) },
+  lend: { hash: lent.hash, at: await when(lent.hash), amount: '100' },
+  borrow: { hash: loan.hash, at: await when(loan.hash), amount: `${borrowed}`, down: `${down}` },
+  bridge: { hash: out.hash, at: await when(out.hash), to: there, there: 'arc', amount: `${FAR / ONE}` },
+  paid: { hash: came, at: await when(came), by: ada.publicKey(), amount: PAID },
 }
 writeFileSync(
   join(import.meta.dirname, '../../../apps/web/src/front/happened.json'),

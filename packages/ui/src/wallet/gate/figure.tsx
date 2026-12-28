@@ -3,8 +3,8 @@
  * as its address is, the inner ones as it's protected, and the 56 marks round it turn into the letters of that address.
  */
 import { type CSSProperties, memo, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { inkOf, ring, shapeOf } from '../face.tsx'
-import './gate.css'
+import { inkOf, ring, shapeOf } from '../shape.ts'
+import './figure.css'
 
 /** Lines in each of the two rings. As many as a small face has, so it's the same drawing. */
 const COPIES = 7
@@ -44,7 +44,7 @@ export const Figure = memo(function Figure({
   const lines = useMemo(() => {
     if (!of) return []
     const shape = shapeOf(of)
-    return [...ring(shape, false, COPIES), ...ring(shape, true, COPIES)]
+    return [...ring(shape, false, COPIES, true), ...ring(shape, true, COPIES, true)]
   }, [of])
   const { at = 1, of: steps = 1, ms = 0, still } = doing ?? {}
   // It starts from what's really done, so the next line is seen being drawn.

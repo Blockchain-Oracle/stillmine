@@ -1,256 +1,194 @@
-/** The top of the page. The phone stays where it is, and what's said beside it changes as they scroll. */
+/**
+ * What's inside. The phone runs the wallet itself, on our own address, and goes along with the list as the page is
+ * scrolled. Pressed, it's theirs to try: everything in it works until a passkey is needed.
+ */
 import { t } from '@lingui/core/macro'
-import { FIRST_NETWORK, NETWORKS } from '@stillmine/core/config'
-import { day, ltr } from '@stillmine/core/say'
-import { LinkExternal } from '@stillmine/ui/icons/few'
+import type { Show } from '@stillmine/ui/guest'
+import { isDark } from '@stillmine/ui/theme'
 import {
   type CSSProperties,
-  type ReactNode,
+  type PointerEvent,
   type RefObject,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react'
-import { Link } from 'wouter'
-import { useMoment } from './moments.ts'
-import { MOMENTS, Phone } from './phone.tsx'
-import { amount, RECORD, real, recordOf, short, unbroken, useNow } from './real.ts'
+import { Away } from './away.tsx'
+import { Flow } from './flow.tsx'
+import { recordOf } from './real.ts'
+import { calm } from './start.tsx'
+import { type Verb, verbs } from './verbs.ts'
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
-const watchCalm = (f: () => void) => {
-  calm.addEventListener('change', f)
-  return () => calm.removeEventListener('change', f)
-}
-const LAST = MOMENTS.length - 1
+/** How much of a screen each of them is scrolled for. */
+const EACH = 0.6
 
-/** One screen of the page for each step, and one more while the sheet comes over it. */
-function useStep(page: RefObject<HTMLElement | null>) {
+function useStep(page: RefObject<HTMLElement | null>, last: number) {
   const [step, setStep] = useState(0)
   const go = useCallback(
     (to: number) => {
       const el = page.current
-      if (el)
-        scrollTo({
-          top: el.offsetTop + (el.offsetHeight / (LAST + 2)) * to,
-          behavior: calm.matches ? 'auto' : 'smooth',
-        })
+      if (!el) return
+      const top = el.getBoundingClientRect().top + scrollY + innerHeight * EACH * (to + 0.5)
+      scrollTo({ top, behavior: calm() ? 'auto' : 'smooth' })
     },
     [page],
   )
   useEffect(() => {
-    const el = page.current
-    if (!el) return
-    const at = () => {
-      const { top, height } = el.getBoundingClientRect()
-      return Math.min(LAST, Math.max(0, Math.round((-top / height) * (LAST + 2))))
-    }
-    const read = () => setStep(at())
-    // Reached with a keyboard, a part that isn't on screen comes to it.
-    const reached = (e: FocusEvent) => {
-      const part = (e.target as Element).closest<HTMLElement>('[data-part]')?.dataset.part
-      if (part && Number(part) !== at()) go(Number(part))
+    const read = () => {
+      const top = page.current?.getBoundingClientRect().top ?? 0
+      setStep(Math.min(last, Math.max(0, Math.floor(-top / (innerHeight * EACH)))))
     }
     read()
     addEventListener('scroll', read, { passive: true })
     addEventListener('resize', read)
-    el.addEventListener('focusin', reached)
     return () => {
       removeEventListener('scroll', read)
       removeEventListener('resize', read)
-      el.removeEventListener('focusin', reached)
     }
-  }, [page, go])
+  }, [page, last])
   return [step, go] as const
 }
 
-/** The phone is as big as the room allows. On a narrow page it moves up under what's said, once that's shorter. */
-function useRoom(stage: RefObject<HTMLElement | null>) {
-  const [room, setRoom] = useState({ k: 0.8, up: 0 })
-  useLayoutEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const measure = () => {
-      const wide = matchMedia('(min-width: 1024px)').matches
-      const k = wide
-        ? Math.min(1, Math.max(0.56, (el.clientHeight - 100) / 868))
-        : Math.min(0.95, (el.clientWidth - 48) / 414)
-      const [first = 0, ...rest] = [...el.querySelectorAll<HTMLElement>('.fp-copy > section')].map(
-        (s) => s.offsetHeight,
-      )
-      setRoom({ k, up: Math.min(0, Math.max(...rest) - first) })
-    }
-    measure()
-    const watch = new ResizeObserver(measure)
-    for (const s of [el, ...el.querySelectorAll('.fp-copy > section')]) watch.observe(s)
-    return () => watch.disconnect()
-  }, [stage])
-  return room
-}
-
-/** The first moment starts when the words can be read, not while their letters are still on the way. */
-function useLetters() {
-  const [here, setHere] = useState(false)
+/** True from a little before it's in sight: the wallet is only fetched for whoever comes this far. */
+function useNear(page: RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(false)
   useEffect(() => {
-    const late = setTimeout(() => setHere(true), 1_500)
-    void document.fonts.ready.then(() => setHere(true))
-    return () => clearTimeout(late)
-  }, [])
-  return here
+    const el = page.current
+    if (!el) return
+    const watch = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: '60%' })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [page])
+  return near
 }
 
-/** The three jobs, from one to the next. */
-const Verbs = ({ className, step, go }: { className: string; step: number; go: (to: number) => void }) => (
-  <nav className={className} aria-label={t`What it does`}>
-    {[t`Pay`, t`Swap`, t`Earn`].map((v, i) => (
-      <button
-        key={v}
-        type="button"
-        aria-current={step === i + 1 ? 'step' : undefined}
-        onClick={() => go(i + 1)}
-      >
-        {v}
-      </button>
-    ))}
-  </nav>
-)
-
-export function Stage() {
-  const page = useRef<HTMLElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const [step, go] = useStep(page)
-  const { k, up } = useRoom(stage)
-  const now = useNow()
-  const letters = useLetters()
-  const still = useSyncExternalStore(watchCalm, () => calm.matches)
-  // Back at the top, the light is already on. They saw it come on before.
-  const [seen, setSeen] = useState(false)
-  if (step > 0 && !seen) setSeen(true)
-  const moment = useMoment(MOMENTS[step] ?? MOMENTS[0], `${step} ${letters}`, still || (seen && step === 0))
-  const lit = moment.lit && now.off
-  const said: [title: string, text: string, link: string, hash: string][] = [
-    [
-      t`Pay anyone.`,
-      t`Use a name, an address, an exchange or just a link. They don’t need a wallet first.`,
-      t`See this payment on Stellar’s record`,
-      real.pay.hash,
-    ],
-    [
-      t`Swap in one go.`,
-      t`You approve once. We add no fee, and a swap that fails costs you nothing.`,
-      t`See this swap on Stellar’s record`,
-      real.swap.hash,
-    ],
-    [
-      t`Earn on dollars.`,
-      t`Lend them and collect interest. The rate moves, and you can lose money.`,
-      t`See this loan on Stellar’s record`,
-      real.lend.hash,
-    ],
-  ]
-  const part = (i: number) => ({ 'data-part': i, 'data-here': step === i || undefined })
+export function Stage({ at }: { at: RefObject<HTMLElement | null> }) {
+  const all = verbs()
+  const [step, go] = useStep(at, all.length - 1)
+  const near = useNear(at)
+  const now = all[step] ?? (all[0] as Verb)
   return (
-    <section ref={page} className="fp-steps">
-      <div
-        ref={stage}
-        className="fp-stage"
-        data-lit={lit ? 'on' : 'off'}
-        data-step={step}
-        style={{ '--k': k, '--up': `${up}px` } as CSSProperties}
-      >
-        <span className="fp-light" aria-hidden="true" />
-        <header className="fp-head">
-          <span className="fp-name">Stillmine</span>
-          <Start small hidden={step === 0} />
-        </header>
-        <div className="fp-grid">
-          <div className="fp-copy">
-            <section {...part(0)}>
-              <h1>{unbroken(t`An everyday Stellar wallet that’s already quantum-safe.`)}</h1>
-              <p>
-                {t`Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger.`}
-              </p>
-              <div className="fp-start">
-                <Start />
-                <Away to={RECORD} narrow>{t`Check a real address`}</Away>
+    <section
+      ref={at}
+      className="st"
+      style={{ '--steps': all.length, '--each': EACH } as CSSProperties}
+      aria-label={t`What it does`}
+    >
+      <div className="st-stage">
+        <ol className="st-list">
+          {all.map((v, i) => (
+            <li key={v.name} data-now={i === step || undefined}>
+              <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
+                {v.name}
+              </button>
+              <div className="st-more" inert={i !== step}>
+                <div>
+                  <p>{v.says}</p>
+                  {v.hash ? (
+                    <Away to={recordOf(v.hash)}>{t`See a real one on Stellar’s record`}</Away>
+                  ) : (
+                    <span className="st-gap" />
+                  )}
+                </div>
               </div>
-              <small>
-                {NETWORKS[FIRST_NETWORK].friendbot && <span>{t`On Testnet, for now.`}</span>}{' '}
-                <span>{t`We never ask for your secret words on a website.`}</span>
-              </small>
-            </section>
-            {said.map(([title, text, link, hash], i) => (
-              <section key={hash} {...part(i + 1)}>
-                <h2>{title}</h2>
-                <p>{text}</p>
-                <Away to={recordOf(hash)}>{link}</Away>
-              </section>
-            ))}
-          </div>
-          <Verbs className="fp-tabs" {...{ step, go }} />
-          <Phone step={step} now={now} moment={moment} />
-          <div className="fp-right">
-            <section {...part(0)}>
-              <h2>{t`Check it yourself`}</h2>
-              <dl>
-                <div>
-                  <dt>{t`Address`}</dt>
-                  <dd dir="ltr">{short}</dd>
-                </div>
-                <div>
-                  <dt>{t`Holds`}</dt>
-                  <dd>{ltr(`${amount(now.xlm)} XLM`)}</dd>
-                </div>
-                <div>
-                  <dt>{t`Old key`}</dt>
-                  <dd>{now.off ? t`Off since ${day(Date.parse(real.off.at))}` : t`Still on`}</dd>
-                </div>
-              </dl>
-              <Away to={RECORD}>{t`See it on Stellar’s record`}</Away>
-              <small>
-                {now.live
-                  ? t`Read from Stellar’s Testnet just now.`
-                  : t`Read from Stellar’s Testnet on ${day(Date.parse(real.holds.at))}.`}
-              </small>
-            </section>
-            {/* Not to be seen beside the first part, so whoever gets here with a keyboard is taken to the next. */}
-            <div data-part={step || 1} data-here={step > 0 || undefined}>
-              <Verbs className="fp-verbs" {...{ step, go }} />
-            </div>
-          </div>
+            </li>
+          ))}
+        </ol>
+        <div className="st-art">
+          <Flow ends={now.ends} name={now.name} />
+          <Phone show={now.show} near={near} />
         </div>
+        {/* On a phone the whole screen is better than a small one inside it. */}
+        <a className="fr-button st-try" href={`/try${now.show.at}`}>
+          {t`Try it`}
+        </a>
       </div>
     </section>
   )
 }
 
-/** Fetched as soon as somebody reaches for it, so it's there when they press. */
-const ready = () => void import('../pages/wallet.tsx').catch(() => undefined)
-export const Start = ({ small, hidden }: { small?: boolean; hidden?: boolean }) => (
-  <Link
-    href="/app"
-    className="fp-button"
-    data-small={small}
-    data-hidden={hidden || undefined}
-    tabIndex={hidden ? -1 : undefined}
-    aria-hidden={hidden || undefined}
-    onPointerEnter={ready}
-    onFocus={ready}
-  >
-    {t`Start`}
-  </Link>
-)
+/** What was pressed to wake it is pressed in it too, so nobody has to press twice. */
+function pressIn(frame: HTMLIFrameElement, e: PointerEvent) {
+  const { left, top, width } = frame.getBoundingClientRect()
+  const by = frame.offsetWidth / width
+  // Nothing can be found in it for as long as it doesn't listen.
+  frame.inert = false
+  const hit = frame.contentDocument?.elementFromPoint((e.clientX - left) * by, (e.clientY - top) * by)
+  hit?.closest<HTMLElement>('button, a, summary, [role="switch"]')?.click()
+}
 
-/** Somebody else's website, beside this page. */
-const Away = ({ to, narrow, children }: { to: string; narrow?: boolean; children: ReactNode }) => (
-  <a className="fp-away" data-narrow={narrow} href={to} target="_blank" rel="noreferrer">
-    <span>{children}</span>
-    {/* It never stands on a line of its own. */}
-    <span>
-      {'\u2060\u00a0'}
-      <LinkExternal size={18} />
-    </span>
-  </a>
-)
+function Phone({ show, near }: { show: Show; near: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [here, setHere] = useState(false)
+  /** Its own first picture is there, so it's shown from then on. */
+  const [drawn, setDrawn] = useState(false)
+  /** They're trying it, so it hears the mouse and the keys. */
+  const [tries, setTries] = useState(false)
+  const says = JSON.stringify(show)
+  const [last, setLast] = useState(says)
+  if (last !== says) {
+    setLast(says)
+    setTries(false)
+  }
+  useEffect(() => {
+    const heard = (e: MessageEvent) => {
+      if (e.source === frame.current?.contentWindow && e.data === 'stillmine-here') setHere(true)
+    }
+    addEventListener('message', heard)
+    return () => removeEventListener('message', heard)
+  }, [])
+  const tell = useCallback((s: Show) => {
+    frame.current?.contentWindow?.postMessage(s, location.origin)
+  }, [])
+  useEffect(() => {
+    // A page that's scrolled past isn't opened first.
+    const id = here && setTimeout(() => tell(JSON.parse(says)), 140)
+    return () => clearTimeout(id || undefined)
+  }, [here, says, tell])
+  useEffect(() => {
+    if (!here) return
+    const wears = () => tell({ theme: isDark() ? 'dark' : 'light' })
+    wears()
+    const watch = new MutationObserver(wears)
+    watch.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    return () => watch.disconnect()
+  }, [here, tell])
+  // Anywhere else on the page, and it's part of the page again.
+  useEffect(() => {
+    if (!tries) return
+    const away = () => setTries(false)
+    addEventListener('pointerdown', away)
+    return () => removeEventListener('pointerdown', away)
+  }, [tries])
+  return (
+    <div className="ph" data-tries={tries || undefined}>
+      <div className="ph-body">
+        {near && (
+          <iframe
+            ref={frame}
+            src="/try"
+            title={t`The wallet, on an address of ours`}
+            inert={!tries}
+            data-here={drawn || undefined}
+            onLoad={() => setDrawn(true)}
+          />
+        )}
+      </div>
+      {!tries && (
+        <button
+          type="button"
+          className="ph-try"
+          disabled={!here}
+          onPointerUp={(e) => {
+            setTries(true)
+            if (frame.current) pressIn(frame.current, e)
+          }}
+          onClick={() => setTries(true)}
+        >
+          <span>{t`Press to try it`}</span>
+        </button>
+      )}
+    </div>
+  )
+}

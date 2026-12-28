@@ -1,33 +1,55 @@
 {
-  "address": "GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB",
+  "address": "GBAH2REMOIHCBHQTLLJM257W5PAE3K7CR3HC4QIQWXZ7PXKG6URUIYAK",
+  "guard": "CCA26PQKHEEQHAALT63GZMBKUAZCKLCG6YV7WGHRV24PXXAWADV5FVND",
+  "key": "0282bf9d70d494bcd6df5883b9b0600f54bf4c741f78719c3b80b24eeb85d903",
   "off": {
-    "at": "2026-12-26T16:19:00Z",
-    "hash": "50e9e676589eb3d2502e5e38c4b72c5458315c4a0033c87cf21ddb0fcb055946"
+    "at": "2026-12-27T23:46:25Z",
+    "hash": "f3dcf8f932aaf8ee5e631c96d7e7d0386b8af009a92c9160d0dd80ae33159d7e"
   },
   "holds": {
-    "at": "2026-12-26T16:19:47.982Z",
-    "xlm": "9499.9999800",
-    "usdc": "418.2405462"
+    "at": "2026-12-27T23:47:57.045Z",
+    "xlm": "8999.9999800",
+    "usdc": "439.2925523"
   },
   "pay": {
-    "hash": "625c16cd2d46baa0f06bbd34bdb78570ac5673005d8e8b95e1e9655d78a355ac",
-    "at": "2026-12-26T16:19:10Z",
-    "to": "GBOJ53PUNEHZWWIOUZSWZCZJUOKVLHDOOFOBDN2XOYHV6ELWVRHMQQKN",
+    "hash": "0b3afde4ec66723df145a159fc3b7f0b5aa62c9e4b098dd057465d6aacfd4c02",
+    "at": "2026-12-27T23:46:35Z",
+    "to": "GCSHJOO5EXRDU3ODD3BCVVOEWTHYGSTJQUUSOBNF7ZV7O5OQNWROVGWM",
     "left": "220.0000000"
   },
   "swap": {
-    "hash": "f4233f99f886ff502081dda92fc32b2d5acea4f155561c6bce092ae1f3b1fe06",
-    "at": "2026-12-26T16:19:25Z",
-    "gets": "198.2405462",
-    "least": "196.2581408",
-    "got": "198.2405462",
+    "hash": "61d92f6e56eb3979db1621c66905152bd5b7dab506252527f919615ed15497d4",
+    "at": "2026-12-27T23:46:50Z",
+    "gets": "196.2925523",
+    "least": "194.3296268",
+    "got": "196.2925523",
     "after": {
-      "usdc": "418.2405462",
+      "usdc": "416.2925523",
       "xlm": "9499.9999800"
     }
   },
   "lend": {
-    "hash": "eb5c5f396d78a8c2b7b7633e031e935b0cb9dbdccaefb2359c1a1e2b2b361731",
-    "at": "2026-12-26T16:19:40Z"
+    "hash": "40ab8db930d703ab4383bbd4dca43f907ea47f63c725f25004c9d159daafcab0",
+    "at": "2026-12-27T23:47:05Z",
+    "amount": "100"
+  },
+  "borrow": {
+    "hash": "93059fbecb859df19a9a1044dc1232a9f6b05a6ec52cf0767df6efa291a6cbba",
+    "at": "2026-12-27T23:47:15Z",
+    "amount": "60",
+    "down": "500"
+  },
+  "bridge": {
+    "hash": "73ac9face5253b27d25195343b1465f7ca035545795580ab7f898777b371c30d",
+    "at": "2026-12-27T23:47:30Z",
+    "to": "0x9db62c7008d6f59c63a8ebc40c33eefe36d681b0",
+    "there": "arc",
+    "amount": "12"
+  },
+  "paid": {
+    "hash": "695efbe66d09e9a0710c1347c7e31a8a0ea50a6df80a5e6d634b3666c6821735",
+    "at": "2026-12-27T23:47:45Z",
+    "by": "GCSHJOO5EXRDU3ODD3BCVVOEWTHYGSTJQUUSOBNF7ZV7O5OQNWROVGWM",
+    "amount": "35"
   }
 }
