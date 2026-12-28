@@ -268,7 +268,7 @@ function useServed() {
 }
 
 type Picture = (coin: string) => string | undefined
-const Pictures = createContext<Picture>(() => undefined)
+export const Pictures = createContext<Picture>(() => undefined)
 export const usePicture = (coin: string) => use(Pictures)(coin)
 export function WithPictures({ children }: { children: ReactNode }) {
   const { server } = useAroundWallet()

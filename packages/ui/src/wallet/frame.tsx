@@ -13,6 +13,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { Link, useLocation } from 'wouter'
+import { keepInk } from '../coming.tsx'
 import { Clock, Grown, House, Plant, Swap } from '../icons/bold.tsx'
 import { type Icon, XClose } from '../icons.tsx'
 import { goesOn } from './above.ts'
@@ -29,8 +30,12 @@ const onWide = (tell: () => void) => {
 export const useWide = () => useSyncExternalStore(onWide, () => matchMedia(WIDE).matches)
 export function Frame({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null)
-  const { wallet, looking } = useWallet()
+  const { phase, wallet, looking } = useWallet()
   const owner = wallet?.owner ?? looking?.owner
+  const mine = wallet?.owner
+  useEffect(() => {
+    if (phase !== 'starting') keepInk(mine ? inkOf(mine) : undefined)
+  }, [phase, mine])
   // An iPhone's keyboard covers the page instead of shrinking it, so the page makes room and its button stays in sight.
   useEffect(() => {
     const seen = window.visualViewport
@@ -129,7 +134,8 @@ export function useFor(what: string): boolean {
 export function useBack(otherwise = '/', as?: object): () => void {
   const [, go] = useLocation()
   const [named] = useState(() => typeof keeps().from === 'string')
-  return () => (named ? window.history.back() : go(otherwise, { state: as }))
+  // In place of this one. Added to the list, it would lead back here, and round and round.
+  return () => (named ? window.history.back() : go(otherwise, { state: as, replace: true }))
 }
 
 /** Past the page before this one too, when what both were about is gone. */
@@ -213,6 +219,7 @@ export function Tabs({ at, busy }: { at: string; busy: boolean }) {
           <Link
             key={to}
             href={to}
+            data-is={to.slice(1) || 'home'}
             aria-current={here ? 'page' : undefined}
             onClick={here ? onlyUp : undefined}
           >

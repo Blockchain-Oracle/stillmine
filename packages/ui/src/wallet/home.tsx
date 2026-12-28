@@ -7,7 +7,7 @@ import { Trans } from '@lingui/react/macro'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import type { Arrival } from '@stillmine/core/read/arrivals'
-import { worth } from '@stillmine/core/read/holdings'
+import { type Held as Coins, worth } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
 import type { Line } from '@stillmine/core/read/moves'
 import type { Span } from '@stillmine/core/read/price'
@@ -40,15 +40,18 @@ import { useItems } from './items.ts'
 import { useLanding } from './landing.ts'
 import { later } from './later.tsx'
 import { BalanceLine, type Touch } from './line.tsx'
+import { Name } from './name.tsx'
 import { HomeNeeds, useNeeds } from './need.tsx'
 import { NetworkSwitch, type Over, shutSays } from './network.tsx'
 import { type Mark, SAID, spansOf, useLastPeople, useOverTime } from './over-time.ts'
 import {
   Again,
   brief,
+  Change,
   CoinLine,
   codeOf,
   fromWhom,
+  Logo,
   offline,
   PoolLine,
   Unread,
@@ -57,10 +60,12 @@ import {
 } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
-import { inDrawer } from './swap/over.ts'
+import { seenIt, useShown } from './tour/seen.ts'
 
 /** Their collectibles, and the people they know. They come a moment after Home, before anyone can press the word. */
 export const Wall = later(() => import('./wall.tsx').then((m) => m.Wall))
+/** Shown once, and never again after that, so its code comes when it's needed. */
+const Tour = later(() => import('./tour/index.tsx').then((m) => m.default))
 export const Everyone = later(() => import('./everyone.tsx').then((m) => m.Everyone))
 
 const NOBODY: Mark[] = []
@@ -116,10 +121,20 @@ export function HomePage({
   const already = useStays(safe)
   // Once, after the money has landed and been read: it comes before the list that says it's news. Whatever they
   // answer, it won't come up by itself again.
-  const asks = due && free && quiet && !q.isFetching
+  const round = !useShown()
+  // Before anything is asked of them. Not while something is wrong, or their first money is still landing.
+  const tour = round && free && quiet && !shut && !!now?.opened && !needs.warn && !ask && !unsure
+  const ended = (saves?: boolean) => {
+    seenIt()
+    if (!needs.saved) void wallet.wordsAsked().then(() => saves && go('/backup'))
+  }
+  const asks = due && free && quiet && !q.isFetching && !round
   useEffect(() => {
     if (asks) void wallet.wordsAsked().then(() => go('/backup'))
   }, [asks, wallet, go])
+
+  /** What they see of what they have, the most first. */
+  const mine = every?.filter((h) => !isAway(h.id)).sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1))
 
   const all = activity(actions, now?.history?.rows ?? [], { now: around.now, guard })
   // Without every price the amount is in XLM, and a line in dollars would be about something else.
@@ -138,11 +153,12 @@ export function HomePage({
       data-lit={safe ? 'on' : 'off'}
       data-already={already || undefined}
       data-turns={!!over.from || undefined}
+      data-shut={shut}
       style={over.from}
     >
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
-        <header className="sc-top">{shut ? <span className="sc-name hm-shut">Stillmine</span> : top}</header>
+        <header className="sc-top">{shut ? <Name className="hm-shut" /> : top}</header>
         <div className="hm-top">
           <div>
             <div className="hm-side">
@@ -160,20 +176,24 @@ export function HomePage({
                 <p
                   className="hm-big hm-shut"
                   role="status"
-                  style={{ '--signs': title.length * 0.78 } as CSSProperties}
+                  style={{ '--signs': title.length * 0.9 } as CSSProperties}
                 >
                   {shut === 'closed' ? title : <span className="ghost" />}
                 </p>
               )}
             </div>
-            <p className="hm-gain" role={news ? 'alert' : undefined}>
-              {shut ? null : news && !touch ? <Landed of={news} /> : says}
-              {!shut && !says && !news && loading && <span className="ghost" />}
-            </p>
+            <div className="hm-gain">
+              <p role={news ? 'alert' : undefined}>
+                {shut ? null : news && !touch ? <Landed of={news} /> : says}
+                {!shut && !says && !news && loading && <span className="ghost" />}
+              </p>
+              {!shut && !touch && !news && <Held of={mine} />}
+            </div>
           </div>
           {wide && acts}
         </div>
         <div className="hm-over">
+          {shut === 'closed' && <Dawn of={owner} />}
           <BalanceLine
             {...{ line, marks: line ? past.marks : NOBODY, of: owner, onTouch: setTouch }}
             says={`${hide(money(touch?.value ?? total ?? 0))}. ${touch ? '' : SAID[span]}`}
@@ -203,7 +223,7 @@ export function HomePage({
           <Unread online={around.online} busy={q.isFetching} onAgain={() => q.refetch()} />
         ) : (
           <>
-            <HomeNeeds {...{ needs, first }} home={now} />
+            <HomeNeeds {...{ needs }} home={now} />
             {/* What's on its way is on nobody's line yet. */}
             {all.now.length > 0 && (
               <section aria-label={t`On its way`}>
@@ -220,16 +240,13 @@ export function HomePage({
             >
               {every ? (
                 <ul>
-                  {every
-                    .filter((h) => !isAway(h.id))
-                    .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1))
-                    .map((h) => (
-                      <li key={h.id} data-coin={h.id}>
-                        <button type="button" className="sc-row" onClick={() => open(`/coin/${h.id}`)}>
-                          <CoinLine of={h} day />
-                        </button>
-                      </li>
-                    ))}
+                  {mine?.map((h) => (
+                    <li key={h.id} data-coin={h.id}>
+                      <button type="button" className="sc-row" onClick={() => open(`/coin/${h.id}`)}>
+                        <CoinLine of={h} day />
+                      </button>
+                    </li>
+                  ))}
                   {there.map((p) => (
                     <li key={p.as + p.id}>
                       <button type="button" className="sc-row" onClick={() => open('/earn')}>
@@ -247,9 +264,50 @@ export function HomePage({
           </>
         )}
       </div>
+      {tour && (
+        <Suspense>
+          <Tour words={needs.saved} onEnd={ended} />
+        </Suspense>
+      )}
     </main>
   )
 }
+/** The most logos that stand together. With more coins than that, the last place says how many more there are. */
+const TOGETHER = 5
+/** The coins it's made of, laid over each other. They're in the list below with their names, so nobody's read them twice. */
+function Held({ of = [] }: { of: Coins[] | undefined }) {
+  const held = of.filter((h) => Number(h.amount) > 0)
+  const shown = held.length > TOGETHER ? held.slice(0, TOGETHER - 1) : held
+  const more = held.length - shown.length
+  if (!held.length) return null
+  return (
+    <span className="hm-held" aria-hidden="true">
+      {shown.map((h, i) => (
+        <span key={h.id} style={{ '--n': i } as CSSProperties}>
+          <Logo id={h.id} code={h.code} />
+        </span>
+      ))}
+      {more > 0 && <span style={{ '--n': shown.length } as CSSProperties}>{ltr(`+${more}`)}</span>}
+    </span>
+  )
+}
+
+/** Before Mainnet opens: their own face comes up behind the line as a sun does, in its colour, and stays halfway. */
+const Dawn = ({ of }: { of: string }) => (
+  <div className="hm-dawn" aria-hidden="true">
+    <i />
+    {['up', 'in the water'].map((where) => (
+      <span key={where}>
+        <span>
+          <Face of={of} size={SUN} />
+        </span>
+      </span>
+    ))}
+  </div>
+)
+/** In pixels. */
+const SUN = 212
+
 /** A network with nothing of theirs on it: why, and the way back. The switch over it goes back too. */
 function Shut({ shut, onBack }: { shut: NonNullable<Over['shut']>; onBack: () => void }) {
   const { online } = useAround()
@@ -360,17 +418,17 @@ export function useTold(touch: Touch | undefined, line: Line | undefined, span: 
       : ''
   // Less than a cent: then only how much of it that was says something.
   const cents = Math.abs(gained) >= 0.005
+  const much =
+    cents || !share ? (
+      <>
+        {cents ? signed(gained, (n) => hide(money(n))) : hide(money(0))} {ltr(share)}
+      </>
+    ) : (
+      signed(gained, () => share.slice(1, -1))
+    )
   return (
     <>
-      <b>
-        {cents || !share ? (
-          <>
-            {cents ? signed(gained, (n) => hide(money(n))) : hide(money(0))} {ltr(share)}
-          </>
-        ) : (
-          signed(gained, () => share.slice(1, -1))
-        )}
-      </b>
+      {cents || share ? <Change by={gained}>{much}</Change> : <b>{much}</b>}
       <span>{SAID[span]}</span>
     </>
   )
@@ -402,10 +460,10 @@ function Acts({
   const [, go] = useLocation()
   const pay = () => [aboutMoney(id), go('/send')]
   const add = t({ message: 'Add money', context: 'One or two short words, under a round button' })
-  const paid: Act = [t`Get paid`, Down, () => go('/receive', FROM_HOME)]
+  const paid: Act = [t`Get paid`, Down, () => go('/receive', FROM_HOME), false, false, 'paid']
   const more: Act = [add, Plus, () => go('/add', FROM_HOME), empty]
-  const pays: Act = [t`Pay`, Up, pay, !empty, cannot]
-  const bridge = () => go(inDrawer ? '/swap' : '/add/from', { state: 'bridge' })
+  const pays: Act = [t`Pay`, Up, pay, !empty, cannot, 'pay']
+  const bridge = () => go('/swap', { state: 'bridge' })
   const acts = wide
     ? empty
       ? [more, paid]

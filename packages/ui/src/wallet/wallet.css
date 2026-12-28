@@ -22,6 +22,35 @@
   /* What the phone keeps for itself. The colours go under it, but no size and no rule for a short screen counts it. */
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
+/* The way back, once the top of the page has gone. */
+.wl-back {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  inset-inline-start: 12px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: color-mix(in oklab, var(--color-page) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 8px 22px rgb(0 0 0 / 0.12);
+  animation: wl-back 0.28s var(--spring);
+}
+@keyframes wl-back {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-back {
+    animation: none;
+  }
+}
 /* The bar floats over the page, so what's at the page's end stops above it. */
 .wl:has(> .wl-tabs) {
   --under: calc(66px + max(14px, env(safe-area-inset-bottom)));
@@ -366,6 +395,40 @@ ul.wl-whole-lines .wl-row.wl-row {
   color: var(--color-page);
   background: var(--color-ink);
   box-shadow: 0 0 0 2px var(--color-page);
+}
+/* Whoever it was, with the coin's own logo on their edge. */
+.wl-paid {
+  position: relative;
+  flex: none;
+}
+.sc-row .wl-paid > .wl-logo {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -4px;
+  width: 19px;
+  height: 19px;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.sc-row .wl-paid > .wl-xlm img {
+  width: 13px;
+}
+.wl-change {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  font-size: 14px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--color-page);
+  border-radius: 99px;
+}
+.wl-change[data-tone="in"] {
+  color: var(--color-in);
+}
+.wl-change[data-tone="out"] {
+  color: var(--color-out);
 }
 /* What a line comes to, at its end, and what that did today under it. */
 .wl-worth {
@@ -1145,11 +1208,6 @@ button:not(:disabled) > .wl-end {
 }
 
 /* A stranger's words, which look like someone else's. */
-.wl-change {
-  margin-inline-start: 8px;
-  font-weight: 600;
-  color: var(--color-ink);
-}
 .wl-older {
   display: grid;
   place-items: center;

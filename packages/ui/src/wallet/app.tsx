@@ -7,6 +7,7 @@ import { walletId } from '@stillmine/core/wallet'
 import { placeName } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
+import { Coming } from '../coming.tsx'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage, withWords } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
@@ -37,7 +38,6 @@ import { Own } from './protection/own.tsx'
 import { ROW, Row } from './row.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
-import { inDrawer } from './swap/over.ts'
 
 export {
   type Around,
@@ -136,7 +136,7 @@ function Now() {
     if (isOutside) for (const page of [Start, Made, Locked]) page.load().catch(() => undefined)
   }, [isOutside])
 
-  if (phase === 'starting') return null
+  if (phase === 'starting') return <Coming />
   // Making a wallet isn't stopped for it, and neither is anything they may be approving. The link works for a quarter of
   // an hour, so it can wait until they leave that page.
   const busy = phase === 'open' && (approves(at) || at.startsWith('/protection/'))
@@ -148,7 +148,7 @@ function Now() {
     )
   if (phase === 'locked')
     return (
-      <Suspense>
+      <Suspense fallback={<Coming />}>
         <Locked />
       </Suspense>
     )
@@ -162,13 +162,13 @@ function Now() {
     return extension?.Instead ? (
       <extension.Instead />
     ) : (
-      <Suspense>
+      <Suspense fallback={<Coming ink={null} />}>
         <Start />
       </Suspense>
     )
   if (made && !made.entered)
     return (
-      <Suspense>
+      <Suspense fallback={<Coming />}>
         <Made
           onEnter={(to = '/') => {
             go(to, { replace: true })
@@ -184,9 +184,10 @@ function Now() {
   )
 }
 
-const TABS = ['/', '/swap', '/earn', '/activity']
+/** The places a phone has the bar on, so Home is always one press away. On a computer the row is there instead. */
+const PLACES = /^\/(swap|earn|activity|people|settings|sites|protection)?$/
 /** What opens over a tab leaves the tab under it as it was. */
-const tab = (at: string) => (inDrawer && at.startsWith('/swap/') ? '/swap' : at)
+const tab = (at: string) => (at.startsWith('/swap/') ? '/swap' : at)
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
@@ -325,7 +326,7 @@ function Open({ isNew }: { isNew: boolean }) {
       {!side.shut &&
         (wide
           ? ROW.test(tab(under)) && <Row at={tab(under)} busy={busy} />
-          : TABS.includes(tab(under)) && <Tabs at={under} busy={busy} />)}
+          : PLACES.test(tab(under)) && <Tabs at={under} busy={busy} />)}
       {drawer && (
         <Suspense>
           <Over at={lifted ? at : ''} />

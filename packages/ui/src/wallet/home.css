@@ -168,29 +168,144 @@
 [data-still] .hm-roll {
   transition: none;
 }
-.hm-gain {
+.hm-gain,
+.hm-gain > p {
   display: flex;
   align-items: center;
   gap: 8px;
   height: 24px;
-  margin-top: 8px;
   color: var(--quiet);
   white-space: nowrap;
 }
-.hm-gain b {
+.hm-gain {
+  gap: 14px;
+  margin-top: 8px;
+}
+.hm-gain > p {
+  min-width: 0;
+}
+.hm-gain b:not(.wl-change) {
   overflow: hidden;
   font-weight: 600;
   color: var(--on);
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
-.hm-gain > span {
+.hm-gain > p > span {
   flex: none;
 }
-.hm-gain > .ghost {
+.hm-gain .ghost {
   width: 144px;
   height: 14px;
   background: var(--raised);
+}
+
+/* ---- What it's made of: every coin's logo over the one before it ---- */
+.hm-held {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.hm-held > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--on);
+  background: var(--raised);
+  border: 2px solid var(--ground);
+  border-radius: 50%;
+}
+.hm-held > span + span {
+  margin-inline-start: -10px;
+}
+.hm-held .wl-logo {
+  width: 26px;
+  height: 26px;
+}
+.hm-held .wl-xlm img {
+  width: 16px;
+}
+/* They land one after the other, once. */
+.hm:not([data-already]) .hm-held > span {
+  animation: hm-lands 0.6s linear(0, 0.35 14%, 0.86 32%, 1.05 46%, 1.03 58%, 0.99 74%, 1)
+    calc(0.25s + var(--n) * 0.07s) backwards;
+}
+
+/* ---- Mainnet, before it opens: a sun behind the line ---- */
+.hm {
+  /* How far down in its own room the line lies while there's nothing on it. */
+  --level: 83px;
+}
+.hm[data-shut] {
+  overflow-x: hidden;
+  background: var(--color-off);
+}
+.hm[data-shut] > .sc-field {
+  flex: 1 0 auto;
+}
+.hm[data-shut] .hm-over {
+  margin-top: auto;
+}
+/* The words and the way back stand on the water. */
+.hm[data-shut] > .hm-body {
+  position: relative;
+  flex: none;
+  padding-top: 0;
+}
+.hm[data-shut] .sc-say {
+  color: var(--color-off-ink);
+}
+.hm[data-shut] .sc-foot {
+  background: none;
+}
+.hm[data-shut] .sc-foot > button {
+  color: var(--color-off);
+  background: var(--color-off-ink);
+}
+.hm-dawn {
+  position: absolute;
+  top: calc(var(--level) - 260px);
+  inset-inline: -20px;
+  height: 520px;
+  pointer-events: none;
+}
+/* Its light, above the line and on the water. */
+.hm-dawn > i {
+  position: absolute;
+  inset: 0 -60px;
+  background: radial-gradient(closest-side, var(--field), transparent);
+  opacity: 0.7;
+  animation: sc-fade 1.6s 0.2s backwards;
+}
+.hm-dawn > span {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 260px;
+  overflow: hidden;
+}
+/* The water has it too, upside down. */
+.hm-dawn > span + span {
+  top: 260px;
+  opacity: 0.3;
+  transform: scaleY(-1);
+}
+.hm-dawn > span > span {
+  position: absolute;
+  bottom: -98px;
+  inset-inline: 0;
+  display: grid;
+  place-items: center;
+  animation: hm-rises 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+}
+@keyframes hm-rises {
+  from {
+    transform: translateY(116px);
+  }
 }
 
 /* ---- The line, from one edge of the page to the other ---- */
@@ -461,6 +576,12 @@
 
 /* ---- An extension's window: what can be done has to be in sight above the bar, with its names ---- */
 @container (max-height: 640px) {
+  .hm {
+    --level: 56px;
+  }
+  .hm-dawn > span > span {
+    bottom: -118px;
+  }
   .hm-line {
     height: 118px;
   }
@@ -497,10 +618,27 @@
     --big: 88px;
     justify-content: center;
   }
+  .hm {
+    --level: 92px;
+  }
+  .hm[data-shut] > .hm-body {
+    align-items: center;
+    max-width: 480px;
+    text-align: center;
+  }
+  .hm[data-shut] .sc-foot {
+    width: 280px;
+  }
   .hm-gain {
+    gap: 14px;
     justify-content: center;
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 18px;
+  }
+  .hm-gain .wl-change {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 17px;
   }
   .hm-acts {
     gap: 8px;
@@ -576,6 +714,9 @@
   [data-first] > svg > .hm-path,
   [data-first] > .hm-dot,
   [data-first] .hm-stands,
+  .hm:not([data-already]) .hm-held > span,
+  .hm-dawn > i,
+  .hm-dawn > span > span,
   .wl-menu {
     animation: none;
   }

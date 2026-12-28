@@ -83,6 +83,6 @@ export function useOver(): Over {
 }
 /** What a network says when there's nothing to show on it. */
 export const shutSays = () => ({
-  title: t`Not open yet`,
+  title: t`Coming soon`,
   why: t`Mainnet opens once someone outside has checked our contract. Until then, Stillmine works on Testnet, with free coins.`,
 })

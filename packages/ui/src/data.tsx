@@ -14,6 +14,12 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react
 onlineManager.setOnline(navigator.onLine)
 
 const client = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
+/** Everything the page in front of them shows, asked for again now. Whether all of it came that came before. */
+export async function askAgain(): Promise<boolean> {
+  await client.refetchQueries({ type: 'active' })
+  const shown = client.getQueryCache().findAll({ type: 'active' })
+  return navigator.onLine && !shown.some(({ state }) => state.data !== undefined && state.status === 'error')
+}
 const store = createStore('stillmine', 'answers')
 /** Amounts in the pool are whole numbers too long for plain text to keep, so they're written down as what they are. */
 const whole = (_: string, v: unknown) => (typeof v === 'bigint' ? { whole: `${v}` } : v)
@@ -36,6 +42,8 @@ const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   dehydrateOptions: { shouldDehydrateQuery: (q) => !q.meta?.passing && defaultShouldDehydrateQuery(q) },
 }
 
+/** Whether the last answers are still being read from this device. */
+export { useIsRestoring } from '@tanstack/react-query'
 export const DataProvider = ({ children }: { children: ReactNode }) => (
   <PersistQueryClientProvider client={client} persistOptions={persistOptions}>
     {children}
