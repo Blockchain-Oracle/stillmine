@@ -3,6 +3,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs'
 import defaults from 'fumadocs-ui/mdx'
 import type { ReactNode } from 'react'
 import { Drawing } from './drawings'
+import { Film } from './film'
 
 /** One screen of the real wallet: `public/shots/<name>.webp`, and `-dark` beside it. */
 export function Shot({
@@ -45,4 +46,4 @@ const Callout = ({ title, children }: { title?: string; children: ReactNode }) =
   </aside>
 )
 
-export const parts = { ...defaults, Callout, Step, Steps, Tab, Tabs, Shot, Shots, Drawing }
+export const parts = { ...defaults, Callout, Step, Steps, Tab, Tabs, Shot, Shots, Film, Drawing }

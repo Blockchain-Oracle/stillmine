@@ -84,11 +84,6 @@ function Sheet({
         >
           <path d="M1 1l6 3l-6 3" className="point" />
         </marker>
-        <radialGradient id={`lit-${name}`} cx=".5" cy=".45" r=".8">
-          <stop stopColor="var(--color-lamp-core)" />
-          <stop offset=".6" stopColor="var(--color-lamp)" />
-          <stop offset="1" stopColor="var(--color-lamp-edge)" />
-        </radialGradient>
       </defs>
       {children}
     </svg>

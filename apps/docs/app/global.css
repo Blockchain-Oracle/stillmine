@@ -223,11 +223,9 @@ body {
   font-weight: 600;
   text-anchor: start;
 }
-.drawing .lies .lit rect {
-  fill: url(#lit-lies);
-}
-.drawing .stands .lit rect {
-  fill: url(#lit-stands);
+/* Our own yellow, by day and by night. */
+.drawing .lit rect {
+  fill: #ffd81f;
 }
 .drawing .lies .way {
   marker-end: url(#point-lies);
@@ -238,8 +236,11 @@ body {
 .drawing .grey rect {
   fill: var(--color-off);
 }
-.drawing :is(.lit, .grey) text {
-  fill: var(--color-money);
+.drawing .lit text {
+  fill: #17160f;
+}
+.drawing .grey text {
+  fill: var(--color-ink);
 }
 .drawing .shut path:last-child {
   stroke: var(--color-ink);
