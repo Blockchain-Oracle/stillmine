@@ -3,28 +3,42 @@
  *
  *     node proof/check.mjs
  *
- * Of each transaction: that Stellar has it, that it succeeded and when, and who said yes to it. A quantum-safe yes is
- * checked here, on this computer, by Node's own cryptography and from the bytes on Stellar's record. Then the same check
- * is given a payment that was changed by one bit, to see that it can say no. Of the address: that no ordinary key counts
- * for anything on it. Of its guard: that the code it runs is the code in `contracts/guard`.
- * Node 24.8 or newer. An older one checks everything but the signatures, and says so.
+ * The file only says what happened. Who said yes to it is worked out here, from the bytes on Stellar's record:
+ *
+ *   a quantum-safe yes     its ML-DSA-65 signature is checked on this computer, by Node's own cryptography
+ *   an ordinary yes        the same for the address's own Ed25519 key
+ *   agreed to earlier      it has no signature. Its fingerprint has to be one that an earlier transaction agreed to
+ *   a one-time key         its signature has to be by a key that an earlier transaction let in
+ *
+ * Then every quantum-safe signature is held against something that differs in one bit, to see that the check can say
+ * no. Of the address: that no ordinary key counts for anything on it. Of its guard: whose it is, and that the code it
+ * runs is the one this repository builds. Node 24.8 or newer: an older one can't check ML-DSA, and then it doesn't
+ * hold. `--write` puts what Stellar says moved into the file. `pnpm prove:life` does that once, at its end.
  */
 import { createHash, createPublicKey, verify } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
-const list = JSON.parse(readFileSync(new URL('testnet.json', import.meta.url), 'utf8'))
+const FILE = new URL('testnet.json', import.meta.url)
+const list = JSON.parse(readFileSync(FILE, 'utf8'))
 const NETWORK = createHash('sha256').update('Test SDF Network ; September 2015').digest()
-const GUARDS = [list.guard, list.other.guard].map((g) => bytesOf(g).toString('hex'))
-const sha = (bytes) => createHash('sha256').update(bytes).digest()
+const WALLETS = [list, list.other]
+const GUARDS = WALLETS.map((w) => bytesOf(w.guard).toString('hex'))
+const sha = (...bytes) => createHash('sha256').update(Buffer.concat(bytes)).digest()
+const hexed = (text) => Buffer.from(text, 'hex')
 /** `contracts/common/src/lib.rs`: what our key is for, so a yes for a payment can't be used for anything else. */
 const PURPOSE = Buffer.from('stillmine/approve/v1')
 
-/** What stands before a plain ML-DSA-65 key so that Node takes it (RFC 9881). */
-const PLAIN = Buffer.from('308207b2300b0609608648016503040312038207a100', 'hex')
-function holds(message, key, signature) {
-  const k = createPublicKey({ key: Buffer.concat([PLAIN, key]), format: 'der', type: 'spki' })
-  return verify(null, message, { key: k, context: PURPOSE }, signature)
+/** What stands before a plain key so that Node takes it (RFC 9881 and RFC 8410). */
+const PLAIN = {
+  quantum: '308207b2300b0609608648016503040312038207a100',
+  ordinary: '302a300506032b6570032100',
 }
+const nodeKey = (kind, bytes) =>
+  createPublicKey({ key: Buffer.concat([hexed(PLAIN[kind]), bytes]), format: 'der', type: 'spki' })
+const quantumSays = (message, key, signature) =>
+  verify(null, message, { key: nodeKey('quantum', key), context: PURPOSE }, signature)
+const ordinarySays = (message, address, signature) =>
+  verify(null, message, nodeKey('ordinary', bytesOf(address)), signature)
 /** The same bytes with one bit the other way round. */
 const bent = (bytes) => Buffer.from(bytes.map((b, i) => (i ? b : b ^ 1)))
 const canCheck = (() => {
@@ -32,7 +46,7 @@ const canCheck = (() => {
   return major > 24 || (major === 24 && minor >= 8)
 })()
 
-/** A G… or C… address as its 32 bytes. */
+/** A G…, C… or T… address as its 32 bytes. */
 function bytesOf(address) {
   let bits = ''
   for (const c of address) bits += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')
@@ -92,7 +106,7 @@ class Bytes {
 function quantumSafe(envelope) {
   const found = []
   // An approval that names its signer: 2, then a contract's address.
-  const begins = Buffer.from('0000000200000001', 'hex')
+  const begins = hexed('0000000200000001')
   for (let at = envelope.indexOf(begins); at >= 0; at = envelope.indexOf(begins, at + 4)) {
     try {
       const r = new Bytes(envelope, at + 4)
@@ -102,21 +116,33 @@ function quantumSafe(envelope) {
       if (key?.length !== 1952 || signature?.length !== 3309) continue
       const from = r.at
       r.call()
-      const call = envelope.subarray(from, r.at)
       // CAP-71: the network, the number and its last block, who approves, and what.
-      const signed = [Buffer.from([0, 0, 0, 10]), NETWORK, once, envelope.subarray(at + 4, at + 40), call]
-      const message = sha(Buffer.concat(signed))
+      const what = [envelope.subarray(at + 4, at + 40), envelope.subarray(from, r.at)]
+      const message = sha(hexed('0000000a'), NETWORK, once, ...what)
       found.push({
         guard: guard.toString('hex'),
         size: signature.length,
-        real: canCheck ? holds(message, key, signature) : undefined,
-        bent: canCheck ? holds(bent(message), key, signature) : undefined,
+        real: canCheck && quantumSays(message, key, signature),
+        bent: canCheck && quantumSays(bent(message), key, signature),
       })
     } catch {
       // Those bytes meant something else.
     }
   }
   return found
+}
+
+/** The transaction's own fingerprint, worked out from its bytes. One whose fee somebody else pays has another around it. */
+function fingerprints(envelope, inner, outer) {
+  const signed = (n) => 4 + 72 * n
+  const plain = (bytes) => sha(NETWORK, hexed('00000002'), bytes).toString('hex')
+  if (!outer) {
+    const hash = plain(envelope.subarray(4, envelope.length - signed(inner)))
+    return { hash, own: hash }
+  }
+  const end = envelope.length - signed(outer)
+  const own = plain(envelope.subarray(52, end - 4 - signed(inner)))
+  return { hash: sha(NETWORK, hexed('00000005'), envelope.subarray(4, end)).toString('hex'), own }
 }
 
 const ask = async (path) => {
@@ -127,94 +153,189 @@ const ask = async (path) => {
     await new Promise((next) => setTimeout(next, 1_500))
   }
 }
+const short = (hash) => `${hash.slice(0, 8)}…`
 
-async function look(row) {
-  try {
-    const t = await ask(`/transactions/${row.hash}`)
-    const approvals = quantumSafe(Buffer.from(t.envelope_xdr, 'base64'))
-    const wrong = [
-      !t.successful && 'it failed',
-      t.created_at !== row.at && `it was at ${t.created_at}`,
-      row.by === 'ml-dsa-65' && !approvals.length && 'no quantum-safe signature in it',
-      approvals.some((a) => a.real === false) && 'its signature isn’t real',
-      approvals.some((a) => !GUARDS.includes(a.guard)) && 'signed for somebody else’s guard',
-      ...(await Promise.all(
-        (row.also ?? []).map(async (h) => !(await ask(`/transactions/${h}`)).successful && `${h} failed`),
-      )),
-    ].filter(Boolean)
-    return { row, approvals, wrong, whose: t.source_account }
-  } catch (e) {
-    return { row, approvals: [], wrong: [e.message] }
+/** What came to an address, less what left it. Stellar's own numbers, coin by coin. */
+function moved(steps, whose) {
+  const sum = {}
+  const count = (from, to, amount, code = 'XLM') => {
+    const units = BigInt(amount.replace('.', ''))
+    if (from === whose) sum[code] = (sum[code] ?? 0n) - units
+    if (to === whose) sum[code] = (sum[code] ?? 0n) + units
   }
-}
-
-const seen = []
-for (let i = 0; i < list.rows.length; i += 6)
-  seen.push(...(await Promise.all(list.rows.slice(i, i + 6).map(look))))
-const says = {
-  ordinary: 'its ordinary key',
-  ahead: 'signed ahead of time',
-  visit: 'a key for one visit',
-  someone: 'somebody else',
-}
-for (const { row, approvals, wrong } of seen) {
-  const yes = approvals.length
-    ? `ML-DSA-65, ${approvals[0].size.toLocaleString('en')} bytes${approvals[0].real ? ', signature checked' : ''}`
-    : (says[row.by] ?? row.by)
-  console.log(
-    `${wrong.length ? '✗' : '✓'} ${row.at.slice(11, 19)}  ${row.feature.padEnd(20)} ${row.hash.slice(0, 8)}…  ${wrong.join(', ') || yes}`,
+  for (const o of steps.flatMap((s) => s.operations)) {
+    for (const c of o.asset_balance_changes ?? []) count(c.from, c.to, c.amount, c.asset_code)
+    if (o.type === 'payment') count(o.from, o.to, o.amount, o.asset_code)
+    if (o.type.startsWith('path_payment')) {
+      count(o.from, undefined, o.source_amount, o.source_asset_code)
+      count(undefined, o.to, o.amount, o.asset_code)
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(sum)
+      .filter(([, n]) => n)
+      .map(([code, n]) => {
+        const digits = `${n < 0n ? -n : n}`.padStart(8, '0')
+        const text = `${digits.slice(0, -7)}.${digits.slice(-7)}`.replace(/\.?0+$/, '')
+        return [code, `${n < 0n ? '−' : '+'}${text}`]
+      }),
   )
 }
 
-/** Which code a contract runs, asked of a Stellar node: the fingerprint of it, in hex. */
-async function codeOf(contract) {
-  const key = Buffer.concat([
-    Buffer.from('0000000600000001', 'hex'),
-    bytesOf(contract),
-    Buffer.from('0000001400000001', 'hex'),
-  ])
+/** What Stellar has of one transaction, and nothing yet about who said yes to it. */
+async function read(hash) {
+  const { _embedded } = await ask(`/transactions/${hash}/operations?limit=100&join=transactions`)
+  const operations = _embedded.records
+  const t = operations[0].transaction
+  const envelope = Buffer.from(t.envelope_xdr, 'base64')
+  const signatures = (t.inner_transaction ?? t).signatures
+  const outer = t.fee_bump_transaction?.signatures.length ?? 0
+  const say = operations[0].parameters?.[1]?.value
+  return {
+    ...{ hash, operations, signatures, at: t.created_at, block: t.ledger, good: t.successful },
+    ...{ source: t.source_account, approvals: quantumSafe(envelope) },
+    ...fingerprints(envelope, signatures.length, outer),
+    asked: hash,
+    // A contract's function, or the kinds of steps in it.
+    does: say
+      ? Buffer.from(say, 'base64').subarray(8).toString().replaceAll('\0', '')
+      : [...new Set(operations.map((o) => o.type))].join(', '),
+  }
+}
+
+/** Who said yes, from the bytes alone. `agreed` and `let in` were filled by the transactions before this one. */
+const agreed = new Map()
+const letIn = new Map()
+function whoseYes(t) {
+  const wrong = []
+  if (!t.good) wrong.push('it failed')
+  if (t.hash !== t.asked) wrong.push('its bytes have another fingerprint')
+  const signed = t.signatures.map((s) => Buffer.from(s, 'base64'))
+  const by = (address) => signed.some((s) => ordinarySays(hexed(t.own), address, s))
+  const ours = WALLETS.some((w) => w.address === t.source)
+  let yes = { by: 'someone', says: 'somebody else' }
+  if (t.approvals.length) {
+    if (t.approvals.some((a) => !GUARDS.includes(a.guard))) wrong.push('signed for somebody else’s guard')
+    if (canCheck && t.approvals.some((a) => !a.real)) wrong.push('its signature isn’t real')
+    const size = t.approvals[0].size.toLocaleString('en')
+    yes = { by: 'ml-dsa-65', says: `ML-DSA-65, ${size} bytes${canCheck ? ', checked' : ', NOT checked'}` }
+  } else if (!signed.length) {
+    const before = agreed.get(t.own)
+    if (!before) wrong.push('nobody signed it or agreed to it')
+    yes = { by: 'ahead', says: `agreed to in ${short(before ?? '')}` }
+  } else if (by(t.source)) {
+    if (ours) yes = { by: 'ordinary', says: 'its ordinary key, checked' }
+  } else {
+    const [key, before] = [...letIn].find(([address]) => by(address)) ?? []
+    if (!key) wrong.push('signed by a key nobody let in')
+    yes = { by: 'one-time', says: `a one-time key, let in by ${short(before ?? '')}` }
+  }
+  for (const o of t.operations)
+    if (o.signer_key && o.signer_weight) {
+      if (o.signer_key.startsWith('T')) agreed.set(bytesOf(o.signer_key).toString('hex'), t.hash)
+      else letIn.set(o.signer_key, t.hash)
+    }
+  return { ...yes, wrong }
+}
+
+const hashes = list.rows.flatMap((r) => r.steps ?? [r.hash])
+const records = new Map()
+for (let i = 0; i < hashes.length; i += 8)
+  await Promise.all(
+    hashes
+      .slice(i, i + 8)
+      .map(async (h) => records.set(h, await read(h).catch((e) => ({ hash: h, lost: e.message })))),
+  )
+
+let right = 0
+const seen = []
+for (const row of list.rows) {
+  const steps = (row.steps ?? [row.hash]).map((h) => records.get(h))
+  const whole = steps.every((s) => !s.lost)
+  const found = whole ? moved(steps, row.of ?? list.address) : {}
+  if (process.argv.includes('--write')) row.moved = found
+  for (const t of steps) {
+    const { says, by, wrong } = t.lost ? { wrong: [t.lost] } : whoseYes(t)
+    const main = t.hash === row.hash
+    if (main && whole) {
+      if (by !== row.by) wrong.push(`the file says it was ${row.by}`)
+      if (t.at !== row.at) wrong.push(`it was at ${t.at}`)
+      if (JSON.stringify(found) !== JSON.stringify(row.moved)) wrong.push(`it moved ${JSON.stringify(found)}`)
+    }
+    if (!wrong.length) right++
+    seen.push(...(t.approvals ?? []))
+    const sums = main ? Object.entries(found).map(([code, n]) => `${n} ${code}`) : []
+    const what = [t.does, ...sums].join('  ')
+    console.log(
+      `${wrong.length ? '✗' : '✓'} ${(t.at ?? '').slice(11, 19)}  ${(main ? row.feature : '').padEnd(20)} ${short(t.hash)}  ${what.padEnd(42)}  ${wrong.join(', ') || says}`,
+    )
+  }
+}
+if (process.argv.includes('--write')) writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
+
+/** A contract's own entry, asked of a Stellar node. */
+async function entryOf(contract) {
+  const key = Buffer.concat([hexed('0000000600000001'), bytesOf(contract), hexed('0000001400000001')])
   const r = await fetch(list.rpc, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'getLedgerEntries',
+      ...{ jsonrpc: '2.0', id: 1, method: 'getLedgerEntries' },
       params: { keys: [key.toString('base64')] },
     }),
   })
-  const entry = Buffer.from((await r.json()).result.entries[0].xdr, 'base64')
-  const at = entry.indexOf(Buffer.from('0000001300000000', 'hex')) + 8
-  return entry.subarray(at, at + 32).toString('hex')
+  return Buffer.from((await r.json()).result.entries[0].xdr, 'base64')
 }
+/** The 32 bytes right after something. */
+const behind = (entry, begins) => {
+  const at = entry.indexOf(begins)
+  return at < 0 ? '' : entry.subarray(at + begins.length, at + begins.length + 32).toString('hex')
+}
+const codeIn = (entry) => behind(entry, hexed('0000001300000000'))
+/** The guard's own slot for it: the word “Owner”, and then an ordinary address. */
+const OWNER = Buffer.concat([
+  hexed('0000000f00000005'),
+  Buffer.from('Owner\0\0\0'),
+  hexed('000000120000000000000000'),
+])
 
-const { signers, thresholds } = await ask(`/accounts/${list.address}`)
-const ordinary = signers.filter((s) => s.type === 'ed25519_public_key').reduce((all, s) => all + s.weight, 0)
-const approvals = seen.flatMap((s) => s.approvals)
-const [real, fooled] = ['real', 'bent'].map((is) => approvals.filter((a) => a[is]).length)
-const right = seen.filter((s) => !s.wrong.length).length
-const code = await codeOf(list.guard).catch(() => '')
-const lines = [
-  ['transactions', `${right} of ${seen.length} are on Stellar’s record and succeeded`],
+const nothing = Buffer.alloc(0)
+const [account, guard, factory] = await Promise.all([
+  ask(`/accounts/${list.address}`),
+  entryOf(list.guard).catch(() => nothing),
+  entryOf(list.factory).catch(() => nothing),
+])
+/** The fingerprints this repository works with. GitHub builds the contracts and holds them against these. */
+const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import.meta.url), 'utf8')
+const isOurs = (code) => !!code && ours.includes(`'${code}'`)
+const ordinary = account.signers
+  .filter((s) => s.type === 'ed25519_public_key')
+  .reduce((all, s) => all + s.weight, 0)
+const its = behind(guard, OWNER) === bytesOf(list.address).toString('hex')
+const [real, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
+const codes = [codeIn(guard), codeIn(factory)]
+
+const all = [
+  [
+    'transactions',
+    `${right} of ${hashes.length} are on Stellar’s record, succeeded, and were approved as it says`,
+    right === hashes.length,
+  ],
   [
     'quantum-safe signatures',
-    canCheck
-      ? `${real} of ${approvals.length} are real`
-      : `${approvals.length}. Checking them takes Node 24.8`,
+    canCheck ? `${real} of ${seen.length} are real` : `${seen.length}. Checking them takes Node 24.8`,
+    canCheck && seen.length > 0 && real === seen.length,
   ],
-  ...(canCheck ? [['with one bit changed', `${fooled} of ${approvals.length} are`]] : []),
-  ['ordinary keys', `${ordinary} of the ${thresholds.med_threshold} it takes to pay`],
-  [
-    'the guard runs',
-    code === list.code ? `${code}, the code in contracts/guard` : code || 'no answer from Stellar’s node',
-  ],
+  ['with one bit changed', canCheck ? `${fooled} of ${seen.length} are` : 'the same', canCheck && !fooled],
+  ['ordinary keys', `${ordinary} of the ${account.thresholds.med_threshold} it takes to pay`, !ordinary],
+  ['its guard', its ? `${list.guard}, and it belongs to this address` : 'belongs to somebody else', its],
+  ['the guard runs', codes[0] || 'no answer from Stellar’s node', isOurs(codes[0])],
+  ['the factory runs', codes[1] || 'no answer from Stellar’s node', isOurs(codes[1])],
 ]
-console.log(`\n${list.address}\n${lines.map(([what, says]) => `  ${what.padEnd(25)}${says}`).join('\n')}`)
-const good =
-  right === seen.length &&
-  !ordinary &&
-  code === list.code &&
-  !fooled &&
-  (!canCheck || real === approvals.length)
-console.log(good ? '\nEverything holds.' : '\nSomething does not hold.')
-process.exit(good ? 0 : 1)
+console.log(`\n${list.address}`)
+for (const [what, says, good] of all) console.log(`${good ? '✓' : '✗'} ${what.padEnd(25)}${says}`)
+const good = all.every(([, , holds]) => holds)
+console.log(
+  good ? '\nEverything holds.' : canCheck ? '\nSomething does not hold.' : '\nNot everything was checked.',
+)
+process.exit(good ? 0 : canCheck ? 1 : 2)

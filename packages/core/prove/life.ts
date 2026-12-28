@@ -23,7 +23,7 @@ import { feeTo, wayIn } from '../src/across/circle.ts'
 import { coinContract, readAccount, send } from '../src/chain/index.ts'
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
 import { letters, openFor, pairingText, readPairing, visitKey } from '../src/change/index.ts'
-import { GUARD_CODES, LEND, minuteOf, STONES, USDC } from '../src/config/index.ts'
+import { LEND, minuteOf, STONES, USDC } from '../src/config/index.ts'
 import { placeAt } from '../src/config/others.ts'
 import { readPool } from '../src/earn/index.ts'
 import type { Action, Item, What } from '../src/flow/index.ts'
@@ -36,8 +36,8 @@ import { device } from './device.ts'
 import { house } from './house.ts'
 import { fund, log, must, net, ONE, Person, stellar } from './kit.ts'
 
-/** Whose yes it was. `ahead`: agreed to earlier by the address itself, and sent by anybody. */
-type By = 'ordinary' | 'ml-dsa-65' | 'ahead' | 'visit' | 'someone'
+/** Whose yes it was. `one-time`: a key that a way in brought, which only the wallet's quantum-safe keys can read. */
+type By = 'ordinary' | 'ml-dsa-65' | 'one-time' | 'someone'
 interface Row {
   feature: string
   what: string
@@ -45,8 +45,8 @@ interface Row {
   hash: string
   /** The address it's about, when it isn't the one this is the life of. */
   of?: string
-  /** What else that took: every transaction of a change that has more than one. */
-  also?: string[]
+  /** All it took, oldest first, when that's more than one transaction. */
+  steps?: string[]
   /** Its record on the other network. */
   there?: string
   at?: string
@@ -174,7 +174,7 @@ await pause(5_000)
     'ordinary',
     off,
     {
-      also: [...own.sent(guard, 0), ...before],
+      steps: [...before, ...own.sent(guard, 0), off],
     },
   )
 }
@@ -219,10 +219,10 @@ const has = async (coin: string) =>
   const { hash, a } = await did({
     ...{ kind: 'send', to: exchange.publicKey(), coin: xlm, amount: units(5), memo },
   })
-  const also = [a.mid?.hash].filter((h): h is string => !!h && h !== hash)
-  write('Pay an exchange', '5 XLM with the memo the exchange asks for', 'ml-dsa-65', also[0] ?? hash, {
-    also: also.length ? [hash] : [],
-  })
+  const set = '5 XLM for the exchange go to a one-time address, with 1.1 XLM that it borrows'
+  write('Pay an exchange', set, 'ml-dsa-65', a.mid?.hash)
+  const there = 'They reach the exchange with its memo, and the 1.1 XLM come home'
+  write('Pay an exchange', there, 'someone', hash)
 }
 {
   const { hash } = await does(ada, [
@@ -252,7 +252,7 @@ must('a second wallet', !!hers)
   })
   write(
     'Make my wallet',
-    'A new wallet from one passkey. Its own ordinary key is off from the start',
+    'A new wallet from one passkey. The transaction that finishes it switches its ordinary key off',
     'ordinary',
     off,
     {
@@ -312,8 +312,18 @@ must('a second wallet', !!hers)
 
 // ── Coins and collectibles ───────────────────────────────────────────────────────────────────────────────────────
 
-/** A change of the wallet itself: a quantum-safe yes to the guard, and then what the address does about it. */
-async function changes(feature: string, what: string, run: () => Promise<unknown>) {
+/** What a transaction asks for: a contract's function, or its first step. */
+async function asks(hash: string) {
+  type Did = { _embedded: { records: { type: string; parameters?: { value: string }[] }[] } }
+  const [first] = (await record<Did>(`/transactions/${hash}/operations?limit=1`))._embedded.records
+  const name = first?.parameters?.[1]?.value
+  return name ? Buffer.from(name, 'base64').subarray(8).toString().replaceAll('\0', '') : (first?.type ?? '')
+}
+/**
+ * A change of the wallet itself: a quantum-safe yes to the guard, and then what the address does about it. `is` names
+ * the step that's the change. Without it, that's the yes.
+ */
+async function changes(feature: string, what: string, run: () => Promise<unknown>, is?: string) {
   await since(owner)
   const from = Date.now()
   await run()
@@ -321,10 +331,17 @@ async function changes(feature: string, what: string, run: () => Promise<unknown
   await me.w.seen().catch(() => {})
   const said = await until(`${feature}: the yes`, async () => own.sent(guard, from).at(-1))
   await pause(6_000)
-  write(feature, what, 'ml-dsa-65', said, { also: await since(owner) })
+  const steps = [said, ...(await since(owner))]
+  const all = steps.length > 1 ? { steps } : {}
+  if (!is) return write(feature, what, 'ml-dsa-65', said, all)
+  const did = await Promise.all(steps.map(asks))
+  write(feature, what, 'one-time', steps[did.indexOf(is)], all)
 }
-await changes('Add a coin', 'Room for BLND, while the ordinary key stays off', () =>
-  me.w.change({ kind: 'coin', coin: LEND.testnet.reward }),
+await changes(
+  'Add a coin',
+  'Room for BLND, while the ordinary key stays off',
+  () => me.w.change({ kind: 'coin', coin: LEND.testnet.reward }),
+  'change_trust',
 )
 {
   const stones = STONES.testnet ?? ''
@@ -333,8 +350,11 @@ await changes('Add a coin', 'Room for BLND, while the ordinary key stays off', (
   const one = await until<Item>('the collectible', async () =>
     (await own.server.collectibles('testnet', { owner, guard })).items.find((i) => i.held === undefined),
   )
-  await changes('Collectibles', 'The collection lets the wallet send its pieces', () =>
-    me.w.change({ kind: 'collection', collection: stones }),
+  await changes(
+    'Collectibles',
+    'The collection lets the wallet send its pieces',
+    () => me.w.change({ kind: 'collection', collection: stones }),
+    'approve_for_all',
   )
   const { hash } = await did({ kind: 'give', item: one, to: hers })
   write('Collectibles', `“${one.name}” goes to the other wallet`, 'ml-dsa-65', hash)
@@ -350,10 +370,9 @@ await changes('Add a coin', 'Room for BLND, while the ordinary key stays off', (
   const from = Date.now()
   await openFor({ stellar, server: own.server, keys, wallet, step: () => {} })
   await pause(5_000)
-  const said = own.sent(guard, from).at(-1)
-  write('Other Stellar sites', 'The address opens for one visit, with a key made for it', 'ml-dsa-65', said, {
-    also: await since(owner),
-  })
+  const steps = [...own.sent(guard, from).slice(-1), ...(await since(owner))]
+  const opens = 'The address opens for one visit, and lets in a key made for it'
+  write('Other Stellar sites', opens, 'one-time', steps.at(-1), { steps })
   const visiting = await visitKey({ stellar, server: own.server, keys, wallet })
   if (!visiting) throw new Error('No key for the visit')
   const { sequence } = await readAccount(stellar, owner)
@@ -371,21 +390,20 @@ await changes('Add a coin', 'Room for BLND, while the ordinary key stays off', (
   )
   await stellar.ask((s) => s.sendTransaction(new Transaction(given.envelope, net.passphrase)))
   must('the site’s payment landed', (await follow(stellar, owner, given)) === 'landed')
-  write('Other Stellar sites', 'A payment that a site asks for, signed for it', 'visit', given.hash)
+  write('Other Stellar sites', 'A payment that a site asks for, signed with that key', 'one-time', given.hash)
   await until('it closed by itself', async () => {
     const a = await readAccount(stellar, owner)
     return !a.signers.some((s) => s.kind === 'key' && s.weight > 0)
   })
   await pause(6_000)
   const closing = (await since(owner)).filter((h) => h !== given.hash)
+  const closes = 'The address closes again. This was signed before it opened'
   write(
     'Other Stellar sites',
-    'It closes by itself, with a paper signed before it was opened',
-    'ahead',
+    closes,
+    'one-time',
     closing.at(-1),
-    {
-      also: closing.slice(0, -1),
-    },
+    closing.length > 1 ? { steps: closing } : {},
   )
 }
 
@@ -515,10 +533,8 @@ if (cast('--version')) {
   )
   const hashes = _embedded.records.filter((r) => Date.parse(r.created_at) > from - 5_000).map((r) => r.hash)
   // No signature of the guard's: the way out was agreed to ahead, and only her own keys can open the safe it lies in.
-  const [last, ...before] = hashes
-  write('Leaving', 'The other wallet goes back to an ordinary key, and out of Stillmine', 'ahead', last, {
-    ...{ of: hers, also: before.reverse() },
-  })
+  const leaves = 'The other wallet goes back to an ordinary key, and out of Stillmine'
+  write('Leaving', leaves, 'one-time', hashes[0], { of: hers, steps: hashes.reverse() })
 }
 
 // ── Written down ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -529,13 +545,16 @@ for (const r of rows)
     return t.successful ? t.created_at : undefined
   })
 const at = join(import.meta.dirname, '../../../proof')
+const checker = join(at, 'check.mjs')
 mkdirSync(at, { recursive: true })
 const { factory, horizon, rpc } = net
 const all = {
-  ...{ network: 'testnet', horizon, rpc: rpc[0], factory, code: GUARD_CODES[0] },
+  ...{ network: 'testnet', horizon, rpc: rpc[0], factory },
   ...{ address: owner, guard, other: { address: hers, guard: herGuard }, rows, refused },
 }
 writeFileSync(join(at, 'testnet.json'), `${JSON.stringify(all, null, 2)}\n`)
+// It asks Stellar what moved, writes that beside each one, and stops us here if anything isn't as it says.
+execFileSync('node', [checker, '--write'], { stdio: 'inherit' })
 log(
   'L',
   `${rows.length} of them written down in ${((Date.now() - begun) / 60_000).toFixed(1)} minutes: ${owner}`,

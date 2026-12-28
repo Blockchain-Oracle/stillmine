@@ -71,6 +71,18 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test -p tests
 
+  # Everything the README says about one address, asked of Stellar again: who approved each transaction, what it moved,
+  # and which code its guard and the factory run.
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node proof/check.mjs
+
   # What runs on our server: each one is made the way the server makes it, started, and asked something.
   images:
     runs-on: ubuntu-latest
