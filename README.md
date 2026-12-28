@@ -50,14 +50,14 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 ```
 
 ```text
+✓ 2  the libraries    3s  exactly the ones in the lockfile
 ✓ 1  the record       4s  44 of 44 transactions as the README says, 19 of 19 signatures real
-✓ 2  the libraries   10s  exactly the ones in the lockfile
-✓ 3  the tests       27s  889 passed, 0 failed
-✓ 5  a new address   43s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/2f2245fb997928374c40685d96f09b5e511eb342ca17f584db25f67ff47b6b10
-✓ 4  the contracts   71s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 29 tests passed
+✓ 3  the tests       26s  894 passed, 0 failed
+✓ 5  a new address   42s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/d6d0333e24a5e98f1a72cff0528475fd6fbf46dbe420127483f8ccc662164a8c
+✓ 4  the contracts   70s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 29 tests passed
 
-Everything holds. 1.8 minutes.
+Everything holds. 1.7 minutes.
 ```
 
 | | What it proves | Alone |
@@ -83,7 +83,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Connects to** | Stellar dApps, by WalletConnect or through the extension. And MetaMask, Rabby, Phantom and other wallets, to bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana |
 | **What our server can do** | Pay the fee and carry an approval. It can’t change one, add a key, or move a protected address’s money: [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`. It has no owner and can’t be changed. It makes one guard for each wallet |
-| **Tested by** | 29 contract tests on the compiled code, 889 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
+| **Tested by** | 29 contract tests on the compiled code, 894 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
 | **Where it runs** | Web, Chrome, iPhone and Android, from one set of screens |
 | **Languages** | English, Español, Português, Français, Bahasa Indonesia and العربية, which runs from right to left. Every screen and message, the search’s sentences too, with amounts in 20 currencies: [`locales/`](packages/ui/src/locales) |
 
@@ -169,7 +169,7 @@ It also adds up what moved and whose coins they were, what it cost and who paid,
 | The code here is the code on Stellar | `cd contracts && stellar contract build` | `Wasm Hash:` `7351df8f…2494e` for the guard, and `a23d3572…1e235` for the factory. `check.mjs` asks Stellar for the same two, and [GitHub does both](.github/workflows/ci.yml) on every push |
 | The guard refuses what it should | then `cargo test -p tests` | 29 passed: a changed amount, a used approval, a stranger’s key, a swap that pays too little |
 | A brand-new address does it now | `cd packages/core && pnpm prove` | About two minutes. The new key pays, and `the real old key is refused` |
-| The rest of the code does what it says | `pnpm install && pnpm test` | 889 passed |
+| The rest of the code does what it says | `pnpm install && pnpm test` | 894 passed |
 | You can use it | [`pnpm start`](#how-to-run) | A wallet at `localhost:5180/app`, with free coins to try it |
 
 ## The problem
@@ -1046,7 +1046,7 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | **Working product** (30): “Does it build, run and do what your README says?” | One command starts it, one command checks it from a fresh clone, and every feature has its transaction | [Quick start](#quick-start), [the 28 steps on Stellar](#every-feature-with-its-transaction) |
 | **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | ML-DSA on a normal `G…` address, which keeps its number | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [an address with its key at 0](#check-it-yourself) |
 | **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app | [Everything Stillmine does](#everything-stillmine-does) |
-| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 889 tests and 29 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
+| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 894 tests and 29 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 | “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Two contracts of ours, and every action a transaction | [Proof](#proof) |
 | “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
 
@@ -1071,7 +1071,7 @@ Three of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-
 
 GitHub builds both from this code on every push, and stops if a fingerprint is different from the one the wallet insists on. Then it runs `check.mjs`, which asks Stellar. [Compare them yourself](https://docs.stillmine.xyz/check/contracts#compare-it-yourself).
 
-**Tests:** 29 for the contracts, and 889 for the rest: core 486, server 282, the screens 88, extension 19, phone app 14. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
+**Tests:** 29 for the contracts, and 894 for the rest: core 489, server 284, the screens 88, extension 19, phone app 14. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
 
 **Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. The first one, `pnpm prove` in `packages/core`, ends like this:
 
@@ -1152,6 +1152,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 | `WALLETCONNECT_PROJECT_ID` | Connecting a wallet on a phone, and other Stellar sites. Needs a free project at [WalletConnect](https://dashboard.walletconnect.com) |
 | `TESTNET_SECRET` | The server’s own key for Testnet. Made for you if it’s missing |
 | `ORIGINS`, `SITE` | The website’s address, when it isn’t `http://localhost:5180` |
+| `BOUNTY` | The bounty: when it opens, its address and the key it gives away, as `{"opens":"…","address":"G…","key":"S…"}`. The key stays on the server until that minute, and is never in the code |
 | `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_TEAM`, `GOOGLE_KEY` | Messages to phones while the app is closed. Needs accounts at Apple and Firebase. The Android app also needs Firebase’s own file when it’s built, in `GOOGLE_SERVICES` |
 
 ### Run the whole thing yourself
