@@ -28,7 +28,7 @@ Built for **Stellar Hacks: Full Orbit**. [How it meets the event’s rules](#how
 | **How you act** | One look or touch for each payment. The key is made from your passkey, used once and wiped. [`packages/core/src/keys`](packages/core/src/keys) |
 | **What our server can do** | Pay the fee and carry your approval. It can’t move a protected address’s money, change an amount or add a key. [`apps/api/src`](apps/api/src) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`, without an owner and without a way to change it. It makes one guard for each wallet |
-| **Checked by** | 26 contract tests and 694 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
+| **Checked by** | 26 contract tests and 707 others, and [proofs](#proof) that make real transactions, some of them with our server killed on the way |
 | **Try it in two minutes** | Open the wallet, press **Make my wallet**, take the free coins, pay someone. Then press **Quantum-safe** and **See for yourself**: on Stellar’s public record the address’s own key stands with `w:0` |
 
 **Reviewing with an AI assistant?** Give it this README and [`llms-full.txt`](https://docs.stillmine.xyz/llms-full.txt), the whole documentation as one text file. Every claim below links to the code that does it. [Everything Stillmine does](#everything-stillmine-does) and [Under the hood](#under-the-hood) are the full reference, and the [code map](#code-map) says where each piece lives.
@@ -284,7 +284,7 @@ All on Stellar’s Testnet. Stellar wipes it now and then, so these links won’
 | 26 Dec 2026, 14:58:45 | Open again, for a contract call in the Laboratory | [`f2f264ff…`](https://stellar.expert/explorer/testnet/tx/f2f264ff47762c3a5780f7ebd88f8f6c5efb4591081acffa88a021acdafd0752) |
 | 26 Dec 2026, 15:08:30 | And closed again by itself | [`17791198…`](https://stellar.expert/explorer/testnet/tx/17791198aad07f8fd254e4bc24d52f2608e5bf79f871dce6fe354715a9bf6885) |
 
-**Tests:** 26 for the contracts, against the compiled code, and 694 for the rest (core 453, server 219, extension 13, phone app 9). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
+**Tests:** 26 for the contracts, against the compiled code, and 707 for the rest (core 464, server 220, extension 13, phone app 10). [CI](.github/workflows/ci.yml) runs the linter, types, tests, builds, size limits, a search for secrets and the contract tests.
 
 **Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. In `packages/core`:
 
@@ -367,7 +367,8 @@ LICENSES/           The one licence that isn’t MIT’s kind
 - **It runs on Testnet only.** Nobody outside Stillmine has reviewed the contracts yet.
 - **The guard checks ML-DSA, not Stellar itself.** The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not the network.
 - **For about ten minutes at a time an address isn’t quantum-safe:** while it’s open for another site. A few seconds, too, during a change such as adding a coin.
-- **The phone app** hasn’t been on a real phone yet and isn’t given out. **The extension** isn’t in the Chrome Web Store yet.
+- **The phone app** has been tried on simulators and not on a real phone yet. **The extension** isn’t in the Chrome Web Store yet. GitHub makes both again when they change, and puts them on [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
+- **Paying by holding two phones together** was tried with two iPhone simulators. Between two Android phones it’s built and hasn’t been tried on real ones.
 - **Other networks:** Arc has been tried both ways, and Base and Solana outwards. The rest is built and hasn’t had a real test transfer yet.
 - **Connecting a wallet on a phone trusts our server** to ask it for the right thing, so that way stays off on Mainnet until your own device writes each question.
 - **Paying, swapping, lending and making a wallet need our server.** Seeing your money, getting paid, changing keys and leaving don’t.
