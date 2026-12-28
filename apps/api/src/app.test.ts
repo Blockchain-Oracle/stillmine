@@ -161,6 +161,25 @@ for (const body of ['{', 'null', 'true', '[]', '"text"'])
     assert.deepEqual(await r.json(), { error: 'shape' })
   })
 
+for (const [path, most] of [
+  ['/testnet/actions', 200_000],
+  ['/testnet/changes', 600_000],
+  ['/proof', 1_024],
+] as const)
+  test(`a body over ${most} bytes is told it is too large, not that the server broke, at ${path}`, async () => {
+    const of = (length: number) =>
+      app.request(path, {
+        method: 'POST',
+        body: `"${'x'.repeat(length - 2)}"`,
+        headers: { 'content-type': 'application/json' },
+      })
+    const over = await of(most + 1)
+    assert.equal(over.status, 413)
+    assert.deepEqual(await over.json(), { error: 'large' })
+    // One byte less gets in, and is refused for what it says.
+    assert.equal((await of(most)).status, 400)
+  })
+
 const invalid = [
   '/wrong/home/bad',
   '/testnet/home/bad',

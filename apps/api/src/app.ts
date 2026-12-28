@@ -101,8 +101,7 @@ app.get('/health', (c) =>
 )
 
 /** Said here, because what the middleware throws would be answered as a fault of ours. */
-const upTo = (maxSize: number) =>
-  bodyLimit({ maxSize, onError: (c) => c.json({ error: 'large' }, 413) })
+const upTo = (maxSize: number) => bodyLimit({ maxSize, onError: (c) => c.json({ error: 'large' }, 413) })
 /** The largest thing we take: a new wallet's protection, with a safe for each of its keys. */
 const body = upTo(200_000)
 const json = async <T>(c: Context): Promise<Partial<T>> => (await c.req.json().catch(() => null)) ?? {}

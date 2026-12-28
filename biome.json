@@ -33,6 +33,9 @@
       "complexity": {
         "noImportantStyles": "off"
       },
+      "suspicious": {
+        "noFocusedTests": "off"
+      },
       "style": {
         "noDescendingSpecificity": "off",
         "noRestrictedGlobals": {
@@ -81,6 +84,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noFocusedTests": "error"
+          }
+        }
+      }
+    },
     {
       "includes": ["apps/mobile/**"],
       "linter": {
