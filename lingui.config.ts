@@ -24,6 +24,7 @@ export default defineConfig({
         '<rootDir>/apps/mobile/src',
         '<rootDir>/packages/ui/src/wallet/earn/phone',
         '<rootDir>/packages/ui/src/wallet/gate/phone',
+        '<rootDir>/packages/ui/src/wallet/settings/phone',
       ],
       exclude: ['**/node_modules/**', '**/walk.tsx'],
     },

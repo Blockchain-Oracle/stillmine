@@ -170,6 +170,9 @@ const marksIn = (
       return [is.who ? { ...is, name: names(is.who) } : is]
     })
 
+/** What Testnet gives a new address, in Stellar's smallest units. */
+const FREE = '100000000000'
+
 /** Everybody they've paid or been paid by, the last one first, with the last payment of each. */
 export function useLastPeople(
   moves: Moves | undefined,
@@ -177,16 +180,20 @@ export function useLastPeople(
   most = 12,
 ): Mark[] {
   const names = useNames()
+  const { place } = useSaved()
   return useMemo(() => {
     const met = new Map<string, Mark>()
+    // Whatever gives out Testnet's free coins isn't somebody they know.
+    const first = place.friendbot ? moves?.list.at(-1) : undefined
+    const free = first?.by.native === FREE ? first.who : undefined
     for (const m of moves?.list ?? []) {
       if (met.size === most) break
-      const is = m.who && !met.has(m.who) ? markOf(m, prices ?? {}) : undefined
+      const is = m.who && m.who !== free && !met.has(m.who) ? markOf(m, prices ?? {}) : undefined
       // A coin without a price counts too: it's still somebody.
       if (is?.who && Number(is.amount) >= CRUMB) met.set(is.who, { ...is, name: names(is.who) })
     }
     return [...met.values()]
-  }, [moves, prices, most, names])
+  }, [moves, prices, most, names, place])
 }
 
 /** How much of the past there is to show. A wallet from this morning has one picture of it, not four of the same. */

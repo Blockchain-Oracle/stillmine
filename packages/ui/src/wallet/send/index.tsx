@@ -11,6 +11,7 @@ import { useFinding } from '../find/index.tsx'
 import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
 import { usePerson } from '../person/index.tsx'
+import { useSetting } from '../settings/drawer.tsx'
 import { Sheet } from '../sheet.tsx'
 import { Follow } from '../swap/index.tsx'
 import { useTopUp } from '../topup/index.tsx'
@@ -41,7 +42,7 @@ export function PaymentPage({ id }: { id: string }) {
 /** Never a page here: it opens over the list it's in. */
 export const ReceiptPage = (_: { id: string }) => null
 
-/** A receipt, a payment on its way, a person, something that's being added, getting paid, adding money, or lending and borrowing, in one drawer over whatever page it was opened from. That page stays as it was. */
+/** A receipt, a payment on its way, a person, something that's being added, getting paid, adding money, lending and borrowing, or a choice from Settings, in one drawer over whatever page it was opened from. That page stays as it was. */
 export function Over({ at }: { at: string }) {
   const [, go] = useLocation()
   const [, kind, name] = /^\/(activity|payment)\/(.+)$/.exec(at) ?? []
@@ -63,12 +64,23 @@ export function Over({ at }: { at: string }) {
   const getting = useGetting(at, shut)
   const topping = useTopUp(at, shut)
   const person = usePerson(at, shut)
+  const setting = useSetting(at, shut)
   const finding = useFinding(at)
   useEffect(() => {
     if (lost) go('/activity', { replace: true })
   }, [lost, go])
   const now =
-    earning ?? paying ?? shown ?? adding ?? allowing ?? missing ?? person ?? finding ?? getting ?? topping
+    earning ??
+    paying ??
+    shown ??
+    adding ??
+    allowing ??
+    missing ??
+    person ??
+    setting ??
+    finding ??
+    getting ??
+    topping
   /** Opened from what was in the drawer before it, so there's a way back to that. */
   const nested = way().under !== undefined
   return (

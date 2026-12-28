@@ -252,6 +252,10 @@ ul.wl-whole-lines .wl-row.wl-row {
     translate 0.42s var(--spring),
     width 0.42s var(--spring);
 }
+.wl-row-top[data-none] > i {
+  opacity: 0;
+  transition: none;
+}
 /* The row and what's beside it, before there's room for every word. */
 @media (max-width: 999px) {
   .wl:has(> .wl-row-top) .sc-find > span {

@@ -75,7 +75,7 @@ const Look = lazy(
   withWords(() => import('./gate/look.tsx').then((m) => ({ default: m.LookPage })), firstWords),
 )
 const Protection = lazy(() => import('./protection/index.tsx'))
-const Settings = lazy(() => import('./settings.tsx'))
+const Settings = lazy(() => import('./settings/index.tsx'))
 const Sites = lazy(() => import('./sites/index.tsx'))
 
 /** `children`: what a place of its own adds to every page. */
@@ -312,8 +312,8 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/coin/:id">{pages}</Route>
         <Route path="/items/find">{pages}</Route>
         <Route path="/item/*">{pages}</Route>
-        <Route path="/people/*?">{pages}</Route>
-        <Route path="/settings/:page?">{soon(<Settings />)}</Route>
+        <Route path="/people/*?">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>
+        <Route path="/settings/:page?">{(wide ? onTab : soon)(<Settings top={top} />)}</Route>
         <Route path="/sites/:id?">{soon(<Sites />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
         <Route path="/backup">{soon(<Protection asked />)}</Route>

@@ -34,6 +34,16 @@ msgstr "{0, plural, other {# disembunyikan}}"
 msgid "{0, plural, one {# hour ago} other {# hours ago}}"
 msgstr "{0, plural, other {# jam lalu}}"
 
+#. placeholder {0}: ms / 60 / MINUTE
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "{0, plural, one {# hour} other {# hours}}"
+msgstr "{0, plural, other {# jam}}"
+
+#. placeholder {0}: ms / MINUTE
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "{0, plural, one {# minute} other {# minutes}}"
+msgstr "{0, plural, other {# menit}}"
+
 #. placeholder {0}: others.length
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "{0, plural, one {# other coin} other {# other coins}}"
@@ -43,6 +53,11 @@ msgstr "{0, plural, other {# koin lain}}"
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "{0, plural, one {# permission still works} other {# permissions still work}}"
 msgstr "{0, plural, other {# izin masih aktif}}"
+
+#. placeholder {0}: file.rows
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "{0, plural, one {# so far} other {# so far}}"
+msgstr "{0, plural, other {# sejauh ini}}"
 
 #. placeholder {0}: typed.count
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
@@ -193,6 +208,10 @@ msgstr "{0}, tetap milik Anda"
 msgid "{aside} set aside"
 msgstr "{aside} disisihkan"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "{c} · No rate, so dollars"
+msgstr "{c} · Tak ada kurs, jadi dolar"
+
 #. placeholder {0}: count(n)
 #. placeholder {1}: count(n)
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
@@ -245,6 +264,10 @@ msgstr "{opens, plural, other {Kata itu masih membuka # alamat lain.}}"
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, other {# lagi}}"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "{says} server"
+msgstr "Server {says}"
+
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "A code your wallet can scan"
 msgstr "Kode yang bisa dipindai dompet Anda"
@@ -266,6 +289,10 @@ msgstr "Dompet di ponsel Anda"
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "a year today. It moves"
 msgstr "setahun hari ini. Berubah-ubah"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "About"
+msgstr "Tentang"
 
 #. placeholder {0}: several && gets !== undefined ? money(gets) : yearly(mine?.units ?? on, c.id, c.lends)
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -564,6 +591,10 @@ msgstr "Gagal memuat"
 msgid "Couldn’t load older ones."
 msgstr "Gagal memuat yang lebih lama."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Couldn’t load that language."
+msgstr "Gagal memuat bahasa itu."
+
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Couldn’t load the chart."
 msgstr "Gagal memuat grafik."
@@ -588,6 +619,10 @@ msgstr "Tidak bisa mencarinya. Coba lagi."
 msgid "Couldn’t look right now. Try again."
 msgstr "Belum bisa melihatnya. Coba lagi."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Couldn’t reach our server. We keep trying."
+msgstr "Server kami tidak terjangkau. Kami terus mencoba."
+
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Couldn’t reach Stellar."
 msgstr "Stellar tidak menjawab."
@@ -600,9 +635,21 @@ msgstr "Tidak bisa menghubungi Stellar. Coba lagi."
 msgid "Couldn’t reach the pool."
 msgstr "Tidak bisa menghubungi pool."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Couldn’t. Try again"
+msgstr "Gagal. Coba lagi"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Create a new wallet"
 msgstr "Buat dompet baru"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Currency"
+msgstr "Mata uang"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Dark"
+msgstr "Gelap"
 
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
 msgid "Did you mean"
@@ -630,6 +677,10 @@ msgstr "Masih ada perangkat yang menyimpan passkey Anda? Itu membuka dompet Anda
 msgid "Done"
 msgstr "Selesai"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Download my history"
+msgstr "Unduh riwayat saya"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Earn"
@@ -655,6 +706,12 @@ msgstr "Akhiri izin lama"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Everything it signed in half a year. Nothing changes yet."
 msgstr "Semua yang ditandatanganinya dalam setengah tahun. Belum ada yang berubah."
+
+#. placeholder {0}: rates.by
+#. placeholder {1}: rates.day
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Exchange rates: {0}, {1}."
+msgstr "Kurs: {0}, {1}."
 
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
@@ -689,6 +746,10 @@ msgstr "kunci sandi Anda"
 msgid "Found your wallet"
 msgstr "Dompet Anda ditemukan"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Free coins, for trying things"
+msgstr "Koin gratis, untuk mencoba"
+
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "Freeze it or take it back"
 msgstr "Membekukan atau mengambilnya kembali"
@@ -720,9 +781,17 @@ msgstr "Mengambil semuanya sekaligus bisa butuh waktu. Anda bisa rugi kalau pinj
 msgid "Go back"
 msgstr "Kembali"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Go back to ours"
+msgstr "Kembali ke server kami"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Go to the payment"
 msgstr "Buka pembayaran"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Hidden"
+msgstr "Disembunyikan"
 
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
 msgid "Hide"
@@ -891,6 +960,10 @@ msgstr "Simpan kata lama Anda"
 msgid "Know there’s one? Use its secret key. It starts with S."
 msgstr "Yakin ada? Pakai kunci rahasianya. Diawali huruf S."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Language"
+msgstr "Bahasa"
+
 #: apps/mobile/src/instead/wallet/coin.tsx
 msgid "Last traded"
 msgstr "Transaksi terakhir"
@@ -922,6 +995,18 @@ msgstr "Dipinjamkan sekarang"
 msgid "Let your new key look after this address"
 msgstr "Biarkan kunci baru Anda menjaga alamat ini"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Libraries, icons and lists"
+msgstr "Pustaka, ikon, dan daftar"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Light"
+msgstr "Terang"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Like this device"
+msgstr "Ikuti perangkat ini"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Loading older ones"
 msgstr "Memuat yang lebih lama"
@@ -942,6 +1027,18 @@ msgstr "Memuat koin Anda"
 #: apps/mobile/src/instead/wallet/wall.tsx
 msgid "Loading your collectibles"
 msgstr "Memuat koleksi Anda"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Lock after"
+msgstr "Kunci setelah"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Lock now"
+msgstr "Kunci sekarang"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Look"
+msgstr "Tampilan"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 #: packages/ui/src/wallet/gate/phone/connect.tsx
@@ -1057,6 +1154,7 @@ msgid "Move these out first"
 msgstr "Keluarkan ini dulu"
 
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Name"
 msgstr "Nama"
 
@@ -1071,6 +1169,10 @@ msgstr "Nama bisa ditiru."
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Nearly done"
 msgstr "Hampir selesai"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Network"
+msgstr "Jaringan"
 
 #. placeholder {0}: strange.length
 #: apps/mobile/src/instead/wallet/wall.tsx
@@ -1161,6 +1263,10 @@ msgstr "Transaksi terlalu sedikit untuk dibuat grafik."
 msgid "Not now"
 msgstr "Nanti saja"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Not open yet"
+msgstr "Belum dibuka"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Not ready yet. Wait, or leave it behind"
 msgstr "Belum siap. Tunggu, atau tinggalkan"
@@ -1177,6 +1283,10 @@ msgstr "Tidak ada"
 #: apps/mobile/src/instead/wallet/activity.tsx
 msgid "Nothing here yet"
 msgstr "Belum ada apa-apa"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Nothing is hidden."
+msgstr "Tak ada yang disembunyikan."
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Nothing is moved"
@@ -1213,6 +1323,7 @@ msgid "Nothing was sent."
 msgstr "Tak ada yang terkirim."
 
 #: apps/mobile/src/messages.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Notifications"
 msgstr "Notifikasi"
 
@@ -1223,6 +1334,10 @@ msgstr "Sekarang setujui di perangkat Anda yang lain"
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Number"
 msgstr "Nomor"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Off"
+msgstr "Nonaktif"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Old key already off"
@@ -1239,6 +1354,10 @@ msgstr "Izin lama"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Old words still work"
 msgstr "Kata lama masih aktif"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "On"
+msgstr "Aktif"
 
 #. placeholder {0}: about(on, c.id)
 #: packages/ui/src/wallet/earn/phone/tab.tsx
@@ -1266,6 +1385,14 @@ msgstr "Di perangkat Anda yang lain, buka Perangkat dan buat kode baru."
 msgid "Ones you get on Stellar show here."
 msgstr "Yang Anda terima di Stellar muncul di sini."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Only from this device. Your passkey is the only way back in."
+msgstr "Hanya dari perangkat ini. Kunci sandi Anda satu-satunya jalan kembali."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Only from this device. Your passkey or words open it again."
+msgstr "Hanya dari perangkat ini. Kunci sandi atau kata Anda membukanya lagi."
+
 #: packages/ui/src/wallet/gate/phone/join.tsx
 msgid "Only if you made this code. Whoever made it can spend from this wallet."
 msgstr "Hanya jika Anda yang membuat kode ini. Pembuatnya bisa memakai uang di dompet ini."
@@ -1273,6 +1400,10 @@ msgstr "Hanya jika Anda yang membuat kode ini. Pembuatnya bisa memakai uang di d
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Only possible now"
 msgstr "Hanya bisa sekarang"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Only use a server you trust."
+msgstr "Pakai hanya server yang Anda percaya."
 
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Only your passkey can move what’s in it."
@@ -1302,6 +1433,10 @@ msgstr "Sudah terbuka. Setujui di sana."
 msgid "Open offers"
 msgstr "Penawaran terbuka"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Open payment links here"
+msgstr "Buka tautan pembayaran di sini"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Open settings"
 msgstr "Buka setelan"
@@ -1318,6 +1453,10 @@ msgstr "Buka dompet Anda di sini"
 msgid "Or borrow, and keep your XLM"
 msgstr "Atau pinjam, dan tetap punya XLM Anda"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Other sites"
+msgstr "Situs lain"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
 msgid "Paste"
@@ -1329,6 +1468,7 @@ msgid "Pay"
 msgstr "Bayar"
 
 #: apps/mobile/src/instead/wallet/people.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "People"
 msgstr "Orang"
 
@@ -1356,6 +1496,10 @@ msgstr "Terlindungi. Lihat Aktivitas"
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Protecting your address"
 msgstr "Melindungi alamat Anda"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Public, on GitHub"
+msgstr "Publik, di GitHub"
 
 #: packages/ui/src/wallet/earn/phone/following.tsx
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
@@ -1407,9 +1551,29 @@ msgstr "Diterima"
 msgid "Remove"
 msgstr "Hapus"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Remove {name}?"
+msgstr "Hapus {name}?"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Remove anyway"
+msgstr "Tetap hapus"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Remove it"
+msgstr "Hapus"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Remove this wallet"
+msgstr "Hapus dompet ini"
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Renew it"
 msgstr "Perbarui"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Safety"
+msgstr "Keamanan"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Same address"
@@ -1427,6 +1591,10 @@ msgstr "Kodenya sama di keduanya?"
 msgid "Save"
 msgstr "Simpan"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Save backup words first"
+msgstr "Simpan kata cadangan dulu"
+
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Save someone"
 msgstr "Simpan orang"
@@ -1434,6 +1602,14 @@ msgstr "Simpan orang"
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "Save someone, and pay them by name."
 msgstr "Simpan seseorang, lalu bayar dengan namanya."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Save your words"
+msgstr "Simpan kata Anda"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Saved"
+msgstr "Tersimpan"
 
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/phone/asks.tsx
@@ -1470,6 +1646,7 @@ msgid "See Activity"
 msgstr "Lihat Aktivitas"
 
 #: apps/mobile/src/instead/wallet/item.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "See it"
 msgstr "Lihat"
 
@@ -1512,11 +1689,20 @@ msgstr "Dikirim orang yang tidak Anda kenal"
 msgid "Set aside"
 msgstr "Disisihkan"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Settings"
+msgstr "Pengaturan"
+
 #: apps/mobile/src/instead/wallet/activity.tsx
 #: apps/mobile/src/instead/wallet/wall.tsx
 #: packages/ui/src/wallet/gate/phone/words-field.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Show"
 msgstr "Tampilkan"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Show {name}"
+msgstr "Tampilkan {name}"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 msgid "Show it again"
@@ -1552,6 +1738,10 @@ msgstr "Kode ini sudah dipakai orang"
 msgid "Someone else has that name."
 msgstr "Nama itu sudah dipakai orang lain."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Something isn’t finished"
+msgstr "Ada yang belum selesai"
+
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Something we sent can still arrive. Try again in a minute."
 msgstr "Kiriman kami masih bisa tiba. Coba lagi sebentar lagi."
@@ -1559,6 +1749,10 @@ msgstr "Kiriman kami masih bisa tiba. Coba lagi sebentar lagi."
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Somewhere else?"
 msgstr "Di tempat lain?"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Source code"
+msgstr "Kode sumber"
 
 #: packages/ui/src/wallet/gate/phone/deposit.tsx
 #: packages/ui/src/wallet/gate/phone/start.tsx
@@ -1589,6 +1783,10 @@ msgstr "Stellar belum menjawab. Jangan ulangi sampai kami tahu. Anda bisa menutu
 #: packages/ui/src/wallet/gate/phone/deposit.tsx
 msgid "Stellar isn’t answering. We keep looking."
 msgstr "Stellar tidak menjawab. Kami terus mencoba."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Stellar’s public record"
+msgstr "Catatan publik Stellar"
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Still lent"
@@ -1682,6 +1880,10 @@ msgstr "Ambil XLM Anda kembali"
 msgid "Taking longer than usual. If it closes, you carry on from here."
 msgstr "Lebih lama dari biasanya. Jika tertutup, lanjutkan dari sini."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Tell us something"
+msgstr "Sampaikan sesuatu"
+
 #: packages/ui/src/wallet/gate/phone/join.tsx
 msgid "That code is broken"
 msgstr "Kode itu rusak"
@@ -1735,6 +1937,10 @@ msgstr "Itu alamat dompet ini sendiri."
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "The coin’s name"
 msgstr "Nama koin"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "The last year"
+msgstr "Setahun terakhir"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "The old key stops"
@@ -1819,6 +2025,14 @@ msgstr "Perangkat ini tidak bisa menyimpan apa pun saat ini."
 msgid "This device gets a passkey of its own."
 msgstr "Perangkat ini mendapat kunci sandinya sendiri."
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "This device still looks after it. Finish it first."
+msgstr "Perangkat ini masih mengurusnya. Selesaikan itu dulu."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "This device still looks after it. It finishes by itself in a few minutes."
+msgstr "Perangkat ini masih mengurusnya. Selesai sendiri dalam beberapa menit."
+
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
 msgstr "Ini sedikit lebih dari utang Anda, karena bertambah tiap detik. Sisanya langsung kembali."
@@ -1836,6 +2050,10 @@ msgstr "Ini bukan {0}. Hanya mirip alamatnya."
 #: apps/mobile/src/instead/wallet/people.tsx
 msgid "This only looks like an address you know."
 msgstr "Ini hanya mirip dengan alamat yang Anda kenal."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "This wallet"
+msgstr "Dompet ini"
 
 #: apps/mobile/src/instead/wallet/protection/coin.tsx
 msgid "This wallet holds {MOST_COINS} at most."
@@ -1916,6 +2134,7 @@ msgstr "Urungkan"
 
 #: apps/mobile/src/instead/wallet/item.tsx
 #: apps/mobile/src/instead/wallet/wall.tsx
+#: packages/ui/src/wallet/settings/phone/index.tsx
 msgid "Unknown collectible"
 msgstr "Barang koleksi tak dikenal"
 
@@ -1963,9 +2182,17 @@ msgstr "Pakai situs Stellar lain"
 msgid "Use backup words"
 msgstr "Kata cadangan"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Use my own server"
+msgstr "Pakai server saya sendiri"
+
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "Use the scanner in {wallets}. We only see your address."
 msgstr "Gunakan pemindai di {wallets}. Kami hanya melihat alamat Anda."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Use these"
+msgstr "Pakai ini"
 
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Use your backup words"
@@ -1974,6 +2201,11 @@ msgstr "Pakai kata cadangan Anda"
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Use your Stellar address"
 msgstr "Pakai alamat Stellar Anda"
+
+#. placeholder {0}: new URL(own.horizon).host
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Using {0}. Stellar’s public servers still check payments."
+msgstr "Memakai {0}. Server publik Stellar tetap memeriksa pembayaran."
 
 #: packages/ui/src/wallet/earn/phone/last-look.tsx
 msgid "Waiting"
@@ -2014,6 +2246,10 @@ msgstr "Sudah kami urungkan. Yang sudah berakhir tetap berakhir."
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "What can go wrong"
 msgstr "Risikonya"
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "What it’s made with"
+msgstr "Dibuat dengan apa"
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "What you lent"
@@ -2207,13 +2443,25 @@ msgstr "24 kata Anda"
 msgid "Your address"
 msgstr "Alamat Anda"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Your address, for everyone to see"
+msgstr "Alamat Anda, bisa dilihat semua orang"
+
 #: apps/mobile/src/instead/wallet/line.tsx
 msgid "Your balance over time"
 msgstr "Saldo Anda dari waktu ke waktu"
 
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Your browser asks"
+msgstr "Peramban Anda bertanya"
+
 #: packages/ui/src/wallet/gate/phone/bring.tsx
 msgid "Your key becomes quantum-safe. Stellar’s own network isn’t yet."
 msgstr "Kunci Anda jadi tahan kuantum. Jaringan Stellar sendiri belum."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Your key here is <0>quantum-safe</0>. Stellar’s own network isn’t yet."
+msgstr "Kunci Anda di sini <0>tahan kuantum</0>. Jaringan Stellar sendiri belum."
 
 #: packages/ui/src/wallet/earn/phone/tab.tsx
 msgid "Your loan"
@@ -2262,6 +2510,10 @@ msgstr "Kata lama Anda masih membuka alamat lain yang dibuat darinya. Simpan bai
 #: packages/ui/src/wallet/gate/phone/start.tsx
 msgid "Your old words still open your address."
 msgstr "Kata lama Anda masih membuka alamat Anda."
+
+#: packages/ui/src/wallet/settings/phone/index.tsx
+msgid "Your own server"
+msgstr "Server Anda sendiri"
 
 #: packages/ui/src/wallet/gate/phone/connect.tsx
 msgid "your wallet"

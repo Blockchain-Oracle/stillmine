@@ -202,14 +202,18 @@ export function useHide(): (amount: string) => string {
 }
 
 const HOUR = 3_600_000
+/** What a dollar buys in every money there is a choice of. */
+export function useRates(when = true) {
+  const { server } = useAroundWallet()
+  return useQuery({
+    ...{ queryKey: ['rates'], queryFn: () => server.rates(), enabled: when },
+    ...{ staleTime: HOUR, refetchInterval: HOUR },
+  }).data
+}
 /** Dollars, in the money they chose. */
 export function useMoney() {
-  const { server } = useAroundWallet()
   const { currency } = useWallet().prefs
-  const { data: rates } = useQuery({
-    ...{ queryKey: ['rates'], queryFn: () => server.rates(), enabled: currency !== 'USD' },
-    ...{ staleTime: HOUR, refetchInterval: HOUR },
-  })
+  const rates = useRates(currency !== 'USD')
   return useMemo(
     () => ({
       currency,

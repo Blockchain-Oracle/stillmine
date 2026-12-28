@@ -1,0 +1,593 @@
+/* Settings: the wallet and what guards it on one side, the choices on the other. On a phone one runs into the next. */
+.st .sw-main {
+  padding-inline: 16px;
+}
+.st-both,
+.st-all {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---- Whose they are ---- */
+.st-whose {
+  display: grid;
+  justify-items: center;
+  padding-block: 30px 22px;
+}
+.st-whose > .pt {
+  margin-bottom: 32px;
+}
+.st-name {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  cursor: text;
+}
+.st-name input {
+  field-sizing: content;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+  /* The pencil's room is on both sides, so the name stands in the middle. */
+  padding-inline: 34px;
+  overflow: hidden;
+  font-size: 28px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-overflow: ellipsis;
+  background: none;
+  border-radius: 18px;
+  outline: 0;
+}
+.st-name input:focus {
+  background: var(--color-fill);
+}
+.st-name svg {
+  position: absolute;
+  top: 17px;
+  inset-inline-end: 9px;
+  color: var(--color-soft);
+  pointer-events: none;
+}
+.st-name:focus-within svg {
+  opacity: 0;
+}
+.st-at {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+}
+.st-at > * {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--color-soft);
+  font-variant-numeric: tabular-nums;
+  border-radius: 99px;
+}
+.st-whole {
+  max-width: 320px;
+  padding-block: 8px;
+  font-size: 15px;
+  line-height: 21px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* ---- The places worth going to ---- */
+.st-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.st-tile {
+  display: grid;
+  align-content: end;
+  min-height: 132px;
+  padding: 16px 18px 17px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 28px;
+  transition: scale 0.3s var(--spring);
+}
+/* Safety has the whole width: what guards it stands at the end of its line. */
+.st-tile:first-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  column-gap: 14px;
+  align-content: center;
+  min-height: 84px;
+  padding-block: 14px;
+}
+.st-tile:first-child > .st-marks {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  margin: 0;
+}
+.st-tile:first-child > small {
+  white-space: normal;
+}
+.st-tile:active {
+  scale: 0.985;
+}
+.st-tile > b {
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+.st-tile > small {
+  min-height: 20px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-tile > small[data-wrong] {
+  color: var(--color-out);
+}
+.st-marks {
+  display: flex;
+  align-self: start;
+  height: 38px;
+  margin-bottom: 20px;
+}
+.st-marks > * {
+  flex: none;
+  box-shadow: 0 0 0 2px var(--color-fill);
+}
+.st-marks > * + * {
+  margin-inline-start: -8px;
+}
+.st-marks > i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 50%;
+}
+.st-marks > i[data-none] {
+  color: var(--color-soft);
+  background: var(--color-fill);
+  outline: 1.5px dashed var(--color-soft);
+  outline-offset: -1.5px;
+}
+.st-marks > .wl-logo {
+  width: 38px;
+  height: 38px;
+}
+.st-marks > .wl-face {
+  --size: 38px !important;
+}
+
+/* ---- The choices ---- */
+.st-box {
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--color-fill);
+  border-radius: 28px;
+}
+.st-row {
+  position: relative;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 18px;
+  text-align: start;
+}
+.st-box li + li::before,
+.lk + ul::before {
+  display: block;
+  height: 1px;
+  margin-inline: 51px 18px;
+  content: "";
+  background: var(--color-hair);
+}
+.st-box li.st-row::before {
+  position: absolute;
+  inset: 0 18px auto 51px;
+  margin: 0;
+}
+.lk + ul::before {
+  margin-inline: 18px;
+}
+.st-row > svg {
+  flex: none;
+}
+.st-row > svg:last-child {
+  margin-inline: -7px -4px;
+  color: var(--color-soft);
+}
+.st-row > b {
+  min-width: 0;
+  font-weight: 560;
+  line-height: 21px;
+}
+/* A long name takes a second line before its end gives way. */
+.st-now {
+  display: flex;
+  flex: none;
+  max-width: 56%;
+  margin-inline-start: auto;
+  gap: 7px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  color: var(--color-soft);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.st-row:active:is(button) {
+  background: var(--color-press);
+}
+.st-row:focus-visible {
+  outline-offset: -3px;
+  border-radius: 28px;
+}
+
+/* Light or dark: their own Home, small */
+.lk {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 14px 10px;
+}
+.lk > button {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: center;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.lk > [aria-checked="true"] {
+  color: var(--color-ink);
+}
+.lk-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.86;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--color-hair);
+  transition: scale 0.3s var(--spring);
+}
+.lk > button:active .lk-picture {
+  scale: 0.97;
+}
+.lk > [aria-checked="true"] .lk-picture {
+  box-shadow:
+    0 0 0 3px var(--color-fill),
+    0 0 0 5.5px var(--color-ink);
+}
+.lk > button:focus-visible {
+  outline: 0;
+}
+.lk > button:focus-visible .lk-picture {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 7px;
+}
+.lk-home {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 57% auto auto auto;
+  align-content: start;
+  overflow: hidden;
+  background: var(--p);
+  border-radius: inherit;
+}
+/* Half and half, as the device goes. */
+.lk-home + .lk-home {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.lk-field {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding: 9px 10px;
+  background: var(--c);
+}
+.lk-field > b {
+  width: 58%;
+  height: 11px;
+  background: var(--o);
+  border-radius: 4px;
+}
+.lk-field > svg {
+  position: absolute;
+  inset: auto 0 6px;
+  width: 100%;
+  height: 34%;
+}
+.lk-field path {
+  fill: none;
+  stroke: var(--o);
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+}
+.lk-acts {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px 7px;
+}
+.lk-acts i {
+  width: 14%;
+  aspect-ratio: 1;
+  background: var(--f);
+  border-radius: 50%;
+}
+.lk-acts i:first-child {
+  background: var(--c);
+}
+.lk-row {
+  height: 5px;
+  margin: 0 10px 5px;
+  background: var(--s);
+  border-radius: 3px;
+}
+.lk-row + .lk-row {
+  margin-inline-end: 34%;
+}
+
+/* How long it stays open: one pill that slides */
+.st-after {
+  position: relative;
+  display: flex;
+  flex: 1;
+  max-width: 256px;
+  height: 40px;
+  margin-inline-start: auto;
+  background: var(--color-press);
+  border-radius: 20px;
+}
+.st-after > i {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc((100% - 6px) / 4);
+  background: var(--color-page);
+  border-radius: 17px;
+  transform: translateX(calc(var(--now) * 100%));
+  transition: transform 0.38s cubic-bezier(0.34, 1.16, 0.5, 1);
+}
+[dir="rtl"] .st-after > i {
+  transform: translateX(calc(var(--now) * -100%));
+}
+.st-after button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+.st-after button::before {
+  position: absolute;
+  inset: -6px 0;
+  content: "";
+}
+.st-after [aria-checked="true"] {
+  color: var(--color-ink);
+}
+
+/* ---- The end ---- */
+.st-end {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 14px 12px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.st-end nav {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  justify-items: center;
+}
+.st-end a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 11px;
+  font-weight: 560;
+  color: var(--color-ink);
+}
+
+/* ---- In the drawer ---- */
+.st-list {
+  padding: 2px 8px 16px;
+}
+.st-list .wl-wrong {
+  margin: 8px 12px 0;
+}
+.st-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+  font-weight: 620;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.st-sign[data-long] {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.sh .pk-row:active .st-sign {
+  background: var(--color-page);
+}
+.st-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+}
+.st-busy {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-hair);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: st-turns 0.8s linear infinite;
+}
+@keyframes st-turns {
+  to {
+    rotate: 1turn;
+  }
+}
+.st-small {
+  padding: 14px 12px 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.st-server > span {
+  flex: none;
+  width: 68px;
+  font-weight: 580;
+}
+.st-host {
+  justify-content: space-between;
+  padding-inline: 20px 18px;
+}
+.st-host > b {
+  overflow: hidden;
+  font-weight: 580;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-last {
+  display: grid;
+  justify-items: center;
+  padding-top: 26px;
+}
+.st-last > .pt {
+  margin-bottom: 40px;
+}
+.st-last > p {
+  max-width: 320px;
+  padding-bottom: 18px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.st-last > .ck-foot {
+  justify-self: stretch;
+}
+.sw .sc-toggle,
+.sw .sc-toggle::after {
+  transition:
+    background-color 0.24s,
+    inset 0.4s var(--spring);
+}
+
+@media (hover: hover) {
+  .st-tile:hover,
+  .st-row:is(button):hover:enabled,
+  .st-at > :hover {
+    background: var(--color-press);
+  }
+  .st-at > :hover {
+    background: var(--color-fill);
+  }
+  .st-end a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* The four times have a line of their own where there's no room beside their name. */
+@container (max-width: 370px) {
+  .st-row:has(.st-after) {
+    flex-wrap: wrap;
+    padding-block: 17px 14px;
+  }
+  .st-after {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (min-width: 700px) and (min-height: 481px) {
+  .st .sw-main {
+    width: 100%;
+    max-width: 960px;
+    padding-inline: 32px;
+  }
+  .st-both {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .st-side {
+    position: sticky;
+    top: 24px;
+  }
+  .st-end nav {
+    display: flex;
+  }
+  .st-row {
+    min-height: 62px;
+    padding-inline: 22px;
+  }
+  .st-box li + li::before {
+    margin-inline: 55px 22px;
+  }
+  .st-box li.st-row::before {
+    inset-inline: 55px 22px;
+  }
+}
+@container (min-width: 420px) {
+  .lk {
+    gap: 14px;
+    padding: 20px 22px 14px;
+  }
+  .lk-picture {
+    aspect-ratio: 1.1;
+  }
+}
+@media (max-width: 859px) {
+  .st-both {
+    gap: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-after > i,
+  .st-tile,
+  .lk-picture,
+  .sw .sc-toggle,
+  .sw .sc-toggle::after {
+    transition: none;
+  }
+}

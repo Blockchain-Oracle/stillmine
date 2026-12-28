@@ -8,7 +8,7 @@ import { useSwapDraft, writeSwap } from './swap/draft.ts'
 import { USUAL } from './swap/usual.ts'
 
 /** The pages it stands on. Whoever is in the middle of paying or approving isn't led away. */
-export const ROW = /^\/(swap|earn|activity|coin\/.+)?$/
+export const ROW = /^\/(swap|earn|activity|people|settings(\/about)?|coin\/.+)?$/
 
 export function Row({ at, busy }: { at: string; busy: boolean }) {
   const { id } = useSaved()
@@ -30,6 +30,8 @@ export function Row({ at, busy }: { at: string; busy: boolean }) {
     const [bar, now] = [row.current, row.current?.querySelector<HTMLElement>('[aria-current]')]
     bar?.style.setProperty('--x', `${now?.offsetLeft ?? 0}px`)
     bar?.style.setProperty('--w', `${now?.offsetWidth ?? 0}px`)
+    // Here none of the five is open, so there's nothing for it to stand under.
+    bar?.toggleAttribute('data-none', !now)
   }, [is, words])
   const open = (to: string) => {
     // Pressing Swap means a swap, also when a bridge was written there. What they typed stays with its own kind.

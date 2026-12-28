@@ -5,27 +5,32 @@ import { Trans } from '@lingui/react/macro'
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { CURRENCIES, type Currency, inNetwork, LOCKS, type Prefs } from '@stillmine/core/prefs'
-import { checkServers, type ServerProblem } from '@stillmine/core/reach'
-import { asFile } from '@stillmine/core/read/activity'
-import { historySince } from '@stillmine/core/read/query'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
-import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../data.tsx'
-import { Check } from '../icons.tsx'
-import { setLanguage } from '../language.tsx'
-import { Button } from '../parts.tsx'
-import { saveFile } from '../save.ts'
-import { useAroundWallet, useHome, useMoney, useOpenOn, useSaved, useUnsaid, useWallet } from './bindings.tsx'
-import { Title, useBack, useFollow, useOpen } from './frame.tsx'
-import { useSorted } from './items.ts'
-import { onWeb, site } from './link.ts'
-import { addressOf, itemName, Logo, Outside, offline, Tag, TextButton, Thumb, Wrong } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
-import { goesDark } from './scene.tsx'
-import { ToldPage, useAllowed, useCanTell } from './told.tsx'
+import { useAround } from '../../../data.tsx'
+import { Check } from '../../../icons.tsx'
+import { setLanguage } from '../../../language.tsx'
+import { Button } from '../../../parts.tsx'
+import {
+  useAroundWallet,
+  useHome,
+  useMoney,
+  useOpenOn,
+  useSaved,
+  useUnsaid,
+  useWallet,
+} from '../../bindings.tsx'
+import { Title, useBack, useFollow, useOpen } from '../../frame.tsx'
+import { useSorted } from '../../items.ts'
+import { onWeb, site } from '../../link.ts'
+import { addressOf, itemName, Logo, Outside, offline, Tag, TextButton, Thumb, Wrong } from '../../pieces.tsx'
+import { Own } from '../../protection/own.tsx'
+import { goesDark } from '../../scene.tsx'
+import { ToldPage, useAllowed, useCanTell } from '../../told.tsx'
+import { useFile } from '../file.ts'
+import { useOwnServer } from '../server.ts'
 
 export default function SettingsPages() {
   const { page } = useParams<{ page?: string }>()
@@ -253,28 +258,6 @@ function Settings() {
   )
 }
 
-const YEAR = 365 * 86_400_000
-/** A year of history, for a spreadsheet or whoever does their taxes. */
-function useFile() {
-  const { server } = useAroundWallet()
-  const { network, owner, guard } = useSaved()
-  const [rows, setRows] = useState(0)
-  const [is, setIs] = useState<'busy' | 'done' | 'failed'>()
-  const save = async () => {
-    setIs('busy')
-    setRows(0)
-    try {
-      const all = await historySince(server, network, owner, Date.now() - YEAR, setRows, guard)
-      // The mark at the front tells spreadsheets it's UTF-8.
-      const name = `stillmine-${new Date().toISOString().slice(0, 10)}.csv`
-      setIs((await saveFile(name, `\ufeff${asFile(all)}`, 'text/csv')) ? 'done' : undefined)
-    } catch {
-      setIs('failed')
-    }
-  }
-  return { rows, is, save }
-}
-
 function useHidden() {
   const { prefs } = useWallet()
   const { network } = useSaved()
@@ -330,36 +313,18 @@ const Away = ({ mark, name, onShow }: { mark: ReactNode; name: string; onShow: (
   </li>
 )
 
-const SERVER: Record<ServerProblem, string> = {
-  get 'not-a-link'() {
-    return t`That isn’t a link. It starts with https.`
-  },
-  get 'no-answer'() {
-    return t`No answer from there.`
-  },
-  get 'other-network'() {
-    return t`That server is on another network.`
-  },
-  get 'not-the-same'() {
-    return t`Those two are on different networks.`
-  },
-}
-
 function NetworkPage() {
   const { wallet } = useAroundWallet()
   const { prefs } = useWallet()
   const { network, place } = useSaved()
   const { online } = useAround()
   const [, go] = useLocation()
-  const client = useQueryClient()
-  const own = prefs.servers?.[network]
   const open = useOpen()
   const back = useBack('/settings')
   /** Their own servers have a place in the history, so Back finds the two networks again. */
   const typing = !!useHistoryState<{ own?: boolean } | null>()?.own
   const done = () => window.history.back()
-  const [typed, setTyped] = useState({ horizon: '', rpc: '' })
-  const [is, setIs] = useState<ServerProblem | 'busy'>()
+  const { own, typed, type, check, ours, busy, problem } = useOwnServer(done)
   // Mainnet opens when our guard is there and has been checked. Nobody gets a wallet that can't work.
   const works = { mainnet: useOpenOn('mainnet'), testnet: useOpenOn('testnet') }
   const unsaid = useUnsaid()
@@ -369,19 +334,6 @@ function NetworkPage() {
     goesDark()
     void wallet.turn(to)
   }
-  const use = async (servers?: typeof typed) => {
-    await wallet.prefer((p) => ({ servers: { ...p.servers, [network]: servers } }))
-    await client.invalidateQueries({ queryKey: [network] })
-    setIs(undefined)
-  }
-  const check = async () => {
-    setIs('busy')
-    const found = await checkServers(typed)
-    if (typeof found === 'string') return setIs(found)
-    if (found.network !== network) return setIs('other-network')
-    await use(found.servers)
-    done()
-  }
   const field = (name: 'horizon' | 'rpc', says: string) => (
     <label className="wl-field">
       <Tag on={!!typed[name]}>{says}</Tag>
@@ -390,10 +342,7 @@ function NetworkPage() {
         placeholder={t`${says} server`}
         inputMode="url"
         value={typed[name]}
-        onChange={(e) => {
-          setIs(undefined)
-          setTyped({ ...typed, [name]: e.target.value })
-        }}
+        onChange={(e) => type(name, e.target.value)}
         spellCheck={false}
         autoCapitalize="none"
         autoComplete="off"
@@ -426,16 +375,8 @@ function NetworkPage() {
           {field('horizon', 'Horizon')}
           {field('rpc', 'RPC')}
           <div className="sc-foot">
-            <Wrong>
-              {!online
-                ? offline()
-                : is &&
-                  is !== 'busy' &&
-                  [SERVER[is], is === 'other-network' && place.friendbot && t`Use a Testnet one.`]
-                    .filter(Boolean)
-                    .join(' ')}
-            </Wrong>
-            <Button type="submit" busy={is === 'busy'} disabled={!online || !typed.horizon || !typed.rpc}>
+            <Wrong>{online ? problem : offline()}</Wrong>
+            <Button type="submit" busy={busy} disabled={!online || !typed.horizon || !typed.rpc}>
               {t`Use these`}
             </Button>
           </div>
@@ -470,7 +411,7 @@ function NetworkPage() {
             <p className="sc-say text-center">
               <Trans>Using {new URL(own.horizon).host}. Stellar’s public servers still check payments.</Trans>
             </p>
-            <Button quiet onClick={() => void use()}>
+            <Button quiet onClick={() => void ours()}>
               {t`Go back to ours`}
             </Button>
           </>

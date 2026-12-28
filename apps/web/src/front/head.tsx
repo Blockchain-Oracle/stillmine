@@ -2,14 +2,14 @@
 import { t } from '@lingui/core/macro'
 import { DOCS, SOURCE } from '@stillmine/core/config'
 import { ChevronDown } from '@stillmine/ui/icons/few'
+import { opensFrom } from '@stillmine/ui/opens'
 import { isDark, setTheme } from '@stillmine/ui/theme'
 import { type MouseEvent, useState } from 'react'
-import { flushSync } from 'react-dom'
 import home from './places/home.webp'
 import homeDark from './places/home-dark.webp'
 import wide from './places/wide.webp'
 import wideDark from './places/wide-dark.webp'
-import { calm, Start, useStart } from './start.tsx'
+import { Start, useStart } from './start.tsx'
 
 export const Name = () => (
   <span className="fr-name">
@@ -36,23 +36,13 @@ export const Head = () => (
   </header>
 )
 
-/** The other light comes out of the button, as far as the corners. */
 function Light() {
   const [dark, setDark] = useState(isDark)
-  const turn = (e: MouseEvent<HTMLElement>) => {
-    const change = () => {
+  const turn = (e: MouseEvent<HTMLElement>) =>
+    opensFrom(e.currentTarget, () => {
       setTheme(dark ? 'light' : 'dark')
       setDark(!dark)
-    }
-    if (calm() || !document.startViewTransition) return change()
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
-    const { dataset, style } = document.documentElement
-    style.setProperty('--x', `${left + width / 2}px`)
-    style.setProperty('--y', `${top + height / 2}px`)
-    dataset.goes = 'light'
-    const over = () => void delete dataset.goes
-    document.startViewTransition(() => flushSync(change)).finished.then(over, over)
-  }
+    })
   return (
     <button
       type="button"

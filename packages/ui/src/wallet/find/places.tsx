@@ -154,12 +154,12 @@ export function usePlaces(): Place[] {
     },
     {
       ...{ id: 'currency', name: t`Currency`, words: t`money, dollars`, Icon: Money, now: prefs.currency },
-      run: to('/settings'),
+      run: to('/settings/currency'),
     },
     {
       ...{ id: 'language', name: t`Language`, words: t`translate`, Icon: Speech },
       now: prefs.language === 'device' ? t`Like this device` : LANGUAGES[prefs.language].name,
-      run: to('/settings'),
+      run: to('/settings/language'),
     },
     {
       ...{ id: 'lock-after', name: t`Lock after`, words: t`time, automatic`, Icon: Shut },
@@ -191,14 +191,17 @@ export function usePlaces(): Place[] {
         ]
       : []),
     {
-      ...{
-        id: 'network',
-        name: t`Network`,
-        words: t`Testnet, Mainnet, server`,
-        Icon: World,
-        now: place.name,
-      },
+      ...{ id: 'network', name: t`Network`, words: t`Testnet, Mainnet`, Icon: World, now: place.name },
+      // The switch is there.
+      run: to('/'),
+    },
+    {
+      ...{ id: 'server', name: t`Your own server`, words: t`Horizon, RPC, node`, Icon: World },
       run: to('/settings/network'),
+    },
+    {
+      ...{ id: 'shown', name: t`Shown on Home`, words: t`hide a coin, hidden, collectibles`, Icon: Eye },
+      run: to('/settings/hidden'),
     },
     {
       ...{ id: 'file', name: t`Download my history`, words: t`export, spreadsheet, CSV, tax`, Icon: File },

@@ -1107,22 +1107,6 @@
 [data-goes="start"] .gt .fg {
   view-transition-name: face;
 }
-[data-goes="light"]::view-transition-old(root),
-[data-goes="light"]::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: none;
-}
-[data-goes="light"]::view-transition-new(root) {
-  animation: light-opens 0.65s cubic-bezier(0.5, 0, 0.2, 1);
-}
-@keyframes light-opens {
-  from {
-    clip-path: circle(0 at var(--x) var(--y));
-  }
-  to {
-    clip-path: circle(150vmax at var(--x) var(--y));
-  }
-}
 [data-goes="light"] .hd {
   view-transition-name: none;
 }

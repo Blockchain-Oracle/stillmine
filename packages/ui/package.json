@@ -15,6 +15,7 @@
     "./logos/*": "./src/logos/*",
     "./wallet": "./src/wallet/app.tsx",
     "./guest": "./src/wallet/guest.tsx",
+    "./opens": "./src/opens.ts",
     "./theme": "./src/theme.ts",
     "./shape": "./src/wallet/shape.ts",
     "./dial": "./src/wallet/gate/dial.tsx",
