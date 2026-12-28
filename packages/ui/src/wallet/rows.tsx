@@ -27,7 +27,7 @@ import { type Called, useCalled, useHide, useNameOf, useNames, useNow, useSaved 
 import { DID, DO, DOING } from './earn/words.ts'
 import { Face } from './face.tsx'
 import { useFollow, useOpen } from './frame.tsx'
-import { Badged, brief, itemName } from './pieces.tsx'
+import { Badged, brief, itemName, Paid } from './pieces.tsx'
 
 /** What a row is called when it isn't money going to or from someone. */
 export const SAYS: Record<Row['kind'], string> = {
@@ -213,7 +213,9 @@ function mine(
       ) : swap ? (
         <Badged id={swap.into.id} Icon={Swap} />
       ) : w.kind !== 'out' && paid ? (
-        <Face of={paid} name={known} />
+        <Paid in={w.kind === 'give' ? undefined : w.coin.id}>
+          <Face of={paid} name={known} />
+        </Paid>
       ) : undefined,
     title,
     note: running
@@ -281,7 +283,11 @@ function past(
       ) : r.gave && r.coin ? (
         <Badged id={r.coin.id} Icon={Swap} />
       ) : r.who && (came || r.kind === 'sent') ? (
-        <Face of={r.who} name={names(r.who)} />
+        <Paid in={r.item ? undefined : r.coin?.id}>
+          <Face of={r.who} name={names(r.who)} />
+        </Paid>
+      ) : r.kind === 'coin-added' && r.coin ? (
+        <Badged id={r.coin.id} Icon={Plus} />
       ) : undefined,
     title:
       link && r.kind === 'sent' ? (

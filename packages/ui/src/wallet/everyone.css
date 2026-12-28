@@ -102,14 +102,30 @@
 }
 .ev-none {
   display: grid;
+  flex: 1;
+  align-content: center;
   justify-items: center;
   gap: 6px;
-  padding: 44px 24px 24px;
+  padding: 20px 12px 24px;
   text-align: center;
   text-wrap: balance;
 }
-.ev-none .pt {
-  margin-bottom: 38px;
+.ev-none .an {
+  margin-bottom: 26px;
+}
+.ev-more {
+  display: grid;
+  flex: 1;
+  align-content: end;
+  justify-items: center;
+  gap: 14px;
+  padding: 28px 12px 20px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+.ev-more .an {
+  max-width: 300px;
 }
 .ev-none h2 {
   font-size: 22px;

@@ -1,0 +1,148 @@
+/* What came in stands on the line, what went out hangs under it. */
+.io {
+  margin: 0 4px 14px;
+  padding: 16px 16px 10px;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.io > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  color: var(--color-soft);
+}
+.io > header > span {
+  display: flex;
+}
+.io > header button {
+  min-width: 42px;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-soft);
+  border-radius: 99px;
+}
+.io > header button[aria-pressed="true"] {
+  color: var(--color-ink);
+  background: var(--color-page);
+}
+.io-sums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+.io-sums dt {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.io-sums dt::before {
+  width: 8px;
+  height: 8px;
+  content: "";
+  background: var(--color-in);
+  border-radius: 50%;
+}
+.io-sums dt[data-tone="out"]::before {
+  background: var(--color-out);
+}
+.io-sums dd {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.io-days {
+  display: grid;
+  grid-template-columns: repeat(var(--many), minmax(0, 1fr));
+  margin-top: 12px;
+}
+.io-days > button {
+  display: grid;
+  grid-template-rows: 66px 42px 22px;
+  justify-items: center;
+  min-width: 0;
+  border-radius: 8px;
+  transition: opacity 0.2s;
+}
+.io-days > button[data-quiet] {
+  opacity: 0.35;
+}
+.io-days span {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.io-days span:first-child {
+  align-items: flex-end;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+.io-days span:nth-child(2) {
+  align-items: flex-start;
+  padding-top: 1px;
+}
+.io-days i {
+  display: block;
+  width: min(24px, 66%);
+  background: var(--color-in);
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom;
+  animation: io-grows 0.5s var(--spring) backwards;
+}
+.io-days i[data-tone="out"] {
+  background: var(--color-out);
+  border-radius: 0 0 6px 6px;
+  transform-origin: top;
+}
+[data-look="1M"] .io-days i {
+  border-radius: 3px 3px 0 0;
+}
+[data-look="1M"] .io-days i[data-tone="out"] {
+  border-radius: 0 0 3px 3px;
+}
+.io-days small {
+  align-self: end;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+.io-days > button[aria-pressed="true"] small {
+  font-weight: 640;
+  color: var(--color-ink);
+}
+@keyframes io-grows {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* As tall as what comes. */
+.io-sums > .ghost {
+  height: 50px;
+  margin-top: 30px;
+  border-radius: 14px;
+}
+.io-days.ghost {
+  display: block;
+  height: 130px;
+  border-radius: 14px;
+}
+@media (hover: hover) {
+  .io-days > button:hover i {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .io-days i {
+    animation: none;
+  }
+}

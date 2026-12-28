@@ -7,10 +7,14 @@ import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../data.tsx'
 import { Button } from '../parts.tsx'
+import { TestMoney } from './add.tsx'
+import { Began } from './began.tsx'
 import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
 import { Field, Filter, type Picked, Sums, useMarked, useSays } from './finding.tsx'
+import { FirstReceipt } from './first-receipt.tsx'
 import { Title, useKept, useReadTo } from './frame.tsx'
 import { useHistory } from './history.ts'
+import { InOut, InOutWaits } from './inout.tsx'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
 import { BY_ITSELF, Older } from './older.tsx'
 import { Again, Unread, Waiting } from './pieces.tsx'
@@ -28,7 +32,7 @@ const TO_A_MONTH = 25
 export function ActivityPage({ top }: { top: ReactNode }) {
   const q = useHome()
   const { actions } = useWallet()
-  const { guard, network } = useSaved()
+  const { guard, network, place } = useSaved()
   const { pages, older, is } = useHistory()
   const around = useAround()
   const { online } = around
@@ -98,6 +102,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
           {network === 'testnet' && <span>{t`Testnet`}</span>}
         </div>
         <ActivityNeeds need={need} />
+        {!looks && (reading ? <InOutWaits /> : !never && <InOut home={q.data} />)}
         {(reading || (pages && !never)) && (
           <Field
             {...{ picked, words, has }}
@@ -137,6 +142,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
               {...{ older, is, count, online }}
             />
           )}
+          {pages && !more && !looks && oldest && <Began at={oldest} />}
           {pages && looks && !count && !more && !list.tiny && (
             <div className="ac-none">
               <h2>{t`Nothing like that`}</h2>
@@ -157,10 +163,15 @@ export function ActivityPage({ top }: { top: ReactNode }) {
           </div>
         )}
         {never && (
-          <div className="ac-none">
-            <h2>{t`Nothing here yet`}</h2>
-            <p>{t`Money you send and receive shows here.`}</p>
-            <Button onClick={() => go('/receive', { state: { from: '/activity' } })}>{t`Get paid`}</Button>
+          <div className="ac-none ac-first">
+            <FirstReceipt />
+            <h2>{t`Your first receipt lands here`}</h2>
+            <p>{t`Everything you send, get and swap has one.`}</p>
+            {place.friendbot && <TestMoney />}
+            <Button
+              quiet={!!place.friendbot}
+              onClick={() => go('/receive', { state: { from: '/activity' } })}
+            >{t`Get paid`}</Button>
           </div>
         )}
       </div>

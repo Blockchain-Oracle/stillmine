@@ -12,15 +12,18 @@ import { Plus, Search } from '../icons/bold.tsx'
 import { Close } from '../icons/bold-more.tsx'
 import { Link } from '../icons.tsx'
 import { Button } from '../parts.tsx'
+import { Anyone } from './anyone.tsx'
 import { useHide, useHome, useNames, useSaved, useWallet } from './bindings.tsx'
 import { Face } from './face.tsx'
 import { useKept, useOpen } from './frame.tsx'
 import { type Mark, useLastPeople, useMoves } from './over-time.ts'
 import { brief, codeOf } from './pieces.tsx'
-import { Portrait } from './send/portrait.tsx'
 import './swap/swap.css'
 import './send/send.css'
 import './everyone.css'
+
+/** Fewer than this leave most of the page white, so it shows who else can be here. */
+const FEW = 4
 
 export interface Someone {
   of: string
@@ -72,11 +75,9 @@ export function Everyone() {
   if (!all.length)
     return (
       <div className="ev-none">
-        <Portrait size={112} by="people">
-          <Plus size={34} />
-        </Portrait>
-        <h2>{t`Nobody here yet`}</h2>
-        <p>{t`Save someone, and pay them by name.`}</p>
+        <Anyone />
+        <h2>{t`Save anyone on Stellar`}</h2>
+        <p>{t`Whatever wallet they use. Then pay them by name.`}</p>
         <Button onClick={add}>{t`Add someone`}</Button>
       </div>
     )
@@ -180,6 +181,12 @@ export function Everyone() {
             </li>
           )}
         </ul>
+      )}
+      {all.length < FEW && !words && (
+        <div className="ev-more">
+          <Anyone />
+          <p>{t`Anyone on Stellar, whatever wallet they use.`}</p>
+        </div>
       )}
     </div>
   )
