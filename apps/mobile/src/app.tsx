@@ -10,6 +10,7 @@ import { Chooser } from './draw/choose.tsx'
 import { Edge } from './draw/edge.tsx'
 import { Sentence } from './draw/element.tsx'
 import { Page } from './draw/page.tsx'
+import { Opening } from './opening.tsx'
 import { Start } from './start.tsx'
 
 drawSentences(Sentence)
@@ -21,10 +22,18 @@ const back = () => {
     arrow.now()
     return true
   }
-  if (!pages.deep) return false
+  // Every tab goes back to Home, whatever was open before it. Home is where it ends.
+  if (TAB.test(location.pathname)) {
+    pages.afresh()
+    return true
+  }
+  if (location.pathname === '/' || !pages.deep) return false
   history.back()
   return true
 }
+const TAB = /^\/(swap|earn|activity)$/
+
+const can = () => !!arrow.now || (location.pathname !== '/' && (pages.deep || TAB.test(location.pathname)))
 
 export function App() {
   const { theme, dir } = useSyncExternalStore(theRoot.watch, theRoot.get)
@@ -35,19 +44,14 @@ export function App() {
   return (
     <SafeAreaProvider>
       <Page dark={theme === 'dark'} right={dir === 'rtl'}>
-        <Edge right={dir === 'rtl'} back={back}>
+        <Edge right={dir === 'rtl'} dark={theme === 'dark'} {...{ can, back }}>
           <Suspense>
             <Start />
-            <Ready />
           </Suspense>
         </Edge>
         <Chooser />
+        <Opening dark={theme === 'dark'} />
       </Page>
     </SafeAreaProvider>
   )
-}
-/** The picture the phone shows while the app starts stays until there's something under it. */
-function Ready() {
-  useEffect(() => void Splash.hideAsync(), [])
-  return null
 }

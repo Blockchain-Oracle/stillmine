@@ -68,10 +68,11 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
+        // Our mark on our yellow, as `src/opening.tsx` has it. That goes on from here.
         image: './assets/splash.png',
-        imageWidth: 72,
-        backgroundColor: '#ffffff',
-        dark: { image: './assets/splash.png', backgroundColor: '#0f0f0e' },
+        imageWidth: 120,
+        backgroundColor: '#ffd81f',
+        dark: { image: './assets/splash.png', backgroundColor: '#f2cb12' },
       },
     ],
     'expo-notifications',
@@ -85,6 +86,8 @@ const config: ExpoConfig = {
         recordAudioAndroid: false,
       },
     ],
+    // The phone's own picker gives us the one picture they chose, so it never has to ask for all of them.
+    ['expo-image-picker', { photosPermission: false, cameraPermission: false, microphonePermission: false }],
     './plugins/signing.js',
   ],
 }

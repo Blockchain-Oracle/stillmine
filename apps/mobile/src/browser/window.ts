@@ -8,7 +8,10 @@ import * as Haptics from 'expo-haptics'
 import { getLocales } from 'expo-localization'
 import * as Network from 'expo-network'
 import { Appearance, AppState, NativeModules, Platform, Share } from 'react-native'
+import { made, styleOf } from '../draw/canvas.tsx'
+import { around, type Dom, find } from '../draw/dom.ts'
 import { isStill } from '../draw/moves.tsx'
+import { theScreen } from '../draw/page.tsx'
 import { sheet } from '../draw/sheet.ts'
 import { isTyping } from '../draw/style.ts'
 
@@ -78,7 +81,7 @@ const move = (by: number) => {
   }, 0)
 }
 /** While it's being built, the app fetches its parts from the computer it's built on. */
-const served = () => /^https?:\/\/[^/]+/.exec(NativeModules.SourceCode?.getConstants().scriptURL)?.[0]
+export const served = () => /^https?:\/\/[^/]+/.exec(NativeModules.SourceCode?.getConstants().scriptURL)?.[0]
 put(globalThis, {
   location: {
     get pathname() {
@@ -170,9 +173,9 @@ const seen = hearing()
 const A_FIELD = { matches: () => true }
 const A_PAGE = {
   get scrollTop() {
-    return sheet.now?.top ?? 0
+    return sheet.page?.top ?? 0
   },
-  scrollTo: (_: number, y: number) => sheet.now?.scrollTo(y),
+  scrollTo: (_: number, y: number) => sheet.page?.scrollTo(y),
 }
 let front = AppState.currentState !== 'background'
 AppState.addEventListener('change', (is) => {
@@ -195,8 +198,14 @@ put(globalThis, {
     get visibilityState() {
       return front ? 'visible' : 'hidden'
     },
-    /** Only the open page is ever looked for by name: to find it again where it was read, and to go back to its top. */
-    querySelector: (what: string) => (what === '.sc' ? A_PAGE : null),
+    /** The open page is looked for to find it again where it was read, and to go back to its top. */
+    querySelector: (what: string) => (what === '.sc' ? A_PAGE : (find(what)[0] ?? null)),
+    querySelectorAll: (what: string) => find(what),
+    body: { dataset: {}, append: () => undefined },
+    /** Only to draw a picture on. */
+    createElement: made,
+    // Our typeface is part of the app.
+    fonts: { load: async () => [] },
     documentElement: {
       lang: 'en',
       dataset: {
@@ -220,6 +229,36 @@ put(globalThis, {
   },
 })
 
+put(globalThis, {
+  getComputedStyle: (of: object) => styleOf(of, theScreen()),
+  Path2D: class {
+    d: string
+    constructor(d: string) {
+      this.d = d
+    }
+  },
+})
+
+/** Told when something on screen has another size, and once at first. */
+put(globalThis, {
+  ResizeObserver: class {
+    #tell: () => void
+    #of = new Set<Dom>()
+    constructor(tell: () => void) {
+      this.#tell = () => tell()
+    }
+    observe(of: Dom) {
+      this.#of.add(of)
+      of.sizes?.add(this.#tell)
+      queueMicrotask(() => this.#of.has(of) && this.#tell())
+    }
+    disconnect() {
+      for (const of of this.#of) of.sizes?.delete(this.#tell)
+      this.#of.clear()
+    }
+  },
+})
+
 /** Says when the end of a list is near. The only one that's watched is at the end of the page it's on. */
 put(globalThis, {
   IntersectionObserver: class {
@@ -230,10 +269,12 @@ put(globalThis, {
       this.#tell = tell
       this.#from = Number.parseFloat(rootMargin)
     }
-    observe() {
+    observe(of: Dom) {
       let was: boolean | undefined
+      // A list may scroll by itself, on a page or in a drawer.
+      const list = around(of)
       this.#stop = sheet.watch(() => {
-        const is = sheet.left() <= this.#from
+        const is = sheet.left(list) <= this.#from
         if (is !== was) this.#tell([{ isIntersecting: is }])
         was = is
       })
@@ -246,14 +287,34 @@ put(globalThis, {
 
 /* ---- The phone itself ---- */
 let online = true
-const hear = (s: Network.NetworkState) => {
-  const is = !!s.isConnected && s.isInternetReachable !== false
+let asking: ReturnType<typeof setInterval> | undefined
+const setOnline = (is: boolean) => {
   if (is === online) return
   online = is
+  clearInterval(asking)
+  // A phone can go on saying it's offline long after it's back, and only tells once.
+  if (!is) asking = setInterval(askAgain, 4_000)
   page.dispatchEvent({ type: is ? 'online' : 'offline' })
 }
-void Network.getNetworkStateAsync().then(hear, () => undefined)
+const hear = (s: Network.NetworkState) => setOnline(!!s.isConnected && s.isInternetReachable !== false)
+const listens = () => void Network.getNetworkStateAsync().then(hear, () => undefined)
+/** Somewhere to ask that belongs to us. An answer from there counts for more than what the phone says. */
+let ours: string | undefined
+export const askUs = (base: string) => {
+  ours = `${base}/health`
+}
+function askAgain() {
+  if (online || AppState.currentState !== 'active') return
+  listens()
+  if (ours)
+    void fetch(ours).then(
+      (r) => r.ok && setOnline(true),
+      () => undefined,
+    )
+}
+listens()
 Network.addNetworkStateListener(hear)
+AppState.addEventListener('change', (is) => void (is === 'active' && askAgain()))
 
 const phone = {
   get onLine() {
