@@ -113,8 +113,10 @@ msgid "Is Stillmine on Mainnet?"
 msgstr "Apakah Stillmine sudah ada di Mainnet?"
 
 #: apps/web/src/front/open.tsx
-msgid "Keep your Stellar address. Make it quantum-safe."
-msgstr "Pertahankan alamat Stellar Anda. Buat tahan kuantum."
+msgid "Keep your Stellar address.\n"
+"Make it quantum-safe."
+msgstr "Pertahankan alamat Stellar Anda.\n"
+"Buat tahan kuantum."
 
 #: apps/web/src/front/end.tsx
 msgid "Language"
@@ -170,8 +172,8 @@ msgid "On Stellar, your address is your public key."
 msgstr "Di Stellar, alamat Anda adalah kunci publik Anda."
 
 #: apps/web/src/front/open.tsx
-msgid "On Testnet for now, where coins are free and worth nothing."
-msgstr "Untuk sekarang di Testnet, tempat koin gratis dan tak bernilai."
+msgid "On Testnet, where coins are free."
+msgstr "Di Testnet, tempat koin gratis."
 
 #: apps/web/src/front/half.tsx
 msgid "One address, before and in Stillmine"
@@ -184,10 +186,6 @@ msgstr "Buka dompet"
 #: apps/web/src/front/verbs.ts
 msgid "Pay"
 msgstr "Bayar"
-
-#: apps/web/src/front/open.tsx
-msgid "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
-msgstr "Bayar siapa saja, tukar, dan hasilkan. Pertahankan alamat Stellar yang sudah Anda punya, atau mulai baru dengan wajah atau jari Anda."
 
 #: apps/web/src/front/stage.tsx
 msgid "Press to try it"
@@ -240,6 +238,10 @@ msgstr "Tukar"
 #: apps/web/src/front/head.tsx
 msgid "The apps aren’t in the stores yet."
 msgstr "Aplikasinya belum ada di toko aplikasi."
+
+#: apps/web/src/front/open.tsx
+msgid "The old key is switched off and a quantum-safe one takes over, with a whole wallet around it. No address yet? Your face or finger makes one."
+msgstr "Kunci lama dimatikan dan kunci tahan kuantum menggantikannya, lengkap dengan satu dompet utuh. Belum punya alamat? Wajah atau jari Anda membuatnya."
 
 #: apps/web/src/front/half.tsx
 msgid "The old key moves its money"

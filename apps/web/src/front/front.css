@@ -381,6 +381,9 @@
 .ob h1 {
   font-size: clamp(42px, 5.5vw, 88px);
   line-height: 0.98;
+  /* Each sentence begins its own line. */
+  white-space: pre-line;
+  text-wrap: balance;
 }
 .ob-says > p {
   max-width: 520px;

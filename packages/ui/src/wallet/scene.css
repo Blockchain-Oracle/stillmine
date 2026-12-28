@@ -755,15 +755,22 @@ button.sc-chip:hover {
   stroke-width: 4.6px;
   animation: sc-mark 0.3s backwards;
 }
-@media (max-height: 700px) {
+@media (max-height: 760px) {
   .sc-closed {
-    top: calc(50% - 143px - var(--wide) / 2);
+    --fig: min(80cqw, 30cqh);
+    top: calc(50% - 134px - var(--wide) / 2);
   }
 }
 @media (max-height: 640px) {
   .sc-closed {
-    --fig: min(80cqw, 33cqh);
-    top: calc(50% - 135px - var(--wide) / 2);
+    --fig: min(80cqw, 27cqh);
+    top: calc(50% - 129px - var(--wide) / 2);
+  }
+}
+@media (max-height: 580px) {
+  .sc-closed {
+    --fig: min(80cqw, 20cqh);
+    top: calc(50% - 143px - var(--wide) / 2);
   }
 }
 @keyframes sc-mark {

@@ -1,8 +1,9 @@
 /** Why now: what an address gives away, and who does something about it when. The line is whole as far as today. */
 import { t } from '@lingui/core/macro'
 import xlm from '@stillmine/ui/logos/xlm.svg?no-inline'
+import { unbroken } from '@stillmine/ui/unbroken'
 import { Away } from './away.tsx'
-import { real, unbroken } from './real.ts'
+import { real } from './real.ts'
 import { Face, Round } from './round.tsx'
 
 /** Read on 2026-12-28. */

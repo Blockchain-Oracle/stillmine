@@ -166,10 +166,6 @@ msgstr "بعدها لن تستطيع."
 msgid "Almost there"
 msgstr "اقتربنا من النهاية"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "An everyday Stellar wallet that’s already quantum-safe"
-msgstr "محفظة Stellar لكل يوم، وهي آمنة كمّيًا من الآن"
-
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Another passkey"
 msgstr "مفتاح مرور آخر"
@@ -448,6 +444,12 @@ msgstr "احتفظ بمفتاحك القديم"
 msgid "Keep your old words"
 msgstr "احتفظ بكلماتك القديمة"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Keep your Stellar address.\n"
+"Make it quantum-safe."
+msgstr "احتفظ بعنوانك على Stellar.\n"
+"واجعله آمنًا كمّيًا."
+
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "Know there’s one? Use its secret key. It starts with S."
 msgstr "تعرف أن هناك واحدة؟ استخدم مفتاحها السري. يبدأ بحرف S."
@@ -682,6 +684,10 @@ msgstr "افتح محفظتك هنا"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "Or bring dollars over from Ethereum, Base or Solana."
 msgstr "أو انقل الدولارات من Ethereum أو Base أو Solana."
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Or get a new one in about 20 seconds, with your face or finger."
+msgstr "أو احصل على عنوان جديد في نحو 20 ثانية، بوجهك أو إصبعك."
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Paste"
@@ -1187,10 +1193,6 @@ msgstr "محفظتك"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Your wallet is ready"
 msgstr "محفظتك جاهزة"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Yours in about 20 seconds, with your face or finger."
-msgstr "لك في نحو 20 ثانية، بوجهك أو إصبعك."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."

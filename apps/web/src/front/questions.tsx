@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { FIRST_NETWORK, NETWORKS } from '@stillmine/core/config'
 import { Plus } from '@stillmine/ui/icons/few'
-import { unbroken } from './real.ts'
+import { unbroken } from '@stillmine/ui/unbroken'
 
 const asked = (): [string, string][] => [
   [

@@ -154,6 +154,8 @@
   font-weight: 640;
   line-height: 38px;
   letter-spacing: -0.032em;
+  /* A second sentence begins its own line. */
+  white-space: pre-line;
   text-wrap: balance;
   overflow-wrap: anywhere;
   outline: 0;
@@ -250,13 +252,32 @@
     display: none;
   }
 }
-@media (max-height: 640px) {
+/* A small phone. The words come before the figure: they never go behind the buttons, in any language. */
+@media (max-height: 760px) {
   .gt {
-    --fig: min(80cqw, 33cqh);
+    --fig: min(80cqw, 30cqh);
   }
   .gt-title {
     font-size: 28px;
     line-height: 32px;
+  }
+}
+@media (max-height: 640px) {
+  .gt {
+    --fig: min(80cqw, 27cqh);
+  }
+  .gt-title {
+    font-size: 26px;
+    line-height: 29px;
+  }
+  .gt-say {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+@media (max-height: 580px) {
+  .gt {
+    --fig: min(80cqw, 20cqh);
   }
 }
 /* A computer: the face takes one half of the window, and the words the other. */
@@ -309,6 +330,15 @@
     position: static;
     margin-top: 0;
     padding-top: 32px;
+  }
+}
+@media (min-width: 860px) and (min-height: 481px) and (max-height: 700px) {
+  .gt-work {
+    padding-block: 72px;
+  }
+  .gt-title {
+    font-size: 40px;
+    line-height: 43px;
   }
 }
 /* ---- What changes and what doesn't ---- */

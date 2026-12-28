@@ -19,7 +19,7 @@ export function openLine(): Promise<Client> {
     signConfig: { disableRequestQueue: true },
     metadata: {
       name: 'Stillmine',
-      description: 'A Stellar wallet that’s already quantum-safe',
+      description: 'Keep your Stellar address, make it quantum-safe',
       url: PHONES.site,
       icons: [`${PHONES.site}/touch.png`],
     },

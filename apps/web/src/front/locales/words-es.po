@@ -113,8 +113,10 @@ msgid "Is Stillmine on Mainnet?"
 msgstr "¿Stillmine está en Mainnet?"
 
 #: apps/web/src/front/open.tsx
-msgid "Keep your Stellar address. Make it quantum-safe."
-msgstr "Conserva tu dirección de Stellar. Hazla a prueba de cuántica."
+msgid "Keep your Stellar address.\n"
+"Make it quantum-safe."
+msgstr "Conserva tu dirección de Stellar.\n"
+"Hazla a prueba de cuántica."
 
 #: apps/web/src/front/end.tsx
 msgid "Language"
@@ -170,8 +172,8 @@ msgid "On Stellar, your address is your public key."
 msgstr "En Stellar, tu dirección es tu clave pública."
 
 #: apps/web/src/front/open.tsx
-msgid "On Testnet for now, where coins are free and worth nothing."
-msgstr "Por ahora en Testnet, donde las monedas son gratis y no valen nada."
+msgid "On Testnet, where coins are free."
+msgstr "En Testnet, donde las monedas son gratis."
 
 #: apps/web/src/front/half.tsx
 msgid "One address, before and in Stillmine"
@@ -184,10 +186,6 @@ msgstr "Abrir billetera"
 #: apps/web/src/front/verbs.ts
 msgid "Pay"
 msgstr "Pagar"
-
-#: apps/web/src/front/open.tsx
-msgid "Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger."
-msgstr "Paga a cualquiera, cambia y gana. Conserva la dirección Stellar que ya tienes o empieza de cero con tu cara o tu huella."
 
 #: apps/web/src/front/stage.tsx
 msgid "Press to try it"
@@ -240,6 +238,10 @@ msgstr "Canjear"
 #: apps/web/src/front/head.tsx
 msgid "The apps aren’t in the stores yet."
 msgstr "Las apps aún no están en las tiendas."
+
+#: apps/web/src/front/open.tsx
+msgid "The old key is switched off and a quantum-safe one takes over, with a whole wallet around it. No address yet? Your face or finger makes one."
+msgstr "La clave antigua se apaga y una a prueba de cuántica toma su lugar, con una billetera completa alrededor. ¿Aún no tienes dirección? Tu cara o tu huella crea una."
 
 #: apps/web/src/front/half.tsx
 msgid "The old key moves its money"

@@ -24,8 +24,8 @@ interface Scene extends Words {
 const scenes = (): Scene[] => [
   {
     ...{ id: 'hello', ink: 'yellow', name: t`Your wallet` },
-    title: t`An everyday Stellar wallet that’s already quantum-safe`,
-    says: t`Yours in about 20 seconds, with your face or finger.`,
+    title: t`Keep your Stellar address.\nMake it quantum-safe.`,
+    says: t`Or get a new one in about 20 seconds, with your face or finger.`,
   },
   {
     ...{ id: 'pay', ink: 'plum', name: t`Pay` },

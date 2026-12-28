@@ -23,7 +23,8 @@
     "./extension": "./src/extension/index.tsx",
     "./keep": "./src/wallet/keep.ts",
     "./proof": "./src/proof.tsx",
-    "./check": "./src/check.tsx"
+    "./check": "./src/check.tsx",
+    "./unbroken": "./src/unbroken.ts"
   },
   "scripts": {
     "typecheck": "tsc"
