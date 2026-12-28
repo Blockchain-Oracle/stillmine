@@ -1,18 +1,35 @@
 /**
- * A wallet's face, large: first in lines, then filled with its colour. While a wallet is made, the outer lines are drawn
- * as its address is, the inner ones as it's protected, and the 56 marks round it turn into the letters of that address.
+ * What's protected, in the middle, and the two lines of our mark round it. They aren't there while the old key still
+ * works. The first fills in while an address is made, the second while it becomes quantum-safe, and closed means safe.
  */
-import { type CSSProperties, memo, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { inkOf, ring, shapeOf } from '../shape.ts'
+import { memo, type ReactNode, useEffect, useRef } from 'react'
+import xlm from '../../logos/xlm.svg'
+import { Face } from '../face.tsx'
+import {
+  clamp,
+  drawn,
+  drawnOver,
+  glides,
+  knock,
+  LARGE,
+  lands,
+  OTHER,
+  placed,
+  RING,
+  TALES,
+  THICK,
+} from './lines.ts'
 import './figure.css'
 
-/** Lines in each of the two rings. As many as a small face has, so it's the same drawing. */
-const COPIES = 7
-/** An address has this many letters, and the ring as many marks. */
-const LETTERS = 56
-const TURNS = Array.from({ length: LETTERS }, (_, i) => (i * 360) / LETTERS)
 /** How near to the next step its lines may come before that step is really done. */
-const NEARLY = 0.94
+const NEARLY = 0.92
+/** How long what's done takes to be drawn, a quarter turn of a lock, and once round for something that reads. */
+const [CATCHES, TURNS, ROUND] = [420, 1_100, 1_500]
+/** A new middle comes to stand, and the lines draw close once everything's done. */
+const [COMES, CLOSES] = [520, 640]
+/** How much of the ring something that reads takes up. */
+const SEES = 0.2
+const TRACK = drawn(placed(RING, LARGE)) + drawn(placed(OTHER, LARGE))
 
 /** How far a real piece of work is: which step it's in, and about how long that one takes. */
 export interface Doing {
@@ -22,78 +39,148 @@ export interface Doing {
   /** It isn't going on now, so nothing is drawn ahead of what's done. */
   still?: boolean
 }
-
-/** `doing`: it's drawn that far. Without it, it's all there. */
-export const Figure = memo(function Figure({
-  of,
-  doing,
-  lit,
-  badge,
-  children,
-}: {
-  /** Nobody yet: only the marks are there. */
+interface Props {
+  /** Whose face stands in it. */
   of?: string | undefined
+  /** The lines are there for as far as this is. */
   doing?: Doing | undefined
   /** Nobody but its owner can move the money, and Stellar said so. */
   lit?: boolean
-  /** Whose yes is waited for, on its edge. */
+  /** It has only just become so: they see the last of it being drawn, and the lines draw close. */
+  closes?: boolean
+  /** Something is being read: a piece of line goes round until it's known. */
+  reads?: boolean
+  /** Whose yes is waited for, or whose key it is, on its edge. */
   badge?: ReactNode
-  /** What stands in the middle of the marks while there's no face. */
+  /** It's being opened, so it turns like a lock. */
+  turns?: boolean | undefined
+  /** It begins as our icon, and winds open. */
+  unfolds?: boolean | undefined
+  /** What stands in the middle while there's no face. */
   children?: ReactNode
-}) {
-  const lines = useMemo(() => {
-    if (!of) return []
-    const shape = shapeOf(of)
-    return [...ring(shape, false, COPIES, true), ...ring(shape, true, COPIES, true)]
-  }, [of])
-  const { at = 1, of: steps = 1, ms = 0, still } = doing ?? {}
-  // It starts from what's really done, so the next line is seen being drawn.
-  const [begun, setBegun] = useState(!doing)
+}
+
+export const Figure = memo(function Figure(props: Props) {
+  const { of, badge, children, unfolds } = props
+  const lines = useRef<(SVGPathElement | null)[]>([])
+  const track = useRef<SVGPathElement>(null)
+  const heart = useRef<HTMLSpanElement>(null)
+  const wants = useRef(props)
+  wants.current = props
+  /** How much of both lines is there, how far they've turned, and since when what's in the middle is. */
+  const is = useRef<{ much: number; turn: number; since: number; what: string }>(undefined)
+  const { at, of: steps, still } = props.doing ?? {}
+  const what = of ?? (children ? 'something' : 'nobody')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whatever changes starts it moving again
   useEffect(() => {
-    const id = requestAnimationFrame(() => setBegun(true))
-    return () => cancelAnimationFrame(id)
-  }, [])
-  const done = Math.min(1, at / steps)
-  const ink = !doing ? 1 : !begun || still ? done : done + NEARLY / steps
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = performance.now()
+    is.current ??= {
+      much: wants.current.closes ? 0.72 : 0,
+      turn: 0,
+      since: Number.NEGATIVE_INFINITY,
+      what,
+    }
+    const now = is.current
+    if (now.what !== what) [now.what, now.since] = [what, start]
+    const put = (i: number, d: string, thick = THICK) => {
+      lines.current[i]?.setAttribute('d', d)
+      lines.current[i]?.setAttribute('stroke-width', thick.toFixed(1))
+    }
+    const middle = (much: number) =>
+      heart.current?.style.setProperty('transform', `scale(${Math.max(0.001, much).toFixed(3)})`)
+    let last = start
+    /** Draws it as it is after so long, and says whether it goes on moving. */
+    const draw = (t: number): boolean => {
+      const [gone, ms] = [t - last, t - start]
+      last = t
+      const { doing, lit, closes, turns, reads } = wants.current
+      if (unfolds && !calm && ms < TALES.hello.rests) {
+        const { a, b, thick, things, ...how } = TALES.hello.at(ms)
+        put(0, drawn(b), thick)
+        put(1, drawn(a), thick)
+        put(2, drawnOver({ b, thick, ...how }), thick)
+        middle(things.xlm?.is ?? 1)
+        track.current?.setAttribute('opacity', '0')
+        now.much = 1
+        return true
+      }
+      track.current?.setAttribute('opacity', '1')
+      middle(calm ? 1 : lands(t - now.since, 0, COMES))
+      if (reads) {
+        // Once round, and on: the end of the line is where it begins.
+        const from = calm ? 0 : (ms / ROUND) % 1
+        const ring = placed(RING, LARGE)
+        const all = ring.length - 1
+        const some = Array.from(
+          { length: Math.round(all * SEES) },
+          (_, i) => ring[(Math.round(from * all) + i) % all] ?? [0, 0],
+        )
+        put(0, '')
+        put(1, drawn(some as typeof ring))
+        put(2, '')
+        return !calm
+      }
+      const done = doing ? doing.at / doing.of : lit ? 1 : 0
+      const nearly = doing && !doing.still ? (doing.at + NEARLY) / doing.of : done
+      if (calm) now.much = done
+      else if (now.much < done) now.much = Math.min(done, now.much + gone / (closes ? CLOSES : CATCHES) / 2)
+      else if (now.much > nearly) now.much = Math.max(nearly, now.much - gone / CATCHES / 2)
+      else if (doing) now.much = Math.min(nearly, now.much + ((gone / doing.ms) * NEARLY) / doing.of)
+      // A quarter turn puts every wave where the next one was, so it can always stop there.
+      const quarter = Math.PI / 2
+      if (turns && !calm) now.turn += (gone / TURNS) * quarter
+      else if (now.turn % quarter)
+        now.turn = Math.min(Math.ceil(now.turn / quarter) * quarter, now.turn + (gone / TURNS) * quarter)
+      const part = (now.turn % quarter) / quarter
+      const turn = glides(part, 0, 0.72) * quarter
+      // Both lines are closed, and draw together once.
+      const shut = closes && !calm ? knock(ms, CLOSES * 0.56) : 0
+      const radius = LARGE - 9 * shut
+      const [a, b] = [placed(RING, radius, turn), placed(OTHER, radius, turn)]
+      const [first, second] = [clamp(now.much * 2), clamp(now.much * 2 - 1)]
+      put(0, drawn(b, second))
+      put(1, drawn(a, first))
+      put(2, drawnOver({ b, woven: radius, tight: 1, thick: THICK }, second))
+      return (
+        !calm &&
+        (now.much !== nearly ||
+          !!now.turn !== !!turns ||
+          !!turns ||
+          part > 0 ||
+          t - now.since < COMES ||
+          (!!closes && ms < CLOSES * 3))
+      )
+    }
+    let frame = 0
+    const step = (t: number) => {
+      if (draw(Math.max(t, start))) frame = requestAnimationFrame(step)
+    }
+    if (calm) now.much = 0
+    step(start)
+    return () => cancelAnimationFrame(frame)
+  }, [what, at, steps, still, props.lit, props.closes, props.turns, props.reads, unfolds])
   return (
-    <span
-      className="fg"
-      data-face={of ? inkOf(of) : undefined}
-      data-ink={of ? inkOf(of) : undefined}
-      data-lit={lit || undefined}
-      data-counts={(!of && !!doing) || undefined}
-      data-still={still || undefined}
-      style={{ '--ink': ink, '--ms': `${ms}ms`, '--lines': lines.length } as CSSProperties}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle className="fg-disc" cx="100" cy="100" r="74" />
-        <g className="fg-pencil" transform="translate(26 26) scale(1.48)">
-          <path d={lines.join('')} />
-        </g>
-        <g className="fg-lines" transform="translate(26 26) scale(1.48)">
-          {lines.map((d, i) => (
-            <path key={d} d={d} pathLength={1} style={{ '--i': i } as CSSProperties} />
-          ))}
-        </g>
-        <g className="fg-marks">
-          {TURNS.map((turn, i) => (
-            <g
-              key={turn}
-              transform={`rotate(${turn.toFixed(2)} 100 100)`}
-              style={{ '--i': i } as CSSProperties}
-            >
-              <path d="M100 8.5V15" />
-              {of && (
-                <text x="100" y="15.4">
-                  {of[i]}
-                </text>
-              )}
-            </g>
-          ))}
-        </g>
+    <span className="fg" aria-hidden="true">
+      <svg viewBox="-30 -30 360 360" aria-hidden="true">
+        <path ref={track} className="fg-track" d={TRACK} />
+        {['two', 'one', 'two'].map((colour, i) => (
+          <path
+            // biome-ignore lint/suspicious/noArrayIndexKey: they never change places
+            key={i}
+            className={`fg-${colour}`}
+            ref={(el) => {
+              lines.current[i] = el
+            }}
+          />
+        ))}
       </svg>
-      {children && <span className="fg-in">{children}</span>}
+      <span className="fg-middle">
+        <span ref={heart} className="fg-heart" data-is={of ? 'face' : children ? 'thing' : 'coin'}>
+          {/* Its bold drawing: fine lines would be lost beside these two. */}
+          {of ? <Face of={of} size={30} /> : (children ?? <img src={xlm} alt="" />)}
+        </span>
+      </span>
       {badge && <span className="fg-badge">{badge}</span>}
     </span>
   )

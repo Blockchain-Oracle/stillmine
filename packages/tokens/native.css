@@ -82,6 +82,8 @@
       --color-off-ink: #111110;
       --color-off-quiet: #55554f;
       --color-off-raised: #d2d2cd;
+      --color-plate: #ffffff;
+      --color-plate-ink: #111110;
     }
 
     @variant dark {
@@ -101,6 +103,8 @@
       --color-off-ink: #f2f1ee;
       --color-off-quiet: #b3b1aa;
       --color-off-raised: #3b3b38;
+      --color-plate: #161614;
+      --color-plate-ink: #f2f1ee;
     }
   }
 }

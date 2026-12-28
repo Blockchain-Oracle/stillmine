@@ -13,7 +13,6 @@ export default function Elsewhere() {
   const who = site && siteName(site)
   return (
     <Gate
-      // Where their face will be, there are only its marks.
       art={site ? <Reaching who={site} is="asks" to={<Figure />} /> : <Figure />}
       title={who ? t`${who} is waiting for you` : t`You don’t have a wallet here yet`}
       says={

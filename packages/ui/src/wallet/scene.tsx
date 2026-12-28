@@ -4,9 +4,12 @@ import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { locale } from '@stillmine/core/say'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useState } from 'react'
-import { ArrowLeft, Key, Lock, ShieldTick } from '../icons.tsx'
+import { Closed } from '../coming.tsx'
+import { Key, Lock, ShieldTick } from '../icons.tsx'
+import { Back } from './back.tsx'
 import { useMoney, useNetwork } from './bindings.tsx'
 import { Title, useReadTo, useWide } from './frame.tsx'
+import { Name } from './name.tsx'
 
 const STATES = {
   safe: {
@@ -148,13 +151,7 @@ export function Scene({
         <header className="sc-top">
           {top ?? (
             <>
-              {onBack ? (
-                <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
-                  <ArrowLeft size={24} />
-                </button>
-              ) : (
-                <span className="sc-name">Stillmine</span>
-              )}
+              {onBack ? <Back onBack={onBack} /> : <Name />}
               {side ?? (net.friendbot && <span>{net.name}</span>)}
             </>
           )}
@@ -191,23 +188,10 @@ export function Scene({
   )
 }
 
-/** While a page's own code comes. */
+/** While the code of a page before the wallet comes. It has their colour already, so nothing white is ever between them. */
 export const Opening = ({ onBack }: { onBack?: () => void }) => (
-  <main className="sc sc-plain sc-opening" aria-busy>
-    <div className="sc-field">
-      <header className="sc-top">
-        {onBack ? (
-          <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
-            <ArrowLeft size={24} />
-          </button>
-        ) : (
-          <span className="sc-name">Stillmine</span>
-        )}
-      </header>
-      <div className="sc-held">
-        <span className="ghost sc-waits" />
-      </div>
-    </div>
-    <div className="sc-sheet" />
+  <main className="sc sc-opening" data-ink="yellow" aria-busy>
+    <header className="sc-top">{onBack ? <Back onBack={onBack} /> : <Name />}</header>
+    <Closed />
   </main>
 )

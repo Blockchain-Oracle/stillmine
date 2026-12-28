@@ -1,0 +1,75 @@
+/** The very first moment, before the wallet's own code is here, and what's there when it never came. */
+import { type ReactNode, useState } from 'react'
+import { line } from './wallet/name.tsx'
+import { INKS } from './wallet/shape.ts'
+
+type Ink = (typeof INKS)[number]
+const KEPT = 'stillmine-ink'
+
+/** Only which of the eight colours it is, so the next visit begins in it. */
+export function keepInk(ink: Ink | undefined) {
+  try {
+    if (ink) localStorage.setItem(KEPT, ink)
+    else localStorage.removeItem(KEPT)
+  } catch {
+    // Then it begins in ours.
+  }
+}
+const keptInk = () => {
+  try {
+    const kept = localStorage.getItem(KEPT)
+    return INKS.find((i) => i === kept)
+  } catch {
+    return undefined
+  }
+}
+/** Home and the lock are filled with their colour. Every other page of an open wallet is white, or black in the dark. */
+const isInside = () => /^\/(app|try)\/./.test(location.pathname) || /^#\/./.test(location.hash)
+
+const BEGAN = performance.now()
+/** A mark that's gone again within this long would only be a flash. */
+const SOON = 200
+
+/**
+ * Our mark as it's on a phone's own screen. The first page opens it from exactly here. Several of these can follow each
+ * other while things load, and it only comes once.
+ */
+export function Closed() {
+  const [late] = useState(() => `${Math.round(BEGAN + SOON - performance.now())}ms`)
+  return (
+    <svg className="sc-closed" viewBox="0 0 64 64" aria-hidden="true" style={{ animationDelay: late }}>
+      <path d={line(-0.24) + line(0.24)} />
+    </svg>
+  )
+}
+
+/** `ink`: whose colour it is, when that's known without looking. `null`: there's no wallet yet. */
+export function Coming({ ink = keptInk() }: { ink?: Ink | null | undefined }) {
+  if (ink) return <main className="sc-coming" data-ink={ink} data-plain={isInside() || undefined} aria-busy />
+  return (
+    <main className="sc-coming" data-ink="yellow" aria-busy>
+      <Closed />
+    </main>
+  )
+}
+
+/** Our mark with one of its lines come loose, over whatever they can do about it. */
+export const Adrift = ({
+  title,
+  says,
+  children,
+}: {
+  title: ReactNode
+  says?: string
+  children: ReactNode
+}) => (
+  <div className="nh">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d={line(0.24)} />
+      <path d={line(-0.24)} pathLength={100} data-loose />
+    </svg>
+    {typeof title === 'string' ? <h1>{title}</h1> : title}
+    {says && <p>{says}</p>}
+    {children}
+  </div>
+)

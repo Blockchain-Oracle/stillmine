@@ -1,5 +1,6 @@
 /** The way into the wallet. The face on this page is the one on the next, so it stays in sight and only moves over. */
 import { t } from '@lingui/core/macro'
+import { hadFirstSight } from '@stillmine/ui/sight'
 import type { MouseEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation } from 'wouter'
@@ -15,7 +16,8 @@ const PATIENCE = 1_200
 const theirs = () =>
   new Promise<void>((done) => {
     const over = () => [clearTimeout(late), watch.disconnect(), done()]
-    const look = () => document.querySelector('.gt .fg, .hm-body, .wl .sc') && over()
+    const look = () =>
+      document.querySelector('.gt :is(.fg, .told), .hm-body, .wl .sc:not(.sc-opening)') && over()
     const late = setTimeout(() => over(), PATIENCE)
     const watch = new MutationObserver(look)
     watch.observe(document.body, { childList: true, subtree: true })
@@ -34,6 +36,8 @@ export function useStart() {
     await Promise.race([wallet().catch(() => undefined), new Promise((d) => setTimeout(d, PATIENCE))])
     const face = [...document.querySelectorAll<HTMLElement>('[data-face-here]')].find(inSight)
     if (face) face.style.viewTransitionName = 'face'
+    // Our mark is open here already. It would close and open again.
+    if (face?.dataset.faceHere === 'open') hadFirstSight()
     const { dataset } = document.documentElement
     dataset.goes = 'start'
     const moves = document.startViewTransition(async () => {

@@ -9,14 +9,15 @@ import { short, typedProblem } from '@stillmine/core/words'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { ChevronRight } from '../../icons.tsx'
+import { Search } from '../../icons/bold.tsx'
+import { Pencil } from '../../icons/bold-more.tsx'
+import { ChevronRight, Lock } from '../../icons.tsx'
 import { Button, ButtonLink } from '../../parts.tsx'
 import { useAroundWallet, useNetwork } from '../bindings.tsx'
 import { Face } from '../face.tsx'
 import { site } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import { brief, offline, TextButton } from '../pieces.tsx'
-import { Dial } from './dial.tsx'
 import { Figure } from './figure.tsx'
 import { Gate } from './gate.tsx'
 import { NewKey } from './newkey.tsx'
@@ -121,7 +122,11 @@ function Typed({ onBack, onCreate }: Props) {
   if (accounts && !accounts.length)
     return (
       <Gate
-        art={<Figure />}
+        art={
+          <Figure>
+            <Search size={44} />
+          </Figure>
+        }
         step="none"
         title={t`No wallet found`}
         onBack={() => setAccounts(undefined)}
@@ -143,7 +148,7 @@ function Typed({ onBack, onCreate }: Props) {
     return (
       <Gate
         much
-        art={<Dial />}
+        art={<Figure />}
         step="which"
         title={t`Which address?`}
         says={t`You can bring in the others later.`}
@@ -176,7 +181,11 @@ function Typed({ onBack, onCreate }: Props) {
     <Gate
       much
       onSubmit={find}
-      art={<Figure doing={{ at: count, of: count > 12 || backup ? 24 : 12, ms: 300, still: true }} />}
+      art={
+        <Figure doing={{ at: count, of: count > 12 || backup ? 24 : 12, ms: 300, still: true }}>
+          {count ? <b>{count}</b> : <Pencil size={44} />}
+        </Figure>
+      }
       step="type"
       title={backup ? t`Use your backup words` : t`Use your Stellar address`}
       says={backup ? t`Type all 24, in order.` : t`Type its 12 or 24 words, or its secret key.`}
@@ -209,7 +218,11 @@ function Typed({ onBack, onCreate }: Props) {
 /** Their backup words open their wallet. The place to type them isn't a website, and this one says so. */
 const NotHere = ({ onBack }: { onBack: () => void }) => (
   <Gate
-    art={<Figure />}
+    art={
+      <Figure>
+        <Lock size={44} />
+      </Figure>
+    }
     title={t`We never ask for words here`}
     says={t`Scams copy websites to steal words. So yours are only typed in Stillmine’s browser extension, on a computer.`}
     onBack={onBack}

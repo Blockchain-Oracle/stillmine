@@ -1,11 +1,4 @@
-/* A wallet's face, large. */
-@property --ink {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-/* ---- The face ---- */
+/* What's protected, and the two lines round it. */
 .fg {
   position: relative;
   display: block;
@@ -13,122 +6,104 @@
   width: var(--fig);
   height: var(--fig);
   direction: ltr;
-  transition: --ink var(--ms, 0.6s) cubic-bezier(0.25, 0.6, 0.45, 1);
 }
-/* It stopped: what isn't really done goes back to being a sketch. */
-.fg[data-still] {
-  transition: --ink 0.7s;
-}
+/* A fifth larger than its square, as some phones cut a drawing off where it ends. */
 .fg > svg {
+  position: absolute;
+  top: -10%;
+  left: -10%;
   display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  width: 120%;
+  height: 120%;
 }
-.fg-disc {
-  fill: var(--disc);
-  scale: 0;
-  transform-origin: 100px 100px;
-}
-.fg[data-lit] .fg-disc {
-  scale: 1;
-  transition: scale 0.9s linear(0, 0.1 8%, 0.42 20%, 0.78 33%, 0.98 44%, 1.04 54%, 1.02 70%, 1);
-  @starting-style {
-    scale: 0;
-  }
-}
-.fg :is(.fg-pencil, .fg-lines, .fg-all) path {
+.fg > svg path {
   fill: none;
-  stroke-width: 0.62;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
-.fg-pencil path {
-  stroke: var(--color-hair);
+/* On a white page they're ink and the wallet's own colour. On the colour the page says what they are. */
+.fg-one {
+  stroke: var(--line-one, var(--color-ink));
 }
-.fg-lines path {
-  stroke: var(--line, var(--color-ink));
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - clamp(0, var(--ink) * var(--lines) - var(--i), 1));
+.fg-two {
+  stroke: var(--line-two, var(--accent));
 }
-.fg-all path {
-  stroke: var(--cut);
+/* Where they'll be. */
+.fg-track {
+  stroke: var(--line-none, var(--color-hair));
+  stroke-width: 19;
 }
-.fg[data-lit] .fg-lines path {
-  stroke: var(--cut);
-  transition: stroke 0.5s 0.12s;
-  @starting-style {
-    stroke: var(--line, var(--color-ink));
-  }
-}
-.fg[data-lit] .fg-pencil {
-  display: none;
-}
-/* Fifty-six marks, and the letters they turn into. */
-.fg-marks path {
-  fill: none;
-  stroke: color-mix(in oklab, var(--color-ink) 42%, var(--color-page));
-  stroke-linecap: round;
-  stroke-width: 1;
-}
-.fg-marks > g {
-  --there: clamp(0, var(--ink) * 56 - var(--i), 1);
-}
-.fg-marks > g:has(text) > path {
-  opacity: calc(1 - var(--there));
-}
-/* Nobody's yet: each word that's typed darkens its share of them. */
-.fg[data-counts] .fg-marks path {
-  stroke: color-mix(in oklab, var(--color-ink) calc(28% + 72% * var(--there)), var(--color-page));
-  stroke-width: calc(1px + 0.9px * var(--there));
-}
-.fg-marks text {
-  font-size: 7.6px;
-  font-weight: 600;
-  text-anchor: middle;
-  fill: var(--color-ink);
-  opacity: var(--there);
-}
-.fg-in {
+.fg-middle {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
 }
-/* Whose yes is waited for. */
-.fg-badge {
-  position: absolute;
-  inset-block-end: 9%;
-  inset-inline-end: 9%;
+.fg-heart {
   display: grid;
   place-items: center;
-  width: 23%;
-  height: 23%;
-  background: var(--color-page);
-  border-radius: 50%;
-  animation: sc-fade 0.3s backwards;
-}
-.fg-badge > * {
-  width: 82%;
-  height: 82%;
+  width: calc(var(--fig) * 0.4);
+  height: calc(var(--fig) * 0.4);
+  color: var(--color-plate-ink);
+  background: var(--color-plate);
   border-radius: 50%;
 }
-.fg-dial {
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-  border-radius: 50%;
+.fg-heart[data-is="thing"] {
+  border-radius: 34%;
 }
-.fg-dial:active {
-  cursor: grabbing;
+.fg-heart[data-is="coin"] {
+  background: #fff;
 }
-.fg-dial .fg-disc {
-  scale: 1;
-  transition: none;
+.fg-heart > img {
+  width: 62%;
+  height: 62%;
+}
+.fg-heart > svg {
+  width: 56%;
+  height: 56%;
+}
+.fg-heart > .wl-face {
+  --size: calc(var(--fig) * 0.35) !important;
+}
+.fg-heart > b {
+  font-size: calc(var(--fig) * 0.17);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+/* Whose yes is waited for, or whose key it is. */
+.fg-badge {
+  position: absolute;
+  top: 80%;
+  left: 80%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--fig) * 0.25);
+  height: calc(var(--fig) * 0.25);
+  margin: calc(var(--fig) * -0.125) 0 0 calc(var(--fig) * -0.125);
+  color: var(--color-plate-ink);
+  background: var(--color-plate);
+  border-radius: 34%;
+  animation: fg-pops 0.42s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes fg-pops {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.fg-badge > :is(img, .wl-logo) {
+  width: 74%;
+  height: 74%;
+  border-radius: 28%;
+}
+.fg-badge > svg {
+  width: 56%;
+  height: 56%;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fg,
-  .fg * {
-    animation: none !important;
-    transition: none !important;
+  .fg-badge {
+    animation: none;
   }
 }

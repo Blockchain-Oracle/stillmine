@@ -1,6 +1,6 @@
 /**
  * Before a wallet is open: the first page, a wallet being made, one that stopped halfway, the moment it's ready, and the
- * locked one. The same face stands on all of them, from its first line to its colour.
+ * locked one. The same two lines stand on all of them, from the first one drawn to both of them closed.
  */
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -29,13 +29,15 @@ import { NetworkSwitch, otherOf } from '../network.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
 import { CopyButton, codeOf, exact, offline, TextButton, Wrong } from '../pieces.tsx'
 import { Opening } from '../scene.tsx'
+import { useFirstSight } from '../sight.ts'
 import { Reaching } from '../sites/logo.tsx'
 import { siteName } from '../sites/visit.tsx'
 import { Asking } from './asking.tsx'
-import { Dial } from './dial.tsx'
 import { type Doing, Figure } from './figure.tsx'
-import { Gate } from './gate.tsx'
+import { Gate, Onward } from './gate.tsx'
 import { Have, isHave } from './have.tsx'
+import { Left } from './left.tsx'
+import { Welcome } from './welcome.tsx'
 import { Whose } from './whose.tsx'
 
 const Arrived = lazy(() => import('../send/opening.tsx').then((m) => ({ default: m.Arrived })))
@@ -73,7 +75,7 @@ function useUnder(): ReactNode {
 const NEW = ['opening', 'protecting']
 const BROUGHT = ['cleaning', 'protecting', 'locking']
 /** The real steps, for as far as they got, and how long each of them takes. */
-function useSteps(): { says: string; doing: Doing } {
+function useSteps(): { says: string; doing: Doing; takes: number[] } {
   const { step, brings } = useWallet()
   const order = brings ? BROUGHT : NEW
   // A new wallet's guard and its lock are one step to look at. They take a few seconds together.
@@ -90,7 +92,7 @@ function useSteps(): { says: string; doing: Doing } {
         [t`Making it quantum-safe`, 11_000],
       ]
   const [says, ms] = steps[at] ?? ['', 0]
-  return { says, doing: { at, of: order.length, ms } }
+  return { says, doing: { at, of: order.length, ms }, takes: steps.map(([, ms]) => ms) }
 }
 
 export function Start() {
@@ -105,20 +107,25 @@ export function Start() {
   const under = useUnder()
   const other = otherOf(network)
   const both = useOpenOn(other)
+  const isFirst = useFirstSight()
+  /** They came with a link, and slid on from it to see what this is. */
+  const [beyond, setBeyond] = useState(false)
 
   if (phase === 'checking-key')
     return (
       <Gate
+        of={brings}
         art={
           brings ? (
-            <Figure of={brings} />
+            <Figure of={brings} badge={<FaceId size={30} />} />
           ) : (
             <Figure>
-              <FaceId size={104} />
+              <FaceId size={56} />
             </Figure>
           )
         }
         under={under}
+        onBack={busy ? undefined : () => [say(undefined), wallet.startOver()]}
         title={t`Check your new passkey`}
         says={
           brings
@@ -133,15 +140,6 @@ export function Start() {
             <Button busy={!!busy} onClick={() => ask('make', () => wallet.confirmKey())}>
               {!busy && <FaceId size={22} />} {t`Check my passkey`}
             </Button>
-            <TextButton
-              disabled={!!busy}
-              onClick={() => {
-                say(undefined)
-                void wallet.startOver()
-              }}
-            >
-              {t`Start again`}
-            </TextButton>
           </>
         }
       />
@@ -165,6 +163,7 @@ export function Start() {
   if (undone)
     return (
       <Gate
+        of={undone}
         art={<Figure of={undone} />}
         under={<Whose owner={undone} />}
         title={t`Your old key still works`}
@@ -198,16 +197,18 @@ export function Start() {
   )
   return (
     <>
-      {asked && !asked.aside ? (
+      {asked && !asked.aside && !beyond ? (
         <Suspense fallback={<Opening />}>
-          <Arrived link={asked.link} first={<div className="py-go">{acts}</div>} />
+          <Onward value={() => setBeyond(true)}>
+            <Arrived link={asked.link} first={acts} />
+          </Onward>
         </Suspense>
       ) : (
-        <Gate
-          art={<Dial />}
-          under={t`Every wallet has a face of its own`}
-          title={t`Make your wallet`}
-          says={t`It takes about 20 seconds, with your face or finger. It’s quantum-safe from the start.`}
+        <Welcome
+          // Under a drawer it stands still, so what they read there isn't moving behind it.
+          rests={isHave(at) || !!busy}
+          unfolds={isFirst && !beyond}
+          onBefore={asked && beyond ? () => setBeyond(false) : undefined}
           onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}
           side={both ? <NetworkSwitch now={network} onPress={() => void wallet.turn(other)} /> : undefined}
           acts={acts}
@@ -221,14 +222,19 @@ export function Start() {
 function Making() {
   const { since, brings, makes, asks } = useWallet()
   const { online } = useAround()
-  const { says, doing } = useSteps()
+  const { says, doing, takes } = useSteps()
   const now = useNow()
   const under = useUnder()
   const slow = since && now - since > (brings ? TIME.bringing : TIME.making)
   if (asks) return <Asking asks={asks} of={makes} doing={{ ...doing, still: true }} under={under} />
   return (
     <Gate
-      art={<Figure of={makes} doing={doing} />}
+      of={makes}
+      art={
+        <Figure of={makes} doing={doing}>
+          <FaceId size={56} />
+        </Figure>
+      }
       under={under}
       title={brings ? t`Protecting your address` : t`Making your wallet`}
       says={
@@ -240,11 +246,10 @@ function Making() {
             ? t`You’re offline. It carries on when you’re back.`
             : slow
               ? t`Taking longer than usual. If it closes, you carry on from here.`
-              : brings
-                ? t`About a minute. If it closes, you carry on from here.`
-                : t`About 20 seconds.`}
+              : brings && t`If it closes, you carry on from here.`}
         </>
       }
+      acts={online && !slow && <Left at={doing.at} {...{ takes, since }} />}
     />
   )
 }
@@ -278,7 +283,15 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
   const tomorrow = said.tomorrow && new Date(now).toDateString() === day
   const sure = again && (why?.detail === 'changed' || !why?.detail)
   const halfway: Doing = { ...doing, ...(off && { at: doing.of - 1 }), still: true }
-  const its = { art: <Figure of={makes} doing={halfway} />, under }
+  const its = {
+    of: makes,
+    art: (
+      <Figure of={makes} doing={halfway}>
+        <FaceId size={56} />
+      </Figure>
+    ),
+    under,
+  }
 
   const undo = (next: 'show' | 'again') => {
     void ask('undo', async () => {
@@ -471,8 +484,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
         <IntoNew text={asked.link.text} onDone={() => onEnter()} />
       </Suspense>
     )
-  const face = <Figure of={owner} lit />
-  const its = { art: face, under: <Whose owner={owner} /> }
+  const its = { of: owner, art: <Figure of={owner} lit closes />, under: <Whose owner={owner} /> }
   // Something to act on comes before anything to admire.
   if (!still)
     return (
@@ -533,7 +545,7 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   }
   return (
     <Gate
-      art={face}
+      {...its}
       under={made?.brought ? its.under : came}
       title={made?.brought ? t`Same address. New key.` : t`Your wallet is ready`}
       says={
@@ -575,14 +587,16 @@ export function Locked() {
   useEffect(() => {
     if (types) void wallet.startOver()
   }, [types, wallet])
+  const isFirst = useFirstSight()
   if (!saved) return null
   const { name, owner } = saved
+  const face = <Figure of={owner} lit turns={busy === 'unlock'} unfolds={isFirst && !who} />
   return (
     <>
       <Gate
-        art={
-          who ? <Reaching who={site} is="asks" to={<Figure of={owner} lit />} /> : <Figure of={owner} lit />
-        }
+        of={owner}
+        unfolds={isFirst && !who}
+        art={who ? <Reaching who={site} is="asks" to={face} /> : face}
         under={takes ? came : <span dir="ltr">{short(owner)}</span>}
         title={
           comes

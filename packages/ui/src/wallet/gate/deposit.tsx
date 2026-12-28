@@ -35,7 +35,9 @@ export default function Deposit({ address }: { address: string }) {
     return (
       <Gate
         step="came"
-        art={<Figure of={address} />}
+        of={address}
+        // Its address is there. What's left is to make it theirs alone.
+        art={<Figure of={address} doing={{ at: 1, of: 2, ms: 0, still: true }} />}
         title={t`${xlm(came.units)} arrived`}
         says={t`Finish now, and only your passkey can move it.`}
         acts={
@@ -51,6 +53,7 @@ export default function Deposit({ address }: { address: string }) {
   return (
     <Gate
       step="send"
+      of={address}
       art={
         <div className="gt-code">
           <Code text={address} name={t`Code for your new address`} />

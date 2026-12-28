@@ -886,18 +886,29 @@
 
 /* ---- The end ---- */
 .nd {
-  --fig: min(80vw, 480px);
+  --fig: min(36vw, 440px);
   padding-top: clamp(50px, 7vw, 100px);
 }
 .nd-face {
+  --pic: var(--fig);
   width: var(--fig);
   height: var(--fig);
 }
+/* The wallet's own first page, seen from here: the same yellow and the same mark. Pressing Start goes on into it. */
 .nd-last {
+  --color-page: var(--field);
+  --color-ink: var(--field-ink);
+  --color-soft: var(--field-quiet);
+  --color-plate: #ffffff;
+  --color-plate-ink: #111110;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 110px);
+  gap: clamp(32px, 6vw, 96px);
   align-items: center;
+  padding: clamp(36px, 5vw, 72px);
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: clamp(28px, 3.4vw, 48px);
 }
 .nd-last p {
   margin-block: 20px 32px;
@@ -1081,9 +1092,13 @@
   .qs h2 {
     position: static;
   }
+  .nd {
+    --fig: min(68vw, 380px);
+  }
   .nd-last {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
+    padding: 34px 24px 28px;
   }
   .nd-last > div {
     justify-self: start;
@@ -1104,7 +1119,7 @@
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
 }
-[data-goes="start"] .gt .fg {
+[data-goes="start"] .gt :is(.fg, .told) {
   view-transition-name: face;
 }
 [data-goes="light"] .hd {

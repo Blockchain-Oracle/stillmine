@@ -100,6 +100,10 @@ msgstr "{0}, diambil"
 msgid "{aside}, still yours"
 msgstr "{aside}, tetap milik Anda"
 
+#: packages/ui/src/wallet/gate/left.tsx
+msgid "{left, plural, one {second left} other {seconds left}}"
+msgstr "{left, plural, other {detik lagi}}"
+
 #: packages/ui/src/wallet/gate/asking.tsx
 msgid "{name} may show a fee. We pay it. Your old key still works after this."
 msgstr "{name} mungkin menampilkan biaya. Kami yang membayar. Kunci lama Anda masih berfungsi setelah ini."
@@ -142,14 +146,6 @@ msgstr "Pinjaman di {0}"
 msgid "A Stillmine wallet from before"
 msgstr "Dompet Stillmine yang sudah ada"
 
-#: packages/ui/src/wallet/gate/index.tsx
-msgid "About 20 seconds."
-msgstr "Sekitar 20 detik."
-
-#: packages/ui/src/wallet/gate/index.tsx
-msgid "About a minute. If it closes, you carry on from here."
-msgstr "Sekitar satu menit. Jika tertutup, lanjutkan dari sini."
-
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Accept digital dollars"
 msgstr "Terima dolar digital"
@@ -165,6 +161,14 @@ msgstr "Menambahkan kunci baru Anda"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Afterwards you can’t."
 msgstr "Setelah itu tidak bisa."
+
+#: packages/ui/src/wallet/gate/left.tsx
+msgid "Almost there"
+msgstr "Hampir selesai"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "An everyday Stellar wallet that’s already quantum-safe"
+msgstr "Dompet Stellar untuk sehari-hari yang sudah tahan kuantum"
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Another passkey"
@@ -316,6 +320,14 @@ msgstr "Masih ada perangkat yang menyimpan kunci sandi Anda? Itu membuka dompet 
 msgid "Done"
 msgstr "Selesai"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Earn"
+msgstr "Hasilkan"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Earn on what you keep"
+msgstr "Dapatkan hasil dari simpanan Anda"
+
 #: packages/ui/src/wallet/gate/asking.tsx
 msgid "End an old permission"
 msgstr "Akhiri izin lama"
@@ -323,10 +335,6 @@ msgstr "Akhiri izin lama"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Ending old permissions"
 msgstr "Mengakhiri izin lama"
-
-#: packages/ui/src/wallet/gate/index.tsx
-msgid "Every wallet has a face of its own"
-msgstr "Setiap dompet punya wajahnya sendiri"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Everything else stays"
@@ -388,6 +396,10 @@ msgstr "Saya tidak punya kunci sandi itu"
 msgid "I have a wallet"
 msgstr "Saya sudah punya dompet"
 
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "If it closes, you carry on from here."
+msgstr "Kalau tertutup, Anda lanjut dari sini."
+
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Isn’t moved"
 msgstr "Tidak dipindahkan"
@@ -395,10 +407,6 @@ msgstr "Tidak dipindahkan"
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "It never leaves this device."
 msgstr "Tidak pernah keluar dari perangkat ini."
-
-#: packages/ui/src/wallet/gate/index.tsx
-msgid "It takes about 20 seconds, with your face or finger. It’s quantum-safe from the start."
-msgstr "Butuh sekitar 20 detik, dengan wajah atau jari Anda. Tahan kuantum sejak awal."
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "It will be the only key to this address, so try it once first."
@@ -419,6 +427,10 @@ msgstr "Sudah ada di sini"
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "It’s on my other device"
 msgstr "Ada di perangkat saya yang lain"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "It’s quantum-safe, and our contract on Stellar checks it every time."
+msgstr "Kunci ini tahan kuantum, dan kontrak kami di Stellar memeriksanya setiap kali."
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "It’s set aside, and stays yours."
@@ -496,10 +508,6 @@ msgstr "Jadikan tahan kuantum"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Make my wallet"
 msgstr "Buat dompet saya"
-
-#: packages/ui/src/wallet/gate/index.tsx
-msgid "Make your wallet"
-msgstr "Buat dompet Anda"
 
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
@@ -630,6 +638,10 @@ msgstr "Hanya bisa sekarang"
 msgid "Only your passkey can move what’s in it."
 msgstr "Hanya kunci sandi Anda yang bisa memindahkan isinya."
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Only your passkey moves your money"
+msgstr "Hanya kunci sandi Anda yang memindahkan uang Anda"
+
 #. placeholder {0}: by.name
 #: packages/ui/src/wallet/gate/again.tsx
 #: packages/ui/src/wallet/gate/asking.tsx
@@ -667,9 +679,21 @@ msgstr "Buka halaman ini di peramban yang memiliki dompet Anda."
 msgid "Open your wallet here"
 msgstr "Buka dompet Anda di sini"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Or bring dollars over from Ethereum, Base or Solana."
+msgstr "Atau bawa dolar dari Ethereum, Base, atau Solana."
+
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Paste"
 msgstr "Tempel"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Pay"
+msgstr "Bayar"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Pay anyone, and get paid"
+msgstr "Bayar siapa saja, dan terima bayaran"
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Point this phone’s camera at it, and open what it finds."
@@ -691,6 +715,10 @@ msgstr "Melindungi alamat Anda"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Put your address in order"
 msgstr "Rapikan alamat Anda"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Quantum-safe"
+msgstr "Tahan kuantum"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Same address. New key."
@@ -815,6 +843,14 @@ msgstr "Berhenti di sini"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Stuck there while you’re here"
 msgstr "Tertahan di sana selama Anda di sini"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Swap"
+msgstr "Tukar"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Swap one coin for another"
+msgstr "Tukar satu koin dengan koin lain"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Switch the old key off. It may warn you about this one"
@@ -1045,6 +1081,10 @@ msgstr "Siapa yang bisa mengambil koin Anda hari ini"
 msgid "Whoever makes {0} can freeze it or take it back, before and after this."
 msgstr "Pembuat {0} bisa membekukan atau mengambilnya kembali, sebelum dan sesudah ini."
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "With an address, a code or just a link."
+msgstr "Dengan alamat, kode, atau cukup tautan."
+
 #. placeholder {0}: at + 1
 #. placeholder {0}: i + 1
 #: packages/ui/src/wallet/gate/words.tsx
@@ -1058,6 +1098,10 @@ msgstr "Yang lain bisa dibawa masuk nanti."
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "You don’t have a wallet here yet"
 msgstr "Anda belum punya dompet di sini"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "You lend it through Blend. Rates change, and you can lose money."
+msgstr "Anda meminjamkannya lewat Blend. Bunganya berubah, dan Anda bisa rugi."
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "You’re offline. It carries on when you’re back."
@@ -1136,9 +1180,17 @@ msgstr "Kunci rahasia Anda"
 msgid "your wallet"
 msgstr "dompet Anda"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Your wallet"
+msgstr "Dompet Anda"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Your wallet is ready"
 msgstr "Dompet Anda siap"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Yours in about 20 seconds, with your face or finger."
+msgstr "Jadi milik Anda dalam sekitar 20 detik, dengan wajah atau jari."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."

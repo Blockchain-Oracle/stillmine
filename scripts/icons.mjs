@@ -19,10 +19,11 @@ const line = (turn) =>
     const r = RADIUS * (1 + DEEP * Math.cos(WAVES * a + turn))
     return `${i ? 'L' : 'M'}${(32 + r * Math.cos(a)).toFixed(2)} ${(32 + r * Math.sin(a)).toFixed(2)}`
   }).join('')}Z`
-const KNOT = `<path d="${line(0)}${line(Math.PI)}" fill="none" stroke="${both.money}" stroke-width="4.6" stroke-linejoin="round"/>`
+const knot = (ink) =>
+  `<path d="${line(0)}${line(Math.PI)}" fill="none" stroke="${ink}" stroke-width="4.6" stroke-linejoin="round"/>`
 /** `corner` rounds it here. Phones round their own. */
-const mark = ({ corner = 17, on = true, box = '0 0 64 64' } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${on ? `<rect width="64" height="64" rx="${corner}" fill="${ground}"/>` : ''}${KNOT}</svg>\n`
+const mark = ({ corner = 17, on = true, box = '0 0 64 64', ink = both.money } = {}) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${on ? `<rect width="64" height="64" rx="${corner}" fill="${ground}"/>` : ''}${knot(ink)}</svg>\n`
 
 const dir = mkdtempSync(join(tmpdir(), 'icons-'))
 const png = (svg, size, file) => {
@@ -35,7 +36,8 @@ for (const app of ['web', 'docs']) writeFileSync(at(`apps/${app}/public/mark.svg
 for (const size of [16, 32, 48, 128]) png(mark(), size, `apps/extension/public/icon/${size}.png`)
 png(mark({ corner: 0 }), 180, 'apps/web/public/touch.png')
 png(mark({ corner: 0 }), 1024, 'apps/mobile/assets/icon.png')
-png(mark(), 1024, 'apps/mobile/assets/splash.png')
+// The whole screen is its ground while the phone's app starts.
+png(mark({ on: false, ink: inks.yellow.light['field-ink'] }), 1024, 'apps/mobile/assets/splash.png')
 // Android cuts its own shape and keeps only the middle two thirds, so the mark is drawn smaller there.
 png(mark({ on: false, box: '-16 -16 96 96' }), 1024, 'apps/mobile/assets/adaptive.png')
 rmSync(dir, { recursive: true })

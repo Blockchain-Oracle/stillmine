@@ -1,6 +1,8 @@
-import { Unbroken, withWords } from '@stillmine/ui'
+import { Adrift, Coming, Unbroken, withWords } from '@stillmine/ui'
+import { inkOf } from '@stillmine/ui/shape'
 import { type ComponentType, lazy, Suspense } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
+import { address } from './front/happened.json'
 
 const Front = lazy(
   withWords(
@@ -19,7 +21,7 @@ const Wallet = lazy(withWords(() => import('./pages/wallet.tsx')))
 
 export const App = () => (
   <Unbroken at={useLocation()[0]} instead={<Lost />}>
-    <Suspense fallback={<Coming />}>
+    <Suspense fallback={<While />}>
       <Switch>
         <Route path="/" component={Front} />
         <Route path="/app/*?" component={Wallet} />
@@ -35,35 +37,24 @@ export const App = () => (
   </Unbroken>
 )
 
-/** While a page's own code comes: the same two parts it's about to have, and nothing said about it. */
-const Coming = () =>
-  /^\/(app|try)/.test(location.pathname) ? (
-    <main className="fixed inset-0 flex flex-col justify-end bg-off" aria-busy>
-      <div className="h-[min(340px,48dvh)] rounded-t-[30px] bg-page md:rounded-t-[40px]" />
-    </main>
-  ) : (
-    <main className="fixed inset-0 bg-page" aria-busy />
-  )
+/** While a page's own code comes. The wallet to look at is always the same one, so its colour is known. */
+const While = () => {
+  const [at] = useLocation()
+  if (at.startsWith('/try')) return <Coming ink={inkOf(address)} />
+  return at.startsWith('/app') ? <Coming /> : <main className="fixed inset-0 bg-page" aria-busy />
+}
 
 const Missing = () => (
-  <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
-    <h1 className="text-title">There’s nothing at this address</h1>
-    <Link href="/" className="text-soft underline underline-offset-4">
-      Go to the start
-    </Link>
-  </main>
+  <Adrift title="There’s nothing at this address">
+    <Link href="/">Go to the start</Link>
+  </Adrift>
 )
 
 /** Nothing has loaded yet, the words in their language included. */
 const Lost = () => (
-  <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
-    <h1 className="text-title">Couldn’t load Stillmine</h1>
-    <button
-      type="button"
-      onClick={() => location.reload()}
-      className="text-soft underline underline-offset-4"
-    >
+  <Adrift title="Couldn’t load Stillmine">
+    <button type="button" onClick={() => location.reload()}>
       Try again
     </button>
-  </main>
+  </Adrift>
 )

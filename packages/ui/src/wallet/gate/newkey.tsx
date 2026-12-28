@@ -40,7 +40,8 @@ export function NewKey({
     <Gate
       step={fresh ? 'check' : 'make'}
       // It's quantum-safe already. This only opens one more door to it.
-      art={<Figure key={owner} of={owner} lit={!!owner} />}
+      of={owner}
+      art={<Figure of={owner} lit={!!owner} badge={<FaceId size={30} />} />}
       under={owner ? <Whose owner={owner} /> : <span className="ghost gt-ghost" />}
       onBack={busy ? undefined : onBack}
       title={fresh ? t`Check your new passkey` : title}

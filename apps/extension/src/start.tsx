@@ -1,5 +1,5 @@
 import '@stillmine/ui/styles.css'
-import { followTheme, withWords } from '@stillmine/ui'
+import { Coming, followTheme, withWords } from '@stillmine/ui'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { fromAddress, keepPlace } from './place.ts'
@@ -12,10 +12,13 @@ async function start(place: Place) {
   followTheme()
   if (place === 'popup') keepPlace()
   if (place === 'tab') fromAddress()
-  // Read before anything is drawn, so the first thing in that window already names the site.
+  const page = document.getElementById('root')
+  const root = page && createRoot(page)
+  // A site's window is white, or black in the dark, from its first moment.
+  if (place !== 'asks') root?.render(<Coming />)
+  // Read before the wallet is drawn, so the first thing in that window already names the site.
   const [first] = place === 'asks' ? (await now()).waiting : []
   const { inPlace } = await withWords(() => import('./app.tsx'))()
-  const root = document.getElementById('root')
-  if (root) createRoot(root).render(<StrictMode>{inPlace(place, first)}</StrictMode>)
+  root?.render(<StrictMode>{inPlace(place, first)}</StrictMode>)
 }
 void start(document.body.dataset.place as Place)

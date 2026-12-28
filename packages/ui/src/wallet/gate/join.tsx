@@ -5,6 +5,7 @@ import { LinkOver, LinkUsed } from '@stillmine/core/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
+import { Search } from '../../icons/bold.tsx'
 import { Button, Spinner } from '../../parts.tsx'
 import { useAroundWallet, useWallet } from '../bindings.tsx'
 import { thisDevice } from '../device.ts'
@@ -63,6 +64,7 @@ export default function Join({ link }: { link: string }) {
   if (!pairing || ended)
     return (
       <Gate
+        of={owner}
         art={<Figure of={owner} />}
         step={ended ?? 'broken'}
         title={
@@ -83,6 +85,7 @@ export default function Join({ link }: { link: string }) {
   if (here?.guard === pairing.guard)
     return (
       <Gate
+        of={here.owner}
         art={<Figure of={here.owner} lit />}
         under={<Whose owner={here.owner} />}
         title={t`It’s already here`}
@@ -94,6 +97,7 @@ export default function Join({ link }: { link: string }) {
     return (
       <Gate
         step="same"
+        of={owner}
         art={<Figure of={owner} lit />}
         under={owner && <Whose owner={owner} />}
         title={t`Same code on both?`}
@@ -136,7 +140,11 @@ export default function Join({ link }: { link: string }) {
   if (silent && online)
     return (
       <Gate
-        art={<Figure />}
+        art={
+          <Figure>
+            <Search size={44} />
+          </Figure>
+        }
         step="silent"
         title={t`Couldn’t find that wallet`}
         onBack={close}

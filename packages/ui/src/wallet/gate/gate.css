@@ -1,43 +1,109 @@
-/* The pages before a wallet is open: one large face, and a few words beside it or under it. */
+/* The pages before a wallet is open: one large face, and a few words beside it or under it, in the wallet's own colour. */
 /* ---- The page ---- */
 .gt {
-  --fig: min(80cqw, 44cqh, 380px);
+  --fig: min(80cqw, 37cqh, 360px);
+  position: relative;
+  color: var(--color-ink);
   background: var(--color-page);
 }
-.gt-top {
-  flex: none;
-  padding: env(safe-area-inset-top) 20px 0;
+/* Inside an open wallet the page is as every other one. */
+.gt[data-plain] {
+  --line-one: var(--color-ink);
+  --line-two: var(--field);
+  --line-none: var(--color-press);
 }
-.gt-net {
-  font-size: 15px;
-  color: var(--color-soft);
+.gt:not([data-plain]) {
+  /* Everything that stands on the colour is told so by the same names, so a button or a list is right on it by itself. */
+  --color-page: var(--field);
+  --color-ink: var(--field-ink);
+  --color-soft: var(--field-quiet);
+  --color-fill: var(--field-raised);
+  --color-press: var(--field-raised);
+  --color-hair: color-mix(in oklab, var(--field-ink) 26%, var(--field));
+  --color-ghost: var(--field-raised);
+  --color-ask: var(--field-raised);
+  --color-ask-ink: var(--field-ink);
+  /* Red can't be read on most of them. A mark and the words say what went wrong. */
+  --color-out: var(--field-ink);
+  --color-in: var(--field-ink);
+  /* The two lines, and where they aren't yet. */
+  --line-one: var(--field-ink);
+  --line-two: #ffd81f;
+  --line-none: color-mix(in oklab, var(--field-ink) 13%, var(--field));
+  /* What stands on it is white by day and by night, as the coins are. */
+  --color-plate: #ffffff;
+  --color-plate-ink: #111110;
+}
+.gt:not([data-plain]):is([data-ink="yellow"], [data-ink="sky"], [data-ink="apricot"]) {
+  --line-two: #ffffff;
+}
+/* It stays while the words on it are read down. */
+.gt-paint {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  flex: none;
+  width: 100%;
+  height: 100cqh;
+  margin-bottom: -100cqh;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--field);
+}
+.gt > :not(.gt-paint) {
+  position: relative;
+}
+.gt-paint > .sc-light {
+  --across: 50%;
+  --at: calc(50% - 88px);
+}
+.gt-paint > .sc-light[data-on] {
+  --spread: 190%;
+  opacity: 1;
+  transition:
+    --spread 1.3s var(--ease-lamp),
+    opacity 0.12s;
+  @starting-style {
+    --spread: 0%;
+    opacity: 0;
+  }
+}
+.gt-paint > .sc-light[data-first] {
+  transition: none;
+}
+.gt > .gt-top {
+  flex: none;
+  height: calc(60px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 20px 0;
 }
 .gt-main {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  padding: 0 20px;
 }
 .gt-art {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  gap: 14px;
   align-items: center;
   justify-content: center;
-  padding-block: 10px 18px;
+  padding: 6px 20px 10px;
 }
-/* Whose it is, right under it. */
+/* Whose it is, on the colour and above what's said about it. */
 .gt-under {
   display: flex;
   gap: 8px;
   align-items: baseline;
   max-width: 100%;
   min-height: 24px;
+  margin-bottom: 12px;
   font-size: 16px;
   font-weight: 600;
   color: var(--color-soft);
-  text-align: center;
+}
+.gt-under:empty {
+  display: none;
 }
 .gt-under b {
   font-weight: 600;
@@ -48,8 +114,14 @@
   flex: none;
   flex-direction: column;
   /* As much as the first page needs, so the face stays where it is while it's being made. */
-  min-height: calc(224px + max(14px, env(safe-area-inset-bottom)));
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: calc(248px + max(14px, env(safe-area-inset-bottom)));
+  padding: 14px 20px max(14px, env(safe-area-inset-bottom));
+}
+/* The words are in the next colour before it has reached them, and a jump would show. */
+.gt :is(.gt-top, .gt-under, .gt-title, .gt-say, .gt-go button) {
+  transition:
+    color 0.3s 0.14s,
+    background-color 0.3s 0.14s;
 }
 .gt-step {
   animation: gt-step 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -60,12 +132,30 @@
     transform: translateY(10px);
   }
 }
+/* The words wait until the page's own colour is behind them. */
+.gt[data-over] :is(.gt-under, .gt-step, .gt-go) {
+  animation: gt-comes 0.5s 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+/* Our mark is alone at first. The words come once it's open. */
+.gt[data-unfolds] :is(.gt-top, .gt-work) {
+  animation: gt-comes 0.7s 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.gt[data-unfolds] .gt-step {
+  animation: none;
+}
+@keyframes gt-comes {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
 .gt-title {
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 640;
-  line-height: 36px;
-  letter-spacing: -0.03em;
+  line-height: 38px;
+  letter-spacing: -0.032em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   outline: 0;
 }
 .gt-say {
@@ -84,6 +174,9 @@
   padding-block: 20px 0;
   background: linear-gradient(transparent, var(--color-page) 18px);
 }
+.gt:not([data-much]) .gt-go {
+  background: none;
+}
 .gt-go > .wl-wrong {
   margin-bottom: 4px;
 }
@@ -97,18 +190,42 @@
   gap: 0 24px;
   justify-content: center;
 }
+/* The seconds that are left. Its room is the same once there's nothing to count. */
+.gt-left {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  min-height: 92px;
+  font-size: 20px;
+  font-weight: 620;
+}
+.gt-left > b {
+  font-size: 88px;
+  font-weight: 640;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+/* Across from the name: what this is, for somebody a link brought here. */
+.gt-what {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-slides] {
+  touch-action: pan-y;
+}
 /* How far along, one bar for each part. */
 .gt-parts {
   display: flex;
   gap: 5px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .gt-parts > i {
   position: relative;
   flex: 1;
   height: 4px;
   overflow: hidden;
-  background: var(--color-press);
+  background: var(--color-hair);
   border-radius: 2px;
 }
 .gt-parts > i::after {
@@ -127,59 +244,143 @@
 .gt-parts > i[data-is]::after {
   transform: none;
 }
+@media (max-height: 560px) {
+  /* A keyboard is up, or it lies on its side: what they type needs the room. */
+  .gt[data-much] .gt-art {
+    display: none;
+  }
+}
 @media (max-height: 640px) {
   .gt {
-    --fig: min(66cqw, 34cqh);
+    --fig: min(80cqw, 33cqh);
   }
   .gt-title {
-    font-size: 27px;
-    line-height: 31px;
+    font-size: 28px;
+    line-height: 32px;
   }
 }
 /* A computer: the face takes one half of the window, and the words the other. */
 @media (min-width: 860px) and (min-height: 481px) {
   .gt {
-    --fig: min(42cqw, 66cqh, 640px);
+    --fig: min(39cqw, 60cqh, 600px);
   }
-  .gt-top {
+  .gt > .gt-top {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
     height: 84px;
     padding-inline: 32px;
   }
   .gt-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding: 0 32px 84px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .gt-paint > .sc-light {
+    --across: 26.5%;
+    --at: 50%;
   }
   .gt-art {
-    gap: 22px;
-    padding: 0;
+    padding: 84px 32px;
   }
   .gt-work {
-    width: min(420px, 100%);
+    justify-content: center;
     min-height: 0;
-    padding-bottom: 0;
+    padding: 96px clamp(40px, 5.6cqw, 104px);
+  }
+  .gt-work > * {
+    width: min(460px, 100%);
+  }
+  .gt-under {
+    margin-bottom: 18px;
+    font-size: 18px;
   }
   .gt-title {
-    font-size: 46px;
-    line-height: 49px;
-    letter-spacing: -0.038em;
+    font-size: 50px;
+    line-height: 53px;
+    letter-spacing: -0.04em;
   }
   .gt-say {
-    margin-top: 14px;
+    margin-top: 16px;
     font-size: 19px;
     line-height: 28px;
   }
   .gt-go {
     position: static;
-    padding-top: 30px;
+    margin-top: 0;
+    padding-top: 32px;
   }
 }
+/* ---- What changes and what doesn't ---- */
+.gt-facts {
+  margin-top: 14px;
+}
+.gt-facts > div {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+.gt-facts > div + div {
+  border-top: 1px solid var(--color-hair);
+}
+.gt-facts dt {
+  flex: none;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.gt-facts dd {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: end;
+  text-wrap: balance;
+}
+.gt-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: 38px;
+  height: 38px;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 19px;
+}
+.gt-todo {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.gt-todo > li {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.gt-todo > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.gt-todo h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.gt-todo p,
+.gt-todo ul {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  overflow-wrap: anywhere;
+}
 @media (prefers-reduced-motion: reduce) {
-  .gt-step {
+  .gt :is(.gt-step, .gt-work, .gt-top, .sc-light) {
     animation: none !important;
     transition: none !important;
   }
@@ -274,8 +475,7 @@
   counter-reset: hv;
 }
 .hv-steps li {
-  display: grid;
-  grid-template-columns: 32px 1fr;
+  display: flex;
   gap: 12px;
   align-items: baseline;
   font-size: 17px;
@@ -284,6 +484,7 @@
 }
 .hv-steps li::before {
   display: grid;
+  flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -301,6 +502,10 @@
   justify-content: center;
   padding: 22px 0 26px;
   --fig: 84px;
+  /* The drawer is white, and the page's own colours aren't for it. */
+  --line-one: var(--color-ink);
+  --line-two: #ffd81f;
+  --line-none: transparent;
 }
 .hv-meets > :is(img, .wl-logo) {
   width: 76px;
@@ -311,13 +516,13 @@
   width: 96px;
   height: 12px;
 }
-.hv-meets path {
+.hv-meets > svg path {
   fill: none;
   stroke: var(--color-hair);
   stroke-linecap: round;
   stroke-width: 3;
 }
-.hv-meets .hv-line {
+.hv-meets > svg .hv-line {
   stroke: var(--color-ink);
   stroke-dasharray: 1;
   animation: hv-line 1.1s cubic-bezier(0.3, 0, 0.2, 1) both;
@@ -337,9 +542,13 @@
 .gt-code .wl-code {
   --size: min(var(--fig), 340px);
   margin: 0;
+  /* On grey it needs its own paper in both themes. */
+  padding: calc(var(--size) * 0.09);
+  background: #fbfbfa;
+  border-radius: 28px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hv-meets .hv-line {
+  .hv-meets > svg .hv-line {
     animation: none;
     stroke-dashoffset: 0.5;
   }
@@ -456,25 +665,6 @@
 .gt-whole {
   max-width: 300px;
   font-weight: 400;
-}
-.fg-badge > span {
-  display: grid;
-  place-items: center;
-  width: 82%;
-  height: 82%;
-  color: var(--color-ink);
-  background: var(--color-fill);
-  border-radius: 50%;
-  animation: sc-fade 0.35s backwards;
-}
-.fg-badge > span > :is(img, .wl-logo) {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
-.fg-badge svg {
-  width: 56%;
-  height: 56%;
 }
 @media (min-width: 860px) and (min-height: 481px) {
   .gt[data-much] {

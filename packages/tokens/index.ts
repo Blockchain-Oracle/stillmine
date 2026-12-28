@@ -17,6 +17,8 @@ export const tokens = {
     'off-ink': '#111110',
     'off-quiet': '#55554f',
     'off-raised': '#d2d2cd',
+    plate: '#ffffff',
+    'plate-ink': '#111110',
   },
   dark: {
     page: '#0f0f0e',
@@ -35,6 +37,8 @@ export const tokens = {
     'off-ink': '#f2f1ee',
     'off-quiet': '#b3b1aa',
     'off-raised': '#3b3b38',
+    plate: '#161614',
+    'plate-ink': '#f2f1ee',
   },
   both: {
     money: '#1f1607',

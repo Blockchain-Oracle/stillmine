@@ -70,6 +70,7 @@ export function Asking({
   const waits = by.phone ? !trouble : open
   return (
     <Gate
+      of={of}
       art={<Figure of={of} doing={doing} badge={<TheirLogo of={by} />} />}
       under={under}
       step={`${asks.why} ${nth}`}

@@ -1,0 +1,50 @@
+.told-by {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+/* ---- The words, and which one it is ---- */
+.said {
+  display: grid;
+}
+.said > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.18s,
+    visibility 0s 0.18s;
+}
+.said > div[data-now] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.42s 0.2s;
+}
+.said-dots {
+  display: flex;
+  margin: 0 -5px;
+}
+.said-dots > button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 32px;
+}
+.said-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--color-ink);
+  border-radius: 4px;
+  opacity: 0.28;
+  transition: opacity 0.3s;
+}
+.said-dots [aria-current] i {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .said > div,
+  .said-dots i {
+    transition: none !important;
+  }
+}

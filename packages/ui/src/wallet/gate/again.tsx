@@ -33,6 +33,7 @@ export default function ConnectAgain({
   if (!inHand() || !by.link)
     return (
       <Gate
+        of={of}
         art={
           <div className="gt-code">
             {uri ? (
@@ -51,6 +52,7 @@ export default function ConnectAgain({
     )
   return (
     <Gate
+      of={of}
       art={<Figure of={of} badge={<TheirLogo of={by} />} />}
       under={under}
       title={title}

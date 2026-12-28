@@ -43,7 +43,7 @@ export const Meets = ({ of, state }: { of: TheirWallet; state?: 'asks' | 'said' 
       <path d="M2 6H94" />
       <path className="hv-line" d="M2 6H94" pathLength={1} />
     </svg>
-    <Figure />
+    <Figure lit />
   </span>
 )
 

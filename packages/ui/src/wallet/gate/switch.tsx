@@ -8,16 +8,22 @@ import type { Looking as Connected } from '@stillmine/core/wallet'
 import { STOP, short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useAround } from '../../data.tsx'
-import { ChevronRight, FaceId } from '../../icons.tsx'
+import { Clock } from '../../icons/bold.tsx'
+import { Money, Warning } from '../../icons/bold-find.tsx'
+import { Out, Scissors } from '../../icons/bold-safe.tsx'
+import { ArrowDown, ChevronRight, FaceId, Globe, type Icon, Key, Lock, Repeat } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from '../bindings.tsx'
 import { TheirLogo } from '../connect.tsx'
+import { Face } from '../face.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
-import { brief, CopyButton, exact, SeeRest, TextButton, Wrong } from '../pieces.tsx'
-import { Line, Lines } from '../swap/deal.tsx'
+import { brief, CopyButton, exact, Logo, SeeRest, TextButton, Wrong } from '../pieces.tsx'
 import { useWhole } from '../whole.ts'
+import { Fact, Facts, Todo } from './facts.tsx'
 import { Figure } from './figure.tsx'
 import { Gate } from './gate.tsx'
+import type { TaleId } from './lines.ts'
+import { isLight, Told } from './told.tsx'
 import { Whose } from './whose.tsx'
 
 /** Looking again can't change these. */
@@ -64,13 +70,13 @@ export function Switch({
       if (is === 'unfinished') say(t`That wallet was never finished. Finish it where you started.`)
       if (is === 'none') say(t`That passkey is for another wallet. Try the one you made for this address.`)
     })
-  const its = { art: <Figure of={owner} />, under: <Whose owner={owner} />, onBack }
+  const its = { of: owner, art: <Figure of={owner} />, under: <Whose owner={owner} />, onBack }
 
   if (found === 'looking')
     return (
       <Gate
         {...its}
-        art={<Figure key="looks" of={owner} doing={{ at: 0, of: 1, ms: TIME.slow }} />}
+        art={<Figure of={owner} reads />}
         title={t`Looking at your address`}
         says={
           slow
@@ -94,7 +100,7 @@ export function Switch({
     return (
       <Gate
         {...its}
-        {...(found.stop === 'safe' && { art: <Figure of={owner} lit /> })}
+        {...(found.stop === 'safe' && { art: <Figure of={owner} lit closes /> })}
         title={STOP[found.stop].title}
         says={
           found.shared
@@ -173,8 +179,8 @@ interface Page {
   name: string
   title: string
   says?: string
-  /** Whose key it's about, on the edge of the face. */
-  badge?: ReactNode
+  /** The picture that says the title. Without one there's only its face. */
+  tells?: TaleId
   body: ReactNode
 }
 
@@ -215,24 +221,26 @@ function Agree({
   ]
   const opens = new Set([...f.signsFor, ...others]).size
   /** What they have to do or know before anything else. */
-  const first: { title: string; text?: string; all: string[] }[] = [
+  const first: { Icon: Icon; title: string; text?: string; all: string[] }[] = [
     ...(behind.length
-      ? [{ title: t`Move these out first`, text: t`Afterwards you can’t.`, all: behind }]
+      ? [{ Icon: Out, title: t`Move these out first`, text: t`Afterwards you can’t.`, all: behind }]
       : []),
     ...(late.length
       ? [
           {
+            Icon: Clock,
             title: t`Not ready yet. Wait, or leave it behind`,
             all: late.map((w) => t`${sum(w.amount, w.coin)} sent to you`),
           },
         ]
       : []),
     ...(kept.length
-      ? [{ title: t`We can’t end these. Move the coin to stop them`, all: kept.map(canTake) }]
+      ? [{ Icon: Warning, title: t`We can’t end these. Move the coin to stop them`, all: kept.map(canTake) }]
       : []),
     ...(opens
       ? [
           {
+            Icon: Key,
             title: words ? t`Keep your old words` : t`Keep your old key`,
             text: words
               ? plural(opens, {
@@ -252,7 +260,6 @@ function Agree({
   const leave = out ? f.pools.map((p) => p.id) : []
   const test = NETWORKS[useNetwork()].friendbot
   const theirs = by && <TheirLogo of={by} />
-  const face = <FaceId size={30} />
   const asks = asksOf(f, leave.length)
 
   const pages: Page[] = [
@@ -261,23 +268,12 @@ function Agree({
           {
             name: 'first',
             title: t`Before you switch`,
-            badge: theirs,
             body: (
-              <div className="wl-note wl-todo gt-body">
-                {first.map(({ title, text, all }) => (
-                  <section key={title}>
-                    <h2>{title}</h2>
-                    {text && <p>{text}</p>}
-                    {!!all.length && (
-                      <ul>
-                        {all.map((s) => (
-                          <li key={s}>{s}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
+              <ul className="gt-todo gt-body">
+                {first.map((f) => (
+                  <Todo key={f.title} {...f} />
                 ))}
-              </div>
+              </ul>
             ),
           },
         ]
@@ -286,30 +282,30 @@ function Agree({
       name: 'ends',
       title: words ? t`Your old words stop working` : t`Your old key stops working`,
       says: t`Your face or finger takes over, with a key that’s quantum-safe.`,
-      badge: theirs,
+      tells: 'ends',
       body: (
         <div className="gt-body">
-          <Lines>
-            <Line name={t`Set aside`}>{t`${aside}, still yours`}</Line>
-            <Line name={t`Fee`}>
+          <Facts>
+            <Fact name={t`Set aside`}>{t`${aside}, still yours`}</Fact>
+            <Fact name={t`Fee`}>
               {f.cost > 0n ? t`Up to ${ltr(`${exact(f.cost)} XLM`)}` : t`Nothing. We pay it`}
-            </Line>
+            </Fact>
             {!!f.offers.length && (
-              <Line name={t`Open offers`}>
+              <Fact name={t`Open offers`}>
                 {plural(f.offers.length, { one: '# cancelled', other: '# cancelled' })}
-              </Line>
+              </Fact>
             )}
             {!!taken.length && (
-              <Line name={t`Old permissions`}>
+              <Fact name={t`Old permissions`}>
                 {plural(taken.length, { one: '# ended', other: '# ended' })}
-              </Line>
+              </Fact>
             )}
             {!!ready.length && (
-              <Line name={t`Waiting for you`}>
+              <Fact name={t`Waiting for you`}>
                 {t`${list(ready.map((w) => sum(w.amount, w.coin)))}, picked up`}
-              </Line>
+              </Fact>
             )}
-          </Lines>
+          </Facts>
           {!!taken.length && (
             <details className="wl-more">
               <summary>
@@ -331,18 +327,18 @@ function Agree({
       name: 'stays',
       title: t`Everything else stays`,
       says: t`These 56 letters are still your address, so nobody has to be told.`,
-      badge: face,
+      tells: f.coins.length > 1 ? 'stays' : 'staysOne',
       body: (
         <div className="gt-body">
-          <Lines>
-            <Line name={t`Your money`}>{t`Isn’t moved`}</Line>
-            <Line name={t`Leaving Stillmine`}>{t`Any time, with a new key`}</Line>
+          <Facts>
+            <Fact name={t`Your money`}>{t`Isn’t moved`}</Fact>
+            <Fact name={t`Leaving Stillmine`}>{t`Any time, with a new key`}</Fact>
             {test && (
-              <Line name={NETWORKS.mainnet.name}>
+              <Fact name={NETWORKS.mainnet.name}>
                 {words ? t`Old words still work` : t`Old key still works`}
-              </Line>
+              </Fact>
             )}
-          </Lines>
+          </Facts>
           {f.dollars === 'fits' && (
             <Choice
               on={dollars}
@@ -394,7 +390,8 @@ function Agree({
               t`They look alike there. If it ever asks for something else, say no.`,
               by.phone ? t`Stay in ${by.name} until the last one.` : '',
             ].join(' '),
-            badge: theirs,
+            tells:
+              asks.tidy + asks.ends + asks.allow + asks.off > 1 ? ('signs' as const) : ('signsOnce' as const),
             // Their wallet shows every one of these the same way, so what each does is said here, before the first.
             body: (
               <ol className="hv-steps gt-body">
@@ -419,14 +416,33 @@ function Agree({
       : []),
   ]
   const now = pages[Math.min(at, pages.length - 1)] as Page
+  /** Their own coins, as many as fit beside the face. */
+  const [main = { id: 'native', code: 'XLM' }, second = main] = f.coins
   const last = at >= pages.length - 1
   const { end, seen, down } = useWhole(now.name)
   return (
     <Gate
       much
+      of={owner}
       step={now.name}
       parts={{ of: pages.length, at }}
-      art={<Figure of={owner} {...(now.badge && { badge: <span key={now.name}>{now.badge}</span> })} />}
+      art={
+        now.tells ? (
+          <Told
+            low
+            now={now.tells}
+            dark={isLight(owner)}
+            things={{
+              you: <Face of={owner} size={30} />,
+              xlm: <Logo id={main.id} code={main.code} />,
+              usdc: <Logo id={second.id} code={second.code} />,
+              ...(theirs && { them: theirs }),
+            }}
+          />
+        ) : (
+          <Figure of={owner} badge={theirs} />
+        )
+      }
       under={<Whose owner={owner} />}
       onBack={busy ? undefined : at ? () => setAt(at - 1) : onBack}
       title={now.title}

@@ -8,12 +8,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Name } from './head.tsx'
 import { Start } from './start.tsx'
 
-const Dial = lazy(() => import('@stillmine/ui/dial').then((m) => ({ default: m.Dial })))
+/** The first page of the wallet begins as this does, so somebody who saw it here isn't shown it again. */
+const Told = lazy(() => import('@stillmine/ui/told').then((m) => ({ default: m.Told })))
 
 export const End = () => (
   <section className="nd">
-    <div className="nd-last">
-      <Turns />
+    <div className="nd-last" data-ink="yellow">
+      <Opens />
       <div>
         <h2>{t`Every address has a face of its own. Come and see yours.`}</h2>
         <p>{t`Make a new wallet in about twenty seconds, or bring the address you have.`}</p>
@@ -32,8 +33,8 @@ export const End = () => (
   </section>
 )
 
-/** It begins to turn when it comes in sight. */
-function Turns() {
+/** Our icon. It winds open when it comes in sight. */
+function Opens() {
   const box = useRef<HTMLSpanElement>(null)
   const [here, setHere] = useState(false)
   useEffect(() => {
@@ -42,8 +43,8 @@ function Turns() {
     return () => watch.disconnect()
   }, [])
   return (
-    <span ref={box} className="nd-face" data-face-here>
-      <Suspense>{here && <Dial />}</Suspense>
+    <span ref={box} className="nd-face" data-face-here="open">
+      <Suspense>{here && <Told now="hello" opens />}</Suspense>
     </span>
   )
 }

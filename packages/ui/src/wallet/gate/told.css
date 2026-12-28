@@ -1,0 +1,133 @@
+/* ---- One picture, drawn with the two lines of our mark ---- */
+.gt:has(.told) {
+  --pic: var(--fig);
+  /* A key comes from outside. */
+  overflow-x: hidden;
+}
+.told {
+  position: relative;
+  width: var(--pic);
+  height: var(--pic);
+  direction: ltr;
+}
+/* A fifth larger than its square, as some phones cut a drawing off where it ends. */
+.told > svg {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  display: block;
+  width: 120%;
+  height: 120%;
+}
+.told > svg path {
+  fill: none;
+  stroke-linejoin: round;
+}
+/* Only the middle of its square is drawn in. */
+.told[data-low] {
+  --pic: min(82cqw, 46cqh, 420px);
+  margin-block: calc(var(--pic) * -0.23);
+}
+/* Its middle stands where it's told to. */
+.told-thing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pic) * var(--wide));
+  height: calc(var(--pic) * var(--wide));
+  margin: calc(var(--pic) * var(--wide) / -2) 0 0 calc(var(--pic) * var(--wide) / -2);
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  /* Until a picture has a place for it. */
+  transform: translate(calc(var(--pic) * 0.5), calc(var(--pic) * 0.5));
+}
+.told-thing[data-is="xlm"] {
+  --wide: 0.4;
+  background: #fff;
+}
+.told-thing[data-is="xlm"] > img {
+  width: 62%;
+  height: 62%;
+}
+/* COIN in lines.ts is half of this. */
+.told-thing[data-is="usdc"] {
+  --wide: 0.36;
+}
+.told-thing[data-is="usdc"] > img {
+  width: 100%;
+  height: 100%;
+}
+.told-thing:is([data-is="you"], [data-is="them"], [data-is="glad"]) {
+  --wide: 0.29;
+  color: #17160f;
+  background: #fff;
+}
+.told-thing[data-is="you"] {
+  background: #ffd81f;
+}
+/* Somebody real has the picture their address makes. */
+.told-thing:has(> .wl-face) {
+  background: #fff !important;
+}
+.told-thing > .wl-face {
+  --size: calc(var(--pic) * 0.255) !important;
+}
+.told-thing > .wl-logo {
+  width: 100%;
+  height: 100%;
+  font-size: calc(var(--pic) * 0.12);
+}
+.told-thing > .wl-xlm img {
+  width: 62%;
+}
+/* A wallet's logo has corners of its own. */
+.told-thing:has(> .sc-logo) {
+  background: none !important;
+  border-radius: 28%;
+}
+.told-thing > .sc-logo {
+  width: 100%;
+  height: 100%;
+}
+.gt:is([data-ink="yellow"], [data-ink="sky"], [data-ink="apricot"]) .told-thing[data-is="you"] {
+  color: #fff;
+  background: #17160f;
+}
+.told-thing:is([data-is="you"], [data-is="them"], [data-is="glad"]) > svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.told-thing:is([data-is="you"], [data-is="them"], [data-is="glad"]) > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.told-thing[data-is="pass"] {
+  --wide: 0.38;
+  color: #17160f;
+  background: #fff;
+  border-radius: 34%;
+}
+.told-thing[data-is="pass"] > svg {
+  width: 56%;
+  height: 56%;
+}
+.told-thing[data-is="key"] {
+  --wide: 0.21;
+  color: #fff;
+  background: #17160f;
+}
+.told-thing[data-is="key"] > svg {
+  width: 56%;
+  height: 56%;
+}
+@media (min-width: 860px) and (min-height: 481px) {
+  .told[data-low] {
+    --pic: min(42cqw, 74cqh, 600px);
+  }
+}
