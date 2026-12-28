@@ -34,7 +34,8 @@ import { through, useInk } from '../../draw/ink.ts'
 import { isStill } from '../../draw/moves.tsx'
 import { sheet } from '../../draw/sheet.ts'
 
-export type { Touch }
+export { valueAt } from '../../../../../packages/ui/src/wallet/line.tsx'
+export type { Shape, Touch }
 
 export const BalanceLine = (props: LineProps) => (
   <div className="hm-line">
@@ -51,8 +52,10 @@ const SURE = 7
 /** Someone who has the screen read to them goes through it in so many steps, and then it's today again. */
 const [STEPS, READ_MS] = [12, 8_000]
 
-function Drawing({ line, of, marks, says, onTouch }: LineProps) {
-  const { ink } = useInk()
+function Drawing({ line, of, marks, says, onTouch, name, over }: LineProps) {
+  const { ink, shape } = useInk()
+  // Their colour and how strong they are is said where they stand: on Home's field, or on the paper of Earn.
+  const woven = shape('path', 'hm-weave')
   const box = useRef<HostInstance>(null)
   const [size, setSize] = useState<[number, number]>()
   const measure = useCallback(() => {
@@ -220,7 +223,7 @@ function Drawing({ line, of, marks, says, onTouch }: LineProps) {
         ...hand,
         accessible: true,
         accessibilityRole: 'adjustable',
-        accessibilityLabel: t`Your balance over time`,
+        accessibilityLabel: name ?? t`Your balance over time`,
         accessibilityValue: { text: says },
         accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
         onAccessibilityAction: (e) => steps(e.nativeEvent.actionName === 'increment' ? 1 : -1),
@@ -230,11 +233,11 @@ function Drawing({ line, of, marks, says, onTouch }: LineProps) {
         <Svg width={wide} height={high} style={StyleSheet.absoluteFill} pointerEvents="none">
           <Defs>
             <LinearGradient id="hm-fades" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={high}>
-              <Stop offset="0.1" stopColor={on} stopOpacity={0.55} />
-              <Stop offset="1" stopColor={on} stopOpacity={0} />
+              <Stop offset="0.1" stopColor={woven.stroke} stopOpacity={woven.opacity} />
+              <Stop offset="1" stopColor={woven.stroke} stopOpacity={0} />
             </LinearGradient>
           </Defs>
-          <Path ref={weave} d={rests.weave} fill="none" stroke="url(#hm-fades)" strokeWidth={0.6} />
+          <Path ref={weave} d={rests.weave} fill="none" stroke="url(#hm-fades)" strokeWidth={woven.wide} />
         </Svg>
       )}
       {line && rests && (
@@ -273,6 +276,7 @@ function Drawing({ line, of, marks, says, onTouch }: LineProps) {
           />
         </>
       )}
+      {line && to && over?.(to)}
       {to?.spots.map((m) => {
         const { x, y, scale, shows } = standOf(m)
         return (

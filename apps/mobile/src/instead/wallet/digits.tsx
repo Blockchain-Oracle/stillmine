@@ -1,6 +1,6 @@
 /** An amount whose digits roll into place when it changes, drawn by the phone. */
 import { memo, useLayoutEffect, useRef, useState } from 'react'
-import { Animated, Text, type TextStyle, View } from 'react-native'
+import { Animated, Text, type TextStyle, View, type ViewStyle } from 'react-native'
 import type { Sign } from '../../../../../packages/ui/src/wallet/digits.tsx'
 import { through, useInk } from '../../draw/ink.ts'
 import { isStill } from '../../draw/moves.tsx'
@@ -35,14 +35,16 @@ const NEAR = COLUMN.map((_, n): Near => {
 })
 
 export function Digits({ signs, still }: { signs: Sign[]; still?: boolean }) {
-  const { ink, letters } = useInk()
+  const { ink, as } = useInk()
+  // A coin's page makes them as big as there's room for, and smaller in the tile beside.
+  const { letters, box } = as('span', 'hm-digits')
   const { size, spacing } = letters
   const [on, quiet] = [letters.color, ink('--quiet')]
   return (
     <View
       aria-hidden
       importantForAccessibility="no-hide-descendants"
-      style={{ flexDirection: 'row', direction: 'ltr' }}
+      style={[box as ViewStyle, { flexDirection: 'row', direction: 'ltr', flexShrink: 0 }]}
     >
       {signs.map(({ is, quiet: soft }, i) => {
         // Counted from the right, so the ones stay the ones when it grows.

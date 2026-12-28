@@ -1,6 +1,7 @@
 package xyz.stillmine.save
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -43,6 +44,18 @@ class SaveModule : Module() {
         }
       }
       true
+    }
+
+    /** A picture and what's said with it, to whatever they talk with. React Native's own page takes only words. */
+    AsyncFunction("share") { uri: String, type: String, text: String ->
+      val picture = Uri.parse(uri)
+      val send = Intent(Intent.ACTION_SEND)
+        .setType(type)
+        .putExtra(Intent.EXTRA_STREAM, picture)
+        .putExtra(Intent.EXTRA_TEXT, text)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      send.clipData = ClipData.newRawUri(null, picture)
+      (appContext.currentActivity ?: throw Exceptions.MissingActivity()).startActivity(Intent.createChooser(send, null))
     }
   }
 }
