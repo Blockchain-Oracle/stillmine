@@ -15,11 +15,11 @@ import { Button } from '../../parts.tsx'
 import { way } from '../above.ts'
 import { useStanding } from '../balance.tsx'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
-import { Title, useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
+import { useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
 import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, offline, Wrong } from '../pieces.tsx'
-import { Bar } from '../send/bar.tsx'
+import { Bar, Head } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { Row } from '../settings/row.tsx'
 import { useOurs, useVisit } from '../sites/visit.tsx'
@@ -68,7 +68,7 @@ export default function Protection({ asked, top }: { asked?: boolean; top?: Reac
 function Safety({ top }: { top: ReactNode }) {
   const { wallet } = useAroundWallet()
   const saved = useSaved()
-  const { owner, name, network } = saved
+  const { owner, name } = saved
   const { online } = useAround()
   const { data: home } = useHome()
   const { data: h, isError, isFetching, refetch } = useHealth()
@@ -93,12 +93,7 @@ function Safety({ top }: { top: ReactNode }) {
     <main className="sc sw st sf" ref={page}>
       {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Safety`} onBack={back} />}
       <div className="sw-main">
-        {wide && (
-          <div className="sw-title">
-            <Title className="">{t`Safety`}</Title>
-            {network === 'testnet' && <span>{t`Testnet`}</span>}
-          </div>
-        )}
+        {wide && <Head title={t`Safety`} onBack={back} />}
         {inside}
       </div>
     </main>

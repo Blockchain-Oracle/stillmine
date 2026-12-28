@@ -101,6 +101,14 @@
   letter-spacing: -0.03em;
 }
 /* It takes the focus so that it's read out. There's nothing in it to press. */
+/* Beside the way back, the name stands by it and the network keeps to the far end. */
+.sw-title > .sc-back {
+  align-self: center;
+  margin-inline-end: 6px;
+}
+.sw-title > .sc-back + h1 {
+  flex: 1;
+}
 .sw-title h1:focus {
   outline: none;
 }

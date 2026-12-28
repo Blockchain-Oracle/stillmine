@@ -13,10 +13,10 @@ import { ChevronDown } from '../../icons.tsx'
 import { way } from '../above.ts'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
 import { Face } from '../face.tsx'
-import { Title, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
+import { useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { Wrong } from '../pieces.tsx'
 import { type Strand, Strands } from '../protection/strands.tsx'
-import { Bar } from '../send/bar.tsx'
+import { Bar, Head } from '../send/bar.tsx'
 import { Bringing } from './bringing.tsx'
 import { ahead } from './drawer.tsx'
 import Inside from './inside.tsx'
@@ -111,12 +111,7 @@ function All({ top }: { top: ReactNode }) {
     <main className="sc sw st sf si-page" ref={page}>
       {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Other sites`} onBack={back} />}
       <div className="sw-main">
-        {wide && (
-          <div className="sw-title">
-            <Title className="">{t`Other sites`}</Title>
-            {network === 'testnet' && <span>{t`Testnet`}</span>}
-          </div>
-        )}
+        {wide && <Head title={t`Other sites`} onBack={back} />}
         <div className="st-both sf-both">
           <section className="sf-stand">
             <div className="sf-says" role="status">

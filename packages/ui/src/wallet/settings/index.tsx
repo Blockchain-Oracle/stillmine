@@ -32,11 +32,11 @@ import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bin
 import { useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
 import { Flag } from '../flag.tsx'
-import { Title, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
+import { useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { onWeb, site } from '../link.ts'
 import { addressOf, Whole } from '../pieces.tsx'
 import { trouble } from '../protection/says.ts'
-import { Bar } from '../send/bar.tsx'
+import { Bar, Head } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { SiteLogo } from '../sites/logo.tsx'
 import { again } from '../tour/seen.ts'
@@ -50,7 +50,6 @@ import './settings.css'
 
 export default function Settings({ top }: { top?: ReactNode }) {
   const { page: at } = useParams<{ page?: string }>()
-  const { network } = useSaved()
   const page = useReadTo()
   const back = useBack('/')
   const wide = useWide()
@@ -64,12 +63,7 @@ export default function Settings({ top }: { top?: ReactNode }) {
     <main className="sc sw st" ref={page}>
       {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Settings`} onBack={back} />}
       <div className="sw-main">
-        {wide && (
-          <div className="sw-title">
-            <Title className="">{t`Settings`}</Title>
-            {network === 'testnet' && <span>{t`Testnet`}</span>}
-          </div>
-        )}
+        {wide && <Head title={t`Settings`} onBack={back} />}
         <div className="st-both">
           <div className="st-side">
             <Whose />
