@@ -145,12 +145,13 @@ function fingerprints(envelope, inner, outer) {
   return { hash: sha(NETWORK, hexed('00000005'), envelope.subarray(4, end)).toString('hex'), own }
 }
 
+/** Stellar's public server has a bad moment now and then. It's asked for up to a minute, each time a little later. */
 const ask = async (path) => {
-  for (let left = 4; ; left--) {
+  for (let left = 8; ; left--) {
     const r = await fetch(`${list.horizon}${path}`).catch(() => undefined)
     if (r?.ok) return r.json()
     if (!left || r?.status === 404) throw new Error(r ? `Stellar says ${r.status}` : 'Stellar didn’t answer')
-    await new Promise((next) => setTimeout(next, 1_500))
+    await new Promise((next) => setTimeout(next, 1_500 * (9 - left)))
   }
 }
 const short = (hash) => `${hash.slice(0, 8)}…`
