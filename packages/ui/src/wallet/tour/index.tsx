@@ -4,6 +4,7 @@
  */
 import { t } from '@lingui/core/macro'
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useAroundWallet } from '../bindings.tsx'
 import { useWide } from '../frame.tsx'
 import { between, line, type Place } from '../round.ts'
 import './tour.css'
@@ -26,13 +27,22 @@ interface Stop {
   title: string
   text: string
 }
-const stops = (words: boolean): Stop[] => [
+/** `touches`: this phone can be held against another one. */
+const stops = (words: boolean, touches: boolean): Stop[] => [
   {
     is: 'pay',
     title: t`Pay anyone`,
-    text: t`By name, address or code. Or make a link they can take it from.`,
+    text: touches
+      ? t`Hold your phones together, or use a name, an address or a code. Or make a link they can take it from.`
+      : t`By name, address or code. Or make a link they can take it from.`,
   },
-  { is: 'paid', title: t`Get paid`, text: t`Show your code, or send a link that asks for the exact amount.` },
+  {
+    is: 'paid',
+    title: t`Get paid`,
+    text: touches
+      ? t`Hold your phone to theirs, show your code, or send a link that asks for the exact amount.`
+      : t`Show your code, or send a link that asks for the exact amount.`,
+  },
   {
     is: 'swap',
     title: t`Swap and bridge`,
@@ -63,6 +73,8 @@ export default function Tour({
   const box = useRef<HTMLDialogElement>(null)
   const lines = useRef<(SVGPathElement | null)[]>([])
   const wide = useWide()
+  const { touch } = useAroundWallet()
+  const [touches] = useState(() => !!touch?.can()?.gives)
   /** The size of the page, and what of the five is on it. */
   const [page, setPage] = useState<{ w: number; h: number; all: (Stop & { at: Place })[] }>()
   const [now, setNow] = useState(0)
@@ -78,7 +90,7 @@ export default function Tour({
     const measure = () => {
       const whole = box.current?.getBoundingClientRect()
       if (!whole?.width) return
-      const all = stops(words).flatMap((stop) => {
+      const all = stops(words, touches).flatMap((stop) => {
         const el = document.querySelector(`[data-is="${stop.is}"]`)?.getBoundingClientRect()
         if (!el?.width) return []
         const middle = { x: el.left - whole.left + el.width / 2, y: el.top - whole.top + el.height / 2 }
@@ -97,7 +109,7 @@ export default function Tour({
       clearTimeout(id)
       window.removeEventListener('resize', measure)
     }
-  }, [words])
+  }, [words, touches])
 
   const stop = page?.all[now]
   const at = stop?.at

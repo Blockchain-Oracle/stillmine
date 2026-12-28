@@ -34,6 +34,7 @@ import { aCoin, anItem, between } from './portrait.tsx'
 export function Checked({
   what,
   draft: d,
+  wrote,
   onBusy,
   onBack,
   onOther,
@@ -41,6 +42,8 @@ export function Checked({
 }: {
   what: What
   draft: Draft
+  /** What it's for, in the words of whoever asked for it. */
+  wrote?: string | undefined
   /** Their passkey is asking now, so the drawer stays. */
   onBusy: (busy: boolean) => void
   onBack: () => void
@@ -173,6 +176,11 @@ export function Checked({
           <Line name={t`Address`}>
             <Ends of={to} copies={false} />
             {coin?.opens && <small>{t`New. This opens it.`}</small>}
+          </Line>
+        )}
+        {wrote && (
+          <Line name={t`They wrote`}>
+            <bdi>{wrote}</bdi>
           </Line>
         )}
         {memo && (

@@ -41,6 +41,8 @@ const { read, write, useIt } = written<Draft>('stillmine-draft', EMPTY, (d) => (
   ...((holdsMoney(d.memo) || memoFrom(d.memo) === 'bad-memo') && { memo: '' }),
 }))
 export const writeDraft = write
+/** One that's written somewhere else, so what they were writing here stays. */
+export const draftFor = (to: string, more: Partial<Draft>): Draft => ({ ...EMPTY, typed: to, to, ...more })
 export const useDraft = useIt
 
 /** They're about to pay money, so a collectible they were giving away is put down. What else was typed stays. */

@@ -44,6 +44,8 @@ import { Compared, copied, offline, TextButton, Thumb, Wrong } from '../pieces.t
 import { when } from '../rows.tsx'
 import Camera from '../scan.tsx'
 import { writeSwap } from '../swap/draft.ts'
+import { holdTogether } from '../touch/open.ts'
+import { TogetherButton } from '../touch/together.tsx'
 import { Bar } from './bar.tsx'
 import { Ends } from './ends.tsx'
 import { Portrait } from './portrait.tsx'
@@ -382,6 +384,7 @@ export function WhoPage() {
           <>
             {!!everyone.length &&
               (search ? <Rows of={everyone} /> : <Faces name={t`People you’ve paid`} of={everyone} />)}
+            {!d.typed && !d.item && <TogetherButton onPress={() => holdTogether(true, () => open('scan'))} />}
             {!d.typed && !d.item && (
               <button type="button" className="py-link" onClick={byLink}>
                 <Portrait size={52} by={owner} />

@@ -1,0 +1,61 @@
+/* The other way, for somebody who's standing there. */
+.tg-button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 18px 8px 10px;
+  margin-bottom: 10px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 28px;
+}
+[dir="rtl"] .tg-button {
+  padding: 8px 10px 8px 18px;
+}
+.tg-button > span {
+  flex: 1;
+}
+.tg-button b {
+  display: block;
+  font-weight: 620;
+}
+.tg-button small {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.tg-button > i {
+  padding: 3px 9px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-soft);
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+}
+.tg {
+  flex: none;
+}
+.tg path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tg .tg-mine {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.tg .tg-wave {
+  stroke: var(--line);
+}
+@media (hover: hover) {
+  .tg-button:hover {
+    background: var(--color-press);
+  }
+}

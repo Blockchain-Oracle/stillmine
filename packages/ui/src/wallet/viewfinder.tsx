@@ -3,6 +3,7 @@
  * page and a phone's app each bring their own camera, and this is the same on both.
  */
 import { t } from '@lingui/core/macro'
+import { toUnits } from '@stillmine/core/money'
 import { meant } from '@stillmine/core/people/typed'
 import { ltr } from '@stillmine/core/say'
 import { brokenCode, siteCode } from '@stillmine/core/sites/code'
@@ -11,7 +12,7 @@ import { Close, Picture, Torch } from '../icons/bold-more.tsx'
 import { Globe, Link } from '../icons.tsx'
 import { useCalled } from './bindings.tsx'
 import { Face } from './face.tsx'
-import { codeOf } from './pieces.tsx'
+import { codeOf, exact } from './pieces.tsx'
 import './scan.css'
 
 /** Long enough to read whose it is, and no longer. */
@@ -31,7 +32,7 @@ export interface Scans {
   onMine?: () => void
 }
 /** Whose it is, or what it does. */
-interface Whose {
+export interface Whose {
   of?: string
   name: string
   more?: string | undefined
@@ -43,19 +44,22 @@ function useWhose(code?: boolean, sites?: boolean) {
   return (text: string): Whose | undefined => {
     if (siteCode(text) || (code && brokenCode(text)))
       return code || sites ? { name: t`A site`, mark: <Globe size={44} /> } : undefined
-    if (code) return undefined
-    const is = meant(text)
-    if (is.is === 'address') return { of: is.to, name: called(is.to) }
-    if (is.is === 'star') return { name: is.name, mark: <Link size={44} /> }
-    if (is.is === 'other') return { name: t`An address on another network`, mark: <Globe size={44} /> }
-    if (is.is !== 'link') return undefined
-    const { link } = is
-    if (link.kind !== 'ask') return { name: t`Money sent by link`, mark: <Link size={44} /> }
-    const { to, amount, coin } = link.ask
-    return {
-      ...{ of: to, name: called(to) },
-      more: amount && t`Asks for ${ltr(`${amount}\u00a0${codeOf(coin)}`)}`,
-    }
+    return code ? undefined : whoseFor(text, called)
+  }
+}
+/** Somebody to pay, or money for them. */
+export function whoseFor(text: string, called: (address: string) => string): Whose | undefined {
+  const is = meant(text)
+  if (is.is === 'address') return { of: is.to, name: called(is.to) }
+  if (is.is === 'star') return { name: is.name, mark: <Link size={44} /> }
+  if (is.is === 'other') return { name: t`An address on another network`, mark: <Globe size={44} /> }
+  if (is.is !== 'link') return undefined
+  const { link } = is
+  if (link.kind !== 'ask') return { name: t`Money sent by link`, mark: <Link size={44} /> }
+  const { to, amount, coin } = link.ask
+  return {
+    ...{ of: to, name: called(to) },
+    more: amount && t`Asks for ${ltr(`${exact(toUnits(amount))}\u00a0${codeOf(coin)}`)}`,
   }
 }
 

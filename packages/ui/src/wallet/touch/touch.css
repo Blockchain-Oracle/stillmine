@@ -1,0 +1,248 @@
+/* Two phones held together. The page is the light, or the dark, and the two hands have their wallets' colours. */
+.tc {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border: 0;
+  outline: none;
+  animation: wl-shows 0.2s;
+}
+.tc-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tc-over,
+.tc-hand,
+.tc-face,
+.tc-mark,
+.tc-coin,
+.tc-sum {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The page under this one has a colour too, so only what says whose it is may have one here. */
+.tc-light {
+  fill: none;
+}
+.tc-light[data-ink] {
+  fill: var(--field);
+}
+.tc-wave {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-linecap: round;
+}
+.tc-wave[data-ink] {
+  stroke: var(--line);
+}
+.tc-mark circle {
+  fill: var(--color-page);
+}
+.tc-mark path {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-width: 4.6;
+  stroke-linejoin: round;
+}
+.tc-mark path[data-ink] {
+  stroke: var(--field);
+}
+
+/* A hand is its wallet's colour. Nobody knows yet whose the other one is, so it has none. */
+.hp-hand {
+  fill: var(--color-press);
+}
+.hp[data-ink] > .hp-hand {
+  fill: var(--field);
+}
+.hp-thumb,
+.hp-across {
+  fill: none;
+  stroke: var(--color-press);
+  stroke-linecap: round;
+}
+.hp[data-ink] > .hp-thumb,
+.hp[data-ink] > .hp-across {
+  stroke: var(--field);
+}
+.hp-thumb {
+  stroke-width: 44px;
+}
+.hp-line {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.hp[data-ink] > .hp-line {
+  stroke: var(--field-ink);
+}
+.hp-phone,
+.hp-sleeve {
+  fill: var(--color-ink);
+}
+.hp-screen {
+  fill: var(--color-page);
+}
+.hp-cuff {
+  fill: var(--color-page);
+  stroke: var(--color-ink);
+  stroke-width: 4px;
+}
+.hp-eyes {
+  fill: var(--color-page);
+}
+.hp-eye {
+  fill: var(--color-page);
+}
+.tc-android {
+  fill: #3ddc84;
+}
+
+.tc > header {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+}
+[dir="rtl"] .tc > header {
+  right: 16px;
+  left: auto;
+}
+.tc > header > button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.tc-says {
+  position: absolute;
+  top: 66%;
+  right: 24px;
+  left: 24px;
+  text-align: center;
+}
+.tc-says h2 {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+.tc-says p {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--color-soft);
+  text-wrap: balance;
+}
+/* The number goes up and down, and nothing beside it moves. */
+.tc-says p[data-counts] {
+  font-variant-numeric: tabular-nums;
+}
+.tc-says > .tc-ends {
+  font-size: 15px;
+  color: var(--color-ink);
+}
+.tc > footer {
+  position: absolute;
+  right: 20px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 20px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  max-width: 420px;
+  margin-inline: auto;
+}
+.tc > footer > button:first-child:not(:last-child),
+.tc > footer > .sc-two {
+  width: 100%;
+}
+
+/* How much, on the phone that asks for it, and then on the one that pays. Its size never changes while it moves. */
+.tc-sum {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 42px;
+  padding-inline: 6px 15px;
+  font-size: 18px;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  white-space: nowrap;
+  background: var(--color-page);
+  border-radius: 21px;
+  box-shadow: 0 2px 14px rgb(10 10 8 / 0.24);
+  font-variant-numeric: tabular-nums;
+}
+/* A shadow can't be seen on black, so there it's a shade lighter than the page. */
+[data-theme="dark"] .tc-sum {
+  background: var(--color-press);
+}
+.tc-sum .wl-logo {
+  width: 30px;
+  height: 30px;
+}
+
+/* Money that nobody has put a number on yet. Two coins, back to back. */
+.tc-coin {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: 0 2px 14px rgb(10 10 8 / 0.24);
+}
+.tc-coin > span {
+  position: absolute;
+  inset: 0;
+}
+
+/* The drawer after a touch, where whoever pays says how much. */
+.tp {
+  display: grid;
+  justify-items: center;
+}
+.tp > :is(.ck-foot, .sc-keys, .py-amount) {
+  justify-self: stretch;
+}
+.tp-who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+}
+.tp-who > span > b {
+  display: block;
+  font-weight: 620;
+  line-height: 21px;
+}
+.tp-who > span > small {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.tp-wrong {
+  min-height: 28px;
+  padding-block: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-out);
+  text-align: center;
+  text-wrap: balance;
+}
+.sw .tp > .sw-pick {
+  background: var(--color-fill);
+  margin-bottom: 6px;
+}

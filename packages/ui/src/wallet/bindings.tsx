@@ -83,6 +83,38 @@ export interface PhoneTells {
   /** The phone's own settings for this app. */
   settings(): void
 }
+/**
+ * What the other phone did. `far`: metres. `ink`: which of our colours its wallet has. `beside`: it touches this one,
+ * and neither has said yet who pays. `wanted`: they want to pay. `gone`: they closed it again.
+ */
+export type Touched =
+  | { is: 'near'; far: number; ink: number }
+  | { is: 'alone' | 'beside' | 'wanted' | 'gone' | 'given' | 'wrong' | 'refused' }
+  | { is: 'got'; text: string }
+export interface Touching {
+  /** `done`: they've finished or closed it. The same two phones then have to be apart before it counts again. */
+  end(done: boolean): void
+  /** To the phone that's beside this one: the link it can pay, or that this one wants to pay. */
+  give(link: string): void
+  wants(): void
+}
+/** Two phones held together. Only our app on a phone has it, and only a phone that's made for it. */
+export interface Touch {
+  /**
+   * `tops`: iPhones, which know how far apart they are. `backs`: Android phones, where one is read as a tag. `tags`: an
+   * iPhone that can read one of those too. `nfc`: it has the chip, whatever it's used for. Nothing: this phone can't, and the button isn't there.
+   */
+  can(): { by: 'tops' | 'backs'; gives: boolean; tags: boolean; nfc: boolean; on: boolean } | undefined
+  /** `gives`: the link, on the phone that's paid. `asked`: they pressed the button for it. */
+  start(
+    is: { gives: string | undefined; ink: number; asked: boolean },
+    tell: (what: Touched) => void,
+  ): Touching
+  /** Apple's own sheet, for a phone that shows itself as a tag. `says` stands on it. */
+  read(says: string): void
+  /** Where it's switched on. `app`: where they said no to it. */
+  settings(app: boolean): void
+}
 export interface Around {
   wallet: Wallet
   server: OurServer
@@ -90,6 +122,7 @@ export interface Around {
   site: boolean
   extension?: Extension | undefined
   tells?: PhoneTells | undefined
+  touch?: Touch | undefined
 }
 const Context = createContext<Around | undefined>(undefined)
 
@@ -102,6 +135,7 @@ export function browserWallet({
   extension,
   app,
   tells,
+  touch,
   keep = browserKeep,
   store = browserActions,
 }: {
@@ -116,6 +150,7 @@ export function browserWallet({
   /** The phone's own app. */
   app?: boolean
   tells?: (a: Pick<Around, 'wallet' | 'server'>) => PhoneTells
+  touch?: Touch
 }): Around {
   reachWith(throughFrame)
   const server = ourServer(base)
@@ -145,7 +180,7 @@ export function browserWallet({
     setLanguage(prefs.language).catch(() => undefined)
   })
   void wallet.start()
-  return { server, wallet, extension, site: !extension && !app, tells: tells?.({ wallet, server }) }
+  return { server, wallet, extension, site: !extension && !app, tells: tells?.({ wallet, server }), touch }
 }
 
 export const WalletProvider = ({ value, children }: { value: Around; children: ReactNode }) => (

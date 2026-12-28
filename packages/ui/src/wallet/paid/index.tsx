@@ -16,23 +16,27 @@ import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
-import { Tick, Turn } from '../../icons/bold-more.tsx'
+import { Tick } from '../../icons/bold-more.tsx'
+import { Plus } from '../../icons/few.tsx'
 import { ArrowDown, Copy, WifiOff } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { way } from '../above.ts'
-import { useCalled, useHome, useMoney, useNews, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useCalled, useHome, useMoney, useNews, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { useWide } from '../frame.tsx'
 import { tap } from '../landing.ts'
 import { site } from '../link.ts'
+import { Figure, Worth } from '../pay/figure.tsx'
 import { Keys } from '../pay/keys.tsx'
-import { TypedInput, useKeys } from '../pay/typed.tsx'
+import { useKeys } from '../pay/typed.tsx'
 import { brief, CopyButton, codeOf, exact, fromWhom, Logo, TextButton, Whole } from '../pieces.tsx'
 import { Coins } from '../send/choose.tsx'
 import { inHand, Share } from '../send/share.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
-import { Coin, fit } from '../swap/note.tsx'
+import { Coin } from '../swap/note.tsx'
+import { holdTogether, useGives } from '../touch/open.ts'
+import { TogetherButton } from '../touch/together.tsx'
 import { type Asked, inCode, isAsked, NOTE, NOTHING, useCameSince } from './asked.ts'
 import { Medal } from './medal.tsx'
 import './paid.css'
@@ -312,6 +316,17 @@ function Mine({ onAsk }: { onAsk: () => void }) {
           </button>
         )}
       </div>
+      {/* It stands where the amount will be. Before the address is open there's nothing to ask for, and its place is kept. */}
+      <button
+        type="button"
+        className="gp-asks"
+        data-waits={!data || undefined}
+        disabled={!data?.opened}
+        onClick={onAsk}
+      >
+        <Plus size={18} />
+        {t`Ask for an amount`}
+      </button>
       {/* An exchange always asks for a memo, and somebody without one doesn't dare to go on. */}
       <p className="gp-takes">
         <span aria-hidden="true">
@@ -329,20 +344,12 @@ function Mine({ onAsk }: { onAsk: () => void }) {
       {!online && <Offline />}
       <Foot>
         <Hand text={owner} onRefused={() => setAll(true)} />
-        {/* Its place is kept while that's being read, so nothing jumps when it comes. */}
-        {(data?.opened !== false || wide) && (
+        {/* On a phone it's one of Home's round buttons. */}
+        {wide && (
           <div className="pp-more">
-            {data?.opened !== false && (
-              <span className={data ? 'contents' : 'invisible contents'}>
-                <TextButton onClick={onAsk}>{t`Ask for an amount`}</TextButton>
-              </span>
-            )}
-            {/* On a phone it's one of Home's round buttons. */}
-            {wide && (
-              <TextButton onClick={() => go('/add', { replace: true, state: way() })}>
-                {t`Add money from elsewhere`}
-              </TextButton>
-            )}
+            <TextButton onClick={() => go('/add', { replace: true, state: way() })}>
+              {t`Add money from elsewhere`}
+            </TextButton>
           </div>
         )}
       </Foot>
@@ -361,6 +368,7 @@ const Offline = () => (
 /** What they hand over. A finger shares it, and at a keyboard it's pasted, or saved as a picture. */
 function Hand({ text, ask, onRefused }: { text: string; ask?: Ask | undefined; onRefused?: () => void }) {
   const { owner, name, network } = useSaved()
+  const { touch } = useAroundWallet()
   const [can, setCan] = useState('share' in navigator && inHand())
   const link = !!ask
   const share = async () => {
@@ -379,8 +387,15 @@ function Hand({ text, ask, onRefused }: { text: string; ask?: Ask | undefined; o
       draw={async () => (await import('./picture.ts')).cardOf({ owner, name, network, ask })}
     />
   )
+  const { amount, coin = 'native' } = ask ?? {}
+  useGives(
+    toPage(site, ask ?? { to: owner, network }),
+    coin,
+    amount && ltr(`${exact(toUnits(amount))}\u00a0${codeOf(coin)}`),
+  )
   return (
     <>
+      {touch?.can()?.gives && <TogetherButton onPress={() => holdTogether(false)} />}
       <div className="sc-two">
         <CopyButton {...{ text, link }} {...(onRefused && { onRefused })} half quiet={can} />
         {can ? <Button onClick={() => void share()}>{t`Share`}</Button> : picture(false)}
@@ -405,7 +420,6 @@ function Asking({
   onMake: (amount: string) => void
 }) {
   const { data: home } = useHome()
-  const { money } = useMoney()
   const keys = useKeys()
   const code = codeOf(asked.coin)
   const usd = home?.prices[asked.coin]?.usd
@@ -413,38 +427,16 @@ function Asking({
     ...{ amount: asked.amount, usd },
     write: (amount) => onAsked((a) => ({ ...a, amount })),
   })
-  const { typed, each } = cash
+  const { typed } = cash
   const make = (e: FormEvent) => {
     e.preventDefault()
     if (units) onMake(fromUnits(units))
   }
-  const worth = cash.sign
-    ? ltr(`${exact(units)}\u00a0${code}`)
-    : usd !== undefined && money(Number(fromUnits(units)) * usd)
   return (
     <form className="contents" onSubmit={make}>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the input is inside it */}
-      <label className="sw-amount py-amount">
-        <span style={fit((typed.shown.length || 1) + (cash.sign ? 0.9 : 0) + 0.3)} dir="ltr">
-          {cash.sign && <i aria-hidden="true">{cash.sign}</i>}
-          <span className="py-typed">
-            <span aria-hidden="true">{typed.shown || '0'}</span>
-            <TypedInput of={typed} code={cash.sign ? cash.money : code} wrong={false} {...{ keys }} />
-          </span>
-        </span>
-      </label>
+      <Figure of={cash} code={code} keys={keys} />
       <div className="py-parts">
-        {each && typed.value && (
-          <button
-            type="button"
-            className="sw-worth"
-            aria-label={t`Type it in ${cash.sign ? code : cash.money}`}
-            onClick={() => cash.turn(units)}
-          >
-            {worth}
-            <Turn size={13} />
-          </button>
-        )}
+        <Worth of={cash} {...{ units, code, usd }} />
       </div>
       <div className="py-foot">
         <button
@@ -466,7 +458,9 @@ function Asking({
       {keys && <Keys of={typed} />}
       <Foot>
         <Button type="submit" busy={!home} disabled={!units}>
-          {units ? t`Make the link` : sendProblem('no-amount', '').button}
+          {units
+            ? t`Ask for ${ltr(`${brief(fromUnits(units))}\u00a0${code}`)}`
+            : sendProblem('no-amount', '').button}
         </Button>
       </Foot>
     </form>
@@ -555,8 +549,8 @@ function Request({
   )
 }
 
-const Sum = ({ of }: { of: string }) => (
-  <p className="lk-sum" style={{ '--n': of.length } as CSSProperties}>
+const Sum = ({ of, came }: { of: string; came?: boolean }) => (
+  <p className="lk-sum" data-tone={came ? 'in' : undefined} style={{ '--n': of.length } as CSSProperties}>
     {of}
   </p>
 )
@@ -640,7 +634,7 @@ function It({
   return (
     <div className="contents" role="status">
       <p className="gp-came">{a.says}</p>
-      <Sum of={ltr(`+${exact(toUnits(a.amount))}\u00a0${a.code}`)} />
+      <Sum came of={ltr(`+${exact(toUnits(a.amount))}\u00a0${a.code}`)} />
       {note && <p className="gp-note">{note}</p>}
       <Foot>
         <div className="sc-two">

@@ -11,12 +11,13 @@ import { Goes } from './next.tsx'
 import { openedByLinks } from './opened.ts'
 import { opened } from './opening.tsx'
 import { phonePasskeys as passkeys } from './passkeys.ts'
+import { phoneTouch as touch } from './touch.ts'
 
 /** While it's being built, our server runs on the same computer that this app's code comes from. */
 const here = __DEV__ && served()?.replace(/:\d+$/, '')
 const base = process.env.EXPO_PUBLIC_API ?? (here ? `${here}:8787` : API)
 askUs(base)
-const value = browserWallet({ base, passkeys, app: true, tells: phoneTells })
+const value = browserWallet({ base, passkeys, app: true, tells: phoneTells, touch })
 openedByLinks()
 // A drawer, or a page over the others, shows the same coins as what it opened over.
 carries(Pictures)

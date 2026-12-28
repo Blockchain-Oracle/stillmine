@@ -49,6 +49,8 @@ import { NOTHING } from '../paid/asked.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { USUAL } from '../swap/sides.ts'
 import { useCanTell } from '../told.tsx'
+import { Meets } from '../touch/meets.tsx'
+import { holdTogether } from '../touch/open.ts'
 import { again } from '../tour/seen.ts'
 
 export interface Place {
@@ -71,7 +73,7 @@ export interface Place {
 export const FIRST: readonly string[] = ['swap', 'bridge', 'earn', 'activity', 'settings']
 
 export function usePlaces(): Place[] {
-  const { wallet } = useAroundWallet()
+  const { wallet, touch } = useAroundWallet()
   const { id, network, place } = useSaved()
   const { prefs, wallet: saved } = useWallet()
   const camera = useCamera()
@@ -110,6 +112,15 @@ export function usePlaces(): Place[] {
           {
             ...{ id: 'scan', name: t`Scan a code`, words: t`camera, QR code`, Icon: Scan },
             run: () => [aboutMoney(id), to('/send', 'scan')()],
+          },
+        ]
+      : []),
+    ...(touch?.can()
+      ? [
+          {
+            ...{ id: 'touch', name: t`Hold phones together`, words: t`tap to pay, NFC, contactless` },
+            Icon: Meets,
+            run: () => [to('/')(), holdTogether(false)],
           },
         ]
       : []),

@@ -38,11 +38,14 @@ import { Own } from './protection/own.tsx'
 import { ROW, Row } from './row.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
+import { useWants } from './touch/open.ts'
 
 export {
   type Around,
   browserWallet,
   type PhoneTells,
+  type Touch,
+  type Touched,
   useAroundWallet,
   useHome,
   useWallet,
@@ -57,6 +60,8 @@ const outside = withWords(() => import('./gate/index.tsx'), firstWords)
 const Start = later(() => outside().then((m) => m.Start))
 const Made = later(() => outside().then((m) => m.Made))
 const Locked = later(() => outside().then((m) => m.Locked))
+/** Two phones held together. Only on a phone. */
+const Beside = later(() => import('./touch/index.tsx').then((m) => m.default))
 const Arrived = later(() => import('./send/opening.tsx').then((m) => m.Arrived))
 const Bring = lazy(withWords(() => import('./gate/bring.tsx'), firstWords))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
@@ -199,7 +204,7 @@ const GOOD = 5_000
 function Open({ isNew }: { isNew: boolean }) {
   useKeepFresh()
   const { actions } = useWallet()
-  const { server } = useAroundWallet()
+  const { server, touch } = useAroundWallet()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -219,7 +224,8 @@ function Open({ isNew }: { isNew: boolean }) {
   const over = ended && (actions.find((a) => a.id === ended.id) ?? ended)
   // Something finished while they were on another page.
   const running = useRef(new Set<string>())
-  const watching = /^\/(?:payment|(?:swap|send)\/on)\/(.+)$/.exec(at)?.[1]
+  const { paying } = useWants()
+  const watching = /^\/(?:payment|(?:swap|send)\/on)\/(.+)$/.exec(at)?.[1] ?? paying
   useEffect(() => {
     for (const a of actions) {
       if (isRunning(a)) running.current.add(a.id)
@@ -335,6 +341,11 @@ function Open({ isNew }: { isNew: boolean }) {
       <Suspense>
         <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
       </Suspense>
+      {touch && !wiped && !choosing && (
+        <Suspense>
+          <Beside at={at} />
+        </Suspense>
+      )}
       {choosing && (
         <Suspense>
           <Wallets onClose={() => setChoosing(false)} />
