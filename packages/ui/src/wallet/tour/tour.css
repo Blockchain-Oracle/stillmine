@@ -1,0 +1,109 @@
+.tr {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.tr::backdrop {
+  background: transparent;
+}
+.tr-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.tr-dark {
+  fill: rgb(12 12 9 / 0.7);
+}
+.tr-white,
+.tr-yellow {
+  fill: none;
+}
+.tr-white {
+  stroke: #fff;
+}
+.tr-yellow {
+  stroke: #ffd81f;
+}
+.tr-card {
+  position: absolute;
+  padding: 20px 20px 16px;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--color-hair);
+  animation: tr-in 0.34s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+[data-theme="dark"] .tr-card {
+  background: var(--color-fill);
+}
+.tr-card h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.tr-card p {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.tr-foot {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 16px;
+}
+.tr-marks {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+}
+.tr-marks i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-press);
+  border-radius: 4px;
+}
+.tr-marks [data-now] {
+  width: 20px;
+  background: var(--color-ink);
+}
+.tr-foot button {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 22px;
+}
+.tr-skip {
+  color: var(--color-soft);
+}
+.tr-skip:empty {
+  display: none;
+}
+.tr-next {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+@keyframes tr-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-card {
+    animation: none;
+  }
+}

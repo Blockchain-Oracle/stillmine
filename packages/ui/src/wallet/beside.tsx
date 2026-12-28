@@ -63,13 +63,28 @@ export function Spans({
   )
 }
 
-export type Act = [name: string, Icon: Icon, press: () => void, main?: boolean, disabled?: boolean]
+export type Act = [
+  name: string,
+  Icon: Icon,
+  press: () => void,
+  main?: boolean,
+  disabled?: boolean,
+  is?: string,
+]
 /** The round buttons under a line. On a computer they're pills. `away`: nothing can be done, and their room stays. */
 export const Round = ({ acts, wide, away }: { acts: Act[]; wide: boolean; away?: boolean }): ReactNode => (
   <div className="hm-acts" data-away={away || undefined}>
-    {acts.map(([name, Icon, press, main, disabled]) => (
-      <button key={name} type="button" data-main={main || undefined} disabled={disabled} onClick={press}>
-        <span>
+    {acts.map(([name, Icon, press, main, disabled, is]) => (
+      <button
+        key={name}
+        type="button"
+        data-main={main || undefined}
+        data-is={wide ? is : undefined}
+        disabled={disabled}
+        onClick={press}
+      >
+        {/* Whoever is shown round is brought to it. */}
+        <span data-is={wide ? undefined : is}>
           <Icon size={wide ? 20 : 24} />
         </span>
         {name}

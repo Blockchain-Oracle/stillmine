@@ -49,6 +49,7 @@ export function Row({ at, busy }: { at: string; busy: boolean }) {
         <button
           type="button"
           key={to}
+          data-is={to.replace('/', '') || 'home'}
           aria-current={to === is ? 'page' : undefined}
           onClick={(e) => (to === is ? onlyUp(e) : open(to))}
         >

@@ -13,6 +13,7 @@ import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
+import { Bell, Page } from '../icons/bold.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
 import {
@@ -34,8 +35,6 @@ import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
 import { trouble } from './protection/says.ts'
 import { useOurs, useSiteNeed, useVisit } from './sites/visit.tsx'
-import { inDrawer } from './swap/over.ts'
-import { useTip } from './tips.tsx'
 import { useCanTell } from './told.tsx'
 
 export interface Need {
@@ -51,6 +50,8 @@ export interface Need {
   busy?: boolean
   /** What's on the page is from before. */
   stale?: boolean
+  /** Nothing is wrong and nothing waits, so it's one line. Why is on the page it opens. */
+  slim?: boolean
 }
 
 /** The product's own idea, as a switch. Pressing it only asks: nothing about a key ever changes by one press. */
@@ -80,7 +81,7 @@ export function One({ of: n }: { of: Need }) {
       {n.mark}
       <span className="sc-what">
         <b>{n.title}</b>
-        <small>{n.text}</small>
+        {!n.slim && <small>{n.text}</small>}
       </span>
       {n.does ? <b>{n.does}</b> : n.go && <ChevronRight size={20} />}
     </>
@@ -90,6 +91,7 @@ export function One({ of: n }: { of: Need }) {
     <button
       type="button"
       className="sc-row sc-need"
+      data-slim={n.slim || undefined}
       disabled={n.busy}
       aria-busy={n.busy}
       onClick={typeof go === 'string' ? () => open(go) : go}
@@ -139,7 +141,7 @@ function useAsk(ready: boolean): Ask | undefined {
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
     const coin = change.want.kind === 'coin' ? change.want.coin : undefined
-    const go = coin && inDrawer ? '/protection/coin' : '/protection'
+    const go = coin ? '/protection/coin' : '/protection'
     const mark = coin && <Logo id={coin} code={codeOf(coin)} />
     if (change.stopped)
       return {
@@ -216,6 +218,8 @@ export function useNeeds(home?: Home, first?: boolean) {
     unsure: opened ? t`Not quantum-safe right now` : ask?.unsure,
     /** They were asked for a backup on a page of its own, and put it off. */
     backup: settled && !home.oldKey && !words && !!asked,
+    /** They have backup words, or it can't be told here. */
+    saved: !!words,
     /** Money of their own is here, and nobody has asked them for a backup yet. Anything wrong with the wallet goes first. */
     due: settled && !home.oldKey && !!h && !ask && !change && !words && !asked && theirOwn(home, network),
     /** Money of their own came, so they know what it would be about. Asked once, ever. */
@@ -297,13 +301,12 @@ function useOnItsWay(): Need | undefined {
 }
 
 /** The one row on Home. Something wrong goes before something waiting. */
-function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolean) {
+function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   const called = useCalled()
   const link = useAsked()
   const more = useMore()
   const connection = useConnection()
   const stray = useStray(needs)
-  const tip = useTip()
   const { ask, warn, backup } = needs
   const close = useClose(needs)
   const coming = useOnItsWay()
@@ -351,28 +354,20 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home, first?: boolea
   }
   if (tells && needs.untold)
     return {
-      ...{ id: 'told', go: '/settings/notifications' },
+      ...{ id: 'told', go: '/settings/notifications', slim: true, mark: <Bell size={20} /> },
       ...{ title: t`Know when money arrives`, text: t`Even while Stillmine is closed` },
     }
   if (backup)
     return {
-      ...{ id: 'backup', go: '/backup' },
+      ...{ id: 'backup', go: '/backup', slim: true, mark: <Page size={20} /> },
       ...{ title: t`Back up your wallet`, text: t`The way back if you lose your passkey` },
     }
-  return home?.opened && !first ? tip : undefined
+  return undefined
 }
 
-export function HomeNeeds({
-  needs,
-  home,
-  first,
-}: {
-  needs: ReturnType<typeof useNeeds>
-  home?: Home
-  first?: boolean
-}) {
+export function HomeNeeds({ needs, home }: { needs: ReturnType<typeof useNeeds>; home?: Home }) {
   const turnOff = useTurnOff()
-  const need = useNeed(needs, home, first)
+  const need = useNeed(needs, home)
   if (need)
     return (
       <Place id={need.id}>

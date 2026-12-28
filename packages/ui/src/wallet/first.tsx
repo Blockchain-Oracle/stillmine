@@ -7,7 +7,6 @@ import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { Face } from './face.tsx'
 import { useOpen } from './frame.tsx'
-import { inDrawer } from './swap/over.ts'
 
 export function First({
   isNew,
@@ -28,7 +27,14 @@ export function First({
   const { Next } = extension ?? {}
   return (
     <>
-      <button type="button" className="sc-who" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+      <button
+        type="button"
+        className="sc-who"
+        data-is="me"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={onOpen}
+      >
         <Face of={owner} name={name} size={38} />
         <span className="sc-whose">
           <b>
@@ -83,7 +89,6 @@ export function asksToFind(e: KeyboardEvent): 'keys' | 'slash' | undefined {
 /** Opens the search over whatever page this is. With a keyboard at hand it says which keys do the same. */
 function Find() {
   const open = useOpen()
-  if (!inDrawer) return null
   return (
     <button type="button" className="sc-back sc-find" aria-label={t`Search`} onClick={() => open('/find')}>
       <Search size={22} />
