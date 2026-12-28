@@ -3,7 +3,9 @@ import { API } from '@stillmine/core/config'
 import { DataProvider, useIsRestoring } from '@stillmine/ui'
 import { browserWallet, useWallet, WalletApp } from '@stillmine/ui/wallet'
 import { useEffect } from 'react'
+import { Pictures } from '../../../packages/ui/src/wallet/bindings.tsx'
 import { askUs, served } from './browser/window.ts'
+import { carries } from './draw/layers.tsx'
 import { phoneTells, Told } from './messages.tsx'
 import { Goes } from './next.tsx'
 import { openedByLinks } from './opened.ts'
@@ -16,6 +18,8 @@ const base = process.env.EXPO_PUBLIC_API ?? (here ? `${here}:8787` : API)
 askUs(base)
 const value = browserWallet({ base, passkeys, app: true, tells: phoneTells })
 openedByLinks()
+// A drawer, or a page over the others, shows the same coins as what it opened over.
+carries(Pictures)
 
 /** The picture the phone shows while the app starts stays until the first page is there, with what was last known. */
 function Ready() {

@@ -61,7 +61,7 @@ export default function Scan(p: Scans) {
   }
   const refused = asked && !may?.granted
   return (
-    <Layer high={1}>
+    <Layer high={1} alone>
       <StatusBar style="light" />
       <section
         className="cm"

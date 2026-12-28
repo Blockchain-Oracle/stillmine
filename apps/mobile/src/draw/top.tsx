@@ -4,7 +4,7 @@
  * lit, so its colour there ends softly: a straight edge would cut through the light.
  */
 import { StatusBar } from 'expo-status-bar'
-import { createContext, use, useCallback, useMemo, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 import { Room } from './page.tsx'
 
@@ -101,10 +101,37 @@ export function useTop() {
 const SOFT = 28
 const EDGE = { position: 'absolute', top: 0, start: 0, end: 0, overflow: 'hidden' } as const
 
+/** Pages that opened over everything else, the last one on top. The clock stands on them until they're closed. */
+let over: { light: boolean }[] = []
+const hears = new Set<() => void>()
+const change = (now: typeof over) => {
+  over = now
+  for (const hear of hears) hear()
+}
+const useOver = () =>
+  useSyncExternalStore(
+    (hear) => {
+      hears.add(hear)
+      return () => void hears.delete(hear)
+    },
+    () => over.at(-1)?.light,
+  )
+
 /** The clock has to be read on whatever is under it: the wallet's own colour, and then the page. */
 export function Clock({ under, dark, field }: { under: boolean; dark: boolean; field: string | undefined }) {
-  const light = under || !field ? dark : isDeep(field)
+  // Whichever was drawn last would win, and Home may well be drawn after the page that covers it.
+  const light = useOver() ?? (under || !field ? dark : isDeep(field))
   return <StatusBar style={light ? 'light' : 'dark'} animated />
+}
+export function ClockOn({ page }: { page: string }) {
+  const light = /,\s*0\)$/.test(page) ? undefined : isDeep(page)
+  useEffect(() => {
+    if (light === undefined) return
+    const me = { light }
+    change([...over, me])
+    return () => change(over.filter((o) => o !== me))
+  }, [light])
+  return light === undefined ? null : <StatusBar style={light ? 'light' : 'dark'} animated />
 }
 /** Whether what's written on it is white, as the eye weighs its colours. */
 export const isDeep = (rgba: string) => {

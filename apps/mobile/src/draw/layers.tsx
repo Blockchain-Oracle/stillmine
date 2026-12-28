@@ -18,6 +18,8 @@ interface One {
   who: object
   /** What's higher is drawn later. */
   high: number
+  /** While it's open there's nothing else: what it covers isn't read out either. */
+  alone: boolean
   is: ReactNode
 }
 let all: readonly One[] = []
@@ -31,26 +33,34 @@ const watch = (f: () => void) => {
   return () => void watching.delete(f)
 }
 
-/** What the pages were given, for as far as it isn't given again above them. */
+/**
+ * What the pages were given, for as far as it isn't given again above them. Said before anything is drawn: one more
+ * around a page that's already open would draw all of it anew, and what had moved on it would be back where it began.
+ */
 const carried: Context<unknown>[] = []
 export const carries = <T,>(c: Context<T>) => void carried.push(c as unknown as Context<unknown>)
 
-export function Layer({ high = 0, children }: { high?: number; children: ReactNode }) {
+interface Over {
+  high?: number
+  alone?: boolean
+  children: ReactNode
+}
+export function Layer({ high = 0, alone = false, children }: Over) {
   const { node } = useHere()
   const here = useMemo(() => ({ node, inWords: false }), [node])
   const screen = use(Room)
   const who = useRef({}).current
   // Always the same ones, in the same order.
-  const given = carried.map((c) => use(c))
+  const given = carried.map((C) => [C, use(C)] as const)
   useLayoutEffect(() => {
-    const is = carried.reduceRight<ReactNode>(
+    const is = given.reduceRight<ReactNode>(
       // biome-ignore lint/correctness/useJsxKeyInIterable: one inside the other, never a list
-      (inside, C, i) => <C value={given[i]}>{inside}</C>,
+      (inside, [C, value]) => <C value={value}>{inside}</C>,
       <Room value={screen}>
         <Here value={here}>{children}</Here>
       </Room>,
     )
-    const one = { who, high, is }
+    const one = { who, high, alone, is }
     set(
       all.some((o) => o.who === who)
         ? all.map((o) => (o.who === who ? one : o))
@@ -63,8 +73,14 @@ export function Layer({ high = 0, children }: { high?: number; children: ReactNo
 /** Where they are drawn: over the wallet, inside everything it was given. */
 export function Layers() {
   const now = useSyncExternalStore(watch, () => all)
+  const last = now.findLast((o) => o.alone)
   return now.map(({ who, is }) => (
-    <View key={keyOf(who)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+    <View
+      key={keyOf(who)}
+      pointerEvents="box-none"
+      style={StyleSheet.absoluteFill}
+      accessibilityViewIsModal={who === last?.who}
+    >
       {is}
     </View>
   ))

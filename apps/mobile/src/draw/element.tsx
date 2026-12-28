@@ -79,7 +79,7 @@ import {
   stand,
   type Track,
 } from './style.ts'
-import { Clock, Top, useTop } from './top.tsx'
+import { Clock, ClockOn, Top, useTop } from './top.tsx'
 import { Torn } from './torn.tsx'
 import { Unseen } from './unseen.tsx'
 import { color, type Screen } from './values.ts'
@@ -876,7 +876,19 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     }
 
     if (d.stuck) return <Stuck style={style}>{inn}</Stuck>
-    const drawn = d.holds ? <Room value={screen}>{shown()}</Room> : shown()
+    // As tall as the screen: written so, or held by both its edges.
+    const tall = d.box.height === '100%' || (d.box.top === 0 && d.box.bottom === 0)
+    const underClock = tag === 'dialog' && tall && d.box.backgroundColor
+    const drawn = d.holds ? (
+      <Room value={screen}>{shown()}</Room>
+    ) : underClock ? (
+      <>
+        {shown()}
+        <ClockOn page={String(underClock)} />
+      </>
+    ) : (
+      shown()
+    )
     if (!d.over) return drawn
     return <Placed node={node}>{drawn}</Placed>
 
@@ -1199,7 +1211,7 @@ function Dialog({ tag, props }: { tag: string; props: Props }) {
   if (!open) return null
   const { ref: _, ...rest } = props
   return (
-    <Layer>
+    <Layer alone>
       <Element tag={tag} props={{ ...rest, open: true, ref: inside }} />
     </Layer>
   )

@@ -7,16 +7,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, LayoutAnimation, PanResponder, StyleSheet, View } from 'react-native'
 import { Close } from '../../../../../packages/ui/src/icons/bold-more.tsx'
 import { ArrowLeft } from '../../../../../packages/ui/src/icons.tsx'
-import { Pictures } from '../../../../../packages/ui/src/wallet/bindings.tsx'
 import type { Sheet as OnTheWeb, Shown } from '../../../../../packages/ui/src/wallet/sheet.tsx'
 import { arrow } from '../../draw/arrow.ts'
-import { carries, Layer } from '../../draw/layers.tsx'
+import { Layer } from '../../draw/layers.tsx'
 import { isStill } from '../../draw/moves.tsx'
 
 export type { Shown }
-
-// A drawer shows the same coins as the page it opened over.
-carries(Pictures)
 
 /** Milliseconds it takes to go. */
 const LEAVES = 260
@@ -98,7 +94,7 @@ export function Sheet({ of, stays, onClose }: Parameters<typeof OnTheWeb>[0]) {
     ...{ inputRange: [0, Math.max(1, tall)], outputRange: [1, 0], extrapolate: 'clamp' as const },
   })
   return (
-    <Layer>
+    <Layer alone>
       <Animated.View
         style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,8,.42)', opacity: dims }]}
       />

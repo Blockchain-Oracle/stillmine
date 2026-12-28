@@ -73,6 +73,8 @@ export interface Letters {
   even: false | 'all' | 'last'
   /** Not for anyone looking over a shoulder: a dot for each letter. */
   dots: boolean
+  /** What it stands in is hidden and has no box of its own, so it has to hide itself. */
+  unseen?: boolean
 }
 /** How what stands in it is laid out. */
 export interface Lay {
@@ -872,8 +874,9 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         box.opacity = /%$/.test(v) ? Number.parseFloat(v) / 100 : Number(v)
         break
       case 'visibility':
-        box.opacity = v === 'hidden' ? 0 : 1
-        if (v === 'hidden') box.pointerEvents = 'none'
+        letters.unseen = v === 'hidden'
+        box.opacity = letters.unseen ? 0 : 1
+        if (letters.unseen) box.pointerEvents = 'none'
         break
       case 'pointer-events':
         box.pointerEvents = v
@@ -1046,6 +1049,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
     }
   }
   if (letters.way !== from.way) box.direction = letters.way
+  if (from.unseen) Object.assign(box, { opacity: 0, pointerEvents: 'none' })
   const spans = !!box.spans
   delete box.spans
   // It has no box: what's in it stands in the one around it.
@@ -1053,7 +1057,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
     for (const k in box) delete box[k]
     Object.assign(box, { display: 'contents', alignItems: over.box.alignItems })
     Object.assign(lay, over.lay)
-  }
+  } else letters.unseen = false
   if (scrolls === 'y' || scrolls === 'x') delete box.overflow
 
   const out: Drawn = {
