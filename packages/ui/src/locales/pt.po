@@ -492,10 +492,6 @@ msgstr "{named} no {on}"
 msgid "{none, plural, one {# coin has no price} other {# coins have no price}}"
 msgstr "{none, plural, one {# moeda sem preço} other {# moedas sem preço}}"
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "{one}, {two} and more"
-msgstr "{one}, {two} e mais"
-
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
 msgstr "{place} ainda não mostrou. Se você disse não, nada saiu. Pode fechar isto."
@@ -828,7 +824,6 @@ msgid "Add money"
 msgstr "Adicionar"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Add money from elsewhere"
 msgstr "Adicionar dinheiro de outro lugar"
 
@@ -1087,12 +1082,10 @@ msgstr "outra rede"
 msgid "Another network"
 msgstr "Outra rede"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "another wallet"
 msgstr "outra carteira"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Another wallet"
 msgstr "Outra carteira"
@@ -1232,7 +1225,6 @@ msgid "Ask for {code}. Change it"
 msgstr "Pedir {code}. Trocar"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Ask for an amount"
 msgstr "Pedir um valor"
@@ -1695,7 +1687,6 @@ msgid "Code for the new device"
 msgstr "Código para o novo dispositivo"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Code for your address"
 msgstr "Código do seu endereço"
 
@@ -1999,7 +1990,6 @@ msgstr "Não deu para carregar sua atividade"
 msgid "Couldn’t load your collectibles"
 msgstr "Não deu para carregar seus colecionáveis"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "Não deu para procurar. Tente de novo."
@@ -2513,7 +2503,6 @@ msgstr "Receber {sum}"
 msgid "Get paid gives them your address."
 msgstr "Receber dá a ela o seu endereço."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Get some XLM"
 msgstr "Conseguir XLM"
@@ -2541,7 +2530,6 @@ msgstr "Preparando suas moedas"
 msgid "gift, someone without a wallet"
 msgstr "presente, alguém sem carteira"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/scan.tsx
@@ -3567,7 +3555,6 @@ msgstr "Procurando"
 msgid "Looking for the site"
 msgstr "Procurando o site"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Looking for wallets"
 msgstr "Procurando carteiras"
@@ -3720,7 +3707,6 @@ msgstr "Meu código"
 msgid "My own wallet on {place}"
 msgstr "Minha carteira na {place}"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "My wallet is in this browser"
 msgstr "Minha carteira está neste navegador"
@@ -3873,10 +3859,6 @@ msgstr "Sem USDC na {0}"
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "No wallet for {place} in this browser. Open this page in the browser that has yours."
 msgstr "Nenhuma carteira para {place} neste navegador. Abra esta página no que tem a sua."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "No wallet for other networks here"
-msgstr "Nenhuma carteira para outras redes aqui"
 
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Nobody asks for money there."
@@ -4309,10 +4291,8 @@ msgstr "Só {0} podem voltar enquanto você dever tanto."
 msgid "Only {0} can come out right now."
 msgstr "Agora só dá para retirar {0}."
 
-#. placeholder {0}: listed([...new Set(codes)])
 #. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
 msgstr "Só {0}, na Stellar. Sem memo."
 
@@ -4321,7 +4301,6 @@ msgid "Only a Testnet wallet can pay it."
 msgstr "Só uma carteira na Testnet pode pagar."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only coins you’ve added, on Stellar. No memo needed."
 msgstr "Só moedas que você adicionou, na Stellar. Sem memo."
 
@@ -4400,7 +4379,6 @@ msgstr "Abra no seu celular."
 msgid "Open my wallet"
 msgstr "Abrir carteira"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open now. Say yes there."
 msgstr "Está aberta. Diga sim lá."
@@ -4414,14 +4392,9 @@ msgstr "Abrir links de pagamento aqui"
 msgid "Open settings"
 msgstr "Abrir ajustes"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open this page in the browser inside your wallet’s app."
 msgstr "Abra esta página no navegador do app da sua carteira."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Open this page in the browser that has yours."
-msgstr "Abra esta página no navegador que tem a sua."
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Opened this wallet"
@@ -4948,10 +4921,6 @@ msgstr "Leia o código para conferir este pagamento no registro público da Stel
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Scan their code"
 msgstr "Ler o código da pessoa"
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Scan this with your wallet"
-msgstr "Leia isto com sua carteira"
 
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Scan with the new device"
@@ -5532,7 +5501,6 @@ msgstr "A Stellar ainda não respondeu. Não troque de novo até sabermos. Você
 msgid "Stellar hasn’t shown this one yet. Don’t count on it before it does."
 msgstr "A Stellar ainda não mostrou este pagamento. Não conte com ele antes disso."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Stellar opens an address with a few XLM. After that, dollars can come over from anywhere."
 msgstr "A Stellar abre um endereço com alguns XLM. Depois, dólares podem vir de qualquer lugar."
@@ -6546,10 +6514,6 @@ msgstr "Esta carteira é nossa, na Testnet"
 msgid "This wallet is. Nothing was shared."
 msgstr "Esta carteira está. Nada foi compartilhado."
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "This wallet needs some XLM first"
-msgstr "Esta carteira precisa de XLM primeiro"
-
 #: packages/ui/src/wallet/over-time.ts
 msgid "this week"
 msgstr "nesta semana"
@@ -7050,7 +7014,6 @@ msgstr "Vamos procurar lá. Pode fechar isto."
 msgid "We never sign that. Be careful with {site}."
 msgstr "Nunca assinamos isso. Cuidado com {site}."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "We only see its address and what’s there. Nothing moves until you say yes in it."
 msgstr "Só vemos o endereço e o que há lá. Nada se move até você dizer sim nela."
@@ -7178,10 +7141,6 @@ msgstr "Qual é a palavra {0}?"
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Which one? It stops opening this wallet, and your money stays."
 msgstr "Qual? Ele deixa de abrir esta carteira, e seu dinheiro fica."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Which wallet has it?"
-msgstr "Qual carteira tem?"
 
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "Which wallet?"
@@ -7656,7 +7615,6 @@ msgid "You’re offline. No chart for now."
 msgstr "Sem internet. Sem gráfico por enquanto."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "You’re offline. This still works."
 msgstr "Sem conexão. Isto ainda funciona."
 
@@ -7676,7 +7634,6 @@ msgstr "Você fica"
 msgid "You’ve had today’s free coins. Send some here from another wallet."
 msgstr "Você já recebeu as moedas grátis de hoje. Envie algumas para cá de outra carteira."
 
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Your address"
 msgstr "Seu endereço"
@@ -7873,7 +7830,6 @@ msgstr "Suas"
 msgid "Yours is another maker’s {code}."
 msgstr "O seu é {code} de outro criador."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
 msgstr "A sua não está aqui? Copie o link e cole onde sua carteira lê códigos."

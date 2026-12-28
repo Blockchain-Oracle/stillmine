@@ -492,10 +492,6 @@ msgstr "{named} on {on}"
 msgid "{none, plural, one {# coin has no price} other {# coins have no price}}"
 msgstr "{none, plural, one {# coin has no price} other {# coins have no price}}"
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "{one}, {two} and more"
-msgstr "{one}, {two} and more"
-
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
 msgstr "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
@@ -828,7 +824,6 @@ msgid "Add money"
 msgstr "Add money"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Add money from elsewhere"
 msgstr "Add money from elsewhere"
 
@@ -1087,12 +1082,10 @@ msgstr "another network"
 msgid "Another network"
 msgstr "Another network"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "another wallet"
 msgstr "another wallet"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Another wallet"
 msgstr "Another wallet"
@@ -1232,7 +1225,6 @@ msgid "Ask for {code}. Change it"
 msgstr "Ask for {code}. Change it"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Ask for an amount"
 msgstr "Ask for an amount"
@@ -1695,7 +1687,6 @@ msgid "Code for the new device"
 msgstr "Code for the new device"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Code for your address"
 msgstr "Code for your address"
 
@@ -1999,7 +1990,6 @@ msgstr "Couldn’t load your activity"
 msgid "Couldn’t load your collectibles"
 msgstr "Couldn’t load your collectibles"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "Couldn’t look for one. Try again."
@@ -2513,7 +2503,6 @@ msgstr "Get paid {sum}"
 msgid "Get paid gives them your address."
 msgstr "Get paid gives them your address."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Get some XLM"
 msgstr "Get some XLM"
@@ -2541,7 +2530,6 @@ msgstr "Getting your coins ready"
 msgid "gift, someone without a wallet"
 msgstr "gift, someone without a wallet"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/scan.tsx
@@ -3567,7 +3555,6 @@ msgstr "Looking for it"
 msgid "Looking for the site"
 msgstr "Looking for the site"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Looking for wallets"
 msgstr "Looking for wallets"
@@ -3720,7 +3707,6 @@ msgstr "My code"
 msgid "My own wallet on {place}"
 msgstr "My own wallet on {place}"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "My wallet is in this browser"
 msgstr "My wallet is in this browser"
@@ -3873,10 +3859,6 @@ msgstr "No USDC in {0}"
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "No wallet for {place} in this browser. Open this page in the browser that has yours."
 msgstr "No wallet for {place} in this browser. Open this page in the browser that has yours."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "No wallet for other networks here"
-msgstr "No wallet for other networks here"
 
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Nobody asks for money there."
@@ -4309,10 +4291,8 @@ msgstr "Only {0} can come back while you owe this much."
 msgid "Only {0} can come out right now."
 msgstr "Only {0} can come out right now."
 
-#. placeholder {0}: listed([...new Set(codes)])
 #. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
 msgstr "Only {0}, on Stellar. No memo needed."
 
@@ -4321,7 +4301,6 @@ msgid "Only a Testnet wallet can pay it."
 msgstr "Only a Testnet wallet can pay it."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only coins you’ve added, on Stellar. No memo needed."
 msgstr "Only coins you’ve added, on Stellar. No memo needed."
 
@@ -4400,7 +4379,6 @@ msgstr "Open it on your phone."
 msgid "Open my wallet"
 msgstr "Open my wallet"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open now. Say yes there."
 msgstr "Open now. Say yes there."
@@ -4414,14 +4392,9 @@ msgstr "Open payment links here"
 msgid "Open settings"
 msgstr "Open settings"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open this page in the browser inside your wallet’s app."
 msgstr "Open this page in the browser inside your wallet’s app."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Open this page in the browser that has yours."
-msgstr "Open this page in the browser that has yours."
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Opened this wallet"
@@ -4948,10 +4921,6 @@ msgstr "Scan it to check this payment on Stellar’s public record."
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Scan their code"
 msgstr "Scan their code"
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Scan this with your wallet"
-msgstr "Scan this with your wallet"
 
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Scan with the new device"
@@ -5532,7 +5501,6 @@ msgstr "Stellar hasn’t answered yet. Don’t swap it again until we know. You 
 msgid "Stellar hasn’t shown this one yet. Don’t count on it before it does."
 msgstr "Stellar hasn’t shown this one yet. Don’t count on it before it does."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Stellar opens an address with a few XLM. After that, dollars can come over from anywhere."
 msgstr "Stellar opens an address with a few XLM. After that, dollars can come over from anywhere."
@@ -6546,10 +6514,6 @@ msgstr "This wallet is ours, on Testnet"
 msgid "This wallet is. Nothing was shared."
 msgstr "This wallet is. Nothing was shared."
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "This wallet needs some XLM first"
-msgstr "This wallet needs some XLM first"
-
 #: packages/ui/src/wallet/over-time.ts
 msgid "this week"
 msgstr "this week"
@@ -7050,7 +7014,6 @@ msgstr "We look for it there. You can close this."
 msgid "We never sign that. Be careful with {site}."
 msgstr "We never sign that. Be careful with {site}."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "We only see its address and what’s there. Nothing moves until you say yes in it."
 msgstr "We only see its address and what’s there. Nothing moves until you say yes in it."
@@ -7178,10 +7141,6 @@ msgstr "Which one is word {0}?"
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Which one? It stops opening this wallet, and your money stays."
 msgstr "Which one? It stops opening this wallet, and your money stays."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Which wallet has it?"
-msgstr "Which wallet has it?"
 
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "Which wallet?"
@@ -7656,7 +7615,6 @@ msgid "You’re offline. No chart for now."
 msgstr "You’re offline. No chart for now."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "You’re offline. This still works."
 msgstr "You’re offline. This still works."
 
@@ -7676,7 +7634,6 @@ msgstr "You’re staying"
 msgid "You’ve had today’s free coins. Send some here from another wallet."
 msgstr "You’ve had today’s free coins. Send some here from another wallet."
 
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Your address"
 msgstr "Your address"
@@ -7873,7 +7830,6 @@ msgstr "Yours"
 msgid "Yours is another maker’s {code}."
 msgstr "Yours is another maker’s {code}."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
 msgstr "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."

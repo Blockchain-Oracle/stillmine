@@ -492,10 +492,6 @@ msgstr "{named} di {on}"
 msgid "{none, plural, one {# coin has no price} other {# coins have no price}}"
 msgstr "{none, plural, other {# koin tanpa harga}}"
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "{one}, {two} and more"
-msgstr "{one}, {two}, dan lainnya"
-
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
 msgstr "{place} belum menampilkannya. Jika Anda menolak, tidak ada yang keluar. Anda boleh menutup ini."
@@ -828,7 +824,6 @@ msgid "Add money"
 msgstr "Isi saldo"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Add money from elsewhere"
 msgstr "Tambah uang dari tempat lain"
 
@@ -1087,12 +1082,10 @@ msgstr "jaringan lain"
 msgid "Another network"
 msgstr "Jaringan lain"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "another wallet"
 msgstr "dompet lain"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/connect.tsx
 msgid "Another wallet"
 msgstr "Dompet lain"
@@ -1232,7 +1225,6 @@ msgid "Ask for {code}. Change it"
 msgstr "Minta {code}. Ganti"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Ask for an amount"
 msgstr "Minta jumlah tertentu"
@@ -1695,7 +1687,6 @@ msgid "Code for the new device"
 msgstr "Kode untuk perangkat baru"
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Code for your address"
 msgstr "Kode alamat Anda"
 
@@ -1999,7 +1990,6 @@ msgstr "Gagal memuat aktivitas Anda"
 msgid "Couldn’t load your collectibles"
 msgstr "Gagal memuat koleksi Anda"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Couldn’t look for one. Try again."
 msgstr "Tidak bisa mencarinya. Coba lagi."
@@ -2513,7 +2503,6 @@ msgstr "Terima {sum}"
 msgid "Get paid gives them your address."
 msgstr "Terima memberi mereka alamat Anda."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Get some XLM"
 msgstr "Dapatkan XLM"
@@ -2541,7 +2530,6 @@ msgstr "Menyiapkan koin Anda"
 msgid "gift, someone without a wallet"
 msgstr "hadiah, orang tanpa dompet"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/scan.tsx
@@ -3567,7 +3555,6 @@ msgstr "Sedang mencarinya"
 msgid "Looking for the site"
 msgstr "Mencari situsnya"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Looking for wallets"
 msgstr "Mencari dompet"
@@ -3720,7 +3707,6 @@ msgstr "Kode saya"
 msgid "My own wallet on {place}"
 msgstr "Dompet saya di {place}"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "My wallet is in this browser"
 msgstr "Dompet saya ada di browser ini"
@@ -3873,10 +3859,6 @@ msgstr "Tidak ada USDC di {0}"
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "No wallet for {place} in this browser. Open this page in the browser that has yours."
 msgstr "Tidak ada dompet untuk {place} di browser ini. Buka halaman ini di browser yang punya dompet Anda."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "No wallet for other networks here"
-msgstr "Tidak ada dompet untuk jaringan lain di sini"
 
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Nobody asks for money there."
@@ -4309,10 +4291,8 @@ msgstr "Hanya {0} yang bisa diambil selama utang Anda sebesar ini."
 msgid "Only {0} can come out right now."
 msgstr "Saat ini hanya {0} yang bisa ditarik."
 
-#. placeholder {0}: listed([...new Set(codes)])
 #. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only {0}, on Stellar. No memo needed."
 msgstr "Hanya {0}, di Stellar. Tanpa memo."
 
@@ -4321,7 +4301,6 @@ msgid "Only a Testnet wallet can pay it."
 msgstr "Hanya dompet Testnet yang bisa membayarnya."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "Only coins you’ve added, on Stellar. No memo needed."
 msgstr "Hanya koin yang Anda tambahkan, di Stellar. Tanpa memo."
 
@@ -4400,7 +4379,6 @@ msgstr "Buka di ponsel Anda."
 msgid "Open my wallet"
 msgstr "Buka dompet saya"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open now. Say yes there."
 msgstr "Sudah terbuka. Setujui di sana."
@@ -4414,14 +4392,9 @@ msgstr "Buka tautan pembayaran di sini"
 msgid "Open settings"
 msgstr "Buka setelan"
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Open this page in the browser inside your wallet’s app."
 msgstr "Buka halaman ini di peramban dalam aplikasi dompet Anda."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Open this page in the browser that has yours."
-msgstr "Buka halaman ini di peramban yang memiliki dompet Anda."
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Opened this wallet"
@@ -4948,10 +4921,6 @@ msgstr "Pindai untuk memeriksa pembayaran ini di catatan publik Stellar."
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Scan their code"
 msgstr "Pindai kode mereka"
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Scan this with your wallet"
-msgstr "Pindai ini dengan dompet Anda"
 
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Scan with the new device"
@@ -5532,7 +5501,6 @@ msgstr "Stellar belum menjawab. Jangan tukar lagi sampai kita tahu. Anda bisa me
 msgid "Stellar hasn’t shown this one yet. Don’t count on it before it does."
 msgstr "Stellar belum menampilkan pembayaran ini. Jangan andalkan sebelum muncul."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Stellar opens an address with a few XLM. After that, dollars can come over from anywhere."
 msgstr "Stellar membuka alamat dengan beberapa XLM. Setelah itu, dolar bisa datang dari mana saja."
@@ -6546,10 +6514,6 @@ msgstr "Dompet ini milik kami, di Testnet"
 msgid "This wallet is. Nothing was shared."
 msgstr "Dompet ini ada di sana. Tidak ada yang dibagikan."
 
-#: packages/ui/src/wallet/across/which.tsx
-msgid "This wallet needs some XLM first"
-msgstr "Dompet ini butuh XLM dulu"
-
 #: packages/ui/src/wallet/over-time.ts
 msgid "this week"
 msgstr "minggu ini"
@@ -7050,7 +7014,6 @@ msgstr "Kami mencarinya di sana. Anda boleh menutup ini."
 msgid "We never sign that. Be careful with {site}."
 msgstr "Kami tidak pernah menandatangani itu. Hati-hati dengan {site}."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "We only see its address and what’s there. Nothing moves until you say yes in it."
 msgstr "Kami hanya melihat alamat dan isinya. Tidak ada yang berpindah sampai Anda setuju di sana."
@@ -7178,10 +7141,6 @@ msgstr "Yang mana kata ke-{0}?"
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Which one? It stops opening this wallet, and your money stays."
 msgstr "Yang mana? Perangkat itu tidak lagi membuka dompet ini, dan uang Anda tetap ada."
-
-#: packages/ui/src/wallet/across/which.tsx
-msgid "Which wallet has it?"
-msgstr "Ada di dompet mana?"
 
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "Which wallet?"
@@ -7656,7 +7615,6 @@ msgid "You’re offline. No chart for now."
 msgstr "Anda offline. Belum ada grafik."
 
 #: packages/ui/src/wallet/paid/index.tsx
-#: packages/ui/src/wallet/receive.tsx
 msgid "You’re offline. This still works."
 msgstr "Anda offline. Ini tetap berfungsi."
 
@@ -7676,7 +7634,6 @@ msgstr "Anda tetap di sini"
 msgid "You’ve had today’s free coins. Send some here from another wallet."
 msgstr "Anda sudah mendapat koin gratis hari ini. Kirim ke sini dari dompet lain."
 
-#: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Your address"
 msgstr "Alamat Anda"
@@ -7873,7 +7830,6 @@ msgstr "Milik Anda"
 msgid "Yours is another maker’s {code}."
 msgstr "Milik Anda {code} dari pembuat lain."
 
-#: packages/ui/src/wallet/across/which.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
 msgstr "Dompet Anda tidak ada? Salin tautannya, lalu tempel di tempat dompet Anda memindai kode."
