@@ -397,6 +397,10 @@ msgid "If it closes, you carry on from here."
 msgstr "Si elle se ferme, vous reprenez ici."
 
 #: packages/ui/src/wallet/gate/switch.tsx
+msgid "If you have more addresses, it may still open those."
+msgstr "Si vous avez d’autres adresses, elle peut encore les ouvrir."
+
+#: packages/ui/src/wallet/gate/switch.tsx
 msgid "Isn’t moved"
 msgstr "N’est pas déplacé"
 

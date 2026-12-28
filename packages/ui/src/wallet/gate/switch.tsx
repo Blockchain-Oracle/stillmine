@@ -219,7 +219,9 @@ function Agree({
     ...(f.left.length ? [t`${list(f.left.map((c) => c.code))} (we can hold ${MOST_COINS} coins)`] : []),
     ...f.places.map(inside),
   ]
-  const opens = new Set([...f.signsFor, ...others]).size
+  const opens = new Set([...(f.signsFor ?? []), ...others]).size
+  /** Stellar's account service was down, and only that one knows. */
+  const mayOpen = !opens && !f.signsFor
   /** What they have to do or know before anything else. */
   const first: { Icon: Icon; title: string; text?: string; all: string[] }[] = [
     ...(behind.length
@@ -237,20 +239,22 @@ function Agree({
     ...(kept.length
       ? [{ Icon: Warning, title: t`We can’t end these. Move the coin to stop them`, all: kept.map(canTake) }]
       : []),
-    ...(opens
+    ...(opens || mayOpen
       ? [
           {
             Icon: Key,
             title: words ? t`Keep your old words` : t`Keep your old key`,
-            text: words
-              ? plural(opens, {
-                  one: 'They still open # other address.',
-                  other: 'They still open # other addresses.',
-                })
-              : plural(opens, {
-                  one: 'It still opens # other address.',
-                  other: 'It still opens # other addresses.',
-                }),
+            text: mayOpen
+              ? t`If you have more addresses, it may still open those.`
+              : words
+                ? plural(opens, {
+                    one: 'They still open # other address.',
+                    other: 'They still open # other addresses.',
+                  })
+                : plural(opens, {
+                    one: 'It still opens # other address.',
+                    other: 'It still opens # other addresses.',
+                  }),
             all: [],
           },
         ]

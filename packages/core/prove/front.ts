@@ -3,9 +3,11 @@
  * switched off, then is paid, pays, swaps, bridges, lends and borrows. What happened is written down beside the page,
  * with each transaction, so nothing there is made up. The wallet in that page's phone is this very address. Run it again
  * when Testnet has started over. `node prove/front.ts`
+ *
+ * `node prove/front.ts teal <file>`: another real one, in that colour, for the page's pictures of all eight.
  */
 import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Account, Asset, Keypair, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
 import { inkOf, shapeOf } from '../../ui/src/wallet/shape.ts'
 import { feeTo } from '../src/across/circle.ts'
@@ -21,6 +23,7 @@ import { device } from './device.ts'
 import { house } from './house.ts'
 import { fund, log, must, net, ONE, stellar } from './kit.ts'
 
+const [ink = 'yellow', file] = process.argv.slice(2)
 const own = house(Number(process.env.PORT ?? 8829))
 const pause = (ms: number) => new Promise((d) => setTimeout(d, ms))
 const [xlm, usd] = [
@@ -42,12 +45,12 @@ async function does(key: Keypair, operations: ReturnType<typeof Operation.paymen
   return send(stellar, ready)
 }
 
-/** Its face is the first thing anybody sees of us, so it's one that's yellow and wide open. Every address has one. */
+/** Its face is the first thing anybody sees of us, so it's one that's wide open. Every address has one. */
 function goodLooking() {
   for (;;) {
     const key = Keypair.random()
-    const [ink, { waves, deep, lean }] = [inkOf(key.publicKey()), shapeOf(key.publicKey())]
-    if (ink === 'yellow' && waves === 6 && deep > 0.18 && lean > 0.62 && lean < 0.8) return key
+    const [its, { waves, deep, lean }] = [inkOf(key.publicKey()), shapeOf(key.publicKey())]
+    if (its === ink && waves === 6 && deep > 0.18 && lean > 0.62 && lean < 0.8) return key
   }
 }
 const [key, bank, lender, ada] = await Promise.all([fund(goodLooking()), fund(), fund(), fund(), own.up()])
@@ -151,11 +154,12 @@ const record = <T>(at: string) => fetch(`${net.horizon}${at}`).then((r) => r.jso
 /** When it landed, in Stellar's own words. */
 const when = async (hash: string) =>
   (await record<{ created_at: string }>(`/transactions/${hash}`)).created_at
-const { _embedded } = await record<{
-  _embedded: { records: { master_key_weight?: number; created_at: string; transaction_hash: string }[] }
-}>(`/accounts/${owner}/operations?order=desc&limit=100`)
-const off = _embedded.records.find((o) => o.master_key_weight === 0)
-must('Stellar’s record says so too', !!off)
+type Records = { master_key_weight?: number; created_at: string; transaction_hash: string }[]
+const all = await record<{ _embedded?: { records: Records } }>(
+  `/accounts/${owner}/operations?order=desc&limit=100`,
+)
+const off = all._embedded?.records.find((o) => o.master_key_weight === 0)
+must('Stellar’s record says so too', !!off || !!file)
 
 const units = (n: string | undefined) => fromUnits(BigInt(n ?? 0))
 const { guard, key: name } = me.w.get().wallet ?? {}
@@ -176,7 +180,7 @@ const happened = {
   paid: { hash: came, at: await when(came), by: ada.publicKey(), amount: PAID },
 }
 writeFileSync(
-  join(import.meta.dirname, '../../../apps/web/src/front/happened.json'),
+  file ? resolve(file) : join(import.meta.dirname, '../../../apps/web/src/front/happened.json'),
   `${JSON.stringify(happened, null, 2)}\n`,
 )
 console.log(JSON.stringify(happened, null, 2))

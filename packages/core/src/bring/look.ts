@@ -2,7 +2,7 @@
  * Everything on an address that matters before its old key goes off for good. It only reads. What can't be read is
  * never taken for "nothing there": it throws, and the screen offers to look again.
  */
-import { Address, scValToNative, xdr } from '@stellar/stellar-sdk'
+import { Address, Keypair, StrKey, scValToNative, xdr } from '@stellar/stellar-sdk'
 import { asOwner } from '../chain/approval.ts'
 import { coinContract } from '../chain/coin.ts'
 import type { Tree } from '../chain/guard.ts'
@@ -128,8 +128,8 @@ export interface Found {
   pools: Pool[]
   waiting: Waiting[]
   places: Place[]
-  /** Other addresses this same key signs for. They keep needing the old words. */
-  signsFor: string[]
+  /** Other addresses this same key signs for. They keep needing the old words. Missing when nobody could say. */
+  signsFor?: string[]
   /** Smallest units of XLM missing before it can be done, and the most that putting it in order costs. */
   missing: bigint
   cost: bigint
@@ -139,13 +139,12 @@ export interface Found {
   since: { signed: number; sent: number }
 }
 
-interface Raw {
+export interface Raw {
   sequence: string
   subentry_count: number
   num_sponsoring: number
   num_sponsored: number
   thresholds: { low_threshold: number; med_threshold: number; high_threshold: number }
-  flags: { auth_revocable: boolean; auth_clawback_enabled: boolean }
   signers: { key: string; weight: number; type: string }[]
   balances: {
     asset_type: string
@@ -167,18 +166,28 @@ interface RawPool {
   total_shares: string
   reserves: [{ asset: string; amount: string }, { asset: string; amount: string }]
 }
-interface When {
+export interface When {
   unconditional?: boolean
   and?: When[]
   or?: When[]
   not?: When
   abs_before_epoch?: string
 }
-interface RawWaiting {
+/** `predicate`: when this address may pick it up. */
+export interface RawWaiting {
   id: string
   asset: string
   amount: string
-  claimants: { destination: string; predicate: When }[]
+  predicate?: When
+}
+/** What's on an address at this moment, whoever said so. */
+export interface Now {
+  raw: Raw
+  offers: Offer[]
+  /** It makes a coin of its own. */
+  makes: boolean
+  waiting: RawWaiting[]
+  signsFor: string[] | undefined
 }
 interface RawAsset {
   asset_type: string
@@ -190,6 +199,9 @@ const VAULTS = {
   GA2T6GR7VXXXBETTERSAFETHANSORRYXXXPROTECTEDBYLOBSTRVAULT: 'LOBSTR Vault',
   GCVHEKSRASJBD6O2Z532LWH4N2ZLCBVDLLTLKSYCSMBLOYTNMEEGUARD: 'StellarGuard',
 } as const
+
+/** What a coin's maker may do to everybody who holds it, in the ledger's own numbers. */
+const [STOPS, TAKES_BACK] = [2, 8]
 
 /** The most each step of putting it in order costs. A coin's first contract is the dear one: 0.095 XLM on mainnet. */
 const COST = { bare: 1_500_000n, other: 500_000n }
@@ -228,18 +240,17 @@ export async function look(
   { known, mine, signal }: { known?: Known; mine?: string; signal?: AbortSignal } = {},
 ): Promise<Found> {
   const { network } = stellar
-  const at = `${network.horizon}/accounts/${owner}`
   const newest = await block(stellar)
-  const [raw, offers, made, signed, logged, waiting, others] = await Promise.all([
-    read<Raw>(at, signal),
-    readOffers(at, signal),
-    read<Page<object>>(`${network.horizon}/assets?asset_issuer=${owner}&limit=1`, signal),
+  const [{ raw, offers, makes, waiting: sent, signsFor }, signed, logged] = await Promise.all([
+    readNow(stellar, owner, signal),
     signedSince(network, owner, newest, signal),
     loggedThisWeek(stellar, owner, newest),
-    readWaiting(network, owner, signal),
-    read<Page<{ id: string }>>(`${network.horizon}/accounts?signer=${owner}&limit=${ROWS}`, signal),
   ])
-  const [coins, pools] = await Promise.all([readCoins(stellar, raw, signal), readPools(network, raw, signal)])
+  const waiting = sent.map((w) => ({
+    ...{ id: w.id, coin: w.asset, amount: w.amount },
+    ready: !!w.predicate && allowed(w.predicate, Date.now() / 1_000),
+  }))
+  const [coins, pools] = await Promise.all([readCoins(stellar, raw), readPools(network, raw, signal)])
   const kept = coins.slice(0, MOST_COINS)
   const contracts = new Map(coins.map((c) => [coinContract(c.id, network.passphrase), c.code]))
   const ours = (known?.guards ?? []).flatMap((to) =>
@@ -269,10 +280,7 @@ export async function look(
   return {
     owner,
     block: newest,
-    ...stopOf(raw, owner, {
-      makes: made._embedded.records.length > 0,
-      owes: places.some((p) => p.of === 'owes'),
-    }),
+    ...stopOf(raw, owner, { makes, owes: places.some((p) => p.of === 'owes') }),
     coins: kept,
     left: coins.slice(MOST_COINS),
     offers,
@@ -280,7 +288,7 @@ export async function look(
     pools,
     waiting: waiting.map((w) => ({ ...w, ready: w.ready && coins.some((c) => c.id === w.coin) })),
     places,
-    signsFor: others._embedded.records.map((r) => r.id).filter((id) => id !== owner),
+    ...(signsFor && { signsFor }),
     missing: xlm < need ? need - xlm : 0n,
     cost,
     dollars: has ? 'has' : fits ? 'fits' : 'no-room',
@@ -325,15 +333,42 @@ async function pages<T>(url: string, signal?: AbortSignal): Promise<T[]> {
   }
 }
 
-async function readWaiting(network: Network, owner: string, signal?: AbortSignal): Promise<Waiting[]> {
-  // One page. Most of these are adverts nobody asked for.
-  const url = `${network.horizon}/claimable_balances?claimant=${owner}&limit=${ROWS}`
-  const now = Date.now() / 1_000
-  return (await read<Page<RawWaiting>>(url, signal))._embedded.records.map((w) => {
-    const mine = w.claimants.find((c) => c.destination === owner)
-    return { id: w.id, coin: w.asset, amount: w.amount, ready: !!mine && allowed(mine.predicate, now) }
-  })
+/** From the public account service, or from the ledger itself while that one is down. */
+async function readNow(stellar: Stellar, owner: string, signal?: AbortSignal): Promise<Now> {
+  try {
+    return await asked(stellar.network, owner, signal)
+  } catch (e) {
+    if (signal?.aborted || !(e instanceof ReadError) || e.problem !== 'busy') throw e
+    const { nowFromLedger } = await import('./ledger.ts')
+    const now = await nowFromLedger(stellar, owner, signal).catch(() => undefined)
+    if (!now) throw e
+    return now
+  }
 }
+
+async function asked({ horizon }: Network, owner: string, signal?: AbortSignal): Promise<Now> {
+  const at = `${horizon}/accounts/${owner}`
+  const [raw, offers, made, waiting, others] = await Promise.all([
+    read<Raw>(at, signal),
+    readOffers(at, signal),
+    read<Page<object>>(`${horizon}/assets?asset_issuer=${owner}&limit=1`, signal),
+    // One page. Most of these are adverts nobody asked for.
+    read<Page<RawWaiting & { claimants: { destination: string; predicate: When }[] }>>(
+      `${horizon}/claimable_balances?claimant=${owner}&limit=${ROWS}`,
+      signal,
+    ),
+    read<Page<{ id: string }>>(`${horizon}/accounts?signer=${owner}&limit=${ROWS}`, signal),
+  ])
+  return {
+    ...{ raw, offers, makes: made._embedded.records.length > 0 },
+    waiting: waiting._embedded.records.map(({ id, asset, amount, claimants }) => ({
+      ...{ id, asset, amount },
+      predicate: claimants.find((c) => c.destination === owner)?.predicate,
+    })),
+    signsFor: others._embedded.records.map((r) => r.id).filter((id) => id !== owner),
+  }
+}
+
 const allowed = (w: When, now: number): boolean => {
   if (w.unconditional) return true
   if (w.and) return w.and.every((x) => allowed(x, now))
@@ -366,7 +401,7 @@ const readOffers = async (at: string, signal?: AbortSignal): Promise<Offer[]> =>
   ).map((o) => ({ id: String(o.id), selling: idOf(o.selling), buying: idOf(o.buying), amount: o.amount }))
 
 /** XLM, then coins with money in them, then the empty ones. */
-async function readCoins(stellar: Stellar, raw: Raw, signal?: AbortSignal): Promise<FoundCoin[]> {
+async function readCoins(stellar: Stellar, raw: Raw): Promise<FoundCoin[]> {
   const { network } = stellar
   const held = raw.balances
     .filter((b) => b.asset_type !== 'liquidity_pool_shares')
@@ -375,17 +410,22 @@ async function readCoins(stellar: Stellar, raw: Raw, signal?: AbortSignal): Prom
   const instance = xdr.ScVal.scvLedgerKeyContractInstance()
   const contracts = held.map((c) => coinContract(c.id, network.passphrase))
   const makers = [...new Set(held.flatMap((c) => c.issuer ?? []))]
-  const [{ entries }, flags] = await Promise.all([
+  const itself = (g: string) =>
+    xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(g).xdrPublicKey() }))
+  const [{ entries }, { entries: accounts }] = await Promise.all([
     stellar.ask((s) => s.getLedgerEntries(...contracts.map((c) => ledgerKey(c, instance, 'persistent')))),
-    each(makers, async (g) => {
-      const r = await get(`${network.horizon}/accounts/${g}`, signal)
-      // A maker whose account is closed can do nothing anymore.
-      if (r.status === 404) return false
-      if (!r.ok) throw new ReadError('busy', `HTTP ${r.status}`)
-      const { flags: f } = (await r.json()) as Raw
-      return f.auth_revocable || f.auth_clawback_enabled
-    }),
+    makers.length
+      ? stellar.ask((s) => s.getLedgerEntries(...makers.map(itself)))
+      : Promise.resolve({ entries: [] }),
   ])
+  // A maker whose account is closed can do nothing anymore.
+  const freezers = new Set(
+    accounts.flatMap(({ val }) =>
+      val.type === 'account' && val.value.flags & (STOPS | TAKES_BACK)
+        ? [StrKey.encodeEd25519PublicKey(val.value.accountId.value.toBytes())]
+        : [],
+    ),
+  )
   const there = new Set(
     entries.flatMap((e) =>
       e.val.type === 'contractData' ? Address.fromScAddress(e.val.value.contract).toString() : [],
@@ -397,7 +437,7 @@ async function readCoins(stellar: Stellar, raw: Raw, signal?: AbortSignal): Prom
     ...(issuer && { issuer }),
     amount: b.balance,
     bare: !there.has(contracts[i] as string),
-    freezes: !!issuer && !!(b.is_clawback_enabled || flags[makers.indexOf(issuer)]),
+    freezes: !!issuer && !!(b.is_clawback_enabled || freezers.has(issuer)),
   }))
 }
 const rank = (id: string, amount: string) => (id === 'native' ? 0 : Number(amount) > 0 ? 1 : 2)
