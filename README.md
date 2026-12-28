@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://stillmine.xyz/app">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature, with its transaction</a> · <a href="#how-to-run">How to run</a></b>
+  <b><a href="https://stillmine.xyz/app">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a> · <a href="#how-to-run">How to run</a></b>
 </p>
 
 **Stillmine makes the Stellar address you already have quantum-safe today.** The address’s ordinary key goes to weight 0. From then on a small contract, your guard, moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same, and so does everybody who pays you there.
@@ -50,7 +50,7 @@ curl -s https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32
 
 The `key` is the address itself. It takes a weight of 1 to pay.
 
-**2. Every transaction on this page is real, and approved with ML-DSA.** From a clone of this repository, with Node.js 24.8 or newer:
+**2. The address did all of it, and every quantum-safe signature is real.** From a clone of this repository, with Node.js 24.8 or newer:
 
 ```bash
 node proof/check.mjs
@@ -124,9 +124,11 @@ Somebody without a wallet skips the first two: one look or touch, about 20 secon
 
 ## Tap to pay
 
-<img align="right" width="380" src=".github/assets/tap-to-pay.gif" alt="Two phones are held together. The payer sees who it is, types 3 XLM, slides and approves, and the other phone shows that it was paid">
-
 **Hold two phones together, and nobody types or scans an address.** The phone that’s paid hands over who it is. The payer sees who it is, sets the amount, slides, and approves with a face or finger. A touch alone never pays.
+
+<p align="center">
+  <img width="620" src=".github/assets/tap-to-pay.gif" alt="Two phones are held together. The payer sees who it is, types 3 XLM, slides and approves, and the other phone shows that it was paid">
+</p>
 
 | Paying | Being paid | What carries it |
 |---|---|---|
@@ -136,8 +138,6 @@ Somebody without a wallet skips the first two: one look or touch, about 20 secon
 | Android | iPhone | The code on the screen |
 
 [The payment in this recording, on Stellar](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa) · Code: [`TapService.kt`](apps/mobile/modules/tap/android/src/main/java/xyz/stillmine/tap/TapService.kt), [`TapModule.swift`](apps/mobile/modules/tap/ios/TapModule.swift), [`Near.swift`](apps/mobile/modules/tap/ios/Near.swift), [`touch/`](packages/ui/src/wallet/touch)
-
-<br clear="right">
 
 ## Every feature, with its transaction
 
@@ -388,7 +388,7 @@ The passkey answers with 32 secret bytes. HKDF-SHA256 turns them into an ML-DSA-
 
 Three of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) are inside:
 
-| “…” | In Stillmine |
+| The event’s idea | In Stillmine |
 |---|---|
 | “**Quantum-safe account.** A smart account that verifies ML-DSA signatures, new in Protocol 30.” | The guard. And the account it protects is the ordinary one people already have |
 | “**Deposit from any chain.** Add a Circle CCTP flow to an app so a user can arrive with USDC from another chain and land on Stellar in one step.” | Bridge, from eight networks, and back out again |
@@ -474,32 +474,32 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 ## Code map
 
 ```text
-contracts/          The guard and the factory, in Rust
-  guard/              Checks ML-DSA signatures and moves the owner’s coins
-  factory/            Makes one guard per wallet. No owner, can’t be changed
-  tests/              26 tests against the compiled code
-  common/             What both of them share
-  collection/ liar/   A test collectible, and a hostile coin for the proofs
+contracts/                The guard and the factory, in Rust
+  guard/                  Checks ML-DSA signatures and moves the owner’s coins
+  factory/                Makes one guard per wallet. No owner, can’t be changed
+  tests/                  26 tests against the compiled code
+  common/                 What both of them share
+  collection/ liar/       A test collectible, and a hostile coin for the proofs
 packages/
-  core/             Everything that isn’t a screen
-    src/keys/         Passkey → keys
-    src/change/       The switch, and every later change
-    src/flow/         One engine for every payment, with its states and times
+  core/                   Everything that isn’t a screen
+    src/keys/             Passkey → keys
+    src/change/           The switch, and every later change
+    src/flow/             One engine for every payment, with its states and times
     src/send/ swap/ earn/ across/ sites/
-    prove/            Proofs that make real transactions
-    tools/leave.ts    Leaving without us
-  ui/               The screens, shared by all four surfaces
-  tokens/           Colours, type and spacing, made once
+    prove/                Proofs that make real transactions
+    tools/leave.ts        Leaving without us
+  ui/                     The screens, shared by all four surfaces
+  tokens/                 Colours, type and spacing, made once
 apps/
-  web/              The website and its front page
-  extension/        Chrome: small window, side panel, tab
-  mobile/           iPhone and Android
-  api/              Our server
-  docs/             docs.stillmine.xyz
-proof/              27 transactions, and the program that checks them
-deploy/             How each one is packed for a server
-scripts/            Size limits, the search for secrets, credits
-LICENSES/           The one licence that isn’t MIT’s kind
+  web/                    The website and its front page
+  extension/              Chrome: small window, side panel, tab
+  mobile/                 iPhone and Android
+  api/                    Our server
+  docs/                   docs.stillmine.xyz
+proof/                    27 transactions, and the program that checks them
+deploy/                   How each one is packed for a server
+scripts/                  Size limits, the search for secrets, credits
+LICENSES/                 The one licence that isn’t MIT’s kind
 ```
 
 **Read these first:** [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) · [`contracts/tests/src/refuses.rs`](contracts/tests/src/refuses.rs) · [`packages/core/src/chain/change.ts`](packages/core/src/chain/change.ts) · [`packages/core/src/keys/derive.ts`](packages/core/src/keys/derive.ts) · [`packages/core/src/flow/engine.ts`](packages/core/src/flow/engine.ts) · [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts)
