@@ -1,5 +1,7 @@
 /** The whole balance over time, and who made it go up or down. */
+
 import { t } from '@lingui/core/macro'
+import { OURS } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import type { Pooled } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
@@ -183,12 +185,15 @@ export function useLastPeople(
   const { place } = useSaved()
   return useMemo(() => {
     const met = new Map<string, Mark>()
-    // Whatever gives out Testnet's free coins isn't somebody they know.
+    // Whatever gives out Testnet's free coins isn't somebody they know, and neither are we.
     const first = place.friendbot ? moves?.list.at(-1) : undefined
     const free = first?.by.native === FREE ? first.who : undefined
     for (const m of moves?.list ?? []) {
       if (met.size === most) break
-      const is = m.who && m.who !== free && !met.has(m.who) ? markOf(m, prices ?? {}) : undefined
+      const is =
+        m.who && m.who !== free && !OURS.includes(m.who) && !met.has(m.who)
+          ? markOf(m, prices ?? {})
+          : undefined
       // A coin without a price counts too: it's still somebody.
       if (is?.who && Number(is.amount) >= CRUMB) met.set(is.who, { ...is, name: names(is.who) })
     }

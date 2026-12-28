@@ -10,8 +10,9 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 're
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Caret, Up } from '../icons/bold.tsx'
-import { ArrowLeft, LinkExternal } from '../icons.tsx'
+import { LinkExternal } from '../icons.tsx'
 import { Button } from '../parts.tsx'
+import { Back } from './back.tsx'
 import { useAroundWallet, useCalled, useNames, useSaved, useWallet } from './bindings.tsx'
 import { tinted, useRoom } from './coin-tint.ts'
 import { writeWho } from './draft.ts'
@@ -277,9 +278,7 @@ function Room({
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
         <header className="sc-top sw-top">
-          <button type="button" onClick={onBack} aria-label={t`Back`} className="sc-back">
-            <ArrowLeft size={24} />
-          </button>
+          <Back onBack={onBack} />
           {network === 'testnet' && <span className="rm-net">{t`Testnet`}</span>}
         </header>
         <div className="rm-wall pc-in">{picture}</div>

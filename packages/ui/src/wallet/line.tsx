@@ -11,6 +11,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -34,6 +35,8 @@ export interface Touch {
 const N = 340
 /** The room over it, under it and after it. */
 const [TOP, FOOT, END] = [40, 46, 26]
+/** Where it's only this high nobody stands on it, so it needs less of that. */
+const LOW = 90
 /** How far apart two pictures have to be to stand alone, and how near a finger has to come to catch one. */
 const [APART, NEAR] = [30, 17]
 /** One picture for this much width, so they never cover the line. */
@@ -73,7 +76,7 @@ export const valueAt = (points: Line['points'], at: number) => {
 /** Without a line it's level: the wallet's own waves are there before its past has been read. */
 export function shapeOf(line: Line | undefined, marks: Mark[], width: number, height: number): Shape {
   const end = width - END
-  const [top, foot] = [TOP, height - FOOT]
+  const [top, foot] = height < LOW ? [10, height - 14] : [TOP, height - FOOT]
   if (!line) return { ys: Array.from({ length: N + 1 }, () => (top + foot) / 2), end, spots: [] }
   const { points } = line
   const [from, to] = [points[0]?.[0] ?? 0, points.at(-1)?.[0] ?? 1]
@@ -173,11 +176,12 @@ export function pathsOf(
     return d
   }
   let weave = ''
-  for (let k = 1; k <= WEAVE; k++) {
-    const deep = (k / WEAVE) ** 1.2
+  const [waves, tall] = height < LOW ? [11, 3] : [WEAVE, 7]
+  for (let k = 1; k <= waves; k++) {
+    const deep = (k / waves) ** 1.2
     // Level with the money's own line at the top, and more and more of a wave below it.
     const woven = (y: number, at: number) =>
-      mix(y, height - 6, deep) + 7 * deep * Math.sin((at / wave) * 2 * Math.PI + k * turn)
+      mix(y, height - 6, deep) + tall * deep * Math.sin((at / wave) * 2 * Math.PI + k * turn)
     weave += run((y, i) => woven(y, x(i)), every)
     // It runs on to the edge of the screen, past today.
     for (let on = end + 4; on < end + END + 4; on += 4) weave += `L${on} ${woven(ys[N] ?? 0, on).toFixed(2)}`
@@ -223,6 +227,8 @@ const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function BalanceLine({ line, of, marks, says, onTouch, name, over }: LineProps) {
   const box = useRef<HTMLDivElement>(null)
+  /** There can be two on a page, so each has names of its own. */
+  const id = `fades${useId().replace(/\W/g, '')}`
   const [size, setSize] = useState<[number, number]>()
   useLayoutEffect(() => {
     const el = box.current
@@ -340,15 +346,15 @@ export function BalanceLine({ line, of, marks, says, onTouch, name, over }: Line
     >
       <svg aria-hidden="true">
         <defs>
-          <linearGradient id="hm-fades" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0.1" stopColor="#fff" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
-          <mask id="hm-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-            <rect width="100%" height="100%" fill="url(#hm-fades)" />
+          <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill={`url(#${id}s)`} />
           </mask>
         </defs>
-        <path ref={weave} className="hm-weave" mask="url(#hm-fade)" />
+        <path ref={weave} className="hm-weave" mask={`url(#${id})`} />
         {line && (
           <>
             <path ref={path} className="hm-path" />

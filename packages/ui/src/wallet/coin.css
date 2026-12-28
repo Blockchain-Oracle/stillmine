@@ -87,7 +87,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  height: 126px;
+  height: 130px;
   margin-top: 10px;
 }
 .cn-half {
@@ -120,17 +120,21 @@
   white-space: nowrap;
 }
 .cn-under {
-  height: 20px;
+  height: 24px;
+  line-height: 24px;
   font-size: min(14px, var(--least, 14px));
   font-variant-numeric: tabular-nums;
 }
-.cn-under b {
+.cn-under b:not(.wl-change) {
   font-weight: 600;
   color: var(--on);
 }
 /* The pill under the line says it too, and the tile has no room for it in every language. */
 .cn-half[aria-pressed="false"] > .cn-under > span:not(.ghost) {
   display: none;
+}
+.cn-under > .wl-change {
+  margin-inline-end: 4px;
 }
 .cn-under > .ghost {
   display: block;
@@ -146,7 +150,7 @@
   margin-block: 2px;
   transition: height 0.52s var(--spring);
 }
-.cn-num > .hm-digits,
+.cn-num > .cn-all,
 .cn-num > .ghost {
   flex: none;
   font-size: var(--size);
@@ -158,8 +162,23 @@
   transform-origin: 0 92%;
   transition: transform 0.52s var(--spring);
 }
-[dir="rtl"] .cn-num > .hm-digits {
+[dir="rtl"] .cn-num > .cn-all {
   transform-origin: 100% 92%;
+}
+.cn-all {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+}
+.cn-all > .wl-logo {
+  width: var(--logo);
+  height: var(--logo);
+  transition:
+    width 0.52s var(--spring),
+    height 0.52s var(--spring);
+}
+.cn-all > .wl-xlm img {
+  width: 60%;
 }
 .cn-num > .ghost {
   width: 3.2em;
@@ -322,7 +341,10 @@
 @container (max-height: 640px) {
   .cn-halves {
     height: 112px;
-    margin-top: 2px;
+    margin-top: 8px;
+  }
+  .cn-half:not([aria-pressed="false"]) {
+    padding-block: 6px;
   }
 }
 @container (min-width: 700px) and (min-height: 481px) {

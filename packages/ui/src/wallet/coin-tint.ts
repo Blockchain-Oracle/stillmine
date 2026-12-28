@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
 import { useAroundWallet, usePicture, useSaved } from './bindings.tsx'
 import { inkOf } from './face.tsx'
+import { pixelsOf } from './pixels.ts'
 
 /** Lightness, and how far to green or red and to blue or yellow, the way an eye sees them. */
 type Lab = readonly [number, number, number]
@@ -73,8 +74,9 @@ const mixed = (a: Rgb, b: Rgb, part: number) =>
 const [DAY, NIGHT] = [0.84, 0.34]
 /** Less colour than this and it's grey. */
 const GREY = 0.03
-/** From orange to yellow. Dark, they'd be brown and olive, so they stay bright at night too. */
+/** From orange to yellow. Really dark, they'd be brown and olive, so at night they're only as deep as gold. */
 const WARM = [45, 120] as const
+const GOLD = 0.8
 
 /** The field, what's written on it, what's written smaller, and a tile that lies on it. */
 function setOf([L, a, b]: Lab, dark: boolean) {
@@ -85,7 +87,7 @@ function setOf([L, a, b]: Lab, dark: boolean) {
   const of = (light: number): Rgb => rgbOf([light, a * most, b * most])
   // A bright logo needs a field that's brighter still, or its circle is gone.
   const bright = L > DAY ? Math.min(0.92, L) : Math.max(DAY, L + 0.075)
-  const at = deep ? NIGHT : bright - (dark ? 0.02 : 0)
+  const at = deep ? NIGHT : dark && strong > GREY ? Math.min(GOLD, bright) : bright - (dark ? 0.02 : 0)
   const [field, raised] = [of(at), of(at + (deep ? 0.07 : -0.055))]
   // Nearly white or nearly black, with a little of the colour in it.
   const part = (deep ? 0.012 : 0.035) / strong
@@ -109,16 +111,7 @@ const SIDE = 40
 const HUES = 24
 /** What a picture is mostly made of, leaving out its white and its black. */
 async function mainOf(picture: string): Promise<string | null> {
-  const img = new Image()
-  img.crossOrigin = 'anonymous'
-  img.src = picture
-  await img.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = SIDE
-  const to = canvas.getContext('2d', { willReadFrequently: true })
-  if (!to) return null
-  to.drawImage(img, 0, 0, SIDE, SIDE)
-  const { data } = to.getImageData(0, 0, SIDE, SIDE)
+  const data = await pixelsOf(picture, SIDE)
   const by = Array.from({ length: HUES }, () => [0, 0, 0, 0] as [number, number, number, number])
   let seen = 0
   for (let i = 0; i < data.length; i += 4) {

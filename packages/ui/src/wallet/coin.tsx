@@ -15,7 +15,7 @@ import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef,
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Plus, Swap, Up } from '../icons/bold.tsx'
-import { ArrowLeft } from '../icons.tsx'
+import { Back } from './back.tsx'
 import { type Act, moment, Round, Spans, signed, useTeller } from './beside.tsx'
 import { useHide, useHome, useLists, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { About } from './coin-about.tsx'
@@ -28,7 +28,7 @@ import { useHistory } from './history.ts'
 import { BalanceLine, type Shape, type Touch } from './line.tsx'
 import { type Mark, SAID } from './over-time.ts'
 import { NOTHING } from './paid/asked.ts'
-import { Again, brief, codeOf, Logo, offline, Unread, Waiting, Wrong } from './pieces.tsx'
+import { Again, brief, Change, codeOf, Logo, offline, Unread, useHasLogo, Waiting, Wrong } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { useCoinName } from './swap/coins-there.ts'
 import { writeSwap } from './swap/draft.ts'
@@ -62,6 +62,7 @@ function One({ id }: { id: string }) {
   const wide = useWide()
   const page = useReadTo()
   const code = codeOf(id)
+  const logo = useHasLogo(id)
   const h = home && holdings(home, actions).find((c) => c.id === id)
   const issuer = id === 'native' ? undefined : id.split(':')[1]
   const listed = useLists(!!issuer)
@@ -119,7 +120,7 @@ function One({ id }: { id: string }) {
             waits: loading && !priced,
             under: moved ? (
               <>
-                <b>{signed(moved, percent)}</b>
+                <Change by={moved}>{signed(moved, percent)}</Change>
                 {!touch && <span>{` ${SAID[lines.span]}`}</span>}
               </>
             ) : priced ? (
@@ -133,7 +134,8 @@ function One({ id }: { id: string }) {
       h || loading
         ? {
             label: touch ? t`You had` : t`You have`,
-            signs: [...signsOf(amount), ...signsOf(` ${code}`, true)],
+            signs: [...signsOf(amount), ...(logo ? [] : signsOf(` ${code}`, true))],
+            ...(logo && { coin: { id, code } }),
             waits: loading,
             under:
               worth ||
@@ -202,9 +204,7 @@ function One({ id }: { id: string }) {
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
         <header className="sc-top sw-top">
-          <button type="button" onClick={back} aria-label={t`Back`} className="sc-back">
-            <ArrowLeft size={24} />
-          </button>
+          <Back onBack={back} />
         </header>
         <div className="cn-top">
           <div className="cn-name">
@@ -267,6 +267,8 @@ function One({ id }: { id: string }) {
 interface HalfOf {
   label: string
   signs: Sign[]
+  /** Its logo stands where its letters would. */
+  coin?: { id: string; code: string }
   waits: boolean
   /** Smaller, below the number. */
   under: ReactNode
@@ -286,6 +288,9 @@ const wideOf = (signs: Sign[]) =>
 const [GAP, PAD, TILE] = [10, 14, 0.41]
 /** One digit is this wide, as a part of its height. */
 const DIGIT = 0.605
+/** The logo after a sum, and the space before it, as parts of its height. In the tile a logo has its own size. */
+const [COIN, SPACE] = [0.84, 0.24]
+const TOKEN = 26
 
 /** The two numbers. The one that's pressed is what the line is about. */
 function Halves({
@@ -327,15 +332,25 @@ function Halves({
     if (!its) return null
     const on = v === now || !both
     const wide = wideOf(its.signs) * DIGIT || 1
-    const big = Math.min(most, rest / wide)
-    const small = Math.min(less, (tile - 2 * PAD) / wide)
+    const says = [its.signs.map((s) => s.is).join(''), its.coin?.code].filter(Boolean).join(' ')
+    const [logo, space] = its.coin ? [COIN, SPACE] : [0, 0]
+    const big = Math.min(most, rest / (wide + space + logo))
+    const small = Math.min(less, (tile - 2 * PAD - (logo && TOKEN)) / (wide + space))
+    const token = on || !room ? big * logo : (TOKEN * big) / small
     const who = on && touch?.who
     const under = who || its.under
     const inside = (
       <>
         <small>{on && touch ? touch.when : its.label}</small>
         <span className="cn-num">
-          {its.waits ? <span className="ghost" /> : <Digits signs={its.signs} still={!!touch} />}
+          {its.waits ? (
+            <span className="ghost" />
+          ) : (
+            <span className="cn-all">
+              <Digits signs={its.signs} still={!!touch} />
+              {its.coin && <Logo {...its.coin} />}
+            </span>
+          )}
         </span>
         <span className="cn-under">
           {who ? <b>{who}</b> : its.waits ? <span className="ghost" /> : its.under}
@@ -346,11 +361,12 @@ function Halves({
       '--w': `${on ? rest : tile}px`,
       '--size': `${big}px`,
       '--k': on || !room ? 1 : small / big,
-      '--high': `${(on ? big : small) * 1.12}px`,
+      '--high': `${on ? big * 1.12 : Math.max(small * 1.12, logo && TOKEN)}px`,
+      ...(logo > 0 && { '--logo': `${token}px` }),
       // What's too long gets smaller. Cut off, a sum would be another sum, and a person another person.
       ...(typeof under === 'string' &&
         room > 0 && {
-          '--least': `${(on ? rest : tile - 2 * PAD) / (wideOf(signsOf(under)) * DIGIT * 1.04)}px`,
+          '--least': `${(on ? rest : tile - 2 * PAD) / (wideOf(signsOf(under)) * DIGIT * 1.13)}px`,
         }),
     } as CSSProperties
     return both ? (
@@ -360,7 +376,7 @@ function Halves({
         className="cn-half"
         style={style}
         aria-pressed={on}
-        aria-label={`${its.label}, ${its.signs.map((s) => s.is).join('')}`}
+        aria-label={`${its.label}, ${says}`}
         onClick={() => onPick(v)}
       >
         {inside}
@@ -368,7 +384,7 @@ function Halves({
     ) : (
       <div key={v} className="cn-half" style={style}>
         {/* The digits are columns, and nobody can read those out. */}
-        <span className="sr-only">{ltr(its.signs.map((s) => s.is).join(''))}</span>
+        <span className="sr-only">{ltr(says)}</span>
         {inside}
       </div>
     )
