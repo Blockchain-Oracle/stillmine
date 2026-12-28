@@ -1,4 +1,4 @@
-# On its own: only `pnpm prove:thief` uses it, on the test network.
+# On its own: only the proofs use it (`pnpm prove:thief` and `prove:change`), on Testnet.
 [workspace]
 
 [package]

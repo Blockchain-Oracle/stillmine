@@ -61,6 +61,13 @@ jobs:
       - run: cargo fmt --all --check
       # The tests run against the compiled contracts, so these come first.
       - run: stellar contract build
+      # The code read here is the code that runs on Stellar: its fingerprint has to be the one the wallet insists on.
+      - run: |
+          for made in guard factory; do
+            code=$(sha256sum target/wasm32v1-none/release/$made.wasm | cut -d' ' -f1)
+            echo "$made $code"
+            grep -q "'$code'" ../packages/core/src/config/index.ts
+          done
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test -p tests
 
