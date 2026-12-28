@@ -95,6 +95,8 @@ export const TIME = {
   bringing: 90_000,
   /** How long a new device can be let in with one link. */
   pairing: 15 * 60_000,
+  /** Permissions that end this soon: our own renewal should have been there long before, so they can do it. */
+  renews: 10 * 86_400_000,
   /** The same payment twice within this time asks first. */
   same: 600_000,
 } as const

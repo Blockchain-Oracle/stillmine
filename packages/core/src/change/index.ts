@@ -250,7 +250,7 @@ export interface Health {
 }
 
 /** With this little left, somebody should look. The last renewal came 13 days before the end. */
-const LATE = 10 * 86_400_000
+const LATE = TIME.renews
 
 export async function health(
   stellar: Stellar,

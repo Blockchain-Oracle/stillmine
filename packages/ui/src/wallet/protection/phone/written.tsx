@@ -1,23 +1,11 @@
 /** Words to write down, and the check that somebody did. Kept in memory only, for as long as the page is open. */
 import { t } from '@lingui/core/macro'
-import { useEffect, useState } from 'react'
-import { Button } from '../../parts.tsx'
-import { Title } from '../frame.tsx'
-import { SeeRest, TextButton, Wrong } from '../pieces.tsx'
-import { useWhole } from '../whole.ts'
-
-const words = () => import('@stillmine/core/keys/words')
-export const useNewWords = () => {
-  const [all, setAll] = useState<string[]>()
-  useEffect(() => {
-    let here = true
-    void words().then(({ newWords }) => here && setAll(newWords().split(' ')))
-    return () => {
-      here = false
-    }
-  }, [])
-  return all
-}
+import { useState } from 'react'
+import { Button } from '../../../parts.tsx'
+import { Title } from '../../frame.tsx'
+import { SeeRest, TextButton, Wrong } from '../../pieces.tsx'
+import { useWhole } from '../../whole.ts'
+import { useQuestions } from '../new-words.ts'
 
 /** Nobody says they wrote down words they haven't seen: on a small screen the button first shows the rest. */
 export function Written({
@@ -63,18 +51,9 @@ export function Checked({
   onDone: () => void
   onAgain: () => void
 }) {
-  const [asked, setAsked] = useState<{ n: number; among: string[] }[]>([])
+  const asked = useQuestions(all)
   const [at, setAt] = useState(0)
   const [not, setNot] = useState<string[]>([])
-  useEffect(() => {
-    let here = true
-    void words().then(
-      ({ ask, choices }) => here && setAsked(ask().map((n) => ({ n, among: choices(all, n) }))),
-    )
-    return () => {
-      here = false
-    }
-  }, [all])
   const now = asked[at]
   if (!now) return null
   const { n, among } = now

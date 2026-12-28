@@ -1150,7 +1150,7 @@
 .go-says[data-done] b {
   color: var(--color-in);
 }
-.go-says span {
+.go-says > span {
   min-height: 21px;
 }
 .go {

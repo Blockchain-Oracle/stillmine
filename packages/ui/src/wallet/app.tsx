@@ -317,7 +317,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/sites/:id?">{soon(<Sites />)}</Route>
         <Route path="/bring">{soon(<Bring onBack={() => go('/')} />)}</Route>
         <Route path="/backup">{soon(<Protection asked />)}</Route>
-        <Route path="/protection/:page?">{soon(<Protection />)}</Route>
+        <Route path="/protection/:page?">{(wide ? onTab : soon)(<Protection top={top} />)}</Route>
         <Route>
           <Redirect to="/" replace />
         </Route>

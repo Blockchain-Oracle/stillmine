@@ -1,0 +1,646 @@
+/* Safety: what opens the wallet, drawn as lines into its face. The colour is only in the lines. */
+.sf-stand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.sf-says {
+  padding: 26px 12px 26px;
+  text-align: center;
+  text-wrap: balance;
+}
+.sf-says h2 {
+  font-size: 30px;
+  font-weight: 640;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+}
+.sf-says h2:focus {
+  outline: 0;
+}
+.sf-says p {
+  max-width: 420px;
+  margin: 5px auto 0;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.sf-stand > .wl-extra {
+  justify-content: center;
+  padding-bottom: 18px;
+}
+.sf-stand > .sc-need {
+  margin-bottom: 20px;
+  border-radius: 28px;
+}
+
+/* ---- The cable ---- */
+.sf-all {
+  position: relative;
+}
+.sf-all > svg {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+[dir="rtl"] .sf-all > svg {
+  scale: -1 1;
+}
+.sf-all > svg path,
+.sf-one > svg path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.sf-all > svg path[data-is="on"] {
+  stroke-dasharray: 1;
+  animation: sf-runs 1s var(--ease-press) backwards;
+}
+@keyframes sf-runs {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sf-all > svg path[data-is="none"] {
+  stroke: var(--color-soft);
+  stroke-width: 2;
+  stroke-dasharray: 1 7;
+}
+.sf-all > svg path[data-is="open"] {
+  stroke: var(--color-out);
+}
+.sf-all > svg path[data-is="off"] {
+  stroke: var(--color-soft);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+.sf-face {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.sf-all li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 68px;
+}
+.sf-all li.sf-row {
+  display: flex;
+  margin-block: 0;
+}
+.sf-row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding-inline: 4px 10px;
+  text-align: start;
+  border-radius: 30px;
+}
+.sf-all .sf-row {
+  margin-block: 4px;
+  padding-inline-start: 8px;
+}
+.sf-row:is(button):active:enabled {
+  background: var(--color-fill);
+}
+.sf-row .pk-what > b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.sf-row small[data-is="open"] {
+  color: var(--color-out);
+}
+.sf-tag {
+  flex: none;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.sf-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 50%;
+}
+.sf-mark[data-is="none"] {
+  color: var(--color-soft);
+  background: none;
+  outline: 1.5px dashed var(--color-soft);
+  outline-offset: -1.5px;
+}
+.sf-mark[data-is="off"] {
+  color: var(--color-soft);
+  background: var(--color-fill);
+}
+.sf-mark[data-is="open"] {
+  color: var(--color-page);
+  background: var(--color-out);
+}
+
+/* ---- One line, lying down ---- */
+.sf-one {
+  display: grid;
+  grid-template-columns: 72px 132px 72px;
+  justify-content: center;
+  align-items: center;
+  height: 104px;
+}
+.sf-one > .sf-mark {
+  width: 72px;
+  height: 72px;
+  transition:
+    color 0.4s,
+    background-color 0.4s;
+}
+.sf-one > .sf-mark > .wl-logo {
+  width: 72px;
+  height: 72px;
+}
+.sf-one > svg {
+  overflow: visible;
+}
+.sf-one > svg path {
+  stroke-width: 3;
+  transition:
+    transform 0.7s cubic-bezier(0.5, 0, 0.75, 0.4),
+    stroke 0.4s;
+}
+.sf-one > svg path:first-child {
+  transform-origin: 2px 30px;
+}
+.sf-one > svg path:last-child {
+  transform-origin: 130px 30px;
+}
+/* Cut in the middle, both halves hang down from where they're tied. */
+.sf-one[data-is="off"] > svg path {
+  stroke: var(--color-soft);
+}
+.sf-one[data-is="off"] > svg path:first-child {
+  transform: rotate(44deg) scaleX(0.72);
+}
+.sf-one[data-is="off"] > svg path:last-child {
+  transform: rotate(-44deg) scaleX(0.72);
+}
+.sf-one[data-is="none"] > svg path {
+  stroke: var(--color-soft);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.02 0.09;
+}
+.sf-one[data-is="open"] > svg path {
+  stroke: var(--color-out);
+}
+
+/* ---- In the drawer ---- */
+.sf-list {
+  margin-bottom: 8px;
+}
+.sf-head {
+  padding: 10px 4px 4px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--color-soft);
+}
+.sf-too {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 15px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.sf-out {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  font-weight: 620;
+  background: var(--color-fill);
+  border-radius: 99px;
+}
+.sf-four {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 6px 0 18px;
+  direction: ltr;
+}
+.sf-four > b {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  font-size: 27px;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.go-says .sf-scan {
+  font-size: 23px;
+}
+.go-says .sf-waits {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.sf-months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+  padding-top: 18px;
+}
+.sf-months li {
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--color-soft);
+  text-align: center;
+}
+.sf-months i {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  background: var(--color-fill);
+  border-radius: 11px;
+}
+.sf-months i::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--a) * 100%) calc((1 - var(--b)) * 100%);
+  content: "";
+  background: var(--color-ink);
+}
+
+/* ---- Step by step ---- */
+.sf-step {
+  padding-inline: 20px;
+}
+.sf-step > .ck-foot {
+  margin-top: auto;
+  padding-block: 12px 20px;
+  background: linear-gradient(to top, var(--color-page) 78%, transparent);
+}
+.sf-step > .wl-logo {
+  margin: auto auto 0;
+}
+.sf-step > .sf-one {
+  margin-top: auto;
+}
+.sf-step .sf-says {
+  padding-block: 14px 20px;
+}
+.sf-gone {
+  display: grid;
+  justify-items: center;
+  max-width: 420px;
+  margin-inline: auto;
+  padding-top: 40px;
+}
+.sf-gone > .ck-foot {
+  justify-self: stretch;
+  position: static;
+  margin-inline: 0;
+}
+
+/* The envelope: printed inside with the wallet's own lines, as a bank does it. */
+.ev {
+  position: relative;
+  width: min(280px, 100%);
+  margin: auto auto 18px;
+  padding-top: 64px;
+}
+.ev > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.ev-inside {
+  fill: color-mix(in oklab, var(--color-fill), var(--color-ink) 5%);
+}
+.ev-print path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.9;
+}
+.ev-front,
+.ev-flap {
+  fill: var(--color-fill);
+  stroke: var(--color-page);
+  stroke-width: 2;
+}
+.ev-fold {
+  fill: none;
+  stroke: var(--color-page);
+  stroke-width: 2;
+}
+.ev-sheet rect {
+  fill: var(--color-page);
+  stroke: var(--color-hair);
+  stroke-width: 1.5;
+}
+.ev-sheet path {
+  fill: none;
+  stroke: var(--color-soft);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.ev-sheet {
+  translate: 0 -72px;
+  transition: translate 0.7s var(--spring);
+  animation: ev-out 0.9s 0.1s var(--spring) backwards;
+}
+@keyframes ev-out {
+  from {
+    translate: 0 30px;
+  }
+}
+.ev:not([data-is="out"]) .ev-sheet {
+  translate: 0 30px;
+}
+.ev-flap {
+  transform: scaleY(0);
+  transform-origin: 0 96px;
+  transition: transform 0.24s 0.16s cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+.ev-back {
+  transform-origin: 0 96px;
+  transition: transform 0.18s cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+.ev[data-is="sealed"] .ev-flap {
+  transform: none;
+}
+.ev[data-is="sealed"] .ev-back,
+.ev[data-is="sealed"] .ev-print {
+  opacity: 0;
+}
+.ev-seal {
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  display: grid;
+  translate: -50% 50%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--color-fill);
+  scale: 0;
+}
+.ev[data-is="sealed"] .ev-seal {
+  scale: 1;
+  transition: scale 0.6s 0.34s var(--spring);
+}
+
+/* The sheet, covered by the same lines. They part from the middle while it's held, and the words are what's under them. */
+@property --open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.sf-sheet {
+  position: relative;
+  padding: 14px 18px;
+  overflow: hidden;
+  background: var(--color-fill);
+  border-radius: 28px;
+  --open: 0;
+  transition: --open 0.28s;
+}
+.sf-sheet[data-held] {
+  --open: 1;
+  transition: --open 0.9s linear;
+}
+.sf-sheet[data-open] {
+  --open: 1;
+}
+.sf-words {
+  display: grid;
+  grid-template-rows: repeat(12, 34px);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 18px;
+}
+.sf-words li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.sf-words i {
+  flex: none;
+  width: 19px;
+  font-size: 13px;
+  font-style: normal;
+  color: var(--color-soft);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sf-words b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.sf-sheet:not([data-check]) .sf-words {
+  user-select: none;
+  mask: radial-gradient(
+    circle at 50% 50%,
+    #000 calc(var(--open) * 116%),
+    transparent calc(var(--open) * 116% + 1%)
+  );
+}
+.sf-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sf-print path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sf-sheet:not([data-check]) .sf-print {
+  mask: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--open) * 116%),
+    #000 calc(var(--open) * 116% + 1%)
+  );
+}
+.sf-hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sf-hold::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: color-mix(in srgb, var(--color-page) 26%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.28s;
+}
+[dir="rtl"] .sf-hold::before {
+  transform-origin: 100% 0;
+}
+.sf-hold[data-held]::before {
+  transform: none;
+  transition: transform 0.9s linear;
+}
+
+/* The check: one place on it is open at a time. */
+.sf-sheet[data-check] .sf-words {
+  grid-template-rows: repeat(12, 26px);
+}
+/* Small windows, as in an envelope: only the numbers can be read. */
+.sf-sheet[data-check] li:not([data-is]) i {
+  z-index: 1;
+  width: 27px;
+  padding-inline: 5px;
+  margin-inline-start: -5px;
+  line-height: 20px;
+  text-align: center;
+  background: var(--color-fill);
+  border-radius: 8px;
+}
+.sf-sheet[data-check] li[data-is] {
+  position: relative;
+  z-index: 2;
+  margin: -4px -6px;
+  padding-inline: 6px 10px;
+  background: var(--color-page);
+  border-radius: 12px;
+}
+.sf-sheet[data-check] li[data-is="now"] {
+  box-shadow: 0 0 0 2.5px var(--color-ink);
+}
+.sf-sheet[data-check] li[data-is="found"] > svg {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--color-in);
+}
+.sf-sheet[data-check] + .ck-foot {
+  position: static;
+}
+@media (max-height: 700px) {
+  .sf-step > .ev {
+    width: 196px;
+    padding-top: 44px;
+  }
+  .sf-sheet[data-check] .sf-words {
+    grid-template-rows: repeat(12, 21px);
+  }
+  .sf-pick button {
+    height: 50px;
+  }
+}
+.sf-asks {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px 12px;
+  color: var(--color-soft);
+}
+.sf-asks b {
+  font-size: 20px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+.sf-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  direction: ltr;
+}
+.sf-pick button {
+  height: 58px;
+  font-size: 18px;
+  font-weight: 600;
+  background: var(--color-fill);
+  border-radius: 22px;
+  transition: scale 0.3s var(--spring);
+}
+.sf-pick button:active:enabled {
+  scale: 0.97;
+}
+.sf-pick button:disabled:not([data-right]) {
+  opacity: 0.4;
+}
+.sf-pick button[data-right] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .sf-row:is(button):hover:enabled,
+  .sf-out:hover {
+    background: var(--color-fill);
+  }
+  .sf-out:hover,
+  .sf-too:hover,
+  .sf-pick button:hover:enabled:not([data-right]) {
+    background: var(--color-press);
+  }
+}
+
+@media (min-width: 700px) and (min-height: 481px) {
+  .sf-step > .ck-foot {
+    margin-top: 0;
+  }
+  .st .sf-both {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 56px;
+  }
+  .sf-both > .st-all {
+    position: sticky;
+    top: 24px;
+  }
+  .sf-stand .sf-says {
+    padding-top: 12px;
+  }
+  .sf-step {
+    width: 480px;
+  }
+}
+@media (min-width: 700px) and (max-width: 859px) {
+  .st .sf-both {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-all > svg path,
+  .ev-sheet {
+    animation: none !important;
+  }
+  .sf-one > svg path,
+  .ev *,
+  .ev-seal,
+  .sf-sheet {
+    transition: none !important;
+  }
+}

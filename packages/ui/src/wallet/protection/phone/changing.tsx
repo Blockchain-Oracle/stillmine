@@ -4,18 +4,19 @@ import { TIME } from '@stillmine/core/config'
 import type { ChangeNow } from '@stillmine/core/wallet'
 import { CHANGING, changeStopped, mayLeave } from '@stillmine/core/words'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
-import { FaceId } from '../../icons.tsx'
-import { Button } from '../../parts.tsx'
-import { useAroundWallet, useNow, useSaved, useToWords } from '../bindings.tsx'
-import { deviceName } from '../device.ts'
-import { type Step, Steps } from '../drawn.tsx'
-import { readEarn } from '../earn/draft.ts'
-import { Title, useWhileHere } from '../frame.tsx'
-import { usePasskey } from '../outside.tsx'
-import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../pieces.tsx'
-import { readSwap } from '../swap/draft.ts'
-import { Own } from './own.tsx'
+import { useAround } from '../../../data.tsx'
+import { FaceId } from '../../../icons.tsx'
+import { Button } from '../../../parts.tsx'
+import { useAroundWallet, useNow, useSaved } from '../../bindings.tsx'
+import { deviceName } from '../../device.ts'
+import { type Step, Steps } from '../../drawn.tsx'
+import { readEarn } from '../../earn/draft.ts'
+import { Title, useWhileHere } from '../../frame.tsx'
+import { usePasskey } from '../../outside.tsx'
+import { CopyButton, codeOf, Logo, offline, TextButton, Wrong } from '../../pieces.tsx'
+import { readSwap } from '../../swap/draft.ts'
+import { Gone } from '../gone.tsx'
+import { Own } from '../own.tsx'
 
 /** Until the account opens, nothing has happened, so closing this only means starting again. */
 const AT = { reading: 0, storing: 0, opening: 1, changing: 1, done: 2 }
@@ -151,24 +152,5 @@ export function ChangingPage({ change: c }: { change: ChangeNow }) {
                 : t`Keep this open for a moment.`}
       </p>
     </Own>
-  )
-}
-
-/** This device's key opens nothing anymore. The words do, if they have them. */
-export function Gone() {
-  const { wallet, extension } = useAroundWallet()
-  const toWords = useToWords()
-  return (
-    <>
-      <Button
-        onClick={() => {
-          if (!extension || extension.place === 'tab') wallet.add()
-          toWords()
-        }}
-      >
-        {t`Use my backup words`}
-      </Button>
-      <TextButton onClick={() => void wallet.forgetWallet()}>{t`Forget it on this device`}</TextButton>
-    </>
   )
 }

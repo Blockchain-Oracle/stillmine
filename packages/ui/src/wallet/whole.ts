@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
+/** What scrolls it: the drawer it's in, or else the page. */
+const roll = (at: Element | null) => at?.closest('.sh-box, .sc')
+
 /**
  * Nobody says yes to something they weren't shown: whether the end of the page has been in sight.
  * `parts`: what's on it, in one word. When that changes, it's another page, and its end has to be in sight again.
@@ -11,7 +14,7 @@ export function useWhole(parts = '') {
   // Before it's painted, or the button would change its words in front of them.
   useLayoutEffect(() => {
     const at = end.current
-    const page = at?.closest('.sc')
+    const page = roll(at)
     const foot = at?.nextElementSibling
     if (!at || !page || !foot || seen) return
     const look = () => at.getBoundingClientRect().top <= foot.getBoundingClientRect().top + 4 && setSaw(parts)
@@ -25,7 +28,7 @@ export function useWhole(parts = '') {
     }
   }, [seen, parts])
   const down = () => {
-    const page = end.current?.closest('.sc')
+    const page = roll(end.current)
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     page?.scrollBy({ top: page.clientHeight * 0.6, behavior: still ? 'auto' : 'smooth' })
   }

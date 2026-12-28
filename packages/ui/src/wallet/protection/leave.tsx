@@ -10,15 +10,20 @@ import { IN_POOL } from '@stillmine/core/words'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
+import { Page } from '../../icons/bold-safe.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, usePool, useSaved, useWallet } from '../bindings.tsx'
 import { useRewards } from '../earn/loan.ts'
-import { Title, useBack, useOpen, useWhileHere } from '../frame.tsx'
+import { useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { brief, codeOf, offline, TextButton, Wrong } from '../pieces.tsx'
-import { Own } from './own.tsx'
-import { Checked, useNewWords, Written } from './written.tsx'
+import { brief, codeOf, Logo, offline, TextButton } from '../pieces.tsx'
+import { Foot } from '../swap/deal.tsx'
+import { ranked, useKeys } from './keys.ts'
+import { useNewWords } from './new-words.ts'
+import { Checked, Written } from './sheet-of-words.tsx'
+import { Step } from './step.tsx'
+import { markOf, OneStrand, type Strand, Strands } from './strands.tsx'
 
 export function LeavePage() {
   const { wallet } = useAroundWallet()
@@ -31,22 +36,22 @@ export function LeavePage() {
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked'>('asks')
   const pool = usePool(true)
   const [, go] = useLocation()
-  const { network } = useSaved()
+  const { network, owner, name: whose } = useSaved()
   const { actions } = useWallet()
   const { units: extra } = useRewards()
+  const { all: keys } = useKeys()
   /** They'd rather not collect it. */
   const [stays, letStay] = useState(false)
+  const name = t`Leave Stillmine`
 
   // It belongs to the wallet they're leaving, so nobody could ever bring it home. Stellar is asked again at the end.
   if (hasAny(pool.data) || actions.some((a) => a.what.kind === 'earn' && isRunning(a)))
     return (
-      <Own step="in-pool" onBack={back}>
-        <Title className="sc-title">{IN_POOL.title}</Title>
-        <p className="sc-say">{IN_POOL.text}</p>
-        <div className="sc-foot">
+      <Step {...{ is: 'in-pool', name, onBack: back }} title={IN_POOL.title} says={IN_POOL.text}>
+        <Foot>
           <Button onClick={() => go('/earn')}>{t`Go to Earn`}</Button>
-        </div>
-      </Own>
+        </Foot>
+      </Step>
     )
 
   // It can come late, so it's also asked right before the end.
@@ -54,43 +59,53 @@ export function LeavePage() {
     const { reward } = LEND[network]
     const left = ltr(`${brief(fromUnits(extra))}\u00a0${codeOf(reward)}`)
     return (
-      <Own step="reward" onBack={back}>
-        <Title className="sc-title">{t`Collect ${left} first?`}</Title>
-        <p className="sc-say">{t`The pool still has it for you. Once you leave, nobody can collect it.`}</p>
-        <div className="sc-foot">
+      <Step
+        {...{ is: 'reward', name, onBack: back }}
+        art={<Logo id={reward} code={codeOf(reward)} big />}
+        title={t`Collect ${left} first?`}
+        says={t`The pool still has it for you. Once you leave, nobody can collect it.`}
+      >
+        <Foot>
           <Button onClick={() => go('/earn/collect')}>{t`Collect it`}</Button>
           <TextButton onClick={() => letStay(true)}>{t`Leave it there`}</TextButton>
-        </div>
-      </Own>
+        </Foot>
+      </Step>
     )
   }
 
   if (now === 'written' && all)
     return (
-      <Own step={now} onBack={() => setNow('asks')}>
-        <Written
-          all={all}
-          title={t`Your new key`}
-          say={t`Write it down, in this order. Your backup words stop when you leave.`}
-          onDone={() => setNow('checking')}
-        />
-      </Own>
+      <Step
+        {...{ is: now, name, onBack: () => setNow('asks') }}
+        title={t`Your new key`}
+        says={t`Write it down, in this order. Your backup words stop when you leave.`}
+      >
+        <Written {...{ all, owner }} onDone={() => setNow('checking')} />
+      </Step>
     )
   if (now === 'checking' && all)
     return (
-      <Own step={now} onBack={() => setNow('written')}>
-        <Checked all={all} onDone={() => setNow('checked')} onAgain={() => setNow('written')} />
-      </Own>
+      <Step
+        {...{ is: now, name, onBack: () => setNow('written') }}
+        title={t`Look at your paper`}
+        says={t`Three of your words, to be sure they’re all there.`}
+      >
+        <Checked {...{ all, owner }} onDone={() => setNow('checked')} onAgain={() => setNow('written')} />
+      </Step>
     )
   if (now === 'checked' && all)
     return (
-      <Own step={now} onBack={busy ? undefined : () => setNow('written')}>
-        <Title className="sc-title">{t`Hand your address over?`}</Title>
-        <p className="sc-say">
-          {t`Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe.`}
-        </p>
-        <div className="sc-foot">
-          <Wrong>{online ? problem : offline()}</Wrong>
+      <Step
+        {...{ is: now, name, onBack: busy ? undefined : () => setNow('written') }}
+        art={
+          <OneStrand is="none" {...{ owner }} name={whose}>
+            <Page size={30} />
+          </OneStrand>
+        }
+        title={t`Hand your address over?`}
+        says={t`Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe.`}
+      >
+        <Foot wrong={online ? problem : offline()}>
           <Button
             busy={!!busy}
             disabled={!online}
@@ -102,21 +117,39 @@ export function LeavePage() {
           >
             {!busy && <FaceId size={22} />} {t`Leave Stillmine`}
           </Button>
-        </div>
-      </Own>
+        </Foot>
+      </Step>
     )
+  /** The same picture as in Safety, as it would be: everything cut but a new sheet of paper. */
+  const then = ranked(keys)?.map((k): Strand => {
+    const Of = markOf(k)
+    return { id: k.key, is: 'off', mark: <Of size={20} />, name: k.name, note: t`Stops opening it` }
+  })
   return (
-    <Own step={now} onBack={back}>
-      <Title className="sc-title">{t`Leave Stillmine`}</Title>
-      <p className="sc-say">
-        {t`Sending your money out is easier. Few wallets can open this address after us.`}
-      </p>
-      <div className="sc-foot">
+    <Step
+      {...{ is: now, name, onBack: back }}
+      title={t`What happens if you leave`}
+      says={t`It becomes a normal Stellar address again, and isn’t quantum-safe anymore. Few wallets can open it after us, so sending your money out is easier.`}
+    >
+      <Strands
+        {...{ owner }}
+        name={whose}
+        of={
+          then && [
+            {
+              ...{ id: 'new', is: 'none', mark: <Page size={20} /> },
+              ...{ name: t`24 new words`, note: t`The only key it will have` },
+            },
+            ...then,
+          ]
+        }
+      />
+      <Foot>
         <Button onClick={() => open('/send')}>{t`Send my money instead`}</Button>
         <TextButton disabled={!all} onClick={() => setNow('written')}>
           {t`Leave with this address`}
         </TextButton>
-      </div>
-    </Own>
+      </Foot>
+    </Step>
   )
 }

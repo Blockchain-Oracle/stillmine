@@ -8,7 +8,7 @@ import { useSwapDraft, writeSwap } from './swap/draft.ts'
 import { USUAL } from './swap/usual.ts'
 
 /** The pages it stands on. Whoever is in the middle of paying or approving isn't led away. */
-export const ROW = /^\/(swap|earn|activity|people|settings(\/about)?|coin\/.+)?$/
+export const ROW = /^\/(swap|earn|activity|people|settings(\/about)?|protection(\/devices)?|coin\/.+)?$/
 
 export function Row({ at, busy }: { at: string; busy: boolean }) {
   const { id } = useSaved()

@@ -23,6 +23,8 @@ export interface Shown {
   last?: boolean
   /** Something in it is being answered, so it can't be waved away. */
   stays?: boolean
+  /** Closing it does this, when that's more than going back to the page under it. */
+  onShut?: () => void
   /** What's in it already says whose it is, larger. */
   plain?: boolean
   /** Something to type in, where the name would stand. On a phone that's at the bottom, by the thumb. */

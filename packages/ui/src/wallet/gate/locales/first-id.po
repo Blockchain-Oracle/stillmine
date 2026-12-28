@@ -306,7 +306,7 @@ msgstr "Putuskan"
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
-msgstr "Masih ada perangkat yang menyimpan passkey Anda? Itu membuka dompet Anda tanpa kata-kata."
+msgstr "Masih ada perangkat yang menyimpan kunci sandi Anda? Itu membuka dompet Anda tanpa kata-kata."
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Done"

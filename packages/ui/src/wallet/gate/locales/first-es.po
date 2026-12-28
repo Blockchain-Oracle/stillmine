@@ -306,7 +306,7 @@ msgstr "Desconectar"
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
-msgstr "¿Algún dispositivo tiene aún tu passkey? Con ella abres tu billetera sin palabras."
+msgstr "¿Algún dispositivo tiene aún tu llave de acceso? Con ella abres tu billetera sin palabras."
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Done"
