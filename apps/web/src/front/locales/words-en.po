@@ -130,6 +130,10 @@ msgstr "Lend dollars and collect interest by the second. The rate moves, and you
 msgid "Look around first"
 msgstr "Look around first"
 
+#: apps/web/src/front/questions.tsx
+msgid "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
+
 #: apps/web/src/front/end.tsx
 msgid "Make a new wallet in about twenty seconds, or bring the address you have."
 msgstr "Make a new wallet in about twenty seconds, or bring the address you have."
@@ -141,10 +145,6 @@ msgstr "Never on a website, and this one has nowhere to type them. If a page tha
 #: apps/web/src/front/why.tsx
 msgid "Nobody knows when"
 msgstr "Nobody knows when"
-
-#: apps/web/src/front/questions.tsx
-msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
-msgstr "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."

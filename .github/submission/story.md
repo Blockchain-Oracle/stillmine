@@ -99,7 +99,7 @@ The guard’s rules are 341 lines of Rust. Its `run` is the only function that m
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027 |
 | **Market fit:** who is it for, and would they use it? | Everybody with a Stellar address. It’s a wallet first: they keep the address they’re paid at, and need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 26 contract tests, 707 others, and proofs that make real transactions, some with our server killed on the way. On every push GitHub rebuilds the contracts, compares their fingerprints, and asks Stellar about every transaction above again |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 29 contract tests, 886 others, and proofs that make real transactions, some with our server killed on the way. On every push GitHub rebuilds the contracts, compares their fingerprints, and asks Stellar about every transaction above again |
 
 It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or fees.
 

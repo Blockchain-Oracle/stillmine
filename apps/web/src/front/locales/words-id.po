@@ -130,6 +130,10 @@ msgstr "Pinjamkan dolar dan dapatkan bunga setiap detik. Bunganya berubah, dan A
 msgid "Look around first"
 msgstr "Lihat-lihat dulu"
 
+#: apps/web/src/front/questions.tsx
+msgid "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Mainnet adalah langkah berikutnya. Saat ini Stillmine berjalan di Testnet, tempat koin gratis, jadi Anda bisa mencoba semuanya. Yang Anda ganti di sana hanya berlaku di sana: di Mainnet alamat Anda tetap terbuka dengan kunci lama, jadi simpan kunci itu baik-baik."
+
 #: apps/web/src/front/end.tsx
 msgid "Make a new wallet in about twenty seconds, or bring the address you have."
 msgstr "Buat dompet baru dalam sekitar dua puluh detik, atau bawa alamat yang sudah Anda punya."
@@ -141,10 +145,6 @@ msgstr "Tidak pernah di situs web, dan di situs ini tidak ada tempat mengetiknya
 #: apps/web/src/front/why.tsx
 msgid "Nobody knows when"
 msgstr "Tak ada yang tahu kapan"
-
-#: apps/web/src/front/questions.tsx
-msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
-msgstr "Belum. Stillmine berjalan di Testnet sampai kontrak kami diperiksa pihak lain. Koin di sana gratis dan nilainya nol. Di Mainnet, kunci lama Anda masih membuka alamat Anda, jadi simpan baik-baik."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."

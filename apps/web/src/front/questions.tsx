@@ -33,7 +33,7 @@ const asked = (): [string, string][] => [
     ? [
         [
           t`Is Stillmine on Mainnet?`,
-          t`Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe.`,
+          t`Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe.`,
         ],
       ]
     : []) as [string, string][]),

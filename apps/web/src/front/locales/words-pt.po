@@ -130,6 +130,10 @@ msgstr "Empreste dólares e receba juros a cada segundo. A taxa muda, e você po
 msgid "Look around first"
 msgstr "Dar uma olhada antes"
 
+#: apps/web/src/front/questions.tsx
+msgid "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "A Mainnet é o próximo passo. Hoje ele funciona na Testnet, onde as moedas são grátis, então você pode testar tudo. O que você troca lá só muda lá: na Mainnet seu endereço ainda abre com sua chave antiga, então guarde bem essa chave."
+
 #: apps/web/src/front/end.tsx
 msgid "Make a new wallet in about twenty seconds, or bring the address you have."
 msgstr "Crie uma carteira nova em uns vinte segundos, ou traga o endereço que você já tem."
@@ -141,10 +145,6 @@ msgstr "Nunca em um site, e neste não há onde digitá-las. Se uma página pare
 #: apps/web/src/front/why.tsx
 msgid "Nobody knows when"
 msgstr "Ninguém sabe quando"
-
-#: apps/web/src/front/questions.tsx
-msgid "Not yet. It runs on Testnet until somebody else has checked our contract. The coins there are free and worth nothing. On Mainnet your address still opens with your old key, so keep that key safe."
-msgstr "Ainda não. Ela roda em Testnet até outra pessoa verificar nosso contrato. As moedas lá são grátis e não valem nada. Em Mainnet sua chave antiga ainda abre seu endereço, então guarde-a bem."
 
 #: apps/web/src/front/questions.tsx
 msgid "Nothing goes to us. We pay Stellar’s network fees, up to a limit each day. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."

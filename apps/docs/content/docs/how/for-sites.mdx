@@ -19,6 +19,40 @@ dispatchEvent(new Event('sep0060:requestProvider'))
 const { address, error } = await stillmine.getAddress()
 ```
 
+## A whole payment
+
+From the address to Stellar’s answer. Only the two lines with `stillmine` have anything to do with us:
+
+```js
+import { Asset, BASE_FEE, Networks, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk'
+const server = new rpc.Server('https://soroban-testnet.stellar.org')
+
+async function pay(to, amount) {
+  const { address, error: noAddress } = await stillmine.getAddress()
+  if (noAddress) return noAddress.message
+
+  const account = await server.getAccount(address)
+  const paper = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(Operation.payment({ destination: to, asset: Asset.native(), amount }))
+    .setTimeout(300)
+    .build()
+
+  const { signedTxXdr, error } = await stillmine.signTransaction(paper.toXDR(), {
+    networkPassphrase: Networks.TESTNET,
+    address,
+  })
+  if (error) return error.message
+
+  // Send what came back, not what you made: the address was opened for you, so its number has moved on.
+  const signed = TransactionBuilder.fromXDR(signedTxXdr, Networks.TESTNET)
+  const { hash } = await server.sendTransaction(signed)
+  const { status } = await server.pollTransaction(hash)
+  return `${status} ${hash}`
+}
+```
+
+With `submit: true` beside `address`, Stillmine sends it itself and answers once Stellar has it.
+
 ## What you can ask for
 
 | | |

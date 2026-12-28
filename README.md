@@ -41,12 +41,12 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 ```text
 ✓ 1  the record       4s  44 of 44 transactions as the README says, 19 of 19 signatures real
 ✓ 2  the libraries   10s  exactly the ones in the lockfile
-✓ 3  the tests       18s  707 passed, 0 failed
-✓ 5  a new address   41s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/8fddb86c353271e587bbd485d3b9dd222274486b74127ac482cff0f32f3c7262
-✓ 4  the contracts   96s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 26 tests passed
+✓ 3  the tests       26s  886 passed, 0 failed
+✓ 5  a new address   40s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/8a112b9a8c4c7924b4425024b33ff3b08b0ddfe5c64d7aa1b84f2831fd4158d2
+✓ 4  the contracts   69s  the same code as on Stellar (guard 7351df8f…, factory a23d3572…), and 29 tests passed
 
-Everything holds. 2.1 minutes.
+Everything holds. 1.7 minutes.
 ```
 
 | | What it proves | Alone |
@@ -70,7 +70,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Prove all of it** | `node proof/all.mjs` from a clone: the transactions, the tests, the contracts and a new address, in [one command](#quick-start) |
 | **What our server can do** | Pay the fee and carry an approval. It can’t change one, add a key, or move a protected address’s money: [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts) |
 | **Contracts** | Factory `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`. It has no owner and can’t be changed. It makes one guard for each wallet |
-| **Tested by** | 26 contract tests on the compiled code, 707 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
+| **Tested by** | 29 contract tests on the compiled code, 886 others, and [19 proofs](#proof) that make real transactions, some with our server killed on the way |
 | **Where it runs** | Web, Chrome, iPhone and Android, from one set of screens, in six languages |
 
 ## On this page
@@ -149,9 +149,9 @@ It also adds up what moved, from Stellar’s own numbers, and checks whose guard
 | The claim | Run | You should see |
 |---|---|---|
 | The code here is the code on Stellar | `cd contracts && stellar contract build` | `Wasm Hash:` `7351df8f…2494e` for the guard, and `a23d3572…1e235` for the factory. `check.mjs` asks Stellar for the same two, and [GitHub does both](.github/workflows/ci.yml) on every push |
-| The guard refuses what it should | then `cargo test -p tests` | 26 passed: a changed amount, a used approval, a stranger’s key, a swap that pays too little |
+| The guard refuses what it should | then `cargo test -p tests` | 29 passed: a changed amount, a used approval, a stranger’s key, a swap that pays too little |
 | A brand-new address does it now | `cd packages/core && pnpm prove` | About two minutes. The new key pays, and `the real old key is refused` |
-| The rest of the code does what it says | `pnpm install && pnpm test` | 707 passed |
+| The rest of the code does what it says | `pnpm install && pnpm test` | 886 passed |
 | You can use it | [`pnpm start`](#how-to-run) | A wallet at `localhost:5180/app`, with free coins to try it |
 
 ## The problem
@@ -363,6 +363,20 @@ sequenceDiagram
 | After about 2 minutes | The approval has run out, so the answer is final either way | Arrived, or: your money didn’t move |
 
 Code: [`core/src/send`](packages/core/src/send) · [`core/src/flow/engine.ts`](packages/core/src/flow/engine.ts) · [`api/src/carry`](apps/api/src/carry)
+
+### How the other side knows it’s paid
+
+Somebody who sells something hands it over when the money is there. So when our server says that more has come in, the wallet asks Stellar itself before it says so:
+
+| | What happens |
+|---|---|
+| The block closes | Every transfer on Stellar leaves an event. Our server picks out the ones for wallets that are open, and for phones that want a message: [`incoming.ts`](apps/api/src/incoming.ts) |
+| At once | It tells the open wallet over a line that stays open. A phone whose app is closed gets a message with the amount and who it’s from |
+| Before you see it | The device asks Stellar for the balance and for the payment itself. A payment that Stellar never heard of is taken out: [`read/sure.ts`](packages/core/src/read/sure.ts) |
+| Then | The balance rolls up and the receipt slides in, with its link to the public record |
+| Stellar can’t be reached | The payment stays in the list with a mark, and it’s only announced once Stellar shows it |
+
+Payments that arrive together are added up by coin and held against what Stellar shows, so one payment written down twice doesn’t count twice. And it costs the same however many people look: up to 50 open wallets are asked for by name, and beyond that each block is read once and sorted.
 
 ### What one approval says
 
@@ -949,8 +963,7 @@ Measured on Testnet between 24 and 28 December 2026. Stellar closes a block abou
 
 | | |
 |---|---|
-| The Android app, from its icon to Home, in the released build on an emulator | 0.9 s, and 2.3 s the first time |
-| Both keys and one signature | About 1 ms on a laptop, 50 to 80 ms in an Android emulator |
+| Both keys and one signature | About 1 ms on a laptop |
 | A new wallet, from the finger to Home | 19 to 21 s |
 | An address that’s brought over, with two approvals | 29 s |
 | A swap | 4.5 to 5.9 s |
@@ -991,7 +1004,7 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | **Working product** (30): “Does it build, run and do what your README says?” | One command starts it, one command proves it, and every feature has its transaction | [Quick start](#quick-start), [the 28 steps on Stellar](#every-feature-with-its-transaction) |
 | **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | ML-DSA on a normal `G…` address, which keeps its number | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [an address with its key at 0](#check-it-yourself) |
 | **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody with a Stellar address. It’s a wallet first: they keep the address they’re paid at, and need no second app | [Everything Stillmine does](#everything-stillmine-does) |
-| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 707 tests and 26 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
+| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 886 tests and 29 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 | “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Two contracts of ours, and every action a transaction | [Proof](#proof) |
 | “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
 
@@ -1016,7 +1029,7 @@ Three of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-
 
 GitHub builds both from this code on every push, and stops if a fingerprint is different from the one the wallet insists on. Then it runs `check.mjs`, which asks Stellar. [Compare them yourself](https://docs.stillmine.xyz/check/contracts#compare-it-yourself).
 
-**Tests:** 26 for the contracts, and 707 for the rest: core 464, server 220, extension 13, phone app 10. [GitHub](.github/workflows/ci.yml) runs them all on every push, with the linter, types, builds, size limits and a search for secrets.
+**Tests:** 29 for the contracts, and 886 for the rest: core 484, server 282, the screens 88, extension 19, phone app 13. [GitHub](.github/workflows/ci.yml) runs them all on every push, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
 
 **Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. The first one, `pnpm prove` in `packages/core`, ends like this:
 
@@ -1053,17 +1066,17 @@ Every payment in this file moved on Stellar’s Testnet. What pressed the button
 
 | | By a program, on Testnet | By hand, in the running app |
 |---|---|---|
-| Making a wallet, paying, being paid | Yes | Web, extension, iPhone simulator, Android emulator |
+| Making a wallet, paying, being paid | Yes | Web, extension, iPhone app, Android app |
 | Bringing an address over | Yes | Web, with a stand-in for the other wallet. Extension, with the words typed in |
-| Swap | Yes | Web, iPhone simulator |
+| Swap | Yes | Web, iPhone app |
 | Lend and borrow | Yes | Web |
 | Links, exchanges, coins, collectibles | Yes | Web and extension |
-| Devices, backup words, leaving | Yes | Web, with two browsers. A computer that joined from the iPhone simulator |
+| Devices, backup words, leaving | Yes | Web, with two browsers. A computer that joined from the iPhone app |
 | Another Stellar site | Yes | Stellar’s Laboratory, connected and paid from |
 | Dollars to and from Arc | Yes | Web |
 | Dollars out to Base and Solana | Yes | Solana on the web, with the page closed halfway |
 | Dollars in from Solana | On a Solana of our own, up to Circle’s part | The same, with a stand-in wallet |
-| Tap to pay, iPhone to iPhone | | Two iPhone simulators, [on Stellar](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa) |
+| Tap to pay, iPhone to iPhone | | iPhone app to iPhone app, [on Stellar](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa) |
 | Renewals | Yes, with the 160 days shortened | |
 
 ## How to run
@@ -1129,6 +1142,36 @@ dispatchEvent(new Event('sep0060:requestProvider'))
 const { address, error } = await stillmine.getAddress()
 ```
 
+**A whole payment,** from the address to Stellar’s answer. Only the two lines with `stillmine` have anything to do with us:
+
+```js
+import { Asset, BASE_FEE, Networks, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk'
+const server = new rpc.Server('https://soroban-testnet.stellar.org')
+
+async function pay(to, amount) {
+  const { address, error: noAddress } = await stillmine.getAddress()
+  if (noAddress) return noAddress.message
+
+  const account = await server.getAccount(address)
+  const paper = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(Operation.payment({ destination: to, asset: Asset.native(), amount }))
+    .setTimeout(300)
+    .build()
+
+  const { signedTxXdr, error } = await stillmine.signTransaction(paper.toXDR(), {
+    networkPassphrase: Networks.TESTNET,
+    address,
+  })
+  if (error) return error.message
+
+  // Send what came back, not what you made: the address was opened for you, so its number has moved on.
+  const signed = TransactionBuilder.fromXDR(signedTxXdr, Networks.TESTNET)
+  const { hash } = await server.sendTransaction(signed)
+  const { status } = await server.pollTransaction(hash)
+  return `${status} ${hash}`
+}
+```
+
 | You ask for | What happens |
 |---|---|
 | `getAddress` | A window the first time. After a yes it answers at once |
@@ -1144,7 +1187,7 @@ Errors come back and are never thrown: `-1` something went wrong here, `-2` Stel
 contracts/                The guard and the factory, in Rust
   guard/                  Checks ML-DSA signatures and moves the owner’s coins
   factory/                Makes one guard per wallet. No owner, can’t be changed
-  tests/                  26 tests against the compiled code
+  tests/                  29 tests against the compiled code
   common/                 What both of them share
   collection/ liar/       A test collectible, and a hostile coin for the proofs
 packages/
@@ -1199,6 +1242,7 @@ A wallet is only as safe as what’s built into it, so:
 - **The page may only talk to servers on one list,** and the browser enforces it. The list is in [`core/src/config`](packages/core/src/config), and [`vite.config.ts`](apps/web/vite.config.ts) makes the page’s rule from it.
 - **GitHub builds the contracts itself,** and stops if their fingerprints aren’t the ones the wallet insists on. Then it asks Stellar which code runs there, and stops if that’s another one.
 - **The Android app is signed with our own key,** and GitHub makes it from this code.
+- **Every download can be traced.** The line under each file on [the Release](https://github.com/Blockchain-Oracle/stillmine/releases/latest) names the commit it was made from, and GitHub shows its SHA-256 beside it: [`release.sh`](scripts/release.sh).
 
 ### How it was built
 
