@@ -13,6 +13,7 @@ import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { Title } from '../frame.tsx'
+import { knownLogo } from '../known.ts'
 import { site } from '../link.ts'
 import { CopyButton, Letter, Waiting, Wrong } from '../pieces.tsx'
 import { Own } from '../protection/own.tsx'
@@ -20,8 +21,13 @@ import { useConnecting } from './connecting.ts'
 import { writeFlow } from './flow.ts'
 import type { Their } from './here.ts'
 
-export const TheirMark = ({ of: w }: { of: Their }) =>
-  w.picture ? <img className="sc-logo" src={w.picture} alt="" /> : <Letter of={w.name} />
+/** The picture it gave us itself. Without one, or when that can't be drawn, it's the one everybody knows it by. */
+export function TheirMark({ of: w }: { of: Their }) {
+  const [failed, setFailed] = useState(false)
+  const src = (!failed && w.picture) || knownLogo(w.name)
+  if (!src) return <Letter of={w.name} />
+  return <img className="sc-logo" src={src} alt="" onError={() => setFailed(true)} />
+}
 
 const reaches = (w: Their) => {
   if (w.sol) return OTHERS.solana.name

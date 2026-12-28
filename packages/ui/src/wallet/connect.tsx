@@ -15,6 +15,7 @@ import { useAroundWallet, useNetwork, useWaited, useWallet } from './bindings.ts
 import { Code } from './code.tsx'
 import { inHand } from './device.ts'
 import { Title } from './frame.tsx'
+import { knownLogo } from './known.ts'
 import { CopyButton, Letter, TextButton, Wrong } from './pieces.tsx'
 import { Scene } from './scene.tsx'
 
@@ -41,8 +42,9 @@ export const troubleWith = (trouble: TheirTrouble, name: string, network: Networ
 export function TheirLogo({ of, bare }: { of: TheirWallet; bare?: boolean }) {
   const { server } = useAroundWallet()
   const [failed, setFailed] = useState(false)
-  if (failed || !of.id) return bare ? null : <Letter of={of.name} />
-  return <img className="sc-logo" src={server.walletLogo(of.id)} alt="" onError={() => setFailed(true)} />
+  const src = knownLogo(of.name) ?? (of.id && server.walletLogo(of.id))
+  if (failed || !src) return bare ? null : <Letter of={of.name} />
+  return <img className="sc-logo" src={src} alt="" onError={() => setFailed(true)} />
 }
 
 /** Waits for a wallet on a phone, for as long as this is on screen. */
