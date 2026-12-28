@@ -20,6 +20,7 @@ import { useHide, useHome, useMoney, useNames, usePaused, useSaved, useWallet } 
 import { writeDraft, writeWho } from '../draft.ts'
 import { type Someone, useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
+import { Flag } from '../flag.tsx'
 import { useOpen } from '../frame.tsx'
 import { openAsk } from '../link.ts'
 import { NOTHING } from '../paid/asked.ts'
@@ -200,11 +201,14 @@ export function useAnswers(
   }
   const place = (p: Place): Answer => ({
     ...{ id: p.id, name: p.name, on: p.on, run: p.run, small: p.now },
-    picture: (size) => (
-      <span className="fd-mark" style={{ width: size, height: size }}>
-        <p.Icon size={size > 50 ? 26 : 20} />
-      </span>
-    ),
+    picture: (size) =>
+      p.flag ? (
+        <Flag of={p.flag} size={size} />
+      ) : (
+        <span className="fd-mark" style={{ width: size, height: size }}>
+          <p.Icon size={size > 50 ? 26 : 20} />
+        </span>
+      ),
   })
   const mark = (Icon: Icon) => (size: number) => (
     <span className="fd-mark" style={{ width: size, height: size }}>

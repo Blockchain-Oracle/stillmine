@@ -426,24 +426,6 @@
 .st-list .wl-wrong {
   margin: 8px 12px 0;
 }
-.st-sign {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  font-size: 18px;
-  font-weight: 620;
-  background: var(--color-fill);
-  border-radius: 50%;
-}
-.st-sign[data-long] {
-  font-size: 12px;
-  letter-spacing: -0.02em;
-}
-.sh .pk-row:active .st-sign {
-  background: var(--color-page);
-}
 .st-tick {
   display: grid;
   flex: none;

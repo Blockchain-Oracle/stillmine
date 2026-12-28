@@ -14,6 +14,7 @@ import { setLanguage } from '../../language.tsx'
 import { Button } from '../../parts.tsx'
 import { useBalance } from '../balance.tsx'
 import { useAroundWallet, useHide, useHome, useRates, useSaved, useWallet } from '../bindings.tsx'
+import { Flag } from '../flag.tsx'
 import { useFollow, useOpen } from '../frame.tsx'
 import { markOf, useSorted } from '../items.ts'
 import { brief, itemName, Logo, offline, TextButton, Thumb, Wrong } from '../pieces.tsx'
@@ -60,7 +61,7 @@ const One = ({
   </li>
 )
 
-/** What a currency is written with, where another list would have a flag. The same sign in every language. */
+/** What a currency is written with, so typing its sign finds it. The same one in every language. */
 const signOf = (c: Currency) =>
   new Intl.NumberFormat('en', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol' })
     .formatToParts(0)
@@ -118,11 +119,7 @@ function Money({ onClose }: Way) {
             return (
               <One
                 key={c}
-                mark={
-                  <span className="st-sign" dir="ltr" data-long={signOf(c).length > 2 || undefined}>
-                    {signOf(c)}
-                  </span>
-                }
+                mark={<Flag of={c} />}
                 name={c}
                 under={rates && !rate ? t`No rate, so dollars` : inWords('currency', c)}
                 end={rate && <span className="pk-has">{all(c)}</span>}

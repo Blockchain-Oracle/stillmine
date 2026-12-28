@@ -67,6 +67,17 @@
 .wl-logo img {
   width: 100%;
 }
+.wl-flag {
+  position: relative;
+}
+/* Some flags are as white as the page. */
+.wl-flag::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
 .wl-xlm {
   background: #000;
 }

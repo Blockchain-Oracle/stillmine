@@ -1,7 +1,7 @@
 /** Everywhere they can go, and everything that can be changed on the spot, under the names people use for it. */
 import { t } from '@lingui/core/macro'
 import { OTHERS } from '@stillmine/core/config'
-import { CURRENCIES } from '@stillmine/core/prefs'
+import { CURRENCIES, type Currency } from '@stillmine/core/prefs'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
 import { goesByLink } from '@stillmine/core/send/check'
 import { useLocation } from 'wouter'
@@ -44,6 +44,8 @@ export interface Place {
   /** What else people call it, with commas between. */
   words?: string
   Icon: Icon
+  /** A currency has a logo of its own. */
+  flag?: Currency
   /** What it's set to now. */
   now?: string | undefined
   /** It changes right here, and this is how it is now. */
@@ -241,7 +243,7 @@ export function usePlaces(): Place[] {
         id: c,
         name: `${called(c)} · ${c}`,
         words: `${called(c)}, ${c}`,
-        Icon: Money,
+        ...{ Icon: Money, flag: c },
         on: c === prefs.currency,
       },
       ...{ now: t`Currency`, many: true },

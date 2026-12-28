@@ -10,6 +10,7 @@ Prices: Stellar's own exchange, through Horizon
 Icons: the Stellar Design System, https://github.com/stellar/stellar-design-system (Apache-2.0)
 Icons: Phosphor Icons, https://github.com/phosphor-icons/core (MIT, Copyright (c) 2023 Phosphor Icons)
 Logos of EURC, PYUSD, the exchanges and the other networks: web3icons, https://github.com/0xa3k5/web3icons (MIT, Copyright (c) 0xa3k5)
+Flags: circle-flags, https://github.com/HatScripts/circle-flags (MIT, Copyright (c) HatScripts)
 Logo of AQUA: MetaMask contract-metadata, https://github.com/MetaMask/contract-metadata (ISC, Copyright (c) 2020 MetaMask)
 
 The public directory's licence:
