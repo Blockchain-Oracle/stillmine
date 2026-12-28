@@ -1,0 +1,15 @@
+/** Where our own things are. On their own, so a page that only links to them doesn't load the wallet's settings. */
+
+/** The wallet on the web. Where a link to let a new device in leads, from the extension and the phone too. */
+export const WEB = 'https://stillmine.xyz/app'
+export const DOCS = 'https://docs.stillmine.xyz'
+/** All of it, for whoever wants to read it or run it without us. */
+export const SOURCE = 'https://github.com/Blockchain-Oracle/stillmine'
+/** The newest of every app, made from that by GitHub. The link to a file never changes. */
+export const RELEASES = `${SOURCE}/releases/latest`
+export const ANDROID = `${RELEASES}/download/stillmine.apk`
+/** The public record, where anybody reads an address or a payment without us. */
+export const EXPLORER = {
+  mainnet: 'https://stellar.expert/explorer/public',
+  testnet: 'https://stellar.expert/explorer/testnet',
+}

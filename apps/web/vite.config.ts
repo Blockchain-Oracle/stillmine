@@ -53,5 +53,7 @@ export default defineConfig({
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), policy(), apart()],
   define: { 'import.meta.env.VITE_API': JSON.stringify(api) },
   resolve: { dedupe: ['react', 'react-dom', '@tanstack/react-query'] },
+  // Six flags and more: files of their own, so whoever never opens the list doesn't fetch them with the page.
+  build: { assetsInlineLimit: (file) => (/\/(flags|front\/logos)\//.test(file) ? false : undefined) },
   server: { port: 5180, strictPort: true },
 })

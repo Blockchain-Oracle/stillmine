@@ -1,76 +1,51 @@
-/** The way into the wallet. The face on this page is the one on the next, so it stays in sight and only moves over. */
+/** The way into the wallet. */
 import { t } from '@lingui/core/macro'
-import { hadFirstSight } from '@stillmine/ui/sight'
+import { DOCS } from '@stillmine/core/config/links'
 import type { MouseEvent, ReactNode } from 'react'
-import { flushSync } from 'react-dom'
 import { Link, useLocation } from 'wouter'
+import chrome from './logos/chrome.svg'
+import { still } from './moves.ts'
 
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Fetched as soon as somebody reaches for it, so it's there when they press. */
 const wallet = () => import('../pages/wallet.tsx')
-export const ready = () => void wallet().catch(() => undefined)
-
-/** How long this page stays still for the next one, before it's changed without waiting. */
-const PATIENCE = 1_200
-const theirs = () =>
-  new Promise<void>((done) => {
-    const over = () => [clearTimeout(late), watch.disconnect(), done()]
-    const look = () =>
-      document.querySelector('.gt :is(.fg, .told), .hm-body, .wl .sc:not(.sc-opening)') && over()
-    const late = setTimeout(() => over(), PATIENCE)
-    const watch = new MutationObserver(look)
-    watch.observe(document.body, { childList: true, subtree: true })
-    look()
-  })
-const inSight = (e: Element) => {
-  const { top, bottom } = e.getBoundingClientRect()
-  return bottom > 80 && top < innerHeight - 80
-}
+const over = () => import('./over.ts')
+/** Fetched as soon as somebody reaches for it, so it's there when they press. */
+export const ready = () => void Promise.all([wallet(), over()]).catch(() => undefined)
 
 export function useStart() {
   const [, go] = useLocation()
   return async (e: MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || calm() || !document.startViewTransition) return
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || still() || !document.startViewTransition) return
     e.preventDefault()
-    await Promise.race([wallet().catch(() => undefined), new Promise((d) => setTimeout(d, PATIENCE))])
-    const face = [...document.querySelectorAll<HTMLElement>('[data-face-here]')].find(inSight)
-    if (face) face.style.viewTransitionName = 'face'
-    // Our mark is open here already. It would close and open again.
-    if (face?.dataset.faceHere === 'open') hadFirstSight()
-    const { dataset } = document.documentElement
-    dataset.goes = 'start'
-    const moves = document.startViewTransition(async () => {
-      flushSync(() => go('/app'))
-      scrollTo(0, 0)
-      await theirs()
-    })
-    const over = () => void delete dataset.goes
-    moves.finished.then(over, over)
+    const open = () => go('/app')
+    try {
+      const { goesOver } = await over()
+      await goesOver(wallet(), open)
+    } catch {
+      open()
+    }
   }
 }
 
-export function Start({
-  small,
-  quiet,
-  children,
-}: {
-  small?: boolean
-  quiet?: boolean
-  children?: ReactNode
-}) {
+export function Start({ small, children }: { small?: boolean; children?: ReactNode }) {
   const start = useStart()
   return (
     <Link
       href="/app"
-      className="fr-button"
+      className="fr-btn"
       data-small={small}
-      data-quiet={quiet}
       onClick={start}
       onPointerEnter={ready}
       onFocus={ready}
     >
-      {children ?? t`Start`}
+      {children ?? t`Open wallet`}
     </Link>
   )
 }
+
+/** It can't go on a phone, so there it isn't shown. */
+export const Extension = () => (
+  <a className="fr-btn" data-quiet href={`${DOCS}/use/extension`}>
+    <img src={chrome} alt="" width={22} height={22} />
+    {t`Get the extension`}
+  </a>
+)

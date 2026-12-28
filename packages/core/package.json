@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./config": "./src/config/index.ts",
+    "./config/links": "./src/config/links.ts",
     "./config/others": "./src/config/others.ts",
     "./read": "./src/read/index.ts",
     "./keys": "./src/keys/index.ts",

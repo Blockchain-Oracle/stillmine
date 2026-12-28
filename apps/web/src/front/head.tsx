@@ -1,114 +1,117 @@
-/** The bar on top: the light, where to get it, and the way in. */
+/** The bar on top: whose page this is, where to get the wallet, its language and its light, and the way in. */
 import { t } from '@lingui/core/macro'
-import { DOCS, SOURCE } from '@stillmine/core/config'
+import { DOCS } from '@stillmine/core/config/links'
+import { LANGUAGES, language } from '@stillmine/core/say'
 import { ChevronDown } from '@stillmine/ui/icons/few'
-import { opensFrom } from '@stillmine/ui/opens'
-import { isDark, setTheme } from '@stillmine/ui/theme'
-import { type MouseEvent, useState } from 'react'
-import home from './places/home.webp'
-import homeDark from './places/home-dark.webp'
-import wide from './places/wide.webp'
-import wideDark from './places/wide-dark.webp'
-import { Start, useStart } from './start.tsx'
+import { SPOKEN } from '@stillmine/ui/logos/flags/spoken'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Chip, Stellar } from './marks.tsx'
+import { Start } from './start.tsx'
+import { type Tab, tab } from './tab.ts'
 
-export const Name = () => (
-  <span className="fr-name">
-    <img src="/mark.svg" alt="" width={30} height={30} />
-    Stillmine
-  </span>
-)
+export type Shown = 'phone' | 'web' | 'chrome' | 'iphone' | 'android'
+const held = () => import('./held.tsx')
+const panes = () => import('./panes.tsx')
+const Held = lazy(held)
+const Get = lazy(async () => ({ default: (await panes()).Get }))
+const Languages = lazy(async () => ({ default: (await panes()).Languages }))
+const Cord = lazy(() => import('./cord.tsx'))
 
-export const Head = () => (
-  <header className="hd">
-    <a href="/" aria-label="Stillmine">
-      <Name />
-    </a>
-    <nav>
-      <button type="button" className="hd-word" popoverTarget="get">
-        {t`Get Stillmine`}
-        <ChevronDown size={18} />
-      </button>
-      <a className="hd-word" href={DOCS}>{t`Docs`}</a>
-      <Light />
-      <Start small>{t`Open wallet`}</Start>
-    </nav>
-    <Get />
-  </header>
-)
-
-function Light() {
-  const [dark, setDark] = useState(isDark)
-  const turn = (e: MouseEvent<HTMLElement>) =>
-    opensFrom(e.currentTarget, () => {
-      setTheme(dark ? 'light' : 'dark')
-      setDark(!dark)
+type Pane = 'get' | 'speaks'
+export function Head() {
+  const hd = useRef<HTMLElement>(null)
+  const drawn = useRef<Tab>(null)
+  const from = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState<Pane>()
+  // What was open last stays in it while it closes.
+  const [last, setLast] = useState<Pane>('get')
+  // The first picture waits for none of it. What it shows of the wallet isn't fetched before somebody reaches for it.
+  const [ready, setReady] = useState(false)
+  const [wanted, setWanted] = useState(false)
+  const [at, setAt] = useState<Shown>('phone')
+  useEffect(() => {
+    const it = tab(hd.current as HTMLElement, (back) => {
+      setOpen(undefined)
+      if (back) from.current?.focus()
     })
+    drawn.current = it
+    setReady(true)
+    return it.stop
+  }, [])
+  useEffect(() => drawn.current?.opens(!!open), [open])
+  const want = () => {
+    setWanted(true)
+    held().catch(() => undefined)
+  }
+  const press = (it: Pane) => (e: { currentTarget: HTMLElement }) => {
+    from.current = e.currentTarget
+    if (it === 'get') {
+      want()
+      setAt('phone')
+    }
+    setLast(it)
+    setOpen(open === it ? undefined : it)
+  }
+  const done = () => setOpen(undefined)
+  const now = language()
   return (
-    <button
-      type="button"
-      role="switch"
-      className="hd-light"
-      aria-checked={dark}
-      aria-label={t`Dark`}
-      onClick={turn}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <mask id="moon">
-          <path d="M0 0h24v24H0z" fill="#fff" />
-          <circle className="hd-bite" cx="24" cy="4" r="6.4" fill="#000" />
-        </mask>
-        <circle className="hd-sun" cx="12" cy="12" r="5" mask="url(#moon)" />
-        <path
-          className="hd-rays"
-          d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"
-        />
+    <header ref={hd} className="hd" data-ink="yellow">
+      <svg className="hd-shape" aria-hidden="true">
+        <path />
       </svg>
-    </button>
-  )
-}
-
-/** One picture of the wallet, in four bodies: the one of the row they point at. */
-function Get() {
-  const [at, setAt] = useState('web')
-  const start = useStart()
-  const places = [
-    { id: 'web', name: t`Website`, says: t`Nothing to install`, to: '/app', go: start },
-    {
-      ...{ id: 'chrome', name: t`Chrome extension` },
-      ...{ says: t`Install it from a file, in three steps`, to: `${DOCS}/use/extension` },
-    },
-    { id: 'iphone', name: 'iPhone', says: t`From the source code`, to: SOURCE },
-    { id: 'android', name: 'Android', says: t`From the source code`, to: SOURCE },
-  ]
-  return (
-    <div id="get" popover="auto" className="gm">
-      <div className="gm-shows" data-at={at} aria-hidden="true">
-        <span className="gm-body">
-          <img className="gm-wide" data-light src={wide} alt="" loading="lazy" />
-          <img className="gm-wide" data-dark src={wideDark} alt="" loading="lazy" />
-          <img data-light src={home} alt="" loading="lazy" />
-          <img data-dark src={homeDark} alt="" loading="lazy" />
+      <div className="hd-row">
+        <a className="hd-name" href="#top" aria-label="Stillmine">
+          <Chip here />
+          <b>Stillmine</b>
+        </a>
+        <span className="hd-on">
+          {t({ message: 'on', comment: 'Before Stellar’s logo and name: on Stellar' })} <Stellar /> Stellar
         </span>
+        <nav>
+          <button
+            type="button"
+            className="hd-word"
+            aria-expanded={open === 'get'}
+            aria-controls="get"
+            onClick={press('get')}
+            onPointerEnter={want}
+            onFocus={want}
+          >
+            <span className="wide">{t`Get Stillmine`}</span>
+            <span className="thin">
+              {t({ message: 'Get', comment: 'Short for Get Stillmine, on a phone' })}
+            </span>
+            <ChevronDown size={18} />
+          </button>
+          <a className="hd-word wide" href={DOCS}>{t`Docs`}</a>
+          <button
+            type="button"
+            className="hd-word hd-flag"
+            aria-expanded={open === 'speaks'}
+            aria-controls="speaks"
+            aria-label={`${t`Language`}: ${LANGUAGES[now].name}`}
+            onClick={press('speaks')}
+          >
+            <img className="flag" src={SPOKEN[now]} alt="" />
+          </button>
+          <Start small />
+        </nav>
+        <Suspense>{ready && <Cord />}</Suspense>
       </div>
-      <ul>
-        {places.map(({ id, name, says, to, go }) => (
-          <li key={id}>
-            <a
-              href={to}
-              data-now={id === at || undefined}
-              onPointerEnter={() => setAt(id)}
-              onFocus={() => setAt(id)}
-              onClick={go}
-            >
-              <b>{name}</b>
-              <span>{says}</span>
-            </a>
-          </li>
-        ))}
-        <li>
-          <small>{t`The apps aren’t in the stores yet.`}</small>
-        </li>
-      </ul>
-    </div>
+      <div className="hd-get" inert={!open}>
+        <div id="get" hidden={last !== 'get'}>
+          <Suspense>
+            {ready && (
+              <Get at={at} setAt={setAt} done={done}>
+                <Suspense>{wanted && <Held at={at} />}</Suspense>
+              </Get>
+            )}
+          </Suspense>
+        </div>
+        <div id="speaks" hidden={last !== 'speaks'}>
+          <Suspense>{ready && <Languages done={done} />}</Suspense>
+        </div>
+      </div>
+    </header>
   )
 }

@@ -1,0 +1,357 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-28 18:58+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "14 days with our key.\n"
+"The $500 never moved."
+msgstr "14 días con nuestra clave.\n"
+"Los $500 no se movieron."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "14 days. A letter goes out every six hours"
+msgstr "14 días. Se apaga una letra cada seis horas"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "500 USDC, in one Stillmine wallet on Stellar"
+msgstr "500 USDC, en una billetera Stillmine en Stellar"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "And everything else you’d expect."
+msgstr "Y todo lo demás que esperas."
+
+#: apps/web/src/front/rest/tap.tsx
+msgid "Android with Android over NFC, iPhone with iPhone."
+msgstr "Android con Android por NFC, iPhone con iPhone."
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Back"
+msgstr "Atrás"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Backup words"
+msgstr "Palabras de respaldo"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Before you start"
+msgstr "Antes de empezar"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Can I connect it to Stellar dApps?"
+msgstr "¿Puedo conectarla a dApps de Stellar?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Can I lose money when I earn?"
+msgstr "¿Puedo perder dinero al ganar?"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Check it on Stellar"
+msgstr "Compruébalo en Stellar"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Chrome extension"
+msgstr "Extensión de Chrome"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Close"
+msgstr "Cerrar"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Collectibles"
+msgstr "Coleccionables"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Connect MetaMask"
+msgstr "Conecta MetaMask"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Copied"
+msgstr "Copiada"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Copy the key"
+msgstr "Copiar la clave"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Credits"
+msgstr "Créditos"
+
+#. Before the number of a day: Day 1
+#: apps/web/src/front/rest/dare.tsx
+msgid "Day"
+msgstr "Día"
+
+#. Under the number in a countdown
+#: apps/web/src/front/rest/dare.tsx
+msgid "days"
+msgstr "días"
+
+#: apps/web/src/front/rest/road.tsx
+msgid "Earn on what you keep."
+msgstr "Gana con lo que guardas."
+
+#: apps/web/src/front/rest/places.tsx
+msgid "Every address has its own colour and pattern"
+msgstr "Cada dirección tiene su propio color y dibujo"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Going after people, our servers or anybody else’s wallet"
+msgstr "Ir contra personas, nuestros servidores o la billetera de otros"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Here’s our secret key.\n"
+"Take the $500."
+msgstr "Aquí está nuestra clave secreta.\n"
+"Llévate los $500."
+
+#. Under the number in a countdown
+#: apps/web/src/front/rest/dare.tsx
+msgid "hours"
+msgstr "horas"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "How it works"
+msgstr "Cómo funciona"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "How long"
+msgstr "Cuánto dura"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "How you win"
+msgstr "Cómo ganas"
+
+#: apps/web/src/front/rest/road.tsx
+msgid "In the browser, 100 USDC lent and 60 USDC borrowed. In the extension, 50 USDC about to be lent. On the phone, what it has earned."
+msgstr "En el navegador, 100 USDC prestados y 60 USDC pedidos en préstamo. En la extensión, 50 USDC a punto de prestarse. En el teléfono, lo que ha ganado."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "In the extension, a swap of 500 XLM to USDC, ready to slide. In the browser, the same swap being written. On the phone, the finished one."
+msgstr "En la extensión, un canje de 500 XLM a USDC, listo para deslizar. En el navegador, el mismo canje mientras se escribe. En el teléfono, el canje hecho."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Is Stillmine on Mainnet?"
+msgstr "¿Stillmine está en Mainnet?"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Its address and its secret key"
+msgstr "Su dirección y su clave secreta"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Look around first"
+msgstr "Mirar primero"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
+msgstr "Mainnet es lo siguiente. Hoy funciona en Testnet, donde las monedas son gratis, así que puedes probarlo todo. Lo que cambias allí solo cambia allí: en Mainnet tu dirección sigue abriéndose con tu clave antigua, así que guárdala bien."
+
+#. Short for minutes, under the number in a countdown
+#: apps/web/src/front/rest/dare.tsx
+msgid "min"
+msgstr "min"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Money by link"
+msgstr "Dinero por enlace"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "More of the wallet"
+msgstr "Más de la billetera"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Move the USDC out. It’s yours, and you don’t have to ask"
+msgstr "Saca los USDC. Son tuyos, y no tienes que pedir permiso"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
+msgstr "Nunca en un sitio web, y en este no hay dónde escribirlas. Si te las pide una página que se parece a la nuestra, no somos nosotros."
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Next"
+msgstr "Siguiente"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "No lost memos"
+msgstr "Ningún memo olvidado"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Not allowed"
+msgstr "No se permite"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
+msgstr "A nosotros no nos llega nada, y el gas lo pagamos nosotros: la comisión de la red Stellar en cada pago, intercambio y préstamo. Con quien cambies, prestes o muevas dinero puede cobrar su propia comisión. Ves lo que recibes antes de aprobar."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Nothing. We don’t open the wallet until it’s over"
+msgstr "Nada. No abrimos la billetera hasta que termine"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "On an ordinary Stellar address, this key moves the money. It’s the one a quantum computer would look for. On ours it’s switched off, and a quantum-safe key does the work."
+msgstr "En una dirección normal de Stellar, esta clave mueve el dinero. Es la que buscaría una computadora cuántica. En la nuestra está apagada, y el trabajo lo hace una clave a prueba de cuántica."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
+msgstr "En Stellar, tu dirección es tu clave pública, y una computadora cuántica lo bastante grande podría deducir de ella tu clave antigua. Hoy ninguna puede. Stillmine apaga esa clave, y la reemplaza una nueva hecha para esto. La propia red de Stellar aún no es a prueba de cuántica. Tus palabras de respaldo y tu teléfono desbloqueado siguen abriendo tu billetera, así que cuida ambos."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "On the phone, a code to get paid with. In the browser, 20 USDC about to be paid to Ada. In the extension, its receipt."
+msgstr "En el teléfono, un código para cobrar. En el navegador, 20 USDC a punto de pagarse a Ada. En la extensión, su recibo."
+
+#: apps/web/src/front/rest/places.tsx
+msgid "On the web, in Chrome and on your phone."
+msgstr "En la web, en Chrome y en tu teléfono."
+
+#: apps/web/src/front/rest/tap.tsx
+msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
+msgstr "Un teléfono pide 3 XLM, el otro paga deslizando, y ambos dicen que llegó."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "Pay anyone, and get paid."
+msgstr "Paga a cualquiera, y cobra."
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "People"
+msgstr "Personas"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Prices"
+msgstr "Precios"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Privacy"
+msgstr "Privacidad"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Receipts"
+msgstr "Recibos"
+
+#. Short for seconds, under the number in a countdown
+#: apps/web/src/front/rest/dare.tsx
+msgid "sec"
+msgstr "s"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Six languages"
+msgstr "Seis idiomas"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Somebody moved it.\n"
+"The $500 is theirs."
+msgstr "Alguien los movió.\n"
+"Los $500 son suyos."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Soon: our secret key,\n"
+"and $500 behind it."
+msgstr "Pronto: nuestra clave secreta,\n"
+"y $500 detrás."
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Source code"
+msgstr "Código fuente"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Stellar dApps"
+msgstr "dApps de Stellar"
+
+#: apps/web/src/front/rest/places.tsx
+msgid "Stillmine in a browser, as a Chrome extension and on a phone"
+msgstr "Stillmine en un navegador, como extensión de Chrome y en un teléfono"
+
+#: apps/web/src/front/rest/road.tsx
+msgid "Swap one coin for another."
+msgstr "Canjea una moneda por otra."
+
+#: apps/web/src/front/rest/tap.tsx
+msgid "Tap two phones together to pay."
+msgstr "Junta dos teléfonos para pagar."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The rules"
+msgstr "Las reglas"
+
+#: apps/web/src/front/rest/places.tsx
+msgid "Try ours, it’s live"
+msgstr "Prueba la nuestra, está en vivo"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Type it: “20 USDC to Ada”"
+msgstr "Escríbelo: «20 USDC a Ada»"
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "USDC from other chains"
+msgstr "USDC desde otras redes"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "Estamos averiguando cómo, y lo contaremos aquí."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "What does it cost?"
+msgstr "¿Cuánto cuesta?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "What does quantum-safe cover?"
+msgstr "¿Qué cubre «a prueba de cuántica»?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "What happens to the wallet I have now?"
+msgstr "¿Qué pasa con la billetera que tengo ahora?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "What if Stillmine closes?"
+msgstr "¿Y si Stillmine cierra?"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "What we do"
+msgstr "Qué hacemos"
+
+#: apps/web/src/front/rest/road.tsx
+msgid "What you can do"
+msgstr "Lo que puedes hacer"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "What you get"
+msgstr "Qué recibes"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "What’s in it"
+msgstr "Qué contiene"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Why can you publish it?"
+msgstr "¿Por qué pueden publicarla?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Will you ask for my secret words?"
+msgstr "¿Me pedirán mis palabras secretas?"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
+msgstr "Sí. Conéctalas con WalletConnect, o deja que encuentren nuestra extensión de Chrome. Ves lo que pide una dApp antes de decir que sí. Tu dirección se abre unos diez minutos y se cierra sola. En esos minutos es tan segura como una dirección común."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Yes. You lend through Blend, another app on Stellar. The rate moves every day, and if loans aren’t paid back you can lose some of it."
+msgstr "Sí. Prestas a través de Blend, otra app en Stellar. La tasa cambia cada día, y si los préstamos no se devuelven puedes perder una parte."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. About 4 XLM is set aside while you use Stillmine. Your old key never works again, even if you leave."
+msgstr "Tu dirección y tu dinero se quedan donde están. Tu billetera anterior todavía puede mirar, pero ya no puede pagar. Se apartan unos 4 XLM mientras uses Stillmine. Tu clave antigua no vuelve a funcionar nunca, ni siquiera si te vas."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "Tu dinero sigue en tu propia dirección, pero ya no podrías pagar desde aquí. Con tus 24 palabras de respaldo y nuestro código público puedes pasar la dirección a una clave común sin nosotros. Lo probamos con nuestro servidor apagado. Sin esas palabras no puedes, así que guárdalas."
+
+#: apps/web/src/front/rest/rail.tsx
+msgid "Your own currency"
+msgstr "Tu propia moneda"
+
+#: apps/web/src/front/rest/end.tsx
+msgid "Yours in about 20 seconds."
+msgstr "Tuya en unos 20 segundos."

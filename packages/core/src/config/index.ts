@@ -1,5 +1,9 @@
 /** Every address, limit and time the wallet uses, once, per network. Only `others.ts` holds more: networks beside Stellar. */
 
+import { EXPLORER } from './links.ts'
+
+export * from './links.ts'
+
 export type NetworkId = 'mainnet' | 'testnet'
 
 export interface Network {
@@ -31,7 +35,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     ],
     // Goes in when the contracts are on mainnet, after their review.
     factory: '',
-    explorer: 'https://stellar.expert/explorer/public',
+    explorer: EXPLORER.mainnet,
   },
   testnet: {
     id: 'testnet',
@@ -40,7 +44,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     horizon: 'https://horizon-testnet.stellar.org',
     rpc: ['https://soroban-testnet.stellar.org'],
     factory: 'CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3',
-    explorer: 'https://stellar.expert/explorer/testnet',
+    explorer: EXPLORER.testnet,
     friendbot: 'https://friendbot.stellar.org',
   },
 }
@@ -425,11 +429,6 @@ export const HISTORY = { rows: 20, operations: 60 } as const
 
 /** Our own server. Set at build time for a local or temporary one. */
 export const API = 'https://api.stillmine.xyz'
-/** The wallet on the web. Where a link to let a new device in leads, from the extension and the phone too. */
-export const WEB = 'https://stillmine.xyz/app'
-export const DOCS = 'https://docs.stillmine.xyz'
-/** All of it, for whoever wants to read it or run it without us. */
-export const SOURCE = 'https://github.com/Blockchain-Oracle/stillmine'
 
 /** Every place a page of ours may talk to. The website's and the extension's security policies are made from this. */
 export const REACHES: readonly string[] = [

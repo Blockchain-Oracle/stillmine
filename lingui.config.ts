@@ -26,6 +26,12 @@ export default defineConfig({
     {
       path: '<rootDir>/apps/web/src/front/locales/words-{locale}',
       include: ['<rootDir>/apps/web/src/front'],
+      exclude: ['**/front/rest/**'],
+    },
+    // And its first screen doesn't wait for what's said further down.
+    {
+      path: '<rootDir>/apps/web/src/front/rest/locales/more-{locale}',
+      include: ['<rootDir>/apps/web/src/front/rest'],
     },
   ],
   format: formatter({ lineNumbers: false }),
