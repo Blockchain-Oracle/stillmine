@@ -56,6 +56,8 @@ export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : '
 export const OURS: readonly string[] = [
   'GC52CHS62ZHXSZEJOYTVBUKZZI5AG3BNFTDFGNHCODLEMFLQDRAI7K7M',
   'GDMCNTKC6K6F2DVYAQVJR2ONGCWKMMDOM2SLOPSTMVBCSQFGHJQEQMV7',
+  // Mainnet.
+  'GBJLJZUGDDQ6EBTMLQR3EXVERBDNQCM2LGNOLFJYYY2I7JQDDW2NLX7M',
 ]
 
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */

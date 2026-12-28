@@ -52,7 +52,8 @@ export function heard(
 
 const PAGE = 1_000
 const PAGES = 5
-const SPAN = 10_000
+/** One of the free servers on Mainnet refuses more blocks than this at once. */
+const SPAN = 5_000
 
 /** Everything that came to one address in these blocks. `whole`: false if somebody made too much noise to hear it all. */
 async function cameBetween(stellar: Stellar, owner: string, first: number, end: number) {

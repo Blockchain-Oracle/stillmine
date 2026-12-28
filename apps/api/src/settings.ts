@@ -128,7 +128,7 @@ export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
   },
   mainnet: {
     carriers: 10,
-    low: 500_000_000n,
+    low: 200_000_000n,
     // Stellar holds 4.5 of it for what a locked wallet keeps, and one stays aside for changes.
     gift: GIFT.mainnet,
     // 25 wallets. `MAINNET_GIFTS` is in whole XLM.
