@@ -3,7 +3,7 @@
  * His words are only ever typed into that extension, the way he did it long ago. Testnet only.
  *
  *   EXT=<folder of the built extension> TOOLS=<folder with browser.mjs> OUT=<folder> node prove/connect.ts
- * Needs the site on 5180 and our server on 8787.
+ * Needs the site on 5180 and our server on 8787, or SITE=https://… for one that's online.
  */
 import { mkdirSync } from 'node:fs'
 import { generateMnemonic } from '@scure/bip39'
@@ -15,7 +15,7 @@ import { address, i128, u32 } from '../src/chain/value.ts'
 import { PAPERS } from '../src/config/index.ts'
 import { fund, log, must, net, ONE, stellar, XLM } from './kit.ts'
 
-const { EXT, TOOLS, OUT = '/tmp/connect' } = process.env
+const { EXT, TOOLS, OUT = '/tmp/connect', SITE = 'http://localhost:5180' } = process.env
 const { open, sleep } = await import(`${TOOLS}/browser.mjs`)
 mkdirSync(OUT, { recursive: true })
 
@@ -117,7 +117,7 @@ try {
       ...{ hasUserVerification: true, hasPrf: true, isUserVerified: true, automaticPresenceSimulation: true },
     },
   })
-  await page.send('Page.navigate', { url: 'http://localhost:5180/app' })
+  await page.send('Page.navigate', { url: `${SITE}/app` })
   const shot = async (name: string) => page.shot(`${OUT}/${String(++n).padStart(2, '0')}-${name}.png`)
   /** What the wallet's own window says, and one button in it. */
   const inTheirs = async (name: string, buttons: string[]) => {
@@ -141,52 +141,51 @@ try {
   }
   const YES = ['Connect', 'Confirm', 'Sign', 'Approve', 'Continue', 'Confirm anyway', 'Connect anyway']
   const NO = ['Cancel', 'Reject', 'Decline']
-  /** The number itself, on every frame from here on. */
-  const still = async () =>
-    page.js(
-      `(()=>{window.at=new Set();const f=()=>{const e=document.querySelector('.sc-money'),r=e?.getBoundingClientRect();if(r)at.add([r.x,r.y,r.width].map(v=>v.toFixed(1))+' '+e.innerText.replace(/\\s+/g,''));requestAnimationFrame(f)};f()})()`,
-    )
-
-  await page.press('Connect my wallet')
+  /** A row holds a name and a line under it, so it's known by how it begins. */
+  const row = async (name: string) => {
+    const its = `[...document.querySelectorAll('button,a')].find(b=>b.getClientRects().length&&b.innerText.trim().startsWith(${JSON.stringify(name)}))`
+    await page.until(`!!${its}`)
+    await page.js(`${its}.click()`)
+  }
+  await page.press('I have a wallet')
+  await row('Connect my wallet')
   await page.see('Varial')
   await sleep(700)
   await shot('connect')
-  await page.press('Varial')
+  await row('Varial')
   await inTheirs('connect-on-the-wrong-network', YES)
   await page.see('is on another network')
   await shot('wrong-network')
   log('SITE', 'says it’s on another network, and nothing is connected')
   await toTestnet()
-  await page.press('Varial')
+  await row('Varial')
   // It already said yes to this site, so it may not ask again.
   await Promise.race([
-    page.see('Your old key is on', 25000),
-    inTheirs('connect', YES).then(() => page.see('Your old key is on', 25000)),
+    page.see('quantum-safe yet', 25000),
+    inTheirs('connect', YES).then(() => page.see('quantum-safe yet', 25000)),
   ])
-  await page.see('Stellar Lumens')
+  await page.see('Stellar Lumens', 25000)
   await sleep(1200)
   await shot('looking')
   const before = await readAccount(stellar, owner)
   must('looking changed nothing', before.oldKey === 1)
   log('BAYO', 'sees his own money, and nothing has changed')
 
-  await still()
-  await page.js(`document.querySelector('.sc-need').click()`)
-  await page.see('Turn your old key off?', 40000)
+  await page.press('Make it quantum-safe')
+  for (const says of ['stops working', 'Everything else stays']) {
+    await page.see(says, 40000)
+    await sleep(600)
+    await shot(says.replace(/\W+/g, '-'))
+    await page.press('Continue')
+  }
+  await page.see('will ask you')
   await sleep(600)
-  await shot('six-facts')
+  await shot('how-often')
   const promised = Number(
     (await page.js(`document.body.innerText.match(/will ask you (\\d+) time/)[1]`)) as string,
   )
   log('SITE', `says his wallet will ask ${promised} times`)
-  for (let i = 0; i < 8; i++) {
-    if (await page.js(`[...document.querySelectorAll('button')].some(b=>b.innerText.trim()==='Turn it off')`))
-      break
-    await page.press('See the rest').catch(() => undefined)
-    await sleep(500)
-  }
-  await shot('all-of-it')
-  await page.press('Turn it off')
+  await page.press('Make it quantum-safe')
   await page.see('Check your new passkey')
   await shot('new-key')
   const began = Date.now()
@@ -201,7 +200,7 @@ try {
     )
     const says = (await page.words()) as string
     if (!says.includes('Open Varial')) break
-    const title = (await page.js(`document.querySelector('h1.sc-title').innerText`)) as string
+    const title = (await page.js(`document.querySelector('h1').innerText`)) as string
     await sleep(400)
     await shot(`asks-${title.slice(0, 18).replace(/\W+/g, '-')}`)
     await page.press('Open Varial')
@@ -217,7 +216,7 @@ try {
     await inTheirs(title.slice(0, 18).replace(/\W+/g, '-'), YES)
     log('BAYO', `yes ${asked}: ${title}`)
     await page.until(
-      `!document.querySelector('h1.sc-title')||document.querySelector('h1.sc-title').innerText!==${JSON.stringify(title)}||!/Say yes in/.test(document.body.innerText)`,
+      `!document.querySelector('h1')||document.querySelector('h1').innerText!==${JSON.stringify(title)}||!/Say yes in/.test(document.body.innerText)`,
       60000,
     )
     await sleep(300)
@@ -227,8 +226,6 @@ try {
   await sleep(1900)
   await shot('light')
   must(`it asked as often as it said (${asked} of ${promised})`, asked === promised)
-  const places = [...((await page.js(`[...at]`)) as string[])]
-  log('SITE', `where the money stood, on every frame: ${JSON.stringify(places)}`)
 
   const after = await readAccount(stellar, owner)
   must('his old key is at zero', after.oldKey === 0)
