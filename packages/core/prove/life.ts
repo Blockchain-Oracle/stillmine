@@ -183,14 +183,11 @@ await pause(5_000)
     Operation.payment({ destination: ada.publicKey(), asset: Asset.native(), amount: '1' }),
   ]).then(
     () => 'it went',
-    (e) => String((e as Error).message),
+    (e) => String((e as Error).message).match(/tx_\w+/)?.[0] ?? String(e),
   )
-  must(`the ordinary key is refused (${said})`, said !== 'it went')
-  refused.push({
-    feature: 'The switch',
-    what: 'The ordinary key tries to pay afterwards',
-    said: 'tx_bad_auth',
-  })
+  // Any other error would only say that something went wrong here.
+  must(`Stellar turns the ordinary key down (${said})`, said === 'tx_bad_auth')
+  refused.push({ feature: 'The switch', what: 'The ordinary key tries to pay afterwards', said })
   log('L', `the ordinary key tries to pay: ${said}`)
 }
 
@@ -456,7 +453,7 @@ must('the laptop is in', laptop.w.get().phase === 'open')
       return now(id, laptop.w).no?.code ?? 'it went'
     })
     .catch((e) => (e as { reason?: { code?: string } }).reason?.code ?? String(e))
-  must(`the laptop is refused (${said})`, said !== 'it went')
+  must(`the guard turns the laptop down (${said})`, said === 'key-removed')
   refused.push({ feature: 'Shut out a device', what: 'The lost laptop tries to pay', said })
   log('L', `the lost laptop tries to pay: ${said}`)
 }

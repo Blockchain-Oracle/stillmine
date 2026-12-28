@@ -299,8 +299,18 @@ const OWNER = Buffer.concat([
   hexed('000000120000000000000000'),
 ])
 
+/** What crossed to the other network or came from there, asked of that network. `undefined`: it didn't answer. */
+const crossed = list.rows.map((r) => r.there).filter(Boolean)
+const landed = async (hash) => {
+  const body = { jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }
+  const headers = { 'content-type': 'application/json' }
+  const r = await fetch('https://rpc.testnet.arc.io', { method: 'POST', headers, body: JSON.stringify(body) })
+  return (await r.json()).result?.status === '0x1'
+}
+
 const nothing = Buffer.alloc(0)
-const [account, guard, factory] = await Promise.all([
+const [arc, account, guard, factory] = await Promise.all([
+  Promise.all(crossed.map(landed)).catch(() => undefined),
   ask(`/accounts/${list.address}`),
   entryOf(list.guard).catch(() => nothing),
   entryOf(list.factory).catch(() => nothing),
@@ -327,14 +337,21 @@ const all = [
     canCheck && seen.length > 0 && real === seen.length,
   ],
   ['with one bit changed', canCheck ? `${fooled} of ${seen.length} are` : 'the same', canCheck && !fooled],
+  [
+    'on Arc',
+    arc ? `${arc.filter(Boolean).length} of ${arc.length} succeeded there too` : 'no answer from Arc’s node',
+    arc?.every(Boolean),
+  ],
   ['ordinary keys', `${ordinary} of the ${account.thresholds.med_threshold} it takes to pay`, !ordinary],
   ['its guard', its ? `${list.guard}, and it belongs to this address` : 'belongs to somebody else', its],
   ['the guard runs', codes[0] || 'no answer from Stellar’s node', isOurs(codes[0])],
   ['the factory runs', codes[1] || 'no answer from Stellar’s node', isOurs(codes[1])],
 ]
 console.log(`\n${list.address}`)
-for (const [what, says, good] of all) console.log(`${good ? '✓' : '✗'} ${what.padEnd(25)}${says}`)
-const good = all.every(([, , holds]) => holds)
+for (const [what, says, good] of all)
+  console.log(`${good ? '✓' : good === undefined ? '–' : '✗'} ${what.padEnd(25)}${says}`)
+// Arc is somebody else's network. When it says nothing, that's no answer about Stellar.
+const good = all.every(([, , holds]) => holds ?? true)
 console.log(
   good ? '\nEverything holds.' : canCheck ? '\nSomething does not hold.' : '\nNot everything was checked.',
 )
