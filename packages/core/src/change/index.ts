@@ -91,8 +91,8 @@ export type Want =
   /**
    * Every permission again, and four new renewals. Also what finishes a change that somebody left open, or shuts out
    * whoever used one, or calls off a goodbye. `heals` says which, for the words at the end. `off`: the goodbye's number.
+   * `coins`: another site put some here, and they can't be sent yet.
    */
-  /** `coins`: another site put some here, and they can't be sent yet. */
   | { kind: 'renew'; heals?: 'open' | 'loose' | 'leaving' | 'coins'; off?: string }
   /** Be able to receive one more coin. "CODE:ISSUER". */
   | { kind: 'coin'; coin: string }

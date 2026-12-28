@@ -18,7 +18,6 @@ import type { ReasonCode } from '../flow/action.ts'
 import type { Tree } from './guard.ts'
 import { hostFunction, type Stellar } from './stellar.ts'
 
-/** Stellar said no, before or after sending. `detail` keeps its own words for "See details". */
 /** Stellar would do it, and we don't: it breaks a rule of our own. */
 export class WeStop extends Error {
   override name = 'WeStop'
@@ -29,6 +28,7 @@ export class WeStop extends Error {
   }
 }
 
+/** Stellar said no, before or after sending. `detail` keeps its own words for "See details". */
 export class Refused extends Error {
   override name = 'Refused'
   detail: string

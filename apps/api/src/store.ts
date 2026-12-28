@@ -416,7 +416,6 @@ export const wallets = {
     each: Number((openedEach(network).get(network, visitor, at) as Raw).n),
     all: Number((openedAll(network).get(network, at, visitor.slice(0, visitor.indexOf(' ') + 1)) as Raw).n),
   }),
-  /** Made through us, so it's counted among the few we make in a day. Anyone can make one without us. */
   /** We're making it. Anyone can ask for a hundred, so it isn't one of ours until its address is locked. */
   made: (network: NetworkId, guard: string) => madePut(network).run(network, guard, Date.now()),
   locked: (network: NetworkId, owner: string, guard: string) => {

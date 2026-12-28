@@ -208,13 +208,13 @@ export const BRIDGE: Record<NetworkId, { number: 27; takes: string; gives: strin
   },
 }
 
-/** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
 /** The most one call on a stranger's contract may cost the person, in smallest units. A usual one costs a tenth of it. */
 export const DEAREST = 5_000_000n
 
 /** The dollar that Blend's own pool on the test network uses. It's another one than everyone else's there. */
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
 
+/** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
 export const MARKET = {
   /** Dollars that changed hands in the last day of trading. Less, and nobody can say what it's worth. */
   least: 1_000,
