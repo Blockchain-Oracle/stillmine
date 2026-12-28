@@ -94,7 +94,10 @@ const PARTS = {
         const made = readFileSync(join(CONTRACTS, `target/wasm32v1-none/release/${name}.wasm`))
         return { name, code: createHash('sha256').update(made).digest('hex') }
       })
-      const others = codes.filter(({ code }) => !wanted.includes(`'${code}'`))
+      const line = { guard: 'GUARD_CODES', factory: 'FACTORY_CODE' }
+      const others = codes.filter(
+        ({ name, code }) => !new RegExp(`${line[name]}[^=]*=[^']*'${code}'`).test(wanted),
+      )
       if (others.length)
         return {
           ...built,

@@ -56,7 +56,7 @@ export interface Settings {
   most: bigint
   each: bigint
   /**
-   * What payments may cost us in a day. One costs about 0.04 XLM, and 0.07 at most. Past it nothing else stops: a day of
+   * What payments may cost us in a day. On Mainnet one costs 0.002 to 0.045 XLM, and on Testnet up to about 0.1. Past it nothing else stops: a day of
    * gifts, changes or renewals never uses up what people pay with, and paying never uses up what keeps a wallet safe.
    */
   pays: Budget
@@ -143,7 +143,7 @@ export const limits: Record<NetworkId, Omit<Settings, 'network' | 'secret'>> = {
     look: 60_000,
     apart: BLOCKS.renewal / 2,
     soon: BLOCKS.renewal / 2,
-    // The dearest is 1.2 XLM: a new safe for two keys, in a wallet that has only paid for half a year. `settings.test.ts`
+    // The dearest is 1.2 XLM: a new safe for two keys, in a wallet that has only paid for four months. `settings.test.ts`
     // has what each costs. Stellar's price is at its lowest, and goes up when it holds more than it does now.
     most: 20_000_000n,
     each: 2_000_000n,

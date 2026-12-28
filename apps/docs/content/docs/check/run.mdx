@@ -3,7 +3,7 @@ title: Run it yourself
 description: Start the whole wallet on your own computer, and run the proofs that make real transactions on Testnet.
 ---
 
-You need [Node.js](https://nodejs.org) 24.5 or newer and [pnpm](https://pnpm.io) 11.
+You need [Node.js](https://nodejs.org) 24.8 or newer and [pnpm](https://pnpm.io) 11.
 
 ```bash
 git clone https://github.com/Blockchain-Oracle/stillmine
@@ -29,7 +29,7 @@ From a clone, before you install anything:
 node proof/all.mjs
 ```
 
-It asks Stellar about every transaction in the README, installs the libraries, runs the tests, builds the contracts and compares them with the ones on Stellar, and makes a brand-new address that pays with its quantum-safe key. That takes two to five minutes and ends with `Everything holds.` It needs Node.js 24.8 or newer. For the contracts it also needs Rust and Stellar’s command-line tool, and skips that part, with a word about it, when they’re missing.
+It asks Stellar about every transaction that the README and these docs link to, installs the libraries, runs the tests, builds the contracts and compares them with the ones on Stellar, and makes a brand-new address that pays with its quantum-safe key. That takes two to five minutes and ends with `Everything holds.` It needs Node.js 24.8 or newer. For the contracts it also needs Rust and Stellar’s command-line tool, and skips that part, with a word about it, when they’re missing.
 
 ## Check the code
 
@@ -45,7 +45,7 @@ cd contracts && stellar contract build && cargo test -p tests
 
 ## Check what already happened
 
-One address lived a whole life in the wallet, and each step is a transaction on Stellar. This asks Stellar about all of them again. It works out who approved each one, checks every quantum-safe signature on your own computer, adds up what moved, and compares the code of the contracts. There’s nothing to install, and it takes a few seconds:
+One address lived a whole life in the wallet, and each step is a transaction on Stellar. This asks Stellar about all of them again. It works out who approved each one, checks every quantum-safe signature on your own computer, adds up what moved and whose coins they were, compares every fee and who paid it, and looks at the code of the contracts. There’s nothing to install, and it takes a few seconds:
 
 ```bash
 node proof/check.mjs
@@ -60,7 +60,7 @@ A proof makes real transactions on Testnet and stops at the first thing that isn
 | Command | What it proves |
 |---|---|
 | `pnpm prove` | The same address pays with the new key, and its old key is refused |
-| `pnpm prove:life` | Everything a person can do, once, on one new address. About ten minutes |
+| `pnpm prove:life` | A new address’s whole life in 28 steps, from its ordinary key to other sites and other networks. About ten minutes |
 | `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
 | `pnpm prove:change` | 24 changes, most of them interrupted or attacked on the way |
 | `pnpm prove:thief` | What a stranger without a key can try |

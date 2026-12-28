@@ -11,12 +11,13 @@
  *   a one-time key         its signature has to be by a key that an earlier transaction let in
  *
  * Then every quantum-safe signature is held against something that differs in one bit, to see that the check can say
- * no. Of the address: that no ordinary key counts for anything on it. Of its guard: whose it is, and that the code it
+ * no. What moved, whose coins they were, what it cost and who paid that have to be what the file says. Every other
+ * transaction that the README, the entry or the docs point to has to be there too. Of the address: that no ordinary key counts for anything on it. Of its guard: whose it is, and that the code it
  * runs is the one this repository builds. Node 24.8 or newer: an older one can't check ML-DSA, and then it doesn't
  * hold. `--write` puts what Stellar says moved into the file. `pnpm prove:life` does that once, at its end.
  */
 import { createHash, createPublicKey, verify } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const FILE = new URL('testnet.json', import.meta.url)
 const list = JSON.parse(readFileSync(FILE, 'utf8'))
@@ -155,37 +156,40 @@ const ask = async (path) => {
 }
 const short = (hash) => `${hash.slice(0, 8)}…`
 
-/** What came to an address, less what left it. Stellar's own numbers, coin by coin. */
+/** The coins by who makes them. Blend's pool on Testnet lends a dollar of its own, which isn't Circle's. */
+const COINS = {
+  'USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5': 'USDC',
+  'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56': 'Blend USDC',
+}
+/** What came to an address, less what left it. Stellar's own numbers, coin by coin, without the network's fee. */
 function moved(steps, whose) {
   const sum = {}
-  const count = (from, to, amount, code = 'XLM') => {
-    const units = BigInt(amount.replace('.', ''))
-    if (from === whose) sum[code] = (sum[code] ?? 0n) - units
-    if (to === whose) sum[code] = (sum[code] ?? 0n) + units
-  }
-  for (const o of steps.flatMap((s) => s.operations)) {
-    for (const c of o.asset_balance_changes ?? []) count(c.from, c.to, c.amount, c.asset_code)
-    if (o.type === 'payment') count(o.from, o.to, o.amount, o.asset_code)
-    if (o.type.startsWith('path_payment')) {
-      count(o.from, undefined, o.source_amount, o.source_asset_code)
-      count(undefined, o.to, o.amount, o.asset_code)
-    }
+  for (const e of steps.flatMap((s) => s.effects)) {
+    if (e.account !== whose || !/^account_(credited|debited)$/.test(e.type)) continue
+    const id = `${e.asset_code}:${e.asset_issuer}`
+    const coin = e.asset_type === 'native' ? 'XLM' : (COINS[id] ?? id)
+    const units = BigInt(e.amount.replace('.', ''))
+    sum[coin] = (sum[coin] ?? 0n) + (e.type === 'account_credited' ? units : -units)
   }
   return Object.fromEntries(
     Object.entries(sum)
       .filter(([, n]) => n)
-      .map(([code, n]) => {
-        const digits = `${n < 0n ? -n : n}`.padStart(8, '0')
-        const text = `${digits.slice(0, -7)}.${digits.slice(-7)}`.replace(/\.?0+$/, '')
-        return [code, `${n < 0n ? '−' : '+'}${text}`]
-      }),
+      .map(([coin, n]) => [coin, `${n < 0n ? '−' : '+'}${inWhole(n < 0n ? -n : n)}`]),
   )
+}
+/** Stellar's smallest units, seven places, as a person writes the amount. */
+function inWhole(units) {
+  const digits = `${units}`.padStart(8, '0')
+  return `${digits.slice(0, -7)}.${digits.slice(-7)}`.replace(/\.?0+$/, '')
 }
 
 /** What Stellar has of one transaction, and nothing yet about who said yes to it. */
 async function read(hash) {
-  const { _embedded } = await ask(`/transactions/${hash}/operations?limit=100&join=transactions`)
-  const operations = _embedded.records
+  const [did, changed] = await Promise.all([
+    ask(`/transactions/${hash}/operations?limit=100&join=transactions`),
+    ask(`/transactions/${hash}/effects?limit=200`),
+  ])
+  const operations = did._embedded.records
   const t = operations[0].transaction
   const envelope = Buffer.from(t.envelope_xdr, 'base64')
   const signatures = (t.inner_transaction ?? t).signatures
@@ -193,7 +197,8 @@ async function read(hash) {
   const say = operations[0].parameters?.[1]?.value
   return {
     ...{ hash, operations, signatures, at: t.created_at, block: t.ledger, good: t.successful },
-    ...{ source: t.source_account, approvals: quantumSafe(envelope) },
+    ...{ source: t.source_account, approvals: quantumSafe(envelope), effects: changed._embedded.records },
+    fee: { units: BigInt(t.fee_charged), by: t.fee_account },
     ...fingerprints(envelope, signatures.length, outer),
     asked: hash,
     // A contract's function, or the kinds of steps in it.
@@ -271,7 +276,42 @@ for (const row of list.rows) {
     )
   }
 }
-if (process.argv.includes('--write')) writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
+
+/** What Stellar charged for all of it, and how many of them our own server paid for. */
+const paid = [...records.values()].flatMap((r) => (r.fee ? [r.fee] : []))
+const server = records.get(list.rows.find((r) => r.by === 'ml-dsa-65')?.hash)?.fee?.by
+const fees = {
+  ...{ by: server, transactions: paid.filter((f) => f.by === server).length },
+  all: inWhole(paid.reduce((all, f) => all + f.units, 0n)),
+}
+if (process.argv.includes('--write')) {
+  list.fees = fees
+  writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
+}
+
+/** Every other transaction that a page of ours points to: the README, the entry and the docs. */
+const ROOT = new URL('../', import.meta.url)
+const pages = ['README.md', '.github/submission', 'apps/docs/content'].flatMap((path) => {
+  const at = new URL(path, ROOT)
+  if (!existsSync(at)) return []
+  if (path.endsWith('.md')) return [at]
+  const files = readdirSync(at, { recursive: true }).filter((f) => /\.mdx?$/.test(f))
+  return files.map((f) => new URL(`${path}/${f}`, ROOT))
+})
+const linked = new Set(
+  pages.flatMap((page) =>
+    [...readFileSync(page, 'utf8').matchAll(/testnet\/tx\/([0-9a-f]{64})/g)].map(([, hash]) => hash),
+  ),
+)
+const others = [...linked].filter((hash) => !records.has(hash))
+const alsoThere = await Promise.all(
+  others.map((hash) =>
+    ask(`/transactions/${hash}`).then(
+      (t) => t.successful,
+      () => false,
+    ),
+  ),
+)
 
 /** One entry of Stellar's ledger, asked of a node. */
 async function entryAt(key) {
@@ -348,7 +388,8 @@ const [arc, account, guard, factory] = await Promise.all([
 ])
 /** The fingerprints this repository works with. GitHub builds the contracts and holds them against these. */
 const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import.meta.url), 'utf8')
-const isOurs = (code) => !!code && ours.includes(`'${code}'`)
+/** Each contract against its own line there, so one can't pass for the other. */
+const named = (name) => ours.match(new RegExp(`${name}[^=]*=[^']*'([0-9a-f]{64})'`))?.[1]
 const its = behind(guard, OWNER) === bytesOf(list.address).toString('hex')
 const [real, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
 const codes = [codeIn(guard), codeIn(factory)]
@@ -370,10 +411,20 @@ const all = [
     arc ? `${arc.filter(Boolean).length} of ${arc.length} succeeded there too` : 'no answer from Arc’s node',
     arc?.every(Boolean),
   ],
+  [
+    'the fees',
+    `${fees.all} XLM for all ${hashes.length}. Our server paid for ${fees.transactions} of them`,
+    JSON.stringify(fees) === JSON.stringify(list.fees),
+  ],
+  [
+    'linked elsewhere',
+    `${alsoThere.filter(Boolean).length} of ${others.length} more that our pages point to succeeded too`,
+    alsoThere.every(Boolean),
+  ],
   ['ordinary keys', `${account.ordinary} of the ${account.medium} it takes to pay`, !account.ordinary],
   ['its guard', its ? `${list.guard}, and it belongs to this address` : 'belongs to somebody else', its],
-  ['the guard runs', codes[0] || 'no answer from Stellar’s node', isOurs(codes[0])],
-  ['the factory runs', codes[1] || 'no answer from Stellar’s node', isOurs(codes[1])],
+  ['the guard runs', codes[0] || 'no answer from Stellar’s node', codes[0] === named('GUARD_CODES')],
+  ['the factory runs', codes[1] || 'no answer from Stellar’s node', codes[1] === named('FACTORY_CODE')],
 ]
 console.log(`\n${list.address}`)
 for (const [what, says, good] of all)

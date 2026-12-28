@@ -6,7 +6,8 @@
  *                                → failed
  *
  * Two rules carry the weight. "It happened" beats everything, even an earlier "failed". "It didn't happen" is only
- * believed from Stellar itself, after every approval given for the action has ended.
+ * believed for good from Stellar itself, after every approval given for the action has ended. An earlier no stands until
+ * then, and is looked at once more.
  */
 import { atMinute, HELPER, type NetworkId, type OtherId, TIME } from '../config/index.ts'
 

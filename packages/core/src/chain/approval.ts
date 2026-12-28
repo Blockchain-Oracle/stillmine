@@ -156,7 +156,7 @@ export class Unexpected extends Error {
 
 const say = (by: string, i: xdr.SorobanAuthorizedInvocation) => `${by} ${hex(i.toXdr())}`
 
-/** Compares what a dry run says must be approved with what the wallet wrote. They must be the same, call for call. */
+/** Compares what a dry run says must be approved with what the wallet wrote: as many, and each one of ours. */
 export function onlyThese(
   asked: xdr.SorobanAuthorizationEntry[],
   ours: { by: string; tree: Tree }[],

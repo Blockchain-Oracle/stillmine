@@ -41,7 +41,7 @@ const WEAK = 1
 
 /** Paid by our server on top of these. High enough that anyone could also send them without us. */
 const FEE = '100000'
-/** The most a renewal may cost, in XLM's smallest unit, and for each coin past the first few. The rest comes back. */
+/** The most a renewal may cost, in XLM's smallest unit, and how much more for each coin. The rest comes back. */
 const RENEWAL_FEE = 20_000_000n
 const RENEWAL_FEE_EACH = 1_000_000n
 
@@ -334,7 +334,8 @@ export function closing(p: During & { renewals: Transaction[]; next: Ways }): Tr
   return forBoth(t.build(), p.secret)
 }
 
-/** Ends a wallet's life with us: a normal key takes over, on an account as Stellar first makes them. */
+/** Ends a wallet's life with us: a normal key takes over, and the limits are as Stellar first makes them. The old key
+ * stays off. */
 export function handOver(p: During & { to: string }): Transaction {
   const { closing: number, after } = room(p)
   const t = waiting(p.owner, number, after, p.passphrase)

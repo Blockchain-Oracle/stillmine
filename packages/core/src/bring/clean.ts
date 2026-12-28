@@ -83,7 +83,7 @@ export async function clean(
       limit: '0',
     }),
   ])
-  // Their own wallet asks once for all of it. With the key here, one that fails doesn't take the others along.
+  // Their own wallet asks once for each hundred. With the key here, one that fails doesn't take the others along.
   if (oldKey.theirs) await together([...cancels, ...claims, ...leaves.flat()])
   else for (const some of [cancels, claims, ...leaves]) await together(some)
 

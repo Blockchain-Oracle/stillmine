@@ -17,8 +17,8 @@ It runs on Stellar's Testnet, and Mainnet is next.
 
 ## Check it
 
-- [Quick start](https://github.com/Blockchain-Oracle/stillmine#quick-start): `node proof/all.mjs`, from a clone, proves the transactions, the tests, the contracts and a brand-new address with one command
-- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` asks Stellar about every transaction and verifies each ML-DSA signature on your computer
+- [Quick start](https://github.com/Blockchain-Oracle/stillmine#quick-start): `node proof/all.mjs`, from a clone, checks every linked transaction, the tests, the contracts and a brand-new address with one command
+- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` asks Stellar about every transaction, verifies each ML-DSA signature on your computer, and compares every amount, fee and payer
 - [Every feature, with its transaction](https://github.com/Blockchain-Oracle/stillmine#every-feature-with-its-transaction)
 - [What it protects, and how to stay safe](https://docs.stillmine.xyz/check/safe)
 

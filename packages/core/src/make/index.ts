@@ -23,6 +23,7 @@ import {
   guardAddress,
   guardCalls,
   heldKey,
+  LIMITS,
   leaseEnd,
   liveSafe,
   lock,
@@ -698,14 +699,19 @@ async function lastAct(
   return { lock: off, renewals: waiting.map((r) => r.transaction.toXdr()) }
 }
 
-/** After the last step: the account agreed to exactly the four renewals and the ways back in, and to no other key. */
+/**
+ * After the last step: the old key counts for nothing, and the account agreed to four renewals, two ways back in and
+ * nothing else, one of which the guard has. The limits are what keeps a renewal from doing more than renew.
+ */
 export async function protectedNow(stellar: Stellar, owner: string, guard: string): Promise<boolean> {
   const [state, account] = await Promise.all([readGuard(stellar, guard), readAccount(stellar, owner)])
   return (
     state?.owner === owner &&
     account.oldKey === 0 &&
+    account.thresholds.every((t, i) => t === LIMITS[i]) &&
     account.signers.length === PAPERS &&
     account.signers.every((s) => s.kind === 'approved') &&
+    account.signers.filter((s) => s.weight >= LIMITS[2]).length === PAPERS - RENEWALS &&
     !!liveSafe(state.safes, account.signers)
   )
 }

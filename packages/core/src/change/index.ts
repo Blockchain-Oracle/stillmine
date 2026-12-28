@@ -5,6 +5,7 @@
  * Everything is signed before that door opens. The next door goes into the guard first, and only once Stellar shows it
  * there does our server get the rest: from then on this device isn't needed, and nobody can close the account behind a
  * door that isn't there. If our server is gone, or says a lot and does nothing, this device does the same steps alone.
+ * Then the open account pays for storing the next door, so the guard is only asked beforehand whether it will take it.
  * If both are gone, any other key of the wallet can.
  */
 

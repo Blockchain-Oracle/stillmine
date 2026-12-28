@@ -18,8 +18,8 @@
       "hash": "bf93091a025fb1baea4acf37bd5c0aa16ecfeb06017da58757ea538238917afa",
       "at": "2026-12-28T15:42:16Z",
       "moved": {
-        "XLM": "−94.0383461",
-        "USDC": "+150"
+        "USDC": "+150",
+        "XLM": "−94.0383461"
       }
     },
     {
@@ -61,7 +61,9 @@
       "by": "someone",
       "hash": "5c1a6c910f76028afe6000cced8f901c35b2d47352f5631952e0a15cf6e3c391",
       "at": "2026-12-28T15:43:31Z",
-      "moved": {}
+      "moved": {
+        "XLM": "+1.1"
+      }
     },
     {
       "feature": "Get paid",
@@ -121,7 +123,7 @@
       "hash": "5ea52efa8ff1defe9e26c6817d92f674ad2c6cab9c22b796ed11a2e76c88aa44",
       "at": "2026-12-28T15:44:41Z",
       "moved": {
-        "USDC": "−50"
+        "Blend USDC": "−50"
       }
     },
     {
@@ -131,7 +133,7 @@
       "hash": "fe134810ed15ccb99aa02f0d982bb9097804c28d289ba3a64ceb4990710da848",
       "at": "2026-12-28T15:44:56Z",
       "moved": {
-        "USDC": "+20"
+        "Blend USDC": "+20"
       }
     },
     {
@@ -142,7 +144,7 @@
       "at": "2026-12-28T15:45:06Z",
       "moved": {
         "XLM": "−500",
-        "USDC": "+60"
+        "Blend USDC": "+60"
       }
     },
     {
@@ -152,7 +154,7 @@
       "hash": "b573e4d86bfeb0b24d996dd7457decad5173866dd667c0f04e76d66675da10ca",
       "at": "2026-12-28T15:45:16Z",
       "moved": {
-        "USDC": "−60.0000037"
+        "Blend USDC": "−60.0000037"
       }
     },
     {
@@ -321,5 +323,10 @@
       "what": "The lost laptop tries to pay",
       "said": "key-removed"
     }
-  ]
+  ],
+  "fees": {
+    "by": "GASOY7PMMY33EXLNLYOYVFD3VK3SWKJ53ZF5YKMN57LZWFMV7SIWS46N",
+    "transactions": 39,
+    "all": "0.9456106"
+  }
 }
