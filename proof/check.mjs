@@ -2,6 +2,7 @@
  * Asks Stellar about every transaction in `testnet.json` again. Nothing to install, and none of our servers is asked:
  *
  *     node proof/check.mjs
+ *     node proof/check.mjs G…   only who may sign for one address, of ours or your own, from Stellar's ledger
  *
  * The file only says what happened. Who said yes to it is worked out here, from the bytes on Stellar's record:
  *
@@ -243,6 +244,20 @@ function whoseYes(t) {
   return { ...yes, wrong }
 }
 
+const one = process.argv[2]
+if (/^G[A-Z2-7]{55}$/.test(one ?? '')) {
+  const a = await signersOf(one)
+  const says = {
+    'its own key': `counts for ${a.first}`,
+    'other ordinary keys': `count for ${a.ordinary - a.first}`,
+    'agreed to ahead': `${a.agreed.length} exact transactions, counting ${a.agreed.sort().join(', ') || 'nothing'}`,
+    'it takes': `${a.medium} to pay, ${a.high} to change who may sign`,
+  }
+  console.log(`${one}, from Stellar’s ledger`)
+  for (const [what, is] of Object.entries(says)) console.log(`  ${what.padEnd(21)}${is}`)
+  process.exit(0)
+}
+
 const hashes = list.rows.flatMap((r) => r.steps ?? [r.hash])
 const records = new Map()
 for (let i = 0; i < hashes.length; i += 8)
@@ -328,7 +343,10 @@ async function entryAt(key) {
 const entryOf = (contract) =>
   entryAt(Buffer.concat([hexed('0000000600000001'), bytesOf(contract), hexed('0000001400000001')]))
 
-/** Who may sign for an address, read from the ledger's own bytes: its first key's weight, and the ordinary keys added. */
+/**
+ * Who may sign for an address, read from the ledger's own bytes: its first key's weight, all ordinary keys together, the
+ * transactions it agreed to ahead, and what it takes to pay and to change any of that.
+ */
 async function signersOf(address) {
   const entry = await entryAt(Buffer.concat([hexed('0000000000000000'), bytesOf(address)]))
   // Its kind, its address, its XLM, the number of its last transaction, and how many things it has.
@@ -344,8 +362,9 @@ async function signersOf(address) {
   if (number()) take(36)
   number()
   text()
-  const [first, , medium] = take(4)
+  const [first, , medium, high] = take(4)
   let ordinary = first
+  const agreed = []
   const added = number()
   for (let i = 0; i < added; i++) {
     const kind = number()
@@ -354,8 +373,9 @@ async function signersOf(address) {
     if (kind === 3) text()
     const weight = number()
     if (kind === 0 || kind === 3) ordinary += weight
+    if (kind === 1) agreed.push(weight)
   }
-  return { ordinary, medium }
+  return { first, ordinary, medium, high, agreed }
 }
 /** The 32 bytes right after something. */
 const behind = (entry, begins) => {

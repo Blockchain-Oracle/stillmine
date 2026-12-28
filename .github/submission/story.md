@@ -1,6 +1,17 @@
 **Keep your Stellar address. Make it quantum-safe.**
 
-Stillmine does that today. The address’s ordinary key goes to weight 0. From then on a small contract, your guard, moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same, and so does everybody who pays you there.
+Everybody who has your address can keep paying you there. Every invoice, saved contact and printed code still works. What changes is who can spend from it: the address’s ordinary key goes to weight 0, and from then on a small contract, your guard, moves the money, only after Stellar itself has checked an ML-DSA-65 signature.
+
+**Watch one address do it,** on 28 December 2026:
+
+| UTC | |
+|---|---|
+| 15:43:01 | [Its old key switches itself off](https://stellar.expert/explorer/testnet/tx/77bffb7a75226ec7acf1c91399c2d63f8210faea974fcd1685f4161998dbbd35) |
+| | The old key tries to pay again. Stellar answers `tx_bad_auth` |
+| 15:43:16 | [The same address pays 20 USDC with its quantum-safe key](https://stellar.expert/explorer/testnet/tx/e62a05377c6603aab320f0802e6074db72f1a7f6a8b968296fcc906091af6312) |
+| 15:43:41 | [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/7183c6cbda81690188d6b9ab89c3cbf4dbcae9c88653626bf223c697a933fd10) |
+
+**Same address, 40 seconds, money both ways.**
 
 Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, with your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
 
@@ -8,7 +19,7 @@ Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, wit
 
 ## Check it yourself
 
-No account, no key, and none of our servers. **One command proves all of it:** the transactions, the tests, the contracts, and a brand-new address on Stellar.
+No account, no key, and none of our servers. **One command checks all of it:** every transaction linked here, the tests, the contracts, and a brand-new address on Stellar.
 
 ```bash
 git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node proof/all.mjs
@@ -18,8 +29,8 @@ Or one thing at a time:
 
 | Do this | You should see |
 |---|---|
-| `curl -s https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT \| grep -A3 '"weight": 0'` | The address’s own key, with `"weight": 0` |
-| `node proof/check.mjs`, from a clone | Who approved each of 44 transactions, worked out from Stellar’s own bytes on your computer. Every ML-DSA-65 signature is real, and none is once a bit is changed. It ends with `Everything holds.` |
+| `node proof/check.mjs GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT`, from a clone | The address’s own key `counts for 0`, and so does every ordinary one. Then put your own wallet’s address there |
+| `node proof/check.mjs`, from a clone | Who approved each of 44 transactions, worked out from Stellar’s own bytes on your computer. Every ML-DSA-65 signature is real, and none is once a bit is changed. What moved, every fee and who paid it are compared too. It ends with `Everything holds.` |
 | `node proof/all.mjs 5` | A brand-new address pays with its new key, and Stellar turns its ordinary one down |
 | [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
 
@@ -46,7 +57,7 @@ So somebody who’s been paid at one address for years has two choices today: gi
 3. From then on your face or finger pays. Your device makes an ML-DSA-65 key from your passkey, signs one approval, and wipes the key. Stellar checks that signature inside the guard.
 4. Your old wallet can still look, and can’t pay.
 
-Somebody without a wallet skips the first two: one look or touch, about 20 seconds, no words to write down first, and we pay the fees.
+Somebody without a wallet skips the first two: two touches, about 20 seconds, no words to write down first, and gas is on us.
 
 ## Everything it does, with a transaction for each
 
@@ -74,11 +85,21 @@ One address on 28 December 2026, ordinary first and then quantum-safe:
 - **From another network:** [5 USDC home from Arc, to the same Stellar address](https://stellar.expert/explorer/testnet/tx/e1e54b76d2ef6a39a44d1fb9ae26dcb7502bdb11c527e1adddb415351d87d6b2)
 - **Leaving:** [The other wallet goes back to an ordinary key, and out of Stillmine](https://stellar.expert/explorer/testnet/tx/0025844e6cfa0c18b264a21e877d7e02011e2b08c6e9986ec829194f9b2049cb)
 
-**Tap to pay.** Hold two phones together, and nobody types or scans an address. Between two Android phones, and from an iPhone to an Android, it’s NFC. Between two iPhones it’s Apple’s Nearby Interaction. The payer sees who it is, sets the amount, slides and approves. [A payment made that way](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa).
+**Tap to pay.** Hold two phones together, and nobody types or scans an address. Between two Android phones, and from an iPhone to an Android, it’s NFC. Between two iPhones it’s Apple’s Nearby Interaction. The payer sees who it is, sets the amount, slides and approves. [A payment from one app to the other that way](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa).
 
 *[picture: tap to pay]*
 
-**And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, messages on your phone when money comes, and six languages.
+**And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, and messages on your phone when money comes. **It speaks six languages:** English, Spanish, Portuguese, French, Indonesian, and Arabic from right to left. The phone apps are drawn with the phone’s own parts, with no web page inside. No ads, and no counting of visits.
+
+**It does what you type.** “20 to Ada”, “ask Bayo for 5” or “100 xlm in usdc”, in six languages, and it’s ready to approve.
+
+**It looks out for you.** It stops when a friend’s name suddenly leads to a new address, when an address only looks like one you know, and when money would go where nobody can get it out. It never says “failed” while a payment can still arrive, so nobody pays twice.
+
+**Nobody else has a key.** The contract that makes the guards has no owner and can’t be changed. A guard’s code changes only with your own approval. And you can leave without us: 24 words and one command that asks only Stellar.
+
+**Gas is on us.** Stellar charges a fee for every payment, swap and loan, and our server pays it. Stellar’s record names our account as the payer of 39 of the 44 transactions above.
+
+**It connects.** Stellar dApps connect by WalletConnect or through the extension, and you see what they ask for before you say yes. And you can connect MetaMask, Rabby, Phantom or another wallet, and bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana. Or paste one of their addresses into **Pay**, and USDC goes there.
 
 ## What it uses on Stellar
 
@@ -98,10 +119,10 @@ The guard’s rules are 341 lines of Rust. Its `run` is the only function that m
 |---|---|
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027 |
-| **Market fit:** who is it for, and would they use it? | Everybody with a Stellar address. It’s a wallet first: they keep the address they’re paid at, and need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 29 contract tests, 886 others, and proofs that make real transactions, some with our server killed on the way. On every push GitHub rebuilds the contracts, compares their fingerprints, and asks Stellar about every transaction above again |
+| **Market fit:** who is it for, and would they use it? | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 29 contract tests, 889 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
 
-It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or fees.
+It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or gas.
 
 ## What’s next
 
