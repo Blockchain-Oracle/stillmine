@@ -4,6 +4,8 @@ import type { ExpoConfig } from 'expo/config'
 const HOME = 'stillmine.xyz'
 /** The file Google gives an app that wants to hear from it. Without one, Android phones aren't offered messages. */
 const GOOGLE = process.env.GOOGLE_SERVICES
+/** Said for the scanner and for picking a picture. Telling the picker "no camera" takes it from the whole app on Android. */
+const CAMERA = 'To scan a code: an address, a payment, or a site that wants to connect.'
 const WEIGHTS = { 500: '500Medium', 600: '600SemiBold' }
 const font = (name: string) =>
   `./node_modules/@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`
@@ -47,6 +49,13 @@ const config: ExpoConfig = {
     adaptiveIcon: { foregroundImage: './assets/adaptive.png', backgroundColor: '#ffd81f' },
     // A backup must never copy a wallet's saved data to another phone by itself. On an iPhone `modules/quiet` sees to it.
     allowBackup: false,
+    // Libraries ask for these and nothing here uses them. A wallet that wants to draw over other apps looks like a thief.
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.READ_MEDIA_IMAGES',
+    ],
   },
   plugins: [
     [
@@ -92,13 +101,13 @@ const config: ExpoConfig = {
     [
       'expo-camera',
       {
-        cameraPermission: 'To scan a code: an address, a payment, or a site that wants to connect.',
+        cameraPermission: CAMERA,
         microphonePermission: false,
         recordAudioAndroid: false,
       },
     ],
     // The phone's own picker gives us the one picture they chose, so it never has to ask for all of them.
-    ['expo-image-picker', { photosPermission: false, cameraPermission: false, microphonePermission: false }],
+    ['expo-image-picker', { photosPermission: false, cameraPermission: CAMERA, microphonePermission: false }],
     './plugins/signing.js',
   ],
 }

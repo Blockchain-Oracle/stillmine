@@ -198,6 +198,12 @@ jobs:
           "$tools/aapt2" dump badging "$app" >is.txt
           grep -E "^package|Sdk|native-code" is.txt
           grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" is.txt
+      # One library's setting can take another's permission away, or bring one a wallet must never have.
+      - name: It asks for what it needs, and no more
+        run: |
+          grep '^uses-permission' is.txt
+          grep -q "'android.permission.CAMERA'" is.txt
+          if grep -E 'SYSTEM_ALERT_WINDOW|EXTERNAL_STORAGE|READ_MEDIA|RECORD_AUDIO|READ_CONTACTS|LOCATION' is.txt; then exit 1; fi
       # A phone refuses an update signed with another key than the app it already has, so only ours is ever given out.
       - name: It's signed with the key our website trusts
         if: env.STILLMINE_KEYS != ''
