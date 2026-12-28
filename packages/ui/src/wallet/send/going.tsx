@@ -289,6 +289,7 @@ function Printed({ of: a, prints, onClose }: { of: Action; prints: boolean; onCl
         mark={what.kind === 'give' ? <Thumb item={what.item} /> : <Portrait of={to} name={name} size={76} />}
         says={title}
         {...{ big, prints, code }}
+        coin={coin?.coin.id}
         tone={coin && 'out'}
         under={coin && worth(coin)}
       >

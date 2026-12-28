@@ -9,25 +9,17 @@ export default defineConfig({
     {
       path: '<rootDir>/packages/ui/src/locales/{locale}',
       include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src'],
-      exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**', '**/phone/**', '**/wallet/gate/**'],
+      exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**', '**/wallet/gate/**'],
     },
     // Whoever has a wallet doesn't download what's said before there is one.
     {
       path: '<rootDir>/packages/ui/src/wallet/gate/locales/first-{locale}',
       include: ['<rootDir>/packages/ui/src/wallet/gate'],
-      exclude: ['**/phone/**'],
     },
     // Nor does anybody on the website download what only the phone's app says.
     {
       path: '<rootDir>/apps/mobile/src/locales/{locale}',
-      include: [
-        '<rootDir>/apps/mobile/src',
-        '<rootDir>/packages/ui/src/wallet/earn/phone',
-        '<rootDir>/packages/ui/src/wallet/gate/phone',
-        '<rootDir>/packages/ui/src/wallet/settings/phone',
-        '<rootDir>/packages/ui/src/wallet/protection/phone',
-        '<rootDir>/packages/ui/src/wallet/sites/phone',
-      ],
+      include: ['<rootDir>/apps/mobile/src'],
       exclude: ['**/node_modules/**', '**/walk.tsx'],
     },
     // Whoever only reads our front page doesn't download the wallet's sentences.

@@ -526,6 +526,19 @@
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
+.pp-top > b:has(> .wl-logo) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.26em;
+}
+.pp-top > b > .wl-logo {
+  width: 0.88em;
+  height: 0.88em;
+}
+.pp-top > b > .wl-xlm img {
+  width: 60%;
+}
 .pp-top > b[data-tone="in"] {
   color: var(--color-in);
 }

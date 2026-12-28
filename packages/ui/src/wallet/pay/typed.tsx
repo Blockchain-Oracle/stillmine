@@ -11,14 +11,7 @@ import {
   showTyped,
   type Typed,
 } from '@stillmine/core/send/typing'
-import {
-  type CSSProperties,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 /**
  * A finger, and room for keys that don't cover anything. Anyone else has a keyboard, or their phone's own. `tall`: the
@@ -118,23 +111,6 @@ export function TypedInput({
         )
       }}
     />
-  )
-}
-
-export function TypedCoins({ of, code, ...how }: Omit<Parameters<typeof TypedInput>[0], 'id'>) {
-  const { shown } = of
-  const wide = (shown || '0').length + (code.length + 1) * 0.5
-  return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the input is inside it
-    <label className="sc-money sc-typed" style={{ '--signs': wide } as CSSProperties}>
-      <span dir="ltr">
-        <span>
-          <span aria-hidden="true">{shown || '0'}</span>
-          <TypedInput {...{ of, code, ...how }} />
-        </span>
-        <i>{` ${code}`}</i>
-      </span>
-    </label>
   )
 }
 

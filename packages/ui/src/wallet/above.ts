@@ -2,7 +2,6 @@
  * What opens in the drawer over a page, which page lies under it, and the way out. One drawer's view can lead to the next:
  * from a person to a receipt of theirs. Then the arrow goes one back, and closing it goes all the way to the page.
  */
-import { inDrawer } from './swap/over.ts'
 
 /** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, adding money and taking it out, lending and borrowing, what opens the wallet and changing that, another site, or a choice from Settings. */
 const OVER =
@@ -11,10 +10,10 @@ const OVER =
 const STAYS =
   /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|item)\/.+|settings\/about|sites|protection(\/(?:devices|words|leave))?)$/
 /** Search can open over it, or be the next thing in the drawer that's there. */
-export const canFind = (at: string) => inDrawer && (STAYS.test(at) || OVER.test(at))
+export const canFind = (at: string) => STAYS.test(at) || OVER.test(at)
 /** The window that a site's request opens in the browser. Nothing lies under it, so what it's for is all there is. */
 const alone = (at: string) => at.startsWith('/sites/') && document.body.dataset.place === 'asks'
-export const opensOver = (at: string) => (inDrawer && !alone(at) ? OVER.exec(at) : null)
+export const opensOver = (at: string) => (alone(at) ? null : OVER.exec(at))
 
 /** Kept in the browser's own list of pages, with each of them. */
 interface Way {

@@ -7,7 +7,7 @@ import type { NetworkId } from '@stillmine/core/config'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { LinkExternal } from '../../icons.tsx'
 import { Code } from '../code.tsx'
-import { recordOf } from '../pieces.tsx'
+import { codeOf, Logo, recordOf } from '../pieces.tsx'
 
 /** How much paper comes at a time, in pixels, and how long each takes with the rest after it, in milliseconds. */
 const [LINE, EACH] = [20, 74]
@@ -22,6 +22,7 @@ export function Paper({
   mark,
   says,
   big,
+  coin,
   tone,
   under,
   note,
@@ -34,6 +35,8 @@ export function Paper({
   says?: ReactNode
   /** The amount. */
   big?: string | undefined
+  /** Whose logo stands beside it, when somebody's face is what stands above. */
+  coin?: string | undefined
   tone?: 'in' | 'out' | undefined
   under?: ReactNode
   /** What they should know about it first. */
@@ -60,8 +63,9 @@ export function Paper({
           {mark}
           {says && <p>{says}</p>}
           {big && (
-            <b data-tone={tone} style={{ '--n': big.length } as CSSProperties} dir="ltr">
-              {big}
+            <b data-tone={tone} style={{ '--n': big.length + (coin ? 2 : 0) } as CSSProperties} dir="ltr">
+              {coin && <Logo id={coin} code={codeOf(coin)} />}
+              {coin ? <span>{big}</span> : big}
             </b>
           )}
           {under && <small>{under}</small>}

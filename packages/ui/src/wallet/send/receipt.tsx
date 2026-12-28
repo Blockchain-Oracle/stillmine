@@ -16,7 +16,7 @@ import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
 import { AlertCircle, ArrowUp } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { RecordThere } from '../across/arriving.tsx'
+import { RecordThere } from '../across/records.tsx'
 import { useAroundWallet, useCalled, useHome, useKnown, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useBringBack } from '../bringback.ts'
 import { withMemo, writeWho } from '../draft.ts'
@@ -264,6 +264,7 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
         }
         says={title}
         {...{ big, code: record }}
+        coin={them && !r.item ? r.coin?.id : undefined}
         tone={
           stays || strange || r.kind === 'back' || r.item
             ? undefined

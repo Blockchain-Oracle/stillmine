@@ -87,8 +87,9 @@ export function Ways({ of, out = false }: { of: Way[]; out?: boolean }) {
                 <span className="tu-act">{w.act}</span>
               ) : (
                 <span className="tu-marks" aria-hidden="true">
-                  {w.marks.map((src) => (
-                    <img key={src} src={src} alt="" />
+                  {w.marks.map((src, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: always the same ones, and a phone's pictures aren't words
+                    <img key={i} src={src} alt="" />
                   ))}
                 </span>
               )}

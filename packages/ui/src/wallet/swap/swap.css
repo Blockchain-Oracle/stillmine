@@ -349,7 +349,8 @@
   width: 46%;
   height: 46%;
   background: #fff;
-  border-radius: 50%;
+  /* A coin is round. A network is a rounded square, so nobody takes one for the other. */
+  border-radius: 32%;
   box-shadow: 0 0 0 2px var(--color-page);
 }
 .sw-net {
@@ -359,7 +360,7 @@
   padding: 3px;
   object-fit: contain;
   background: #fff;
-  border-radius: 50%;
+  border-radius: 32%;
   box-shadow: inset 0 0 0 1px var(--color-hair);
 }
 .sw-coin .sw-net {
@@ -1058,7 +1059,7 @@
 }
 .ad i {
   font-style: normal;
-  opacity: 0.6;
+  color: var(--color-soft);
 }
 .sl {
   position: relative;

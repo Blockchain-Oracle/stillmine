@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
+import { BLEND_DOLLAR, NETWORKS, type NetworkId, TIME, USDC } from '@stillmine/core/config'
 import type { Item, Memo, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import { compared } from '@stillmine/core/people'
@@ -39,9 +39,15 @@ import {
 import { DID } from './earn/words.ts'
 import { initial, Minted } from './face.tsx'
 
-const DOLLARS: string[] = Object.values(USDC)
+/** Circle's, and the one the pool hands out on Testnet in its place. */
+const DOLLARS: string[] = [...Object.values(USDC), BLEND_DOLLAR]
 
 /** Real logos for coins on the public lists. Anything else shows its first letter, so a copied name never gets the real picture. */
+/** Whether it has a logo of its own, and not only the one we draw for it. */
+export const useHasLogo = (id: string) => {
+  const picture = usePicture(id)
+  return id === 'native' || DOLLARS.includes(id) || !!picture
+}
 export function Logo({ id, code, big }: { id: string; code: string; big?: boolean }) {
   const size = big ? 'wl-big' : ''
   const picture = usePicture(id)
@@ -199,6 +205,21 @@ export const Badged = ({ id, Icon }: { id: string; Icon: Icon }) => (
       <Icon size={12} />
     </i>
   </span>
+)
+
+/** Whoever it went to or came from, with the logo of the coin it was. */
+export const Paid = ({ in: id, children }: { in: string | undefined; children: ReactNode }) => (
+  <span className="wl-paid">
+    {children}
+    {id && <Logo id={id} code={codeOf(id)} />}
+  </span>
+)
+
+/** What it gained or lost, on a bit of paper of its own: green and red can't be read on every coin's colour. */
+export const Change = ({ by, children }: { by: number; children: ReactNode }) => (
+  <b className="wl-change" data-tone={by > 0 ? 'in' : 'out'}>
+    {children}
+  </b>
 )
 
 /** "+2.4%", in the colour of money that came or went. Nothing, when it hardly moved. */

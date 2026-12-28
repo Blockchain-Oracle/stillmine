@@ -16,7 +16,7 @@ import { goesByLink } from '@stillmine/core/send/check'
 import type { Held } from '@stillmine/core/send/link'
 import { called as plainly, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, use, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { AlertCircle, Link as Chain } from '../../icons.tsx'
@@ -36,7 +36,10 @@ import {
 import { withMemo, writeWho } from '../draft.ts'
 import { Face, inkOf } from '../face.tsx'
 import { Title, useReadTo } from '../frame.tsx'
+import { Gate, Onward } from '../gate/gate.tsx'
+import { type Going, OnTheWay, type Way } from '../gate/way.tsx'
 import { closeAsk, putOff, useAsked } from '../link.ts'
+import { Name } from '../name.tsx'
 import { codeOf, Details, exact, fullDate, memoSaid, offline, TextButton, Wrong } from '../pieces.tsx'
 import { Line, Lines } from '../swap/deal.tsx'
 import { Coin, fit, Note } from '../swap/note.tsx'
@@ -45,9 +48,15 @@ import { Portrait } from './portrait.tsx'
 import '../swap/swap.css'
 import './send.css'
 
-/** The note, what it means, and what to press. `foot`: a whole one of its own, for someone who has no wallet yet. */
+/**
+ * The note, what it means, and what to press. For somebody whose wallet isn't there yet, or was only just made for this,
+ * it's a page like the others before a wallet is open: `way` is its picture, and `foot` the ways to a wallet.
+ */
 function Page({
   note,
+  way,
+  under,
+  isNew,
   title,
   says,
   step,
@@ -57,6 +66,10 @@ function Page({
   acts,
 }: {
   note: ReactNode
+  way?: Way
+  /** Whose it is, above the title. */
+  under?: ReactNode
+  isNew?: boolean | undefined
   title: string
   says?: ReactNode
   step?: string
@@ -67,10 +80,38 @@ function Page({
 }) {
   const page = useReadTo(step)
   const { friendbot, name } = NETWORKS[useNetwork()]
+  const { wallet } = useWallet()
+  const onward = use(Onward)
+  if (way && (!wallet || isNew))
+    return (
+      <Gate
+        onSlide={onward && ((by) => by > 0 && onward())}
+        side={
+          onward && (
+            <button type="button" className="gt-what" onClick={onward}>
+              {t`What’s Stillmine?`}
+            </button>
+          )
+        }
+        of={typeof way === 'string' ? undefined : way.who}
+        art={<OnTheWay way={way} />}
+        {...{ step, under, title, says }}
+        acts={
+          foot ?? (
+            <>
+              <Wrong>{wrong}</Wrong>
+              {acts}
+            </>
+          )
+        }
+      >
+        {children && <div className="gt-body">{children}</div>}
+      </Gate>
+    )
   return (
     <main className="sc sw py op" ref={page}>
       <header className="sc-top sw-top">
-        <span className="sc-name">Stillmine</span>
+        <Name />
         {friendbot && <span>{name}</span>}
       </header>
       <div className="sw-main py-main">
@@ -101,6 +142,7 @@ const Blank = ({ bad }: { bad?: boolean }) => (
 const Nope = ({ title, bad, children }: { title: string; bad?: boolean; children: ReactNode }) => (
   <Page
     note={<Blank {...(bad && { bad })} />}
+    way={bad ? 'bad' : 'none'}
     title={title}
     says={children}
     acts={<Button onClick={closeAsk}>{t`Close`}</Button>}
@@ -202,6 +244,7 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
   return (
     <Page
       note={<Blank />}
+      way="none"
       title={brings ? t`This money is on ${net}` : t`This is for ${net}`}
       says={
         <>
@@ -286,6 +329,11 @@ const Unread = () => (
   </div>
 )
 
+const wayOf = (h: Held, is: Going['is'], to?: string): Going => ({
+  ...{ is, who: h.by, to },
+  ...{ coin: h.coin.id, code: h.coin.code },
+})
+
 const GoesBack = ({ h }: { h: Held }) => (
   <Line name={t`Goes back`}>
     {fullDate(h.until)}
@@ -308,8 +356,10 @@ function Taking({ text, first }: { text: string; first?: ReactNode }) {
     return h.state === 'open' ? (
       <Page
         note={<Sent h={h} is="open" />}
-        title={t`Make a wallet to take it`}
-        says={t`It takes about 20 seconds, with your face or finger. The money goes straight in.`}
+        way={wayOf(h, 'waits')}
+        under={t`Sent to you`}
+        title={t`${amountOf(h)} for you`}
+        says={t`Make a wallet and it goes straight in. About 20 seconds, with your face or finger.`}
         foot={first}
       >
         <Lines>
@@ -321,11 +371,14 @@ function Taking({ text, first }: { text: string; first?: ReactNode }) {
     )
   if (h) return <InWallet {...{ h, text }} />
   const before = asked?.held
-  const note = before ? <Sent h={before} is="open" /> : <Unread />
+  const its = {
+    note: before ? <Sent h={before} is="open" /> : <Unread />,
+    way: before ? wayOf(before, 'waits') : ('none' as const),
+  }
   if (q.isError || !online)
     return (
       <Page
-        {...{ note }}
+        {...its}
         title={online ? t`Couldn’t reach Stellar` : t`You’re offline`}
         says={t`So we can’t see this money yet. We keep the link here for a day.`}
         acts={
@@ -342,7 +395,14 @@ function Taking({ text, first }: { text: string; first?: ReactNode }) {
     return (
       <Nope title={t`Nothing at this link`}>{t`Check that you have all of it, or ask for a new one.`}</Nope>
     )
-  return <Page {...{ note }} title={t`Looking at your link`} says={t`This takes a few seconds.`} />
+  return (
+    <Page
+      {...its}
+      way={before ? its.way : 'reads'}
+      title={t`Looking at your link`}
+      says={t`This takes a few seconds.`}
+    />
+  )
 }
 
 /** Taken, or gone home, or gone with nobody knowing yet which of the two. `mine`: this wallet, which may be the one that took it. */
@@ -360,6 +420,8 @@ function Gone({
   return (
     <Page
       note={<Sent h={h} is={me ? 'in' : 'over'} by={me ? mine : took && h.to ? { of: h.to } : undefined} />}
+      way={wayOf(h, h.state === 'back' ? 'back' : 'over', took ? h.to : undefined)}
+      under={amountOf(h)}
       title={
         me
           ? t`You already took this`
@@ -515,6 +577,8 @@ function Take({
     return (
       <Page
         note={note('in')}
+        way={wayOf(h, 'lands')}
+        isNew={isNew}
         title={isNew ? t`Your wallet is ready` : t`It’s yours`}
         says={
           isNew
@@ -528,6 +592,8 @@ function Take({
     return (
       <Page
         note={note('taking')}
+        way={wayOf(h, 'waits')}
+        isNew={isNew}
         title={t`Putting it in your wallet`}
         says={
           !online
@@ -547,6 +613,8 @@ function Take({
   return (
     <Page
       note={note('open')}
+      way={wayOf(h, 'waits')}
+      isNew={isNew}
       title={is === 'unsent' ? t`Couldn’t reach Stellar` : t`That didn’t work`}
       says={
         is === 'unsent'
@@ -592,6 +660,8 @@ export function IntoNew({ text, onDone }: { text: string; onDone: () => void }) 
   return (
     <Page
       note={<Unread />}
+      way={q.isError ? 'none' : 'reads'}
+      isNew
       title={t`Your wallet is ready`}
       says={q.isError ? t`We couldn’t see the money at your link yet.` : t`Looking at your link.`}
       acts={<Button quiet onClick={later}>{t`Open my wallet`}</Button>}
@@ -665,8 +735,14 @@ function Reading({ ask, signed, first }: { ask: Ask; signed: Signed; first?: Rea
   return (
     <Page
       note={<Wanted {...{ ask }} owner={ask.to} name={plainly(ask.to)} />}
-      title={t`Make a wallet to pay this`}
-      says={t`It takes about 20 seconds, with your face or finger. Then you add money and pay.`}
+      way={{ is: 'asks', who: ask.to, coin: ask.coin ?? 'native', code: codeOf(ask.coin) }}
+      under={ask.amount && t`To ${plainly(ask.to)}`}
+      title={
+        ask.amount
+          ? t`Pay ${ltr(`${exact(toUnits(ask.amount))} ${codeOf(ask.coin)}`)}`
+          : t`Pay ${plainly(ask.to)}`
+      }
+      says={t`Make a wallet first, in about 20 seconds, with your face or finger. Then add money and pay.`}
       foot={first}
     >
       {(ask.note || signed) && <Lines>{theirs}</Lines>}
