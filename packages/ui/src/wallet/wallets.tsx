@@ -156,7 +156,10 @@ function One({
     <button type="button" aria-current={here || undefined} onClick={onPress}>
       <Face of={w.owner} name={w.name} size={38} />
       <span className="sc-what">
-        <b>{w.name}</b>
+        <span className="wl-called">
+          <b>{w.name}</b>
+          {w.brought && <i>{t`Imported`}</i>}
+        </span>
         <small>{[kind, holds].filter(Boolean).join(' · ') || '\u00a0'}</small>
       </span>
       {here && <Check size={20} className="flex-none" />}

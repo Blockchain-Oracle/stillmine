@@ -525,6 +525,25 @@ ul.wl-whole-lines .wl-row.wl-row {
 .wl-menu ul + ul .sc-mark {
   background: none;
 }
+/* A wallet's name, and that it was somebody's address before it came here. */
+.wl-called {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wl-called b {
+  min-width: 0;
+}
+.wl-called i {
+  flex: none;
+  padding-inline: 7px;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 18px;
+  color: var(--color-soft);
+  border: 1px solid var(--color-hair);
+  border-radius: 10px;
+}
 
 .wl-round {
   width: 100%;
