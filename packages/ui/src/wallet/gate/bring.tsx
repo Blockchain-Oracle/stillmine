@@ -187,8 +187,10 @@ function Typed({ onBack, onCreate }: Props) {
         </Figure>
       }
       step="type"
-      title={backup ? t`Use your backup words` : t`Use your Stellar address`}
-      says={backup ? t`Type all 24, in order.` : t`Type its 12 or 24 words, or its secret key.`}
+      title={backup ? t`Use your backup words` : t`Type your words`}
+      says={
+        backup ? t`Type all 24, in order.` : t`Your 24 backup words, or an old wallet’s words or secret key.`
+      }
       onBack={onBack}
       acts={
         <>

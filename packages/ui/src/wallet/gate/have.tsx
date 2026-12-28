@@ -172,7 +172,7 @@ export function Have({
     children: (
       <div className="ck">
         <ol className="hv-steps">
-          <li>{t`On that device, open Settings, then Devices.`}</li>
+          <li>{t`On that device, open Settings, then Safety.`}</li>
           <li>{t`Press Add a device. It shows a code.`}</li>
           <li>
             {inHand()

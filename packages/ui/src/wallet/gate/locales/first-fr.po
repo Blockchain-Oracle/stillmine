@@ -615,8 +615,8 @@ msgid "On our website, next to its extension"
 msgstr "Sur notre site, à côté de son extension"
 
 #: packages/ui/src/wallet/gate/have.tsx
-msgid "On that device, open Settings, then Devices."
-msgstr "Sur cet appareil, ouvrez Réglages, puis Appareils."
+msgid "On that device, open Settings, then Safety."
+msgstr "Sur cet appareil, ouvrez Réglages, puis Sécurité."
 
 #: packages/ui/src/wallet/gate/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -961,10 +961,6 @@ msgstr "Essayer autre chose"
 msgid "Type all 24, in order."
 msgstr "Tapez les 24, dans l’ordre."
 
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Type its 12 or 24 words, or its secret key."
-msgstr "Tapez ses 12 ou 24 mots, ou sa clé secrète."
-
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Type my words"
 msgstr "Saisir mes mots"
@@ -976,6 +972,10 @@ msgstr "Taper mes mots après {free}"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Type my words again"
 msgstr "Retaper mes mots"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Type your words"
+msgstr "Saisissez vos mots"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Undo after {free}"
@@ -1023,10 +1023,6 @@ msgstr "Utilisez le scanner de {0}. Nous ne voyons que votre adresse."
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "Use your backup words"
 msgstr "Utilisez vos mots de secours"
-
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Use your Stellar address"
-msgstr "Utilisez votre adresse Stellar"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Waiting for you"
@@ -1123,6 +1119,10 @@ msgstr "Vous êtes sur Testnet : seul ce qui s’y trouve apparaît."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "You’re only looking. Nothing has changed, and {0} works as before."
 msgstr "Vous ne faites que regarder. Rien n’a changé, et {0} marche comme avant."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Your 24 backup words, or an old wallet’s words or secret key."
+msgstr "Vos 24 mots de secours, ou les mots ou la clé secrète d’un ancien portefeuille."
 
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Your address"

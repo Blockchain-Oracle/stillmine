@@ -615,8 +615,8 @@ msgid "On our website, next to its extension"
 msgstr "على موقعنا، بجانب إضافتها"
 
 #: packages/ui/src/wallet/gate/have.tsx
-msgid "On that device, open Settings, then Devices."
-msgstr "على ذلك الجهاز، افتح الإعدادات ثم الأجهزة."
+msgid "On that device, open Settings, then Safety."
+msgstr "على ذلك الجهاز، افتح الإعدادات ثم الأمان."
 
 #: packages/ui/src/wallet/gate/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -961,10 +961,6 @@ msgstr "جرّب شيئًا آخر"
 msgid "Type all 24, in order."
 msgstr "اكتب الـ 24 كلها، بالترتيب."
 
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Type its 12 or 24 words, or its secret key."
-msgstr "اكتب كلماته الـ 12 أو الـ 24، أو مفتاحه السري."
-
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Type my words"
 msgstr "اكتب كلماتي"
@@ -976,6 +972,10 @@ msgstr "اكتب كلماتي بعد {free}"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Type my words again"
 msgstr "اكتب كلماتي مجددًا"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Type your words"
+msgstr "اكتب كلماتك"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Undo after {free}"
@@ -1023,10 +1023,6 @@ msgstr "استخدم الماسح في {0}. نرى عنوانك فقط."
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "Use your backup words"
 msgstr "استخدم كلماتك الاحتياطية"
-
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Use your Stellar address"
-msgstr "استخدم عنوانك على Stellar"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Waiting for you"
@@ -1123,6 +1119,10 @@ msgstr "أنت على Testnet، لذا يظهر ما عليها فقط."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "You’re only looking. Nothing has changed, and {0} works as before."
 msgstr "أنت تنظر فقط. لم يتغير شيء، و{0} تعمل كما كانت."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Your 24 backup words, or an old wallet’s words or secret key."
+msgstr "كلماتك الاحتياطية الـ 24، أو كلمات محفظة قديمة أو مفتاحها السري."
 
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Your address"

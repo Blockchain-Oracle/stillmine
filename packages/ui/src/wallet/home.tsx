@@ -416,8 +416,9 @@ export function useTold(touch: Touch | undefined, line: Line | undefined, span: 
     part !== undefined && Math.abs(part) >= 5e-4
       ? `(${percent(Math.abs(part), Math.abs(part) < 0.1 ? 1 : 0)})`
       : ''
-  // Less than a cent: then only how much of it that was says something.
-  const cents = Math.abs(gained) >= 0.005
+  // Less than a cent: then only how much of it that was says something. Amounts are cut, not rounded, and not every
+  // currency has cents, so the written amount decides.
+  const cents = money(Math.abs(gained)) !== money(0)
   const much =
     cents || !share ? (
       <>

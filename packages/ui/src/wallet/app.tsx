@@ -204,7 +204,7 @@ const GOOD = 5_000
 function Open({ isNew }: { isNew: boolean }) {
   useKeepFresh()
   const { actions } = useWallet()
-  const { server, touch } = useAroundWallet()
+  const { server, touch, extension } = useAroundWallet()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -338,9 +338,12 @@ function Open({ isNew }: { isNew: boolean }) {
           <Over at={lifted ? at : ''} />
         </Suspense>
       )}
-      <Suspense>
-        <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
-      </Suspense>
+      {/* The window a site opens says at its top who is asking. Nothing slides over that. */}
+      {extension?.place !== 'asks' && (
+        <Suspense>
+          <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
+        </Suspense>
+      )}
       {touch && !wiped && !choosing && (
         <Suspense>
           <Beside at={at} />

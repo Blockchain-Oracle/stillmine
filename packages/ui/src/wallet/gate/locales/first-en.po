@@ -615,8 +615,8 @@ msgid "On our website, next to its extension"
 msgstr "On our website, next to its extension"
 
 #: packages/ui/src/wallet/gate/have.tsx
-msgid "On that device, open Settings, then Devices."
-msgstr "On that device, open Settings, then Devices."
+msgid "On that device, open Settings, then Safety."
+msgstr "On that device, open Settings, then Safety."
 
 #: packages/ui/src/wallet/gate/join.tsx
 msgid "On your other device, open Devices and make a new code."
@@ -961,10 +961,6 @@ msgstr "Try something else"
 msgid "Type all 24, in order."
 msgstr "Type all 24, in order."
 
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Type its 12 or 24 words, or its secret key."
-msgstr "Type its 12 or 24 words, or its secret key."
-
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Type my words"
 msgstr "Type my words"
@@ -976,6 +972,10 @@ msgstr "Type my words after {free}"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Type my words again"
 msgstr "Type my words again"
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Type your words"
+msgstr "Type your words"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Undo after {free}"
@@ -1023,10 +1023,6 @@ msgstr "Use the scanner in {0}. We only see your address."
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "Use your backup words"
 msgstr "Use your backup words"
-
-#: packages/ui/src/wallet/gate/bring.tsx
-msgid "Use your Stellar address"
-msgstr "Use your Stellar address"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Waiting for you"
@@ -1123,6 +1119,10 @@ msgstr "You’re on Testnet, so only what’s there shows."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "You’re only looking. Nothing has changed, and {0} works as before."
 msgstr "You’re only looking. Nothing has changed, and {0} works as before."
+
+#: packages/ui/src/wallet/gate/bring.tsx
+msgid "Your 24 backup words, or an old wallet’s words or secret key."
+msgstr "Your 24 backup words, or an old wallet’s words or secret key."
 
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Your address"
