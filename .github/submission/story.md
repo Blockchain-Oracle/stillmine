@@ -1,14 +1,31 @@
-**An everyday Stellar wallet that’s already quantum-safe.** Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger.
+**Stillmine makes the Stellar address you already have quantum-safe today.** The address’s ordinary key goes to weight 0. From then on a small contract, your guard, moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same, and so does everybody who pays you there.
+
+Around that is a whole wallet: pay, get paid, swap, bridge, lend and borrow, with your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
 
 *[picture: banner]*
 
+## Check it yourself
+
+No account, no key, and none of our servers.
+
+| Do this | You should see |
+|---|---|
+| `curl -s https://horizon-testnet.stellar.org/accounts/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT \| grep -A3 '"weight": 0'` | The address’s own key, with `"weight": 0` |
+| `node proof/check.mjs`, from a clone | 27 of 27 transactions are real, every ML-DSA-65 signature checks out on your own computer, and none does once a bit is changed |
+| `cd packages/core && pnpm prove` | A brand-new address pays with its new key, and `the real old key is refused` |
+| [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from its first second. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
+
+- Factory on Testnet: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
+- Every guard’s code, SHA-256: `7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e`
+- The address that did everything below: `GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT`
+
 ## The problem
 
-On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and pay with your money. No such computer exists today, but an address you use for ten years will still be public when one does.
+On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
 
-Stellar can check quantum-safe signatures already, for contract accounts. That’s a new kind of address, starting with `C`. To use one you move everything you have, tell everybody who pays you, and find out which services can’t send to it. For the normal `G…` address that people and exchanges use, Stellar’s own fix is planned for the first quarter of 2027.
+Stellar can check quantum-safe signatures already, for contract accounts. That’s a new kind of address, starting with `C`. To use one you move everything you have, tell everybody who pays you, and find out who can’t send to it. For the normal `G…` address that people and exchanges use, Stellar’s own answer is planned for the first quarter of 2027.
 
-So somebody who has had one address for years, with their pay coming in there, has two choices today: give up the address, or wait.
+So somebody who’s been paid at one address for years has two choices today: give up the address, or wait.
 
 ## The idea
 
@@ -16,57 +33,76 @@ So somebody who has had one address for years, with their pay coming in there, h
 
 *[picture: before and after]*
 
-1. You connect the wallet you have. Your secret words stay in it.
-2. You approve a few steps there. Your address lets a small contract on Stellar, the guard, move its coins, and then sets its own key’s weight to 0.
+1. You connect the wallet you have. Its secret words stay in it.
+2. You approve a few steps there. The address lets its guard move its coins, then sets its own key’s weight to 0.
 3. From then on your face or finger pays. Your device makes an ML-DSA-65 key from your passkey, signs one approval, and wipes the key. Stellar checks that signature inside the guard.
-4. Your old wallet can still look, and can’t pay. Stellar’s own public record shows a zero beside the old key.
+4. Your old wallet can still look, and can’t pay.
 
-Somebody without a wallet skips the first two steps: one look or touch, about 15 seconds, and the wallet starts out like this.
+Somebody without a wallet skips the first two: one look or touch, about 20 seconds, no words to write down first, and we pay the fees.
 
-## See it in two minutes
-
-1. Open the wallet and press **Make my wallet**.
-2. Take the free Testnet coins and pay someone.
-3. Press **Quantum-safe**, then **See for yourself**. On Stellar’s public record the address’s own key stands with `w:0`.
-
-Or look at [an address that did it](https://horizon-testnet.stellar.org/accounts/GAE5GGUBFHV6BYYF7DFDA7LRKUDBMQX4YCOHPKM53BHYN2G2TMQE54DB). On 26 December 2026 it [switched its key off](https://stellar.expert/explorer/testnet/tx/50e9e676589eb3d2502e5e38c4b72c5458315c4a0033c87cf21ddb0fcb055946). Ten seconds later it [paid](https://stellar.expert/explorer/testnet/tx/625c16cd2d46baa0f06bbd34bdb78570ac5673005d8e8b95e1e9655d78a355ac) with its new key. Then it [swapped](https://stellar.expert/explorer/testnet/tx/f4233f99f886ff502081dda92fc32b2d5acea4f155561c6bce092ae1f3b1fe06) and [lent](https://stellar.expert/explorer/testnet/tx/eb5c5f396d78a8c2b7b7633e031e935b0cb9dbdccaefb2359c1a1e2b2b361731).
-
-## It’s a whole wallet
+## Everything it does, with a transaction for each
 
 *[picture: the pay page, the swap page, the Safety page]*
 
-- **Pay and get paid:** to an address, a saved person or a code from the camera, or with a link to somebody who has no wallet yet. If nobody takes that money, it comes back on the date you picked.
-- **Swap** on Aquarius. Everything comes back unless at least the amount you were shown arrives.
-- **Lend and borrow** on Blend. What you can lose is said before you press.
-- **Dollars from other networks, and back,** through Circle’s own transfer.
-- **Other Stellar sites.** The address opens for one visit, ten minutes at most, and closes by itself.
-- **Safety:** more devices, backup words, and a way to leave that works without us.
+One address on 28 December 2026, ordinary first and then quantum-safe:
 
-## How it works
+- **Before:** [Its ordinary key adds USDC, swaps for 150 of them and leaves an offer open](https://stellar.expert/explorer/testnet/tx/bf93091a025fb1baea4acf37bd5c0aa16ecfeb06017da58757ea538238917afa)
+- **The switch:** [The ordinary key sets its own weight to 0. The address stays the same](https://stellar.expert/explorer/testnet/tx/77bffb7a75226ec7acf1c91399c2d63f8210faea974fcd1685f4161998dbbd35)
+- **Pay:** [The same address pays 20 USDC with its new key](https://stellar.expert/explorer/testnet/tx/e62a05377c6603aab320f0802e6074db72f1a7f6a8b968296fcc906091af6312)
+- **Pay an exchange:** [5 XLM with the memo the exchange asks for](https://stellar.expert/explorer/testnet/tx/1d30371c1d56706b52580ad24fafa7c34632d8223e9603ae2278d21f517be78a)
+- **Get paid:** [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/7183c6cbda81690188d6b9ab89c3cbf4dbcae9c88653626bf223c697a933fd10)
+- **Make my wallet:** [A new wallet from one passkey. Its own ordinary key is off from the start](https://stellar.expert/explorer/testnet/tx/6826c5bb17091e13eaf35d2c1918d4c6341dac24ab783c3712c3c342489ab3f5)
+- **Send with a link:** [25 XLM set aside for whoever has the link, back home in 7 days if nobody comes](https://stellar.expert/explorer/testnet/tx/0812ef430c6d414b8c5e76341ef8f3c920a9f6443dd27bfe35ba95b8ab509186) · [the new wallet takes them](https://stellar.expert/explorer/testnet/tx/2f0babae3d3db427882e730a6d2c1cde76d29540b54954d842fa0420d6aea9b0)
+- **Swap:** [500 XLM for USDC on Aquarius, or everything back](https://stellar.expert/explorer/testnet/tx/a7fb7940a2c87c3a2e7499b29b2e98c6c936da670e9a5613b4474f0cbdfa3a5e)
+- **Lend:** [50 USDC into Blend v2.1](https://stellar.expert/explorer/testnet/tx/5ea52efa8ff1defe9e26c6817d92f674ad2c6cab9c22b796ed11a2e76c88aa44) · [20 of them back out](https://stellar.expert/explorer/testnet/tx/fe134810ed15ccb99aa02f0d982bb9097804c28d289ba3a64ceb4990710da848)
+- **Borrow:** [60 USDC, with 500 XLM put down in the same approval](https://stellar.expert/explorer/testnet/tx/774daacb311efbf2d131f9c636be4b625d05d4741a6767024a740d00080c428a) · [all of it paid back](https://stellar.expert/explorer/testnet/tx/b573e4d86bfeb0b24d996dd7457decad5173866dd667c0f04e76d66675da10ca) · [and the XLM taken back](https://stellar.expert/explorer/testnet/tx/a5281d7dc03f869dafea9a360047aba8b50a5949affe4346739e8453d43958b3)
+- **Add a coin:** [Room for BLND, while the ordinary key stays off](https://stellar.expert/explorer/testnet/tx/9e0d31c1931a89520edce2ef14f73909a720a2f51e243f893e1171c59a36cbac)
+- **Collectibles:** [The collection lets the wallet send its pieces](https://stellar.expert/explorer/testnet/tx/c1febd8fefb6a3ed59a7ac6b1e54028a1e05ddc610eef6ced8bf41fca362b736) · [“Stone 40” goes to the other wallet](https://stellar.expert/explorer/testnet/tx/8856ffc39a4c88d78f9c102c7ec40a412def71c5754c3a97eedff18507d74e68)
+- **Other Stellar sites:** [The address opens for one visit, with a key made for it](https://stellar.expert/explorer/testnet/tx/c34249eeda4e04c1396508d8e066ef119e3a63d7956dc50bd75c9738d0d7959e) · [a payment that a site asks for, signed for it](https://stellar.expert/explorer/testnet/tx/bfcb2f2856cad6e5de0b209eafcf028c582c8068251d66912d66fbff3e38a801) · [it closes by itself, with a paper signed before it was opened](https://stellar.expert/explorer/testnet/tx/41d073dc68b05c0efdf16a4ca61eca8727ea668bcfa463c219631b104d38ace1)
+- **Backup words:** [24 words become a second key of their own](https://stellar.expert/explorer/testnet/tx/3f4715b106ff8af3b41fbb09c61ac075e6d33ca606cdb73e685efa1a2849ee9b)
+- **Another device:** [A laptop joins with its own key, by a link that works once](https://stellar.expert/explorer/testnet/tx/31d33a391ca94f138a9a4152f49fae14e063d756a4ce6321e61b1e50483212b9) · [the laptop pays, with its own key](https://stellar.expert/explorer/testnet/tx/add7bb85146300aaa0b070be649106540f2478de8d34f8bfc3084a986a508916)
+- **Shut out a device:** [The laptop is lost, so its key goes](https://stellar.expert/explorer/testnet/tx/9ff472c1f4c4e185fe2706a7aabbe5c05b52850cd9aac2c66c78f2714b976d50)
+- **To another network:** [12 USDC to an address on Arc, through Circle’s CCTP](https://stellar.expert/explorer/testnet/tx/9fed69c9200e49b87ae365d665de10f317285ae0e4c2837b660524c4c5cc4c83)
+- **From another network:** [5 USDC home from Arc, to the same Stellar address](https://stellar.expert/explorer/testnet/tx/e1e54b76d2ef6a39a44d1fb9ae26dcb7502bdb11c527e1adddb415351d87d6b2)
+- **Leaving:** [The other wallet goes back to an ordinary key, and out of Stillmine](https://stellar.expert/explorer/testnet/tx/0025844e6cfa0c18b264a21e877d7e02011e2b08c6e9986ec829194f9b2049cb)
+
+**Tap to pay.** Hold two phones together, and nobody types or scans an address. Between two Android phones, and from an iPhone to an Android, it’s NFC. Between two iPhones it’s Apple’s Nearby Interaction. The payer sees who it is, sets the amount, slides and approves. [A payment made that way](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa).
+
+*[picture: tap to pay]*
+
+**And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, messages on your phone when money comes, and six languages.
+
+## What it uses on Stellar
+
+- **ML-DSA in contracts** (CAP-87, Protocol 30): Stellar itself checks the quantum-safe signature
+- **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts with `__check_auth`
+- **Signer weights and transactions agreed ahead,** for the switch, renewals and a way out
+- **Blend v2.1** to lend and borrow, **Aquarius** to swap, **Circle’s CCTP** for dollars from eight other networks
+- **SEP-60 and SEP-43,** so Stellar sites find the extension, and the **Stellar Wallets Kit** to bring an address over from Varial and others
 
 *[picture: the system]*
 
-The guard is 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t move a protected address’s money, change an amount or add a key, and the device asks Stellar and not us what really happened.
-
-Factory on Testnet: `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3`
+The guard is 341 lines of Rust. Its `run` is the only function that moves money, and it takes each approval once. Our server pays the fees and carries approvals. It can’t change one, add a key, or move a protected address’s money, and the device asks Stellar and not us what really happened.
 
 ## How it answers the four questions
 
 | | |
 |---|---|
-| **Working product** | Make a wallet, get free Testnet coins, pay, swap, lend, and read each one on Stellar’s public record. From a fresh clone, `pnpm start` runs all of it |
-| **Innovation** | ML-DSA protection for a normal `G…` address that stays the same. Stellar plans its own for early 2027 |
-| **Market fit** | It’s a wallet first. People keep the address they’re paid at, and need no second app to pay, swap, lend or use a Stellar site |
-| **Code quality** | One shared core for the website, the extension and the phone app. 26 contract tests, 707 others, and proofs that make real transactions, some of them with our server killed on the way |
+| **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
+| **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027 |
+| **Market fit:** who is it for, and would they use it? | Everybody with a Stellar address. It’s a wallet first: they keep the address they’re paid at, and need no second app |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 26 contract tests, 707 others, and proofs that make real transactions, some with our server killed on the way. GitHub rebuilds the contracts on every push and compares them with the ones on Stellar |
+
+It also has three of the event’s own ideas inside: the quantum-safe account, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or fees.
 
 ## What isn’t finished
 
-- **It runs on Testnet only.** Nobody outside Stillmine has reviewed the contracts yet.
-- **The guard checks ML-DSA, not Stellar itself.** The computers that run Stellar still sign with ordinary keys. Stillmine protects your address, not the network.
-- **For about ten minutes at a time an address isn’t quantum-safe:** while it’s open for another site. A few seconds, too, during a change such as adding a coin.
-- **The phone app** hasn’t been on a real phone yet and isn’t given out. **The extension** isn’t in the Chrome Web Store yet.
-- **Other networks:** Arc has been tried both ways, and Base and Solana outwards. The rest is built and hasn’t had a real test transfer yet.
+- **Mainnet is next.** Today it runs on Testnet, and nobody outside Stillmine has reviewed the contracts yet.
+- **It protects your address, not the network.** The computers that run Stellar still sign with ordinary keys.
+- **While an address is open for another site it isn’t quantum-safe:** ten minutes at most, and the wallet says so.
+- **The phone app** has been tried on simulators, not on a real phone yet, and that goes for tap to pay too.
+- **Bridge:** Arc has been tried both ways, Base and Solana outwards. The others haven’t had a real transfer yet.
 
-Nothing in the wallet is mocked. The full list, with a link to the code for every claim, is in the [README](https://github.com/Blockchain-Oracle/stillmine#what-is-not-finished).
+Nothing is mocked. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
 
 Stillmine is new code, started on 24 December 2026. How the passkey is asked for its secret follows [Kannuki](https://kannuki.xyz), an earlier wallet by the same author.
