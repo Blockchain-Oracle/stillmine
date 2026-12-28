@@ -7,6 +7,10 @@
 	root * /srv
 	encode zstd gzip
 
+	# One address only: a passkey belongs to the site it was made on.
+	@www host www.stillmine.xyz
+	redir @www https://stillmine.xyz{uri} permanent
+
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
@@ -25,7 +29,9 @@
 	}
 
 	handle /assets/* {
-		header Cache-Control "public, max-age=31536000, immutable"
+		# Only what's there. While a new version takes over, an answer of "not found" mustn't be kept for a year.
+		@there file
+		header @there Cache-Control "public, max-age=31536000, immutable"
 		file_server
 	}
 

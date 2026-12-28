@@ -23,7 +23,9 @@
 	header /api/search Content-Type "application/json"
 
 	handle /_next/static/* {
-		header Cache-Control "public, max-age=31536000, immutable"
+		# Only what's there: "not found" mustn't be kept for a year.
+		@there file
+		header @there Cache-Control "public, max-age=31536000, immutable"
 		file_server
 	}
 
