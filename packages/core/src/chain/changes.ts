@@ -2,7 +2,7 @@
 import { Address, Asset, type xdr } from '@stellar/stellar-sdk'
 import type { Balance } from '../flow/action.ts'
 
-const idOf = (a: xdr.TrustLineAsset): string | undefined => {
+export const idOf = (a: xdr.TrustLineAsset): string | undefined => {
   if (a.type === 'assetTypePoolShare') return undefined
   if (a.type === 'assetTypeNative') return 'native'
   const asset = Asset.fromOperation(a as unknown as xdr.Asset)

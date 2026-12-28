@@ -145,13 +145,12 @@ function fingerprints(envelope, inner, outer) {
   return { hash: sha(NETWORK, hexed('00000005'), envelope.subarray(4, end)).toString('hex'), own }
 }
 
-/** Stellar's public server has a bad moment now and then. It's asked for up to a minute, each time a little later. */
 const ask = async (path) => {
-  for (let left = 8; ; left--) {
+  for (let left = 4; ; left--) {
     const r = await fetch(`${list.horizon}${path}`).catch(() => undefined)
     if (r?.ok) return r.json()
     if (!left || r?.status === 404) throw new Error(r ? `Stellar says ${r.status}` : 'Stellar didn’t answer')
-    await new Promise((next) => setTimeout(next, 1_500 * (9 - left)))
+    await new Promise((next) => setTimeout(next, 1_500))
   }
 }
 const short = (hash) => `${hash.slice(0, 8)}…`
@@ -274,9 +273,8 @@ for (const row of list.rows) {
 }
 if (process.argv.includes('--write')) writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`)
 
-/** A contract's own entry, asked of a Stellar node. */
-async function entryOf(contract) {
-  const key = Buffer.concat([hexed('0000000600000001'), bytesOf(contract), hexed('0000001400000001')])
+/** One entry of Stellar's ledger, asked of a node. */
+async function entryAt(key) {
   const r = await fetch(list.rpc, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -286,6 +284,38 @@ async function entryOf(contract) {
     }),
   })
   return Buffer.from((await r.json()).result.entries[0].xdr, 'base64')
+}
+const entryOf = (contract) =>
+  entryAt(Buffer.concat([hexed('0000000600000001'), bytesOf(contract), hexed('0000001400000001')]))
+
+/** Who may sign for an address, read from the ledger's own bytes: its first key's weight, and the ordinary keys added. */
+async function signersOf(address) {
+  const entry = await entryAt(Buffer.concat([hexed('0000000000000000'), bytesOf(address)]))
+  // Its kind, its address, its XLM, the number of its last transaction, and how many things it has.
+  let left = entry.subarray(4 + 36 + 8 + 8 + 4)
+  const take = (bytes) => {
+    const some = left.subarray(0, bytes)
+    left = left.subarray(bytes)
+    return some
+  }
+  const number = () => take(4).readUInt32BE()
+  const text = () => take(Math.ceil(number() / 4) * 4)
+  // Where its inflation goes, if anywhere, then its flags and its home page.
+  if (number()) take(36)
+  number()
+  text()
+  const [first, , medium] = take(4)
+  let ordinary = first
+  const added = number()
+  for (let i = 0; i < added; i++) {
+    const kind = number()
+    take(32)
+    // An ordinary key is kind 0, and kind 3 is one with a text of its own.
+    if (kind === 3) text()
+    const weight = number()
+    if (kind === 0 || kind === 3) ordinary += weight
+  }
+  return { ordinary, medium }
 }
 /** The 32 bytes right after something. */
 const behind = (entry, begins) => {
@@ -312,16 +342,13 @@ const landed = async (hash) => {
 const nothing = Buffer.alloc(0)
 const [arc, account, guard, factory] = await Promise.all([
   Promise.all(crossed.map(landed)).catch(() => undefined),
-  ask(`/accounts/${list.address}`),
+  signersOf(list.address),
   entryOf(list.guard).catch(() => nothing),
   entryOf(list.factory).catch(() => nothing),
 ])
 /** The fingerprints this repository works with. GitHub builds the contracts and holds them against these. */
 const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import.meta.url), 'utf8')
 const isOurs = (code) => !!code && ours.includes(`'${code}'`)
-const ordinary = account.signers
-  .filter((s) => s.type === 'ed25519_public_key')
-  .reduce((all, s) => all + s.weight, 0)
 const its = behind(guard, OWNER) === bytesOf(list.address).toString('hex')
 const [real, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
 const codes = [codeIn(guard), codeIn(factory)]
@@ -343,7 +370,7 @@ const all = [
     arc ? `${arc.filter(Boolean).length} of ${arc.length} succeeded there too` : 'no answer from Arc’s node',
     arc?.every(Boolean),
   ],
-  ['ordinary keys', `${ordinary} of the ${account.thresholds.med_threshold} it takes to pay`, !ordinary],
+  ['ordinary keys', `${account.ordinary} of the ${account.medium} it takes to pay`, !account.ordinary],
   ['its guard', its ? `${list.guard}, and it belongs to this address` : 'belongs to somebody else', its],
   ['the guard runs', codes[0] || 'no answer from Stellar’s node', isOurs(codes[0])],
   ['the factory runs', codes[1] || 'no answer from Stellar’s node', isOurs(codes[1])],

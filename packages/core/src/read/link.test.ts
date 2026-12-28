@@ -196,6 +196,8 @@ async function recorded(all: Operation[] | undefined, work: () => Promise<void>,
     asked++
     if (!String(url).includes('/operations'))
       return Response.json({
+        ...{ sequence: '1', last_modified_ledger: 1, signers: [] },
+        ...{ subentry_count: 1, num_sponsoring: 0, num_sponsored: 0 },
         balances: [
           { ...native, balance: '3.0' },
           { ...coin, balance: left },

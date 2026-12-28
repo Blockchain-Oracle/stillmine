@@ -8,7 +8,7 @@ import { atMinute, HELPER, LINK, type Network } from '../config/index.ts'
 import type { Memo } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
 import { fromBase64 } from '../people/names.ts'
-import { get, ReadError } from './index.ts'
+import { get, ReadError, readAccount } from './index.ts'
 import type { Moved, Operation } from './rows.ts'
 
 export interface Story {
@@ -149,12 +149,8 @@ async function whole(
 
 /** Whether the money is still there. */
 async function holds(network: Network, address: string, { coin, amount }: Story, signal?: AbortSignal) {
-  const r = await get(`${network.horizon}/accounts/${address}`, signal)
-  if (r.status === 404) return false
-  if (!r.ok) throw new ReadError(r.status === 429 || r.status >= 500 ? 'busy' : 'refused', `HTTP ${r.status}`)
-  const { balances } = (await r.json()) as { balances: (Partial<Moved> & { balance: string })[] }
-  const its = balances.find((b) => b.asset_type && coinOf(b).id === coin.id)
-  return toUnits(its?.balance ?? '0') >= toUnits(amount)
+  const { coins } = await readAccount(network, address, signal)
+  return toUnits(coins.find((c) => c.id === coin.id)?.amount ?? '0') >= toUnits(amount)
 }
 
 /** Money that isn't handed to anybody: put aside for somebody, sold, or put in a pool. */

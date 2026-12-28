@@ -81,6 +81,19 @@ export async function get(url: string, signal?: AbortSignal): Promise<Response> 
 }
 
 export async function readAccount(network: Network, address: string, signal?: AbortSignal): Promise<Account> {
+  try {
+    return await asked(network, address, signal)
+  } catch (e) {
+    // The account service can be down while Stellar itself is fine. Then the ledger says what's there.
+    if (signal?.aborted || !(e instanceof ReadError) || e.problem !== 'busy') throw e
+    const { fromLedger } = await import('./ledger.ts')
+    const there = await fromLedger(network, address, signal).catch(() => undefined)
+    if (!there) throw e
+    return there
+  }
+}
+
+async function asked(network: Network, address: string, signal?: AbortSignal): Promise<Account> {
   const r = await get(`${network.horizon}/accounts/${address}`, signal)
   const block = Number(r.headers.get('latest-ledger') ?? 0)
   if (r.status === 404)
