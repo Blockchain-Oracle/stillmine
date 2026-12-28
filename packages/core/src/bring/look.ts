@@ -661,7 +661,9 @@ async function readPlaces(
     if (listed && !p && (await exists(stellar, contract))) throw new ReadError('busy', 'A pool didn’t answer')
     if (any(p?.liabilities) || any(p?.collateral) || any(p?.supply)) {
       // Any contract can claim we owe it. Only a real lending pool gets to stop this.
-      const real = listed || (await maybe<boolean>(makes, 'is_pool', [address(contract)])) === true
+      const made = async () =>
+        (await each([...makes], (m) => maybe<boolean>(m, 'is_pool', [address(contract)]))).includes(true)
+      const real = listed || (await made())
       const name = real ? 'Blend' : await nameOf(stellar.network, contract)
       return { contract, ...(name && { name }), of: real && any(p?.liabilities) ? 'owes' : 'lent' }
     }

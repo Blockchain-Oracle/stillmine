@@ -213,7 +213,7 @@ export const BRIDGE: Record<NetworkId, { number: 27; takes: string; gives: strin
 export const DEAREST = 5_000_000n
 
 /** The dollar that Blend's own pool on the test network uses. It's another one than everyone else's there. */
-const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
+export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
 
 export const MARKET = {
   /** Dollars that changed hands in the last day of trading. Less, and nobody can say what it's worth. */
@@ -283,9 +283,11 @@ export const SWAP = {
 } as const
 
 /**
- * The one pool people lend to and borrow from here, picked by us (`context/09-build-research/lending-pool.md`). `lends`:
- * what can be lent. Hardly anyone borrows XLM on mainnet, so lending it there brings nothing. On the test network the
- * pool has a dollar of its own. `reward` is the coin it pays on top, for as long as it does.
+ * The one pool people lend to and borrow from here, on both networks one of Blend's own v2.1: the money that stands in
+ * for losses in v2 was drained in August 2026. A pool is v2.1 when what stands behind it is (checked 2026-12-28, with
+ * the addresses in Blend's own app): `CCS4AZ5O…` on Mainnet and `CBGSFY6N…` on Testnet. `lends`: what can be lent. Hardly
+ * anyone borrows XLM on Mainnet, so lending it there brings nothing. On Testnet the pool has a dollar of its own.
+ * `reward` is the coin it pays on top, for as long as it does.
  */
 export const LEND: Record<
   NetworkId,
@@ -309,7 +311,7 @@ export const LEND: Record<
     reward: 'BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY',
   },
   testnet: {
-    pool: 'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',
+    pool: 'CB3447A446DY3USGWPIDXTNQHF5EX24XDQA2EN6TAZP62JTPBTNOA52Q',
     coins: {
       native: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
       [BLEND_DOLLAR]: 'CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU',
@@ -351,11 +353,16 @@ export const BRING = {
 
 /**
  * Where people borrow on Stellar. A loan can't be paid back once the old key is off, so it has to be found first.
- * `makes` knows the pools it made itself; the listed ones came from elsewhere, or before it. Checked 2026-12-24.
+ * Each of `makes` knows the pools it made itself, v2.1 first, then v2 and v1. The listed ones are always asked, and they
+ * are Blend's own and the largest. Checked 2026-12-28.
  */
-export const LENDING: Record<NetworkId, { makes: string; pools: readonly string[] }> = {
+export const LENDING: Record<NetworkId, { makes: readonly string[]; pools: readonly string[] }> = {
   mainnet: {
-    makes: 'CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU',
+    makes: [
+      'CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL',
+      'CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU',
+      'CCZD6ESMOGMPWH2KRO4O7RGTAPGTUPFWFQBELQSS7ZUK63V3TZWETGAG',
+    ],
     pools: [
       'CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO',
       'CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD',
@@ -365,10 +372,13 @@ export const LENDING: Record<NetworkId, { makes: string; pools: readonly string[
     ],
   },
   testnet: {
-    makes: 'CDV6RX4CGPCOKGTBFS52V3LMWQGZN3LCQTXF5RVPOOCG4XVMHXQ4NTF6',
+    makes: [
+      'CBZXXYZKUENGUY3BZMA57Z4IZSV2DFT32NDXIHCGCG76677HPWSJ73PS',
+      'CDV6RX4CGPCOKGTBFS52V3LMWQGZN3LCQTXF5RVPOOCG4XVMHXQ4NTF6',
+    ],
     pools: [
-      'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',
       'CB3447A446DY3USGWPIDXTNQHF5EX24XDQA2EN6TAZP62JTPBTNOA52Q',
+      'CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',
     ],
   },
 }

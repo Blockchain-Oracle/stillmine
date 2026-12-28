@@ -201,8 +201,11 @@ must(`all their XLM came back, with what it earned (${home.got})`, home.got >= 4
 // Everything is home, and what they earned is still there for them.
 for (let i = 0; i < 10 && hasAny(await readPool(net, guard)); i++) await pause(700)
 const ids = rewardIds(await readPool(net, guard))
-const reward = await does({ does: 'collect', coin: blnd, amount: '0', ids })
-must('the reward is theirs', reward.got > 0n && (await has(blnd.id)) === reward.got)
+// Blend pays on top whenever it decides to. While it doesn't, asking for it would change nothing, so it isn't offered.
+if (await rewards(stellar, guard, ids)) {
+  const reward = await does({ does: 'collect', coin: blnd, amount: '0', ids })
+  must('the reward is theirs', reward.got > 0n && (await has(blnd.id)) === reward.got)
+} else log('E', 'the pool pays nothing on top today, so there was nothing to collect')
 for (let i = 0; i < 10 && hasAny(await readPool(net, guard)); i++) await pause(700)
 must('nothing of theirs is left there', !hasAny(await readPool(net, guard)))
 const failed = me.w.get().actions.filter((a) => a.state === 'failed')

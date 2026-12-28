@@ -1,7 +1,7 @@
 /** Turns Stellar's public history into rows a person understands. */
 import { carriedTo, fromHex, inLetters } from '../across/letters.ts'
 import { contractIn } from '../address.ts'
-import { BRIDGE, LEND, LINK, type OtherId, otherBy } from '../config/index.ts'
+import { BRIDGE, LENDING, LINK, type OtherId, otherBy } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -226,7 +226,8 @@ function netOf(list: Moved[], me: string) {
 const RUN = 'AAAADwAAAANydW4A'
 /** The pool's own numbers for what can be asked of it, in its order. */
 const ASKED: readonly Earn['does'][] = ['lend', 'take-out', 'put-down', 'take-back', 'borrow', 'pay-back']
-const POOLS = new Set(Object.values(LEND).map((l) => l.pool))
+/** Every one, also those we no longer send anyone to: what happened there still has its name. */
+const POOLS = new Set(Object.values(LENDING).flatMap((l) => l.pools))
 
 /** Lending to the pool, or borrowing from it, through a guard. Its call says what it was, and Stellar what moved. */
 function pooledIn(o: Operation, me: string): Part | undefined {

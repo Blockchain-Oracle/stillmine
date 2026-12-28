@@ -88,6 +88,7 @@ export const KNOWN_THERE: Record<string, Omit<ListedCoin, 'id' | 'logo'>> = {
   [`ETH:${AQUARIUS}`]: { code: 'ETH', name: 'Ether', by: 'Aquarius' },
   [`AQUA:${AQUARIUS}`]: { code: 'AQUA', name: 'Aquarius', by: 'Aquarius' },
   [`DAI:${AQUARIUS}`]: { code: 'DAI', name: 'Dai', by: 'Aquarius' },
+  [`USDC:${BLEND}`]: { code: 'USDC', name: 'USD Coin', by: 'Blend' },
   [`BLND:${BLEND}`]: { code: 'BLND', name: 'Blend', by: 'Blend' },
   [`ICE:${AQUARIUS}`]: { code: 'ICE', name: 'Aquarius ICE', by: 'Aquarius' },
   [`wETH:${BLEND}`]: { code: 'wETH', name: 'Wrapped Ether', by: 'Blend' },
