@@ -15,10 +15,6 @@ msgstr "Un nombre, una dirección, un exchange o solo un enlace. No necesitan un
 msgid "A quantum computer is big enough, and an address that still has its old key can be emptied."
 msgstr "Un computador cuántico es lo bastante grande, y una dirección que aún tiene su clave antigua se puede vaciar."
 
-#: apps/web/src/front/open.tsx
-msgid "An everyday Stellar wallet that’s already quantum-safe."
-msgstr "Una billetera Stellar para el día a día que ya es a prueba de cuántica."
-
 #: apps/web/src/front/half.tsx
 msgid "An ordinary address"
 msgstr "Una dirección normal"
@@ -115,6 +111,10 @@ msgstr "es una dirección real en Testnet."
 #: apps/web/src/front/questions.tsx
 msgid "Is Stillmine on Mainnet?"
 msgstr "¿Stillmine está en Mainnet?"
+
+#: apps/web/src/front/open.tsx
+msgid "Keep your Stellar address. Make it quantum-safe."
+msgstr "Conserva tu dirección de Stellar. Hazla a prueba de cuántica."
 
 #: apps/web/src/front/end.tsx
 msgid "Language"

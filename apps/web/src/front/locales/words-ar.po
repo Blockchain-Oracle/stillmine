@@ -15,10 +15,6 @@ msgstr "اسم أو عنوان أو منصة تداول، أو مجرد رابط
 msgid "A quantum computer is big enough, and an address that still has its old key can be emptied."
 msgstr "يصبح حاسوب كمّي كبيرًا بما يكفي، ويمكن إفراغ أي عنوان ما زال بمفتاحه القديم."
 
-#: apps/web/src/front/open.tsx
-msgid "An everyday Stellar wallet that’s already quantum-safe."
-msgstr "محفظة Stellar لكل يوم، وهي آمنة كمّيًا من الآن."
-
 #: apps/web/src/front/half.tsx
 msgid "An ordinary address"
 msgstr "عنوان عادي"
@@ -115,6 +111,10 @@ msgstr "عنوان حقيقي على Testnet."
 #: apps/web/src/front/questions.tsx
 msgid "Is Stillmine on Mainnet?"
 msgstr "هل Stillmine على Mainnet؟"
+
+#: apps/web/src/front/open.tsx
+msgid "Keep your Stellar address. Make it quantum-safe."
+msgstr "احتفظ بعنوانك على Stellar، واجعله آمنًا كمّيًا."
 
 #: apps/web/src/front/end.tsx
 msgid "Language"

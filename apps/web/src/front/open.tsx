@@ -10,7 +10,7 @@ export function Open({ onLook }: { onLook: () => void }) {
   return (
     <section className="ob">
       <div className="ob-says">
-        <h1>{unbroken(t`An everyday Stellar wallet that’s already quantum-safe.`)}</h1>
+        <h1>{unbroken(t`Keep your Stellar address. Make it quantum-safe.`)}</h1>
         <p>
           {t`Pay anyone, swap and earn. Keep the Stellar address you already have, or start fresh with your face or finger.`}
         </p>

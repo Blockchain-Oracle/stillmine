@@ -15,10 +15,6 @@ msgstr "Nama, alamat, bursa, atau cukup tautan. Mereka tak perlu punya dompet du
 msgid "A quantum computer is big enough, and an address that still has its old key can be emptied."
 msgstr "Komputer kuantum sudah cukup besar, dan alamat yang masih memakai kunci lama bisa dikuras."
 
-#: apps/web/src/front/open.tsx
-msgid "An everyday Stellar wallet that’s already quantum-safe."
-msgstr "Dompet Stellar untuk sehari-hari yang sudah tahan kuantum."
-
 #: apps/web/src/front/half.tsx
 msgid "An ordinary address"
 msgstr "Alamat biasa"
@@ -115,6 +111,10 @@ msgstr "adalah alamat nyata di Testnet."
 #: apps/web/src/front/questions.tsx
 msgid "Is Stillmine on Mainnet?"
 msgstr "Apakah Stillmine sudah ada di Mainnet?"
+
+#: apps/web/src/front/open.tsx
+msgid "Keep your Stellar address. Make it quantum-safe."
+msgstr "Pertahankan alamat Stellar Anda. Buat tahan kuantum."
 
 #: apps/web/src/front/end.tsx
 msgid "Language"

@@ -1,6 +1,6 @@
 # Stillmine
 
-> An everyday Stellar wallet that's already quantum-safe. Pay, get paid, swap, bridge, lend and borrow, on the address you already have.
+> Keep your Stellar address. Make it quantum-safe. The old key is switched off and a quantum-safe one takes over, with a whole wallet around it: pay, get paid, tap, swap, bridge, lend and borrow.
 
 The address's ordinary key goes to weight 0. From then on a contract moves the money, and only after Stellar itself has checked an ML-DSA-65 signature. The address stays the same.
 
@@ -12,13 +12,14 @@ It's one wallet on the web, in Chrome, on iPhone and on Android, in six language
 - **Keep:** coins, collectibles, people, receipts, and a second device or 24 backup words of their own.
 - **Leave:** one command takes your address out again, without us.
 
-It runs on Stellar's Testnet, and Mainnet is next. Nobody outside Stillmine has reviewed the contracts yet.
+It runs on Stellar's Testnet, and Mainnet is next.
 
 ## Check it
 
-- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` in the repository asks Stellar about every transaction and verifies each ML-DSA signature on your computer
+- [Quick start](https://github.com/Blockchain-Oracle/stillmine#quick-start): `node proof/all.mjs`, from a clone, proves the transactions, the tests, the contracts and a brand-new address with one command
+- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` asks Stellar about every transaction and verifies each ML-DSA signature on your computer
 - [Every feature, with its transaction](https://github.com/Blockchain-Oracle/stillmine#every-feature-with-its-transaction)
-- [What we don't claim](https://docs.stillmine.xyz/check/limits)
+- [What it protects, and how to stay safe](https://docs.stillmine.xyz/check/safe)
 
 ## Read more
 

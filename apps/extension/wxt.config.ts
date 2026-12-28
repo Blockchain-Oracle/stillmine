@@ -36,7 +36,7 @@ export default defineConfig({
     // The first Chrome that lets an extension use its website's passkey.
     minimum_chrome_version: '122',
     description:
-      'An everyday Stellar wallet that’s already quantum-safe. Keep your address, or start with your face or finger.',
+      'Keep your Stellar address and make it quantum-safe. Then pay, swap, bridge and earn with your face or finger.',
     ...(!forStore && { key: KEY }),
     permissions: ['storage', 'sidePanel'],
     // Lets the extension use the same passkey as the website.
