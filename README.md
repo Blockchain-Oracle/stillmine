@@ -1137,6 +1137,8 @@ pnpm start
 
 Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing to set up: the first time, the server makes itself a key for Testnet and gets free coins for it. That takes about ten seconds, and then it prints `"at":"ready"`.
 
+**Nothing in it is mocked.** The wallet you start is the real one, on Stellar’s Testnet, and everything it says it did is on the public record. The same steps, short and for a coding agent, are in [`AGENTS.md`](AGENTS.md).
+
 | Also | |
 |---|---|
 | `pnpm check` | Linter, types, tests, builds, size limits, search for secrets |
@@ -1145,7 +1147,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 | `pnpm dev:docs` | The docs |
 | The phone app | `cd apps/mobile`, then `pnpm android` or `pnpm ios`. Needs Android Studio or Xcode. Or [take the built one](https://github.com/Blockchain-Oracle/stillmine/releases/latest) |
 
-**Settings,** all optional, in `apps/api/.env`:
+**Environment variables,** all optional. They go in `apps/api/.env`, and [`.env.example`](apps/api/.env.example) has them ready to copy:
 
 | Name | What it turns on |
 |---|---|
