@@ -72,11 +72,13 @@ export function useLost(give: string, get: string, b?: Brings) {
   })
   const there = other.data ?? undefined
   const lost = b ? loses({ ...b, small, worth, there }) : 0
+  /** How much of that their own amount does. */
+  const own = b ? loses({ ...b, small }) : 0
   const waits = isLoading || other.isLoading
   return {
-    ...{ lost, tells: tells(lost) },
+    ...{ lost, own, tells: tells(lost) },
     /** It's their own amount that moves it. */
-    big: !!b && loses({ ...b, small }) >= SWAP.warns,
+    big: own >= SWAP.warns,
     waits,
     alone: real && !!b && !waits && !worth && !there && !other.isError,
     /** There may be another price, and it couldn't be read. */

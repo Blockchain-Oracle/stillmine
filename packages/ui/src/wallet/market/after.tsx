@@ -1,0 +1,249 @@
+/** After the slide: each real step as it's done, how it ended, and what it cost. In the place the tray was in. */
+import { t } from '@lingui/core/macro'
+import { type Action, look, needsLastLook, type Swap, whyFailed } from '@stillmine/core/flow'
+import { fromUnits, toUnits } from '@stillmine/core/money'
+import { locale, ltr } from '@stillmine/core/say'
+import { ON_ITS_WAY, WHY } from '@stillmine/core/words'
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
+import { useAround } from '../../data.tsx'
+import { Close, Tick } from '../../icons/bold-more.tsx'
+import { Button } from '../../parts.tsx'
+import { useWhole } from '../amount/rows.tsx'
+import { useMoney, useNow } from '../bindings.tsx'
+import { useShows } from '../frame.tsx'
+import { brief, codeOf, Logo, recordOf } from '../pieces.tsx'
+import { useCameOf, useTap } from '../swap/going.tsx'
+import { fixSwap, whySwap } from '../swap/says.ts'
+import type { Answer, PriceNow } from './price-now.ts'
+import type { Way } from './trade.tsx'
+
+interface AfterOf {
+  /** Missing while the coin's place is still being made. */
+  a?: Action | undefined
+  id?: string | undefined
+  way: Way
+  coin: string
+  other: string
+  usd: (id: string) => number | undefined
+  now: PriceNow
+  /** What stood there when they slid. */
+  first?: Answer | undefined
+  onAgain: () => void
+  onDone: () => void
+  /** On a phone it goes away, and what's on its way goes on. */
+  onClose?: (() => void) | undefined
+}
+
+/** How far the ring is after each step. The last bit is only filled by Stellar's own record. */
+const [ADDS, CHECKS, SENDS, ALL] = [0.2, 0.42, 0.8, 1]
+
+export function After(p: AfterOf) {
+  const { a, way, coin, first } = p
+  const { online } = useAround()
+  useShows(p.id)
+  if (a?.what.kind === 'swap') return <Going {...p} a={a} what={a.what} />
+  const [much, paid] = first ? [first.gets, first.gives] : [0n, 0n]
+  return (
+    <End
+      coin={coin}
+      done={ADDS}
+      title={way === 'buy' ? t`Buying ${say(much, coin)}` : t`Selling ${say(paid, coin)}`}
+      says={t`Making a place for ${codeOf(coin)} in your wallet. About 30 seconds, so keep this page open.`}
+    >
+      {!online && <p className="or-step">{ON_ITS_WAY.offline.title}</p>}
+    </End>
+  )
+}
+
+function Going({
+  a,
+  what: w,
+  way,
+  coin,
+  other,
+  usd,
+  now: price,
+  onAgain,
+  onDone,
+  onClose,
+}: AfterOf & { a: Action; what: Swap }) {
+  const { online } = useAround()
+  const { price: written } = useMoney()
+  const whole = useWhole()
+  const now = useNow(500)
+  const { gave, got, unread } = useCameOf(a, w)
+  const over = a.state === 'done'
+  const buys = way === 'buy'
+  useTap(over)
+  const took = useTook(a, over)
+  const gets = BigInt(got ?? (over ? w.least : w.gets))
+  const gives = toUnits(gave.amount)
+  const [ours, theirs] = buys ? [gets, gives] : [gives, gets]
+  const cash = usd(other)
+  const worth = (units: bigint) => (Number(units) / 1e7) * (cash ?? 0)
+  const paid = cash === 1 ? whole(worth(theirs)) : say(theirs, other)
+  const each = cash && ours ? worth(theirs) / (Number(ours) / 1e7) : undefined
+
+  if (a.state === 'failed') {
+    const why = whyFailed(a)
+    const next = price.answer
+    const its = next && cash
+    const each =
+      its &&
+      (buys ? worth(next.gives) / (Number(next.gets) / 1e7) : worth(next.gets) / (Number(next.gives) / 1e7))
+    if (why === 'price-moved')
+      return (
+        <End
+          coin={coin}
+          title={WHY[why]}
+          says={[
+            each
+              ? buys
+                ? t`It’s ${written(each)} now, so nothing was bought.`
+                : t`It’s ${written(each)} now, so nothing was sold.`
+              : buys
+                ? t`So nothing was bought.`
+                : t`So nothing was sold.`,
+            needsLastLook(a) ? t`Your money hasn’t moved.` : t`Your money didn’t move.`,
+          ].join(' ')}
+        >
+          <div className="or-two">
+            <Button quiet onClick={onDone}>{t`Not now`}</Button>
+            <Button busy={price.asking} onClick={onAgain}>
+              {each ? t`Try at ${written(each)}` : t`Try again`}
+            </Button>
+          </div>
+        </End>
+      )
+    return (
+      <End
+        coin={coin}
+        title={needsLastLook(a) ? ON_ITS_WAY.unsent.title : t`Didn’t go through`}
+        says={[
+          `${whySwap(a.no ?? { code: why })}.`,
+          needsLastLook(a) ? t`Your money hasn’t moved.` : t`Your money didn’t move.`,
+          a.no && fixSwap(a.no),
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <div className="or-two">
+          <Button quiet onClick={onDone}>{t`Not now`}</Button>
+          <Button onClick={onAgain}>{t`Try again`}</Button>
+        </div>
+      </End>
+    )
+  }
+  if (over)
+    return (
+      <End
+        coin={coin}
+        done={ALL}
+        good
+        title={buys ? t`You bought ${say(ours, coin)}` : t`You sold ${say(ours, coin)}`}
+        says={
+          unread
+            ? t`Reading what you gave and got from Stellar.`
+            : took
+              ? t`for ${paid}, in ${took} seconds`
+              : t`for ${paid}`
+        }
+      >
+        <dl className="or-lines">
+          <div>
+            <dt>{t`Price`}</dt>
+            <dd>{each && !unread ? t`${written(each)} each` : '—'}</dd>
+          </div>
+          {a.end?.hash && (
+            <div>
+              <dt>{t`Public record`}</dt>
+              <dd>
+                <a href={recordOf(a.network, a.end.hash)} target="_blank" rel="noreferrer">
+                  {t`See it on Stellar`}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <Button onClick={onDone}>{t`Done`}</Button>
+      </End>
+    )
+  const seen = look(a, now, online)
+  const { title, note } = ON_ITS_WAY[seen]
+  const waits = ['offline', 'unsent', 'still'].includes(seen)
+  return (
+    <End
+      coin={coin}
+      done={a.sent ? SENDS : CHECKS}
+      title={waits ? title : buys ? t`Buying ${say(ours, coin)}` : t`Selling ${say(ours, coin)}`}
+      says={waits || seen === 'away' ? (note ?? '') : t`for ${paid}`}
+      onClose={onClose}
+    >
+      {!waits && (
+        <p className="or-step" key={`${!!a.sent}${seen}`}>
+          {seen === 'slow' ? t`Taking longer than usual` : a.sent ? t`Sending` : t`Checking it on Stellar`}
+        </p>
+      )}
+    </End>
+  )
+}
+
+/** The coin, with a ring that fills while it's on its way. */
+function End({
+  coin,
+  done,
+  good,
+  title,
+  says,
+  onClose,
+  children,
+}: {
+  coin: string
+  done?: number
+  good?: boolean
+  title: string
+  says: string
+  onClose?: (() => void) | undefined
+  children?: ReactNode
+}) {
+  return (
+    <div className="or or-end" role="status">
+      {onClose && (
+        <button type="button" className="or-shut" aria-label={t`Close`} onClick={onClose}>
+          <Close size={20} />
+        </button>
+      )}
+      <span className="or-face">
+        <Logo id={coin} code={codeOf(coin)} />
+        {done !== undefined && !good && (
+          <svg viewBox="0 0 70 70" aria-hidden="true" style={{ '--done': done } as CSSProperties}>
+            <circle cx="35" cy="35" r="33" />
+            <circle cx="35" cy="35" r="33" pathLength="1" />
+          </svg>
+        )}
+        {good && (
+          <i>
+            <Tick size={14} />
+          </i>
+        )}
+      </span>
+      <h3>{title}</h3>
+      <p>{says}</p>
+      {children}
+    </div>
+  )
+}
+
+/** Seconds from their yes to Stellar's record. Only when they were here to see it land. */
+function useTook(a: Action, over: boolean): string | undefined {
+  const [was] = useState(over)
+  const [ms, setMs] = useState<number>()
+  useEffect(() => {
+    if (over && !was) setMs(Date.now() - a.at)
+  }, [over, was, a.at])
+  if (!ms) return undefined
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
+    ms / 1_000,
+  )
+}
+const say = (units: bigint, id: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(id)}`)

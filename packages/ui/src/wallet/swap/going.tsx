@@ -160,6 +160,20 @@ const useReplace = () => {
   return (to: string) => go(to, { replace: true, state: window.history.state })
 }
 
+/** What a swap gave and brought, once it's over. `unread`: only Stellar's own record can say, and it isn't here yet. */
+export function useCameOf(a: Action, w: Swap) {
+  const { data: home } = useHome()
+  /** Stellar's own record of it. One that only our server speaks of isn't that. */
+  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
+  // After more than one try, only that record says which of them happened, and so what they gave and got.
+  const its = a.tried || a.end?.got === undefined ? row : undefined
+  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(tookOf(w, a.end)) }
+  const into = its?.coin ?? w.into
+  const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
+  const unread = a.state === 'done' && !!a.tried && !row
+  return { gave, into, got, unread }
+}
+
 function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () => void }) {
   const { id } = useSaved()
   const { onto } = useSwapDraft(id)
@@ -170,14 +184,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
   const now = useNow(500)
   const over = a.state === 'done'
   useTap(over)
-  /** Stellar's own record of it. One that only our server speaks of isn't that. */
-  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
-  // After more than one try, only that record says which of them happened, and so what they gave and got.
-  const its = a.tried || a.end?.got === undefined ? row : undefined
-  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(tookOf(w, a.end)) }
-  const into = its?.coin ?? w.into
-  const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
-  const unread = over && !!a.tried && !row
+  const { gave, into, got, unread } = useCameOf(a, w)
   const sides: Sides = {
     give: { coin: over ? gave.coin.id : w.coin.id, at: 'stellar' },
     get: { coin: over ? into.id : w.into.id, at: 'stellar' },

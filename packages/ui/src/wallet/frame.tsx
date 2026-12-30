@@ -199,6 +199,17 @@ export function Top({ page, children }: { page?: RefObject<HTMLElement | null>; 
   )
 }
 
+/** What a page shows the end of by itself. Nobody is told that a second time, over it. */
+const shown = new Set<string>()
+export const isShown = (id: string) => shown.has(id)
+export function useShows(id?: string) {
+  useEffect(() => {
+    if (!id) return
+    shown.add(id)
+    return () => void shown.delete(id)
+  }, [id])
+}
+
 export const Toast = ({
   children,
   onOpen,

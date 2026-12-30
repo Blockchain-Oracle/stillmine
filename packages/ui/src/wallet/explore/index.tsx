@@ -11,10 +11,10 @@ import { useAround } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { useMarket, useSaved, useSeen } from '../bindings.tsx'
 import { keep, keeps, Title, Top, useKept, useOpen, useWide } from '../frame.tsx'
+import { Glance } from '../market/glance.tsx'
 import { Bringing } from '../sites/bringing.tsx'
 import { ahead } from '../sites/drawer.tsx'
 import { NoPrices, ThingsWait, useThingPage } from '../thing.tsx'
-import { ThingAbout } from '../thing-about.tsx'
 import { From } from '../watch.tsx'
 import { CoinsList, EarnList, RealList } from './lists.tsx'
 import { Now } from './now.tsx'
@@ -160,12 +160,7 @@ function View({
       </div>
       {beside && (
         <aside className="ex-pane" aria-label={t`The one you opened`}>
-          <ThingAbout
-            key={beside.id}
-            of={beside}
-            title={(name) => <b>{name}</b>}
-            onOpen={() => open(pageOf(beside))}
-          />
+          <Glance key={beside.id} of={beside} onOpen={() => open(pageOf(beside))} />
         </aside>
       )}
       {wide && kind === 'sites' && (

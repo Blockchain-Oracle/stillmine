@@ -1,0 +1,99 @@
+/* The one they pressed, beside the list. */
+.gl {
+  --weave: var(--day-weave, var(--color-faint));
+}
+[data-theme="dark"] .gl {
+  --weave: var(--night-weave, var(--color-faint));
+}
+.gl-name {
+  display: flex;
+  align-items: center;
+}
+.gl-name > button:first-child {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  text-align: start;
+}
+.gl-name > button:first-child > span:not(.wl-logo, .th-logo) {
+  min-width: 0;
+}
+.gl-name > button:first-child > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+.gl-name :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-name b {
+  font-size: 17px;
+  font-weight: 560;
+  line-height: 22px;
+}
+.gl-name small {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+/* The price and how it went stand on one line. */
+.gl .gr-says {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 12px 0 0;
+}
+.gl .gr-price,
+.gl .gr-price[data-long] {
+  height: 38px;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -1.1px;
+}
+.gl .gr-went {
+  flex: 1;
+  min-width: 150px;
+  margin: 0;
+}
+.gl .gr-over {
+  margin: 16px -20px 0;
+}
+.gl .gr-plot {
+  height: 210px;
+}
+.gl .gr-plot > canvas {
+  mask-image: none;
+}
+.gl > .wl-button,
+.gl > button {
+  margin-top: 12px;
+}
+.gl-not {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+}
+.gl-facts {
+  margin-top: 10px;
+}
+.gl-facts > div {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+.gl-facts dt {
+  color: var(--color-soft);
+}
+.gl-facts dd {
+  font-weight: 510;
+}

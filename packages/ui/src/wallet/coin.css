@@ -32,231 +32,12 @@
 [dir="rtl"] .cn {
   --across: calc(100% - 42px);
 }
-.cn-top {
-  position: relative;
-}
 .cn .sw-top {
   padding-inline: 0;
 }
-.cn-name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.cn-name > .wl-logo {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-/* A drawn one is in the colour of the writing, so it's seen on any field. */
-.cn-name > .wl-minted {
-  color: var(--ground);
-  background: var(--on);
-}
-.cn-name > .wl-minted > svg {
-  stroke: currentColor;
-}
-.cn-name > div {
-  flex: 1;
-  min-width: 0;
-}
-.cn-name h1 {
-  overflow: hidden;
-  font-size: 20px;
-  font-weight: 620;
-  line-height: 25px;
-  letter-spacing: -0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cn-name h1:focus {
-  outline: none;
-}
-.cn-name small {
-  display: block;
-  font-size: 14px;
-  line-height: 19px;
-  color: var(--quiet);
-}
-.cn-name > span:last-child {
-  align-self: flex-start;
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-
-/* ---- The two numbers. The one that's pressed is big, and the other is a tile. ---- */
-.cn-halves {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 130px;
-  margin-top: 10px;
-}
-.cn-half {
-  position: relative;
-  display: block;
-  width: var(--w);
-  padding: 12px 0;
-  text-align: start;
-  border-radius: 24px;
-  transition:
-    width 0.52s var(--spring),
-    padding 0.52s var(--spring),
-    background-color 0.22s;
-}
-.cn-half[aria-pressed="false"] {
-  padding-inline: 14px;
-  background: var(--raised);
-}
-.cn-half[aria-pressed="false"]:hover {
-  background: color-mix(in srgb, var(--on) 10%, var(--raised));
-}
-.cn-half > small,
-.cn-under {
-  display: block;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--quiet);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cn-under {
-  height: 24px;
-  line-height: 24px;
-  font-size: min(14px, var(--least, 14px));
-  font-variant-numeric: tabular-nums;
-}
-.cn-under b:not(.wl-change) {
-  font-weight: 510;
-  color: var(--on);
-}
-/* The pill under the line says it too, and the tile has no room for it in every language. */
-.cn-half[aria-pressed="false"] > .cn-under > span:not(.ghost) {
-  display: none;
-}
-.cn-under > .wl-change {
-  margin-inline-end: 4px;
-}
-.cn-under > .ghost {
-  display: block;
-  width: 84px;
-  height: 12px;
-  margin-top: 4px;
-}
-/* It's always laid out big, and only drawn smaller, so nothing around it is worked out again while it changes. */
-.cn-num {
-  display: flex;
-  align-items: flex-end;
-  height: var(--high);
-  margin-block: 2px;
-  transition: height 0.52s var(--spring);
-}
-.cn-num > .cn-all,
-.cn-num > .ghost {
-  flex: none;
-  font-size: var(--size);
-  font-weight: 580;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
-  white-space: pre;
-  transform: scale(var(--k));
-  transform-origin: 0 92%;
-  transition: transform 0.52s var(--spring);
-}
-[dir="rtl"] .cn-num > .cn-all {
-  transform-origin: 100% 92%;
-}
-.cn-all {
-  display: flex;
-  align-items: center;
-  gap: 0.24em;
-}
-.cn-all > .wl-logo {
-  width: var(--logo);
-  height: var(--logo);
-  transition:
-    width 0.52s var(--spring),
-    height 0.52s var(--spring);
-}
-.cn-all > .wl-xlm img {
-  width: 60%;
-}
-.cn-num > .ghost {
-  width: 3.2em;
-  height: 0.72em;
-  margin-bottom: 0.14em;
-}
-.cn-num [data-quiet] {
-  color: var(--quiet);
-}
-.cn-halves[data-still] * {
-  transition: none;
-}
-
-/* ---- The line, with its highest and its lowest ---- */
-.cn-end {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  pointer-events: none;
-}
-.cn-end > i {
-  position: absolute;
-  bottom: 9px;
-  left: 0;
-  font-size: 13px;
-  font-style: normal;
-  line-height: 16px;
-  color: var(--quiet);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  background: radial-gradient(closest-side, var(--ground) 60%, transparent);
-  transform: translateX(-50%);
-  animation: sc-fade 0.3s 0.3s backwards;
-}
-.cn-end[data-low] > i {
-  top: 9px;
-  bottom: auto;
-}
-.cn-none {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--quiet);
-  text-align: center;
-}
-.cn-none > * {
-  padding: 6px 16px;
-  background: var(--ground);
-  border-radius: 99px;
-}
-
 /* ---- Below it ---- */
 .cn .hm-body {
   padding-top: 18px;
-}
-.cn-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-}
-.cn-head h2 {
-  font-size: 19px;
-  font-weight: 620;
-  letter-spacing: -0.015em;
-}
-.cn-head button {
-  min-height: 44px;
-  font-size: 15px;
-  color: var(--color-soft);
-}
-.cn-head button:hover {
-  color: var(--color-ink);
 }
 .cn .hm-body > :is(section, .wl-wrong) + section {
   margin-top: 16px;
@@ -344,15 +125,6 @@
     inset 0.4s var(--spring);
 }
 
-@container (max-height: 640px) {
-  .cn-halves {
-    height: 112px;
-    margin-top: 8px;
-  }
-  .cn-half:not([aria-pressed="false"]) {
-    padding-block: 6px;
-  }
-}
 @container (min-width: 960px) and (min-height: 481px) {
   .cn > .sc-field {
     --at: 96px;
@@ -367,7 +139,6 @@
   .cn .sw-top {
     height: 64px;
   }
-  .cn-top,
   .cn .hm-body {
     width: 100%;
     max-width: 560px;
@@ -376,64 +147,14 @@
   .cn .hm-body {
     padding-inline: 0;
   }
-  .cn-name > .wl-logo {
-    width: 52px;
-    height: 52px;
-  }
-  .cn-name h1 {
-    font-size: 24px;
-    line-height: 30px;
-  }
-  /* The menu hangs lower than the row it stands in. */
-  .cn-top {
-    padding-top: 14px;
-  }
-  .cn-halves {
-    height: 160px;
-  }
-  .cn-half > small,
-  .cn-under {
-    font-size: 16px;
-    line-height: 22px;
-  }
-  .cn-under {
-    height: 24px;
-    font-size: min(16px, var(--least, 16px));
-  }
   .cn .hm-acts {
     margin-top: 16px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .cn-half,
-  .cn-num,
-  .cn-num > .hm-digits,
   .cn .sc-toggle,
   .cn .sc-toggle::after {
     transition: none;
   }
-}
-
-/* A coin that only shares a famous one's name */
-.cn-copy {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 14px 16px;
-  font-size: 16px;
-  line-height: 22px;
-  color: var(--color-out);
-  background: color-mix(in srgb, var(--color-out) 9%, var(--color-page));
-  border-radius: 20px;
-}
-.cn-copy svg {
-  flex: none;
-}
-.cn-copy button {
-  display: block;
-  min-height: 44px;
-  margin-bottom: -11px;
-  font-weight: 560;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }

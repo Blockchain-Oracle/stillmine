@@ -44,9 +44,11 @@ const PLACES: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
     Icon: Clock,
   },
 ]
-/** The place a page belongs to. Explore's kinds are pages too, and all of them are Explore. */
+/** The place a page belongs to. Explore's kinds are pages too, and so is each thing on its list. */
 const placeOf = (at: string) =>
-  PLACES.find(({ to }) => at === to || (to !== '/' && at.startsWith(`${to}/`)))?.to
+  at.startsWith('/coin/')
+    ? '/explore'
+    : PLACES.find(({ to }) => at === to || (to !== '/' && at.startsWith(`${to}/`)))?.to
 
 /** How each place was left: what they picked there, and how far down they had read. */
 const left = new Map<string, { at: string; state: object }>()

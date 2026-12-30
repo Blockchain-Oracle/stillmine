@@ -1,0 +1,1142 @@
+/* A coin's own page: its first line stays, the graph and what's known scroll under it, and buying is always in reach. */
+.cp {
+  --weave: var(--day-weave, var(--color-faint));
+  --side: 20px;
+  background: var(--color-page);
+}
+[data-theme="dark"] .cp {
+  --weave: var(--night-weave, var(--color-faint));
+}
+.cp :is(b, h3) {
+  font-weight: 510;
+}
+.cp small {
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+
+/* ---- The first line ---- */
+.cp-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) 6px 6px 14px;
+  background: var(--color-page);
+}
+.cp-head::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  content: "";
+  background: var(--color-hair);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cp[data-past] > .cp-head::after {
+  opacity: 1;
+}
+.cp-who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 44px;
+  text-align: start;
+}
+.cp-who .wl-logo {
+  width: 38px;
+  height: 38px;
+}
+.cp-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.cp-name {
+  flex: 1;
+  min-width: 0;
+}
+.cp-name h1 {
+  outline: none;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 21px;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-name h1[data-long] {
+  font-size: 15px;
+}
+.cp-name > small {
+  position: relative;
+  display: block;
+  height: 18px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cp-name > small > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition:
+    opacity 0.18s,
+    transform 0.28s var(--ease-press);
+}
+.cp-name > small > span:first-child svg {
+  color: var(--color-ink);
+}
+.cp-name > small > span:last-child {
+  gap: 6px;
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translateY(8px);
+}
+.cp[data-past] .cp-name > small > span:first-child {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.cp[data-past] .cp-name > small > span:last-child {
+  opacity: 1;
+  transform: none;
+}
+.cp [data-way="up"] {
+  color: var(--color-in);
+}
+.cp [data-way="down"] {
+  color: var(--color-out);
+}
+.cp-tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.cp-star[aria-pressed="true"] {
+  color: var(--color-star);
+}
+.cp-star > svg {
+  transition: scale 0.3s var(--spring);
+}
+.cp-star:active > svg {
+  scale: 0.8;
+}
+/* Somebody else's coin under a name people know. */
+.cp-fake {
+  position: relative;
+  flex: none;
+}
+.cp-fake .wl-logo {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.cp-fake .th-logo > i {
+  display: none;
+}
+.cp-fake::after {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  color: var(--color-page);
+  text-align: center;
+  content: "!";
+  background: var(--color-out);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.cp-warns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 16px 4px;
+  padding: 12px 8px 12px 16px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-out);
+  background: var(--color-out-wash);
+  border-radius: 18px;
+}
+.cp-warns > p {
+  flex: 1;
+}
+.cp-warns > button {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 510;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-radius: 19px;
+}
+.cp-none,
+.cp-main > :is(.wl-from, .wl-again, .wl-extra) {
+  padding: 28px 20px 12px;
+  color: var(--color-soft);
+}
+
+/* ---- What can be done with it ---- */
+.cp-main {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+.cp-both {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.cp-acts {
+  display: flex;
+  gap: 7px;
+  padding: 18px 12px 4px;
+}
+.cp-acts > button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 18px;
+  text-align: center;
+}
+.cp-acts > button > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--color-fill);
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+.cp-acts > [aria-disabled="true"] {
+  opacity: 0.4;
+}
+.cp-tabs {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  margin: 20px 20px 0;
+  border-bottom: 1px solid var(--color-hair);
+}
+.cp-tabs > button {
+  height: 44px;
+  font-size: 16px;
+  font-weight: 480;
+  line-height: 44px;
+  letter-spacing: -0.15px;
+  color: var(--color-faint);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.cp-tabs > [aria-selected="true"] {
+  font-weight: 510;
+  color: var(--color-ink);
+}
+.cp-tabs > i {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--color-ink);
+  border-radius: 1px;
+  transition:
+    transform 0.38s var(--ease-press),
+    width 0.38s var(--ease-press);
+}
+
+/* ---- Under the graph ---- */
+.cp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-height: calc(100cqh - 206px);
+  padding: 22px 20px 28px;
+  animation: cp-comes 0.24s var(--ease-press);
+}
+@keyframes cp-comes {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.cp-h {
+  margin-bottom: 8px;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+}
+.cp .cp-h {
+  font-weight: 620;
+}
+.cp-soft {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.cp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+:is(.cp-earns, .cp-row, .cp-line) > span:not(:first-child):not(:last-child),
+.cp-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+:is(.cp-earns, .cp-row, .cp-line) :is(b, small) {
+  display: block;
+}
+:is(.cp-earns, .cp-row, .cp-line) b {
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: -0.15px;
+}
+:is(.cp-earns, .cp-row) > svg {
+  flex: none;
+  color: var(--color-soft);
+}
+.cp-earns {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 14px 12px 14px 18px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 20px;
+}
+.cp-earns > .cp-rate {
+  font-size: 24px;
+  font-weight: 580;
+  line-height: 30px;
+  letter-spacing: -0.8px;
+  color: var(--color-in);
+}
+.cp-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 62px;
+  text-align: start;
+}
+.cp-row > span:first-child {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.cp-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+/* Somebody who has some, or a trade. */
+.cp-line {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: calc(100% + 20px);
+  min-height: 60px;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  border-radius: 18px;
+  transition: background 0.15s;
+}
+.cp-line[aria-pressed="true"] {
+  background: var(--color-fill);
+}
+.cp-line b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-line > span:last-child {
+  flex: none;
+  font-size: 16px;
+  font-weight: 480;
+  line-height: 21px;
+}
+.cp-line > .ghost:last-child {
+  border-radius: 6px;
+}
+
+/* ---- Numbers, each with a small picture of what it means ---- */
+.fg-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fg-box {
+  display: flex;
+  flex: 1 1 calc(50% - 4px);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 92px;
+  padding: 13px 15px 14px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 20px;
+}
+.fg-box > b {
+  font-size: 21px;
+  font-weight: 580;
+  line-height: 27px;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}
+.fg-box > .fg-under {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 17px;
+}
+.fg-bars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 38px;
+  margin-top: auto;
+}
+.fg-bars > i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  background: color-mix(in oklab, var(--weave) 42%, var(--color-fill));
+  border-radius: 2px;
+}
+.fg-bars > i:last-child {
+  background: var(--weave);
+}
+.fg-between {
+  display: block;
+  margin-top: auto;
+}
+.fg-between > span:first-child {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin: 6px 0 11px;
+  background: var(--color-ghost);
+  border-radius: 2px;
+}
+.fg-between i {
+  position: absolute;
+  top: -6px;
+  inset-inline-start: calc(var(--at) * (100% - 16px));
+  width: 16px;
+  height: 16px;
+  background: var(--weave);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-fill);
+}
+.fg-between > span:last-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 480;
+  line-height: 18px;
+}
+.fg-between > span[data-long] {
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: -0.2px;
+}
+.fg-level {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin: 10px 0 9px;
+  background: var(--color-ghost);
+  border-radius: 3px;
+}
+.fg-level::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--at) * 100%);
+  content: "";
+  background: var(--weave);
+  border-radius: 3px;
+}
+.fg-crowd {
+  display: block;
+  margin-top: auto;
+  overflow: visible;
+}
+.fg-crowd > path {
+  fill: var(--weave);
+}
+.fg-crowd > .fg-rest {
+  opacity: 0.45;
+}
+
+/* ---- A hairline for each day ---- */
+.fg-days {
+  min-height: 156px;
+}
+.fg-days > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.fg-days[data-held] > p > span:first-child {
+  font-weight: 510;
+  color: var(--color-ink);
+}
+.fg-days > div {
+  position: relative;
+  height: 132px;
+  margin-top: 4px;
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline-offset: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fg-days svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fg-days path {
+  fill: none;
+  stroke: var(--weave);
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+}
+.fg-days .fg-zero {
+  stroke: var(--color-hair);
+  stroke-width: 1;
+}
+.fg-days .fg-down {
+  opacity: 0.5;
+}
+.fg-days .fg-at {
+  stroke: var(--color-ink);
+  stroke-width: 2.6;
+}
+.fg-days g {
+  transition: opacity 0.15s;
+  animation: fg-grows 0.8s var(--ease-press);
+}
+.fg-days[data-held] g {
+  opacity: 0.35;
+}
+@keyframes fg-grows {
+  from {
+    transform: scaleY(0);
+  }
+}
+.fg-days > div > span {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(calc(var(--at) * -1));
+  transition: opacity 0.15s;
+}
+.fg-days > div > span[data-low] {
+  top: auto;
+  bottom: 0;
+}
+.fg-days[data-held] > div > span {
+  opacity: 0;
+}
+
+/* ---- Who has it ---- */
+.hd-says {
+  min-height: 22px;
+  margin-bottom: 14px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.hd-says b {
+  color: var(--color-ink);
+}
+.hd-says > .ghost {
+  display: block;
+  width: 220px;
+  height: 18px;
+}
+.hd-discs {
+  position: relative;
+  max-width: 100%;
+}
+.hd-discs > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.hd-discs > svg path {
+  fill: var(--weave);
+  opacity: 0.5;
+}
+.hd-disc {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--weave) 17%, var(--color-page));
+  border-radius: 50%;
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--spring);
+}
+.hd-disc[data-is="burnt"] {
+  background: var(--color-out-wash);
+}
+.hd-disc > em {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 560;
+  line-height: 18px;
+  letter-spacing: -0.2px;
+}
+.hd-discs[data-picked] > .hd-disc {
+  opacity: 0.35;
+}
+.hd-discs[data-picked] > .hd-disc[aria-pressed="true"] {
+  z-index: 1;
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--weave);
+  transform: scale(1.04);
+}
+.hd-who {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.hd-disc > .hd-who:not([data-is="logo"]) {
+  background: none;
+}
+.hd-who[data-is="burnt"] {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
+.hd-who > img {
+  width: 100%;
+  height: 100%;
+}
+.hd-who > svg > path[stroke-width] {
+  fill: none;
+  stroke: currentColor;
+}
+[data-theme="dark"] .hd-who[data-is="logo"] {
+  box-shadow: 0 0 0 1px var(--color-hair);
+}
+.hd-rest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+}
+.hd-rest path {
+  fill: var(--color-soft);
+}
+
+/* ---- What was bought and sold ---- */
+.tr-sides {
+  padding-bottom: 16px;
+}
+.tr-sides > p {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  line-height: 20px;
+}
+.tr-sides > span {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 8px 0 7px;
+}
+.tr-sides i {
+  flex: 1;
+  background: var(--color-out);
+  border-radius: 3px 5px 5px 3px;
+}
+.tr-sides i:first-child {
+  flex: none;
+  width: calc(var(--part) * 100%);
+  background: var(--color-in);
+  border-radius: 5px 3px 3px 5px;
+  transition: width 0.5s var(--ease-press);
+}
+.tr-new {
+  display: block;
+  height: 38px;
+  margin: 0 auto 6px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 38px;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 19px;
+  animation: cp-comes 0.3s var(--ease-press);
+}
+.tr-way {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.cp .tr-way[data-way="up"] {
+  background: var(--color-in-wash);
+}
+.cp .tr-way[data-way="down"] {
+  background: var(--color-out-wash);
+}
+.tr-more {
+  display: block;
+  height: 44px;
+  margin: 8px auto 0;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 510;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+
+/* ---- Whether it's the real one, and what its maker can do ---- */
+.sf-is {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sf-is > span:first-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: var(--color-in);
+  background: var(--color-in-wash);
+  border-radius: 50%;
+}
+.sf-is[data-bad] > span:first-child {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
+.sf-is > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.sf-is :is(b, small) {
+  display: block;
+}
+.cp .sf-is b {
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 25px;
+  letter-spacing: -0.4px;
+}
+.sf-is small {
+  font-size: 15px;
+  line-height: 21px;
+}
+.sf-ask {
+  display: flex;
+  gap: 14px;
+  min-height: 43px;
+  padding: 11px 0;
+}
+.sf-ask > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--color-soft);
+}
+.sf-ask > span:not(.ghost) {
+  flex: 1;
+  min-width: 0;
+}
+.sf-ask b {
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: -0.15px;
+}
+.sf-ask > span > :is(b, small) {
+  display: block;
+}
+.sf-ask small {
+  line-height: 20px;
+}
+.sf-ask > b {
+  flex: none;
+  max-width: 45%;
+  text-align: end;
+}
+.sf-ask[data-hot] > :is(svg, b) {
+  color: var(--color-out);
+}
+.sf-ask > .ghost {
+  width: 70%;
+  height: 21px;
+}
+.sf-address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  text-align: start;
+}
+.sf-address > span {
+  flex: 1;
+  min-width: 0;
+}
+.sf-address :is(b, small) {
+  display: block;
+}
+.sf-address b {
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 21px;
+}
+
+/* ---- The bottom of a phone ---- */
+.cp-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--color-page);
+  box-shadow: 0 -1px 0 var(--color-hair);
+}
+:is(.cp-foot, .cp-does) > button:not(.cp-has) {
+  flex: 1;
+  width: auto;
+  height: 54px;
+  border-radius: 27px;
+}
+/* Grown into the tray. What isn't about the amount goes quiet, and the graph stays in sight above it. */
+.cp-foot[data-tray] {
+  display: block;
+  padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  box-shadow:
+    0 -1px 0 var(--color-hair),
+    0 -14px 34px #0000000f;
+}
+[data-theme="dark"] .cp-foot[data-tray] {
+  box-shadow: 0 -1px 0 var(--color-hair);
+}
+.cp :is(.cp-acts, .cp-tabs, .cp-panel) {
+  transition: opacity 0.2s;
+}
+.cp[data-tray] :is(.cp-acts, .cp-tabs, .cp-panel) {
+  pointer-events: none;
+  opacity: 0.25;
+}
+.cp[data-keys] > .cp-foot {
+  padding-block: 10px;
+}
+.cp-has {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+.cp-has :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp .cp-has b {
+  font-size: 18px;
+  font-weight: 580;
+  line-height: 23px;
+  letter-spacing: -0.4px;
+}
+.cp-has small {
+  line-height: 18px;
+}
+.cp-foot > .cp-has ~ button {
+  flex: none;
+  min-width: 92px;
+  padding: 0 24px;
+}
+.cp-not {
+  flex: 1;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.cp-foot > .cp-not + button {
+  flex: none;
+  padding: 0 22px;
+}
+
+/* ---- In the drawer ---- */
+.cp-mores,
+.cp-mine {
+  padding: 0 22px 20px;
+}
+.cp-more {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.cp-more > svg {
+  flex: none;
+}
+.cp-more > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.cp-more :is(b, small) {
+  display: block;
+}
+.cp-more b {
+  font-size: 17px;
+  font-weight: 510;
+  line-height: 22px;
+}
+.cp-more small,
+.cp-mine small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.cp-small {
+  display: none;
+}
+.cp-mine > p {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.cp-mine > p > b {
+  font-size: 28px;
+  font-weight: 580;
+  line-height: 34px;
+  letter-spacing: -0.8px;
+}
+.cp-mine > p > span {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.cp-mine dl > div {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 9px 0;
+  font-size: 16px;
+  line-height: 21px;
+}
+.cp-mine dt small {
+  display: block;
+}
+.cp-mine dd {
+  flex: none;
+  font-weight: 480;
+}
+.cp-mine > section {
+  padding-top: 18px;
+}
+.cp-mine > section > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cp-mine h3 {
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 24px;
+}
+.cp-mine > section > div > button {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 510;
+  color: var(--color-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cp-acts > button:not([aria-disabled]):hover > span,
+  button.fg-box:hover,
+  .cp-earns:hover {
+    background: var(--color-press);
+  }
+  .cp-tabs > button:hover {
+    color: var(--color-ink);
+  }
+  .cp-tool:hover,
+  :is(button, a).cp-line:hover {
+    background: var(--color-fill);
+  }
+}
+@media (max-height: 760px) {
+  .cp-foot[data-tray] {
+    padding-top: 10px;
+  }
+}
+@container (max-width: 360px) {
+  .cp-tabs {
+    gap: 18px;
+  }
+  .fg-box > b {
+    font-size: 19px;
+  }
+  .fg-box {
+    padding: 12px 12px 13px;
+  }
+  .fg-between > span:last-child {
+    font-size: 12.5px;
+  }
+  .cp-share {
+    display: none;
+  }
+  .cp-small {
+    display: contents;
+  }
+}
+
+/* ---- A computer: the graph on the left, and what can be done with it beside it ---- */
+@media (min-width: 960px) and (min-height: 481px) {
+  .cp > :is(.cp-head, .cp-both) {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  /* Whose wallet it is goes with the page, and the coin's own line stays. */
+  .cp > .wl-top {
+    position: relative;
+  }
+  .cp-head {
+    padding: 14px 24px 10px;
+  }
+  .cp[data-past] > .cp-head::after {
+    inset-inline: -100vw;
+  }
+  .cp-name h1,
+  .cp-name h1[data-long] {
+    font-size: 20px;
+    line-height: 25px;
+    letter-spacing: -0.4px;
+  }
+  .cp-both {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 368px;
+    gap: 44px;
+    align-items: start;
+    padding: 0 24px 40px;
+  }
+  .cp-main > .gr > .gr-says {
+    padding-inline: 0;
+  }
+  .cp-tabs,
+  .cp-warns {
+    margin-inline: 0;
+  }
+  .cp-none,
+  .cp-main > :is(.wl-from, .wl-again, .wl-extra) {
+    padding-inline: 0;
+  }
+  .cp-panel {
+    min-height: 0;
+    padding-inline: 0;
+  }
+  .cp-line {
+    width: calc(100% + 24px);
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  .fg-boxes {
+    gap: 10px;
+  }
+  .fg-box {
+    flex-basis: calc(25% - 8px);
+  }
+  .fg-boxes:is([data-n="3"], [data-n="5"], [data-n="6"]) > .fg-box {
+    flex-basis: calc(33.3% - 8px);
+  }
+  .fg-days path {
+    stroke-width: 1.3;
+  }
+  .cp-side {
+    position: sticky;
+    top: 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cp-card {
+    padding: 18px;
+    border: 1px solid var(--color-hair);
+    border-radius: 28px;
+  }
+  .cp-does {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .cp-does > .cp-not + button {
+    flex: none;
+    padding: 0 22px;
+  }
+  .cp-card > .cp-has {
+    display: block;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .cp-side > .cp-acts {
+    padding-top: 6px;
+  }
+}

@@ -29,6 +29,18 @@ msgstr "« {wrong} » n’est pas le mot {0}."
 msgid "{0, plural, one {{1} holder} other {{2} holders}}"
 msgstr "{0, plural, one {{1} détenteur} other {{2} détenteurs}}"
 
+#. placeholder {0}: it.holders
+#. placeholder {1}: counted(it.holders)
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "{0, plural, one {# account has some} other {{1} accounts have some}}"
+msgstr "{0, plural, one {# compte en a} other {{1} comptes en ont}}"
+
+#. placeholder {0}: many - top.length
+#. placeholder {1}: counted(many - top.length)
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "{0, plural, one {# account} other {{1} accounts}}"
+msgstr "{0, plural, one {# compte} other {{1} comptes}}"
+
 #. placeholder {0}: some.length
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "{0, plural, one {# coin} other {# coins}}"
@@ -39,6 +51,11 @@ msgstr "{0, plural, one {# jeton} other {# jetons}}"
 msgid "{0, plural, one {# connected} other {# connected}}"
 msgstr "{0, plural, one {# connecté} other {# connectés}}"
 
+#. placeholder {0}: of.length
+#: packages/ui/src/wallet/market/figures.tsx
+msgid "{0, plural, one {# day} other {# days}}"
+msgstr "{0, plural, one {# jour} other {# jours}}"
+
 #. placeholder {0}: hidden.length
 #: packages/ui/src/wallet/wall.tsx
 msgid "{0, plural, one {# hidden} other {# hidden}}"
@@ -48,11 +65,6 @@ msgstr "{0, plural, one {# masqué} other {# masqués}}"
 #: packages/ui/src/wallet/find/index.tsx
 msgid "{0, plural, one {# holds it} other {# hold it}}"
 msgstr "{0, plural, one {# détenteur} other {# détenteurs}}"
-
-#. placeholder {0}: Math.round((now - price.at) / HOUR)
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "{0, plural, one {# hour ago} other {# hours ago}}"
-msgstr "{0, plural, one {il y a # heure} other {il y a # heures}}"
 
 #. placeholder {0}: ms / 60 / MINUTE
 #: packages/ui/src/wallet/settings/looks.tsx
@@ -74,10 +86,10 @@ msgstr "{0, plural, one {# minute} other {# minutes}}"
 msgid "{0, plural, one {# other uses the name {name}} other {# others use the name {name}}}"
 msgstr "{0, plural, one {# autre porte le nom {name}} other {# autres portent le nom {name}}}"
 
-#. placeholder {0}: list.length
-#: packages/ui/src/wallet/coin.tsx
-msgid "{0, plural, one {# payment} other {# payments}}"
-msgstr "{0, plural, one {# paiement} other {# paiements}}"
+#. placeholder {0}: rules.same
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "{0, plural, one {# other uses this name} other {# others use this name}}"
+msgstr "{0, plural, one {# autre porte ce nom} other {# autres portent ce nom}}"
 
 #. placeholder {0}: file.rows
 #: packages/ui/src/wallet/settings/index.tsx
@@ -101,8 +113,8 @@ msgstr "{0, plural, one {Sur # réseau} other {Sur # réseaux}}"
 msgid "{0} {1} for {2}"
 msgstr "{0} {1} contre {2}"
 
-#. placeholder {0}: ltr(percent(it.rate.own, 2))
-#: packages/ui/src/wallet/thing-about.tsx
+#. placeholder {0}: ltr(percent(rate.own, 2))
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "{0} a year"
 msgstr "{0} par an"
 
@@ -116,6 +128,17 @@ msgstr "{0} par an aujourd’hui"
 #: packages/ui/src/wallet/earn/amount.tsx
 msgid "{0} a year today. It moves"
 msgstr "{0} par an aujourd’hui. Ça varie"
+
+#. placeholder {0}: percent(bought / whole, 0)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "{0} bought"
+msgstr "{0} d’achats"
+
+#. placeholder {0}: money(has)
+#. placeholder {1}: money(has * rate)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "{0} brings about {1}"
+msgstr "{0} rapportent environ {1}"
 
 #. placeholder {0}: about(most, coin.id)
 #: packages/ui/src/wallet/earn/amount.tsx
@@ -139,6 +162,13 @@ msgstr "{0} cm"
 msgid "{0} didn’t answer."
 msgstr "{0} n’a pas répondu."
 
+#. placeholder {0}: price(each)
+#. placeholder {0}: written(each)
+#: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "{0} each"
+msgstr "{0} l’unité"
+
 #. placeholder {0}: says(o.sells).text
 #. placeholder {1}: says(o.buys).text
 #: packages/ui/src/wallet/sites/asking.tsx
@@ -161,10 +191,20 @@ msgstr "{0} de {1}"
 msgid "{0} goes along and comes back"
 msgstr "{0} partent avec et reviennent"
 
+#. placeholder {0}: Math.floor(long / HOUR)
+#: packages/ui/src/wallet/market/since.ts
+msgid "{0} h ago"
+msgstr "il y a {0} h"
+
 #. placeholder {0}: about(after.down, XLM)
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "{0} in all"
 msgstr "{0} en tout"
+
+#. placeholder {0}: ltr(`${roughly(supply.units)} ${it.code}`)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "{0} in use"
+msgstr "{0} en circulation"
 
 #. placeholder {0}: deviceName(on)
 #: packages/ui/src/wallet/protection/change.tsx
@@ -191,17 +231,34 @@ msgstr "{0} est nouveau ici"
 msgid "{0} m"
 msgstr "{0} m"
 
+#. placeholder {0}: Math.floor(long / MINUTE)
+#: packages/ui/src/wallet/market/since.ts
+msgid "{0} min ago"
+msgstr "il y a {0} min"
+
 #. placeholder {0}: now + 1
 #. placeholder {1}: page.all.length
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
+#. placeholder {0}: percent(usd / ever, 0)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "{0} of it now"
+msgstr "{0} de ce prix aujourd’hui"
+
 #. placeholder {0}: c.code
 #. placeholder {1}: net.name
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "{0} on {1}"
 msgstr "{0} sur {1}"
+
+#. placeholder {0}: it.code
+#. placeholder {0}: ltr(`${roughly(supply.units)} ${it.code}`)
+#: packages/ui/src/wallet/market/overview.tsx
+#: packages/ui/src/wallet/market/page.tsx
+msgid "{0} on Stellar"
+msgstr "{0} sur Stellar"
 
 #. placeholder {0}: hide(about(loan.down, XLM))
 #: packages/ui/src/wallet/earn/tab.tsx
@@ -212,6 +269,16 @@ msgstr "{0} en garantie, toujours à vous"
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "{0} right now"
 msgstr "{0} en ce moment"
+
+#. placeholder {0}: Math.floor(long / 1_000)
+#: packages/ui/src/wallet/market/since.ts
+msgid "{0} s ago"
+msgstr "il y a {0} s"
+
+#. placeholder {0}: percent(sold / whole, 0)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "{0} sold"
+msgstr "{0} de ventes"
 
 #. placeholder {0}: about(lent - units, coin.id)
 #: packages/ui/src/wallet/earn/amount.tsx
@@ -245,6 +312,11 @@ msgstr "{0} aujourd’hui. Ça varie"
 msgid "{0} took it"
 msgstr "{0} l’a pris"
 
+#. placeholder {0}: percent(lost.lost)
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "{0} worse for this much"
+msgstr "{0} de moins pour ce montant"
+
 #. placeholder {0}: exact(toUnits(r.fee.xlm))
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "{0} XLM"
@@ -268,6 +340,16 @@ msgstr "{0}, non vérifié"
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "{0}, on us"
 msgstr "{0}, à notre charge"
+
+#. placeholder {0}: say(answer.limit, exactly ? give : get, exactly)
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "{0}, or nothing happens"
+msgstr "{0}, ou rien ne se passe"
+
+#. placeholder {0}: p.asks
+#: packages/ui/src/wallet/amount/rows.tsx
+msgid "{0}: {from}. Change it"
+msgstr "{0} : {from}. Changer"
 
 #. placeholder {0}: OTHERS[p.there].name
 #. placeholder {1}: when(p.at)
@@ -309,6 +391,26 @@ msgstr "{amount} est de retour dans votre portefeuille."
 msgid "{away, plural, one {On # other network} other {On # other networks}}"
 msgstr "{away, plural, one {Sur # autre réseau} other {Sur # autres réseaux}}"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "{by} above the market"
+msgstr "{by} au-dessus du marché"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "{by} below the market"
+msgstr "{by} sous le marché"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "{by} decides how many there are."
+msgstr "{by} décide combien il y en a."
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "{by} says it holds a real one for each."
+msgstr "{by} dit en garder un vrai pour chacun."
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "{code} isn’t on Testnet"
+msgstr "{code} n’est pas sur Testnet"
+
 #: packages/ui/src/wallet/finding.tsx
 msgid "{count} found"
 msgstr "{count} trouvés"
@@ -331,6 +433,10 @@ msgstr "{days, plural, one {Dans # jour} many {Dans # jours} other {Dans # jours
 msgid "{devices, plural, one {# device} other {# devices}}"
 msgstr "{devices, plural, one {# appareil} other {# appareils}}"
 
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "{from, plural, one {# new} other {# new}}"
+msgstr "{from, plural, one {# nouvel échange} other {# nouveaux échanges}}"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "{hidden, plural, one {# hidden} other {# hidden}}"
 msgstr "{hidden, plural, one {# masqué} other {# masqués}}"
@@ -339,13 +445,29 @@ msgstr "{hidden, plural, one {# masqué} other {# masqués}}"
 msgid "{holders, plural, one {# holds it} other {# hold it}}"
 msgstr "{holders, plural, one {# détenteur} other {# détenteurs}}"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "{holders, plural, one {# wallet} other {{many} wallets}}"
 msgstr "{holders, plural, one {# portefeuille} other {{many} portefeuilles}}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "{known} sent you"
 msgstr "{known} vous a envoyé"
+
+#. placeholder {0}: money(whole)
+#. placeholder {1}: money(whole)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "{many, plural, one {{0} in the last trade} other {{1} in the last # trades}}"
+msgstr "{many, plural, one {{0} dans le dernier échange} other {{1} dans les # derniers échanges}}"
+
+#. placeholder {0}: counted(many)
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "{many, plural, one {{by}, in # account} other {{by}, in {0} accounts}}"
+msgstr "{many, plural, one {{by}, dans # compte} other {{by}, dans {0} comptes}}"
+
+#. placeholder {0}: counted(many)
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "{many, plural, one {# account} other {{0} accounts}}"
+msgstr "{many, plural, one {# compte} other {{0} comptes}}"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "{n} in all"
@@ -417,6 +539,7 @@ msgid "{name} is on another network. Switch it to {0}, then try again."
 msgstr "{name} est sur un autre réseau. Passez-le sur {0}, puis réessayez."
 
 #: packages/ui/src/wallet/explore/row.tsx
+#: packages/ui/src/wallet/market/page.tsx
 msgid "{name} is on your watchlist"
 msgstr "{name} est dans votre liste de suivi"
 
@@ -510,6 +633,10 @@ msgstr "{then}, à {0}"
 msgid "{then}, with {0}"
 msgstr "{then}, avec {0}"
 
+#: packages/ui/src/wallet/market/figures.tsx
+msgid "{up} up, {down} down"
+msgstr "{up} en hausse, {down} en baisse"
+
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "{volume} today"
 msgstr "{volume} aujourd’hui"
@@ -551,6 +678,16 @@ msgstr "{who} en a besoin pour savoir que l’argent est à vous. Il est sur sa 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "{who} paid you"
 msgstr "{who} vous a payé"
+
+#. placeholder {0}: percent(made, 0)
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "<0>{accounts}</0>, {0} with its makers"
+msgstr "<0>{accounts}</0>, dont {0} chez ses émetteurs"
+
+#. placeholder {0}: percent(three, 0)
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "<0>{accounts}</0>, the three biggest have {0}"
+msgstr "<0>{accounts}</0>, les trois plus gros ont {0}"
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "24 new words"
@@ -604,6 +741,11 @@ msgstr "Un lien de paiement"
 msgid "A pool on Blend"
 msgstr "Un fonds sur Blend"
 
+#. placeholder {0}: nameOf(it)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "A real {0} behind each one"
+msgstr "Un vrai {0} derrière chacun"
+
 #: packages/ui/src/wallet/sites/index.tsx
 #: packages/ui/src/wallet/viewfinder.tsx
 msgid "A site"
@@ -621,14 +763,30 @@ msgstr "Un portefeuille sur votre téléphone"
 msgid "a year"
 msgstr "par an"
 
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "A year"
+msgstr "Un an"
+
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "a year today. It moves"
 msgstr "par an aujourd’hui. Ça varie"
+
+#. placeholder {0}: it.code
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "a year with {0}"
+msgstr "par an avec {0}"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "About"
 msgstr "À propos"
+
+#. placeholder {0}: brief(fromUnits(guess.gets))
+#. placeholder {0}: same.text
+#: packages/ui/src/wallet/amount/rows.tsx
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "about {0}"
+msgstr "environ {0}"
 
 #. placeholder {0}: money(Number(amount) * each)
 #. placeholder {0}: sum(fromUnits(got.gets), into)
@@ -642,9 +800,9 @@ msgstr "Environ {0}"
 msgid "About {0} a year"
 msgstr "Environ {0} par an"
 
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "About {code}"
-msgstr "À propos de {code}"
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Accounts with some"
+msgstr "Comptes qui en ont"
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/find/places.tsx
@@ -720,17 +878,13 @@ msgstr "Ajoutez une adresse sur {place}"
 msgid "Add it"
 msgstr "L’ajouter"
 
-#: packages/ui/src/wallet/coin.tsx
-msgctxt "A coin, to this wallet. On a small button"
-msgid "Add it"
-msgstr "Ajouter"
-
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "Add it anyway"
 msgstr "Ajouter quand même"
 
 #: packages/ui/src/wallet/earn/tab.tsx
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/send/choose.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -742,6 +896,10 @@ msgstr "Ajouter de l’argent"
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Add money from elsewhere"
 msgstr "Ajouter de l’argent d’ailleurs"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Add money to buy"
+msgstr "Ajoutez de l’argent pour acheter"
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Add more"
@@ -760,7 +918,8 @@ msgstr "Ajouter quelqu’un"
 msgid "Add the memo"
 msgstr "Ajoutez le mémo"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Add to watchlist"
 msgstr "Ajouter à ma liste de suivi"
 
@@ -787,10 +946,6 @@ msgstr "Ajouter {0} prend environ 30 secondes. Gardez cette page ouverte jusqu�
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "Adding {0}. Keep this open"
 msgstr "Ajout de {0}. Gardez ceci ouvert"
-
-#: packages/ui/src/wallet/coin.tsx
-msgid "Adding it"
-msgstr "Ajout en cours"
 
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -903,6 +1058,10 @@ msgstr "Une app, pas une personne"
 #: packages/ui/src/wallet/send/memo.tsx
 msgid "An exchange needs it to know the money is yours. It’s on their deposit page."
 msgstr "Une plateforme en a besoin pour savoir que l’argent est à vous. Il est sur sa page de dépôt."
+
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "An exchange, for its customers"
+msgstr "Une plateforme, pour ses clients"
 
 #: packages/ui/src/wallet/send/who.tsx
 msgid "An exchange. It needs a memo."
@@ -1087,6 +1246,7 @@ msgstr "Demander {much} à {name}"
 msgid "Ask {site} for it again."
 msgstr "Redemandez-le sur {site}."
 
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Ask again"
 msgstr "Redemander"
@@ -1135,6 +1295,10 @@ msgstr "demander, demande, réclamer"
 msgid "Asking {name}"
 msgstr "Demande à {name}"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "asking Stellar"
+msgstr "on demande à Stellar"
+
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "Asking the site who it is"
 msgstr "Nous demandons au site qui il est"
@@ -1153,6 +1317,7 @@ msgstr "Demande quelque chose"
 msgid "Asks for this"
 msgstr "Demande ceci"
 
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "At least"
@@ -1164,6 +1329,10 @@ msgstr "Au moins"
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "At least {0}"
 msgstr "Au moins {0}"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "At most"
+msgstr "Au plus"
 
 #. placeholder {0}: says({ coin: 'native', units: a.fee }).text
 #: packages/ui/src/wallet/sites/asking.tsx
@@ -1187,6 +1356,10 @@ msgstr "Dos à dos. Sur l’autre, il suffit que Stillmine soit ouvert."
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Back to back. They open Get paid."
 msgstr "Dos à dos. L’autre personne ouvre Recevoir."
+
+#: packages/ui/src/wallet/market/plot.tsx
+msgid "Back to now"
+msgstr "Revenir à maintenant"
 
 #: packages/ui/src/wallet/protection/change.tsx
 msgid "Back to the swap"
@@ -1244,8 +1417,13 @@ msgstr "Emprunter plus"
 msgid "Both phones show this picture."
 msgstr "Les deux téléphones affichent cette image."
 
-#: packages/ui/src/wallet/coin.tsx
+#. placeholder {0}: ltr(`${some(one.units)} ${it.code}`)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Bought {0}"
+msgstr "Achat de {0}"
+
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/more.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Bridge"
 msgstr "Pont"
@@ -1287,14 +1465,43 @@ msgstr "Retour en cours"
 msgid "Browser"
 msgstr "Navigateur"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Burned"
+msgstr "Brûlés"
+
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/glance.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 msgid "Buy"
 msgstr "Acheter"
+
+#. placeholder {0}: p.code
+#: packages/ui/src/wallet/market/foot.tsx
+msgid "Buy {0}"
+msgstr "Acheter {0}"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Buy {name}"
+msgstr "Acheter {name}"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Buy anyway"
+msgstr "Acheter quand même"
 
 #: packages/ui/src/wallet/find/said.ts
 msgctxt "What people type before the coin they want. Words with commas between"
 msgid "buy, get"
 msgstr "acheter, achète, obtenir"
+
+#. placeholder {0}: say(much, coin)
+#. placeholder {0}: say(ours, coin)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Buying {0}"
+msgstr "Achat de {0}"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Buying goes on. We’ll tell you"
+msgstr "L’achat continue. Nous vous préviendrons"
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "By itself"
@@ -1319,6 +1526,11 @@ msgstr "Par nom, adresse ou code. Ou créez un lien pour qu’ils le récupèren
 msgid "By their address or their name"
 msgstr "Par son adresse ou son nom"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgctxt "The price a candle closed at, one letter"
+msgid "C"
+msgstr "C"
+
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Came back"
 msgstr "Revenu"
@@ -1326,6 +1538,26 @@ msgstr "Revenu"
 #: packages/ui/src/wallet/find/places.tsx
 msgid "camera, QR code"
 msgstr "appareil photo, caméra, code QR"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Can anybody freeze it?"
+msgstr "Quelqu’un peut-il le geler ?"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Can anybody take it back?"
+msgstr "Quelqu’un peut-il le reprendre ?"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Can its maker freeze it?"
+msgstr "Son émetteur peut-il le geler ?"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Can its maker take it back?"
+msgstr "Son émetteur peut-il le reprendre ?"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Can more be made?"
+msgstr "Peut-on en créer d’autres ?"
 
 #: packages/ui/src/wallet/sheet.tsx
 msgid "Cancel"
@@ -1342,6 +1574,10 @@ msgstr "Annulé. Le premier pourrait encore arriver."
 #: packages/ui/src/wallet/send/check.tsx
 msgid "Cancelled. The first one is still on its way."
 msgstr "Annulé. Le premier est toujours en route."
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Candles"
+msgstr "Bougies"
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Cash out to your bank there"
@@ -1401,6 +1637,10 @@ msgstr "Vérifiez votre nouvelle clé"
 msgid "Checking"
 msgstr "Vérification"
 
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Checking it on Stellar"
+msgstr "Vérification sur Stellar"
+
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "Checking who made it"
 msgstr "Vérification de son émetteur"
@@ -1444,6 +1684,8 @@ msgstr "Effacer"
 #: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -1608,6 +1850,7 @@ msgid "Continue"
 msgstr "Continuer"
 
 #: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/market/safety.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/send/ends.tsx
 #: packages/ui/src/wallet/settings/index.tsx
@@ -1682,10 +1925,19 @@ msgstr "Impossible de vérifier sur Stellar."
 msgid "Couldn’t check this address."
 msgstr "Impossible de vérifier cette adresse."
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Couldn’t check this coin"
+msgstr "Impossible de vérifier ce jeton"
+
 #: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/market/safety.tsx
 #: packages/ui/src/wallet/send/ends.tsx
 msgid "Couldn’t copy"
 msgstr "Copie impossible"
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Couldn’t copy the link"
+msgstr "Impossible de copier le lien"
 
 #: packages/ui/src/wallet/protection/sheet-of-words.tsx
 msgid "Couldn’t copy. Write them down instead."
@@ -1715,18 +1967,21 @@ msgstr "Chargement impossible"
 msgid "Couldn’t load older ones."
 msgstr "Impossible de charger les plus anciens."
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Couldn’t load older prices."
+msgstr "Impossible de charger les anciens prix."
+
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Couldn’t load that language."
 msgstr "Impossible de charger cette langue."
 
-#: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/thing-about.tsx
-msgid "Couldn’t load the line."
-msgstr "Impossible de charger la courbe."
-
 #: packages/ui/src/wallet/activity.tsx
 msgid "Couldn’t load the newest ones."
 msgstr "Impossible de charger les plus récents."
+
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Couldn’t load the trades."
+msgstr "Impossible de charger les échanges."
 
 #: packages/ui/src/wallet/person/thread.tsx
 msgid "Couldn’t load what’s between you."
@@ -1904,6 +2159,7 @@ msgid "Did you mean {like}?"
 msgstr "Vouliez-vous dire {like} ?"
 
 #: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Didn’t go through"
@@ -1944,6 +2200,7 @@ msgstr "Ne payez pas ceci"
 
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/protection/add.tsx
 #: packages/ui/src/wallet/protection/change.tsx
@@ -1986,6 +2243,10 @@ msgstr "Chacun marche 15 minutes."
 msgid "Earn"
 msgstr "Gagner"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Earn with it"
+msgstr "Le faire rapporter"
+
 #: packages/ui/src/wallet/person/index.tsx
 msgid "Edit"
 msgstr "Modifier"
@@ -2010,6 +2271,10 @@ msgstr "Toute adresse Stellar commence avec une clé normale. Tant que la vôtre
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Every Stellar address starts with a normal key. Yours opens nothing anymore, and Stellar’s public record shows it."
 msgstr "Toute adresse Stellar commence avec une clé normale. La vôtre n’ouvre plus rien, et le registre public de Stellar le montre."
+
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Everybody else"
+msgstr "Tous les autres"
 
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Everything"
@@ -2125,6 +2390,14 @@ msgstr "Première fois ici ? Essayez un petit montant."
 msgid "For {0}"
 msgstr "Pour {0}"
 
+#: packages/ui/src/wallet/market/after.tsx
+msgid "for {paid}"
+msgstr "pour {paid}"
+
+#: packages/ui/src/wallet/market/after.tsx
+msgid "for {paid}, in {took} seconds"
+msgstr "pour {paid}, en {took} secondes"
+
 #: packages/ui/src/wallet/find/index.tsx
 msgid "For a coin that isn’t on our list"
 msgstr "Pour un jeton absent de notre liste"
@@ -2147,6 +2420,7 @@ msgid "Free Testnet coins"
 msgstr "Jetons Testnet gratuits"
 
 #: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Freeze it or take it back"
 msgstr "Le geler ou le reprendre"
@@ -2187,6 +2461,7 @@ msgstr "Pris sur vos XLM"
 msgid "Funds"
 msgstr "Fonds"
 
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Get"
 msgstr "Obtenir"
@@ -2196,15 +2471,20 @@ msgstr "Obtenir"
 msgid "Get {0} to test with"
 msgstr "Obtenir {0} pour essayer"
 
+#. placeholder {0}: codeOf(get)
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Get {0}. Change it"
+msgstr "Recevoir {0}. Changer"
+
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "Get a new code on the site if you still want to use it."
 msgstr "Prenez un nouveau code sur le site si vous voulez encore l’utiliser."
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/going.tsx
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 #: packages/ui/src/wallet/tour/index.tsx
@@ -2282,6 +2562,11 @@ msgstr "Or et pétrole"
 msgid "Good until {0}"
 msgstr "Valable jusqu’au {0}"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgctxt "The highest price of a candle, one letter"
+msgid "H"
+msgstr "H"
+
 #: packages/ui/src/wallet/protection/change.tsx
 msgid "Hand it over"
 msgstr "La transmettre"
@@ -2296,11 +2581,10 @@ msgid "Handed to Stellar"
 msgstr "Remis à Stellar"
 
 #: packages/ui/src/wallet/explore/row.tsx
-#: packages/ui/src/wallet/thing-about.tsx
 msgid "Hardly traded"
 msgstr "Presque pas échangé"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Held by"
 msgstr "Détenu par"
 
@@ -2327,6 +2611,10 @@ msgstr "Masquer les montants"
 #: packages/ui/src/wallet/item.tsx
 msgid "Hide it"
 msgstr "Masquer"
+
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Highest ever"
+msgstr "Plus haut historique"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "history, transactions, receipts"
@@ -2358,6 +2646,11 @@ msgstr "Approchez votre téléphone du sien, montrez votre code ou envoyez un li
 msgid "Hold your phones together, or use a name, an address or a code. Or make a link they can take it from."
 msgstr "Rapprochez vos téléphones, ou utilisez un nom, une adresse ou un code. Ou créez un lien pour qu’ils le récupèrent."
 
+#: packages/ui/src/wallet/market/holders.tsx
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Holders"
+msgstr "Détenteurs"
+
 #: packages/ui/src/wallet/find/places.tsx
 msgid "Home"
 msgstr "Accueil"
@@ -2366,6 +2659,14 @@ msgstr "Accueil"
 msgid "Horizon, RPC, node"
 msgstr "Horizon, RPC, nœud"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "How far back"
+msgstr "Depuis quand"
+
+#: packages/ui/src/wallet/market/figures.tsx
+msgid "How far it went each day"
+msgstr "Combien il a bougé chaque jour"
+
 #: packages/ui/src/wallet/earn/fall.tsx
 msgid "How far XLM may fall"
 msgstr "Jusqu’où le XLM peut baisser"
@@ -2373,6 +2674,16 @@ msgstr "Jusqu’où le XLM peut baisser"
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "How much"
 msgstr "Combien"
+
+#. placeholder {0}: codeOf(s.unit)
+#. placeholder {0}: parts(0).used
+#: packages/ui/src/wallet/amount/rows.tsx
+msgid "How much, in {0}"
+msgstr "Combien, en {0}"
+
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Hyperliquid volume"
+msgstr "Volume sur Hyperliquid"
 
 #: packages/ui/src/wallet/protection/drawer.tsx
 #: packages/ui/src/wallet/protection/index.tsx
@@ -2435,6 +2746,18 @@ msgstr "Reçu"
 msgid "In a few seconds"
 msgstr "En quelques secondes"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "in a month"
+msgstr "en un mois"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "in a week"
+msgstr "en une semaine"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "in a year"
+msgstr "en un an"
+
 #: packages/ui/src/wallet/send/check.tsx
 msgid "In about 15 seconds"
 msgstr "En 15 secondes environ"
@@ -2446,6 +2769,10 @@ msgstr "Dans environ 20 minutes"
 #: packages/ui/src/wallet/across/says.ts
 msgid "In about 30 seconds"
 msgstr "Dans environ 30 secondes"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "in an hour"
+msgstr "en une heure"
 
 #: packages/ui/src/wallet/inout.tsx
 msgid "In and out"
@@ -2496,10 +2823,6 @@ msgstr "Il est venu avec {0}, donc il ne change pas."
 #: packages/ui/src/wallet/send/memo.tsx
 msgid "It came with the link, so it can’t be changed."
 msgstr "Il est venu avec le lien, donc il ne change pas."
-
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "It can freeze this coin, or take it back."
-msgstr "Il peut geler ce jeton ou le reprendre."
 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It can’t get lost, and we keep bringing it here. You can close this."
@@ -2673,6 +2996,16 @@ msgstr "Il ne prend rien tant que vous ne l’approuvez pas ici"
 msgid "It wants to go on taking your money"
 msgstr "Il veut continuer à prendre votre argent"
 
+#. placeholder {0}: written(each)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "It’s {0} now, so nothing was bought."
+msgstr "Il est à {0} maintenant, donc rien n’a été acheté."
+
+#. placeholder {0}: written(each)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "It’s {0} now, so nothing was sold."
+msgstr "Il est à {0} maintenant, donc rien n’a été vendu."
+
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "It’s at a one-time address of yours. It should come back within the hour."
 msgstr "Il est à une adresse à usage unique à vous. Il devrait revenir d’ici une heure."
@@ -2697,6 +3030,12 @@ msgstr "C’est ajouté"
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It’s in your wallet"
 msgstr "C’est dans votre portefeuille"
+
+#. placeholder {0}: it.by ?? short(coin.split(':')[1] ?? '')
+#. placeholder {1}: copies.by ?? ''
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "It’s made by {0}, not by {1}. Anybody can use a name on Stellar."
+msgstr "Il est émis par {0}, pas par {1}. Sur Stellar, n’importe qui peut prendre un nom."
 
 #: packages/ui/src/wallet/item.tsx
 msgid "It’s not in this wallet"
@@ -2754,11 +3093,16 @@ msgstr "La personne qui l’a envoyé l’a récupéré. Demandez-lui un nouveau
 msgid "It’s yours"
 msgstr "C’est à vous"
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Its address"
+msgstr "Son adresse"
+
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "Its code may be old. Get a new one, and keep that page open."
 msgstr "Son code est peut-être ancien. Prenez-en un nouveau et gardez la page ouverte."
 
 #: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Its maker can"
 msgstr "Son créateur peut"
@@ -2766,6 +3110,14 @@ msgstr "Son créateur peut"
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "Its maker has to say yes"
 msgstr "Son créateur doit dire oui"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Its maker locked the account for good."
+msgstr "Son émetteur a verrouillé le compte pour de bon."
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Its public record"
+msgstr "Son registre public"
 
 #: packages/ui/src/wallet/send/paper.tsx
 msgid "Its public record, as a code"
@@ -2786,6 +3138,10 @@ msgstr "Sa fenêtre a disparu"
 #: packages/ui/src/wallet/protection/change.tsx
 msgid "Just lock it"
 msgstr "Juste verrouiller"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Keep {name} on my watchlist"
+msgstr "Garder {name} dans ma liste de suivi"
 
 #: packages/ui/src/wallet/item.tsx
 msgid "Keep it"
@@ -2827,9 +3183,22 @@ msgstr "Gardez ceci ouvert."
 msgid "Keep this open. Our server is away, so this device does it."
 msgstr "Gardez ceci ouvert. Notre serveur est absent, cet appareil s’en charge."
 
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Keep this page open until it’s done"
+msgstr "Gardez cette page ouverte jusqu’à la fin"
+
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Kept in a contract on Stellar"
+msgstr "Gardés dans un contrat sur Stellar"
+
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "Known coins"
 msgstr "Jetons connus"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgctxt "The lowest price of a candle, one letter"
+msgid "L"
+msgstr "B"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/drawer.tsx
@@ -2849,15 +3218,11 @@ msgstr "30 derniers jours"
 msgid "Last 7 days"
 msgstr "7 derniers jours"
 
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "Last traded"
-msgstr "Dernier échange"
-
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Later"
 msgstr "Plus tard"
 
-#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/market/mine.tsx
 msgid "Latest"
 msgstr "Récent"
 
@@ -2909,6 +3274,10 @@ msgstr "Prêtez {code} et gagnez"
 msgid "Lend and borrow"
 msgstr "Prêter et emprunter"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Lend it out, take it back any time"
+msgstr "Prêtez-le, reprenez-le à tout moment"
+
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "Lend more"
 msgstr "Prêter plus"
@@ -2917,11 +3286,15 @@ msgstr "Prêter plus"
 msgid "lend, interest, yield, savings"
 msgstr "prêter, intérêts, rendement, épargne"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Length of a candle"
+msgstr "Durée d’une bougie"
+
 #: packages/ui/src/wallet/earn/going.tsx
 msgid "Lent now"
 msgstr "Prêté à présent"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Lent out, it pays"
 msgstr "Prêté, il rapporte"
 
@@ -2946,6 +3319,18 @@ msgstr "Clair"
 msgid "Like this device"
 msgstr "Comme cet appareil"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Line"
+msgstr "Courbe"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Line or candles"
+msgstr "Courbe ou bougies"
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Link copied"
+msgstr "Lien copié"
+
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "Link or address"
 msgstr "Lien ou adresse"
@@ -2961,18 +3346,18 @@ msgstr "Chargement des plus anciens"
 
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/page.tsx
 msgid "Loading prices"
 msgstr "Chargement des prix"
+
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Loading the trades"
+msgstr "Chargement des échanges"
 
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Loading your activity"
 msgstr "Chargement de votre activité"
-
-#: packages/ui/src/wallet/coin.tsx
-msgid "Loading your coins"
-msgstr "Chargement de vos jetons"
 
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/wall.tsx
@@ -3083,9 +3468,8 @@ msgid "Lost or seen by someone? Make new ones."
 msgstr "Perdus ou vus par quelqu’un ? Créez-en de nouveaux."
 
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 #: packages/ui/src/wallet/swap/review.tsx
-#: packages/ui/src/wallet/thing-about.tsx
 msgid "Made by"
 msgstr "Créé par"
 
@@ -3099,9 +3483,23 @@ msgstr "Créé par"
 msgid "Made by {0}"
 msgstr "Émis par {0}"
 
+#. placeholder {0}: it.by
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Made by {0}."
+msgstr "Émis par {0}."
+
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Made by {by}"
 msgstr "Émise par {by}"
+
+#. placeholder {0}: copies.real.by ?? ''
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Made by {by}, which isn’t {0}."
+msgstr "Émis par {by}, qui n’est pas {0}."
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Made by {by}."
+msgstr "Émis par {by}."
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Made by anyone on Testnet"
@@ -3133,11 +3531,21 @@ msgstr "En créer de nouveaux"
 msgid "Make the change and lock it"
 msgstr "Faire le changement et le verrouiller"
 
+#. placeholder {0}: codeOf(coin)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Making a place for {0} in your wallet. About 30 seconds, so keep this page open."
+msgstr "Nous préparons une place pour {0} dans votre portefeuille. Environ 30 secondes, gardez cette page ouverte."
+
 #. placeholder {0}: note ?? ''
 #: packages/ui/src/wallet/send/going.tsx
 msgid "Making your link. {0}"
 msgstr "Création de votre lien. {0}"
 
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Market cap"
+msgstr "Capitalisation"
+
+#: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/pay/figure.tsx
 #: packages/ui/src/wallet/swap/card.tsx
@@ -3182,6 +3590,10 @@ msgstr "De l’argent envoyé par lien"
 msgid "money, dollars"
 msgstr "argent, dollars, monnaie"
 
+#: packages/ui/src/wallet/market/page.tsx
+msgid "More"
+msgstr "Plus"
+
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "More coins"
 msgstr "Autres monnaies"
@@ -3193,6 +3605,10 @@ msgstr "D’autres pour Stellar"
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "More places"
 msgstr "Autres sites"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "More with {name}"
+msgstr "Plus avec {name}"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Most held"
@@ -3248,6 +3664,7 @@ msgstr "À faire"
 msgid "Network"
 msgstr "Réseau"
 
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Network fee"
@@ -3307,6 +3724,15 @@ msgstr "Le NFC est désactivé"
 msgid "NFT, picture"
 msgstr "NFT, image"
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgctxt "The answer to: Can its maker freeze it?"
+msgid "No"
+msgstr "Non"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "No account can lock yours."
+msgstr "Aucun compte ne peut bloquer le vôtre."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "Pas de réponse de {name}. Réessayez."
@@ -3324,24 +3750,47 @@ msgstr "Notre serveur ne répond pas. Ce que vous acceptez dans {name} compte qu
 msgid "No answer from there."
 msgstr "Pas de réponse de là-bas."
 
-#: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/thing-about.tsx
-msgid "No change"
-msgstr "Stable"
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No change in a month"
+msgstr "Stable depuis un mois"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No change in a week"
+msgstr "Stable depuis une semaine"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No change in a year"
+msgstr "Stable depuis un an"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No change in an hour"
+msgstr "Stable depuis une heure"
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No change today"
+msgstr "Stable aujourd’hui"
 
 #: packages/ui/src/wallet/wall.tsx
 msgid "No collectibles yet"
 msgstr "Aucun objet pour l’instant"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "No connection"
+msgstr "Hors ligne"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "No fee"
 msgstr "Sans frais"
 
-#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/market/page.tsx
 msgid "No price right now"
 msgstr "Aucun prix"
 
-#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "No price yet"
+msgstr "Pas encore de prix"
+
+#: packages/ui/src/wallet/market/page.tsx
 msgid "No price. It isn’t on the lists we check."
 msgstr "Pas de prix. Absent des listes que nous consultons."
 
@@ -3352,6 +3801,16 @@ msgstr "Pas de taux, donc en dollars"
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "No room for another coin"
 msgstr "Plus de place pour un autre jeton"
+
+#. placeholder {0}: momentOf(since, 15)
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No trades since {0}."
+msgstr "Aucun échange depuis {0}."
+
+#. placeholder {0}: written(b.close)
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "No trades then. The last was at {0}"
+msgstr "Aucun échange alors. Le dernier était à {0}"
 
 #. placeholder {0}: their?.their.name ?? ''
 #: packages/ui/src/wallet/swap/card.tsx
@@ -3370,6 +3829,10 @@ msgstr "Personne n’y demande d’argent."
 msgid "Nobody can borrow right now"
 msgstr "Personne ne peut emprunter en ce moment"
 
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Nobody can ever use these"
+msgstr "Personne ne pourra jamais les utiliser"
+
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Nobody else has a price for these two, so we can’t say if it’s a good one."
 msgstr "Personne d’autre n’a de prix pour ces deux monnaies, donc nous ne pouvons pas dire s’il est bon."
@@ -3378,9 +3841,26 @@ msgstr "Personne d’autre n’a de prix pour ces deux monnaies, donc nous ne po
 msgid "Nobody has checked this web address. Is it the site you have open?"
 msgstr "Personne n’a vérifié cette adresse web. Est-ce bien le site que vous avez ouvert ?"
 
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Nobody has named it"
+msgstr "Personne ne l’a nommé"
+
 #: packages/ui/src/wallet/pay/payee.ts
 msgid "Nobody has that name. Paste their address."
 msgstr "Personne n’a ce nom. Collez son adresse."
+
+#. placeholder {0}: day(last * 1_000)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Nobody has traded this since {0}."
+msgstr "Personne ne l’a échangé depuis le {0}."
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Nobody has traded this yet."
+msgstr "Personne ne l’a encore échangé."
+
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Nobody has traded this."
+msgstr "Personne ne l’a échangé."
 
 #: packages/ui/src/wallet/across/places.tsx
 #: packages/ui/src/wallet/send/who.tsx
@@ -3403,13 +3883,25 @@ msgstr "Personne ici avec ce nom."
 msgid "Nobody holds a coin with that name."
 msgstr "Personne ne détient de jeton de ce nom."
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Nobody is buying it now"
+msgstr "Personne n’en achète en ce moment"
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Nobody is selling it now"
+msgstr "Personne n’en vend en ce moment"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Nobody issues Lumens. They’re part of the network itself."
+msgstr "Personne n’émet les Lumens. Ils font partie du réseau lui-même."
+
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Nobody took it in time"
 msgstr "Personne ne l’a pris à temps"
 
-#: packages/ui/src/wallet/coin-about.tsx
-msgid "Nobody we know"
-msgstr "Inconnu de nous"
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Nobody we know made it"
+msgstr "Son émetteur nous est inconnu"
 
 #: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/send/going.tsx
@@ -3453,10 +3945,9 @@ msgstr "Pas assez de {a}"
 msgid "Not enough {fuel} on {place}"
 msgstr "Pas assez de {fuel} sur {place}"
 
-#: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/thing-about.tsx
-msgid "Not enough trades to draw a line."
-msgstr "Pas assez d’échanges pour tracer une ligne."
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Not in anybody’s account."
+msgstr "Dans aucun compte."
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Not known on this device"
@@ -3467,6 +3958,7 @@ msgid "Not money we know"
 msgstr "Argent inconnu"
 
 #: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -3475,7 +3967,8 @@ msgstr "Argent inconnu"
 msgid "Not now"
 msgstr "Pas maintenant"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Not on Testnet"
 msgstr "Pas sur Testnet"
 
@@ -3498,6 +3991,11 @@ msgstr "Non enregistré"
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Not saved yet"
 msgstr "Pas encore enregistrés"
+
+#. placeholder {0}: it.code
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Not the {0} people know"
+msgstr "Pas le {0} que les gens connaissent"
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Not there yet"
@@ -3610,9 +4108,18 @@ msgstr "Numéro"
 msgid "Numbers"
 msgstr "Chiffres"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgctxt "The price a candle opened at, one letter"
+msgid "O"
+msgstr "O"
+
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Off for good"
 msgstr "Désactivée pour de bon"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Off your watchlist"
+msgstr "Retiré de votre liste de suivi"
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Often a sale, or an old permission"
@@ -3627,7 +4134,9 @@ msgid "Old passkey"
 msgstr "Ancienne clé d’accès"
 
 #. placeholder {0}: nameOf(far)
+#. placeholder {0}: new URL(record).hostname
 #. placeholder {0}: placeName(far.id)
+#: packages/ui/src/wallet/market/more.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "On {0}"
@@ -3640,7 +4149,7 @@ msgstr "Sur {0}"
 msgid "On its way"
 msgstr "En route"
 
-#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/market/mine.tsx
 msgid "On its way out"
 msgstr "En train de partir"
 
@@ -3653,6 +4162,10 @@ msgstr "En route vers {0}"
 #: packages/ui/src/wallet/find/index.tsx
 msgid "On Stellar"
 msgstr "Sur Stellar"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "On Stellar since"
+msgstr "Sur Stellar depuis"
 
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "On Testnet, Blend sets the price of XLM itself."
@@ -3670,18 +4183,28 @@ msgstr "Sur le site, appuyez sur Connect et choisissez Stillmine. S’il n’y e
 msgid "On their withdraw page, fill in:"
 msgstr "Sur leur page de retrait, indiquez :"
 
-#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/market/mine.tsx
 msgid "On top of your balance, while this wallet is open"
 msgstr "En plus de votre solde, tant que ce portefeuille est ouvert"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "On us"
+msgstr "Pour nous"
+
 #: packages/ui/src/wallet/explore/row.tsx
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "On your watchlist"
 msgstr "Dans votre liste de suivi"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Once your address is open, {name} has to ask again."
 msgstr "Une fois votre adresse ouverte, {name} doit redemander."
+
+#. placeholder {0}: it.by ?? ''
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "One for one, says {0}"
+msgstr "Un pour un, selon {0}"
 
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "One of them is lost"
@@ -3738,6 +4261,10 @@ msgstr "N’utilisez qu’un serveur de confiance."
 msgid "Only you can move this money"
 msgstr "Vous seul pouvez déplacer cet argent"
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Only you can move yours."
+msgstr "Vous seul pouvez déplacer les vôtres."
+
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Only your devices open it. If you lose them all, 24 words bring your money back."
 msgstr "Seuls vos appareils l’ouvrent. Si vous les perdez tous, 24 mots vous rendent votre argent."
@@ -3787,7 +4314,8 @@ msgstr "Ouvrir les liens de paiement ici"
 msgid "Open settings"
 msgstr "Ouvrir les réglages"
 
-#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 msgid "Open the real one"
 msgstr "Ouvrir le vrai"
 
@@ -3832,6 +4360,15 @@ msgctxt "Money that went out, over a column of amounts"
 msgid "Out"
 msgstr "Sorti"
 
+#. placeholder {0}: counted(rules.same)
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Over {0} others use this name"
+msgstr "Plus de {0} autres portent ce nom"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Overview"
+msgstr "Aperçu"
+
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Paid by Stillmine"
@@ -3859,9 +4396,9 @@ msgstr "Coller"
 msgid "Paste an issuer’s address"
 msgstr "Coller l’adresse d’un émetteur"
 
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/person/index.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/note.tsx
@@ -3908,6 +4445,7 @@ msgstr "Payer la nouvelle"
 msgid "Pay this?"
 msgstr "Payer ceci ?"
 
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
 msgid "Pay with"
@@ -3931,7 +4469,7 @@ msgstr "payer, paie, paye, envoyer, envoie, donner, donne, virer, transférer"
 msgid "Payments"
 msgstr "Paiements"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Pays"
 msgstr "Rapporte"
 
@@ -3948,6 +4486,7 @@ msgid "People"
 msgstr "Contacts"
 
 #: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/market/price-now.ts
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "People have reported whoever made this coin for fraud."
 msgstr "Le créateur de ce jeton a été signalé pour fraude."
@@ -3976,6 +4515,10 @@ msgstr "Visez le code de quelqu’un."
 msgid "Point it at the code on the site."
 msgstr "Visez le code affiché sur le site."
 
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Pools on Stellar"
+msgstr "Fonds sur Stellar"
+
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Pre-IPO"
 msgstr "Pré-IPO"
@@ -3988,14 +4531,15 @@ msgstr "préférences, options, nom de ce portefeuille"
 msgid "Press Connect on the site if you still want to use it."
 msgstr "Appuyez sur Connect sur le site si vous voulez encore l’utiliser."
 
-#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 msgid "Price"
 msgstr "Prix"
 
-#: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/thing-about.tsx
-msgid "Price over time"
-msgstr "Évolution du prix"
+#. placeholder {0}: p.name
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Price of {0} over time"
+msgstr "Prix de {0} au fil du temps"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "prices, market, coins, stocks, gold"
@@ -4010,6 +4554,7 @@ msgid "private, balance"
 msgstr "privé, solde"
 
 #: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/send/paper.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Public record"
@@ -4044,6 +4589,7 @@ msgstr "Lecture du fonds"
 msgid "Reading what happened from Stellar."
 msgstr "Lecture sur Stellar de ce qui s’est passé."
 
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Reading what you gave and got from Stellar."
 msgstr "Lecture sur Stellar de ce que vous avez donné et reçu."
@@ -4100,6 +4646,7 @@ msgid "Remove this wallet"
 msgstr "Retirer ce portefeuille"
 
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Renew it"
@@ -4138,6 +4685,7 @@ msgid "Review swap"
 msgstr "Vérifier l’échange"
 
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/protection/drawer.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/settings/index.tsx
@@ -4299,10 +4847,10 @@ msgstr "Voir {0}"
 msgid "See Activity"
 msgstr "Voir Activité"
 
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/explore/now.tsx
 #: packages/ui/src/wallet/explore/sites.tsx
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/market/mine.tsx
 msgid "See all"
 msgstr "Tout voir"
 
@@ -4318,6 +4866,10 @@ msgstr "Voir"
 #: packages/ui/src/wallet/across/records.tsx
 msgid "See it on {0}"
 msgstr "Voir sur {0}"
+
+#: packages/ui/src/wallet/market/after.tsx
+msgid "See it on Stellar"
+msgstr "Voir sur Stellar"
 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "See the new price"
@@ -4350,6 +4902,21 @@ msgstr "Voir la suite"
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "See your activity"
 msgstr "Voir votre activité"
+
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Sell"
+msgstr "Vendre"
+
+#. placeholder {0}: say(ours, coin)
+#. placeholder {0}: say(paid, coin)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Selling {0}"
+msgstr "Vente de {0}"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Selling goes on. We’ll tell you"
+msgstr "La vente continue. Nous vous préviendrons"
 
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/send/going.tsx
@@ -4405,6 +4972,10 @@ msgstr "Envoyer sans mémo"
 msgid "send, transfer"
 msgstr "envoyer, virer, transférer"
 
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Sending"
+msgstr "Envoi en cours"
+
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Sending stops that day. Our own renewal didn’t get through."
 msgstr "Les envois s’arrêtent ce jour-là. Notre propre renouvellement n’est pas passé."
@@ -4440,6 +5011,8 @@ msgstr "Serveur"
 msgid "Settings"
 msgstr "Réglages"
 
+#: packages/ui/src/wallet/market/more.tsx
+#: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/send/share.tsx
@@ -4486,6 +5059,10 @@ msgstr "Le voir dans Activité"
 msgid "Show me around"
 msgstr "Faites-moi visiter"
 
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Show more"
+msgstr "Voir plus"
+
 #: packages/ui/src/wallet/paid/index.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Show my code"
@@ -4496,8 +5073,8 @@ msgstr "Voir mon code"
 msgid "Show my words"
 msgstr "Afficher mes mots"
 
-#: packages/ui/src/wallet/coin-about.tsx
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/market/more.tsx
 msgid "Show on Home"
 msgstr "Afficher sur l’accueil"
 
@@ -4537,6 +5114,10 @@ msgstr "Glissez pour envoyer"
 msgid "Slide to bridge again"
 msgstr "Glissez pour renvoyer"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Slide to buy"
+msgstr "Glissez pour acheter"
+
 #: packages/ui/src/wallet/send/check.tsx
 msgid "Slide to make the link"
 msgstr "Glissez pour créer le lien"
@@ -4549,6 +5130,10 @@ msgstr "Glissez pour payer"
 msgid "Slide to pay again"
 msgstr "Glissez pour payer à nouveau"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Slide to sell"
+msgstr "Glissez pour vendre"
+
 #: packages/ui/src/wallet/send/check.tsx
 msgid "Slide to send"
 msgstr "Glissez pour envoyer"
@@ -4557,6 +5142,14 @@ msgstr "Glissez pour envoyer"
 msgid "Slide to swap"
 msgstr "Glissez pour échanger"
 
+#: packages/ui/src/wallet/market/after.tsx
+msgid "So nothing was bought."
+msgstr "Donc rien n’a été acheté."
+
+#: packages/ui/src/wallet/market/after.tsx
+msgid "So nothing was sold."
+msgstr "Donc rien n’a été vendu."
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "So we can’t see this money yet. We keep the link here for a day."
 msgstr "Nous ne voyons donc pas encore cet argent. Nous gardons le lien ici pendant un jour."
@@ -4564,6 +5157,11 @@ msgstr "Nous ne voyons donc pas encore cet argent. Nous gardons le lien ici pend
 #: packages/ui/src/wallet/sites/says.ts
 msgid "So we don’t sign it. Nothing left your wallet."
 msgstr "Donc nous ne signons pas. Rien n’a quitté votre portefeuille."
+
+#. placeholder {0}: ltr(`${some(one.units)} ${it.code}`)
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Sold {0}"
+msgstr "Vente de {0}"
 
 #. placeholder {0}: price(sold)
 #: packages/ui/src/wallet/earn/fall.tsx
@@ -4634,6 +5232,10 @@ msgstr "Stellar le demande tous les quelques mois. Nous le renouvelons bien avan
 msgid "Stellar costs almost nothing. We don’t sign this."
 msgstr "Stellar ne coûte presque rien. Nous ne signons pas."
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Stellar didn’t answer"
+msgstr "Stellar n’a pas répondu"
+
 #: packages/ui/src/wallet/sites/says.ts
 msgid "Stellar didn’t answer in time. Nothing was signed."
 msgstr "Stellar n’a pas répondu à temps. Rien n’a été signé."
@@ -4666,17 +5268,25 @@ msgstr "Stellar l’a refusé. Seuls ses petits frais sont partis."
 msgid "Stellar tried it and refused. A price may have moved, or there’s too little of something."
 msgstr "Stellar l’a essayé et refusé. Un prix a peut-être bougé, ou il manque quelque chose."
 
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Stellar volume"
+msgstr "Volume sur Stellar"
+
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Stellar wallet"
 msgstr "Portefeuille Stellar"
 
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/coin-about.tsx
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/market/mine.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Stellar’s deposit"
 msgstr "Dépôt de Stellar"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "Stellar’s own coin"
+msgstr "Le jeton de Stellar lui-même"
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Stellar’s public servers still check payments."
@@ -4725,9 +5335,9 @@ msgstr "Arrêter"
 msgid "Stops opening it"
 msgstr "Ne l’ouvre plus"
 
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Swap"
 msgstr "Échanger"
@@ -4796,7 +5406,8 @@ msgstr "Les désactiver"
 msgid "Switch to {0}"
 msgstr "Passer à {0}"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/foot.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Switch to Mainnet"
 msgstr "Passer à Mainnet"
 
@@ -4850,6 +5461,7 @@ msgstr "Retire une offre"
 msgid "Takes under 10 seconds."
 msgstr "Moins de 10 secondes."
 
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Taking longer than usual"
 msgstr "Plus long que d’habitude"
@@ -4878,7 +5490,6 @@ msgid "Tell us something"
 msgstr "Donner votre avis"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/earn/tab.tsx
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/send/bar.tsx
@@ -4964,6 +5575,18 @@ msgstr "C’est autre chose"
 msgid "That’s this wallet’s own address."
 msgstr "C’est l’adresse de ce portefeuille."
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "The account that makes it. Press to copy"
+msgstr "Le compte qui l’émet. Touchez pour copier"
+
+#. placeholder {0}: went(best.by)
+#. placeholder {1}: day(best.at)
+#. placeholder {2}: went(worst.by)
+#. placeholder {3}: day(worst.at)
+#: packages/ui/src/wallet/market/figures.tsx
+msgid "The best day was {0} on {1}, the worst {2} on {3}"
+msgstr "Meilleur jour : {0} le {1}, pire jour : {2} le {3}"
+
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "The coin’s name"
 msgstr "Le nom du jeton"
@@ -4995,6 +5618,10 @@ msgstr "Le premier est toujours en route."
 #: packages/ui/src/wallet/topup/exchange.tsx
 msgid "The first time it has to be XLM"
 msgstr "La première fois, ce doit être du XLM"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "The last ones were made in 2019."
+msgstr "Les derniers ont été créés en 2019."
 
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "The last year"
@@ -5041,6 +5668,10 @@ msgstr "Les anciens marchent jusqu’à ce que vous les désactiviez."
 msgid "The old Stellar key"
 msgstr "L’ancienne clé Stellar"
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "The one people mean"
+msgstr "Celui que les gens cherchent"
+
 #: packages/ui/src/wallet/person/alike.tsx
 #: packages/ui/src/wallet/send/who.tsx
 msgid "The one you know"
@@ -5069,6 +5700,11 @@ msgstr "Le fonds les garde encore pour vous. Après votre départ, personne ne p
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "The price may move"
 msgstr "Le prix peut varier de"
+
+#. placeholder {0}: it.code
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "The real {0}"
+msgstr "Le vrai {0}"
 
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "The real one"
@@ -5123,6 +5759,11 @@ msgstr "Ensuite, vous ne devez plus rien"
 msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
 msgstr "Il n’y a pas assez de {fuel} sur {place} pour ses frais. Rien n’a été envoyé."
 
+#. placeholder {0}: say(units)
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "There’s about {0} at this price"
+msgstr "Il y a environ {0} à ce prix"
+
 #: packages/ui/src/wallet/scan.tsx
 msgid "There’s no camera here. Choose a picture of the code instead."
 msgstr "Il n’y a pas de caméra ici. Choisissez plutôt une image du code."
@@ -5142,6 +5783,14 @@ msgstr "Il n’y a encore rien dans ce portefeuille pour payer."
 #: packages/ui/src/wallet/protection/stays.tsx
 msgid "These stay"
 msgstr "Ceux-ci restent"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "They can lock what an account has."
+msgstr "Ils peuvent bloquer ce qu’a un compte."
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "They can take it out of an account."
+msgstr "Ils peuvent le retirer d’un compte."
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "They didn’t take it"
@@ -5347,10 +5996,16 @@ msgstr "Ce n’est pas une adresse Stellar. Leur code indique le réseau souhait
 msgid "This isn’t about your address"
 msgstr "Ça ne concerne pas votre adresse"
 
-#. placeholder {0}: copies.by ?? ''
-#: packages/ui/src/wallet/coin.tsx
-msgid "This isn’t the {code} from {0}."
-msgstr "Ce n’est pas le {code} de {0}."
+#. placeholder {0}: it.code
+#. placeholder {1}: copies.by ?? ''
+#: packages/ui/src/wallet/market/page.tsx
+msgid "This isn’t the {0} from {1}."
+msgstr "Ce n’est pas le {0} de {1}."
+
+#. placeholder {0}: it.code
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "This isn’t the {0} people know"
+msgstr "Ce n’est pas le {0} que les gens connaissent"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This link is broken"
@@ -5466,6 +6121,10 @@ msgstr "à {name}"
 msgid "To {who}"
 msgstr "À {who}"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "To or from another network"
+msgstr "Vers ou depuis un autre réseau"
+
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "To watch"
 msgstr "À suivre"
@@ -5475,7 +6134,12 @@ msgctxt "Small words around a name, an amount or a coin. Words with commas betwe
 msgid "to, for, from, in, into, of, with, is, how, much, worth, the, me, my"
 msgstr "à, a, au, pour, de, du, des, en, dans, avec, est, combien, vaut, valent, le, la, les, me, mon, mes"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "today"
+msgstr "aujourd’hui"
+
 #: packages/ui/src/wallet/inout.tsx
+#: packages/ui/src/wallet/market/overview.tsx
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -5483,6 +6147,11 @@ msgstr "Aujourd’hui"
 #: packages/ui/src/wallet/earn/fall.tsx
 msgid "Today {0}"
 msgstr "Aujourd’hui {0}"
+
+#. placeholder {0}: clock(at)
+#: packages/ui/src/wallet/market/when.ts
+msgid "Today, {0}"
+msgstr "Aujourd’hui, {0}"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "token, trustline"
@@ -5495,6 +6164,10 @@ msgstr "Trop peu pour envoyer"
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "Too many sites are being connected right now. Try again in a few minutes."
 msgstr "Trop de sites se connectent en ce moment. Réessayez dans quelques minutes."
+
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Too much at this price"
+msgstr "Trop à ce prix"
 
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Top to top, with Stillmine open on both."
@@ -5512,9 +6185,13 @@ msgstr "recharger, déposer"
 msgid "Trade"
 msgstr "Trader"
 
-#: packages/ui/src/wallet/thing-about.tsx
+#: packages/ui/src/wallet/market/glance.tsx
 msgid "Traded today"
 msgstr "Échangé aujourd’hui"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Trades"
+msgstr "Échanges"
 
 #: packages/ui/src/wallet/item.tsx
 msgid "Traits"
@@ -5541,6 +6218,7 @@ msgstr "Essayez un montant plus petit, ou recevez-en d’abord."
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/protection/inside.tsx
@@ -5564,6 +6242,11 @@ msgstr "Réessayer"
 #: packages/ui/src/wallet/sites/places.ts
 msgid "Try anything out"
 msgstr "Essayez tout"
+
+#. placeholder {0}: written(each)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "Try at {0}"
+msgstr "Essayer à {0}"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Try it again"
@@ -5593,12 +6276,24 @@ msgstr "Activer l’envoi ?"
 msgid "Turn them around"
 msgstr "Les inverser"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "Type an amount"
+msgstr "Saisissez un montant"
+
+#: packages/ui/src/wallet/amount/rows.tsx
+msgid "Type in {other} instead"
+msgstr "Saisir en {other}"
+
 #. placeholder {0}: cash.sign ? a : cash.money
 #. placeholder {0}: cash.sign ? code : cash.money
 #: packages/ui/src/wallet/pay/figure.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Type it in {0}"
 msgstr "Saisir en {0}"
+
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "Under 1¢"
+msgstr "Moins de 1¢"
 
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/settings/inside.tsx
@@ -5634,6 +6329,8 @@ msgstr "USDC sur {0}"
 
 #. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${a}`)
 #. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${code}`)
+#. placeholder {0}: say(units)
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Use {0}"
@@ -5698,6 +6395,10 @@ msgstr "Utiliser cette adresse"
 msgid "Usually within an hour"
 msgstr "En général en moins d’une heure"
 
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "Volume"
+msgstr "Volume"
+
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Waiting"
 msgstr "En attente"
@@ -5707,6 +6408,7 @@ msgid "Waiting for {place}"
 msgstr "En attente de {place}"
 
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Waiting for your passkey"
@@ -5796,17 +6498,25 @@ msgstr "Ce qui le compose"
 msgid "What opens it"
 msgstr "Ce qui l’ouvre"
 
+#: packages/ui/src/wallet/market/trade.tsx
+msgid "What to do"
+msgstr "Que faire"
+
 #: packages/ui/src/wallet/find/index.tsx
 msgid "What to look for"
 msgstr "Que chercher"
 
-#: packages/ui/src/wallet/coin.tsx
-msgid "What you had over time"
-msgstr "Ce que vous aviez au fil du temps"
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "What you have stays yours."
+msgstr "Ce que vous avez reste à vous."
 
 #: packages/ui/src/wallet/scan.tsx
 msgid "What your camera sees"
 msgstr "Ce que voit votre caméra"
+
+#: packages/ui/src/wallet/market/safety.tsx
+msgid "What’s behind it?"
+msgstr "Qu’y a-t-il derrière ?"
 
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "What’s it for?"
@@ -5841,6 +6551,10 @@ msgstr "Où"
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Where is your money now?"
 msgstr "Où est votre argent maintenant ?"
+
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Where people swap it"
+msgstr "Là où les gens l’échangent"
 
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Where should it go?"
@@ -5883,6 +6597,10 @@ msgstr "Qui le reçoit ?"
 #: packages/ui/src/wallet/earn/check.tsx
 msgid "Who has it"
 msgstr "Qui l’a"
+
+#: packages/ui/src/wallet/market/holders.tsx
+msgid "Who made it"
+msgstr "Qui l’a émis"
 
 #: packages/ui/src/wallet/send/who.tsx
 msgid "Who’s it for?"
@@ -5957,9 +6675,19 @@ msgstr "Notez-les ou copiez-les. Qui les a, a votre argent."
 msgid "XLM can fall {0}"
 msgstr "Le XLM peut baisser de {0}"
 
+#: packages/ui/src/wallet/market/safety.tsx
+msgctxt "The answer to: Can its maker freeze it?"
+msgid "Yes"
+msgstr "Oui"
+
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Yes, let it in"
 msgstr "Oui, l’ajouter"
+
+#. placeholder {0}: clock(at)
+#: packages/ui/src/wallet/market/when.ts
+msgid "Yesterday, {0}"
+msgstr "Hier, {0}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "You already took this"
@@ -5968,6 +6696,15 @@ msgstr "Vous l’avez déjà pris"
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "You approved it in another window"
 msgstr "Vous l’avez approuvé dans une autre fenêtre"
+
+#. placeholder {0}: say(ours, coin)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "You bought {0}"
+msgstr "Vous avez acheté {0}"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "You bought {a} for {b}"
+msgstr "Vous avez acheté {a} pour {b}"
 
 #: packages/ui/src/wallet/across/bringing.ts
 msgid "You can close this."
@@ -6007,6 +6744,10 @@ msgstr "Vous n’avez pas de {code}."
 msgid "You don’t have a coin like that."
 msgstr "Vous n’avez pas de jeton de ce nom."
 
+#: packages/ui/src/wallet/market/page.tsx
+msgid "You don’t have any {code}"
+msgstr "Vous n’avez pas de {code}"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You don’t have that much there."
 msgstr "Vous n’avez pas autant là-bas."
@@ -6026,6 +6767,7 @@ msgid "You gave"
 msgstr "Vous avez donné"
 
 #: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You get"
 msgstr "Vous recevez"
@@ -6059,18 +6801,18 @@ msgstr "Vous avez reçu"
 msgid "You got about"
 msgstr "Vous avez reçu environ"
 
-#: packages/ui/src/wallet/coin.tsx
-msgid "You had"
-msgstr "Vous aviez"
-
-#: packages/ui/src/wallet/coin.tsx
 #: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/market/foot.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You have"
 msgstr "Vous avez"
 
+#. placeholder {0}: hide(has)
 #. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
+#. placeholder {0}: s.unit === give || !usd(give) ? say2(ground.from.free, give) : whole((Number(ground.from.free) / 1e7) * (usd(give) ?? 0))
+#: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/market/trade.tsx
 msgid "You have {0}"
 msgstr "Vous avez {0}"
 
@@ -6204,6 +6946,15 @@ msgstr "Vous avez envoyé la même somme ici {0}."
 msgid "You sent this"
 msgstr "C’est vous qui l’avez envoyé"
 
+#. placeholder {0}: say(ours, coin)
+#: packages/ui/src/wallet/market/after.tsx
+msgid "You sold {0}"
+msgstr "Vous avez vendu {0}"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "You sold {a} for {b}"
+msgstr "Vous avez vendu {a} pour {b}"
+
 #. placeholder {0}: about(owed[1], owed[0])
 #: packages/ui/src/wallet/earn/going.tsx
 msgid "You still owe {0}"
@@ -6247,15 +6998,18 @@ msgstr "Hors ligne. Ça reprend à votre retour."
 msgid "You’re offline. It carries on without you."
 msgstr "Vous êtes hors ligne. Ça continue sans vous."
 
-#: packages/ui/src/wallet/coin.tsx
-#: packages/ui/src/wallet/thing-about.tsx
-msgid "You’re offline. No chart for now."
-msgstr "Hors ligne. Pas de graphique pour l’instant."
-
 #. placeholder {0}: timeOf(data.at)
 #: packages/ui/src/wallet/explore/index.tsx
 msgid "You’re offline. Prices from {0}."
 msgstr "Hors ligne. Prix de {0}."
+
+#: packages/ui/src/wallet/market/trades.tsx
+msgid "You’re offline. The trades come when you’re back."
+msgstr "Hors ligne. Les échanges arrivent à votre retour."
+
+#: packages/ui/src/wallet/market/graph.tsx
+msgid "You’re offline. These are the last prices we got."
+msgstr "Hors ligne. Voici les derniers prix reçus."
 
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "You’re offline. This still works."
@@ -6268,6 +7022,16 @@ msgstr "Hors ligne. Nous regarderons à nouveau à votre retour."
 #: packages/ui/src/wallet/add.tsx
 msgid "You’ve had today’s free coins. Send some here from another wallet."
 msgstr "Vous avez déjà eu les jetons gratuits du jour. Envoyez-en ici depuis un autre portefeuille."
+
+#. placeholder {0}: hide(money(has))
+#. placeholder {1}: hide(money(has * rate))
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "Your {0} would bring about {1}"
+msgstr "Vos {0} rapporteraient environ {1}"
+
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Your {name}"
+msgstr "Votre {name}"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Your address"
@@ -6314,12 +7078,14 @@ msgid "Your money comes once they approve it."
 msgstr "Votre argent arrive dès que l’autre personne l’approuve."
 
 #: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Your money didn’t move."
 msgstr "Votre argent n’a pas bougé."
 
 #: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Your money hasn’t moved."

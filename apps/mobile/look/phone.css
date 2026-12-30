@@ -256,19 +256,6 @@ dd .wl-copy {
   border-color: rgb(10 10 8 / 0.18);
   box-shadow: 0 10px 22px rgb(10 10 8 / 0.22);
 }
-/* A label over the highest or the lowest of a line: as wide as its words, in the middle of where it was that. */
-.cn-end > i {
-  background: none;
-}
-.cn-under:has(> .wl-change),
-.ta-by:has(> .wl-change) {
-  display: flex;
-  align-items: center;
-}
-.ta-by > .wl-change {
-  margin-inline-end: 4px;
-}
-
 /* The scanner. Its corners stand by their sides here, so the phone itself can move them onto a code. */
 .cm {
   -rn-moves: in;

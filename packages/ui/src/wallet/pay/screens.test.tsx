@@ -166,7 +166,8 @@ test('a short slide and a mouse click cannot approve money but a full slide does
   const yes = vi.fn()
   render(<Slide says="Slide to pay" off={false} busy={false} onYes={yes} />)
   const button = screen.getByRole('button')
-  Object.defineProperty(button.parentElement, 'offsetWidth', { value: 300 })
+  // Its knob is as wide as the track is high, so there are 236 to go.
+  Object.defineProperties(button.parentElement, { offsetWidth: { value: 300 }, offsetHeight: { value: 64 } })
   const user = userEvent.setup()
   await user.click(button)
   expect(yes).not.toHaveBeenCalled()

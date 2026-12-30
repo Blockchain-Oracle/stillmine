@@ -8,12 +8,13 @@ import { useAroundWallet, useSaved } from './bindings.tsx'
 
 const FRESH = 5 * 60_000
 
-export function useChart(coin: string, span: Span) {
+export function useChart(coin: string, span: Span, wanted = true) {
   const { server } = useAroundWallet()
   const { network } = useSaved()
   return useQuery({
     queryKey: ['chart', network, coin, span],
     queryFn: ({ signal }) => chartOf(server, network, coin, span, signal),
+    enabled: wanted,
     ...{ staleTime: FRESH, refetchInterval: FRESH },
   })
 }

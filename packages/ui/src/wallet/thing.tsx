@@ -3,11 +3,12 @@ import { t } from '@lingui/core/macro'
 import { moved, type Thing, thingOf } from '@stillmine/core/market'
 import { holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
+import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useState } from 'react'
 import { useAround } from '../data.tsx'
 import { Star, Starred } from '../icons/bold-market.tsx'
 import xlm from '../logos/xlm.svg'
-import { useAroundWallet, useHome, useMarket, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { Again, Letter, Logo, Moved } from './pieces.tsx'
 import { nameOf } from './thing-names.ts'
 import { curve, pointsOf } from './waves.ts'
@@ -27,17 +28,23 @@ export function useThingPage() {
 }
 
 /** Its own logo. `plain`: without the mark that says it's on Stellar. */
-export function ThingLogo({ of: it, plain }: { of: Thing; plain?: boolean }) {
+/** `mark`: only what stands on it, without its disc. */
+export function ThingLogo({ of: it, plain, mark }: { of: Thing; plain?: boolean; mark?: boolean }) {
   const { server } = useAroundWallet()
   const [failed, setFailed] = useState(false)
-  if (it.id === 'native') return <Logo id="native" code="XLM" />
+  if (it.id === 'native' && !mark) return <Logo id="native" code="XLM" />
   return (
     <span className="th-logo">
       {failed ? (
         <Letter of={it.code} />
       ) : (
         <span className="wl-logo">
-          <img src={server.marketLogo(it.id)} alt="" loading="lazy" onError={() => setFailed(true)} />
+          <img
+            src={server.marketLogo(mark ? `mark:${it.id}` : it.id)}
+            alt=""
+            loading="lazy"
+            onError={() => setFailed(true)}
+          />
         </span>
       )}
       {it.on && !plain && (
@@ -49,12 +56,18 @@ export function ThingLogo({ of: it, plain }: { of: Thing; plain?: boolean }) {
   )
 }
 
+const MARKET = { queryKey: ['market'], exact: true }
 /** In place of what the list would say, while there's no list. Offline it comes by itself, so there's nothing to press. */
 export function NoPrices() {
-  const { isFetching, refetch } = useMarket()
+  // It only looks on. Whatever watches a list that didn't come asks for it again the moment it appears.
+  const cache = useQueryClient()
+  const isFetching = useIsFetching(MARKET) > 0
   const { online } = useAround()
   return online ? (
-    <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t load prices.`}</Again>
+    <Again
+      busy={isFetching}
+      onClick={() => void cache.refetchQueries(MARKET)}
+    >{t`Couldn’t load prices.`}</Again>
   ) : (
     <p className="wl-from" role="status">{t`You’re offline. Prices come when you’re back.`}</p>
   )

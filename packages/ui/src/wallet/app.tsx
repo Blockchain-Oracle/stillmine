@@ -27,7 +27,7 @@ import {
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
 import { asksToFind, First } from './first.tsx'
-import { Frame, Toast, Top, useFollow, useOpen, useWide } from './frame.tsx'
+import { Frame, isShown, Toast, Top, useFollow, useOpen, useWide } from './frame.tsx'
 import { firstWords } from './gate/words.ts'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
@@ -262,7 +262,7 @@ function Open({ isNew }: { isNew: boolean }) {
   useEffect(() => {
     for (const a of actions) {
       if (isRunning(a)) running.current.add(a.id)
-      else if (running.current.delete(a.id) && a.id !== watching) setEnded(a)
+      else if (running.current.delete(a.id) && a.id !== watching && !isShown(a.id)) setEnded(a)
     }
   }, [actions, watching])
   useEffect(() => {
@@ -339,7 +339,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/receive/*?">{wiped ? <Redirect to="/" replace /> : pay}</Route>
         <Route path="/add/*?">{across}</Route>
         <Route path="/coming/:id">{across}</Route>
-        <Route path="/coin/:id">{pages}</Route>
+        <Route path="/coin/:id">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>
         <Route path="/items/find">{pages}</Route>
         <Route path="/item/*">{pages}</Route>
         <Route path="/people/*?">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>

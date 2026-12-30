@@ -9,7 +9,17 @@ import { type Action, isRunning, oneTimeOf, type Store } from '@stillmine/core/f
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
-import { moneyIn, sawLast, showMoney, showPrice, showRough, starred, starsOf } from '@stillmine/core/prefs'
+import {
+  moneyIn,
+  placesOf,
+  priceIn,
+  sawLast,
+  showMoney,
+  showPrice,
+  showRough,
+  starred,
+  starsOf,
+} from '@stillmine/core/prefs'
 import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
 import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arrivals'
@@ -283,17 +293,27 @@ export function useRates(when = true) {
 export function useMoney() {
   const { currency } = useWallet().prefs
   const rates = useRates(currency !== 'USD')
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const { format, used } = moneyIn(0, currency, rates)
+    return {
       currency,
       rates,
       money: (usd: number) => plainly(showMoney(usd, currency, rates, locale())),
       price: (usd: number) => plainly(showPrice(usd, currency, rates, locale())),
       rough: (usd: number) => plainly(showRough(usd, currency, rates, locale())),
       parts: (usd: number) => moneyIn(usd, currency, rates),
-    }),
-    [currency, rates],
-  )
+      /** What a dollar is in it, and how a price that's counted in it already is written. */
+      rate: used === 'USD' ? 1 : (rates?.of[used] ?? 1),
+      written: (n: number, digits?: number) => plainly(priceIn(n, format, locale(), digits)),
+      /** The same without a sign, where there's little room. */
+      bare: (n: number, digits = placesOf(n)) =>
+        plainly(
+          new Intl.NumberFormat(locale(), {
+            ...{ minimumFractionDigits: digits, maximumFractionDigits: digits },
+          }).format(n),
+        ),
+    }
+  }, [currency, rates])
 }
 
 /** Arabic amounts arrive with their own marks for direction, and those turn “US$” round in the middle of a line. */

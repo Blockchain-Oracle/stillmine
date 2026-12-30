@@ -786,17 +786,17 @@ button.wl-text {
   opacity: 0.75;
 }
 /* What it would cover can be scrolled out from under it. */
-.wl:has(> .wl-toast) > .sc:not(:has(.sc-foot)) {
+.wl:has(> .wl-toast) > .sc:not(:has(.sc-foot, .cp-foot)) {
   --end: calc(var(--under) + 80px);
 }
 /* On a page with buttons at the thumb it goes under the page's top line instead, where nothing is pressed,
    and nothing moves: a thumb already on its way to the button must land on the button. */
-.wl:has(> .sc .sc-foot) > .wl-toast {
+.wl:has(> .sc :is(.sc-foot, .cp-foot)) > .wl-toast {
   top: 60px;
   bottom: auto;
 }
 @container (max-height: 480px) {
-  .wl:has(> .sc .sc-foot) > .wl-toast {
+  .wl:has(> .sc :is(.sc-foot, .cp-foot)) > .wl-toast {
     top: 4px;
   }
 }
