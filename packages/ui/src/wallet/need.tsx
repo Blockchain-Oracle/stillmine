@@ -13,7 +13,7 @@ import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
-import { Bell, Page } from '../icons/bold.tsx'
+import { Bell, Page, Seal } from '../icons/bold.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
 import {
@@ -23,6 +23,7 @@ import {
   useHome,
   usePool,
   useSaved,
+  useVisits,
   useWaited,
   useWallet,
 } from './bindings.tsx'
@@ -198,7 +199,9 @@ export function useNeeds(home?: Home, first?: boolean) {
   const { actions, change, prefs } = useWallet()
   const { told } = prefs
   const { network, words, asked } = useSaved()
-  const settled = !!home?.opened && !first
+  const visits = useVisits()
+  const there = !!home?.opened && !first
+  const settled = there && !visits
   const ask = useAsk(settled && !home.oldKey)
   const opened = useOpened()
   const { data: h } = useHealth(false)
@@ -212,7 +215,7 @@ export function useNeeds(home?: Home, first?: boolean) {
     stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
     // One that's still being handled has its own row. This is for money nobody is looking after.
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
-    warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
+    warn: there && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
     ask,
     /** What stands over it in place of "Quantum-safe". */
     unsure: opened ? t`Not quantum-safe right now` : ask?.unsure,
@@ -313,8 +316,15 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   const site = useSiteNeed()
   const visit = useVisit()
   const tells = useCanTell(needs.untold)
+  const visits = useVisits()
+  const { wallet } = useAroundWallet()
   if (connection) return connection
   if (warn) return undefined
+  if (visits)
+    return {
+      ...{ id: 'make', mark: <Seal size={24} />, go: () => wallet.add() },
+      ...{ title: t`Make your Mainnet wallet`, text: t`Your Testnet wallet stays as it is` },
+    }
   if (ask && !ask.calm) return ask
   // A site waits for an answer, and its page is open right now.
   if (site) return site

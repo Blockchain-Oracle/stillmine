@@ -291,17 +291,9 @@ msgstr "Sebagai angka"
 msgid "As text"
 msgstr "Sebagai teks"
 
-#: packages/ui/src/wallet/home.tsx
-msgid "Asking whether Mainnet is open."
-msgstr "Menanyakan apakah Mainnet sudah dibuka."
-
 #: packages/ui/src/wallet/back.tsx
 msgid "Back"
 msgstr "Kembali"
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Back to Testnet"
-msgstr "Kembali ke Testnet"
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Back up your wallet"
@@ -472,10 +464,6 @@ msgstr "Koleksi"
 msgid "Collecting"
 msgstr "Sedang mengambil"
 
-#: packages/ui/src/wallet/network.tsx
-msgid "Coming soon"
-msgstr "Segera hadir"
-
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copied"
 msgstr "Tersalin"
@@ -528,10 +516,6 @@ msgstr "Gagal memuat ini"
 #: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Tidak bisa menghubungi server kami. Coba lagi."
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Couldn’t reach our server. We keep trying."
-msgstr "Server kami tidak terjangkau. Kami terus mencoba."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
@@ -923,13 +907,13 @@ msgstr "Lihat harga barunya."
 msgid "Made quantum-safe"
 msgstr "Dibuat tahan kuantum"
 
-#: packages/ui/src/wallet/network.tsx
-msgid "Mainnet opens once someone outside has checked our contract. Until then, Stillmine works on Testnet, with free coins."
-msgstr "Mainnet dibuka setelah pihak luar memeriksa kontrak kami. Sampai saat itu, Stillmine berjalan di Testnet, dengan koin gratis."
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Make a new wallet"
 msgstr "Buat dompet baru"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Make your Mainnet wallet"
+msgstr "Buat dompet Mainnet Anda"
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Mexico’s treasury bills"
@@ -2249,3 +2233,7 @@ msgstr "Ponsel Anda membungkam Stillmine. Ubah di setelannya."
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your server isn’t answering"
 msgstr "Server Anda tidak menjawab"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Your Testnet wallet stays as it is"
+msgstr "Dompet Testnet Anda tetap seperti semula"

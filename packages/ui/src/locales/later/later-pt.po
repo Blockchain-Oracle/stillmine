@@ -4713,10 +4713,6 @@ msgstr "Segue em garantia"
 msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
 msgstr "O Stillmine não pode usar a câmera. Permita no navegador ou escolha uma imagem do código."
 
-#: packages/ui/src/wallet/send/opening.tsx
-msgid "Stillmine isn’t open on {net} yet."
-msgstr "O Stillmine ainda não abriu na {net}."
-
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Stocks"
 msgstr "Ações"

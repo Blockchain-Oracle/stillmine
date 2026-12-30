@@ -66,18 +66,9 @@
 .ex-kinds i {
   -rn-moves: slides;
 }
-.hm-shut {
-  -rn-moves: comes;
-}
 /* The coins they hold, and the sun over Mainnet with its light. */
 .hm:not([data-already]) .hm-held > span {
   -rn-moves: pops;
-}
-.hm-dawn > i {
-  -rn-moves: dawns;
-}
-.hm-dawn > span > span {
-  -rn-moves: rises;
 }
 
 /* Four letters stay together, and may take some of the room between them. */

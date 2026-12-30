@@ -54,8 +54,13 @@ export function CoinPage({ id }: { id: string }) {
   const { data: home } = useHome()
   const market = useMarket()
   const it = market.data && thingOf(market.data.things, id)
+  const has = home?.coins.some((c) => c.id === id)
+  // Whether it's on the list decides which page this is, so that's waited for unless it's theirs.
+  if (id !== 'native' && home && !has && !market.data && !market.isError) return <ThingWaits />
   const here =
-    id === 'native' ? !home || home.opened : !!readCoin(id)?.issuer && !(it && network === 'testnet')
+    id === 'native'
+      ? !home || home.opened
+      : !!readCoin(id)?.issuer && !(it && (network === 'testnet' || !has))
   if (here) return <One key={id} id={id} />
   if (it) return <ThingPage key={id} of={it} />
   // Until the list is there, nobody knows whether it's on it.

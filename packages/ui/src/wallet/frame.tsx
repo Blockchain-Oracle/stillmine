@@ -32,9 +32,9 @@ const onWide = (tell: () => void) => {
 export const useWide = () => useSyncExternalStore(onWide, () => matchMedia(WIDE).matches)
 export function Frame({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null)
-  const { phase, wallet, looking } = useWallet()
-  const owner = wallet?.owner ?? looking?.owner
-  const mine = wallet?.owner
+  const { phase, wallet, visits, looking } = useWallet()
+  const mine = (wallet ?? visits)?.owner
+  const owner = mine ?? looking?.owner
   useEffect(() => {
     if (phase !== 'starting') keepInk(mine ? inkOf(mine) : undefined)
   }, [phase, mine])

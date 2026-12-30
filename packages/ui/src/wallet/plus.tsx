@@ -11,7 +11,7 @@ import { Bridge, Down, Plant, Plus as Sign, Swap, Up } from '../icons/bold.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { Button } from '../parts.tsx'
 import { leave } from './above.ts'
-import { useHome, useLends, useSaved } from './bindings.tsx'
+import { useHome, useLends, useSaved, useVisits } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
 import { note } from './note.tsx'
 import { type Start, useStarts } from './starts.ts'
@@ -61,7 +61,8 @@ export function Plus({
   const skips = useRef(false)
   const over = useRef<HTMLElement>(undefined)
   const byKey = useRef(false)
-  const empty = !!home && !home.opened
+  const visits = useVisits()
+  const empty = !!home && !home.opened && !visits
 
   const close = () => void (leave() || go(at, { replace: true }))
   const shut = useRef(close)

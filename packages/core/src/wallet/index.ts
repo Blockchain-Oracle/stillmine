@@ -149,6 +149,8 @@ export interface Kept extends KeptSites {
   phone?: { network: NetworkId; id: string }
   /** One they connected and haven't switched. On screen when `current` names it, or when there's nothing else. */
   looking?: Looking
+  /** The network they went over to, where they have no wallet yet. */
+  away?: NetworkId
   /** Changes that are running, or whose end nobody has seen. One for each wallet, by `walletId`. */
   changes?: Record<string, Changing>
   /** When someone last used it. */
@@ -165,11 +167,15 @@ export interface Keep {
   write(k: Kept): Promise<void>
 }
 
-/** `looking`: at an address that's still opened by its owner's own wallet. */
+/**
+ * `looking`: at an address that's still opened by its owner's own wallet. `visiting`: on a network where they have no
+ * wallet. Everything there can be seen, and whatever needs one leads to making it.
+ */
 export type Phase =
   | 'starting'
   | 'none'
   | 'looking'
+  | 'visiting'
   | 'checking-key'
   | 'making'
   | 'stopped'
@@ -199,6 +205,11 @@ export interface State {
   makes?: string
   /** The address they connected, whether or not it's on screen. */
   looking?: Looking
+  /**
+   * While they're `visiting`: the wallet they came from, over there. A wallet made on one network has no key on the other,
+   * so nobody may be handed this address: what's sent to it there is lost.
+   */
+  visits?: Pick<Saved, 'network' | 'owner' | 'name'>
   /** The wallet that has the old key of the address being brought in. Missing when its words were typed. */
   by?: Theirs
   /** The yes that wallet has to give next. */
@@ -304,7 +315,7 @@ export interface Wallet extends Devices, OnPhones, OnSites {
    * next one opens with the wallet they chose themselves.
    */
   pick(w: Pick<Saved, 'network' | 'owner'>, how?: { once: boolean }): Promise<void>
-  /** Over to the other network: the wallet they used there last, or its first page when they have none there. */
+  /** Over to the other network: the wallet they used there last. When they have none there, they visit it. */
   turn(to: NetworkId): Promise<void>
   /** The first page again, for one more wallet. */
   add(network?: NetworkId): void
@@ -396,6 +407,7 @@ const wantsMoney = ({ code, detail }: Reason) =>
 
 /** Nothing under way, for another wallet on screen. */
 const NOTHING_ON = {
+  visits: undefined,
   change: undefined,
   sites: undefined,
   step: undefined,
@@ -480,6 +492,7 @@ export function createWallet(p: {
       ...(state.wallet && { [state.wallet.network]: walletId(state.wallet) }),
       [w.network]: walletId(w),
     },
+    away: undefined,
     used: Date.now(),
   })
   let locking = false
@@ -908,6 +921,12 @@ export function createWallet(p: {
     // Nobody has to unlock what anyone can look at.
     const looks = !making && looking && (!wallet || current === walletId(looking)) ? looking : undefined
     if (looks) return showLooking(looks)
+    const { away } = kept
+    if (away && wallet && !idle && !making && !kept.wallets.some((w) => w.network === away)) {
+      set({ wallet })
+      listen()
+      return visit(away, wallet)
+    }
     set({
       ...NOTHING_ON,
       phase: making ? 'stopped' : wallet ? (idle ? 'locked' : 'open') : 'none',
@@ -929,6 +948,7 @@ export function createWallet(p: {
   }
   /** Back in front of them. Another window may have changed a setting, locked it or removed this wallet. */
   async function comeBack() {
+    if (state.phase === 'visiting' && (await stored.read()).used === 0) return load()
     if (state.phase !== 'open') return
     const { wallets, used } = await stored.read()
     const w = state.wallet
@@ -950,6 +970,11 @@ export function createWallet(p: {
     set({
       ...{ ...NOTHING_ON, phase: 'none', wallet: undefined, actions: [], network },
       adding: stored.get().wallets.length > 0 || !!stored.get().looking,
+    })
+  const visit = (network: NetworkId, { owner, name }: Pick<Saved, 'owner' | 'name'>) =>
+    set({
+      ...{ ...NOTHING_ON, phase: 'visiting', wallet: undefined, actions: [], adding: false, network },
+      visits: { network, owner, name },
     })
   /** It's as it was, and still theirs to look at. */
   async function undone({ by, owner, network }: Making) {
@@ -1014,6 +1039,7 @@ export function createWallet(p: {
       setInterval(() => {
         const unused = Date.now() - stored.get().used > state.prefs.lock
         if (state.phase === 'open' && unused && !state.actions.some(isRunning)) set({ phase: 'locked' })
+        if (state.phase === 'visiting' && unused) void load()
         // A link's date can come while this stays open.
         if (globalThis.document?.hidden !== true) void homeward()
       }, 15_000)
@@ -1222,7 +1248,7 @@ export function createWallet(p: {
       const w = state.wallet
       if (!w) return
       await withKeys(w.passkey, w.key, () => undefined)
-      await write({ used: Date.now() })
+      await write({ used: Date.now(), away: undefined })
       set({ phase: 'open' })
     },
 
@@ -1233,25 +1259,28 @@ export function createWallet(p: {
         await write({ used: 0 })
       } finally {
         locking = false
-        set({ phase: 'locked' })
+        // Whoever is visiting has it somewhere else.
+        if (state.wallet) set({ phase: 'locked' })
+        else await load()
       }
     },
 
     used() {
-      if (state.phase === 'open' && !locking && Date.now() - stored.get().used > 30_000)
-        void write({ used: Date.now() })
+      const isIn = state.phase === 'open' || state.phase === 'visiting'
+      if (isIn && !locking && Date.now() - stored.get().used > 30_000) void write({ used: Date.now() })
     },
 
     async pick(which, how) {
       // Another window may have locked it since.
-      if (state.phase === 'looking') await stored.read()
+      const isOut = state.phase === 'looking' || state.phase === 'visiting'
+      if (isOut) await stored.read()
       const w = stored.get().wallets.find((x) => walletId(x) === walletId(which))
       if (!w || state.phase === 'locked') return
       ready = undefined
       drop()
       once = how?.once ? walletId(w) : undefined
       // Looking needs no unlocking, so it must not be a way around it.
-      if (state.phase === 'looking' && Date.now() - stored.get().used > state.prefs.lock) {
+      if (isOut && Date.now() - stored.get().used > state.prefs.lock) {
         if (!once) await write({ current: walletId(w) })
         return load()
       }
@@ -1266,8 +1295,12 @@ export function createWallet(p: {
         there.find((x) => walletId(x) === last?.[to]) ??
         there.find((x) => x.owner === state.wallet?.owner) ??
         there[0]
+      const from = state.wallet
       if (w) await this.pick(w)
-      else if (state.phase !== 'locked') first(to)
+      else if (state.phase === 'open' && from) {
+        await write({ away: to })
+        visit(to, from)
+      } else if (state.phase !== 'locked') first(to)
     },
     add: (network) => first(network),
     async back() {

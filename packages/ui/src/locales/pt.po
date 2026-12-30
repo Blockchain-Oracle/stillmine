@@ -291,17 +291,9 @@ msgstr "Como número"
 msgid "As text"
 msgstr "Como texto"
 
-#: packages/ui/src/wallet/home.tsx
-msgid "Asking whether Mainnet is open."
-msgstr "Perguntando se a Mainnet está aberta."
-
 #: packages/ui/src/wallet/back.tsx
 msgid "Back"
 msgstr "Voltar"
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Back to Testnet"
-msgstr "Voltar para a Testnet"
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Back up your wallet"
@@ -472,10 +464,6 @@ msgstr "Colecionáveis"
 msgid "Collecting"
 msgstr "Recebendo"
 
-#: packages/ui/src/wallet/network.tsx
-msgid "Coming soon"
-msgstr "Em breve"
-
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Copied"
 msgstr "Copiado"
@@ -528,10 +516,6 @@ msgstr "Não foi possível carregar"
 #: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Não conseguimos falar com nosso servidor. Tente de novo."
-
-#: packages/ui/src/wallet/home.tsx
-msgid "Couldn’t reach our server. We keep trying."
-msgstr "Não alcançamos nosso servidor. Continuamos tentando."
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
@@ -923,13 +907,13 @@ msgstr "Veja o novo preço."
 msgid "Made quantum-safe"
 msgstr "Agora à prova de quântica"
 
-#: packages/ui/src/wallet/network.tsx
-msgid "Mainnet opens once someone outside has checked our contract. Until then, Stillmine works on Testnet, with free coins."
-msgstr "A Mainnet abre quando alguém de fora tiver verificado nosso contrato. Até lá, o Stillmine funciona na Testnet, com moedas grátis."
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Make a new wallet"
 msgstr "Criar uma carteira nova"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Make your Mainnet wallet"
+msgstr "Crie sua carteira na Mainnet"
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Mexico’s treasury bills"
@@ -2249,3 +2233,7 @@ msgstr "Seu celular silencia o Stillmine. Mude isso nos ajustes dele."
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your server isn’t answering"
 msgstr "Seu servidor não responde"
+
+#: packages/ui/src/wallet/need.tsx
+msgid "Your Testnet wallet stays as it is"
+msgstr "Sua carteira da Testnet fica como está"

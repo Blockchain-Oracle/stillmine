@@ -15,15 +15,7 @@ import { Swap } from '../icons/bold.tsx'
 import { Onward, Star, Starred } from '../icons/bold-market.tsx'
 import { Back } from './back.tsx'
 import { moment, Spans, signed } from './beside.tsx'
-import {
-  useAroundWallet,
-  useMarket,
-  useMarketLine,
-  useMoney,
-  useOpenOn,
-  useSaved,
-  useStars,
-} from './bindings.tsx'
+import { useAroundWallet, useMarket, useMarketLine, useMoney, useSaved, useStars } from './bindings.tsx'
 import { priceLine, thenOf } from './coin-time.ts'
 import { Digits } from './digits.tsx'
 import { Title, useBack, useKept, useOpen, useReadTo } from './frame.tsx'
@@ -136,7 +128,6 @@ function Does({ of: it, starred, onStar }: { of: Thing; starred: boolean; onStar
   const { id, network } = useSaved()
   const { wallet } = useAroundWallet()
   const open = useOpen()
-  const onMainnet = useOpenOn('mainnet')
   const buy = buyOf(it, network)
   if (buy && buy !== 'elsewhere')
     return (
@@ -160,11 +151,9 @@ function Does({ of: it, starred, onStar }: { of: Thing; starred: boolean; onStar
       {buy === 'elsewhere' && (
         <p className="ta-not">
           {t`Not on Testnet`}
-          {onMainnet && (
-            <button type="button" onClick={() => [goesDark(), void wallet.turn('mainnet')]}>
-              {t`Switch to Mainnet`}
-            </button>
-          )}
+          <button type="button" onClick={() => [goesDark(), void wallet.turn('mainnet')]}>
+            {t`Switch to Mainnet`}
+          </button>
         </p>
       )}
     </>

@@ -4713,10 +4713,6 @@ msgstr "Still put down"
 msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
 msgstr "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
 
-#: packages/ui/src/wallet/send/opening.tsx
-msgid "Stillmine isn’t open on {net} yet."
-msgstr "Stillmine isn’t open on {net} yet."
-
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Stocks"
 msgstr "Stocks"

@@ -635,6 +635,10 @@ msgstr "Saca esto primero"
 msgid "Nearly done"
 msgstr "Casi listo"
 
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "New {net} wallets can’t be made right now. Try again later."
+msgstr "Ahora mismo no se pueden crear billeteras nuevas en {net}. Prueba más tarde."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "{name} no respondió. Inténtalo de nuevo."

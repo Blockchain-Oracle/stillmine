@@ -4713,10 +4713,6 @@ msgstr "Masih dijaminkan"
 msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
 msgstr "Stillmine tidak bisa memakai kamera. Izinkan di browser Anda, atau pilih gambar kodenya."
 
-#: packages/ui/src/wallet/send/opening.tsx
-msgid "Stillmine isn’t open on {net} yet."
-msgstr "Stillmine belum dibuka di {net}."
-
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Stocks"
 msgstr "Saham"

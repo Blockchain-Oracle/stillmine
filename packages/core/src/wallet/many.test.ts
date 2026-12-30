@@ -59,14 +59,6 @@ test('the other network opens the wallet they used there last', async () => {
   assert.deepEqual([w.get().wallet?.owner, w.get().network], ['B', 'mainnet'])
 })
 
-test('a network without a wallet starts at its first page, with a way back', async () => {
-  const { w } = await device({ wallets: [A], current: walletId(A), used: Date.now() })
-  await w.turn('mainnet')
-  assert.deepEqual([w.get().phase, w.get().network, w.get().adding], ['none', 'mainnet', true])
-  await w.turn('testnet')
-  assert.deepEqual([w.get().phase, w.get().wallet?.owner], ['open', 'A'])
-})
-
 test('adding one more has a way back, and nothing is lost on the way', async () => {
   const { w, on } = await device({ wallets: [A, B], current: walletId(B), used: Date.now() })
   w.add('testnet')

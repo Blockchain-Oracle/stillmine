@@ -29,22 +29,20 @@ import {
   useHome,
   useMoney,
   useSaved,
-  useUnsaid,
+  useVisits,
   useWallet,
 } from './bindings.tsx'
 import { Digits, type Sign } from './digits.tsx'
-import { Face } from './face.tsx'
 import { Title, Top, useKept, useOpen, useReadTo, useWide } from './frame.tsx'
 import { useLanding } from './landing.ts'
 import { later } from './later.tsx'
 import { BalanceLine, type Touch } from './line.tsx'
 import { Mine } from './mine.tsx'
 import { Movers } from './movers.tsx'
-import { Name } from './name.tsx'
 import { HomeNeeds, useNeeds } from './need.tsx'
-import { NetworkSwitch, type Over, shutSays } from './network.tsx'
+import { NetworkSwitch, type Over } from './network.tsx'
 import { type Mark, SAID, spansOf, useOverTime } from './over-time.ts'
-import { Again, brief, Change, fromWhom, offline, Unread } from './pieces.tsx'
+import { Again, brief, Change, fromWhom, Unread } from './pieces.tsx'
 import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
 import { useStarts } from './starts.ts'
@@ -68,7 +66,7 @@ export function HomePage({
   free: boolean
   /** Whose wallet this is, and the way to the others. */
   top: ReactNode
-  /** The switch, and whether they're looking at a network with nothing of theirs on it. */
+  /** The switch between the two networks. */
   over: Over
   /** Stellar said it's quantum-safe a moment ago, so the colour that opened then stays. */
   isNew: boolean
@@ -87,10 +85,13 @@ export function HomePage({
   const [span, setSpan] = useKept<Span>('span', '1D')
   const [touch, setTouch] = useState<Touch>()
 
+  const visits = useVisits()
   const isAway = (id: string) => prefs.hiddenCoins.includes(inNetwork(network, id))
   const empty = !!now && !now.opened
   // A wallet here is on Stellar from its first second. Only Testnet ever forgets one: it starts over at times.
   const wiped = empty && !!place.friendbot
+  /** Theirs, and nothing has come yet. */
+  const starts = empty && !wiped && !visits
   const failed = !now && (q.isError || !around.online)
   const loading = !now && !failed
   const { every, there, mine, total, above, waits, whole } = useBalance(now, failed)
@@ -98,14 +99,13 @@ export function HomePage({
 
   const needs = useNeeds(now, first)
   const { ask, due, unsure } = needs
-  const { shut } = over
-  const safe = !shut && (now ? now.opened && !now.oldKey && !unsure : isNew)
+  const safe = !visits && (now ? now.opened && !now.oldKey && !unsure : isNew)
   const already = useStays(safe)
   // Once, after the money has landed and been read: it comes before the list that says it's news. Whatever they
   // answer, it won't come up by itself again.
   const round = !useShown()
   // Before anything is asked of them. Not while something is wrong, or their first money is still landing.
-  const tour = round && free && quiet && !shut && !!now?.opened && !needs.warn && !ask && !unsure
+  const tour = round && free && quiet && !visits && !!now?.opened && !needs.warn && !ask && !unsure
   const ended = (saves?: boolean) => {
     seenIt()
     if (!needs.saved) void wallet.wordsAsked().then(() => saves && go('/backup'))
@@ -120,12 +120,11 @@ export function HomePage({
 
   const all = activity(actions, now?.history?.rows ?? [], { now: around.now, guard })
   // Without every price the amount is in XLM, and a line in dollars would be about something else.
-  const line = shut || total === undefined ? undefined : past.shown?.line
+  const line = total === undefined ? undefined : past.shown?.line
   const acts = !wiped && (
-    <Acts empty={empty} cannot={!now || !around.online || !!ask?.cut} wide={wide} away={!!shut} />
+    <Acts empty={empty && !visits} cannot={!visits && (!now || !around.online || !!ask?.cut)} wide={wide} />
   )
   const spans = empty ? [] : spansOf(past.moves)
-  const { title } = shutSays()
   const says = useTold(touch, line, past.shown?.span ?? span)
 
   return (
@@ -135,71 +134,56 @@ export function HomePage({
       data-lit={safe ? 'on' : 'off'}
       data-already={already || undefined}
       data-turns={!!over.from || undefined}
-      data-shut={shut}
       style={over.from}
     >
-      <Top page={page}>{shut ? <Name className="hm-shut" /> : top}</Top>
+      <Top page={page}>{top}</Top>
       <div className="sc-field">
         <span className="sc-light" aria-hidden="true" />
         <div className="hm-top">
           <div>
             <div className="hm-side">
               <NetworkSwitch now={over.on} onPress={over.press} />
-              {!shut && above && <p className="hm-label">{above}</p>}
+              {above && <p className="hm-label">{above}</p>}
             </div>
-            <div className="hm-has" data-away={!!shut || undefined}>
-              <Big
-                usd={touch?.value ?? total}
-                {...{ failed, loading: !every || waits }}
-                still={!!touch}
-                xlm={xlmIn(every)}
-              />
-              {shut && (
-                <p
-                  className="hm-big hm-shut"
-                  role="status"
-                  style={{ '--signs': title.length * 0.9 } as CSSProperties}
-                >
-                  {shut === 'closed' ? title : <span className="ghost" />}
-                </p>
-              )}
-            </div>
+            <Big
+              usd={touch?.value ?? total}
+              {...{ failed, loading: !every || waits }}
+              still={!!touch}
+              xlm={xlmIn(every)}
+            />
             <div className="hm-gain">
-              <p role={news ? 'alert' : undefined} className={empty && !wiped ? 'hm-first' : undefined}>
-                {shut ? null : news && !touch ? (
+              <p role={news ? 'alert' : undefined} className={starts ? 'hm-first' : undefined}>
+                {news && !touch ? (
                   <Landed of={news} />
-                ) : empty && !wiped ? (
+                ) : starts ? (
                   <span>{t`Your first money shows here the moment it lands.`}</span>
                 ) : (
                   says
                 )}
-                {!shut && !says && !news && loading && <span className="ghost" />}
+                {!says && !news && loading && <span className="ghost" />}
               </p>
-              {!shut && !empty && !failed && <Eyes />}
+              {!empty && !failed && <Eyes />}
             </div>
           </div>
           {wide && acts}
         </div>
         <div className="hm-over">
-          {shut === 'closed' && <Dawn of={owner} />}
           <BalanceLine
             {...{ line, marks: line ? past.marks : NOBODY, of: owner, onTouch: setTouch }}
             says={`${hide(money(touch?.value ?? total ?? 0))}. ${touch ? '' : SAID[span]}`}
           />
-          {past.failed && now && !shut && (
+          {past.failed && now && (
             <div className="hm-again">
               <Again busy={past.busy} onClick={past.again}>{t`Couldn’t load the line.`}</Again>
             </div>
           )}
         </div>
-        <Spans spans={shut ? [] : spans} span={span} onPick={(s) => [setSpan(s), setTouch(undefined)]} />
+        <Spans spans={spans} span={span} onPick={(s) => [setSpan(s), setTouch(undefined)]} />
       </div>
       <div className="hm-body">
         <Title className="sr-only">{t`Home`}</Title>
-        {!wide && !shut && acts}
-        {shut ? (
-          <Shut {...{ shut }} onBack={over.back} />
-        ) : wiped ? (
+        {!wide && acts}
+        {wiped ? (
           <>
             <h2 className="sc-title">{t`Testnet started over`}</h2>
             <p className="sc-say">{t`It does at times, and forgets everyone. Mainnet never does this.`}</p>
@@ -318,43 +302,6 @@ function More() {
   )
 }
 
-/** Before Mainnet opens: their own face comes up behind the line as a sun does, in its colour, and stays halfway. */
-const Dawn = ({ of }: { of: string }) => (
-  <div className="hm-dawn" aria-hidden="true">
-    <i />
-    {['up', 'in the water'].map((where) => (
-      <span key={where}>
-        <span>
-          <Face of={of} size={SUN} />
-        </span>
-      </span>
-    ))}
-  </div>
-)
-/** In pixels. */
-const SUN = 212
-
-/** A network with nothing of theirs on it: why, and the way back. The switch over it goes back too. */
-function Shut({ shut, onBack }: { shut: NonNullable<Over['shut']>; onBack: () => void }) {
-  const { online } = useAround()
-  const unsaid = useUnsaid()
-  return (
-    <>
-      <p className="sc-say hm-shut">
-        {shut === 'closed'
-          ? shutSays().why
-          : !online
-            ? offline()
-            : unsaid
-              ? t`Couldn’t reach our server. We keep trying.`
-              : t`Asking whether Mainnet is open.`}
-      </p>
-      <div className="sc-foot">
-        <Button quiet onClick={onBack}>{t`Back to Testnet`}</Button>
-      </div>
-    </>
-  )
-}
 export const xlmIn = (every: { id: string; amount: string }[] | undefined) =>
   brief(every?.find((h) => h.id === 'native')?.amount ?? '0')
 
@@ -468,18 +415,7 @@ function Landed({ of: a }: { of: Arrival }) {
 }
 
 /** The four things to do. With nothing here yet, money has to come first, and the ones that need some say so. */
-function Acts({
-  empty,
-  cannot,
-  wide,
-  away,
-}: {
-  empty: boolean
-  cannot: boolean
-  wide: boolean
-  /** They're looking at a network with no wallet to do this with. Their room stays, so nothing moves. */
-  away: boolean
-}) {
+function Acts({ empty, cannot, wide }: { empty: boolean; cannot: boolean; wide: boolean }) {
   const start = useStarts()
   const waits = empty ? t`Add money first` : undefined
   const add = t({ message: 'Add money', context: 'One or two short words, under a round button' })
@@ -487,5 +423,5 @@ function Acts({
   const paid: Act = [t`Get paid`, Down, () => start('paid'), false, false, 'paid']
   const swap: Act = [t`Swap`, Swap, () => start('swap'), false, cannot && !empty, 'swap', waits]
   const more: Act = [add, Plus, () => start('add'), empty]
-  return <Round {...{ wide, away }} acts={empty ? [more, paid, swap, pay] : [pay, paid, swap, more]} />
+  return <Round {...{ wide }} acts={empty ? [more, paid, swap, pay] : [pay, paid, swap, more]} />
 }

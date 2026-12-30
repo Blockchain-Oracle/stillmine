@@ -29,7 +29,6 @@ import {
   useHome,
   useMoney,
   useNetwork,
-  useOpenOn,
   useSaved,
   useWallet,
 } from '../bindings.tsx'
@@ -227,20 +226,17 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
   const { wallet } = useAroundWallet()
   const { wallets, wallet: here } = useWallet()
   const [, go] = useLocation()
-  const open = useOpenOn(to)
   const there = wallets.find((w) => w.network === to)
   const { friendbot: test, name: net } = NETWORKS[to]
   const then = there
     ? brings
       ? t`“${there.name}” can take it.`
       : t`“${there.name}” can pay it.`
-    : open === false
-      ? t`Stillmine isn’t open on ${net} yet.`
-      : brings
-        ? t`You need a ${net} wallet to take it.`
-        : test
-          ? t`You need a ${net} wallet to pay it.`
-          : t`A new ${net} wallet starts empty.`
+    : brings
+      ? t`You need a ${net} wallet to take it.`
+      : test
+        ? t`You need a ${net} wallet to pay it.`
+        : t`A new ${net} wallet starts empty.`
   return (
     <Page
       note={<Blank />}
@@ -252,22 +248,18 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
         </>
       }
       acts={
-        there || open !== false ? (
-          <>
-            <Button
-              busy={!there && open === undefined}
-              onClick={() => {
-                go('/', { replace: true })
-                void wallet.turn(to)
-              }}
-            >
-              {there ? t`Switch to ${there.name}` : t`Add a ${net} wallet`}
-            </Button>
-            <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
-          </>
-        ) : (
-          <Button onClick={closeAsk}>{t`Close`}</Button>
-        )
+        <>
+          <Button
+            onClick={() => {
+              go('/', { replace: true })
+              if (there) void wallet.turn(to)
+              else wallet.add(to)
+            }}
+          >
+            {there ? t`Switch to ${there.name}` : t`Add a ${net} wallet`}
+          </Button>
+          <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
+        </>
       }
     />
   )

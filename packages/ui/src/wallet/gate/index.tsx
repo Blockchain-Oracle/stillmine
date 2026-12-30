@@ -4,7 +4,7 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME } from '@stillmine/core/config'
+import { NETWORKS, TIME } from '@stillmine/core/config'
 import { toUnits } from '@stillmine/core/money'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
@@ -109,6 +109,8 @@ export function Start() {
   const under = useUnder()
   const other = otherOf(network)
   const both = useOpenOn(other)
+  const serves = useOpenOn(network)
+  const net = NETWORKS[network].name
   const isFirst = useFirstSight()
   /** They came with a link, and slid on from it to see what this is. */
   const [beyond, setBeyond] = useState(false)
@@ -187,7 +189,10 @@ export function Start() {
         busy={busy === 'make'}
         disabled={!!busy || never}
         onClick={() =>
-          ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
+          // Asked before the passkey: one that opens nothing would stay on their phone.
+          serves === false
+            ? say(t`New ${net} wallets can’t be made right now. Try again later.`)
+            : ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
         }
       >
         {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}

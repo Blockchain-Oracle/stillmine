@@ -77,8 +77,8 @@ export type Act = [
   waits?: string | undefined,
 ]
 /** The round buttons under a line. On a computer they're pills. `away`: nothing can be done, and their room stays. */
-export const Round = ({ acts, wide, away }: { acts: Act[]; wide: boolean; away?: boolean }): ReactNode => (
-  <div className="hm-acts" data-away={away || undefined}>
+export const Round = ({ acts, wide }: { acts: Act[]; wide: boolean }): ReactNode => (
+  <div className="hm-acts">
     {acts.map(([name, Icon, press, main, disabled, is, waits]) => (
       <button
         key={name}

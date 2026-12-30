@@ -635,6 +635,10 @@ msgstr "Move these out first"
 msgid "Nearly done"
 msgstr "Nearly done"
 
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "New {net} wallets can’t be made right now. Try again later."
+msgstr "New {net} wallets can’t be made right now. Try again later."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "No answer from {name}. Try again."

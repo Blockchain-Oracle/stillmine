@@ -126,27 +126,6 @@
     --raised 0.3s 0.22s,
     --ground 0.3s 0.22s;
 }
-/* On a network with nothing of theirs, what they have goes as the words come. */
-.hm-has {
-  display: grid;
-}
-.hm-has > * {
-  grid-area: 1 / 1;
-}
-.hm-has > .hm-big:first-child,
-.hm-acts {
-  transition:
-    opacity 0.22s,
-    visibility 0.22s;
-}
-.hm-has[data-away] > .hm-big:first-child,
-.hm-acts[data-away] {
-  visibility: hidden;
-  opacity: 0;
-}
-.hm-shut {
-  animation: sc-fade 0.35s 0.16s backwards;
-}
 .hm-digits {
   display: flex;
   font-variant-numeric: tabular-nums;
@@ -253,77 +232,10 @@
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-/* ---- Mainnet, before it opens: a sun behind the line ---- */
+/* ---- The line has a level of its own ---- */
 .hm {
   /* How far down in its own room the line lies while there's nothing on it. */
   --level: 62px;
-}
-.hm[data-shut] {
-  overflow-x: hidden;
-  background: var(--color-off);
-}
-.hm[data-shut] > .sc-field {
-  flex: 1 0 auto;
-}
-.hm[data-shut] .hm-over {
-  margin-top: auto;
-}
-/* The words and the way back stand on the water. */
-.hm[data-shut] > .hm-body {
-  position: relative;
-  flex: none;
-  padding-top: 0;
-}
-.hm[data-shut] .sc-say {
-  color: var(--color-off-ink);
-}
-.hm[data-shut] .sc-foot {
-  background: none;
-}
-.hm[data-shut] .sc-foot > button {
-  color: var(--color-off);
-  background: var(--color-off-ink);
-}
-.hm-dawn {
-  position: absolute;
-  top: calc(var(--level) - 260px);
-  inset-inline: calc(-1 * var(--side));
-  height: 520px;
-  pointer-events: none;
-}
-/* Its light, above the line and on the water. */
-.hm-dawn > i {
-  position: absolute;
-  inset: 0 -60px;
-  background: radial-gradient(closest-side, var(--field), transparent);
-  opacity: 0.7;
-  animation: sc-fade 1.6s 0.2s backwards;
-}
-.hm-dawn > span {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 260px;
-  overflow: hidden;
-}
-/* The water has it too, upside down. */
-.hm-dawn > span + span {
-  top: 260px;
-  opacity: 0.3;
-  transform: scaleY(-1);
-}
-.hm-dawn > span > span {
-  position: absolute;
-  bottom: -98px;
-  inset-inline: 0;
-  display: grid;
-  place-items: center;
-  animation: hm-rises 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
-}
-@keyframes hm-rises {
-  from {
-    transform: translateY(116px);
-  }
 }
 
 /* ---- The line, from one edge of the page to the other ---- */
@@ -856,9 +768,6 @@
   .hm {
     --level: 47px;
   }
-  .hm-dawn > span > span {
-    bottom: -118px;
-  }
   .hm-line {
     height: 104px;
   }
@@ -896,16 +805,6 @@
     --big: 84px;
     justify-content: center;
     height: 104px;
-  }
-  .hm[data-shut] > .hm-body {
-    align-items: center;
-    align-self: center;
-    max-width: 480px;
-    padding-inline: 20px;
-    text-align: center;
-  }
-  .hm[data-shut] .sc-foot {
-    width: 280px;
   }
   .hm-gain {
     justify-content: center;
@@ -1030,8 +929,6 @@
   [data-first] > svg > .hm-path,
   [data-first] > .hm-dot,
   [data-first] .hm-stands,
-  .hm-dawn > i,
-  .hm-dawn > span > span,
   .hm-list,
   .wl-menu {
     animation: none;

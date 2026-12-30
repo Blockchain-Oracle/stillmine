@@ -20,6 +20,7 @@ import {
   useKeepFresh,
   useNews,
   useSaved,
+  useVisits,
   useWallet,
   WalletProvider,
   WithPictures,
@@ -119,7 +120,7 @@ function Now() {
   const adds = at === '/new' && phase !== 'starting' && phase !== 'locked'
   useEffect(() => {
     if (!adds) return
-    if (wallet.get().phase === 'open') wallet.add()
+    if (['open', 'visiting'].includes(wallet.get().phase)) wallet.add()
     go('/', { replace: true })
   }, [adds, go, wallet])
   if (phase !== last) setLast(phase)
@@ -164,6 +165,12 @@ function Now() {
         <Look at={looking} />
       </Suspense>
     )
+  if (phase === 'visiting')
+    return (
+      <WithPictures key="visiting">
+        <Open isNew={false} />
+      </WithPictures>
+    )
   if (phase !== 'open' || !saved)
     return extension?.Instead ? (
       <extension.Instead />
@@ -194,6 +201,22 @@ function Now() {
 const PLACES = /^\/(swap|earn|explore(\/.+)?|activity|people|settings|sites|protection)?$/
 /** A computer has room for it on these too: it stands in their first line. */
 const ROOMY = /^\/(settings\/about|protection\/devices|coin\/.+)$/
+/**
+ * What can be seen on a network where they have no wallet. Everything else would pay from one, or hand out an address that
+ * nobody has the key of there.
+ */
+const SEEN =
+  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|coin\/.+|settings\/(about|currency|language|network))$/
+/** What they pressed needs a wallet, so this is where they make one. The pages that start with an old key are there too. */
+function Makes() {
+  const { wallet } = useAroundWallet()
+  const [at, go] = useLocation()
+  useEffect(() => {
+    if (at !== '/bring' && at !== '/connect') go('/', { replace: true })
+    wallet.add()
+  }, [at, go, wallet])
+  return <Paper />
+}
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (at.startsWith('/swap/') ? '/swap' : at)
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
@@ -214,6 +237,7 @@ function Open({ isNew }: { isNew: boolean }) {
   useKeepFresh()
   const { actions } = useWallet()
   const { server, touch, extension } = useAroundWallet()
+  const visits = useVisits()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -292,6 +316,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const side = useOver()
   const top = <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
   if (arrived) return soon(<Arrived link={asked.link} />)
+  if (visits && !SEEN.test(at)) return <Makes />
   const pay = soon(<Pay at={under} />)
   const pages = soon(<Pages at={under} />)
   const across = soon(<Across />)
@@ -301,11 +326,7 @@ function Open({ isNew }: { isNew: boolean }) {
       <Switch location={under}>
         <Route path="/">
           {/* With a drawer over it they're busy with that, and Home's own question waits. */}
-          <HomePage
-            {...{ seen, top, isNew }}
-            free={at === '/' && !asked && !busy && !side.shut}
-            over={side}
-          />
+          <HomePage {...{ seen, top, isNew }} free={at === '/' && !asked && !busy} over={side} />
         </Route>
         <Route path="/activity">{onTab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>
@@ -331,7 +352,7 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {!side.shut && (PLACES.test(tab(under)) || (wide && ROOMY.test(under))) && (
+      {(PLACES.test(tab(under)) || (wide && ROOMY.test(under))) && (
         <Bar at={tab(under)} wide={wide} open={starts} />
       )}
       {drawer && (

@@ -635,6 +635,10 @@ msgstr "أخرج هذه أولًا"
 msgid "Nearly done"
 msgstr "أوشكنا"
 
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "New {net} wallets can’t be made right now. Try again later."
+msgstr "لا يمكن إنشاء محافظ جديدة على {net} الآن. حاول لاحقًا."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "لا إجابة من {name}. حاول مجددًا."

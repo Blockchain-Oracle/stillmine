@@ -4713,10 +4713,6 @@ msgstr "ما يبقى كضمان"
 msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
 msgstr "لا يستطيع Stillmine استخدام الكاميرا. اسمح بذلك في متصفحك، أو اختر صورة للرمز."
 
-#: packages/ui/src/wallet/send/opening.tsx
-msgid "Stillmine isn’t open on {net} yet."
-msgstr "لم يُفتح Stillmine على {net} بعد."
-
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Stocks"
 msgstr "الأسهم"

@@ -635,6 +635,10 @@ msgstr "Tire estes antes"
 msgid "Nearly done"
 msgstr "Quase pronto"
 
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "New {net} wallets can’t be made right now. Try again later."
+msgstr "Não dá para criar carteiras novas na {net} agora. Tente mais tarde."
+
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
 msgstr "{name} não respondeu. Tente de novo."

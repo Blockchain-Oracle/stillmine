@@ -221,12 +221,16 @@ export function useNetwork(): NetworkId {
 
 /** The wallet on screen, or the address they're looking at. Only for screens that show when there is one. */
 export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[NetworkId] } {
-  const { wallet: open, looking } = useWallet()
+  const { wallet: open, visits, looking } = useWallet()
   // An address they only look at has no guard yet. It's read the same way.
-  const wallet = open ?? (looking && ({ ...looking, name: looking.by.name, guard: '' } as unknown as Saved))
+  const seen = visits ?? (looking && { ...looking, name: looking.by.name })
+  const wallet = open ?? (seen && ({ ...seen, guard: '' } as unknown as Saved))
   if (!wallet) throw new Error('No wallet')
   return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
 }
+
+/** They have no wallet on this network, and look around. Whatever needs one leads to making it. */
+export const useVisits = () => useWallet().phase === 'visiting'
 
 /** Stands where an amount would, while they've closed the eye. */
 export const DOTS = '•••'
@@ -320,11 +324,6 @@ export function useOpenOn(network: NetworkId): boolean | undefined {
   // A network it doesn't serve isn't in its answer at all.
   return data && data[network] === true
 }
-/** Our server gave no answer to that. It's asked again until it does. */
-export function useUnsaid(): boolean {
-  const { data, failureCount, isError } = useServed()
-  return !data && (isError || failureCount > 0)
-}
 function useServed() {
   const { server } = useAroundWallet()
   return useQuery({
@@ -417,12 +416,14 @@ export function useHome() {
 
 /** The pool, and what a wallet has there. `near`: they're looking at the pool itself, so its rate is kept fresh. */
 export function usePool(near?: boolean, of?: Pick<Saved, 'network' | 'owner'> & { guard?: string }) {
-  const { wallet, actions } = useWallet()
-  const { network, owner, guard } = of ?? (wallet as Saved)
+  const { actions } = useWallet()
+  const visits = useVisits()
+  const here = useSaved()
+  const { network, owner, guard } = of ?? here
   const q = poolQuery(network, owner, guard ?? '', near)
   // In the middle of it, an answer could have it twice or not at all. Its end brings a new one.
   const moving = actions.some((a) => a.what.kind === 'earn' && a.owner === owner && isRunning(a))
-  return useQuery({ ...q, enabled: !!guard, ...(moving && { refetchInterval: false as const }) })
+  return useQuery({ ...q, enabled: !!guard || visits, ...(moving && { refetchInterval: false as const }) })
 }
 /** What lending a coin brings in a year, as the pool on their network pays it now. Nothing, when it doesn't take it. */
 export function useLends(): (coin: string) => number | undefined {
@@ -451,12 +452,13 @@ export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
   const { network, owner, key } = useSaved()
   const { change } = useWallet()
+  const visits = useVisits()
   return useQuery({
     // An answer about the passkey this device had before would say that this device was removed.
     queryKey: [network, owner, 'health', key],
     queryFn: () => wallet.health(),
     // In the middle of a change it's open on purpose. Read then, that would still be said once the change is over.
-    enabled: !!when && (!change || change.step === 'done'),
+    enabled: !!when && !visits && (!change || change.step === 'done'),
     // Someone may have been cut off since. The last answer is only there to draw the page at once.
     staleTime: 5_000,
     refetchOnMount: when === 'always' ? 'always' : true,
