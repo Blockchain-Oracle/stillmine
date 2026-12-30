@@ -11,10 +11,9 @@ import { useAround } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { useMarket, useSaved, useSeen } from '../bindings.tsx'
 import { keep, keeps, Title, Top, useKept, useOpen, useWide } from '../frame.tsx'
-import { Again } from '../pieces.tsx'
 import { Bringing } from '../sites/bringing.tsx'
 import { ahead } from '../sites/drawer.tsx'
-import { ThingsWait, useThingPage } from '../thing.tsx'
+import { NoPrices, ThingsWait, useThingPage } from '../thing.tsx'
 import { ThingAbout } from '../thing-about.tsx'
 import { From } from '../watch.tsx'
 import { CoinsList, EarnList, RealList } from './lists.tsx'
@@ -115,7 +114,7 @@ function View({
   wide: boolean
   onKind: (k: Kind) => void
 }) {
-  const { data, isError, isFetching, refetch } = useMarket()
+  const { data, isError } = useMarket()
   const { online } = useAround()
   const { place } = useSaved()
   const open = useOpen()
@@ -139,8 +138,8 @@ function View({
       <div className="ex-view" data-way={way}>
         {kind === 'sites' ? (
           <SitesList />
-        ) : !things && isError ? (
-          <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t load prices.`}</Again>
+        ) : !things && (isError || !online) ? (
+          <NoPrices />
         ) : kind === 'now' ? (
           <Now market={data} onEarn={() => onKind('earn')} {...list} />
         ) : !things ? (

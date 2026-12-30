@@ -2,11 +2,11 @@
 import { t } from '@lingui/core/macro'
 import type { Thing } from '@stillmine/core/market'
 import { useState } from 'react'
+import { useAround } from '../data.tsx'
 import { Onward } from '../icons/bold-market.tsx'
 import { useMarket, useStars } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
-import { Again } from './pieces.tsx'
-import { ThingRow, ThingsWait, useThingPage } from './thing.tsx'
+import { NoPrices, ThingRow, ThingsWait, useThingPage } from './thing.tsx'
 
 /** This many stand on Home. The rest is a press away. */
 const SHOWN = 5
@@ -31,7 +31,8 @@ export const Part = ({ name, all, onAll }: { name: string; all?: string; onAll?:
 export const From = () => <p className="wl-from">{t`You’re on Testnet. Prices are from Mainnet.`}</p>
 
 export function Watchlist() {
-  const { data, isError, isFetching, refetch } = useMarket()
+  const { data, isError } = useMarket()
+  const { online } = useAround()
   const [stars, press] = useStars()
   /** What was here when they came. It stays until they leave, so a star pressed by mistake can be pressed again. */
   const [came] = useState(stars)
@@ -66,8 +67,8 @@ export function Watchlist() {
             </>
           )}
         </>
-      ) : isError ? (
-        <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t load prices.`}</Again>
+      ) : isError || !online ? (
+        <NoPrices />
       ) : (
         <ThingsWait many={SHOWN} label={t`Loading prices`} />
       )}

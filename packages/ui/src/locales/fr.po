@@ -512,7 +512,7 @@ msgstr "Copie impossible. Sélectionnez-le plutôt."
 msgid "Couldn’t copy. Take it from here."
 msgstr "Copie impossible. Prenez-le ici."
 
-#: packages/ui/src/wallet/watch.tsx
+#: packages/ui/src/wallet/thing.tsx
 msgid "Couldn’t load prices."
 msgstr "Impossible de charger les prix."
 
@@ -2149,6 +2149,10 @@ msgstr "Hors ligne."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "Hors ligne. Ça continue sans vous. Vous pouvez fermer."
+
+#: packages/ui/src/wallet/thing.tsx
+msgid "You’re offline. Prices come when you’re back."
+msgstr "Hors ligne. Les prix arrivent à votre retour."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "You’re offline. Try again when you’re back."

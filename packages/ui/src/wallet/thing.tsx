@@ -4,10 +4,11 @@ import { moved, type Thing, thingOf } from '@stillmine/core/market'
 import { holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
 import { type CSSProperties, useState } from 'react'
+import { useAround } from '../data.tsx'
 import { Star, Starred } from '../icons/bold-market.tsx'
 import xlm from '../logos/xlm.svg'
-import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
-import { Letter, Logo, Moved } from './pieces.tsx'
+import { useAroundWallet, useHome, useMarket, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { Again, Letter, Logo, Moved } from './pieces.tsx'
 import { nameOf } from './thing-names.ts'
 import { curve, pointsOf } from './waves.ts'
 
@@ -45,6 +46,17 @@ export function ThingLogo({ of: it, plain }: { of: Thing; plain?: boolean }) {
         </i>
       )}
     </span>
+  )
+}
+
+/** In place of what the list would say, while there's no list. Offline it comes by itself, so there's nothing to press. */
+export function NoPrices() {
+  const { isFetching, refetch } = useMarket()
+  const { online } = useAround()
+  return online ? (
+    <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t load prices.`}</Again>
+  ) : (
+    <p className="wl-from" role="status">{t`You’re offline. Prices come when you’re back.`}</p>
   )
 }
 

@@ -1715,11 +1715,6 @@ msgstr "تعذّر التحميل"
 msgid "Couldn’t load older ones."
 msgstr "تعذّر تحميل الأقدم."
 
-#: packages/ui/src/wallet/explore/index.tsx
-#: packages/ui/src/wallet/find/index.tsx
-msgid "Couldn’t load prices."
-msgstr "تعذّر تحميل الأسعار."
-
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Couldn’t load that language."
 msgstr "تعذّر تحميل تلك اللغة."
@@ -2966,6 +2961,7 @@ msgstr "تُحمَّل الأقدم"
 
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/thing-about.tsx
 msgid "Loading prices"
 msgstr "جارٍ تحميل الأسعار"
 

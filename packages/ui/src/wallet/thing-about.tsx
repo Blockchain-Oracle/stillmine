@@ -15,7 +15,15 @@ import { Swap } from '../icons/bold.tsx'
 import { Onward, Star, Starred } from '../icons/bold-market.tsx'
 import { Back } from './back.tsx'
 import { moment, Spans, signed } from './beside.tsx'
-import { useAroundWallet, useMarketLine, useMoney, useOpenOn, useSaved, useStars } from './bindings.tsx'
+import {
+  useAroundWallet,
+  useMarket,
+  useMarketLine,
+  useMoney,
+  useOpenOn,
+  useSaved,
+  useStars,
+} from './bindings.tsx'
 import { priceLine, thenOf } from './coin-time.ts'
 import { Digits } from './digits.tsx'
 import { Title, useBack, useKept, useOpen, useReadTo } from './frame.tsx'
@@ -24,7 +32,7 @@ import { type Mark, MINUTE, SAID } from './over-time.ts'
 import { Again, Change } from './pieces.tsx'
 import { goesDark } from './scene.tsx'
 import { writeSwap } from './swap/draft.ts'
-import { StarButton, ThingLogo } from './thing.tsx'
+import { NoPrices, StarButton, ThingLogo } from './thing.tsx'
 import { nameOf } from './thing-names.ts'
 import { From } from './watch.tsx'
 
@@ -191,6 +199,43 @@ function Known({ of: it }: { of: Thing }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+/** Its page, while the list it's on is on its way. */
+export function ThingWaits() {
+  const { owner } = useSaved()
+  const market = useMarket()
+  const { online } = useAround()
+  const back = useBack('/explore')
+  return (
+    <main className="sc sw ta-page" aria-busy={!market.isError && online}>
+      <header className="sc-top sw-top">
+        <Back onBack={back} />
+      </header>
+      <div className="ta">
+        {market.isError || !online ? (
+          <NoPrices />
+        ) : (
+          <div role="status" aria-label={t`Loading prices`}>
+            <div className="ta-name ta-waits">
+              <span className="ghost" />
+              <span className="ghost" />
+            </div>
+            <p className="ta-price">
+              <span className="ghost" />
+            </p>
+            <p className="ta-by" />
+            <div className="hm-over">
+              <BalanceLine
+                {...{ line: undefined, of: owner, marks: NOBODY, onTouch: () => undefined, says: '' }}
+                name={t`Price over time`}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
   )
 }
 

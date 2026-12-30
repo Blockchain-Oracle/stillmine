@@ -512,7 +512,7 @@ msgstr "تعذّر النسخ. حدده بنفسك."
 msgid "Couldn’t copy. Take it from here."
 msgstr "تعذر النسخ. خذه من هنا."
 
-#: packages/ui/src/wallet/watch.tsx
+#: packages/ui/src/wallet/thing.tsx
 msgid "Couldn’t load prices."
 msgstr "تعذّر تحميل الأسعار."
 
@@ -2149,6 +2149,10 @@ msgstr "لا اتصال لديك."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "لا اتصال لديك. يتابع بدونك. يمكنك إغلاق هذه."
+
+#: packages/ui/src/wallet/thing.tsx
+msgid "You’re offline. Prices come when you’re back."
+msgstr "لا اتصال لديك. ستظهر الأسعار عند عودته."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "You’re offline. Try again when you’re back."

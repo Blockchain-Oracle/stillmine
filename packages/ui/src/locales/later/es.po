@@ -1715,11 +1715,6 @@ msgstr "No se pudo cargar"
 msgid "Couldn’t load older ones."
 msgstr "No se pudieron cargar los anteriores."
 
-#: packages/ui/src/wallet/explore/index.tsx
-#: packages/ui/src/wallet/find/index.tsx
-msgid "Couldn’t load prices."
-msgstr "No se pudieron cargar los precios."
-
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Couldn’t load that language."
 msgstr "No se pudo cargar ese idioma."
@@ -2966,6 +2961,7 @@ msgstr "Cargando los anteriores"
 
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/thing-about.tsx
 msgid "Loading prices"
 msgstr "Cargando precios"
 

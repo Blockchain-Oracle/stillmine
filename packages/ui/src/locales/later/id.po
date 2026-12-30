@@ -1715,11 +1715,6 @@ msgstr "Gagal memuat"
 msgid "Couldn’t load older ones."
 msgstr "Gagal memuat yang lebih lama."
 
-#: packages/ui/src/wallet/explore/index.tsx
-#: packages/ui/src/wallet/find/index.tsx
-msgid "Couldn’t load prices."
-msgstr "Harga tak bisa dimuat."
-
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Couldn’t load that language."
 msgstr "Gagal memuat bahasa itu."
@@ -2966,6 +2961,7 @@ msgstr "Memuat yang lebih lama"
 
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/thing-about.tsx
 msgid "Loading prices"
 msgstr "Memuat harga"
 

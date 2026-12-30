@@ -512,7 +512,7 @@ msgstr "Não deu para copiar. Selecione à mão."
 msgid "Couldn’t copy. Take it from here."
 msgstr "Não deu para copiar. Pegue daqui."
 
-#: packages/ui/src/wallet/watch.tsx
+#: packages/ui/src/wallet/thing.tsx
 msgid "Couldn’t load prices."
 msgstr "Não foi possível carregar os preços."
 
@@ -2149,6 +2149,10 @@ msgstr "Sem internet."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "Sem internet. Continua sem você. Pode fechar isto."
+
+#: packages/ui/src/wallet/thing.tsx
+msgid "You’re offline. Prices come when you’re back."
+msgstr "Sem internet. Os preços chegam quando você voltar."
 
 #: packages/ui/src/wallet/pieces.tsx
 msgid "You’re offline. Try again when you’re back."

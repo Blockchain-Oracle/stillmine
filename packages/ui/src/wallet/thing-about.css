@@ -49,7 +49,7 @@
   margin: 0;
 }
 .ta .hm-weave {
-  stroke: var(--tint);
+  stroke: var(--tint, var(--color-faint));
   stroke-width: 0.9;
 }
 .ta-does {
@@ -117,6 +117,30 @@
 }
 .ta-page .ta-name h1:focus {
   outline: none;
+}
+/* Where its logo, its name and its price will stand. */
+.ta-waits {
+  gap: 12px;
+}
+.ta-waits > .ghost {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.ta-waits > .ghost + .ghost {
+  width: 96px;
+  height: 14px;
+  border-radius: 99px;
+}
+.ta-price:has(> .ghost) {
+  display: flex;
+}
+.ta-price > .ghost {
+  width: 190px;
+  height: 36px;
+  margin-block: 10px;
+  border-radius: 12px;
 }
 .ta-page .ta-price {
   font-size: 50px;

@@ -37,13 +37,13 @@ import { Face } from '../face.tsx'
 import { useMarked, useSays } from '../finding.tsx'
 import { keep, keeps, useKept, useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
-import { Again, TextButton } from '../pieces.tsx'
+import { TextButton } from '../pieces.tsx'
 import { Rows } from '../rows.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import type { Shown } from '../sheet.tsx'
 import { type Place, placesOn } from '../sites/places.ts'
 import { Coin } from '../swap/note.tsx'
-import { ThingLogo, ThingsWait, useThingPage } from '../thing.tsx'
+import { NoPrices, ThingLogo, ThingsWait, useThingPage } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 import { Part } from '../watch.tsx'
 import { type Answer, KINDS, type Kind, useAnswers, useKnowing } from './answers.tsx'
@@ -513,6 +513,7 @@ function Nothing({
   const open = useOpen()
   const { network } = useSaved()
   const { seen, saw, forget } = useSeen()
+  const { online } = useAround()
   const pageOf = useThingPage()
   const onOpen = (it: Thing) => [saw(it.id), open(pageOf(it))]
   const adds = () => open('/people/new')
@@ -559,9 +560,7 @@ function Nothing({
       <PriceRow key={it.id} of={it} by="volume" onOpen={onOpen} />
     )
   const picked = lists.find(({ is }) => is === kind)
-  const couldnt = !things.length && market.isError && (
-    <Again busy={market.isFetching} onClick={() => void market.refetch()}>{t`Couldn’t load prices.`}</Again>
-  )
+  const couldnt = !things.length && (market.isError || !online) && <NoPrices />
   if (picked)
     return couldnt || waiting ? (
       couldnt || <ThingsWait many={8} label={t`Loading prices`} />

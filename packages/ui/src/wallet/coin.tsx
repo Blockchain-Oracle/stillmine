@@ -34,7 +34,7 @@ import { Again, brief, Change, codeOf, Logo, offline, Unread, useHasLogo, Waitin
 import { Rows } from './rows.tsx'
 import { useCoinName } from './swap/coins-there.ts'
 import { writeSwap } from './swap/draft.ts'
-import { ThingPage } from './thing-about.tsx'
+import { ThingPage, ThingWaits } from './thing-about.tsx'
 import './swap/swap.css'
 import './coin.css'
 
@@ -58,7 +58,8 @@ export function CoinPage({ id }: { id: string }) {
     id === 'native' ? !home || home.opened : !!readCoin(id)?.issuer && !(it && network === 'testnet')
   if (here) return <One key={id} id={id} />
   if (it) return <ThingPage key={id} of={it} />
-  return market.isLoading ? <main className="sc sw" aria-busy /> : <Redirect to="/explore" replace />
+  // Until the list is there, nobody knows whether it's on it.
+  return market.data ? <Redirect to="/explore" replace /> : <ThingWaits />
 }
 
 function One({ id }: { id: string }) {
