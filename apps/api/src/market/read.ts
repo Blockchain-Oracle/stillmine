@@ -70,6 +70,12 @@ export const listAge = () => {
 
 /** When it was made. A new time means new prices. */
 export const listedAt = () => look()?.at
+/** How long ago our own market on Testnet was looked after, in seconds. Nothing when another server does it. */
+export const oursAge = () => {
+  const at = open()?.list('ours')?.at
+  return at && Math.round((Date.now() - at) / 1_000)
+}
+export const listedThings = (): Thing[] => [...new Set(look()?.things.values())]
 /** What a shared link means, if its price is still today's. */
 export const linkedThing = (said: string): Thing | undefined => {
   const now = look()

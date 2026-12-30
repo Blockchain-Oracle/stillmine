@@ -172,7 +172,7 @@ export function Trade(p: TradeOf) {
   if (made || now.adding)
     return (
       <After
-        {...{ a, id: made, way, coin, other: other.id, usd, now }}
+        {...{ a, id: made, way, coin, usd, now }}
         first={answer}
         onAgain={() => setMade(undefined)}
         onClose={p.onClose}
@@ -306,7 +306,7 @@ export function Trade(p: TradeOf) {
                   : '—'}
             </Row>
             <Third
-              {...{ now, buys, network }}
+              {...{ now, buys }}
               say={(units) =>
                 usd(give) ? whole((Number(units) / 1e7) * (usd(give) ?? 0)) : say2(units, give)
               }
@@ -333,7 +333,7 @@ export function Trade(p: TradeOf) {
               off={!now.may}
               why={!!why}
               tone={buys ? 'in' : 'out'}
-              onYes={() => void now.press()}
+              onYes={() => [setPick(other.id), void now.press()]}
             />
           )}
         </>
@@ -352,14 +352,12 @@ const Row = ({ name, children }: { name: string; children: ReactNode }) => (
 function Third({
   now,
   buys,
-  network,
   say,
   isMuch,
   onUse,
 }: {
   now: PriceNow
   buys: boolean
-  network: string
   say: (units: bigint) => string
   /** Worth a cent at least. */
   isMuch: (units: bigint) => boolean
@@ -382,8 +380,8 @@ function Third({
     )
   }
   if (lost.lost >= SAID) {
-    // On Testnet a pool's price has nothing to do with the market, so there it's only held against itself.
-    const own = network !== 'mainnet' || lost.own >= lost.lost * 0.9
+    // Where a pool's price has nothing to do with the market, it's only held against itself.
+    const own = !now.fair || lost.own >= lost.lost * 0.9
     const by = percent(buys ? lost.lost / (1 - lost.lost) : lost.lost)
     return (
       <Row name={t`Price`}>

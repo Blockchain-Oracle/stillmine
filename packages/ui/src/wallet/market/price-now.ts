@@ -7,7 +7,7 @@ import { t } from '@lingui/core/macro'
 import { NETWORKS, SWAP } from '@stillmine/core/config'
 import { openLike, type Reason, type Swap } from '@stillmine/core/flow'
 import { findCoins } from '@stillmine/core/read/assets'
-import { atLeast, atMost } from '@stillmine/core/swap/check'
+import { atLeast, atMost, isFair } from '@stillmine/core/swap/check'
 import { Happened, WouldFail } from '@stillmine/core/wallet'
 import { changeStopped } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -146,6 +146,10 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
   const pair = `${a.give} ${a.get}`
   if (answer?.gives) last.current = { of: pair, each: Number(answer.gets) / Number(answer.gives) }
 
+  // From the moment its coin's place is being made until it's on its way, it's one wait.
+  const began = useRef(false)
+  began.current = !!busy?.adds && (began.current || !!change)
+
   const old = now - at > 2 * SWAP.fresh
   const away = !busy && ((asks.isError && !no && !over) || (!a.held && maker.isError && !facts))
   const ready = !!answer && online && !a.only && !old && !away && !no
@@ -203,6 +207,8 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
     again: () => [void asks.refetch(), !a.held && void maker.refetch()],
     retries: asks.isFetching,
     lost,
+    /** The market's price says something about this one. */
+    fair: isFair(network, a.give, a.get),
     /** So much of what leaves still gets a good price. Missing: the price isn't the trouble. */
     good: lost.own >= DEEP && !a.only ? deep.data : undefined,
     tooMuch: lost.lost >= TOO_MUCH,
@@ -211,7 +217,7 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
     problem,
     /** It's being approved, or their coin's place is being made. */
     busy: !!busy,
-    adding: !!busy?.adds && !!change,
+    adding: began.current,
     /** It's on its way in, and people said its maker cheats. */
     fraud: who.data?.stop === 'fraud' ? t`People have reported whoever made this coin for fraud.` : undefined,
     freezes: !a.held && !!facts?.freezes,

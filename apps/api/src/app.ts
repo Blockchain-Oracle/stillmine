@@ -32,6 +32,7 @@ import {
   listedAt,
   listedLine,
   listedLogo,
+  oursAge,
   theList,
   tradesOf,
 } from './market/read.ts'
@@ -118,6 +119,8 @@ app.get('/health', (c) =>
     messages: messages.kinds,
     // Seconds since the list of prices was made. Every minute, when all is well.
     market: listAge(),
+    // The same for our own market on Testnet, where we look after one.
+    pools: oursAge(),
   }),
 )
 

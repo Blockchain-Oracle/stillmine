@@ -84,7 +84,7 @@ export function CoinPage({ id, top }: { id: string; top?: ReactNode }) {
 }
 
 function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
-  const { it, listed, priced, here, mine, copies } = subject
+  const { it, listed, priced, here, standIn, mine, copies } = subject
   const { id: owner, network } = useSaved()
   const { online } = useAround()
   const { data: home } = useHome()
@@ -398,7 +398,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
               />
             ) : !tabs || tab === 'overview' ? (
               <Overview
-                {...{ of: it, facts, worth, wide }}
+                {...{ of: it, facts, worth, standIn, wide }}
                 onEarn={() => (it.rate?.how === 'lent' ? open('/earn') : onTrade('buy'))}
                 onHolders={() => show('holders')}
                 onSafety={() => show('safety')}

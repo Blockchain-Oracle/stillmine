@@ -1,5 +1,12 @@
 /** What can be said about a swap without asking anyone. */
-import { SWAP } from '../config/index.ts'
+import { type NetworkId, OUR_POOLS, SWAP, USDC } from '../config/index.ts'
+
+/** Both stand in our own market, where a coin costs what it costs on Mainnet. */
+export const inOurs = (network: NetworkId, ...coins: readonly string[]): boolean =>
+  coins.every((id) => id === USDC[network] || !!OUR_POOLS[network]?.[id])
+/** Whether what the two are worth says anything about a swap. On Testnet anybody else's pool stands at any price. */
+export const isFair = (network: NetworkId, give: string, get: string): boolean =>
+  network === 'mainnet' || inOurs(network, give, get)
 
 const WHOLE = 10_000n
 /** The least they agree to, rounded up so it's never below what the screen says. At least the smallest unit there is. */

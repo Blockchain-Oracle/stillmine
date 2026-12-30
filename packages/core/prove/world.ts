@@ -69,7 +69,7 @@ if (what === 'lend-dollars') {
 }
 if (what === 'push') {
   // The pool that fifty go through. A bigger swap may find itself another one.
-  const way = await findRoute(net, { give: 'native', get: USDC.testnet, units: 500_000_000n })
+  const way = await findRoute(stellar, { give: 'native', get: USDC.testnet, units: 500_000_000n })
   if (!way) throw new Error('no way')
   const [pool] = xdr.ScVal.fromXdr(way.route, 'base64').value as xdr.ScVal[]
   if (!pool) throw new Error('no pool')

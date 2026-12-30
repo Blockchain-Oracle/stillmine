@@ -51,6 +51,16 @@ test('all of it is every last unit, in whichever way it is written', () => {
   expect(saysOf(press(max, 1, g), g)).toEqual({ gives: 49_962_716_050n })
 })
 
+test('a quarter of very little says how much it is', () => {
+  const g = sell(100n, {
+    from: { id: 'BTC:G3', usd: 48_600, free: 100n },
+    other: { id: 'BTC:G3', usd: 48_600 },
+  })
+  const s = first(g, USDC)
+  expect(s).toMatchObject({ text: '0.0000025', part: 0 })
+  expect(saysOf(s, g)).toEqual({ gives: 25n })
+})
+
 test('dollars are sold as dollars', () => {
   const g = sell(2_315_000_000n, { from: { id: USDC, usd: 1, free: 2_315_000_000n }, other: undefined })
   const s = first(g, USDC)

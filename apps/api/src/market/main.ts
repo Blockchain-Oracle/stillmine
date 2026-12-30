@@ -6,10 +6,13 @@ import { type ChildProcess, fork } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { rpc, scValToNative } from '@stellar/stellar-sdk'
+import { connect } from '@stillmine/core/chain'
 import { NETWORKS, USDC } from '@stillmine/core/config'
 import { readPool } from '@stillmine/core/earn/read'
 import type { Rules } from '@stillmine/core/market/facts'
 import { log } from '../log.ts'
+import { runnerKeys } from '../runner/keys.ts'
+import { ourMarket } from '../runner/ours.ts'
 import { FILE } from '../settings.ts'
 import { polite, Refused } from './ask.ts'
 import { bookCandles, bookNow } from './book.ts'
@@ -97,6 +100,8 @@ const live = { book: new Map(), second: new Map(), warned: new Set() } as {
 } satisfies Live
 /** What others said last stays through a restart: some of them only speak every five minutes, or once a day. */
 const OTHERS = 'others'
+/** When our Testnet market was last looked after, for whoever asks how the server is. */
+const OURS = 'ours'
 const said = files.list(OTHERS)
 if (said && Date.now() - said.at < 24 * HOUR) live.second = new Map(JSON.parse(said.body))
 const seconds = () => Math.floor(Date.now() / 1_000)
@@ -579,3 +584,13 @@ void every(HOUR, 'warned', warned)
 void every(HOUR, 'copies', copy)
 void every(6 * HOUR, 'tidy', () => files.tidy(seconds()))
 setTimeout(() => void every(MINUTE, 'list', make), 8 * SECOND)
+
+// Our own market on Testnet. Only one server has this key, so no two of them trade against each other.
+const runner = process.env.RUNNER_SECRET
+if (runner) {
+  const look = ourMarket(connect(NETWORKS.testnet), runnerKeys(runner), usd)
+  void every(MINUTE, 'ours', async () => {
+    const went = await look()
+    if (went) files.make(OURS, String(went), Date.now())
+  })
+}

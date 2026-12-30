@@ -23,7 +23,6 @@ interface AfterOf {
   id?: string | undefined
   way: Way
   coin: string
-  other: string
   usd: (id: string) => number | undefined
   now: PriceNow
   /** What stood there when they slid. */
@@ -62,7 +61,6 @@ function Going({
   what: w,
   way,
   coin,
-  other,
   usd,
   now: price,
   onAgain,
@@ -82,6 +80,8 @@ function Going({
   const gets = BigInt(got ?? (over ? w.least : w.gets))
   const gives = toUnits(gave.amount)
   const [ours, theirs] = buys ? [gets, gives] : [gives, gets]
+  // What it was paid with is in the action. The tray may be on another coin by now: this one can be all spent.
+  const other = buys ? w.coin.id : w.into.id
   const cash = usd(other)
   const worth = (units: bigint) => (Number(units) / 1e7) * (cash ?? 0)
   const paid = cash === 1 ? whole(worth(theirs)) : say(theirs, other)

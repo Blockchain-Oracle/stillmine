@@ -4,7 +4,7 @@ import { isSteady, type Thing } from '@stillmine/core/market'
 import type { Facts } from '@stillmine/core/market/facts'
 import { ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useMemo } from 'react'
-import { Lock } from '../../icons/bold-coin.tsx'
+import { Flask, Lock } from '../../icons/bold-coin.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { useHide, useMoney, useSaved } from '../bindings.tsx'
 import { nameOf } from '../thing-names.ts'
@@ -23,6 +23,7 @@ export function Overview({
   of: it,
   facts,
   worth,
+  standIn,
   wide,
   onEarn,
   onHolders,
@@ -32,6 +33,8 @@ export function Overview({
   facts: Facts | undefined
   /** What they have of it, in dollars. */
   worth: number
+  /** On Testnet we make it ourselves, and it follows the real one's price. */
+  standIn: boolean
   wide: boolean
   onEarn: () => void
   onHolders: () => void
@@ -104,7 +107,7 @@ export function Overview({
   const has = worth >= 1 ? worth : EXAMPLE
   return (
     <>
-      {(rate || it.one) && (
+      {(rate || it.one || standIn) && (
         <section className="cp-rows">
           {rate && (
             <button type="button" className="cp-earns" onClick={onEarn}>
@@ -119,6 +122,17 @@ export function Overview({
               </span>
               <Onward size={18} />
             </button>
+          )}
+          {standIn && (
+            <div className="cp-row">
+              <span className="cp-mark">
+                <Flask size={21} />
+              </span>
+              <span>
+                <b>{t`On Testnet this is our stand-in for ${nameOf(it)}`}</b>
+                <small>{t`It follows the real one’s price. The rest here is about the real one.`}</small>
+              </span>
+            </div>
           )}
           {it.one && (
             <button type="button" className="cp-row" onClick={onSafety}>

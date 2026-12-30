@@ -225,6 +225,12 @@ export const DEAREST = 5_000_000n
 /** The dollar that Blend's own pool on Testnet uses. It's another one than everyone else's there. */
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
 
+/** Circle's euro on Testnet. */
+const EURO_THERE = 'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO'
+/** Whoever makes our own coins on Testnet. Nobody there sells Bitcoin, Ether or a euro at a price that means anything. */
+const OURS_THERE = 'GA65UXERDWVYNWEBE7JN3HC5FAY3BXHXRDLBOLOAEQ3VTG6UPGIK3VWM'
+export const STAND_INS = [`BTC:${OURS_THERE}`, `ETH:${OURS_THERE}`, `EURC:${OURS_THERE}`] as const
+
 /** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
 export const MARKET = {
   /** Dollars that changed hands in the last day of trading. Less, and nobody can say what it's worth. */
@@ -242,8 +248,11 @@ export const MARKET = {
   same: {
     [USDC.testnet]: USDC.mainnet,
     [BLEND_DOLLAR]: USDC.mainnet,
-    'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO':
-      'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+    // Before Circle's own: whoever buys a euro there gets one that has a price.
+    [STAND_INS[2]]: 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+    [EURO_THERE]: 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+    [STAND_INS[0]]: 'BTC:GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM',
+    [STAND_INS[1]]: 'ETH:GBFXOHVAS43OIWNIO7XLRJAHT3BICFEIKOJLZVXNT572MISM4CMGSOCC',
   } as Record<string, string>,
 } as const
 
@@ -280,6 +289,21 @@ export const EXCHANGE: Record<NetworkId, { router: string; prices: string; pools
     router: 'CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD',
     prices: 'https://amm-api-testnet.aqua.network',
     pools: [1, 3],
+  },
+}
+/**
+ * Our own market on Testnet: one pool on that exchange for each coin, against Circle's dollar. Everybody else's hold the
+ * same coins at five prices at once, so there a swap between these goes through ours and nowhere else, and our server
+ * keeps them at what the coin costs on Mainnet. `index`: the exchange's name for this kind of pool. Made by
+ * `apps/api/tools/market.ts`, 2026-12-30.
+ */
+const NARROW = '24f9c991c44acf33fff5f44031c40385d235dc212d7379e824ba3db1c35371f3'
+export const OUR_POOLS: Partial<Record<NetworkId, Record<string, { pool: string; index: string }>>> = {
+  testnet: {
+    native: { pool: 'CCY6DRXAKQULTNHQNNABG4A7Y6XQRK5KJM6OCY5YVCNIQIP5XLJZZPOF', index: NARROW },
+    [STAND_INS[0]]: { pool: 'CAFOCYSVIVH6QMLMRKHP26VXY7ANSEQE2VVOBKZXFOPAQ5ZR52CXGRJ3', index: NARROW },
+    [STAND_INS[1]]: { pool: 'CAU7OVTJ4KBZU3HQOIBOOJJFES3PZAGBOTMH76P4UBBZROFPN5ETRZ3Z', index: NARROW },
+    [STAND_INS[2]]: { pool: 'CB4AQ76GW4T43VSB2VWVBTG3YWJAXZEIVWRRDWP6DA7PYRTUVSID6VPZ', index: NARROW },
   },
 }
 export const SWAP = {

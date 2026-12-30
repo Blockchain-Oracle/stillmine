@@ -10,7 +10,7 @@ import { type Out, openLike, type Swap } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr, percent } from '@stillmine/core/say'
 import { checkAmount } from '@stillmine/core/send/check'
-import { atLeast } from '@stillmine/core/swap/check'
+import { atLeast, isFair } from '@stillmine/core/swap/check'
 import { FIX, sendProblem, WHY } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -563,12 +563,12 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
               <CoinButton of={get} label={t`You get ${b}. Change it`} onClick={() => setView('get')} />
             </div>
             <div className="sw-line sw-small">
-              {/* On Testnet a pool's price has nothing to do with the market's, so only one side says what it's worth. */}
+              {/* Where a pool's price has nothing to do with the market's, only one side says what it's worth. */}
               <span>
                 {(q.gets &&
                   units &&
                   !none &&
-                  network === 'mainnet' &&
+                  isFair(network, give.coin, get.coin) &&
                   inMoney(q.gets, home?.prices[get.coin]?.usd)) ||
                   (!there && home && !got && t`New to this wallet`)}
               </span>

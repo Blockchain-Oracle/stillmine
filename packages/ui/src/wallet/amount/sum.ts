@@ -118,7 +118,9 @@ function inUnit(s: Sum, unit: string, g: Ground, real?: number): string {
   const one = p && each(p, g)
   const n = real ?? (unit === MONEY ? worthOf(s, g) : one && (worthOf(s, g) ?? 0) / one)
   if (!n) return ''
-  return unit === MONEY ? inMoney(n, g) : cut(n, digitsAt(p?.usd))
+  if (unit === MONEY) return inMoney(n, g)
+  // A quarter of very little is written as what it is, too: three digits that count.
+  return cut(n, Math.min(DIGITS, Math.max(digitsAt(p?.usd), 2 - Math.floor(Math.log10(n)))))
 }
 /** What the field shows. All they have follows what they have. */
 export const textOf = (s: Sum, g: Ground) => (s.part === 'max' ? inUnit(s, s.unit, g) : s.text)

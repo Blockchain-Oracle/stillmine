@@ -2920,6 +2920,10 @@ msgstr "Mulai menghasilkan dari sekarang"
 msgid "It finishes by itself. You can leave this."
 msgstr "Selesai dengan sendirinya. Anda boleh meninggalkan ini."
 
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "It follows the real one’s price. The rest here is about the real one."
+msgstr "Harganya mengikuti yang asli. Selebihnya di halaman ini tentang yang asli."
+
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "It goes on there. If you closed that one, it goes on here."
 msgstr "Berlanjut di sana. Jika jendela itu sudah ditutup, berlanjut di sini."
@@ -4257,6 +4261,11 @@ msgstr "Di Stellar"
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "On Stellar since"
 msgstr "Di Stellar sejak"
+
+#. placeholder {0}: nameOf(it)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "On Testnet this is our stand-in for {0}"
+msgstr "Di Testnet, ini pengganti {0} buatan kami"
 
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "On Testnet, Blend sets the price of XLM itself."

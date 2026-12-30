@@ -715,7 +715,7 @@ export function createWallet(p: {
     ])
     const { coin, into, amount, gets, costs } = what
     const exactly = costs !== undefined
-    const way = await findRoute(NETWORKS[w.network], {
+    const way = await findRoute(stellar, {
       ...{ give: coin.id, get: into.id, units: BigInt(exactly ? gets : amount), exactly },
     })
     // Our server carries nothing through somebody's own code, so that's said before they approve it.
@@ -1371,7 +1371,8 @@ export function createWallet(p: {
 
     async route(p, signal) {
       const w = state.wallet as Saved
-      return (await import('../swap/index.ts')).findRoute(NETWORKS[w.network], p, signal)
+      const [{ findRoute }, { stellar }] = await Promise.all([import('../swap/index.ts'), chain(w.network)])
+      return findRoute(stellar, p, signal)
     },
     async elsewhere(p, signal) {
       const w = state.wallet as Saved

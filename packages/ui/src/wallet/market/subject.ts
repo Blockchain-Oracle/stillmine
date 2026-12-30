@@ -2,6 +2,7 @@
  * What a coin's page is about. Everything on the one list has its prices and facts from there, whichever network the
  * wallet is on. A coin that isn't on it, which anybody can make, has what this network and the public lists say about it.
  */
+import { STAND_INS } from '@stillmine/core/config'
 import { buyOf, linked, type Thing } from '@stillmine/core/market'
 import type { Facts } from '@stillmine/core/market/facts'
 import { readCoin } from '@stillmine/core/read/assets'
@@ -27,6 +28,8 @@ export interface Subject {
   here: string | undefined
   /** It's on Stellar, only not on this network. */
   elsewhere: boolean
+  /** The one here is ours, made on Testnet for trying things out. */
+  standIn: boolean
   /** What they have of it. */
   mine: Held | undefined
   /** The one whose name this one uses, made by somebody else. */
@@ -57,6 +60,7 @@ export function useSubject(id: string): { of?: Subject; waits: boolean } {
       const here = buys === 'elsewhere' ? undefined : buys
       return {
         ...{ it: found, listed: true, priced: found.usd > 0, here, elsewhere: buys === 'elsewhere' },
+        standIn: STAND_INS.some((made) => made === here),
         mine: here ? mine?.find((h) => h.id === here) : undefined,
         copies: undefined,
       }
@@ -73,7 +77,7 @@ export function useSubject(id: string): { of?: Subject; waits: boolean } {
         ...{ usd: price?.usd ?? 0, ago: [null, before, null, null, null], line: [], volume: 0 },
         ...(by && by !== short(issuer) && { by }),
       },
-      ...{ listed: false, priced: !!price, here: id, elsewhere: false },
+      ...{ listed: false, priced: !!price, here: id, elsewhere: false, standIn: false },
       mine: mine?.find((h) => h.id === id),
       copies: named(id) ? undefined : things?.find((t) => t.by && t.code === code),
     }

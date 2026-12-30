@@ -2920,6 +2920,10 @@ msgstr "Cela rapporte dès maintenant"
 msgid "It finishes by itself. You can leave this."
 msgstr "Ça se termine tout seul. Vous pouvez quitter cette page."
 
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "It follows the real one’s price. The rest here is about the real one."
+msgstr "Il suit le prix du vrai. Le reste de cette page parle du vrai."
+
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "It goes on there. If you closed that one, it goes on here."
 msgstr "Ça continue là-bas. Si vous avez fermé cette fenêtre, ça continue ici."
@@ -4257,6 +4261,11 @@ msgstr "Sur Stellar"
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "On Stellar since"
 msgstr "Sur Stellar depuis"
+
+#. placeholder {0}: nameOf(it)
+#: packages/ui/src/wallet/market/overview.tsx
+msgid "On Testnet this is our stand-in for {0}"
+msgstr "Sur Testnet, c’est notre remplaçant de {0}"
 
 #: packages/ui/src/wallet/earn/tab.tsx
 msgid "On Testnet, Blend sets the price of XLM itself."

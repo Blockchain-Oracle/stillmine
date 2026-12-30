@@ -22,8 +22,10 @@ import { EXCHANGE, type Network, TIME } from '../config/index.ts'
 import type { Swap } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { atLeast, atMost } from './check.ts'
+import { oursFor, throughOurs } from './ours.ts'
 
 export * from './check.ts'
+export * from './ours.ts'
 
 export interface Route {
   route: string
@@ -49,10 +51,18 @@ export async function goesThroughCoins(stellar: Stellar, route: string, get: str
  * trades these two, or not that much of them.
  */
 export async function findRoute(
-  { id, passphrase }: Network,
+  stellar: Stellar,
   p: { give: string; get: string; units: bigint; exactly?: boolean },
   signal?: AbortSignal,
 ): Promise<Route | undefined> {
+  const { id, passphrase } = stellar.network
+  const legs = oursFor(stellar.network, p.give, p.get)
+  if (legs) {
+    const ours = await throughOurs(stellar, legs, p)
+    if (ours && p.exactly) return { route: ours.route, gets: String(p.units), costs: String(ours.units) }
+    if (ours) return { route: ours.route, gets: String(ours.units) }
+    // More than ours holds: then whatever the others there would give.
+  }
   const { prices, pools } = EXCHANGE[id]
   for (const most of pools) {
     const late = AbortSignal.timeout(TIME.request)

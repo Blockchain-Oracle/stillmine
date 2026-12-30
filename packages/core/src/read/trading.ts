@@ -2,7 +2,7 @@
  * What can be swapped right now: every coin the exchange holds money for, with how much stands behind it. Asked of the
  * exchange itself, because a list in our code would be wrong the day Testnet starts over.
  */
-import { EXCHANGE, type NetworkId } from '../config/index.ts'
+import { EXCHANGE, type NetworkId, STAND_INS } from '../config/index.ts'
 import type { ListedCoin } from './known.ts'
 
 /** `behind`: XLM on the other side of its deepest pool. Two coins with one name are told apart by it. */
@@ -83,6 +83,10 @@ export const KNOWN_THERE: Record<string, Omit<ListedCoin, 'id' | 'logo'>> = {
     name: 'Euro Coin',
     by: 'Circle',
   },
+  // Our own. They stand in for the real ones, which nobody has there.
+  [STAND_INS[0]]: { code: 'BTC', name: 'Bitcoin', by: 'Stillmine' },
+  [STAND_INS[1]]: { code: 'ETH', name: 'Ether', by: 'Stillmine' },
+  [STAND_INS[2]]: { code: 'EURC', name: 'Euro Coin', by: 'Stillmine' },
   [`USDT:${AQUARIUS}`]: { code: 'USDT', name: 'Tether USD', by: 'Aquarius' },
   [`BTC:${AQUARIUS}`]: { code: 'BTC', name: 'Bitcoin', by: 'Aquarius' },
   [`ETH:${AQUARIUS}`]: { code: 'ETH', name: 'Ether', by: 'Aquarius' },

@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { SWAP } from '@stillmine/core/config'
 import type { Reason, Swap } from '@stillmine/core/flow'
 import { locale } from '@stillmine/core/say'
-import { loses, sample, tells } from '@stillmine/core/swap/check'
+import { isFair, loses, sample, tells } from '@stillmine/core/swap/check'
 import { Happened, type Wallet, WouldFail } from '@stillmine/core/wallet'
 import { fixOf, whyOf } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
@@ -61,7 +61,7 @@ export function useLost(give: string, get: string, b?: Brings) {
   const small = data?.gives === units ? (data ?? undefined) : undefined
   const [is, will] = [home?.prices[give]?.usd, home?.prices[get]?.usd]
   const real = network === 'mainnet'
-  const worth = real && is && will ? { give: is, get: will } : undefined
+  const worth = isFair(network, give, get) && is && will ? { give: is, get: will } : undefined
   const other = useQuery({
     queryKey: [network, 'elsewhere', give, get, `${b?.gives}`],
     queryFn: async ({ signal }) =>

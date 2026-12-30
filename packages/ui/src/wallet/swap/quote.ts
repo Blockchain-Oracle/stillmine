@@ -10,6 +10,8 @@ import type { Sides } from './sides.ts'
 
 /** One of a coin, to say what it costs before anything is typed. */
 const ONE = 10_000_000n
+/** It buys so little of a dear coin that the price would be a rounded one. A thousand of it says it right. */
+const COARSE = 10_000n
 /** Nothing is asked while they're still typing. */
 const PAUSE = 300
 
@@ -40,13 +42,15 @@ function useSwapped({ give, get }: Sides, units: bigint, on: boolean): Quote {
   const asked = usePaused(units || ONE, PAUSE)
   const q = useRoute(give.coin, get.coin, on ? asked : undefined)
   const price = q.data ?? undefined
+  const coarse = on && !units && !!price && price.gets < COARSE
+  const finer = useRoute(give.coin, get.coin, coarse ? 1_000n * ONE : undefined).data
   const sure = !!price && price.gives === units
   const { lost, tells } = useLost(give.coin, get.coin, on && sure ? price : undefined)
   return {
     ...(price && units && { gets: (units * price.gets) / price.gives }),
     ...{ sure, asks: q.isFetching, none: q.data === null && asked === units, failed: q.isError },
     ...{ again: () => void q.refetch(), soon: true, lost, tells },
-    ...(price && { one: price }),
+    ...(price && { one: (coarse && finer) || price }),
   }
 }
 function useLeaving(there: OtherId | undefined, to: string | undefined, typed: bigint): Quote {
