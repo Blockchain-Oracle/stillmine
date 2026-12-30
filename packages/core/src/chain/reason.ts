@@ -17,8 +17,8 @@ const COIN: Record<number, Reason['code']> = {
   14: 'opens-with-more',
 }
 
-/** What the exchange says when it would bring less than the least. */
-const LESS = 2006
+/** What the exchange says when it would bring less than the least, or cost more than the most. */
+const [LESS, MORE] = [2006, 2020]
 
 const isPool = (contract: string) => Object.values(LEND).some((l) => l.pool === contract)
 const isBridge = (contract: string) => Object.values(BRIDGE).some((b) => b.takes === contract)
@@ -53,7 +53,8 @@ export function whyRefused(
     if (by === 'pool' && e.by === guard && e.code === 6) return reason('pool-full')
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
     const code = coins.includes(e.by) && COIN[e.code]
-    if (by === 'exchange' && !code) return reason(e.code === LESS ? 'price-moved' : 'no-route')
+    if (by === 'exchange' && !code)
+      return reason(e.code === LESS || e.code === MORE ? 'price-moved' : 'no-route')
     if (isBridge(e.by)) return reason('way-closed')
     if (isPool(e.by)) return reason(POOL[e.code] ?? 'other')
     return reason(by === 'helper' && code === 'blocked' ? 'each-holder' : code || 'other')

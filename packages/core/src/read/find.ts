@@ -1,6 +1,6 @@
 /** Finding something in what happened: with whom, which coin, which month, what kind, or a word of it. And what it comes to. */
 
-import { type Action, goesIn, moved, paidTo } from '../flow/action.ts'
+import { type Action, gave, goesIn, moved, paidTo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import type { Item } from './activity.ts'
 import { cameIn } from './arrivals.ts'
@@ -75,7 +75,12 @@ function textIn(i: Item): (string | undefined)[] {
     const { what: w } = i.action
     const memo = w.kind === 'send' ? w.memo?.value : undefined
     const item = w.kind === 'give' ? w.item : undefined
-    const amounts = 'amount' in w ? [fromUnits(BigInt(w.amount))] : []
+    const amounts =
+      w.kind === 'swap'
+        ? [fromUnits(gave(w, i.action.end))]
+        : 'amount' in w
+          ? [fromUnits(BigInt(w.amount))]
+          : []
     return [...codes, ...amounts, memo, item?.name, item?.number]
   }
   const { row: r } = i
@@ -164,7 +169,7 @@ function myMoves(a: Action): Move[] {
   if (w.kind === 'swap')
     return [
       { coin: w.into, came: BigInt(a.end?.got ?? w.gets) },
-      { coin: w.coin, went: BigInt(w.amount) },
+      { coin: w.coin, went: gave(w, a.end) },
     ]
   if (w.kind !== 'earn') return [{ coin: w.coin, went: BigInt(w.amount) }]
   const sum = moved(w, a.end?.got)

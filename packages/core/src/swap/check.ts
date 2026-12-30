@@ -8,6 +8,9 @@ export const atLeast = (gets: bigint, moves: number): bigint => {
   return least > 0n ? least : 1n
 }
 
+/** The most they agree to pay, rounded down so it's never above what the screen says. */
+export const atMost = (costs: bigint, moves: number): bigint => (costs * (WHOLE + BigInt(moves))) / WHOLE
+
 /** Fewer smallest units than this say too little about a price. */
 const ENOUGH = 1_000n
 /** A hundredth of it hardly moves the price, so it shows what the price was before. Nothing if it's too little to tell. */

@@ -338,8 +338,14 @@ export interface Wallet extends Devices, OnPhones, OnSites {
    * lending and borrowing. Fails with `Happened` if it did.
    */
   prepare(what: What, of?: string): Promise<Prepared>
-  /** What so much of one coin brings in another, and the way there. Nothing: nobody trades these two, or that much. */
-  route(p: { give: string; get: string; units: bigint }, signal?: AbortSignal): Promise<Route | undefined>
+  /**
+   * What so much of one coin brings in another, and the way there. `exactly`: `units` is what they want to get, and the
+   * answer says what that costs. Nothing: nobody trades these two, or that much.
+   */
+  route(
+    p: { give: string; get: string; units: bigint; exactly?: boolean },
+    signal?: AbortSignal,
+  ): Promise<Route | undefined>
   /** What the same amount brings on Stellar's own market, to hold the exchange's price against. */
   elsewhere(
     p: { give: string; get: string; units: bigint },
@@ -706,11 +712,16 @@ export function createWallet(p: {
       import('../swap/index.ts'),
       chain(w.network),
     ])
-    const { coin, into, amount } = what
-    const way = await findRoute(NETWORKS[w.network], { give: coin.id, get: into.id, units: BigInt(amount) })
+    const { coin, into, amount, gets, costs } = what
+    const exactly = costs !== undefined
+    const way = await findRoute(NETWORKS[w.network], {
+      ...{ give: coin.id, get: into.id, units: BigInt(exactly ? gets : amount), exactly },
+    })
     // Our server carries nothing through somebody's own code, so that's said before they approve it.
     if (!way || !(await goesThroughCoins(stellar, way.route, into.id)))
       throw new WouldFail({ code: 'no-route' })
+    // More than they have, or than they said yes to. Tried out, that would only say the exchange refused.
+    if (way.costs && BigInt(way.costs) > BigInt(amount)) throw new WouldFail({ code: 'price-moved' })
     return { ...what, ...way }
   }
 
@@ -1451,7 +1462,12 @@ export function createWallet(p: {
         // They said yes to this much. For less, only they can say it again.
         if (!now || tried === 'already' || BigInt(now.gets) < BigInt(what.least))
           throw new WouldFail({ code: 'price-moved' })
-        const its = BigInt(now.least) < BigInt(what.least) ? { ...now, least: what.least } : now
+        const its =
+          what.costs !== undefined
+            ? { ...now, amount: what.amount }
+            : BigInt(now.least) < BigInt(what.least)
+              ? { ...now, least: what.least }
+              : now
         return {
           ...tried,
           what: its,

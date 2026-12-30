@@ -117,6 +117,11 @@ export interface Swap {
   moves: number
   /** The pools it goes through, as the exchange wrote them down, in Stellar's own bytes. */
   route: string
+  /**
+   * They said how much they get, and not how much they give. `gets` and `least` are that number then, `amount` is the
+   * most it may cost, and what isn't needed comes back in the same moment. This is what it takes as the price stands.
+   */
+  costs?: string
 }
 /** Lending to the pool, or borrowing from it. */
 export interface Earn {
@@ -218,6 +223,8 @@ export interface Ending {
   balances?: Balance[]
   /** What a swap really brought, in smallest units. */
   got?: string
+  /** What came back of the most it could have cost. */
+  spare?: string
   /** Where it arrived on another network: its record there. */
   there?: string
 }
@@ -412,6 +419,13 @@ function onward(a: Action, e: Event, now: number): Action | undefined {
 
 /** Whether its money goes to the pool, or comes from it. */
 export const goesIn = (does: Earn['does']) => does === 'lend' || does === 'put-down' || does === 'pay-back'
+/** What a swap takes from them. Until it's over, one that says how much they get is told by its price. */
+export const gave = (w: Swap, end?: Pick<Ending, 'spare'>): bigint =>
+  w.costs === undefined
+    ? BigInt(w.amount)
+    : end?.spare === undefined
+      ? BigInt(w.costs)
+      : BigInt(w.amount) - BigInt(end.spare)
 /** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
 export const moved = (w: Earn, got?: string): bigint =>
   goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)

@@ -124,8 +124,12 @@ function checkSwap(args: unknown[], guard: string, network: Network) {
   const [only, ...more] = calls
   if (!give || !get || others.length || !only || more.length) return no('Not a swap')
   const { router, pools } = EXCHANGE[network.id]
-  if (only.contract !== router || only.function !== 'swap_chained') no('Not an exchange we know')
-  const [who, way, from, amount, least, ...rest] = only.args
+  // The other call names what comes out first, and then the most that goes in. What isn't needed of that comes back.
+  const exactly = only.function === 'swap_chained_strict_receive'
+  if (only.contract !== router || (only.function !== 'swap_chained' && !exactly))
+    no('Not an exchange we know')
+  const [who, way, from, one, other, ...rest] = only.args
+  const [amount, least] = exactly ? [other, one] : [one, other]
   if (rest.length || who !== guard) no('Not for this wallet')
   if (!Array.isArray(way) || !way.length || way.length > Math.max(...pools)) no('Not a way we take')
   if (give.coin === get.coin || give.take <= 0n || give.least !== 0n || get.take !== 0n || get.least <= 0n)

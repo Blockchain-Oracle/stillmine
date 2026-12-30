@@ -1,6 +1,7 @@
 /** Looking for something in what happened. What they pick stands in the search field as its picture: a face, or a coin. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { gave } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { asFile, type Item } from '@stillmine/core/read/activity'
 import {
@@ -84,7 +85,8 @@ export function useSays() {
     (i: Item): (string | undefined)[] => {
       if (i.from === 'here') {
         const { what: w } = i.action
-        const amount = 'amount' in w ? brief(fromUnits(BigInt(w.amount))) : undefined
+        const units = w.kind === 'swap' ? gave(w, i.action.end) : 'amount' in w ? BigInt(w.amount) : undefined
+        const amount = units === undefined ? undefined : brief(fromUnits(units))
         return [
           'to' in w ? names(w.to) : undefined,
           w.kind === 'out' ? placeName(w.there) : undefined,

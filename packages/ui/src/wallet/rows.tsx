@@ -4,6 +4,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
   type Action,
+  gave,
   goesIn,
   isRunning,
   type Memo,
@@ -173,7 +174,9 @@ function mine(
   const swap = w.kind === 'swap' ? w : undefined
   const pool = w.kind === 'earn' ? w : undefined
   const sum =
-    w.kind === 'give' ? itemName(w.item) : ltr(`${brief(fromUnits(BigInt(w.amount)))} ${w.coin.code}`)
+    w.kind === 'give'
+      ? itemName(w.item)
+      : ltr(`${brief(fromUnits(swap ? gave(swap, a.end) : BigInt(w.amount)))} ${w.coin.code}`)
   // It never left, or it's home again.
   const stayed = { end: sum, tone: 'quiet' as const }
   const link = w.kind === 'send' && !!w.link

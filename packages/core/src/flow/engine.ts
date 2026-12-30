@@ -125,7 +125,7 @@ export function engine(p: {
     // What a swap brought is read from Stellar alone, so nobody sees a number that's only our server's.
     const e =
       said.type === 'happened'
-        ? { ...said, got: undefined }
+        ? { ...said, got: undefined, spare: undefined }
         : said.type === 'ended'
           ? { ...said, was: undefined }
           : said

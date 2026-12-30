@@ -12,6 +12,7 @@ import {
   type Out,
   type Swap,
   TODAY,
+  gave as tookOf,
   wayOn,
   whyFailed,
 } from '@stillmine/core/flow'
@@ -173,7 +174,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
   const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
   // After more than one try, only that record says which of them happened, and so what they gave and got.
   const its = a.tried || a.end?.got === undefined ? row : undefined
-  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(BigInt(w.amount)) }
+  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(tookOf(w, a.end)) }
   const into = its?.coin ?? w.into
   const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
   const unread = over && !!a.tried && !row
@@ -202,7 +203,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
         again={() => {
           const { coin, into, moves } = w
           writeSwap(id, {
-            ...{ give: coin.id, into: into.id, amount: fromUnits(BigInt(w.amount)), moves, of: a.id },
+            ...{ give: coin.id, into: into.id, amount: fromUnits(tookOf(w)), moves, of: a.id },
             ...{ giveAt: undefined, intoAt: undefined },
           })
           // The next one takes this one's number while this one could still happen, so only one of the two ever does.

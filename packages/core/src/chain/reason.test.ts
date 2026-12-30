@@ -23,6 +23,7 @@ test('a swap says whether the price moved or there’s no way, and a coin still 
   }
   // The exchange's own least, and the guard's.
   assert.equal(code(said(2006, 'EXCHANGE')), 'price-moved')
+  assert.equal(code(said(2020, 'EXCHANGE')), 'price-moved')
   assert.equal(code(said(6, 'GUARD')), 'price-moved')
   // A pool that's empty, stopped or gone, and a way so long that Stellar gives up.
   for (const n of [206, 301, 2121]) assert.equal(code(said(n, 'POOL')), 'no-route')

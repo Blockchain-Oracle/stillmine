@@ -163,6 +163,19 @@ test('a swap on the exchange we know is known, both ways', async () => {
   assert.deepEqual([k.kind, k.owner, k.coins], ['swap', owner, [coin, dollar]])
   await read(job(swaps({ coin: swap.into, into: swap.coin, route: way(1, coin) })))
 })
+test('a swap that says how much they get is known too, and says the same in both places', async () => {
+  const k = await read(job(swaps({ costs: '490' })))
+  assert.deepEqual([k.kind, k.coins], ['swap', [coin, dollar]])
+  const exactly = { function: 'swap_chained_strict_receive' }
+  const [least, most] = [sum(198), sum(500)]
+  await read(bent({ call: exactly, args: { 3: least, 4: most } }))
+  for (const args of [
+    { 3: most, 4: least },
+    { 3: sum(197), 4: most },
+    { 3: least, 4: sum(501) },
+  ])
+    await assert.rejects(read(bent({ call: exactly, args })), forWhatItSays)
+})
 const earn = (p: Partial<Earn> = {}) =>
   earnTree(
     net,

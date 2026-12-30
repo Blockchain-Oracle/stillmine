@@ -24,15 +24,20 @@ interface Brings {
  * What so much of one coin brings now. Every amount has an answer of its own, so an old one never takes the place of a
  * newer one. Until that's there, `data` is the last one for the same two coins: enough to say about how much.
  */
-export function useRoute(give: string, get: string, units?: bigint) {
+export function useRoute(
+  give: string,
+  get: string,
+  units?: bigint,
+  /** `units` is what they get then, and the answer says what that costs. */
+  exactly = false,
+) {
   const { wallet } = useAroundWallet()
   const { network } = useSaved()
   return useQuery({
-    queryKey: [network, 'route', give, get, `${units}`],
+    queryKey: [network, 'route', give, get, `${units}`, exactly],
     queryFn: async ({ signal }): Promise<Brings | null> => {
-      const gives = units ?? 0n
-      const way = await wallet.route({ give, get, units: gives }, signal)
-      return way ? { gives, gets: BigInt(way.gets) } : null
+      const way = await wallet.route({ give, get, units: units ?? 0n, exactly }, signal)
+      return way ? { gives: BigInt(way.costs ?? units ?? 0), gets: BigInt(way.gets) } : null
     },
     enabled: !!units && give !== get,
     placeholderData: (last, of) =>
@@ -87,7 +92,11 @@ export const trying = (
   /** One that stopped, whose number this one takes. An answer from before that is never used. */
   of?: string,
 ) => ({
-  queryKey: [network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
+  queryKey: [
+    ...[network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
+    // Said the other way round: how much they get.
+    what.costs === undefined ? '' : what.gets,
+  ],
   queryFn: () => wallet.prepare(what, of),
   ...FRESH,
   // Its number belongs to its price, so two answers are never mixed.

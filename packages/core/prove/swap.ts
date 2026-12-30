@@ -6,7 +6,7 @@ import { Account, Asset, Operation, type Transaction, TransactionBuilder } from 
 import { readAccount, send } from '../src/chain/index.ts'
 import { USDC } from '../src/config/index.ts'
 import type { Action, Swap } from '../src/flow/index.ts'
-import { isRunning, wayOn, whyFailed } from '../src/flow/index.ts'
+import { gave, isRunning, wayOn, whyFailed } from '../src/flow/index.ts'
 import { readHistory } from '../src/read/home.ts'
 import { readAccount as holds } from '../src/read/index.ts'
 import { atLeast, swapTree } from '../src/swap/index.ts'
@@ -98,6 +98,39 @@ async function there(coin: Swap['coin'], into: Swap['into'], amount: bigint) {
 }
 const got = await there(xlm, usd, 100n * ONE)
 await there(usd, xlm, BigInt(Math.floor((got / 2) * 1e7)))
+
+/** They say how much they get. All they have may go in, only what's needed does, and the rest is back at once. */
+async function exactly(coin: Swap['coin'], into: Swap['into'], units: bigint) {
+  const [a, b] = await Promise.all([has(coin.id), has(into.id)])
+  const way = await me.w.route({ give: coin.id, get: into.id, units, exactly: true })
+  must(`the exchange says what it costs (${way?.costs})`, !!way?.costs)
+  const all = BigInt(Math.round((coin.id === 'native' ? a - 10 : a) * 1e7))
+  const p = await me.w.prepare({ ...wants(coin, into, all), gets: `${units}`, costs: '0' })
+  const what = p.what as Swap
+  const [most, costs] = [BigInt(what.amount), BigInt(what.costs ?? 0)]
+  log('S', `${units} of ${into.code} for ${costs}, at most ${most}`)
+  must('the most is 1% above', most === (costs * 101n) / 100n)
+  const done = await over(await me.w.pay(p))
+  must(`it happened (${JSON.stringify({ ...done, job: undefined })})`, done.state === 'done')
+  must('just that much came', done.end?.got === `${units}`)
+  const paid = Number(gave(what, done.end)) / 1e7
+  must(`never more than the most (${paid})`, paid * 1e7 <= Number(most))
+  await soon('one is less by just what was paid', async () => near(await has(coin.id), a - paid))
+  await soon('and the other more by just what they said', async () =>
+    near(await has(into.id), b + Number(units) / 1e7),
+  )
+  await soon('the row says what was really paid', async () => {
+    const r = (await readHistory(net, owner)).rows.find((x) => x.hash === done.end?.hash)
+    return (
+      r?.kind === 'swapped' &&
+      near(Number(r.amount), Number(units) / 1e7) &&
+      near(Number(r.gave?.amount), paid)
+    )
+  })
+  log('S', `paid ${paid} ${coin.code}`, done.end?.hash)
+}
+await exactly(usd, xlm, 25n * ONE)
+await exactly(xlm, usd, 2n * ONE)
 
 // Nobody trades that much.
 const none = await me.w.route({ give: 'native', get: USDC.testnet, units: 1n })

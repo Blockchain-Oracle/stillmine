@@ -2,7 +2,7 @@
 import type { rpc } from '@stellar/stellar-sdk'
 import { BLOCKS } from '../config/index.ts'
 import type { Event, Proof } from '../flow/action.ts'
-import { type ActionNumber, broughtBy, numberValue } from './guard.ts'
+import { type ActionNumber, broughtBy, numberValue, spareOf } from './guard.ts'
 import { ledgerKey, nonceKey, type Stellar } from './stellar.ts'
 import { choice, fromHex, read, symbol } from './value.ts'
 
@@ -15,8 +15,7 @@ export async function judge(
   until: number,
   how?: 'quick' | 'brings',
 ): Promise<Event> {
-  const brought = async (hash?: string) =>
-    how === 'brings' && hash ? { got: await broughtIn(stellar, hash) } : {}
+  const brought = async (hash?: string) => (how === 'brings' && hash ? await broughtIn(stellar, hash) : {})
   if (proof.by === 'approval') {
     const { entries, latestLedger } = await stellar.ask((s) =>
       s.getLedgerEntries(nonceKey(proof.who, BigInt(proof.nonce))),
@@ -53,8 +52,10 @@ export async function judge(
 const broughtIn = (stellar: Stellar, hash: string) =>
   stellar
     .ask((s) => s.getTransaction(hash))
-    .then((t) => (t.status === 'SUCCESS' ? broughtBy(t.returnValue) : undefined))
-    .catch(() => undefined)
+    .then((t) =>
+      t.status === 'SUCCESS' ? { got: broughtBy(t.returnValue), spare: spareOf(t.returnValue) } : {},
+    )
+    .catch(() => ({}))
 
 /** The guard announces every number it carries out. */
 async function findDone(

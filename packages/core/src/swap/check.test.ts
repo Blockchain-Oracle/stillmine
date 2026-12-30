@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { atLeast, loses, sample, tells } from './check.ts'
+import { atLeast, atMost, loses, sample, tells } from './check.ts'
 
 test('the least is never below what the screen promises, and never nothing', () => {
   assert.equal(atLeast(408_896_876n, 100), 404_807_908n)
@@ -11,6 +11,16 @@ test('the least is never below what the screen promises, and never nothing', () 
   for (const gets of [3n, 101n, 9_999n, 123_456_789n])
     for (const moves of [50, 100, 300])
       assert.ok(atLeast(gets, moves) * 10_000n >= gets * BigInt(10_000 - moves), `${gets} ${moves}`)
+})
+
+test('the most is never above what the screen promises, and never below what it costs', () => {
+  assert.equal(atMost(100_000_000n, 100), 101_000_000n)
+  assert.equal(atMost(1n, 300), 1n)
+  for (const costs of [3n, 101n, 9_999n, 123_456_789n])
+    for (const moves of [50, 100, 300]) {
+      const most = atMost(costs, moves)
+      assert.ok(most >= costs && most * 10_000n <= costs * BigInt(10_000 + moves), `${costs} ${moves}`)
+    }
 })
 
 test('a big swap that moves the price is told by a hundredth of the same swap', () => {
