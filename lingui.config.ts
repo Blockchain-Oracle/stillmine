@@ -1,21 +1,18 @@
 /** Every sentence people read, and the languages it's kept in. `pnpm words` collects them from the code. */
 import { defineConfig } from '@lingui/conf'
 import { formatter } from '@lingui/format-po'
+import { firstFiles, gateFiles, laterFiles } from './scripts/sentences.mjs'
 
 export default defineConfig({
   sourceLocale: 'en',
   locales: ['en', 'es', 'pt', 'fr', 'id', 'ar'],
   catalogs: [
-    {
-      path: '<rootDir>/packages/ui/src/locales/{locale}',
-      include: ['<rootDir>/packages/ui/src', '<rootDir>/packages/core/src'],
-      exclude: ['**/*.test.ts', '**/states.tsx', '**/node_modules/**', '**/wallet/gate/**'],
-    },
+    // What Home says, and what may have to be said on any page.
+    { path: '<rootDir>/packages/ui/src/locales/{locale}', include: firstFiles },
+    // Every page that isn't there with Home. They come a moment after it.
+    { path: '<rootDir>/packages/ui/src/locales/later-{locale}', include: laterFiles },
     // Whoever has a wallet doesn't download what's said before there is one.
-    {
-      path: '<rootDir>/packages/ui/src/wallet/gate/locales/first-{locale}',
-      include: ['<rootDir>/packages/ui/src/wallet/gate'],
-    },
+    { path: '<rootDir>/packages/ui/src/wallet/gate/locales/first-{locale}', include: gateFiles },
     // Nor does anybody on the website download what only the phone's app says.
     {
       path: '<rootDir>/apps/mobile/src/locales/{locale}',

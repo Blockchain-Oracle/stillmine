@@ -30,6 +30,7 @@ jobs:
           filter: blob:none
       - uses: ./.github/actions/setup
       - run: pnpm lint
+      - run: pnpm words:check
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

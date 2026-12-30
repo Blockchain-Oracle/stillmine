@@ -104,6 +104,19 @@ msgstr "{holds}، علينا"
 msgid "{left, plural, one {second left} other {seconds left}}"
 msgstr "{left, plural, zero {ثانية متبقية} one {ثانية متبقية} two {ثانية متبقية} few {ثوانٍ متبقية} many {ثانية متبقية} other {ثانية متبقية}}"
 
+#. placeholder {0}: onNet(network)
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} is on another network. Switch it to {0}, then try again."
+msgstr "{name} على شبكة أخرى. بدّلها إلى {0} ثم حاول مجددًا."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} is showing another address. Switch it to the one you connected, then try again."
+msgstr "{name} تعرض عنوانًا آخر. ارجع إلى العنوان الذي ربطته ثم حاول مجددًا."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} isn’t answering. Open it, unlock it, then try again."
+msgstr "{name} لا تجيب. افتحها وافتح قفلها ثم حاول مجددًا."
+
 #: packages/ui/src/wallet/gate/asking.tsx
 msgid "{name} may show a fee. We pay it. Your old key still works after this."
 msgstr "قد تعرض {name} رسومًا. نحن ندفعها. سيظل مفتاحك القديم يعمل بعد هذا."
@@ -111,6 +124,10 @@ msgstr "قد تعرض {name} رسومًا. نحن ندفعها. سيظل مفت�
 #: packages/ui/src/wallet/gate/asking.tsx
 msgid "{name} may warn you that this turns a key off. That’s what you’re doing. We pay the fee."
 msgstr "قد تحذرك {name} من أن هذا يوقف مفتاحًا. وهذا ما تفعله بالضبط. نحن ندفع الرسوم."
+
+#: packages/ui/src/wallet/device.ts
+msgid "{named} on {on}"
+msgstr "{named} على {on}"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "{opens, plural, one {It still opens # other address.} other {It still opens # other addresses.}}"
@@ -124,10 +141,36 @@ msgstr "{opens, plural, zero {لا تفتح عناوين أخرى.} one {ما ز
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, zero {لا مزيد} one {واحدة أخرى} two {اثنتان أخريان} few {# أخرى} many {# أخرى} other {# أخرى}}"
 
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take a coin of yours"
+msgstr "يمكن لـ {who} أخذ عملة منك"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take any of your {code}"
+msgstr "يمكن لـ {who} أخذ أي قدر من {code} لديك"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take any of your collectibles"
+msgstr "يمكن لـ {who} أخذ أي من مقتنياتك"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take one of your {code}"
+msgstr "يمكن لـ {who} أخذ واحد من {code} لديك"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take one of your collectibles"
+msgstr "يمكن لـ {who} أخذ أحد مقتنياتك"
+
+#. placeholder {0}: ltr(`${exact(p.amount)} ${code}`)
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take up to {0}"
+msgstr "يمكن لـ {who} أخذ ما يصل إلى {0}"
+
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "{who} is waiting for you"
 msgstr "{who} في انتظارك"
 
+#: packages/ui/src/wallet/connect.tsx
 #: packages/ui/src/wallet/gate/again.tsx
 msgid "A code your wallet can scan"
 msgstr "رمز يمكن لمحفظتك مسحه"
@@ -145,6 +188,10 @@ msgstr "قرض في {0}"
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "A Stillmine wallet from before"
 msgstr "محفظة Stillmine من قبل"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "A wallet on your phone"
+msgstr "محفظة على هاتفك"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Accept digital dollars"
@@ -166,6 +213,10 @@ msgstr "بعدها لن تستطيع."
 msgid "Almost there"
 msgstr "اقتربنا من النهاية"
 
+#: packages/ui/src/wallet/device.ts
+msgid "Android phone"
+msgstr "هاتف أندرويد"
+
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Another passkey"
 msgstr "مفتاح مرور آخر"
@@ -175,6 +226,7 @@ msgstr "مفتاح مرور آخر"
 msgid "another Stellar wallet"
 msgstr "محفظة Stellar أخرى"
 
+#: packages/ui/src/wallet/connect.tsx
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Another wallet"
 msgstr "محفظة أخرى"
@@ -183,6 +235,10 @@ msgstr "محفظة أخرى"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Another way in"
 msgstr "طريقة دخول أخرى"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "Another window is changing your wallet. Wait until it’s done there."
+msgstr "نافذة أخرى تغيّر محفظتك. انتظر حتى تنتهي هناك."
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Any time, with a new key"
@@ -194,6 +250,7 @@ msgid "Ask {0} again"
 msgstr "اسأل {0} مجددًا"
 
 #: packages/ui/src/wallet/gate/gate.tsx
+#: packages/ui/src/wallet/sheet.tsx
 msgid "Back"
 msgstr "رجوع"
 
@@ -204,6 +261,10 @@ msgstr "الكلمات الاحتياطية، أو كلمات محفظة قدي�
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Before you switch"
 msgstr "قبل أن تبدّل"
+
+#: packages/ui/src/wallet/device.ts
+msgid "Browser"
+msgstr "المتصفح"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Carry on"
@@ -229,7 +290,12 @@ msgstr "تحقق من مفتاح المرور الجديد"
 msgid "Checked back to {0} for what it signed, and {1} for what others sent."
 msgstr "راجعنا ما وقّعه منذ {0}، وما أرسله الآخرون منذ {1}."
 
+#: packages/ui/src/wallet/sheet.tsx
+msgid "Clear"
+msgstr "مسح"
+
 #: packages/ui/src/wallet/gate/join.tsx
+#: packages/ui/src/wallet/sheet.tsx
 msgid "Close"
 msgstr "إغلاق"
 
@@ -276,6 +342,10 @@ msgstr "متابعة"
 msgid "Copy its link, and open it in this browser."
 msgstr "انسخ رابطه وافتحه في هذا المتصفح."
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Couldn’t check everything"
 msgstr "تعذّر فحص كل شيء"
@@ -289,6 +359,7 @@ msgid "Couldn’t look for one. Try again."
 msgstr "تعذّر البحث. حاول مجددًا."
 
 #: packages/ui/src/wallet/gate/bring.tsx
+#: packages/ui/src/wallet/outside.tsx
 msgid "Couldn’t reach Stellar. Try again."
 msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
 
@@ -432,6 +503,10 @@ msgstr "إنها على جهازي الآخر"
 msgid "It’s quantum-safe, and our contract on Stellar checks it every time."
 msgstr "إنه آمن كمّيًا، وعقدنا على Stellar يتحقق منه كل مرة."
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "Its window is gone"
+msgstr "اختفت نافذتها"
+
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "Its window is open. It only shows us your address."
 msgstr "نافذتها مفتوحة. لا تُظهر لنا إلا عنوانك."
@@ -560,6 +635,14 @@ msgstr "أخرج هذه أولًا"
 msgid "Nearly done"
 msgstr "أوشكنا"
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "No answer from {name}. Try again."
+msgstr "لا إجابة من {name}. حاول مجددًا."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "No answer from our server. Trying again."
+msgstr "لا رد من خادمنا. نحاول مجددًا."
+
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "No Stellar wallet here"
 msgstr "لا توجد محفظة Stellar هنا"
@@ -587,6 +670,12 @@ msgstr "ليست جاهزة بعد. انتظر، أو اتركها"
 #: packages/ui/src/wallet/gate/join.tsx
 msgid "Not you? Press “They differ” on your other device."
 msgstr "لست أنت؟ اضغط “مختلفان” على جهازك الآخر."
+
+#. placeholder {0}: app.name
+#. placeholder {1}: onNet(network)
+#: packages/ui/src/wallet/connect.tsx
+msgid "Nothing there? Switch {0} to {1}, then open it from here again."
+msgstr "لا شيء هناك؟ حوّل {0} إلى {1}، ثم افتحها من هنا مجددًا."
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Nothing. We pay it"
@@ -737,6 +826,7 @@ msgstr "الرمز نفسه على الاثنين؟"
 msgid "Say yes in {0}"
 msgstr "وافق في {0}"
 
+#: packages/ui/src/wallet/connect.tsx
 #: packages/ui/src/wallet/gate/again.tsx
 msgid "Say yes there, then come back here."
 msgstr "وافق هناك، ثم عد إلى هنا."
@@ -1012,6 +1102,10 @@ msgstr "استخدم عنوانًا آخر"
 msgid "Use the scanner in {0}. We only see your address."
 msgstr "استخدم الماسح في {0}. نرى عنوانك فقط."
 
+#: packages/ui/src/wallet/connect.tsx
+msgid "Use the scanner in {wallets}. We only see your address."
+msgstr "استخدم الماسح في {wallets}. لا نرى إلا عنوانك."
+
 #: packages/ui/src/wallet/gate/bring.tsx
 msgid "Use your backup words"
 msgstr "استخدم كلماتك الاحتياطية"
@@ -1090,6 +1184,10 @@ msgstr "ليست لديك محفظة هنا بعد"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "You lend it through Blend. Rates change, and you can lose money."
 msgstr "تُقرضه عبر Blend. النسب تتغيّر، وقد تخسر مالًا."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "You said no in {name}. Nothing has changed."
+msgstr "رفضت في {name}. لم يتغير شيء."
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "You’re offline. It carries on when you’re back."

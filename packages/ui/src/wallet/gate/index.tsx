@@ -21,6 +21,7 @@ import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
+import { laterWords, withWords } from '../../language.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useNetwork, useNow, useOpenOn, useSaved, useWallet } from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
@@ -40,8 +41,9 @@ import { Left } from './left.tsx'
 import { Welcome } from './welcome.tsx'
 import { Whose } from './whose.tsx'
 
-const Arrived = lazy(() => import('../send/opening.tsx').then((m) => ({ default: m.Arrived })))
-const IntoNew = lazy(() => import('../send/opening.tsx').then((m) => ({ default: m.IntoNew })))
+const opening = withWords(() => import('../send/opening.tsx'), laterWords)
+const Arrived = lazy(() => opening().then((m) => ({ default: m.Arrived })))
+const IntoNew = lazy(() => opening().then((m) => ({ default: m.IntoNew })))
 const Bring = lazy(() => import('./bring.tsx'))
 const ConnectAgain = lazy(() => import('./again.tsx'))
 const Deposit = lazy(() => import('./deposit.tsx'))

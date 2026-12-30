@@ -18,6 +18,7 @@ import { Link, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Grown, Plus, Up } from '../icons/bold.tsx'
 import { ChevronRight } from '../icons.tsx'
+import { laterWords, withWords } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { useBalance } from './balance.tsx'
 import { type Act, moment, Round, Spans, signed, useTeller } from './beside.tsx'
@@ -63,10 +64,10 @@ import { useStays } from './scene.tsx'
 import { seenIt, useShown } from './tour/seen.ts'
 
 /** Their collectibles, and the people they know. They come a moment after Home, before anyone can press the word. */
-export const Wall = later(() => import('./wall.tsx').then((m) => m.Wall))
+export const Wall = later(withWords(() => import('./wall.tsx').then((m) => m.Wall), laterWords))
 /** Shown once, and never again after that, so its code comes when it's needed. */
-const Tour = later(() => import('./tour/index.tsx').then((m) => m.default))
-export const Everyone = later(() => import('./everyone.tsx').then((m) => m.Everyone))
+const Tour = later(withWords(() => import('./tour/index.tsx').then((m) => m.default), laterWords))
+export const Everyone = later(withWords(() => import('./everyone.tsx').then((m) => m.Everyone), laterWords))
 
 const NOBODY: Mark[] = []
 /** What happened last, on a computer. The rest is on its own page. */

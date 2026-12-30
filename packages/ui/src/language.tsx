@@ -19,7 +19,10 @@ const kept = (): LanguageChoice => {
 }
 const meant = (c: LanguageChoice) => (c === 'device' ? deviceLanguage() : c)
 
-/** Some pages' sentences, in one language. The wallet's are here. Our front page brings its own few. */
+/**
+ * Some pages' sentences, in one language. Here are those Home needs at once, and those of the pages a moment later:
+ * `scripts/sentences.mjs` reads from the imports which is which. Our front page brings its own few.
+ */
 type Words = (l: Language) => Promise<{ messages: Messages }>
 const WALLETS: Record<Language, () => ReturnType<Words>> = {
   en: () => import('./locales/en.po'),
@@ -29,11 +32,21 @@ const WALLETS: Record<Language, () => ReturnType<Words>> = {
   id: () => import('./locales/id.po'),
   ar: () => import('./locales/ar.po'),
 }
+const LATER: typeof WALLETS = {
+  en: () => import('./locales/later-en.po'),
+  es: () => import('./locales/later-es.po'),
+  pt: () => import('./locales/later-pt.po'),
+  fr: () => import('./locales/later-fr.po'),
+  id: () => import('./locales/later-id.po'),
+  ar: () => import('./locales/later-ar.po'),
+}
 // Each by its name: the phone's builder can't look for one it's only told at the last moment.
 const wallets: Words = async (l) => {
   const [all, own] = await Promise.all([WALLETS[l](), more?.(l)])
   return own ? { messages: { ...all.messages, ...own.messages } } : all
 }
+/** For every page that isn't there with Home. */
+export const laterWords: Words = (l) => LATER[l]()
 
 let asked: Language | undefined
 let spoken: Language | undefined
@@ -67,7 +80,10 @@ export const readyLanguage = (l: Language) => Promise.all([...needed].map((words
 export const withWords =
   <T,>(page: () => Promise<T>, words = wallets) =>
   async () => {
-    const [ready] = await Promise.all([page(), speak(meant(kept()), words).catch(() => speak('en', words))])
+    const l = meant(kept())
+    // Said already, so nobody waits for it, not even a moment.
+    if (spoken === l && asked === l && here.has(words)) return page()
+    const [ready] = await Promise.all([page(), speak(l, words).catch(() => speak('en', words))])
     return ready
   }
 

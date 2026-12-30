@@ -9,7 +9,7 @@ import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'rea
 import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { Coming } from '../coming.tsx'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
-import { InLanguage, withWords } from '../language.tsx'
+import { InLanguage, laterWords, withWords } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import {
@@ -61,27 +61,27 @@ const Start = later(() => outside().then((m) => m.Start))
 const Made = later(() => outside().then((m) => m.Made))
 const Locked = later(() => outside().then((m) => m.Locked))
 /** Two phones held together. Only on a phone. */
-const Beside = later(() => import('./touch/index.tsx').then((m) => m.default))
-const Arrived = later(() => import('./send/opening.tsx').then((m) => m.Arrived))
+const Beside = later(withWords(() => import('./touch/index.tsx').then((m) => m.default), laterWords))
+const Arrived = later(withWords(() => import('./send/opening.tsx').then((m) => m.Arrived), laterWords))
 const Bring = lazy(withWords(() => import('./gate/bring.tsx'), firstWords))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
-const paying = () => import('./pay/index.tsx')
+const paying = withWords(() => import('./pay/index.tsx'), laterWords)
 const Pay = later(() => paying().then((m) => m.default))
 const Over = later(() => paying().then((m) => m.Over))
 const Arriving = later(() => paying().then((m) => m.Arriving))
-const ActivityPage = later(() => import('./activity.tsx').then((m) => m.ActivityPage))
-const Pages = later(() => import('./pages.tsx').then((m) => m.default))
-const crossing = () => import('./across/index.tsx')
+const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
+const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
+const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
-const Wallets = later(() => import('./wallets.tsx').then((m) => m.default))
+const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))
 const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Everyone, Pages, Across, Wallets, Arrived]
 const Join = lazy(withWords(() => import('./gate/join.tsx'), firstWords))
 const Look = lazy(
   withWords(() => import('./gate/look.tsx').then((m) => ({ default: m.LookPage })), firstWords),
 )
-const Protection = lazy(() => import('./protection/index.tsx'))
-const Settings = lazy(() => import('./settings/index.tsx'))
-const Sites = lazy(() => import('./sites/index.tsx'))
+const Protection = lazy(withWords(() => import('./protection/index.tsx'), laterWords))
+const Settings = lazy(withWords(() => import('./settings/index.tsx'), laterWords))
+const Sites = lazy(withWords(() => import('./sites/index.tsx'), laterWords))
 
 /** `children`: what a place of its own adds to every page. */
 export const WalletApp = ({ value, children }: { value: Around; children?: ReactNode }) => (

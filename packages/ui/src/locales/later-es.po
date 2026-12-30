@@ -1,0 +1,6007 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-24 22:07+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. placeholder {0}: there.name
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "“{0}” can pay it."
+msgstr "“{0}” puede pagarlo."
+
+#. placeholder {0}: there.name
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "“{0}” can take it."
+msgstr "“{0}” puede tomarlo."
+
+#. placeholder {0}: now.n
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "“{wrong}” isn’t word {0}."
+msgstr "«{wrong}» no es la palabra {0}."
+
+#. placeholder {0}: a.holders
+#. placeholder {1}: count(a.holders)
+#. placeholder {2}: count(a.holders)
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "{0, plural, one {{1} holder} other {{2} holders}}"
+msgstr "{0, plural, one {la tiene {1} cuenta} other {la tienen {2} cuentas}}"
+
+#. placeholder {0}: all.length
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "{0, plural, one {# connected} other {# connected}}"
+msgstr "{0, plural, one {# conectado} other {# conectados}}"
+
+#. placeholder {0}: hidden.length
+#: packages/ui/src/wallet/wall.tsx
+msgid "{0, plural, one {# hidden} other {# hidden}}"
+msgstr "{0, plural, one {# oculto} other {# ocultos}}"
+
+#. placeholder {0}: Math.round((now - price.at) / HOUR)
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "{0, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{0, plural, one {hace # hora} other {hace # horas}}"
+
+#. placeholder {0}: ms / 60 / MINUTE
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "{0, plural, one {# hour} other {# hours}}"
+msgstr "{0, plural, one {# hora} other {# horas}}"
+
+#. placeholder {0}: makers.length
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "{0, plural, one {# maker} other {# makers}}"
+msgstr "{0, plural, one {# creador} other {# creadores}}"
+
+#. placeholder {0}: ms / MINUTE
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "{0, plural, one {# minute} other {# minutes}}"
+msgstr "{0, plural, one {# minuto} other {# minutos}}"
+
+#. placeholder {0}: list.length
+#: packages/ui/src/wallet/coin.tsx
+msgid "{0, plural, one {# payment} other {# payments}}"
+msgstr "{0, plural, one {# pago} other {# pagos}}"
+
+#. placeholder {0}: file.rows
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "{0, plural, one {# so far} other {# so far}}"
+msgstr "{0, plural, one {# hasta ahora} other {# hasta ahora}}"
+
+#. placeholder {0}: d.link
+#: packages/ui/src/wallet/send/note.tsx
+msgid "{0, plural, one {Back in # day} other {Back in # days}}"
+msgstr "{0, plural, one {Vuelve en # día} many {Vuelve en # días} other {Vuelve en # días}}"
+
+#. placeholder {0}: spread.length
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "{0, plural, one {On # network} other {On # networks}}"
+msgstr "{0, plural, one {En # red} other {En # redes}}"
+
+#. placeholder {0}: percent(there.lends)
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "{0} a year today"
+msgstr "{0} al año hoy"
+
+#. placeholder {0}: percent(there.lends)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "{0} a year today. It moves"
+msgstr "{0} al año hoy. Cambia"
+
+#. placeholder {0}: about(most, coin.id)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "{0} can come back"
+msgstr "Puedes recuperar {0}"
+
+#. placeholder {0}: theirs.name
+#: packages/ui/src/wallet/send/who.tsx
+msgid "{0} can’t take collectibles."
+msgstr "{0} no acepta coleccionables."
+
+#. placeholder {0}: Math.max(1, Math.round(far * 100))
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "{0} cm"
+msgstr "{0} cm"
+
+#. placeholder {0}: d.typed.split('*')[1] ?? ''
+#. placeholder {0}: to.split('*')[1] ?? ''
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "{0} didn’t answer."
+msgstr "{0} no respondió."
+
+#. placeholder {0}: says(o.sells).text
+#. placeholder {1}: says(o.buys).text
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "{0} for {1}"
+msgstr "{0} por {1}"
+
+#. placeholder {0}: amountOf(h)
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "{0} for you"
+msgstr "{0} para ti"
+
+#. placeholder {0}: ltr(`+${brief(fromUnits(part))} ${code}`)
+#. placeholder {1}: fromWhom( { hashes: came.map((r) => r.hash), from: came[0]?.who ?? '' }, called, )
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "{0} from {1}"
+msgstr "{0} de {1}"
+
+#. placeholder {0}: ltr(`${exact(roundly(keepsFor(what)))} XLM`)
+#: packages/ui/src/wallet/send/check.tsx
+msgid "{0} goes along and comes back"
+msgstr "{0} acompañan el pago y vuelven"
+
+#. placeholder {0}: about(after.down, XLM)
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "{0} in all"
+msgstr "{0} en total"
+
+#. placeholder {0}: deviceName(on)
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "{0} is cut off"
+msgstr "{0} ya no tiene acceso"
+
+#. placeholder {0}: deviceName(on)
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "{0} is in"
+msgstr "{0} ya entra"
+
+#. placeholder {0}: amountOf(h)
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "{0} is in it. Only your passkey can move it."
+msgstr "Tiene {0}. Solo tu llave de acceso puede moverlo."
+
+#. placeholder {0}: what.coin.code
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "{0} is new here"
+msgstr "{0} es nuevo aquí"
+
+#. placeholder {0}: far.toFixed(1)
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "{0} m"
+msgstr "{0} m"
+
+#. placeholder {0}: now + 1
+#. placeholder {1}: page.all.length
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+#. placeholder {0}: hide(about(loan.down, XLM))
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "{0} put down, and still yours"
+msgstr "{0} en garantía, y siguen siendo tuyos"
+
+#. placeholder {0}: about(there.left, coin)
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "{0} right now"
+msgstr "{0} ahora mismo"
+
+#. placeholder {0}: about(lent - units, coin.id)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "{0} stays lent"
+msgstr "{0} siguen prestados"
+
+#. placeholder {0}: siteName(s.who)
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "{0} stopped waiting"
+msgstr "{0} dejó de esperar"
+
+#. placeholder {0}: money(Number(fromUnits(units)) * then)
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "{0} that day"
+msgstr "{0} ese día"
+
+#. placeholder {0}: hide(brief(fromUnits(coin.free)))
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "{0} to spend"
+msgstr "{0} para gastar"
+
+#. placeholder {0}: percent(there.borrows)
+#. placeholder {0}: percent(there.lends)
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "{0} today. It moves"
+msgstr "{0} hoy. Cambia"
+
+#. placeholder {0}: called(who)
+#: packages/ui/src/wallet/send/link.tsx
+msgid "{0} took it"
+msgstr "{0} lo tomó"
+
+#. placeholder {0}: exact(toUnits(r.fee.xlm))
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "{0} XLM"
+msgstr "{0} XLM"
+
+#. placeholder {0}: signed.by
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "{0}, not checked"
+msgstr "{0}, sin comprobar"
+
+#. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#. placeholder {0}: ltr(`${exact(toUnits(r.deposit))} XLM`)
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "{0}, on us"
+msgstr "{0}, por nuestra cuenta"
+
+#. placeholder {0}: OTHERS[p.there].name
+#. placeholder {1}: when(p.at)
+#: packages/ui/src/wallet/send/who.tsx
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. placeholder {0}: ends(of)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "{0}. Change it"
+msgstr "{0}. Cambiar"
+
+#. placeholder {0}: coin.code
+#. placeholder {1}: codeOf(other)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "{0}. Change to {1}"
+msgstr "{0}. Cambiar a {1}"
+
+#. placeholder {0}: k.note
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "{0}. They open this wallet if every device is gone."
+msgstr "{0}. Abren esta billetera si pierdes todos tus dispositivos."
+
+#. placeholder {0}: WHY[a.reason.code]
+#: packages/ui/src/wallet/add.tsx
+msgid "{0}. Try again in a minute."
+msgstr "{0}. Inténtalo en un minuto."
+
+#. placeholder {0}: k.note
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "{0}. You type them only in our browser extension, never on a website."
+msgstr "{0}. Solo se escriben en nuestra extensión del navegador, nunca en un sitio web."
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "{amount} is back in your wallet."
+msgstr "{amount} volvió a tu billetera."
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "{away, plural, one {On # other network} other {On # other networks}}"
+msgstr "{away, plural, one {En # otra red} other {En otras # redes}}"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "{count} found"
+msgstr "{count} encontrados"
+
+#. placeholder {0}: day(since, 'short')
+#: packages/ui/src/wallet/finding.tsx
+msgid "{count} found, back to {0}"
+msgstr "{count} encontrados, hasta el {0}"
+
+#. placeholder {0}: shown ? t`Hide` : t`Show`
+#: packages/ui/src/wallet/spam.tsx
+msgid "{count} likely spam · <0>{0}</0>"
+msgstr "{count} posible spam · <0>{0}</0>"
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "{days, plural, one {In # day} other {In # days}}"
+msgstr "{days, plural, one {En # día} many {En # días} other {En # días}}"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "{devices, plural, one {# device} other {# devices}}"
+msgstr "{devices, plural, one {# dispositivo} other {# dispositivos}}"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "{hidden, plural, one {# hidden} other {# hidden}}"
+msgstr "{hidden, plural, one {# oculto} other {# ocultos}}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "{known} sent you"
+msgstr "{known} te envió"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgctxt "An example of what can be typed, like “100 XLM in USDC”. Use only words from the list of small words"
+msgid "{money} in {code}"
+msgstr "{money} en {code}"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgctxt "An example of what can be typed, like “20 USDC to Ana”. Use only words from the list of small words"
+msgid "{money} to {name}"
+msgstr "{money} a {name}"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "{name} asks for something"
+msgstr "{name} pide algo"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "{name} asks twice: to allow it, then to send it."
+msgstr "{name} pregunta dos veces: para permitirlo y para enviarlo."
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "{name} asks you once."
+msgstr "{name} te pregunta una vez."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{name} couldn’t do it. Nothing was sent."
+msgstr "{name} no pudo hacerlo. No se envió nada."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{name} has let go of the connection. Nothing was sent."
+msgstr "{name} cortó la conexión. No se envió nada."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{name} is asking you already. Open it, and answer there."
+msgstr "{name} ya te está preguntando. Ábrela y responde allí."
+
+#. placeholder {0}: onNet(network)
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} is on another network. Switch it to {0}, then try again."
+msgstr "{name} está en otra red. Cámbiala a {0} e inténtalo de nuevo."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} is showing another address. Switch it to the one you connected, then try again."
+msgstr "{name} muestra otra dirección. Cambia a la que conectaste e inténtalo de nuevo."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "{name} isn’t answering. Open it, unlock it, then try again."
+msgstr "{name} no responde. Ábrela, desbloquéala e inténtalo de nuevo."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{name} shows another address now. Look at it again, then try once more."
+msgstr "{name} muestra otra dirección ahora. Revísala e inténtalo de nuevo."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{name} stayed on another network. Switch it to {place}, then try again."
+msgstr "{name} sigue en otra red. Cámbiala a {place} e inténtalo de nuevo."
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "{name}. Take it out"
+msgstr "{name}. Quitar"
+
+#: packages/ui/src/wallet/device.ts
+msgid "{named} on {on}"
+msgstr "{named} en {on}"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
+msgstr "{place} aún no lo muestra. Si dijiste que no, no salió nada. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{place} is very busy. Nothing was sent. Try again in a few minutes."
+msgstr "{place} está muy ocupada. No se envió nada. Inténtalo en unos minutos."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "{place} only waits 30 seconds for a yes. Nothing was sent. Try again."
+msgstr "{place} solo espera 30 segundos. No se envió nada. Inténtalo de nuevo."
+
+#. placeholder {0}: clock(left + seconds * 1_000, now)
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "{place} takes its time to be sure. It’s here around {0}. You can close this."
+msgstr "{place} tarda en asegurarse. Llega hacia las {0}. Puedes cerrar esto."
+
+#. placeholder {0}: placeAt(network, from).fees
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "{place}’s own, in {0}"
+msgstr "La de {place}, en {0}"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "{rest} more"
+msgstr "{rest} más"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "{says} server"
+msgstr "Servidor {says}"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "{site} has your approval. You can leave this."
+msgstr "{site} tiene tu aprobación. Puedes salir de aquí."
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "{site} hasn’t sent it yet"
+msgstr "{site} aún no lo ha enviado"
+
+#. placeholder {0}: place.name
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "{site} isn’t on {0}"
+msgstr "{site} no está en {0}"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "{site} stopped waiting"
+msgstr "{site} dejó de esperar"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "{site} takes long to send it. Keep its page open."
+msgstr "{site} tarda en enviarlo. Deja su página abierta."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "{site} won’t work with this wallet"
+msgstr "{site} no funciona con esta billetera"
+
+#. placeholder {0}: percent(rate)
+#: packages/ui/src/wallet/earn/ahead.tsx
+msgid "{then}, at {0}"
+msgstr "{then}, al {0}"
+
+#. placeholder {0}: short === 'could' ? hide(amount) : amount
+#: packages/ui/src/wallet/earn/ahead.tsx
+msgid "{then}, with {0}"
+msgstr "{then}, con {0}"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take a coin of yours"
+msgstr "{who} puede tomar una moneda tuya"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take any of your {code}"
+msgstr "{who} puede tomar cualquier cantidad de tu {code}"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take any of your collectibles"
+msgstr "{who} puede tomar cualquiera de tus coleccionables"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take one of your {code}"
+msgstr "{who} puede tomar uno de tus {code}"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take one of your collectibles"
+msgstr "{who} puede tomar uno de tus coleccionables"
+
+#. placeholder {0}: ltr(`${exact(p.amount)} ${code}`)
+#: packages/ui/src/wallet/outside.tsx
+msgid "{who} can take up to {0}"
+msgstr "{who} puede tomar hasta {0}"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "{who} didn’t take it"
+msgstr "{who} no lo aceptó"
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "{who} needs it to know the money is yours. It’s on their deposit page."
+msgstr "{who} lo necesita para saber que el dinero es tuyo. Está en su página de depósito."
+
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "{who} paid you"
+msgstr "{who} te pagó"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "24 new words"
+msgstr "24 palabras nuevas"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "A code your wallet can scan"
+msgstr "Un código que tu billetera puede escanear"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "A coin we don’t know"
+msgstr "Una moneda que no conocemos"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "A collectible"
+msgstr "Un coleccionable"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "A device, or your backup words"
+msgstr "Un dispositivo o tus palabras de respaldo"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "A key was added just now. Look at the list again."
+msgstr "Se acaba de añadir una clave. Revisa la lista de nuevo."
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A letter is missing or wrong."
+msgstr "Falta una letra o hay una equivocada."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "A link, or the collection’s address"
+msgstr "Un enlace, o la dirección de la colección"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "A new {net} wallet starts empty."
+msgstr "Una billetera nueva en {net} empieza vacía."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "A new passkey first"
+msgstr "Primero, una llave nueva"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "A one-time address"
+msgstr "Dirección de un uso"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A payment link"
+msgstr "Un enlace de pago"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "A pool on Blend"
+msgstr "Un fondo en Blend"
+
+#: packages/ui/src/wallet/sites/index.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "A site"
+msgstr "Un sitio"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "A site wants to connect"
+msgstr "Un sitio quiere conectarse"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "A wallet on your phone"
+msgstr "Una billetera en tu teléfono"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "a year today. It moves"
+msgstr "al año hoy. Cambia"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "About"
+msgstr "Acerca de"
+
+#. placeholder {0}: sum(fromUnits(got.gets), into)
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "About {0}"
+msgstr "Unos {0}"
+
+#. placeholder {0}: yearly(after.owed, coin, there.borrows)
+#. placeholder {0}: yearly(units, coin, there.lends)
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "About {0} a year"
+msgstr "Unos {0} al año"
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "About {code}"
+msgstr "Sobre {code}"
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/finding.tsx
+msgid "Activity"
+msgstr "Actividad"
+
+#. placeholder {0}: 'USDC'
+#. placeholder {0}: fresh.length + more
+#. placeholder {0}: h.coin.code
+#: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Add {0}"
+msgstr "Añadir {0}"
+
+#. placeholder {0}: h.coin.code
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Add {0} first. We keep this link on Home for a day."
+msgstr "Añade {0} primero. Guardamos este enlace en Inicio durante un día."
+
+#. placeholder {0}: 'USDC'
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Add {0} to let it in"
+msgstr "Añade {0} para recibirlo"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Add {code}"
+msgstr "Añadir {code}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Add a {net} wallet"
+msgstr "Añadir una billetera en {net}"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Add a coin"
+msgstr "Añadir una moneda"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Add a collectible"
+msgstr "Añadir un coleccionable"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Add a device"
+msgstr "Añadir un dispositivo"
+
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Add a memo"
+msgstr "Añadir memo"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Add a wallet"
+msgstr "Añadir una billetera"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Add address"
+msgstr "Añadir dirección"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Add an address on {place}"
+msgstr "Añade una dirección en {place}"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Add it"
+msgstr "Añadirlo"
+
+#: packages/ui/src/wallet/coin.tsx
+msgctxt "A coin, to this wallet. On a small button"
+msgid "Add it"
+msgstr "Añadir"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Add it anyway"
+msgstr "Añadirla igual"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/send/choose.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Add money"
+msgstr "Añadir dinero"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Add money from elsewhere"
+msgstr "Añadir dinero desde otro lugar"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Add more"
+msgstr "Añadir más"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Add one that’s missing"
+msgstr "Añadir uno que falta"
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Add someone"
+msgstr "Añadir a alguien"
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Add the memo"
+msgstr "Añade el memo"
+
+#. placeholder {0}: on(known.at)
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Added {0}"
+msgstr "Añadido: {0}"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Added before this device"
+msgstr "Añadido antes que este dispositivo"
+
+#. placeholder {0}: what.into.code
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Adding {0}"
+msgstr "Añadiendo {0}"
+
+#. placeholder {0}: into.code
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Adding {0} takes about 30 seconds. Keep this open until it’s swapped."
+msgstr "Añadir {0} tarda unos 30 segundos. No cierres esto hasta que se canjee."
+
+#. placeholder {0}: what.coin.code
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Adding {0}. Keep this open"
+msgstr "Añadiendo {0}. No cierres esto"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Adding it"
+msgstr "Añadiendo"
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Address"
+msgstr "Dirección"
+
+#. placeholder {0}: nameOf(there)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Address on {0}"
+msgstr "Dirección en {0}"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Address on {place}"
+msgstr "Dirección en {place}"
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Address or name"
+msgstr "Dirección o nombre"
+
+#. placeholder {0}: ends(of)
+#: packages/ui/src/wallet/send/ends.tsx
+msgid "Address, {0}"
+msgstr "Dirección, {0}"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "After that you can close this."
+msgstr "Después puedes cerrar esto."
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "After your first XLM"
+msgstr "Después de tus primeros XLM"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "alerts, messages"
+msgstr "alertas, avisos, mensajes"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "All"
+msgstr "Todo"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgctxt "All networks, on a small button"
+msgid "All"
+msgstr "Todas"
+
+#. placeholder {0}: paid.items.length
+#: packages/ui/src/wallet/find/index.tsx
+msgid "All {0} in Activity"
+msgstr "Ver los {0} en Actividad"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "All {more}"
+msgstr "Ver los {more}"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "All coins"
+msgstr "Todas las monedas"
+
+#: packages/ui/src/wallet/began.tsx
+msgid "All of it on Stellar"
+msgstr "Todo en Stellar"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "All of it, with what it earned until now."
+msgstr "Todo, con lo que ganó hasta ahora."
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Allow it"
+msgstr "Permitirlo"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Allow Local Network and Nearby Interactions for Stillmine."
+msgstr "Permite Red local e Interacciones cercanas para Stillmine."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Always there. It pays Stellar’s fees."
+msgstr "Siempre visible. Paga las comisiones de Stellar."
+
+#: packages/ui/src/wallet/pay/typed.tsx
+msgid "Amount in {code}"
+msgstr "Cantidad en {code}"
+
+#. placeholder {0}: OTHERS[on].name
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "An address on {0}"
+msgstr "Una dirección en {0}"
+
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "An address on another network"
+msgstr "Una dirección en otra red"
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "An address, a request for money, or a site’s code"
+msgstr "Una dirección, una petición de dinero o el código de un sitio"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "An app, not a person"
+msgstr "Una app, no una persona"
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "An exchange needs it to know the money is yours. It’s on their deposit page."
+msgstr "Un exchange lo necesita para saber que el dinero es tuyo. Está en su página de depósito."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "An exchange. It needs a memo."
+msgstr "Un exchange. Necesita un memo."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "and {more} more"
+msgstr "y {more} más"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "And any sharing its passkey"
+msgstr "Y los que comparten su llave"
+
+#: packages/ui/src/wallet/device.ts
+msgid "Android phone"
+msgstr "Teléfono Android"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Another app wrote it, and it isn’t a plain payment. Ask for one."
+msgstr "Lo escribió otra app y no es un pago simple. Pide uno que lo sea."
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "Another coin"
+msgstr "Otra moneda"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Another device"
+msgstr "Otro dispositivo"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Another device sent this. Bring it back from there."
+msgstr "Esto lo envió otro dispositivo. Recupéralo desde allí."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Another device sent this. It should come back within the hour, or bring it back from there."
+msgstr "Esto lo envió otro dispositivo. Debería volver en menos de una hora, o recupéralo desde allí."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Another device sent this. Show the link, or cancel it, from there."
+msgstr "Lo envió otro dispositivo. Muestra el enlace, o cancélalo, desde allí."
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Another key"
+msgstr "Otra clave"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Another maker gave it the same name. Ask them for another link."
+msgstr "Otro creador le puso el mismo nombre. Pide otro enlace."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "another network"
+msgstr "otra red"
+
+#: packages/ui/src/wallet/across/where.tsx
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Another network"
+msgstr "Otra red"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "another wallet"
+msgstr "otra billetera"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Another wallet"
+msgstr "Otra billetera"
+
+#: packages/ui/src/wallet/outside.tsx
+msgid "Another window is changing your wallet. Wait until it’s done there."
+msgstr "Otra ventana está cambiando tu billetera. Espera a que termine allí."
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Answer within 30 seconds, and keep this open."
+msgstr "Responde en 30 segundos y deja esto abierto."
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Answer within 30 seconds. After that you can close this."
+msgstr "Responde en 30 segundos. Después puedes cerrar esto."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Any device that shares its passkey opens this wallet too."
+msgstr "Cualquier dispositivo que comparta su llave de acceso también abre esta billetera."
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Any Stellar wallet can pay it."
+msgstr "Cualquier billetera de Stellar puede pagarlo."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Any time there’s enough"
+msgstr "Cuando haya suficiente"
+
+#: packages/ui/src/wallet/send/paper.tsx
+msgid "Anyone can check this payment on Stellar."
+msgstr "Cualquiera puede comprobar este pago en Stellar."
+
+#. placeholder {0}: h.coin.code
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Anyone can make a coin and call it {0}. Don’t send anything for it."
+msgstr "Cualquiera puede crear una moneda y llamarla {0}. No envíes nada a cambio."
+
+#: packages/ui/src/wallet/everyone.tsx
+msgid "Anyone on Stellar, whatever wallet they use."
+msgstr "Cualquiera en Stellar, use la billetera que use."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "App"
+msgstr "App"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Approve"
+msgstr "Aprobar"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Approve in {name}"
+msgstr "Aprobar en {name}"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Approved"
+msgstr "Aprobado"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Approving it for {site}"
+msgstr "Aprobándolo para {site}"
+
+#. placeholder {0}: 'Stellar'
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Arrive on {0}"
+msgstr "Llegar a {0}"
+
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Arrived"
+msgstr "Llegó"
+
+#. placeholder {0}: 'Stellar'
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Arrived on {0}"
+msgstr "Llegó a {0}"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Arrived on {place}"
+msgstr "Llegó a {place}"
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Arrives"
+msgstr "Llega"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "As a number"
+msgstr "Como número"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "As text"
+msgstr "Como texto"
+
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/person/index.tsx
+msgctxt "A button: ask this person for money"
+msgid "Ask"
+msgstr "Pedir"
+
+#. placeholder {0}: called(whom)
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Ask {0}"
+msgstr "Pedir a {0}"
+
+#. placeholder {0}: p.name
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Ask {0} before you pay."
+msgstr "Pregunta a {0} antes de pagar."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Ask {site} for it again."
+msgstr "Pídelo de nuevo en {site}."
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Ask again"
+msgstr "Pedir otra vez"
+
+#. placeholder {0}: ltr(`${brief(fromUnits(units))}\u00a0${code}`)
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Ask for {0}"
+msgstr "Pedir {0}"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Ask for {code}. Change it"
+msgstr "Pedir {code}. Cambiar"
+
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Ask for an amount"
+msgstr "Pedir una cantidad"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Ask for money"
+msgstr "Pedir dinero"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Ask them for a link in another coin."
+msgstr "Pide un enlace en otra moneda."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Ask them for a link on Mainnet."
+msgstr "Pídeles un enlace en Mainnet."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Ask them for a new one."
+msgstr "Pide uno nuevo."
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Ask them which coin they take."
+msgstr "Pregunta qué moneda acepta."
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to ask somebody for money. Words with commas between"
+msgid "ask, request, charge"
+msgstr "pedir, pide, solicitar, cobrar, cobra"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Asking {name}"
+msgstr "Preguntando a {name}"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Asking the site who it is"
+msgstr "Preguntando al sitio quién es"
+
+#. placeholder {0}: ltr(`${exact(toUnits(amount))}\u00a0${codeOf(coin)}`)
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Asks for {0}"
+msgstr "Pide {0}"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Asks for something"
+msgstr "Pide algo"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Asks for this"
+msgstr "Pide esto"
+
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "At least"
+msgstr "Como mínimo"
+
+#. placeholder {0}: brief(fromUnits(least))
+#. placeholder {0}: many(w.least, w.into.id)
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "At least {0}"
+msgstr "Como mínimo {0}"
+
+#. placeholder {0}: says({ coin: 'native', units: a.fee }).text
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "At most {0}"
+msgstr "Como máximo {0}"
+
+#: packages/ui/src/wallet/gate/gate.tsx
+#: packages/ui/src/wallet/send/bar.tsx
+#: packages/ui/src/wallet/sheet.tsx
+msgid "Back"
+msgstr "Atrás"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Back in your wallet"
+msgstr "De vuelta en tu billetera"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Back to back. Theirs only needs Stillmine open."
+msgstr "Espalda con espalda. En el suyo basta con tener Stillmine abierto."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Back to back. They open Get paid."
+msgstr "Espalda con espalda. La otra persona abre Cobrar."
+
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Back to the swap"
+msgstr "Volver al canje"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Back up your wallet"
+msgstr "Respalda tu billetera"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/protection/keys.ts
+#: packages/ui/src/wallet/protection/words.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Backup words"
+msgstr "Palabras de respaldo"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Backup words saved"
+msgstr "Palabras de respaldo guardadas"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "balance, start"
+msgstr "saldo, inicio"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Before you get any"
+msgstr "Antes de recibirla"
+
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "Between you"
+msgstr "Entre ustedes"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Borrow"
+msgstr "Pedir prestado"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Borrow {code}"
+msgstr "Pedir {code}"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Borrow {code}, and keep your XLM"
+msgstr "Pide {code} y conserva tus XLM"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Borrow more"
+msgstr "Pedir más"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Both phones show this picture."
+msgstr "Los dos teléfonos muestran esta imagen."
+
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Bridge"
+msgstr "Puente"
+
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Bridge fee"
+msgstr "Comisión del puente"
+
+#. placeholder {0}: OTHERS[on].name
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Bridge it to {0}"
+msgstr "Llevarlo a {0}"
+
+#. placeholder {0}: nearly(toStellar(ACROSS.least))
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Bring at least {0}."
+msgstr "Trae al menos {0}."
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Bring it back"
+msgstr "Recuperarlo"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Bring it back now"
+msgstr "Traerlo de vuelta"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Bring it over"
+msgstr "Traerlo"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Bringing it back"
+msgstr "Recuperándolo"
+
+#: packages/ui/src/wallet/device.ts
+msgid "Browser"
+msgstr "Navegador"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type before the coin they want. Words with commas between"
+msgid "buy, get"
+msgstr "comprar, compra, obtener"
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "By itself"
+msgstr "Automático"
+
+#. placeholder {0}: on(h.ends)
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "By itself, {0}"
+msgstr "Solas, {0}"
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "By link"
+msgstr "Por enlace"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "By name, address or code. Or make a link they can take it from."
+msgstr "Por nombre, dirección o código. O crea un enlace para que lo cobren."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Came back"
+msgstr "Volvió"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "camera, QR code"
+msgstr "cámara, código QR"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Cancel it"
+msgstr "Cancelarlo"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Cancelled. The first one could still arrive."
+msgstr "Cancelado. El primero aún podría llegar."
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Cancelled. The first one is still on its way."
+msgstr "Cancelado. El primero sigue en camino."
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Cash out to your bank there"
+msgstr "Desde ahí, a tu banco"
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Change it"
+msgstr "Cambiarlo"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Change the amount"
+msgstr "Cambiar la cantidad"
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Check and pay"
+msgstr "Revisa y paga"
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Check and send"
+msgstr "Revisa y envía"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Check both"
+msgstr "Comprobar ambas"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Check on the site which address you’re using there."
+msgstr "Mira en el sitio qué dirección usas allí."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Check that you have all of it, or ask for a new one."
+msgstr "Comprueba que lo tienes entero, o pide uno nuevo."
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Check the address"
+msgstr "Revisa la dirección"
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "Check the memo"
+msgstr "Revisa el memo"
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "Check the spelling, or paste its maker’s address after it."
+msgstr "Revisa cómo se escribe, o pega detrás la dirección de su creador."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Check your new passkey"
+msgstr "Comprueba tu llave nueva"
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Checking"
+msgstr "Comprobando"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Checking who made it"
+msgstr "Comprobando quién la hizo"
+
+#: packages/ui/src/wallet/scan.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Choose a picture"
+msgstr "Elegir una imagen"
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Choose another coin"
+msgstr "Elegir otra moneda"
+
+#: packages/ui/src/wallet/swap/says.ts
+msgid "Choose another coin."
+msgstr "Elige otra moneda."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Choose on either phone."
+msgstr "Elijan en cualquiera de los dos teléfonos."
+
+#: packages/ui/src/wallet/adding/find.tsx
+#: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/choose.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/settings/inside.tsx
+#: packages/ui/src/wallet/sheet.tsx
+#: packages/ui/src/wallet/sites/bringing.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Clear"
+msgstr "Borrar"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/sheet.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/inside.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Close"
+msgstr "Cerrar"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Closer"
+msgstr "Más cerca"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Code asking for {sum}"
+msgstr "Código que pide {sum}"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Code for the new device"
+msgstr "Código para el dispositivo nuevo"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Code for your address"
+msgstr "Código de tu dirección"
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Coin"
+msgstr "Moneda"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Coin taken off your address"
+msgstr "Moneda que se quita de tu dirección"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Coins"
+msgstr "Monedas"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Collect"
+msgstr "Cobrar"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Collect {left} first?"
+msgstr "¿Cobrar {left} primero?"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Collect it"
+msgstr "Cobrarlo"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Collectible"
+msgstr "Coleccionable"
+
+#. placeholder {0}: m.item
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Collectible #{0}"
+msgstr "Coleccionable n.º {0}"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Collectibles can’t leave Stellar."
+msgstr "Los coleccionables no pueden salir de Stellar."
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+#: packages/ui/src/wallet/item.tsx
+msgid "Collection"
+msgstr "Colección"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Collections"
+msgstr "Colecciones"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Compare them"
+msgstr "Compararlas"
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Connect"
+msgstr "Conectar"
+
+#. placeholder {0}: place.name
+#: packages/ui/src/wallet/sites/drawer.tsx
+msgid "Connect {0}"
+msgstr "Conectar {0}"
+
+#: packages/ui/src/wallet/sites/drawer.tsx
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Connect a site"
+msgstr "Conectar un sitio"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Connect a wallet on {place}"
+msgstr "Conecta una billetera en {place}"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Connect it again"
+msgstr "Conéctala de nuevo"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Connect one"
+msgstr "Conecta uno"
+
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Connect to {0}?"
+msgstr "¿Conectar con {0}?"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Connect to this site?"
+msgstr "¿Conectar con este sitio?"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Connect wallet"
+msgstr "Conectar billetera"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Connected"
+msgstr "Conectado"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "connected apps, dapps, WalletConnect"
+msgstr "apps conectadas, dapps, WalletConnect"
+
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Connected to {0}"
+msgstr "Conectado a {0}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "contacts, friends, address book"
+msgstr "contactos, amigos, agenda"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Continue"
+msgstr "Continuar"
+
+#: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/send/ends.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Copied"
+msgstr "Copiado"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Copied. Paste them somewhere only you can open."
+msgstr "Copiadas. Pégalas donde solo tú puedas abrirlas."
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+#: packages/ui/src/wallet/send/ends.tsx
+msgid "Copy"
+msgstr "Copiar"
+
+#: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Copy address"
+msgstr "Copiar dirección"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Copy again"
+msgstr "Copiar otra vez"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Copy it where you got it. The collection’s address is in the link, and starts with C."
+msgstr "Cópialo de donde lo conseguiste. La dirección de la colección está en el enlace y empieza por C."
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Copy saved. Save a new one after any change."
+msgstr "Copia guardada. Guarda otra después de cualquier cambio."
+
+#. placeholder {0}: dollars(fee.data)
+#: packages/ui/src/wallet/across/places.tsx
+msgid "Costs {0}"
+msgstr "Cuesta {0}"
+
+#. placeholder {0}: percent(c.borrows)
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Costs {0} a year today"
+msgstr "Cuesta {0} al año hoy"
+
+#. placeholder {0}: percent(there.borrows)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Costs {0} a year today. It moves"
+msgstr "Cuesta {0} al año hoy. Cambia"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Couldn’t add it right now. Try again."
+msgstr "No se ha podido añadir ahora. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Couldn’t check if its maker was reported. Names can be copied."
+msgstr "No pudimos comprobar si han denunciado a quien la hizo. Los nombres se pueden copiar."
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Couldn’t check if you can send this."
+msgstr "No pudimos comprobar si puedes enviarlo."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Couldn’t check on Stellar."
+msgstr "No se pudo comprobar en Stellar."
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Couldn’t check this address."
+msgstr "No se pudo comprobar esta dirección."
+
+#: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/send/ends.tsx
+msgid "Couldn’t copy"
+msgstr "No se pudo copiar"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Couldn’t copy. Write them down instead."
+msgstr "No se pudo copiar. Escríbelas."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Couldn’t find one of yours there."
+msgstr "Ahí no encontramos ninguno tuyo."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Couldn’t find one of yours there. Try adding its number."
+msgstr "Ahí no encontramos ninguno tuyo. Prueba con su número."
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Couldn’t get a price."
+msgstr "No se pudo obtener un precio."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Couldn’t get them right now. Try again."
+msgstr "No se pudieron leer ahora. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Couldn’t load it"
+msgstr "No se pudo cargar"
+
+#: packages/ui/src/wallet/older.tsx
+msgid "Couldn’t load older ones."
+msgstr "No se pudieron cargar los anteriores."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Couldn’t load that language."
+msgstr "No se pudo cargar ese idioma."
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Couldn’t load the line."
+msgstr "No se pudo cargar la línea."
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Couldn’t load the newest ones."
+msgstr "No se pudieron cargar los más recientes."
+
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "Couldn’t load what’s between you."
+msgstr "No se pudo cargar lo que hay entre ustedes."
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Couldn’t load your activity"
+msgstr "No se pudo cargar tu actividad"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Couldn’t load your collectibles"
+msgstr "No se pudieron cargar tus coleccionables"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Couldn’t look for one. Try again."
+msgstr "No pudimos buscar ninguna. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Couldn’t look on {place}."
+msgstr "No pudimos mirar en {place}."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Couldn’t look right now."
+msgstr "No se ha podido buscar ahora."
+
+#: packages/ui/src/wallet/send/share.tsx
+msgid "Couldn’t make it"
+msgstr "No se pudo crear"
+
+#. placeholder {0}: signed?.by ?? ''
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Couldn’t reach {0}. Don’t pay yet."
+msgstr "No pudimos contactar con {0}. No pagues todavía."
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Couldn’t reach {place}. Nothing was sent."
+msgstr "No se pudo contactar con {place}. No se envió nada."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "Couldn’t reach our server. Nothing was sent."
+msgstr "No se pudo contactar con nuestro servidor. No se envió nada."
+
+#: packages/ui/src/wallet/add.tsx
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "Couldn’t reach our server. Try again."
+msgstr "No pudimos contactar con nuestro servidor. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/sites/index.tsx
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Couldn’t reach our server. We keep trying."
+msgstr "No pudimos llegar a nuestro servidor. Seguimos intentando."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Couldn’t reach our server. What’s on its way waits for it, and can’t get lost."
+msgstr "No pudimos conectar con nuestro servidor. Lo que está en camino lo espera y no se puede perder."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Couldn’t reach Stellar"
+msgstr "Sin conexión con Stellar"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Couldn’t reach Stellar, so we can’t say what it would do yet."
+msgstr "No pudimos llegar a Stellar, así que aún no sabemos qué haría."
+
+#: packages/ui/src/wallet/adding/find.tsx
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/protection/inside.tsx
+#: packages/ui/src/wallet/protection/keys.ts
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Couldn’t reach Stellar."
+msgstr "Stellar no responde."
+
+#: packages/ui/src/wallet/pay/explain.ts
+msgid "Couldn’t reach Stellar. Nothing was sent."
+msgstr "Sin conexión con Stellar. No se envió nada."
+
+#: packages/ui/src/wallet/outside.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Couldn’t reach Stellar. Try again."
+msgstr "Sin conexión con Stellar. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Couldn’t reach the pool."
+msgstr "Sin conexión con el fondo."
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Couldn’t read the price of XLM."
+msgstr "No se pudo leer el precio de XLM."
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Couldn’t read the rest of the coins."
+msgstr "No pudimos leer el resto de las monedas."
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "Couldn’t read what it costs"
+msgstr "No se pudo leer el costo"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Couldn’t read what it costs."
+msgstr "No se pudo leer el costo."
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Couldn’t. Try again"
+msgstr "No se pudo. Reintentar"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/drawer.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Currency"
+msgstr "Moneda local"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut it off"
+msgstr "Cortarle el acceso"
+
+#. placeholder {0}: first.name
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off {0}?"
+msgstr "¿Cortar el acceso a {0}?"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off both?"
+msgstr "¿Cortar el acceso a ambos?"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off that device?"
+msgstr "¿Cortar el acceso a ese dispositivo?"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off the old passkey?"
+msgstr "¿Cortar la llave antigua?"
+
+#. placeholder {0}: gone.length
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off these {0}?"
+msgstr "¿Cortar el acceso a estos {0}?"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut off this key?"
+msgstr "¿Cortar esta clave?"
+
+#: packages/ui/src/wallet/protection/stays.tsx
+msgid "Cut off too"
+msgstr "Cortar también"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Cut them off"
+msgstr "Cortarles el acceso"
+
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "Dark"
+msgstr "Oscuro"
+
+#: packages/ui/src/wallet/pay/keys.tsx
+msgid "Delete"
+msgstr "Borrar"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "delete, sign out"
+msgstr "borrar, eliminar, cerrar sesión"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Didn’t go through"
+msgstr "No se completó"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Dinner on Friday"
+msgstr "Cena del viernes"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Docs"
+msgstr "Documentación"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Dollars on {one}, {two}, {three} and more"
+msgstr "Dólares en {one}, {two}, {three} y más"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Dollars to {one}, {two}, {three} and more"
+msgstr "Dólares a {one}, {two}, {three} y más"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Don’t connect"
+msgstr "No conectar"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Don’t pay"
+msgstr "No pagar"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Don’t pay this"
+msgstr "No pagues esto"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/protection/add.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/memo.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/inside.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Done"
+msgstr "Listo"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Done on {site}"
+msgstr "Hecho en {site}"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Download"
+msgstr "Descargar"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Download my history"
+msgstr "Descargar mi historial"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Each one works for 15 minutes."
+msgstr "Cada uno dura 15 minutos."
+
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/sites/places.ts
+msgid "Earn"
+msgstr "Ganar"
+
+#: packages/ui/src/wallet/person/index.tsx
+msgid "Edit"
+msgstr "Editar"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Enter an amount"
+msgstr "Escribe una cantidad"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Every address on Stellar needs one"
+msgstr "Toda dirección en Stellar necesita uno"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Every payment, with its receipt."
+msgstr "Cada pago, con su recibo."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Every Stellar address starts with a normal key. Until yours is off, this wallet isn’t quantum-safe."
+msgstr "Toda dirección de Stellar empieza con una clave normal. Hasta que la tuya se apague, esta billetera no es a prueba de cuántica."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Every Stellar address starts with a normal key. Yours opens nothing anymore, and Stellar’s public record shows it."
+msgstr "Toda dirección de Stellar empieza con una clave normal. La tuya ya no abre nada, y el registro público de Stellar lo muestra."
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Everything"
+msgstr "Todo"
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "Everything called {called}"
+msgstr "Todo lo que se llama {called}"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Everything else stops, maybe your backup words too. If someone can unlock a device, send your money first."
+msgstr "Todo lo demás deja de funcionar, quizá también tus palabras de respaldo. Si alguien puede desbloquear un dispositivo, envía antes tu dinero."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Everything else stops. If someone can unlock a device, send your money first."
+msgstr "Todo lo demás deja de funcionar. Si alguien puede desbloquear un dispositivo, envía antes tu dinero."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Everything that happened"
+msgstr "Todo lo que pasó"
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Everything you send, get and swap has one."
+msgstr "Todo lo que envías, recibes y canjeas tiene uno."
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Exchange"
+msgstr "Exchange"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Exchange or Stellar wallet"
+msgstr "Exchange o billetera de Stellar"
+
+#. placeholder {0}: rates.by
+#. placeholder {1}: rates.day
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Exchange rates: {0}, {1}."
+msgstr "Tipos de cambio: {0}, {1}."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "exchange, trade, convert, buy, sell"
+msgstr "cambiar, intercambiar, convertir, comprar, vender"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "export, spreadsheet, CSV, tax"
+msgstr "exportar, hoja de cálculo, CSV, impuestos"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Fee"
+msgstr "Comisión"
+
+#. placeholder {0}: nearly(q.fee)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Fee {0}"
+msgstr "Comisión {0}"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Few people trade these two, so the price is poor."
+msgstr "Poca gente cambia estas dos monedas, así que el precio es malo."
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/finding.tsx
+msgid "Filter"
+msgstr "Filtrar"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Finding out what it would do."
+msgstr "Viendo qué haría."
+
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Finish it"
+msgstr "Terminarlo"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Finish it on {site}"
+msgstr "Terminarlo en {site}"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "First the new passkey, then the one you use now."
+msgstr "Primero la llave nueva, luego la que usas ahora."
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "First time here? Try a small amount first."
+msgstr "¿Primera vez aquí? Prueba con poco."
+
+#. placeholder {0}: amount ? sum(amount, give) : codeOf(give)
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "For {0}"
+msgstr "Por {0}"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "For someone without a wallet"
+msgstr "Para alguien sin billetera"
+
+#: packages/ui/src/wallet/protection/gone.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Forget it on this device"
+msgstr "Olvidarla en este dispositivo"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Free on Testnet, in seconds"
+msgstr "Gratis en Testnet, en segundos"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Free Testnet coins"
+msgstr "Monedas gratis de Testnet"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Freeze it or take it back"
+msgstr "Congelarla o quitártela"
+
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "From"
+msgstr "De"
+
+#. placeholder {0}: called(i.who)
+#. placeholder {0}: fromWhom(a, called)
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/paid/arriving.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "From {0}"
+msgstr "De {0}"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "From {name}"
+msgstr "De {name}"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "From {who}"
+msgstr "De {who}"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "From an exchange"
+msgstr "Desde un exchange"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "From your own XLM"
+msgstr "De tus propios XLM"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Get"
+msgstr "Obtener"
+
+#. placeholder {0}: ltr(`${new Intl.NumberFormat(locale()).format(10_000)} XLM`)
+#: packages/ui/src/wallet/add.tsx
+msgid "Get {0} to test with"
+msgstr "Recibir {0} para probar"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Get a new code on the site if you still want to use it."
+msgstr "Saca un código nuevo en el sitio si aún quieres usarlo."
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Get paid"
+msgstr "Cobrar"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Get paid {sum}"
+msgstr "Cobrar {sum}"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Get paid gives them your address."
+msgstr "Cobrar le da tu dirección."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Get some XLM"
+msgstr "Conseguir XLM"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Get your wallet ready"
+msgstr "Preparar tu billetera"
+
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Getting the price"
+msgstr "Consultando el precio"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "gift, someone without a wallet"
+msgstr "regalo, alguien sin billetera"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/scan.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Go back"
+msgstr "Volver"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Go back to ours"
+msgstr "Volver al nuestro"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Go on there. Whatever it asks for shows up here."
+msgstr "Sigue allí. Lo que pida aparece aquí."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Go to"
+msgstr "Ir a"
+
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Go to Earn"
+msgstr "Ir a Ganar"
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Goes back"
+msgstr "Vuelve"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Goes to"
+msgstr "Va a"
+
+#. placeholder {0}: on(h.ends)
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Good until {0}"
+msgstr "Vale hasta el {0}"
+
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Hand it over"
+msgstr "Entregarla"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Hand your address over?"
+msgstr "¿Entregar tu dirección?"
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Handed to Stellar"
+msgstr "Entregado a Stellar"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "help, source code, version"
+msgstr "ayuda, código fuente, versión"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "help, tour, how it works, guide"
+msgstr "ayuda, recorrido, cómo funciona, guía"
+
+#: packages/ui/src/wallet/spam.tsx
+msgid "Hide"
+msgstr "Ocultar"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "hide a coin, hidden, collectibles"
+msgstr "ocultar una moneda, ocultos, coleccionables"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Hide amounts"
+msgstr "Ocultar importes"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Hide it"
+msgstr "Ocultarlo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "history, transactions, receipts"
+msgstr "historial, transacciones, recibos"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+#: packages/ui/src/wallet/touch/together.tsx
+msgid "Hold phones together"
+msgstr "Junten los teléfonos"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Hold the top of this iPhone to the back of their phone."
+msgstr "Pon la parte de arriba de este iPhone en la parte de atrás del otro teléfono."
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Hold to see them"
+msgstr "Mantén pulsado para verlas"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Hold your phone to theirs, show your code, or send a link that asks for the exact amount."
+msgstr "Acerca tu teléfono al suyo, muestra tu código o envía un enlace que pida la cantidad exacta."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Hold your phones together, or use a name, an address or a code. Or make a link they can take it from."
+msgstr "Junten los teléfonos, o usa un nombre, una dirección o un código. O crea un enlace del que puedan tomarlo."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Home"
+msgstr "Inicio"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Horizon, RPC, node"
+msgstr "Horizon, RPC, nodo"
+
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "How far XLM may fall"
+msgstr "Cuánto puede bajar XLM"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "I lost a device"
+msgstr "Perdí un dispositivo"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "I saved them"
+msgstr "Las guardé"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "I wrote them down"
+msgstr "Ya las escribí"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "If it was sent, Activity shows where."
+msgstr "Si se envió, Actividad muestra a dónde."
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "If nobody takes it"
+msgstr "Si nadie lo toma"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "If someone can unlock it, it can show your backup words too. Send your money first, and make new words after."
+msgstr "Si alguien puede desbloquearlo, también puede mostrar tus palabras de respaldo. Primero envía tu dinero y después crea palabras nuevas."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "If someone can unlock it, send your money first."
+msgstr "Si alguien puede desbloquearlo, envía antes tu dinero."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "If someone can unlock one, send your money first."
+msgstr "Si alguien puede desbloquear uno, envía antes tu dinero."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "If someone can unlock the lost device, send your money first."
+msgstr "Si alguien puede desbloquear el dispositivo perdido, envía antes tu dinero."
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "If they differ, someone else is trying to get in."
+msgstr "Si no coinciden, otra persona intenta entrar."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
+msgstr "Si pierdes tu llave de acceso, ellas recuperan tu billetera. Ningún sitio web las necesita nunca, ni siquiera el nuestro."
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Imported"
+msgstr "Importada"
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/inout.tsx
+msgctxt "Money that came in, over a column of amounts"
+msgid "In"
+msgstr "Entró"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "In a few seconds"
+msgstr "En unos segundos"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "In about 15 seconds"
+msgstr "En unos 15 segundos"
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "In about 20 minutes"
+msgstr "En unos 20 minutos"
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "In about 30 seconds"
+msgstr "En unos 30 segundos"
+
+#: packages/ui/src/wallet/inout.tsx
+msgid "In and out"
+msgstr "Entradas y salidas"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "In under 10 seconds"
+msgstr "En menos de 10 segundos"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "It all stays yours"
+msgstr "Todo sigue siendo tuyo"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "It all stays yours, and earns nothing there."
+msgstr "Todo sigue siendo tuyo, y ahí no gana nada."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It asks for a permission that stays after you close this. We never give one."
+msgstr "Pide un permiso que sigue después de cerrar esto. Nunca lo damos."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It asks for far too high a fee"
+msgstr "Pide una comisión demasiado alta"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "It becomes a normal Stellar address again, and isn’t quantum-safe anymore. Few wallets can open it after us, so sending your money out is easier."
+msgstr "Vuelve a ser una dirección normal de Stellar y deja de ser a prueba de cuántica. Pocas billeteras pueden abrirla después, así que es más fácil enviar tu dinero fuera."
+
+#: packages/ui/src/wallet/began.tsx
+msgid "It began here"
+msgstr "Empezó aquí"
+
+#. placeholder {0}: who.name
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It calls itself {0}"
+msgstr "Se hace llamar {0}"
+
+#. placeholder {0}: d.star
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "It came with {0}, so it can’t be changed."
+msgstr "Vino con {0}, así que no se puede cambiar."
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "It came with the link, so it can’t be changed."
+msgstr "Vino con el enlace, así que no se puede cambiar."
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "It can freeze this coin, or take it back."
+msgstr "Puede congelar esta moneda o quitártela."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It can’t get lost, and we keep bringing it here. You can close this."
+msgstr "No se puede perder, y seguimos trayéndolo. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "It can’t see other phones"
+msgstr "No puede ver otros teléfonos"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "It comes back by itself in a few minutes."
+msgstr "Vuelve solo en unos minutos."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "It costs"
+msgstr "Cuesta"
+
+#. placeholder {0}: nearly(q.fee)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "It costs {0}. Send more."
+msgstr "Cuesta {0}. Envía más."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "It could be your backup words. If someone else has it, send your money first."
+msgstr "Podrían ser tus palabras de respaldo. Si las tiene otra persona, envía antes tu dinero."
+
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It didn’t go through"
+msgstr "No se completó"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "It didn’t move."
+msgstr "No se movió."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It doesn’t say where it is. Only go on if you copied the code there yourself."
+msgstr "No dice dónde está. Sigue solo si copiaste el código allí tú mismo."
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "It earns from now on"
+msgstr "Gana desde ahora"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "It finishes by itself. You can leave this."
+msgstr "Termina por sí solo. Puedes salir de aquí."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It goes on there. If you closed that one, it goes on here."
+msgstr "Sigue allí. Si cerraste esa ventana, sigue aquí."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It has left {place}, and waits until this wallet can hold it. It can’t get lost."
+msgstr "Salió de {place} y espera a que esta billetera pueda recibirlo. No se puede perder."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It has left Stellar and can’t get lost. Circle hands it over on {place}. You can close this."
+msgstr "Salió de Stellar y no se puede perder. Circle lo entrega en {place}. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "It has to be on {place} for this."
+msgstr "Tiene que estar en {place} para esto."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It has to close your address again, so we stopped. Nothing was signed."
+msgstr "Tiene que volver a cerrar tu dirección, así que paramos. No se firmó nada."
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "It has your approval, and can use it until your address closes."
+msgstr "Tiene tu aprobación y puede usarla hasta que se cierre tu dirección."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It isn’t connected"
+msgstr "No está conectado"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "It isn’t here"
+msgstr "No está aquí"
+
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It isn’t there any more"
+msgstr "Ya no está ahí"
+
+#. placeholder {0}: says(lacks).text
+#. placeholder {1}: says({ ...lacks, units: lacks.has }).text
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "It needs {0}, and you have {1}."
+msgstr "Necesita {0} y tienes {1}."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It needs something we don’t sign, like a message without an amount. Nothing was shared."
+msgstr "Necesita algo que no firmamos, como un mensaje sin importe. No se compartió nada."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It never left"
+msgstr "No llegó a salir"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "It never reached Stellar"
+msgstr "Nunca llegó a Stellar"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "It only leaves this device. Your money stays at your address, and your passkey or words open it again."
+msgstr "Solo se quita de este dispositivo. Tu dinero sigue en tu dirección, y tu llave de acceso o tus palabras la abren de nuevo."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "It only leaves this device. Your money stays at your address, but your passkey is the only way back to it."
+msgstr "Solo se quita de este dispositivo. Tu dinero sigue en tu dirección, pero tu llave de acceso es la única forma de volver a él."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "It only looks familiar"
+msgstr "Solo se parece"
+
+#. placeholder {0}: short(alike)
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "It only looks like {0}, which you’ve used before. Compare every letter."
+msgstr "Solo se parece a {0}, que ya usaste. Compara cada letra."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "It renews itself"
+msgstr "Se renueva solo"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "It runs"
+msgstr "Ejecuta"
+
+#. placeholder {0}: signed.by
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It says it’s from {0}. They don’t confirm it."
+msgstr "Dice ser de {0}. Ellos no lo confirman."
+
+#. placeholder {0}: siteName(who)
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It says so, and it’s really {0}. Don’t use it."
+msgstr "Eso dice, pero en realidad es {0}. No lo uses."
+
+#: packages/ui/src/wallet/sites/parts.tsx
+msgid "It sees your address and what’s on it"
+msgstr "Ve tu dirección y lo que tiene"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It sends your approval to a stranger’s server. Ask for a plain one."
+msgstr "Manda tu aprobación al servidor de un desconocido. Pide un enlace simple."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "It shares this device’s passkey"
+msgstr "Comparte la llave de este dispositivo"
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "It shows here the moment it lands."
+msgstr "Aparece aquí en cuanto llega."
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "It stands behind your loan now"
+msgstr "Ahora respalda tu préstamo"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "It stands on their phone."
+msgstr "Aparece en su teléfono."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "It stays there until you’ve paid"
+msgstr "Se queda ahí hasta que pagues"
+
+#: packages/ui/src/wallet/sites/parts.tsx
+msgid "It takes nothing until you approve it here"
+msgstr "No toma nada hasta que lo apruebes aquí"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It wants to go on taking your money"
+msgstr "Quiere seguir tomando tu dinero"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "It’s at a one-time address of yours. It should come back within the hour."
+msgstr "Está en una dirección tuya de un solo uso. Debería volver en menos de una hora."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "It’s back in your wallet, and the link doesn’t work any more."
+msgstr "Volvió a tu billetera y el enlace ya no funciona."
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "It’s for {name}"
+msgstr "Es para {name}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It’s for whoever you give the link to. You can cancel it in Activity."
+msgstr "Es para quien reciba el enlace. Puedes cancelarlo en Actividad."
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "It’s in"
+msgstr "Ya entró"
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It’s in your wallet"
+msgstr "Está en tu billetera"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "It’s not in this wallet"
+msgstr "No está en esta billetera"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It’s on {place}"
+msgstr "Está en {place}"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "It’s on a list of sites that steal. Nothing was shared."
+msgstr "Está en una lista de sitios que roban. No se compartió nada."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "It’s on Home already."
+msgstr "Ya está en Inicio."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "It’s on Stellar. Your activity shows it in a moment."
+msgstr "Ya está en Stellar. Tu actividad lo muestra en un momento."
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "It’s paid back"
+msgstr "Está devuelto"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "It’s still at a one-time address of yours."
+msgstr "Sigue en una dirección tuya de un solo uso."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "It’s still waiting"
+msgstr "Sigue esperando"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "It’s still yours. This is only the list."
+msgstr "Sigue siendo tuyo. Esto es solo la lista."
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "It’s still yours. Your passkey brings it back."
+msgstr "Sigue siendo tuyo. Tu llave de acceso lo recupera."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "It’s the right one"
+msgstr "Es la correcta"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "It’s too old to sign"
+msgstr "Es demasiado antiguo para firmarlo"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It’s with whoever sent it. Ask them for a new link."
+msgstr "Lo tiene quien lo envió. Pídele un enlace nuevo."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "It’s yours"
+msgstr "Es tuyo"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Its code may be old. Get a new one, and keep that page open."
+msgstr "Su código puede ser viejo. Saca uno nuevo y deja esa página abierta."
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Its maker can"
+msgstr "Su creador puede"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Its maker has to say yes"
+msgstr "Su creador tiene que aceptar"
+
+#: packages/ui/src/wallet/send/paper.tsx
+msgid "Its public record, as a code"
+msgstr "Su registro público, en un código"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Its time is up, so nothing can leave anymore."
+msgstr "Se le acabó el tiempo, así que ya no puede salir nada."
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Its website"
+msgstr "Su sitio web"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Its window is gone"
+msgstr "Su ventana se cerró"
+
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Just lock it"
+msgstr "Solo bloquearla"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Keep it"
+msgstr "Conservarlo"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Keep its page open."
+msgstr "Deja su página abierta."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Keep only this passkey"
+msgstr "Conservar solo esta llave"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Keep only this passkey?"
+msgstr "¿Conservar solo esta llave?"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Keep them safe."
+msgstr "Guárdalas bien."
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Keep this open for a moment."
+msgstr "Deja esto abierto un momento."
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Keep this open until it has left."
+msgstr "Deja esto abierto hasta que salga."
+
+#: packages/ui/src/wallet/protection/add.tsx
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Keep this open."
+msgstr "Deja esto abierto."
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Keep this open. Our server is away, so this device does it."
+msgstr "Deja esto abierto. Nuestro servidor no está, así que lo hace este dispositivo."
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "Known coins"
+msgstr "Monedas conocidas"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/drawer.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Language"
+msgstr "Idioma"
+
+#: packages/ui/src/wallet/inout.tsx
+msgid "Last 12 months"
+msgstr "Últimos 12 meses"
+
+#: packages/ui/src/wallet/inout.tsx
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+#: packages/ui/src/wallet/inout.tsx
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "Last traded"
+msgstr "Última operación"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Later"
+msgstr "Más tarde"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Latest"
+msgstr "Lo último"
+
+#. placeholder {0}: nearly(toStellar(stays))
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Leave {0} for the fee."
+msgstr "Deja {0} para la comisión."
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Leave it empty"
+msgstr "Déjalo vacío"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Leave it there"
+msgstr "Dejarlo ahí"
+
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Leave Stillmine"
+msgstr "Dejar Stillmine"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Leave with this address"
+msgstr "Irme con esta dirección"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Leaves an offer"
+msgstr "Deja una oferta"
+
+#. placeholder {0}: 'Stellar'
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Left {0}"
+msgstr "Salió de {0}"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Left {place}"
+msgstr "Salió de {place}"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Lend {code}"
+msgstr "Prestar {code}"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Lend {code}, and earn"
+msgstr "Presta {code} y gana"
+
+#: packages/ui/src/wallet/sites/places.ts
+msgid "Lend and borrow"
+msgstr "Prestar y pedir prestado"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Lend more"
+msgstr "Prestar más"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "lend, interest, yield, savings"
+msgstr "prestar, interés, rendimiento, ahorro"
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Lent now"
+msgstr "Prestado ahora"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Letting it in"
+msgstr "Dejándolo entrar"
+
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/looks.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Light"
+msgstr "Claro"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/settings/inside.tsx
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "Like this device"
+msgstr "Como este dispositivo"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Link or address"
+msgstr "Enlace o dirección"
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "Loading"
+msgstr "Cargando"
+
+#: packages/ui/src/wallet/older.tsx
+msgid "Loading older ones"
+msgstr "Cargando los anteriores"
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Loading your activity"
+msgstr "Cargando tu actividad"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Loading your coins"
+msgstr "Cargando tus monedas"
+
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/wall.tsx
+msgid "Loading your collectibles"
+msgstr "Cargando tus coleccionables"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "loan, debt, pay back"
+msgstr "préstamo, deuda, devolver"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "Lock after"
+msgstr "Bloquear tras"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Lock now"
+msgstr "Bloquear ahora"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "log out"
+msgstr "cerrar sesión"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/looks.tsx
+msgid "Look"
+msgstr "Apariencia"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Look again"
+msgstr "Mirar de nuevo"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Look at your paper"
+msgstr "Mira tu papel"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Look closer"
+msgstr "Verlo de cerca"
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/older.tsx
+msgid "Look further back"
+msgstr "Mirar más atrás"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Look in all your activity"
+msgstr "Buscar en toda tu actividad"
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Look them up"
+msgstr "Buscar"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Look twice"
+msgstr "Mira dos veces"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "look, theme, day"
+msgstr "apariencia, tema, día"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "look, theme, night"
+msgstr "apariencia, tema, noche"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Looking at your link"
+msgstr "Mirando tu enlace"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Looking at your link."
+msgstr "Mirando tu enlace."
+
+#: packages/ui/src/wallet/adding/find.tsx
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Looking for coins"
+msgstr "Buscando monedas"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Looking for it"
+msgstr "Buscándolo"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Looking for the site"
+msgstr "Buscando el sitio"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Looking for wallets"
+msgstr "Buscando billeteras"
+
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Looking up the name"
+msgstr "Buscando el nombre"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Lost or seen by someone? Make new ones."
+msgstr "¿Las perdiste o alguien las vio? Crea unas nuevas."
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Made by"
+msgstr "Creada por"
+
+#. placeholder {0}: maker({ id, issuer })
+#. placeholder {0}: says(m).by ?? ''
+#. placeholder {0}: says.by
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/sites/parts.tsx
+msgid "Made by {0}"
+msgstr "Emitido por {0}"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Made by {by}"
+msgstr "Creada por {by}"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Made by anyone on Testnet"
+msgstr "Creadas por cualquiera en Testnet"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Make a new one"
+msgstr "Crear uno nuevo"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Make a new passkey"
+msgstr "Crear una llave nueva"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Make a wallet and it goes straight in. About 20 seconds, with your face or finger."
+msgstr "Crea una billetera y entra directo. Unos 20 segundos, con tu cara o tu dedo."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Make a wallet first, in about 20 seconds, with your face or finger. Then add money and pay."
+msgstr "Primero crea una billetera en unos 20 segundos, con tu cara o tu dedo. Luego añade dinero y paga."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Make new ones"
+msgstr "Crear nuevas"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Make the change and lock it"
+msgstr "Hacer el cambio y bloquearla"
+
+#. placeholder {0}: note ?? ''
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Making your link. {0}"
+msgstr "Creando tu enlace. {0}"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/pay/figure.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Max"
+msgstr "Máx."
+
+#: packages/ui/src/wallet/person/index.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/memo.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Memo"
+msgstr "Memo"
+
+#. placeholder {0}: d.memo
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Memo {0}"
+msgstr "Memo {0}"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Money moved"
+msgstr "Dinero movido"
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Money sent by link"
+msgstr "Dinero enviado con un enlace"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "Money sent to you by link"
+msgstr "Dinero que te enviaron con un enlace"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "money, dollars"
+msgstr "dinero, dólares, divisa"
+
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "More coins"
+msgstr "Más monedas"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "More places"
+msgstr "Más sitios"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Moved by"
+msgstr "Movido por"
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "My code"
+msgstr "Mi código"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "My own wallet on {place}"
+msgstr "Mi billetera en {place}"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "My wallet is in this browser"
+msgstr "Mi billetera está en este navegador"
+
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Name"
+msgstr "Nombre"
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "Name, like AQUA"
+msgstr "Nombre, como AQUA"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Name, note or amount"
+msgstr "Nombre, nota o monto"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Names can be copied. Check who made it."
+msgstr "Los nombres se pueden copiar. Mira quién la hizo."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Needs you"
+msgstr "Te necesita"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Network"
+msgstr "Red"
+
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Network fee"
+msgstr "Comisión de red"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Networks"
+msgstr "Redes"
+
+#. placeholder {0}: strange.length
+#: packages/ui/src/wallet/wall.tsx
+msgid "New · {0}"
+msgstr "Nuevos · {0}"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "New coin on your address"
+msgstr "Moneda nueva en tu dirección"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "new contact"
+msgstr "nuevo contacto"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "New to this wallet"
+msgstr "Nueva en esta billetera"
+
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "New to you"
+msgstr "Nuevo para ti"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "New to you. Check the address with them first."
+msgstr "Es nueva para ti. Confirma la dirección con esa persona."
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "New. This opens it."
+msgstr "Nueva. Esto la abre."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Next"
+msgstr "Siguiente"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "NFC is off"
+msgstr "NFC está apagado"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "NFT, picture"
+msgstr "NFT, imagen"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "No answer from {name}. Try again."
+msgstr "{name} no respondió. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/across/connecting.ts
+#: packages/ui/src/wallet/connect.tsx
+msgid "No answer from our server. Trying again."
+msgstr "Nuestro servidor no responde. Lo intentamos otra vez."
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "No answer from our server. What you say yes to in {name} still counts."
+msgstr "Nuestro servidor no responde. Lo que aceptes en {name} sigue contando."
+
+#: packages/ui/src/wallet/settings/server.ts
+msgid "No answer from there."
+msgstr "No hubo respuesta de allí."
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "No change"
+msgstr "Sin cambios"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "No collectibles yet"
+msgstr "Aún no hay coleccionables"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "No fee"
+msgstr "Sin comisión"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "No price right now"
+msgstr "Sin precio por ahora"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "No price. It isn’t on the lists we check."
+msgstr "Sin precio. No está en las listas que revisamos."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "No rate, so dollars"
+msgstr "Sin tasa, así que dólares"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "No room for another coin"
+msgstr "No cabe otra moneda"
+
+#. placeholder {0}: their?.their.name ?? ''
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "No USDC in {0}"
+msgstr "No hay USDC en {0}"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "No wallet for {place} in this browser. Open this page in the browser that has yours."
+msgstr "No hay billetera para {place} en este navegador. Abre esta página en el que tiene la tuya."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Nobody asks for money there."
+msgstr "Ahí nadie pide dinero."
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Nobody can borrow right now"
+msgstr "Nadie puede pedir prestado ahora"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Nobody else has a price for these two, so we can’t say if it’s a good one."
+msgstr "Nadie más tiene un precio para estas dos, así que no podemos decir si es bueno."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Nobody has checked this web address. Is it the site you have open?"
+msgstr "Nadie ha comprobado esta dirección web. ¿Es el sitio que tienes abierto?"
+
+#: packages/ui/src/wallet/pay/payee.ts
+msgid "Nobody has that name. Paste their address."
+msgstr "Nadie tiene ese nombre. Pega su dirección."
+
+#: packages/ui/src/wallet/across/places.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Nobody has used this address yet, so check it’s right."
+msgstr "Nadie ha usado esta dirección; revisa que sea correcta."
+
+#: packages/ui/src/wallet/everyone.tsx
+msgid "Nobody here with that address."
+msgstr "Nadie aquí con esa dirección."
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Nobody here with that name."
+msgstr "Nadie aquí con ese nombre."
+
+#: packages/ui/src/wallet/adding/find.tsx
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Nobody holds a coin with that name."
+msgstr "Nadie tiene una moneda con ese nombre."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Nobody took it in time"
+msgstr "Nadie lo tomó a tiempo"
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "Nobody we know"
+msgstr "Nadie que conozcamos"
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "None"
+msgstr "Nada"
+
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "None of it can be sold"
+msgstr "No se puede vender nada"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "None. The site pays it."
+msgstr "Ninguna. La paga el sitio."
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/check.tsx
+msgid "None. We pay it."
+msgstr "Nada. La pagamos nosotros."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Not a network we know"
+msgstr "No conocemos esa red"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Not confirmed yet"
+msgstr "Sin confirmar aún"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Not connected yet"
+msgstr "Aún no está conectado"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Not enough {a}"
+msgstr "No hay suficiente {a}"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Not enough {fuel} on {place}"
+msgstr "No hay suficiente {fuel} en {place}"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Not enough trades to draw a line."
+msgstr "Hay muy pocas operaciones para dibujar la línea."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Not known on this device"
+msgstr "Este dispositivo no lo sabe"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Not money we know"
+msgstr "No conocemos este dinero"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Not now"
+msgstr "Ahora no"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Not quantum-safe until it closes"
+msgstr "Hasta entonces no es a prueba de cuántica"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Not quantum-safe yet"
+msgstr "Aún no es a prueba de cuántica"
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/person/index.tsx
+msgid "Not saved"
+msgstr "Sin guardar"
+
+#: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Not saved yet"
+msgstr "Sin guardar aún"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Not there yet"
+msgstr "Aún no está ahí"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Not this wallet"
+msgstr "No es esta billetera"
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Not yours"
+msgstr "No la tienes"
+
+#: packages/ui/src/wallet/protection/stays.tsx
+msgid "Not yours?"
+msgstr "¿No es tuyo?"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Nothing"
+msgstr "Nada"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Nothing at this link"
+msgstr "No hay nada en este enlace"
+
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "Nothing between you yet."
+msgstr "Todavía no hay nada entre ustedes."
+
+#. placeholder {0}: text.trim()
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Nothing called “{0}” trades here."
+msgstr "Aquí no se negocia nada llamado “{0}”."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Nothing called “{text}”."
+msgstr "No hay nada llamado “{text}”."
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Nothing like that"
+msgstr "No hay nada así"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Nothing more"
+msgstr "Nada más"
+
+#. placeholder {0}: app.name
+#. placeholder {1}: onNet(network)
+#: packages/ui/src/wallet/connect.tsx
+msgid "Nothing there? Switch {0} to {1}, then open it from here again."
+msgstr "¿No aparece nada? Cambia {0} a {1} y ábrela otra vez desde aquí."
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Nothing to take back"
+msgstr "Nada que recuperar"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Nothing to take out"
+msgstr "Nada que retirar"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Nothing was sent."
+msgstr "No se envió nada."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Nothing was sent. We keep the link here for a day."
+msgstr "No se envió nada. Guardamos el enlace aquí durante un día."
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Nothing was sent. You can ask for it there again."
+msgstr "No se envió nada. Puedes pedirlo allí de nuevo."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Nothing was signed. You can ask for it there again."
+msgstr "No se firmó nada. Puedes pedirlo allí de nuevo."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Now cut off the old one"
+msgstr "Ahora corta la llave antigua"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Now say yes to send it"
+msgstr "Ahora di que sí para enviarlo"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Now they press Get paid"
+msgstr "Ahora la otra persona pulsa Cobrar"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "Number"
+msgstr "Número"
+
+#: packages/ui/src/wallet/pay/keys.tsx
+msgid "Numbers"
+msgstr "Números"
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Off for good"
+msgstr "Apagada para siempre"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Often a sale, or an old permission"
+msgstr "Suele ser una venta o un permiso antiguo"
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Old ones still work"
+msgstr "Las antiguas aún funcionan"
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Old passkey"
+msgstr "Llave de acceso antigua"
+
+#. placeholder {0}: nameOf(far)
+#. placeholder {0}: placeName(far.id)
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "On {0}"
+msgstr "En {0}"
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/add.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "On its way"
+msgstr "En camino"
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "On its way out"
+msgstr "Saliendo"
+
+#. placeholder {0}: called(paidTo(going.what))
+#: packages/ui/src/wallet/item.tsx
+msgid "On its way to {0}"
+msgstr "En camino a {0}"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "On Testnet, Blend sets the price of XLM itself."
+msgstr "En Testnet, Blend fija ella misma el precio de XLM."
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "On the site, press Connect and pick <0/>. Then bring its code here."
+msgstr "En el sitio, pulsa Connect y elige <0/>. Luego trae su código aquí."
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "On the site, press Connect and pick Stillmine. If it isn’t there, pick <0/> and bring its code here."
+msgstr "En el sitio, pulsa Connect y elige Stillmine. Si no aparece, elige <0/> y trae su código aquí."
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "On their withdraw page, fill in:"
+msgstr "En su página de retiro, pon:"
+
+#: packages/ui/src/wallet/coin-about.tsx
+msgid "On top of your balance, while this wallet is open"
+msgstr "Aparte de tu saldo, mientras esta billetera esté abierta"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Once your address is open, {name} has to ask again."
+msgstr "Cuando tu dirección esté abierta, {name} tiene que pedirlo de nuevo."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "One coin for another, or USDC to and from other networks."
+msgstr "Una moneda por otra, o USDC hacia y desde otras redes."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "One of them is lost"
+msgstr "Perdí uno de ellos"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Ones you get on Stellar show here."
+msgstr "Aquí aparecen los que recibas en Stellar."
+
+#. placeholder {0}: about(c.left, coin)
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Only {0} can come out right now."
+msgstr "Ahora solo se pueden retirar {0}."
+
+#. placeholder {0}: listed([...new Set(ids.map(codeOf))])
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Only {0}, on Stellar. No memo needed."
+msgstr "Solo {0}, en Stellar. Sin memo."
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Only a Testnet wallet can pay it."
+msgstr "Solo una billetera en Testnet puede pagarlo."
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Only coins you’ve added, on Stellar. No memo needed."
+msgstr "Solo monedas que añadiste, en Stellar. Sin memo."
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Only on Mainnet"
+msgstr "Solo en Mainnet"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Only these new words will open it. Your passkey and backup words stop. It’s no longer quantum-safe."
+msgstr "Solo la abrirán estas palabras nuevas. Tu llave de acceso y tus palabras de respaldo dejan de servir. Ya no será a prueba de cuántica."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Only these open it"
+msgstr "Solo esto la abre"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks."
+msgstr "Solo USDC va a otras redes."
+
+#. placeholder {0}: nameOf(draft.onto)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Only USDC goes to other networks. Swap first, then it goes on to {0}."
+msgstr "Solo USDC va a otras redes. Canjea primero y luego sigue a {0}."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Only use a server you trust."
+msgstr "Usa solo un servidor de confianza."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Only you can move this money"
+msgstr "Solo tú puedes mover este dinero"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your devices open it. If you lose them all, 24 words bring your money back."
+msgstr "Solo la abren tus dispositivos. Si los pierdes todos, 24 palabras te devuelven tu dinero."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Only your passkey opens it. If you lose that, 24 words bring your money back."
+msgstr "Solo la abre tu llave de acceso. Si la pierdes, 24 palabras te devuelven tu dinero."
+
+#. placeholder {0}: place.name
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "Open {0}"
+msgstr "Abrir {0}"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Open {name}"
+msgstr "Abrir {name}"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Open already"
+msgstr "Ya está abierta"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Open in a full tab"
+msgstr "Abrir en una pestaña completa"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Open it for ten minutes"
+msgstr "Abrirla diez minutos"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Open it on your phone."
+msgstr "Ábrela en tu teléfono."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Open my wallet"
+msgstr "Abrir billetera"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Open now. Say yes there."
+msgstr "Está abierta. Di que sí allí."
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Open payment links here"
+msgstr "Abrir aquí los enlaces de pago"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Open settings"
+msgstr "Abrir ajustes"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Open this page in the browser inside your wallet’s app."
+msgstr "Abre esta página en el navegador de la app de tu billetera."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Opened this wallet"
+msgstr "Abrió esta billetera"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Opens for ten minutes"
+msgstr "Se abre diez minutos"
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Or USDC, if they list Stellar for it"
+msgstr "O USDC, si ofrecen Stellar para él"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/sites/drawer.tsx
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Other sites"
+msgstr "Otros sitios"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Our server can’t open it now"
+msgstr "Nuestro servidor no puede abrirla ahora"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Our server is away. Trying again"
+msgstr "Nuestro servidor no está. Reintentando"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Ours"
+msgstr "El nuestro"
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/inout.tsx
+msgctxt "Money that went out, over a column of amounts"
+msgid "Out"
+msgstr "Salió"
+
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Paid by Stillmine"
+msgstr "La paga Stillmine"
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "Part of this code is missing. Copy it again on the site."
+msgstr "Falta parte de este código. Cópialo de nuevo en el sitio."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Part of this link is missing"
+msgstr "Falta parte de este enlace"
+
+#: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/memo.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/sites/bringing.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Paste"
+msgstr "Pegar"
+
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/person/index.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Pay"
+msgstr "Pagar"
+
+#. placeholder {0}: ltr(`${exact(toUnits(ask.amount))} ${codeOf(ask.coin)}`)
+#. placeholder {0}: plainly(ask.to)
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Pay {0}"
+msgstr "Pagar {0}"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Pay again"
+msgstr "Pagar otra vez"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Pay again?"
+msgstr "¿Pagar otra vez?"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Pay anyone"
+msgstr "Paga a cualquiera"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Pay back"
+msgstr "Devolver"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Pay the address they show you"
+msgstr "Paga a la dirección que te muestren"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Pay the new one"
+msgstr "Pagar a la nueva"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Pay this?"
+msgstr "¿Pagar esto?"
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Pay with"
+msgstr "Pagar con"
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Pay with {code}. Change it"
+msgstr "Pagar con {code}. Cambiar"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Pay your own address at an exchange, and cash out there"
+msgstr "Paga a tu dirección en un exchange y retira allí"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to pay somebody. As many words as are usual, with commas between"
+msgid "pay, send, give, transfer"
+msgstr "pagar, paga, enviar, envía, mandar, manda, dar, transferir"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Payments"
+msgstr "Pagos"
+
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/people.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "People"
+msgstr "Personas"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "People have reported whoever made this coin for fraud."
+msgstr "Han denunciado por fraude a quien creó esta moneda."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "People who borrow on Blend"
+msgstr "Quienes piden prestado en Blend"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "People you’ve paid"
+msgstr "Personas a las que pagaste"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Person or wallet"
+msgstr "Persona o billetera"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "phone, computer, passkey"
+msgstr "teléfono, ordenador, computadora, clave de acceso"
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Point it at somebody’s code."
+msgstr "Apunta al código de alguien."
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Point it at the code on the site."
+msgstr "Apunta al código que muestra el sitio."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "preferences, options, name of this wallet"
+msgstr "preferencias, opciones, nombre de esta billetera"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Press Connect on the site if you still want to use it."
+msgstr "Pulsa Connect en el sitio si aún quieres usarlo."
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Price"
+msgstr "Precio"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "Price over time"
+msgstr "Precio a lo largo del tiempo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "private key, secret key, recovery phrase, seed phrase"
+msgstr "clave privada, clave secreta, frase de recuperación, frase semilla"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "private, balance"
+msgstr "privado, saldo"
+
+#: packages/ui/src/wallet/made-by.tsx
+#: packages/ui/src/wallet/send/paper.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Public record"
+msgstr "Registro público"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Put down"
+msgstr "En garantía"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Put down in all"
+msgstr "En garantía en total"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Put down more"
+msgstr "Dejar más en garantía"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Put it in this wallet?"
+msgstr "¿Ponerlo en esta billetera?"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Putting it in your wallet"
+msgstr "Poniéndolo en tu billetera"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Reading the pool"
+msgstr "Leyendo el fondo"
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Reading what happened from Stellar."
+msgstr "Leyendo en Stellar lo que pasó."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Reading what you gave and got from Stellar."
+msgstr "Leyendo en Stellar lo que diste y recibiste."
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Receipt"
+msgstr "Recibo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "receive, my address, my code, QR code, deposit"
+msgstr "recibir, mi dirección, mi código, código QR, depositar"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Received"
+msgstr "Recibido"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Refund address"
+msgstr "Dirección de reembolso"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Refuse"
+msgstr "Rechazar"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "Remove"
+msgstr "Quitar"
+
+#: packages/ui/src/wallet/settings/drawer.tsx
+msgid "Remove {name}?"
+msgstr "¿Quitar {name}?"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Remove anyway"
+msgstr "Quitar igual"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Remove it"
+msgstr "Quitarla"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Remove this wallet"
+msgstr "Quitar esta billetera"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Renew it"
+msgstr "Renovarla"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Renew now"
+msgstr "Renovar ahora"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Renewals"
+msgstr "Renovaciones"
+
+#. placeholder {0}: on(known.at)
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Replaced {0}"
+msgstr "Reemplazada: {0}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "request, invoice, payment link"
+msgstr "solicitar, factura, enlace de pago"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "Review"
+msgstr "Revisar"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Review bridge"
+msgstr "Revisar puente"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Review swap"
+msgstr "Revisar canje"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/protection/drawer.tsx
+#: packages/ui/src/wallet/protection/index.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Safety"
+msgstr "Seguridad"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Same code on both?"
+msgstr "¿El mismo código en ambos?"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "Save"
+msgstr "Guardar"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Save a copy, in case we’re gone"
+msgstr "Guardar una copia, por si faltamos"
+
+#: packages/ui/src/wallet/person/index.tsx
+msgid "Save a name"
+msgstr "Guardar un nombre"
+
+#: packages/ui/src/wallet/everyone.tsx
+msgid "Save anyone on Stellar"
+msgstr "Guarda a cualquiera en Stellar"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Save backup words first"
+msgstr "Guardar antes las palabras de respaldo"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Save my words"
+msgstr "Guardar mis palabras"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Save person"
+msgstr "Guardar"
+
+#: packages/ui/src/wallet/send/share.tsx
+msgid "Save picture"
+msgstr "Guardar imagen"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/person/index.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Save someone"
+msgstr "Guardar a alguien"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Save them"
+msgstr "Guardarlas"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Save these words"
+msgstr "Guarda estas palabras"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Save your backup words"
+msgstr "Guarda tus palabras de respaldo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Save your words"
+msgstr "Guarda tus palabras"
+
+#: packages/ui/src/wallet/protection/keys.ts
+#: packages/ui/src/wallet/send/share.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Saved"
+msgstr "Guardado"
+
+#. placeholder {0}: on(known.at)
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "Saved {0}"
+msgstr "Guardadas: {0}"
+
+#. placeholder {0}: on(since)
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Saved on {0}."
+msgstr "Guardadas el {0}."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Saved."
+msgstr "Guardadas."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Saving"
+msgstr "Guardando"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Say yes in {name}"
+msgstr "Di que sí en {name}"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Say yes there, then come back here."
+msgstr "Di que sí allí y vuelve aquí."
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/scan.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/sites/bringing.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "Scan a code"
+msgstr "Escanear un código"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Scan it to check this payment on Stellar’s public record."
+msgstr "Escanéalo para comprobar este pago en el registro público de Stellar."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Scan their code"
+msgstr "Escanear su código"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Scan with the new device"
+msgstr "Escanea con el dispositivo nuevo"
+
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Search"
+msgstr "Buscar"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Search anything"
+msgstr "Busca algo"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Search by name, note, amount or address"
+msgstr "Busca por nombre, nota, monto o dirección"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Search coins and networks"
+msgstr "Busca monedas y redes"
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Search for a person, a coin, a payment or a setting"
+msgstr "Busca una persona, una moneda, un pago o un ajuste"
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "Search your coins"
+msgstr "Busca en tus monedas"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Security"
+msgstr "Seguridad"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "security, passkey, protection, quantum"
+msgstr "protección, clave de acceso, cuántica"
+
+#. placeholder {0}: has.name
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "See {0}"
+msgstr "Ver a {0}"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "See Activity"
+msgstr "Ver Actividad"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "See all"
+msgstr "Ver todo"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "See for yourself"
+msgstr "Compruébalo tú mismo"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "See it"
+msgstr "Verlo"
+
+#. placeholder {0}: OTHERS[at].name
+#: packages/ui/src/wallet/across/records.tsx
+msgid "See it on {0}"
+msgstr "Verlo en {0}"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "See the new price"
+msgstr "Ver el nuevo precio"
+
+#: packages/ui/src/wallet/person/index.tsx
+msgid "See the one I know"
+msgstr "Ver a quien conozco"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "See the receipt"
+msgstr "Ver el recibo"
+
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "See them again"
+msgstr "Verlas de nuevo"
+
+#: packages/ui/src/wallet/across/records.tsx
+msgid "See what Circle says"
+msgstr "Ver qué dice Circle"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "See what it asks for"
+msgstr "Mira qué pide"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "See what’s next"
+msgstr "Ver lo siguiente"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "See your activity"
+msgstr "Ver tu actividad"
+
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Send"
+msgstr "Enviar"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Send again"
+msgstr "Reenviar"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Send back"
+msgstr "Devolver"
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Send it"
+msgstr "Enviarlo"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Send it to your address"
+msgstr "Envíalo a tu dirección"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Send money first"
+msgstr "Enviar antes el dinero"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Send my money instead"
+msgstr "Mejor enviar mi dinero"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Send them this link"
+msgstr "Envíale este enlace"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Send there anyway"
+msgstr "Enviar ahí igual"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Send with a link"
+msgstr "Enviar con un enlace"
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "Send without one"
+msgstr "Enviar sin memo"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "send, transfer"
+msgstr "enviar, transferir, mandar"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Sending stops that day. Our own renewal didn’t get through."
+msgstr "Ese día se dejará de poder enviar. Nuestra propia renovación no llegó a pasar."
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Sent"
+msgstr "Enviado"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Sent by"
+msgstr "De parte de"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Sent by someone you don’t know"
+msgstr "Enviado por alguien que no conoces"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Sent to {who}"
+msgstr "Enviado a {who}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Sent to you"
+msgstr "Te enviaron"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Server"
+msgstr "Servidor"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Settings"
+msgstr "Ajustes"
+
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/receive.tsx
+#: packages/ui/src/wallet/send/share.tsx
+msgid "Share"
+msgstr "Compartir"
+
+#: packages/ui/src/wallet/send/share.tsx
+msgid "Share as a picture"
+msgstr "Compartir como imagen"
+
+#: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/spam.tsx
+#: packages/ui/src/wallet/wall.tsx
+msgid "Show"
+msgstr "Mostrar"
+
+#. placeholder {0}: loose.length - shown.length
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Show {0} more"
+msgstr "Ver {0} más"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Show {shown}"
+msgstr "Ver {shown}"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Show <0/>"
+msgstr "Ver <0/>"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Show amounts"
+msgstr "Mostrar importes"
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Show everything"
+msgstr "Ver todo"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Show it in Activity"
+msgstr "Verlo en Actividad"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Show me around"
+msgstr "Enséñame la app"
+
+#: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Show my code"
+msgstr "Ver mi código"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Show my words"
+msgstr "Mostrar mis palabras"
+
+#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/item.tsx
+msgid "Show on Home"
+msgstr "Mostrar en Inicio"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Show the link"
+msgstr "Mostrar el enlace"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Show your code, or send a link that asks for the exact amount."
+msgstr "Muestra tu código o envía un enlace que pide el importe exacto."
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/drawer.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Shown on Home"
+msgstr "Visible en Inicio"
+
+#. placeholder {0}: day(put.since, 'short')
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "since {0}"
+msgstr "desde el {0}"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Skip"
+msgstr "Omitir"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Slide to bridge"
+msgstr "Desliza para enviar"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Slide to bridge again"
+msgstr "Desliza para enviar otra vez"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Slide to make the link"
+msgstr "Desliza para crear el enlace"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Slide to pay"
+msgstr "Desliza para pagar"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Slide to pay again"
+msgstr "Desliza para pagar otra vez"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Slide to send"
+msgstr "Desliza para enviar"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Slide to swap"
+msgstr "Desliza para canjear"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "So we can’t see this money yet. We keep the link here for a day."
+msgstr "Aún no podemos ver este dinero. Guardamos el enlace aquí durante un día."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "So we don’t sign it. Nothing left your wallet."
+msgstr "Así que no lo firmamos. No salió nada de tu billetera."
+
+#. placeholder {0}: price(sold)
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "Sold at {0}"
+msgstr "Se vende a {0}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Some apps cut a long link short. Ask them for it again."
+msgstr "Algunas apps cortan los enlaces largos. Pídelo otra vez."
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "Some call it XLM"
+msgstr "Algunos la llaman XLM"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Somebody already took this"
+msgstr "Alguien ya lo tomó"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Somebody took it first"
+msgstr "Alguien lo tomó antes"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Somebody took it, or it came back. Activity says which in a moment."
+msgstr "Alguien lo tomó o volvió a ti. Actividad lo dirá en un momento."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Somebody took it, or it went back. Ask whoever sent it."
+msgstr "Alguien lo tomó o volvió a quien lo envió. Pregúntale."
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Someone else gets"
+msgstr "Alguien más recibe"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "Someone else has that name."
+msgstr "Ese nombre ya lo tiene otra persona."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Something isn’t finished, and this device still looks after it. Finish it first."
+msgstr "Hay algo sin terminar y este dispositivo aún se encarga de ello. Termínalo primero."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Something isn’t finished, and this device still looks after it. It finishes by itself in a few minutes."
+msgstr "Hay algo sin terminar y este dispositivo aún se encarga de ello. Termina solo en unos minutos."
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Source code"
+msgstr "Código fuente"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Stay away from {site}"
+msgstr "Aléjate de {site}"
+
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "Stay with Stillmine"
+msgstr "Quedarme en Stillmine"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Stellar asks for this every few months. We renew it long before, for free."
+msgstr "Stellar lo pide cada pocos meses. Lo renovamos mucho antes, gratis."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Stellar costs almost nothing. We don’t sign this."
+msgstr "Stellar no cuesta casi nada. No firmamos esto."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Stellar didn’t answer in time. Nothing was signed."
+msgstr "Stellar no respondió a tiempo. No se firmó nada."
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Stellar didn’t take it. Nothing left your wallet."
+msgstr "Stellar no lo aceptó. No salió nada de tu billetera."
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
+msgstr "Stellar aún no ha respondido. No lo repitas hasta que lo sepamos. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Stellar hasn’t answered yet. Don’t swap it again until we know. You can close this."
+msgstr "Stellar aún no ha respondido. No lo canjees otra vez hasta que lo sepamos. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Stellar hasn’t shown this one yet. Don’t count on it before it does."
+msgstr "Stellar aún no muestra este pago. No cuentes con él hasta que aparezca."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Stellar opens an address with a few XLM. After that, dollars can come over from anywhere."
+msgstr "Stellar abre una dirección con unos pocos XLM. Después pueden venir dólares de cualquier lugar."
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Stellar refused it. Only its small fee is gone."
+msgstr "Stellar lo rechazó. Solo se fue su pequeña comisión."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "Stellar tried it and refused. A price may have moved, or there’s too little of something."
+msgstr "Stellar lo probó y lo rechazó. Quizá cambió un precio o falta algo."
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Stellar wallet"
+msgstr "Billetera de Stellar"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/coin-about.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Stellar’s deposit"
+msgstr "Depósito de Stellar"
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Stellar’s public servers still check payments."
+msgstr "Los servidores públicos de Stellar siguen comprobando los pagos."
+
+#. placeholder {0}: parts.at + 1
+#. placeholder {1}: parts.of
+#: packages/ui/src/wallet/gate/gate.tsx
+msgid "Step {0} of {1}"
+msgstr "Paso {0} de {1}"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Still finding out what it would do."
+msgstr "Seguimos viendo qué haría."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Still lent"
+msgstr "Sigue prestado"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "Still looking through Stellar"
+msgstr "Aún buscando en Stellar"
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "Still on"
+msgstr "Sigue activa"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Still put down"
+msgstr "Sigue en garantía"
+
+#: packages/ui/src/wallet/scan.tsx
+msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
+msgstr "Stillmine no puede usar la cámara. Permítelo en tu navegador o elige una imagen del código."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Stillmine isn’t open on {net} yet."
+msgstr "Stillmine aún no está abierto en {net}."
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Stop"
+msgstr "Parar"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Stops opening it"
+msgstr "Deja de abrirla"
+
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/find/answers.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Swap"
+msgstr "Canjear"
+
+#. placeholder {0}: first.code
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Swap {0} for USDC first"
+msgstr "Canjea {0} por USDC primero"
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Swap and bridge"
+msgstr "Canjea y pasa entre redes"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Swap anyway"
+msgstr "Canjear de todos modos"
+
+#: packages/ui/src/wallet/sites/places.ts
+msgid "Swap coins"
+msgstr "Canjear monedas"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Swap for {0}"
+msgstr "Canjear por {0}"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Swap for {code}"
+msgstr "Canjear por {code}"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Swap for some, or get paid in it."
+msgstr "Canjea por él, o cobra en él."
+
+#: packages/ui/src/wallet/swap/says.ts
+msgid "Swap less, or receive some first."
+msgstr "Canjea menos, o recibe algo primero."
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type to swap one coin for another. Words with commas between"
+msgid "swap, exchange, convert, change, trade, sell"
+msgstr "canjear, canjea, cambiar, cambia, convertir, convierte, vender, vende, swap"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Swap, lend or vote there, and approve it here."
+msgstr "Cambia, presta o vota allí, y apruébalo aquí."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Swapped"
+msgstr "Canjeado"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "Swaps"
+msgstr "Canjes"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Switch off the old ones"
+msgstr "Apagar las antiguas"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Switch them off"
+msgstr "Apagarlas"
+
+#. placeholder {0}: there.name
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Switch to {0}"
+msgstr "Pasar a {0}"
+
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Take it"
+msgstr "Tomarlo"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Take it back when you like"
+msgstr "Recupéralo cuando quieras"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Take it out"
+msgstr "Retirarlo"
+
+#: packages/ui/src/wallet/across/where.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Take money out"
+msgstr "Sacar dinero"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Take out"
+msgstr "Retirar"
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "Take your XLM back"
+msgstr "Recuperar tus XLM"
+
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Taken"
+msgstr "Tomado"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Taken by"
+msgstr "Lo tomó"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Takes about 30 seconds. You can close this."
+msgstr "Tarda unos 30 segundos. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Takes back an offer"
+msgstr "Retira una oferta"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Takes under 10 seconds."
+msgstr "Tarda menos de 10 segundos."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Taking longer than usual"
+msgstr "Está tardando más de lo normal"
+
+#: packages/ui/src/wallet/send/link.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Taking longer than usual. You can close this."
+msgstr "Tarda más de lo normal. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "Taking longer than usual. Your money is fine."
+msgstr "Tarda más de lo normal. Tu dinero está bien."
+
+#: packages/ui/src/wallet/touch/together.tsx
+msgid "Tap to pay"
+msgstr "Paga con un toque"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "tap to pay, NFC, contactless"
+msgstr "pago sin contacto, NFC, acercar el teléfono"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Tell us something"
+msgstr "Cuéntanos algo"
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/send/bar.tsx
+#: packages/ui/src/wallet/sites/index.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Testnet"
+msgstr "Testnet"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "Testnet, Mainnet"
+msgstr "Testnet, Mainnet"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "That address isn’t on {place}."
+msgstr "Esa dirección no está en {place}."
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "That code ran out"
+msgstr "Ese código caducó"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "That device opens this wallet with its own passkey."
+msgstr "Ese dispositivo abre esta billetera con su propia llave."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "That didn’t work"
+msgstr "No funcionó"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "That didn’t work, and the money is still there. Try again."
+msgstr "No funcionó, y el dinero sigue ahí. Inténtalo de nuevo."
+
+#: packages/ui/src/wallet/settings/server.ts
+msgid "That isn’t a link. It starts with https."
+msgstr "Eso no es un enlace. Empieza por https."
+
+#: packages/ui/src/wallet/everyone.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "That isn’t a Stellar address."
+msgstr "Esa no es una dirección de Stellar."
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "That memo is too long."
+msgstr "Ese memo es demasiado largo."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "That opens a wallet"
+msgstr "Eso abre una billetera"
+
+#: packages/ui/src/wallet/settings/server.ts
+msgid "That server is on another network."
+msgstr "Ese servidor está en otra red."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "That’s a big part of this pool, so getting all of it back at once may take a while. You can lose money, if loans aren’t paid back."
+msgstr "Es una gran parte de este fondo, así que recuperarlo todo de una vez puede tardar. Puedes perder dinero si los préstamos no se devuelven."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "That’s a Stellar address. This one has to be on {place}."
+msgstr "Esa es una dirección de Stellar. Esta tiene que estar en {place}."
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "That’s as many as we can bring over in a day. Nothing was sent. Try again tomorrow."
+msgstr "No podemos traer más por hoy. No se envió nada. Inténtalo mañana."
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "That’s if nobody takes it. You can cancel any time before."
+msgstr "Eso es si nadie lo toma. Puedes cancelar en cualquier momento antes."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "That’s somebody’s address. A collection’s starts with C."
+msgstr "Esa es la dirección de alguien. La de una colección empieza por C."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "That’s something else"
+msgstr "Eso es otra cosa"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "That’s this wallet’s own address."
+msgstr "Es la dirección de esta misma billetera."
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "The coin’s name"
+msgstr "El nombre de la moneda"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "The first one could still arrive. We’ll know in two minutes."
+msgstr "El primero aún podría llegar. Lo sabremos en dos minutos."
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "The first one is still on its way."
+msgstr "El primero sigue en camino."
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "The first time it has to be XLM"
+msgstr "La primera vez tiene que ser XLM"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "The last year"
+msgstr "El último año"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "The link is empty now. Only you can move this money."
+msgstr "El enlace ya está vacío. Solo tú puedes mover este dinero."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "The link, as a code"
+msgstr "El enlace, en un código"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "The lost device shares this one’s passkey. Then you cut the old one off."
+msgstr "El dispositivo perdido comparte la llave de este. Después cortas la antigua."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "The money is still there, and still yours to take."
+msgstr "El dinero sigue ahí y aún puedes tomarlo."
+
+#: packages/ui/src/wallet/person/alike.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "The new one"
+msgstr "La nueva"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+msgid "The old key"
+msgstr "La clave antigua"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "The old key is off"
+msgstr "La clave antigua está apagada"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "The old key still works"
+msgstr "La clave antigua aún funciona"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "The old ones still work until you switch them off."
+msgstr "Las antiguas sirven hasta que las apagues."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "The old Stellar key"
+msgstr "La clave antigua de Stellar"
+
+#: packages/ui/src/wallet/person/alike.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "The one you know"
+msgstr "La que conoces"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "The only key it will have"
+msgstr "La única clave que tendrá"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "The pool pays this on top"
+msgstr "El fondo paga esto además"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "The pool pays this on top, in its own coin. It can stop any day."
+msgstr "El fondo paga esto aparte, en su propia moneda. Puede parar cualquier día."
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "The pool still has it for you. Once you leave, nobody can collect it."
+msgstr "El fondo aún lo guarda para ti. Cuando te vayas, nadie podrá cobrarlo."
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "The price may move"
+msgstr "El precio puede variar"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "The same yes adds it"
+msgstr "Se añade con el mismo sí"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "The site didn’t answer"
+msgstr "El sitio no respondió"
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "The site’s code"
+msgstr "El código del sitio"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Their address changed"
+msgstr "Su dirección cambió"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "Their address starts with G. A name looks like ada*example.com."
+msgstr "Su dirección empieza con G. Un nombre se ve así: ada*example.com."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Theirs is an Android phone"
+msgstr "El suyo es Android"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Then {name} asks once more. Keep this open."
+msgstr "Luego {name} pregunta otra vez. Deja esto abierto."
+
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "Then some of yours is sold, to pay this back"
+msgstr "Entonces se vende parte de los tuyos para devolver esto"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Then you owe"
+msgstr "Después debes"
+
+#. placeholder {0}: about(loan.owed - units, coin.id)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Then you owe {0}"
+msgstr "Luego debes {0}"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "Then you owe nothing"
+msgstr "Luego no debes nada"
+
+#: packages/ui/src/wallet/across/says.ts
+msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
+msgstr "No hay suficiente {fuel} en {place} para su comisión. No se envió nada."
+
+#: packages/ui/src/wallet/scan.tsx
+msgid "There’s no camera here. Choose a picture of the code instead."
+msgstr "Aquí no hay cámara. Elige una imagen del código."
+
+#: packages/ui/src/wallet/scan.tsx
+msgid "There’s no code in that picture."
+msgstr "No hay ningún código en esa imagen."
+
+#: packages/ui/src/wallet/adding/missing.tsx
+msgid "There’s no collection’s address in that. It starts with C."
+msgstr "Ahí no hay la dirección de una colección. Empieza por C."
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "There’s nothing in this wallet to pay with yet."
+msgstr "Todavía no hay nada en esta billetera con que pagar."
+
+#: packages/ui/src/wallet/protection/stays.tsx
+msgid "These stay"
+msgstr "Estos se quedan"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "They didn’t take it"
+msgstr "No lo aceptó"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "They differ"
+msgstr "No coinciden"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "They don’t open your wallet until you do."
+msgstr "No abren tu billetera hasta que las guardes."
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "They get nothing you don’t approve here."
+msgstr "No obtienen nada que no apruebes aquí."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "They have it"
+msgstr "Ya lo tiene"
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "They need one"
+msgstr "Necesita uno"
+
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "They paid"
+msgstr "Te pagó"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "They put down more than they take"
+msgstr "Dejan en garantía más de lo que toman"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "They see it before they pay."
+msgstr "La ven antes de pagar."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "They see it from"
+msgstr "Lo ve llegar desde"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "They see your address"
+msgstr "Ven tu dirección"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "They told me it changed"
+msgstr "Me dijo que cambió"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "They want to pay you"
+msgstr "Quiere pagarte"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "They weren’t made on this device, so it can’t show them."
+msgstr "No se crearon en este dispositivo, así que no puede mostrarlas."
+
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "They wrote"
+msgstr "Escribió"
+
+#: packages/ui/src/wallet/wall.tsx
+msgid "They’re still yours. This is only the list."
+msgstr "Siguen siendo tuyos. Esto es solo la lista."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Thieves copy both ends."
+msgstr "Los ladrones copian el principio y el final."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "Things to try"
+msgstr "Cosas para probar"
+
+#. placeholder {0}: 'USDC'
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "This address can’t take {0}."
+msgstr "Esta dirección no puede recibir {0}."
+
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "This address has a mistake in it."
+msgstr "Esta dirección tiene un error."
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "This code has run out. Get a new one on the site."
+msgstr "Este código caducó. Saca uno nuevo en el sitio."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "This code is for a network we can’t send to."
+msgstr "Este código es para una red a la que no podemos enviar."
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "This code isn’t for a wallet."
+msgstr "Este código no es para una billetera."
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+msgid "This collection needs your yes before you can send. It lasts half a year."
+msgstr "Esta colección necesita tu permiso para que puedas enviar. Dura medio año."
+
+#: packages/ui/src/wallet/protection/keys.ts
+msgid "This device"
+msgstr "Este dispositivo"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "This device can’t open them anymore. Make new ones."
+msgstr "Este dispositivo ya no puede abrirlas. Crea unas nuevas."
+
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "This device can’t save anything right now."
+msgstr "Este dispositivo no puede guardar nada ahora mismo."
+
+#: packages/ui/src/wallet/pay/explain.ts
+msgid "This device can’t save anything right now. Nothing was sent."
+msgstr "Este dispositivo no puede guardar nada ahora. No se envió nada."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "This device can’t tell if you saved any. If you did, they still work."
+msgstr "Este dispositivo no sabe si guardaste alguna. Si lo hiciste, siguen sirviendo."
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "This device doesn’t know it. It could be your backup words, or a device you added elsewhere."
+msgstr "Este dispositivo no la conoce. Podrían ser tus palabras de respaldo, o un dispositivo que añadiste desde otro."
+
+#: packages/ui/src/wallet/protection/index.tsx
+msgid "This device was removed"
+msgstr "Quitaron este dispositivo"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "This exchange can’t take collectibles."
+msgstr "Este exchange no acepta coleccionables."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This is a different {code}"
+msgstr "Esta es otra {code}"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
+msgstr "Es una pizca más de lo que debes, porque crece cada segundo. Lo que sobra vuelve al instante."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "This is an app on {place}, not a person. Only pay it if it asked you to."
+msgstr "Esto es una app en {place}, no una persona. Págale solo si te lo pidió."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "This is an app, not a person. It may not be able to give it back."
+msgstr "Es una app, no una persona. Quizá no pueda devolverlo."
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "This is an app, not a person. Only pay it if it asked you to."
+msgstr "Es una app, no una persona. Paga solo si te lo pidió."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This is for {net}"
+msgstr "Esto es para {net}"
+
+#. placeholder {0}: clock(q.dataUpdatedAt, now)
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "This is from {0}"
+msgstr "Última lectura: {0}"
+
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "This is nobody’s address. Money sent there is lost."
+msgstr "Esta dirección no es de nadie. El dinero enviado allí se pierde."
+
+#: packages/ui/src/wallet/item.tsx
+msgid "This is number {number} in it. Names can be copied, so check the address."
+msgstr "Es el número {number} de la colección. Los nombres se pueden copiar, así que comprueba la dirección."
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "This is your address"
+msgstr "Esta es tu dirección"
+
+#. placeholder {0}: siteName({ ...who, real: undefined })
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "This isn’t {0}"
+msgstr "Esto no es {0}"
+
+#: packages/ui/src/wallet/person/alike.tsx
+msgid "This isn’t {name}. It only looks like their address."
+msgstr "No es {name}. Solo se parece a su dirección."
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "This isn’t a code for connecting. The site’s one starts with “wc:”."
+msgstr "Este no es un código para conectar. El del sitio empieza por “wc:”."
+
+#: packages/ui/src/wallet/viewfinder.tsx
+msgid "This isn’t a site’s code."
+msgstr "Este no es el código de un sitio."
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "This isn’t a Stellar address. Ask them if you aren’t sure: sent on the wrong one, it can be lost."
+msgstr "No es una dirección de Stellar. Si dudas, pregunta: en la red equivocada se puede perder."
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "This isn’t a Stellar address. Ones like it are only on Solana."
+msgstr "No es una dirección de Stellar. Las que son así solo existen en Solana."
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "This isn’t a Stellar address. Their code says which network they want it on."
+msgstr "No es una dirección de Stellar. Su código dice en qué red lo quieren."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "This isn’t about your address"
+msgstr "Esto no es sobre tu dirección"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This link is broken"
+msgstr "Este enlace está roto"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This money is on {net}"
+msgstr "Este dinero está en {net}"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "This much at once moves the price. A smaller amount loses less."
+msgstr "Tanto de una vez mueve el precio. Con una cantidad menor pierdes menos."
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "This one lets Circle take {amount}. Nothing moves yet."
+msgstr "Este permite a Circle tomar {amount}. Aún no se mueve nada."
+
+#: packages/ui/src/wallet/person/alike.tsx
+msgid "This only looks like an address you know."
+msgstr "Solo se parece a una dirección que conoces."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This takes a few seconds."
+msgstr "Tarda unos segundos."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "This wallet"
+msgstr "Esta billetera"
+
+#: packages/ui/src/wallet/earn/says.ts
+#: packages/ui/src/wallet/swap/says.ts
+msgid "This wallet can’t receive this coin"
+msgstr "Esta billetera no puede recibir esta moneda"
+
+#. placeholder {0}: into.code
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "This wallet doesn’t have {0} yet, so the same yes adds it."
+msgstr "Esta billetera aún no tiene {0}, así que el mismo sí la añade."
+
+#. placeholder {0}: h.coin.code
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This wallet has no room for {0}"
+msgstr "Esta billetera no tiene sitio para {0}"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "This wallet holds {MOST_COINS} at most."
+msgstr "Esta billetera guarda {MOST_COINS} como máximo."
+
+#. placeholder {0}: NETWORKS[here.network].name
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This wallet is on {0}."
+msgstr "Esta billetera está en {0}."
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "This wallet is. Nothing was shared."
+msgstr "Esta billetera sí. No se compartió nada."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "This went back"
+msgstr "Esto volvió"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "This would change who controls your wallet"
+msgstr "Esto cambiaría quién controla tu billetera"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "This wouldn’t work right now"
+msgstr "Esto no funcionaría ahora"
+
+#: packages/ui/src/wallet/settings/server.ts
+msgid "Those two are on different networks."
+msgstr "Esas dos están en redes distintas."
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Through Blend. You can lose money, if loans aren’t paid back."
+msgstr "A través de Blend. Puedes perder dinero si los préstamos no se devuelven."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Time ran out"
+msgstr "Venció"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "time, automatic"
+msgstr "tiempo, automático"
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "To"
+msgstr "Para"
+
+#. placeholder {0}: plainly(ask.to)
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "To {0}"
+msgstr "Para {0}"
+
+#. placeholder {0}: known ?? short(to ?? '')
+#: packages/ui/src/wallet/send/note.tsx
+msgid "To {0}. Change it"
+msgstr "Para {0}. Cambiar"
+
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "To {known}"
+msgstr "A {known}"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "to {name}"
+msgstr "a {name}"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "To {name}"
+msgstr "A {name}"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "To {who}"
+msgstr "Para {who}"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "Small words around a name, an amount or a coin. Words with commas between"
+msgid "to, for, from, in, into, of, with, is, how, much, worth, the, me, my"
+msgstr "a, al, para, por, de, del, en, con, es, son, cuánto, vale, valen, el, la, me, mi, mis"
+
+#: packages/ui/src/wallet/inout.tsx
+msgid "Today"
+msgstr "Hoy"
+
+#. placeholder {0}: price(today)
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "Today {0}"
+msgstr "Hoy {0}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "token, trustline"
+msgstr "token, línea de confianza"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Too little to bridge"
+msgstr "Muy poco para enviar"
+
+#: packages/ui/src/wallet/sites/bringing.tsx
+msgid "Too many sites are being connected right now. Try again in a few minutes."
+msgstr "Se están conectando demasiados sitios. Inténtalo en unos minutos."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Top to top, with Stillmine open on both."
+msgstr "Por la parte de arriba, con Stillmine abierto en los dos."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Top to top. They press this button too."
+msgstr "Por la parte de arriba. La otra persona también pulsa este botón."
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "top up, deposit"
+msgstr "recargar, depositar, ingresar"
+
+#: packages/ui/src/wallet/sites/places.ts
+msgid "Trade"
+msgstr "Operar"
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Traits"
+msgstr "Rasgos"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "translate"
+msgstr "idioma, traducir"
+
+#: packages/ui/src/wallet/earn/says.ts
+msgid "Try a smaller amount, or receive some first."
+msgstr "Prueba con menos, o recibe algo primero."
+
+#: packages/ui/src/wallet/activity.tsx
+#: packages/ui/src/wallet/adding/find.tsx
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/adding/index.tsx
+#: packages/ui/src/wallet/adding/missing.tsx
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/inside.tsx
+#: packages/ui/src/wallet/protection/words.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+#: packages/ui/src/wallet/swap/picker.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+#: packages/ui/src/wallet/wall.tsx
+msgid "Try again"
+msgstr "Reintentar"
+
+#: packages/ui/src/wallet/sites/places.ts
+msgid "Try anything out"
+msgstr "Prueba lo que quieras"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Try it again"
+msgstr "Probar de nuevo"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Turn it off"
+msgstr "Apagarla"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Turn it on, and hold the phones together."
+msgstr "Enciéndelo y junten los teléfonos."
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+msgid "Turn on"
+msgstr "Activar"
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+msgid "Turn on sending"
+msgstr "Activar envíos"
+
+#: packages/ui/src/wallet/adding/allowing.tsx
+msgid "Turn on sending?"
+msgstr "¿Activar los envíos?"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Turn them around"
+msgstr "Invertirlas"
+
+#. placeholder {0}: cash.sign ? a : cash.money
+#. placeholder {0}: cash.sign ? code : cash.money
+#: packages/ui/src/wallet/pay/figure.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Type it in {0}"
+msgstr "Escribir en {0}"
+
+#: packages/ui/src/wallet/item.tsx
+#: packages/ui/src/wallet/settings/inside.tsx
+#: packages/ui/src/wallet/wall.tsx
+msgid "Unknown collectible"
+msgstr "Coleccionable desconocido"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Until somebody takes it"
+msgstr "Hasta que alguien la acepte"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Until then it all stays yours."
+msgstr "Hasta entonces todo sigue siendo tuyo."
+
+#. placeholder {0}: brief(fromUnits(most))
+#. placeholder {0}: hide(brief(fromUnits(most)))
+#. placeholder {0}: many(toStellar(known.most), coin)
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Up to {0}"
+msgstr "Hasta {0}"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "USDC in ~30 seconds"
+msgstr "USDC en ~30 segundos"
+
+#. placeholder {0}: nameOf(far)
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "USDC on {0}"
+msgstr "USDC en {0}"
+
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${a}`)
+#. placeholder {0}: ltr(`${brief(fromUnits(free))}\u00a0${code}`)
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Use {0}"
+msgstr "Usar {0}"
+
+#. placeholder {0}: nearly(toStellar(richer.units))
+#. placeholder {1}: OTHERS[richer.id].name
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Use {0} on {1}"
+msgstr "Usar {0} en {1}"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "Use a new code"
+msgstr "Usar un código nuevo"
+
+#: packages/ui/src/wallet/settings/server.ts
+msgid "Use a Testnet one."
+msgstr "Usa uno de Testnet."
+
+#: packages/ui/src/wallet/person/saving.tsx
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Use another address"
+msgstr "Usar otra dirección"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Use another coin"
+msgstr "Usar otra moneda"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "Use another Stellar site"
+msgstr "Usar otro sitio de Stellar"
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Use it on other sites"
+msgstr "Úsala en otros sitios"
+
+#: packages/ui/src/wallet/protection/gone.tsx
+msgid "Use my backup words"
+msgstr "Usar mis palabras de respaldo"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Use the old one"
+msgstr "Usar la antigua"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Use the one I know"
+msgstr "Usar la que conozco"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "Use the scanner in {wallets}. We only see your address."
+msgstr "Usa el escáner de {wallets}. Solo vemos tu dirección."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "Use these"
+msgstr "Usar estas"
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Use this address"
+msgstr "Usar esta dirección"
+
+#: packages/ui/src/wallet/topup/index.tsx
+msgid "Usually within an hour"
+msgstr "Normalmente en una hora"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Waiting"
+msgstr "Esperando"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "Waiting for {place}"
+msgstr "Esperando a {place}"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "Waiting for your passkey"
+msgstr "Esperando tu llave de acceso"
+
+#: packages/ui/src/wallet/wallets.tsx
+msgid "Wallets"
+msgstr "Billeteras"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "We can’t pay this link"
+msgstr "No podemos pagar este enlace"
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "We can’t tell what this would do"
+msgstr "No sabemos qué haría esto"
+
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "We couldn’t compare this price with another one."
+msgstr "No pudimos comparar este precio con otro."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "We couldn’t see the money at your link yet."
+msgstr "Aún no pudimos ver el dinero de tu enlace."
+
+#: packages/ui/src/wallet/find/index.tsx
+msgid "We didn’t keep it. Never paste a secret key or backup words anywhere they can be read."
+msgstr "No lo guardamos. Nunca pegues una clave secreta ni palabras de respaldo donde se puedan leer."
+
+#: packages/ui/src/wallet/settings/inside.tsx
+msgid "We don’t have that one."
+msgstr "Esa no la tenemos."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "We don’t know this one"
+msgstr "No conocemos esto"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "We keep this payment on Home for a day."
+msgstr "Este pago se queda en Inicio durante un día."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "We look for it there. You can close this."
+msgstr "Lo buscamos allí. Puedes cerrar esto."
+
+#: packages/ui/src/wallet/sites/says.ts
+msgid "We never sign that. Be careful with {site}."
+msgstr "Nunca firmamos eso. Cuidado con {site}."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "We only see its address and what’s there. Nothing moves until you say yes in it."
+msgstr "Solo vemos su dirección y lo que hay. Nada se mueve hasta que digas que sí en ella."
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "We see no money moving. It can still change something you have on that site."
+msgstr "No vemos que se mueva dinero. Aun así puede cambiar algo que tienes en ese sitio."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Went back"
+msgstr "Volvió"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "What happened"
+msgstr "Qué pasó"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "What happens if you leave"
+msgstr "Qué pasa si te vas"
+
+#: packages/ui/src/wallet/earn/ahead.tsx
+msgid "What it brings, at today’s rate"
+msgstr "Lo que da, a la tasa de hoy"
+
+#: packages/ui/src/wallet/finding.tsx
+msgid "What it comes to"
+msgstr "En total"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "What it did"
+msgstr "Qué hizo"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "What it’s made with"
+msgstr "Con qué está hecho"
+
+#: packages/ui/src/wallet/protection/drawer.tsx
+msgid "What opens it"
+msgstr "Qué la abre"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "What you had over time"
+msgstr "Lo que tenías a lo largo del tiempo"
+
+#: packages/ui/src/wallet/scan.tsx
+msgid "What your camera sees"
+msgstr "Lo que ve tu cámara"
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "What’s it for?"
+msgstr "¿Para qué es?"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "What’s Stillmine?"
+msgstr "¿Qué es Stillmine?"
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Whatever has arrived is in your activity."
+msgstr "Lo que haya llegado está en tu actividad."
+
+#: packages/ui/src/wallet/everyone.tsx
+msgid "Whatever wallet they use. Then pay them by name."
+msgstr "Use la billetera que use. Luego págale por su nombre."
+
+#: packages/ui/src/wallet/finding.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "When"
+msgstr "Cuándo"
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "When does it come back?"
+msgstr "¿Cuándo vuelve?"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Where"
+msgstr "Dónde"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Where is your money now?"
+msgstr "¿Dónde está tu dinero ahora?"
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Where should it go?"
+msgstr "¿A dónde va?"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "Which coin?"
+msgstr "¿Qué moneda?"
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "Which network is it for?"
+msgstr "¿Para qué red es?"
+
+#. placeholder {0}: now.n
+#: packages/ui/src/wallet/protection/sheet-of-words.tsx
+msgid "Which one is word {0}?"
+msgstr "¿Cuál es la palabra {0}?"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Which one? It stops opening this wallet, and your money stays."
+msgstr "¿Cuál? Dejará de abrir esta billetera, y tu dinero se queda."
+
+#: packages/ui/src/wallet/sites/index.tsx
+msgid "Which wallet?"
+msgstr "¿Qué billetera?"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Who gets it?"
+msgstr "¿Quién lo recibe?"
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "Who has it"
+msgstr "Quién lo tiene"
+
+#: packages/ui/src/wallet/send/who.tsx
+msgid "Who’s it for?"
+msgstr "¿Para quién es?"
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Who’s paying?"
+msgstr "¿Quién paga?"
+
+#: packages/ui/src/wallet/send/check.tsx
+msgid "Whoever has the link has the money. So send it only to the person it’s for."
+msgstr "Quien tenga el enlace tiene el dinero. Envíalo solo a la persona a quien va dirigido."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Whoever has them can open this wallet."
+msgstr "Quien las tenga puede abrir esta billetera."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Whoever has them has your money."
+msgstr "Quien las tenga tiene tu dinero."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Whoever opens a link first can take it. If it wasn’t you, tell whoever sent it."
+msgstr "El primero que abre el enlace puede tomarlo. Si no fuiste tú, avisa a quien lo envió."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Whoever opens it first can take the money."
+msgstr "Quien lo abra primero puede tomar el dinero."
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Whoever opens the link"
+msgstr "Quien abra el enlace"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Why"
+msgstr "Motivo"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "With this same address"
+msgstr "Con esta misma dirección"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "withdraw, cash out, bank"
+msgstr "retirar, sacar, banco"
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "Without it, {who} may not know the money is yours."
+msgstr "Sin él, {who} quizá no sepa que el dinero es tuyo."
+
+#: packages/ui/src/wallet/send/memo.tsx
+msgid "Without it, an exchange may not know the money is yours."
+msgstr "Sin él, un exchange quizá no sepa que el dinero es tuyo."
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Works for 15 minutes. Waiting for it"
+msgstr "Vale 15 minutos. Esperándolo"
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Write it down or copy it, in this order. Your backup words stop when you leave."
+msgstr "Anótala o cópiala, en este orden. Tus palabras de respaldo dejan de servir al salir."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Write them down or copy them. Whoever has them has your money."
+msgstr "Anótalas o cópialas. Quien las tenga tiene tu dinero."
+
+#. placeholder {0}: percent(falls, 0)
+#: packages/ui/src/wallet/earn/fall.tsx
+msgid "XLM can fall {0}"
+msgstr "XLM puede bajar un {0}"
+
+#: packages/ui/src/wallet/protection/add.tsx
+msgid "Yes, let it in"
+msgstr "Sí, que entre"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You already took this"
+msgstr "Ya lo tomaste"
+
+#: packages/ui/src/wallet/sites/inside.tsx
+msgid "You approved it in another window"
+msgstr "Lo aprobaste en otra ventana"
+
+#: packages/ui/src/wallet/across/bringing.ts
+msgid "You can close this."
+msgstr "Puedes cerrar esto."
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "You can leave this. It finishes by itself."
+msgstr "Puedes salir de aquí. Termina por sí solo."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "You can lose money, if loans aren’t paid back."
+msgstr "Puedes perder dinero si los préstamos no se devuelven."
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "You cancelled it"
+msgstr "Lo cancelaste"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You choose how much."
+msgstr "Tú eliges cuánto."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You don’t have {code}"
+msgstr "No tienes {code}"
+
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "You don’t have {code}."
+msgstr "No tienes {code}."
+
+#: packages/ui/src/wallet/send/choose.tsx
+msgid "You don’t have a coin like that."
+msgstr "No tienes una moneda así."
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You don’t have that much there."
+msgstr "No tienes tanto allí."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "You don’t know who sent this. Don’t send anything back."
+msgstr "No conoces a quien envió esto. No devuelvas nada."
+
+#: packages/ui/src/wallet/topup/exchange.tsx
+msgid "You don’t need one here"
+msgstr "Aquí no hace falta"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "You gave"
+msgstr "Diste"
+
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You get"
+msgstr "Recibes"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You get {b}. Change it"
+msgstr "Recibes {b}. Cambiar"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "You get about"
+msgstr "Recibes unos"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "You get at least"
+msgstr "Recibes al menos"
+
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You give"
+msgstr "Das"
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You give {a}. Change it"
+msgstr "Das {a}. Cambiar"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "You got"
+msgstr "Recibiste"
+
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "You got about"
+msgstr "Recibiste unos"
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "You had"
+msgstr "Tenías"
+
+#: packages/ui/src/wallet/coin.tsx
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You have"
+msgstr "Tienes"
+
+#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "You have {0}"
+msgstr "Tienes {0}"
+
+#: packages/ui/src/wallet/adding/find.tsx
+msgid "You have it"
+msgstr "Ya la tienes"
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "You have left"
+msgstr "Te queda"
+
+#. placeholder {0}: coin.code
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "You have no {0} here"
+msgstr "Aquí no tienes {0}"
+
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "You have none of it"
+msgstr "No tienes nada de esta"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "You have nothing here yet."
+msgstr "Aún no tienes nada aquí."
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "You have now"
+msgstr "Ahora tienes"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "You lent"
+msgstr "Prestaste"
+
+#. placeholder {0}: percent(lost, 0)
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "You lose about {0} on this swap"
+msgstr "Pierdes cerca del {0} en este canje"
+
+#. placeholder {0}: ltr(`${exact(missing)}\u00a0${code}`)
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You need {0} more"
+msgstr "Te faltan {0}"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You need a {net} wallet to pay it."
+msgstr "Necesitas una billetera en {net} para pagarlo."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You need a {net} wallet to take it."
+msgstr "Necesitas una billetera en {net} para recibirlo."
+
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You need a little {fuel} on {place} for its own fee."
+msgstr "Necesitas un poco de {fuel} en {place} para su comisión."
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "You owe"
+msgstr "Debes"
+
+#. placeholder {0}: about(loan.owed, coin.id)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "You owe {0}"
+msgstr "Debes {0}"
+
+#. placeholder {0}: about(loan.owed, coin.id)
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "You owe {0}, and have none here"
+msgstr "Debes {0} y aquí no tienes"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+msgid "You owe nothing"
+msgstr "No debes nada"
+
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "You owe nothing now"
+msgstr "Ya no debes nada"
+
+#: packages/ui/src/wallet/earn/tab.tsx
+msgid "You owe nothing. Take it back when you like."
+msgstr "No debes nada. Recupéralo cuando quieras."
+
+#: packages/ui/src/wallet/person/thread.tsx
+msgid "You paid"
+msgstr "Pagaste"
+
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "You paid {who}"
+msgstr "Pagaste a {who}"
+
+#. placeholder {0}: ago(lately.at, now)
+#: packages/ui/src/wallet/send/check.tsx
+msgid "You paid the same amount here {0}."
+msgstr "Pagaste lo mismo aquí {0}."
+
+#: packages/ui/src/wallet/touch/paying.tsx
+msgid "You paid them before"
+msgstr "Ya le has pagado antes"
+
+#: packages/ui/src/wallet/across/places.tsx
+msgid "You paid them here before"
+msgstr "Ya les pagaste aquí"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "You put down"
+msgstr "Dejas en garantía"
+
+#: packages/ui/src/wallet/connect.tsx
+msgid "You said no in {name}. Nothing has changed."
+msgstr "Dijiste que no en {name}. Nada ha cambiado."
+
+#: packages/ui/src/wallet/across/connecting.ts
+#: packages/ui/src/wallet/across/says.ts
+msgid "You said no in {name}. Nothing was sent."
+msgstr "Dijiste que no en {name}. No se envió nada."
+
+#. placeholder {0}: has.name
+#: packages/ui/src/wallet/person/saving.tsx
+msgid "You saved this one already, as {0}."
+msgstr "Ya guardaste esta dirección como {0}."
+
+#. placeholder {0}: ago(same.at, now)
+#: packages/ui/src/wallet/swap/review.tsx
+msgid "You sent the same amount here {0}."
+msgstr "Enviaste lo mismo aquí {0}."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You sent this"
+msgstr "Lo enviaste tú"
+
+#. placeholder {0}: about(owed[1], owed[0])
+#: packages/ui/src/wallet/earn/going.tsx
+msgid "You still owe {0}"
+msgstr "Aún debes {0}"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "You type them only in our browser extension, never on a website."
+msgstr "Solo se escriben en nuestra extensión del navegador, nunca en un sitio web."
+
+#. placeholder {0}: percent(q.lost ?? 0, 0)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "You’d lose about {0} on this swap."
+msgstr "Perderías cerca del {0} en este canje."
+
+#: packages/ui/src/wallet/earn/check.tsx
+msgid "You’ll owe"
+msgstr "Deberás"
+
+#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/send/check.tsx
+#: packages/ui/src/wallet/send/note.tsx
+#: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/send/who.tsx
+#: packages/ui/src/wallet/sites/asking.tsx
+#: packages/ui/src/wallet/swap/card.tsx
+#: packages/ui/src/wallet/swap/review.tsx
+#: packages/ui/src/wallet/touch/paying.tsx
+#: packages/ui/src/wallet/wall.tsx
+msgid "You’re offline"
+msgstr "Sin conexión"
+
+#: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/sites/going.tsx
+msgid "You’re offline. It carries on when you’re back."
+msgstr "Sin conexión. Continuará por sí solo cuando vuelvas."
+
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "You’re offline. It carries on without you."
+msgstr "Estás sin conexión. Sigue sin ti."
+
+#: packages/ui/src/wallet/coin.tsx
+msgid "You’re offline. No chart for now."
+msgstr "Sin conexión. Por ahora no hay gráfico."
+
+#: packages/ui/src/wallet/paid/index.tsx
+msgid "You’re offline. This still works."
+msgstr "Sin conexión. Esto sigue funcionando."
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "You’re offline. We look again when you’re back."
+msgstr "Sin conexión. Volvemos a mirar cuando vuelvas."
+
+#: packages/ui/src/wallet/add.tsx
+msgid "You’ve had today’s free coins. Send some here from another wallet."
+msgstr "Ya recibiste las monedas gratis de hoy. Envía algunas aquí desde otra billetera."
+
+#: packages/ui/src/wallet/sites/asking.tsx
+msgid "Your address"
+msgstr "Tu dirección"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Your address can hold {code} once it’s added."
+msgstr "Tu dirección podrá guardar {code} cuando la añadas."
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Your backup words"
+msgstr "Tus palabras de respaldo"
+
+#: packages/ui/src/wallet/protection/inside.tsx
+msgid "Your backup words stay too. If someone can unlock a device, it can show them: send your money first, and make new words after."
+msgstr "Tus palabras de respaldo también siguen. Si alguien puede desbloquear un dispositivo, puede mostrarlas: primero envía tu dinero y después crea palabras nuevas."
+
+#: packages/ui/src/wallet/across/where.tsx
+msgid "Your bank"
+msgstr "Tu banco"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Your browser asks"
+msgstr "Tu navegador pregunta"
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Your first receipt lands here"
+msgstr "Aquí llegará tu primer recibo"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Your key here is <0>quantum-safe</0>. Stellar’s own network isn’t yet."
+msgstr "Tu clave aquí es <0>a prueba de cuántica</0>. La red de Stellar aún no lo es."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Your keys and settings are behind its face. Backup words bring this wallet back if you ever lose your passkey."
+msgstr "Tus claves y ajustes están detrás de su cara. Las palabras de respaldo recuperan esta billetera si algún día pierdes tu llave de acceso."
+
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Your keys, your settings and your other wallets are behind its face."
+msgstr "Tus claves, tus ajustes y tus otras billeteras están detrás de su cara."
+
+#: packages/ui/src/wallet/touch/index.tsx
+msgid "Your money comes once they approve it."
+msgstr "Tu dinero llega cuando lo apruebe."
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Your money didn’t move."
+msgstr "Tu dinero no se movió."
+
+#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/send/going.tsx
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Your money hasn’t moved."
+msgstr "Tu dinero no se ha movido."
+
+#: packages/ui/src/wallet/send/going.tsx
+msgid "Your money hasn’t moved. We’ll know in two minutes."
+msgstr "Tu dinero no se ha movido. Lo sabremos en dos minutos."
+
+#: packages/ui/src/wallet/activity.tsx
+msgid "Your money is fine. This is only the list."
+msgstr "Tu dinero está bien. Esto es solo la lista."
+
+#. placeholder {0}: short(c.by)
+#: packages/ui/src/wallet/swap/going.tsx
+msgid "Your money is still on {place}, in {0}."
+msgstr "Tu dinero sigue en {place}, en {0}."
+
+#: packages/ui/src/wallet/protection/leave.tsx
+msgid "Your new key"
+msgstr "Tu clave nueva"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Your old words still work"
+msgstr "Tus palabras antiguas aún sirven"
+
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/drawer.tsx
+msgid "Your own server"
+msgstr "Tu propio servidor"
+
+#: packages/ui/src/wallet/send/link.tsx
+msgid "Your passkey can show the link again."
+msgstr "Tu llave de acceso puede mostrar el enlace otra vez."
+
+#: packages/ui/src/wallet/across/connecting.ts
+msgid "your wallet"
+msgstr "tu billetera"
+
+#: packages/ui/src/wallet/across/here.ts
+#: packages/ui/src/wallet/tour/index.tsx
+msgid "Your wallet"
+msgstr "Tu billetera"
+
+#: packages/ui/src/wallet/send/opening.tsx
+msgid "Your wallet is ready"
+msgstr "Tu billetera está lista"
+
+#. placeholder {0}: nameOf(other)
+#: packages/ui/src/wallet/swap/card.tsx
+msgid "Your wallet on {0}"
+msgstr "Tu billetera en {0}"
+
+#: packages/ui/src/wallet/protection/words.tsx
+msgid "Your words are saved"
+msgstr "Tus palabras están guardadas"
+
+#: packages/ui/src/wallet/swap/picker.tsx
+msgid "Yours"
+msgstr "Tuyas"
+
+#: packages/ui/src/wallet/send/note.tsx
+msgid "Yours is another maker’s {code}."
+msgstr "El tuyo es {code} de otro creador."
+
+#: packages/ui/src/wallet/swap/elsewhere.tsx
+msgid "Yours isn’t here? Copy the link, and paste it where your wallet scans codes."
+msgstr "¿La tuya no está? Copia el enlace y pégalo donde tu billetera escanea códigos."
+
+#: packages/ui/src/wallet/item.tsx
+msgid "Yours since"
+msgstr "Tuyo desde"
