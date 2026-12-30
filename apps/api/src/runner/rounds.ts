@@ -26,6 +26,8 @@ const SIDE: Record<NetworkId, bigint> = { testnet: 55n * ROUND.dollar, mainnet: 
 /** Dollars our Testnet account keeps, and what it's given when it has less than a third of that. */
 const KEEPS = 3_000n * ROUND.dollar
 const XLM = 10_000_000n
+/** With less than this on Mainnet it's time to send it some. A round costs about 0.054. */
+const LOW = 3n * XLM
 /** Seconds. Too close to the end, ours would only come in when nobody can bet against it any more. */
 const LATEST = 20
 const DAY = 1_440
@@ -73,9 +75,18 @@ export function ourRounds(stellar: Stellar, keys: RunnerKeys, table: Table, mark
       if (/not found/i.test(why(e))) return undefined
       throw e
     })
+  /** On Mainnet nobody gives anything away: it's opened with our contracts, and only lets itself hold what we keep. */
+  async function ready() {
+    const xlm = (await there(us))?.xlm
+    if (xlm === undefined) throw new Error(`${us.address} isn’t open yet`)
+    if (xlm < LOW) log('rounds-low', { network: network.id, xlm: fromUnits(xlm) })
+    if ((await us.has(dollar).catch(() => undefined)) === undefined)
+      await us.do([Operation.changeTrust({ asset: asset(dollar) })])
+  }
   /** Makes what isn't there yet and fills up what's low. */
   async function stock() {
-    if (!network.friendbot || !market) return
+    if (!network.friendbot) return ready()
+    if (!market) return
     for (const h of hands) {
       const xlm = (await there(h))?.xlm
       if (xlm === undefined) await h.collect(0)

@@ -34,6 +34,8 @@ type Code = Record<(typeof NAMES)[number], Buffer>
 const built = (): Code => ({ guard: wasm('guard'), factory: wasm('factory'), rounds: wasm('rounds') })
 /** Making a contract out of its code costs a small part of this. */
 const MOST_CREATE = 1
+/** XLM. What the account that ends rounds and pays them out starts with on Mainnet, where nobody gives any away. */
+const HOUSE_STARTS = 10
 
 /** A contract that's made out of its code, and the address it always gets. */
 function make(key: Keypair, passphrase: string, code: Buffer, salted: Uint8Array, args: xdr.ScVal[]) {
@@ -120,6 +122,27 @@ export async function deploy(
   return { factory: factory.at, guardCode, rounds: rounds.at, roundsCode, cost }
 }
 
+/** Ends rounds and pays them out. Our server has its key, and lets it hold dollars by itself. */
+const hasHouse = (stellar: Stellar) =>
+  stellar
+    .ask((s) => s.getAccount(ROUND.house))
+    .then(
+      () => true,
+      (e) => {
+        if (/not found/i.test(String(e?.message ?? e))) return false
+        throw e
+      },
+    )
+async function openHouse(key: Keypair, stellar: Stellar) {
+  const t = await draft(
+    stellar,
+    key,
+    Operation.createAccount({ destination: ROUND.house, startingBalance: `${HOUSE_STARTS}` }),
+  )
+  t.sign(key)
+  return (await send(stellar, t)).hash
+}
+
 /** Mainnet. Nothing is sent without a person typing yes. */
 async function mainnet(back?: string) {
   if (!process.stdin.isTTY) throw new Error('Mainnet needs a person at the keyboard')
@@ -155,8 +178,8 @@ async function mainnet(back?: string) {
       return console.log('Sent:', `${NETWORKS.mainnet.explorer}/tx/${(await send(stellar, t)).hash}`)
     }
 
-    if (!has) return console.log(`Send 80 XLM to ${key.publicKey()} from any wallet, then run this again.`)
-    const already = await there(stellar, code)
+    if (!has) return console.log(`Send 150 XLM to ${key.publicKey()} from any wallet, then run this again.`)
+    const [already, housed] = [await there(stellar, code), await hasHouse(stellar)]
     const most: Record<string, number> = { 'the factory': MOST_CREATE, 'the rounds': MOST_CREATE }
     for (const name of NAMES) {
       if (already[name]) continue
@@ -165,15 +188,18 @@ async function mainnet(back?: string) {
       // A little room, because the price moves with how busy Stellar is.
       most[name] = (Number(ready.fee) / 1e7) * 1.05
     }
-    const price = Object.values(most).reduce((sum, x) => sum + x, 0)
+    const starts = housed ? 0 : HOUSE_STARTS
+    const price = Object.values(most).reduce((sum, x) => sum + x, starts)
     console.log(
       `It has ${has} XLM. Putting Stillmine on mainnet costs at most about ${price.toFixed(1)} XLM.`,
     )
+    if (starts) console.log(`${starts} of it goes to ${ROUND.house}, our own account that pays rounds out.`)
     // An address keeps one XLM.
     if (has - 1 < price)
       return console.log(`Send ${Math.ceil(price + 2 - has)} XLM more to ${key.publicKey()}.`)
     if (!(await yes('Do it?'))) return console.log('Nothing was sent.')
     console.log(await deploy(key, stellar, code, most))
+    if (starts) console.log('The account for rounds:', await openHouse(key, stellar))
   } finally {
     terminal.close()
   }
