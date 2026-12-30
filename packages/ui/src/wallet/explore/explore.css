@@ -1,0 +1,599 @@
+/* Explore: the field to ask in, the row of kinds that stays in sight, the falling line of the day, and the lists. */
+.ex > .ex-ask,
+.ex > .ex-strip,
+.ex-both {
+  flex: none;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.ex-ask {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 50px;
+  width: calc(100% - 40px);
+  margin-top: 4px;
+  padding: 0 17px;
+  font-size: 17px;
+  color: var(--color-faint);
+  text-align: start;
+  white-space: nowrap;
+  background: var(--color-fill);
+  border-radius: 25px;
+}
+.ex > .ex-ask {
+  width: calc(100% - 40px);
+  max-width: 520px;
+}
+.ex-ask:hover {
+  background: var(--color-press);
+}
+.ex-ask > svg {
+  flex: none;
+  color: var(--color-ink);
+}
+
+/* ---- The row of kinds ---- */
+.ex > .ex-strip {
+  position: sticky;
+  top: var(--head);
+  z-index: 3;
+  max-width: none;
+  margin-top: 6px;
+  background: var(--color-page);
+}
+.ex-strip::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  content: "";
+  background: var(--color-hair);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ex[data-stuck] > .ex-strip::after {
+  opacity: 1;
+}
+.ex-kinds > div,
+.ex-subs > div {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.ex-kinds > div {
+  gap: 2px;
+  padding: 6px max(12px, calc((100cqw - 536px) / 2));
+}
+.ex-kinds button {
+  position: relative;
+  flex: none;
+  height: 44px;
+  padding: 0 13px;
+  font-size: 16px;
+  font-weight: 430;
+  letter-spacing: -0.1px;
+  color: var(--color-faint);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.ex-kinds button:hover {
+  color: var(--color-ink);
+}
+.ex-kinds [aria-current] {
+  font-weight: 560;
+  color: var(--color-page);
+}
+.ex-kinds [aria-current]:hover {
+  color: var(--color-page);
+}
+.ex-kinds i {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: var(--w);
+  height: 38px;
+  background: var(--color-ink);
+  border-radius: 19px;
+  translate: var(--x) 0;
+  transition:
+    translate 0.42s var(--spring),
+    width 0.42s var(--spring);
+}
+
+/* ---- Which of those ---- */
+.ex-subs {
+  min-width: 0;
+  margin-inline: -20px;
+}
+.ex-subs > div {
+  gap: 20px;
+  padding-inline: 20px;
+}
+.ex-subs button {
+  flex: none;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 430;
+  color: var(--color-faint);
+  white-space: nowrap;
+}
+/* A word that turns bold takes no more room than before. */
+.ex-subs button::after {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  font-weight: 560;
+  visibility: hidden;
+  content: attr(data-t);
+}
+.ex-subs button:hover {
+  color: var(--color-ink);
+}
+.ex-subs [aria-pressed="true"] {
+  font-weight: 560;
+  color: var(--color-ink);
+}
+.ex-subs + section {
+  margin-top: 8px;
+}
+.ex-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--color-faint);
+}
+.ex-count button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 510;
+  color: var(--color-ink);
+}
+
+/* ---- What's under it ---- */
+.ex-both {
+  padding: 8px 20px var(--end);
+}
+.ex-view > section + section,
+.ex-view > footer {
+  margin-top: 34px;
+}
+.ex-view > .ex-count + section {
+  margin-top: 0;
+}
+.ex-view[data-way] {
+  animation: ex-comes 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ex-view[data-way="back"] {
+  --from: -22px;
+}
+@keyframes ex-comes {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 22px));
+  }
+}
+.ex-view .hm-title > span {
+  font-size: 14px;
+  color: var(--color-faint);
+}
+.ex-row {
+  min-height: 68px;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.ex-row[data-now] {
+  background: var(--color-fill);
+}
+.ex-row .sc-what b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ex-row .sc-what b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-row .sc-what small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-row em {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 16px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 7px;
+}
+.ex-row[data-now] em {
+  background: var(--color-page);
+}
+.ex-seal {
+  display: grid;
+  flex: none;
+  color: var(--color-faint);
+}
+.ex-kept {
+  display: grid;
+  flex: none;
+  color: #e9b600;
+  animation: ex-lands 0.4s var(--spring);
+}
+@keyframes ex-lands {
+  from {
+    scale: 0;
+  }
+}
+.ex-row .th-spark {
+  width: 46px;
+}
+.ex-row .wl-worth {
+  min-width: 88px;
+}
+.ex-row .wl-worth small:not([data-tone]) {
+  color: var(--color-faint);
+}
+.ex-does {
+  flex: none;
+  font-size: 14px;
+  color: var(--color-faint);
+}
+.ex-scan {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+/* Sold for bought: the second lies over the first. */
+.ex-two {
+  display: flex;
+  flex: none;
+}
+.ex-two .wl-logo {
+  width: 32px;
+  height: 32px;
+}
+.ex-two > * + * {
+  margin-inline-start: -10px;
+}
+.ex-two > :last-child,
+.ex-two > :last-child .wl-logo {
+  box-shadow: 0 0 0 2px var(--color-page);
+  border-radius: 50%;
+}
+.ex-none {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 64px 24px;
+  text-align: center;
+}
+.ex-none > svg {
+  margin-bottom: 6px;
+  color: var(--color-faint);
+}
+.ex-none > b {
+  font-size: 18px;
+  font-weight: 560;
+}
+.ex-none > p {
+  max-width: 30ch;
+  color: var(--color-soft);
+}
+.ex-used {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ex-used button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.ex-used button:hover {
+  background: var(--color-press);
+}
+.ex-used b {
+  margin-top: 22px;
+  font-weight: 510;
+}
+.ex-used :is(b, small) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-used small {
+  font-size: 14px;
+  color: var(--color-faint);
+}
+
+/* ---- Today, on one falling line ---- */
+.ex-says {
+  display: block;
+  min-height: 54px;
+  text-align: start;
+}
+.ex-says b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 26px;
+  font-weight: 620;
+  line-height: 32px;
+  letter-spacing: -0.7px;
+}
+.ex-says small {
+  display: block;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-faint);
+}
+.ex-says small > span:first-child:not(:only-child) {
+  color: var(--color-ink);
+}
+.ex-slope {
+  position: relative;
+  height: 262px;
+  margin-inline: -20px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ex-slope:focus-visible {
+  outline-offset: -3px;
+  border-radius: 20px;
+}
+.ex-slope > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ex-slope path {
+  fill: none;
+}
+.ex-under {
+  stroke-width: 1;
+}
+.ex-over {
+  stroke: var(--color-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ex-zero {
+  stroke: var(--color-faint);
+  stroke-width: 1.4;
+  stroke-dasharray: 1.5 5;
+  stroke-linecap: round;
+}
+.ex-hung {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ex-hung :is(.wl-logo, .th-logo) {
+  display: block;
+}
+.ex-hung > :is(.wl-logo, .th-logo) {
+  position: absolute;
+  top: -17px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
+  scale: 0.22;
+  transition: scale 0.3s var(--spring);
+}
+.ex-hung .wl-logo {
+  width: 34px;
+  height: 34px;
+  box-shadow: 0 0 0 1.5px var(--color-page);
+}
+/* One that's only lines would let the falling line through. Lumens has a ground of its own. */
+.ex-hung .wl-logo:not(.wl-xlm) {
+  background: var(--color-page);
+}
+/* A black one has an edge in the dark. */
+[data-theme="dark"] .ex-hung .wl-logo {
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 0 0 2px var(--color-page);
+}
+.ex-hung[data-big] {
+  z-index: 2;
+}
+.ex-hung[data-big] > :is(.wl-logo, .th-logo) {
+  scale: 1;
+}
+.ex-slope[data-hold] .ex-hung[data-big] > :is(.wl-logo, .th-logo) {
+  scale: 0.72;
+}
+.ex-slope[data-hold] .ex-hung[data-held] {
+  z-index: 3;
+}
+.ex-slope[data-hold] .ex-hung[data-held] > :is(.wl-logo, .th-logo) {
+  scale: 1.5;
+}
+.ex-hung > em {
+  position: absolute;
+  bottom: 21px;
+  left: 0;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 510;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+.ex-hung[data-big] > em {
+  opacity: 1;
+}
+.ex-slope[data-hold] .ex-hung > em {
+  opacity: 0;
+}
+.ex .hm-spans {
+  --raised: var(--color-fill);
+  --quiet: var(--color-faint);
+}
+
+/* On a phone the field stands on the page, so the first line has none until it's gone. */
+@media not ((min-width: 960px) and (min-height: 481px)) {
+  .ex:not([data-stuck]) > .wl-top .sc-find {
+    visibility: hidden;
+  }
+}
+@container (max-width: 379px) {
+  .ex-row {
+    gap: 10px;
+  }
+  .ex-row .th-spark {
+    width: 36px;
+  }
+  .ex-row .wl-worth {
+    min-width: 0;
+  }
+  .ex-row .sc-what b {
+    font-size: 16px;
+    letter-spacing: -0.2px;
+  }
+}
+@container (max-width: 345px) {
+  .ex-row > .wl-logo,
+  .ex-row .th-logo > .wl-logo {
+    width: 36px;
+    height: 36px;
+  }
+  .ex-row .th-spark {
+    display: none;
+  }
+  .ex-row .sc-what b {
+    font-size: 15px;
+  }
+  .ex-says b {
+    font-size: 23px;
+  }
+  .ex-kinds button {
+    padding: 0 11px;
+    font-size: 15px;
+  }
+}
+@container (min-width: 960px) and (min-height: 481px) {
+  .ex > .ex-strip,
+  .ex-both {
+    max-width: 1200px;
+  }
+  .ex > .ex-strip {
+    margin-top: 0;
+  }
+  .ex-kinds > div {
+    padding-inline: max(19px, calc((100cqw - 1162px) / 2));
+  }
+  .ex-both {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 368px;
+    gap: 52px;
+    align-items: start;
+    padding: 14px 32px 44px;
+  }
+  .ex-view > section + section,
+  .ex-view > footer {
+    margin-top: 44px;
+  }
+  .ex-pane {
+    position: sticky;
+    top: calc(var(--head) + 70px);
+    max-height: calc(100cqh - var(--head) - 90px);
+    padding: 20px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--color-hair);
+    border-radius: 28px;
+  }
+  .ex-pane > h2 {
+    margin-bottom: 12px;
+    font-size: 22px;
+    font-weight: 620;
+    letter-spacing: -0.55px;
+  }
+  .ex-says b {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .ex-slope {
+    height: 300px;
+  }
+  .ex-hung > :is(.wl-logo, .th-logo) {
+    top: -18px;
+    left: -18px;
+    width: 36px;
+    height: 36px;
+  }
+  .ex-hung .wl-logo {
+    width: 36px;
+    height: 36px;
+  }
+  .ex-row .th-spark {
+    width: 96px;
+  }
+  .ex-row .wl-worth {
+    min-width: 104px;
+  }
+  .ex-used {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* Beside the words, where there's room for both. */
+@container (min-width: 1120px) and (min-height: 481px) {
+  .ex-today {
+    position: relative;
+  }
+  .ex-today > .hm-spans {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 0;
+    width: 232px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-kinds i,
+  .ex-hung > :is(.wl-logo, .th-logo),
+  .ex-view[data-way],
+  .ex-kept {
+    transition: none;
+    animation: none;
+  }
+}
