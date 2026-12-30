@@ -91,6 +91,7 @@
     "./change": "./src/change/index.ts",
     "./change/steps": "./src/change/steps.ts",
     "./chain": "./src/chain/index.ts",
+    "./chain/value": "./src/chain/value.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p prove && tsc -p tools",
