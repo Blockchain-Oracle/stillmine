@@ -1,12 +1,14 @@
-/** The first line of a page: whose wallet it is and how it stands, the eye, and a code to scan. */
+/** What stands in the first line of every place: whose wallet it is and how it stands, the search, Activity and a scanner. */
 import { t } from '@lingui/core/macro'
+import { isRunning } from '@stillmine/core/flow'
 import { useLocation } from 'wouter'
-import { Caret, Eye, EyeOff, Scan, Search } from '../icons/bold.tsx'
-import { useStanding } from './balance.tsx'
-import { useAroundWallet, useSaved, useWallet } from './bindings.tsx'
+import { useAround } from '../data.tsx'
+import { Caret, Clock, Scan, Seal, Search } from '../icons/bold.tsx'
+import { useBalance, useStanding } from './balance.tsx'
+import { useAroundWallet, useHide, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { aboutMoney } from './draft.ts'
 import { Face } from './face.tsx'
-import { useOpen } from './frame.tsx'
+import { Busy, useOpen } from './frame.tsx'
 
 export function First({
   isNew,
@@ -20,9 +22,15 @@ export function First({
   onOpen: () => void
 }) {
   const { id, name, owner } = useSaved()
-  const { hidden } = useWallet().prefs
-  const { wallet, extension } = useAroundWallet()
+  const { actions } = useWallet()
+  const { extension } = useAroundWallet()
   const [, go] = useLocation()
+  const opens = useOpen()
+  const { data, isError } = useHome()
+  const { online } = useAround()
+  const { total } = useBalance(data, !data && (isError || !online))
+  const { money } = useMoney()
+  const hide = useHide()
   const [Mark, words] = useStanding(isNew)
   const { Next } = extension ?? {}
   return (
@@ -35,16 +43,22 @@ export function First({
         aria-expanded={open}
         onClick={onOpen}
       >
-        <Face of={owner} name={name} size={38} />
+        <Face of={owner} name={name} size={40} />
         <span className="sc-whose">
           <b>
             <span>{name}</span>
-            <Caret size={12} />
+            <Caret size={14} />
           </b>
-          <small>
-            {Mark && <Mark size={14} />}
-            <span>{words}</span>
-          </small>
+          {/* Anything but "quantum-safe" is worth saying everywhere. The rest makes room for how much they have. */}
+          {(words || !data) && (
+            <small data-stays={Mark !== Seal || total === undefined || undefined}>
+              <span>
+                {Mark && <Mark size={15} />}
+                <span>{words}</span>
+              </span>
+              <span>{total === undefined ? '' : hide(money(total))}</span>
+            </small>
+          )}
         </span>
       </button>
       <span className="sc-tools">
@@ -52,10 +66,12 @@ export function First({
         <button
           type="button"
           className="sc-back"
-          aria-label={hidden ? t`Show amounts` : t`Hide amounts`}
-          onClick={() => void wallet.prefer({ hidden: !hidden })}
+          data-is="activity"
+          aria-label={t`Activity`}
+          onClick={() => opens('/activity')}
         >
-          {hidden ? <EyeOff size={22} /> : <Eye size={22} />}
+          <Clock size={24} />
+          {actions.some(isRunning) && <Busy />}
         </button>
         {Next ? (
           <Next />
@@ -66,7 +82,7 @@ export function First({
             aria-label={t`Scan a code`}
             onClick={() => [aboutMoney(id), go('/send', { state: 'scan' })]}
           >
-            <Scan size={22} />
+            <Scan size={23} />
           </button>
         )}
       </span>
@@ -91,7 +107,7 @@ function Find() {
   const open = useOpen()
   return (
     <button type="button" className="sc-back sc-find" aria-label={t`Search`} onClick={() => open('/find')}>
-      <Search size={22} />
+      <Search size={23} />
       <span aria-hidden="true">
         {t`Search`} <kbd dir="ltr">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
       </span>

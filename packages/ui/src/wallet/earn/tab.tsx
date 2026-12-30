@@ -20,7 +20,7 @@ import { ChevronRight, Globe } from '../../icons.tsx'
 import blend from '../../logos/blend.png'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHide, useHome, usePool, useSaved, useWallet } from '../bindings.tsx'
-import { useOpen, useReadTo, useWhileHere } from '../frame.tsx'
+import { Top, useOpen, useReadTo, useWhileHere } from '../frame.tsx'
 import { Place } from '../need.tsx'
 import { useMoves } from '../over-time.ts'
 import { approving } from '../pay/explain.ts'
@@ -57,7 +57,7 @@ export function EarnPage({ top }: { top: ReactNode }) {
   const owes = hasLoan(pool) && !Object.values(pool?.mine?.lent ?? {}).some((x) => x > 0n)
   return (
     <main className="sc sw er" ref={page}>
-      <header className="sc-top sw-top">{top}</header>
+      <Top>{top}</Top>
       <div className="sw-main er-main">
         <div className="sw-title">
           <h1>{t`Earn`}</h1>

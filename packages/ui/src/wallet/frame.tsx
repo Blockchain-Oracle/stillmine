@@ -1,27 +1,29 @@
-/** Where the wallet's pages stand, and what they share: the way back, the tabs, the small message. */
+/** Where the wallet's pages stand, and what they share: the way back, the first line, the small message. */
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { holdsKey, holdsMoney } from '@stillmine/core/people/links'
 import {
-  type MouseEvent,
   type ReactNode,
+  type RefObject,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
-import { Link, useLocation } from 'wouter'
+import { useLocation } from 'wouter'
 import { keepInk } from '../coming.tsx'
-import { Clock, Grown, House, Plant, Swap } from '../icons/bold.tsx'
-import { type Icon, XClose } from '../icons.tsx'
+import { XClose } from '../icons.tsx'
 import { goesOn } from './above.ts'
 import { useWallet } from './bindings.tsx'
 import { inkOf } from './face.tsx'
 
-/** One column in the middle, with every way on in it, so no bar. A phone on its side is wide too, but has no height for it. */
-const WIDE = '(min-width: 700px) and (min-height: 481px)'
+/**
+ * A computer: the places stand in the first line, and what's opened stands beside the list. Under it, everything is as
+ * on a phone, in one column. A phone on its side is wide too, but has no height for it.
+ */
+const WIDE = '(min-width: 960px) and (min-height: 481px)'
 const onWide = (tell: () => void) => {
   const m = matchMedia(WIDE)
   m.addEventListener('change', tell)
@@ -86,12 +88,11 @@ export function useReadTo(step?: string) {
   return page
 }
 
-const reading = () => document.querySelector('.sc')
-/** The tab they're on already only goes back to its top. Opened anew, it would forget what they picked there. */
-export const onlyUp = (e: MouseEvent) => {
-  e.preventDefault()
-  reading()?.scrollTo(0, 0)
-}
+export const reading = () => document.querySelector('.sc')
+/** The place they're on already only goes back to its top. Opened anew, it would forget what they picked there. */
+export const onlyUp = () =>
+  reading()?.scrollTo({ top: 0, behavior: matchMedia(STILL).matches ? 'auto' : 'smooth' })
+const STILL = '(prefers-reduced-motion: reduce)'
 
 /** Opens a page about one thing on this one. Back finds this one read to the same line. */
 export function useOpen() {
@@ -161,38 +162,6 @@ export function Title({
   )
 }
 
-const TABS: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
-  {
-    to: '/',
-    get name() {
-      return t`Home`
-    },
-    Icon: House,
-  },
-  {
-    to: '/swap',
-    get name() {
-      return t`Swap`
-    },
-    Icon: Swap,
-  },
-  {
-    to: '/earn',
-    get name() {
-      return t`Earn`
-    },
-    Icon: Plant,
-    On: Grown,
-  },
-  {
-    to: '/activity',
-    get name() {
-      return t`Activity`
-    },
-    Icon: Clock,
-  },
-]
-
 export const Busy = () => (
   <span className="wl-busy">
     <span className="sr-only">
@@ -201,28 +170,32 @@ export const Busy = () => (
   </span>
 )
 
-/** `busy` puts a dot on Activity while something is on its way. */
-export function Tabs({ at, busy }: { at: string; busy: boolean }) {
+/** Read this far, the big number is out of sight: on a phone, and on a computer. */
+const PAST = [108, 150]
+/**
+ * The first line of a place: whose wallet it is, and the way to everything else. It stays there while the page goes
+ * under it. `page`: on Home, where it says how much they have once the big number is gone.
+ */
+export function Top({ page, children }: { page?: RefObject<HTMLElement | null>; children: ReactNode }) {
+  const [far, setFar] = useState(0)
+  const past = PAST[useWide() ? 1 : 0] as number
+  const head = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = page?.current
+    if (!el) return
+    const read = () => {
+      const field = el.querySelector<HTMLElement>('.sc-field')?.offsetHeight ?? 0
+      const gone = field - (head.current?.offsetHeight ?? 0) - 14
+      setFar(el.scrollTop > gone ? 3 : el.scrollTop > past ? 2 : el.scrollTop > 0 ? 1 : 0)
+    }
+    read()
+    el.addEventListener('scroll', read, { passive: true })
+    return () => el.removeEventListener('scroll', read)
+  }, [page, past])
   return (
-    <nav className="wl-tabs" aria-label={t`Wallet`}>
-      {TABS.map(({ to, name, Icon, On = Icon }) => {
-        const here = at === to || (to !== '/' && at.startsWith(`${to}/`))
-        const Now = here ? On : Icon
-        return (
-          <Link
-            key={to}
-            href={to}
-            data-is={to.slice(1) || 'home'}
-            aria-current={here ? 'page' : undefined}
-            onClick={here ? onlyUp : undefined}
-          >
-            <Now size={23} />
-            {name}
-            {busy && to === '/activity' && <Busy />}
-          </Link>
-        )
-      })}
-    </nav>
+    <header ref={head} className="sc-top wl-top" data-far={page ? far : 3}>
+      {children}
+    </header>
   )
 }
 

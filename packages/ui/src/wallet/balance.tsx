@@ -3,8 +3,9 @@
 import { plural, t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
 import type { Arrival } from '@stillmine/core/read/arrivals'
-import { holdings, pooled, unpriced, worth } from '@stillmine/core/read/holdings'
+import { holdings, pooled, unpriced } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
+import { mineOf } from '@stillmine/core/read/mine'
 import { ltr } from '@stillmine/core/say'
 import { useAround } from '../data.tsx'
 import { Seal } from '../icons/bold.tsx'
@@ -23,38 +24,49 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const pool = usePool()
   const every = home && holdings(home, actions)
   const there = home ? pooled(pool.data?.mine, home.prices) : []
-  /** What they can use right now. Lent money is theirs too, but it has to be taken out first, so it's said on its own. */
-  const total = every && worth(every)
-  const none = every ? unpriced(every) : 0
   // Whoever never lent anything isn't told about a pool. With older pages still to come, nobody knows.
   const { history } = home ?? {}
-  const missing = !pool.data && (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
+  const missing =
+    !!home?.opened &&
+    !pool.data &&
+    (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
+  /** Everything of theirs, less what they owe. Until all of it was asked for there's no number, or it would jump. */
+  const waits = missing && pool.isLoading
+  const mine = every && !waits ? mineOf(every, there) : undefined
+  const total = mine?.total
+  const none = every ? unpriced(every) : 0
   return {
-    ...{ every, there, total },
+    ...{ every, mine, total, waits },
+    there,
+    /** Nothing is missing from it, so its past can be worked out. */
+    whole: !missing,
     // Until it has all been read there's nothing to say about it.
     above:
       !home?.opened || !every
         ? ''
-        : missing
-          ? t`Couldn’t read what’s lent`
-          : total === undefined
-            ? t`No price right now`
-            : none
-              ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
-              : '',
-    held: every ? (
-      <Cross of={hide(total === undefined ? 'coins' : money(total))}>
-        {total === undefined ? (
-          <Coins amount={hide(brief(every.find((h) => h.id === 'native')?.amount ?? '0'))} code="XLM" />
-        ) : (
-          <Money usd={prefs.hidden ? undefined : total} says={t`Hidden`} />
-        )}
-      </Cross>
-    ) : failed ? (
-      <p className="sc-money">—</p>
-    ) : (
-      <span className="ghost sc-waits" role="status" aria-label={t`Loading your balance`} />
-    ),
+        : waits
+          ? ''
+          : missing
+            ? t`Some of it couldn’t be read`
+            : total === undefined
+              ? t`No price right now`
+              : none
+                ? plural(none, { one: '# coin has no price', other: '# coins have no price' })
+                : '',
+    held:
+      every && !waits ? (
+        <Cross of={hide(total === undefined ? 'coins' : money(total))}>
+          {total === undefined ? (
+            <Coins amount={hide(brief(every.find((h) => h.id === 'native')?.amount ?? '0'))} code="XLM" />
+          ) : (
+            <Money usd={prefs.hidden ? undefined : total} says={t`Hidden`} />
+          )}
+        </Cross>
+      ) : failed ? (
+        <p className="sc-money">—</p>
+      ) : (
+        <span className="ghost sc-waits" role="status" aria-label={t`Loading your balance`} />
+      ),
   }
 }
 

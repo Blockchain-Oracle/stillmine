@@ -1,0 +1,387 @@
+/* The four places and the plus between them, the menu that grows out of the plus, and the words that come out of it. */
+
+/* ---- On a phone it floats over the page ---- */
+.wl-bar {
+  --bar: min(364px, 100cqw - 20px);
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  inset-inline: calc((100cqw - var(--bar)) / 2);
+  z-index: 8;
+  user-select: none;
+}
+.wl-places {
+  position: relative;
+  display: grid;
+  /* The plus stands in the middle, so the two beside it leave it its room. */
+  grid-template-columns: 1fr 1fr 74px 1fr 1fr;
+  padding: 5px;
+  border-radius: 34px;
+  background: color-mix(in oklab, var(--color-page) 84%, transparent);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    var(--lift);
+  touch-action: none;
+}
+.wl-places a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 9px 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-faint);
+  border-radius: 29px;
+  transition: color 0.2s;
+}
+.wl-places a:nth-of-type(3) {
+  grid-column: 4;
+}
+.wl-places a[data-now] {
+  color: var(--color-ink);
+}
+.wl-places > i {
+  position: absolute;
+  inset-block: 5px;
+  left: 0;
+  width: var(--w);
+  border-radius: 29px;
+  background: var(--color-fill);
+  translate: var(--x) 0;
+  transition:
+    translate 0.42s var(--spring),
+    width 0.42s var(--spring);
+}
+.wl-places[data-none] > i {
+  opacity: 0;
+  transition: none;
+}
+
+/* ---- The plus: in the wallet's own colours, the other way round ---- */
+.wl-plus {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: calc(50% - 24px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--plus-ink);
+  background: var(--plus);
+  border-radius: 50%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.wl-stage {
+  --plus: var(--color-ink);
+  --plus-ink: var(--color-page);
+}
+.wl-stage[data-ink] {
+  --plus: var(--field-ink);
+  --plus-ink: var(--field);
+}
+[data-theme="dark"] .wl-stage[data-ink] {
+  --plus: var(--field);
+  --plus-ink: var(--field-ink);
+}
+.wl button.wl-plus:active {
+  scale: 0.92;
+}
+/* A finger is rarely in the very middle. */
+.wl-plus::before {
+  position: absolute;
+  inset: -9px -13px;
+  content: "";
+}
+.wl-plus > svg {
+  position: relative;
+  transition: rotate 0.42s var(--spring);
+}
+.wl-plus[aria-expanded="true"] > svg {
+  rotate: 135deg;
+}
+
+/* ---- The page behind the menu goes pale, with the fine lines of a banknote on it ---- */
+.wl-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-page) 78%, transparent);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+.wl-veil[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s;
+}
+.wl-veil > svg {
+  position: absolute;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 33px);
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.2;
+  opacity: 0;
+  scale: 0.25;
+  transition:
+    scale 0.2s,
+    opacity 0.2s;
+}
+.wl-veil[data-on] > svg {
+  opacity: 0.13;
+  scale: 1;
+  transition:
+    scale 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s;
+}
+
+/* ---- Everything they can start. It grows out of the plus ---- */
+.wl-start {
+  position: absolute;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 82px);
+  left: calc((100cqw - min(364px, 100cqw - 20px)) / 2);
+  z-index: 8;
+  width: min(364px, 100cqw - 20px);
+  max-height: calc(100cqh - 130px);
+  padding: 10px;
+  overflow-y: auto;
+  background: var(--color-page);
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    var(--lift);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.72) translateY(20px);
+  transform-origin: 50% calc(100% + 58px);
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.15s,
+    visibility 0s 0.2s;
+}
+.wl-start[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.44s var(--spring),
+    opacity 0.09s;
+}
+.wl-start-first {
+  padding: 10px 12px 6px;
+}
+.wl-start-first p {
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.wl-start-four {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 10px 0 8px;
+}
+.wl-start-four button {
+  border-radius: 16px;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 18px;
+  text-align: center;
+}
+.wl-start-four button > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--color-fill);
+  border-radius: 50%;
+  transition:
+    background 0.12s,
+    scale 0.25s var(--spring);
+}
+.wl-start-four button:not([aria-disabled]):hover > span {
+  background: var(--color-press);
+}
+.wl-start-four [data-over] > span,
+.wl-start-four button[data-over]:hover > span {
+  color: var(--color-page);
+  background: var(--color-ink);
+  scale: 1.1;
+}
+.wl-start-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  text-align: start;
+  border-radius: 20px;
+  transition: background 0.12s;
+}
+.wl-start-row:is([data-over], :not([aria-disabled]):hover) {
+  background: var(--color-fill);
+}
+.wl-start-row > span:first-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.wl-start-row:is([data-over], :not([aria-disabled]):hover) > span:first-child {
+  background: var(--color-press);
+}
+.wl-start [aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+/* ---- A few words that come out of the plus, and go back into it ---- */
+.wl-tells {
+  position: absolute;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 82px);
+  inset-inline: 16px;
+  z-index: 9;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.wl-tells > span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 510;
+  line-height: 20px;
+  color: var(--color-page);
+  text-align: center;
+  background: var(--color-ink);
+  border-radius: 23px;
+  transform-origin: 50% 100%;
+  animation: wl-tells 2.6s both;
+}
+@keyframes wl-tells {
+  0% {
+    opacity: 0;
+    transform: translateY(46px) scale(0.5);
+    animation-timing-function: var(--spring);
+  }
+  16% {
+    opacity: 1;
+    transform: none;
+  }
+  92% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(46px) scale(0.5);
+  }
+}
+
+/* ---- On a computer: words in the page's first line, with the plus beside them ---- */
+@media (min-width: 960px) and (min-height: 481px) {
+  .wl-bar {
+    top: 17px;
+    bottom: auto;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    width: max-content;
+    margin-inline: auto;
+    inset-inline: 0;
+  }
+  .wl-places {
+    display: flex;
+    padding: 4px;
+    border-radius: 24px;
+    box-shadow: 0 0 0 1px var(--color-hair);
+  }
+  .wl-places a {
+    display: block;
+    padding: 0 18px;
+    font-size: 15px;
+    font-weight: 480;
+    line-height: 40px;
+    border-radius: 20px;
+  }
+  .wl-places a:hover {
+    color: var(--color-ink);
+  }
+  .wl-places > i {
+    inset-block: 4px;
+    border-radius: 20px;
+  }
+  .wl-plus {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 42px;
+    height: 42px;
+  }
+  .wl-plus::before {
+    inset: -3px;
+  }
+  /* It stands on the field here, until the field has gone. */
+  [data-theme="dark"] .wl:has(> .hm > .wl-top:not([data-far="3"])) > .wl-bar {
+    --plus: var(--field-ink);
+    --plus-ink: var(--field);
+  }
+  .wl-veil {
+    background: none;
+    backdrop-filter: none;
+  }
+  .wl-veil > svg {
+    display: none;
+  }
+  .wl-start {
+    top: 78px;
+    bottom: auto;
+    left: calc(50cqw - 182px);
+    width: 364px;
+    transform: scale(0.9) translateY(-10px);
+    transform-origin: 50% -20px;
+  }
+  .wl-tells {
+    bottom: 36px;
+  }
+}
+@media (max-width: 1119px) and (min-width: 960px) {
+  .wl-places a {
+    padding-inline: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-places > i,
+  .wl-plus > svg,
+  .wl-start,
+  .wl-start[data-on],
+  .wl-veil > svg,
+  .wl-veil[data-on] > svg {
+    transition: none;
+  }
+  .wl-tells > span {
+    animation: none;
+  }
+}

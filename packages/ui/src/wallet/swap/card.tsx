@@ -28,7 +28,7 @@ import { useAroundWallet, useHide, useMoney, useSaved, useWallet } from '../bind
 import { useCash } from '../cash.ts'
 import { Digits } from '../digits.tsx'
 import { useAlsoLent } from '../earn/loan.ts'
-import { useFor, useReadTo } from '../frame.tsx'
+import { Top, useFor, useReadTo } from '../frame.tsx'
 import { Keys } from '../pay/keys.tsx'
 import { TypedInput, useKeys } from '../pay/typed.tsx'
 import { brief, codeOf } from '../pieces.tsx'
@@ -474,7 +474,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const detailed = more && !wrong
   return (
     <main className="sc sw" ref={page} data-keys={keys || undefined}>
-      <header className="sc-top sw-top">{top}</header>
+      <Top>{top}</Top>
       <div className="sw-main">
         <div className="sw-title">
           <h1>{title}</h1>

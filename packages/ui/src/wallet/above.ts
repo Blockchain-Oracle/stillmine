@@ -8,7 +8,7 @@ const OVER =
   /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/(?:coin|add|old|lost(?:\/(?:shared|rest))?|renewals|change|key\/[^/]+(?:\/cut)?)|settings\/(?:currency|language|hidden|network|remove)|items\/find|item\/[^/]+\/[^/]+\/allow|sites\/[^/]+)$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
-  /^\/((activity|swap|earn|people|settings)?|send(\/(amount|check))?|(coin|item)\/.+|settings\/about|sites|protection(\/(?:devices|words|leave))?)$/
+  /^\/((activity|swap|earn|people|settings)?|explore(\/.+)?|send(\/(amount|check))?|(coin|item)\/.+|settings\/about|sites|protection(\/(?:devices|words|leave))?)$/
 /** Search can open over it, or be the next thing in the drawer that's there. */
 export const canFind = (at: string) => STAYS.test(at) || OVER.test(at)
 /** The window that a site's request opens in the browser. Nothing lies under it, so what it's for is all there is. */

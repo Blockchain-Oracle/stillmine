@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import { Everyone } from './everyone.tsx'
-import { useBack, useReadTo, useWide } from './frame.tsx'
+import { Top, useBack, useReadTo, useWide } from './frame.tsx'
 import { Bar, Head } from './send/bar.tsx'
 
 /** `top`: on a computer it's one of the wallet's own pages, with the account and the row above it. */
@@ -12,7 +12,7 @@ export function PeoplePage({ top }: { top?: ReactNode }) {
   const wide = useWide()
   return (
     <main className="sc sw py" ref={page}>
-      {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`People`} onBack={back} />}
+      {wide ? <Top>{top}</Top> : <Bar title={t`People`} onBack={back} />}
       <div className="sw-main">
         {wide && <Head title={t`People`} onBack={back} />}
         <Everyone />

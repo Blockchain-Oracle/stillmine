@@ -230,9 +230,9 @@ export const Moved = ({ by }: { by: number | undefined }) =>
 
 /**
  * What a line about one coin says, wherever coins are listed. `day`: on Home, with what its price did today. What's on
- * its way has a line of its own there.
+ * its way has a line of its own there. `lends`: what it would bring in a year if it were lent.
  */
-export function CoinLine({ of: h, day }: { of: Held; day?: boolean }) {
+export function CoinLine({ of: h, day, lends = 0 }: { of: Held; day?: boolean; lends?: number | undefined }) {
   const { money } = useMoney()
   const hide = useHide()
   return (
@@ -248,11 +248,18 @@ export function CoinLine({ of: h, day }: { of: Held; day?: boolean }) {
       </span>
       <span className="wl-worth">
         <b>{h.usd === undefined ? '—' : hide(money(h.usd))}</b>
-        {day && <Moved by={h.day} />}
+        {day &&
+          (Math.abs(h.day ?? 0) < STANDS && lends >= WORTH_IT && h.free > 0n ? (
+            <small data-tone="quiet">{t`${percent(lends)} if lent`}</small>
+          ) : (
+            <Moved by={h.day} />
+          ))}
       </span>
     </>
   )
 }
+/** A price that moves less than this stands still. A rate under the other one isn't worth a word. */
+const [STANDS, WORTH_IT] = [5e-4, 0.005]
 
 /** Money of theirs that's in the pool, or that they owe it. It's in the number on top, so it's in the list. */
 export function PoolLine({ of: p, day }: { of: Pooled; day?: number | undefined }) {
@@ -613,6 +620,8 @@ export const Words = <T extends string>({
         key={id}
         type="button"
         aria-pressed={id === now}
+        // The picked one is bolder. Its room is there before, so its neighbours don't move.
+        data-t={word}
         onClick={(e) => {
           e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })
           onPick(id)

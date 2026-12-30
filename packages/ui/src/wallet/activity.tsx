@@ -12,7 +12,7 @@ import { Began } from './began.tsx'
 import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
 import { Field, Filter, type Picked, Sums, useMarked, useSays } from './finding.tsx'
 import { FirstReceipt } from './first-receipt.tsx'
-import { Title, useKept, useReadTo } from './frame.tsx'
+import { Title, Top, useKept, useReadTo } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { InOut, InOutWaits } from './inout.tsx'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
@@ -95,7 +95,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   const pick = (p: Picked) => [setTold(news), setPicked(p)]
   return (
     <main className="sc sw ac" ref={page}>
-      <header className="sc-top sw-top">{top}</header>
+      <Top>{top}</Top>
       <div className="sw-main">
         <div className="sw-title">
           <Title className="">{t`Activity`}</Title>

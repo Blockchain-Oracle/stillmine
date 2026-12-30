@@ -32,7 +32,7 @@ import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bin
 import { useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
 import { Flag } from '../flag.tsx'
-import { useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
+import { Top, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { onWeb, site } from '../link.ts'
 import { addressOf, Whole } from '../pieces.tsx'
 import { trouble } from '../protection/says.ts'
@@ -61,7 +61,7 @@ export default function Settings({ top }: { top?: ReactNode }) {
   }, [at])
   return (
     <main className="sc sw st" ref={page}>
-      {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Settings`} onBack={back} />}
+      {wide ? <Top>{top}</Top> : <Bar title={t`Settings`} onBack={back} />}
       <div className="sw-main">
         {wide && <Head title={t`Settings`} onBack={back} />}
         <div className="st-both">

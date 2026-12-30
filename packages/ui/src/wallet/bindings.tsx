@@ -9,14 +9,14 @@ import { type Action, isRunning, oneTimeOf, type Store } from '@stillmine/core/f
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
-import { moneyIn, showMoney, showPrice } from '@stillmine/core/prefs'
+import { moneyIn, sawLast, showMoney, showPrice, showRough, starred, starsOf } from '@stillmine/core/prefs'
 import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
 import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arrivals'
 import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
-import { realCoin } from '@stillmine/core/read/price'
-import { homeQuery, poolQuery } from '@stillmine/core/read/query'
+import { realCoin, type Span } from '@stillmine/core/read/price'
+import { homeQuery, marketQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
 import { locale, ltr } from '@stillmine/core/say'
@@ -237,6 +237,36 @@ export function useHide(): (amount: string) => string {
 }
 
 const HOUR = 3_600_000
+/** The one list of everything there is to look at, with its price. It says nothing about whoever asks. */
+export function useMarket() {
+  const { server } = useAroundWallet()
+  return useQuery(marketQuery(server))
+}
+/** One of them over time. The same for everybody, and it comes from our server, so nobody waits for a year of trades. */
+export function useMarketLine(thing: string, span: Span) {
+  const { server } = useAroundWallet()
+  return useQuery({
+    queryKey: ['market-line', thing, span],
+    queryFn: ({ signal }) => server.marketLine(thing, span, signal),
+    ...{ staleTime: TIME.market, refetchInterval: TIME.market },
+  })
+}
+/** What they keep an eye on, and what a press on a star does. Written on this device, and nowhere else. */
+export function useStars(): [stars: readonly string[], press: (thing: string) => void] {
+  const { wallet } = useAroundWallet()
+  const { prefs } = useWallet()
+  return [starsOf(prefs), (thing) => void wallet.prefer({ stars: starred(prefs, thing) })]
+}
+/** What they opened last. Written on this device, and nowhere else. */
+export function useSeen() {
+  const { wallet } = useAroundWallet()
+  const { prefs } = useWallet()
+  return {
+    seen: prefs.seen ?? [],
+    saw: (thing: string) => void wallet.prefer({ seen: sawLast(prefs, thing) }),
+    forget: () => void wallet.prefer({ seen: [] }),
+  }
+}
 /** What a dollar buys in every money there is a choice of. */
 export function useRates(when = true) {
   const { server } = useAroundWallet()
@@ -255,6 +285,7 @@ export function useMoney() {
       rates,
       money: (usd: number) => plainly(showMoney(usd, currency, rates, locale())),
       price: (usd: number) => plainly(showPrice(usd, currency, rates, locale())),
+      rough: (usd: number) => plainly(showRough(usd, currency, rates, locale())),
       parts: (usd: number) => moneyIn(usd, currency, rates),
     }),
     [currency, rates],
@@ -392,6 +423,11 @@ export function usePool(near?: boolean, of?: Pick<Saved, 'network' | 'owner'> & 
   // In the middle of it, an answer could have it twice or not at all. Its end brings a new one.
   const moving = actions.some((a) => a.what.kind === 'earn' && a.owner === owner && isRunning(a))
   return useQuery({ ...q, enabled: !!guard, ...(moving && { refetchInterval: false as const }) })
+}
+/** What lending a coin brings in a year, as the pool on their network pays it now. Nothing, when it doesn't take it. */
+export function useLends(): (coin: string) => number | undefined {
+  const { data } = usePool()
+  return (coin) => data?.coins.find((c) => c.id === coin && c.open)?.lends
 }
 /** What the pool itself thinks its coins cost. Read only where a loan is looked at: it takes Stellar's whole library. */
 export function usePoolPrices(when: boolean) {

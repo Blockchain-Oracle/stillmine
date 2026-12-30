@@ -15,7 +15,7 @@ import { Button } from '../../parts.tsx'
 import { way } from '../above.ts'
 import { useStanding } from '../balance.tsx'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
-import { useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
+import { Top, useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
 import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
 import { Again, offline, Wrong } from '../pieces.tsx'
@@ -91,7 +91,7 @@ function Safety({ top }: { top: ReactNode }) {
   const cut = !!h && !h.keys.includes(saved.key)
   const frame = (inside: ReactNode) => (
     <main className="sc sw st sf" ref={page}>
-      {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Safety`} onBack={back} />}
+      {wide ? <Top>{top}</Top> : <Bar title={t`Safety`} onBack={back} />}
       <div className="sw-main">
         {wide && <Head title={t`Safety`} onBack={back} />}
         {inside}

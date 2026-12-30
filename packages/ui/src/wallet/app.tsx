@@ -12,6 +12,7 @@ import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage, laterWords, withWords } from '../language.tsx'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
+import { Bar } from './bar.tsx'
 import {
   type Around,
   useAroundWallet,
@@ -25,17 +26,16 @@ import {
 } from './bindings.tsx'
 import { DID } from './earn/words.ts'
 import { asksToFind, First } from './first.tsx'
-import { Frame, Tabs, Toast, useFollow, useOpen, useWide } from './frame.tsx'
+import { Frame, Toast, Top, useFollow, useOpen, useWide } from './frame.tsx'
 import { firstWords } from './gate/words.ts'
-import { Everyone, HomePage, Wall } from './home.tsx'
+import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
 import { later } from './later.tsx'
 import { approves, plain, useAsked, useLink } from './link.ts'
+import { Wall } from './mine.tsx'
 import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
-import { Own } from './protection/own.tsx'
-import { ROW, Row } from './row.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
 import { useWants } from './touch/open.ts'
@@ -71,10 +71,11 @@ const Over = later(() => paying().then((m) => m.Over))
 const Arriving = later(() => paying().then((m) => m.Arriving))
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
+const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
 const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))
-const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Everyone, Pages, Across, Wallets, Arrived]
+const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Explore, Pages, Across, Wallets, Arrived]
 const Join = lazy(withWords(() => import('./gate/join.tsx'), firstWords))
 const Look = lazy(
   withWords(() => import('./gate/look.tsx').then((m) => ({ default: m.LookPage })), firstWords),
@@ -189,14 +190,22 @@ function Now() {
   )
 }
 
-/** The places a phone has the bar on, so Home is always one press away. On a computer the row is there instead. */
-const PLACES = /^\/(swap|earn|activity|people|settings|sites|protection)?$/
+/** The pages with the bar on them, so Home is always one press away. Whoever is paying or approving isn't led away. */
+const PLACES = /^\/(swap|earn|explore(\/.+)?|activity|people|settings|sites|protection)?$/
+/** A computer has room for it on these too: it stands in their first line. */
+const ROOMY = /^\/(settings\/about|protection\/devices|coin\/.+)$/
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (at.startsWith('/swap/') ? '/swap' : at)
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
-const soon = (page: ReactNode) => <Suspense fallback={<Own step="opening">{null}</Own>}>{page}</Suspense>
+/** The page is on its way: empty paper, and on a place whose wallet it is. A big number would only jump away again. */
+const Paper = ({ top }: { top?: ReactNode }) => (
+  <main className="sc sw" aria-busy>
+    {top && <Top>{top}</Top>}
+  </main>
+)
+const soon = (page: ReactNode) => <Suspense fallback={<Paper />}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
 
@@ -249,8 +258,10 @@ function Open({ isNew }: { isNew: boolean }) {
   // Once it has been there it stays, so it can go the way it came.
   const [drawer, setDrawer] = useState(lifted)
   if (lifted && !drawer) setDrawer(true)
+  /** The plus is open. Its menu is a step of its own in the browser's list, so Back closes it. */
+  const starts = at === '/plus'
   /** The page that's really in sight. */
-  const under = lifted ? pageUnder(at) : at
+  const under = lifted || starts ? pageUnder(at) : at
 
   const open = useOpen()
   useEffect(() => {
@@ -284,17 +295,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const pay = soon(<Pay at={under} />)
   const pages = soon(<Pages at={under} />)
   const across = soon(<Across />)
-  const onTab = (page: ReactNode) => (
-    <Suspense
-      fallback={
-        <Own step="opening" top={top}>
-          {null}
-        </Own>
-      }
-    >
-      {page}
-    </Suspense>
-  )
+  const onTab = (page: ReactNode) => <Suspense fallback={<Paper top={top} />}>{page}</Suspense>
   return (
     <>
       <Switch location={under}>
@@ -309,6 +310,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/activity">{onTab(<ActivityPage top={top} />)}</Route>
         <Route path="/activity/:id">{pay}</Route>
         <Route path="/swap/:step?/:id?">{onTab(<Pay top={top} at={under} />)}</Route>
+        <Route path="/explore/:kind?">{(p) => onTab(<Explore kind={p.kind} top={top} />)}</Route>
         <Route path="/earn">{onTab(<Pay top={top} at={under} />)}</Route>
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?/:id?">{pay}</Route>
@@ -329,10 +331,9 @@ function Open({ isNew }: { isNew: boolean }) {
           <Redirect to="/" replace />
         </Route>
       </Switch>
-      {!side.shut &&
-        (wide
-          ? ROW.test(tab(under)) && <Row at={tab(under)} busy={busy} />
-          : PLACES.test(tab(under)) && <Tabs at={under} busy={busy} />)}
+      {!side.shut && (PLACES.test(tab(under)) || (wide && ROOMY.test(under))) && (
+        <Bar at={tab(under)} wide={wide} open={starts} />
+      )}
       {drawer && (
         <Suspense>
           <Over at={lifted ? at : ''} />

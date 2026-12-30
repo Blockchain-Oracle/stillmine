@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Icon } from '../icons.tsx'
 import { useCalled, useHide } from './bindings.tsx'
 import { DID } from './earn/words.ts'
+import { note } from './note.tsx'
 import type { Mark } from './over-time.ts'
 import { brief, codeOf } from './pieces.tsx'
 
@@ -72,22 +73,25 @@ export type Act = [
   main?: boolean,
   disabled?: boolean,
   is?: string,
+  /** Why it can't be done yet. It's there, faint, and a press says this. */
+  waits?: string | undefined,
 ]
 /** The round buttons under a line. On a computer they're pills. `away`: nothing can be done, and their room stays. */
 export const Round = ({ acts, wide, away }: { acts: Act[]; wide: boolean; away?: boolean }): ReactNode => (
   <div className="hm-acts" data-away={away || undefined}>
-    {acts.map(([name, Icon, press, main, disabled, is]) => (
+    {acts.map(([name, Icon, press, main, disabled, is, waits]) => (
       <button
         key={name}
         type="button"
         data-main={main || undefined}
         data-is={wide ? is : undefined}
         disabled={disabled}
-        onClick={press}
+        aria-disabled={!!waits || undefined}
+        onClick={waits ? () => note(waits) : press}
       >
         {/* Whoever is shown round is brought to it. */}
         <span data-is={wide ? undefined : is}>
-          <Icon size={wide ? 20 : 24} />
+          <Icon size={wide ? 20 : 23} />
         </span>
         {name}
       </button>
