@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="glance_one">Una moneda</string>
+  <string name="glance_one_says">Lo que cuesta y su último día.</string>
+  <string name="glance_coins">En seguimiento</string>
+  <string name="glance_coins_says">Las monedas que sigues y, después, las más conocidas.</string>
+  <string name="glance_pick">Moneda</string>
+  <string name="glance_now">Se muestra ahora</string>
+</resources>

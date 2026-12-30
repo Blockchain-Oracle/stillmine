@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="glance_one">عملة واحدة</string>
+  <string name="glance_one_says">سعرها وحركتها في آخر يوم.</string>
+  <string name="glance_coins">قائمة المتابعة</string>
+  <string name="glance_coins_says">العملات التي تتابعها، ثم الأكثر شهرة.</string>
+  <string name="glance_pick">العملة</string>
+  <string name="glance_now">المعروضة الآن</string>
+</resources>

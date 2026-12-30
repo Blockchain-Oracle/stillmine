@@ -33,6 +33,10 @@ msgstr "Choose a picture"
 msgid "Close"
 msgstr "Close"
 
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "Coin"
+
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
 msgstr "Couldn’t make it"
@@ -44,6 +48,10 @@ msgstr "Couldn’t reach Stellar"
 #: apps/mobile/src/instead/wallet/explore/slope.tsx
 msgid "Everything by how far it moved"
 msgstr "Everything by how far it moved"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "No prices yet"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -84,6 +92,10 @@ msgstr "There’s no camera here. Choose a picture of the code instead."
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "There’s no code in that picture."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "They come when you’re back online."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

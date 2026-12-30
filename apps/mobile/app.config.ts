@@ -112,6 +112,7 @@ const config: ExpoConfig = {
     // The phone's own picker gives us the one picture they chose, so it never has to ask for all of them.
     ['expo-image-picker', { photosPermission: false, cameraPermission: CAMERA, microphonePermission: false }],
     './plugins/signing.js',
+    './plugins/glance.js',
   ],
 }
 

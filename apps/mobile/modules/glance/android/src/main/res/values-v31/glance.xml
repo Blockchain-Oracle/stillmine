@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- As round as every other widget on this phone. -->
+  <dimen name="glance_round">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

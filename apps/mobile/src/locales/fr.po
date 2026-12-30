@@ -33,6 +33,10 @@ msgstr "Choisir une image"
 msgid "Close"
 msgstr "Fermer"
 
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "Jeton"
+
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
 msgstr "Création impossible"
@@ -44,6 +48,10 @@ msgstr "Stellar est injoignable"
 #: apps/mobile/src/instead/wallet/explore/slope.tsx
 msgid "Everything by how far it moved"
 msgstr "Tout, selon l’ampleur du mouvement"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "Pas encore de prix"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -84,6 +92,10 @@ msgstr "Il n’y a pas de caméra ici. Choisissez plutôt une image du code."
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "Il n’y a pas de code dans cette image."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "Ils arriveront quand vous serez de nouveau en ligne."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

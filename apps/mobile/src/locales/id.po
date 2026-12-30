@@ -33,6 +33,10 @@ msgstr "Pilih gambar"
 msgid "Close"
 msgstr "Tutup"
 
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "Koin"
+
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
 msgstr "Tidak bisa dibuat"
@@ -44,6 +48,10 @@ msgstr "Tidak bisa menghubungi Stellar"
 #: apps/mobile/src/instead/wallet/explore/slope.tsx
 msgid "Everything by how far it moved"
 msgstr "Semua, menurut besar geraknya"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "Belum ada harga"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -84,6 +92,10 @@ msgstr "Tidak ada kamera di sini. Pilih gambar kodenya saja."
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "Tidak ada kode di gambar itu."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "Harga akan muncul saat Anda kembali online."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

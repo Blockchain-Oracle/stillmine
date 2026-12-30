@@ -33,6 +33,10 @@ msgstr "اختر صورة"
 msgid "Close"
 msgstr "إغلاق"
 
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "العملة"
+
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
 msgstr "تعذّر إنشاؤها"
@@ -44,6 +48,10 @@ msgstr "تعذّر الوصول إلى Stellar"
 #: apps/mobile/src/instead/wallet/explore/slope.tsx
 msgid "Everything by how far it moved"
 msgstr "كل شيء بحسب مقدار تحركه"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "لا أسعار بعد"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -84,6 +92,10 @@ msgstr "لا توجد كاميرا هنا. اختر صورة للرمز بدلً
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "لا يوجد رمز في تلك الصورة."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "ستصل عندما يعود اتصالك بالإنترنت."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

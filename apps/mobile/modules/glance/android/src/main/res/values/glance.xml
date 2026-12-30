@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="glance_page">#ffffff</color>
+  <color name="glance_ink">#111110</color>
+  <color name="glance_soft">#6d6c66</color>
+  <color name="glance_faint">#a3a29b</color>
+  <color name="glance_up">#097941</color>
+  <color name="glance_down">#c92a2f</color>
+  <dimen name="glance_round">28dp</dimen>
+  <style name="GlanceLayer">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">match_parent</item>
+    <item name="android:scaleType">fitXY</item>
+    <item name="android:importantForAccessibility">no</item>
+  </style>
+  <style name="GlanceRow">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">0dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:visibility">gone</item>
+  </style>
+  <string name="glance_one">One coin</string>
+  <string name="glance_one_says">What it costs, and its last day.</string>
+  <string name="glance_coins">Watchlist</string>
+  <string name="glance_coins_says">The coins you watch, and then the best known ones.</string>
+  <string name="glance_pick">Coin</string>
+  <string name="glance_now">Shown now</string>
+</resources>
