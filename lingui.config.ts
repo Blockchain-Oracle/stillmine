@@ -9,8 +9,9 @@ export default defineConfig({
   catalogs: [
     // What Home says, and what may have to be said on any page.
     { path: '<rootDir>/packages/ui/src/locales/{locale}', include: firstFiles },
-    // Every page that isn't there with Home. They come a moment after it.
-    { path: '<rootDir>/packages/ui/src/locales/later-{locale}', include: laterFiles },
+    // Every page that isn't there with Home. They come a moment after it. In a folder of their
+    // own: beside the others, `later-ar` would be read as a language, and its sentences served in English.
+    { path: '<rootDir>/packages/ui/src/locales/later/{locale}', include: laterFiles },
     // Whoever has a wallet doesn't download what's said before there is one.
     { path: '<rootDir>/packages/ui/src/wallet/gate/locales/first-{locale}', include: gateFiles },
     // Nor does anybody on the website download what only the phone's app says.

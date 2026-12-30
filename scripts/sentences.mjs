@@ -155,8 +155,24 @@ async function check() {
     console.error(`These would show codes in place of their words:\n${[...missing.values()].join('\n')}`)
     process.exit(1)
   }
+  await itsOwn()
   console.log(
     `${done.size} pages checked: each has its words. ${now.length} files speak at first, ${later.length} later.`,
   )
+}
+/** Every file of sentences is read as the language it's named after, or that whole language would be in English. */
+async function itsOwn() {
+  const { getCatalogForFile, getCatalogs } = await import('@lingui/cli/api')
+  const { getConfig } = await import('@lingui/conf')
+  const config = getConfig({ cwd: ROOT })
+  const catalogs = await getCatalogs(config)
+  for (const { path } of catalogs)
+    for (const l of config.locales) {
+      const file = relative(ROOT, `${path.replace('{locale}', l)}.po`)
+      const taken = getCatalogForFile(file, catalogs)
+      if (taken?.locale === l && taken.catalog.path === path) continue
+      console.error(`${file} is read as “${taken?.locale}”. Give it a folder of its own.`)
+      process.exit(1)
+    }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) check()
