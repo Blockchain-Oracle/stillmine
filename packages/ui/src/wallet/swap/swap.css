@@ -42,6 +42,10 @@
   background: var(--color-page);
   padding: env(safe-area-inset-top) 0 0;
 }
+/* The first line of a place keeps that room itself. */
+.sw:has(> .wl-top) {
+  padding-top: 0;
+}
 
 /* Where the money is. This wallet's own colour comes from the stage. */
 .sw :is(.sw-note, .cr-end)[data-place="ethereum"] {

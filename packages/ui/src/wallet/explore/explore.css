@@ -1,5 +1,4 @@
 /* Explore: the field to ask in, the row of kinds that stays in sight, the falling line of the day, and the lists. */
-.ex > .ex-ask,
 .ex > .ex-strip,
 .ex-both {
   flex: none;
@@ -12,8 +11,6 @@
   align-items: center;
   gap: 11px;
   height: 50px;
-  width: calc(100% - 40px);
-  margin-top: 4px;
   padding: 0 17px;
   font-size: 17px;
   color: var(--color-faint);
@@ -23,8 +20,8 @@
   border-radius: 25px;
 }
 .ex > .ex-ask {
-  width: calc(100% - 40px);
-  max-width: 520px;
+  flex: none;
+  margin: 4px max(20px, calc((100cqw - 520px) / 2)) 0;
 }
 .ex-ask:hover {
   background: var(--color-press);
@@ -32,6 +29,11 @@
 .ex-ask > svg {
   flex: none;
   color: var(--color-ink);
+}
+.ex-ask > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---- The row of kinds ---- */
@@ -163,6 +165,7 @@
   padding: 8px 20px var(--end);
 }
 .ex-view > section + section,
+.ex-view > .ex-part,
 .ex-view > footer {
   margin-top: 34px;
 }
@@ -471,9 +474,12 @@
 }
 
 /* On a phone the field stands on the page, so the first line has none until it's gone. */
-@media not ((min-width: 960px) and (min-height: 481px)) {
+.ex:not([data-stuck]) > .wl-top .sc-find {
+  visibility: hidden;
+}
+@media (min-width: 960px) and (min-height: 481px) {
   .ex:not([data-stuck]) > .wl-top .sc-find {
-    visibility: hidden;
+    visibility: visible;
   }
 }
 @container (max-width: 379px) {

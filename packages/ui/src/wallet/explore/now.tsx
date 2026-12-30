@@ -88,7 +88,7 @@ export function Now({
       <Today things={market?.things} onOpen={list.onOpen} />
       {market && (
         <>
-          <section>
+          <section className="ex-part">
             <Part name={t`Pays most`} all={t`See all`} onAll={onEarn} />
             <ul>
               {paying(market.things)
@@ -125,7 +125,7 @@ function BigTrades({ market: { big, things } }: { market: MarketList }) {
     }).format(ms)
   }
   return (
-    <section>
+    <section className="ex-part">
       <Part name={t`Big trades on Stellar`} />
       <ul>
         {some.map(({ hash, sold, bought, gave, got, usd, at }) => (

@@ -651,10 +651,12 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
   const page = useRef<Sheet>(undefined)
   const { ref } = props
   const view = useRef<HostInstance>(null)
+  const act = useRef<(() => void) | undefined>(undefined)
   const [dom] = useState(() =>
     makeDom({
       ...{ node: () => now.current, view: () => view.current, put: change },
       does: {
+        click: () => act.current?.(),
         // Read aloud from here on, once what it belongs to is on screen. Nothing happens while nobody has that on.
         focus: () =>
           void setTimeout(
@@ -663,6 +665,7 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
           ),
         scrollTo: (x, y) => page.current?.scrollTo(typeof x === 'number' ? (y ?? 0) : (x.top ?? 0)),
       },
+      read: () => page.current?.top ?? 0,
     }),
   )
   // As soon as it's there: what it stands in may measure it before it's painted.
@@ -703,7 +706,6 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     return () => mine?.tell(undefined)
   }, [mine, stands])
 
-  const act = useRef<(() => void) | undefined>(undefined)
   /** Nothing happens when what was pressed is gone by the time it's its turn, or can't be pressed any more. */
   const onPress = useCallback(() => inTurn(() => view.current && act.current?.()), [])
   const found =
@@ -884,6 +886,12 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     }
 
     if (d.stuck) return <Stuck style={style}>{inn}</Stuck>
+    if (d.stays !== undefined)
+      return (
+        <Stays {...{ ...at, view, style }} top={d.stays}>
+          {inn}
+        </Stays>
+      )
     // As tall as the screen: written so, or held by both its edges.
     const tall = d.box.height === '100%' || (d.box.top === 0 && d.box.bottom === 0)
     const underClock = tag === 'dialog' && tall && d.box.backgroundColor
@@ -1082,6 +1090,13 @@ export function Scrolling({
     setMost(Number.isFinite(is.long) ? Math.max(0, Math.round(is.long - is.tall)) : 0)
   }
   useLayoutEffect(measured)
+  const reads = useMemo(
+    () => ({
+      scrolled,
+      all: () => (view.current?.getInnerViewRef() as unknown as HTMLElement | null | undefined) ?? null,
+    }),
+    [scrolled],
+  )
   const onScroll = useMemo(
     () =>
       Animated.event<{ contentOffset: { y: number } }>(
@@ -1120,7 +1135,9 @@ export function Scrolling({
           onLayout={measured}
           onContentSizeChange={measured}
         >
-          <Top value={main ? tops : undefined}>{inn}</Top>
+          <Read value={main ? reads : undefined}>
+            <Top value={main ? tops : undefined}>{inn}</Top>
+          </Read>
         </Animated.ScrollView>
         {strings}
         {main && edge}
@@ -1190,6 +1207,55 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
   )
 }
 const num = (v: unknown) => (typeof v === 'number' ? v : 0)
+
+/** How far the page is, for what goes along with it, and what all of the page stands in. */
+const Read = createContext<{ scrolled: Animated.Value; all: () => HTMLElement | null } | undefined>(undefined)
+/**
+ * Stays in sight under the top of the page once that has brought it there. The phone moves it by itself, as far as the
+ * page has gone, so it never comes after the finger.
+ */
+function Stays({
+  top,
+  style,
+  onLayout,
+  view,
+  ...rest
+}: ComponentProps<typeof Animated.View> & { top: number; view: RefObject<HostInstance | null> }) {
+  const { scrolled, all } = use(Read) ?? {}
+  const tops = use(Top)
+  const [y, setY] = useState<number>()
+  /** How far down it was written. */
+  const measure = () => {
+    const page = all?.()
+    let [at, down] = [view.current as unknown as HTMLElement | null, 0]
+    for (; at && at !== page; at = at.offsetParent as HTMLElement | null) down += at.offsetTop
+    setY(Math.round(down))
+  }
+  useEffect(() => (top ? undefined : () => tops?.head(0)), [top, tops])
+  const from = y === undefined ? undefined : Math.max(0, y - top)
+  const move = useMemo(
+    () =>
+      from === undefined || !scrolled
+        ? undefined
+        : scrolled.interpolate({
+            ...{ inputRange: [from, from + 1], outputRange: [0, 1] },
+            ...{ extrapolateLeft: 'clamp', extrapolateRight: 'extend' },
+          }),
+    [scrolled, from],
+  )
+  return (
+    <Animated.View
+      {...rest}
+      ref={view}
+      onLayout={(e) => {
+        measure()
+        if (!top) tops?.head(e.nativeEvent.layout.height)
+        if (typeof onLayout === 'function') onLayout(e)
+      }}
+      style={[style, move && { transform: [{ translateY: move }] }]}
+    />
+  )
+}
 
 /** Over every page, from `showModal` until it's closed. */
 function Dialog({ tag, props }: { tag: string; props: Props }) {

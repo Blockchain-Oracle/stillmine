@@ -36,7 +36,7 @@
   border-radius: 29px;
   transition: color 0.2s;
 }
-.wl-places a:nth-of-type(3) {
+.wl-places a[data-is="/earn"] {
   grid-column: 4;
 }
 .wl-places a[data-now] {

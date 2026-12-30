@@ -39,9 +39,9 @@ import { changed, isThere, makeDom, useChanges } from './dom.ts'
 import { event, give } from './hand.ts'
 import { isStill } from './moves.tsx'
 import { flat, kid, Placed, useNode } from './node.tsx'
-import { Here } from './page.tsx'
-import type { Node, Props } from './style.ts'
-import { type Around, length, words } from './values.ts'
+import { Here, theScreen } from './page.tsx'
+import type { Drawn, Node, Props } from './style.ts'
+import { type Around, color, length, named, words } from './values.ts'
 
 export const shapes = new Map<string, ComponentType<never>>([
   ['svg', Svg],
@@ -75,7 +75,18 @@ function long(d: string) {
   return all || 100
 }
 const MINE = /^(className|style|children|key|ref|xmlns|aria-.*|role|data-.*|pathLength|shapeRendering|dir)$/
-const given = (p: Props) => Object.fromEntries(Object.entries(p).filter(([k]) => !MINE.test(k)))
+/** A colour that's written on the drawing itself may still be one of the look's. */
+const INKS = /^(stroke|fill|stopColor|floodColor)$/
+const given = (p: Props, { vars, letters }: Pick<Drawn, 'vars' | 'letters'>) =>
+  Object.fromEntries(
+    Object.entries(p).flatMap(([k, v]) => {
+      if (MINE.test(k)) return []
+      if (!INKS.test(k) || typeof v !== 'string' || !/var\(|color-mix\(/.test(v)) return [[k, v]]
+      const is = named(v, vars)
+      const around = { screen: theScreen(), vars, em: 16, line: 16, color: letters.color }
+      return [[k, (is && color(is, around)) ?? v]]
+    }),
+  )
 
 /** What the look does to a shape, round the point it says. A phone wants the sum of it. */
 type Matrix = [number, number, number, number, number, number]
@@ -226,7 +237,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
         style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 } as ViewStyle]}
       >
         <Here value={inside}>
-          <Drawn {...given(props)} {...d.ink} width="100%" height="100%" color={d.letters.color}>
+          <Drawn {...given(props, d)} {...d.ink} width="100%" height="100%" color={d.letters.color}>
             {d.fades && at.length ? (
               <Fades how={d.fades} {...{ at }} vars={d.vars}>
                 {props.children as ReactNode}
@@ -254,7 +265,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
     delete ink.strokeDashoffset
   }
   if (d.moves && tag === 'circle')
-    return <Draws how={d.moves} vars={d.vars} round={round} {...given(props)} {...ink} />
+    return <Draws how={d.moves} vars={d.vars} round={round} {...given(props, d)} {...ink} />
   const turn = turned(d.box.transform, d.box.transformOrigin)
   // It's folded away to nothing.
   if (turn && !(turn[0] * turn[3] - turn[1] * turn[2])) return null
@@ -262,7 +273,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
   const drawn = (
     <Drawn
       {...(ref ? { ref: line } : undefined)}
-      {...given(props)}
+      {...given(props, d)}
       {...ink}
       {...(tag === 'text' && {
         ...{ fontFamily: 'Geist', fontSize: d.letters.size },

@@ -61,7 +61,9 @@
 }
 
 /* The pill under a day, a week, a month and a year. */
-.hm-spans i {
+.hm-spans i,
+.wl-places > i,
+.ex-kinds i {
   -rn-moves: slides;
 }
 .hm-shut {
@@ -207,6 +209,10 @@ dd .wl-copy {
 .sh-view {
   -rn-moves: comes;
 }
+/* A page with a field on top moves as a whole, and only its list scrolls. */
+.sh[data-field] .sh-view {
+  -rn-moves: none;
+}
 
 /* ---- An amount while it's typed, drawn in `src/instead/wallet/pay/typed.tsx` ---- */
 .ty {
@@ -263,9 +269,13 @@ dd .wl-copy {
 .cn-end > i {
   background: none;
 }
-.cn-under:has(> .wl-change) {
+.cn-under:has(> .wl-change),
+.ta-by:has(> .wl-change) {
   display: flex;
   align-items: center;
+}
+.ta-by > .wl-change {
+  margin-inline-end: 4px;
 }
 
 /* The scanner. Its corners stand by their sides here, so the phone itself can move them onto a code. */
@@ -305,7 +315,7 @@ dd .wl-copy {
 }
 
 /* Nothing is blurred behind it here, so words would be read through it. */
-.wl-tabs,
+.wl-places,
 .wl-back {
   background: var(--color-page);
 }
@@ -340,4 +350,33 @@ dd .wl-copy {
 }
 .lf-words li[data-is="found"] b {
   -rn-moves: pops;
+}
+
+/* ---- The falling line, drawn in `src/instead/wallet/explore/slope.tsx`. It moves and grows its logos itself. ---- */
+.ex-hung {
+  position: static;
+  width: 34px;
+  height: 34px;
+}
+.ex-hung > :is(.wl-logo, .th-logo) {
+  position: static;
+  scale: 1;
+}
+/* The places come from a part of their own, so nobody can say beforehand which column each is in. */
+.wl-places {
+  display: flex;
+}
+.wl-places > a {
+  flex: 1 1 0;
+}
+.wl-places > a[data-is="/earn"] {
+  margin-inline-start: 74px;
+}
+.ex-by {
+  width: 80px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 510;
+  line-height: 18px;
+  white-space: nowrap;
 }

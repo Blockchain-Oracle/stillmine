@@ -109,6 +109,8 @@ export interface Drawn {
   scrolls?: 'x' | 'y' | undefined
   /** Stays in sight at the bottom, whatever scrolls behind it. */
   stuck: boolean
+  /** Stays in sight this far under the top, once the page has brought it there. */
+  stays?: number | undefined
   /** Over the ones before it, in the same place. */
   over: boolean
   whole: boolean
@@ -1018,9 +1020,13 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
 
   // How it lays out what's in it.
   if (lay.is !== 'grid') Object.assign(lay, { cols: undefined, rows: undefined, each: undefined })
-  // Only what stays at the bottom is kept in sight. What would stay at the top goes away with the page here.
+  // What stays at the top is moved along by the page itself, so that's only for what stands straight in one.
+  let stays: number | undefined
   if (stuck && box.bottom === undefined) {
     stuck = false
+    // As far as two deep: further in, nobody hears when what's before it changes.
+    if ([n.up, n.up?.up].some((u) => u?.drawn.scrolls === 'y' && u.cls.includes('sc')))
+      stays = typeof box.top === 'number' ? box.top : 0
     delete box.top
   }
   if (lay.is === 'flex') {
@@ -1080,7 +1086,24 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   if (scrolls === 'y' || scrolls === 'x') delete box.overflow
 
   const out: Drawn = {
-    ...{ box, letters, lay, vars, ink, moves, scrolls, stuck, asks, col, order, writes, holds, fades, tears },
+    ...{
+      box,
+      letters,
+      lay,
+      vars,
+      ink,
+      moves,
+      scrolls,
+      stuck,
+      stays,
+      asks,
+      col,
+      order,
+      writes,
+      holds,
+      fades,
+      tears,
+    },
     // Only a place that can hold a few at once has them over each other.
     ...{
       over: isOver && over?.lay.is === 'grid',

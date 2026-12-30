@@ -92,7 +92,7 @@ function Page({ kind, top }: { kind: Kind; top: ReactNode }) {
       {!wide && (
         <button type="button" className="ex-ask" onClick={() => open('/find')}>
           <Search size={21} />
-          {t`Coins, people or “pay Ana 5”`}
+          <span>{t`Coins, people or “pay Ana 5”`}</span>
         </button>
       )}
       <div ref={strip} className="ex-strip">

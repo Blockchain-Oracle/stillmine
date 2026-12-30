@@ -201,8 +201,37 @@ export function Opening({
 /** The pill under a row of words. It's as wide as one of them, and goes over when another is picked. */
 export function Slides({ style, ...rest }: ComponentProps<typeof Animated.View>) {
   const { transform, ...box } = (StyleSheet.flatten(style as ViewStyle) ?? {}) as ViewStyle
-  const by = (transform as { translateX?: string }[] | undefined)?.[0]?.translateX ?? '0'
-  const to = Number.parseFloat(by) / 100
+  const by = (transform as { translateX?: string | number }[] | undefined)?.[0]?.translateX ?? '0'
+  return typeof by === 'number' ? (
+    <Reaches {...{ ...rest, box }} to={by} wide={Number(box.width) || 0} />
+  ) : (
+    <Steps {...{ ...rest, box }} to={Number.parseFloat(by) / 100} />
+  )
+}
+type Pill = ComponentProps<typeof Animated.View> & { box: ViewStyle; to: number }
+/** Words that aren't as wide as each other: it goes to where the next one stands, and becomes as wide as that. */
+function Reaches({ box, to, wide, ...rest }: Pill & { wide: number }) {
+  const [x] = useState(() => new Animated.Value(to))
+  const [w] = useState(() => new Animated.Value(wide))
+  const stood = useRef(wide)
+  useLayoutEffect(() => {
+    // The first time it's simply there. It has nowhere to come from.
+    if (still || !stood.current) {
+      stood.current = wide
+      x.setValue(to)
+      return w.setValue(wide)
+    }
+    stood.current = wide
+    const go = (one: Animated.Value, toValue: number) =>
+      Animated.timing(one, { toValue, duration: 380, easing: SLIDES, useNativeDriver: false })
+    const run = Animated.parallel([go(x, to), go(w, wide)])
+    run.start()
+    return () => run.stop()
+  }, [to, wide, x, w])
+  return <Animated.View {...rest} style={[box, { width: w, transform: [{ translateX: x }] }]} />
+}
+/** Words that are all as wide as it is. */
+function Steps({ box, to, ...rest }: Pill) {
   const [at] = useState(() => new Animated.Value(to, { useNativeDriver: true }))
   const [wide, setWide] = useState(0)
   const stood = useRef(to)

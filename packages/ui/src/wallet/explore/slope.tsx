@@ -16,15 +16,16 @@ import { ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 import { between, drawnOf, flatIn, nearest, type Ranked, type Slope, slopeOf } from './slope.ts'
 
-const BENDS = 720
+export const BENDS = 720
 /** This far to the side, and a finger is going along the line. Less, and it was a press. */
 const DRAGS = 7
 /** A press this near to a logo means that one. */
-const NEAR = 34
+export const NEAR = 34
 const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** No plus where it rose: its colour and its place over the dotted line say so. */
-const short = (by: number) => ltr(`${by < 0 ? '−' : ''}${percent(Math.abs(by), Math.abs(by) >= 0.1 ? 0 : 1)}`)
+export const short = (by: number) =>
+  ltr(`${by < 0 ? '−' : ''}${percent(Math.abs(by), Math.abs(by) >= 0.1 ? 0 : 1)}`)
 
 export interface SlopeProps {
   /** Missing while prices are on their way: everything is still where it began. */

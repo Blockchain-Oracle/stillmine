@@ -4,6 +4,9 @@
   /* Where its logo is: the colour opens from there. */
   --at: 104px;
   --across: 42px;
+}
+/* Its colour goes up to the edge of the screen. Said with both names, as either file can be the one that comes last. */
+.sw.cn {
   padding: 0;
 }
 .cn[data-lit] {
@@ -257,6 +260,9 @@
 }
 .cn .hm-body > :is(section, .wl-wrong) + section {
   margin-top: 16px;
+}
+.cn .hm-body > .hm-acts + section {
+  margin-top: 22px;
 }
 .cn-line {
   display: flex;

@@ -170,10 +170,14 @@ function useLens({ take, step }: Hands, words: string, kind: string) {
     }
   }
   const was = useRef(words + kind)
-  // Other words are other answers, and the first of them is the one that's meant.
+  /** They went to that line themselves. */
+  const went = useRef(false)
+  // Other words are other answers, and the first of them is the one that's meant. Prices come later than names, and with
+  // them other firsts.
   useLayoutEffect(() => {
     const all = lines()
-    const stays = was.current === words + kind && on.current && all.includes(on.current)
+    if (was.current !== words + kind) went.current = false
+    const stays = went.current && on.current && all.includes(on.current)
     was.current = words + kind
     put(stays ? on.current : words ? all[0] : undefined)
   })
@@ -185,6 +189,7 @@ function useLens({ take, step }: Hands, words: string, kind: string) {
     const all = lines()
     const i = on.current ? all.indexOf(on.current) : -1
     const next = all[Math.max(0, Math.min(all.length - 1, i + by))]
+    went.current = true
     put(next)
     next?.scrollIntoView({ block: 'nearest' })
   }
@@ -192,7 +197,9 @@ function useLens({ take, step }: Hands, words: string, kind: string) {
     // The list moving under a mouse that rests isn't somebody pointing.
     if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return
     const el = (e.target as Element).closest<HTMLElement>(LINES)
-    if (el && el !== on.current) put(el)
+    if (!el || el === on.current) return
+    went.current = true
+    put(el)
   }
   return { list, lens, move }
 }

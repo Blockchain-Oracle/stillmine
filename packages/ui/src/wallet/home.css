@@ -16,7 +16,7 @@
 .hm > .wl-top {
   margin-bottom: calc(-1 * var(--head));
 }
-.hm > .wl-top + .sc-field {
+.hm:has(> .wl-top) > .sc-field {
   padding-top: calc(var(--head) + 6px);
 }
 .hm-top {
@@ -873,7 +873,7 @@
   .hm > .sc-field {
     padding-bottom: 14px;
   }
-  .hm > .wl-top + .sc-field {
+  .hm:has(> .wl-top) > .sc-field {
     padding-top: calc(var(--head) + 2px);
   }
   .hm-top {
