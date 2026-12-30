@@ -47,7 +47,7 @@
 }
 .er-coin b {
   font-size: 16px;
-  font-weight: 640;
+  font-weight: 510;
 }
 .er-which {
   position: relative;
@@ -76,7 +76,7 @@
   gap: 7px;
   padding: 0 12px 0 8px;
   font-size: 15px;
-  font-weight: 620;
+  font-weight: 510;
   color: var(--color-ink);
   border-radius: 99px;
 }
@@ -97,7 +97,7 @@
   gap: 0 12px;
 }
 .er-big > p b {
-  font-weight: 620;
+  font-weight: 580;
   color: var(--color-in);
 }
 .er-big > small {
@@ -171,7 +171,7 @@
   gap: 6px;
   align-items: center;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .er-on > img {
@@ -226,7 +226,7 @@
 }
 .er-ahead > p > b {
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 580;
   letter-spacing: -0.015em;
   color: var(--color-in);
   font-variant-numeric: tabular-nums;
@@ -295,7 +295,7 @@
 }
 .mt-says b {
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 26px;
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
@@ -452,7 +452,7 @@
   color: var(--color-soft);
 }
 .er-puts > b {
-  font-weight: 620;
+  font-weight: 430;
   font-variant-numeric: tabular-nums;
 }
 .er-form > .ck-foot {

@@ -61,7 +61,7 @@
 .lf-whose b {
   min-width: 0;
   overflow: hidden;
-  font-weight: 640;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -92,7 +92,7 @@
   min-width: 0;
   overflow: hidden;
   font-size: 16px;
-  font-weight: 620;
+  font-weight: 510;
   text-overflow: ellipsis;
 }
 /* The questions need more room than what's said about the sheet. */
@@ -161,7 +161,7 @@
 .lf-pick button {
   height: 54px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 620;
   color: var(--color-ink);
   background: var(--color-fill);
   border-radius: 27px;

@@ -3,7 +3,7 @@ import { drawn, initial, inkOf, weaveOf } from '../face.tsx'
 
 /** How wide every one of them is. */
 export const W = 1080
-const FONT = '"Host Grotesk Variable", system-ui, sans-serif'
+const FONT = '"Geist Variable", system-ui, sans-serif'
 export const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`
 export const [PAPER, INK, SOFT] = ['#ffffff', '#111110', '#63635e']
 export const fonts = () =>

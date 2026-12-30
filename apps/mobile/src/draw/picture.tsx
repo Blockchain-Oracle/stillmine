@@ -265,7 +265,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
       {...given(props)}
       {...ink}
       {...(tag === 'text' && {
-        ...{ fontFamily: 'Host Grotesk', fontSize: d.letters.size },
+        ...{ fontFamily: 'Geist', fontSize: d.letters.size },
         fontWeight: d.letters.weight >= 560 ? '600' : '500',
       })}
       {...(turn && { transform: `matrix(${turn.map((n) => +n.toFixed(4)).join(' ')})${own}` })}

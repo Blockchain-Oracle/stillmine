@@ -128,7 +128,7 @@ importers:
 
   apps/docs:
     dependencies:
-      '@fontsource-variable/host-grotesk':
+      '@fontsource-variable/geist':
         specifier: 5.3.1
         version: 5.3.1
       '@stillmine/tokens':
@@ -229,9 +229,9 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/host-grotesk':
-        specifier: 0.4.1
-        version: 0.4.1
+      '@expo-google-fonts/geist':
+        specifier: 0.4.2
+        version: 0.4.2
       '@formatjs/intl-displaynames':
         specifier: 8.0.6
         version: 8.0.6
@@ -462,7 +462,7 @@ importers:
       '@creit.tech/stellar-wallets-kit':
         specifier: 2.8.0
         version: 2.8.0(supports-color@8.1.1)
-      '@fontsource-variable/host-grotesk':
+      '@fontsource-variable/geist':
         specifier: 5.3.1
         version: 5.3.1
       '@lingui/core':
@@ -1170,8 +1170,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@expo-google-fonts/host-grotesk@0.4.1':
-    resolution: {integrity: sha512-pwac6+FOLyP0qumpl8EGVU5tsmXCWijWFimtjYnJW4RUFkngZZMjEWuxu1o0vcyEH8mPjGfL94ls5pW3RVK10g==}
+  '@expo-google-fonts/geist@0.4.2':
+    resolution: {integrity: sha512-cTsqJRQrvK5EniTVwH7UDK18RFf9Bc6yxciAuM936aViQ+eR6j3mLEI2rQkJXz5JP9kwtn8tHJviDyZ0ulH6oA==}
 
   '@expo/cli@58.1.24':
     resolution: {integrity: sha512-NqK77SSO+kse8s8QQpQPLzySuvp2Ja6tx1ROoCc/H05SwD0DngiCPvMhi0KiNH90D/X8y7eRfHKcEelVgKlwkg==}
@@ -1383,8 +1383,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/host-grotesk@5.3.1':
-    resolution: {integrity: sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg==}
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
   '@formatjs/bigdecimal@0.2.12':
     resolution: {integrity: sha512-KSFLj/KBZfanDW3BpMytGLrZFB8gGvxbtJkB2NBkw3SW0nR8Yno2Ea2s62vCFaJ4GHfGMWDoXfBxzpfKwOfgAg==}
@@ -6952,7 +6952,7 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.5.0
 
-  '@expo-google-fonts/host-grotesk@0.4.1': {}
+  '@expo-google-fonts/geist@0.4.2': {}
 
   '@expo/cli@58.1.24(@expo/dom-webview@58.0.2)(expo-constants@58.0.16(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(expo-font@58.0.12(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(expo@58.1.2)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
@@ -7345,7 +7345,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/host-grotesk@5.3.1': {}
+  '@fontsource-variable/geist@5.3.1': {}
 
   '@formatjs/bigdecimal@0.2.12': {}
 

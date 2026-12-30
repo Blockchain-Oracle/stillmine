@@ -219,6 +219,8 @@ function are(n: Node, is: string): boolean {
       return n.up?.kids.length === 1
     case 'only-of-type':
       return !!n.up && n.up.kids.filter((k) => k.tag === n.tag).length === 1
+    case 'first-of-type':
+      return !!n.up && n.up.kids.findIndex((k) => k.tag === n.tag) === place(n)
     case 'last-of-type':
       return !!n.up && n.up.kids.findLastIndex((k) => k.tag === n.tag) === place(n)
     case 'placeholder-shown':

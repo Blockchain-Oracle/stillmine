@@ -32,7 +32,7 @@
   padding-inline: 34px;
   overflow: hidden;
   font-size: 28px;
-  font-weight: 640;
+  font-weight: 620;
   letter-spacing: -0.03em;
   text-align: center;
   text-overflow: ellipsis;
@@ -66,7 +66,7 @@
   min-height: 44px;
   padding-inline: 12px;
   font-size: 15px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-soft);
   font-variant-numeric: tabular-nums;
   border-radius: 99px;
@@ -120,7 +120,7 @@
 }
 .st-tile > b {
   font-size: 17px;
-  font-weight: 620;
+  font-weight: 510;
   line-height: 24px;
   letter-spacing: -0.01em;
 }
@@ -214,7 +214,7 @@
 }
 .st-row > b {
   min-width: 0;
-  font-weight: 560;
+  font-weight: 510;
   line-height: 21px;
 }
 /* A long name takes a second line before its end gives way. */
@@ -254,7 +254,7 @@
   align-content: start;
   justify-items: center;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 510;
   line-height: 18px;
   color: var(--color-soft);
 }
@@ -378,7 +378,7 @@
   flex: 1;
   min-width: 0;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 510;
   letter-spacing: -0.02em;
   color: var(--color-soft);
   white-space: nowrap;
@@ -415,7 +415,7 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 11px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-ink);
 }
 
@@ -454,7 +454,7 @@
 .st-server > span {
   flex: none;
   width: 68px;
-  font-weight: 580;
+  font-weight: 510;
 }
 .st-host {
   justify-content: space-between;
@@ -462,7 +462,7 @@
 }
 .st-host > b {
   overflow: hidden;
-  font-weight: 580;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -521,7 +521,7 @@
   }
 }
 
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .st .sw-main {
     width: 100%;
     max-width: 960px;
@@ -534,7 +534,7 @@
   }
   .st-side {
     position: sticky;
-    top: 24px;
+    top: calc(var(--head) + 10px);
   }
   .st-end nav {
     display: flex;
@@ -557,11 +557,6 @@
   }
   .dn-picture {
     aspect-ratio: 1.1;
-  }
-}
-@media (max-width: 859px) {
-  .st-both {
-    gap: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

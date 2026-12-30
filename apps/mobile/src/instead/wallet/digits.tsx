@@ -23,7 +23,7 @@ const ROLLS = {
 }
 const APART = 26
 /** How tall a line of it is, how tall the letters are by themselves, and the room for what hangs over. */
-const [LINE, TALL, OVER] = [1.04, 1.35, 0.06]
+const [LINE, TALL, OVER] = [1.04, 1.3, 0.06]
 const COLUMN = '0123456789'.split('')
 interface Near {
   inputRange: number[]
@@ -70,7 +70,7 @@ interface Letters {
 const One = memo(({ size, spacing, color, children }: Letters & { children: string }) => {
   const more = ((TALL - LINE) / 2) * size
   const style: TextStyle = {
-    ...{ fontFamily: 'Host Grotesk', fontWeight: '600', fontSize: size, lineHeight: TALL * size, color },
+    ...{ fontFamily: 'Geist', fontWeight: '600', fontSize: size, lineHeight: TALL * size, color },
     ...{ letterSpacing: spacing, marginTop: -more, marginBottom: -more, includeFontPadding: false },
     fontVariant: ['tabular-nums'],
   }

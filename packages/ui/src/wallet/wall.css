@@ -45,7 +45,7 @@
   white-space: nowrap;
 }
 .wa b {
-  font-weight: 580;
+  font-weight: 510;
 }
 .wa small {
   font-size: 14px;
@@ -88,7 +88,7 @@
   height: 42px;
   padding-inline: 15px;
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   white-space: nowrap;
   background: var(--color-fill);
   border-radius: 99px;
@@ -120,7 +120,7 @@
 .wa-new[aria-expanded="true"] > svg {
   rotate: 180deg;
 }
-@container (min-width: 700px) and (min-height: 481px) {
+@container (min-width: 960px) and (min-height: 481px) {
   .wa {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 34px 28px;

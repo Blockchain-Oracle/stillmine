@@ -264,7 +264,7 @@ const SAYS: ViewStyle = {
   ...{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, maxHeight: HELD },
   ...{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
 }
-const WORDS = { fontFamily: 'Host Grotesk', fontSize: 15, fontWeight: '600' } as const
+const WORDS = { fontFamily: 'Geist', fontSize: 15, fontWeight: '600' } as const
 /** The letters' colour as the page gives it may be written short. */
 const toRgb = (c: string) =>
   /^#[\da-f]{6}/i.test(c)

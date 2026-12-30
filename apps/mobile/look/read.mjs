@@ -22,7 +22,8 @@ export const TO = join(here, '../src/draw/look.gen.json')
 const NOT_HERE = new Set(
   `accent-color animation animation-delay appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
    content-visibility counter-increment counter-reset cursor field-sizing filter font-variant-numeric image-rendering isolation list-style-type outline outline-color
-   outline-offset outline-style outline-width overscroll-behavior resize scroll-margin-bottom scrollbar-width text-decoration-color text-decoration-thickness
+   outline-offset outline-style outline-width overscroll-behavior overscroll-behavior-x resize scroll-margin-bottom scroll-padding
+   scroll-snap-align scroll-snap-type scrollbar-width text-decoration-color text-decoration-thickness
    text-underline-offset transition transition-delay transition-duration transition-property
    transition-timing-function user-select vertical-align will-change word-spacing hyphens`.split(/\s+/),
 )
@@ -149,7 +150,7 @@ function take(selector) {
     } else if (n.type === 'pseudo') {
       const is = `${n}`.trim()
       if (
-        !/^:(first-child|last-child|only-child|only-of-type|last-of-type|nth-child\(\d+\)|nth-of-type\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
+        !/^:(first-child|last-child|only-child|only-of-type|first-of-type|last-of-type|nth-child\(\d+\)|nth-of-type\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
           is,
         )
       )
@@ -246,7 +247,7 @@ export async function readLook() {
       `The phone can't draw these. Say what it does instead in look/phone.css:\n${[...new Set(wrong)].join('\n')}`,
     )
   rules.sort((a, b) => a.w[0] - b.w[0] || a.w[1] - b.w[1] || a.w[2] - b.w[2])
-  const font = (name) => widthsOf(find(`@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`))
+  const font = (name) => widthsOf(find(`@expo-google-fonts/geist/${name}/Geist_${name}.ttf`))
   return {
     rules: rules.map(({ w: _, ...r }) => r),
     asked: asked.map(({ inner: _, ...a }) => a),

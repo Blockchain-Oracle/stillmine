@@ -13,7 +13,7 @@
     "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@expo-google-fonts/host-grotesk": "0.4.1",
+    "@expo-google-fonts/geist": "0.4.2",
     "@formatjs/intl-displaynames": "8.0.6",
     "@formatjs/intl-listformat": "9.1.3",
     "@formatjs/intl-locale": "5.6.0",

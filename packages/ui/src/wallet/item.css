@@ -65,7 +65,7 @@
 }
 .rm-name {
   font-size: 32px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 36px;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
@@ -128,7 +128,7 @@
 }
 .rm-traits b {
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   line-height: 20px;
 }
 .rm .cn-about {
@@ -150,7 +150,7 @@
 .rm-who > span:not(.wl-face) > b {
   display: block;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -208,7 +208,7 @@
 }
 
 /* The picture's room fills one half, and what's said about it is on the other. */
-@container (min-width: 700px) and (min-height: 481px) {
+@container (min-width: 960px) and (min-height: 481px) {
   .rm {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(340px, 38%);

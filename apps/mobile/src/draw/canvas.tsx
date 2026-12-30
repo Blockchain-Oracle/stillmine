@@ -198,7 +198,7 @@ function Marks({ of, screen }: { of: readonly Mark[]; screen: Screen }) {
           x={m.x}
           y={m.y}
           fill={ink(m.fill)}
-          fontFamily="Host Grotesk"
+          fontFamily="Geist"
           fontWeight={m.bold ? '600' : '500'}
           fontSize={m.size}
           textAnchor={ANCHOR[m.align] ?? 'start'}

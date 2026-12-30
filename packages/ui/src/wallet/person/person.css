@@ -17,7 +17,7 @@
 .pn-top h2 {
   max-width: 100%;
   font-size: 28px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 34px;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -34,7 +34,7 @@
   overflow-wrap: anywhere;
 }
 .pn-top p b {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .pn-top > .sw-pill {
@@ -202,7 +202,7 @@
   height: 64px;
   padding-inline: 18px;
   font-size: 24px;
-  font-weight: 640;
+  font-weight: 620;
   letter-spacing: -0.02em;
   text-align: center;
   background: var(--color-fill);
@@ -229,7 +229,7 @@
   text-align: center;
 }
 .pn-at > span > b {
-  font-weight: 600;
+  font-weight: 510;
   overflow-wrap: anywhere;
 }
 .sh .pn-at .sh-round {

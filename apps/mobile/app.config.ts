@@ -7,8 +7,7 @@ const GOOGLE = process.env.GOOGLE_SERVICES
 /** Said for the scanner and for picking a picture. Telling the picker "no camera" takes it from the whole app on Android. */
 const CAMERA = 'To scan a code: an address, a payment, or a site that wants to connect.'
 const WEIGHTS = { 500: '500Medium', 600: '600SemiBold' }
-const font = (name: string) =>
-  `./node_modules/@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`
+const font = (name: string) => `./node_modules/@expo-google-fonts/geist/${name}/Geist_${name}.ttf`
 
 const config: ExpoConfig = {
   name: 'Stillmine',
@@ -75,7 +74,7 @@ const config: ExpoConfig = {
         android: {
           fonts: [
             {
-              fontFamily: 'Host Grotesk',
+              fontFamily: 'Geist',
               fontDefinitions: Object.entries(WEIGHTS).map(([weight, name]) => ({
                 path: font(name),
                 weight: Number(weight),

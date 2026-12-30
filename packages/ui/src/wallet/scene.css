@@ -39,11 +39,14 @@
 }
 
 /* What's written on it, quieter writing, a raised part, and what it all stands on. */
-.sc-field {
+.sc-field,
+.sc > .wl-top {
   --on: var(--color-off-ink);
   --quiet: var(--color-off-quiet);
   --raised: var(--color-off-raised);
   --ground: var(--color-off);
+}
+.sc-field {
   position: relative;
   display: flex;
   flex: 1 0 auto;
@@ -52,7 +55,7 @@
   color: var(--on);
   background: var(--color-off);
 }
-[data-lit="on"] > .sc-field {
+[data-lit="on"] > :is(.sc-field, .wl-top) {
   --on: var(--field-ink);
   --quiet: var(--field-quiet);
   --raised: var(--field-raised);
@@ -64,11 +67,14 @@
 }
 /* Only Home is filled with the wallet's colour, and only a coin's page with that coin's. Everywhere else it's in faces
    and fine lines. */
-.sc-plain > .sc-field {
+.sc-plain > .sc-field,
+.sc > .wl-top[data-far="3"] {
   --on: var(--color-ink);
   --quiet: var(--color-soft);
   --raised: var(--color-fill);
   --ground: var(--color-page);
+}
+.sc-plain > .sc-field {
   background: var(--color-page);
 }
 .sc-field :focus-visible {
@@ -114,12 +120,33 @@
   height: 60px;
   font-size: 14px;
 }
+/* The first line of a place. It stays while the page goes under it, and on Home it has the field's colour until the field
+   has gone. At the very top it has none, so the light opens under it as well. */
+.sc {
+  --head: calc(66px + env(safe-area-inset-top));
+}
+.wl-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex: none;
+  gap: 4px;
+  width: 100%;
+  height: var(--head);
+  padding: calc(12px + env(safe-area-inset-top)) max(14px, calc((100cqw - 532px) / 2)) 10px
+    max(20px, calc((100cqw - 520px) / 2));
+  color: var(--on);
+  background: var(--ground);
+}
+.wl-top[data-far="0"] {
+  background: none;
+}
 .sc-name {
   display: flex;
   gap: 9px;
   align-items: center;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 620;
   letter-spacing: -0.02em;
 }
 .sc-name > svg {
@@ -138,16 +165,16 @@
 .sc-back:hover {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
-/* Whose wallet it is and how it stands, the eye, and a code to scan. */
+/* Whose wallet it is, with how it stands or how much is in it, and the way to everything else. */
 .sc-who {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
-  min-height: 48px;
+  min-height: 44px;
   text-align: start;
 }
-.hm .sc-who > .wl-face {
+.hm:not(.sc-plain) > .wl-top:not([data-far="3"]) .sc-who > .wl-face {
   --disc: var(--raised);
   --mark: var(--on);
   --cut: var(--quiet);
@@ -160,26 +187,52 @@
   align-items: center;
   gap: 5px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 20px;
+  letter-spacing: -0.15px;
 }
 .sc-whose b > span,
-.sc-whose small > span {
+.sc-whose small > span,
+.sc-whose small > span > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Both stand in one place. Once the big number is out of sight, how much there is rolls in where the seal was. */
 .sc-whose small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 18px;
-  font-size: 13px;
+  display: grid;
+  min-width: 110px;
+  font-size: 14px;
   line-height: 18px;
   color: var(--quiet);
 }
-.sc-whose small > svg {
-  color: var(--on);
+.sc-whose small > span {
+  display: flex;
+  grid-area: 1 / 1;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  min-height: 18px;
+  transition:
+    opacity 0.18s,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sc-whose small > span > svg {
+  flex: none;
+}
+.sc-whose small > span + span,
+.wl-top:is([data-far="2"], [data-far="3"]) .sc-whose small:not([data-stays]) > span:first-child {
+  opacity: 0;
+}
+.sc-whose small > span + span {
+  transform: translateY(8px);
+}
+.wl-top:is([data-far="2"], [data-far="3"]) .sc-whose small:not([data-stays]) > span:first-child {
+  transform: translateY(-8px);
+}
+.wl-top:is([data-far="2"], [data-far="3"]) .sc-whose small:not([data-stays]) > span + span {
+  opacity: 1;
+  transform: none;
 }
 .sc-tools {
   display: flex;
@@ -187,27 +240,34 @@
   align-items: center;
 }
 .sc-tools > .sc-back {
+  position: relative;
   margin-inline: 0;
 }
-.sc-tools > .sc-back:last-child {
+.sc-top:not(.wl-top) .sc-tools > .sc-back:last-child {
   margin-inline-end: -10px;
+}
+.sc-tools .wl-busy {
+  top: 8px;
+  inset-inline-end: 8px;
+  background: var(--color-out);
+  box-shadow: 0 0 0 2px var(--ground);
 }
 /* On a computer the way to search says its name and its keys. */
 .sc-find > span {
   display: none;
 }
-@media (min-width: 700px) and (min-height: 481px) and (hover: hover) {
+@media (min-width: 960px) and (min-height: 481px) {
   .sc-top .sc-find {
     display: flex;
     gap: 9px;
     align-items: center;
     width: auto;
-    margin-inline: 0 6px;
+    margin-inline: 0 4px;
     padding: 0 16px;
     font-size: 15px;
-    font-weight: 560;
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    border-radius: 99px;
+    font-weight: 480;
+    background: var(--raised);
+    border-radius: 22px;
   }
   .sc-top > .sc-find {
     margin-inline-end: 0;
@@ -223,6 +283,29 @@
   .sc-find kbd {
     font: inherit;
     opacity: 0.7;
+  }
+}
+
+@media (min-width: 960px) and (min-height: 481px) {
+  .sc {
+    --head: 74px;
+  }
+  .wl-top {
+    gap: 8px;
+    padding: 18px 32px 12px;
+  }
+}
+@container (max-width: 359px) {
+  .wl-top .sc-who {
+    gap: 8px;
+  }
+  .wl-top .sc-tools > .sc-back {
+    width: 41px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-whose small > span {
+    transition: none;
   }
 }
 
@@ -260,7 +343,7 @@
 /* Its size follows the page's width, so it never wraps and never moves. */
 .sc-money {
   font-size: min(76px, 19.6cqw);
-  font-weight: 600;
+  font-weight: 580;
   line-height: 1.21;
   letter-spacing: -0.035em;
   white-space: nowrap;
@@ -311,7 +394,7 @@
 .sc-hello {
   max-width: 11em;
   font-size: clamp(38px, 12cqw, 76px);
-  font-weight: 600;
+  font-weight: 620;
   line-height: 1.02;
   letter-spacing: -0.038em;
   text-align: center;
@@ -332,7 +415,7 @@
   min-height: 40px;
   padding-inline: 14px 16px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   white-space: nowrap;
   border-radius: 20px;
   background: var(--raised);
@@ -377,7 +460,7 @@ button.sc-chip:hover {
   gap: 8px;
   width: 84px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 20px;
 }
 .sc-acts span {
@@ -433,7 +516,7 @@ button.sc-chip:hover {
   /* A site's web address can be longer than the page. */
   overflow-wrap: anywhere;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 620;
   line-height: 28px;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -527,7 +610,7 @@ button.sc-chip:hover {
   grid-template-columns: repeat(3, 1fr);
   margin-inline: -8px;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 580;
   /* Two thumbs on it are typing, and not pulling the page bigger. */
   touch-action: pan-y;
   user-select: none;
@@ -603,7 +686,7 @@ button.sc-chip:hover {
 .sc-gets {
   flex: none;
   max-width: 62%;
-  font-weight: 600;
+  font-weight: 430;
   transition: color 0.2s;
 }
 .sc-gets[data-about] {
@@ -825,7 +908,7 @@ a.sc-row:hover {
 }
 .sc-row > b:last-child {
   flex: none;
-  font-weight: 600;
+  font-weight: 430;
 }
 .sc-what {
   flex: 1;
@@ -834,7 +917,7 @@ a.sc-row:hover {
 .sc-what b {
   display: block;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 510;
   text-overflow: ellipsis;
 }
 .sc-what small {
@@ -897,7 +980,7 @@ img.sc-logo {
   min-height: 52px;
 }
 .sc-set .sc-what b {
-  font-weight: 500;
+  font-weight: 400;
 }
 .sc-end {
   flex: 0 1 auto;
@@ -958,7 +1041,7 @@ input.sc-end:focus {
 .sc-head {
   margin-top: 22px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 510;
 }
 .sc-work > .wl-text {
   margin-top: 14px;
@@ -1076,7 +1159,7 @@ button.sc-need:enabled:hover {
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 510;
 }
 :is(.sc-lists, .sc-days) .wl-filter {
   margin-top: 0;
@@ -1098,7 +1181,7 @@ button.sc-need:enabled:hover {
 .sc-days h2 {
   margin-top: 18px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 22px;
   color: var(--color-soft);
 }
@@ -1138,17 +1221,17 @@ button.sc-need:enabled:hover {
   align-items: baseline;
   justify-content: space-between;
   gap: 0 12px;
-  font-weight: 600;
+  font-weight: 510;
 }
 .sc-costs b {
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 580;
   line-height: 34px;
   letter-spacing: -0.02em;
 }
 .sc-costs small {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-soft);
 }
 .sc-chart {
@@ -1240,7 +1323,7 @@ button.sc-need:enabled:hover {
 }
 .sc-facts b {
   display: block;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .sc-facts span {
@@ -1260,7 +1343,7 @@ button.sc-need:enabled:hover {
   color: var(--color-soft);
 }
 .sc-lines dd {
-  font-weight: 600;
+  font-weight: 430;
   text-align: end;
 }
 .sc-foot > .wl-text {
@@ -1285,7 +1368,7 @@ button.sc-need:enabled:hover {
   list-style: decimal;
 }
 .sc-asks li::marker {
-  font-weight: 600;
+  font-weight: 510;
 }
 
 /* 24 words, read down each side, the way they go on paper. */
@@ -1296,7 +1379,7 @@ button.sc-need:enabled:hover {
   gap: 3px 20px;
   margin-top: 14px;
   padding: 12px 18px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 22px;
   border-radius: 20px;
   background: var(--color-fill);
@@ -1305,7 +1388,7 @@ button.sc-need:enabled:hover {
 .sc-words span {
   display: inline-block;
   width: 30px;
-  font-weight: 500;
+  font-weight: 400;
   font-variant-numeric: lining-nums;
   color: var(--color-soft);
 }
@@ -1318,7 +1401,7 @@ button.sc-need:enabled:hover {
 }
 .sc-pick button {
   min-height: 54px;
-  font-weight: 600;
+  font-weight: 510;
   border-radius: 20px;
   background: var(--color-fill);
 }
@@ -1342,7 +1425,7 @@ button.sc-need:enabled:hover {
   align-items: center;
   gap: 14px;
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
   transition: color 0.2s;
 }
@@ -1401,12 +1484,12 @@ button.sc-need:enabled:hover {
 }
 
 /* On a computer the same two parts stand wide, and the steps go side by side. */
-@container (min-width: 820px) {
+@container (min-width: 960px) {
   .sc-field {
     padding-inline: max(40px, calc((100cqw - 1240px) / 2));
     padding-bottom: 40px;
   }
-  .sc-top {
+  .sc-top:not(.wl-top) {
     height: 84px;
   }
   .sc {
@@ -1587,13 +1670,13 @@ button.sc-need:enabled:hover {
   }
 }
 /* The same room in every language, so the last button is either in sight or not there yet. */
-@container (max-height: 720px) and (max-width: 819px) {
+@container (max-height: 720px) and (max-width: 959px) {
   .sc-say:has(~ .sc-address) {
     min-height: 2lh;
   }
 }
 /* Where the code stands above the address, it steps aside for it. */
-@container (max-height: 600px) and (max-width: 819px) {
+@container (max-height: 600px) and (max-width: 959px) {
   .sc:has(.sc-address):has(.sc-foot .wl-wrong) .wl-code {
     display: none;
   }
@@ -1785,7 +1868,7 @@ button.sc-need:enabled:hover {
 .nh h1 {
   outline: 0;
   font-size: 26px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 32px;
   letter-spacing: -0.02em;
 }
@@ -1803,5 +1886,5 @@ button.sc-need:enabled:hover {
   border-radius: 99px;
   color: var(--color-page);
   background: var(--color-ink);
-  font-weight: 600;
+  font-weight: 510;
 }

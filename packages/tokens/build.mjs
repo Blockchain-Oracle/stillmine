@@ -51,7 +51,7 @@ writeFileSync(
 ${vars('light', '  ')}
 ${vars('both', '  ')}
 ${scale}
-  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   --ease-press: ${curve(t.press.curve)};
   --ease-lamp: ${curve(t.lamp.curve)};
   --lamp-ms: ${t.lamp.ms}ms;

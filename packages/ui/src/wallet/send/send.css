@@ -10,7 +10,7 @@
   overflow: hidden;
   outline: 0;
   font-size: 17px;
-  font-weight: 620;
+  font-weight: 510;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -102,7 +102,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 510;
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -140,7 +140,7 @@
 }
 .py-link b {
   display: block;
-  font-weight: 620;
+  font-weight: 510;
 }
 .py-link small {
   display: block;
@@ -186,7 +186,7 @@
 }
 .py-one h2 {
   font-size: 26px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 32px;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -223,7 +223,7 @@
 .py-two b {
   max-width: 100%;
   overflow: hidden;
-  font-weight: 620;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -255,7 +255,7 @@
   color: var(--color-soft);
 }
 .en > button b {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .en > button svg {
@@ -269,7 +269,7 @@
   gap: 2px;
   justify-items: inherit;
   max-width: 250px;
-  font-weight: 480;
+  font-weight: 430;
 }
 .en-all > button {
   display: inline-flex;
@@ -277,7 +277,7 @@
   gap: 6px;
   min-height: 40px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 510;
 }
 .py-one .en-all {
   max-width: 300px;
@@ -303,7 +303,7 @@
   gap: 6px;
   max-width: 100%;
   font-size: 17px;
-  font-weight: 620;
+  font-weight: 510;
 }
 .sw .py-amount {
   --most: 60px;
@@ -340,7 +340,7 @@
   gap: 8px;
   min-height: 34px;
   font-size: 15px;
-  font-weight: 540;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
 }
 .py-worth {
@@ -383,7 +383,7 @@
 .py-given {
   padding: 12px 8px 10px;
   font-size: 22px;
-  font-weight: 640;
+  font-weight: 580;
   line-height: 28px;
   letter-spacing: -0.02em;
   text-align: center;
@@ -418,7 +418,7 @@
 .pp-facts dd small {
   display: block;
   font-size: 14px;
-  font-weight: 460;
+  font-weight: 400;
   line-height: 19px;
   color: var(--color-soft);
 }
@@ -438,7 +438,7 @@
   text-underline-offset: 4px;
 }
 .ck-says b {
-  font-weight: 640;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .ck-says[data-warns] b {
@@ -521,7 +521,7 @@
 }
 .pp-top > b {
   font-size: clamp(18px, calc(148cqw / var(--n)), 38px);
-  font-weight: 640;
+  font-weight: 580;
   line-height: 1.24;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -561,7 +561,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-weight: 640;
+  font-weight: 510;
 }
 .pp-facts {
   margin-top: 16px;
@@ -580,7 +580,7 @@
 }
 .pp-facts dd {
   min-width: 0;
-  font-weight: 580;
+  font-weight: 430;
   text-align: end;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -619,7 +619,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-weight: 640;
+  font-weight: 510;
 }
 .pp-stub small {
   display: block;
@@ -678,7 +678,7 @@
 .lk-sum {
   padding-bottom: 8px;
   font-size: clamp(20px, calc(150cqw / var(--n)), 34px);
-  font-weight: 640;
+  font-weight: 580;
   line-height: 1.25;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -706,13 +706,13 @@
   max-width: 100%;
   padding-top: 4px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
 }
 .op-from:not(:has(.wl-face)) {
   min-height: 32px;
 }
 .op-coin > b {
-  font-weight: 640;
+  font-weight: 580;
   color: var(--color-ink);
 }
 .op-coin {
@@ -773,7 +773,7 @@
 .op-says h1 {
   outline: 0;
   font-size: 26px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 31px;
   letter-spacing: -0.028em;
   overflow-wrap: anywhere;
@@ -859,7 +859,7 @@
     margin-top: 10px;
   }
 }
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .sw .py-top {
     max-width: 516px;
     padding-inline: 18px;

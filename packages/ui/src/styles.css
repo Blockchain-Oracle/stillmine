@@ -1,7 +1,8 @@
-@import "@fontsource-variable/host-grotesk/index.css";
+@import "@fontsource-variable/geist/index.css";
 @import "tailwindcss";
 @import "@stillmine/tokens/web.css";
 @import "./wallet/wallet.css";
+@import "./wallet/bar.css";
 @import "./wallet/scene.css";
 @import "./wallet/home.css";
 @source ".";

@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",
-    "@fontsource-variable/host-grotesk": "5.3.1",
+    "@fontsource-variable/geist": "5.3.1",
     "@lingui/core": "6.12.0",
     "@lingui/react": "6.12.0",
     "@stillmine/core": "workspace:*",
