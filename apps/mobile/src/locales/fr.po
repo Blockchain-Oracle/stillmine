@@ -16,13 +16,13 @@ msgstr "Montant en {code}"
 msgid "Back"
 msgstr "Retour"
 
+#: apps/mobile/src/instead/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "Annuler"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Choose a picture"
 msgstr "Choisir une image"
-
-#: apps/mobile/src/instead/wallet/sheet.tsx
-msgid "Clear"
-msgstr "Effacer"
 
 #: apps/mobile/src/draw/choose.tsx
 #: apps/mobile/src/instead/wallet/sheet.tsx

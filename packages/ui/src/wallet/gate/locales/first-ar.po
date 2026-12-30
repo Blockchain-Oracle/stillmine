@@ -266,6 +266,10 @@ msgstr "قبل أن تبدّل"
 msgid "Browser"
 msgstr "المتصفح"
 
+#: packages/ui/src/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "إلغاء"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Carry on"
 msgstr "متابعة"
@@ -289,10 +293,6 @@ msgstr "تحقق من مفتاح المرور الجديد"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Checked back to {0} for what it signed, and {1} for what others sent."
 msgstr "راجعنا ما وقّعه منذ {0}، وما أرسله الآخرون منذ {1}."
-
-#: packages/ui/src/wallet/sheet.tsx
-msgid "Clear"
-msgstr "مسح"
 
 #: packages/ui/src/wallet/gate/join.tsx
 #: packages/ui/src/wallet/sheet.tsx

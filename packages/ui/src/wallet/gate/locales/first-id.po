@@ -266,6 +266,10 @@ msgstr "Sebelum beralih"
 msgid "Browser"
 msgstr "Peramban"
 
+#: packages/ui/src/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "Batal"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Carry on"
 msgstr "Lanjutkan"
@@ -289,10 +293,6 @@ msgstr "Periksa kunci sandi baru Anda"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Checked back to {0} for what it signed, and {1} for what others sent."
 msgstr "Diperiksa sejak {0} untuk yang ditandatanganinya, dan sejak {1} untuk yang dikirim orang lain."
-
-#: packages/ui/src/wallet/sheet.tsx
-msgid "Clear"
-msgstr "Hapus"
 
 #: packages/ui/src/wallet/gate/join.tsx
 #: packages/ui/src/wallet/sheet.tsx

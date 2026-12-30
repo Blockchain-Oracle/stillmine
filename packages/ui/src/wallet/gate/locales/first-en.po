@@ -266,6 +266,10 @@ msgstr "Before you switch"
 msgid "Browser"
 msgstr "Browser"
 
+#: packages/ui/src/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Carry on"
 msgstr "Carry on"
@@ -289,10 +293,6 @@ msgstr "Check your new passkey"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Checked back to {0} for what it signed, and {1} for what others sent."
 msgstr "Checked back to {0} for what it signed, and {1} for what others sent."
-
-#: packages/ui/src/wallet/sheet.tsx
-msgid "Clear"
-msgstr "Clear"
 
 #: packages/ui/src/wallet/gate/join.tsx
 #: packages/ui/src/wallet/sheet.tsx
