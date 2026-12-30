@@ -138,6 +138,19 @@ impl Guard {
         Ok(left)
     }
 
+    /// Sends the owner what somebody else paid to this guard, like a market when a stop goes off. Anybody may ask,
+    /// because it can't go anywhere else. Gives back how much there was.
+    pub fn home(env: Env, coin: Address) -> Result<i128, Refusal> {
+        let owner = owner(&env)?;
+        let me = env.current_contract_address();
+        let coin = TokenClient::new(&env, &coin);
+        let all = coin.balance(&me);
+        if all > 0 {
+            coin.transfer(&me, &owner, &all);
+        }
+        Ok(all)
+    }
+
     /// Stores the next safe. Always before the live one, named by its id, is opened. The live one stays, and so does
     /// everything stored after it: two devices can be at it in the same moment, and only the account knows who won.
     pub fn save(env: Env, live: BytesN<32>, next: Safe) -> Result<(), Refusal> {

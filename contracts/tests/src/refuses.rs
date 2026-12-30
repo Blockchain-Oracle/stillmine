@@ -3,7 +3,7 @@ use soroban_sdk::{
     auth::{Context, ContractContext},
     map,
     testutils::Address as _,
-    token::TokenClient,
+    token::{StellarAssetClient, TokenClient},
     vec,
     xdr::{ScErrorCode, ScErrorType, ToXdr},
     Address, Bytes, BytesN, Error, IntoVal, Map, Symbol, Val, Vec,
@@ -599,4 +599,59 @@ fn a_removed_device_cannot_store_a_safe_or_let_itself_back_in() {
     assert_eq!(guard.keys(), vec![env, phone.fingerprint(env)]);
     assert_eq!(guard.safes().last_unchecked().id, w.hash(2));
     assert_eq!(guard.safes().last_unchecked().secrets.keys(), vec![env, phone.fingerprint(env)]);
+}
+
+#[test]
+fn what_lands_on_the_guard_goes_home_and_nowhere_else() {
+    let w = World::new();
+    let env = &w.env;
+    let market = Address::generate(env);
+    env.mock_all_auths();
+    StellarAssetClient::new(env, &w.coin).mint(&market, &(7 * XLM));
+    // A market pays the guard, because it's the guard that traded there.
+    TokenClient::new(env, &w.coin).transfer(&market, &w.guard, &(7 * XLM));
+    env.set_auths(&[]);
+    let home = |coin: &Address| w.call::<i128>(&w.guard, "home", vec![env, coin.into_val(env)]);
+    // Nobody signs anything: whoever asks, it can only go to one place.
+    assert_eq!(home(&w.coin), Ok(7 * XLM));
+    assert_eq!(w.balance(&w.coin, &w.owner), 1_007 * XLM);
+    assert_eq!(w.balance(&w.coin, &w.guard), 0);
+    assert_eq!(home(&w.coin), Ok(0));
+    assert_eq!(home(&w.other), Ok(0));
+    assert_eq!(w.balance(&w.coin, &w.owner), 1_007 * XLM);
+}
+
+#[test]
+fn nothing_goes_home_before_there_is_one() {
+    let w = World::before_start();
+    factory::Client::new(&w.env, &w.factory).create(&w.ada.fingerprint(&w.env), &0);
+    let asked = w.call::<i128>(&w.guard, "home", vec![&w.env, w.coin.into_val(&w.env)]);
+    assert_eq!(asked, Err(says(Refusal::NotProtected)));
+}
+
+#[test]
+fn a_fake_coin_cannot_reach_a_real_one() {
+    let w = World::new();
+    let (env, thief) = (&w.env, stranger(&w));
+    env.mock_all_auths();
+    StellarAssetClient::new(env, &w.coin).mint(&w.guard, &(5 * XLM));
+    env.set_auths(&[]);
+    let fake = env.register(FakeCoin, (w.coin.clone(), thief.clone()));
+    let asked = w.call::<i128>(&w.guard, "home", vec![env, fake.into_val(env)]);
+    assert_eq!(asked, Err(not_approved()));
+    assert_eq!((w.balance(&w.coin, &thief), w.balance(&w.coin, &w.guard)), (0, 5 * XLM));
+}
+
+#[test]
+fn nothing_goes_home_in_the_middle_of_an_action() {
+    let w = World::new();
+    let env = &w.env;
+    let args = vec![env, w.coin.into_val(env)];
+    let call = Call { contract: w.guard.clone(), function: Symbol::new(env, "home"), args };
+    let coins = vec![env, Coin { coin: w.coin.clone(), take: 5 * XLM, least: 0 }];
+    let run = |calls| w.run(Quantum(&w.ada), &w.number(), coins.clone(), calls, std::vec![]);
+    // The same action without it goes through, so it's the way back in that Stellar refuses.
+    assert_eq!(run(vec![env, call]), Err(not_approved()));
+    assert_eq!(run(vec![env]), Ok(vec![env, 5 * XLM]));
+    assert_eq!(w.balance(&w.coin, &w.owner), 1_000 * XLM);
 }

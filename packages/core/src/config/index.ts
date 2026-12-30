@@ -16,6 +16,8 @@ export interface Network {
   rpc: readonly string[]
   /** Makes every guard. Its address, with a person's first key, gives the guard's address: never change it. */
   factory: string
+  /** The ones before it. Whoever made a wallet there still finds it with their key. */
+  before?: readonly string[]
   /** Public record of a transaction or an account. */
   explorer: string
   /** Only testnet gives away money. */
@@ -43,7 +45,8 @@ export const NETWORKS: Record<NetworkId, Network> = {
     passphrase: 'Test SDF Network ; September 2015',
     horizon: 'https://horizon-testnet.stellar.org',
     rpc: ['https://soroban-testnet.stellar.org'],
-    factory: 'CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3',
+    factory: 'CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA',
+    before: ['CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3'],
     explorer: EXPLORER.testnet,
     friendbot: 'https://friendbot.stellar.org',
   },
@@ -62,6 +65,8 @@ export const OURS: readonly string[] = [
 
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
+  'cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0',
+  // Without `home`. Only on Testnet.
   '7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e',
 ]
 /** Fingerprint of the factory that was reviewed. It makes every guard, so nothing else goes on mainnet. */
