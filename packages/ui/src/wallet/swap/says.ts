@@ -34,7 +34,7 @@ export function useRoute(
   const { wallet } = useAroundWallet()
   const { network } = useSaved()
   return useQuery({
-    queryKey: [network, 'route', give, get, `${units}`, exactly],
+    queryKey: [network, 'route', give, get, `${units}`, ...(exactly ? ['exactly'] : [])],
     queryFn: async ({ signal }): Promise<Brings | null> => {
       const way = await wallet.route({ give, get, units: units ?? 0n, exactly }, signal)
       return way ? { gives: BigInt(way.costs ?? units ?? 0), gets: BigInt(way.gets) } : null
@@ -95,7 +95,7 @@ export const trying = (
   queryKey: [
     ...[network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
     // Said the other way round: how much they get.
-    what.costs === undefined ? '' : what.gets,
+    ...(what.costs === undefined ? [] : [what.gets]),
   ],
   queryFn: () => wallet.prepare(what, of),
   ...FRESH,
