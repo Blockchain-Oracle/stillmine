@@ -1,6 +1,7 @@
 /** The wallet on a phone: the same pages as on the web, drawn by the phone itself. */
 import { drawSentences } from '@stillmine/ui'
 import * as Splash from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
 import { Suspense, useEffect, useSyncExternalStore } from 'react'
 import { BackHandler } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -43,6 +44,8 @@ export function App() {
   }, [])
   return (
     <SafeAreaProvider>
+      {/* For whatever has nothing to say about it. By itself Android writes the clock in white. */}
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Page dark={theme === 'dark'} right={dir === 'rtl'}>
         <Edge right={dir === 'rtl'} dark={theme === 'dark'} {...{ can, back }}>
           <Suspense>

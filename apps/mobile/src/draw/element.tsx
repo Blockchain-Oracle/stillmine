@@ -928,13 +928,15 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       )
     // As tall as the screen: written so, or held by both its edges.
     const tall = d.box.height === '100%' || (d.box.top === 0 && d.box.bottom === 0)
-    const underClock = tag === 'dialog' && tall && d.box.backgroundColor
+    // The menu of the plus lays the page's colour over all of it, and takes it away again.
+    const [veil, dialog] = [cls.includes('wl-veil'), tag === 'dialog']
+    const underClock = tall && (dialog || (veil && props['data-on'])) && d.box.backgroundColor
     const drawn = d.holds ? (
       <Room value={screen}>{shown()}</Room>
-    ) : underClock ? (
+    ) : veil || (dialog && underClock) ? (
       <>
         {shown()}
-        <ClockOn page={String(underClock)} />
+        {underClock && <ClockOn page={String(underClock)} />}
       </>
     ) : (
       shown()

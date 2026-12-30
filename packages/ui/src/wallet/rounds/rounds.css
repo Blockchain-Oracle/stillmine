@@ -29,6 +29,8 @@
   min-width: 0;
 }
 .ud-big {
+  display: flex;
+  align-items: center;
   height: 52px;
   font-size: 46px;
   font-weight: 580;

@@ -400,9 +400,10 @@ dd .wl-copy {
 .am-digits > small {
   margin-inline-start: 10px;
 }
-/* A phone's voice reader passes by what can't be seen at all, so only its letters can't. */
+/* A phone's voice reader passes by what can't be seen at all, so only its letters can't. Wholly see-through, Android
+   would write them in its own colour. */
 .am-sum > input {
-  color: transparent;
+  color: rgb(128 128 128 / 0.01);
   opacity: 1;
 }
 /* Somebody else's coin under a known name has no colour. */
@@ -416,6 +417,10 @@ dd .wl-copy {
 }
 
 /* ---- Up or Down ---- */
+/* It stays a page that scrolls, with nothing to scroll. As another kind of view, everything in it would be drawn anew. */
+.ud[data-tray] {
+  overflow-y: auto;
+}
 .ud-say {
   -rn-moves: comes;
 }
