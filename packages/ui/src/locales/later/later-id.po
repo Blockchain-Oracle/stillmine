@@ -322,6 +322,11 @@ msgstr "{0} lebih buruk untuk jumlah ini"
 msgid "{0} XLM"
 msgstr "{0} XLM"
 
+#. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "{0}, back to you"
+msgstr "{0}, kembali ke Anda"
+
 #. placeholder {0}: it.code
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "{0}, by {maker}"
@@ -3467,6 +3472,7 @@ msgstr "Mencari namanya"
 msgid "Lost or seen by someone? Make new ones."
 msgstr "Hilang atau dilihat orang? Buat yang baru."
 
+#: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/market/glance.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -4628,14 +4634,27 @@ msgstr "Tolak"
 msgid "Remove"
 msgstr "Hapus"
 
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Remove {code}"
+msgstr "Hapus {code}"
+
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Remove {code}?"
+msgstr "Hapus {code}?"
+
 #: packages/ui/src/wallet/settings/drawer.tsx
 msgid "Remove {name}?"
 msgstr "Hapus {name}?"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Remove a coin"
+msgstr "Hapus koin"
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Remove anyway"
 msgstr "Tetap hapus"
 
+#: packages/ui/src/wallet/market/more.tsx
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Remove it"
 msgstr "Hapus"
@@ -4908,6 +4927,10 @@ msgstr "Lihat aktivitas Anda"
 msgid "Sell"
 msgstr "Jual"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Sell or send all of it first"
+msgstr "Jual atau kirim semuanya dulu"
+
 #. placeholder {0}: say(ours, coin)
 #. placeholder {0}: say(paid, coin)
 #: packages/ui/src/wallet/market/after.tsx
@@ -5176,6 +5199,14 @@ msgstr "Beberapa aplikasi memotong tautan panjang. Minta lagi."
 msgid "Some call it XLM"
 msgstr "Ada yang menyebutnya XLM"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Some of it can still come back to you"
+msgstr "Sebagian masih bisa kembali ke Anda"
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Some of it is still in Earn"
+msgstr "Sebagian masih ada di Hasilkan"
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Somebody already took this"
 msgstr "Sudah diambil seseorang"
@@ -5276,6 +5307,7 @@ msgstr "Volume di Stellar"
 msgid "Stellar wallet"
 msgstr "Dompet Stellar"
 
+#: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/market/mine.tsx
@@ -7040,6 +7072,14 @@ msgstr "Alamat Anda"
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "Your address can hold {code} once it’s added."
 msgstr "Alamat Anda bisa menyimpan {code} setelah ditambahkan."
+
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Your address can’t receive {code} then. You can add it again any time."
+msgstr "Alamat Anda tidak bisa lagi menerima {code}. Anda bisa menambahkannya lagi kapan saja."
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Your address stops taking it"
+msgstr "Alamat Anda berhenti menerimanya"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Your backup words"

@@ -693,7 +693,10 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
         },
       })
     if (!d.holds) return
-    if (width && (holds?.cw !== width || holds.ch !== height)) setHolds({ cw: width, ch: height })
+    // What stands in it goes by the room inside, without what it keeps around that.
+    const cw = width - num(d.box.paddingStart) - num(d.box.paddingEnd)
+    const ch = height - num(d.box.paddingTop) - num(d.box.paddingBottom)
+    if (width && (holds?.cw !== cw || holds.ch !== ch)) setHolds({ cw, ch })
   }
   useLayoutEffect(measure)
   const screen = useMemo(() => (holds ? { ...outside, ...holds } : outside), [outside, holds])
@@ -806,6 +809,8 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     if (
       flows &&
       !pressed &&
+      // Nothing in it but what the look adds: that's a shape, like the knob of a switch.
+      (all.length > 0 || !hasExtra(node, '::after')) &&
       ((WORDS.has(tag) && !cls.includes('sc-address')) ||
         all.some(isWord) ||
         areLetters(all, node, screen)) &&
@@ -1192,11 +1197,8 @@ function Stuck({
   // Over the line at the bottom of a phone that has no button.
   const up = Math.max(0, num(bottom))
   const sinks = Math.max(0, -num(bottom))
-  const sides = {
-    paddingStart: num(rest.paddingStart),
-    paddingEnd: num(rest.paddingEnd),
-    paddingBottom: num(rest.paddingBottom) + up,
-  }
+  // From its own sides out: it stands at the edge of the page here, and what it's in keeps room beside it.
+  const sides = { paddingStart: 0, paddingEnd: 0, paddingBottom: num(rest.paddingBottom) + up }
   let under = num(marginBottom)
   for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up) {
     const { box } = u.drawn

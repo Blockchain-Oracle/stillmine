@@ -32,6 +32,7 @@ export interface Row {
     /** Stellar's deposit, put down by our server. Nobody's money to spend, so it isn't money that came. */
     | 'deposit'
     | 'coin-added'
+    | 'coin-gone'
     | 'security'
     /** Someone was given a permission to take a coin, or lost it. */
     | 'allowed'
@@ -131,6 +132,8 @@ export interface Operation extends Partial<Moved>, Source {
   master_key_weight?: number
   signer_key?: string
   signer_weight?: number
+  /** How much of a coin an address takes. Nothing: it took that coin off itself. */
+  limit?: string
   asset_balance_changes?: Moved[]
   /** What a contract was called with, in Stellar's own bytes: the contract, the function, then its arguments. */
   parameters?: { value: string }[]
@@ -372,7 +375,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
     return [{ kind: amount?.value === ZERO ? 'ended' : 'allowed' }]
   }
   if (o.type === 'set_options') return [{ kind: o.master_key_weight === 0 ? 'protected' : 'security' }]
-  if (o.type === 'change_trust') return [{ kind: 'coin-added', coin: coinOf(o) }]
+  if (o.type === 'change_trust')
+    return [{ kind: Number(o.limit) === 0 ? 'coin-gone' : 'coin-added', coin: coinOf(o) }]
   if (/^manage_(sell|buy)_offer$/.test(o.type)) return [{ kind: Number(o.amount) ? 'offer' : 'offer-ended' }]
   if (o.type === 'claim_claimable_balance') return [{ kind: 'picked-up' }]
   if (o.type.startsWith('liquidity_pool_')) return [{ kind: 'pool' }]
@@ -415,6 +419,7 @@ const SAYS_MOST: Row['kind'][] = [
   'opened',
   'deposit',
   'coin-added',
+  'coin-gone',
   'security',
   'swapped',
   'earn',

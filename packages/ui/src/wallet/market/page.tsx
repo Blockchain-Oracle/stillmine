@@ -366,6 +366,11 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
                     onShare={share}
                     onBridge={here === USDC[network] ? () => go('/swap', { state: 'bridge' }) : undefined}
                     onEarn={it.rate?.how === 'lent' && here ? () => open('/earn') : undefined}
+                    onRemove={
+                      here && here !== 'native'
+                        ? () => open('/protection/coin', { meant: here, drop: true })
+                        : undefined
+                    }
                   />
                 ),
               }

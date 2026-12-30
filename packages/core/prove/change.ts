@@ -1,6 +1,6 @@
 /**
  * Changes locked wallets through our own server on Stellar's Testnet, and breaks things at the worst moment.
- * `pnpm prove:change`, or some of: keys, coin, renewals, asleep, wakes, server, alone, both, spare,
+ * `pnpm prove:change`, or some of: keys, coin, drop, renewals, asleep, wakes, server, alone, both, spare,
  * bare, thief, lent, behind, liar, swapped, gone, slept, two, leave, goodbye, greedy, over, sleepy, burned
  */
 import {
@@ -193,6 +193,56 @@ async function coin() {
   await changes('C', server, me, w, { kind: 'coin', coin: asleep })
   await sound(w)
   log('C', 'a coin whose contract was asleep: accepted')
+}
+
+/** An empty coin comes off the address again. One with something in it doesn't, however late that came. */
+async function drop() {
+  const { server } = main
+  const me = new Person()
+  const issuer = await fund()
+  const old = new Asset('OLD', issuer.publicKey())
+  const id = `OLD:${issuer.publicKey()}`
+  const [w, holder] = await Promise.all([wallet('D', server, me), fund()])
+  // Our server only knows a coin somebody holds.
+  await ordinary(holder, Operation.changeTrust({ asset: old }))
+  await ordinary(issuer, Operation.payment({ destination: holder.publicKey(), asset: old, amount: '100' }))
+  const has = async () => (await health(stellar, server, w)).coins.some((c) => c.id === id)
+  const gets = (amount: string) =>
+    ordinary(issuer, Operation.payment({ destination: w.owner, asset: old, amount }))
+  const out = { kind: 'drop', coin: id } as const
+  const no = (server: OurServer) =>
+    change({ stellar, server, keys: me, wallet: w, want: out }).then(
+      () => 'done',
+      (e) => e?.reason?.detail,
+    )
+  await changes('D', server, me, w, { kind: 'coin', coin: id })
+  await gets('5')
+  must('with some left it says so', (await no(server)) === 'coin-left')
+  const code = { id, code: 'OLD' }
+  must('all of it sent', (await pays(server, w, me, 5n * ONE, code, issuer.publicKey())).type === 'happened')
+  // Somebody pays them a little after everything was signed, and before our server sends it.
+  const late: OurServer = {
+    ...server,
+    change: async (n, papers) => {
+      await gets('0.0000001')
+      return server.change(n, papers)
+    },
+  }
+  must('a speck that came in between keeps it', (await no(late)) === 'coin-stays')
+  await sound(w)
+  must('and that can be sent', (await pays(server, w, me, 1n, code, issuer.publicKey())).type === 'happened')
+  const before = await readAccount(stellar, w.owner)
+  await changes('D', server, me, w, out)
+  await sound(w)
+  const after = await readAccount(stellar, w.owner)
+  must('it is gone', !(await has()) && after.things === before.things - 1)
+  must(
+    'XLM still goes out',
+    (await pays(server, w, me, ONE, { id: 'native', code: 'XLM' }, shop.publicKey())).type === 'happened',
+  )
+  await changes('D', server, me, w, { kind: 'coin', coin: id })
+  must('and it can come back', await has())
+  log('D', 'an empty coin came off the address, and Stellar holds one deposit less')
 }
 
 /** Old test coins whose contract nobody used for a week. */
@@ -1051,6 +1101,7 @@ const [shop, payer] = await Promise.all([fund(), fund().then((k) => new Payer(k)
 const all = {
   keys,
   coin,
+  drop,
   renewals,
   asleep,
   wakes,

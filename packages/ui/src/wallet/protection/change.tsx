@@ -19,6 +19,7 @@ import { Foot, Way } from '../swap/deal.tsx'
 import { useTap } from '../swap/going.tsx'
 import { early, useEnough } from './drawer.tsx'
 import { Gone } from './gone.tsx'
+import { coinIn } from './says.ts'
 import { markOf, OneStrand } from './strands.tsx'
 
 /** What it was stays on screen while the drawer goes. */
@@ -34,6 +35,7 @@ function Drawn({ of: c, keys }: { of: ChangeNow; keys: Known }) {
   const { owner, name } = useSaved()
   const { want } = c
   const done = c.step === 'done'
+  const coin = coinIn(want)
   if (want.kind === 'remove') {
     const [first = '', ...more] = want.keys
     const k = keys?.[first]
@@ -50,9 +52,12 @@ function Drawn({ of: c, keys }: { of: ChangeNow; keys: Known }) {
     )
   }
   return (
-    <OneStrand is={done || want.kind === 'renew' ? 'on' : 'none'} {...{ owner, name }}>
-      {want.kind === 'coin' ? (
-        <Logo id={want.coin} code={codeOf(want.coin)} big />
+    <OneStrand
+      is={want.kind === 'drop' ? (done ? 'off' : 'on') : done || want.kind === 'renew' ? 'on' : 'none'}
+      {...{ owner, name }}
+    >
+      {coin ? (
+        <Logo id={coin} code={codeOf(coin)} big />
       ) : want.kind === 'leave' ? (
         <Page size={30} />
       ) : want.kind === 'collection' ? (

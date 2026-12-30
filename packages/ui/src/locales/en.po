@@ -95,6 +95,11 @@ msgstr "{0} is at a safe address of yours"
 msgid "{0} payments"
 msgstr "{0} payments"
 
+#. placeholder {0}: r.coin.code
+#: packages/ui/src/wallet/rows.tsx
+msgid "{0} removed"
+msgstr "{0} removed"
+
 #. placeholder {0}: gave.code
 #. placeholder {1}: got.code
 #: packages/ui/src/wallet/rows.tsx
@@ -114,6 +119,10 @@ msgstr "{amount} is coming from {0}"
 #: packages/core/src/words/index.ts
 msgid "{code} added"
 msgstr "{code} added"
+
+#: packages/core/src/words/index.ts
+msgid "{code} removed"
+msgstr "{code} removed"
 
 #: packages/core/src/words/index.ts
 msgid "{minutes, plural, one {# minute ago} other {# minutes ago}}"
@@ -440,6 +449,10 @@ msgstr "Closing it"
 msgid "Coin added"
 msgstr "Coin added"
 
+#: packages/ui/src/wallet/rows.tsx
+msgid "Coin removed"
+msgstr "Coin removed"
+
 #: packages/ui/src/wallet/mine.tsx
 msgid "Coins"
 msgstr "Coins"
@@ -726,6 +739,10 @@ msgid "It closes by itself"
 msgstr "It closes by itself"
 
 #: packages/core/src/words/index.ts
+msgid "It couldn’t be removed"
+msgstr "It couldn’t be removed"
+
+#: packages/core/src/words/index.ts
 msgid "It didn’t finish"
 msgstr "It didn’t finish"
 
@@ -785,6 +802,10 @@ msgstr "It’s cut off"
 #: packages/core/src/words/index.ts
 msgid "It’s locked"
 msgstr "It’s locked"
+
+#: packages/core/src/words/index.ts
+msgid "It’s still in Earn"
+msgstr "It’s still in Earn"
 
 #: packages/ui/src/wallet/protection/says.ts
 #: packages/ui/src/wallet/sites/visit.tsx
@@ -1243,6 +1264,10 @@ msgid "Remove the other key in the wallet that added it, then come back."
 msgstr "Remove the other key in the wallet that added it, then come back."
 
 #: packages/core/src/words/index.ts
+msgid "Removing {code}"
+msgstr "Removing {code}"
+
+#: packages/core/src/words/index.ts
 msgid "Renew now"
 msgstr "Renew now"
 
@@ -1303,6 +1328,10 @@ msgstr "See what you can do"
 #: packages/ui/src/wallet/app.tsx
 msgid "See why"
 msgstr "See why"
+
+#: packages/core/src/words/index.ts
+msgid "Sell it or send it first. Then it can be removed."
+msgstr "Sell it or send it first. Then it can be removed."
 
 #: packages/core/src/words/index.ts
 msgid "Send another coin, or ask its issuer."
@@ -1446,6 +1475,10 @@ msgid "Someone may still have a way in"
 msgstr "Someone may still have a way in"
 
 #: packages/core/src/words/index.ts
+msgid "Something else on Stellar still uses it, like an offer on an exchange. End that first."
+msgstr "Something else on Stellar still uses it, like an offer on an exchange. End that first."
+
+#: packages/core/src/words/index.ts
 msgid "Something new on your address"
 msgstr "Something new on your address"
 
@@ -1559,6 +1592,10 @@ msgstr "Take back"
 msgctxt "One or two short words, under a round button"
 msgid "Take back"
 msgstr "Take back"
+
+#: packages/core/src/words/index.ts
+msgid "Take it out, or pay it back, first. Then it can be removed."
+msgstr "Take it out, or pay it back, first. Then it can be removed."
 
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Take out"
@@ -1694,6 +1731,10 @@ msgstr "The way back if you lose your passkey"
 #: packages/core/src/words/index.ts
 msgid "Then carry on."
 msgstr "Then carry on."
+
+#: packages/core/src/words/index.ts
+msgid "There’s still some left"
+msgstr "There’s still some left"
 
 #: packages/core/src/words/index.ts
 msgid "These are real words, but not in a wallet’s order, or one is wrong."
@@ -2059,6 +2100,10 @@ msgstr "Yesterday, {time}"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "You borrow"
 msgstr "You borrow"
+
+#: packages/core/src/words/index.ts
+msgid "You can add it again any time."
+msgstr "You can add it again any time."
 
 #: packages/core/src/words/index.ts
 msgid "You can send all of them now."

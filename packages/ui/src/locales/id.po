@@ -95,6 +95,11 @@ msgstr "{0} ada di alamat aman milik Anda"
 msgid "{0} payments"
 msgstr "{0} pembayaran"
 
+#. placeholder {0}: r.coin.code
+#: packages/ui/src/wallet/rows.tsx
+msgid "{0} removed"
+msgstr "{0} dihapus"
+
 #. placeholder {0}: gave.code
 #. placeholder {1}: got.code
 #: packages/ui/src/wallet/rows.tsx
@@ -114,6 +119,10 @@ msgstr "{amount} datang dari {0}"
 #: packages/core/src/words/index.ts
 msgid "{code} added"
 msgstr "{code} ditambahkan"
+
+#: packages/core/src/words/index.ts
+msgid "{code} removed"
+msgstr "{code} dihapus"
 
 #: packages/core/src/words/index.ts
 msgid "{minutes, plural, one {# minute ago} other {# minutes ago}}"
@@ -440,6 +449,10 @@ msgstr "Sedang ditutup"
 msgid "Coin added"
 msgstr "Koin ditambahkan"
 
+#: packages/ui/src/wallet/rows.tsx
+msgid "Coin removed"
+msgstr "Koin dihapus"
+
 #: packages/ui/src/wallet/mine.tsx
 msgid "Coins"
 msgstr "Koin"
@@ -726,6 +739,10 @@ msgid "It closes by itself"
 msgstr "Tertutup sendiri"
 
 #: packages/core/src/words/index.ts
+msgid "It couldn’t be removed"
+msgstr "Tidak bisa dihapus"
+
+#: packages/core/src/words/index.ts
 msgid "It didn’t finish"
 msgstr "Belum selesai"
 
@@ -785,6 +802,10 @@ msgstr "Sudah diputus"
 #: packages/core/src/words/index.ts
 msgid "It’s locked"
 msgstr "Terkunci"
+
+#: packages/core/src/words/index.ts
+msgid "It’s still in Earn"
+msgstr "Masih ada di Hasilkan"
 
 #: packages/ui/src/wallet/protection/says.ts
 #: packages/ui/src/wallet/sites/visit.tsx
@@ -1243,6 +1264,10 @@ msgid "Remove the other key in the wallet that added it, then come back."
 msgstr "Hapus kunci lain di dompet yang menambahkannya, lalu kembali."
 
 #: packages/core/src/words/index.ts
+msgid "Removing {code}"
+msgstr "Menghapus {code}"
+
+#: packages/core/src/words/index.ts
 msgid "Renew now"
 msgstr "Perbarui sekarang"
 
@@ -1303,6 +1328,10 @@ msgstr "Lihat yang bisa Anda lakukan"
 #: packages/ui/src/wallet/app.tsx
 msgid "See why"
 msgstr "Lihat alasannya"
+
+#: packages/core/src/words/index.ts
+msgid "Sell it or send it first. Then it can be removed."
+msgstr "Jual atau kirim dulu. Setelah itu bisa dihapus."
 
 #: packages/core/src/words/index.ts
 msgid "Send another coin, or ask its issuer."
@@ -1446,6 +1475,10 @@ msgid "Someone may still have a way in"
 msgstr "Mungkin masih ada yang bisa masuk"
 
 #: packages/core/src/words/index.ts
+msgid "Something else on Stellar still uses it, like an offer on an exchange. End that first."
+msgstr "Sesuatu di Stellar masih memakainya, seperti penawaran di bursa. Akhiri itu dulu."
+
+#: packages/core/src/words/index.ts
 msgid "Something new on your address"
 msgstr "Ada yang baru di alamat Anda"
 
@@ -1559,6 +1592,10 @@ msgstr "Ambil kembali"
 msgctxt "One or two short words, under a round button"
 msgid "Take back"
 msgstr "Ambil"
+
+#: packages/core/src/words/index.ts
+msgid "Take it out, or pay it back, first. Then it can be removed."
+msgstr "Tarik atau bayar dulu. Setelah itu bisa dihapus."
 
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Take out"
@@ -1694,6 +1731,10 @@ msgstr "Jalan kembali jika kunci sandi hilang"
 #: packages/core/src/words/index.ts
 msgid "Then carry on."
 msgstr "Lalu lanjutkan."
+
+#: packages/core/src/words/index.ts
+msgid "There’s still some left"
+msgstr "Masih ada sisanya"
 
 #: packages/core/src/words/index.ts
 msgid "These are real words, but not in a wallet’s order, or one is wrong."
@@ -2059,6 +2100,10 @@ msgstr "Kemarin, {time}"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "You borrow"
 msgstr "Anda meminjam"
+
+#: packages/core/src/words/index.ts
+msgid "You can add it again any time."
+msgstr "Anda bisa menambahkannya lagi kapan saja."
 
 #: packages/core/src/words/index.ts
 msgid "You can send all of them now."

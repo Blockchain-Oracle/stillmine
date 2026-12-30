@@ -8,9 +8,15 @@ import { codeOf } from '../pieces.tsx'
 
 export const on = (at: number) => day(at)
 
+/** The coin a change is about: one that's being added, or taken off again. */
+export const coinIn = (want: ChangeNow['want'] | undefined) =>
+  want?.kind === 'coin' || want?.kind === 'drop' ? want.coin : undefined
+
 /** It's about one coin, or one collection, and not about the wallet: nothing was left halfway, and this device still opens it. */
 export const onlyA = (kind: 'coin' | 'collection', { want, stopped }: ChangeNow) =>
-  want.kind === kind && !stopped?.open && !(stopped && changeStopped(stopped).over)
+  (kind === 'coin' ? !!coinIn(want) : want.kind === kind) &&
+  !stopped?.open &&
+  !(stopped && changeStopped(stopped).over)
 
 /** What's wrong with a wallet, with the day it matters. Nothing if all is well, or it has left. */
 /** `stuck`: this device opened it, and closing it hasn't worked. */

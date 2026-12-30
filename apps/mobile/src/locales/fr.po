@@ -16,6 +16,10 @@ msgstr "Montant en {code}"
 msgid "Back"
 msgstr "Retour"
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Back to now"
+msgstr ""
+
 #: apps/mobile/src/instead/wallet/sheet.tsx
 msgid "Cancel"
 msgstr "Annuler"

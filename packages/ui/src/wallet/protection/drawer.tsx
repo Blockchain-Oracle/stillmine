@@ -14,7 +14,7 @@ import { readEarn } from '../earn/draft.ts'
 import { plain } from '../link.ts'
 import type { Shown } from '../sheet.tsx'
 import { readSwap } from '../swap/draft.ts'
-import { onlyA } from './says.ts'
+import { coinIn, onlyA } from './says.ts'
 
 const inside = () => import('./inside.tsx')
 const Inside = lazy(inside)
@@ -51,7 +51,7 @@ export function useEnough(c: ChangeNow | undefined) {
   /** They still have something in the pool, and it can't come along. */
   const inPool = c?.stopped?.detail === 'in-pool'
   const left = c?.want.kind === 'leave' && c.step === 'done'
-  const home = left || !!coin || c?.want.kind === 'collection'
+  const home = left || !!coinIn(c?.want) || c?.want.kind === 'collection'
   const seen = () => {
     const to = earns ? `/earn/${earns}` : inPool ? '/earn' : swaps ? '/swap' : home ? '/' : '/protection'
     void wallet.seen().then(() => go(to, { replace: true }))

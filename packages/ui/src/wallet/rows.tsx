@@ -21,7 +21,7 @@ import { clock } from '@stillmine/core/read/view'
 import { capital, day, ltr } from '@stillmine/core/say'
 import { ago, ON_ITS_WAY, placeName } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
-import { Grown, Swap } from '../icons/bold.tsx'
+import { Grown, Minus, Swap } from '../icons/bold.tsx'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Percent, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
 import { type Called, useCalled, useHide, useNameOf, useNames, useNow, useSaved } from './bindings.tsx'
@@ -52,6 +52,9 @@ export const SAYS: Record<Row['kind'], string> = {
   },
   get 'coin-added'() {
     return t`Coin added`
+  },
+  get 'coin-gone'() {
+    return t`Coin removed`
   },
   get security() {
     return t`Security changed`
@@ -94,9 +97,11 @@ export const named = (r: Row) =>
     ? DID[r.does]
     : r.kind === 'coin-added' && r.coin
       ? t`${r.coin.code} added`
-      : r.again
-        ? t`Locked again`
-        : SAYS[r.kind]
+      : r.kind === 'coin-gone' && r.coin
+        ? t`${r.coin.code} removed`
+        : r.again
+          ? t`Locked again`
+          : SAYS[r.kind]
 
 const DAY = 86_400_000
 
@@ -114,6 +119,7 @@ export function markOf(r: Row, size: number) {
   if (cameIn(r)) return <ArrowDown size={size} />
   if (r.kind === 'sent' || r.kind === 'left') return <ArrowUp size={size} />
   if (r.kind === 'coin-added') return <Plus size={size} />
+  if (r.kind === 'coin-gone') return <Minus size={size} />
   if (r.kind === 'earn') return <Percent size={size} />
   if (r.kind === 'picked-up' || r.kind === 'back') return <ArrowDown size={size} />
   if (['swapped', 'offer', 'offer-ended', 'pool'].includes(r.kind)) return <Repeat size={size} />
@@ -292,8 +298,8 @@ function past(
         <Paid in={r.item ? undefined : r.coin?.id}>
           <Face of={r.who} name={names(r.who)} />
         </Paid>
-      ) : r.kind === 'coin-added' && r.coin ? (
-        <Badged id={r.coin.id} Icon={Plus} />
+      ) : (r.kind === 'coin-added' || r.kind === 'coin-gone') && r.coin ? (
+        <Badged id={r.coin.id} Icon={r.kind === 'coin-gone' ? Minus : Plus} />
       ) : undefined,
     title:
       link && r.kind === 'sent' ? (

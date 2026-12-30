@@ -322,6 +322,11 @@ msgstr "{0} worse for this much"
 msgid "{0} XLM"
 msgstr "{0} XLM"
 
+#. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "{0}, back to you"
+msgstr "{0}, back to you"
+
 #. placeholder {0}: it.code
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "{0}, by {maker}"
@@ -3467,6 +3472,7 @@ msgstr "Looking up the name"
 msgid "Lost or seen by someone? Make new ones."
 msgstr "Lost or seen by someone? Make new ones."
 
+#: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/market/glance.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -4628,14 +4634,27 @@ msgstr "Refuse"
 msgid "Remove"
 msgstr "Remove"
 
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Remove {code}"
+msgstr "Remove {code}"
+
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Remove {code}?"
+msgstr "Remove {code}?"
+
 #: packages/ui/src/wallet/settings/drawer.tsx
 msgid "Remove {name}?"
 msgstr "Remove {name}?"
+
+#: packages/ui/src/wallet/adding/index.tsx
+msgid "Remove a coin"
+msgstr "Remove a coin"
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Remove anyway"
 msgstr "Remove anyway"
 
+#: packages/ui/src/wallet/market/more.tsx
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Remove it"
 msgstr "Remove it"
@@ -4908,6 +4927,10 @@ msgstr "See your activity"
 msgid "Sell"
 msgstr "Sell"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Sell or send all of it first"
+msgstr "Sell or send all of it first"
+
 #. placeholder {0}: say(ours, coin)
 #. placeholder {0}: say(paid, coin)
 #: packages/ui/src/wallet/market/after.tsx
@@ -5176,6 +5199,14 @@ msgstr "Some apps cut a long link short. Ask them for it again."
 msgid "Some call it XLM"
 msgstr "Some call it XLM"
 
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Some of it can still come back to you"
+msgstr "Some of it can still come back to you"
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Some of it is still in Earn"
+msgstr "Some of it is still in Earn"
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Somebody already took this"
 msgstr "Somebody already took this"
@@ -5276,6 +5307,7 @@ msgstr "Stellar volume"
 msgid "Stellar wallet"
 msgstr "Stellar wallet"
 
+#: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/market/mine.tsx
@@ -7040,6 +7072,14 @@ msgstr "Your address"
 #: packages/ui/src/wallet/adding/index.tsx
 msgid "Your address can hold {code} once it’s added."
 msgstr "Your address can hold {code} once it’s added."
+
+#: packages/ui/src/wallet/adding/dropping.tsx
+msgid "Your address can’t receive {code} then. You can add it again any time."
+msgstr "Your address can’t receive {code} then. You can add it again any time."
+
+#: packages/ui/src/wallet/market/more.tsx
+msgid "Your address stops taking it"
+msgstr "Your address stops taking it"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Your backup words"

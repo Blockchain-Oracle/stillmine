@@ -16,6 +16,10 @@ msgstr "Valor em {code}"
 msgid "Back"
 msgstr "Voltar"
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Back to now"
+msgstr ""
+
 #: apps/mobile/src/instead/wallet/sheet.tsx
 msgid "Cancel"
 msgstr "Cancelar"

@@ -3,12 +3,14 @@ import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import type { Thing } from '@stillmine/core/market'
 import { inNetwork } from '@stillmine/core/prefs'
+import type { Held } from '@stillmine/core/read/holdings'
 import { Bridge, Grown } from '../../icons/bold.tsx'
 import { Share } from '../../icons/bold-coin.tsx'
-import { File } from '../../icons/bold-find.tsx'
+import { Bin, File } from '../../icons/bold-find.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { LinkExternal } from '../../icons.tsx'
-import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, usePool, useSaved, useWallet } from '../bindings.tsx'
+import { useHistory } from '../history.ts'
 import { site } from '../link.ts'
 import { note } from '../note.tsx'
 import type { Subject } from './subject.ts'
@@ -38,9 +40,10 @@ const Row = ({
   Mark: Icon
   name: string
   under?: string
-  onPress: () => void
+  /** Missing: it can't be done now, and `under` says why. */
+  onPress: (() => void) | undefined
 }) => (
-  <button type="button" className="cp-more" onClick={onPress}>
+  <button type="button" className="cp-more" disabled={!onPress} onClick={onPress}>
     <Mark size={22} />
     <span>
       <b>{name}</b>
@@ -49,16 +52,43 @@ const Row = ({
   </button>
 )
 
+/** Only once nothing of it can come home anymore. Until then the row says what's in the way. */
+function Remove({ of: { id, units, leaving }, onPress }: { of: Held; onPress: () => void }) {
+  const { pages } = useHistory()
+  const pool = usePool().data?.mine
+  const lent = [pool?.lent, pool?.down, pool?.owed].some((all) => (all?.[id] ?? 0n) > 0n)
+  const waits = pages?.rows.some((r) => r.coin?.id === id && (r.link?.state === 'open' || r.halfway))
+  const first =
+    units > 0n || leaving > 0n
+      ? t`Sell or send all of it first`
+      : lent
+        ? t`Some of it is still in Earn`
+        : waits
+          ? t`Some of it can still come back to you`
+          : undefined
+  return (
+    <Row
+      Mark={Bin}
+      name={t`Remove it`}
+      under={first ?? t`Your address stops taking it`}
+      onPress={first ? undefined : onPress}
+    />
+  )
+}
+
 export function More({
   of: { it, here, mine },
   onShare,
   onBridge,
   onEarn,
+  onRemove,
 }: {
   of: Subject
   onShare: () => void
   onBridge?: (() => void) | undefined
   onEarn?: (() => void) | undefined
+  /** Only for a coin that has a place on their address. */
+  onRemove?: (() => void) | undefined
 }) {
   const { network } = useSaved()
   const { wallet } = useAroundWallet()
@@ -111,6 +141,7 @@ export function More({
           <i className="sc-toggle" />
         </button>
       )}
+      {onRemove && mine && <Remove of={mine} onPress={onRemove} />}
     </div>
   )
 }

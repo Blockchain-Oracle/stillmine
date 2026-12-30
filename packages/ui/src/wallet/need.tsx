@@ -34,7 +34,7 @@ import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
-import { trouble } from './protection/says.ts'
+import { coinIn, trouble } from './protection/says.ts'
 import { useOurs, useSiteNeed, useVisit } from './sites/visit.tsx'
 import { useCanTell } from './told.tsx'
 
@@ -141,7 +141,7 @@ function useAsk(ready: boolean): Ask | undefined {
   const ours = useOurs()
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
-    const coin = change.want.kind === 'coin' ? change.want.coin : undefined
+    const coin = coinIn(change.want)
     const go = coin ? '/protection/coin' : '/protection'
     const mark = coin && <Logo id={coin} code={codeOf(coin)} />
     if (change.stopped)

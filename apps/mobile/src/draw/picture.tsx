@@ -88,6 +88,9 @@ const given = (p: Props, { vars, letters }: Pick<Drawn, 'vars' | 'letters'>) =>
     }),
   )
 
+const FILLS: ViewStyle = { alignSelf: 'stretch' }
+const less = (margin: unknown) => typeof margin === 'number' && margin < 0
+
 /** What the look does to a shape, round the point it says. A phone wants the sum of it. */
 type Matrix = [number, number, number, number, number, number]
 const by = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [
@@ -221,8 +224,12 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
     const [, , across = 1, down = 1] = at
     // Without a size it's as wide as there's room, and as tall as its own shape makes it.
     const over = d.box.position === 'absolute'
+    // All of its room, and what its margins take beside that.
+    const reaches = width === undefined && !props.width && (less(box.marginStart) || less(box.marginEnd))
     const w =
-      width ?? props.width ?? (over && box.start !== undefined && box.end !== undefined ? undefined : '100%')
+      width ??
+      props.width ??
+      (reaches || (over && box.start !== undefined && box.end !== undefined) ? undefined : '100%')
     const h =
       height ??
       props.height ??
@@ -234,7 +241,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
         aria-hidden
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
-        style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 } as ViewStyle]}
+        style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 }, reaches && FILLS] as ViewStyle[]}
       >
         <Here value={inside}>
           <Drawn {...given(props, d)} {...d.ink} width="100%" height="100%" color={d.letters.color}>

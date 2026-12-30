@@ -941,6 +941,9 @@
   text-align: start;
   text-decoration: none;
 }
+.cp-more:disabled :is(svg, b) {
+  opacity: 0.45;
+}
 .cp-more > svg {
   flex: none;
 }

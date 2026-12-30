@@ -32,6 +32,7 @@ import {
   type Fair,
   fair,
   findWay,
+  forgets,
   type Grant,
   type GuardState,
   guardCalls,
@@ -78,6 +79,7 @@ import type { Report } from '../flow/engine.ts'
 import { type Keys, nameOf, nameOfPublic } from '../keys/derive.ts'
 import { sign, verify } from '../keys/sign.ts'
 import { Unfinished } from '../make/index.ts'
+import { toUnits } from '../money.ts'
 import { readAccount as readCoins } from '../read/index.ts'
 import type { ChangePapers, OurServer } from '../server/index.ts'
 import { type End, lacks, next, type Paper, type Parts } from './steps.ts'
@@ -97,6 +99,8 @@ export type Want =
   | { kind: 'renew'; heals?: 'open' | 'loose' | 'leaving' | 'coins'; off?: string }
   /** Be able to receive one more coin. "CODE:ISSUER". */
   | { kind: 'coin'; coin: string }
+  /** Take an empty one off the address again. */
+  | { kind: 'drop'; coin: string }
   /** Let the guard send from this collection. Renewals don't carry it, so it's asked again after half a year. */
   | { kind: 'collection'; collection: string }
   /**
@@ -147,6 +151,8 @@ interface Seen {
   way: Way
   /** Permissions somebody gave to strangers while the account was open. */
   given: Awaited<ReturnType<typeof outsiders>>
+  /** How much there is of each. */
+  held: ReadonlyMap<string, bigint>
   /** A coin may be missing: the history was still behind when we couldn't wait any longer. */
   behind: boolean
 }
@@ -201,7 +207,8 @@ async function see(p: Asked, want?: Doing): Promise<Seen> {
     look([...others.map((x) => readSafe(xdr.ScVal.fromXdr(x, 'base64'))), mine()])
   // A wallet that was never locked has none either.
   if (!way) throw stop('not-allowed', 'no-way-in')
-  return { state, account, coins, way, given, behind }
+  const units = new Map(held.coins.map((c) => [c.id, toUnits(c.amount)]))
+  return { state, account, coins, way, given, held: units, behind }
 }
 
 /**
@@ -316,10 +323,12 @@ export const achieved = (want: Want, h: Health, at: number) =>
         ? h.keys.every((k) => want.keep.includes(k) && !want.keys.includes(k))
         : want.kind === 'coin'
           ? h.coins.some((c) => c.id === want.coin && c.until > 0)
-          : want.kind === 'collection'
-            ? h.gives === true
-            : // A permission given after that ends later than one given before it could.
-              (h.ends ?? 0) > at + (BLOCKS.lease - BLOCKS.approval * 2) * TIME.block)
+          : want.kind === 'drop'
+            ? !h.coins.some((c) => c.id === want.coin)
+            : want.kind === 'collection'
+              ? h.gives === true
+              : // A permission given after that ends later than one given before it could.
+                (h.ends ?? 0) > at + (BLOCKS.lease - BLOCKS.approval * 2) * TIME.block)
 
 /** Nothing can sign for it but papers it agreed to. */
 const shut = (a: AccountState) =>
@@ -357,6 +366,14 @@ export async function change(p: Asking<Want>): Promise<void> {
       const a = await p.server.coin(p.wallet.network, want.coin).catch(() => undefined)
       if (a && !a.ok) throw new Unfinished(a.reason)
     }
+    if (want.kind === 'drop') {
+      const { coin } = want
+      if (seen.held.get(coin)) throw stop('not-allowed', 'coin-left')
+      // What's in the pool comes back to this address, and it couldn't.
+      const { mine } = await readPool(p.stellar.network, p.wallet.guard)
+      if ([mine?.lent, mine?.down, mine?.owed].some((all) => (all?.[coin] ?? 0n) > 0n))
+        throw stop('not-allowed', 'coin-lent')
+    }
     if (want.kind === 'renew' || want.kind === 'coin')
       await prepared(p, seen.coins, want.kind === 'renew' && want.heals === 'coins')
     // It belongs to the guard they're leaving, so only their passkey could ever bring it home.
@@ -377,6 +394,8 @@ export async function change(p: Asking<Want>): Promise<void> {
       if (doing === want && !seen.behind && !real && !more) {
         if (p.want.kind === 'collection' && !(await allowed(p, p.want.collection)))
           throw stop('not-allowed', 'collection')
+        // Every step gets one try, and the address closes whether it worked or not.
+        if (p.want.kind === 'drop' && (await hasIt(p, p.want.coin))) throw stop('not-allowed', 'coin-stays')
         return p.step?.('done')
       }
       // Whoever was cut off used the moment it was open to let someone take coins later. One more takes that back, and
@@ -467,6 +486,9 @@ async function allowed({ stellar, wallet }: Asking, collection: string) {
     if (await mayGive(stellar, wallet.owner, wallet.guard, collection).catch(() => false)) return true
   return false
 }
+
+const hasIt = async ({ stellar, wallet }: Asking, coin: string) =>
+  (await accountWithCoins(stellar, wallet.owner)).held.coins.some((c) => c.id === coin)
 
 /**
  * Has our server give a contract to what another site put here. One that can't have it only leaves itself out. `all`:
@@ -636,12 +658,15 @@ async function papers(p: Asking, { state, account, coins, way, given }: Seen): P
 
   const adds = want.kind === 'coin' && !coins.includes(want.coin) ? want.coin : undefined
   if (adds && contracts.length >= MOST_COINS) throw stop('not-allowed', 'too-many-coins')
-  const all = adds ? [...contracts, coinContract(adds, passphrase)] : contracts
+  const drops = want.kind === 'drop' && coins.includes(want.coin) ? want.coin : undefined
+  const gone = drops && coinContract(drops, passphrase)
+  const all = adds ? [...contracts, coinContract(adds, passphrase)] : contracts.filter((c) => c !== gone)
   const permit = { owner, guard, grants: all.map((coin): Grant => ({ coin })), block: state.block }
   // Cutting someone off has nothing in the middle: they may be racing us, and every block counts.
   const gives = want.kind !== 'remove' && want.kind !== 'visit'
   const middle = want.kind === 'remove' ? [] : await inOrder(await ends())
   if (adds) middle.push(accepts({ ...during, at: middle.length, coin: asset(adds) }))
+  if (drops) middle.push(forgets({ ...during, at: middle.length, coin: asset(drops) }))
   if (gives) middle.push(await permits(stellar, { ...during, ...permit, at: middle.length }))
   // The permissions that stand stay as they are, so a visit has only this to do.
   if (want.kind === 'visit') middle.push(letsIn({ ...during, at: middle.length }))

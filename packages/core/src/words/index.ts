@@ -247,6 +247,14 @@ export const CHANGING: Record<Want['kind'], (w: Want) => { doing: string; done: 
       note: say(msg`This address can hold ${{ code }} now.`),
     }
   },
+  drop: (w) => {
+    const code = nameOf('coin' in w ? w.coin : '')
+    return {
+      doing: say(msg`Removing ${{ code }}`),
+      done: say(msg`${{ code }} removed`),
+      note: say(msg`You can add it again any time.`),
+    }
+  },
   collection: () => ({
     doing: say(msg`Allowing this collection`),
     done: say(msg`You can send these now`),
@@ -355,6 +363,21 @@ export function changeStopped(
       text: say(
         msg`Stillmine’s contract is asleep on Stellar, and somebody has to wake it first. You can still leave.`,
       ),
+    }
+  if (detail === 'coin-left')
+    return {
+      title: say(msg`There’s still some left`),
+      text: say(msg`Sell it or send it first. Then it can be removed.`),
+    }
+  if (detail === 'coin-lent')
+    return {
+      title: say(msg`It’s still in Earn`),
+      text: say(msg`Take it out, or pay it back, first. Then it can be removed.`),
+    }
+  if (detail === 'coin-stays')
+    return {
+      title: say(msg`It couldn’t be removed`),
+      text: say(msg`Something else on Stellar still uses it, like an offer on an exchange. End that first.`),
     }
   const fix = fixOf({ code, detail })
   return { title: say(msg`Nothing changed`), text: `${whyOf({ code, detail })}.${fix ? ` ${fix}` : ''}` }
