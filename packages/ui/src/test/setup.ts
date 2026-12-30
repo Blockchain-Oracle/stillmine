@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { messages } from '../locales/en.po'
-import { messages as later } from '../locales/later-en.po'
+import { messages as later } from '../locales/later/en.po'
 
 i18n.loadAndActivate({ locale: 'en', messages: { ...messages, ...later } })
 globalThis.Uint8Array = new TextEncoder().encode('').constructor as Uint8ArrayConstructor
