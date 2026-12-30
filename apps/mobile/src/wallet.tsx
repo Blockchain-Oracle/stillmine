@@ -6,8 +6,7 @@ import { useEffect } from 'react'
 import { Pictures } from '../../../packages/ui/src/wallet/bindings.tsx'
 import { askUs, served } from './browser/window.ts'
 import { carries } from './draw/layers.tsx'
-import { phoneTells, Told } from './messages.tsx'
-import { Goes } from './next.tsx'
+import { Pressed, phoneTells } from './messages.tsx'
 import { openedByLinks } from './opened.ts'
 import { opened } from './opening.tsx'
 import { phonePasskeys as passkeys } from './passkeys.ts'
@@ -36,8 +35,7 @@ export default () => (
   <DataProvider>
     <WalletApp value={value}>
       <Ready />
-      <Told />
-      <Goes />
+      <Pressed />
     </WalletApp>
   </DataProvider>
 )

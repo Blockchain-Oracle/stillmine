@@ -2,7 +2,8 @@
 import type { Step } from '@stillmine/core/market/facts'
 import type { Bar, Point } from '@stillmine/core/market/look'
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
-import { type Dot, type Graph, makeGraph, type Seen, type Stage, type Study } from './drawing.ts'
+import type { Aiming } from './aim.ts'
+import { type Dot, type Graph, makeGraph, type Ring, type Seen, type Stage, type Study } from './drawing.ts'
 
 export interface PlotProps {
   kind: 'line' | 'bars'
@@ -14,7 +15,11 @@ export interface PlotProps {
   steady: boolean
   studies: readonly Study[]
   dots: readonly Dot[]
-  price: (n: number) => string
+  /** Prices they wait for. */
+  rings: readonly Ring[]
+  /** The one they're choosing. It moves many times a second, so it's looked at here and not handed down. */
+  aim: Aiming
+  price: (n: number, digits?: number) => string
   bare: (n: number, digits?: number) => string
   moment: Stage['moment']
   time: Stage['time']
@@ -69,7 +74,7 @@ export function useGraph(
     }
   }, [])
 
-  const { line, bars, kind, waits, steady, studies, dots } = p
+  const { line, bars, kind, waits, steady, studies, dots, rings, aim } = p
   const drawn = useRef<string>(undefined)
   useEffect(() => graph.current?.steady(steady), [steady])
   useEffect(() => {
@@ -84,5 +89,14 @@ export function useGraph(
   useEffect(() => graph.current?.waits(waits), [waits])
   useEffect(() => graph.current?.studies(studies), [studies])
   useEffect(() => graph.current?.dots(dots), [dots])
+  useEffect(() => graph.current?.rings(rings), [rings])
+  useEffect(() => {
+    const look = () => {
+      const is = aim.get()
+      graph.current?.aim(is?.to, is?.now, is?.held)
+    }
+    look()
+    return aim.watch(look)
+  }, [aim])
   return graph
 }

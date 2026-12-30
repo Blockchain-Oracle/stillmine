@@ -69,6 +69,14 @@ msgstr "Share as a picture"
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or choose a picture of the code."
 msgstr "Stillmine can’t use the camera. Allow it in your phone’s settings, or choose a picture of the code."
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Tell me at {usd}. Change it"
+msgstr "Tell me at {usd}. Change it"
+
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "The price to tell you at"
+msgstr "The price to tell you at"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Choose a picture of the code instead."
 msgstr "There’s no camera here. Choose a picture of the code instead."

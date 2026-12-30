@@ -1,13 +1,16 @@
 /** What can be done with it, always in reach: at the bottom of a phone, and beside the graph on a computer. */
 import { t } from '@lingui/core/macro'
+import type { Alert } from '@stillmine/core/alerts'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
 import type { ReactNode, RefObject } from 'react'
-import { Star, Starred } from '../../icons/bold-market.tsx'
+import { Bell } from '../../icons/bold.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHide, useMoney, useStars } from '../bindings.tsx'
+import { useAroundWallet, useHide, useMoney } from '../bindings.tsx'
 import { brief } from '../pieces.tsx'
 import { goesDark } from '../scene.tsx'
+import type { Aiming } from './aim.ts'
+import { AlertTray } from './alert.tsx'
 import type { Subject } from './subject.ts'
 import { Trade, type Way } from './trade.tsx'
 
@@ -31,6 +34,11 @@ export interface FootOf {
   onShut: () => void
   onMine: () => void
   onReal?: (() => void) | undefined
+  aim: Aiming
+  /** They're choosing a price to be told at: a new one, or one they have already. */
+  alert: { edit?: Alert | undefined } | undefined
+  /** Missing where nobody can say what it costs. */
+  onAlert: (() => void) | undefined
 }
 
 /** What they have of it. A press says more: what's on its way, what's lent, and what happened with it. */
@@ -48,10 +56,8 @@ function Has({ of: { mine, priced }, code, worth, onMine }: FootOf) {
 }
 
 function Does(p: FootOf) {
-  const { it, here, elsewhere, mine } = p.of
+  const { here, elsewhere, mine } = p.of
   const { wallet } = useAroundWallet()
-  const [stars, press] = useStars()
-  const starred = stars.includes(it.id)
   if (here)
     return (
       <>
@@ -67,24 +73,32 @@ function Does(p: FootOf) {
       </>
     )
   return (
-    <Button quiet={starred} onClick={() => press(it.id)}>
-      {starred ? <Starred size={20} /> : <Star size={20} />}
-      {starred ? t`On your watchlist` : t`Add to watchlist`}
-    </Button>
+    p.onAlert && (
+      <Button onClick={p.onAlert}>
+        <Bell size={20} />
+        {t`Set an alert`}
+      </Button>
+    )
   )
 }
 
 const tradeOf = (p: FootOf, coin: string) => ({
   ...{ of: p.of, name: p.name, coin, made: p.made, holds: p.holds },
-  ...{ onWay: p.onWay, onMade: p.onMade, onReal: p.onReal },
+  ...{ onWay: p.onWay, onMade: p.onMade, onReal: p.onReal, onAlert: p.onAlert },
+})
+const alertOf = (p: FootOf) => ({
+  ...{ coin: p.of.it.id, name: p.name, usd: p.of.it.usd, aim: p.aim, edit: p.alert?.edit },
+  onShut: p.onShut,
 })
 
 export function Foot({ box, ...p }: FootOf & { box: RefObject<HTMLElement | null> }) {
   const { here, mine } = p.of
-  const grown = p.trade && here
+  const grown = p.alert || (p.trade && here)
   return (
     <footer ref={box} className="cp-foot" data-tray={grown ? '' : undefined}>
-      {grown && p.trade ? (
+      {p.alert ? (
+        <AlertTray {...alertOf(p)} />
+      ) : grown && here && p.trade ? (
         <Trade {...tradeOf(p, here)} way={p.trade} onClose={p.onShut} />
       ) : (
         <>
@@ -97,16 +111,21 @@ export function Foot({ box, ...p }: FootOf & { box: RefObject<HTMLElement | null
 }
 
 export function Side({ children, ...p }: FootOf & { children?: ReactNode }) {
-  const { here, mine } = p.of
+  const { here, elsewhere, mine } = p.of
   return (
     <aside className="cp-side">
       <div className="cp-card">
-        {here && !p.visits ? (
+        {p.alert ? (
+          <AlertTray {...alertOf(p)} stands />
+        ) : here && !p.visits ? (
           <Trade {...tradeOf(p, here)} way={p.way} />
         ) : (
-          <div className="cp-does">
-            <Does {...p} />
-          </div>
+          <>
+            {!here && !elsewhere && <h3 className="cp-when">{t`Know when it moves`}</h3>}
+            <div className="cp-does">
+              <Does {...p} />
+            </div>
+          </>
         )}
       </div>
       {mine && mine.units > 0n && (

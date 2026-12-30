@@ -60,6 +60,9 @@ export interface Inks {
   weave: string
   up: string
   down: string
+  /** Behind a price that has to rise, or to fall. */
+  inWash: string
+  outWash: string
   dark: boolean
 }
 
@@ -79,6 +82,11 @@ export interface Dot {
   /** What one cost then. */
   usd?: number | undefined
 }
+/** A price they're waiting for. It lies across the graph, and one that's out of sight waits at the edge. */
+export interface Ring {
+  id: string
+  usd: number
+}
 /** Where a finger or the mouse is, for the page to say. */
 export interface Seen {
   /** What one cost then. */
@@ -89,6 +97,8 @@ export interface Seen {
   /** What they did there. */
   dot?: string
 }
+/** Whether it's where it should be, or its place is over or under everything in sight. */
+export type Edge = 'here' | 'over' | 'under'
 /** What the graph can't do itself. */
 export interface Stage {
   pen: Pen
@@ -99,7 +109,7 @@ export interface Stage {
   still: boolean
   soon: (draw: (now: number) => void) => void
   /** The page moves something that lies on the graph: the tag with the last price, or something they did. */
-  put: (what: string, to: { x: number; y: number; shows: number; held?: boolean }) => void
+  put: (what: string, to: { x: number; y: number; shows: number; held?: boolean; at?: Edge }) => void
   says: (seen: Seen | undefined) => void
   /** They went back, so there's a way back to now. */
   back: (yes: boolean) => void
@@ -121,6 +131,14 @@ const LOW = 240
 const BARS = { top: 34, times: 26, studies: 40 }
 /** Milliseconds: folding into candles, bending into another line, another length of candle. */
 export const [FOLDS, BENDS, SWAPS] = [640, 560, 460] as const
+/** Stepping back to let them choose a price, and room over and under everything then. */
+const [AIMS, AIR] = [460, 34]
+/** How much room a bell takes, and more than its price: with an arrow when that's out of sight. */
+const BELL = { high: 30, here: 44, away: 60 }
+/** How near the edge the chosen price may be dragged. */
+const NEAR_EDGE = 8
+/** The graph never steps back further than this, as a part of today's price. */
+const FARTHEST = 20
 /** Wider than this is a computer's. */
 const WIDE = 700
 /** A price that hardly moved is drawn as one that hardly moved. The second is for money that's meant to stand still. */
@@ -191,6 +209,17 @@ export function makeGraph(stage: Stage) {
   const tall: Record<Strip, number> = { vol: 1, rsi: 0, macd: 0 }
   const lit = { ma: 0, bol: 0 }
   const rungs = new Map<number, number>()
+
+  /** The price they're choosing, and what it costs now. It stays while the graph goes back to where it was. */
+  let aim: { to: number; now: number } | undefined
+  let [aims, aimed] = [false, 0]
+  /** How much is in sight over and under today's price while they choose, as a part of it. */
+  let [room, wants] = [0.3, 0.3]
+  let rings: readonly Ring[] = []
+  /** Where each of them hangs now. What's written beside the graph makes room for them. */
+  let bells: { id: string; y: number; is: number; back: number; wide: number; at: Edge }[] = []
+  /** Where a price is on the graph, as it was last drawn. */
+  let scale = { high: 1, top: 0, per: 1 }
 
   let finger: { x: number; y: number; bar?: number; snap?: number } | undefined
   /** Milliseconds of the graph for each one of ours: how fast it glides on. */
@@ -272,6 +301,32 @@ export function makeGraph(stage: Stage) {
     pen.fillStyle = inks.page
     write(says, left + size / 2, y + 0.5, 'center')
   }
+  /** Hangs the bells. Those at nearly the same height hang beside each other, and the last price keeps its place. */
+  function hang(level: (usd: number) => number, foot: number, tag: number | undefined, axis: number) {
+    const cols: { all: number[]; wide: number }[] = []
+    font(13, 500)
+    bells = rings.map((r) => {
+      const is = level(r.usd)
+      const y = clamp(is, 16, foot + (fold > 0.5 ? -4 : 40))
+      const at = is < 8 ? 'over' : is > foot + 44 ? 'under' : 'here'
+      const wide = pen.measureText(stage.price(r.usd)).width + (at === 'here' ? BELL.here : BELL.away)
+      const past = tag !== undefined && Math.abs(tag - y) < BELL.high ? axis : 0
+      let col = 0
+      while (cols[col]?.all.some((other) => Math.abs(other - y) < BELL.high)) col++
+      const back = cols.slice(0, col).reduce((sum, c) => sum + c.wide, past)
+      cols[col] = { all: [...(cols[col]?.all ?? []), y], wide: Math.max(cols[col]?.wide ?? 0, wide) }
+      return { id: r.id, y, is, back, wide, at }
+    })
+  }
+  /** How free the right side is at this height, for something that reaches this far to the right. */
+  const free = (y: number, end = w) =>
+    aimed || finger
+      ? 1
+      : bells.reduce(
+          (is, b) => (end < w - b.wide - 8 - b.back ? is : Math.min(is, clamp((Math.abs(b.y - y) - 14) / 8))),
+          1,
+        )
+
   /** A dollar that stood still all day has no highest and no lowest worth pointing at. */
   const differ = (top = 0, foot = 0) => stage.price(top) !== stage.price(foot)
   /** The highest and the lowest price, where they happened. They glide when the place changes. */
@@ -295,7 +350,7 @@ export function makeGraph(stage: Stage) {
       if (Math.abs(l.x - x) > 0.3 || Math.abs(l.y - y) > 0.3) wake(60)
     }
     const { x: a, y: b } = labels[which] as { x: number; y: number }
-    pen.globalAlpha = alpha
+    pen.globalAlpha = alpha * free(b, a + half)
     pen.lineWidth = 5
     pen.strokeStyle = inks.page
     pen.textAlign = 'center'
@@ -319,6 +374,9 @@ export function makeGraph(stage: Stage) {
         next = undefined
       }
     }
+    if (aimed !== +aims) aimed = still ? +aims : clamp(aimed + (aims ? 1 : -1) * (ms / AIMS))
+    room = Math.abs(room - wants) < 0.0005 ? wants : mix(room, wants, soft)
+    if (room !== wants && aimed) wake(60)
     dim = mix(dim, waits && now - waits > 260 ? 1 : 0, soft)
     for (const s of ['vol', 'rsi', 'macd'] as const) tall[s] = mix(tall[s], studies.includes(s) ? 1 : 0, soft)
     for (const s of ['ma', 'bol'] as const) lit[s] = mix(lit[s], studies.includes(s) ? 1 : 0, soft)
@@ -363,18 +421,32 @@ export function makeGraph(stage: Stage) {
     const [above, under] = h < LOW ? [26, 40] : [LINE.top, LINE.foot]
     const barsEnd = w - axis
     const barsFoot = h - BARS.studies - BARS.times - strips - 6
-    const base: View = line ?? { from: 0, to: 1, low: 0, high: 1 }
-    const there: View = bars.length ? { from: end - many * long, to: end, low, high } : base
+    // To choose a price they need room over and under today's, so the graph steps back before the line is dragged. Then a
+    // pixel is worth the same money all the way.
+    const A = ease(aimed)
+    const back = (of: View): View =>
+      aim && A
+        ? {
+            ...of,
+            low: mix(of.low, Math.min(of.low, aim.now * Math.max(0, 1 - room)), A),
+            high: mix(of.high, Math.max(of.high, aim.now * (1 + room)), A),
+          }
+        : of
+    const base = back(line ?? { from: 0, to: 1, low: 0, high: 1 })
+    const there = bars.length ? back({ from: end - many * long, to: end, low, high }) : base
     const v = {
       ...{ from: mix(base.from, there.from, E), to: mix(base.to, there.to, E) },
       ...{ low: mix(base.low, there.low, E), high: mix(base.high, there.high, E) },
     }
-    const top = mix(above, BARS.top, E)
-    const foot = mix(h - under, barsFoot, E)
+    const top = mix(mix(above, AIR, A), BARS.top, E)
+    const foot = mix(mix(h - under, h - AIR, A), barsFoot, E)
     const right = mix(w - LINE.end, barsEnd, E)
     const across = (at: number) => ((at - v.from) / (v.to - v.from)) * right
     const level = (price: number) => top + ((v.high - price) / (v.high - v.low)) * (foot - top)
     const when = (x: number) => v.from + (x / right) * (v.to - v.from)
+    scale = { high: v.high, top, per: (v.high - v.low) / (foot - top) }
+    /** Where the price they're choosing is, and where the handle for it stands. */
+    const aimY = aim && clamp(level(aim.to), NEAR_EDGE, h - NEAR_EDGE)
 
     // The line as heights from left to right.
     const middle = (above + h - under) / 2
@@ -399,8 +471,19 @@ export function makeGraph(stage: Stage) {
     }
     const held = finger && kind === 'line' && fold < 0.3 && line ? clamp(finger.x, 0, stop) : undefined
 
-    const ladder = bars.length ? pricesBetween(low, high, barsFoot - BARS.top) : { list: [], step: 1 }
-    if (fold < 1) waves({ E, ys, at, stop, ladder, barsEnd, barsFoot, there })
+    if (aim && aimY !== undefined && A) {
+      // From today's price to the one they want to hear about. The graph stays in front of it.
+      const today = level(aim.now)
+      pen.globalAlpha = A * 0.8
+      pen.fillStyle = aim.to >= aim.now ? inks.inWash : inks.outWash
+      pen.fillRect(0, Math.min(today, aimY), w, Math.abs(today - aimY))
+      pen.globalAlpha = 1
+    }
+    const ladder = bars.length
+      ? pricesBetween(there.low, there.high, barsFoot - BARS.top)
+      : { list: [], step: 1 }
+    hang(level, foot, bars.length && fold > 0.5 ? level((bars.at(-1) as Bar).close) : undefined, axis)
+    if (fold < 1) waves({ E, ys, at, stop, ladder, barsEnd, barsFoot, there, A })
     else ladderOnly(ladder.list, level, barsEnd, foot, ms)
     if (held !== undefined) {
       pen.globalAlpha = 0.72
@@ -408,9 +491,10 @@ export function makeGraph(stage: Stage) {
       pen.fillRect(held, 0, w - held, h)
       pen.globalAlpha = 1
     }
-    if (bars.length && fold > 0) candles({ across, level, v, right, foot, ladder, axis, E })
+    if (bars.length && fold > 0)
+      candles({ across, level, v, right, foot, ladder, axis, E, A, aimY: A ? aimY : undefined })
     else stage.put('tag', { x: 0, y: 0, shows: 0 })
-    if (line && fold < 1) theLine({ ys, stop, held, at })
+    if (line && fold < 1) theLine({ ys, stop, held, at, A })
     if (finger && kind === 'bars' && fold > 0.9 && bars.length)
       underFinger({ across, when, v, top, foot, right })
 
@@ -418,18 +502,35 @@ export function makeGraph(stage: Stage) {
     for (const d of dots) {
       const x = across(d.at)
       const y = mix(at(x), d.usd === undefined ? at(x) : level(d.usd), E)
-      const inside = !!line && x > 4 && x < stop + 6 && y > 4 && y < h - 8 && dim < 0.5
+      const inside = !!line && x > 4 && x < stop + 6 && y > 4 && y < h - 8 && dim < 0.5 && aimed < 0.1
       const on = inside && !!finger && Math.abs(x - finger.x) < 11
       if (on) caught = d.id
       stage.put(d.id, { x: Math.min(x, stop), y, shows: inside ? 1 : 0, held: on })
     }
+    pen.strokeStyle = inks.ink
+    pen.lineWidth = 1
+    pen.setLineDash([1, 4])
+    for (const { id, y, is, back, at } of bells) {
+      stage.put(id, { x: -back, y, shows: aimed || finger ? 0 : 1, at })
+      if (y !== is || A === 1) continue
+      pen.globalAlpha = 0.45 * (1 - A)
+      rule(0, y, w - 70, y)
+    }
+    pen.setLineDash([])
+    if (aimY !== undefined && A) {
+      pen.globalAlpha = A
+      pen.lineWidth = 1.6
+      rule(0, aimY, w, aimY)
+    }
+    pen.globalAlpha = 1
+    stage.put('aim', { x: 0, y: aimY ?? 0, shows: aim ? A : 0 })
     tell(held === undefined ? undefined : when(held), caught)
     stage.back(kind === 'bars' && fold > 0.8 && newest() - end > long * 3)
     // How much of the line's end fades out is the page's to draw.
     stage.put('fades', { x: stop, y: 0, shows: line ? Math.max(0, 1 - E * 1.6) : 0 })
 
-    const busy =
-      now < until || fold % 1 || bend < 1 || swap < 1 || (waits && dim < 0.99) || (dim > 0.01 && dim < 0.99)
+    const moves = fold % 1 || aimed % 1 || bend < 1 || swap < 1
+    const busy = now < until || moves || (waits && dim < 0.99) || (dim > 0.01 && dim < 0.99)
     if (busy || (kind === 'bars' && bars.length > 0) !== !!fold) stage.soon(draw)
     else running = false
   }
@@ -444,10 +545,12 @@ export function makeGraph(stage: Stage) {
     barsEnd: number
     barsFoot: number
     there: View
+    A: number
   }) {
     // Under a finger only the line changes.
-    const name = `${lines} ${w} ${h} ${inks.weave} ${dim.toFixed(2)} ${o.ladder.list.length}`
-    if (!fold && bend === 1 && pen.again?.(name)) return
+    const far = o.A ? `${o.A} ${room} ${aim?.now}` : ''
+    const name = `${lines} ${w} ${h} ${inks.weave} ${dim.toFixed(2)} ${o.ladder.list.length} ${far}`
+    if (!fold && bend === 1 && !(aimed % 1) && pen.again?.(name)) return
     const near = wide() ? 0.55 : 1
     const one = hung(o.ys, Math.round((8 * near * N) / 300))
     const two = hung(one, Math.round((20 * near * N) / 300))
@@ -515,11 +618,13 @@ export function makeGraph(stage: Stage) {
     stop,
     held,
     at,
+    A,
   }: {
     ys: number[]
     stop: number
     held: number | undefined
     at: (x: number) => number
+    A: number
   }) {
     const shows = (1 - clamp((fold - 0.3) / 0.42)) * mix(1, 0.55, dim)
     const stroke = () => {
@@ -568,7 +673,8 @@ export function makeGraph(stage: Stage) {
       if ((ys[n] as number) < (ys[a] as number)) a = n
       if ((ys[n] as number) > (ys[b] as number)) b = n
     }
-    const alpha = held === undefined ? clamp((bend - 0.55) / 0.3) * (1 - dim) * (1 - clamp(fold * 3)) : 0
+    const alpha =
+      held === undefined ? clamp((bend - 0.55) / 0.3) * (1 - dim) * (1 - clamp(fold * 3)) * (1 - A) : 0
     if (differ(line.top, line.foot)) {
       mark('high', { usd: line.top, x: (a / N) * stop }, (ys[a] as number) - 17, w, alpha)
       mark('low', { usd: line.foot, x: (b / N) * stop }, (ys[b] as number) + 19, w, alpha)
@@ -584,6 +690,8 @@ export function makeGraph(stage: Stage) {
     ladder: { list: number[]; step: number }
     axis: number
     E: number
+    A: number
+    aimY: number | undefined
   }) {
     const { across, level, v, right, foot, E } = o
     const long = msOf(step)
@@ -599,11 +707,13 @@ export function makeGraph(stage: Stage) {
     for (const [t, a] of rungs) {
       const y = level(t)
       if (y <= 8 || y >= foot + 6) continue
-      const free =
+      const shown =
+        free(y) *
         clamp((Math.abs(y - lastY) - 12) / 8) *
-        (curl === undefined ? 1 : clamp((Math.abs(y - curl) - 12) / 6))
-      if (written * a * free < 0.01) continue
-      pen.globalAlpha = written * a * free
+        (curl === undefined ? 1 : clamp((Math.abs(y - curl) - 12) / 6)) *
+        (o.aimY === undefined ? 1 : mix(1, clamp((Math.abs(y - o.aimY) - 22) / 8), o.A))
+      if (written * a * shown < 0.01) continue
+      pen.globalAlpha = written * a * shown
       write(stage.plain(t, digits), w - 10, y, 'right')
     }
     const times = timesBetween(v.from, v.to, right)
@@ -817,7 +927,7 @@ export function makeGraph(stage: Stage) {
       pen.globalAlpha = alpha
       write(says, w - 10, y, 'right')
     }
-    const alpha = clamp((fold - 0.6) / 0.4) * Q * (finger ? 0 : 1)
+    const alpha = clamp((fold - 0.6) / 0.4) * Q * (finger ? 0 : 1) * (1 - o.A)
     if (differ(most?.usd, least?.usd)) {
       mark('high', most, level(most?.usd ?? 0) - 13, right, alpha)
       mark('low', least, level(least?.usd ?? 0) + 14, right, alpha)
@@ -979,6 +1089,7 @@ export function makeGraph(stage: Stage) {
     },
     /** A finger or the mouse is there. Without one it's now again. */
     touch(x?: number, y = 0) {
+      if (aims) return
       finger = x === undefined || (kind === 'bars' && x > barsWide()) ? undefined : { ...finger, x, y }
       wake()
     },
@@ -987,6 +1098,7 @@ export function makeGraph(stage: Stage) {
     },
     /** Pulled by so many pixels. */
     pull(by: number) {
+      if (aims) return
       end -= (by * many * msOf(step)) / barsWide()
       limit()
       wake()
@@ -998,6 +1110,7 @@ export function makeGraph(stage: Stage) {
     },
     /** More candles or fewer, and what's at `x` stays there. */
     zoom(by: number, x: number) {
+      if (aims) return
       const [long, f] = [msOf(step), clamp(x / barsWide())]
       const at = end - many * long * (1 - f)
       many = clamp(many * by, 14, barsWide() / 2.6)
@@ -1019,6 +1132,7 @@ export function makeGraph(stage: Stage) {
     },
     /** One candle to the side, or a part of the line. For the arrow keys. */
     step(way: -1 | 1) {
+      if (aims) return
       if (kind === 'line') {
         const right = w - LINE.end
         finger = { x: clamp((finger?.x ?? right) + (way * right) / 60, 0, right), y: 0 }
@@ -1031,6 +1145,35 @@ export function makeGraph(stage: Stage) {
       }
       wake()
     },
+    rings(list: readonly Ring[]) {
+      rings = list
+      wake(200)
+    },
+    /** They're choosing a price: this one, and what it costs now. Nothing: they're done. `held`: a finger has it. */
+    aim(to?: number, today = aim?.now ?? 0, held = false) {
+      aims = to !== undefined && today > 0
+      if (to !== undefined && today > 0) {
+        finger = undefined
+        glide = 0
+        if (!aim || !aimed) {
+          const tall =
+            kind === 'bars' && bars.length ? [low, high] : [line?.foot ?? today, line?.top ?? today]
+          const moves = ((tall[1] as number) - (tall[0] as number)) / today
+          wants = steady ? 0.03 : clamp(moves * 2.6, 0.1, 0.6)
+          room = wants
+        }
+        // Farther than there's room for, and the graph steps back further. Never under a finger, and it doesn't come
+        // nearer until they're done.
+        const far = Math.abs(to / today - 1)
+        if (!held && far > wants * 0.92) wants = Math.min(FARTHEST, far * 1.18)
+        aim = { to, now: today }
+      }
+      wake()
+    },
+    /** The price at this height. It can be dragged as far as there's graph. */
+    priceAt: (y: number) => scale.high - (clamp(y, NEAR_EDGE, h - NEAR_EDGE) - scale.top) * scale.per,
+    /** How high the handle for a price stands. */
+    heightOf: (usd: number) => clamp(scale.top + (scale.high - usd) / scale.per, NEAR_EDGE, h - NEAR_EDGE),
     /** Older ones are wanted: this many candles are left before the oldest. */
     get left() {
       return bars.length

@@ -68,6 +68,9 @@ export const listAge = () => {
   return k && Math.round((Date.now() - k.at) / 1_000)
 }
 
+/** When it was made. A new time means new prices. */
+export const listedAt = () => look()?.at
+
 /** What a coin costs, when it's on the list. The same number as everywhere else in the app. */
 export function listed(coin: string): Price | undefined {
   const k = look()

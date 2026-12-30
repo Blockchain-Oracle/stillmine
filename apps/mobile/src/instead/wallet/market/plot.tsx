@@ -14,8 +14,14 @@ import {
 } from 'react-native'
 import { Minus, Plus } from '../../../../../../packages/ui/src/icons/bold.tsx'
 import { Onward } from '../../../../../../packages/ui/src/icons/bold-market.tsx'
+import { type Aim, moveTo, pressAim, useAim } from '../../../../../../packages/ui/src/wallet/market/aim.ts'
 import type { Inks, Pen } from '../../../../../../packages/ui/src/wallet/market/drawing.ts'
-import type { PlotOf, Shown } from '../../../../../../packages/ui/src/wallet/market/plot.tsx'
+import {
+  asSaid,
+  type PlotOf,
+  RingFace,
+  type Shown,
+} from '../../../../../../packages/ui/src/wallet/market/plot.tsx'
 import { useGraph } from '../../../../../../packages/ui/src/wallet/market/plot-of.ts'
 import { useInk } from '../../../draw/ink.ts'
 import { isStill } from '../../../draw/moves.tsx'
@@ -58,7 +64,7 @@ interface Hand {
   holds: ReturnType<typeof setTimeout> | undefined
 }
 
-function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
+function Drawing({ label, says, tag, dots, onRing, children, ...p }: PlotOf) {
   const { kind } = p
   const { ink } = useInk()
   const { node } = useHere()
@@ -66,6 +72,7 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
   now.current = {
     ...{ ink: ink('--color-ink'), soft: ink('--color-soft'), page: ink('--color-page') },
     ...{ weave: ink('--weave'), up: ink('--color-up'), down: ink('--color-down') },
+    ...{ inWash: ink('--color-in-wash'), outWash: ink('--color-out-wash') },
     dark: isDark(node),
   }
   const box = useRef<HostInstance>(null)
@@ -74,6 +81,8 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
   const [back, setBack] = useState(false)
   const [held, setHeld] = useState<string>()
   const [falls, setFalls] = useState(false)
+  /** Where each bell is: at its height, or at an edge, and whether it can be pressed. */
+  const [edges, setEdges] = useState<Record<string, string>>({})
   const [parts] = useState(() => new Map<string, Part>())
   const partOf = (name: string) => {
     const has = parts.get(name) ?? part()
@@ -97,7 +106,7 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
           paper.current?.show(pen)
           setHeld(caught)
         }),
-      put: (what, { x, y, shows, held }) => {
+      put: (what, { x, y, shows, held, at }) => {
         const it = partOf(what)
         if (what === 'tag') {
           // A price that stands still has a colour too, so it only changes with one that's seen.
@@ -109,6 +118,8 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
         it.y.setValue(y)
         it.shows.setValue(shows)
         if (held) caught = what
+        const edge = at && (shows > 0.5 ? at : 'off')
+        if (edge) setEdges((all) => (all[what] === edge ? all : { ...all, [what]: edge }))
       },
       tap: () => navigator.vibrate(3),
     }
@@ -253,6 +264,35 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
         </span>
       </Animated.View>
       {children}
+      {p.rings.map((r) => {
+        const { x, y, shows } = partOf(r.id)
+        const edge = edges[r.id] ?? 'off'
+        const usd = p.price(r.usd)
+        return (
+          <Animated.View
+            key={r.id}
+            pointerEvents={edge === 'off' ? 'none' : 'box-none'}
+            style={[RING, { opacity: shows, transform: [{ translateX: x }, { translateY: y }] }]}
+          >
+            <button
+              type="button"
+              className="gr-ring"
+              data-at={edge}
+              inert={edge === 'off'}
+              aria-label={t`Tell me at ${usd}. Change it`}
+              onClick={() => onRing(r.id)}
+            >
+              <RingFace says={usd} />
+            </button>
+          </Animated.View>
+        )
+      })}
+      <Handle
+        {...{ aim: p.aim, price: p.price, at: partOf('aim') }}
+        box={() => box.current?.getBoundingClientRect().top ?? 0}
+        heightOf={(usd) => graph.current?.heightOf(usd) ?? 0}
+        priceAt={(y) => graph.current?.priceAt(y)}
+      />
       <button
         type="button"
         className="gr-now"
@@ -266,9 +306,88 @@ function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
     </>
   )
 }
+
+/** What the line hangs on, pulled up and down with a finger. */
+function Handle({
+  aim,
+  price,
+  at,
+  box,
+  heightOf,
+  priceAt,
+}: {
+  aim: PlotOf['aim']
+  price: PlotOf['price']
+  at: Part
+  /** Where the graph is on the screen. */
+  box: () => number
+  heightOf: (usd: number) => number
+  priceAt: (y: number) => number | undefined
+}) {
+  const is = useAim(aim)
+  // It says its price until it has faded.
+  const last = useRef<Aim>(undefined)
+  if (is) last.current = is
+  const says = asSaid(price, last.current?.to ?? 0)
+  const from = useRef({ top: 0, under: 0 })
+  const lets = () => {
+    sheet.now?.hold(false)
+    const is = aim.get()
+    if (is) aim.set({ ...is, held: false })
+  }
+  const pull = {
+    onStartShouldSetResponder: () => !!is,
+    onResponderGrant({ nativeEvent: { pageY } }: GestureResponderEvent) {
+      const now = aim.get()
+      if (!now) return
+      sheet.now?.hold(true)
+      const top = box()
+      from.current = { top, under: pageY - top - heightOf(now.to) }
+      navigator.vibrate(3)
+      aim.set({ ...now, held: true })
+    },
+    onResponderMove({ nativeEvent: { pageY } }: GestureResponderEvent) {
+      const to = priceAt(pageY - from.current.top - from.current.under)
+      if (to !== undefined) moveTo(aim, to, true)
+    },
+    onResponderTerminationRequest: () => false,
+    onResponderRelease: lets,
+    onResponderTerminate: lets,
+  }
+  return (
+    <Animated.View
+      pointerEvents={is ? 'box-none' : 'none'}
+      style={[RING, { opacity: at.shows, transform: [{ translateY: at.y }] }]}
+    >
+      <View
+        style={KNOB}
+        {...pull}
+        accessible={!!is}
+        accessibilityRole="adjustable"
+        accessibilityLabel={t`The price to tell you at`}
+        accessibilityValue={{ text: says }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) =>
+          void pressAim(aim, e.nativeEvent.actionName === 'increment' ? 'ArrowUp' : 'ArrowDown')
+        }
+      >
+        <div className="gr-aim" data-pulled={is?.held || undefined}>
+          <span>
+            <i />
+            {says}
+          </span>
+        </div>
+      </View>
+    </Animated.View>
+  )
+}
+
 const nothing = () => {}
 const REST = { at: 0, speed: 0, apart: 0, holds: undefined }
 const isDark = (n: Node): boolean => (n.up ? isDark(n.up) : n.props['data-theme'] === 'dark')
 const FADES: ViewStyle = { position: 'absolute', top: 0, bottom: 0, left: 0, width: 26 }
 const DOT: ViewStyle = { position: 'absolute', top: 0, left: 0, width: 0, height: 0 }
+/** As high as nothing, so it's put where its middle is. */
+const RING: ViewStyle = { position: 'absolute', top: 0, right: 0, left: 0, height: 0 }
+const KNOB: ViewStyle = { position: 'absolute', top: -24, right: 8, height: 48, justifyContent: 'center' }
 const TAG: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, height: 0 }

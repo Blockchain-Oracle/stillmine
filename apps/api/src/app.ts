@@ -25,12 +25,16 @@ import {
   factsOf,
   isLive,
   listAge,
+  listed,
+  listedAt,
   listedLine,
   listedLogo,
   theList,
   tradesOf,
 } from './market/read.ts'
-import { Messages, phoneFrom } from './messages/index.ts'
+import { Messages, phoneFrom, waitsFrom } from './messages/index.ts'
+import { bells } from './messages/store.ts'
+import { publicKey } from './messages/web.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
 import { letIn, recordPermissions } from './permissions.ts'
@@ -752,6 +756,35 @@ app.post('/messages', body, async (c) => {
   for (const { network } of wants) served.get(network)?.blocks.wake()
   return c.json({ ok: true })
 })
+
+/** What a browser wants to have before it takes messages from us. */
+app.get('/messages/key', (c) => {
+  c.header('Cache-Control', 'public, max-age=300')
+  return c.json({ key: publicKey() })
+})
+
+/** Devices that set their first price, in a day. */
+const NEW_BELLS = { each: 60, all: 20_000 }
+/** The prices a device waits for. It says all of them each time, and hears which have gone off. */
+app.post('/alerts', body, async (c) => {
+  const waits = waitsFrom(await json(c))
+  if (!waits) return c.json({ error: 'shape' }, 400)
+  if (waits.all.length && !bells.knows(waits.device)) {
+    const [network, who] = [settings[0]?.network ?? 'testnet', visitor(c)]
+    if (!perVisitor.may(network, 'bell', who, NEW_BELLS)) return c.json({ error: 'many' }, 429)
+    perVisitor.add(network, 'bell', who)
+  }
+  const went = bells.save(waits)
+  return went ? c.json({ went }) : c.json({ error: 'full' }, 503)
+})
+/** The list is new every minute. Looking for one costs nothing. */
+let heldAgainst = 0
+setInterval(() => {
+  const at = listedAt()
+  if (!at || at === heldAgainst) return
+  heldAgainst = at
+  messages.prices((coin) => listed(coin)?.usd, rates)
+}, 5_000).unref()
 
 /** How long our server waits for Stellar. The app times the whole trip and compares. */
 app.get('/trip/:network', async (c) => {

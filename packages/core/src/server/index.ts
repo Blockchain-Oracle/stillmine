@@ -1,5 +1,6 @@
 /** Everything the wallet asks our own server. If it doesn't answer, the wallet asks Stellar itself. */
 import type { Announced, Coming } from '../across/coming.ts'
+import type { Waits, Went } from '../alerts/index.ts'
 import type { Known } from '../bring/look.ts'
 import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
@@ -205,6 +206,10 @@ export interface OurServer extends Server {
   reaches(): Promise<PhoneKind[]>
   /** `token`: the phone's number for that, from Apple or Google. Nothing to hear about: it forgets the phone. */
   tellPhone(p: Hears & { token: string; kind: PhoneKind; language: Language }): Promise<boolean>
+  /** Every price this device waits for, all of it each time. Says which have gone off, by their names. */
+  waits(p: Waits): Promise<Record<string, Went>>
+  /** The public half of the key our messages to a browser are signed with. A browser wants it before it takes any. */
+  messageKey(): Promise<string>
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
 }
@@ -394,6 +399,9 @@ export function ourServer(base: string): OurServer {
     reaches: async () => (await good<{ messages?: PhoneKind[] }>(await ask('/health'))).messages ?? [],
     tellPhone: async (body) =>
       (await told<{ ok: boolean }>(await ask('/messages', { body, keepalive: true }))).ok,
+    waits: async (body) =>
+      (await good<{ went: Record<string, Went> }>(await ask('/alerts', { body, keepalive: true }))).went,
+    messageKey: async () => (await good<{ key: string }>(await ask('/messages/key'))).key,
     ready: async () =>
       (await good<{ networks: Partial<Record<NetworkId, boolean>> }>(await ask('/health'))).networks,
   }

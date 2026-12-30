@@ -2,17 +2,19 @@
  * A coin's own page. "Should I buy this, and if yes, do it": its price, everything that's known about it, and the way to
  * buy or sell it always in reach. It's the same page on both networks, and only what stands at the bottom changes.
  */
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
+import type { Alert } from '@stillmine/core/alerts'
 import { USDC } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { AGO, isSteady, moved } from '@stillmine/core/market'
 import { ltr, percent } from '@stillmine/core/say'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { Down, Seal, Swap, Up } from '../../icons/bold.tsx'
+import { Bell, BellOn, Down, Seal, Swap, Up } from '../../icons/bold.tsx'
 import { Dots, Share } from '../../icons/bold-coin.tsx'
 import { Star, Starred } from '../../icons/bold-market.tsx'
+import { useAlerts } from '../alerts.ts'
 import { Back } from '../back.tsx'
 import type { Act } from '../beside.tsx'
 import {
@@ -26,7 +28,7 @@ import {
   useWallet,
 } from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
-import { Title, Top, useBack, useKept, useOpen, useReadTo, useWide } from '../frame.tsx'
+import { keep, keeps, Title, Top, useBack, useKept, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { Note, note } from '../note.tsx'
 import { markOf, useMoves } from '../over-time.ts'
 import { NOTHING } from '../paid/asked.ts'
@@ -36,6 +38,8 @@ import { useSlide } from '../slide.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { NoPrices, ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
+import { useAiming } from './aim.ts'
+import { useMayAlert } from './alert.tsx'
 import { useFacts } from './asks.ts'
 import { Foot, Side } from './foot.tsx'
 import { Graph, Still } from './graph.tsx'
@@ -97,6 +101,13 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
   /** On a phone the foot is grown into this. On a computer it's always there. */
   const [trade, setTrade] = useState<Way>()
   const [way, setWay] = useState<Way>('buy')
+  /** They're choosing a price to be told at, there or beside the graph. */
+  const [alert, setAlert] = useState<{ edit?: Alert | undefined }>()
+  const aim = useAiming()
+  const { its: rings } = useAlerts(it.id)
+  const set = useRef(rings)
+  set.current = rings
+  const mayAlert = useMayAlert()
   /** The last one they slid for, for as long as they're on this page. */
   const [made, setMade] = useState<string>()
   /** It's being approved or a place for it is being made, so it can't be closed. */
@@ -104,7 +115,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
   const foot = useRef<HTMLElement>(null)
   const visits = useVisits()
   const { actions } = useWallet()
-  useTray(page, foot, !!trade && !wide)
+  useTray(page, foot, (!!trade || !!alert) && !wide)
   const [past, setPast] = useState(false)
   const kept = useFacts(it.id, listed)
   const own = useOwnFacts(it.id, !listed)
@@ -187,7 +198,34 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
     setWay(to)
     if (!wide) setTrade(to)
   }
+  /** A price nearly nobody trades at can be moved by one small trade, so nobody is told about those. */
+  const rung = listed && priced && !it.thin
+  const onAlert = rung
+    ? () => {
+        if (holds.current) return note(t`Keep this page open until it’s done`)
+        if (!mayAlert()) return
+        setTrade(undefined)
+        setAlert({})
+      }
+    : undefined
+  const onRing = useCallback((id: string) => {
+    if (holds.current) return
+    setTrade(undefined)
+    setAlert({ edit: set.current.find((a) => a.id === id) })
+  }, [])
+  // The list beside it has a button for this too, and Settings a line for each that's set.
+  const begins = useRef(onAlert)
+  begins.current = onAlert
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each time they come to this page
+  useEffect(() => {
+    const { rings: asked } = keeps()
+    if (!asked) return
+    keep({ rings: undefined })
+    if (typeof asked === 'string') onRing(asked)
+    else begins.current?.()
+  }, [at, onRing])
   const shut = () => {
+    if (alert) return setAlert(undefined)
     if (holds.current) return note(t`Keep this page open until it’s done`)
     setTrade(undefined)
     // The app says how it ended, on whatever page they are by then.
@@ -237,6 +275,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
     ...{ onTrade, onWay: (to: Way) => [setWay(to), trade && setTrade(to)] },
     ...{ onMade: setMade, onShut: shut, onMine: () => setDrawer('mine') },
     onReal: copies && (() => open(`/coin/${copies.id}`)),
+    ...{ aim, alert, onAlert },
   }
   const who = (
     <>
@@ -264,15 +303,16 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
       </span>
     </>
   )
-  const trays = !!trade && !wide
+  const trays = (!!trade || !!alert) && !wide
   return (
     <main
       ref={page}
       className="sc cp"
       data-past={past || undefined}
       data-tray={trays || undefined}
+      data-alert={!!alert || undefined}
       style={weaves(it.tint)}
-      onKeyDown={(e) => e.key === 'Escape' && trays && shut()}
+      onKeyDown={(e) => e.key === 'Escape' && (trays || alert) && shut()}
     >
       {wide && <Top>{first}</Top>}
       <header className="cp-head">
@@ -298,6 +338,23 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
             {starred ? <Starred size={23} /> : <Star size={23} />}
           </button>
         )}
+        {onAlert && (
+          <button
+            type="button"
+            className="cp-tool cp-bell"
+            aria-label={
+              rings.length
+                ? plural(rings.length, {
+                    one: '# price alert. Set another',
+                    other: '# price alerts. Set another',
+                  })
+                : t`Tell me at a price`
+            }
+            onClick={() => !(alert && !alert.edit) && onAlert()}
+          >
+            {rings.length ? <BellOn size={23} /> : <Bell size={23} />}
+          </button>
+        )}
         <button type="button" className="cp-tool cp-share" aria-label={t`Share`} onClick={share}>
           <Share size={23} />
         </button>
@@ -312,7 +369,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
           )}
           {priced ? (
             <Graph
-              {...{ id: it.id, name, usd: it.usd, day, dots }}
+              {...{ id: it.id, name, usd: it.usd, day, dots, rings, onRing, aim }}
               ghost={face(true)}
               first={it.line ?? NONE}
               calm={!!it.on && it.id === it.on && it.on !== 'native'}

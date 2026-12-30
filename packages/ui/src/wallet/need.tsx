@@ -364,7 +364,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   }
   if (tells && needs.untold)
     return {
-      ...{ id: 'told', go: '/settings/notifications', slim: true, mark: <Bell size={20} /> },
+      ...{ id: 'told', go: '/settings/messages', slim: true, mark: <Bell size={20} /> },
       ...{ title: t`Know when money arrives`, text: t`Even while Stillmine is closed` },
     }
   if (backup)

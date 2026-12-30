@@ -374,8 +374,15 @@ dd .wl-copy {
 /* ---- A coin's page ---- */
 /* The graph's own parts are moved and faded by the phone, around these. */
 .gr-tag,
-.gr-dot {
+.gr-dot,
+.gr-ring,
+.gr-aim {
   opacity: 1;
+}
+/* They stand in the middle of what the phone moves. */
+.gr-aim {
+  top: 0;
+  right: 0;
 }
 /* It goes from a row of buttons to the tray and back. */
 .cp-foot {

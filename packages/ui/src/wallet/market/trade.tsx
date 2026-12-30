@@ -64,6 +64,7 @@ export interface TradeOf {
   /** Whether it can't be closed now. */
   holds: RefObject<boolean>
   onReal?: (() => void) | undefined
+  onAlert: (() => void) | undefined
 }
 
 export function Trade(p: TradeOf) {
@@ -175,6 +176,7 @@ export function Trade(p: TradeOf) {
         first={answer}
         onAgain={() => setMade(undefined)}
         onClose={p.onClose}
+        onAlert={p.onAlert && (() => [setMade(undefined), setSum(undefined), p.onAlert?.()])}
         onDone={() => [setMade(undefined), setSum(undefined), p.onClose?.()]}
       />
     )

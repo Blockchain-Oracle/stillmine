@@ -13,14 +13,15 @@ import type { Handed } from '../make/handed.ts'
 import type { Agreed, Step } from '../make/index.ts'
 import type { TheirTrouble } from '../wallet/outside.ts'
 
-/** Whose phone our own app is on. */
-export type PhoneKind = 'ios' | 'android'
+/** What a message goes through: Apple or Google for our app, and the browser's own for the website and the extension. */
+export type PhoneKind = 'ios' | 'android' | 'web'
 /**
  * What an app wants to be told about while it's closed. Only a wallet knows the numbers of its sites. `mark`: what this
  * phone calls it. That's all a message carries, so whoever brings it can't tell which address or site it's about.
  */
 export interface Hears {
-  addresses: { network: NetworkId; id: string; mark: string }[]
+  /** `only`: just what comes in, or just a loan that's close to being sold. Missing: both. */
+  addresses: { network: NetworkId; id: string; mark: string; only?: 'money' | 'loan' }[]
   sites: { network: NetworkId; id: string; mark: string }[]
 }
 

@@ -9,8 +9,9 @@ const Inside = lazy(inside)
 /** Settings is open, so one of them is likely to be pressed. */
 export const ahead = () => void inside().catch(() => undefined)
 
-export type Setting = 'currency' | 'language' | 'hidden' | 'network' | 'remove'
-const is = (at: string) => /^\/settings\/(currency|language|hidden|network|remove)$/.exec(at)?.[1] as Setting
+export type Setting = 'currency' | 'language' | 'hidden' | 'messages' | 'network' | 'remove'
+const is = (at: string) =>
+  /^\/settings\/(currency|language|hidden|messages|network|remove)$/.exec(at)?.[1] as Setting
 
 export function useSetting(at: string, onClose: () => void): Shown | undefined {
   const { name } = useSaved()
@@ -20,6 +21,7 @@ export function useSetting(at: string, onClose: () => void): Shown | undefined {
     currency: t`Currency`,
     language: t`Language`,
     hidden: t`Shown on Home`,
+    messages: t`Messages`,
     network: t`Your own server`,
     remove: t`Remove ${name}?`,
   }

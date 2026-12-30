@@ -1185,20 +1185,17 @@ function Stuck({
   const { hold, tall } = use(Bar) ?? {}
   const form = use(Form)
   const id = useRef({})
-  const {
-    bottom,
-    position: _,
-    marginBottom,
-    marginTop: __,
-    marginStart: ___,
-    marginEnd: ____,
-    ...rest
-  } = style as Props
+  const { bottom, position: _, marginBottom, marginTop: __, marginStart, marginEnd, ...rest } = style as Props
   // Over the line at the bottom of a phone that has no button.
   const up = Math.max(0, num(bottom))
   const sinks = Math.max(0, -num(bottom))
-  // From its own sides out: it stands at the edge of the page here, and what it's in keeps room beside it.
-  const sides = { paddingStart: 0, paddingEnd: 0, paddingBottom: num(rest.paddingBottom) + up }
+  // It stands at the edge of the page here, so the room it had beside it goes inside: its own, and that of what it's in.
+  // A margin that took it out over that room is a part of the sum.
+  const sides = {
+    paddingStart: num(rest.paddingStart) + num(marginStart),
+    paddingEnd: num(rest.paddingEnd) + num(marginEnd),
+    paddingBottom: num(rest.paddingBottom) + up,
+  }
   let under = num(marginBottom)
   for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up) {
     const { box } = u.drawn

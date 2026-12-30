@@ -180,10 +180,6 @@ msgstr "baru saja"
 msgid "A normal key opens it now, not Stillmine"
 msgstr "Sekarang kunci biasa yang membukanya, bukan Stillmine"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "A site asks for something"
-msgstr "Sebuah situs meminta sesuatu"
-
 #: packages/core/src/wallet/index.ts
 msgid "Account {n}"
 msgstr "Akun {n}"
@@ -526,7 +522,6 @@ msgid "Couldn’t load this"
 msgstr "Gagal memuat ini"
 
 #: packages/ui/src/wallet/sites/visit.tsx
-#: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Tidak bisa menghubungi server kami. Coba lagi."
 
@@ -698,10 +693,6 @@ msgstr "Beranda"
 msgid "How far back"
 msgstr "Sejak kapan"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "How much, and who from"
-msgstr "Berapa, dan dari siapa"
-
 #: packages/core/src/words/index.ts
 msgid "If they did, your money needs it to find you."
 msgstr "Jika ya, uang Anda memerlukannya untuk sampai ke Anda."
@@ -862,7 +853,6 @@ msgid "Keep your new words. Your address could still go over to them."
 msgstr "Simpan kata baru Anda. Alamat Anda masih bisa beralih ke kata itu."
 
 #: packages/ui/src/wallet/need.tsx
-#: packages/ui/src/wallet/told.tsx
 msgid "Know when money arrives"
 msgstr "Tahu saat uang masuk"
 
@@ -940,10 +930,6 @@ msgstr "Buat dompet Mainnet Anda"
 msgid "Mexico’s treasury bills"
 msgstr "Surat utang negara Meksiko"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Money comes in"
-msgstr "Uang masuk"
-
 #: packages/core/src/words/index.ts
 msgid "Money is still in the pool"
 msgstr "Masih ada uang di pool"
@@ -1020,10 +1006,6 @@ msgstr "Sisanya tidak cukup"
 msgid "Not fully safe yet"
 msgstr "Belum sepenuhnya aman"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Not now"
-msgstr "Nanti saja"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Not quantum-safe"
 msgstr "Tidak tahan kuantum"
@@ -1062,14 +1044,6 @@ msgstr "Tak ada yang berubah"
 msgid "Nothing else changed."
 msgstr "Tak ada lagi yang berubah."
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Nothing else. Apple delivers them, so it can read them."
-msgstr "Tidak ada yang lain. Apple yang mengantarkannya, jadi Apple bisa membacanya."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Nothing else. Google delivers them, so it can read them."
-msgstr "Tidak ada yang lain. Google yang mengantarkannya, jadi Google bisa membacanya."
-
 #: packages/core/src/words/index.ts
 msgid "Nothing goes to that network right now"
 msgstr "Saat ini tidak bisa kirim ke jaringan itu"
@@ -1081,10 +1055,6 @@ msgstr "Tak ada yang hilang. Lanjutkan dari sini."
 #: packages/core/src/words/index.ts
 msgid "Nothing is there. Money sent to it would be lost."
 msgstr "Tak ada apa-apa di sana. Uang yang dikirim akan hilang."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Notifications are on"
-msgstr "Notifikasi aktif"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -1106,10 +1076,6 @@ msgstr "Kata lama sudah mati"
 #: packages/ui/src/wallet/rows.tsx
 msgid "On its way"
 msgstr "Dalam perjalanan"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "On this phone, even while Stillmine is closed."
-msgstr "Di ponsel ini, bahkan saat Stillmine tertutup."
 
 #: packages/core/src/words/index.ts
 msgid "One more step, about 5 seconds. You can close this."
@@ -1134,10 +1100,6 @@ msgstr "Saat ini hanya {0} yang bisa ditarik."
 msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
 msgstr "Hanya kunci sandi pemiliknya yang bisa menyetujui ini. Di dompet Anda, itu wajah, jari, atau kode sandi Anda."
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Only the sites you connected"
-msgstr "Hanya situs yang Anda hubungkan"
-
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "Hanya kunci Anda yang membuka dompet ini."
@@ -1150,10 +1112,6 @@ msgstr "Terbuka untuk situs lain"
 #: packages/ui/src/extension/index.tsx
 msgid "Open in a full tab"
 msgstr "Buka di tab penuh"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Open settings"
-msgstr "Buka setelan"
 
 #: packages/core/src/words/index.ts
 msgid "Our server isn’t answering. Keep Stillmine open while we try again."
@@ -1481,10 +1439,6 @@ msgstr "Sesuatu di Stellar masih memakainya, seperti penawaran di bursa. Akhiri 
 #: packages/core/src/words/index.ts
 msgid "Something new on your address"
 msgstr "Ada yang baru di alamat Anda"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Something you put down may be sold"
-msgstr "Sebagian jaminan Anda mungkin dijual"
 
 #: packages/ui/src/wallet/plus.tsx
 msgid "Start something"
@@ -1959,14 +1913,6 @@ msgstr "Coba lebih sedikit, atau coba lagi nanti."
 msgid "Turn it off to be quantum-safe"
 msgstr "Matikan agar tahan kuantum"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Turn off"
-msgstr "Matikan"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Turn on"
-msgstr "Hidupkan"
-
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Unnamed site"
 msgstr "Situs tanpa nama"
@@ -2075,10 +2021,6 @@ msgstr "Jaminan Anda tidak mencukupi"
 #: packages/core/src/words/index.ts
 msgid "What you put down is being sold"
 msgstr "Jaminan Anda sedang dijual"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "While there’s time to stop it"
-msgstr "Selagi masih sempat dicegah"
 
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
@@ -2269,10 +2211,6 @@ msgstr "Kata lama Anda masih aktif. Ketik lagi untuk melihatnya."
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."
 msgstr "Ponsel Anda masih memeriksa apakah aplikasi ini milik kami. Coba lagi sebentar lagi."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Your phone keeps Stillmine quiet. Change it in its settings."
-msgstr "Ponsel Anda membungkam Stillmine. Ubah di setelannya."
 
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx

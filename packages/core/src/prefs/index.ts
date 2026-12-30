@@ -1,4 +1,5 @@
 /** What somebody chose. Kept with their wallets on this device, and shared by every window that's open. */
+import type { About, Alert } from '../alerts/index.ts'
 import type { NetworkId } from '../config/index.ts'
 import type { Servers } from '../reach.ts'
 import { isLanguage, type Language } from '../say.ts'
@@ -28,8 +29,14 @@ export interface Prefs {
   hiddenItems: string[]
   /** Testnet or the real one, when there's no wallet on screen to say. */
   network?: NetworkId
-  /** On a phone: hearing about it while the app is closed. Missing until they've been asked. */
+  /** Hearing about money, a loan or a site while the app is closed. Missing until they've been asked. */
   told?: 'on' | 'off'
+  /** What they chose for each. Missing: as they answered then. */
+  tells?: Partial<Record<About, boolean>>
+  /** Prices they want to hear about, the oldest first. */
+  alerts?: Alert[]
+  /** What this device calls itself to our server, only for its alerts. Chance, made with the first one. */
+  bell?: string
   servers?: Partial<Record<NetworkId, Servers>>
 }
 

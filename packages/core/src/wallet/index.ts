@@ -6,6 +6,7 @@
 import { msg } from '@lingui/core/runtime-macro'
 import type { Transaction } from '@stellar/stellar-sdk'
 import type { Coming } from '../across/coming.ts'
+import { wants } from '../alerts/index.ts'
 import { turnOf } from '../bring/count.ts'
 import type { Found, Opened, Permission, Secret } from '../bring/index.ts'
 import type { Stellar } from '../chain/index.ts'
@@ -1330,10 +1331,16 @@ export function createWallet(p: {
     },
     async hears() {
       const all = await marked()
+      const prefs = withDefaults((await stored.read()).prefs)
+      const [money, loan, site] = (['money', 'loan', 'site'] as const).map((what) => wants(prefs, what))
       const plain = ({ network, owner, site, mark }: (typeof all)[number]) => ({
         ...{ network, id: site ?? owner, mark },
       })
-      return { addresses: all.filter((x) => !x.site).map(plain), sites: all.filter((x) => x.site).map(plain) }
+      const only = money === loan ? {} : { only: money ? ('money' as const) : ('loan' as const) }
+      return {
+        addresses: money || loan ? all.filter((x) => !x.site).map((x) => ({ ...plain(x), ...only })) : [],
+        sites: site ? all.filter((x) => x.site).map(plain) : [],
+      }
     },
     async heard(mark) {
       const it = (await marked()).find((x) => x.mark === mark)

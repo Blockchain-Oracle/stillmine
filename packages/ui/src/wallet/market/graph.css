@@ -299,6 +299,87 @@
 .gr-tag[data-way="down"] {
   background: var(--color-out);
 }
+/* A price they wait for, at its height. Out of sight, it waits at the edge with an arrow. */
+.gr-ring {
+  position: absolute;
+  top: -22px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.gr-ring > span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  background: var(--color-page);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 2px 8px #0000001a;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 28px;
+}
+[data-theme="dark"] .gr-ring > span {
+  background: var(--color-press);
+}
+.gr-ring :is(.gr-over, .gr-under) {
+  display: none;
+}
+.gr-ring[data-at="over"] .gr-over,
+.gr-ring[data-at="under"] .gr-under {
+  display: flex;
+}
+:is(.gr-ring, .gr-aim)[data-off] {
+  pointer-events: none;
+}
+/* The price they're choosing. As tall as a finger, and drawn smaller. */
+.gr-aim {
+  position: absolute;
+  top: -24px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  outline: none;
+  opacity: 0;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.gr-aim > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--color-ink);
+  border-radius: 18px;
+  color: var(--color-page);
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 36px;
+  transition: scale 0.2s var(--spring);
+}
+.gr-aim[data-pulled] > span {
+  scale: 1.08;
+}
+.gr-aim i {
+  width: 12px;
+  height: 7px;
+  border-top: 2px solid var(--color-page);
+  border-bottom: 2px solid var(--color-page);
+  opacity: 0.6;
+}
+.gr-aim:focus-visible > span {
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-ink);
+}
 .gr-now {
   position: absolute;
   right: 12px;

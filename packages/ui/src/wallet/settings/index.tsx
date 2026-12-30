@@ -4,13 +4,14 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { ABOUT, wants } from '@stillmine/core/alerts'
 import { DOCS } from '@stillmine/core/config'
 import { LANGUAGES } from '@stillmine/core/say'
 import type { SiteNow } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
-import { Down, Eye, Plus, Seal } from '../../icons/bold.tsx'
+import { Bell, Down, Eye, Plus, Seal } from '../../icons/bold.tsx'
 import {
   About,
   Bin,
@@ -39,6 +40,7 @@ import { trouble } from '../protection/says.ts'
 import { Bar, Head } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { SiteLogo } from '../sites/logo.tsx'
+import { useAllowed, useCanTell } from '../told.tsx'
 import { again } from '../tour/seen.ts'
 import { ahead } from './drawer.tsx'
 import { useFile } from './file.ts'
@@ -252,6 +254,17 @@ function Sites() {
   )
 }
 
+/** How many prices they wait for, and otherwise whether they hear from us at all. */
+function useHears() {
+  const { prefs } = useWallet()
+  const can = !!useCanTell()
+  const may = useAllowed() === 'yes'
+  const on = can && may && ABOUT.some((what) => wants(prefs, what))
+  const many = prefs.alerts?.length ?? 0
+  if (many) return plural(many, { one: '# price alert', other: '# price alerts' })
+  return on ? t`On` : t`Off`
+}
+
 function Choices() {
   const { wallet } = useAroundWallet()
   const { prefs } = useWallet()
@@ -303,6 +316,7 @@ function Choices() {
               to="/settings/hidden"
             />
           )}
+          <Row Mark={Bell} name={t`Messages`} end={useHears()} to="/settings/messages" />
         </ul>
       </div>
       <div className="st-box">

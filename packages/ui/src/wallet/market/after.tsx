@@ -30,6 +30,8 @@ interface AfterOf {
   first?: Answer | undefined
   onAgain: () => void
   onDone: () => void
+  /** To hear when its price moves on. Missing where nobody can say what it costs. */
+  onAlert: (() => void) | undefined
   /** On a phone it goes away, and what's on its way goes on. */
   onClose?: (() => void) | undefined
 }
@@ -65,6 +67,7 @@ function Going({
   now: price,
   onAgain,
   onDone,
+  onAlert,
   onClose,
 }: AfterOf & { a: Action; what: Swap }) {
   const { online } = useAround()
@@ -165,7 +168,10 @@ function Going({
             </div>
           )}
         </dl>
-        <Button onClick={onDone}>{t`Done`}</Button>
+        <div className="or-two">
+          {onAlert && <Button quiet onClick={onAlert}>{t`Set an alert`}</Button>}
+          <Button onClick={onDone}>{t`Done`}</Button>
+        </div>
       </End>
     )
   const seen = look(a, now, online)

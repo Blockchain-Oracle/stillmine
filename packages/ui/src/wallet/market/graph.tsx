@@ -23,8 +23,9 @@ import { useChart } from '../coin-asks.ts'
 import { Digits } from '../digits.tsx'
 import { useKept } from '../frame.tsx'
 import { Again } from '../pieces.tsx'
+import { type Aiming, NO_AIM } from './aim.ts'
 import { useCandles } from './asks.ts'
-import { HUES, isStrip, type Seen, STUDIES, type Study } from './drawing.ts'
+import { HUES, isStrip, type Ring, type Seen, STUDIES, type Study } from './drawing.ts'
 import { Plot, type Shown } from './plot.tsx'
 import { momentOf, timeOf } from './when.ts'
 import './graph.css'
@@ -81,6 +82,11 @@ export interface GraphOf {
   plain?: boolean
   /** Its day and nothing to choose: beside a list. */
   only?: boolean
+  /** The prices they wait for, in dollars, and what a press on one does. */
+  rings?: readonly Ring[]
+  onRing?: (id: string) => void
+  /** The one they're choosing, in the money they chose. */
+  aim?: Aiming
 }
 
 const Drawn = memo(Plot)
@@ -102,7 +108,7 @@ export const Still = ({ label }: { label: string }) => (
     <div className="gr-over">
       <Drawn
         {...{ kind: 'line', line: undefined, bars: undefined, waits: true, steady: false, label }}
-        {...{ studies: NO, dots: NO, tag: null, says: '' }}
+        {...{ studies: NO, dots: NO, rings: NO, aim: NO_AIM, tag: null, says: '', onRing: never }}
         {...{ price: nothing, bare: nothing, moment: nothing, time: nothing, onSeen: never, onOlder: never }}
       />
     </div>
@@ -111,7 +117,7 @@ export const Still = ({ label }: { label: string }) => (
 const NO: never[] = []
 
 export function Graph(p: GraphOf) {
-  const { id, usd, first, calm, steady, dots } = p
+  const { id, usd, first, calm, steady, dots, rings: waiting = NO, aim = NO_AIM, onRing = never } = p
   const { rate, written, bare } = useMoney()
   const { online, now } = useAround()
   const { wallet } = useAroundWallet()
@@ -197,6 +203,7 @@ export function Graph(p: GraphOf) {
     const strips = on.filter(isStrip)
     void wallet.prefer({ studies: strips.length > STRIPS ? on.filter((x) => x !== strips[0]) : on })
   }
+  const rings = useMemo(() => waiting.map((r) => ({ ...r, usd: r.usd * rate })), [waiting, rate])
   const last = bars?.list.at(-1)?.close ?? costs
   const tag = useMemo(
     () => <Digits signs={[...bare(last).replace(MARKS, '')].map((is) => ({ is }))} />,
@@ -280,7 +287,7 @@ export function Graph(p: GraphOf) {
       )}
       <div className="gr-over">
         <Drawn
-          {...{ kind, line, bars, steady, studies, dots, tag }}
+          {...{ kind, line, bars, steady, studies, dots, rings, aim, tag, onRing }}
           waits={!list && !chart.data && !failed && online}
           label={t`Price of ${p.name} over time`}
           says={[says, when ?? (same ? still : `${change} ${after}`)].join(', ')}

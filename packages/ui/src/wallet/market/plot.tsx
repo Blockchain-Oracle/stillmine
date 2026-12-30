@@ -1,5 +1,7 @@
 /** The graph itself, and how it follows a finger, the mouse, the wheel and the arrow keys. The phone has its own. */
 import { t } from '@lingui/core/macro'
+import { digitsOf } from '@stillmine/core/alerts'
+import { placesOf } from '@stillmine/core/prefs'
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -9,8 +11,9 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Minus, Plus } from '../../icons/bold.tsx'
+import { BellOn, Down, Minus, Plus, Up } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
+import { type Aim, moveTo, pressAim, useAim } from './aim.ts'
 import type { Dot, Inks, Pen } from './drawing.ts'
 import { type PlotProps, useGraph } from './plot-of.ts'
 
@@ -29,6 +32,7 @@ const inksOf = (el: Element): Inks => {
   return {
     ...{ ink: of('--color-ink'), soft: of('--color-soft'), page: of('--color-page'), weave: of('--weave') },
     ...{ up: of('--color-up'), down: of('--color-down') },
+    ...{ inWash: of('--color-in-wash'), outWash: of('--color-out-wash') },
     dark: document.documentElement.dataset.theme === 'dark',
   }
 }
@@ -40,11 +44,13 @@ export interface PlotOf extends Omit<PlotProps, 'dots' | 'onBack'> {
   says: string
   /** The last price, at its height on the side. */
   tag: ReactNode
+  /** One of the prices they wait for was pressed. */
+  onRing: (id: string) => void
   /** What stands behind it, and under it. */
   children?: ReactNode
 }
 
-export function Plot({ label, says, tag, dots, children, ...p }: PlotOf) {
+export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf) {
   const [back, setBack] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
@@ -58,13 +64,15 @@ export function Plot({ label, says, tag, dots, children, ...p }: PlotOf) {
       inks: () => inksOf(el),
       still: matchMedia('(prefers-reduced-motion: reduce)').matches,
       soon: (then) => requestAnimationFrame(then),
-      put: (what, { x, y, shows, held }) => {
+      put: (what, { x, y, shows, held, at }) => {
         const part = parts.current.get(what)
         if (!part) return
         if (what === 'tag') part.dataset.way = x < 0 ? 'down' : 'up'
         part.style.transform = what === 'tag' ? `translateY(${y}px)` : `translate(${x}px, ${y}px)`
         part.style.opacity = shows.toFixed(2)
-        part.toggleAttribute('data-held', !!held)
+        if (at) part.dataset.at = at
+        if (at || what === 'aim') part.toggleAttribute('data-off', shows < 0.5)
+        else part.toggleAttribute('data-held', !!held)
       },
       tap: () => navigator.vibrate?.(3),
     }
@@ -118,7 +126,7 @@ export function Plot({ label, says, tag, dots, children, ...p }: PlotOf) {
     return { far: Math.hypot(a[0] - b[0], a[1] - b[1]), middle: (a[0] + b[0]) / 2 }
   }
   const down = (e: PointerEvent) => {
-    if ((e.target as Element).closest('button')) return
+    if ((e.target as Element).closest('button, .gr-aim')) return
     const [x, y] = spot(e)
     downs.current.set(e.pointerId, [x, y])
     box.current?.setPointerCapture(e.pointerId)
@@ -212,6 +220,27 @@ export function Plot({ label, says, tag, dots, children, ...p }: PlotOf) {
         {tag}
       </span>
       {children}
+      {p.rings.map((r) => {
+        const usd = p.price(r.usd)
+        return (
+          <button
+            key={r.id}
+            ref={part(r.id)}
+            type="button"
+            className="gr-ring"
+            data-off=""
+            aria-label={t`Tell me at ${usd}. Change it`}
+            onClick={() => onRing(r.id)}
+          >
+            <RingFace says={usd} />
+          </button>
+        )
+      })}
+      <Handle
+        {...{ aim: p.aim, price: p.price, part: part('aim') }}
+        heightOf={(usd) => graph.current?.heightOf(usd) ?? 0}
+        priceAt={(y) => graph.current?.priceAt(y)}
+      />
       <button
         type="button"
         className="gr-now"
@@ -222,6 +251,95 @@ export function Plot({ label, says, tag, dots, children, ...p }: PlotOf) {
       >
         <Onward size={20} />
       </button>
+    </div>
+  )
+}
+
+/** A bell and its price, with an arrow to where it is when that's out of sight. */
+export const RingFace = ({ says }: { says: string }) => (
+  <span>
+    <BellOn size={14} />
+    <i className="gr-over">
+      <Up size={11} />
+    </i>
+    <i className="gr-under">
+      <Down size={11} />
+    </i>
+    {says}
+  </span>
+)
+
+/** The price they're choosing, with every digit they typed. */
+export const asSaid = (price: PlotProps['price'], to: number) =>
+  price(to, Math.max(placesOf(to), digitsOf(to)))
+
+/** What the line hangs on: pulled up and down with a finger or the mouse, or stepped with the arrow keys. */
+function Handle({
+  aim,
+  price,
+  part,
+  heightOf,
+  priceAt,
+}: {
+  aim: PlotProps['aim']
+  price: PlotProps['price']
+  part: (el: HTMLElement | null) => void
+  heightOf: (usd: number) => number
+  priceAt: (y: number) => number | undefined
+}) {
+  const is = useAim(aim)
+  // It says its price until it has faded.
+  const last = useRef<Aim>(undefined)
+  if (is) last.current = is
+  const { to = 0, now = 0 } = last.current ?? {}
+  const says = asSaid(price, to)
+  /** How far under its middle the finger is, so it doesn't jump when it's taken. */
+  const under = useRef<number>(undefined)
+  const heightIn = (e: PointerEvent) =>
+    e.clientY - (e.currentTarget.parentElement as Element).getBoundingClientRect().top
+  const lets = () => {
+    if (under.current === undefined) return
+    under.current = undefined
+    if (is) aim.set({ ...is, held: false })
+  }
+  return (
+    <div
+      ref={part}
+      className="gr-aim"
+      data-off=""
+      data-pulled={is?.held || undefined}
+      role="slider"
+      tabIndex={is ? 0 : -1}
+      aria-hidden={!is}
+      aria-label={t`The price to tell you at`}
+      aria-orientation="vertical"
+      aria-valuemin={0}
+      aria-valuemax={now * 20}
+      aria-valuenow={to}
+      aria-valuetext={says}
+      onPointerDown={(e) => {
+        if (!is) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        under.current = heightIn(e) - heightOf(is.to)
+        aim.set({ ...is, held: true })
+      }}
+      onPointerMove={(e) => {
+        if (under.current === undefined) return
+        const to = priceAt(heightIn(e) - under.current)
+        if (to !== undefined) moveTo(aim, to, true)
+      }}
+      onPointerUp={lets}
+      onPointerCancel={lets}
+      onKeyDown={(e) => {
+        if (!pressAim(aim, e.key)) return
+        e.preventDefault()
+        e.stopPropagation()
+      }}
+    >
+      <span>
+        <i />
+        {says}
+      </span>
     </div>
   )
 }

@@ -91,6 +91,11 @@ msgstr "{0, plural, other {# koin lain memakai nama {name}}}"
 msgid "{0, plural, one {# other uses this name} other {# others use this name}}"
 msgstr "{0, plural, other {# koin lain memakai nama ini}}"
 
+#. placeholder {0}: rings.length
+#: packages/ui/src/wallet/market/page.tsx
+msgid "{0, plural, one {# price alert. Set another} other {# price alerts. Set another}}"
+msgstr "{0, plural, other {# peringatan harga. Buat lagi}}"
+
 #. placeholder {0}: file.rows
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "{0, plural, one {# so far} other {# so far}}"
@@ -205,6 +210,12 @@ msgstr "{0} semuanya"
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "{0} in use"
 msgstr "{0} beredar"
+
+#. placeholder {0}: a.name
+#. placeholder {1}: price(a.went.usd)
+#: packages/ui/src/wallet/messages/ringing.tsx
+msgid "{0} is at {1}"
+msgstr "{0} di {1}"
 
 #. placeholder {0}: deviceName(on)
 #: packages/ui/src/wallet/protection/change.tsx
@@ -473,6 +484,10 @@ msgstr "{many, plural, other {{by}, di {0} akun}}"
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "{many, plural, one {# account} other {{0} accounts}}"
 msgstr "{many, plural, other {{0} akun}}"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "{many, plural, one {# price alert} other {# price alerts}}"
+msgstr "{many, plural, other {# peringatan harga}}"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "{n} in all"
@@ -923,11 +938,6 @@ msgstr "Tambah orang"
 msgid "Add the memo"
 msgstr "Tambahkan memo"
 
-#: packages/ui/src/wallet/market/foot.tsx
-#: packages/ui/src/wallet/market/glance.tsx
-msgid "Add to watchlist"
-msgstr "Tambah ke daftar pantauan"
-
 #. placeholder {0}: on(known.at)
 #: packages/ui/src/wallet/protection/keys.ts
 msgid "Added {0}"
@@ -986,9 +996,14 @@ msgstr "Setelah itu Anda boleh menutup ini."
 msgid "After your first XLM"
 msgstr "Setelah XLM pertamamu"
 
-#: packages/ui/src/wallet/find/places.tsx
-msgid "alerts, messages"
-msgstr "peringatan, pesan, pemberitahuan"
+#: packages/ui/src/wallet/market/alert.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Alert deleted"
+msgstr "Peringatan dihapus"
+
+#: packages/ui/src/wallet/market/glance.tsx
+msgid "Alert me"
+msgstr "Beri tahu saya"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 #: packages/ui/src/wallet/find/index.tsx
@@ -1564,6 +1579,11 @@ msgstr "Bisakah pembuatnya menariknya kembali?"
 msgid "Can more be made?"
 msgstr "Bisakah dibuat lagi?"
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Can we send you a message when it happens?"
+msgstr "Boleh kami kirim pesan saat itu terjadi?"
+
+#: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/sheet.tsx
 msgid "Cancel"
 msgstr "Batal"
@@ -1690,6 +1710,7 @@ msgstr "Hapus"
 #: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/send/going.tsx
@@ -2030,6 +2051,7 @@ msgid "Couldn’t reach our server. Nothing was sent."
 msgstr "Server kami tidak terjangkau. Tidak ada yang terkirim."
 
 #: packages/ui/src/wallet/add.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "Tidak bisa menghubungi server kami. Coba lagi."
@@ -2089,6 +2111,10 @@ msgstr "Biayanya tidak terbaca"
 msgid "Couldn’t read what it costs."
 msgstr "Biayanya tidak terbaca."
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Couldn’t set it. Try again."
+msgstr "Tidak bisa dibuat. Coba lagi."
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Couldn’t. Try again"
 msgstr "Gagal. Coba lagi"
@@ -2147,9 +2173,15 @@ msgstr "Putuskan semuanya"
 msgid "Dark"
 msgstr "Gelap"
 
+#: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/pay/keys.tsx
 msgid "Delete"
 msgstr "Hapus"
+
+#. placeholder {0}: a.name
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Delete {0} at {at}"
+msgstr "Hapus {0} di {at}"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "delete, sign out"
@@ -2344,6 +2376,11 @@ msgstr "Jelajahi"
 msgid "export, spreadsheet, CSV, tax"
 msgstr "ekspor, spreadsheet, CSV, pajak"
 
+#. placeholder {0}: by(goes.far)
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Falls {0}"
+msgstr "Turun {0}"
+
 #: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/send/check.tsx
@@ -2367,6 +2404,10 @@ msgstr "Sedikit orang menukar kedua koin ini, jadi harganya buruk."
 #: packages/ui/src/wallet/finding.tsx
 msgid "Filter"
 msgstr "Filter"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Find a coin"
+msgstr "Cari koin"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Finding out what it would do."
@@ -2679,6 +2720,10 @@ msgstr "Seberapa jauh XLM boleh turun"
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "How much"
 msgstr "Berapa"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "How much, and who from"
+msgstr "Berapa, dan dari siapa"
 
 #. placeholder {0}: codeOf(s.unit)
 #. placeholder {0}: parts(0).used
@@ -3086,6 +3131,10 @@ msgstr "Tetap milik Anda. Kunci sandi Anda menariknya kembali."
 msgid "It’s the right one"
 msgstr "Ini yang benar"
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "It’s there now"
+msgstr "Sudah di harga itu"
+
 #: packages/ui/src/wallet/sites/says.ts
 msgid "It’s too old to sign"
 msgstr "Terlalu lama untuk ditandatangani"
@@ -3195,6 +3244,10 @@ msgstr "Biarkan halaman ini terbuka sampai selesai"
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "Kept in a contract on Stellar"
 msgstr "Disimpan dalam kontrak di Stellar"
+
+#: packages/ui/src/wallet/market/foot.tsx
+msgid "Know when it moves"
+msgstr "Tahu saat harganya bergerak"
 
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "Known coins"
@@ -3580,6 +3633,16 @@ msgstr "Memo"
 msgid "Memo {0}"
 msgstr "Memo {0}"
 
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/settings/drawer.tsx
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Messages"
+msgstr "Pesan"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Money coming in"
+msgstr "Uang masuk"
+
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Money moved"
 msgstr "Uang berpindah"
@@ -3635,6 +3698,10 @@ msgstr "Paling bergerak"
 #: packages/ui/src/wallet/viewfinder.tsx
 msgid "My code"
 msgstr "Kode saya"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "My loan"
+msgstr "Pinjaman saya"
 
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "My own wallet on {place}"
@@ -3968,6 +4035,7 @@ msgstr "Uang yang tidak kami kenal"
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/send/opening.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Not now"
@@ -4041,6 +4109,18 @@ msgstr "Tidak ada “{0}” yang diperdagangkan di sini."
 msgid "Nothing called “{text}”."
 msgstr "Tidak ada yang bernama “{text}”."
 
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Nothing else. Apple delivers them, so it can read them."
+msgstr "Tidak ada lagi. Apple yang mengantar, jadi bisa membacanya."
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Nothing else. Google delivers them, so it can read them."
+msgstr "Tidak ada lagi. Google yang mengantar, jadi bisa membacanya."
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Nothing else. They’re locked until they reach this browser."
+msgstr "Tidak ada lagi. Pesannya terkunci sampai tiba di browser ini."
+
 #: packages/ui/src/wallet/activity.tsx
 msgid "Nothing like that"
 msgstr "Tidak ada yang cocok"
@@ -4086,11 +4166,8 @@ msgstr "Tidak ada yang terkirim. Anda bisa memintanya lagi di sana."
 msgid "Nothing was signed. You can ask for it there again."
 msgstr "Tidak ada yang ditandatangani. Anda bisa memintanya lagi di sana."
 
-#: packages/ui/src/wallet/find/places.tsx
-msgid "Notifications"
-msgstr "Notifikasi"
-
 #: packages/ui/src/wallet/explore/index.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
 msgid "Now"
 msgstr "Sekarang"
 
@@ -4119,6 +4196,10 @@ msgctxt "The price a candle opened at, one letter"
 msgid "O"
 msgstr "O"
 
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "Off"
+msgstr "Mati"
+
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Off for good"
 msgstr "Mati selamanya"
@@ -4138,6 +4219,10 @@ msgstr "Yang lama masih aktif"
 #: packages/ui/src/wallet/protection/keys.ts
 msgid "Old passkey"
 msgstr "Kunci sandi lama"
+
+#: packages/ui/src/wallet/settings/index.tsx
+msgid "On"
+msgstr "Nyala"
 
 #. placeholder {0}: nameOf(far)
 #. placeholder {0}: new URL(record).hostname
@@ -4198,10 +4283,12 @@ msgid "On us"
 msgstr "Kami yang bayar"
 
 #: packages/ui/src/wallet/explore/row.tsx
-#: packages/ui/src/wallet/market/foot.tsx
-#: packages/ui/src/wallet/market/glance.tsx
 msgid "On your watchlist"
 msgstr "Di daftar pantauan Anda"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Once a coin gets to your price"
+msgstr "Saat koin mencapai harga Anda"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Once your address is open, {name} has to ask again."
@@ -4237,6 +4324,10 @@ msgstr "Hanya dompet Testnet yang bisa membayarnya."
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Only coins you’ve added, on Stellar. No memo needed."
 msgstr "Hanya koin yang Anda tambahkan, di Stellar. Tanpa memo."
+
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Only in here"
+msgstr "Hanya di sini"
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Only on Mainnet"
@@ -4316,6 +4407,7 @@ msgstr "Sudah terbuka. Setujui di sana."
 msgid "Open payment links here"
 msgstr "Buka tautan pembayaran di sini"
 
+#: packages/ui/src/wallet/settings/messages.tsx
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Open settings"
 msgstr "Buka setelan"
@@ -4343,6 +4435,7 @@ msgstr "Atau USDC, jika mereka punya Stellar untuknya"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
 #: packages/ui/src/wallet/sites/drawer.tsx
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "Other sites"
@@ -4542,10 +4635,22 @@ msgstr "Tekan Connect di situs itu jika masih ingin memakainya."
 msgid "Price"
 msgstr "Harga"
 
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Price alerts"
+msgstr "Peringatan harga"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "price alerts, notifications"
+msgstr "peringatan harga, notifikasi"
+
 #. placeholder {0}: p.name
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "Price of {0} over time"
 msgstr "Harga {0} dari waktu ke waktu"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Prices you’re waiting for"
+msgstr "Harga yang Anda tunggu"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "prices, market, coins, stocks, gold"
@@ -4703,6 +4808,11 @@ msgstr "Tinjau bridge"
 msgid "Review swap"
 msgstr "Tinjau penukaran"
 
+#. placeholder {0}: by(goes.far)
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Rises {0}"
+msgstr "Naik {0}"
+
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/protection/drawer.tsx
@@ -4715,6 +4825,7 @@ msgstr "Keamanan"
 msgid "Same code on both?"
 msgstr "Kodenya sama di keduanya?"
 
+#: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "Save"
 msgstr "Simpan"
@@ -4964,6 +5075,10 @@ msgstr "Kirim"
 msgid "Send it to your address"
 msgstr "Kirim ke alamat Anda"
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Send messages"
+msgstr "Kirim pesan"
+
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Send money first"
 msgstr "Kirim uang dulu"
@@ -5027,6 +5142,15 @@ msgstr "Dikirim untuk Anda"
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Server"
 msgstr "Server"
+
+#: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/market/foot.tsx
+msgid "Set an alert"
+msgstr "Buat peringatan"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Set one on any coin’s page."
+msgstr "Buat di halaman koin mana pun."
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
@@ -5517,6 +5641,19 @@ msgstr "Bayar dengan sentuhan"
 msgid "tap to pay, NFC, contactless"
 msgstr "bayar dengan tap, NFC, nirsentuh, tempel ponsel"
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Tell me"
+msgstr "Beri tahu saya"
+
+#: packages/ui/src/wallet/market/plot.tsx
+msgid "Tell me at {usd}. Change it"
+msgstr "Beri tahu saya di {usd}. Ubah"
+
+#: packages/ui/src/wallet/market/alert.tsx
+#: packages/ui/src/wallet/market/page.tsx
+msgid "Tell me at a price"
+msgstr "Beri tahu saya di harga tertentu"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Tell us something"
 msgstr "Sampaikan sesuatu"
@@ -5733,6 +5870,14 @@ msgstr "Pool masih menyimpannya untuk Anda. Setelah Anda keluar, tidak ada yang 
 msgid "The price may move"
 msgstr "Harga boleh bergeser"
 
+#: packages/ui/src/wallet/market/plot.tsx
+msgid "The price to tell you at"
+msgstr "Harga untuk memberi tahu Anda"
+
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "The price to tell you at, in {used}"
+msgstr "Harga untuk memberi tahu Anda, dalam {used}"
+
 #. placeholder {0}: it.code
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "The real {0}"
@@ -5903,6 +6048,10 @@ msgstr "Alamat ini tidak bisa menerima {0}."
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "This address has a mistake in it."
 msgstr "Ada kesalahan di alamat ini."
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "This browser can’t show messages while Stillmine is closed. You’ll see them in here."
+msgstr "Browser ini tidak bisa menampilkan pesan saat Stillmine tertutup. Anda akan melihatnya di sini."
 
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "This code has run out. Get a new one on the site."
@@ -6189,6 +6338,10 @@ msgstr "Hari ini, {0}"
 msgid "token, trustline"
 msgstr "token, trustline"
 
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Too far from today’s price"
+msgstr "Terlalu jauh dari harga hari ini"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Too little to bridge"
 msgstr "Terlalu sedikit untuk bridge"
@@ -6293,6 +6446,7 @@ msgid "Turn it on, and hold the phones together."
 msgstr "Nyalakan, lalu dekatkan kedua ponsel."
 
 #: packages/ui/src/wallet/adding/allowing.tsx
+#: packages/ui/src/wallet/settings/messages.tsx
 msgid "Turn on"
 msgstr "Hidupkan"
 
@@ -6307,6 +6461,10 @@ msgstr "Hidupkan pengiriman?"
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Turn them around"
 msgstr "Balikkan"
+
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "Type a price"
+msgstr "Ketik harga"
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Type an amount"
@@ -6494,6 +6652,11 @@ msgstr "Kami hanya melihat alamat dan isinya. Tidak ada yang berpindah sampai An
 msgid "We see no money moving. It can still change something you have on that site."
 msgstr "Kami tidak melihat uang berpindah. Ini tetap bisa mengubah sesuatu milik Anda di situs itu."
 
+#. placeholder {0}: saidHere(one)
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "We’ll tell you at {0}"
+msgstr "Kami beri tahu di {0}"
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Went back"
 msgstr "Kembali"
@@ -6575,6 +6738,22 @@ msgstr "Kapan"
 #: packages/ui/src/wallet/send/note.tsx
 msgid "When does it come back?"
 msgstr "Kapan kembali?"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "When it falls to {at}"
+msgstr "Saat turun ke {at}"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "When it gets risky"
+msgstr "Saat mulai berisiko"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "When it rises to {at}"
+msgstr "Saat naik ke {at}"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "When one you connected asks for something"
+msgstr "Saat situs yang terhubung meminta sesuatu"
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Where"
@@ -6729,6 +6908,11 @@ msgstr "Anda sudah mengambilnya"
 msgid "You approved it in another window"
 msgstr "Anda menyetujuinya di jendela lain"
 
+#. placeholder {0}: saidHere(a)
+#: packages/ui/src/wallet/messages/ringing.tsx
+msgid "You asked to know at {0}"
+msgstr "Anda minta diberi tahu di {0}"
+
 #. placeholder {0}: say(ours, coin)
 #: packages/ui/src/wallet/market/after.tsx
 msgid "You bought {0}"
@@ -6847,6 +7031,10 @@ msgstr "Anda punya"
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "You have {0}"
 msgstr "Anda punya {0}"
+
+#: packages/ui/src/wallet/market/alert.tsx
+msgid "You have {MOST} price alerts. Delete one first"
+msgstr "Anda punya {MOST} peringatan harga. Hapus satu dulu"
 
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "You have it"
@@ -7097,6 +7285,10 @@ msgstr "Bank Anda"
 msgid "Your browser asks"
 msgstr "Peramban Anda bertanya"
 
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Your browser keeps Stillmine quiet. Allow notifications beside this page’s address."
+msgstr "Browser Anda membisukan Stillmine. Izinkan notifikasi di samping alamat halaman ini."
+
 #: packages/ui/src/wallet/activity.tsx
 msgid "Your first receipt lands here"
 msgstr "Tanda terima pertama Anda akan muncul di sini"
@@ -7160,6 +7352,10 @@ msgstr "Server Anda sendiri"
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Your passkey can show the link again."
 msgstr "Kunci sandi Anda bisa menampilkan tautannya lagi."
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "Your phone keeps Stillmine quiet. Change it in its settings."
+msgstr "Ponsel Anda membisukan Stillmine. Ubah di pengaturannya."
 
 #: packages/ui/src/wallet/across/connecting.ts
 msgid "your wallet"

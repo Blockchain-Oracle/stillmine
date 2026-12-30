@@ -88,6 +88,10 @@
   margin-inline-end: -6px;
   color: var(--color-soft);
 }
+/* The page writes its bold words lighter than an amount. */
+.or .am-digits > b {
+  font-weight: 580;
+}
 
 .or-lines {
   display: flex;

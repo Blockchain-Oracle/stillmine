@@ -266,10 +266,11 @@ const UNDER: ViewStyle = { position: 'absolute', top: '100%', left: 0, right: 0,
 export function Slides({ style, ...rest }: ComponentProps<typeof Animated.View>) {
   const { transform, ...box } = (StyleSheet.flatten(style as ViewStyle) ?? {}) as ViewStyle
   const by = (transform as { translateX?: string | number }[] | undefined)?.[0]?.translateX ?? '0'
-  return typeof by === 'number' ? (
-    <Reaches {...{ ...rest, box }} to={by} wide={Number(box.width) || 0} />
+  // Under the first word it's moved by nothing at all, so only its width says which of the two it is.
+  return typeof by === 'number' && typeof box.width === 'number' ? (
+    <Reaches {...{ ...rest, box }} to={by} wide={box.width} />
   ) : (
-    <Steps {...{ ...rest, box }} to={Number.parseFloat(by) / 100} />
+    <Steps {...{ ...rest, box }} to={typeof by === 'number' ? 0 : Number.parseFloat(by) / 100} />
   )
 }
 type Pill = ComponentProps<typeof Animated.View> & { box: ViewStyle; to: number }

@@ -3,7 +3,8 @@ import { plural, t } from '@lingui/core/macro'
 import { AGO, buyOf, isSteady, type Thing } from '@stillmine/core/market'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import type { ReactNode } from 'react'
-import { Onward, Star, Starred } from '../../icons/bold-market.tsx'
+import { Bell } from '../../icons/bold.tsx'
+import { Onward } from '../../icons/bold-market.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useMoney, useSaved, useStars } from '../bindings.tsx'
 import { goesDark } from '../scene.tsx'
@@ -13,7 +14,7 @@ import { Graph } from './graph.tsx'
 import { weaves } from './tint.ts'
 import './glance.css'
 
-export function Glance({ of: it, onOpen }: { of: Thing; onOpen: () => void }) {
+export function Glance({ of: it, onOpen, onAlert }: { of: Thing; onOpen: () => void; onAlert: () => void }) {
   const { network } = useSaved()
   const { wallet } = useAroundWallet()
   const [stars, press] = useStars()
@@ -50,9 +51,9 @@ export function Glance({ of: it, onOpen }: { of: Thing; onOpen: () => void }) {
           <p className="gl-not">{t`Not on Testnet`}</p>
         </>
       ) : (
-        <Button quiet={starred} onClick={() => press(it.id)}>
-          {starred ? <Starred size={20} /> : <Star size={20} />}
-          {starred ? t`On your watchlist` : t`Add to watchlist`}
+        <Button onClick={onAlert}>
+          <Bell size={20} />
+          {t`Alert me`}
         </Button>
       )}
       <Known of={it} />

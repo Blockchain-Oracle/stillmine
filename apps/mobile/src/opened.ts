@@ -6,7 +6,7 @@ import { readLink } from '@stillmine/core/people/links'
 import { siteCode } from '@stillmine/core/sites/code'
 import { openAsk, openLink } from '@stillmine/ui/wallet'
 import { Linking } from 'react-native'
-import { goNext } from './next.tsx'
+import { goNext } from '../../../packages/ui/src/wallet/messages/next.tsx'
 
 function open(url?: string | null) {
   if (!url || openLink(url)) return

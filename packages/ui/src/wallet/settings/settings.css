@@ -495,6 +495,7 @@
 
 @media (hover: hover) {
   .st-tile:hover,
+  .ms-bin:hover,
   .st-row:is(button):hover:enabled,
   .st-at > :hover {
     background: var(--color-press);
@@ -567,4 +568,63 @@
   .sw .sc-toggle::after {
     transition: none;
   }
+}
+
+/* ---- Messages, and the prices they wait for ---- */
+.ms-says {
+  padding: 4px 12px 12px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.ms .pk-row:disabled {
+  opacity: 0.45;
+}
+/* What a switch is for, and the price they wait for, is said whole. */
+.ms .pk-row > .pk-what > :is(b, small) {
+  overflow: visible;
+  white-space: normal;
+}
+.ms-one {
+  display: flex;
+  align-items: center;
+}
+.ms-one > .pk-row {
+  flex: 1;
+  min-width: 0;
+}
+.ms-bin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: 2px;
+  border-radius: 50%;
+  color: var(--color-soft);
+}
+.ms-bin:active {
+  background: var(--color-press);
+}
+.ms h3 {
+  padding: 18px 12px 6px;
+  font-size: 14px;
+  font-weight: 510;
+  color: var(--color-soft);
+}
+.ms .ck-foot {
+  position: static;
+  padding: 8px 0 4px;
+  margin: 0 12px;
+}
+.ms-none {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: center;
+  padding: 4px 12px 8px;
+  color: var(--color-soft);
+}
+.ms-none .wl-text {
+  color: var(--color-ink);
 }

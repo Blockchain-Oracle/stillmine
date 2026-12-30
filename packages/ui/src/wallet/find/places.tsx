@@ -49,7 +49,6 @@ import { aboutMoney, writeLink } from '../draft.ts'
 import { NOTHING } from '../paid/asked.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { USUAL } from '../swap/sides.ts'
-import { useCanTell } from '../told.tsx'
 import { Meets } from '../touch/meets.tsx'
 import { holdTogether } from '../touch/open.ts'
 import { again } from '../tour/seen.ts'
@@ -76,7 +75,6 @@ export function usePlaces(): Place[] {
   const { id, network, place } = useSaved()
   const { prefs, wallet: saved } = useWallet()
   const camera = useCamera()
-  const tells = useCanTell()
   const [at, go] = useLocation()
   // It takes the search's own step in the history, so Back goes to the page they were on.
   const to = (path: string, more?: object | string) => () =>
@@ -216,14 +214,10 @@ export function usePlaces(): Place[] {
       ...{ id: 'sites', name: t`Other sites`, words: t`connected apps, dapps, WalletConnect`, Icon: Plugs },
       run: to('/sites'),
     },
-    ...(tells
-      ? [
-          {
-            ...{ id: 'told', name: t`Notifications`, words: t`alerts, messages`, Icon: Bell },
-            run: to('/settings/notifications'),
-          },
-        ]
-      : []),
+    {
+      ...{ id: 'told', name: t`Messages`, words: t`price alerts, notifications`, Icon: Bell },
+      run: to('/settings/messages'),
+    },
     {
       ...{ id: 'network', name: t`Network`, words: t`Testnet, Mainnet`, Icon: World, now: place.name },
       // The switch is there.

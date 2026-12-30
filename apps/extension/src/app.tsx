@@ -4,6 +4,7 @@ import { browserWallet, WalletApp } from '@stillmine/ui/wallet'
 import { Router } from 'wouter'
 import { useAddress } from './address.ts'
 import { Answers } from './answers.tsx'
+import { messages } from './messages.ts'
 import { Prompted, passkeysIn } from './prompts.tsx'
 import { signed } from './sites/here.ts'
 import type { Waiting } from './sites/kept.ts'
@@ -33,6 +34,8 @@ const wallet = (place: Place, first?: Waiting) =>
     base: import.meta.env.VITE_API,
     passkeys: passkeysIn(place),
     nearby: sitesHere(signed),
+    // The window a site opens is only about that site.
+    ...(place !== 'asks' && { tells: messages }),
     extension: {
       ...{ place, tab, panel },
       ...(first && { who: whoIs(first.origin, first.icon) }),

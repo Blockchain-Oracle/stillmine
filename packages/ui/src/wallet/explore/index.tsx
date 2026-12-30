@@ -160,7 +160,12 @@ function View({
       </div>
       {beside && (
         <aside className="ex-pane" aria-label={t`The one you opened`}>
-          <Glance key={beside.id} of={beside} onOpen={() => open(pageOf(beside))} />
+          <Glance
+            key={beside.id}
+            of={beside}
+            onOpen={() => open(pageOf(beside))}
+            onAlert={() => open(pageOf(beside), { rings: true })}
+          />
         </aside>
       )}
       {wide && kind === 'sites' && (

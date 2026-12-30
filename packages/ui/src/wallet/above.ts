@@ -5,7 +5,7 @@
 
 /** Search, a receipt, a payment on its way, somebody they know, getting paid, adding a coin or a collectible, letting a collection be sent, adding money and taking it out, lending and borrowing, what opens the wallet and changing that, another site, or a choice from Settings. */
 const OVER =
-  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/(?:coin|add|old|lost(?:\/(?:shared|rest))?|renewals|change|key\/[^/]+(?:\/cut)?)|settings\/(?:currency|language|hidden|network|remove)|items\/find|item\/[^/]+\/[^/]+\/allow|sites\/[^/]+)$/
+  /^\/(?:(activity|payment)\/(.+)|people\/[^/]+(?:\/edit)?|find|receive(?:\/.+)?|add(?:\/(?:out|exchange))?|earn\/(?:collect|(?:lend|take-out|borrow|pay-back|put-down|take-back)(?:\/check)?)|protection\/(?:coin|add|old|lost(?:\/(?:shared|rest))?|renewals|change|key\/[^/]+(?:\/cut)?)|settings\/(?:currency|language|hidden|messages|network|remove)|items\/find|item\/[^/]+\/[^/]+\/allow|sites\/[^/]+)$/
 /** They open over any of these and leave it as it was. */
 const STAYS =
   /^\/((activity|swap|earn|people|settings)?|explore(\/.+)?|send(\/(amount|check))?|(coin|item)\/.+|settings\/about|sites|protection(\/(?:devices|words|leave))?)$/

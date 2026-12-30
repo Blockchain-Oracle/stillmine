@@ -21,12 +21,20 @@ import { brief, itemName, Logo, offline, TextButton, Thumb, Wrong } from '../pie
 import { Portrait } from '../send/portrait.tsx'
 import { Foot } from '../swap/deal.tsx'
 import type { Setting } from './drawer.tsx'
+import { Messages } from './messages.tsx'
 import { useOwnServer } from './server.ts'
 import './settings.css'
 
 type Way = { onClose: () => void }
 export default function Inside({ of, onClose }: { of: Setting } & Way) {
-  const Of = { currency: Money, language: Tongue, hidden: OnHome, network: Server, remove: Remove }[of]
+  const Of = {
+    currency: Money,
+    language: Tongue,
+    hidden: OnHome,
+    messages: Messages,
+    network: Server,
+    remove: Remove,
+  }[of]
   return <Of onClose={onClose} />
 }
 

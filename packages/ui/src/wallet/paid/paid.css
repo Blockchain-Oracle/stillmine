@@ -264,6 +264,12 @@
   color: var(--color-in);
   font-variant-numeric: tabular-nums;
 }
+.ar[data-plain] b {
+  overflow: hidden;
+  font-size: 17px;
+  color: inherit;
+  text-overflow: ellipsis;
+}
 .ar small {
   display: block;
   overflow: hidden;

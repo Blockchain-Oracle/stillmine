@@ -1,0 +1,87 @@
+/* "Tell me at a price": the price with a line under it, how far that is, and four steps to press. */
+.al {
+  gap: 10px;
+}
+.cp .al > h3 {
+  flex: none;
+  padding: 4px 2px 0;
+}
+.al-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+}
+.al-row > p {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 21px;
+  text-align: end;
+}
+.al-row > p:not([data-way]) {
+  color: var(--color-soft);
+}
+.al-row > .am-sum {
+  flex: none;
+  height: 42px;
+  font-size: 28px;
+  line-height: 40px;
+  letter-spacing: -1px;
+  border-bottom: 2px solid var(--color-ink);
+}
+.al-row > .am-sum[data-long="most"] {
+  font-size: 23px;
+}
+.al-row > .am-sum[data-over] {
+  border-color: var(--color-out);
+}
+.al-row > .am-sum i {
+  height: 26px;
+}
+.al-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.al-steps > button {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 480;
+  text-align: center;
+  background: var(--color-fill);
+  border-radius: 22px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.al-steps > button:active {
+  background: var(--color-press);
+}
+.al-steps > [aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.al > .or-two {
+  margin-top: 2px;
+}
+.al-two > button:last-child {
+  flex: 1.4;
+}
+
+/* While a price is chosen, only the graph and this are there. */
+.gr-studies {
+  transition: opacity 0.2s;
+}
+.cp[data-alert] :is(.gr .gr-studies, .cp-acts, .cp-tabs, .cp-panel) {
+  pointer-events: none;
+  opacity: 0.25;
+}
+
+@media (hover: hover) {
+  .al-steps > button:not([aria-pressed="true"]):hover {
+    background: var(--color-press);
+  }
+}

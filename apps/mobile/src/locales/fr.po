@@ -18,7 +18,7 @@ msgstr "Retour"
 
 #: apps/mobile/src/instead/wallet/market/plot.tsx
 msgid "Back to now"
-msgstr ""
+msgstr "Revenir à maintenant"
 
 #: apps/mobile/src/instead/wallet/sheet.tsx
 msgid "Cancel"
@@ -68,6 +68,14 @@ msgstr "Partager en image"
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or choose a picture of the code."
 msgstr "Stillmine n’a pas accès à la caméra. Autorisez l’accès dans les réglages de votre téléphone ou choisissez une image du code."
+
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Tell me at {usd}. Change it"
+msgstr "Me prévenir à {usd}. Modifier"
+
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "The price to tell you at"
+msgstr "Le prix auquel vous prévenir"
 
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Choose a picture of the code instead."

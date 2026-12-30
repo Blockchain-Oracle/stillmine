@@ -41,6 +41,7 @@
     "./people/look": "./src/people/look.ts",
     "./people/typed": "./src/people/typed.ts",
     "./prefs": "./src/prefs/index.ts",
+    "./alerts": "./src/alerts/index.ts",
     "./reach": "./src/reach.ts",
     "./availability": "./src/availability/index.ts",
     "./people/names": "./src/people/names.ts",

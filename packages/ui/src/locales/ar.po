@@ -180,10 +180,6 @@ msgstr "قبل لحظات"
 msgid "A normal key opens it now, not Stillmine"
 msgstr "يفتحه الآن مفتاح عادي، لا Stillmine"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "A site asks for something"
-msgstr "موقع يطلب شيئًا"
-
 #: packages/core/src/wallet/index.ts
 msgid "Account {n}"
 msgstr "الحساب {n}"
@@ -526,7 +522,6 @@ msgid "Couldn’t load this"
 msgstr "تعذّر تحميل هذا"
 
 #: packages/ui/src/wallet/sites/visit.tsx
-#: packages/ui/src/wallet/told.tsx
 msgid "Couldn’t reach our server. Try again."
 msgstr "تعذّر الوصول إلى خادمنا. حاول مجددًا."
 
@@ -698,10 +693,6 @@ msgstr "الرئيسية"
 msgid "How far back"
 msgstr "منذ متى"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "How much, and who from"
-msgstr "كم المبلغ، وممّن"
-
 #: packages/core/src/words/index.ts
 msgid "If they did, your money needs it to find you."
 msgstr "إن فعلوا، فأموالك تحتاجها لتصل إليك."
@@ -862,7 +853,6 @@ msgid "Keep your new words. Your address could still go over to them."
 msgstr "احتفظ بكلماتك الجديدة. ما زال من الممكن أن ينتقل عنوانك إليها."
 
 #: packages/ui/src/wallet/need.tsx
-#: packages/ui/src/wallet/told.tsx
 msgid "Know when money arrives"
 msgstr "اعرف متى يصل المال"
 
@@ -940,10 +930,6 @@ msgstr "أنشئ محفظتك على Mainnet"
 msgid "Mexico’s treasury bills"
 msgstr "أذون الخزانة المكسيكية"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Money comes in"
-msgstr "وصول المال"
-
 #: packages/core/src/words/index.ts
 msgid "Money is still in the pool"
 msgstr "ما زال هناك مال في المجمّع"
@@ -1020,10 +1006,6 @@ msgstr "الباقي لا يكفي"
 msgid "Not fully safe yet"
 msgstr "ليست آمنة تمامًا بعد"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Not now"
-msgstr "ليس الآن"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Not quantum-safe"
 msgstr "ليست آمنة كمّيًا"
@@ -1062,14 +1044,6 @@ msgstr "لم يتغير شيء"
 msgid "Nothing else changed."
 msgstr "لم يتغير شيء آخر."
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Nothing else. Apple delivers them, so it can read them."
-msgstr "لا شيء غير ذلك. تُوصلها Apple، لذا يمكنها قراءتها."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Nothing else. Google delivers them, so it can read them."
-msgstr "لا شيء غير ذلك. تُوصلها Google، لذا يمكنها قراءتها."
-
 #: packages/core/src/words/index.ts
 msgid "Nothing goes to that network right now"
 msgstr "لا يمكن الإرسال إلى تلك الشبكة الآن"
@@ -1081,10 +1055,6 @@ msgstr "لم يضع شيء. تابع من هنا."
 #: packages/core/src/words/index.ts
 msgid "Nothing is there. Money sent to it would be lost."
 msgstr "لا شيء هناك. المال المرسل إليه سيضيع."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Notifications are on"
-msgstr "الإشعارات مفعّلة"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
@@ -1106,10 +1076,6 @@ msgstr "الكلمات القديمة متوقفة"
 #: packages/ui/src/wallet/rows.tsx
 msgid "On its way"
 msgstr "في الطريق"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "On this phone, even while Stillmine is closed."
-msgstr "على هذا الهاتف، حتى عندما يكون Stillmine مغلقًا."
 
 #: packages/core/src/words/index.ts
 msgid "One more step, about 5 seconds. You can close this."
@@ -1134,10 +1100,6 @@ msgstr "يمكن سحب {0} فقط الآن."
 msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
 msgstr "لا يمكن الموافقة على هذا إلا بمفتاح مرور صاحبها. وفي محفظتك، هو وجهك أو إصبعك أو رمز المرور."
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Only the sites you connected"
-msgstr "فقط المواقع التي ربطتها"
-
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
 msgstr "مفاتيحك وحدها تفتح هذه المحفظة."
@@ -1150,10 +1112,6 @@ msgstr "مفتوح لمواقع أخرى"
 #: packages/ui/src/extension/index.tsx
 msgid "Open in a full tab"
 msgstr "افتحها في علامة تبويب كاملة"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Open settings"
-msgstr "افتح الإعدادات"
 
 #: packages/core/src/words/index.ts
 msgid "Our server isn’t answering. Keep Stillmine open while we try again."
@@ -1481,10 +1439,6 @@ msgstr "ما زال شيء آخر على Stellar يستخدمها، مثل عر�
 #: packages/core/src/words/index.ts
 msgid "Something new on your address"
 msgstr "شيء جديد في عنوانك"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Something you put down may be sold"
-msgstr "قد يُباع شيء مما وضعته ضمانًا"
 
 #: packages/ui/src/wallet/plus.tsx
 msgid "Start something"
@@ -1959,14 +1913,6 @@ msgstr "جرّب مبلغًا أقل، أو حاول لاحقًا."
 msgid "Turn it off to be quantum-safe"
 msgstr "أوقفه لتصبح آمنًا كمّيًا"
 
-#: packages/ui/src/wallet/told.tsx
-msgid "Turn off"
-msgstr "إيقاف"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Turn on"
-msgstr "تفعيل"
-
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Unnamed site"
 msgstr "موقع بلا اسم"
@@ -2075,10 +2021,6 @@ msgstr "ضمانك لا يكفي لذلك"
 #: packages/core/src/words/index.ts
 msgid "What you put down is being sold"
 msgstr "يجري بيع ضمانك"
-
-#: packages/ui/src/wallet/told.tsx
-msgid "While there’s time to stop it"
-msgstr "ما دام هناك وقت لمنع ذلك"
 
 #: packages/core/src/words/index.ts
 msgid "Word {number} isn’t a recovery word."
@@ -2269,10 +2211,6 @@ msgstr "كلماتك القديمة ما زالت تعمل. اكتبها مجد�
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."
 msgstr "ما زال هاتفك يتحقق أن هذا التطبيق لنا. حاول بعد دقيقة."
-
-#: packages/ui/src/wallet/told.tsx
-msgid "Your phone keeps Stillmine quiet. Change it in its settings."
-msgstr "هاتفك يمنع إشعارات Stillmine. غيّر ذلك في إعداداته."
 
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/pieces.tsx

@@ -47,7 +47,8 @@ export function Field({ text, before, after, label, over, onType }: FieldProps) 
       return changed(had + came, had.length + came.length, came, point).value
     }
     picked.current = undefined
-    if (first) return ''
+    // Taken away from what was picked whole. Anything else was put in its place at once.
+    if (first && was.startsWith(value)) return ''
     // One key more or less was pressed. Anything else came from somewhere else at once.
     if (Math.abs(value.length - was.length) > 1) return pastedAmount(value, locale())
     return changed(value, value.length, value.startsWith(was) ? value.slice(was.length) : '', point).value

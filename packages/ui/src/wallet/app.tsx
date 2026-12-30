@@ -73,6 +73,9 @@ const Arriving = later(() => paying().then((m) => m.Arriving))
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
 const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
+/** What's said while the app is open, and what's heard about it while it's closed. */
+const Ringing = later(withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords))
+const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard))
 const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))
@@ -93,6 +96,11 @@ export const WalletApp = ({ value, children }: { value: Around; children?: React
         <Safe>
           <Now />
         </Safe>
+        {value.tells && (
+          <Suspense>
+            <Heard />
+          </Suspense>
+        )}
         {children}
       </Frame>
     </WalletProvider>
@@ -206,7 +214,7 @@ const ROOMY = /^\/(settings\/about|protection\/devices|coin\/.+)$/
  * nobody has the key of there.
  */
 const SEEN =
-  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|coin\/.+|settings\/(about|currency|language|network))$/
+  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|coin\/.+|settings\/(about|currency|language|messages|network))$/
 /** What they pressed needs a wallet, so this is where they make one. The pages that start with an old key are there too. */
 function Makes() {
   const { wallet } = useAroundWallet()
@@ -364,6 +372,7 @@ function Open({ isNew }: { isNew: boolean }) {
       {extension?.place !== 'asks' && (
         <Suspense>
           <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
+          <Ringing />
         </Suspense>
       )}
       {touch && !wiped && !choosing && (

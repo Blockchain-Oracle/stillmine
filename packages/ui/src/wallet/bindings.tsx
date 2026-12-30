@@ -81,17 +81,22 @@ export interface Extension {
   /** Drawn where a wallet can't be made or opened, because one click elsewhere closes it. */
   Instead?: ComponentType
 }
-/** What only our app on a phone can do: say something while it's closed. */
+/** Saying something while it's closed: our app on a phone can, and a browser that takes messages. */
 export interface PhoneTells {
   kind: PhoneKind
-  /** What its owner lets us do, as the phone says. */
+  /** What its owner lets us do, as the phone or the browser says. */
   allowed(): Promise<'yes' | 'no' | 'unasked'>
-  /** The phone's own question. It asks once, ever. */
+  /** Its own question. A phone asks it once, ever. */
   ask(): Promise<boolean>
-  /** Tells our server what to listen for, or to forget this phone. `false`: it couldn't. */
-  tell(on: boolean): Promise<boolean>
-  /** The phone's own settings for this app. */
-  settings(): void
+  /**
+   * Where a message to this device goes. Nothing while its owner doesn't let us, and then nothing is asked. `known`: the
+   * one our server may still have, to have it forgotten.
+   */
+  token(known?: boolean): Promise<string | undefined>
+  /** Tells our server what they want to hear, or to forget this device when that's nothing. `false`: it couldn't. */
+  tell(): Promise<boolean>
+  /** Its own settings for this app. A browser has no page we could open. */
+  settings?: () => void
 }
 /**
  * What the other phone did. `far`: metres. `ink`: which of our colours its wallet has. `beside`: it touches this one,
