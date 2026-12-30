@@ -93,7 +93,7 @@ test('a backup pasted into search disappears before it can be saved or looked up
   await user.paste(Array(24).fill('word').join(' '))
   expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('')
   expect(window.history.state.words).toBe('')
-  expect(screen.getByText(/Never type.*words|Never paste.*words|secret/i)).toBeTruthy()
+  expect(screen.getByText(/Never type your key/i)).toBeTruthy()
 })
 
 test('an unreadable request from another site has a refusal and no sign anyway button', async () => {

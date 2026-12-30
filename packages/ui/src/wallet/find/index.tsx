@@ -1,16 +1,17 @@
 /**
- * Search. One field for a person, a coin, a payment, a place or a setting, and for a sentence like "20 to Ana". The
- * first answer is always the one Enter takes. Nothing is ever sent from here: paying goes to the last look.
+ * Search. One field for a coin, a person, a payment, a site, a place or a setting, and for a sentence like "pay Ana 5".
+ * The first answer is always the one Enter takes. Nothing is ever sent from here: paying goes to the last look. What the
+ * market has is looked through on this device, so nobody of ours learns what somebody looks for.
  */
-import { t } from '@lingui/core/macro'
-import { USDC } from '@stillmine/core/config'
-import { fromUnits } from '@stillmine/core/money'
+import { plural, t } from '@lingui/core/macro'
+import { inOrder, isCoinKind, type Thing } from '@stillmine/core/market'
 import { activity } from '@stillmine/core/read/activity'
-import { readCoin } from '@stillmine/core/read/assets'
+import { readCoin, readMaker } from '@stillmine/core/read/assets'
 import { fits } from '@stillmine/core/read/find'
-import { ltr } from '@stillmine/core/say'
+import { short } from '@stillmine/core/words'
 import {
   type FormEvent,
+  Fragment,
   type PointerEvent,
   type RefObject,
   useDeferredValue,
@@ -22,30 +23,38 @@ import {
 } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import { Search } from '../../icons/bold.tsx'
+import { Caret, Page, Plus, Search } from '../../icons/bold.tsx'
 import { Enter, Warning } from '../../icons/bold-find.tsx'
-import { Tick } from '../../icons/bold-more.tsx'
+import { Close, Tick } from '../../icons/bold-more.tsx'
 import { pageUnder, way } from '../above.ts'
-import { useHome, useKnown, useMaker, usePaused, useSaved, useWallet } from '../bindings.tsx'
+import { useHome, useKnown, useMaker, usePaused, useSaved, useSeen, useWallet } from '../bindings.tsx'
 import { useFound } from '../coin-asks.ts'
+import type { Someone } from '../everyone.tsx'
+import { PriceRow, paying, RateRow } from '../explore/row.tsx'
+import { SiteRow } from '../explore/sites.tsx'
+import { Kinds } from '../explore/words.tsx'
 import { Face } from '../face.tsx'
 import { useMarked, useSays } from '../finding.tsx'
-import { keep, keeps, useOpen, useWide } from '../frame.tsx'
+import { keep, keeps, useKept, useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
-import { brief, codeOf, TextButton } from '../pieces.tsx'
+import { Again, TextButton } from '../pieces.tsx'
 import { Rows } from '../rows.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import type { Shown } from '../sheet.tsx'
+import { type Place, placesOn } from '../sites/places.ts'
 import { Coin } from '../swap/note.tsx'
-import { type Answer, useAnswers, useKnowing } from './answers.tsx'
-import { FIRST, usePlaces } from './places.tsx'
+import { ThingLogo, ThingsWait, useThingPage } from '../thing.tsx'
+import { nameOf } from '../thing-names.ts'
+import { Part } from '../watch.tsx'
+import { type Answer, KINDS, type Kind, useAnswers, useKnowing } from './answers.tsx'
 import { isSecret } from './said.ts'
+import '../explore/explore.css'
 import './find.css'
 
-/** Payments and coins under the first answers. More of them are a press away. */
-const [PAID, COINS, FACES] = [3, 3, 8]
-/** An amount to try it with, in the smallest units. */
-const HUNDRED = 100_0000000n
+/** Payments and unknown coins under the first answers, faces before anything is typed, and lines of each kind there. */
+const [PAID, COINS, FACES, EACH] = [3, 3, 12, 3]
+/** Coins that only share a name. Further down nobody holds them. */
+const SAME = 20
 
 export function useFinding(at: string): Shown | undefined {
   const here = at === '/find'
@@ -70,7 +79,6 @@ export function useFinding(at: string): Shown | undefined {
   return {
     ...{ name: t`Search`, view: at },
     field: <Field {...{ words, field, take, step }} onWords={write} />,
-    ...(words && { onClear: () => [write(''), field.current?.focus()] }),
     children: <Found {...{ words, caught, take, step }} onWords={write} />,
   }
 }
@@ -110,25 +118,22 @@ function Field({
             e.preventDefault()
             step.current?.(e.key === 'ArrowDown' ? 1 : -1)
           }}
-          placeholder={t`Search anything`}
-          aria-label={t`Search for a person, a coin, a payment or a setting`}
+          placeholder={t`Coins, people or “pay Ana 5”`}
+          aria-label={t`Search for a coin, a person, a payment or a setting`}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="go"
         />
-        {!words && 'clipboard' in navigator && 'readText' in navigator.clipboard && (
+        {words && (
           <button
             type="button"
-            className="sw-pill"
-            onClick={async () => {
-              const got = await navigator.clipboard.readText().catch(() => '')
-              if (got) onWords(got.trim())
-              field.current?.focus()
-            }}
+            className="fd-clear"
+            aria-label={t`Clear`}
+            onClick={() => [onWords(''), field.current?.focus()]}
           >
-            {t`Paste`}
+            <Close size={16} />
           </button>
         )}
       </form>
@@ -141,7 +146,7 @@ const LINES = '.fd-slip, .pk-row, .sc-row'
  * The shape behind the line that Enter takes. There's one of it, and it moves from line to line: with the arrows, and
  * under a mouse. A phone has neither, so there it isn't drawn.
  */
-function useLens({ take, step }: Hands, words: string) {
+function useLens({ take, step }: Hands, words: string, kind: string) {
   const list = useRef<HTMLDivElement>(null)
   const lens = useRef<HTMLElement>(null)
   const on = useRef<HTMLElement>(undefined)
@@ -164,12 +169,12 @@ function useLens({ take, step }: Hands, words: string) {
       it.dataset.on = ''
     }
   }
-  const was = useRef(words)
+  const was = useRef(words + kind)
   // Other words are other answers, and the first of them is the one that's meant.
   useLayoutEffect(() => {
     const all = lines()
-    const stays = was.current === words && on.current && all.includes(on.current)
-    was.current = words
+    const stays = was.current === words + kind && on.current && all.includes(on.current)
+    was.current = words + kind
     put(stays ? on.current : words ? all[0] : undefined)
   })
   take.current = () => {
@@ -178,10 +183,8 @@ function useLens({ take, step }: Hands, words: string) {
   }
   step.current = (by) => {
     const all = lines()
-    // On a narrow screen the first answer stands at the bottom, so up is the next one.
-    const up = list.current && getComputedStyle(list.current).flexDirection === 'column-reverse'
     const i = on.current ? all.indexOf(on.current) : -1
-    const next = all[Math.max(0, Math.min(all.length - 1, i + (up ? -by : by)))]
+    const next = all[Math.max(0, Math.min(all.length - 1, i + by))]
     put(next)
     next?.scrollIntoView({ block: 'nearest' })
   }
@@ -194,81 +197,182 @@ function useLens({ take, step }: Hands, words: string) {
   return { list, lens, move }
 }
 
+const saysKind = (k: Kind) =>
+  ({
+    all: () => t`All`,
+    people: () => t`People`,
+    coins: () => t`Coins`,
+    real: () => t`Real assets`,
+    earn: () => t`Earn`,
+    sites: () => t`Sites`,
+  })[k]()
+
 function Found({
   words,
   caught,
   onWords,
   ...hands
 }: Hands & { words: string; caught: boolean; onWords: (w: string) => void }) {
+  const [kind, pick] = useKept<Kind>('kind', 'all')
   const knows = useKnowing()
   const text = words.trim()
-  const { answers, read, lost } = useAnswers(text, knows)
+  const { answers, one, read, lost, like } = useAnswers(text, knows, kind)
   const open = useOpen()
-  const { list, lens, move } = useLens(hands, words)
-  const paid = usePayments(text)
-  const coins = useOthers(text, knows)
+  const { list, lens, move } = useLens(hands, words, kind)
+  const paid = usePayments(kind === 'all' ? text : '')
+  const same = useOthers(kind === 'all' || kind === 'coins' ? text : '', knows)
   // A sentence is understood, not looked for, so none of its words is marked.
   useMarked(list, read ? '' : text, answers.length + paid.items.length)
   const [first, ...rest] = answers
-  const none = !!text && !first && !paid.items.length && !coins.rows.length
+  /** The real one with that name. The others stand folded under it, never beside it. */
+  const real = one ? undefined : answers.find((a) => a.code?.toLowerCase() === text.toLowerCase())
+  const lines = one ? rest : answers
+  const alone = !real && same.rows.length > 0
+  const none = !!text && !first && !paid.items.length && !alone
   return (
     <div className="fd" onPointerMove={move}>
-      <div className="fd-list" ref={list}>
+      <Kinds
+        name={t`What to look for`}
+        all={KINDS.map((k) => [k, saysKind(k)] as const)}
+        now={kind}
+        onPick={(k) => [pick(k), list.current?.scrollTo(0, 0)]}
+      />
+      <div className="fd-list" ref={list} data-typed={!!text || undefined}>
         <i className="fd-lens" ref={lens} aria-hidden="true" />
         {caught && (
           <div className="fd-caught" role="alert">
             <Warning size={26} />
             <p>
-              <b>{t`That opens a wallet`}</b>
-              {t`We didn’t keep it. Never paste a secret key or backup words anywhere they can be read.`}
+              <b>{t`Never type your key anywhere`}</b>
+              {t`That opens a wallet. We emptied the field, and nothing was kept or sent.`}
             </p>
           </div>
         )}
-        {!text && <Nothing knows={knows} onWords={onWords} />}
-        {first && <Slip key={first.id} of={first} />}
-        {rest.length > 0 && (
+        {!text && <Nothing kind={kind} knows={knows} onKind={pick} />}
+        {one && first && <Slip key={first.id} of={first} />}
+        {lines.length > 0 && (
           <ul>
-            {rest.map((a) => (
-              <li key={a.id}>
-                <Line of={a} />
-              </li>
+            {lines.map((a) => (
+              <Fragment key={a.id}>
+                {a.thing && kind === 'earn' ? (
+                  <RateRow of={a.thing} onOpen={a.run} />
+                ) : a.thing ? (
+                  <PriceRow
+                    of={a.thing}
+                    by="volume"
+                    onOpen={a.run}
+                    sealed={a === real && !!same.rows.length}
+                  />
+                ) : (
+                  <li>
+                    <Line of={a} />
+                  </li>
+                )}
+                {a === real && same.rows.length > 0 && <Same rows={same.rows} name={a.code ?? text} />}
+              </Fragment>
             ))}
           </ul>
         )}
-        {paid.items.length > 0 && (
-          <section className="fd-paid" aria-label={t`Payments`}>
-            <Rows items={paid.items.slice(0, PAID)} notes />
-            {(paid.items.length > PAID || paid.more) && (
-              <TextButton onClick={paid.all}>
-                {paid.more ? t`Look in all your activity` : t`All ${paid.items.length} in Activity`}
-              </TextButton>
-            )}
+        {alone && (
+          <section>
+            {(first || same.made) && <Part name={same.made ? t`Coins they made` : t`On Stellar`} />}
+            <ul>
+              {same.rows.slice(0, COINS).map((a) => (
+                <li key={a.id}>
+                  <Line of={a} />
+                </li>
+              ))}
+              {same.rows.length > COINS && <Same rows={same.rows.slice(COINS)} name={text} />}
+            </ul>
           </section>
         )}
-        {coins.rows.length > 0 && (
-          <ul aria-label={t`More coins`}>
-            {coins.rows.map((a) => (
-              <li key={a.id}>
-                <Line of={a} />
-              </li>
-            ))}
-          </ul>
+        {paid.items.length > 0 && (
+          <section className="fd-paid">
+            <Part
+              name={t`Payments`}
+              {...((paid.items.length > PAID || paid.more) && { all: t`See all`, onAll: paid.all })}
+            />
+            <Rows items={paid.items.slice(0, PAID)} notes />
+          </section>
         )}
         {none &&
-          (coins.looks ? (
+          (same.looks || knows.market.isLoading ? (
             <p className="fd-wait" role="status" aria-label={t`Looking for coins`}>
               <span className="ghost" />
               <span className="ghost" />
             </p>
           ) : (
-            <div className="fd-none" role="status">
-              <p>{lost ? t`Nobody here with that name.` : t`Nothing called “${text}”.`}</p>
-              {lost && <TextButton onClick={() => open('/people/new')}>{t`Add someone`}</TextButton>}
+            <div className="fd-none">
+              <h2 role="status">{lost ? t`Nobody here with that name.` : t`Nothing called “${text}”.`}</h2>
+              {like && (
+                <button type="button" className="fd-like" onClick={() => onWords(like)}>
+                  {t`Did you mean ${like}?`}
+                </button>
+              )}
+              {kind !== 'all' && <TextButton onClick={() => pick('all')}>{t`Look in everything`}</TextButton>}
               {paid.more && <TextButton onClick={paid.all}>{t`Look in all your activity`}</TextButton>}
+              {lost ? (
+                <Does
+                  {...{ Icon: Plus, name: t`Add someone`, small: t`By their address or their name` }}
+                  onPress={() => open('/people/new')}
+                />
+              ) : (
+                <Does
+                  {...{ Icon: Page, name: t`Paste an issuer’s address` }}
+                  small={t`For a coin that isn’t on our list`}
+                  onPress={() => open('/protection/coin')}
+                />
+              )}
             </div>
           ))}
       </div>
     </div>
+  )
+}
+/** What can still be done when nothing has that name. */
+const Does = ({
+  Icon,
+  name,
+  small,
+  onPress,
+}: {
+  Icon: typeof Plus
+  name: string
+  small: string
+  onPress: () => void
+}) => (
+  <button type="button" className="sc-row fd-does" onClick={onPress}>
+    <span className="ex-scan">
+      <Icon size={20} />
+    </span>
+    <span className="sc-what">
+      <b>{name}</b>
+      <small>{small}</small>
+    </span>
+  </button>
+)
+
+/** Everybody can make a coin with any name. So the others are counted, and only seen by whoever wants to. */
+function Same({ rows, name }: { rows: Answer[]; name: string }) {
+  const [shows, setShows] = useState(false)
+  return (
+    <>
+      <li>
+        <button type="button" className="fd-fold" aria-expanded={shows} onClick={() => setShows(!shows)}>
+          {plural(rows.length, {
+            one: `# other uses the name ${name}`,
+            other: `# others use the name ${name}`,
+          })}
+          <Caret size={14} />
+        </button>
+      </li>
+      {shows &&
+        rows.slice(0, SAME).map((a) => (
+          <li key={a.id}>
+            <Line of={a} />
+          </li>
+        ))}
+    </>
   )
 }
 
@@ -289,8 +393,8 @@ function Slip({ of: a }: { of: Answer }) {
           <b data-long={(!a.waits && a.name.length > 16) || undefined} aria-busy={a.waits || undefined}>
             {a.waits ? <span className="ghost" /> : a.name}
           </b>
-          {a.small && <small>{a.small}</small>}
-          {a.under && a.acts && !a.end && <small data-wrong={a.wrong || undefined}>{a.under}</small>}
+          {a.small && <small data-wrong={a.wrong || undefined}>{a.small}</small>}
+          {a.under && !a.end && <small>{a.under}</small>}
         </span>
         {a.end ? (
           <span className="pk-has">
@@ -361,124 +465,186 @@ function usePayments(text: string) {
   }
 }
 
-/** Coins on Stellar that nobody here has and no list knows. Asked for once they've stopped typing. */
-function useOthers(text: string, { coins, home }: ReturnType<typeof useKnowing>) {
+/**
+ * Coins on Stellar with that name that nobody here has and no list knows, or everything one address made. Stellar itself is
+ * asked, once they've stopped typing.
+ */
+function useOthers(text: string, { coins, things, home }: ReturnType<typeof useKnowing>) {
   const { online } = useAround()
   const maker = useMaker()
   const open = useOpen()
   const asked = usePaused(text, 350)
+  const made = !!readMaker(text)
   // One letter is hardly ever a coin, and an amount never is.
-  const could = (w: string) => w.length > 1 && !/^[\d.,]+$/.test(w) && !!readCoin(w)
+  const could = (w: string) =>
+    !!readMaker(w) || (w.length > 1 && !/^[\d.,]+$/.test(w) && !!readCoin(w) && !isSecret(w))
   const q = useFound(asked, online && !!home && could(asked))
-  const has = new Set(coins.map((c) => c.id))
+  const has = new Set([...coins.map((c) => c.id), ...things.map((it) => it.on)])
   const rows = (text === asked && could(text) ? (q.data ?? []) : [])
     .filter((a) => a.holders > 0 && !has.has(a.id))
-    .slice(0, COINS)
     .map(
       (a): Answer => ({
         ...{ id: a.id, name: a.code, small: maker(a) },
         picture: (size) => <Coin of={{ coin: a.id, at: 'stellar' }} size={size} />,
+        under: plural(a.holders, { one: '# holds it', other: '# hold it' }),
         run: () => open(`/coin/${a.id}`),
       }),
     )
-  return { rows, looks: online && could(text) && (text !== asked || q.isFetching) }
+  return { rows, made, looks: online && could(text) && (text !== asked || q.isFetching) }
 }
 
-/**
- * Before anything is typed: who it was last with, and what can be written here. The places to go are at the bottom of a
- * phone already, so they're here on a computer, or while there's nobody yet.
- */
+/** Before anything is typed: what they opened last, their people, and a few of each kind. Or all of the one they picked. */
 function Nothing({
-  knows: { people, held, home, waits },
-  onWords,
+  kind,
+  knows: { people, waits, market, things },
+  onKind,
 }: {
+  kind: Kind
   knows: ReturnType<typeof useKnowing>
-  onWords: (w: string) => void
+  onKind: (k: Kind) => void
 }) {
   const open = useOpen()
-  const wide = useWide()
   const { network } = useSaved()
-  const { prefs } = useWallet()
-  const places = usePlaces()
-  const faces = people.slice(0, FACES)
-  const somebody = people.find((p) => p.name && p.last)
-  const has = held.filter((h) => h.units > 0n)
-  const [one] = has
-  const other = one?.id === USDC[network] ? 'native' : USDC[network]
-  const sum = (amount: string, coin: string) => ltr(`${brief(amount)} ${codeOf(coin)}`)
-  const tries: string[] = []
-  if (somebody?.last) {
-    const [money, name] = [sum(somebody.last.amount, somebody.last.coin), somebody.name ?? '']
-    tries.push(
-      t({
-        message: `${money} to ${name}`,
-        context:
-          'An example of what can be typed, like “20 USDC to Ana”. Use only words from the list of small words',
-      }),
+  const { seen, saw, forget } = useSeen()
+  const pageOf = useThingPage()
+  const onOpen = (it: Thing) => [saw(it.id), open(pageOf(it))]
+  const adds = () => open('/people/new')
+  if (kind === 'people')
+    return (
+      <ul>
+        {people.map((p) => (
+          <li key={p.of}>
+            <Line of={faceOf(p, () => open(`/people/${p.of}`))} />
+          </li>
+        ))}
+        <li>
+          <Does
+            {...{ Icon: Plus, name: t`Add someone`, small: t`By their address or their name` }}
+            onPress={adds}
+          />
+        </li>
+      </ul>
     )
-  }
-  if (one && home?.prices[one.id]) {
-    const money = sum(fromUnits(one.units > HUNDRED ? HUNDRED : one.units), one.id)
-    const code = codeOf(other)
-    tries.push(
-      t({
-        message: `${money} in ${code}`,
-        context:
-          'An example of what can be typed, like “100 XLM in USDC”. Use only words from the list of small words',
-      }),
+  if (kind === 'sites') return <Places of={placesOn(network)} />
+  const last = seen.flatMap((id) => things.find((it) => it.id === id) ?? [])
+  // What can be bought on Stellar comes before what can only be looked at.
+  const most = inOrder(things, 'volume')
+  const coins = most.filter((it) => isCoinKind(it.kind)).sort((a, b) => Number(!!b.on) - Number(!!a.on))
+  const real = most.filter((it) => !isCoinKind(it.kind))
+  const pays = paying(things)
+  const waiting = !things.length && !market.isError
+  const lists: { is: Kind; all: Thing[]; few: Thing[] }[] = [
+    { is: 'coins', all: coins, few: coins.slice(0, EACH) },
+    // One of each sort says better what's in there than the three largest.
+    {
+      is: 'real',
+      all: real,
+      few: (['cash', 'metal', 'stock'] as const).flatMap(
+        (k) => real.find((it) => it.kind === k && (it.on || k !== 'cash')) ?? [],
+      ),
+    },
+    { is: 'earn', all: pays, few: pays.slice(0, EACH) },
+  ]
+  const row = (is: Kind, it: Thing) =>
+    is === 'earn' ? (
+      <RateRow key={it.id} of={it} onOpen={onOpen} />
+    ) : (
+      <PriceRow key={it.id} of={it} by="volume" onOpen={onOpen} />
     )
-  }
-  // By itself it would look like all there is.
-  if (tries.length) tries.push(prefs.theme === 'dark' ? t`Light` : t`Dark`)
+  const picked = lists.find(({ is }) => is === kind)
+  const couldnt = !things.length && market.isError && (
+    <Again busy={market.isFetching} onClick={() => void market.refetch()}>{t`Couldn’t load prices.`}</Again>
+  )
+  if (picked)
+    return couldnt || waiting ? (
+      couldnt || <ThingsWait many={8} label={t`Loading prices`} />
+    ) : (
+      <ul>{picked.all.map((it) => row(kind, it))}</ul>
+    )
   return (
     <>
-      {waits && !faces.length && (
-        <ul className="fd-faces" role="status" aria-label={t`Loading`}>
-          {[...'abcd'].map((k) => (
-            <li key={k}>
-              <span className="ghost" />
-              <span className="ghost" />
-            </li>
-          ))}
-        </ul>
-      )}
-      {faces.length > 0 && (
-        <ul className="fd-faces" aria-label={t`People`}>
-          {faces.map((p) => (
-            <li key={p.of}>
-              <button type="button" onClick={() => open(`/people/${p.of}`)}>
-                <Face of={p.of} name={p.name} size={56} />
-                <span dir="auto">{p.name ?? `${p.of.slice(0, 4)}…`}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {tries.length > 0 && (
-        <ul className="fd-tries" aria-label={t`Things to try`}>
-          {tries.map((w) => (
-            <li key={w}>
-              <button type="button" onClick={() => onWords(w.replace(/[\u2066-\u2069]/g, ''))}>
-                {w}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(wide || (!faces.length && !waits)) && (
-        <ul className="fd-places" aria-label={t`Go to`}>
-          {places
-            .filter((p) => FIRST.includes(p.id))
-            .map(({ id, name, Icon, run }) => (
-              <li key={id}>
-                <button type="button" onClick={run}>
-                  <Icon size={22} />
-                  <span>{name}</span>
+      {last.length > 0 && (
+        <section>
+          <div className="hm-title">
+            <h2>{t`Recently`}</h2>
+            <button type="button" onClick={forget}>
+              {t`Clear`}
+            </button>
+          </div>
+          <ul className="fd-last">
+            {last.map((it) => (
+              <li key={it.id}>
+                <button type="button" onClick={() => onOpen(it)}>
+                  <ThingLogo of={it} plain />
+                  <span>{nameOf(it)}</span>
                 </button>
               </li>
             ))}
-        </ul>
+          </ul>
+        </section>
       )}
+      <ul className="fd-faces" aria-label={t`People`} aria-busy={waits || undefined}>
+        {waits && !people.length
+          ? [...'abc'].map((k) => (
+              <li key={k}>
+                <span className="ghost" />
+                <span className="ghost" />
+              </li>
+            ))
+          : people.slice(0, FACES).map((p) => (
+              <li key={p.of}>
+                <button type="button" onClick={() => open(`/people/${p.of}`)}>
+                  <Face of={p.of} name={p.name} size={54} />
+                  <span dir="auto">{p.name ?? `${p.of.slice(0, 4)}…`}</span>
+                </button>
+              </li>
+            ))}
+        <li>
+          <button type="button" onClick={adds}>
+            <span className="fd-plus">
+              <Plus size={22} />
+            </span>
+            <span>
+              {t({ message: 'Add', context: 'Under a plus, after the faces of the people they know' })}
+            </span>
+          </button>
+        </li>
+      </ul>
+      {couldnt}
+      {lists.map(
+        ({ is, all, few }) =>
+          (waiting || few.length > 0) && (
+            <section key={is}>
+              <Part
+                name={saysKind(is)}
+                {...(all.length > few.length && { all: t`All ${all.length}`, onAll: () => onKind(is) })}
+              />
+              {waiting ? (
+                <ThingsWait many={EACH} label={t`Loading prices`} />
+              ) : (
+                <ul>{few.map((it) => row(is, it))}</ul>
+              )}
+            </section>
+          ),
+      )}
+      <section>
+        <Part name={saysKind('sites')} />
+        <Places of={placesOn(network).slice(0, EACH)} />
+      </section>
     </>
+  )
+}
+const faceOf = (p: Someone, run: () => void): Answer => ({
+  ...{ id: p.of, name: p.name ?? short(p.of), small: p.star ?? (p.name ? short(p.of) : t`Not saved`), run },
+  picture: (size) => <Face of={p.of} name={p.name} size={size} />,
+})
+function Places({ of }: { of: Place[] }) {
+  const open = useOpen()
+  return (
+    <ul>
+      {of.map((p) => (
+        <SiteRow key={p.id} of={p} onOpen={() => open('/sites/connect', { place: p.id })} />
+      ))}
+    </ul>
   )
 }

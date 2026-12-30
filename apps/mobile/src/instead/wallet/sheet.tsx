@@ -131,15 +131,21 @@ export function Sheet({ of, stays, onClose }: Parameters<typeof OnTheWeb>[0]) {
                         {now.also.mark}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="sh-round"
-                      aria-label={now.onClear ? t`Clear` : t`Close`}
-                      disabled={stays}
-                      onClick={now.onClear ?? shut}
-                    >
-                      <Close size={18} />
-                    </button>
+                    {now.field ? (
+                      <button type="button" className="sh-cancel" onClick={shut}>
+                        {t`Cancel`}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="sh-round"
+                        aria-label={t`Close`}
+                        disabled={stays}
+                        onClick={shut}
+                      >
+                        <Close size={18} />
+                      </button>
+                    )}
                   </header>
                 </View>
                 <div key={now.view} className="sh-view">

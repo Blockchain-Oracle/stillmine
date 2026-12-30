@@ -4,7 +4,7 @@ import { TO } from '../../test/addresses.ts'
 import { isSecret, said } from './said.ts'
 
 const coins = [
-  { id: 'native', code: 'XLM', name: 'Stellar Lumens' },
+  { id: 'native', code: 'XLM', name: 'Lumens' },
   { id: 'dollars', code: 'USDC', name: 'USD Coin' },
 ]
 

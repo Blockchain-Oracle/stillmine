@@ -22,7 +22,7 @@ export function useCoinName(): (id: string) => string | undefined {
   return useCallback(
     (id) =>
       id === 'native'
-        ? 'Stellar Lumens'
+        ? 'Lumens'
         : id === USDC[network]
           ? 'USD Coin'
           : (KNOWN_THERE[id]?.name ?? listed.get(id)?.name),

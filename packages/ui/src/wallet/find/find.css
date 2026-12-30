@@ -1,33 +1,75 @@
-/* Search: a field that never moves, and the answers that grow away from it. */
+/* Search: the field on top, the kinds under it, and the answers. On a phone it's a page, on a computer a card over one. */
 
+.sh[data-field] .sh-box {
+  inset: 0;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 0;
+  animation: fd-opens 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh[data-field][data-leaves] .sh-box {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.16s,
+    translate 0.2s;
+}
+@keyframes fd-opens {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
 .sh[data-field] .sh-in {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  height: 100%;
+  margin-inline: auto;
+  padding-top: env(safe-area-inset-top);
+}
+.sh[data-field] .sh-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 .sh[data-field] .sh-top {
   flex: none;
+  gap: 4px;
   height: auto;
-  padding: 8px;
+  padding: 10px 6px 0 20px;
+  touch-action: auto;
+  cursor: default;
+}
+[dir="rtl"] .sh[data-field] .sh-top {
+  padding: 10px 20px 0 6px;
 }
 .sh-top > search {
   flex: 1;
   min-width: 0;
 }
+.sh .sh-cancel {
+  flex: none;
+  height: 48px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 510;
+}
 .fd-field {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
-  height: 60px;
-  padding: 0 9px 0 18px;
+  height: 50px;
+  padding-inline: 17px 4px;
   background: var(--color-fill);
-  border-radius: 30px;
-}
-[dir="rtl"] .fd-field {
-  padding: 0 18px 0 9px;
+  border-radius: 25px;
 }
 .fd-field > svg {
-  color: var(--color-soft);
+  flex: none;
 }
 .fd-field input {
   flex: 1;
@@ -39,52 +81,54 @@
   outline: 0;
 }
 .fd-field input::placeholder {
-  color: var(--color-soft);
+  color: var(--color-faint);
   opacity: 1;
 }
-.sw .fd-field .sw-pill {
-  height: 42px;
-  background: var(--color-page);
-}
-/* The field has the drawer's own round corner to itself. A press beside the drawer closes it, and so does pulling. */
-.sh[data-field] .sh-top > .sh-round:last-child {
-  width: 60px;
-  height: 60px;
+.sh .fd-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-soft);
 }
 
 .fd {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  max-height: calc(100dvh - 140px - var(--keys, 0px));
+  min-height: 0;
+}
+.fd > .ex-kinds {
+  flex: none;
+  margin-top: 4px;
+}
+.fd > .ex-kinds > div {
+  padding: 6px 10px;
 }
 .fd-list {
   position: relative;
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  padding: 8px 8px 0;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px calc(28px + env(safe-area-inset-bottom) + var(--keys, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-.fd-list > * {
-  flex: none;
+.fd-list > :not(.fd-lens) + section {
+  margin-top: 26px;
 }
-/* Nearest to the field is the first of them, in every list. */
-.fd-list > ul:not([class]),
-.fd-paid,
-.fd-paid > ul {
-  display: flex;
-  flex-direction: column-reverse;
+.fd .hm-title {
+  margin-inline: 10px;
 }
 
 /* One shape behind the line that Enter takes */
 .fd-lens {
   position: absolute;
-  inset: 0 8px auto;
+  inset: 0 10px auto;
   height: var(--h, 0);
   background: var(--color-fill);
-  border-radius: 24px;
+  border-radius: 18px;
   opacity: 0;
   transition:
     translate 0.32s var(--spring),
@@ -98,29 +142,19 @@
   position: relative;
 }
 
-/* The first answer */
+/* One thing they wrote, and what it comes to */
 .fd-slip {
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 22px;
 }
 .sh .fd-tap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13px;
   width: 100%;
-  min-height: 88px;
-  padding: 10px 18px 10px 7px;
+  min-height: 76px;
+  padding: 12px 10px;
   text-align: start;
-}
-[dir="rtl"] .fd-tap {
-  padding: 10px 7px 10px 18px;
-}
-/* Every picture stands on one line, the first answer's with its fine lines round it. */
-.sh .fd-tap > .pt {
-  margin: 9px;
-}
-.fd-tap > .fd-mark {
-  margin: 8px;
 }
 .fd-what {
   flex: 1;
@@ -128,10 +162,10 @@
 }
 .fd-what b {
   display: block;
-  font-size: 24px;
-  font-weight: 640;
-  line-height: 28px;
-  letter-spacing: -0.025em;
+  font-size: 21px;
+  font-weight: 620;
+  line-height: 26px;
+  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 }
 .fd-what .ghost {
@@ -142,8 +176,8 @@
   margin: 3px 0;
 }
 .fd-what b[data-long] {
-  font-size: 19px;
-  line-height: 24px;
+  font-size: 18px;
+  line-height: 23px;
 }
 .fd-what small {
   display: block;
@@ -159,9 +193,11 @@
   display: grid;
   flex: none;
   place-items: center;
-  background: var(--color-page);
+  background: var(--color-fill);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--color-hair);
+}
+.fd-slip .fd-mark {
+  background: var(--color-page);
 }
 .fd-mark .sw-net {
   width: 60%;
@@ -184,7 +220,7 @@
   gap: 7px;
   height: 48px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
   background: var(--color-page);
   border-radius: 99px;
 }
@@ -193,22 +229,17 @@
   background: var(--color-ink);
 }
 
-/* The other lines */
+/* The lines */
 .sh .fd :is(.pk-row, .sc-row) {
   gap: 13px;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 18px 8px 22px;
-  border: 0;
-  border-radius: 22px;
-}
-[dir="rtl"] .sh .fd :is(.pk-row, .sc-row) {
-  padding: 8px 22px 8px 18px;
-}
-.sh .fd .sc-row {
+  min-height: 64px;
   margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 18px;
 }
-.fd .sc-what :is(b, small) {
+.fd :is(.sc-what, .pk-what) :is(b, small) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -216,44 +247,83 @@
 .fd-list .pk-row svg {
   color: inherit;
 }
-.fd-paid > .wl-text {
-  align-self: flex-start;
-  margin: 0 22px;
+.fd .pk-row :is(b, small) {
+  letter-spacing: -0.1px;
 }
 .sh .fd :is(.pk-row, .sc-row):is(:active, [data-on], :enabled:hover) {
   background: none;
 }
+.fd-list[data-typed] > ul:first-of-type > li:first-child > :is(.pk-row, .sc-row) {
+  border-radius: 18px;
+}
+/* Those with the same name stand folded under the real one, in line with its name. */
+.sh .fd-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 65px 10px;
+  font-size: 15px;
+  color: var(--color-soft);
+  text-align: start;
+}
+.fd-fold svg {
+  flex: none;
+  transition: rotate 0.2s;
+}
+.fd-fold[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
 
 /* Nothing typed yet */
-.fd-faces,
-.fd-tries {
+.fd-last,
+.fd-faces {
   display: flex;
+  margin-inline: -10px;
   overflow-x: auto;
   scrollbar-width: none;
 }
+.fd-last {
+  gap: 8px;
+  padding: 2px 20px 6px;
+}
+.fd-last li,
+.fd-faces li {
+  flex: none;
+}
+.sh .fd-last button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 8px 15px;
+  font-size: 15px;
+  font-weight: 510;
+  white-space: nowrap;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.fd-last :is(.th-logo, .wl-logo) {
+  width: 28px;
+  height: 28px;
+}
 .fd-faces {
   gap: 2px;
-  padding: 10px 4px 6px;
+  padding: 14px 10px 0;
 }
-.sh .fd-faces button {
+.sh .fd-faces button,
+.fd-faces li:has(> .ghost) {
   display: grid;
   justify-items: center;
-  gap: 7px;
-  width: 80px;
+  gap: 8px;
+  width: 78px;
   padding: 6px 2px;
   border-radius: 20px;
 }
 .fd-faces .ghost:first-child {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-}
-.fd-faces li:has(> .ghost) {
-  display: grid;
-  justify-items: center;
-  gap: 11px;
-  width: 80px;
-  padding: 6px 2px;
 }
 .fd-faces .ghost:last-child {
   width: 48px;
@@ -262,47 +332,27 @@
 .fd-faces button > span:last-child {
   width: 100%;
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 560;
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 18px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fd-tries {
-  gap: 6px;
-  padding: 4px 6px 6px;
-}
-.sh .fd-tries button {
-  height: 40px;
-  padding: 0 15px;
-  font-size: 15px;
-  font-weight: 560;
-  white-space: nowrap;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1.5px var(--color-hair);
-}
-.fd-places {
+.fd-plus {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
-  padding: 2px 4px 4px;
-}
-.sh .fd-places button {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  width: 100%;
-  padding: 14px 4px 12px;
-  font-size: 14px;
-  font-weight: 560;
-  border-radius: 20px;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: var(--color-fill);
+  border-radius: 50%;
 }
 
 /* A secret that was pasted here, and nothing found */
 .fd-caught {
   display: flex;
   gap: 14px;
-  padding: 18px 16px;
+  padding: 14px 12px 20px;
   color: var(--color-out);
 }
 .fd-caught svg {
@@ -311,7 +361,7 @@
 .fd-caught b {
   display: block;
   font-size: 19px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 25px;
 }
 .fd-caught p {
@@ -320,40 +370,64 @@
 }
 .fd-none {
   display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 26px 20px 22px;
-  color: var(--color-soft);
-  text-align: center;
+  justify-items: start;
+}
+.fd-none h2 {
+  padding: 10px 10px 8px;
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 28px;
+  letter-spacing: -0.55px;
   overflow-wrap: anywhere;
+}
+.fd-none > .wl-text,
+.sh .fd-like {
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 10px;
+  font-size: 16px;
+  text-align: start;
+}
+.fd-like {
+  font-weight: 510;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sh .fd .fd-list .fd-none .fd-does {
+  margin-top: 6px;
+  background: var(--color-fill);
+}
+.fd-none .ex-scan {
+  background: var(--color-page);
 }
 .fd-wait {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 84px;
-  padding: 14px;
+  gap: 13px;
+  min-height: 64px;
+  padding: 8px 10px;
 }
 .fd-wait .ghost {
   width: 140px;
   height: 16px;
 }
 .fd-wait .ghost:first-child {
-  width: 56px;
-  height: 56px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
 }
 
 /* A mouse moves the shape, so a line needs no colour of its own. A finger has no shape, so the first answer has one. */
 @media (hover: hover) {
-  .sh :is(.fd-faces, .fd-places) button:hover {
+  .sh :is(.fd-faces, .fd-last) button:hover {
+    background: var(--color-press);
+  }
+  .sh .fd-faces button:hover {
     background: var(--color-fill);
   }
-  .sh .fd-tries button:hover {
-    background: var(--color-fill);
-    box-shadow: none;
+  .fd-faces button:hover .fd-plus {
+    background: var(--color-page);
   }
-  /* The shape has moved on, and what's under them is the panel itself. */
   .sh .fd-slip:not([data-on]) .fd-acts button:not([data-main]) {
     background: var(--color-fill);
   }
@@ -366,43 +440,39 @@
   .fd-lens {
     display: none;
   }
-  .fd-slip {
+  .fd-slip,
+  .sh .fd .fd-list[data-typed] > ul:nth-child(2) > li:first-child > :is(.pk-row, .sc-row) {
     background: var(--color-fill);
   }
 }
 
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .sh[data-field] .sh-box {
-    top: 13vh;
-    width: 580px;
-    max-height: 74vh;
-    border-radius: 34px;
-    translate: -50% var(--pull, 0);
-    animation-name: fd-opens;
+    inset: 11vh auto auto 50%;
+    width: min(680px, calc(100% - 48px));
+    height: 74vh;
+    border-radius: 32px;
+    translate: -50% 0;
+    animation-name: fd-lands;
   }
   .sh[data-field][data-leaves] .sh-box {
     translate: -50% -8px;
   }
-  .sh[data-field] :is(.sh-in, .fd-list, .fd-list > ul:not([class]), .fd-paid, .fd-paid > ul) {
-    flex-direction: column;
+  [data-theme="dark"] .sh[data-field] {
+    --color-page: #1c1c1a;
+    --color-fill: #2a2a27;
+    --color-hair: #3a3936;
+    --color-soft: #aeaca5;
   }
   .sh[data-field] .sh-in {
-    max-height: 74vh;
-  }
-  .sh[data-field] .sh-top {
-    padding: 10px;
-  }
-  .fd {
-    max-height: calc(74vh - 80px);
+    max-width: none;
+    padding-top: 6px;
   }
   .fd-list {
-    padding: 0 10px 10px;
-  }
-  .fd-lens {
-    inset-inline: 10px;
+    padding-bottom: 20px;
   }
 }
-@keyframes fd-opens {
+@keyframes fd-lands {
   from {
     opacity: 0;
     scale: 0.98;
@@ -410,7 +480,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fd-lens {
+  .fd-lens,
+  .fd-fold svg {
     transition: none;
   }
 }

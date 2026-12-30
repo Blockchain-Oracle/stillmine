@@ -27,10 +27,8 @@ export interface Shown {
   onShut?: () => void
   /** What's in it already says whose it is, larger. */
   plain?: boolean
-  /** Something to type in, where the name would stand. On a phone that's at the bottom, by the thumb. */
+  /** Something to type in, where the name would stand. On a phone it fills the page then, and a word leaves it. */
   field?: ReactNode
-  /** While there's something typed, the cross only takes that away. */
-  onClear?: () => void
   /** A round button beside the one that closes it. */
   also?: { name: string; mark: ReactNode; onPress: () => void } | undefined
   children: ReactNode
@@ -157,15 +155,21 @@ export function Sheet({
                 {now.also.mark}
               </button>
             )}
-            <button
-              type="button"
-              className="sh-round"
-              aria-label={now.onClear ? t`Clear` : t`Close`}
-              disabled={stays}
-              onClick={now.onClear ?? shut}
-            >
-              <Close size={18} />
-            </button>
+            {now.field ? (
+              <button type="button" className="sh-cancel" onClick={shut}>
+                {t`Cancel`}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="sh-round"
+                aria-label={t`Close`}
+                disabled={stays}
+                onClick={shut}
+              >
+                <Close size={18} />
+              </button>
+            )}
           </header>
           <div key={now.view} className="sh-view">
             {now.children}

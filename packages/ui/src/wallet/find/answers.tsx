@@ -2,10 +2,12 @@
 import { t } from '@lingui/core/macro'
 import { readOther } from '@stillmine/core/across/address'
 import { OTHERS, USDC } from '@stillmine/core/config'
+import { isCoinKind, type Thing, thingOf } from '@stillmine/core/market'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { meant } from '@stillmine/core/people/typed'
 import { plain } from '@stillmine/core/read/find'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
+import { realCoin } from '@stillmine/core/read/price'
 import { ltr } from '@stillmine/core/say'
 import { siteCode } from '@stillmine/core/sites/code'
 import { short, WHY } from '@stillmine/core/words'
@@ -16,7 +18,17 @@ import { Down, Swap, Up } from '../../icons/bold.tsx'
 import { Chain, Plugs, Users, Warning } from '../../icons/bold-find.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { pageUnder, way } from '../above.ts'
-import { useHide, useHome, useMoney, useNames, usePaused, useSaved, useWallet } from '../bindings.tsx'
+import {
+  useHide,
+  useHome,
+  useMarket,
+  useMoney,
+  useNames,
+  usePaused,
+  useSaved,
+  useSeen,
+  useWallet,
+} from '../bindings.tsx'
 import { writeDraft, writeWho } from '../draft.ts'
 import { type Someone, useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
@@ -28,15 +40,30 @@ import { useStranger } from '../pay/payee.ts'
 import { useAlikeSays } from '../person/alike.tsx'
 import { usePays } from '../person/pays.ts'
 import { brief, codeOf } from '../pieces.tsx'
+import { SiteLogo } from '../sites/logo.tsx'
+import { placesOn, whoOf } from '../sites/places.ts'
+import { siteName } from '../sites/visit.tsx'
 import { type One, useCoinName, useTraded } from '../swap/coins-there.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { Coin, Mark } from '../swap/note.tsx'
 import { useRoute } from '../swap/says.ts'
+import { ThingLogo, useThingPage } from '../thing.tsx'
+import { nameOf } from '../thing-names.ts'
+import { closest, nearest, nearness } from './near.ts'
 import { type Place, usePlaces } from './places.tsx'
 import { said } from './said.ts'
 
+/** The kinds of things there are to look for. A place or a setting is none of them, so it's only found among all. */
+export const KINDS = ['all', 'people', 'coins', 'real', 'earn', 'sites'] as const
+export type Kind = (typeof KINDS)[number]
+
 export interface Answer {
   id: string
+  kind?: Kind
+  /** It's on the one list, so its line says what it costs and what it did today. */
+  thing?: Thing
+  /** A coin's own letters. Others can have the same. */
+  code?: string
   /** In the size it's asked for: the first answer's is larger. */
   picture: (size: number) => ReactNode
   /** It stands in the middle of its own fine lines. */
@@ -60,27 +87,21 @@ export interface Answer {
 }
 type Near = Answer & { near: number }
 
-/** How well it fits: it is that, it starts with it, a word of it does, or it's somewhere in it. */
-function nearness(of: string | undefined, typed: string): number | undefined {
-  if (!of) return undefined
-  const s = plain(of)
-  if (s === typed) return 0
-  if (s.startsWith(typed)) return 1
-  if (s.split(/[\s·*]+/).some((w) => w.startsWith(typed))) return 2
-  return typed.length > 2 && s.includes(typed) ? 3 : undefined
-}
-const nearest = (all: (number | undefined)[]) => {
-  const some = all.filter((n) => n !== undefined)
-  return some.length ? Math.min(...some) : undefined
-}
+/** What else people call it. Names, so they're the same in every language. */
+const ALSO: Record<string, string> = { ETH: 'Ethereum', XRP: 'Ripple', native: 'Stellar', SP500: 'SP500' }
+const calledOf = (it: Thing) => [it.code, nameOf(it), it.name, ALSO[it.id]]
+const kindOf = (it: Thing): Kind => (isCoinKind(it.kind) ? 'coins' : 'real')
+
 /** Beyond these, another letter finds it sooner than a longer list. */
-const MOST = 6
+const [MOST, MOST_OF_ONE] = [8, 40]
 
 export function useKnowing() {
   const { data: home, isLoading } = useHome()
-  const { actions, wallets } = useWallet()
+  const { actions, wallets, sites } = useWallet()
   const { owner, network } = useSaved()
   const { all, waits } = useEveryone()
+  const market = useMarket()
+  const things = market.data?.things ?? []
   const { known } = useTraded()
   const named = useCoinName()
   const held = home ? holdings(home, actions) : []
@@ -93,8 +114,10 @@ export function useKnowing() {
   const ids = new Set(theirs.map((c) => c.id))
   const sure = [...theirs.filter((c) => named(c.id)), ...known.filter((c) => !ids.has(c.id))]
   return {
-    ...{ home, held, waits: waits || isLoading },
+    ...{ home, held, market, things, waits: waits || isLoading },
     people: [...all, ...mine],
+    /** The ones they're connected to first. */
+    connected: (sites?.all ?? []).flatMap((s) => (s.at === 'here' ? [s] : [])),
     /** The known ones first. */
     coins: [...sure, ...theirs.filter((c) => !named(c.id))],
   }
@@ -105,15 +128,22 @@ type Knowing = ReturnType<typeof useKnowing>
 export function useAnswers(
   text: string,
   knows: Knowing,
+  kind: Kind,
 ): {
   answers: Answer[]
+  /** The first of them is one thing they wrote or pasted, and what can be done with it. */
+  one?: boolean
   read?: boolean
+  /** The name they nearly typed. */
+  like?: string | undefined
   lost?: string | undefined
 } {
-  const { home, held, people, coins } = knows
-  const { id, owner, network } = useSaved()
+  const { home, held, people, coins, things, connected } = knows
+  const { id, owner, network, place: net } = useSaved()
   const names = useNames()
-  const { money } = useMoney()
+  const { money, currency } = useMoney()
+  const { saw } = useSeen()
+  const pageOf = useThingPage()
   const hide = useHide()
   const { online } = useAround()
   const open = useOpen()
@@ -121,7 +151,17 @@ export function useAnswers(
   const [at, go] = useLocation()
   const places = usePlaces()
   const is = meant(text)
-  const s = text.trim() ? said(text, people, coins) : undefined
+  const itsThing = (c: string) => thingOf(things, realCoin(network, c) ?? '')
+  /** What's on the list and nowhere on this network: it has a price here, and nothing to pay or swap with. */
+  const taken = new Set(coins.map((c) => itsThing(c.id)?.id))
+  const away = things.filter((it) => !taken.has(it.id))
+  const says = (among: readonly One[]) => (text.trim() ? said(text, people, among) : undefined)
+  const near = says(coins)
+  const s =
+    near && !near.lost
+      ? near
+      : (says([...coins, ...away.map((it) => ({ id: it.id, code: it.code, name: nameOf(it) }))]) ?? near)
+  const far = (c?: string) => away.find((it) => it.id === c)
   // An address, by itself, in a link or in a sentence.
   const to =
     is.is === 'address'
@@ -132,16 +172,21 @@ export function useAnswers(
   const { known: like } = useStranger({ to: people.some((p) => p.of === to) ? '' : to, said: {} })
   const alike = useAlikeSays(like)
   // What it brings is Swap's own answer. World prices can be far from what a coin trades for here.
-  const units = s?.coin && s.into && s.amount ? toUnits(s.amount) : 0n
+  const swaps = !!s?.coin && !!s.into && !far(s.coin) && !far(s.into)
+  const units = swaps && s.amount ? toUnits(s.amount) : 0n
   const asked = usePaused(units, 300)
-  const brings = useRoute(s?.coin ?? '', s?.into ?? '', units && asked === units ? units : undefined)
+  const brings = useRoute(
+    swaps ? (s.coin ?? '') : '',
+    swaps ? (s.into ?? '') : '',
+    units && asked === units ? units : undefined,
+  )
   const typed = plain(text.trim())
   if (!typed) return { answers: [] }
 
   /** Somewhere to go takes the search's own step in the history. */
   const move = (path: string, state?: object) =>
     go(path, { replace: true, state: { ...(way().from && { from: pageUnder(at) }), ...state } })
-  const price = (coin: string) => home?.prices[coin]?.usd
+  const price = (coin: string) => home?.prices[coin]?.usd ?? (far(coin) ?? itsThing(coin))?.usd
   const has = (coin: string) => held.find((h) => h.id === coin)
   const sum = (amount: string, coin: string) => ltr(`${brief(amount)}\u00a0${codeOf(coin)}`)
   const inHand = (h: Held) => t`You have ${hide(sum(fromUnits(h.units), h.id))}`
@@ -156,7 +201,7 @@ export function useAnswers(
   }
 
   const person = (p: Someone): Answer => ({
-    ...{ id: p.of, lines: p.of, name: p.name ?? short(p.of) },
+    ...{ id: p.of, kind: 'people', lines: p.of, name: p.name ?? short(p.of) },
     picture: (size) => <Face of={p.of} name={p.name} size={size} />,
     small: p.star ?? (p.name ? short(p.of) : t`Not saved`),
     ...(p.last && {
@@ -166,20 +211,27 @@ export function useAnswers(
     run: () => open(`/people/${p.of}`),
     acts: [
       { name: t`Pay`, Icon: Up, run: () => pays(p.of) },
-      {
-        name: t({ message: 'Ask', context: 'A button: ask this person for money' }),
-        Icon: Down,
-        run: () => open('/receive/ask', { ...NOTHING, who: p.of }),
-      },
+      p.name || p.star
+        ? {
+            name: t({ message: 'Ask', context: 'A button: ask this person for money' }),
+            Icon: Down,
+            run: () => open('/receive/ask', { ...NOTHING, who: p.of }),
+          }
+        : {
+            name: t({ message: 'Save', context: 'A button: keep this person among the ones they know' }),
+            Icon: Users,
+            run: () => open('/people/new', { typed: p.of }),
+          },
     ],
   })
   const coin = (c: One): Answer => {
     const h = has(c.id)
     const usd = price(c.id)
     return {
-      ...{ id: c.id, lines: c.id, name: c.name ?? c.code },
+      ...{ id: c.id, kind: 'coins', code: c.code, lines: c.id, name: c.name ?? c.code },
       picture: (size) => <Coin of={{ coin: c.id, at: 'stellar' }} size={size} />,
-      small: c.name && c.name !== c.code ? c.code : undefined,
+      // Testnet has coins with the names of real ones. Here they say where they are.
+      small: net.friendbot ? t`${c.code} on ${net.name}` : c.name && c.name !== c.code ? c.code : undefined,
       ...(h && h.units > 0n
         ? {
             end: hide(brief(fromUnits(h.units))),
@@ -200,6 +252,11 @@ export function useAnswers(
       ],
     }
   }
+  const thing = (it: Thing): Answer => ({
+    ...{ id: it.id, kind: kindOf(it), thing: it, code: it.code, name: nameOf(it) },
+    picture: () => null,
+    run: () => [saw(it.id), open(pageOf(it))],
+  })
   const place = (p: Place): Answer => ({
     ...{ id: p.id, name: p.name, on: p.on, run: p.run, small: p.now },
     picture: (size) =>
@@ -303,6 +360,24 @@ export function useAnswers(
     if (s && !s.lost) {
       const { amount, does } = s
       const usd = s.coin && price(s.coin)
+      // It can be looked at here, and what they have of it is nothing.
+      const into = far(s.into)
+      // Testnet has coins with a real one's letters and no price. What it's worth is asked about the real one.
+      const namesake = s.coin && !usd && !s.who.length && !s.into && codeOf(s.coin)
+      const from = far(s.coin) ?? (namesake ? away.find((it) => it.code === namesake) : undefined)
+      if (into || (from && (s.who.length || !amount)))
+        return [into, from].flatMap((it) => (it ? thing(it) : []))
+      if (from) {
+        const { name, run } = thing(from)
+        return [
+          {
+            ...{ id: from.id, kind: 'coins', name: money(Number(amount) * from.usd), run },
+            picture: () => <ThingLogo of={from} />,
+            small: `${sum(amount ?? '', from.id)}, ${name}`,
+          },
+          ...coins.filter((c) => c.id === s.coin).map(coin),
+        ]
+      }
       if (s.who.length && amount) {
         const usual = (of: string) => {
           const last = people.find((p) => p.of === of)?.last?.coin
@@ -318,16 +393,10 @@ export function useAnswers(
           const p = people.find((x) => x.of === of)
           const name = p?.name ?? short(of)
           const lacks = does !== 'ask' && (has(c)?.free ?? 0n) < toUnits(amount)
-          const pay = () => pays(of, { amount, coin: c })
-          const ask = () => open('/receive/ask', { ...NOTHING, who: of, amount, coin: c })
-          const both = [
-            { name: t`Pay`, Icon: Up, run: pay },
-            {
-              name: t({ message: 'Ask', context: 'A button: ask this person for money' }),
-              Icon: Down,
-              run: ask,
-            },
-          ]
+          const run = () =>
+            does === 'ask'
+              ? open('/receive/ask', { ...NOTHING, who: of, amount, coin: c })
+              : pays(of, { amount, coin: c })
           const h = has(c)
           // Paying it isn't offered here. The next view shows the two addresses side by side.
           if (like && of === to) {
@@ -338,13 +407,26 @@ export function useAnswers(
               acts: [{ name: t`Compare them`, Icon: Users, run: see }],
             }
           }
+          // A dollar is said as dollars, to somebody who counts in them.
+          const each = price(c)
+          const plain = c === USDC[network] && currency === 'USD'
+          const much = plain ? money(Number(amount)) : sum(amount, c)
+          const also = plain ? sum(amount, c) : each && t`About ${money(Number(amount) * each)}`
           return {
-            ...{ id: `${of} ${c}`, lines: of, name: sum(amount, c) },
+            ...{
+              id: `${of} ${c}`,
+              name: does === 'ask' ? t`Ask ${name} for ${much}` : t`Pay ${name} ${much}`,
+            },
             picture: (size) => <Face of={of} name={p?.name} size={size} />,
-            small: does === 'ask' ? t`From ${name}` : t`To ${name}`,
-            ...(lacks && { under: h ? inHand(h) : t`You have none of it`, wrong: true }),
-            run: does === 'ask' ? ask : pay,
-            acts: does === 'ask' ? both.reverse() : both,
+            ...(lacks
+              ? { small: h ? inHand(h) : t`You have none of it`, wrong: true }
+              : {
+                  small:
+                    does === 'ask'
+                      ? also || undefined
+                      : [also && `${also}.`, t`You check it before it goes.`].filter(Boolean).join(' '),
+                }),
+            run,
           }
         }
         const [first = ''] = s.who
@@ -410,25 +492,44 @@ export function useAnswers(
   }
   // An amount for a whole address is a sentence, though its letters don't read as an address with the rest around it.
   const whole = s?.amount && !s.lost ? undefined : pasted()
-  if (whole) return { answers: whole }
-  const says = sentence()
-  if (says) return { answers: says, read: true }
+  if (whole) return { answers: whole, one: true }
+  const meansIt = sentence()
+  if (meansIt) return { answers: meansIt, one: !meansIt[0]?.thing && !!s?.amount, read: true }
 
   // A name, or the start of one.
+  const fits = (a: Answer, ...by: (number | undefined)[]): Near[] => {
+    const near = nearest(by)
+    return near === undefined ? [] : [{ ...a, near }]
+  }
+  const named = (words: readonly (string | undefined)[]) => words.map((w) => nearness(w, typed))
+  const hosts = new Set(connected.map((c) => c.who.says))
   const found: Near[] = [
     ...people.flatMap((p) => {
-      const far = typed.length > 3 && plain(p.of).includes(typed) ? 3 : undefined
-      const near = nearest([nearness(p.name, typed), nearness(p.star, typed), far])
-      return near === undefined ? [] : [{ ...person(p), near }]
+      const inside = typed.length > 3 && plain(p.of).includes(typed) ? 3 : undefined
+      return fits(person(p), ...named([p.name, p.star]), inside)
     }),
-    ...coins.flatMap((c) => {
-      const near = nearest([nearness(c.code, typed), nearness(c.name, typed)])
-      return near === undefined ? [] : [{ ...coin(c), near }]
+    ...things.flatMap((it) => fits(thing(it), ...named(calledOf(it)))),
+    ...coins.flatMap((c) => (itsThing(c.id) ? [] : fits(coin(c), ...named([c.code, c.name])))),
+    ...connected.flatMap((c) => {
+      const name = c.who.name || siteName(c.who)
+      const site: Answer = {
+        ...{ id: c.id, kind: 'sites', name, small: t`Connected` },
+        picture: (size) => <SiteLogo of={c.who} size={size} />,
+        run: () => open(`/sites/${c.id}`),
+      }
+      return fits(site, ...named([name, c.who.says]))
+    }),
+    ...placesOn(network).flatMap((p) => {
+      const site: Answer = {
+        ...{ id: `at ${p.id}`, kind: 'sites', name: p.name, small: p.host },
+        picture: (size) => <SiteLogo of={whoOf(p)} size={size} />,
+        run: () => open('/sites/connect', { place: p.id }),
+      }
+      return hosts.has(p.host) ? [] : fits(site, ...named([p.name, ...p.host.split('.')]))
     }),
     ...places.flatMap((p) => {
       // Another word for it counts a little less than its own name, and never by letters in its middle.
-      const words =
-        typed.length > 2 ? (p.words ?? '').split(/[,،]/).map((w) => nearness(w.trim(), typed)) : []
+      const words = typed.length > 2 ? named((p.words ?? '').split(/[,،]/).map((w) => w.trim())) : []
       const near = nearest([
         nearness(p.name, typed),
         ...words.map((n) => (n === undefined || n > 2 ? undefined : n + 0.5)),
@@ -436,5 +537,17 @@ export function useAnswers(
       return near === undefined ? [] : [{ ...place(p), near: near + (p.many ? 1.1 : 0) }]
     }),
   ]
-  return { answers: found.sort((a, b) => a.near - b.near).slice(0, MOST), lost: s?.lost }
+  const wanted =
+    kind === 'all' ? found : found.filter((a) => (kind === 'earn' ? a.thing?.rate : a.kind === kind))
+  const everyName = () => [
+    ...people.map((p) => p.name),
+    ...things.flatMap(calledOf),
+    ...coins.flatMap((c) => [c.code, c.name]),
+    ...placesOn(network).map((p) => p.name),
+    ...places.filter((p) => !p.many).map((p) => p.name),
+  ]
+  return {
+    answers: wanted.sort((a, b) => a.near - b.near).slice(0, kind === 'all' ? MOST : MOST_OF_ONE),
+    ...{ lost: s?.lost, like: found.length ? undefined : closest(typed, everyName()) },
+  }
 }

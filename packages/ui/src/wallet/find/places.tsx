@@ -39,6 +39,7 @@ import {
   Users,
   World,
 } from '../../icons/bold-find.tsx'
+import { Trend } from '../../icons/bold-market.tsx'
 import { Picture } from '../../icons/bold-more.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { pickLanguage } from '../../language.tsx'
@@ -69,8 +70,6 @@ export interface Place {
   many?: boolean
   run: () => void
 }
-/** The few that are offered before anything is typed. */
-export const FIRST: readonly string[] = ['swap', 'bridge', 'earn', 'activity', 'settings']
 
 export function usePlaces(): Place[] {
   const { wallet, touch } = useAroundWallet()
@@ -149,6 +148,10 @@ export function usePlaces(): Place[] {
     {
       ...{ id: 'out', name: t`Take money out`, words: t`withdraw, cash out, bank`, Icon: Up },
       run: to('/add/out'),
+    },
+    {
+      ...{ id: 'explore', name: t`Explore`, words: t`prices, market, coins, stocks, gold`, Icon: Trend },
+      run: to('/explore'),
     },
     { id: 'earn', name: t`Earn`, words: t`lend, interest, yield, savings`, Icon: Plant, run: to('/earn') },
     { id: 'borrow', name: t`Borrow`, words: t`loan, debt, pay back`, Icon: Loan, run: to('/earn') },
