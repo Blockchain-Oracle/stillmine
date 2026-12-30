@@ -25,6 +25,7 @@
     "./read/known": "./src/read/known.ts",
     "./read/logos": "./src/read/logos.ts",
     "./read/trading": "./src/read/trading.ts",
+    "./market": "./src/market/index.ts",
     "./read/assets": "./src/read/assets.ts",
     "./read/view": "./src/read/view.ts",
     "./keys/words": "./src/keys/words.ts",

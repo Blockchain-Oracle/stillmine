@@ -9,6 +9,8 @@ FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=8787 DATA=/data/stillmine.db
 COPY --from=build /repo/apps/api/dist/index.js ./index.js
+# The program beside it that reads the market. The first one starts it.
+COPY --from=build /repo/apps/api/dist/market.js ./market.js
 # Everything it has promised to send is written here first. Mount a disk on it, or a new version forgets.
 RUN mkdir /data && chown node:node /data
 VOLUME /data

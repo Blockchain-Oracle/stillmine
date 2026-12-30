@@ -1,0 +1,84 @@
+/**
+ * The one list. Our server makes it once a minute from real trades on Mainnet, and it's the same for everybody: Home,
+ * Explore, the watchlist and search all read this. Nobody's question says who they are or what they look at.
+ */
+
+/** What a thing is, so Explore knows where it stands. The first two are coins, the others are real assets. */
+export const KINDS = ['coin', 'meme', 'bill', 'cash', 'metal', 'stock', 'fund', 'index', 'pre'] as const
+export type Kind = (typeof KINDS)[number]
+export const isCoinKind = (k: Kind) => k === 'coin' || k === 'meme'
+
+/** How long ago each change is counted from: an hour, a day, a week, a month, a year. */
+export const AGO = ['1H', '1D', '1W', '1M', '1Y'] as const
+export type Ago = (typeof AGO)[number]
+
+export interface Thing {
+  /** 'native', 'CODE:ISSUER' for a coin of Stellar's, or a short name of ours for what's priced elsewhere: 'BTC', 'TSLA'. */
+  id: string
+  name: string
+  code: string
+  kind: Kind
+  /** Its logo's own colour. */
+  tint: string
+  /** The coin on Stellar's Mainnet that is this. Missing: it can only be looked at. */
+  on?: string
+  /** Who made that coin: their site. */
+  by?: string
+  usd: number
+  /** What it cost at each of `AGO`. Nothing where nobody knows. */
+  ago: (number | null)[]
+  /** The last day, an hour apart, oldest first. */
+  line: number[]
+  /** Dollars that changed hands in a day. */
+  volume: number
+  /** Addresses that hold it on Stellar. */
+  holders?: number
+  /** What lending or holding it brings in a year, as a part of one, and the coin that's counted in. */
+  rate?: { own: number; more?: number; in: string; how: 'lent' | 'held' }
+  /** Hardly anybody trades it, so a change means nothing. */
+  thin?: true
+  /** On Stellar for less than a month. */
+  fresh?: true
+}
+
+/** Somebody's large swap, from Stellar's public record. */
+export interface Big {
+  at: number
+  who: string
+  sold: string
+  bought: string
+  gave: number
+  got: number
+  usd: number
+  hash: string
+}
+
+export interface MarketList {
+  /** When it was made, in milliseconds. */
+  at: number
+  things: Thing[]
+  big: Big[]
+}
+
+/** How far a price came since then, as a part of one. */
+export function moved(t: Thing, since: Ago): number | undefined {
+  const from = t.ago[AGO.indexOf(since)]
+  return from && t.usd > 0 ? t.usd / from - 1 : undefined
+}
+
+/** The thing a coin of theirs is, so Bitcoin on Stellar and Bitcoin in the list are one row. */
+export const thingOf = (things: readonly Thing[], coin: string) =>
+  things.find((t) => t.id === coin || t.on === coin)
+
+export type Order = 'price' | 'change' | 'volume' | 'held'
+/** Most first. What hardly anybody trades never leads a list of changes. */
+export function inOrder(things: readonly Thing[], by: Order, since: Ago = '1D'): Thing[] {
+  const change = (t: Thing) => (t.thin ? 0 : Math.abs(moved(t, since) ?? 0))
+  const of = {
+    price: (t: Thing) => t.usd,
+    change,
+    volume: (t: Thing) => t.volume,
+    held: (t: Thing) => t.holders ?? 0,
+  }
+  return [...things].sort((a, b) => of[by](b) - of[by](a))
+}

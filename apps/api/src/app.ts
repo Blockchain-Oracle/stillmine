@@ -19,6 +19,7 @@ import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
 import { live } from './live.ts'
+import { listAge, listedLine, listedLogo, theList } from './market/read.ts'
 import { Messages, phoneFrom } from './messages/index.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
@@ -98,6 +99,8 @@ app.get('/health', (c) =>
     // Networks where our own XLM is running out.
     low: [...served].flatMap(([id, s]) => (s.keeper.short ? [id] : [])),
     messages: messages.kinds,
+    // Seconds since the list of prices was made. Every minute, when all is well.
+    market: listAge(),
   }),
 )
 
@@ -140,6 +143,7 @@ app.use('/:network/moves/*', often(60, cameFrom))
 app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
+app.use('/market/*', often(600, cameFrom))
 app.use('/wallet-logo/*', often(120, cameFrom))
 app.use('/site-logo/*', often(300, cameFrom))
 app.use('/:network/chart', often(300, cameFrom))
@@ -549,6 +553,28 @@ app.get('/quotes', (c) => {
   c.header('Cache-Control', minutes(5))
   return c.json(quotes())
 })
+/** The one list: every coin, stock and rate with its price, made once a minute and the same for everybody. */
+app.get('/market', (c) => {
+  const squeezed = /\bgzip\b/.test(c.req.header('accept-encoding') ?? '')
+  const said = theList(squeezed)
+  if (!said) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', 'public, max-age=20')
+  c.header('Vary', 'Accept-Encoding')
+  c.header('Content-Type', 'application/json')
+  if (squeezed) c.header('Content-Encoding', 'gzip')
+  return c.body(said)
+})
+app.get('/market/line/:id', (c) => {
+  const span = c.req.query('span') as Span
+  if (!SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
+  const line = listedLine(c.req.param('id'), span)
+  c.header('Cache-Control', minutes(span === '1D' ? 1 : 10))
+  return c.json(line ?? [])
+})
+app.get('/market/logo/:id', (c) => {
+  const body = listedLogo(c.req.param('id'))
+  return body ? picture(c, { type: 'image/png', body }) : c.json({ error: 'none' }, 404)
+})
 app.get('/rates', (c) => {
   const r = rates()
   if (!r) return c.json({ error: 'none' }, 404)
@@ -594,6 +620,8 @@ app.get('/:network/picture/:collection/:id', async (c) => {
 app.get('/:network/logo/:coin', async (c) => {
   const coin = c.req.param('coin')
   if (!isCoin(coin)) return c.json({ error: 'shape' }, 400)
+  const own = listedLogo(realCoin(c.req.param('network') as NetworkId, coin) ?? '')
+  if (own) return picture(c, { type: 'image/png', body: own })
   const p = await logo(c.req.param('network') as NetworkId, coin).catch(() => undefined)
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
