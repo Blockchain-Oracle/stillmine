@@ -143,6 +143,7 @@ export const lettersOf = (l: Letters, inWords = false): TextStyle => ({
   color: l.color,
   letterSpacing: l.spacing,
   textDecorationLine: l.under,
+  textDecorationColor: l.underIn,
   ...(!inWords && {
     lineHeight: Math.round((l.linePx ? l.line : l.line * l.size) * 2) / 2,
     // The phone turns these two around by itself where a page runs the other way.

@@ -9,6 +9,7 @@ import { Clock, Seal } from '../../icons/bold.tsx'
 import { Freeze, Lock, Print, TakeBack } from '../../icons/bold-coin.tsx'
 import { Warning } from '../../icons/bold-find.tsx'
 import { Tick } from '../../icons/bold-more.tsx'
+import { Unknown } from '../../icons/bold-safe.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { Copy } from '../../icons.tsx'
 import { useCopy } from '../pieces.tsx'
@@ -39,15 +40,21 @@ const Asks = ({
     <b>{is}</b>
   </div>
 )
-const Verdict = ({ bad, name, children }: { bad?: boolean; name: string; children: string }) => (
-  <section className="sf-is" data-bad={bad || undefined}>
-    <span>{bad ? <Warning size={30} /> : <Seal size={30} />}</span>
-    <span>
-      <b>{name}</b>
-      <small>{children}</small>
-    </span>
-  </section>
-)
+const SIGNS = { real: Seal, copy: Warning, open: Unknown }
+const Verdict = ({ is, name, children }: { is: keyof typeof SIGNS; name: string; children: string }) => {
+  const Sign = SIGNS[is]
+  return (
+    <section className="sf-is" data-is={is}>
+      <span>
+        <Sign size={30} />
+      </span>
+      <span>
+        <b>{name}</b>
+        <small>{children}</small>
+      </span>
+    </section>
+  )
+}
 
 export interface Copied {
   /** The one its name belongs to, and what opens it. */
@@ -72,7 +79,7 @@ export function Safety({
   if (it.on === 'native')
     return (
       <>
-        <Verdict name={t`Stellar’s own coin`}>
+        <Verdict is="real" name={t`Stellar’s own coin`}>
           {t`Nobody issues Lumens. They’re part of the network itself.`}
         </Verdict>
         <section>
@@ -95,7 +102,7 @@ export function Safety({
   return (
     <>
       <Verdict
-        bad={bad}
+        is={bad ? 'copy' : it.by ? 'real' : 'open'}
         name={
           bad ? t`Not the ${it.code} people know` : it.by ? t`The real ${it.code}` : t`Nobody we know made it`
         }

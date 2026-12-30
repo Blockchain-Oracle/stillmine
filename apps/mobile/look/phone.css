@@ -49,6 +49,14 @@
   --ink: #000;
 }
 
+/* Behind a graph it's the other way round. */
+.gr-ghost .th-logo img {
+  --ink: #000;
+}
+[data-theme="dark"] .gr-ghost .th-logo img {
+  --ink: #fff;
+}
+
 /* Its room, open or closed. */
 :is(.sc-needs, .pk-fold, .sw-more) {
   -rn-moves: room;
@@ -63,6 +71,10 @@
 /* The pill under a day, a week, a month and a year. */
 .hm-spans i,
 .wl-places > i,
+.gr-set > i,
+.gr-look > i,
+.cp-tabs > i,
+.or-sides > i,
 .ex-kinds i {
   -rn-moves: slides;
 }
@@ -357,4 +369,37 @@ dd .wl-copy {
   font-weight: 510;
   line-height: 18px;
   white-space: nowrap;
+}
+
+/* ---- A coin's page ---- */
+/* The graph's own parts are moved and faded by the phone, around these. */
+.gr-tag,
+.gr-dot {
+  opacity: 1;
+}
+/* It goes from a row of buttons to the tray and back. */
+.cp-foot {
+  -rn-moves: grows;
+}
+/* Two of them side by side. */
+.fg-box {
+  flex: 1 1 40%;
+}
+/* The cursor takes no room here, so this leaves it some. */
+.am-digits > small {
+  margin-inline-start: 10px;
+}
+/* A phone's voice reader passes by what can't be seen at all, so only its letters can't. */
+.am-sum > input {
+  color: transparent;
+  opacity: 1;
+}
+/* Somebody else's coin under a known name has no colour. */
+.cp-fake .wl-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #808080;
+  border-radius: 50%;
+  mix-blend-mode: saturation;
 }

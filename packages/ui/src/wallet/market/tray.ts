@@ -9,6 +9,8 @@ const GROWS = { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }
 const HARDLY = 8
 /** The graph is never lower than this, and the periods stand under it while there's room for both. */
 const [LOW, UNDER, BOTH] = [150, 54, 330]
+/** A page has gone where it's going by then. In milliseconds. */
+const GLIDES = 700
 /** A keyboard covers more than this. A browser's own bars don't. */
 const KEYBOARD = 120
 
@@ -19,7 +21,9 @@ export function useTray(
   foot: RefObject<HTMLElement | null>,
   open: boolean,
 ) {
-  const was = useRef({ tall: 0, top: 0, plot: 0 })
+  const was = useRef(0)
+  /** Makes room above a tray that's going to be this tall. */
+  const fits = useRef<(tall: number) => void>(undefined)
 
   // Whatever changes in it, it goes from the one height to the other.
   useLayoutEffect(() => {
@@ -28,9 +32,11 @@ export function useTray(
     let going: Animation | undefined
     const grow = () => {
       if (going) return
-      const [from, to] = [was.current.tall, el.offsetHeight]
-      was.current.tall = to
-      if (!from || Math.abs(to - from) < HARDLY || calm()) return
+      const [from, to] = [was.current, el.offsetHeight]
+      was.current = to
+      if (!from || Math.abs(to - from) < HARDLY) return
+      fits.current?.(to)
+      if (calm()) return
       going = el.animate(
         [
           { height: `${from}px`, overflow: 'hidden' },
@@ -61,28 +67,55 @@ export function useTray(
     const seen = window.visualViewport
     const [before, full] = [box.scrollTop, plot?.offsetHeight ?? 0]
     let put = before
-    const fit = () => {
+    let went = -1
+    let theirs = false
+    let looks: ReturnType<typeof setTimeout> | undefined
+    // Pressing the amount or typing halfway there stops it, so it goes on after that, unless they moved the page.
+    const goes = (again = 3) => {
+      box.scrollTo({ top: put, behavior: calm() ? 'auto' : 'smooth' })
+      clearTimeout(looks)
+      looks = setTimeout(() => {
+        if (again && !theirs && Math.abs(box.scrollTop - put) > 2) goes(again - 1)
+      }, GLIDES)
+    }
+    const moved = () => {
+      theirs = true
+    }
+    const fit = (foots: number) => {
       const keys = !!seen && seen.scale === 1 && window.innerHeight - seen.height > KEYBOARD
       box.toggleAttribute('data-keys', keys)
       if (!plot || !says || !head) return
       const top = head.offsetHeight
-      const room = box.clientHeight - top - el.scrollHeight
+      const room = box.clientHeight - top - foots
       const tall =
         room > full + UNDER ? full : Math.max(LOW, Math.min(full, room - (room > BOTH ? UNDER : 6)))
       box.style.setProperty('--plot', `${tall}px`)
       // Where each of them is on the page, under its first line.
       const from = box.getBoundingClientRect().top + top - box.scrollTop
       const at = (of: HTMLElement) => of.getBoundingClientRect().top - from
-      const over = at(plot) + tall + 6 - room
+      // The periods over the graph, whole or not at all.
+      const over = at(plot) + (tall + UNDER > room ? 0 : tall + 6 - room)
       const [price, past] = [at(says), at(says) + says.offsetHeight]
       // The large price goes whole or not at all: then the small one stands beside the name.
       put = Math.max(0, over > price + 6 ? Math.max(over, past) : price)
-      box.scrollTo({ top: put, behavior: calm() ? 'auto' : 'smooth' })
+      // Looking at something else by now, they stay there.
+      if (put === went) return
+      went = put
+      theirs = false
+      goes()
     }
-    fit()
-    seen?.addEventListener('resize', fit)
+    const turned = () => fit(el.scrollHeight)
+    turned()
+    fits.current = fit
+    seen?.addEventListener('resize', turned)
+    box.addEventListener('wheel', moved, { passive: true })
+    box.addEventListener('touchmove', moved, { passive: true })
     return () => {
-      seen?.removeEventListener('resize', fit)
+      fits.current = undefined
+      clearTimeout(looks)
+      box.removeEventListener('wheel', moved)
+      box.removeEventListener('touchmove', moved)
+      seen?.removeEventListener('resize', turned)
       box.toggleAttribute('data-keys', false)
       box.style.removeProperty('--plot')
       if (Math.abs(box.scrollTop - put) < 40)

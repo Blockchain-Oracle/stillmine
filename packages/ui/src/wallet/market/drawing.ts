@@ -47,6 +47,10 @@ export type Pen = Pick<
   font: string
   textAlign: string
   textBaseline: string
+  /** A pen that remembers what it drew under this name puts it there again, and says so. */
+  again?(name: string): boolean
+  /** What was drawn since `again` said no is remembered. */
+  kept?(): void
 }
 export interface Inks {
   ink: string
@@ -88,6 +92,8 @@ export interface Seen {
 /** What the graph can't do itself. */
 export interface Stage {
   pen: Pen
+  /** Fewer points and fewer steps, where every one of them costs more. */
+  coarse?: boolean
   inks: () => Inks
   /** Everything stands still at once. */
   still: boolean
@@ -106,8 +112,6 @@ export interface Stage {
   time: (at: number, long: number) => string
 }
 
-/** Points across the line. A new one starts from where the old one stood, so every line has as many. */
-const N = 300
 const [WAVES, LONG_WAVE, TURN, TALL] = [24, 96, 0.44, 8]
 /** Room over the line, under it and after it. */
 const LINE = { top: 62, foot: 116, end: 26 }
@@ -149,7 +153,13 @@ interface View {
 export type Graph = ReturnType<typeof makeGraph>
 
 export function makeGraph(stage: Stage) {
-  const { pen, still } = stage
+  const { pen, still, coarse } = stage
+  /** Points across the line. A new one starts from where the old one stood, so every line has as many. */
+  const N = coarse ? 188 : 300
+  /** In how many steps a candle opens. Those at the same step are drawn as one. */
+  const OPENS = coarse ? 5 : 12
+  /** Counted up with every line, so what's drawn from it has a name. */
+  let lines = 0
   let [w, h] = [0, 0]
   let inks = stage.inks()
   let steady = false
@@ -435,16 +445,19 @@ export function makeGraph(stage: Stage) {
     barsFoot: number
     there: View
   }) {
+    // Under a finger only the line changes.
+    const name = `${lines} ${w} ${h} ${inks.weave} ${dim.toFixed(2)} ${o.ladder.list.length}`
+    if (!fold && bend === 1 && pen.again?.(name)) return
     const near = wide() ? 0.55 : 1
-    const one = hung(o.ys, Math.round(8 * near))
-    const two = hung(one, Math.round(20 * near))
+    const one = hung(o.ys, Math.round((8 * near * N) / 300))
+    const two = hung(one, Math.round((20 * near * N) / 300))
     const under = (x: number, deep: number) =>
       mix(mix(o.at(x), o.at(x, one), clamp(deep / 0.16)), o.at(x, two), clamp((deep - 0.16) / 0.5))
     const down = [...o.ladder.list].reverse()
     const lies = (price: number) =>
       BARS.top + ((o.there.high - price) / (o.there.high - o.there.low)) * (o.barsFoot - BARS.top)
     const right = mix(w, o.barsEnd, o.E)
-    const every = wide() ? 6 : 5
+    const every = coarse ? 7 : wide() ? 6 : 5
     const taken = new Set<number>()
     pen.lineWidth = 0.95
     pen.strokeStyle = inks.weave
@@ -471,6 +484,7 @@ export function makeGraph(stage: Stage) {
       pen.stroke()
     }
     pen.globalAlpha = 1
+    pen.kept?.()
     rungs.clear()
     for (const t of o.ladder.list) rungs.set(t, 1)
   }
@@ -744,7 +758,7 @@ export function makeGraph(stage: Stage) {
         if (!most || b.high > most.usd) most = { usd: b.high, x: here }
         if (!least || b.low < least.usd) least = { usd: b.low, x: here }
       }
-      const o = Math.round(opened(i) * 12) / 12
+      const o = Math.round(opened(i) * OPENS) / OPENS
       if (!o) continue
       const key = `${o} ${b.volume ? (b.close >= b.open ? 'up' : 'down') : 'none'}`
       const list = alike.get(key)
@@ -890,6 +904,7 @@ export function makeGraph(stage: Stage) {
       was = shown.length ? shown.slice() : undefined
       bend = still ? 1 : 0
     }
+    lines++
     line = {
       points: p,
       ...{ from: (p[0] as Point)[0], to: (p.at(-1) as Point)[0] },

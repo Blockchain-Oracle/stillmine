@@ -57,7 +57,8 @@ export function TypedInput({
           const { value } = e.currentTarget
           // A digit or two were typed or erased. More than that came from somewhere else at once.
           const typed = Math.abs(value.length - shown.length) < 3
-          onChange(typed ? changed(value, value.length, '', point).value : pastedAmount(value, locale()))
+          const came = value.startsWith(shown) ? value.slice(shown.length) : ''
+          onChange(typed ? changed(value, value.length, came, point).value : pastedAmount(value, locale()))
         }}
       />
     )
@@ -70,7 +71,7 @@ export function TypedInput({
   )
 }
 /** Where the next digit goes, as tall as they are. It takes no room, so nothing moves when it leaves. */
-function Cursor() {
+export function Cursor() {
   const { size, color } = useHere().node.drawn.letters
   const [seen] = useState(() => new Animated.Value(1))
   useEffect(() => {

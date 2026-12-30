@@ -1,0 +1,274 @@
+/**
+ * The graph of a price, drawn by the phone. The website's own engine works out every line of it, and here it only gets
+ * another pen and another hand: a finger goes along the line, pulls the candles, or holds still to look at one.
+ */
+import { t } from '@lingui/core/macro'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  type GestureResponderEvent,
+  type HostInstance,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native'
+import { Minus, Plus } from '../../../../../../packages/ui/src/icons/bold.tsx'
+import { Onward } from '../../../../../../packages/ui/src/icons/bold-market.tsx'
+import type { Inks, Pen } from '../../../../../../packages/ui/src/wallet/market/drawing.ts'
+import type { PlotOf, Shown } from '../../../../../../packages/ui/src/wallet/market/plot.tsx'
+import { useGraph } from '../../../../../../packages/ui/src/wallet/market/plot-of.ts'
+import { useInk } from '../../../draw/ink.ts'
+import { isStill } from '../../../draw/moves.tsx'
+import { useHere } from '../../../draw/page.tsx'
+import { type Paged, Paper, QuickPen } from '../../../draw/paper.tsx'
+import { sheet } from '../../../draw/sheet.ts'
+import type { Node } from '../../../draw/style.ts'
+
+export type { PlotOf, Shown }
+
+/** This far, and it's either going along the graph or down the page. Held this long before that, it's looking. */
+const [SURE, HOLDS] = [7, 210]
+/** Let go within this many milliseconds of moving, and it glides on. */
+const FLUNG = 60
+/** Whoever has the screen read to them hears where they are for this long. */
+const READ_MS = 8_000
+
+export const Plot = (p: PlotOf) => (
+  <div className="gr-plot">
+    <Drawing {...p} />
+  </div>
+)
+
+const number = (is = 0) => new Animated.Value(is, { useNativeDriver: true })
+interface Part {
+  x: Animated.Value
+  y: Animated.Value
+  shows: Animated.Value
+}
+const part = (): Part => ({ x: number(), y: number(), shows: number() })
+interface Hand {
+  going: 'line' | 'looks' | 'pulls' | 'pinches' | 'down' | undefined
+  left: number
+  top: number
+  x: number
+  y: number
+  at: number
+  speed: number
+  apart: number
+  holds: ReturnType<typeof setTimeout> | undefined
+}
+
+function Drawing({ label, says, tag, dots, children, ...p }: PlotOf) {
+  const { kind } = p
+  const { ink } = useInk()
+  const { node } = useHere()
+  const now = useRef<Inks>(undefined)
+  now.current = {
+    ...{ ink: ink('--color-ink'), soft: ink('--color-soft'), page: ink('--color-page') },
+    ...{ weave: ink('--weave'), up: ink('--color-up'), down: ink('--color-down') },
+    dark: isDark(node),
+  }
+  const box = useRef<HostInstance>(null)
+  const paper = useRef<Paged>(null)
+  const [size, setSize] = useState<[number, number]>([0, 0])
+  const [back, setBack] = useState(false)
+  const [held, setHeld] = useState<string>()
+  const [falls, setFalls] = useState(false)
+  const [parts] = useState(() => new Map<string, Part>())
+  const partOf = (name: string) => {
+    const has = parts.get(name) ?? part()
+    parts.set(name, has)
+    return has
+  }
+
+  const graph = useGraph({ ...p, dots, onBack: setBack }, () => {
+    const pen = new QuickPen()
+    let caught: string | undefined
+    let good = true
+    return {
+      pen: pen as unknown as Pen,
+      coarse: true,
+      inks: () => now.current as Inks,
+      still: isStill(),
+      soon: (then) =>
+        requestAnimationFrame((at) => {
+          caught = undefined
+          then(at)
+          paper.current?.show(pen)
+          setHeld(caught)
+        }),
+      put: (what, { x, y, shows, held }) => {
+        const it = partOf(what)
+        if (what === 'tag') {
+          // A price that stands still has a colour too, so it only changes with one that's seen.
+          if (shows > 0 && good !== x > 0) {
+            good = x > 0
+            setFalls(!good)
+          }
+        } else it.x.setValue(x)
+        it.y.setValue(y)
+        it.shows.setValue(shows)
+        if (held) caught = what
+      },
+      tap: () => navigator.vibrate(3),
+    }
+  })
+  const of = Object.values(now.current).join(' ')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another theme, or another colour of the coin
+  useEffect(() => graph.current?.recolour(), [of, graph])
+
+  const measure = useCallback(() => {
+    const { width, height } = box.current?.getBoundingClientRect() ?? { width: 0, height: 0 }
+    if (!width || !height) return
+    setSize((was) => (was[0] === width && was[1] === height ? was : [width, height]))
+    graph.current?.size(width, height)
+  }, [graph])
+  useLayoutEffect(measure, [measure])
+
+  const h = useRef<Hand>({ ...{ going: undefined, left: 0, top: 0, x: 0, y: 0 }, ...REST })
+  const looks = (going: Hand['going']) => {
+    h.current.going = going
+    // The page stays where it is while a finger is on the graph.
+    sheet.now?.hold(going !== undefined && going !== 'down')
+  }
+  useEffect(() => () => [clearTimeout(h.current.holds), sheet.now?.hold(false)].forEach(nothing), [])
+  const ends = (speed = 0) => {
+    clearTimeout(h.current.holds)
+    looks(undefined)
+    if (speed) graph.current?.let(speed)
+    graph.current?.touch()
+  }
+  const two = ({ nativeEvent: { touches } }: GestureResponderEvent) => {
+    const [a, b] = touches
+    if (!a || !b) return undefined
+    return {
+      far: Math.max(1, Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)),
+      middle: (a.pageX + b.pageX) / 2 - h.current.left,
+    }
+  }
+  const hand = {
+    onStartShouldSetResponder: () => true,
+    onResponderGrant({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) {
+      const { left = 0, top = 0 } = box.current?.getBoundingClientRect() ?? {}
+      const [x, y] = [pageX - left, pageY - top]
+      clearTimeout(h.current.holds)
+      h.current = { ...{ going: undefined, left, top, x, y }, ...REST, at: performance.now() }
+      graph.current?.let(0)
+      if (kind === 'line') return graph.current?.touch(x, y)
+      h.current.holds = setTimeout(() => {
+        looks('looks')
+        navigator.vibrate(8)
+        graph.current?.touch(h.current.x, h.current.y)
+      }, HOLDS)
+    },
+    onResponderMove(e: GestureResponderEvent) {
+      const o = h.current
+      const [x, y] = [e.nativeEvent.pageX - o.left, e.nativeEvent.pageY - o.top]
+      const both = kind === 'bars' ? two(e) : undefined
+      if (both) {
+        clearTimeout(o.holds)
+        if (o.going !== 'pinches') {
+          looks('pinches')
+          graph.current?.touch()
+        } else graph.current?.zoom(o.apart / both.far, both.middle)
+        o.apart = both.far
+        return
+      }
+      // One finger of two was lifted: the other doesn't begin to pull with a jump.
+      if (o.going === 'pinches') return
+      if (!o.going) {
+        const [across, down] = [Math.abs(x - o.x), Math.abs(y - o.y)]
+        if (Math.max(across, down) < SURE) return kind === 'line' ? graph.current?.touch(x, y) : undefined
+        clearTimeout(o.holds)
+        looks(across < down ? 'down' : kind === 'line' ? 'line' : 'pulls')
+        if (o.going === 'down') return graph.current?.touch()
+      }
+      if (o.going === 'pulls') {
+        const [by, at] = [x - o.x, performance.now()]
+        graph.current?.pull(by)
+        o.speed = (o.speed + by / Math.max(4, at - o.at)) / 2
+        o.at = at
+      } else if (o.going !== 'down') graph.current?.touch(x, y)
+      o.x = x
+      o.y = y
+    },
+    onResponderTerminationRequest: () => !h.current.going || h.current.going === 'down',
+    onResponderRelease() {
+      const { going, speed, at } = h.current
+      ends(going === 'pulls' && performance.now() - at < FLUNG ? speed : 0)
+    },
+    onResponderTerminate: () => ends(),
+  }
+  const read = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(read.current), [])
+  const step = (way: -1 | 1) => {
+    graph.current?.step(way)
+    clearTimeout(read.current)
+    read.current = setTimeout(() => graph.current?.touch(), READ_MS)
+  }
+
+  const [tagged, fades] = [partOf('tag'), partOf('fades')]
+  return (
+    <>
+      <View
+        ref={box}
+        onLayout={measure}
+        style={StyleSheet.absoluteFill}
+        {...hand}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: says }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      >
+        <Paper at={paper} wide={size[0]} high={size[1]} />
+      </View>
+      <Animated.View
+        pointerEvents="none"
+        style={[FADES, { opacity: fades.shows, transform: [{ translateX: fades.x }] }]}
+      >
+        <i className="gr-fades" />
+      </Animated.View>
+      {dots.map((d) => {
+        const { x, y, shows } = partOf(d.id)
+        return (
+          <Animated.View
+            key={d.id}
+            pointerEvents="none"
+            style={[DOT, { opacity: shows, transform: [{ translateX: x }, { translateY: y }] }]}
+          >
+            <span className="gr-dot" data-way={d.way} data-held={d.id === held || undefined}>
+              <i>{d.way === 'bought' ? <Plus size={11} /> : <Minus size={11} />}</i>
+            </span>
+          </Animated.View>
+        )
+      })}
+      <Animated.View
+        pointerEvents="none"
+        style={[TAG, { opacity: tagged.shows, transform: [{ translateY: tagged.y }] }]}
+      >
+        <span className="gr-tag" data-way={falls ? 'down' : 'up'}>
+          {tag}
+        </span>
+      </Animated.View>
+      {children}
+      <button
+        type="button"
+        className="gr-now"
+        data-on={back || undefined}
+        inert={!back}
+        aria-label={t`Back to now`}
+        onClick={() => graph.current?.toNow()}
+      >
+        <Onward size={20} />
+      </button>
+    </>
+  )
+}
+const nothing = () => {}
+const REST = { at: 0, speed: 0, apart: 0, holds: undefined }
+const isDark = (n: Node): boolean => (n.up ? isDark(n.up) : n.props['data-theme'] === 'dark')
+const FADES: ViewStyle = { position: 'absolute', top: 0, bottom: 0, left: 0, width: 26 }
+const DOT: ViewStyle = { position: 'absolute', top: 0, left: 0, width: 0, height: 0 }
+const TAG: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, height: 0 }

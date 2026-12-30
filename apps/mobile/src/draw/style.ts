@@ -67,6 +67,8 @@ export interface Letters {
   oneLine: boolean
   cut: boolean
   under: 'none' | 'underline' | 'line-through'
+  /** The colour of that line, when it isn't the letters' own. */
+  underIn: string | undefined
   /** No more lines than this. */
   most: number | undefined
   /** Its lines come out about as long as each other, or at least no word is left alone on the last one. */
@@ -398,6 +400,7 @@ export const FIRST: Letters = {
     oneLine: false,
     cut: false,
     under: 'none',
+    underIn: undefined,
     most: undefined,
     even: false,
     dots: false,
@@ -556,7 +559,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   // What a tag means by itself.
   if (tag === 'b' || tag === 'strong') letters.weight = 600
   if (tag === 'small') letters.size = from.size * 0.8
-  if (tag === 'i' || tag === 'em') letters.under = from.under
+  if (tag === 'i' || tag === 'em') Object.assign(letters, { under: from.under, underIn: from.underIn })
   if (tag === 'button') letters.align = 'center'
   // `u` has no line: the typeface's own file asks for one a third as thick as its letters, and a phone draws just that.
   letters.cut = false
@@ -977,6 +980,12 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'text-decoration':
       case 'text-decoration-line':
         letters.under = /line-through/.test(v) ? 'line-through' : /underline/.test(v) ? 'underline' : 'none'
+        break
+      case 'text-decoration-color':
+        letters.underIn = color(v, a)
+        break
+      case 'mix-blend-mode':
+        box.mixBlendMode = v
         break
       case 'fill':
       case 'stroke':

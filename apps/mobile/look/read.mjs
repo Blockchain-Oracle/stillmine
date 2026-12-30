@@ -23,7 +23,7 @@ const NOT_HERE = new Set(
   `accent-color animation animation-delay appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
    content-visibility counter-increment counter-reset cursor field-sizing filter font-variant-numeric image-rendering isolation list-style-type outline outline-color
    outline-offset outline-style outline-width overscroll-behavior overscroll-behavior-x resize scroll-margin-bottom scroll-padding
-   scroll-snap-align scroll-snap-type scrollbar-width text-decoration-color text-decoration-thickness
+   scroll-snap-align scroll-snap-type scrollbar-width text-decoration-thickness
    text-underline-offset transition transition-delay transition-duration transition-property
    transition-timing-function user-select vertical-align will-change word-spacing hyphens`.split(/\s+/),
 )
@@ -39,8 +39,8 @@ const KNOWN = new Set(
    margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order overflow
    overflow-wrap overflow-x overflow-y padding padding-block padding-block-end padding-block-start padding-bottom
    padding-inline padding-inline-end padding-inline-start padding-left padding-right padding-top place-items
-   pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-anchor text-decoration
-   text-decoration-line text-overflow text-wrap top touch-action transform transform-origin translate unicode-bidi vector-effect visibility white-space width word-break z-index zoom
+   mix-blend-mode pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-anchor text-decoration
+   text-decoration-color text-decoration-line text-overflow text-wrap top touch-action transform transform-origin translate unicode-bidi vector-effect visibility white-space width word-break z-index zoom
    -rn-moves -rn-tears font-family`.split(/\s+/),
 )
 /** A finger never rests on something without pressing it, and nothing here has a browser's own parts. */

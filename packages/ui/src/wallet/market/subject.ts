@@ -48,7 +48,8 @@ export function useSubject(id: string): { of?: Subject; waits: boolean } {
   const own = !found && !!asset && (id === 'native' || !!asset.issuer)
   // Without the list a coin of theirs still opens, because this network knows enough about it. Only not before the
   // list had its chance: it has everything, and a page that changes under a finger is worse than a moment's wait.
-  const waits = !things && (market.fetchStatus === 'fetching' || !home?.coins.some((c) => c.id === id))
+  const asked = market.isError || market.fetchStatus === 'paused'
+  const waits = !things && (!asked || !home?.coins.some((c) => c.id === id))
   const of = useMemo((): Subject | undefined => {
     const mine = home && holdings(home, actions)
     if (found) {

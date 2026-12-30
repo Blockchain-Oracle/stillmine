@@ -1,10 +1,20 @@
 /** The few ways something moves here. Named in `look/phone.css`, and none of them when somebody asked for less. */
-import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   AccessibilityInfo,
   Animated,
   Easing,
   type HostInstance,
+  type LayoutChangeEvent,
+  type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
@@ -197,6 +207,60 @@ export function Opening({
     </Animated.View>
   )
 }
+
+const SOFTLY = Easing.bezier(0.22, 1, 0.36, 1)
+/** Taller or lower by less than this isn't worth a movement. */
+const HARDLY = 8
+/**
+ * Something at the bottom of the page that's sometimes a lot taller. It's as tall as it's going to be at once, and the
+ * phone moves it up from where its top was, or down. What it's made of goes on under it, so nothing is seen there.
+ */
+export function Grows({
+  view,
+  style,
+  onLayout,
+  children,
+}: {
+  view: RefObject<HostInstance | null>
+  style: StyleProp<ViewStyle>
+  onLayout: ((e: LayoutChangeEvent) => void) | undefined
+  children: ReactNode
+}) {
+  const [by] = useState(() => new Animated.Value(0, { useNativeDriver: true }))
+  // Only while it's on its way. The phone moves it by itself, and what's drawn again meanwhile would put it back to
+  // where it came from, for good if that was the last thing drawn.
+  const [moving, setMoving] = useState(false)
+  const ends = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(ends.current), [])
+  const was = useRef(0)
+  const read = () => {
+    const tall = view.current?.getBoundingClientRect().height ?? 0
+    const from = was.current
+    if (!tall || Math.abs(tall - from) < HARDLY) return
+    was.current = tall
+    if (!from || still) return
+    by.setValue(tall - from)
+    setMoving(true)
+    Animated.timing(by, { toValue: 0, duration: 380, easing: SOFTLY, useNativeDriver: true }).start()
+    clearTimeout(ends.current)
+    ends.current = setTimeout(() => setMoving(false), 420)
+  }
+  // Before it's painted, or it would be seen tall for a moment first.
+  useLayoutEffect(read)
+  const under = StyleSheet.flatten(style)?.backgroundColor
+  return (
+    <Animated.View
+      ref={view}
+      pointerEvents="box-none"
+      onLayout={(e) => [read(), onLayout?.(e)]}
+      style={[style, { transform: [{ translateY: moving ? by : 0 }] }]}
+    >
+      <View pointerEvents="none" style={[UNDER, { backgroundColor: under }]} />
+      {children}
+    </Animated.View>
+  )
+}
+const UNDER: ViewStyle = { position: 'absolute', top: '100%', left: 0, right: 0, height: 900 }
 
 /** The pill under a row of words. It's as wide as one of them, and goes over when another is picked. */
 export function Slides({ style, ...rest }: ComponentProps<typeof Animated.View>) {

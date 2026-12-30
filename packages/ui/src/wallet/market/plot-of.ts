@@ -29,7 +29,7 @@ const NEAR = 60
 /** `size`: how large it is, kept up to date by whoever draws it. */
 export function useGraph(
   p: PlotProps,
-  screen: () => Pick<Stage, 'pen' | 'inks' | 'still' | 'soon' | 'put' | 'tap'> | undefined,
+  screen: () => Pick<Stage, 'pen' | 'coarse' | 'inks' | 'still' | 'soon' | 'put' | 'tap'> | undefined,
 ): RefObject<Graph | undefined> {
   const graph = useRef<Graph>(undefined)
   const now = useRef(p)

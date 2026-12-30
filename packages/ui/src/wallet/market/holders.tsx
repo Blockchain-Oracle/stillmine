@@ -116,6 +116,7 @@ export function Holders({ of: it, facts, wide }: { of: Thing; facts: Facts | und
                 <path d={around} />
               </svg>
             )}
+            <i className="hd-fades" />
             {top.map((h, i) => {
               const d = discs[i]
               if (!d) return null
@@ -194,7 +195,10 @@ function Who({ of: h, size }: { of: Holder; size: number }) {
     if (h.kind === 'contract' && !h.name) return <File size={Math.round(size * 0.5)} />
     return (
       <svg width="100%" height="100%" viewBox="0 0 100 100" aria-hidden="true">
-        <path d={drawn(h.who ?? '', size < 34, false)} strokeWidth={size < 34 ? 2.8 : 2.2} />
+        <path
+          {...{ d: drawn(h.who ?? '', size < 34, false), strokeWidth: size < 34 ? 2.8 : 2.2 }}
+          {...{ fill: 'none', stroke: 'currentColor' }}
+        />
       </svg>
     )
   }

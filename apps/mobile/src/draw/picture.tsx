@@ -370,6 +370,8 @@ function Seen({ node, props }: { node: Node; props: Props }) {
       onError={() => told('onError')}
       style={[
         { aspectRatio: box.height ? undefined : 1 },
+        // A shape that's one colour, as above.
+        !!node.drawn.vars['--ink'] && { tintColor: node.drawn.vars['--ink'] },
         rest as ImageStyle,
         { objectFit: objectFit as 'cover' },
       ]}

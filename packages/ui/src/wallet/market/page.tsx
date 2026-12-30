@@ -7,7 +7,7 @@ import { USDC } from '@stillmine/core/config'
 import { isRunning } from '@stillmine/core/flow'
 import { AGO, isSteady, moved } from '@stillmine/core/market'
 import { ltr, percent } from '@stillmine/core/say'
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Down, Seal, Swap, Up } from '../../icons/bold.tsx'
@@ -32,6 +32,7 @@ import { markOf, useMoves } from '../over-time.ts'
 import { NOTHING } from '../paid/asked.ts'
 import { brief, codeOf, Logo } from '../pieces.tsx'
 import { Sheet } from '../sheet.tsx'
+import { useSlide } from '../slide.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { NoPrices, ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
@@ -71,7 +72,7 @@ export function CoinPage({ id, top }: { id: string; top?: ReactNode }) {
   const { of, waits } = useSubject(id)
   const { data: home } = useHome()
   const { data: market } = useMarket()
-  if (of) return <One key={`${of.it.id} ${of.listed}`} of={of} top={top} />
+  if (of) return <One key={of.it.id} of={of} top={top} />
   // Lumens have a page before the wallet has been opened on Stellar too.
   if (waits || !market || (!home && id === 'native')) return <Waits top={top} />
   return <Redirect to="/explore" replace />
@@ -393,22 +394,7 @@ function Tabs({
   box: React.RefObject<HTMLDivElement | null>
   onPick: (to: Tab) => void
 }) {
-  const line = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const fit = () => {
-      const on = el.querySelector<HTMLElement>(`[data-tab="${now}"]`)
-      if (!on || !line.current) return
-      line.current.style.width = `${on.offsetWidth}px`
-      line.current.style.transform = `translateX(${on.offsetLeft}px)`
-    }
-    fit()
-    // Its letters may still be on their way.
-    const watch = new ResizeObserver(fit)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [now, box])
+  useSlide(box, '[aria-selected="true"]', now)
   const step = (by: number) => {
     const next = TABS[(TABS.indexOf(now) + by + TABS.length) % TABS.length] as Tab
     onPick(next)
@@ -437,7 +423,7 @@ function Tabs({
           {NAMES[k]()}
         </button>
       ))}
-      <i ref={line} aria-hidden="true" />
+      <i aria-hidden="true" />
     </div>
   )
 }

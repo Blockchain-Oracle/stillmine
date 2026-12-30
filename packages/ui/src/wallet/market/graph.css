@@ -61,8 +61,13 @@
   font-size: 14px;
   letter-spacing: -0.2px;
 }
-.gr-ends b {
-  margin-inline: 3px 8px;
+.gr-ends:has(> span) {
+  display: flex;
+  gap: 8px;
+}
+.gr-ends > span {
+  display: flex;
+  gap: 3px;
 }
 
 /* How far back, and a line or candles. */

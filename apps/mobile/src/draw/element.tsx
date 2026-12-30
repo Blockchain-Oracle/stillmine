@@ -43,7 +43,7 @@ import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { Layer, Layers } from './layers.tsx'
 import { Light } from './light.tsx'
-import { isStill, Moves, Opening, Slides } from './moves.tsx'
+import { Grows, isStill, Moves, Opening, Slides } from './moves.tsx'
 import {
   apart,
   BIGGER,
@@ -651,7 +651,7 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
   const page = useRef<Sheet>(undefined)
   const { ref } = props
   const view = useRef<HostInstance>(null)
-  const act = useRef<(() => void) | undefined>(undefined)
+  const act = useRef<((detail?: number) => void) | undefined>(undefined)
   const [dom] = useState(() =>
     makeDom({
       ...{ node: () => now.current, view: () => view.current, put: change },
@@ -707,7 +707,11 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
   }, [mine, stands])
 
   /** Nothing happens when what was pressed is gone by the time it's its turn, or can't be pressed any more. */
-  const onPress = useCallback(() => inTurn(() => view.current && act.current?.()), [])
+  const onPress = useCallback((e?: GestureResponderEvent) => {
+    // Pressed by a voice reader or by us, there's no finger. As in a browser that's told apart by `detail`.
+    const detail = e?.nativeEvent?.changedTouches ? 1 : 0
+    inTurn(() => view.current && act.current?.(detail))
+  }, [])
   const found =
     __DEV__ && (PRESSED.has(tag) || tag === 'label' || !!props.onClick || tag === 'li' || !!props['data-n'])
   useEffect(() => {
@@ -770,8 +774,8 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       href?: string
       disabled?: boolean
     }
-    const go = () => {
-      const e = event({ currentTarget: dom, target: dom })
+    const go = (detail = 0) => {
+      const e = event({ currentTarget: dom, target: dom, detail })
       onClick?.(e)
       if (tag === 'button' && props.type === 'submit') form?.send()
       if (href && !e.stopped) void Linking.openURL(href).catch(() => undefined)
@@ -885,7 +889,12 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       }),
     }
 
-    if (d.stuck) return <Stuck style={style}>{inn}</Stuck>
+    if (d.stuck)
+      return (
+        <Stuck style={style} view={view} grows={d.moves === 'grows'} onLayout={at.onLayout as Tells}>
+          {inn}
+        </Stuck>
+      )
     if (d.stays !== undefined)
       return (
         <Stays {...{ ...at, view, style }} top={d.stays}>
@@ -1148,11 +1157,25 @@ export function Scrolling({
   )
 }
 
+type Tells = ((e: LayoutChangeEvent) => void) | undefined
 /**
  * What has to stay in sight stands over the end of what scrolls, with the room beside it that it had where it was
  * written. The page keeps as much room free for it as it takes.
  */
-function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
+function Stuck({
+  style,
+  view,
+  grows,
+  onLayout,
+  children,
+}: {
+  style: ViewStyle
+  view: RefObject<HostInstance | null>
+  /** What's in it is sometimes a lot more, and then it goes there from how tall it was. */
+  grows: boolean
+  onLayout: Tells
+  children: ReactNode
+}) {
   const { node } = useHere()
   const { hold, tall } = use(Bar) ?? {}
   const form = use(Form)
@@ -1169,7 +1192,11 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
   // Over the line at the bottom of a phone that has no button.
   const up = Math.max(0, num(bottom))
   const sinks = Math.max(0, -num(bottom))
-  const sides = { paddingStart: 0, paddingEnd: 0, paddingBottom: num(rest.paddingBottom) + up }
+  const sides = {
+    paddingStart: num(rest.paddingStart),
+    paddingEnd: num(rest.paddingEnd),
+    paddingBottom: num(rest.paddingBottom) + up,
+  }
   let under = num(marginBottom)
   for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up) {
     const { box } = u.drawn
@@ -1184,9 +1211,15 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
     hold?.(
       id.current,
       <Form value={form}>
-        <View pointerEvents="box-none" style={[rest as ViewStyle, sides]}>
-          {children}
-        </View>
+        {grows ? (
+          <Grows {...{ view, onLayout }} style={[rest as ViewStyle, sides]}>
+            {children}
+          </Grows>
+        ) : (
+          <View ref={view} onLayout={onLayout} pointerEvents="box-none" style={[rest as ViewStyle, sides]}>
+            {children}
+          </View>
+        )}
       </Form>,
       sinks,
     )
