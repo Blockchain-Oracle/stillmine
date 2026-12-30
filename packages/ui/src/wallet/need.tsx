@@ -35,6 +35,7 @@ import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
 import { coinIn, trouble } from './protection/says.ts'
+import { useCollect } from './rounds/collect.tsx'
 import { useOurs, useSiteNeed, useVisit } from './sites/visit.tsx'
 import { useCanTell } from './told.tsx'
 
@@ -318,6 +319,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   const tells = useCanTell(needs.untold)
   const visits = useVisits()
   const { wallet } = useAroundWallet()
+  const unpaid = useCollect()
   if (connection) return connection
   if (warn) return undefined
   if (visits)
@@ -331,6 +333,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   if (visit) return visit
   if (close) return close
   if (stray) return stray
+  if (unpaid) return unpaid
   const problem = troubled(home)
   if (problem) return problem
   if (ask) return ask

@@ -5,7 +5,7 @@ import { aboutMoney } from './draft.ts'
 import { writeSwap } from './swap/draft.ts'
 import { USUAL } from './swap/usual.ts'
 
-export type Start = 'pay' | 'paid' | 'swap' | 'bridge' | 'add' | 'earn'
+export type Start = 'pay' | 'paid' | 'swap' | 'bridge' | 'add' | 'earn' | 'round'
 
 const BLANK = { amount: '', of: undefined, onto: undefined, intoAt: undefined }
 
@@ -26,6 +26,8 @@ export function useStarts() {
         return to('/add')
       case 'earn':
         return to('/earn')
+      case 'round':
+        return to('/explore/rounds')
       case 'swap':
         writeSwap(id, { ...BLANK, giveAt: undefined })
         return to('/swap')

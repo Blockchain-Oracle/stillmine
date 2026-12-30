@@ -4,7 +4,7 @@
  * in `live.ts`, and is never left out.
  */
 import type { NetworkId, RoundCoin } from '@stillmine/core/config'
-import { type Round, roundName } from '@stillmine/core/rounds/check'
+import { closesAt, type Round, roundName } from '@stillmine/core/rounds/check'
 import { type Room, type RoomMessage, roomIn, roundRoom } from '@stillmine/core/rounds/live'
 import { Lines } from './line.ts'
 import type { FromFront, ToFront } from './run.ts'
@@ -66,7 +66,19 @@ function first(line: RoomLine, room: Room) {
 }
 const off = new Map<RoundCoin, number>()
 
+/** Rounds that only stand in somebody's list, until betting closes. They're offered to them, so they aren't left empty. */
+const listed = new Map<Room, number>()
+const says = () => {
+  for (const [room, until] of listed) if (until < now() / 1_000) listed.delete(room)
+  saying?.({ rooms: [...new Set([...inside.keys(), ...listed.keys()])] })
+}
+
 export const roundRooms = {
+  lists(network: NetworkId, rounds: readonly Round[]) {
+    const was = listed.size
+    for (const r of rounds) listed.set(roundRoom(network, r), closesAt(r))
+    if (listed.size !== was) says()
+  },
   /** Replaces where this line is. Said again and again to keep it awake, so only a new room gets an answer. */
   set(line: RoomLine, said: unknown) {
     const wanted = new Set(
@@ -89,7 +101,7 @@ export const roundRooms = {
         moved = true
         first(line, room)
       }
-    if (moved) saying?.({ rooms: [...inside.keys()] })
+    if (moved) says()
   },
   leave: (line: RoomLine) => roundRooms.set(line, []),
 
@@ -128,7 +140,7 @@ export const roundRooms = {
   /** It has just started, and hears where people are. */
   starts(say: (m: FromFront) => void) {
     saying = say
-    say({ rooms: [...inside.keys()] })
+    says()
   },
   /** Everything that's heard as it happens. `who`: whose money was sent. */
   each: (f: (network: NetworkId, h: Heard, who?: Bettor) => void) => void hears.add(f),

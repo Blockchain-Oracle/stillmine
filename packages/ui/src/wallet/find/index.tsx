@@ -4,6 +4,7 @@
  * market has is looked through on this device, so nobody of ours learns what somebody looks for.
  */
 import { plural, t } from '@lingui/core/macro'
+import { ROUNDS } from '@stillmine/core/config'
 import { inOrder, isCoinKind, type Thing } from '@stillmine/core/market'
 import { activity } from '@stillmine/core/read/activity'
 import { readCoin, readMaker } from '@stillmine/core/read/assets'
@@ -46,7 +47,7 @@ import { Coin } from '../swap/note.tsx'
 import { NoPrices, ThingLogo, ThingsWait, useThingPage } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 import { Part } from '../watch.tsx'
-import { type Answer, KINDS, type Kind, useAnswers, useKnowing } from './answers.tsx'
+import { type Answer, KINDS, type Kind, roundsOf, useAnswers, useKnowing } from './answers.tsx'
 import { isSecret } from './said.ts'
 import '../explore/explore.css'
 import './find.css'
@@ -210,6 +211,7 @@ const saysKind = (k: Kind) =>
     people: () => t`People`,
     coins: () => t`Coins`,
     real: () => t`Real assets`,
+    rounds: () => t`Up or Down`,
     earn: () => t`Earn`,
     sites: () => t`Sites`,
   })[k]()
@@ -222,6 +224,7 @@ function Found({
 }: Hands & { words: string; caught: boolean; onWords: (w: string) => void }) {
   const [kind, pick] = useKept<Kind>('kind', 'all')
   const knows = useKnowing()
+  const rounds = !!ROUNDS[useSaved().network]
   const text = words.trim()
   const { answers, one, read, lost, like } = useAnswers(text, knows, kind)
   const open = useOpen()
@@ -240,7 +243,7 @@ function Found({
     <div className="fd" onPointerMove={move}>
       <Kinds
         name={t`What to look for`}
-        all={KINDS.map((k) => [k, saysKind(k)] as const)}
+        all={KINDS.filter((k) => k !== 'rounds' || rounds).map((k) => [k, saysKind(k)] as const)}
         now={kind}
         onPick={(k) => [pick(k), list.current?.scrollTo(0, 0)]}
       />
@@ -534,6 +537,8 @@ function Nothing({
       </ul>
     )
   if (kind === 'sites') return <Places of={placesOn(network)} />
+  const rounds = ROUNDS[network] ? roundsOf(open) : []
+  if (kind === 'rounds') return <Lines of={rounds} />
   const last = seen.flatMap((id) => things.find((it) => it.id === id) ?? [])
   // What can be bought on Stellar comes before what can only be looked at.
   const most = inOrder(things, 'volume')
@@ -633,6 +638,12 @@ function Nothing({
             </section>
           ),
       )}
+      {rounds.length > 0 && (
+        <section>
+          <Part name={saysKind('rounds')} all={t`All ${rounds.length}`} onAll={() => onKind('rounds')} />
+          <Lines of={rounds.slice(0, EACH)} />
+        </section>
+      )}
       <section>
         <Part name={saysKind('sites')} />
         <Places of={placesOn(network).slice(0, EACH)} />
@@ -640,6 +651,15 @@ function Nothing({
     </>
   )
 }
+const Lines = ({ of }: { of: Answer[] }) => (
+  <ul>
+    {of.map((a) => (
+      <li key={a.id}>
+        <Line of={a} />
+      </li>
+    ))}
+  </ul>
+)
 const faceOf = (p: Someone, run: () => void): Answer => ({
   ...{ id: p.of, name: p.name ?? short(p.of), small: p.star ?? (p.name ? short(p.of) : t`Not saved`), run },
   picture: (size) => <Face of={p.of} name={p.name} size={size} />,

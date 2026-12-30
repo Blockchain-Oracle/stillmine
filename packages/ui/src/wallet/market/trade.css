@@ -291,7 +291,8 @@
   height: 60px;
   margin-bottom: 10px;
 }
-.or-face > .wl-logo {
+.or-face > .wl-logo,
+.or-face > .th-logo > .wl-logo {
   width: 60px;
   height: 60px;
   font-size: 24px;

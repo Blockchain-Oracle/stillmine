@@ -1,0 +1,1332 @@
+/* A round of Up or Down. The page has the coin page's bones; what's here is what only a round has. */
+.ud-main {
+  display: flex;
+  flex-direction: column;
+}
+.ud-name {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.ud-name > svg {
+  flex: none;
+  color: var(--color-soft);
+}
+.cp-name > small b {
+  font-weight: 510;
+}
+
+/* ---- The price, the sentence and the ring ---- */
+.ud-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px 0 20px;
+}
+.ud-price {
+  flex: 1;
+  min-width: 0;
+}
+.ud-big {
+  height: 52px;
+  font-size: 46px;
+  font-weight: 580;
+  line-height: 52px;
+  letter-spacing: -1.7px;
+  white-space: nowrap;
+}
+.ud-big[data-long] {
+  font-size: 40px;
+}
+.ud-big .hm-digits {
+  line-height: 1.04;
+}
+.ud-big > .ghost {
+  display: block;
+  width: 190px;
+  height: 40px;
+}
+.ud-say {
+  min-height: 22px;
+  margin-top: 1px;
+  font-size: 16px;
+  font-weight: 480;
+  line-height: 22px;
+  color: var(--color-soft);
+  text-wrap: balance;
+  animation: ud-fades 0.24s ease-out;
+}
+@keyframes ud-fades {
+  from {
+    opacity: 0;
+  }
+}
+.ud-clock {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  width: 72px;
+  margin-inline-end: -2px;
+}
+.ud-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+}
+.ud-weave {
+  position: absolute;
+  inset: 0;
+}
+.ud-weave > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cp .ud-ring > b {
+  position: relative;
+  font-size: 16px;
+  font-weight: 560;
+  line-height: 20px;
+  letter-spacing: -0.4px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.cp .ud-ring > b[data-long] {
+  font-size: 13px;
+}
+.ud-clock > small {
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* ---- How long, and a line or candles ---- */
+.ud-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 0;
+}
+.ud-long {
+  display: flex;
+}
+.ud-long > button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 44px;
+  color: var(--color-faint);
+  text-align: center;
+  transition: color 0.2s;
+}
+.ud-long > [aria-checked="true"] {
+  z-index: 0;
+  font-weight: 560;
+  color: var(--color-ink);
+}
+.ud-long > [aria-checked="true"]::before {
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  content: "";
+  background: var(--color-fill);
+  border-radius: 17px;
+}
+
+/* ---- The graph takes whatever room is left ---- */
+.ud-plot {
+  position: relative;
+  flex: 1 1 190px;
+  min-height: 176px;
+  max-height: 620px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.ud-plot:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.ud-plot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* What's already over goes quiet while something is still to come. It ends where the drawing says. */
+.ud-plot > .past {
+  position: absolute;
+  inset-block: 0;
+  left: -1000px;
+  width: 1000px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--color-page) 0%,
+    color-mix(in srgb, var(--color-page) 0%, transparent) 100%
+  );
+  opacity: 0;
+}
+
+/* ---- Who is in, and which round ---- */
+.ud-under {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 2px 16px 6px 20px;
+}
+.ud-who {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 44px;
+}
+.ud-who.ghost {
+  width: 116px;
+  height: 22px;
+}
+.ud-who > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ud-who > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+.ud-faces {
+  display: flex;
+  padding-inline-start: 7px;
+}
+.ud-faces > .wl-face {
+  margin-inline-start: -7px;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.ud-which {
+  position: relative;
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 3px;
+  background: var(--color-fill);
+  border-radius: 20px;
+}
+.ud-which > i {
+  position: absolute;
+  inset-block: 3px;
+  left: 0;
+  width: var(--w);
+  background: var(--color-page);
+  border-radius: 17px;
+  box-shadow: 0 1px 3px #0000001f;
+  transform: translateX(var(--x));
+  transition:
+    transform 0.34s var(--ease-press),
+    width 0.34s var(--ease-press);
+}
+[data-theme="dark"] .ud-which > i {
+  background: #3b3b38;
+}
+.ud-which > button {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 20px;
+  color: var(--color-soft);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.ud-which > button::before {
+  position: absolute;
+  inset: -5px 0;
+  content: "";
+}
+.ud-which > [aria-pressed="true"] {
+  font-weight: 560;
+  color: var(--color-ink);
+}
+.ud-which > button > i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-in);
+  border-radius: 50%;
+}
+.ud-which > button > i[data-side="down"] {
+  background: var(--color-out);
+}
+
+/* ---- A ticket ---- */
+.tk-row {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tk-row > .tk {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+.tk-row[data-many] > .tk {
+  flex-basis: calc(100% - 26px);
+}
+.tk {
+  --is: var(--color-in);
+  --wash: var(--color-in-wash);
+  position: relative;
+}
+.tk[data-side="down"] {
+  --is: var(--color-out);
+  --wash: var(--color-out-wash);
+}
+.tk-body {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 56px;
+  overflow: hidden;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 18px;
+}
+/* Where it's torn off, half a hole at the top and one at the bottom. */
+.tk-body::before,
+.tk-body::after {
+  position: absolute;
+  inset-inline-start: 77px;
+  top: -7px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: var(--color-page);
+  border-radius: 50%;
+}
+.tk-body::after {
+  top: auto;
+  bottom: -7px;
+}
+.tk-stub {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  color: var(--is);
+  background: var(--wash);
+}
+.tk-stub::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  content: "";
+  background: radial-gradient(circle, var(--color-page) 1px, #0000 1.3px) 0 0 / 2px 4px repeat-y;
+}
+.tk .tk-stub > b {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.6px;
+}
+.tk-says {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px 0 16px;
+}
+.tk-says > em {
+  font-size: 15px;
+  font-style: normal;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.tk-says .wl-logo {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+.tk :is(.tk-says, .tk-sum) > b {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 560;
+  line-height: 22px;
+  letter-spacing: -0.35px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tk[data-is="wait"] :is(.tk-says, .tk-sum) > b {
+  font-weight: 480;
+}
+.tk-sum {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  padding: 0 14px 0 4px;
+}
+.tk-sum > svg {
+  color: var(--color-faint);
+}
+.tk-sum > .tk-short {
+  display: none;
+}
+.tk:is([data-is="win"], [data-is="won"]) :is(.tk-says, .tk-sum) > b {
+  color: var(--color-in);
+}
+.tk[data-is="lose"] .tk-says > b {
+  color: var(--color-out);
+}
+.tk:is([data-is="lose"], [data-is="lost"]) .tk-sum > b {
+  color: var(--color-soft);
+}
+.tk:is([data-is="lost"], [data-is="back"]) .tk-stub > * {
+  opacity: 0.55;
+}
+.tk-steps {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  align-self: center;
+  min-width: 0;
+  padding: 9px 12px;
+}
+.tk-steps > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: -0.1px;
+  color: var(--color-faint);
+  white-space: nowrap;
+}
+.tk-steps i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--color-page);
+  border: 1.5px solid var(--color-ghost);
+  border-radius: 50%;
+}
+.tk-steps > [data-done] {
+  color: var(--color-ink);
+}
+.tk-steps > [data-done] > i {
+  background: var(--color-in);
+  border-color: var(--color-in);
+}
+.tk-steps > [data-now] {
+  font-weight: 480;
+  color: var(--color-ink);
+}
+.tk-steps > [data-now] > i {
+  border: 2px solid var(--color-ink);
+  border-top-color: transparent;
+  animation: tk-turns 0.9s linear infinite;
+}
+@keyframes tk-turns {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.tk-steps em {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-style: normal;
+}
+
+/* ---- The two sides ---- */
+.cp-foot:has(> .ud-side) {
+  flex-wrap: wrap;
+}
+.cp-foot > .ud-side {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-in);
+  background: var(--color-in-wash);
+}
+.cp-foot > .ud-side[data-side="down"] {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
+.ud-side > span {
+  font-weight: 430;
+  opacity: 0.85;
+}
+.cp-foot > .ud-side:disabled {
+  opacity: 0.45;
+}
+.ud-waits {
+  flex: 1 0 100%;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+}
+.ud-way {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.or-lines dd[data-good] {
+  color: var(--color-in);
+}
+.ud-know {
+  margin-top: -2px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---- It's in: a ticket comes out of a slot ---- */
+.ud-slot {
+  width: 100%;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+.ud-slot > i {
+  display: block;
+  height: 8px;
+  background: var(--color-ink);
+  border-radius: 4px;
+  opacity: 0.9;
+}
+[data-theme="dark"] .ud-slot > i {
+  background: #4a4943;
+}
+.ud-slot > div {
+  margin: -4px 12px 0;
+  padding-bottom: 4px;
+  overflow: hidden;
+}
+.ud-out {
+  min-height: 56px;
+  animation: ud-prints 0.62s steps(9) both;
+}
+@keyframes ud-prints {
+  from {
+    transform: translateY(-104%);
+  }
+}
+
+/* ---- With the tray open the graph makes room above it ---- */
+.ud[data-tray] :is(.ud-under, .ud-main > .tk-row) {
+  display: none;
+}
+.ud[data-tray] {
+  overflow: hidden;
+}
+.ud[data-tray] :is(.cp-both, .ud-main) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.ud[data-tray] .ud-plot {
+  flex: 1 1 0;
+  min-height: 96px;
+}
+
+@container (max-width: 430px) {
+  .tk-sum > .tk-long {
+    display: none;
+  }
+  .tk-sum > .tk-short {
+    display: block;
+  }
+}
+@container (max-width: 360px) {
+  .ud-big {
+    font-size: 40px;
+  }
+  .ud-big[data-long] {
+    font-size: 34px;
+  }
+  .ud-clock {
+    width: 64px;
+  }
+  .ud-ring {
+    width: 60px;
+    height: 60px;
+  }
+  .cp .ud-ring > b {
+    font-size: 15px;
+  }
+  .ud-long > button {
+    width: 38px;
+  }
+  .ud-say {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .ud-under {
+    padding-left: 16px;
+  }
+  .ud-which > button {
+    padding: 0 11px;
+  }
+  .tk-steps em {
+    display: none;
+  }
+  .tk-says {
+    padding-left: 12px;
+  }
+  .tk-sum {
+    padding-right: 12px;
+  }
+  .tk :is(.tk-says, .tk-sum) > b {
+    font-size: 16px;
+  }
+}
+@container (max-width: 340px) {
+  .ud-faces > :nth-child(3),
+  .ud-who > svg,
+  .tk-sum > svg {
+    display: none;
+  }
+  .tk :is(.tk-says, .tk-sum) > b {
+    font-size: 15px;
+    letter-spacing: -0.4px;
+  }
+}
+@media (max-height: 760px) and (max-width: 959px) {
+  .ud[data-tray] .ud-pick {
+    display: none;
+  }
+  .ud-plot {
+    min-height: 160px;
+  }
+}
+@media (max-height: 680px) and (max-width: 959px) {
+  .ud[data-tray] .ud-top {
+    padding-top: 0;
+  }
+  .ud[data-tray] .ud-ring {
+    width: 54px;
+    height: 54px;
+  }
+  .ud[data-tray] .ud-plot {
+    min-height: 72px;
+  }
+}
+@media (max-height: 660px) and (max-width: 959px) {
+  .ud-plot {
+    min-height: 112px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ud-long > button:hover,
+  .ud-which > button:hover {
+    color: var(--color-ink);
+  }
+  .tk-body:enabled:hover {
+    background: var(--color-press);
+  }
+}
+@media (min-width: 960px) and (min-height: 481px) {
+  .ud-top {
+    padding: 8px 0 0;
+  }
+  .ud-big,
+  .ud-big[data-long] {
+    height: 62px;
+    font-size: 56px;
+    line-height: 62px;
+    letter-spacing: -2.2px;
+  }
+  .ud-clock {
+    width: 90px;
+  }
+  .ud-ring {
+    width: 86px;
+    height: 86px;
+  }
+  .cp .ud-ring > b {
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .ud-pick {
+    padding: 12px 0 6px;
+  }
+  .ud-plot {
+    flex: none;
+    height: clamp(300px, 42dvh, 410px);
+    max-height: none;
+  }
+  .ud-under {
+    min-height: 0;
+    padding: 8px 0;
+  }
+  .ud-which {
+    margin-inline-start: 0;
+  }
+  .ud-which > button {
+    padding: 0 20px;
+  }
+  .cp-side > .tk-row {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-steps > [data-now] > i,
+  .ud-say,
+  .ud-out {
+    animation: none;
+  }
+}
+
+/* ---- The receipt: the ticket's own paper, printed longer ---- */
+.rc {
+  --paper: var(--color-page);
+  --tear: #d9d8d3;
+  position: relative;
+  display: block;
+  color: var(--color-ink);
+  filter: drop-shadow(0 -2px 18px #0000001c);
+  animation: rc-comes 0.56s steps(11) both;
+}
+/* Lifted in the dark, as a drawer is, and so are the buttons on it. */
+[data-theme="dark"] .rc {
+  --paper: #1c1c1a;
+  --tear: #45443f;
+  --color-fill: #2a2a27;
+  --color-soft: #aeaca5;
+}
+@keyframes rc-comes {
+  from {
+    transform: translateY(100%);
+  }
+}
+.rc-torn {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-bottom: -0.5px;
+  overflow: hidden;
+  color: var(--paper);
+}
+.rc-torn[data-low] {
+  display: none;
+}
+.rc-top {
+  position: relative;
+  padding: 16px 24px 18px;
+  background: var(--paper);
+  mask:
+    radial-gradient(circle 9px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.cp .rc-top > h3 {
+  padding: 0;
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 21px;
+  letter-spacing: 0;
+}
+.cp .rc-top > b {
+  display: block;
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 54px;
+  letter-spacing: -1.9px;
+}
+.cp .rc[data-is="won"] .rc-top > b {
+  color: var(--color-in);
+}
+.rc-top > p {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.rc-top .wl-logo {
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+}
+.rc-top > button {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-soft);
+}
+.rc-rest {
+  position: relative;
+  padding: 14px 24px calc(16px + env(safe-area-inset-bottom));
+  margin-top: -0.5px;
+  background: var(--paper);
+  mask:
+    radial-gradient(circle 9px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.rc-rest::before {
+  position: absolute;
+  inset-inline: 20px;
+  top: -1px;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, var(--tear) 55%, #0000 55%) 0 0 / 11px 2px repeat-x;
+}
+.rc-rest > dl > div {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+.rc-rest dt {
+  color: var(--color-soft);
+}
+.rc-rest dd {
+  font-weight: 520;
+  white-space: nowrap;
+}
+.rc-rest .rc-sum > * {
+  font-weight: 620;
+  color: var(--color-ink);
+}
+.rc-code {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  margin: 4px 0 12px;
+  font-size: 16px;
+  line-height: 22px;
+  color: inherit;
+  text-decoration: none;
+}
+.rc-code > svg {
+  flex: none;
+  margin-inline-start: -3px;
+  color: var(--color-soft);
+}
+.rc-code > svg:first-child {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  color: var(--color-ink);
+}
+[data-theme="dark"] .rc-code > svg:first-child {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  color: #111110;
+  background: #f2f1ee;
+  border-radius: 6px;
+}
+.rc-code > span {
+  flex: 1;
+  color: var(--color-soft);
+}
+.cp .rc-code > b {
+  font-weight: 520;
+}
+.rc-rest > button,
+.rc-rest > .or-two {
+  width: 100%;
+}
+.cp-foot[data-paper] {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ud[data-paper] :is(.ud-under, .ud-main > .tk-row) {
+  display: none;
+}
+.ud[data-paper] {
+  overflow: hidden;
+}
+.ud[data-paper] :is(.cp-both, .ud-main) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.ud[data-paper] .ud-plot {
+  flex: 1 1 0;
+  min-height: 60px;
+}
+
+/* ---- Who's in ---- */
+.sh .ud-duel,
+.ud-how,
+.ud-list {
+  padding: 0 22px 22px;
+}
+.ud-heads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ud-heads > span {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-in);
+}
+.ud-heads > [data-side="down"] {
+  align-items: flex-end;
+  color: var(--color-out);
+}
+.ud-heads em {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 510;
+  line-height: 21px;
+}
+.cp .ud-heads b {
+  font-size: 28px;
+  font-weight: 580;
+  line-height: 34px;
+  letter-spacing: -1px;
+  color: var(--color-ink);
+}
+.ud-band {
+  height: 28px;
+  margin: 6px 0 10px;
+}
+.ud-band > svg {
+  display: block;
+  overflow: visible;
+}
+:is(.ud-band, .ud-rule) path {
+  fill: none;
+  stroke: var(--color-in);
+  stroke-width: 1.3;
+}
+:is(.ud-band, .ud-rule) path[data-side="down"] {
+  stroke: var(--color-out);
+}
+.ud-people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.ud-people > ul {
+  min-width: 0;
+}
+.ud-people li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.ud-people li > span:not(.wl-face) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ud-people li > svg {
+  flex: none;
+  border-radius: 9px;
+}
+.cp .ud-people li > b {
+  font-weight: 520;
+}
+.ud-people .ud-none,
+.ud-alone {
+  color: var(--color-soft);
+}
+.ud-alone {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+
+/* ---- How a round works ---- */
+.ud-how li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+.ud-how li > i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--color-page);
+  background: var(--color-page);
+  border: 2px solid var(--color-ghost);
+  border-radius: 50%;
+}
+.ud-how li:not(:last-child)::before {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 20px;
+  bottom: -2px;
+  width: 2px;
+  content: "";
+  background: var(--color-ghost);
+}
+.ud-how [data-done] > i {
+  background: var(--color-in);
+  border-color: var(--color-in);
+}
+.ud-how [data-now] > i {
+  border: 6px solid var(--color-ink);
+}
+.ud-how li small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.cp .ud-how li b {
+  display: block;
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 22px;
+}
+.ud-how li p {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+.ud-rule {
+  display: block;
+  width: 172px;
+  height: 85px;
+  margin-top: 10px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ud-rule path[data-line] {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+.ud-rule path[data-line="price"] {
+  stroke-width: 2;
+}
+.ud-more {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.ud-more > span:not(.ud-round) {
+  flex: 1;
+  min-width: 0;
+}
+.ud-more :is(b, small) {
+  display: block;
+}
+.cp .ud-more b {
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 22px;
+}
+.ud-more small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.ud-more > svg {
+  flex: none;
+  color: var(--color-soft);
+}
+.ud-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.ud-round[data-side="up"] {
+  color: var(--color-in);
+  background: var(--color-in-wash);
+}
+.ud-round[data-side="down"] {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
+
+/* ---- What they joined, and what was before ---- */
+.sh-gap > .ud-which {
+  width: fit-content;
+  margin-inline: -8px auto;
+}
+.ud-list {
+  display: flex;
+  flex-direction: column;
+}
+.cp .ud-sum > b {
+  display: block;
+  font-size: 28px;
+  font-weight: 580;
+  line-height: 34px;
+  letter-spacing: -0.9px;
+}
+.ud-sum > small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.ud-line {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  text-align: start;
+}
+.ud-line .wl-badged > i {
+  background: var(--color-in);
+}
+.ud-line[data-side="down"] .wl-badged > i {
+  background: var(--color-out);
+}
+.ud-line > span:not(.wl-badged) {
+  flex: 1;
+  min-width: 0;
+}
+.ud-line > .ud-came {
+  flex: none;
+  text-align: end;
+}
+.ud-line :is(b, small) {
+  display: block;
+}
+.cp .ud-line b {
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 21px;
+}
+.ud-line small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.ud-empty {
+  padding: 4px 0 20px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.ud-seen {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.cp .ud-seen > b {
+  font-size: 20px;
+  font-weight: 580;
+  line-height: 26px;
+  letter-spacing: -0.4px;
+}
+.ud-bars {
+  position: relative;
+  display: flex;
+  height: 128px;
+  margin: 6px -3px 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ud-bars::before {
+  position: absolute;
+  inset-inline: 3px;
+  top: 64px;
+  height: 1px;
+  content: "";
+  background: var(--color-hair);
+}
+.ud-bars > button {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 128px;
+  padding-bottom: 66px;
+  border-radius: 8px;
+}
+.ud-bars > [data-side="down"] {
+  justify-content: flex-start;
+  padding: 66px 0 0;
+}
+.ud-bars > [aria-current] {
+  background: var(--color-fill);
+}
+.ud-bars i {
+  width: 9px;
+  max-width: 62%;
+  background: var(--color-in);
+  border-radius: 3px;
+}
+.ud-bars > [data-side="down"] > i {
+  background: var(--color-out);
+}
+.ud-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+
+/* ---- Another coin ---- */
+.ud-coins {
+  padding: 0 14px 14px;
+}
+.ud-coins > button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 0 8px;
+  text-align: start;
+  border-radius: 14px;
+}
+.ud-coins > [aria-current] {
+  background: var(--color-fill);
+}
+.ud-coins .wl-logo,
+.ud-page {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.ud-page {
+  display: grid;
+  place-items: center;
+}
+.ud-coins em {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 510;
+  line-height: 21px;
+}
+.cp .ud-coins b {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+}
+.ud-coins .ghost {
+  width: 70px;
+  height: 18px;
+}
+.ud-coins > hr {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--color-hair);
+  border: 0;
+}
+.cp-side .ud-coins {
+  padding: 4px 0 0;
+}
+.cp-side .ud-coins > button {
+  min-height: 52px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+}
+.cp-side .ud-coins .wl-logo {
+  width: 34px;
+  height: 34px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ud-coins > button:hover,
+  .ud-bars > button:hover {
+    background: var(--color-fill);
+  }
+}
+@media (min-width: 960px) and (min-height: 481px) {
+  .sh[data-bare] .sh-box {
+    width: 360px;
+  }
+  .rc {
+    filter: drop-shadow(0 12px 34px #00000030);
+    animation: rc-opens 0.52s steps(12) both;
+  }
+  .rc-torn[data-low] {
+    display: block;
+    margin: -0.5px 0 0;
+    transform: scaleY(-1);
+  }
+  @keyframes rc-opens {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(-60px -60px -60px -60px);
+    }
+  }
+  .ud-in-it {
+    margin: 14px 0 28px;
+    padding: 20px 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc {
+    animation: none;
+  }
+}

@@ -16,11 +16,11 @@ const own = (values, pad) =>
   Object.entries(values)
     .map(([k, v]) => `${pad}--${k}: ${v};`)
     .join('\n')
-/** A wallet's own colour, on whatever says `data-ink`, and the picture of an address, on whatever says `data-face`. */
+/** A wallet's own colour, on whatever says `data-ink`, with the one that stands out on black (`lit`), and the picture of an address, on whatever says `data-face`. */
 const inks = Object.entries(t.inks)
   .map(
     ([name, { light, dark, face }]) => `  [data-ink="${name}"] {
-${own(light, '    ')}
+${own({ ...light, lit: dark.accent }, '    ')}
   }
   [data-theme="dark"] [data-ink="${name}"] {
 ${own(dark, '    ')}

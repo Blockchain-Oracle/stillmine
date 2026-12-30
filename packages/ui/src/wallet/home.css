@@ -505,6 +505,11 @@
   color: var(--color-ink);
 }
 
+/* Room for the next round while its code comes. */
+.hm-next {
+  height: 262px;
+}
+
 /* How it's split between the places it can be in, and the words that pick one. */
 .hm-split {
   display: flex;

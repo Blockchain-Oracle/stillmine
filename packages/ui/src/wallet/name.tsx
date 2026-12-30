@@ -9,13 +9,16 @@ export const line = (by: number) =>
   }).join('L')}Z`
 const BOTH = line(-0.24) + line(0.24)
 
+export const Mark = ({ size }: { size?: number }) => (
+  <svg viewBox="0 0 64 64" {...(size && { width: size, height: size })} aria-hidden="true">
+    <rect width="64" height="64" rx="17" fill="#ffd81f" />
+    <path d={BOTH} fill="none" stroke="#1f1607" strokeWidth="4.6" strokeLinejoin="round" />
+  </svg>
+)
 /** As on a phone's own screen. On a page of our yellow only its lines are seen. */
 export const Name = ({ className = '' }: { className?: string }) => (
   <span className={`sc-name ${className}`}>
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="17" fill="#ffd81f" />
-      <path d={BOTH} fill="none" stroke="#1f1607" strokeWidth="4.6" strokeLinejoin="round" />
-    </svg>
+    <Mark />
     <span>Stillmine</span>
   </span>
 )

@@ -25,6 +25,8 @@ const [FAR, SOME, FAST] = [110, 24, 0.6]
 const BELOW = 1_000
 /** A page with a field rises this far, in this many milliseconds. */
 const [RISES, SHOWS] = [14, 240]
+/** How dark the page behind it is. */
+const DIMS = { light: 0.18, none: 0 }
 const COMES = { stiffness: 260, damping: 30, mass: 1, useNativeDriver: true }
 const GROWS = { duration: 420, update: { type: 'spring', springDamping: 0.86 } } as const
 
@@ -133,9 +135,12 @@ export function Sheet({ of, stays, onClose }: Parameters<typeof OnTheWeb>[0]) {
   return (
     <Layer alone>
       <Animated.View
-        style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,8,.42)', opacity: dims }]}
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: `rgba(10,10,8,${now.dim ? DIMS[now.dim] : 0.42})`, opacity: dims },
+        ]}
       />
-      <section className="sh" role="dialog" aria-modal="true" aria-label={now.name}>
+      <section className="sh" role="dialog" aria-modal="true" aria-label={now.name} data-dim={now.dim}>
         <button type="button" className="sh-away" aria-label={t`Close`} disabled={stays} onClick={shut} />
         <Animated.View
           pointerEvents="box-none"
@@ -151,7 +156,7 @@ export function Sheet({ of, stays, onClose }: Parameters<typeof OnTheWeb>[0]) {
                         <ArrowLeft size={22} />
                       </button>
                     )}
-                    {now.plain ? <span className="sh-gap" /> : <h2>{now.name}</h2>}
+                    {now.plain || now.head ? <div className="sh-gap">{now.head}</div> : <h2>{now.name}</h2>}
                     {now.also && (
                       <button
                         type="button"

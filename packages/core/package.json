@@ -76,6 +76,7 @@
     "./rounds/check": "./src/rounds/check.ts",
     "./rounds/live": "./src/rounds/live.ts",
     "./rounds/rooms": "./src/rounds/rooms.ts",
+    "./rounds/query": "./src/rounds/query.ts",
     "./rounds/read": "./src/rounds/read.ts",
     "./swap/check": "./src/swap/check.ts",
     "./across": "./src/across/index.ts",

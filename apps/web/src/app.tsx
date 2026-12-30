@@ -32,6 +32,12 @@ export const App = () => (
         <Route path="/c/:coin">
           {({ coin }) => <Redirect to={`/app/coin/${encodeURIComponent(coin)}`} replace />}
         </Route>
+        {/* A round, by its name: coin, minutes and start. */}
+        <Route path="/r/:round">
+          {({ round }) => (
+            <Redirect to={`/app/round/${encodeURIComponent(round).replaceAll('-', '/')}`} replace />
+          )}
+        </Route>
         <Route path="/look">
           <Redirect to="/app" replace />
         </Route>
@@ -45,11 +51,7 @@ export const App = () => (
 const While = () => {
   const [at] = useLocation()
   if (at.startsWith('/try')) return <Coming ink={inkOf(address)} />
-  return at.startsWith('/app') || at.startsWith('/c/') ? (
-    <Coming />
-  ) : (
-    <main className="fixed inset-0 bg-page" aria-busy />
-  )
+  return /^\/(app|c|r)(\/|$)/.test(at) ? <Coming /> : <main className="fixed inset-0 bg-page" aria-busy />
 }
 
 const Missing = () => (

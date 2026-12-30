@@ -1,6 +1,7 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { ROUND, ROUNDS } from '@stillmine/core/config'
 import { type Action, isRunning, needsLastLook, whatLands } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
 import { walletId } from '@stillmine/core/wallet'
@@ -38,6 +39,7 @@ import { Wall } from './mine.tsx'
 import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
+import { around } from './plus.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
 import { LOOKS, StrangerTop, useComesFor } from './stranger.tsx'
@@ -74,6 +76,9 @@ const Over = later(() => paying().then((m) => m.Over))
 const Arriving = later(() => paying().then((m) => m.Arriving))
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
+const RoundPage = later(withWords(() => import('./rounds/page.tsx').then((m) => m.RoundPage), laterWords))
+/** The rounds they're in, wherever they are in the app. */
+const Watches = later(() => around().then((m) => m.Watches))
 const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
 /** What's said while the app is open, and what's heard about it while it's closed. */
 const Ringing = later(withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords))
@@ -81,7 +86,7 @@ const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard))
 const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))
-const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Explore, Pages, Across, Wallets, Arrived]
+const AHEAD = [Pay, Over, Arriving, ActivityPage, Wall, Explore, Pages, RoundPage, Across, Wallets, Arrived]
 const Join = lazy(withWords(() => import('./gate/join.tsx'), firstWords))
 const Look = lazy(
   withWords(() => import('./gate/look.tsx').then((m) => ({ default: m.LookPage })), firstWords),
@@ -215,13 +220,13 @@ function Now() {
 /** The pages with the bar on them, so Home is always one press away. Whoever is paying or approving isn't led away. */
 const PLACES = /^\/(swap|earn|explore(\/.+)?|activity|people|settings|sites|protection)?$/
 /** A computer has room for it on these too: it stands in their first line. */
-const ROOMY = /^\/(settings\/about|protection\/devices|coin\/.+)$/
+const ROOMY = /^\/(settings\/about|protection\/devices|(coin|round)\/.+)$/
 /**
  * What can be seen on a network where they have no wallet. Everything else would pay from one, or hand out an address that
  * nobody has the key of there.
  */
 const SEEN =
-  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|coin\/.+|settings\/(about|currency|language|messages|network))$/
+  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|(coin|round)\/.+|settings\/(about|currency|language|messages|network))$/
 /** What they pressed needs a wallet, so this is where they make one. The pages that start with an old key are there too. */
 function Makes() {
   const { wallet } = useAroundWallet()
@@ -293,8 +298,8 @@ function Open({ isNew }: { isNew: boolean }) {
   const shows = opensOver(at)
   const [, list, one = ''] = shows ?? []
   const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
-  // A swap has a place of its own.
-  const lifted = list ? paid !== 'swap' && paid !== 'out' : !!shows && !wiped
+  // A swap has a place of its own, and so has a round.
+  const lifted = list ? paid !== 'swap' && paid !== 'out' && paid !== 'bet' : !!shows && !wiped
   // Once it has been there it stays, so it can go the way it came.
   const [drawer, setDrawer] = useState(lifted)
   if (lifted && !drawer) setDrawer(true)
@@ -360,6 +365,12 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/add/*?">{across}</Route>
         <Route path="/coming/:id">{across}</Route>
         <Route path="/coin/:id">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>
+        <Route path="/round/:coin/:minutes/:start?">
+          {(p) => {
+            const page = <RoundPage key={p.coin} {...p} top={top} />
+            return wide ? onTab(page) : soon(page)
+          }}
+        </Route>
         <Route path="/items/find">{pages}</Route>
         <Route path="/item/*">{pages}</Route>
         <Route path="/people/*?">{wide ? onTab(<Pages top={top} at={under} />) : pages}</Route>
@@ -385,6 +396,7 @@ function Open({ isNew }: { isNew: boolean }) {
         <Suspense>
           <Arriving {...{ news, under }} told={(under === '/' && !lifted) || TELLS.test(at)} />
           <Ringing />
+          {!stranger && !visits && ROUNDS[saved.network] && <Watches />}
         </Suspense>
       )}
       {touch && !wiped && !choosing && (
@@ -412,7 +424,9 @@ function Open({ isNew }: { isNew: boolean }) {
                       ? `${DID[over.what.does]}: ${sum(over.what)}`
                       : over.what.kind === 'out'
                         ? t`${sum({ ...over.what, amount: whatLands(over.what) })} arrived on ${placeName(over.what.there)}`
-                        : t`Sent ${sum(over.what)}`
+                        : over.what.kind === 'bet'
+                          ? t`Your bet on ${ROUND.coins[over.what.round.coin].name} is in`
+                          : t`Sent ${sum(over.what)}`
               : needsLastLook(over)
                 ? t`${sum(over.what)} hasn’t gone yet`
                 : t`${sum(over.what)} didn’t go through`}

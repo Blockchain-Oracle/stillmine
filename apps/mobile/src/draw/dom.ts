@@ -170,7 +170,9 @@ export function makeDom({ node, view, put, does, read }: Is): Dom {
       return Math.round(typeof own === 'number' ? own : box().top - around().top)
     },
     get offsetLeft() {
-      return Math.round(box().left - around().left)
+      const on = view()
+      const own = node().up?.drawn.scrolls === 'x' && on?.offsetLeft
+      return Math.round(typeof own === 'number' ? own : box().left - around().left)
     },
     get clientWidth() {
       return Math.round(box().width)

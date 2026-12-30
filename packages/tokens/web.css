@@ -171,6 +171,7 @@
     --field-raised: #14767f;
     --accent: #00616a;
     --on-accent: #ffffff;
+    --lit: #66ccd5;
   }
   [data-theme="dark"] [data-ink="teal"] {
     --field: #0b474e;
@@ -192,6 +193,7 @@
     --field-raised: #584dcc;
     --accent: #4338b8;
     --on-accent: #ffffff;
+    --lit: #a39cff;
   }
   [data-theme="dark"] [data-ink="indigo"] {
     --field: #332b8c;
@@ -213,6 +215,7 @@
     --field-raised: #3a69e2;
     --accent: #1a4fd6;
     --on-accent: #ffffff;
+    --lit: #86a8ff;
   }
   [data-theme="dark"] [data-ink="cobalt"] {
     --field: #173b9a;
@@ -234,6 +237,7 @@
     --field-raised: #933679;
     --accent: #7c1f63;
     --on-accent: #ffffff;
+    --lit: #ee92cc;
   }
   [data-theme="dark"] [data-ink="plum"] {
     --field: #5c1849;
@@ -255,6 +259,7 @@
     --field-raised: #4c5d71;
     --accent: #37475a;
     --on-accent: #ffffff;
+    --lit: #a5b8cc;
   }
   [data-theme="dark"] [data-ink="slate"] {
     --field: #2a3745;
@@ -276,6 +281,7 @@
     --field-raised: #f1c400;
     --accent: #ffd81f;
     --on-accent: #17160f;
+    --lit: #ffd81f;
   }
   [data-theme="dark"] [data-ink="yellow"] {
     --field: #f2cb12;
@@ -297,6 +303,7 @@
     --field-raised: #7fcbe5;
     --accent: #9adcf2;
     --on-accent: #08222c;
+    --lit: #9adcf2;
   }
   [data-theme="dark"] [data-ink="sky"] {
     --field: #86cbe2;
@@ -318,6 +325,7 @@
     --field-raised: #f5a258;
     --accent: #ffb876;
     --on-accent: #2b1503;
+    --lit: #ffb876;
   }
   [data-theme="dark"] [data-ink="apricot"] {
     --field: #f0a662;

@@ -79,12 +79,11 @@
   --plus-ink: var(--color-page);
 }
 .wl-stage[data-ink] {
-  --plus: var(--field-ink);
-  --plus-ink: var(--field);
+  --plus-ink: var(--lit);
 }
 [data-theme="dark"] .wl-stage[data-ink] {
-  --plus: var(--field);
-  --plus-ink: var(--field-ink);
+  --plus: var(--lit);
+  --plus-ink: var(--color-page);
 }
 .wl button.wl-plus:active {
   scale: 0.92;
@@ -95,11 +94,11 @@
   inset: -9px -13px;
   content: "";
 }
-.wl-plus > svg {
+.wl-plus > svg:not(.wl-ring) {
   position: relative;
   transition: rotate 0.42s var(--spring);
 }
-.wl-plus[aria-expanded="true"] > svg {
+.wl-plus[aria-expanded="true"] > svg:not(.wl-ring) {
   rotate: 135deg;
 }
 
@@ -253,6 +252,20 @@
 .wl-start [aria-disabled="true"] {
   opacity: 0.4;
 }
+.wl button > .wl-ways:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wl-ways svg:first-child {
+  margin-bottom: 7px;
+  color: var(--color-in);
+}
+.wl-ways svg:last-child {
+  margin-top: 7px;
+  margin-inline-start: -4px;
+  color: var(--color-out);
+}
 
 /* ---- A few words that come out of the plus, and go back into it ---- */
 .wl-tells {
@@ -264,8 +277,9 @@
   justify-items: center;
   pointer-events: none;
 }
-.wl-tells > span {
+.wl-tells > * {
   display: flex;
+  gap: 10px;
   align-items: center;
   min-height: 46px;
   padding: 8px 18px;
@@ -277,24 +291,36 @@
   background: var(--color-ink);
   border-radius: 23px;
   transform-origin: 50% 100%;
-  animation: wl-tells 2.6s both;
+  animation:
+    wl-tells 0.42s var(--spring) backwards,
+    wl-told 0.2s calc(var(--lasts) - 0.2s) ease-in forwards;
+}
+.wl-tells > button {
+  padding-inline-start: 9px;
+  pointer-events: auto;
+}
+.wl-tells > button .wl-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.wl-tells b {
+  font-weight: 560;
+}
+.wl-tells [data-won] b {
+  color: #5fe39c;
+}
+[data-theme="dark"] .wl-tells [data-won] b {
+  color: #0a7f45;
 }
 @keyframes wl-tells {
-  0% {
+  from {
     opacity: 0;
     transform: translateY(46px) scale(0.5);
-    animation-timing-function: var(--spring);
   }
-  16% {
-    opacity: 1;
-    transform: none;
-  }
-  92% {
-    opacity: 1;
-    transform: none;
-    animation-timing-function: ease-in;
-  }
-  100% {
+}
+@keyframes wl-told {
+  to {
     opacity: 0;
     transform: translateY(46px) scale(0.5);
   }
@@ -344,7 +370,7 @@
     inset: -3px;
   }
   /* It stands on the field here, until the field has gone. */
-  [data-theme="dark"] .wl:has(> .hm > .wl-top:not([data-far="3"])) > .wl-bar {
+  .wl:has(> .hm > .wl-top:not([data-far="3"])) > .wl-bar {
     --plus: var(--field-ink);
     --plus-ink: var(--field);
   }
@@ -374,14 +400,14 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wl-places > i,
-  .wl-plus > svg,
+  .wl-plus > svg:not(.wl-ring),
   .wl-start,
   .wl-start[data-on],
   .wl-veil > svg,
   .wl-veil[data-on] > svg {
     transition: none;
   }
-  .wl-tells > span {
+  .wl-tells > * {
     animation: none;
   }
 }

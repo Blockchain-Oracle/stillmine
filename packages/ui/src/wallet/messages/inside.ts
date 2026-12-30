@@ -8,6 +8,8 @@ export interface Inside {
   /** Whose it is. Missing: it's about a price, and that's nobody's. */
   of?: Pick<Saved, 'network' | 'owner'>
   to: string
+  /** What that page is opened with. */
+  state?: object
   hash?: string
 }
 /** Looked at before any of it is used. Nothing: it isn't one of ours, or what it was about isn't here anymore. */
@@ -27,7 +29,9 @@ export async function inside(wallet: Around['wallet'], data: unknown): Promise<I
         : which
           ? roundAt(which)
           : ''
-  return to ? { of, to, ...(typeof hash === 'string' && { hash }) } : undefined
+  // It's about how a round went, so its receipt opens with it.
+  const state = which && { state: { told: true } }
+  return to ? { of, to, ...state, ...(typeof hash === 'string' && { hash }) } : undefined
 }
 const COIN = /^[\w:.-]{1,80}$/
 

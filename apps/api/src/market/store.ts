@@ -324,7 +324,12 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
     `select at, price from oracle where coin = (select id from coin where asset = ?) and at % ? = 0
      order by at desc limit ?`,
   )
+  const heardIn = record.prepare(
+    `select at, price from oracle where coin = (select id from coin where asset = ?) and at between ? and ? order by at`,
+  )
   return {
+    heardIn: (asset: string, from: number, to: number) =>
+      heardIn.all(asset, from, to).map((r) => ({ at: Number(r.at), price: BigInt(String(r.price)) })),
     /** Reflector's prices at every full so many seconds, the newest first. In its own fourteen places. */
     heard: (asset: string, every: number, most: number) =>
       heard.all(asset, every, most).map((r) => ({ at: Number(r.at), price: BigInt(String(r.price)) })),

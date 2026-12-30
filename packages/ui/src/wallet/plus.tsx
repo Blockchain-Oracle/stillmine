@@ -3,18 +3,26 @@
  * the finger slides to a choice and lets go. It has an address, so Back closes it.
  */
 import { t } from '@lingui/core/macro'
-import { LEND } from '@stillmine/core/config'
+import { LEND, ROUNDS } from '@stillmine/core/config'
 import { percent } from '@stillmine/core/say'
-import { type PointerEvent, type ReactNode, useEffect, useRef } from 'react'
+import { type PointerEvent, type ReactNode, Suspense, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { Bridge, Down, Plant, Plus as Sign, Swap, Up } from '../icons/bold.tsx'
 import type { Icon } from '../icons/few.tsx'
+import { laterWords, withWords } from '../language.tsx'
 import { Button } from '../parts.tsx'
 import { leave } from './above.ts'
-import { useHome, useLends, useSaved, useVisits } from './bindings.tsx'
+import { useHome, useLends, useSaved, useStranger, useVisits } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
+import { later } from './later.tsx'
 import { note } from './note.tsx'
+import { NextIn } from './rounds/clock.ts'
 import { type Start, useStarts } from './starts.ts'
+
+/** A round they're in. Its code comes once Home stands. */
+export const around = withWords(() => import('./rounds/around.tsx'), laterWords)
+const PlusRing = later(() => around().then((m) => m.PlusRing))
+const RunRows = later(() => around().then((m) => m.RunRows))
 
 /** This long a press is a hold. */
 const HOLD = 260
@@ -49,7 +57,8 @@ export function Plus({
   children: ReactNode
 }) {
   const { data: home } = useHome()
-  const lends = useLends()(LEND[useSaved().network].borrows)
+  const { network } = useSaved()
+  const lends = useLends()(LEND[network].borrows)
   const [, go] = useLocation()
   const opens = useOpen()
   const start = useStarts()
@@ -62,6 +71,7 @@ export function Plus({
   const over = useRef<HTMLElement>(undefined)
   const byKey = useRef(false)
   const visits = useVisits()
+  const mine = !useStranger() && !visits && !!ROUNDS[network]
   const empty = !!home && !home.opened && !visits
 
   const close = () => void (leave() || go(at, { replace: true }))
@@ -165,6 +175,11 @@ export function Plus({
           }}
         >
           <Sign size={wide ? 20 : 22} />
+          {mine && (
+            <Suspense>
+              <PlusRing />
+            </Suspense>
+          )}
         </button>
       </div>
       <div
@@ -175,6 +190,11 @@ export function Plus({
         data-on={open || undefined}
         inert={!open}
       >
+        {mine && (
+          <Suspense>
+            <RunRows at={at} />
+          </Suspense>
+        )}
         {empty && (
           <div className="wl-start-first">
             <p>{t`Add money first. Then you can pay, swap and earn.`}</p>
@@ -191,6 +211,20 @@ export function Plus({
             </button>
           ))}
         </div>
+        {ROUNDS[network] && (
+          <button className="wl-start-row" {...one('round', empty)}>
+            <span className="wl-ways">
+              <Up size={17} />
+              <Down size={17} />
+            </span>
+            <span className="sc-what">
+              <b>{t`Up or Down`}</b>
+              <small>
+                <NextIn />
+              </small>
+            </span>
+          </button>
+        )}
         <button className="wl-start-row" {...one('earn', empty)}>
           <span>
             <Plant size={21} />

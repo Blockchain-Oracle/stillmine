@@ -12,6 +12,7 @@ import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
 import { usePerson } from '../person/index.tsx'
 import { useGuarding } from '../protection/drawer.tsx'
+import { roundAt } from '../rounds/at.ts'
 import { useSetting } from '../settings/drawer.tsx'
 import { Sheet } from '../sheet.tsx'
 import { useSiting } from '../sites/drawer.tsx'
@@ -39,6 +40,11 @@ export const SendPage = ({ step, id }: { step?: string | undefined; id?: string 
 export function PaymentPage({ id }: { id: string }) {
   const { actions } = useWallet()
   const a = actions.find((x) => x.id === plain(id))
+  // It's looked at on its round's page, and as long as it isn't in, that page shows how it goes.
+  if (a?.what.kind === 'bet') {
+    const { round, side } = a.what
+    return <Redirect to={roundAt(round)} state={a.state === 'done' ? {} : { side, made: a.id }} replace />
+  }
   return a?.what.kind === 'swap' || a?.what.kind === 'out' ? <Follow of={a} /> : null
 }
 /** Never a page here: it opens over the list it's in. */

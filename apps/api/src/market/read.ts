@@ -92,6 +92,12 @@ export function earlierRounds(coin: string, seconds: number, most: number): [num
       : []
   })
 }
+/** Reflector's prices between two moments, both included. */
+export const pricesIn = (coin: string, from: number, to: number) =>
+  (open()?.heardIn(coin, Math.ceil(from), Math.floor(to)) ?? []).map((o): [at: number, usd: number] => [
+    o.at,
+    dollarsOf(o.price),
+  ])
 export const listedThings = (): Thing[] => [...new Set(look()?.things.values())]
 /** What a shared link means, if its price is still today's. */
 export const linkedThing = (said: string): Thing | undefined => {

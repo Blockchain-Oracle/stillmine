@@ -1,7 +1,7 @@
 /** What a search finds: the people, coins, places and settings with that name, and what can be done with a sentence. */
 import { t } from '@lingui/core/macro'
 import { readOther } from '@stillmine/core/across/address'
-import { OTHERS, USDC } from '@stillmine/core/config'
+import { OTHERS, ROUND, ROUNDS, type RoundCoin, USDC } from '@stillmine/core/config'
 import { isCoinKind, type Thing, thingOf } from '@stillmine/core/market'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { meant } from '@stillmine/core/people/typed'
@@ -40,6 +40,8 @@ import { useStranger } from '../pay/payee.ts'
 import { useAlikeSays } from '../person/alike.tsx'
 import { usePays } from '../person/pays.ts'
 import { brief, codeOf } from '../pieces.tsx'
+import { NextIn } from '../rounds/clock.ts'
+import { nameOf as roundOf, thingOf as roundsThing } from '../rounds/words.ts'
 import { SiteLogo } from '../sites/logo.tsx'
 import { placesOn, whoOf } from '../sites/places.ts'
 import { siteName } from '../sites/visit.tsx'
@@ -54,7 +56,7 @@ import { type Place, usePlaces } from './places.tsx'
 import { said } from './said.ts'
 
 /** The kinds of things there are to look for. A place or a setting is none of them, so it's only found among all. */
-export const KINDS = ['all', 'people', 'coins', 'real', 'earn', 'sites'] as const
+export const KINDS = ['all', 'people', 'coins', 'real', 'rounds', 'earn', 'sites'] as const
 export type Kind = (typeof KINDS)[number]
 
 export interface Answer {
@@ -69,7 +71,7 @@ export interface Answer {
   /** It stands in the middle of its own fine lines. */
   lines?: string
   name: string
-  small?: string | undefined
+  small?: ReactNode
   /** How much it is, is being asked. */
   waits?: boolean
   /** At the other end of the line. */
@@ -91,6 +93,15 @@ type Near = Answer & { near: number }
 const ALSO: Record<string, string> = { ETH: 'Ethereum', XRP: 'Ripple', native: 'Stellar', SP500: 'SP500' }
 const calledOf = (it: Thing) => [it.code, nameOf(it), it.name, ALSO[it.id]]
 const kindOf = (it: Thing): Kind => (isCoinKind(it.kind) ? 'coins' : 'real')
+
+/** The coins with rounds, each leading to its next one. */
+export const roundsOf = (open: (to: string) => void): Answer[] =>
+  (Object.keys(ROUND.coins) as RoundCoin[]).map((coin) => ({
+    ...{ id: `round ${coin}`, kind: 'rounds', name: roundOf(coin) },
+    picture: () => <ThingLogo of={{ id: roundsThing(coin), code: coin }} plain />,
+    small: <NextIn />,
+    run: () => open(`/round/${coin}/5`),
+  }))
 
 /** Beyond these, another letter finds it sooner than a longer list. */
 const [MOST, MOST_OF_ONE] = [8, 40]
@@ -510,6 +521,13 @@ export function useAnswers(
     }),
     ...things.flatMap((it) => fits(thing(it), ...named(calledOf(it)))),
     ...coins.flatMap((c) => (itsThing(c.id) ? [] : fits(coin(c), ...named([c.code, c.name])))),
+    // After the coin itself: whoever types its name more often wants that.
+    ...(ROUNDS[network] ? roundsOf(open) : []).flatMap((r) => {
+      const it = things.find((x) => `round ${x.id === 'native' ? 'XLM' : x.id}` === r.id)
+      const near = nearest(named([r.name, ...(it ? calledOf(it) : [])]))
+      const name = kind === 'rounds' ? r.name : t`${r.name}, Up or Down`
+      return near === undefined ? [] : [{ ...r, name, near: near + 0.6 }]
+    }),
     ...connected.flatMap((c) => {
       const name = c.who.name || siteName(c.who)
       const site: Answer = {

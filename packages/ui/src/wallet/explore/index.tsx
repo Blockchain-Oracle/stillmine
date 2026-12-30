@@ -3,6 +3,7 @@
  * they pressed stands beside the list.
  */
 import { t } from '@lingui/core/macro'
+import { ROUNDS } from '@stillmine/core/config'
 import { inOrder, isCoinKind, type Thing } from '@stillmine/core/market'
 import { locale } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -12,6 +13,7 @@ import { Search } from '../../icons/bold.tsx'
 import { useMarket, useSaved, useSeen } from '../bindings.tsx'
 import { keep, keeps, Title, Top, useKept, useOpen, useWide } from '../frame.tsx'
 import { Glance } from '../market/glance.tsx'
+import { RoundList } from '../rounds/offers.tsx'
 import { Bringing } from '../sites/bringing.tsx'
 import { ahead } from '../sites/drawer.tsx'
 import { NoPrices, ThingsWait, useThingPage } from '../thing.tsx'
@@ -25,7 +27,7 @@ import { Kinds } from './words.tsx'
 import '../swap/swap.css'
 import './explore.css'
 
-const KINDS = ['now', 'coins', 'real', 'earn', 'sites'] as const
+const KINDS = ['now', 'coins', 'real', 'rounds', 'earn', 'sites'] as const
 type Kind = (typeof KINDS)[number]
 const pathOf = (k: Kind) => (k === 'now' ? '/explore' : `/explore/${k}`)
 const saysKind = (k: Kind) =>
@@ -33,14 +35,22 @@ const saysKind = (k: Kind) =>
     now: () => t`Now`,
     coins: () => t`Coins`,
     real: () => t`Real assets`,
+    rounds: () => t`Up or Down`,
     earn: () => t`Earn`,
     sites: () => t`Sites`,
   })[k]()
 
 /** `kind`: from the address. `top`: the wallet's own first line. */
 export function Explore({ kind = 'now', top }: { kind?: string | undefined; top: ReactNode }) {
-  const now = KINDS.find((k) => k === kind)
+  const has = useHas()
+  const now = KINDS.find((k) => k === kind && has(k))
   return now ? <Page kind={now} top={top} /> : <Redirect to="/explore" replace />
+}
+
+/** Rounds are only where their contract is. */
+function useHas() {
+  const { network } = useSaved()
+  return (k: Kind) => k !== 'rounds' || !!ROUNDS[network]
 }
 
 function Page({ kind, top }: { kind: Kind; top: ReactNode }) {
@@ -49,6 +59,7 @@ function Page({ kind, top }: { kind: Kind; top: ReactNode }) {
   const [, go] = useLocation()
   const open = useOpen()
   const wide = useWide()
+  const has = useHas()
   // Which way the page comes in: from the side its word is on.
   const was = useRef(kind)
   const [way, setWay] = useState<'on' | 'back'>()
@@ -95,7 +106,12 @@ function Page({ kind, top }: { kind: Kind; top: ReactNode }) {
         </button>
       )}
       <div ref={strip} className="ex-strip">
-        <Kinds name={t`Explore`} all={KINDS.map((k) => [k, saysKind(k)] as const)} now={kind} onPick={pick} />
+        <Kinds
+          name={t`Explore`}
+          all={KINDS.filter(has).map((k) => [k, saysKind(k)] as const)}
+          now={kind}
+          onPick={pick}
+        />
       </div>
       <View key={kind} {...{ kind, way, wide }} onKind={pick} />
     </main>
@@ -138,10 +154,12 @@ function View({
       <div className="ex-view" data-way={way}>
         {kind === 'sites' ? (
           <SitesList />
+        ) : kind === 'rounds' ? (
+          <RoundList />
         ) : !things && (isError || !online) ? (
           <NoPrices />
         ) : kind === 'now' ? (
-          <Now market={data} onEarn={() => onKind('earn')} {...list} />
+          <Now market={data} onEarn={() => onKind('earn')} onRounds={() => onKind('rounds')} {...list} />
         ) : !things ? (
           <ThingsWait many={8} label={t`Loading prices`} />
         ) : kind === 'coins' ? (
@@ -182,6 +200,7 @@ const firstOf: Record<Exclude<Kind, 'sites'>, (things: readonly Thing[]) => Thin
   now: (things) => ranked(hungOn(things), '1D')[0]?.[0],
   coins: (things) => inOrder(things, 'volume').find((it) => isCoinKind(it.kind)),
   real: (things) => paying(things).find((it) => it.kind === 'bill'),
+  rounds: (things) => things.find((it) => it.id === 'BTC'),
   earn: (things) => paying(things)[0],
 }
 const timeOf = (at: number) =>

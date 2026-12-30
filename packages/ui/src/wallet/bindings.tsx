@@ -29,6 +29,8 @@ import { realCoin, type Span } from '@stillmine/core/read/price'
 import { homeQuery, marketQuery, poolQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
+import { roundName } from '@stillmine/core/rounds/check'
+import { type Mine, withBet } from '@stillmine/core/rounds/query'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type Nearby, type OurServer, ourServer, type PhoneKind, type SiteWho } from '@stillmine/core/server'
@@ -551,7 +553,7 @@ export function useKeepFresh() {
   const landed = sites?.yes?.end === 'landed' ? sites.yes.hash : undefined
   useEffect(() => {
     if (!landed) return
-    for (const what of ['home', 'pool', 'items'])
+    for (const what of ['home', 'pool', 'items', 'rounds'])
       void cache.invalidateQueries({ queryKey: [network, owner, what] })
   }, [landed, network, owner, cache])
 
@@ -667,6 +669,12 @@ function settle(cache: ReturnType<typeof useQueryClient>, a: Action) {
     if (block && !a.tried)
       cache.setQueryData<Pool>(there, (p) => p && { ...p, ...after(p, what, block, a.end?.got) })
     void cache.invalidateQueries({ queryKey: there })
+  }
+  if (what.kind === 'bet') {
+    const mine = [a.network, a.owner, 'rounds']
+    if (block && !a.tried) cache.setQueryData<Mine>(mine, (m) => m && withBet(m, what, block))
+    void cache.invalidateQueries({ queryKey: mine })
+    void cache.invalidateQueries({ queryKey: [a.network, 'round', roundName(what.round)] })
   }
   if (what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
 }

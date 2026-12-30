@@ -1,6 +1,6 @@
 /** Everywhere they can go, and everything that can be changed on the spot, under the names people use for it. */
 import { t } from '@lingui/core/macro'
-import { OTHERS } from '@stillmine/core/config'
+import { OTHERS, ROUNDS } from '@stillmine/core/config'
 import { CURRENCIES, type Currency } from '@stillmine/core/prefs'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
 import { goesByLink } from '@stillmine/core/send/check'
@@ -210,6 +210,19 @@ export function usePlaces(): Place[] {
       ...{ id: 'devices', name: t`Devices`, words: t`phone, computer, passkey`, Icon: Devices },
       run: to('/protection/devices'),
     },
+    ...(ROUNDS[network]
+      ? [
+          {
+            ...{
+              id: 'rounds',
+              name: t`Up or Down`,
+              words: t`round, bet, higher or lower, prediction`,
+              Icon: Up,
+            },
+            run: to('/explore/rounds'),
+          },
+        ]
+      : []),
     {
       ...{ id: 'sites', name: t`Other sites`, words: t`connected apps, dapps, WalletConnect`, Icon: Plugs },
       run: to('/sites'),

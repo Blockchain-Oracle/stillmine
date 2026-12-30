@@ -15,21 +15,21 @@ import { site } from '../link.ts'
 import { note } from '../note.tsx'
 import type { Subject } from './subject.ts'
 
-/** Hands on the link to its page. A finger shares it, and at a keyboard it's copied. */
+/** Hands on a link. A finger shares it, and at a keyboard it's copied. `text`: what it's about, in one sentence. */
+export function handOn(url: string, text?: string) {
+  const copy = () =>
+    navigator.clipboard.writeText(text ? `${text} ${url}` : url).then(
+      () => note(t`Link copied`),
+      () => note(t`Couldn’t copy the link`),
+    )
+  if (!('share' in navigator) || !matchMedia('(pointer: coarse)').matches) return void copy()
+  void navigator.share({ url, ...(text && { text }) }).catch((e: Error) => {
+    if (e.name !== 'AbortError') void copy()
+  })
+}
 export function useShare(it: Thing) {
   const { data } = useMarket()
-  const url = `${site}${COIN_LINK}${encodeURIComponent(inLink(data?.things ?? [], it))}`
-  return () => {
-    const copy = () =>
-      navigator.clipboard.writeText(url).then(
-        () => note(t`Link copied`),
-        () => note(t`Couldn’t copy the link`),
-      )
-    if (!('share' in navigator) || !matchMedia('(pointer: coarse)').matches) return void copy()
-    void navigator.share({ url }).catch((e: Error) => {
-      if (e.name !== 'AbortError') void copy()
-    })
-  }
+  return () => handOn(`${site}${COIN_LINK}${encodeURIComponent(inLink(data?.things ?? [], it))}`)
 }
 
 const Row = ({

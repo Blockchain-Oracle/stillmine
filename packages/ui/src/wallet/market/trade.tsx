@@ -417,7 +417,7 @@ function Sides({ way, onWay }: { way: Way; onWay: (way: Way) => void }) {
 }
 
 /** On a computer it's always open. With nobody near it for a while nothing is asked, until somebody is. */
-function useAway(stands: boolean) {
+export function useAway(stands: boolean) {
   const [away, setAway] = useState(false)
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
   const near = useCallback(() => {
@@ -432,7 +432,7 @@ function useAway(stands: boolean) {
   return [away, near] as const
 }
 /** A price as it was at most a minute ago, so an amount doesn't change under somebody's eyes. */
-function useHeld(usd?: number) {
+export function useHeld(usd?: number) {
   const is = useRef({ usd, at: 0 })
   if (is.current.usd === undefined || Date.now() - is.current.at > HOLDS) is.current = { usd, at: Date.now() }
   return is.current.usd

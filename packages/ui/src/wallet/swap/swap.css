@@ -552,6 +552,22 @@
   translate: 0 calc(100% + 16px);
   transition: translate 0.26s cubic-bezier(0.5, 0, 0.9, 0.6);
 }
+.sh[data-dim="light"]::backdrop {
+  background: rgb(10 10 8 / 0.18);
+}
+.sh[data-dim="none"]::backdrop {
+  background: none;
+}
+/* Without a dimmed page behind it, its edge has to say where it is. */
+.sh[data-dim] .sh-box {
+  box-shadow: 0 2px 30px #0000001f;
+}
+.sh[data-bare] .sh-box {
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
 @keyframes sh-comes {
   from {
     translate: 0 calc(100% + 16px);
@@ -1375,6 +1391,23 @@
   }
   .sh[data-wide] .sh-box {
     width: 700px;
+  }
+  .sh[data-over] .sh-box {
+    top: min(var(--y), calc(100dvh - 24px - var(--sheet)));
+    left: var(--x);
+    width: 368px;
+    max-height: calc(100dvh - 48px);
+    translate: -50% 0;
+    animation-name: sh-shows;
+  }
+  .sh[data-over][data-leaves] .sh-box {
+    translate: -50% 0;
+  }
+  @keyframes sh-shows {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
   }
   .sh[data-leaves] .sh-box {
     opacity: 0;

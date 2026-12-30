@@ -281,7 +281,7 @@ function written(n: Node): Set<number> {
   seenIn.set(n.props, is)
   const look = (up: Node) => {
     for (const k of up.kids) {
-      // What a component of ours draws, only it knows.
+      // What a component of ours draws, only it knows, unless it was said.
       if (!k.tag) continue
       const one = { ...stand(k, up), kids: inside(k.props.children) }
       for (const [end, i] of answers(one)) {
@@ -298,11 +298,20 @@ function written(n: Node): Set<number> {
   look({ ...n, kids: inside(n.props.children) })
   return is
 }
+/**
+ * A component that always draws the same first element. A page that makes room for it is drawn right at once then,
+ * and doesn't open without it and jump.
+ */
+const known = new Map<unknown, Kid>()
+export const drawsAs = (component: unknown, tag: string, className: string) =>
+  void known.set(component, { tag, props: { className } })
 const inside = (c: unknown): Kid[] => {
   if (Array.isArray(c)) return c.flatMap(inside)
   const is = c as { type?: { tag?: string; open?: true } | symbol; props?: Props } | undefined | null
   if (!is?.props) return []
   if (isOpen(is)) return inside(is.props.children)
+  const says = known.get(is.type)
+  if (says) return [says]
   return [{ tag: (is.type as { tag?: string }).tag ?? '', props: is.props }]
 }
 function reaches(n: Node, s: Selector, at = 0): boolean {
@@ -910,7 +919,6 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'visibility':
         letters.unseen = v === 'hidden'
         box.opacity = letters.unseen ? 0 : 1
-        if (letters.unseen) box.pointerEvents = 'none'
         break
       case 'pointer-events':
         box.pointerEvents = v
@@ -1083,7 +1091,8 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
     }
   }
   if (letters.way !== from.way) box.direction = letters.way
-  if (from.unseen) Object.assign(box, { opacity: 0, pointerEvents: 'none' })
+  // Asked at the end: something that's hidden first and shown by a later rule can be pressed.
+  if (from.unseen || letters.unseen) Object.assign(box, { opacity: 0, pointerEvents: 'none' })
   const spans = !!box.spans
   delete box.spans
   // It has no box: what's in it stands in the one around it.

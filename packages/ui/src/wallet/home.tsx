@@ -3,6 +3,7 @@
  * split, what they keep an eye on, and what moved today. Someone who came to look is done without pressing anything.
  */
 import { plural, t } from '@lingui/core/macro'
+import { ROUNDS } from '@stillmine/core/config'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import type { Arrival } from '@stillmine/core/read/arrivals'
@@ -51,6 +52,9 @@ import { From, Watchlist } from './watch.tsx'
 
 /** Shown once, and never again after that, so its code comes when it's needed. */
 const Tour = later(withWords(() => import('./tour/index.tsx').then((m) => m.default), laterWords))
+
+/** It stands under the watchlist, so it can come a moment later. */
+const NextCard = later(withWords(() => import('./rounds/offers.tsx').then((m) => m.NextCard), laterWords))
 
 const NOBODY: Mark[] = []
 
@@ -213,7 +217,16 @@ export function HomePage({
                   />
                 )
               }
-              watch={<Watchlist />}
+              watch={
+                <>
+                  <Watchlist />
+                  {ROUNDS[network] && (
+                    <Suspense fallback={<div className="hm-next" />}>
+                      <NextCard />
+                    </Suspense>
+                  )}
+                </>
+              }
               rest={
                 <>
                   <Movers />

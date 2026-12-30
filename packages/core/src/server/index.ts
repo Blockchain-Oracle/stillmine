@@ -205,7 +205,7 @@ export interface OurServer extends Server {
   sites: Sites
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
   /** Every round that can be bet on now, and what each coin costs. */
-  rounds(network: NetworkId, signal?: AbortSignal): Promise<RoundsNow>
+  rounds(network: NetworkId, minutes?: number, signal?: AbortSignal): Promise<RoundsNow>
   inRound(network: NetworkId, round: Round, signal?: AbortSignal): Promise<InRound>
   /** The newest first, bet on or not. The public price is the same on both networks. */
   earlierRounds(coin: RoundCoin, minutes: number, signal?: AbortSignal): Promise<EarlierRound[]>
@@ -407,7 +407,8 @@ export function ourServer(base: string): OurServer {
     },
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
-    rounds: async (network, signal) => good(await ask(`/${network}/rounds`, { signal })),
+    rounds: async (network, minutes, signal) =>
+      good(await ask(`/${network}/rounds${minutes ? `?minutes=${minutes}` : ''}`, { signal })),
     inRound: async (network, round, signal) =>
       good(await ask(`/${network}/rounds/${roundName(round)}/who`, { signal })),
     earlierRounds: async (coin, minutes, signal) =>

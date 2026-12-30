@@ -101,7 +101,12 @@ msgid "{0} removed"
 msgstr "{0} removed"
 
 #. placeholder {0}: gave.code
+#. placeholder {0}: on(from)
+#. placeholder {0}: time(from)
 #. placeholder {1}: got.code
+#. placeholder {1}: on(to)
+#. placeholder {1}: time(to)
+#: packages/ui/src/wallet/rounds/words.ts
 #: packages/ui/src/wallet/rows.tsx
 msgid "{0} to {1}"
 msgstr "{0} to {1}"
@@ -110,6 +115,10 @@ msgstr "{0} to {1}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "{0} to {name}"
 msgstr "{0} to {name}"
+
+#: packages/ui/src/wallet/rounds/collect.tsx
+msgid "{amount} from Up or Down waits for you"
+msgstr "{amount} from Up or Down waits for you"
 
 #. placeholder {0}: placeName(c.from)
 #: packages/ui/src/wallet/need.tsx
@@ -124,6 +133,14 @@ msgstr "{code} added"
 msgid "{code} removed"
 msgstr "{code} removed"
 
+#: packages/ui/src/wallet/rounds/clock.ts
+msgid "{h}h"
+msgstr "{h}h"
+
+#: packages/ui/src/wallet/rounds/clock.ts
+msgid "{h}h {m}m"
+msgstr "{h}h {m}m"
+
 #: packages/core/src/words/index.ts
 msgid "{minutes, plural, one {# minute ago} other {# minutes ago}}"
 msgstr "{minutes, plural, one {# minute ago} other {# minutes ago}}"
@@ -131,6 +148,10 @@ msgstr "{minutes, plural, one {# minute ago} other {# minutes ago}}"
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "{minutes, plural, one {Closes by itself in # minute} other {Closes by itself in # minutes}}"
 msgstr "{minutes, plural, one {Closes by itself in # minute} other {Closes by itself in # minutes}}"
+
+#: packages/ui/src/wallet/rounds/words.ts
+msgid "{minutes} min"
+msgstr "{minutes} min"
 
 #: packages/ui/src/wallet/earn/loan.ts
 msgid "{more} more is lent. Take it out first."
@@ -191,6 +212,7 @@ msgstr "Activity"
 
 #. placeholder {0}: 'USDC'
 #: packages/ui/src/wallet/need.tsx
+#: packages/ui/src/wallet/rounds/collect.tsx
 msgid "Add {0} to let it in"
 msgstr "Add {0} to let it in"
 
@@ -303,6 +325,10 @@ msgstr "Back"
 #: packages/ui/src/wallet/need.tsx
 msgid "Back up your wallet"
 msgstr "Back up your wallet"
+
+#: packages/core/src/words/index.ts
+msgid "Betting waits until the price is steady"
+msgstr "Betting waits until the price is steady"
 
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Borrow"
@@ -454,6 +480,7 @@ msgid "Coins"
 msgstr "Coins"
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/rounds/collect.tsx
 msgid "Collect"
 msgstr "Collect"
 
@@ -572,6 +599,10 @@ msgstr "Done"
 msgid "Done on {site}"
 msgstr "Done on {site}"
 
+#: packages/ui/src/wallet/rounds/words.ts
+msgid "Down"
+msgstr "Down"
+
 #. placeholder {0}: percent(-by)
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Down {0}"
@@ -653,6 +684,10 @@ msgstr "Go back to ours"
 #: packages/ui/src/wallet/need.tsx
 msgid "Goes back {0}"
 msgstr "Goes back {0}"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Going in"
+msgstr "Going in"
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Gold"
@@ -740,6 +775,10 @@ msgstr "It didn’t finish"
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "It didn’t go through"
 msgstr "It didn’t go through"
+
+#: packages/ui/src/wallet/rounds/collect.tsx
+msgid "It didn’t go through. Try again"
+msgstr "It didn’t go through. Try again"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "It does at times, and forgets everyone. Mainnet never does this."
@@ -958,6 +997,10 @@ msgstr "New addresses need 1 XLM"
 msgid "Next"
 msgstr "Next"
 
+#: packages/ui/src/wallet/rounds/clock.ts
+msgid "Next round in {until}"
+msgstr "Next round in {until}"
+
 #: packages/core/src/words/index.ts
 msgid "No answer in time."
 msgstr "No answer in time."
@@ -1124,6 +1167,10 @@ msgstr "Our server isn’t answering. Keep Stillmine open while we try again."
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paid back"
 msgstr "Paid back"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Paid out"
+msgstr "Paid out"
 
 #: packages/ui/src/wallet/home.tsx
 #: packages/ui/src/wallet/plus.tsx
@@ -1628,6 +1675,10 @@ msgstr "That passkey is taken"
 msgid "That passkey won’t work. Save it on your phone instead."
 msgstr "That passkey won’t work. Save it on your phone instead."
 
+#: packages/core/src/words/index.ts
+msgid "That round has closed"
+msgstr "That round has closed"
+
 #. placeholder {0}: about(more, XLM)
 #. placeholder {1}: about(xlm, XLM)
 #: packages/ui/src/wallet/earn/draft.ts
@@ -1645,6 +1696,10 @@ msgstr "That’s all for today"
 #: packages/core/src/words/index.ts
 msgid "That’s its address. We need its words, or the secret key that starts with S."
 msgstr "That’s its address. We need its words, or the secret key that starts with S."
+
+#: packages/core/src/words/index.ts
+msgid "That’s more than one round takes"
+msgstr "That’s more than one round takes"
 
 #: packages/core/src/words/index.ts
 msgid "That’s this wallet’s own address."
@@ -1925,10 +1980,19 @@ msgstr "Turn it off to be quantum-safe"
 msgid "Unnamed site"
 msgstr "Unnamed site"
 
+#: packages/ui/src/wallet/rounds/words.ts
+msgid "Up"
+msgstr "Up"
+
 #. placeholder {0}: percent(by)
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Up {0}"
 msgstr "Up {0}"
+
+#: packages/ui/src/wallet/plus.tsx
+#: packages/ui/src/wallet/rows.tsx
+msgid "Up or Down"
+msgstr "Up or Down"
 
 #: packages/core/src/read/view.ts
 msgid "Updated {time}"
@@ -2145,6 +2209,10 @@ msgstr "You’re on Testnet. Prices are from Mainnet."
 msgid "You’re staying"
 msgstr "You’re staying"
 
+#: packages/ui/src/wallet/rounds/collect.tsx
+msgid "Your address couldn’t take it before"
+msgstr "Your address couldn’t take it before"
+
 #: packages/core/src/words/index.ts
 msgid "Your address has left"
 msgstr "Your address has left"
@@ -2156,6 +2224,11 @@ msgstr "Your address was used somewhere else meanwhile."
 #: packages/ui/src/wallet/line.tsx
 msgid "Your balance over time"
 msgstr "Your balance over time"
+
+#. placeholder {0}: ROUND.coins[over.what.round.coin].name
+#: packages/ui/src/wallet/app.tsx
+msgid "Your bet on {0} is in"
+msgstr "Your bet on {0} is in"
 
 #: packages/core/src/words/index.ts
 msgid "Your coins are ready"

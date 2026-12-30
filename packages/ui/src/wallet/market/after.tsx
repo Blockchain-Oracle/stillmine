@@ -195,8 +195,9 @@ function Going({
 }
 
 /** The coin, with a ring that fills while it's on its way. */
-function End({
+export function End({
   coin,
+  logo,
   done,
   good,
   title,
@@ -204,7 +205,9 @@ function End({
   onClose,
   children,
 }: {
-  coin: string
+  coin?: string
+  /** Something else than a coin of theirs. */
+  logo?: ReactNode
   done?: number
   good?: boolean
   title: string
@@ -220,7 +223,7 @@ function End({
         </button>
       )}
       <span className="or-face">
-        <Logo id={coin} code={codeOf(coin)} />
+        {logo ?? (coin && <Logo id={coin} code={codeOf(coin)} />)}
         {done !== undefined && !good && (
           <svg viewBox="0 0 70 70" aria-hidden="true" style={{ '--done': done } as CSSProperties}>
             <circle cx="35" cy="35" r="33" />

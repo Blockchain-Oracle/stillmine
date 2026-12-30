@@ -103,6 +103,14 @@ const WAYS: Record<
     ease: Easing.out(Easing.back(1.4)),
     is: (at) => ({ transform: [{ scale: at }] }),
   },
+  /** A ticket out of its slot, line by line. */
+  prints: {
+    ms: 620,
+    ease: (n) => Math.floor(n * 9) / 9,
+    is: (at) => ({
+      transform: [{ translateY: at.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }],
+    }),
+  },
   opens: {
     ms: 420,
     ease: PRESS,
@@ -211,16 +219,25 @@ export function Opening({
 const SOFTLY = Easing.bezier(0.22, 1, 0.36, 1)
 /** Taller or lower by less than this isn't worth a movement. */
 const HARDLY = 8
+/** How it gets there: softly, or line by line like paper out of a printer. */
+const GOES = {
+  grows: { duration: 380, easing: SOFTLY },
+  printed: { duration: 560, easing: (n: number) => Math.floor(n * 11) / 11 },
+}
+export type Growing = keyof typeof GOES
+export const isGrowing = (how: string | undefined): how is Growing => !!how && Object.hasOwn(GOES, how)
 /**
  * Something at the bottom of the page that's sometimes a lot taller. It's as tall as it's going to be at once, and the
  * phone moves it up from where its top was, or down. What it's made of goes on under it, so nothing is seen there.
  */
 export function Grows({
+  how,
   view,
   style,
   onLayout,
   children,
 }: {
+  how: Growing
   view: RefObject<HostInstance | null>
   style: StyleProp<ViewStyle>
   onLayout: ((e: LayoutChangeEvent) => void) | undefined
@@ -241,9 +258,9 @@ export function Grows({
     if (!from || still) return
     by.setValue(tall - from)
     setMoving(true)
-    Animated.timing(by, { toValue: 0, duration: 380, easing: SOFTLY, useNativeDriver: true }).start()
+    Animated.timing(by, { toValue: 0, ...GOES[how], useNativeDriver: true }).start()
     clearTimeout(ends.current)
-    ends.current = setTimeout(() => setMoving(false), 420)
+    ends.current = setTimeout(() => setMoving(false), GOES[how].duration + 40)
   }
   // Before it's painted, or it would be seen tall for a moment first.
   useLayoutEffect(read)
@@ -312,7 +329,8 @@ function Steps({ box, to, ...rest }: Pill) {
     <Animated.View
       {...rest}
       onLayout={(e) => setWide(e.nativeEvent.layout.width)}
-      style={[box, { transform: [{ translateX: Animated.multiply(at, wide) }] }]}
+      // How wide it is, is only known once it's there. Until then it stands under its word by itself.
+      style={[box, { transform: [{ translateX: wide ? Animated.multiply(at, wide) : `${to * 100}%` }] }]}
     />
   )
 }

@@ -11,6 +11,7 @@ import { useMoney } from '../bindings.tsx'
 import { useKept } from '../frame.tsx'
 import { SAID } from '../over-time.ts'
 import { brief, recordOf } from '../pieces.tsx'
+import { RoundCards } from '../rounds/offers.tsx'
 import { ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 import { Part } from '../watch.tsx'
@@ -81,11 +82,13 @@ const FEW = 3
 export function Now({
   market,
   onEarn,
+  onRounds,
   ...list
-}: Listing & { market: MarketList | undefined; onEarn: () => void }) {
+}: Listing & { market: MarketList | undefined; onEarn: () => void; onRounds: () => void }) {
   return (
     <>
       <Today things={market?.things} onOpen={list.onOpen} />
+      <RoundCards onAll={onRounds} />
       {market && (
         <>
           <section className="ex-part">

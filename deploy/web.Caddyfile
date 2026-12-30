@@ -43,11 +43,11 @@
 	# The wallet anybody may look into, in the phone on our front page. It holds nothing and has no passkey.
 	header /try* Content-Security-Policy "frame-ancestors 'self'"
 
-	# A link to a coin. Whoever opens it gets this website, as every other page. A chat that wants a title and a picture for
+	# A link to a coin or to a round. Whoever opens it gets this website, as every other page. A chat that wants a title and a picture for
 	# it doesn't run a website, so our server tells it. A browser says that it is one, in a header no page can change, and is
 	# never sent there: a passkey belongs to this address, so nothing a server writes may ever run on it. The second lock is
 	# the header below, set here and not by that server: nothing in its answer can run, wherever it's opened.
-	@reader expression `path_regexp('^/c/[^/]+$') && (!header({'Sec-Fetch-Dest': '*'}) || header_regexp('User-Agent', '(?i)bot|externalhit|whatsapp'))`
+	@reader expression `path_regexp('^/[cr]/[^/]+$') && (!header({'Sec-Fetch-Dest': '*'}) || header_regexp('User-Agent', '(?i)bot|externalhit|whatsapp'))`
 	handle @reader {
 		reverse_proxy {$API:https://api.stillmine.xyz} {
 			header_up Host {upstream_hostport}
@@ -66,7 +66,7 @@
 		}
 	}
 	handle_errors 502 503 504 {
-		@link path /c/*
+		@link path /c/* /r/*
 		handle @link {
 			header Cache-Control "no-cache"
 			rewrite * /index.html

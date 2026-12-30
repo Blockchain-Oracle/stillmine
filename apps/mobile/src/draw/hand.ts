@@ -44,7 +44,7 @@ export interface Handle {
   focus(): void
   blur(): void
   select(): void
-  scrollTo(x: number | { top?: number }, y?: number): void
+  scrollTo(x: number | { left?: number; top?: number }, y?: number): void
   scrollIntoView(): void
 }
 export const handle = (more: Partial<Handle> = {}): Handle => ({

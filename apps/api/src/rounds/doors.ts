@@ -14,6 +14,7 @@ import { roundRooms } from './rooms.ts'
 /** Most people a page lists. Whoever has less in it is counted. */
 const MOST = 200
 const EARLIER = 30
+const COINS = Object.keys(ROUND.coins) as RoundCoin[]
 /** Seconds our own part gets before anybody else may ask for the same. */
 const LATE = 60
 
@@ -31,14 +32,20 @@ export function roundDoors(on: (c: Context) => Served | undefined, cameFrom: (c:
   doors.use('/:network/rounds/:name/pay/*', often(10, cameFrom))
   doors.use('/:network/rounds/collect/*', often(10, cameFrom))
 
-  /** Every round that can be bet on, for the pages that only show what there is. */
+  /** Every round that can be bet on, for the pages that only show what there is. `minutes`: the length they show. */
   doors.get('/:network/rounds', (c) => {
     const network = networkOf(c)
     if (!network) return c.json({ error: 'network' }, 404)
+    const minutes = Number(c.req.query('minutes'))
+    if (ROUND.minutes.includes(minutes))
+      roundRooms.lists(
+        network,
+        COINS.map((coin) => nextRound(coin, minutes, now())),
+      )
     const said: RoundsNow = {
       now: Date.now(),
       coins: Object.fromEntries(roundRooms.coins().flatMap((x) => (x.usd ? [[x.coin, x.usd]] : []))),
-      next: (Object.keys(ROUND.coins) as RoundCoin[]).flatMap((coin) =>
+      next: COINS.flatMap((coin) =>
         ROUND.minutes.map((m) => roundRooms.now(network, nextRound(coin, m, now()))),
       ),
     }

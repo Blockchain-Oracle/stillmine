@@ -13,6 +13,7 @@ export function useSlide(box: RefObject<HTMLElement | null>, picked: string, whe
       el.style.setProperty('--w', `${now?.offsetWidth ?? 0}px`)
       // None of them is, so there's nothing for it to stand under.
       el.toggleAttribute('data-none', !now)
+      el.toggleAttribute('data-laid', true)
     }
     fit()
     const watch = new ResizeObserver(fit)

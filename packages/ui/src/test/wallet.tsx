@@ -80,6 +80,7 @@ export async function walletPage(initial: Action[] = []) {
     coins: async () => [],
     ready: async () => ({ testnet: true }),
     siteLogo: () => '',
+    marketLogo: () => '',
     hand: async (job: Job) => {
       handed.push(job)
       return { type: 'taken' }

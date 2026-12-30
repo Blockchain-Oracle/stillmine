@@ -6,6 +6,8 @@ import { KEEPS, priceRoom, type Room, type RoomMessage, type RoundNow, roundRoom
 export interface PriceLine {
   /** What it costs, in order of time, already moved to where the public price was last. It grows in place. */
   points: readonly Point[]
+  /** By how much. Prices of the same market from somewhere else are moved by it too. */
+  off: number
   /** When our server last said anything about it, on this device's clock. */
   heard: number
 }

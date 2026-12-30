@@ -15,6 +15,7 @@ import { BellOn, Down, Minus, Plus, Up } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { type Aim, moveTo, pressAim, useAim } from './aim.ts'
 import type { Dot, Inks, Pen } from './drawing.ts'
+import { frames } from './frames.ts'
 import { type PlotProps, useGraph } from './plot-of.ts'
 
 export interface Shown extends Dot {
@@ -55,6 +56,7 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
   const box = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
   const parts = useRef(new Map<string, HTMLElement>())
+  const [next] = useState(frames)
   const graph = useGraph({ ...p, dots, onBack: setBack }, () => {
     const pen = paper.current?.getContext('2d')
     const el = box.current
@@ -63,7 +65,7 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
       pen: pen as unknown as Pen,
       inks: () => inksOf(el),
       still: matchMedia('(prefers-reduced-motion: reduce)').matches,
-      soon: (then) => requestAnimationFrame(then),
+      soon: next.soon,
       put: (what, { x, y, shows, held, at }) => {
         const part = parts.current.get(what)
         if (!part) return
@@ -89,6 +91,7 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
       sheet.height = h * sharp
       sheet.getContext('2d')?.setTransform(sharp, 0, 0, sharp, 0, 0)
       graph.current?.size(w, h)
+      next.now()
     }
     read()
     const watch = new ResizeObserver(read)
@@ -96,7 +99,7 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
     const dark = new MutationObserver(() => graph.current?.recolour())
     dark.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     return () => [watch, dark].forEach((o) => void o.disconnect())
-  }, [graph])
+  }, [graph, next])
 
   // A wheel turned to the side walks through the past, and a pinch shows more or less of it. Up and down is the page's.
   const { kind } = p

@@ -29,7 +29,18 @@ import {
   useWallet,
 } from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
-import { keep, keeps, Title, Top, useBack, useKept, useOpen, useReadTo, useWide } from '../frame.tsx'
+import {
+  keep,
+  keeps,
+  Title,
+  Top,
+  useBack,
+  useEscape,
+  useKept,
+  useOpen,
+  useReadTo,
+  useWide,
+} from '../frame.tsx'
 import { Note, note } from '../note.tsx'
 import { markOf, useMoves } from '../over-time.ts'
 import { NOTHING } from '../paid/asked.ts'
@@ -306,6 +317,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
     </>
   )
   const trays = (!!trade || !!alert) && !wide
+  useEscape(trays || alert ? shut : undefined)
   return (
     <main
       ref={page}
@@ -314,7 +326,6 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
       data-tray={trays || undefined}
       data-alert={!!alert || undefined}
       style={weaves(it.tint)}
-      onKeyDown={(e) => e.key === 'Escape' && (trays || alert) && shut()}
     >
       {wide && <Top>{first}</Top>}
       <header className="cp-head">

@@ -78,6 +78,10 @@
 .ex-kinds i {
   -rn-moves: slides;
 }
+/* Its pill comes once it's measured, and until then the word would be in the colour of the page. */
+.ex-kinds > div:not([data-laid]) > [aria-current] {
+  color: var(--color-ink);
+}
 /* The coins they hold, and the sun over Mainnet with its light. */
 .hm:not([data-already]) .hm-held > span {
   -rn-moves: pops;
@@ -409,4 +413,107 @@ dd .wl-copy {
   background: #808080;
   border-radius: 50%;
   mix-blend-mode: saturation;
+}
+
+/* ---- Up or Down ---- */
+.ud-say {
+  -rn-moves: comes;
+}
+.ud-which > i {
+  -rn-moves: slides;
+}
+.tk-steps > [data-now] > i,
+.wl-ring[data-how="asks"] {
+  -rn-moves: spins;
+}
+/* The drawing's own part is moved and faded by the phone, around it. */
+.ud-plot .past {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 1;
+}
+.tk {
+  -rn-moves: in;
+}
+/* A row that goes sideways has no width of its own to take a part of. A ticket is as wide as the page. */
+.tk-row > .tk {
+  flex: none;
+  width: calc(100cqw - 32px);
+}
+.tk-row[data-many] > .tk {
+  flex: none;
+  width: calc(100cqw - 58px);
+}
+.ud-out {
+  -rn-moves: prints;
+}
+.wl-tells > * {
+  -rn-moves: in;
+}
+/* What comes after them in the search is drawn by another part, so they bring the room between themselves. */
+.fd-list > :is(section, .fd-faces, ul) {
+  margin-bottom: 26px;
+}
+.fd-list > section:has(> .fd-last) {
+  margin-bottom: 0;
+}
+/* A finger goes through these, and not through what's in them. In a browser one word says both. */
+.wl-tells,
+.pn-top,
+.ar {
+  pointer-events: box-none;
+}
+.wl-tells > span {
+  pointer-events: none;
+}
+/* The foot becomes the receipt, printed line by line. Its shadow lies over the page above it. */
+.cp-foot[data-paper] {
+  -rn-moves: printed;
+  overflow: visible;
+}
+/* The website's shadow follows the teeth. Here a strip under the paper casts it, and the teeth lie on it. */
+.rc::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  box-shadow: 0 -2px 18px rgb(10 10 8 / 0.16);
+}
+[data-theme="dark"] .rc::before {
+  box-shadow: 0 -2px 18px rgb(0 0 0 / 0.45);
+}
+.rc-top {
+  z-index: 1;
+  overflow: visible;
+}
+/* Two half holes where it was torn. A phone has no masks for a box, so they lie on it, as light as the page. */
+.rc-top::before,
+.rc-top::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  background: var(--color-page);
+  border: 1px solid rgb(10 10 8 / 0.09);
+  border-radius: 50%;
+}
+.rc-top::before {
+  left: -9px;
+}
+.rc-top::after {
+  right: -9px;
+}
+/* Two lists side by side, each as wide as the other. */
+.ud-heads,
+.ud-people {
+  display: flex;
+}
+.ud-heads > *,
+.ud-people > * {
+  flex: 1 1 0;
+  min-width: 0;
 }

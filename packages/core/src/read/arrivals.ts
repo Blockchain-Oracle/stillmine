@@ -2,7 +2,7 @@
  * Money coming in, told by comparing two looks at the same wallet. It doesn't matter whether our live line, a refresh
  * or a morning after brought the second look: a payment is new exactly once.
  */
-import { BRIDGE, type OtherId } from '../config/index.ts'
+import { BRIDGE, type OtherId, ROUNDS } from '../config/index.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import type { LiveMessage } from '../server/index.ts'
 import type { History, Home } from './home.ts'
@@ -98,7 +98,8 @@ export function withReceived(
     id: `${LIVE}${m.hash}-${m.coin}`,
     hash: m.hash,
     at: now,
-    kind: 'received',
+    // A round says how it went by itself, and which one it was the history says a moment later.
+    kind: m.from === ROUNDS[m.network]?.at ? 'paid-out' : 'received',
     coin: { id: m.coin, code: m.coin === 'native' ? 'XLM' : (m.coin.split(':')[0] ?? m.coin) },
     amount,
     // The bridge only hands it over. Which network it's from, the history says a moment later.

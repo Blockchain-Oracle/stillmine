@@ -19,6 +19,10 @@
           {
             "/": "/c/*",
             "comment": "A coin somebody shared."
+          },
+          {
+            "/": "/r/*",
+            "comment": "A round somebody shared."
           }
         ]
       }

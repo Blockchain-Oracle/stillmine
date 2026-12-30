@@ -37,7 +37,7 @@ import Svg, {
 } from 'react-native-svg'
 import { changed, isThere, makeDom, useChanges } from './dom.ts'
 import { event, give } from './hand.ts'
-import { isStill } from './moves.tsx'
+import { isStill, Moves } from './moves.tsx'
 import { flat, kid, Placed, useNode } from './node.tsx'
 import { Here, theScreen } from './page.tsx'
 import type { Drawn, Node, Props } from './style.ts'
@@ -235,9 +235,12 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
       props.height ??
       (over && !(box.top !== undefined && box.bottom !== undefined) ? '100%' : undefined)
     const shape = h === undefined && !over ? { aspectRatio: across / down } : { height: h }
+    // One that goes round by itself has to be a thing that can.
+    const Box = d.moves ? Moves : View
     return (
-      <View
+      <Box
         ref={view}
+        how={d.moves}
         aria-hidden
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
@@ -254,7 +257,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
             )}
           </Drawn>
         </Here>
-      </View>
+      </Box>
     )
   }
   // A phone counts a line's dashes in points, and the look in parts of how long the line is.

@@ -116,6 +116,26 @@ export const Still = ({ label }: { label: string }) => (
 )
 const NO: never[] = []
 
+/** A line, or candles. */
+export const Looks = ({ is, onPick }: { is: 'line' | 'bars'; onPick: (to: 'line' | 'bars') => void }) => (
+  <div className="gr-look" role="radiogroup" aria-label={t`Line or candles`} data-on={is}>
+    <i />
+    {(['line', 'bars'] as const).map((k) => (
+      // biome-ignore lint/a11y/useSemanticElements: a pill slides under them, and the phone's app draws them too
+      <button
+        key={k}
+        type="button"
+        role="radio"
+        aria-checked={k === is}
+        aria-label={k === 'line' ? t`Line` : t`Candles`}
+        onClick={() => onPick(k)}
+      >
+        {k === 'line' ? LINE : CANDLES}
+      </button>
+    ))}
+  </div>
+)
+
 export function Graph(p: GraphOf) {
   const { id, usd, first, calm, steady, dots, rings: waiting = NO, aim = NO_AIM, onRing = never } = p
   const { rate, written, bare } = useMoney()
@@ -265,24 +285,7 @@ export function Graph(p: GraphOf) {
               onPick={(s) => [setStep(s), setSeen(undefined)]}
             />
           </div>
-          {!p.plain && (
-            <div className="gr-look" role="radiogroup" aria-label={t`Line or candles`} data-on={kind}>
-              <i />
-              {(['line', 'bars'] as const).map((k) => (
-                // biome-ignore lint/a11y/useSemanticElements: a pill slides under them, and the phone's app draws them too
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={k === kind}
-                  aria-label={k === 'line' ? t`Line` : t`Candles`}
-                  onClick={() => pick(k)}
-                >
-                  {k === 'line' ? LINE : CANDLES}
-                </button>
-              ))}
-            </div>
-          )}
+          {!p.plain && <Looks is={kind} onPick={pick} />}
         </div>
       )}
       <div className="gr-over">

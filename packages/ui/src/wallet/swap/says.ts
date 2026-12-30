@@ -9,7 +9,7 @@ import { fixOf, whyOf } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { useAroundWallet, useHome, useSaved } from '../bindings.tsx'
 
-const FRESH = {
+export const FRESH = {
   ...{ staleTime: SWAP.fresh, refetchInterval: SWAP.fresh, gcTime: 60_000 },
   retryDelay: 300,
   // A price is worth nothing tomorrow.

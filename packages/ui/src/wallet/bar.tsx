@@ -46,7 +46,7 @@ const PLACES: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
 ]
 /** The place a page belongs to. Explore's kinds are pages too, and so is each thing on its list. */
 const placeOf = (at: string) =>
-  at.startsWith('/coin/')
+  /^\/(coin|round)\//.test(at)
     ? '/explore'
     : PLACES.find(({ to }) => at === to || (to !== '/' && at.startsWith(`${to}/`)))?.to
 

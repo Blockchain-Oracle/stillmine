@@ -1,5 +1,6 @@
 /** What's worth knowing at a glance: what it earns, and each number with a small picture of what it means. */
 import { t } from '@lingui/core/macro'
+import { ROUNDS } from '@stillmine/core/config'
 import { isSteady, type Thing } from '@stillmine/core/market'
 import type { Facts } from '@stillmine/core/market/facts'
 import { ltr, percent } from '@stillmine/core/say'
@@ -7,6 +8,8 @@ import { type ReactNode, useMemo } from 'react'
 import { Flask, Lock } from '../../icons/bold-coin.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { useHide, useMoney, useSaved } from '../bindings.tsx'
+import { CoinRound } from '../rounds/offers.tsx'
+import { coinOf } from '../rounds/words.ts'
 import { nameOf } from '../thing-names.ts'
 import { From } from '../watch.tsx'
 import { Bars, Between, Box, Crowd, Days, daysOf, Level } from './figures.tsx'
@@ -41,10 +44,11 @@ export function Overview({
   onSafety: () => void
 }) {
   const { price, rough, money } = useMoney()
-  const { place } = useSaved()
+  const { place, network } = useSaved()
   const hide = useHide()
   const steady = isSteady(it)
   const { usd } = it
+  const round = ROUNDS[network] && coinOf(it.id)
   const days = useMemo(
     () => (facts?.closes && !steady ? daysOf(facts.closes, usd, wide ? ALL : SOME) : []),
     [facts?.closes, steady, usd, wide],
@@ -107,7 +111,7 @@ export function Overview({
   const has = worth >= 1 ? worth : EXAMPLE
   return (
     <>
-      {(rate || it.one || standIn) && (
+      {(rate || it.one || standIn || round) && (
         <section className="cp-rows">
           {rate && (
             <button type="button" className="cp-earns" onClick={onEarn}>
@@ -123,6 +127,7 @@ export function Overview({
               <Onward size={18} />
             </button>
           )}
+          {round && <CoinRound coin={round} />}
           {standIn && (
             <div className="cp-row">
               <span className="cp-mark">

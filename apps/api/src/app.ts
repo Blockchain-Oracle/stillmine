@@ -10,6 +10,7 @@ import { STEPS, type Step } from '@stillmine/core/market/facts'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
 import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
+import { ROUND_LINK } from '@stillmine/core/rounds/check'
 import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
@@ -20,7 +21,7 @@ import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
-import { sharedLinks } from './links/index.ts'
+import { sharedLinks, sharedRounds } from './links/index.ts'
 import { live } from './live.ts'
 import { glance } from './market/glance.ts'
 import {
@@ -632,13 +633,9 @@ app.get('/market/glance', (c) => {
   return c.json(said)
 })
 /** Links people share, with their own title and picture. The website's address leads here for them. */
-app.route(
-  COIN_LINK,
-  sharedLinks(
-    ORIGINS[0] as string,
-    process.env.ORIGINS ? API : `http://localhost:${process.env.PORT ?? 8787}`,
-  ),
-)
+const HERE = process.env.ORIGINS ? API : `http://localhost:${process.env.PORT ?? 8787}`
+app.route(COIN_LINK, sharedLinks(ORIGINS[0] as string, HERE))
+app.route(ROUND_LINK, sharedRounds(ORIGINS[0] as string, HERE))
 app.get('/rates', (c) => {
   const r = rates()
   if (!r) return c.json({ error: 'none' }, 404)

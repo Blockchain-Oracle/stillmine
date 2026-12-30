@@ -9,16 +9,16 @@ import { Button } from '../parts.tsx'
 import { Name } from './name.tsx'
 
 /** What can be looked at without a wallet. */
-export const LOOKS = /^\/(find|explore(\/.+)?|coin\/.+)$/
+export const LOOKS = /^\/(find|explore(\/.+)?|(coin|round)\/.+)$/
 
 const KEPT = 'stillmine-came-for'
 /** The page they were on when they went to make a wallet. */
 export const cameFor = () => sessionStorage.getItem(KEPT) ?? undefined
 export const cameHome = () => sessionStorage.removeItem(KEPT)
-/** Kept while they look around. A coin is what they came for, and Explore is only on the way to one. */
+/** Kept while they look around. A coin or a round is what they came for, and Explore is only on the way to one. */
 export function useComesFor(at: string | undefined) {
   useEffect(() => {
-    if (at?.startsWith('/coin/')) sessionStorage.setItem(KEPT, at)
+    if (at && /^\/(coin|round)\//.test(at)) sessionStorage.setItem(KEPT, at)
   }, [at])
 }
 

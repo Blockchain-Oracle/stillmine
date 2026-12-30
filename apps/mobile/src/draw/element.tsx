@@ -8,6 +8,7 @@ import {
   createContext,
   Fragment,
   type ReactNode,
+  type Ref,
   type RefObject,
   use,
   useCallback,
@@ -43,7 +44,7 @@ import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { Layer, Layers } from './layers.tsx'
 import { Light } from './light.tsx'
-import { Grows, isStill, Moves, Opening, Slides } from './moves.tsx'
+import { type Growing, Grows, isGrowing, isStill, Moves, Opening, Slides } from './moves.tsx'
 import {
   apart,
   BIGGER,
@@ -604,6 +605,8 @@ function touches(p: Props, dom: Dom, still: (is: boolean) => void) {
           event({
             ...{ clientX: f.clientX, clientY: f.clientY, pointerId: f.identifier, timeStamp: e.timestamp },
             ...{ pointerType: 'touch', button: 0, isPrimary: true, currentTarget: dom, target: dom },
+            // The finger is the button, and it's down until it's lifted.
+            buttons: k === 'onTouchStart' || k === 'onTouchMove' ? 1 : 0,
           }),
         )
     }
@@ -663,7 +666,18 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
             () => view.current && AccessibilityInfo.sendAccessibilityEvent(view.current, 'focus'),
             100,
           ),
-        scrollTo: (x, y) => page.current?.scrollTo(typeof x === 'number' ? (y ?? 0) : (x.top ?? 0)),
+        scrollTo(x, y) {
+          const to: ScrollToOptions = typeof x === 'number' ? { left: x, ...(y && { top: y }) } : x
+          const { left = 0, top = 0 } = to
+          if (now.current.drawn.scrolls !== 'x') return page.current?.scrollTo(top)
+          const go = () => {
+            const row = view.current as unknown as { scrollTo?: (to: object) => void } | null
+            row?.scrollTo?.({ x: Math.max(0, left), animated: to.behavior === 'smooth' && !isStill() })
+          }
+          go()
+          // One that has just come can't go anywhere until the phone has put it on screen.
+          requestAnimationFrame(() => requestAnimationFrame(go))
+        },
       },
       read: () => page.current?.top ?? 0,
     }),
@@ -872,7 +886,8 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     const at = {
       ...aria(props, tag, here.quiet),
       ...(whole && { accessible: true, 'aria-label': read(children).trim() }),
-      ...(props.inert ? { pointerEvents: 'none' as const } : undefined),
+      // Said both ways: a list that was once told not to be touched keeps to it until it's told otherwise.
+      ...('inert' in props && { pointerEvents: props.inert ? ('none' as const) : ('auto' as const) }),
       ...touches(props, dom, (is) => {
         if (d.mine) sheet.around(node)?.hold(is)
       }),
@@ -896,7 +911,12 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
 
     if (d.stuck)
       return (
-        <Stuck style={style} view={view} grows={d.moves === 'grows'} onLayout={at.onLayout as Tells}>
+        <Stuck
+          style={style}
+          view={view}
+          grows={isGrowing(d.moves) ? d.moves : undefined}
+          onLayout={at.onLayout as Tells}
+        >
           {inn}
         </Stuck>
       )
@@ -941,7 +961,11 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       if (d.scrolls === 'x')
         return (
           <ScrollView
+            // It's the phone's own part, with how it's scrolled added to it.
+            ref={view as unknown as Ref<ScrollViewInstance>}
             horizontal
+            // Picking a word while the keyboard is open picks it. It doesn't only put the keyboard away.
+            keyboardShouldPersistTaps="handled"
             {...at}
             showsHorizontalScrollIndicator={false}
             style={[parted(d.box)[0], { flexGrow: 0 }]}
@@ -1177,7 +1201,7 @@ function Stuck({
   style: ViewStyle
   view: RefObject<HostInstance | null>
   /** What's in it is sometimes a lot more, and then it goes there from how tall it was. */
-  grows: boolean
+  grows: Growing | undefined
   onLayout: Tells
   children: ReactNode
 }) {
@@ -1211,7 +1235,7 @@ function Stuck({
       id.current,
       <Form value={form}>
         {grows ? (
-          <Grows {...{ view, onLayout }} style={[rest as ViewStyle, sides]}>
+          <Grows how={grows} {...{ view, onLayout }} style={[rest as ViewStyle, sides]}>
             {children}
           </Grows>
         ) : (

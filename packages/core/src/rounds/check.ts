@@ -18,6 +18,13 @@ export const other = (side: Side): Side => (side === 'up' ? 'down' : 'up')
 const isCoin = (coin: string): coin is RoundCoin => Object.hasOwn(ROUND.coins, coin)
 
 /** `BTC-5-1798624800`, for an address and for a room of the live line. */
+/** Digits behind the point of a price in a round, where cents can decide. */
+export const placesAt = (price: number) =>
+  price >= 10_000 ? 0 : price >= 1_000 ? 2 : price >= 10 ? 3 : price >= 1 ? 4 : 5
+/** The same for how far it went. A small way of a large price gets its cents back. */
+export const placesOfWay = (by: number, price: number) => placesAt(price) || (by >= 2 ? 0 : 2)
+/** A round somebody shares: its name comes after this. */
+export const ROUND_LINK = '/r/'
 export const roundName = ({ coin, minutes, start }: Round) => `${coin}-${minutes}-${start}`
 /** Nothing for a round that could never be. */
 export function roundIn(name: string): Round | undefined {

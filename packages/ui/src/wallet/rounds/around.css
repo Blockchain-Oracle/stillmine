@@ -1,0 +1,354 @@
+/* What a round does on every other page: the ring, the plus's menu, and the ones that can be joined now. */
+
+/* ---- The ring: what's left of the time, round the plus or a logo ---- */
+.wl-ring {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  overflow: visible;
+  pointer-events: none;
+}
+.wl-ring circle {
+  fill: none;
+  stroke: var(--color-ghost);
+  stroke-width: 3;
+}
+.wl-ring circle + circle {
+  stroke: var(--color-faint);
+  stroke-linecap: round;
+  transition:
+    stroke-dasharray 1s linear,
+    stroke 0.3s;
+}
+.wl-ring[data-how="ahead"] circle + circle {
+  stroke: var(--color-in);
+}
+.wl-ring[data-how="behind"] circle + circle {
+  stroke: var(--color-out);
+}
+.wl-ring[data-how="next"] circle + circle {
+  stroke: var(--color-ink);
+}
+.wl-ring[data-how="asks"] {
+  animation: wl-turn 1.1s linear infinite;
+}
+@keyframes wl-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wl button.wl-plus > .wl-ring {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+}
+.wl-secs {
+  position: absolute;
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 24px;
+}
+.wl-plus[aria-expanded="false"]:has(> .wl-secs) > svg:not(.wl-ring) {
+  opacity: 0;
+}
+.wl-plus[aria-expanded="true"] > .wl-secs {
+  opacity: 0;
+}
+/* Around a logo of 40. */
+.wl-rung {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 5px;
+}
+.wl-rung > .wl-logo,
+.wl-rung > .th-logo > .wl-logo {
+  width: 40px;
+  height: 40px;
+}
+.wl-rung > .wl-ring {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 50px;
+  height: 50px;
+}
+
+/* ---- What's running, on top of the plus's menu ---- */
+.wl-runs {
+  margin-bottom: 6px;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.wl-runs .wl-start-row {
+  min-height: 66px;
+}
+.wl-runs .wl-start-row:is([data-over], :not([aria-disabled]):hover) {
+  background: var(--color-press);
+}
+.wl-runs .wl-start-row > .wl-rung,
+.wl-runs .wl-start-row:is([data-over], :not([aria-disabled]):hover) > .wl-rung {
+  width: 36px;
+  height: 36px;
+  background: none;
+}
+.wl-runs .wl-rung .wl-logo {
+  width: 36px;
+  height: 36px;
+}
+.wl-runs .wl-rung > .wl-ring {
+  top: -5px;
+  left: -5px;
+  width: 46px;
+  height: 46px;
+}
+.wl-runs .wl-ring circle:first-child {
+  stroke: var(--color-hair);
+}
+.wl-left {
+  flex: none;
+  font-size: 16px;
+  font-weight: 510;
+  line-height: 21px;
+}
+
+/* ---- Up and Down, each with what it pays ---- */
+.nx-both {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.nx-both button {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 20px;
+  border-radius: 22px;
+  transition: scale 0.2s var(--ease-press);
+}
+/* In a card they share its width. In a row they're only as wide as they need. */
+:is(.nx-card, .nx-cards) .nx-both button {
+  flex: 1;
+}
+.nx-both button:active {
+  scale: 0.96;
+}
+.nx-both [data-side="up"] {
+  color: var(--color-in);
+  background: var(--color-in-wash);
+}
+.nx-both [data-side="down"] {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
+
+/* ---- On Home ---- */
+.nx-card {
+  position: relative;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.nx-one {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+}
+.nx-one strong {
+  flex: none;
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+}
+.nx-card .wl-ring circle:first-child {
+  stroke: var(--color-hair);
+}
+.nx-card > svg {
+  display: block;
+  width: calc(100% + 32px);
+  height: 92px;
+  margin: 8px -16px 10px;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nx-card > svg path {
+  vector-effect: non-scaling-stroke;
+}
+.nx-card .nx-both {
+  gap: 8px;
+}
+.nx-card .nx-both button {
+  gap: 7px;
+  height: 52px;
+  font-size: 16px;
+  border-radius: 26px;
+}
+.nx-card :is(em, i) {
+  font-style: normal;
+}
+
+/* ---- On Explore ---- */
+.nx-title h2 button {
+  gap: 5px;
+  margin-block: -8px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 620;
+  color: var(--color-ink);
+  letter-spacing: -0.55px;
+}
+.nx-title h2 svg {
+  color: var(--color-faint);
+}
+.ex-view .nx-title > span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 510;
+  color: var(--color-ink);
+}
+.nx-title .wl-ring {
+  width: 20px;
+  height: 20px;
+}
+.nx-title .wl-ring circle {
+  stroke-width: 8;
+}
+.nx-cards {
+  display: flex;
+  gap: 10px;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  overflow-x: auto;
+  scroll-padding: 20px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.nx-cards li {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 206px;
+  padding: 14px;
+  scroll-snap-align: start;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.nx-who {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  min-width: 0;
+  text-align: start;
+}
+.nx-cards .wl-logo {
+  width: 34px;
+  height: 34px;
+}
+.nx-who .ghost {
+  display: block;
+  width: 56px;
+  height: 14px;
+  margin-top: 3px;
+}
+.nx-next {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 0 14px;
+}
+.nx-next .wl-ring {
+  width: 44px;
+  height: 44px;
+}
+.nx-next .wl-ring circle {
+  stroke-width: 6;
+}
+.nx-next .sc-what b {
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 25px;
+  letter-spacing: -0.3px;
+}
+.nx-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 70px;
+}
+.nx-row .nx-who {
+  flex: 1;
+  min-height: 60px;
+}
+
+/* On a computer the plus stands on Home's field, until that has gone. */
+@media (min-width: 960px) and (min-height: 481px) {
+  .wl:has(> .hm > .wl-top:not([data-far="3"])) .wl-plus > .wl-ring {
+    --color-ghost: color-mix(in srgb, var(--field-ink) 22%, transparent);
+    --color-in: #6ff0ae;
+    --color-out: #ffa39d;
+  }
+  :is([data-ink="yellow"], [data-ink="sky"], [data-ink="apricot"])
+    .wl:has(> .hm > .wl-top:not([data-far="3"]))
+    .wl-plus
+    > .wl-ring {
+    --color-in: #0a7f45;
+    --color-out: #c92a2f;
+  }
+}
+/* A small phone has no room for the word. */
+@container (max-width: 375px) {
+  .nx-card em i {
+    display: none;
+  }
+}
+@container (min-width: 960px) {
+  .wl button.wl-plus > .wl-ring {
+    top: -5px;
+    left: -5px;
+    width: 52px;
+    height: 52px;
+  }
+  .nx-card > svg {
+    height: 110px;
+  }
+  .nx-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .nx-cards li {
+    width: auto;
+  }
+  .nx-cards li:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-ring[data-how="asks"] {
+    animation: none;
+  }
+  .wl-ring circle + circle {
+    transition: none;
+  }
+}

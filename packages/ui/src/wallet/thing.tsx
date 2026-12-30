@@ -40,7 +40,13 @@ export function ThingLogo({
 }) {
   const { server } = useAroundWallet()
   const [failed, setFailed] = useState(false)
-  if (it.id === 'native' && !mark) return <Logo id="native" code="XLM" />
+  // In the same box as every other one, so it's as large as they are wherever it stands.
+  if (it.id === 'native' && !mark)
+    return (
+      <span className="th-logo">
+        <Logo id="native" code="XLM" />
+      </span>
+    )
   return (
     <span className="th-logo">
       {failed ? (
