@@ -89,3 +89,26 @@ test('Stellar’s deposit is in the history and never in the line', () => {
   assert.equal(at(3), 0)
   assert.equal(Math.round(line.gained), 0)
 })
+
+test('lending and borrowing don’t move the line, and what the pool added is a gain', () => {
+  const moves: Moves = {
+    list: [
+      { id: '3', at: 80, by: { USDC: '500000000' }, within: 'G', does: 'borrow' },
+      { id: '2', at: 50, by: { USDC: '-1000000000' }, within: 'G', does: 'lend' },
+      { id: '1', at: 0, by: { USDC: '2000000000' }, who: 'A' },
+    ],
+    since: 0,
+    opened: true,
+  }
+  const line = balanceLine({
+    ...{ span: '1D', now: 100, moves, charts: {} },
+    coins: [{ id: 'USDC', units: 1_500_000_000n, each: 1 }],
+    // 100 lent and 50 owed. The loan cost nothing yet, and the pool added 10.
+    there: { guard: 'G', units: { USDC: 600_000_000n } },
+  })
+  assert.equal(line.points.at(-1)?.[1], 210)
+  assert.deepEqual(line.points[0], [0, 0])
+  assert.equal(line.points.length, 3)
+  assert.equal(line.points[1]?.[1], 200)
+  assert.ok(Math.abs(line.gained - 10) < 1e-6)
+})

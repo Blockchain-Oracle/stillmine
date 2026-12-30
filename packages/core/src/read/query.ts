@@ -15,7 +15,7 @@ import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-export const SAVED_SHAPE = '7'
+export const SAVED_SHAPE = '8'
 
 export const QUERY_DEFAULTS = {
   queries: {
@@ -178,6 +178,16 @@ export const poolQuery = (network: NetworkId, address: string, guard: string, ne
     const [a, b] = [before as Pool | undefined, now as Pool]
     return a && a.block > b.block ? a : b
   },
+})
+
+/**
+ * The one list of every coin, stock and rate. It's the same for everybody, so asking for it says nothing about whoever
+ * asks. Without our server the last one stays, and says when it's from.
+ */
+export const marketQuery = (server: OurServer) => ({
+  queryKey: ['market'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => server.market(signal),
+  ...{ staleTime: TIME.market, refetchInterval: TIME.market },
 })
 
 /** Our server's answer is shared by everyone who asks. Without it, or with a server of their own, straight from the market. */

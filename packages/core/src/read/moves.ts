@@ -213,18 +213,51 @@ function costAt(line: Point[] | undefined, each: number, at: number): number {
   return line[low]?.[1] ?? each
 }
 
+/** What they have in the pool through a guard, by coin and less what they owe there. */
+export interface There {
+  guard: string
+  units: Readonly<Record<string, bigint>>
+}
+/**
+ * What the pool added to each coin since the first of it went in: interest, or what a loan cost. Stellar's record only
+ * has what went in and came out. Nothing, while that isn't here from the address's first day.
+ */
+function grown({ list, opened }: Moves, { guard, units }: There) {
+  const all = new Map<string, { by: bigint; since: number }>()
+  if (!opened) return all
+  // What was all taken out again earned something too.
+  const coins = new Set(list.flatMap((m) => (m.within === guard ? Object.keys(m.by) : [])))
+  for (const coin of [...coins, ...Object.keys(units).filter((c) => !coins.has(c))]) {
+    const now = units[coin] ?? 0n
+    let put = 0n
+    let since: number | undefined
+    for (const m of list) {
+      const by = m.within === guard ? BigInt(m.by[coin] ?? 0) : 0n
+      if (!by) continue
+      put -= by
+      since = m.at
+    }
+    if (since !== undefined && now !== put) all.set(coin, { by: now - put, since })
+  }
+  return all
+}
+
 export function balanceLine(p: {
   span: Span
   now: number
   coins: readonly Now[]
   moves: Moves
   charts: Readonly<Record<string, Point[] | undefined>>
+  /** Money that went there is still theirs, so going there and back doesn't move the line. */
+  there?: There | undefined
 }): Line {
   const { back, step } = LOOKS[p.span]
   const from = Math.max(p.now - back, p.moves.since)
   const each = new Map(p.coins.flatMap((c) => (c.each === undefined ? [] : [[c.id, c.each] as const])))
   const kept = new Map(p.coins.map((c) => [c.id, c.kept ?? 0n]))
   const have = new Map(p.coins.map((c) => [c.id, c.units + (c.kept ?? 0n)]))
+  const pool = new Map(Object.entries(p.there?.units ?? {}))
+  const more = p.there ? grown(p.moves, p.there) : new Map<string, { by: bigint; since: number }>()
   const cost = (coin: string, at: number) => {
     const now = each.get(coin)
     return now === undefined ? 0 : at >= p.now ? now : costAt(p.charts[coin], now, at)
@@ -234,7 +267,15 @@ export function balanceLine(p: {
     // Fees aren't in the list, so going back can end a hair below nothing.
     return units > 0n ? Number(units) / FULL : 0
   }
-  const total = (at: number) => [...have].reduce((sum, [c, u]) => sum + usable(c, u) * cost(c, at), 0)
+  /** Interest comes all the time, so what had come by then is a part of it. */
+  const lay = (c: string, u: bigint, at: number) => {
+    const g = more.get(c)
+    const early = g && p.now > g.since ? (p.now - Math.max(at, g.since)) / (p.now - g.since) : 0
+    return (Number(u) - (g ? Number(g.by) * early : 0)) / FULL
+  }
+  const total = (at: number) =>
+    [...have].reduce((sum, [c, u]) => sum + usable(c, u) * cost(c, at), 0) +
+    [...pool].reduce((sum, [c, u]) => sum + lay(c, u, at) * cost(c, at), 0)
 
   const moves = p.moves.list.filter((m) => m.at >= from)
   const points: Point[] = [[p.now, total(p.now)]]
@@ -243,8 +284,14 @@ export function balanceLine(p: {
   let next = 0
   const undo = (m: Move) => {
     const after = total(m.at)
-    for (const [c, u] of Object.entries(m.by)) have.set(c, (have.get(c) ?? 0n) - BigInt(u))
+    const moved = p.there && m.within === p.there.guard
+    for (const [c, u] of Object.entries(m.by)) {
+      have.set(c, (have.get(c) ?? 0n) - BigInt(u))
+      if (moved) pool.set(c, (pool.get(c) ?? 0n) + BigInt(u))
+    }
     const before = total(m.at)
+    // From one pocket of theirs to the other. Only Stellar's own deposit can make a crumb of difference there.
+    if (moved) return
     points.push([m.at, after], [m.at, before])
     // A swap that paid more or less than the market isn't a coin going up or down, so it's no gain either.
     const worth = after - before

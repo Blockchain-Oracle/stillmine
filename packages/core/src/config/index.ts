@@ -75,6 +75,8 @@ export const TIME = {
   request: 10_000,
   /** Refresh while a screen is open and the live line is down. */
   refresh: 30_000,
+  /** Our server makes the one list of prices this often. */
+  market: 60_000,
   /** The pool's rate, for somebody who has nothing there and isn't looking at it. */
   pool: 300_000,
   /** A balance older than this says when it was read. Longer than any refresh, so the line never flashes. */

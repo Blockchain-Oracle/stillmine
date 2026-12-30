@@ -26,7 +26,7 @@ export interface Held extends Holding {
   going: bigint
 }
 
-const NAMES: Record<string, string> = { native: 'Stellar Lumens' }
+const NAMES: Record<string, string> = { native: 'Lumens' }
 
 export function holdings(home: Home, actions: readonly Action[]): Held[] {
   return home.coins.map((c) => {

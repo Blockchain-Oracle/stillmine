@@ -5,6 +5,7 @@ import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
+import type { MarketList } from '../market/index.ts'
 import type { Rates } from '../prefs/index.ts'
 import type { Collectibles, Seen } from '../read/collectibles.ts'
 import type { History, Home } from '../read/home.ts'
@@ -152,6 +153,12 @@ export interface OurServer extends Server {
   quotes(): Promise<Record<string, Quote>>
   /** What a dollar buys in other money. */
   rates(): Promise<Rates>
+  /** Every coin, stock and rate there is to look at, the same list for everybody. */
+  market(signal?: AbortSignal): Promise<MarketList>
+  /** What one of them cost over that time. Empty when nobody knows. */
+  marketLine(thing: string, span: Span, signal?: AbortSignal): Promise<Point[]>
+  /** Its logo. */
+  marketLogo(thing: string): string
   chart(network: NetworkId, coin: string, span: Span, signal?: AbortSignal): Promise<Point[]>
   /** What moved at an address, and when. `last`: the newest thing they know of, so the answer has it too. */
   moves(network: NetworkId, address: string, last?: string, signal?: AbortSignal): Promise<Moves>
@@ -308,6 +315,10 @@ export function ourServer(base: string): OurServer {
     moves: async (network, address, last, signal) =>
       good(await ask(`/${network}/moves/${address}${last ? `?last=${last}` : ''}`, { ms: SLOW, signal })),
     rates: async () => good(await ask('/rates')),
+    market: async (signal) => good(await ask('/market', { signal })),
+    marketLine: async (thing, span, signal) =>
+      good(await ask(`/market/line/${encodeURIComponent(thing)}?span=${span}`, { signal })),
+    marketLogo: (thing) => `${base}/market/logo/${encodeURIComponent(thing)}`,
     chart: async (network, coin, span, signal) =>
       good(await ask(`/${network}/chart?coin=${coin}&span=${span}`, { ms: SLOW, signal })),
     worth: async (network, coin, at) =>

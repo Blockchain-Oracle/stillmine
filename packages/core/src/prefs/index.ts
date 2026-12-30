@@ -14,6 +14,13 @@ export interface Prefs {
   lock: number
   /** `network coin`. */
   hiddenCoins: string[]
+  /**
+   * What they keep an eye on, whether they own any or not, the oldest star first: things of the one list, which are the
+   * same on both networks. A coin that isn't on it is `network coin`. Missing until a star was pressed.
+   */
+  stars?: string[]
+  /** What they opened last from the market or a search, the newest first. Kept here and nowhere else, until they clear it. */
+  seen?: string[]
   /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
   keptItems: string[]
   hiddenItems: string[]
@@ -55,6 +62,22 @@ export function withDefaults(p: Partial<Prefs> = {}): Prefs {
   }
 }
 
+/** Enough to follow, and still quick to read. */
+export const STARS = 100
+/** What a wallet that never pressed a star keeps an eye on. */
+const WATCHED: readonly string[] = ['BTC', 'native', 'ETH']
+export const starsOf = (p: Pick<Prefs, 'stars'>): readonly string[] => p.stars ?? WATCHED
+/** On, or off when it was on. The newest goes last, and past the most there can be the oldest makes room. */
+export const starred = (p: Pick<Prefs, 'stars'>, what: string): string[] => {
+  const all = starsOf(p)
+  return all.includes(what) ? all.filter((s) => s !== what) : [...all, what].slice(-STARS)
+}
+
+/** A row of small buttons: what's older than this they'd type again. */
+const SEEN = 8
+export const sawLast = (p: Pick<Prefs, 'seen'>, what: string): string[] =>
+  [what, ...(p.seen ?? []).filter((s) => s !== what)].slice(0, SEEN)
+
 /** What one dollar buys, from daily reference rates. */
 export interface Rates {
   /** The day they're from, as `2026-12-24`. */
@@ -81,11 +104,16 @@ const SHORT: Intl.NumberFormatOptions = {
   ...{ notation: 'compact', roundingMode: 'trunc' },
   ...{ minimumFractionDigits: 0, maximumFractionDigits: 2 },
 }
+/** A sum that only has to say how much it is, as what was traded in a day: “$2.5B”. */
+export function showRough(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
+  const { value, format } = moneyIn(usd, currency, rates)
+  return new Intl.NumberFormat(locale, { ...format, notation: 'compact' }).format(value)
+}
 /** What one coin costs. Fewer digits for more money, and enough for a coin worth a crumb. */
 export function showPrice(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
   const { format, used } = moneyIn(usd, currency, rates)
   const n = usd * (used === 'USD' ? 1 : (rates?.of[used] ?? 1))
-  const digits = n >= 1 ? 2 : n >= 0.01 ? 4 : 7
+  const digits = n >= 1 ? 2 : n >= 0.01 ? 4 : n >= 0.001 ? 6 : 7
   return new Intl.NumberFormat(locale, {
     ...format,
     ...{ minimumFractionDigits: Math.min(2, digits), maximumFractionDigits: digits },

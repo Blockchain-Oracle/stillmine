@@ -3,6 +3,8 @@
  * Explore, the watchlist and search all read this. Nobody's question says who they are or what they look at.
  */
 
+import { MARKET, type NetworkId } from '../config/index.ts'
+
 /** What a thing is, so Explore knows where it stands. The first two are coins, the others are real assets. */
 export const KINDS = ['coin', 'meme', 'bill', 'cash', 'metal', 'stock', 'fund', 'index', 'pre'] as const
 export type Kind = (typeof KINDS)[number]
@@ -69,6 +71,15 @@ export function moved(t: Thing, since: Ago): number | undefined {
 /** The thing a coin of theirs is, so Bitcoin on Stellar and Bitcoin in the list are one row. */
 export const thingOf = (things: readonly Thing[], coin: string) =>
   things.find((t) => t.id === coin || t.on === coin)
+
+/**
+ * What Buy brings on that network: the coin's own address there. 'elsewhere': only Mainnet has it, so on Testnet it can be
+ * watched. Nothing: it isn't on Stellar at all. Every screen asks this one, so no two of them say different things.
+ */
+export function buyOf(t: Thing, network: NetworkId): string | undefined {
+  if (!t.on || t.on === 'native' || network === 'mainnet') return t.on
+  return Object.entries(MARKET.same).find(([, real]) => real === t.on)?.[0] ?? 'elsewhere'
+}
 
 export type Order = 'price' | 'change' | 'volume' | 'held'
 /** Most first. What hardly anybody trades never leads a list of changes. */

@@ -10,7 +10,7 @@ const about = {
     { of: 'JOSE', names: ['José', 'jose*example.com'] },
   ],
   coins: [
-    { id: 'native', code: 'XLM', name: 'Stellar Lumens' },
+    { id: 'native', code: 'XLM', name: 'Lumens' },
     { id: 'USDC:G', code: 'USDC', name: 'USD Coin' },
     { id: 'EURC:G', code: 'EURC', name: 'Euro Coin' },
   ],

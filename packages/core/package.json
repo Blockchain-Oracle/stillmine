@@ -50,6 +50,7 @@
     "./read/activity": "./src/read/activity.ts",
     "./read/rows": "./src/read/rows.ts",
     "./read/holdings": "./src/read/holdings.ts",
+    "./read/mine": "./src/read/mine.ts",
     "./bring": "./src/bring/index.ts",
     "./bring/count": "./src/bring/count.ts",
     "./bring/words": "./src/bring/words.ts",
