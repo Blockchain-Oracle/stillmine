@@ -553,7 +553,7 @@ export function useKeepFresh() {
   const landed = sites?.yes?.end === 'landed' ? sites.yes.hash : undefined
   useEffect(() => {
     if (!landed) return
-    for (const what of ['home', 'pool', 'items', 'rounds'])
+    for (const what of ['home', 'pool', 'items', 'rounds', 'trades'])
       void cache.invalidateQueries({ queryKey: [network, owner, what] })
   }, [landed, network, owner, cache])
 
@@ -676,5 +676,8 @@ function settle(cache: ReturnType<typeof useQueryClient>, a: Action) {
     void cache.invalidateQueries({ queryKey: mine })
     void cache.invalidateQueries({ queryKey: [a.network, 'round', roundName(what.round)] })
   }
+  if (what.kind === 'trade')
+    for (const its of ['trades', 'ended'])
+      void cache.invalidateQueries({ queryKey: [a.network, a.owner, its] })
   if (what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
 }

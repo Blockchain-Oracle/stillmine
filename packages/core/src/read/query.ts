@@ -10,6 +10,7 @@ import { behindLink } from './helpers.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, get, newer, ReadError, readAccount } from './index.ts'
 import { readMoves } from './moves.ts'
+import { pocketOn } from './pocket.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
 import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
@@ -53,7 +54,10 @@ const shownBy = (h: History, ahead: number): History => ({
   rows: h.rows.map((r) => ({ ...r, landed: r.at + ahead })),
 })
 /** A server doesn't know which guard is theirs, so whether a swap was their own is said here. */
-const whose = (h: History, guard?: string): History => ({ ...h, rows: asTheirs(h.rows, guard) })
+const whose = (network: NetworkId, owner: string, h: History, guard?: string): History => {
+  const pocket = guard && pocketOn(network, { owner, guard })
+  return { ...h, rows: asTheirs(h.rows, guard, pocket) }
+}
 /** Far enough back for somebody who asked for money, and was paid by hundreds of others before they looked. */
 const FAR = 20
 /** What happened since then, from Stellar itself. For when the newest page doesn't reach back that far. */
@@ -117,7 +121,8 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
       ])
       return theirs({ ...all, history: all.history && shownBy(all.history, ahead) })
     }
-    const theirs = (h: Home): Home => (h.history ? { ...h, history: whose(h.history, guard) } : h)
+    const theirs = (h: Home): Home =>
+      h.history ? { ...h, history: whose(network, address, h.history, guard) } : h
     if (hasOwnServers(network)) return alone()
     const before = known()
     const read = () => readAccount(place, address, signal)
@@ -257,7 +262,7 @@ export const olderHistory = (
     : server
         .history(network, address, before, signal)
         .catch(() => readHistory(placeOf(network), address, before, signal))
-  ).then((h) => whose(h, guard))
+  ).then((h) => whose(network, address, h, guard))
 
 /** Everything back to a day, page after page, for a file. `tell` hears how far it is. */
 export async function historySince(

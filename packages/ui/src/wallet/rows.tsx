@@ -21,9 +21,11 @@ import type { Row } from '@stillmine/core/read/rows'
 import { clock } from '@stillmine/core/read/view'
 import { type Round, roundIn, type Side } from '@stillmine/core/rounds/check'
 import { capital, day, ltr } from '@stillmine/core/say'
+import { thingIdOf } from '@stillmine/core/trade/check'
 import { ago, ON_ITS_WAY, placeName } from '@stillmine/core/words'
 import { memo, type ReactNode } from 'react'
 import { Down, Grown, Minus, Swap, Up } from '../icons/bold.tsx'
+import { Trend } from '../icons/bold-market.tsx'
 import { Ticket } from '../icons/bold-round.tsx'
 import { AlertCircle, ArrowDown, ArrowUp, Globe, Link, Percent, Plus, Repeat, ShieldTick } from '../icons.tsx'
 import { Spinner } from '../parts.tsx'
@@ -31,6 +33,8 @@ import { type Called, useCalled, useHide, useNameOf, useNames, useNow, useSaved 
 import { DID, DO, DOING } from './earn/words.ts'
 import { Face } from './face.tsx'
 import { useFollow, useOpen } from './frame.tsx'
+import { useWhich, type Which } from './perps/mine.ts'
+import { ENDS, titleOf } from './perps/words.ts'
 import { Badged, brief, itemName, Paid } from './pieces.tsx'
 import { nameOf, SIDE, thingOf, timesOf } from './rounds/words.ts'
 import { ThingLogo } from './thing.tsx'
@@ -100,6 +104,12 @@ export const SAYS: Record<Row['kind'], string> = {
   get 'paid-out'() {
     return t`Paid out`
   },
+  get trade() {
+    return t`Long or short`
+  },
+  get 'trade-back'() {
+    return t`Trade closed`
+  },
 }
 
 /** "Bitcoin, Up": which one, and the side they're on. */
@@ -110,6 +120,27 @@ const Coin = ({ of: { coin }, side }: { of: Round; side?: Side | undefined }) =>
     <ThingLogo of={{ id: thingOf(coin), code: coin }} plain />
   </Badged>
 )
+/** One that's long or short on a coin: its logo, and the way it goes. */
+const Traded = ({ of: { on, long } }: { of: Pick<Which, 'on' | 'long'> }) => (
+  <Badged Icon={long ? Up : Down}>
+    <ThingLogo of={{ id: thingIdOf(on), code: on }} plain />
+  </Badged>
+)
+type Does = NonNullable<Row['trade']>['does']
+/** What was done with it, once it's done. An opening only says when. */
+const TRADED: Record<Does, () => string | undefined> = {
+  open: () => undefined,
+  add: () => t`Money added`,
+  set: () => t`Stop or profit changed`,
+  close: () => ENDS.self,
+  'by-itself': () => ENDS.self,
+}
+const TRADING: Record<Exclude<Does, 'by-itself'>, () => string> = {
+  open: () => t`Opening`,
+  add: () => t`Adding money`,
+  set: () => t`Changing it`,
+  close: () => t`Closing`,
+}
 const roundOf = (r: Row) => (r.round ? roundIn(r.round.name) : undefined)
 /** When it runs. With its day, unless that's today or stands over it. */
 const runsAt = (of: Round, now: number, under?: boolean) => {
@@ -148,6 +179,7 @@ export function markOf(r: Row, size: number) {
   if (r.kind === 'coin-gone') return <Minus size={size} />
   if (r.kind === 'earn') return <Percent size={size} />
   if (r.kind === 'bet' || r.kind === 'paid-out') return <Ticket size={size} />
+  if (r.kind === 'trade' || r.kind === 'trade-back') return <Trend size={size} />
   if (r.kind === 'picked-up' || r.kind === 'back') return <ArrowDown size={size} />
   if (['swapped', 'offer', 'offer-ended', 'pool'].includes(r.kind)) return <Repeat size={size} />
   return r.kind === 'app' ? <Globe size={size} /> : <ShieldTick size={size} />
@@ -207,14 +239,16 @@ function mine(
   const swap = w.kind === 'swap' ? w : undefined
   const pool = w.kind === 'earn' ? w : undefined
   const bet = w.kind === 'bet' ? w : undefined
+  const trade = w.kind === 'trade' ? w : undefined
+  const back = trade?.does === 'close'
   const sum =
     w.kind === 'give'
       ? itemName(w.item)
       : ltr(
-          `${brief(fromUnits(swap ? gave(swap, a.end) : bet ? spent(bet, a.end) : BigInt(w.amount)))} ${w.coin.code}`,
+          `${brief(fromUnits(swap ? gave(swap, a.end) : bet ? spent(bet, a.end) : trade && !back ? spent(trade, a.end) : BigInt(w.amount)))} ${w.coin.code}`,
         )
   // It never left, or it's home again.
-  const stayed = { end: sum, tone: 'quiet' as const }
+  const stayed = trade?.does === 'set' ? {} : { end: sum, tone: 'quiet' as const }
   const link = w.kind === 'send' && !!w.link
   const over = a.state === 'done'
   const title = pool ? (
@@ -223,6 +257,8 @@ function mine(
     intoWhat(swap.coin, swap.into)
   ) : bet ? (
     onRound(bet.round, bet.side)
+  ) : trade ? (
+    titleOf(trade)
   ) : link ? (
     byLink()
   ) : (
@@ -246,7 +282,9 @@ function mine(
     ? undefined
     : swap
       ? `${brief(fromUnits(BigInt(a.end?.got ?? swap.gets)))} ${swap.into.code}`
-      : pool && !goesIn(pool.does) && `${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`
+      : back
+        ? sum
+        : pool && !goesIn(pool.does) && `${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`
   const went = pool && !running ? ltr(`${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`) : sum
   const paid = paidTo(w)
   return {
@@ -258,6 +296,8 @@ function mine(
         <Badged id={swap.into.id} Icon={Swap} />
       ) : bet ? (
         <Coin of={bet.round} side={bet.side} />
+      ) : trade ? (
+        <Traded of={trade} />
       ) : w.kind !== 'out' && paid ? (
         <Paid in={w.kind === 'give' ? undefined : w.coin.id}>
           <Face of={paid} name={known} />
@@ -273,24 +313,31 @@ function mine(
             ? t`Swapping`
             : bet
               ? t`Going in`
-              : w.kind === 'out' && a.state === 'halfway'
-                ? t`On its way`
-                : t`Sending`
+              : trade
+                ? TRADING[trade.does]()
+                : w.kind === 'out' && a.state === 'halfway'
+                  ? t`On its way`
+                  : t`Sending`
       : waits
         ? untaken()
         : bet
           ? runsAt(bet.round, now, under)
-          : noted(when(a.at, now, under), (under || notes) && w.kind === 'send' ? w.memo : undefined),
+          : trade
+            ? doneAt(TRADED[trade.does](), when(a.at, now, under))
+            : noted(when(a.at, now, under), (under || notes) && w.kind === 'send' ? w.memo : undefined),
     // What's still coming from the pool isn't theirs to spend yet.
     end:
-      w.kind === 'give' || (pool && running && !goesIn(pool.does))
-        ? sum
-        : ltr(came ? `+${came}` : `−${went}`),
+      trade?.does === 'set'
+        ? undefined
+        : w.kind === 'give' || (running && (back || (pool && !goesIn(pool.does))))
+          ? sum
+          : ltr(came ? `+${came}` : `−${went}`),
     tone: pool || w.kind === 'give' ? undefined : came ? 'in' : 'out',
     gave: swap && !running ? ltr(`−${sum}`) : undefined,
   }
 }
 
+const doneAt = (what: string | undefined, at: string) => (what ? `${what} · ${at}` : at)
 /** With what they wrote on it. An exchange's number says nothing to anyone, and a stranger's words aren't repeated. */
 const noted = (at: string, memo?: Memo) => (memo?.kind === 'text' ? `${at} · ${memo.value}` : at)
 const isDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString()
@@ -304,6 +351,7 @@ function past(
   now: number,
   under?: boolean,
   notes?: boolean,
+  which?: Which,
 ): Said {
   const came = cameIn(r)
   const round = roundOf(r)
@@ -320,9 +368,9 @@ function past(
         ? goesIn(r.does)
           ? '−'
           : '+'
-        : came || r.gave || r.kind === 'paid-out'
+        : came || r.gave || r.kind === 'paid-out' || r.kind === 'trade-back'
           ? '+'
-          : r.kind === 'sent' || r.kind === 'bet'
+          : r.kind === 'sent' || r.kind === 'bet' || r.kind === 'trade'
             ? '−'
             : ''
   const link = came ? undefined : r.link
@@ -335,6 +383,8 @@ function past(
         <Badged id={r.coin.id} Icon={Swap} />
       ) : round ? (
         <Coin of={round} side={r.round?.side} />
+      ) : which ? (
+        <Traded of={which} />
       ) : r.who && (came || r.kind === 'sent') ? (
         <Paid in={r.item ? undefined : r.coin?.id}>
           <Face of={r.who} name={names(r.who)} />
@@ -353,6 +403,8 @@ function past(
         intoWhat(r.gave.coin, r.coin)
       ) : round ? (
         onRound(round, r.round?.side)
+      ) : which ? (
+        titleOf(which)
       ) : (
         named(r)
       ),
@@ -375,6 +427,11 @@ function past(
       ) : (
         runsAt(round, now, under)
       )
+    ) : r.trade ? (
+      doneAt(
+        r.kind === 'trade-back' && which?.ended ? ENDS[which.ended.why] : TRADED[r.trade.does](),
+        when(r.at, now, under),
+      )
     ) : (
       noted(
         when(r.at, now, under),
@@ -395,11 +452,14 @@ interface One {
   under?: boolean
   /** With what was written on it. */
   notes?: boolean
+  /** Which trade it's about, for a line that doesn't say it itself. */
+  which?: ((r: Row) => Which | undefined) | undefined
 }
 /** After two days a line says its date, which the clock can't change. So an old one is drawn once. */
 const same = (a: One, b: One) =>
   a.called === b.called &&
   a.names === b.names &&
+  a.which === b.which &&
   (a.now === b.now || a.now - a.item.at > 2 * DAY) &&
   (a.item.from === 'here'
     ? b.item.from === 'here' && a.item.action === b.item.action
@@ -450,9 +510,10 @@ function Past({
   now,
   under,
   notes,
+  which,
 }: One & { item: Extract<Item, { from: 'stellar' }> }) {
   const receipt = useReceiptOf()
-  return <Line {...past(i, called, names, now, under, notes)} onPress={() => receipt(i)} />
+  return <Line {...past(i, called, names, now, under, notes, which?.(i.row))} onPress={() => receipt(i)} />
 }
 
 const Happened = memo(
@@ -494,11 +555,12 @@ export function Rows({
   const called = useCalled()
   const names = useNames()
   const now = useNow(10_000)
+  const which = useWhich(items)
   return (
     <ul className={many ? 'wl-many' : undefined}>
       {withKeys(items).map(([key, i], n) => (
         <li key={key} className={look?.(i, n)}>
-          <Happened item={i} {...{ called, names, now }} under={many} notes={notes} />
+          <Happened item={i} {...{ called, names, now, which }} under={many} notes={notes} />
         </li>
       ))}
     </ul>

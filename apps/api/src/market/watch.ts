@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { log } from '../log.ts'
 import { roundRooms } from '../rounds/rooms.ts'
 import type { ToFront } from '../rounds/run.ts'
+import { tradeNews } from '../trades/news.ts'
 
 /** Beside this file as it's written, and beside the one everything is packed into. */
 const PROGRAM = import.meta.url.endsWith('.ts') ? 'main.ts' : 'market.js'
@@ -29,6 +30,7 @@ export function watchMarket() {
     mine.on('message', (m) => {
       try {
         roundRooms.hear(m as ToFront)
+        tradeNews.hear(m as { kind?: unknown })
       } catch (e) {
         log('rounds-misheard', { why: String((e as Error)?.message ?? e).slice(0, 200) })
       }

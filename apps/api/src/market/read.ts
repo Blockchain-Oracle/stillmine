@@ -1,6 +1,6 @@
 /** What the front answers about the market. It only reads what the collector made, so a question takes no time. */
 import { gzipSync } from 'node:zlib'
-import { USDC } from '@stillmine/core/config'
+import { type NetworkId, USDC } from '@stillmine/core/config'
 import { linked, type MarketList, type Thing } from '@stillmine/core/market'
 import {
   type Candles,
@@ -81,6 +81,14 @@ export const roundsAge = () => {
   const at = open()?.list('rounds')?.at
   return at && Math.round((Date.now() - at) / 1_000)
 }
+/** And since everything about long and short was last looked at. */
+export const tradesAge = () => {
+  const at = open()?.list('trades')?.at
+  return at && Math.round((Date.now() - at) / 1_000)
+}
+/** How somebody's trades ended, the newest first. */
+export const endedOf = (network: NetworkId, guard: string, most: number) =>
+  open()?.ended(network, guard, most) ?? []
 /** How the last rounds of a coin ended, bet on or not: when each started, and the two prices that decided it. */
 export function earlierRounds(coin: string, seconds: number, most: number): [number, number, number][] {
   const all = open()?.heard(coin, seconds, most + 1) ?? []

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, nativeToScVal, type xdr } from '@stellar/stellar-sdk'
 import { outTree } from '../across/index.ts'
-import { BRIDGE, DEPOSIT_MEMO, NETWORKS, OURS, ROUNDS, USDC } from '../config/index.ts'
+import { guardCalls, newNumber, type Tree } from '../chain/index.ts'
+import { address, i128, list, struct, symbol, u32 } from '../chain/value.ts'
+import { BRIDGE, DEPOSIT_MEMO, NETWORKS, NOETHER, OURS, ROUNDS, USDC } from '../config/index.ts'
 import type { Out } from '../flow/action.ts'
 import { betTree, type Round, roundCalls } from '../rounds/index.ts'
 import { asTheirs, type Operation, rowsFrom, toAsk } from './rows.ts'
@@ -399,4 +401,45 @@ test('A bet says which round and side, and what a round paid says which one', ()
   assert.deepEqual([won?.kind, won?.amount, won?.round?.name], ['paid-out', '11.85', 'BTC-5-1798640700'])
   // Somebody else was a second too late with the same, and Stellar lists it here all the same.
   assert.deepEqual(kinds(op('c', 'invoke_host_function', paid)), [])
+})
+
+test('money into a trade, and what came home from it by itself', () => {
+  const its = NOETHER.testnet as NonNullable<typeof NOETHER.testnet>
+  const guard = 'CCBNPPR56ENZ6CRBISB3YEX3BNVUJVDIUF25PMUCJRVVQZ5CF632YSEJ'
+  const price = struct({ asset: symbol('BTC'), prices: list([i128(1n)]) })
+  const said = (tree: Tree) =>
+    [address(tree.contract), symbol(tree.function), ...tree.args].map((v) => ({
+      ...{ type: '', value: v.toXdr('base64') },
+    }))
+  const usd = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
+  const row = (tree: Tree, from: string, to: string) =>
+    asTheirs(
+      rowsFrom(
+        [
+          op('a', 'invoke_host_function', {
+            ...{ source_account: 'CARRIER', parameters: said(tree) },
+            asset_balance_changes: [{ ...usd, from, to, amount: '25.0000000' }],
+          }),
+        ],
+        ME,
+      ),
+      guard,
+    )
+  const args = [address(guard), i128(250_000_000n), u32(5), u32(1), i128(1n), price]
+  const call: Tree = { contract: its.router, function: 'open_with_price', args, inside: [] }
+  const opens = guardCalls(guard).run(newNumber(1), [], [call])
+  assert.deepEqual(
+    row(opens, ME, guard).map((r) => [r.kind, r.amount, r.trade, r.who]),
+    [['trade', '25', { does: 'open', long: false, times: 5, puts: '25', on: 'BTC' }, undefined]],
+  )
+  const home: Tree = { contract: guard, function: 'home', args: [address(its.market)], inside: [] }
+  assert.deepEqual(
+    row(home, guard, ME).map((r) => [r.kind, r.amount, r.trade]),
+    [['trade-back', '25', { does: 'by-itself' }]],
+  )
+  // The same word from a contract that isn't theirs is only money that came.
+  assert.deepEqual(
+    row({ ...home, contract: its.market }, its.market, ME).map((r) => [r.kind, r.amount, r.who]),
+    [['received', '25', its.market]],
+  )
 })

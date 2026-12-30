@@ -27,8 +27,8 @@ export interface Wanted extends About {
   /** Of an address: only these kinds of news. Missing: all of them. */
   only?: Of[]
 }
-/** What there is to tell about an address: money that came, a loan that's close to being sold, and a round it was in. */
-export const KINDS = ['money', 'loan', 'round'] as const
+/** What there is to tell about an address: money that came, a loan that's close to being sold, a round it was in, and a long or short. */
+export const KINDS = ['money', 'loan', 'round', 'trade'] as const
 export type Of = (typeof KINDS)[number]
 
 const DAY = 86_400_000

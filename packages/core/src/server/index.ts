@@ -18,6 +18,7 @@ import type { Traded } from '../read/trading.ts'
 import { type Round, roundName } from '../rounds/check.ts'
 import type { EarlierRound, InRound, RoundsNow } from '../rounds/live.ts'
 import type { Language } from '../say.ts'
+import type { Ended } from '../trade/ended.ts'
 import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
 export * from './live.ts'
@@ -211,6 +212,8 @@ export interface OurServer extends Server {
   earlierRounds(coin: RoundCoin, minutes: number, signal?: AbortSignal): Promise<EarlierRound[]>
   /** Pays this guard's money out of a round that's over, for when our own part is late. Safe to repeat. */
   payRound(network: NetworkId, round: Round, guard: string): Promise<boolean>
+  /** How somebody's trades ended, the newest first. No market keeps that. */
+  ended(network: NetworkId, guard: string, signal?: AbortSignal): Promise<Ended[]>
   /** Sends an address what it couldn't take before. */
   collectRounds(network: NetworkId, owner: string): Promise<boolean>
   /** Which phones it can tell something while their app is closed. */
@@ -415,6 +418,8 @@ export function ourServer(base: string): OurServer {
       good(await ask(`/rounds/${coin}/${minutes}/earlier`, { signal })),
     payRound: async (network, round, guard) =>
       (await ask(`/${network}/rounds/${roundName(round)}/pay/${guard}`, { body: {}, ms: SLOW })).ok,
+    ended: async (network, guard, signal) =>
+      (await good<{ ended: Ended[] }>(await ask(`/${network}/trades/${guard}`, { signal }))).ended,
     collectRounds: async (network, owner) =>
       (await ask(`/${network}/rounds/collect/${owner}`, { body: {}, ms: SLOW })).ok,
     reaches: async () => (await good<{ messages?: PhoneKind[] }>(await ask('/health'))).messages ?? [],

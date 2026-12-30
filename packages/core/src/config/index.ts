@@ -69,6 +69,8 @@ export const GUARD_CODES: readonly string[] = [
   // Without `home`. Only on Testnet.
   '7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e',
 ]
+/** Guards of these can't send home what somebody else paid them. The owner's next action does it. */
+export const NO_HOME: readonly string[] = ['7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e']
 /** Fingerprint of the factory that was reviewed. It makes every guard, so nothing else goes on mainnet. */
 export const FACTORY_CODE = 'a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235'
 
@@ -78,6 +80,8 @@ export const TIME = {
   block: 5_000,
   /** One request to a public service, before it counts as no answer. */
   request: 10_000,
+  /** A public server with a full queue is asked again after each of these. */
+  full: [400, 900, 1_800],
   /** Refresh while a screen is open and the live line is down. */
   refresh: 30_000,
   /** Our server makes the one list of prices this often. */
@@ -422,6 +426,58 @@ export const ROUND = {
   paid: 20,
 } as const
 
+/** The coins somebody can be long or short on, by the public price's own names. */
+export type TradeCoin = keyof typeof TRADE.coins
+export const TRADE = {
+  coins: {
+    ...{ BTC: 'Bitcoin', ETH: 'Ether', XLM: 'Lumens', SOL: 'Solana', XRP: 'XRP', ADA: 'Cardano', BNB: 'BNB' },
+    ...{ TRX: 'Tron', HYPE: 'Hyperliquid', DOGE: 'Dogecoin', ZEC: 'Zcash', LINK: 'Chainlink' },
+    ...{ BCH: 'Bitcoin Cash', LTC: 'Litecoin' },
+  },
+  /** We offer up to ten times. Noether allows 25, and ends those 2% away. */
+  most: 10,
+  /** Whole units of a dollar, of which there are ten million. */
+  dollar: 10_000_000n,
+  least: 100_000_000n,
+  /** Twice Lumens through Blend: with less, a stop far away couldn't finish. */
+  leastTwice: 150_000_000n,
+  biggest: 1_000_000_000_000n,
+  /** How far the price may move against them while they approve, in hundredths of a percent. */
+  moves: 100,
+  /** Noether takes no price older than a minute. Milliseconds, with time to spare for getting there. */
+  fresh: 20_000,
+  /** What a stop may be off by at Noether, in hundredths of a percent. It closes at the price it finds. */
+  slips: 10_000,
+  /** The last quarter of the way to its end: the page turns red. */
+  near: 0.25,
+} as const
+/** Noether: long and short on 14 coins. From its own `/v1/health` and code, 2026-12-30. */
+export const NOETHER: Partial<
+  Record<NetworkId, { market: string; router: string; vault: string; coin: string }>
+> = {
+  testnet: {
+    market: 'CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN',
+    router: 'CBDVQKYEN6QMRGQZC77DFYEQXQHDMCVJ3TPBJKNERJVMIESA6GQT44LG',
+    vault: 'CBSWA5P75NGV2LP5KOY7A7LOAX2CENI5OYBSJ5IVLHENKQJF2I3ZBSYE',
+    // It gives these out itself. Circle's dollar is changed into them on the way, one for one.
+    coin: 'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN',
+  },
+  // Paused until its audit is done. The buttons come by themselves the day it opens.
+  mainnet: {
+    market: 'CBC2XPFPI2DI7CVGRHDLVIHENIPFJJOGSUPAHLWZ43UTHK5TFJVIHJTC',
+    router: 'CDQ3IIOHD3ROBIJGMAQY7XNXOOJMJVUNVJKISZKRL2HDXS2OVRRK3FJZ',
+    vault: 'CCKLYRVPC7V3N46C22MOPGLPWFLMCBTEZXLFH6USLMOUI34M2TIGBJZG',
+    coin: USDC.mainnet,
+  },
+}
+/** The signed prices Noether decides by. Anybody may bring it the newest one. */
+export const SIGNED_PRICES = 'https://api.noeracle.org'
+/**
+ * Long and short on Lumens, 1 and 2 times, with a loan from Blend. `at` makes the small contract that holds one person's
+ * trade, `pool` is where it buys and sells. Ours, and nobody can change either.
+ */
+export const POCKETS: Partial<Record<NetworkId, { at: string; pool: string; coin: string }>> = {}
+
 /** Bringing in an address someone already has. */
 export const BRING = {
   /** One set of words opens many addresses. We look at this many. */
@@ -522,6 +578,7 @@ export const REACHES: readonly string[] = [
       EXCHANGE[n.id].prices,
     ]),
   ),
+  SIGNED_PRICES,
 ]
 
 /** The website a passkey belongs to. Changing it cuts every wallet off from its key. */

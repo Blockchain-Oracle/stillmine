@@ -144,6 +144,8 @@ export const guardCalls = (guard: string) => ({
     ]),
     inside,
   }),
+  /** Sends the owner whatever of a coin lies on the guard. Anybody may press it. Guards from before it don't know it. */
+  home: (coin: string) => leaf(guard, 'home', [address(coin)]),
   save: (live: string, next: xdr.ScVal) => leaf(guard, 'save', [bytes(fromHex(live)), next]),
   addKey: (key: NewKey, secrets: Record<string, Uint8Array>) =>
     leaf(guard, 'add_key', [

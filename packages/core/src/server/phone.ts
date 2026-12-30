@@ -20,8 +20,13 @@ export type PhoneKind = 'ios' | 'android' | 'web'
  * phone calls it. That's all a message carries, so whoever brings it can't tell which address or site it's about.
  */
 export interface Hears {
-  /** `only`: just what comes in, a loan that's close to being sold, or how a round went. Missing: all of it. */
-  addresses: { network: NetworkId; id: string; mark: string; only?: ('money' | 'loan' | 'round')[] }[]
+  /** `only`: just what comes in, a loan that's close to being sold, how a round went, or a trade. Missing: all of it. */
+  addresses: {
+    network: NetworkId
+    id: string
+    mark: string
+    only?: ('money' | 'loan' | 'round' | 'trade')[]
+  }[]
   sites: { network: NetworkId; id: string; mark: string }[]
 }
 

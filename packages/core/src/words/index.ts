@@ -70,6 +70,33 @@ export const WHY: Record<ReasonCode, string> = {
   get 'way-closed'() {
     return say(msg`Nothing goes to that network right now`)
   },
+  get 'market-paused'() {
+    return say(msg`Its market is paused right now`)
+  },
+  get 'market-fast'() {
+    return say(msg`The price is moving fast. New trades open again in a few minutes`)
+  },
+  get 'market-full'() {
+    return say(msg`So much is open there that it takes no more`)
+  },
+  get 'price-old'() {
+    return say(msg`It took longer than a minute, and the price was too old`)
+  },
+  get 'trade-open'() {
+    return say(msg`Close your other one first`)
+  },
+  get 'trade-gone'() {
+    return say(msg`It changed or closed in the meantime`)
+  },
+  get 'trade-small'() {
+    return say(msg`At least $10 has to stay in`)
+  },
+  get 'stop-wrong'() {
+    return say(msg`The price has already passed it`)
+  },
+  get 'bring-money'() {
+    return say(msg`It can’t pay its loan back without a few more dollars`)
+  },
   get 'round-closed'() {
     return say(msg`That round has closed`)
   },

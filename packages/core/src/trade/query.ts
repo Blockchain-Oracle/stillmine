@@ -1,0 +1,29 @@
+/** How a page asks for somebody's open trades. Stellar's own records say it, never our server. */
+import { type NetworkId, NOETHER, POCKETS } from '../config/index.ts'
+import { placeOf } from '../reach.ts'
+import { pocketOn } from '../read/pocket.ts'
+import { readTrades, type Trades } from './read.ts'
+
+/** Milliseconds between two looks while one is open. Its worth moves with the price in between. */
+const LOOKS = 10_000
+const IDLE = 60_000
+/** A node can be a block or two behind the one that took their approval. */
+const CATCHES_UP = 1_000
+
+export const hasTrades = (network: NetworkId) => !!(NOETHER[network] || POCKETS[network])
+
+/** `since`: the block their last change to one landed in. An answer from before that doesn't count. */
+export const tradesQuery = (network: NetworkId, owner: string, guard: string, since = 0) => ({
+  queryKey: [network, owner, 'trades'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => {
+    const pocket = pocketOn(network, { owner, guard })
+    return readTrades(placeOf(network), { guard, ...(pocket && { pocket }) }, signal)
+  },
+  enabled: !!guard && hasTrades(network),
+  refetchInterval: ({ state: { data } }: { state: { data?: Trades } }) =>
+    (data?.block ?? 0) < since ? CATCHES_UP : data?.open.length ? LOOKS : IDLE,
+  structuralSharing: (before: unknown, now: unknown) => {
+    const [a, b] = [before as Trades | undefined, now as Trades]
+    return a && a.block > b.block ? a : b
+  },
+})

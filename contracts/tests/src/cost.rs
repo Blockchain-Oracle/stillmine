@@ -3,6 +3,7 @@
 use soroban_sdk::{
     map,
     testutils::{Address as _, Ledger as _},
+    token::StellarAssetClient,
     vec, Address, Env, IntoVal, Val, Vec,
 };
 
@@ -90,6 +91,12 @@ fn every_step_stays_well_under_what_we_pay_for_one() {
     let shop = Address::generate(&w.env);
     new.pays("a payment to someone who never had this coin", &shop);
     new.pays("every other payment", &shop);
+    // What a market sends when a stop goes off. Anybody presses this, so mostly it's us who pays.
+    w.env.mock_all_auths();
+    StellarAssetClient::new(&w.env, &w.coin).mint(&w.guard, &(5 * XLM));
+    w.env.set_auths(&[]);
+    assert_eq!(w.call::<i128>(&w.guard, "home", vec![&w.env, w.coin.into_val(&w.env)]), Ok(5 * XLM));
+    asks(&w.env, "sending home what somebody else paid");
     new.saves("a change, with one key", 1, &[&w.ada]);
     new.adds("backup words, with two safes", &words, &[1, 2]);
     new.waits();

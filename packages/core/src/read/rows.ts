@@ -7,12 +7,16 @@ import {
   FINISHES,
   LENDING,
   LINK,
+  NOETHER,
   type OtherId,
   OURS,
   otherBy,
+  POCKETS,
   ROUNDS,
+  TRADE,
+  type TradeCoin,
 } from '../config/index.ts'
-import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
+import { type Earn, goesIn, type Item, type Memo, type Trade } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { type Round, roundName, type Side } from '../rounds/check.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
@@ -48,6 +52,9 @@ export interface Row {
     /** Put on a round of Up or Down, and what came of one: `round` says which. */
     | 'bet'
     | 'paid-out'
+    /** Into a trade, long or short, and out of one: `trade` says more. */
+    | 'trade'
+    | 'trade-back'
     /** Money that was waiting for this address. */
     | 'picked-up'
     | 'pool'
@@ -62,6 +69,15 @@ export interface Row {
   does?: Earn['does']
   /** Up or Down. `puts` is what stands on that side, in dollars, whatever it was paid with. */
   round?: { name: string; side?: Side; puts?: string }
+  /** Long or short. An opening says all of it. What came after only says which one, by its market's own number. */
+  trade?: {
+    does: Trade['does'] | 'by-itself'
+    on?: TradeCoin
+    long?: boolean
+    times?: number
+    puts?: string
+    id?: string
+  }
   /** What a swap took for it, or what was put down for a loan. `coin` and `amount` are what it brought. */
   gave?: { coin: { id: string; code: string }; amount: string }
   /** A collectible, instead of a coin. */
@@ -191,6 +207,7 @@ type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
       | 'deposit'
       | 'does'
       | 'round'
+      | 'trade'
       | 'hash'
       | 'memo'
       | 'halfway'
@@ -314,6 +331,52 @@ function paidOut(o: Operation, me: string): Part | undefined {
   return { kind: 'paid-out', ...came, ...(round && { round: { name: round } }) }
 }
 
+const MARKETS = new Set(Object.values(NOETHER).flatMap((n) => [n.market, n.router]))
+const HAS_POCKETS = Object.keys(POCKETS).length > 0
+const DOES: Record<string, Trade['does']> = {
+  ...{ open_with_price: 'open', add_collateral: 'add' },
+  ...{ close_with_price: 'close', close_partial_with_price: 'close' },
+  ...{ set_stop_loss: 'set', set_take_profit: 'set', place_trailing_stop: 'set', cancel_order: 'set' },
+}
+/** The four things their own small contract does for them. */
+const OWN: Record<string, Trade['does']> = { open: 'open', add: 'add', close: 'close', set: 'set' }
+/** Into a trade, out of one, or a change to it, through a guard. */
+function tradeOf(o: Operation, me: string): Part | undefined {
+  const [at, name, , , asked] = o.parameters ?? []
+  if (name?.value !== RUN || !at || !asked) return undefined
+  const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  const theirs = MARKETS.has(call?.contract ?? '')
+  const does = theirs ? DOES[call?.function ?? ''] : HAS_POCKETS ? OWN[call?.function ?? ''] : undefined
+  if (!call || !does) return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (others || (went && came)) return undefined
+  const args = Array.isArray(call.args) ? call.args : []
+  const [, first, second, third] = args
+  const trade: NonNullable<Row['trade']> = { does }
+  if (does === 'open') {
+    // Noether is told how much, how often and which way. Our own is told which way first.
+    const [puts, times, long] = theirs ? [first, second, third === 0] : [third, second, first === true]
+    const on = theirs ? (args[5] as { asset?: string } | undefined)?.asset : 'XLM'
+    if (typeof puts !== 'bigint' || typeof times !== 'number') return undefined
+    Object.assign(trade, { long, times, puts: fromUnits(puts), ...(on && on in TRADE.coins && { on }) })
+  } else if (typeof first === 'bigint' || typeof first === 'number') trade.id = String(first)
+  const kind = does === 'close' ? 'trade-back' : 'trade'
+  return { kind, ...(went ?? came), trade, who: contractIn(at.value) }
+}
+/**
+ * A trade that closed by itself. The market pays the guard and somebody sends that on, or their own small contract pays
+ * them straight away. Whose it was is looked at in `asTheirs`.
+ */
+function wentOff(o: Operation, me: string): Part | undefined {
+  const [at, name] = o.parameters ?? []
+  const says = at && name && plain(name.value)
+  if (says !== 'home' && says !== 'press') return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!came || went || others) return undefined
+  return { kind: 'trade-back', ...came, trade: { does: 'by-itself' }, who: contractIn(at?.value ?? '') }
+}
+
 const TAKES = new Set(Object.values(BRIDGE).map((b) => b.takes))
 const GIVES = new Set(Object.values(BRIDGE).map((b) => b.gives))
 /** An address out of the 32 bytes Circle writes it in. Ethereum's kind only fill the last twenty of them. */
@@ -357,9 +420,9 @@ function cameFrom(o: Operation, me: string): Part | undefined {
 /**
  * A swap or a loan that somebody else carried is only theirs if it went through their own guard, which takes nothing
  * without their passkey. Anyone else who took a coin and sent a speck of another back is a thief, and is named as who
- * got it.
+ * got it. `pocket`: their own small contract for a trade, where the network has them.
  */
-export const asTheirs = (rows: Row[], guard?: string): Row[] =>
+export const asTheirs = (rows: Row[], guard?: string, pocket?: string): Row[] =>
   rows.flatMap((r) => {
     if (r.via) {
       const { via, halfway, link, ...rest } = r
@@ -374,6 +437,14 @@ export const asTheirs = (rows: Row[], guard?: string): Row[] =>
     if (r.kind === 'bet' && r.who) {
       const { who, round, ...rest } = r
       return [who === guard ? { ...rest, ...(round && { round }) } : { ...rest, kind: 'sent' as const, who }]
+    }
+    if ((r.kind === 'trade' || r.kind === 'trade-back') && r.who) {
+      const { who, trade, ...rest } = r
+      if (who === guard || (who === pocket && trade?.does === 'by-itself'))
+        return [{ ...rest, ...(trade && { trade }) }]
+      // Somebody else's contract, with the same words. Money is money, and the rest says nothing.
+      if (!rest.amount) return []
+      return [{ ...rest, kind: r.kind === 'trade' ? ('sent' as const) : ('received' as const), who }]
     }
     if ((r.kind !== 'swapped' && r.kind !== 'earn') || !r.who) return [r]
     const { who, gave, does, ...rest } = r
@@ -413,7 +484,14 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
       const via = (part.halfway || part.link?.state === 'open') && contractIn(o.parameters?.[0]?.value ?? '')
       return [{ ...part, ...(via && { via }) }]
     }
-    const known = pooledIn(o, me) ?? betOn(o, me) ?? paidOut(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
+    const known =
+      pooledIn(o, me) ??
+      betOn(o, me) ??
+      tradeOf(o, me) ??
+      wentOff(o, me) ??
+      paidOut(o, me) ??
+      leftFor(o, me) ??
+      cameFrom(o, me)
     if (known) return [known]
     const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
     if (swapped) return [swapped]
@@ -483,6 +561,8 @@ const SAYS_MOST: Row['kind'][] = [
   'earn',
   'bet',
   'paid-out',
+  'trade',
+  'trade-back',
   'ended',
   'allowed',
   'picked-up',

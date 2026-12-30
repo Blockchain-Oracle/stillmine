@@ -13,8 +13,8 @@ export interface Message {
   text: string
   /** What the phone calls the address or the site it's about. Whoever carries it can't tell which one that is. A price is about neither. */
   mark?: string
-  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. `coin`: whose page. `round`: which one. */
-  opens: 'activity' | 'earn' | 'site' | 'coin' | 'round'
+  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. `coin`: whose page, also for a trade. `round`: which one. */
+  opens: 'activity' | 'earn' | 'site' | 'coin' | 'round' | 'trade'
   hash?: string
   coin?: string
   round?: string

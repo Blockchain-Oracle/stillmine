@@ -5,7 +5,10 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { NetworkId } from '@stillmine/core/config'
 import { type HolderKind, STEPS, type Step } from '@stillmine/core/market/facts'
+import type { By } from '@stillmine/core/trade/check'
+import type { Ended } from '@stillmine/core/trade/ended'
 import { FILE } from '../settings.ts'
 
 export { STEPS, type Step }
@@ -89,6 +92,18 @@ const RECORD = [
      primary key (way, day)
    ) strict, without rowid;
    create table place (source text primary key, at text not null) strict, without rowid;`,
+  // How each trade of somebody with one of our wallets ended, and the ones that are open. A market forgets both.
+  `create table ended (
+     network text not null, guard integer not null references account, way text not null, id text not null,
+     hash text not null check (length(hash) = 64), at integer not null, said text not null,
+     primary key (network, guard, way, id, hash)
+   ) strict, without rowid;
+   create index ended_at on ended (network, at);
+   create table trading (
+     network text not null, guard integer not null references account, way text not null, id text not null,
+     owner integer not null references account, warned integer not null default 0,
+     primary key (network, guard, way, id)
+   ) strict, without rowid;`,
 ]
 
 /** Before this one, several threads reading a file could break it. */
@@ -257,6 +272,7 @@ export function writer() {
         for (const [i, r] of list.slice(0, 100).entries())
           ranked.run(id, i + 1, r.who, r.kind, r.part, r.name ?? null)
       }),
+    ...trades(record, account),
     place: (source: string) => was.get(source)?.at as string | undefined,
     reached: (source: string, at: string) => void place.run(source, at),
     make: (list: string, body: string, at: number) => void made.run(list, body, at),
@@ -278,6 +294,48 @@ export function writer() {
       market.close()
       record.close()
     },
+  }
+}
+
+/** Trades of people with one of our wallets. */
+function trades(record: DatabaseSync, account: (address: string) => number) {
+  const opens = record.prepare(
+    'insert or ignore into trading (network, guard, way, id, owner) values (?, ?, ?, ?, ?)',
+  )
+  const shuts = record.prepare('delete from trading where network = ? and guard = ? and way = ? and id = ?')
+  const warns = record.prepare(
+    'update trading set warned = ? where network = ? and guard = ? and way = ? and id = ?',
+  )
+  const all = record.prepare(
+    `select g.address guard, o.address owner, t.way, t.id, t.warned from trading t
+     join account g on g.id = t.guard join account o on o.id = t.owner where t.network = ?`,
+  )
+  const ends = record.prepare(
+    'insert or ignore into ended (network, guard, way, id, hash, at, said) values (?, ?, ?, ?, ?, ?, ?)',
+  )
+  const is = record.prepare('select 1 from ended where network = ? and guard = ? and hash = ?')
+  const lately = record.prepare(
+    `select distinct a.address guard from ended e join account a on a.id = e.guard
+     where e.network = ? and e.at > ? and json_extract(e.said, '$.why') <> 'self'`,
+  )
+  type Key = { guard: string; by: By; id: string }
+  return {
+    openTrade: (network: NetworkId, t: Key & { owner: string }) =>
+      void opens.run(network, account(t.guard), t.by, t.id, account(t.owner)),
+    shutTrade: (network: NetworkId, t: Key) => void shuts.run(network, account(t.guard), t.by, t.id),
+    warnTrade: (network: NetworkId, t: Key, level: number) =>
+      void warns.run(level, network, account(t.guard), t.by, t.id),
+    openTrades: (network: NetworkId) =>
+      all.all(network).map((r) => ({
+        ...{ guard: String(r.guard), owner: String(r.owner), by: String(r.way) as By },
+        ...{ id: String(r.id), warned: Number(r.warned) },
+      })),
+    /** Whether it's news. */
+    endTrade: (network: NetworkId, guard: string, e: Ended) =>
+      Number(ends.run(network, account(guard), e.by, e.id, e.hash, e.at, JSON.stringify(e)).changes) > 0,
+    knowsEnd: (network: NetworkId, guard: string, hash: string) => !!is.get(network, account(guard), hash),
+    /** Whose trades closed by themselves since then, so their money may still lie on their guard. */
+    closedSince: (network: NetworkId, at: number) => lately.all(network, at).map((r) => String(r.guard)),
   }
 }
 
@@ -327,7 +385,14 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
   const heardIn = record.prepare(
     `select at, price from oracle where coin = (select id from coin where asset = ?) and at between ? and ? order by at`,
   )
+  const ended = record.prepare(
+    `select said from ended where network = ? and guard = (select id from account where address = ?)
+     order by at desc limit ?`,
+  )
   return {
+    /** How somebody's trades ended, the newest first. */
+    ended: (network: NetworkId, guard: string, most: number) =>
+      ended.all(network, guard, most).map((r) => JSON.parse(String(r.said)) as Ended),
     heardIn: (asset: string, from: number, to: number) =>
       heardIn.all(asset, from, to).map((r) => ({ at: Number(r.at), price: BigInt(String(r.price)) })),
     /** Reflector's prices at every full so many seconds, the newest first. In its own fourteen places. */

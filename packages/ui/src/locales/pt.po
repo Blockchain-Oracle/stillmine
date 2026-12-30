@@ -165,6 +165,14 @@ msgstr "{name} está conectada de novo"
 msgid "{name} isn’t connected anymore"
 msgstr "{name} não está mais conectada"
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "{name} long, {how}"
+msgstr "{name} long, {how}"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "{name} short, {how}"
+msgstr "{name} short, {how}"
+
 #: packages/core/src/words/index.ts
 msgid "{name} still opens it. Look again to see what’s new."
 msgstr "{name} ainda abre. Olhe de novo para ver o que mudou."
@@ -270,6 +278,10 @@ msgstr "Adicione suas palavras"
 msgid "Adding {code}"
 msgstr "Adicionando {code}"
 
+#: packages/ui/src/wallet/rows.tsx
+msgid "Adding money"
+msgstr "Adicionando dinheiro"
+
 #: packages/core/src/words/index.ts
 msgid "Allowing this collection"
 msgstr "Permitindo esta coleção"
@@ -317,6 +329,10 @@ msgstr "Como número"
 #: packages/ui/src/wallet/pieces.tsx
 msgid "As text"
 msgstr "Como texto"
+
+#: packages/core/src/words/index.ts
+msgid "At least $10 has to stay in"
+msgstr "Pelo menos US$ 10 têm de ficar"
 
 #: packages/ui/src/wallet/back.tsx
 msgid "Back"
@@ -423,6 +439,10 @@ msgstr "Continue, e ela pede o resto."
 msgid "Change not finished"
 msgstr "Mudança não terminada"
 
+#: packages/ui/src/wallet/rows.tsx
+msgid "Changing it"
+msgstr "Alterando"
+
 #: packages/core/src/words/index.ts
 msgid "Check the address"
 msgstr "Confira o endereço"
@@ -459,9 +479,21 @@ msgstr "Fechar já"
 msgid "Close this message"
 msgstr "Fechar esta mensagem"
 
+#: packages/core/src/words/index.ts
+msgid "Close your other one first"
+msgstr "Feche a outra primeiro"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Closed"
+msgstr "Fechado"
+
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Closes in less than a minute"
 msgstr "Fecha em menos de um minuto"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Closing"
+msgstr "Fechando"
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Closing it"
@@ -757,6 +789,14 @@ msgid "It can’t open this wallet anymore."
 msgstr "Não abre mais esta carteira."
 
 #: packages/core/src/words/index.ts
+msgid "It can’t pay its loan back without a few more dollars"
+msgstr "Ela não consegue pagar o empréstimo sem mais alguns dólares"
+
+#: packages/core/src/words/index.ts
+msgid "It changed or closed in the meantime"
+msgstr "Mudou ou foi fechada nesse meio-tempo"
+
+#: packages/core/src/words/index.ts
 msgid "It closed before it finished."
 msgstr "Fechou antes de terminar."
 
@@ -814,6 +854,10 @@ msgid "It stopped halfway"
 msgstr "Parou no meio"
 
 #: packages/core/src/words/index.ts
+msgid "It took longer than a minute, and the price was too old"
+msgstr "Demorou mais de um minuto, e o preço já estava velho"
+
+#: packages/core/src/words/index.ts
 msgid "It waited too long"
 msgstr "Esperou demais"
 
@@ -849,6 +893,10 @@ msgstr "Continua seu, e volta em até uma hora."
 #: packages/ui/src/wallet/need.tsx
 msgid "It’s still yours. Finish it, or bring it back"
 msgstr "Continua seu. Termine, ou traga de volta"
+
+#: packages/core/src/words/index.ts
+msgid "Its market is paused right now"
+msgstr "O mercado dela está pausado agora"
 
 #: packages/core/src/words/index.ts
 msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
@@ -923,6 +971,10 @@ msgstr "Emprestado"
 msgid "Link"
 msgstr "Link"
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Liquidated"
+msgstr "Liquidado"
+
 #: packages/ui/src/wallet/watch.tsx
 msgid "Loading prices"
 msgstr "Carregando preços"
@@ -949,6 +1001,14 @@ msgstr "Bloqueada de novo"
 msgid "Locking it"
 msgstr "Bloqueando"
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Long"
+msgstr "Long"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Long or short"
+msgstr "Long ou short"
+
 #: packages/core/src/words/index.ts
 msgid "Look at the new price."
 msgstr "Veja o novo preço."
@@ -972,6 +1032,10 @@ msgstr "Crie sua carteira na Mainnet"
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Mexico’s treasury bills"
 msgstr "Letras do Tesouro do México"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Money added"
+msgstr "Dinheiro adicionado"
 
 #: packages/core/src/words/index.ts
 msgid "Money is still in the pool"
@@ -1159,6 +1223,10 @@ msgstr "Aberto para outros sites"
 #: packages/ui/src/extension/index.tsx
 msgid "Open in a full tab"
 msgstr "Abrir em uma aba inteira"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Opening"
+msgstr "Abrindo"
 
 #: packages/core/src/words/index.ts
 msgid "Our server isn’t answering. Keep Stillmine open while we try again."
@@ -1415,6 +1483,10 @@ msgstr "Enviado"
 msgid "Sent {0}"
 msgstr "{0} enviados"
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Short"
+msgstr "Short"
+
 #: packages/ui/src/wallet/mine.tsx
 msgid "Show"
 msgstr "Mostrar"
@@ -1462,6 +1534,10 @@ msgstr "Deslize para recuperar"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Slide to take it out"
 msgstr "Deslize para retirar"
+
+#: packages/core/src/words/index.ts
+msgid "So much is open there that it takes no more"
+msgstr "Há tanto aberto ali que não aceita mais"
 
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"
@@ -1545,6 +1621,14 @@ msgstr "Ainda tentando falar com a Stellar"
 msgid "Stillmine’s contract is asleep on Stellar, and somebody has to wake it first. You can still leave."
 msgstr "O contrato do Stillmine está dormindo na Stellar, e alguém precisa acordá-lo primeiro. Você ainda pode sair."
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Stop loss"
+msgstr "Stop loss"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Stop or profit changed"
+msgstr "Stop ou take profit alterado"
+
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Stopped"
 msgstr "Parado"
@@ -1609,6 +1693,10 @@ msgstr "Retire ou devolva primeiro. Depois dá para remover."
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Take out"
 msgstr "Retirar"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Take profit"
+msgstr "Take profit"
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Take what you were sent"
@@ -1732,6 +1820,14 @@ msgstr "O fundo não tem um preço confiável"
 #: packages/core/src/words/index.ts
 msgid "The pool is paused right now"
 msgstr "O fundo está em pausa agora"
+
+#: packages/core/src/words/index.ts
+msgid "The price has already passed it"
+msgstr "O preço já passou dele"
+
+#: packages/core/src/words/index.ts
+msgid "The price is moving fast. New trades open again in a few minutes"
+msgstr "O preço está mudando rápido. Novas operações abrem de novo em alguns minutos"
 
 #: packages/core/src/words/index.ts
 msgid "The price moved"
@@ -1933,6 +2029,10 @@ msgstr "Palavras demais"
 #: packages/core/src/words/index.ts
 msgid "Too much of it is lent out right now"
 msgstr "Há muito emprestado agora"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Trade closed"
+msgstr "Operação fechada"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trading pool"

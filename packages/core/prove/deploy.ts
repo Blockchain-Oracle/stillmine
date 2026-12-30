@@ -26,7 +26,7 @@ import {
 } from '../src/config/index.ts'
 import { roundTerms } from '../src/rounds/index.ts'
 
-const wasm = (name: string) =>
+export const wasm = (name: string) =>
   readFileSync(new URL(`../../../contracts/target/wasm32v1-none/release/${name}.wasm`, import.meta.url))
 const NAMES = ['guard', 'factory', 'rounds'] as const
 type Code = Record<(typeof NAMES)[number], Buffer>
@@ -38,7 +38,7 @@ const MOST_CREATE = 1
 const HOUSE_STARTS = 10
 
 /** A contract that's made out of its code, and the address it always gets. */
-function make(key: Keypair, passphrase: string, code: Buffer, salted: Uint8Array, args: xdr.ScVal[]) {
+export function make(key: Keypair, passphrase: string, code: Buffer, salted: Uint8Array, args: xdr.ScVal[]) {
   const from = new Address(key.publicKey())
   const salt = hash(salted)
   const id = hash(

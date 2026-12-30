@@ -23,3 +23,13 @@ test('a sending never is: it may have arrived', async () => {
   assert.equal((await post('', { method: 'sendTransaction' })).data, undefined)
   assert.equal(heard.length, 1)
 })
+
+test('a server with a full queue is asked again', async () => {
+  let asked = 0
+  const post = answered(async () => {
+    asked++
+    return { data: asked < 3 ? { error: { code: -32004, message: 'preflight queue full' } } : { result: 1 } }
+  })
+  assert.deepEqual((await post('', { method: 'simulateTransaction' })).data, { result: 1 })
+  assert.equal(asked, 3)
+})

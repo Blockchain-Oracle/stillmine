@@ -3744,6 +3744,10 @@ msgstr "Kunci sekarang"
 msgid "log out"
 msgstr "keluar"
 
+#: packages/ui/src/wallet/finding.tsx
+msgid "Long or short"
+msgstr "Long atau short"
+
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/looks.tsx
 msgid "Look"

@@ -29,6 +29,8 @@ const now = () => Date.now() / 1_000
 
 export function runRounds(p: {
   keys?: RunnerKeys | undefined
+  /** The account our part is done with, on each network. */
+  house: (network: NetworkId) => Acts | undefined
   /** Whoever has the dollars on Testnet. */
   market?: Acts | undefined
   /** The last minutes from somewhere else, for a line that's whole from the start. */
@@ -62,7 +64,8 @@ export function runRounds(p: {
     const read = reading(stellar)
     if (!read) return
     const table = new Table(network)
-    const ours = p.keys && ourRounds(stellar, p.keys, table, p.market)
+    const us = p.house(network)
+    const ours = us && p.keys && ourRounds(us, p.keys, table, p.market)
     all.push({ network, at: () => ours?.at })
     const here = () => wanted.flatMap((w) => (w.network === network && w.round ? [w.round] : []))
     /** Somebody's money is waiting for a price or for being sent. */

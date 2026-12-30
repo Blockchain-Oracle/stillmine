@@ -20,6 +20,7 @@ import { capital, day, locale, ltr } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from '../icons/bold.tsx'
+import { Trend } from '../icons/bold-market.tsx'
 import { Close, Sliders } from '../icons/bold-more.tsx'
 import { Ticket } from '../icons/bold-round.tsx'
 import type { Icon } from '../icons/few.tsx'
@@ -50,6 +51,12 @@ const KIND: Record<Kind, { name: string; Icon: Icon }> = {
       return t`Swaps`
     },
     Icon: Repeat,
+  },
+  trades: {
+    get name() {
+      return t`Long or short`
+    },
+    Icon: Trend,
   },
   rounds: {
     get name() {

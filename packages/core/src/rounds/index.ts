@@ -21,7 +21,7 @@ import {
 import { address, choice, i128, list, read, struct, symbol, u32, u128 } from '../chain/value.ts'
 import { EXCHANGE, ROUND, ROUNDS } from '../config/index.ts'
 import type { Bet } from '../flow/action.ts'
-import { atMost } from '../swap/check.ts'
+import { atMost, waysThrough } from '../swap/check.ts'
 import { isRound, type Round, type Sides } from './check.ts'
 
 export * from './check.ts'
@@ -118,7 +118,7 @@ export function betIn(
   if (!isRound(round) || !first || up > 0n === down > 0n) return undefined
   const [code = ''] = its.coin.split(':')
   const plain = { kind: 'bet', round, side: up > 0n ? 'up' : 'down', puts: `${up || down}` } as const
-  const through = change ? waysThrough(network, change.args[1], first.coin) : []
+  const through = change ? waysThrough(network.id, change.args[1], first.coin, theirs(network).dollars) : []
   if (!through) return undefined
   const what: Bet = change
     ? {
@@ -136,14 +136,6 @@ export function betIn(
     return undefined
   }
   return { what, contracts: coins.map((c) => c.coin), through }
-}
-
-/** The coins on the way from theirs to the round's dollars. Nothing if it isn't a way we take. */
-function waysThrough(network: Stellar['network'], way: unknown, from: string): string[] | undefined {
-  const { dollars } = theirs(network)
-  if (!Array.isArray(way) || way.length > Math.max(...EXCHANGE[network.id].pools)) return undefined
-  const all = way.map((pool) => (Array.isArray(pool) ? String(pool[2]) : ''))
-  return all.at(-1) === dollars && from !== dollars ? all : undefined
 }
 
 /** The way through the exchange, in the bytes it came in. */

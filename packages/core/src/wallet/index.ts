@@ -17,6 +17,8 @@ import {
   minuteOf,
   NETWORKS,
   type NetworkId,
+  NOETHER,
+  POCKETS,
   ROUNDS,
   THEIRS,
   TIME,
@@ -39,6 +41,7 @@ import {
   type Reason,
   type Send,
   type Swap,
+  type Trade,
   type Way,
   type What,
 } from '../flow/action.ts'
@@ -379,6 +382,8 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   earnInto(what: Earn, page?: AbortSignal): Promise<string | undefined>
   /** The same for a bet, by somebody who has never held the dollars a round pays in. */
   betInto(what: Bet, page?: AbortSignal): Promise<string | undefined>
+  /** The same for a trade, whose market works in dollars they've never held. */
+  tradeInto(what: Trade, page?: AbortSignal): Promise<string | undefined>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
   retry(a: Action, here?: AbortSignal): Promise<void>
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
@@ -722,17 +727,20 @@ export function createWallet(p: {
   const atSites = onSites({ server, nearby, set, stored, chain, withKeys, get: () => state })
 
   /** With the best way there is at this moment. */
-  async function withWay<T extends Swap | Bet>(w: Saved, what: T): Promise<T> {
-    if (what.kind === 'bet' && !what.way) return what
+  async function withWay<T extends Swap | Bet | Trade>(w: Saved, what: T): Promise<T> {
+    if (what.kind !== 'swap' && !what.way) return what
     const [{ findRoute, goesThroughCoins }, { stellar }] = await Promise.all([
       import('../swap/index.ts'),
       chain(w.network),
     ])
     const { coin, amount } = what
-    // A bet is in dollars, whatever they pay with. So the exchange is asked what just that many cost.
+    // A bet or a trade is in dollars, whatever they pay with. So the exchange is asked what just that many cost.
     const wants =
-      what.kind === 'bet'
-        ? { get: betsIn(w.network), units: BigInt(what.puts), exactly: true }
+      what.kind !== 'swap'
+        ? {
+            get: what.kind === 'bet' ? betsIn(w.network) : tradesIn(w.network, what.by),
+            ...{ units: BigInt(what.puts ?? 0), exactly: true },
+          }
         : what.costs === undefined
           ? { get: what.into.id, units: BigInt(amount), exactly: false }
           : { get: what.into.id, units: BigInt(what.gets), exactly: true }
@@ -742,7 +750,7 @@ export function createWallet(p: {
       throw new WouldFail({ code: 'no-route' })
     // More than they have, or than they said yes to. Tried out, that would only say the exchange refused.
     if (way.costs && BigInt(way.costs) > BigInt(amount)) throw new WouldFail({ code: 'price-moved' })
-    if (what.kind !== 'bet') return { ...what, ...way }
+    if (what.kind === 'swap') return { ...what, ...way }
     const { route, costs = amount } = way
     return { ...what, way: { route, costs, moves: what.way?.moves ?? 0 } }
   }
@@ -761,8 +769,8 @@ export function createWallet(p: {
         chain(w.network, true),
       ])
       const p = await ready(w, stellar)
-      const newest = await block(stellar).catch(() => p.block)
-      const job = approve(stellar, p, w.guard, k, Math.max(p.block, newest))
+      const [newest, tree] = await Promise.all([block(stellar).catch(() => p.block), p.fresh?.()])
+      const job = approve(stellar, tree ? { ...p, tree } : p, w.guard, k, Math.max(p.block, newest))
       await actions.start(begin({ network: w.network, owner: w.owner, what: p.what, job }, Date.now()))
       made = job.id
     })
@@ -791,9 +799,14 @@ export function createWallet(p: {
         give: undefined,
         out: undefined,
         bet: what.kind === 'bet' && what.way ? 'exchange' : undefined,
+        trade: what.kind === 'trade' && what.way ? 'exchange' : undefined,
       } as const
       const by = goes[what.kind] ?? (needsHelper(what) ? 'helper' : undefined)
-      const why = c.whyRefused(e, w.guard, coins, by)
+      const pocket =
+        what.kind === 'trade' && what.by === 'blend'
+          ? (await import('../trade/blend.ts')).pocketOf(c.stellar.network, w)
+          : undefined
+      const why = c.whyRefused(e, w.guard, coins, by, pocket)
       if (why === 'already') return why
       throw new WouldFail(why)
     }
@@ -1422,7 +1435,7 @@ export function createWallet(p: {
       const w = state.wallet as Saved
       if (isPriced(what)) {
         const [now] = await Promise.all([
-          what.kind === 'swap' || what.kind === 'bet' ? withWay(w, what) : what,
+          what.kind === 'swap' || what.kind === 'bet' || what.kind === 'trade' ? withWay(w, what) : what,
           // Another window may have tried it again, or stopped one of its own.
           actions.resume().catch(() => undefined),
         ])
@@ -1466,8 +1479,11 @@ export function createWallet(p: {
       // Asked for while the person looks at the prompt, so it costs no time.
       const newest = block(stellar).catch(() => prepared.block)
       const sign = async (k: Keys) => {
-        const now = Math.max(prepared.block, await newest)
-        if (!needsHelper(prepared.what)) return approve(stellar, prepared, w.guard, k, now)
+        // Some markets take no price older than a minute, and saying yes takes its time.
+        const [last, tree] = await Promise.all([newest, prepared.fresh?.()])
+        const now = Math.max(prepared.block, last)
+        if (!needsHelper(prepared.what))
+          return approve(stellar, tree ? { ...prepared, tree } : prepared, w.guard, k, now)
         const job = approveHelped(stellar, prepared, w, k, now)
         if (job.link) links.set(job.id, helperSeed(k.sealing, job.id))
         return job
@@ -1528,6 +1544,13 @@ export function createWallet(p: {
         const tried = await onceItsThere(async () => dryRun(w, await withWay(w, what)))
         // They said yes to this much. If the same bet costs more by now, only they can say it again.
         if (tried === 'already' || tried.what.kind !== 'bet') throw new WouldFail({ code: 'other' })
+        return tried
+      }),
+
+    tradeInto: (what, page) =>
+      withItsCoin({ id: tradesIn((state.wallet as Saved).network, what.by) }, page, async (w) => {
+        const tried = await onceItsThere(async () => dryRun(w, await withWay(w, what)))
+        if (tried === 'already' || tried.what.kind !== 'trade') throw new WouldFail({ code: 'other' })
         return tried
       }),
 
@@ -1640,6 +1663,9 @@ async function onceItsThere<T>(ask: () => Promise<T>): Promise<T> {
 }
 /** The dollars every round is in. */
 const betsIn = (network: NetworkId) => ROUNDS[network]?.coin ?? USDC[network]
+/** And a trade, whoever runs its market. */
+const tradesIn = (network: NetworkId, by: Trade['by']) =>
+  (by === 'noether' ? NOETHER : POCKETS)[network]?.coin ?? USDC[network]
 /** Another try of a link goes back as many days from now as they chose. */
 const fromNow = ({ what, at }: Action): What => {
   const link = what.kind === 'send' && what.link

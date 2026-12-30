@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { rpc, scValToNative } from '@stellar/stellar-sdk'
 import { connect } from '@stillmine/core/chain'
-import { NETWORKS, USDC } from '@stillmine/core/config'
+import { NETWORKS, type NetworkId, USDC } from '@stillmine/core/config'
 import { readPool } from '@stillmine/core/earn/read'
 import type { Rules } from '@stillmine/core/market/facts'
 import { log } from '../log.ts'
@@ -16,6 +16,7 @@ import { Acts } from '../runner/account.ts'
 import { runnerKeys } from '../runner/keys.ts'
 import { ourMarket } from '../runner/ours.ts'
 import { FILE } from '../settings.ts'
+import { runTrades } from '../trades/run.ts'
 import { polite, Refused } from './ask.ts'
 import { bookCandles, bookNow } from './book.ts'
 import { copy } from './copies.ts'
@@ -106,6 +107,7 @@ const OTHERS = 'others'
 const OURS = 'ours'
 /** The same for our part in the rounds. */
 const ROUNDS_DONE = 'rounds'
+const TRADES_DONE = 'trades'
 const said = files.list(OTHERS)
 if (said && Date.now() - said.at < 24 * HOUR) live.second = new Map(JSON.parse(said.body))
 const seconds = () => Math.floor(Date.now() / 1_000)
@@ -594,6 +596,14 @@ setTimeout(() => void every(MINUTE, 'list', make), 8 * SECOND)
 const secret = process.env.RUNNER_SECRET
 const keys = secret ? runnerKeys(secret) : undefined
 const market = keys && new Acts(connect(NETWORKS.testnet), keys.market)
+/** One of each network, for rounds and trades together: an account sends one thing after the other. */
+const houses = new Map<NetworkId, Acts>()
+const house = (network: NetworkId) => {
+  if (!keys) return undefined
+  const it = houses.get(network) ?? new Acts(connect(NETWORKS[network]), keys.rounds)
+  houses.set(network, it)
+  return it
+}
 if (market && keys) {
   const look = ourMarket(market, keys, usd)
   void every(MINUTE, 'ours', async () => {
@@ -602,10 +612,12 @@ if (market && keys) {
   })
 }
 const rounds = runRounds({
-  ...{ keys, market },
+  ...{ keys, market, house },
   past: async (coin, since) => {
     const t = THINGS.find((x) => x.book === coin)
     return t ? (await bookCandles(book, t, 1, since)).map((c) => ({ at: c.at, usd: c.open })) : []
   },
 })
 if (keys) void every(MINUTE, 'rounds', () => files.make(ROUNDS_DONE, '', rounds.at))
+const looked = runTrades({ files, house })
+void every(MINUTE, 'looked', () => files.make(TRADES_DONE, '', looked.at))

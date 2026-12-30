@@ -1,0 +1,210 @@
+/** Somebody's open trades, from the markets' own records on Stellar and without its library, so Home can count them. */
+import { type Network, NOETHER, POCKETS, TRADE, type TradeCoin } from '../config/index.ts'
+import type { Plain } from '../read/plain.ts'
+import { type Named, type Recorded, readRecords, record } from '../read/records.ts'
+import { costsToOpen, endsAtBlend, endsAtNoether, isTradeCoin, ONE, type Open } from './check.ts'
+
+export interface Trades {
+  open: Open[]
+  /** Nothing new opens there right now, or for `shut` nothing closes either. */
+  paused?: 'new' | 'shut'
+  /** Single coins that nobody can open right now. */
+  halted: TradeCoin[]
+  /** Their own small contract has been made. */
+  made?: boolean
+  block: number
+}
+
+const words = (all: readonly Recorded[]) => {
+  const by = new Map(
+    all.flatMap(({ name, says }) => {
+      if (!Array.isArray(name)) return []
+      return [[name.map(String).join(' '), says] as const]
+    }),
+  )
+  return <T extends Plain>(...name: (string | number)[]) => by.get(name.join(' ')) as T | undefined
+}
+
+/** A pause that shuts everything ends by itself after three days. */
+const SHUT_FOR = 259_200
+const COINS = Object.keys(TRADE.coins) as TradeCoin[]
+
+type Position = {
+  id: bigint
+  asset: string
+  collateral: bigint
+  size: bigint
+  entry_price: bigint
+  direction: number
+  leverage: number
+  timestamp: bigint
+  entry_cumulative_funding: bigint
+  margin_mode: number
+}
+type Order = { trigger_price: bigint; trailing_percent_bps: number }
+
+/** Three questions at most: which trades, then those, then where each closes by itself. */
+async function atNoether(network: Network, guard: string, signal?: AbortSignal) {
+  const its = NOETHER[network.id]
+  if (!its) return undefined
+  const at = (...name: Named[]) => record(its.market, name)
+  const first = await readRecords(
+    network,
+    [record(its.market), at('TraderPositions', { who: guard }), ...COINS.map((c) => at('AssetHalted', c))],
+    signal,
+  )
+  const says = words(first.records)
+  const itself = first.records.find((r) => !r.name)?.says as { PauseState?: [number, bigint] } | undefined
+  const [mode = 0, since = 0n] = itself?.PauseState ?? []
+  const shut = mode === 2 && Date.now() / 1_000 - Number(since) < SHUT_FOR
+  const paused = shut ? ('shut' as const) : mode ? ('new' as const) : undefined
+  const halted = COINS.filter((c) => says<boolean>('AssetHalted', c))
+  const ids = (says<bigint[]>('TraderPositions', guard) ?? []).map(Number)
+  const about = { ...(paused && { paused }), halted, block: first.block }
+  if (!ids.length) return { ...about, open: [] }
+  const second = await readRecords(
+    network,
+    [
+      ...ids.flatMap((id) =>
+        ['Position', 'PositionStopLoss', 'PositionTakeProfit', 'PositionTrailingStop'].map((x) =>
+          at(x, { u64: id }),
+        ),
+      ),
+      ...COINS.map((c) => at('FundingState', c)),
+    ],
+    signal,
+  )
+  const those = words(second.records)
+  const orders = ids.flatMap((id) =>
+    ['PositionStopLoss', 'PositionTakeProfit', 'PositionTrailingStop'].flatMap(
+      (x) => those<bigint>(x, id) ?? [],
+    ),
+  )
+  const third = orders.length
+    ? await readRecords(
+        network,
+        orders.flatMap((o) => [at('Order', { u64: Number(o) }), at('TrailingStopPeak', { u64: Number(o) })]),
+        signal,
+      )
+    : undefined
+  const set = words(third?.records ?? [])
+  const open = ids.flatMap((id): Open[] => {
+    const p = those<Position>('Position', id)
+    // One of another kind isn't ours, and a coin we don't know can't be shown.
+    if (!p || p.margin_mode || !isTradeCoin(p.asset) || p.entry_price <= 0n) return []
+    const long = p.direction === 0
+    const [now = 0n] = those<bigint[]>('FundingState', p.asset) ?? []
+    const paid = (p.size * (now - p.entry_cumulative_funding)) / ONE
+    const kept = p.collateral - (long ? paid : -paid)
+    const coins = (p.size * ONE) / p.entry_price
+    const one = {
+      ...({ by: 'noether', on: p.asset, id: String(id), version: 0, long, times: p.leverage } as const),
+      ...{ put: p.collateral + costsToOpen('noether', p.size), back: 0n, size: p.size, from: p.entry_price },
+      ...{ fixed: long ? kept - p.size : kept + p.size, coins: long ? coins : -coins },
+      since: Number(p.timestamp),
+    }
+    const order = (kind: string) => {
+      const number = those<bigint>(kind, id)
+      const o = number === undefined ? undefined : set<Order>('Order', Number(number))
+      return o && { o, order: String(number), peak: set<bigint>('TrailingStopPeak', Number(number)) }
+    }
+    const [stop, profit, follows] = ['StopLoss', 'TakeProfit', 'TrailingStop'].map((x) =>
+      order(`Position${x}`),
+    )
+    const behind = follows?.o.trailing_percent_bps ?? 0
+    const peak = follows?.peak ?? p.entry_price
+    const ends = endsAtNoether(one)
+    return [
+      {
+        ...one,
+        ...(ends && { ends }),
+        ...(stop && { stop: { at: stop.o.trigger_price, order: stop.order } }),
+        ...(follows && {
+          stop: {
+            at: (peak * BigInt(long ? 10_000 - behind : 10_000 + behind)) / 10_000n,
+            ...{ order: follows.order, follow: behind },
+          },
+        }),
+        ...(profit && { profit: { at: profit.o.trigger_price, order: profit.order } }),
+      },
+    ]
+  })
+  return { ...about, open }
+}
+
+type Kept = {
+  number: number
+  version: number
+  open: boolean
+  long: boolean
+  times: number
+  put: bigint
+  back: bigint
+  size: bigint
+  worth: bigint
+  kept: bigint
+  stop: bigint
+  profit: bigint
+  follow: number
+  going: boolean
+}
+/** The one in their own small contract, with what it has at Blend. */
+async function inPocket(network: Network, pocket: string, signal?: AbortSignal) {
+  if (!POCKETS[network.id]) return undefined
+  // Only the reading. What's behind a loan stands in the pool's own records, under the pocket's name.
+  const { readPool } = await import('../earn/read.ts')
+  const [{ records, block }, pool] = await Promise.all([
+    readRecords(network, [record(pocket)], signal),
+    readPool(network, pocket, signal),
+  ])
+  const itself = records[0]?.says as { Trade?: Kept } | undefined
+  if (!itself) return { block, made: false, open: [] }
+  const t = itself.Trade
+  if (!t?.open || t.size <= 0n) return { block, made: true, open: [] }
+  const dollars = POCKETS[network.id]?.coin ?? ''
+  const { down = {}, owed = {} } = pool.mine ?? {}
+  const own = t.kept > 0n
+  const [behind, owes] = t.long
+    ? [own ? t.kept : (down.native ?? 0n), owed[dollars] ?? 0n]
+    : [down[dollars] ?? 0n, owed.native ?? 0n]
+  // Blend ended it, and nothing is left there.
+  if (!behind) return { block, made: true, open: [] }
+  const [lumens, dollar] = [
+    pool.coins.find((c) => c.id === 'native'),
+    pool.coins.find((c) => c.id === dollars),
+  ]
+  const counts = t.long
+    ? (lumens?.counts ?? 0) * (dollar?.owes ?? 0)
+    : (dollar?.counts ?? 0) * (lumens?.owes ?? 0)
+  const one = {
+    ...({ by: 'blend', on: 'XLM', id: String(t.number), version: t.version, long: t.long } as const),
+    ...{ times: t.times, put: t.put, back: t.back, size: t.worth, from: (t.worth * ONE) / t.size },
+    ...(t.long ? { fixed: -owes, coins: behind } : { fixed: behind, coins: -owes }),
+  }
+  const ends = endsAtBlend(one, counts)
+  const trade: Open = {
+    ...{ ...one, ...(ends && { ends }), ...(t.going && { going: true as const }) },
+    ...(t.stop > 0n && { stop: { at: t.stop, ...(t.follow && { follow: t.follow }) } }),
+    ...(t.profit > 0n && { profit: { at: t.profit } }),
+  }
+  return { block, made: true, open: [trade] }
+}
+
+/** `pocket`: where their own small contract is, on a network that has them. */
+export async function readTrades(
+  network: Network,
+  { guard, pocket }: { guard: string; pocket?: string },
+  signal?: AbortSignal,
+): Promise<Trades> {
+  const [there, own] = await Promise.all([
+    atNoether(network, guard, signal),
+    pocket ? inPocket(network, pocket, signal) : undefined,
+  ])
+  return {
+    open: [...(there?.open ?? []), ...(own?.open ?? [])].sort((a, b) => (b.since ?? 0) - (a.since ?? 0)),
+    ...(there?.paused && { paused: there.paused }),
+    halted: there?.halted ?? [],
+    ...(own && { made: own.made }),
+    block: Math.max(there?.block ?? 0, own?.block ?? 0),
+  }
+}

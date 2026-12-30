@@ -9,7 +9,7 @@
  * believed for good from Stellar itself, after every approval given for the action has ended. An earlier no stands until
  * then, and is looked at once more.
  */
-import { atMinute, HELPER, type NetworkId, type OtherId, TIME } from '../config/index.ts'
+import { atMinute, HELPER, type NetworkId, type OtherId, TIME, type TradeCoin } from '../config/index.ts'
 import type { Round, Side } from '../rounds/check.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
@@ -170,7 +170,46 @@ export interface Bet {
   /** Paid with another coin: the way to those dollars, what they cost as the price stands, and how far it may move. */
   way?: { route: string; costs: string; moves: number }
 }
-export type What = Send | Give | Swap | Earn | Out | Bet
+/** Long or short on a coin's price. Dollars and prices have seven places here, in whole units. */
+export interface Trade {
+  kind: 'trade'
+  does: 'open' | 'add' | 'close' | 'set'
+  /** Whose market it is: Noether's, or Blend's loan through a small contract of ours that belongs to them alone. */
+  by: 'noether' | 'blend'
+  on: TradeCoin
+  long: boolean
+  times: number
+  /** The market's own number for it, and which version of it this approval is about. Nothing until it's open. */
+  id?: string
+  version?: number
+  /** Opening or adding: what they pay with, and the most of it that goes. Closing: the dollars that come back, about. */
+  coin: { id: string; code: string }
+  amount: string
+  /** Dollars it puts in, whatever they pay with. */
+  puts?: string
+  /** Paid with another coin: the way to those dollars, what they cost as the price stands, and how far it may move. */
+  way?: { route: string; costs: string; moves: number }
+  /** The coin's price when they looked, and the worst this approval takes. */
+  price?: string
+  worst?: string
+  /** What at least has to be behind it once it's open, or come back when it closes. */
+  least?: string
+  /** Closing: this many hundredths. `size`: Noether wants it in dollars of what the trade is about. */
+  part?: number
+  size?: string
+  /** Brought for a moment, because it's so far down that it can't pay for itself. Dollars, and Lumens for a short. */
+  brings?: string
+  /** Where it closes by itself from now on. '0' takes it off, and at Noether what isn't named stays as it is. */
+  stop?: string
+  profit?: string
+  /** The stop goes along behind the price, this many hundredths of a percent away. */
+  follow?: number
+  /** What Noether has to take off for that. */
+  off?: string[]
+  /** Their own small contract is made on the way. */
+  first?: true
+}
+export type What = Send | Give | Swap | Earn | Out | Bet | Trade
 
 /** What's left of it on the other network, once getting there is paid for. */
 export const whatLands = (w: Out) => `${BigInt(w.amount) - BigInt(w.fee)}`
@@ -222,6 +261,24 @@ export type ReasonCode =
   | 'round-most'
   /** The public price is late, or just moved as far as it can at once. Nobody bets until it's steady again. */
   | 'round-waits'
+  /** Its market is paused, or this coin is. */
+  | 'market-paused'
+  /** The coin moved so far in the last minutes that its market opens nothing new. */
+  | 'market-fast'
+  /** So much is open there already that it takes no more. */
+  | 'market-full'
+  /** The signed price got too old while they approved. */
+  | 'price-old'
+  /** One the other way is open on this coin, or one at all where there can only be one. */
+  | 'trade-open'
+  /** It's closed or changed since they looked. */
+  | 'trade-gone'
+  /** Less than it takes to open, or less than has to stay in. */
+  | 'trade-small'
+  /** The price is past it already, or it's too near the end. */
+  | 'stop-wrong'
+  /** It can't pay for its own loan anymore. A few dollars have to be brought along. */
+  | 'bring-money'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -351,14 +408,15 @@ export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 /**
  * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
  * whatever its coins are and wherever it's started from, so only one of the two can ever happen. The same goes for
- * lending, borrowing, betting and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
+ * lending, borrowing, betting, going long or short and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
  */
 export function openLike(actions: readonly Action[], kind: What['kind'], id?: string): Action | undefined {
   const open = actions.filter((a) => a.what.kind === kind && needsLastLook(a))
   return open.find((a) => a.id === id) ?? open[0]
 }
 /** Its next try may be of something else. What such a try gave and got is only known from Stellar's own record. */
-export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn' || w.kind === 'bet'
+export const mayChange = (w: What) =>
+  w.kind === 'swap' || w.kind === 'earn' || w.kind === 'bet' || w.kind === 'trade'
 /** What it costs or brings is asked anew for each try, so nobody signs an old price. */
 export const isPriced = (w: What) => mayChange(w) || w.kind === 'out'
 
@@ -449,8 +507,8 @@ export const gave = (w: Swap, end?: Pick<Ending, 'spare'>): bigint =>
 /** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
 export const moved = (w: Earn, got?: string): bigint =>
   goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)
-/** What a bet takes from them, in the coin they paid with. Until it's over that's told by its price. */
-export const spent = (w: Bet, end?: Pick<Ending, 'spare'>): bigint =>
+/** What a bet or a trade takes from them, in the coin they paid with. Until it's over that's told by its price. */
+export const spent = (w: Bet | Trade, end?: Pick<Ending, 'spare'>): bigint =>
   !w.way
     ? BigInt(w.amount)
     : end?.spare === undefined

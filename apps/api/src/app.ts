@@ -36,6 +36,7 @@ import {
   oursAge,
   roundsAge,
   theList,
+  tradesAge,
   tradesOf,
 } from './market/read.ts'
 import { Messages, phoneFrom, waitsFrom } from './messages/index.ts'
@@ -65,6 +66,8 @@ import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { siteLogo } from './sites/logo.ts'
 import { jobs, papers, perVisitor, wallets } from './store.ts'
+import { tradeDoors } from './trades/doors.ts'
+import { tradeNews } from './trades/news.ts'
 import { keepTraded, traded } from './trading.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
@@ -104,6 +107,7 @@ gather(() => {
 const messages = new Messages()
 live.each((m) => messages.hear(m))
 roundRooms.each((network, h, who) => messages.paid(network, h, who))
+tradeNews.each((m) => messages.trade(m))
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s, messages)]))
 
 const phones = new Phones(served)
@@ -128,6 +132,8 @@ app.get('/health', (c) =>
     pools: oursAge(),
     // And for our part in Up or Down: the same money on both sides, and everybody's paid.
     rounds: roundsAge(),
+    // And for how trades end, and what has to be pressed.
+    trades: tradesAge(),
   }),
 )
 
@@ -529,6 +535,7 @@ const isCoin = (v: unknown): v is string =>
 const minutes = (n: number) => `public, max-age=${n * 60}`
 
 app.route('/', roundDoors(on, cameFrom))
+app.route('/', tradeDoors(cameFrom))
 app.get('/:network/chart', async (c) => {
   const [coin, span] = [c.req.query('coin'), c.req.query('span') as Span]
   if (!isCoin(coin) || !SPANS.includes(span)) return c.json({ error: 'shape' }, 400)

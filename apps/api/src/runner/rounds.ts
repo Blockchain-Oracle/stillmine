@@ -4,7 +4,7 @@
  * only ever pays those who bet. Nothing here has to be remembered: what's open is read from Stellar when it starts.
  */
 import { Operation } from '@stellar/stellar-sdk'
-import { asset, readAccount, type Stellar } from '@stillmine/core/chain'
+import { asset, readAccount } from '@stillmine/core/chain'
 import { type NetworkId, ROUND, ROUNDS } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import {
@@ -20,6 +20,7 @@ import { log } from '../log.ts'
 import type { Known, Table } from '../rounds/table.ts'
 import { Acts } from './account.ts'
 import type { RunnerKeys } from './keys.ts'
+import { onceEach, why } from './once.ts'
 
 /** On each side. On Mainnet it's nobody's money but Abu's, so it's nothing until he says so. */
 const SIDE: Record<NetworkId, bigint> = { testnet: 55n * ROUND.dollar, mainnet: 0n }
@@ -31,43 +32,25 @@ const LOW = 3n * XLM
 /** Seconds. Too close to the end, ours would only come in when nobody can bet against it any more. */
 const LATEST = 20
 const DAY = 1_440
-/** Seconds until something that didn't work is tried again, and then twice as long each time. */
-const [AGAIN, AT_MOST] = [4, 120]
 /** Seconds in which Stellar's word that somebody was paid reaches us. */
 const HEARD = 30
 
 const now = () => Date.now() / 1_000
-const why = (e: unknown) => String((e as Error)?.message ?? e).slice(0, 200)
 
-export function ourRounds(stellar: Stellar, keys: RunnerKeys, table: Table, market?: Acts) {
+/** `us`: the account all of it is done with. `hands` only help it on Testnet, and `market` has the dollars there. */
+export function ourRounds(us: Acts, keys: RunnerKeys, table: Table, market?: Acts) {
+  const { stellar } = us
   const { network } = stellar
   const its = ROUNDS[network.id]
   if (!its) return undefined
   const calls = roundCalls(its.at)
   const [side, dollar] = [SIDE[network.id], its.coin]
-  const us = new Acts(stellar, keys.rounds)
   /** Many rounds end in the same second, and one account sends one thing at a time. Anybody may pay a round out. */
   const hands = network.friendbot ? [us, ...keys.hands.map((k) => new Acts(stellar, k))] : [us]
   let turn = 0
   const hand = () => hands[turn++ % hands.length] as Acts
 
-  // ---- One thing at a time for each round, and later when it fails ----------------------------------------------------
-  const busy = new Set<string>()
-  const later = new Map<string, { at: number; wait: number }>()
-  async function once(what: string, work: () => Promise<unknown>) {
-    if (busy.has(what) || (later.get(what)?.at ?? 0) > now()) return
-    busy.add(what)
-    try {
-      await work()
-      later.delete(what)
-    } catch (e) {
-      const wait = Math.min((later.get(what)?.wait ?? AGAIN / 2) * 2, AT_MOST)
-      later.set(what, { at: now() + wait, wait })
-      log('rounds-late', { network: network.id, what, wait, why: why(e) })
-    } finally {
-      busy.delete(what)
-    }
-  }
+  const once = onceEach('rounds-late', network.id)
 
   // ---- Our own money, on Testnet ----------------------------------------------------------------------------------------
   const there = (who: Acts) =>

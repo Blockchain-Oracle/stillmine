@@ -49,15 +49,25 @@ export function connect(network: Network): Stellar {
 }
 
 type Post = (url: string, body: { method?: string }, config?: object) => Promise<{ data: unknown }>
+/** What a server says when too many people are asking it to try something out. It hasn't looked at the question. */
+const FULL = -32004
+const isFull = (data: unknown) => (data as { error?: { code?: number } } | undefined)?.error?.code === FULL
 /**
  * A busy server sometimes answers with nothing at all, and Stellar's library trips over that. A question is asked once
- * more. Never a sending: it may have arrived, and a no to the second one would then look like a no to both.
+ * more. Never a sending: it may have arrived, and a no to the second one would then look like a no to both. When its
+ * queue is full it says so, and is asked again a moment later.
  */
 export const answered =
   (post: Post): Post =>
   async (url, body, config) => {
-    const r = await post(url, body, config)
-    return r.data || body.method === 'sendTransaction' ? r : post(url, body, config)
+    let r = await post(url, body, config)
+    if (!r.data && body.method !== 'sendTransaction') r = await post(url, body, config)
+    for (const wait of TIME.full) {
+      if (!isFull(r.data)) break
+      await new Promise((d) => setTimeout(d, wait))
+      r = await post(url, body, config)
+    }
+    return r
   }
 
 /** What Stellar's library sends, through whatever may reach a server that isn't one of ours. */

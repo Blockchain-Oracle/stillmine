@@ -1,5 +1,5 @@
 /** What can be said about a swap without asking anyone. */
-import { type NetworkId, OUR_POOLS, SWAP, USDC } from '../config/index.ts'
+import { EXCHANGE, type NetworkId, OUR_POOLS, SWAP, USDC } from '../config/index.ts'
 
 /** Both stand in our own market, where a coin costs what it costs on Mainnet. */
 export const inOurs = (network: NetworkId, ...coins: readonly string[]): boolean =>
@@ -7,6 +7,18 @@ export const inOurs = (network: NetworkId, ...coins: readonly string[]): boolean
 /** Whether what the two are worth says anything about a swap. On Testnet anybody else's pool stands at any price. */
 export const isFair = (network: NetworkId, give: string, get: string): boolean =>
   network === 'mainnet' || inOurs(network, give, get)
+
+/** The coins on a way through the exchange from one to the other, by their contracts. Nothing if it isn't one we take. */
+export function waysThrough(
+  network: NetworkId,
+  way: unknown,
+  from: string,
+  to: string,
+): string[] | undefined {
+  if (!Array.isArray(way) || way.length > Math.max(...EXCHANGE[network].pools)) return undefined
+  const all = way.map((pool) => (Array.isArray(pool) ? String(pool[2]) : ''))
+  return all.at(-1) === to && from !== to ? all : undefined
+}
 
 const WHOLE = 10_000n
 /** The least they agree to, rounded up so it's never below what the screen says. At least the smallest unit there is. */
