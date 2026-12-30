@@ -13,6 +13,8 @@ export interface Asset {
   asks: boolean
   /** Its maker can freeze it, or take it back. */
   freezes: boolean
+  /** They can take it out of an account. */
+  takes?: boolean
 }
 
 interface HorizonAsset {
@@ -70,6 +72,7 @@ const inOrder = (all: HorizonAsset[], known?: string): Asset[] =>
       holders: a.accounts.authorized,
       asks: a.flags.auth_required,
       freezes: a.flags.auth_revocable || a.flags.auth_clawback_enabled,
+      takes: a.flags.auth_clawback_enabled,
     }))
     .sort((a, b) => Number(b.id === known) - Number(a.id === known) || b.holders - a.holders)
 

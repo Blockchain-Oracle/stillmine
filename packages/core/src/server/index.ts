@@ -5,6 +5,7 @@ import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
+import type { Candles, Facts, Step, Trades } from '../market/facts.ts'
 import type { MarketList } from '../market/index.ts'
 import type { Rates } from '../prefs/index.ts'
 import type { Collectibles, Seen } from '../read/collectibles.ts'
@@ -157,6 +158,12 @@ export interface OurServer extends Server {
   market(signal?: AbortSignal): Promise<MarketList>
   /** What one of them cost over that time. Empty when nobody knows. */
   marketLine(thing: string, span: Span, signal?: AbortSignal): Promise<Point[]>
+  /** The same in steps of so many minutes, the oldest first. `to`: only those from before that second. */
+  candles(thing: string, step: Step, to?: number, signal?: AbortSignal): Promise<Candles>
+  /** How much of it there is, who has it, and how far it went. */
+  coinFacts(thing: string, signal?: AbortSignal): Promise<Facts>
+  /** The last times somebody bought or sold it on Stellar. */
+  coinTrades(thing: string, signal?: AbortSignal): Promise<Trades>
   /** Its logo. */
   marketLogo(thing: string): string
   chart(network: NetworkId, coin: string, span: Span, signal?: AbortSignal): Promise<Point[]>
@@ -318,6 +325,16 @@ export function ourServer(base: string): OurServer {
     market: async (signal) => good(await ask('/market', { signal })),
     marketLine: async (thing, span, signal) =>
       good(await ask(`/market/line/${encodeURIComponent(thing)}?span=${span}`, { signal })),
+    candles: async (thing, step, to, signal) =>
+      good(
+        await ask(`/market/candles/${encodeURIComponent(thing)}?step=${step}${to ? `&to=${to}` : ''}`, {
+          signal,
+        }),
+      ),
+    coinFacts: async (thing, signal) =>
+      good(await ask(`/market/coin/${encodeURIComponent(thing)}`, { signal })),
+    coinTrades: async (thing, signal) =>
+      good(await ask(`/market/trades/${encodeURIComponent(thing)}`, { signal })),
     marketLogo: (thing) => `${base}/market/logo/${encodeURIComponent(thing)}`,
     chart: async (network, coin, span, signal) =>
       good(await ask(`/${network}/chart?coin=${coin}&span=${span}`, { ms: SLOW, signal })),

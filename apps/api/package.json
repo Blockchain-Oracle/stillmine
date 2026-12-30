@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/key.ts && TESTNET_OPENS=500 node --watch --env-file-if-exists=.env src/index.ts",
-    "build": "vite build && vite build --mode market",
+    "build": "vite build && vite build --mode market && vite build --mode holders",
     "start": "node dist/index.js",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",

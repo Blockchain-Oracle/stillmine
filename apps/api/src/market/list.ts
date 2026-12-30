@@ -81,7 +81,7 @@ export function thing(
   const held = rates.get(`held:${t.id}`)
   return {
     ...{ id: t.id, name: t.name, code: t.code, kind: t.kind, tint: t.tint },
-    ...(t.on && { on: t.on, by: t.by }),
+    ...(t.on && { on: t.on, by: t.by, ...(t.one && { one: t.one }), ...(t.since && { since: t.since }) }),
     ...{ usd: short(usd), ago, line, volume: Math.round(volume) },
     ...(held &&
       held.own > 0.001 && { rate: { own: held.own, in: MONEY[t.code] ?? 'USD', how: 'held' as const } }),

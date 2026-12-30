@@ -6,12 +6,20 @@
 import { Asset } from '@stellar/stellar-sdk'
 import { NETWORKS, USDC } from '@stillmine/core/config'
 import type { Candle, Swap } from './store.ts'
-import { THINGS } from './things.ts'
+import { onStellar, THINGS } from './things.ts'
 
 const DOLLAR = USDC.mainnet
 /** What's priced from its own trades here. Bitcoin, Ether and Lumens have a book of their own that's far deeper. */
 export const HERE = THINGS.filter((t) => t.on && !t.book && t.id !== DOLLAR)
-const PRICED = new Set(HERE.map((t) => t.on as string))
+/** Priced elsewhere. What changes hands of them on Stellar is counted beside it. */
+export const ALSO = THINGS.filter((t) => t.on && (t.book || t.id === DOLLAR))
+/** Under which name each one's trades are kept. */
+const PRICED = new Map([
+  ...HERE.map((t) => [t.on as string, t.on as string] as const),
+  ...ALSO.filter((t) => t.book && t.on !== 'native').map(
+    (t) => [t.on as string, onStellar(t.on as string)] as const,
+  ),
+])
 /** Every coin of the list that lives on Stellar. */
 const LISTED = new Set(THINGS.flatMap((t) => t.on ?? []))
 
@@ -125,7 +133,8 @@ export function prices() {
         [h.bought, h.got, h.sold, h.gave],
       ] as const) {
         const one = money(other)
-        if (!one || !PRICED.has(coin)) continue
+        const asset = PRICED.get(coin)
+        if (!one || !asset) continue
         const volume = (Number(m) / 1e7) * one
         if (volume < TINY.usd || n < TINY.units || m < TINY.units) continue
         const usd = volume / (Number(n) / 1e7)
@@ -133,8 +142,20 @@ export function prices() {
         const middle = [...near].sort((a, b) => a - b)[near.length >> 1]
         lately.set(coin, [...near.slice(-8), usd])
         if (middle && (usd > middle * NEAR || usd < middle / NEAR)) continue
-        found.push({ asset: coin, at: h.at, usd, volume })
+        found.push({ asset, at: h.at, usd, volume })
       }
+    // These two are what everything else is priced in, so here it's only counted how much of them changed hands.
+    for (const h of hops) {
+      if (!LISTED.has(h.sold) || !LISTED.has(h.bought)) continue
+      for (const [coin, n] of [
+        [h.sold, h.gave],
+        [h.bought, h.got],
+      ] as const) {
+        const usd = money(coin)
+        const volume = (Number(n) / 1e7) * (usd ?? 0)
+        if (usd && volume >= TINY.usd) found.push({ asset: onStellar(coin), at: h.at, usd, volume })
+      }
+    }
     return found
   }
 }

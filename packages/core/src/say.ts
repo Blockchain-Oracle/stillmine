@@ -36,8 +36,13 @@ export function locale(): string {
   return `${theirs?.replace(/-u-.*$/, '') ?? LANGUAGES[now].as}-u-nu-latn`
 }
 
-/** Amounts, codes and short addresses keep their own order inside a sentence that runs right to left. */
-export const ltr = (text: string) => (isRight() ? `\u2066${together(text)}\u2069` : together(text))
+const ARABIC = /[\u0620-\u064a]/
+/**
+ * Amounts, codes and short addresses keep their own order inside a sentence that runs right to left. An amount with a
+ * word in it, as in "3 million", is read the way its word is.
+ */
+export const ltr = (text: string) =>
+  isRight() ? `${ARABIC.test(text) ? '\u2067' : '\u2066'}${together(text)}\u2069` : together(text)
 /** For a line that starts with it. */
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1)
 /** "XLM, USDC, and AQUA". */

@@ -5,16 +5,16 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { type HolderKind, STEPS, type Step } from '@stillmine/core/market/facts'
 import { FILE } from '../settings.ts'
+
+export { STEPS, type Step }
 
 export const FILES = {
   market: process.env.MARKET ?? join(dirname(FILE), 'market.db'),
   record: process.env.RECORD ?? join(dirname(FILE), 'record.db'),
 }
 
-/** Lengths of a candle, in minutes. */
-export const STEPS = [1, 5, 15, 60, 240, 1440, 10080] as const
-export type Step = (typeof STEPS)[number]
 const WEEK = 10_080
 /** 1970 began on a Thursday, and a week begins on Monday. */
 const MONDAY = 4 * 86_400
@@ -46,6 +46,22 @@ const MARKET = [
      primary key (coin, day)
    ) strict, without rowid;
    create table made (list text primary key, body text not null, at integer not null) strict, without rowid;`,
+  // Counted by ourselves now, from Stellar's own files. What was asked before counted empty accounts too.
+  `drop table holder;
+   drop table holders;
+   create table holder (
+     coin integer not null references coin, place integer not null check (place between 1 and 100),
+     who text not null, kind text not null, part real not null,
+     primary key (coin, place)
+   ) strict, without rowid;
+   create table held (
+     coin integer primary key references coin, many integer not null, units text not null, at integer not null
+   ) strict;
+   create table supply (
+     coin integer primary key references coin, units real not null, used integer not null, at integer not null
+   ) strict;`,
+  // What a contract is called, told from the program it runs.
+  `alter table holder add column name text;`,
 ]
 const RECORD = [
   `create table coin (id integer primary key, asset text not null unique) strict;
@@ -112,6 +128,13 @@ export interface Candle {
   volume: number
   trades: number
 }
+/** One of those that have the most, by its address or by what it's called when it's many together. */
+export interface Ranked {
+  who: string
+  kind: HolderKind
+  part: number
+  name?: string | undefined
+}
 export interface Swap {
   /** Stellar's own number for it, above what a plain number can hold. */
   op: bigint
@@ -165,8 +188,11 @@ export function writer() {
     `insert into rate (way, day, own, rewards) values (?, ?, ?, ?)
      on conflict do update set own = excluded.own, rewards = excluded.rewards`,
   )
-  const held = market.prepare(
-    'insert into holders (coin, day, many) values (?, ?, ?) on conflict do update set many = excluded.many',
+  const supply = market.prepare('insert or replace into supply (coin, units, used, at) values (?, ?, ?, ?)')
+  const held = market.prepare('insert or replace into held (coin, many, units, at) values (?, ?, ?, ?)')
+  const unranked = market.prepare('delete from holder where coin = ?')
+  const ranked = market.prepare(
+    'insert into holder (coin, place, who, kind, part, name) values (?, ?, ?, ?, ?, ?)',
   )
   const place = record.prepare('insert or replace into place (source, at) values (?, ?)')
   const was = record.prepare('select at from place where source = ?')
@@ -218,7 +244,19 @@ export function writer() {
         place.run(source, upTo)
       }),
     rate: (way: string, day: number, own: number, rewards = 0) => void pays.run(way, day, own, rewards),
-    holders: (asset: string, day: number, many: number) => void held.run(coin(asset), day, many),
+    keepSupply: (asset: string, units: number, used: boolean, at: number) =>
+      void supply.run(coin(asset), units, Number(used), at),
+    /** Everybody who has some, counted once a week. */
+    keepHeld: (asset: string, many: number, units: bigint, at: number) =>
+      void held.run(coin(asset), many, String(units), at),
+    /** Those with the most, looked at again every night. */
+    keepRanks: (asset: string, list: readonly Ranked[]) =>
+      together(market, () => {
+        const id = coin(asset)
+        unranked.run(id)
+        for (const [i, r] of list.slice(0, 100).entries())
+          ranked.run(id, i + 1, r.who, r.kind, r.part, r.name ?? null)
+      }),
     place: (source: string) => was.get(source)?.at as string | undefined,
     reached: (source: string, at: string) => void place.run(source, at),
     make: (list: string, body: string, at: number) => void made.run(list, body, at),
@@ -243,6 +281,9 @@ export function writer() {
   }
 }
 
+/** Where a maker's rules lie among what was made. */
+export const rulesOf = (asset: string) => `rules ${asset}`
+
 /** What both the collector and the front ask. */
 function readers(market: DatabaseSync, record: DatabaseSync) {
   const last = market.prepare(
@@ -255,9 +296,26 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
      where s.op > coalesce((select op from swap where at <= ? order by op desc limit 1), 0)
      order by s.cents desc limit ?`,
   )
-  const newest = market.prepare(
-    'select asset, many from holders h join coin on coin.id = h.coin where day = (select max(day) from holders where coin = h.coin)',
+  const newest = market.prepare('select asset, many from held join coin on coin.id = held.coin')
+  const count = market.prepare(
+    'select many, units, at from held where coin = (select id from coin where asset = ?)',
   )
+  const exists = market.prepare(
+    'select units, used from supply where coin = (select id from coin where asset = ?)',
+  )
+  const ranks = market.prepare(
+    'select who, kind, part, name from holder where coin = (select id from coin where asset = ?) order by place',
+  )
+  const traded = record.prepare(
+    // Stellar's own number is above what a plain number can hold.
+    `select cast(s.op as text) op, s.at, a.address who, x.asset sold, s.gave, s.got, s.cents, s.hash
+     from (
+       select * from (select * from swap where sold = ?1 order by at desc limit ?2)
+       union all select * from (select * from swap where bought = ?1 order by at desc limit ?2)
+     ) s join account a on a.id = s.who join coin x on x.id = s.sold
+     order by s.at desc limit ?2`,
+  )
+  const recorded = record.prepare('select id from coin where asset = ?')
   const pays = record.prepare(
     'select way, own, rewards from rate r where day = (select max(day) from rate where way = r.way)',
   )
@@ -278,6 +336,31 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
         usd: Number(r.cents) / 100,
         hash: r.hash ? Buffer.from(r.hash as Uint8Array).toString('hex') : '',
       })),
+    /** What was bought and sold of it most recently, the newest first. */
+    traded: (asset: string, most: number) => {
+      const id = recorded.get(asset)?.id
+      if (!id) return []
+      return traded.all(Number(id), most).map((r) => {
+        const sold = String(r.sold) === asset
+        return {
+          at: Number(r.at),
+          who: String(r.who),
+          bought: !sold,
+          units: Number(sold ? r.gave : r.got) / 1e7,
+          usd: Number(r.cents) / 100,
+          ...(r.hash ? { hash: Buffer.from(r.hash as Uint8Array).toString('hex') } : { op: String(r.op) }),
+        }
+      })
+    },
+    held: (asset: string) => {
+      const r = count.get(asset)
+      return r && { many: Number(r.many), units: BigInt(String(r.units)), at: Number(r.at) }
+    },
+    supply: (asset: string) => {
+      const r = exists.get(asset)
+      return r && { units: Number(r.units), used: !!r.used }
+    },
+    ranks: (asset: string) => ranks.all(asset) as unknown as Ranked[],
     many: () => new Map(newest.all().map((r) => [String(r.asset), Number(r.many)])),
     rates: () =>
       new Map(pays.all().map((r) => [String(r.way), { own: Number(r.own), more: Number(r.rewards) }])),

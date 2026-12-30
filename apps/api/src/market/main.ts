@@ -2,19 +2,34 @@
  * The collector: a program of its own beside the one that carries payments. It reads what people pay on Mainnet, keeps
  * it, and makes the one list every minute. If it dies, the last list stays with its time, and it's started again.
  */
+import { type ChildProcess, fork } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
 import { rpc, scValToNative } from '@stellar/stellar-sdk'
 import { NETWORKS, USDC } from '@stillmine/core/config'
 import { readPool } from '@stillmine/core/earn/read'
+import type { Rules } from '@stillmine/core/market/facts'
 import { log } from '../log.ts'
 import { FILE } from '../settings.ts'
 import { polite, Refused } from './ask.ts'
 import { bookCandles, bookNow } from './book.ts'
 import { copy } from './copies.ts'
+import type { Told } from './holders.ts'
 import { type Live, makeList } from './list.ts'
-import { type Step, type Store, type Swap, safeToRead, startOf, writer } from './store.ts'
-import { type Known, THINGS } from './things.ts'
+import { ownersOf, programOf } from './owners.ts'
 import {
+  type Candle,
+  rulesOf,
+  type Step,
+  type Store,
+  type Swap,
+  safeToRead,
+  startOf,
+  writer,
+} from './store.ts'
+import { type Known, onStellar, THINGS } from './things.ts'
+import {
+  ALSO,
   BY_CONTRACT,
   type Counted,
   HERE,
@@ -239,19 +254,38 @@ async function rates() {
 
 // ---- Old candles, slowly ---------------------------------------------------------------------------------------------------
 /** Those whose past still has to be fetched. The front of the list first. */
-const old = new Set<Known>(HERE.filter((t) => !files.place(`past:${t.id}`)))
+const old = new Set<Known>(HERE.filter((t) => !files.place(`long:${t.id}`)))
+/** Those whose last minutes nobody counted while we were away. One question for each length. */
+const lately = new Set<Known>(HERE)
 const side = (name: string, id: string) => {
   const [code = '', issuer] = id.split(':')
   return id === 'native'
     ? `${name}_asset_type=native`
     : `${name}_asset_type=credit_alphanum${code.length > 4 ? 12 : 4}&${name}_asset_code=${code}&${name}_asset_issuer=${issuer}`
 }
-/** One coin's past, against dollars and against XLM: quarters of two days, hours of a week, days of a year. */
+/** Two markets as one, in dollars. */
+async function together(step: Step, counted: (against: string) => Promise<Counted[]>) {
+  const [dollars, xlms] = [await counted(USDC.mainnet), await counted('native')]
+  const each = new Map(files.before('native', step, seconds() + 1, 800).map((c) => [c.at, c.close]))
+  // An older minute of XLM than we have: its hour says it well enough.
+  const hour = new Map(files.before('native', 60, seconds() + 1, 800).map((c) => [c.at, c.close]))
+  return joined(dollars, xlms, (at) => each.get(at) ?? hour.get(startOf(60, at)) ?? xlm())
+}
+const of = (t: Known, against: string) =>
+  `trade_aggregations?${side('base', t.on as string)}&${side('counter', against)}`
+/** The last two hundred minutes and fives in which somebody traded it, however long ago that is. */
+async function minutes(t: Known) {
+  for (const step of [1, 5] as const) {
+    const query = `resolution=${step * 60_000}&order=desc&limit=${PAGE}`
+    files.candles(t.id, step, await together(step, (against) => list<Counted>(`${of(t, against)}&${query}`)))
+  }
+}
+/** One coin's past, against dollars and against XLM: quarters of two days, hours of a month, days of a year. */
 async function past(t: Known) {
   const now = seconds()
   for (const [step, back] of [
     [15, 2 * DAYS],
-    [60, 8 * DAYS],
+    [60, 34 * DAYS],
     [1440, 365 * DAYS],
   ] as [Step, number][]) {
     const long = step * 60
@@ -260,26 +294,24 @@ async function past(t: Known) {
       for (let to = startOf(step, now) + long; to > now - back; to -= PAGE * long) {
         const start = Math.max(to - PAGE * long, startOf(step, now - back))
         const query = `resolution=${long * 1_000}&start_time=${start * 1_000}&end_time=${to * 1_000}&order=desc&limit=${PAGE}`
-        all.push(
-          ...(await list<Counted>(
-            `trade_aggregations?${side('base', t.on as string)}&${side('counter', against)}&${query}`,
-          )),
-        )
+        all.push(...(await list<Counted>(`${of(t, against)}&${query}`)))
       }
       return all
     }
-    const [dollars, xlms] = [await counted(USDC.mainnet), await counted('native')]
-    const each = new Map(files.before('native', step, now + 1, 500).map((c) => [c.at, c.close]))
-    const candles = joined(dollars, xlms, (at) => each.get(at) ?? xlm())
-    files.candles(t.id, step, candles)
-    if (step === 1440) files.candles(t.id, 10080, weeks(candles))
+    keepLonger(t, step, await together(step, counted))
   }
-  files.reached(`past:${t.id}`, String(now))
+  files.reached(`long:${t.id}`, String(now))
 }
-function weeks(days: ReturnType<typeof joined>) {
-  const each = new Map<number, (typeof days)[number]>()
-  for (const d of days) {
-    const at = startOf(10080, d.at)
+/** Hours make four hours, and days make weeks. */
+function keepLonger(t: Known, step: Step, candles: Candle[]) {
+  files.candles(t.id, step, candles)
+  if (step === 60) files.candles(t.id, 240, longer(candles, 240))
+  if (step === 1440) files.candles(t.id, 10080, longer(candles, 10080))
+}
+function longer(short: readonly Candle[], step: Step): Candle[] {
+  const each = new Map<number, Candle>()
+  for (const d of short) {
+    const at = startOf(step, d.at)
     const w = each.get(at)
     each.set(
       at,
@@ -299,13 +331,29 @@ function weeks(days: ReturnType<typeof joined>) {
   }
   return [...each.values()]
 }
+/** Fifteen days of what changed hands on Stellar, for what has its price from elsewhere. */
+const also = new Set<Known>(ALSO.filter((t) => t.on !== 'native' && !files.place(`here:${t.id}`)))
+async function days(t: Known) {
+  for (const [step, many] of [
+    [1440, 16],
+    [60, 26],
+  ] as [Step, number][]) {
+    const query = `resolution=${step * MINUTE}&order=desc&limit=${many}`
+    const all = await together(step, async (against) =>
+      against === t.on ? [] : list<Counted>(`${of(t, against)}&${query}`),
+    )
+    files.candles(onStellar(t.on as string), step, all)
+  }
+  files.reached(`here:${t.id}`, String(seconds()))
+}
 async function fill() {
-  const [t] = old
+  const from = also.size ? also : lately.size ? lately : old
+  const [t] = from
   if (!t) return
-  old.delete(t)
-  await past(t).catch((e) => {
+  from.delete(t)
+  await (from === also ? days(t) : from === lately ? minutes(t) : past(t)).catch((e) => {
     // At the end of the row, so one that can't be read doesn't hold up the others.
-    old.add(t)
+    from.add(t)
     throw e
   })
 }
@@ -314,21 +362,23 @@ async function fill() {
 const BOOKED = THINGS.filter((t) => t.book)
 /** The one whose candles are the oldest. A new one needs a year of days, and the others only what's new. */
 async function candles() {
-  const at = (t: Known) => Number(files.place(`book:${t.id}`) ?? 0)
+  const at = (t: Known) => Number(files.place(`books:${t.id}`) ?? 0)
   const t = BOOKED.reduce((a, b) => (at(b) < at(a) ? b : a))
   const now = seconds()
   if (now - at(t) < HOURS) return
   const since = Math.min(now - at(t), 400 * DAYS)
   const [quarters, hours, days] = await Promise.all([
     bookCandles(book, t, 15, now - Math.min(since + HOURS, 2 * DAYS)),
-    bookCandles(book, t, 60, now - Math.min(since + 2 * HOURS, 32 * DAYS)),
+    bookCandles(book, t, 60, now - Math.min(since + 6 * HOURS, 34 * DAYS)),
     bookCandles(book, t, 1440, now - since - 2 * DAYS),
   ])
   files.candles(t.id, 15, quarters)
   files.candles(t.id, 60, hours)
+  // Only whole ones: the first of what was asked may have begun before it.
+  files.candles(t.id, 240, longer(hours, 240).slice(1))
   files.candles(t.id, 1440, days)
-  if (since > 8 * DAYS) files.candles(t.id, 10080, weeks(days))
-  files.reached(`book:${t.id}`, String(now))
+  if (since > 8 * DAYS) files.candles(t.id, 10080, longer(days, 10080))
+  files.reached(`books:${t.id}`, String(now))
 }
 async function now() {
   const all = await bookNow(book)
@@ -337,23 +387,125 @@ async function now() {
   files.paid([...all].map(([asset, { usd }]) => ({ asset, at: seconds(), usd, volume: 0 })))
 }
 
-// ---- Who holds it, once a day -----------------------------------------------------------------------------------------------------
-interface Held {
-  accounts: { authorized: number; authorized_to_maintain_liabilities: number }
+// ---- How many there are, once a day --------------------------------------------------------------------------------------------------
+interface Issued {
+  asset_issuer: string
+  accounts: { authorized: number }
+  flags: { auth_revocable: boolean; auth_clawback_enabled: boolean }
+  _links: { toml: { href: string } }
+  balances: Record<string, string>
+  claimable_balances_amount: string
+  liquidity_pools_amount: string
+  contracts_amount: string
 }
-async function holders() {
+/** Stellar's own word for how many Lumens are in use. Its foundation and what nobody can ever move aren't in it. */
+const LUMENS = 'https://dashboard.stellar.org/api/v3/lumens'
+async function supply() {
   const day = Math.floor(seconds() / DAYS)
-  const t = THINGS.find((x) => x.on?.includes(':') && Number(files.place(`held:${x.id}`) ?? 0) < day)
-  if (!t) return
-  const [code, issuer] = (t.on as string).split(':')
-  const [found] = await list<Held>(`assets?asset_code=${code}&asset_issuer=${issuer}`)
-  if (found)
-    files.holders(
-      t.on as string,
-      day,
-      found.accounts.authorized + found.accounts.authorized_to_maintain_liabilities,
+  const t = THINGS.find((x) => x.on && Number(files.place(`supply:${x.id}`) ?? 0) < day)
+  if (!t?.on) return
+  const used = t.on === 'native'
+  let units: number
+  if (used) units = Number((await others.json<{ circulatingSupply: string }>(LUMENS)).circulatingSupply)
+  else {
+    const [code, issuer] = t.on.split(':')
+    const [a] = await list<Issued>(`assets?asset_code=${code}&asset_issuer=${issuer}`)
+    if (a) await rules(t.on, a, code as string)
+    units = !a
+      ? 0
+      : [
+          ...Object.values(a.balances),
+          a.claimable_balances_amount,
+          a.liquidity_pools_amount,
+          a.contracts_amount,
+        ].reduce((sum, n) => sum + Number(n), 0)
+  }
+  if (units > 0) files.keepSupply(t.on, units, used, seconds())
+  files.reached(`supply:${t.id}`, String(day))
+}
+
+/** Everybody can give a coin a famous name, so the page says who else did. */
+const ALIKE = 200
+const siteOf = (a: Issued) => /^https?:\/\/([^/]+)/.exec(a._links.toml.href)?.[1]
+async function rules(id: string, a: Issued, code: string) {
+  const [alike, maker] = await Promise.all([
+    list<Issued>(`assets?asset_code=${code}&limit=${ALIKE}`),
+    stellar.json<{ thresholds: { med_threshold: number }; signers: { weight: number }[] }>(
+      `${NETWORKS.mainnet.horizon}/accounts/${a.asset_issuer}`,
+    ),
+  ])
+  const others = alike.filter((x) => x.asset_issuer !== a.asset_issuer)
+  const weight = maker.signers.reduce((sum, s) => sum + s.weight, 0)
+  const said: Rules = {
+    ...{ freezes: a.flags.auth_revocable, takes: a.flags.auth_clawback_enabled },
+    more: weight > 0 && weight >= maker.thresholds.med_threshold,
+    same: others.length,
+    ...(alike.length >= ALIKE && { over: true as const }),
+    also: others
+      .sort((x, y) => y.accounts.authorized - x.accounts.authorized)
+      .slice(0, 2)
+      .map((x) => {
+        const by = siteOf(x)
+        return { issuer: x.asset_issuer, many: x.accounts.authorized, ...(by && { by }) }
+      }),
+  }
+  files.make(rulesOf(id), JSON.stringify(said), Date.now())
+}
+
+// ---- Who holds it: counted once a week, and those with the most looked at again every day -----------------------------------------
+const COUNTER = import.meta.url.endsWith('.ts') ? 'holders.ts' : 'holders.js'
+const WEEKLY = 7 * DAYS
+/** When few people pay, in hours of London. It downloads for some minutes. */
+const NIGHT = [1, 5] as const
+let counter: ChildProcess | undefined
+function count() {
+  const last = Number(files.place('counted') ?? 0)
+  const hour = new Date().getUTCHours()
+  if (counter || seconds() - last < WEEKLY || (last && (hour < NIGHT[0] || hour >= NIGHT[1]))) return
+  const started = Date.now()
+  let many = 0
+  counter = fork(fileURLToPath(new URL(`./${COUNTER}`, import.meta.url)), {
+    // It lets the others go first, and it sends numbers no plain number can hold.
+    ...{ execArgv: ['--max-old-space-size=192'], serialization: 'advanced' as const },
+  })
+  counter.on('message', ({ id, held }: Told) => {
+    many++
+    files.keepHeld(id, held.many, held.units, seconds())
+    const part = (units: bigint) => Number(units) / Number(held.units || 1n)
+    files.keepRanks(id, [
+      ...(held.pools ? [{ who: 'pool', kind: 'pool' as const, part: part(held.pools) }] : []),
+      ...held.top.map((h) => ({ who: h.who, kind: 'account' as const, part: part(h.units) })),
+    ])
+    const t = THINGS.find((x) => x.on === id)
+    if (t) files.reached(`owned:${t.id}`, '0')
+  })
+  counter.once('exit', (code) => {
+    counter = undefined
+    if (many) files.reached('counted', String(seconds()))
+    log('counted', { coins: many, code, minutes: Math.round((Date.now() - started) / 6_000) / 10 })
+  })
+}
+async function owners() {
+  const day = Math.floor(seconds() / DAYS)
+  const t = THINGS.find((x) => x.on && files.held(x.on) && Number(files.place(`owned:${x.id}`) ?? 0) < day)
+  if (!t?.on) return
+  const [all, was] = [files.held(t.on), files.ranks(t.on)]
+  const pool = was.filter((r) => r.kind === 'pool' && r.who === 'pool')
+  const now = await ownersOf(
+    node,
+    t.on,
+    was.filter((r) => !pool.includes(r)).map((r) => r.who),
+  )
+  const list = now.map(({ who, kind, units, runs }) => {
+    const [is, name] = programOf(runs) ?? [kind]
+    return { who, kind: is, name, part: Number(units) / Number(all?.units || 1n) }
+  })
+  if (list.length)
+    files.keepRanks(
+      t.on,
+      [...pool, ...list].sort((a, b) => b.part - a.part),
     )
-  files.reached(`held:${t.id}`, String(day))
+  files.reached(`owned:${t.id}`, String(day))
 }
 
 // ---- Makers the public list warns of, as the front keeps it -----------------------------------------------------------------------
@@ -401,9 +553,13 @@ function every(ms: number, name: string, work: () => Promise<void> | void) {
   return go()
 }
 
-process.on('disconnect', () => process.exit(0))
+process.on('disconnect', () => {
+  counter?.kill()
+  process.exit(0)
+})
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.once(signal, () => {
+    counter?.kill()
     files.close()
     process.exit(0)
   })
@@ -416,7 +572,9 @@ void every(MINUTE, 'reflector', oracle)
 void every(5 * MINUTE, 'rates', rates)
 void every(2 * SECOND, 'candles', candles)
 void every(5 * SECOND, 'past', fill)
-void every(30 * SECOND, 'holders', holders)
+void every(30 * SECOND, 'supply', supply)
+void every(20 * SECOND, 'owners', owners)
+setTimeout(() => void every(HOUR, 'count', count), 5 * MINUTE)
 void every(HOUR, 'warned', warned)
 void every(HOUR, 'copies', copy)
 void every(6 * HOUR, 'tidy', () => files.tidy(seconds()))

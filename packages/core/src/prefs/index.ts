@@ -21,6 +21,8 @@ export interface Prefs {
   stars?: string[]
   /** What they opened last from the market or a search, the newest first. Kept here and nowhere else, until they clear it. */
   seen?: string[]
+  /** What they lay over a graph of candles. */
+  studies?: string[]
   /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
   keptItems: string[]
   hiddenItems: string[]
@@ -112,13 +114,33 @@ export function showRough(usd: number, currency: Currency = 'USD', rates?: Rates
 /** What one coin costs. Fewer digits for more money, and enough for a coin worth a crumb. */
 export function showPrice(usd: number, currency: Currency = 'USD', rates?: Rates, locale = 'en-US'): string {
   const { format, used } = moneyIn(usd, currency, rates)
-  const n = usd * (used === 'USD' ? 1 : (rates?.of[used] ?? 1))
-  const digits = n >= 1 ? 2 : n >= 0.01 ? 4 : n >= 0.001 ? 6 : 7
-  return new Intl.NumberFormat(locale, {
-    ...format,
-    ...{ minimumFractionDigits: Math.min(2, digits), maximumFractionDigits: digits },
-  }).format(n)
+  return priceIn(usd * (used === 'USD' ? 1 : (rates?.of[used] ?? 1)), format, locale)
 }
+/** How many digits behind the point say something about a price like this one: none for a Bitcoin, four for a Lumen. */
+export const placesOf = (n: number) =>
+  // A dollar's coin is a dollar, and says so the way a dollar does.
+  n <= 0 || Math.abs(n - 1) < 5e-4
+    ? 2
+    : n < 0.01
+      ? Math.min(12, 2 - Math.floor(Math.log10(n)))
+      : n >= 10_000
+        ? 0
+        : n >= 10
+          ? 2
+          : n >= 1
+            ? 3
+            : 4
+/** One that's counted in their money already. */
+export const priceIn = (
+  n: number,
+  format: Intl.NumberFormatOptions,
+  locale = 'en-US',
+  digits = placesOf(n),
+): string =>
+  new Intl.NumberFormat(locale, {
+    ...format,
+    ...{ minimumFractionDigits: digits, maximumFractionDigits: digits },
+  }).format(n)
 export function moneyIn(usd: number, currency: Currency = 'USD', rates?: Rates) {
   const rate = currency === 'USD' ? 1 : rates?.of[currency]
   const used = rate ? currency : 'USD'

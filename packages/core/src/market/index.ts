@@ -26,6 +26,10 @@ export interface Thing {
   on?: string
   /** Who made that coin: their site. */
   by?: string
+  /** Its maker says a real one lies behind each. */
+  one?: true
+  /** When the first one was given out on Stellar, in seconds. */
+  since?: number
   usd: number
   /** What it cost at each of `AGO`. Nothing where nobody knows. */
   ago: (number | null)[]
@@ -67,6 +71,14 @@ export function moved(t: Thing, since: Ago): number | undefined {
   const from = t.ago[AGO.indexOf(since)]
   return from && t.usd > 0 ? t.usd / from - 1 : undefined
 }
+
+/** Money that's meant to stand still: a country's own, a bill, and whatever kept to a dollar the whole time. */
+export const isSteady = (t: Thing) =>
+  t.kind === 'cash' ||
+  t.kind === 'bill' ||
+  [t.usd, ...t.ago].every((v) => v === null || Math.abs(v - 1) < DOLLAR_KEPT)
+/** So far from a dollar and it still counts as one. */
+const DOLLAR_KEPT = 0.02
 
 /** The thing a coin of theirs is, so Bitcoin on Stellar and Bitcoin in the list are one row. */
 export const thingOf = (things: readonly Thing[], coin: string) =>

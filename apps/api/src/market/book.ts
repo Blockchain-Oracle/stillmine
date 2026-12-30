@@ -41,7 +41,7 @@ export async function bookNow(ask: Ask): Promise<Map<string, { usd: number; volu
   return found
 }
 
-const NAMES: Partial<Record<Step, string>> = { 15: '15m', 60: '1h', 1440: '1d' }
+const NAMES: Partial<Record<Step, string>> = { 1: '1m', 5: '5m', 15: '15m', 60: '1h', 1440: '1d' }
 /** Its candles since a moment, in seconds. */
 export async function bookCandles(ask: Ask, t: Known, step: Step, from: number): Promise<Candle[]> {
   const said = await ask.json<
@@ -63,4 +63,25 @@ export async function bookCandles(ask: Ask, t: Known, step: Step, from: number):
       ...{ high: Math.max(high, low), low: Math.min(high, low), volume: Number(k.v) * Number(k.c) },
     }
   })
+}
+
+/** What Circle's dollar cost at Kraken, where people buy it with dollars from a bank. It keeps 720 of each length. */
+export async function dollarCandles(ask: Ask, step: Step): Promise<Candle[]> {
+  type Row = [
+    at: number,
+    open: string,
+    high: string,
+    low: string,
+    close: string,
+    mean: string,
+    volume: string,
+    trades: number,
+  ]
+  const { result } = await ask.json<{ result?: { USDCUSD?: Row[] } }>(
+    `https://api.kraken.com/0/public/OHLC?pair=USDCUSD&interval=${step}`,
+  )
+  return (result?.USDCUSD ?? []).map(([at, open, high, low, close, , volume, trades]) => ({
+    ...{ at, trades, volume: Number(volume) },
+    ...{ open: Number(open), high: Number(high), low: Number(low), close: Number(close) },
+  }))
 }

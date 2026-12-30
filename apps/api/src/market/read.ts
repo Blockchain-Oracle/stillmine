@@ -1,10 +1,32 @@
 /** What the front answers about the market. It only reads what the collector made, so a question takes no time. */
 import { gzipSync } from 'node:zlib'
+import { USDC } from '@stillmine/core/config'
 import type { MarketList, Thing } from '@stillmine/core/market'
+import {
+  type Candles,
+  type Facts,
+  type Holder,
+  LIVE,
+  LONG,
+  PERIODS,
+  type Rules,
+  STEP_OF,
+  STEPS,
+  type Step,
+  type Traded,
+  type Trades,
+} from '@stillmine/core/market/facts'
 import type { Point, Price, Span } from '@stillmine/core/read/price'
+import { knownAddress } from '../public.ts'
+import { polite } from './ask.ts'
+import { bookCandles, dollarCandles } from './book.ts'
+import FACES from './faces.json' with { type: 'json' }
+import { lately } from './lately.ts'
 import LOGOS from './logos.json' with { type: 'json' }
-import { type Reader, reader, type Step } from './store.ts'
-import { THINGS } from './things.ts'
+import MARKS from './marks.json' with { type: 'json' }
+import { type Candle, type Ranked, type Reader, reader, rulesOf } from './store.ts'
+import { type Known, onStellar, THINGS } from './things.ts'
+import { ALSO } from './trades.ts'
 
 let files: Reader | undefined
 /** The collector makes the files the first time it runs, and we may be earlier. */
@@ -74,11 +96,200 @@ export function listedLine(coin: string, span: Span): Point[] | undefined {
   return line && line.length > 2 ? line : undefined
 }
 
+const FACE = 'face:'
 const PICTURES = LOGOS as Record<string, string>
 const NAMED = new Map(THINGS.map((t) => [t.id, t.code]))
-/** Its maker's own picture. */
-export function listedLogo(id: string): Buffer | undefined {
-  const code = NAMED.get(id)
-  const said = code && PICTURES[code]
+const MARK = 'mark:'
+/**
+ * Its maker's own picture. `mark:` before its name asks for what stands on that, without the disc. Those of the exchanges
+ * and apps among the holders are asked for as `face:` and a name.
+ */
+export function listedLogo(asked: string): Buffer | undefined {
+  const mark = asked.startsWith(MARK)
+  const code = NAMED.get(mark ? asked.slice(MARK.length) : asked)
+  const said = asked.startsWith(FACE)
+    ? (FACES as Record<string, string>)[asked.slice(FACE.length)]
+    : code && ((mark && (MARKS as Record<string, string>)[code]) || PICTURES[code])
   return said ? Buffer.from(said, 'base64') : undefined
 }
+
+// ---- One coin's own page ---------------------------------------------------------------------------------------------
+const BY_ID = new Map(THINGS.flatMap((t) => [[t.id, t] as const, ...(t.on ? [[t.on, t] as const] : [])]))
+/** As many digits as a price has that means something, so an answer stays small. */
+const short = (n: number) => Number(n.toPrecision(6))
+/** An answer that was just made is the same for whoever asks next. */
+function shared<T>(ms: number, most: number, make: (key: string) => Promise<T> | T) {
+  const kept = new Map<string, { at: number; said: Promise<T> }>()
+  return (key: string): Promise<T> => {
+    const now = Date.now()
+    const had = kept.get(key)
+    if (had && now - had.at < ms) return had.said
+    const said = Promise.resolve().then(() => make(key))
+    kept.delete(key)
+    kept.set(key, { at: now, said })
+    said.catch(() => kept.get(key)?.said === said && kept.delete(key))
+    if (kept.size > most) kept.delete(kept.keys().next().value as string)
+    return said
+  }
+}
+
+/** How many of each length one answer has. Every period fits in it. */
+const ONE = (step: Step) => Math.max(200, ...PERIODS.filter((p) => STEP_OF[p] === step).map((p) => LONG[p]))
+const book = polite(60)
+/** The newest of the big order book's are only asked for while somebody looks at them. */
+const newest = (key: string) => {
+  const [id = '', step = '1'] = key.split(' ')
+  const long = Number(step) as Step
+  return bookCandles(book, BY_ID.get(id) as Known, long, Math.floor(Date.now() / 1_000) - 200 * 60 * long)
+}
+const minutes = shared(15_000, 80, newest)
+const quarters = shared(60_000, 80, newest)
+/** What we keep, and over its end the ones with what was traded in them: our own say so only once an hour. */
+async function upToNow(t: Known, step: Step, stored: () => Candle[], most: number) {
+  const [kept, ends] = [stored(), await quarters(`${t.id} ${step}`).catch(() => [])]
+  const from = ends[0]?.at ?? Number.POSITIVE_INFINITY
+  return [...kept.filter((c) => c.at < from), ...ends].slice(-most)
+}
+/** Everything on Stellar is counted in this dollar, so what it costs itself is only known where it's sold for a bank's. */
+const kraken = polite(60)
+const dollars = shared(30_000, STEPS.length, (step) => dollarCandles(kraken, Number(step) as Step))
+/** `to`: only those that began before it, for somebody who drags back. */
+export async function candlesOf(id: string, step: Step, to?: number): Promise<Candles | undefined> {
+  const t = BY_ID.get(id)
+  if (!t) return undefined
+  const most = ONE(step)
+  const stored = () => open()?.before(t.id, step, to ?? Math.floor(Date.now() / 1_000) + 1, most) ?? []
+  const small = step === 1 || step === 5
+  const list: Candle[] =
+    t.on === USDC.mainnet
+      ? (await dollars(String(step)).catch(() => [])).filter((c) => !to || c.at < to).slice(-most)
+      : t.book && small && to === undefined
+        ? await minutes(`${t.id} ${step}`).catch(() => stored())
+        : t.book && small
+          ? []
+          : t.book && step <= 60 && to === undefined
+            ? await upToNow(t, step, stored, most)
+            : stored()
+  return {
+    step,
+    list: list.map((c) => [
+      ...([c.at, short(c.open), short(c.high), short(c.low), short(c.close)] as const),
+      Math.round(c.volume * 100) / 100,
+    ]),
+    ...(list.length >= most && !(t.book && small) && { more: true as const }),
+  }
+}
+export const isLive = (step: Step) => LIVE.includes(step)
+
+/** How the ones we have a logo for are called on Stellar's own list, where that isn't the same word. */
+const CALLED: Record<string, string> = { Centre: 'Circle', GateIO: 'Gate', AQUA: 'Aquarius', SDF: 'Stellar' }
+function faceOf(name: string) {
+  const [first = ''] = name.split(' ')
+  const is = CALLED[first] ?? first
+  return is in FACES ? { logo: FACE + is } : {}
+}
+/** What a holder is called there, and what that says about it. */
+function named({ who, kind, name }: Ranked, t: Known): Omit<Holder, 'part'> {
+  if (who === 'pool') return { kind: 'pool', logo: `${FACE}Stellar` }
+  if (name) return { kind, who, name, ...faceOf(name) }
+  const known = kind === 'burnt' ? undefined : knownAddress(who)
+  if (!known || known.stop === 'fraud') return { kind: isMaker(t, who) ? 'maker' : kind, who }
+  // `sends` and a memo are only ever said of somebody who holds money for many.
+  const holds = known.memo || known.stop === 'sends'
+  const own = isMaker(t, who) || known.name.split(' ').includes(t.id === 'native' ? 'SDF' : t.code)
+  return {
+    kind: kind !== 'account' ? kind : own ? 'maker' : holds ? 'exchange' : kind,
+    ...{ who, name: known.name, ...faceOf(known.name) },
+  }
+}
+const isMaker = (t: Known, who: string) => t.on?.split(':')[1] === who
+const DAY = 86_400
+/** A day nobody traded ends as the one before it did. */
+function everyDay(list: readonly Candle[]) {
+  const all: number[] = []
+  const [first] = list
+  for (const c of list) {
+    while (first && all.length < (c.at - first.at) / DAY) all.push(all.at(-1) as number)
+    all.push(short(c.close))
+  }
+  return all
+}
+export const factsOf = shared(60_000, 200, (id): Facts | undefined => {
+  const [t, files] = [BY_ID.get(id), open()]
+  if (!t || !files) return undefined
+  const now = Math.floor(Date.now() / 1_000)
+  const usd = look()?.things.get(t.id)?.usd
+  const days = files.before(t.id, 1440, now + 1, 366)
+  const today = files.before(t.id, 15, now + 1, 96).filter((c) => c.at > now - DAY)
+  // Where few people trade, one of them alone makes the highest and the lowest. What a step ended at says more.
+  const ends = (list: Candle[]): [number, number] | undefined => {
+    if (list.length < 2) return undefined
+    const all = list.flatMap((c) => (t.book ? [c.low, c.high] : [c.close])).concat(usd ?? [])
+    return [short(Math.min(...all)), short(Math.max(...all))]
+  }
+  const [day, year] = [ends(today), days.length > 300 ? ends(days) : undefined]
+  const ever = t.ever && Math.max(t.ever, ...days.map((c) => (t.book ? c.high : c.close)), usd ?? 0)
+  const listed = look()?.things.get(t.id)
+  const round = (list: Candle[]) => list.slice(-15).map((c) => Math.round(c.volume))
+  /** Priced elsewhere and on Stellar too: what changed hands on Stellar is what this page is about. */
+  const own = () => {
+    const mine = onStellar(t.on as string)
+    const hours = files.before(mine, 60, now + 1, 25)
+    // Until we counted for a whole day, a day's sum would be too small.
+    if (!hours[0] || hours[0].at > now - DAY + 3_600) return undefined
+    const day = hours.filter((c) => c.at > now - DAY).reduce((sum, c) => sum + c.volume, 0)
+    return {
+      ...{ on: 'stellar' as const, day: Math.round(day) },
+      days: round(files.before(mine, 1440, now + 1, 15)),
+    }
+  }
+  const traded: Facts['volume'] =
+    (t.on && ALSO.includes(t) && own()) ||
+    (listed && t.id !== USDC.mainnet
+      ? {
+          ...{ on: t.book ? ('hyperliquid' as const) : ('stellar' as const), day: listed.volume },
+          days: round(days),
+        }
+      : undefined)
+  const supply = t.on ? files.supply(t.on) : undefined
+  const held = t.on ? files.held(t.on) : undefined
+  const maker = t.on?.split(':')[1]
+  const rules = maker && files.list(rulesOf(t.on as string))?.body
+  return {
+    ...(rules && { rules: JSON.parse(rules) as Rules }),
+    ...(traded && { volume: traded }),
+    ...(day && { day }),
+    ...(year && { year }),
+    ...(ever && { ever: short(ever) }),
+    ...(days[0] && { closes: { from: days[0].at, list: everyDay(days) } }),
+    ...(supply && { supply: { units: supply.units, ...(supply.used && { used: true as const }) } }),
+    ...(held && {
+      held: {
+        ...{ many: held.many, at: held.at },
+        top: files
+          .ranks(t.on as string)
+          .slice(0, 12)
+          .map((r) => ({ ...named(r, t), part: Number(r.part.toPrecision(4)) })),
+      },
+    }),
+  }
+})
+
+/** Fewer than this from our own record, and Stellar is asked for the small ones too. */
+const FEW = 10
+/** How many are counted for the share of each side, and how many are shown. */
+const [COUNTED, SHOWN] = [120, 30]
+export const tradesOf = shared(30_000, 200, async (id): Promise<Trades | undefined> => {
+  const t = BY_ID.get(id)
+  if (!t?.on) return undefined
+  const ours = open()?.traded(t.on, COUNTED) ?? []
+  const all: Traded[] =
+    ours.length < FEW ? await lately(t.on, look()?.things.get('native')?.usd).catch(() => ours) : ours
+  const sum = (bought: boolean) =>
+    Math.round(all.filter((x) => x.bought === bought).reduce((n, x) => n + x.usd, 0) * 100) / 100
+  const last = all.length ? undefined : open()?.before(t.id, 1440, Math.floor(Date.now() / 1_000) + 1, 1)[0]
+  return {
+    ...{ list: all.slice(0, SHOWN), bought: sum(true), sold: sum(false), many: all.length },
+    ...(last && { last: last.at }),
+  }
+})

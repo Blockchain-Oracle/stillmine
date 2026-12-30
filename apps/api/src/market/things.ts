@@ -21,6 +21,13 @@ export interface Known {
   by?: string
   /** When its maker first gave one out, in seconds. */
   since?: number
+  /**
+   * The most it ever cost in dollars, where somebody still knows it. Our own days raise it by themselves. Read on 29
+   * December 2026 from the public record's own page of each coin.
+   */
+  ever?: number
+  /** Its maker says a real one lies behind each, as it stands on their site. */
+  one?: true
   /** The money it stands for, as Reflector names it: a second opinion on its price. */
   worth?: string
 }
@@ -41,21 +48,34 @@ const book = (
   ...[id, name, kind, tint, from, more]: [string, string, Kind, string, string?, Partial<Known>?]
 ): Known => ({ id, name, code: id, kind, tint, book: from ?? id, ...more })
 
+/** Bitcoin, Ether and Solana from the big order book's own days, the others from Stellar's trades. */
+const EVER: Record<string, number> = {
+  XLM: 0.8480941,
+  AQUA: 0.0207622,
+  USDC: 1.019097,
+  EURC: 1.37406,
+  SHX: 0.034265,
+  CETES: 0.0979401,
+  KALE: 2.86977,
+}
+
 const ULTRA = {
   BTC: 'GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM',
   ETH: 'GBFXOHVAS43OIWNIO7XLRJAHT3BICFEIKOJLZVXNT572MISM4CMGSOCC',
 }
 const ETHERFUSE = 'GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC'
 
-export const THINGS: readonly Known[] = [
+const LIST: readonly Known[] = [
   book('BTC', 'Bitcoin', 'coin', '#f7931a', 'BTC', {
     on: `BTC:${ULTRA.BTC}`,
     by: 'ultracapital.xyz',
+    one: true,
     since: 1619096705,
   }),
   book('ETH', 'Ether', 'coin', '#627eea', 'ETH', {
     on: `ETH:${ULTRA.ETH}`,
     by: 'ultracapital.xyz',
+    one: true,
     since: 1619096907,
   }),
   book('native', 'Lumens', 'coin', '#e9b600', 'XLM', { code: 'XLM', on: 'native', by: 'stellar.org' }),
@@ -323,3 +343,10 @@ export const THINGS: readonly Known[] = [
   book('KALSHI', 'Kalshi', 'pre', '#01cd8e', 'io:KLSH'),
   book('POLY', 'Polymarket', 'pre', '#1652f0', 'io:POLY'),
 ]
+export const THINGS: readonly Known[] = LIST.map((t) => {
+  const ever = EVER[t.code]
+  return ever ? { ...t, ever } : t
+})
+
+/** Bitcoin has a price everywhere, and this is what people do with the one that's on Stellar. */
+export const onStellar = (coin: string) => `here:${coin}`

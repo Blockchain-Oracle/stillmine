@@ -5,6 +5,7 @@ import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
+import { STEPS, type Step } from '@stillmine/core/market/facts'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
 import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
@@ -19,7 +20,16 @@ import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
 import { live } from './live.ts'
-import { listAge, listedLine, listedLogo, theList } from './market/read.ts'
+import {
+  candlesOf,
+  factsOf,
+  isLive,
+  listAge,
+  listedLine,
+  listedLogo,
+  theList,
+  tradesOf,
+} from './market/read.ts'
 import { Messages, phoneFrom } from './messages/index.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
@@ -570,6 +580,28 @@ app.get('/market/line/:id', (c) => {
   const line = listedLine(c.req.param('id'), span)
   c.header('Cache-Control', minutes(span === '1D' ? 1 : 10))
   return c.json(line ?? [])
+})
+app.get('/market/candles/:id', async (c) => {
+  const step = Number(c.req.query('step')) as Step
+  const to = c.req.query('to')
+  if (!STEPS.includes(step) || (to !== undefined && !/^\d{9,10}$/.test(to)))
+    return c.json({ error: 'shape' }, 400)
+  const said = await candlesOf(c.req.param('id'), step, to === undefined ? undefined : Number(to))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', to ? minutes(60) : isLive(step) ? 'public, max-age=15' : minutes(1))
+  return c.json(said)
+})
+app.get('/market/coin/:id', async (c) => {
+  const said = await factsOf(c.req.param('id'))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', minutes(5))
+  return c.json(said)
+})
+app.get('/market/trades/:id', async (c) => {
+  const said = await tradesOf(c.req.param('id'))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', 'public, max-age=20')
+  return c.json(said)
 })
 app.get('/market/logo/:id', (c) => {
   const body = listedLogo(c.req.param('id'))
