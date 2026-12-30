@@ -17,6 +17,7 @@ import {
   type Trades,
 } from '@stillmine/core/market/facts'
 import type { Point, Price, Span } from '@stillmine/core/read/price'
+import { dollarsOf } from '@stillmine/core/rounds/read'
 import { knownAddress } from '../public.ts'
 import { polite } from './ask.ts'
 import { bookCandles, dollarCandles } from './book.ts'
@@ -74,6 +75,22 @@ export const listedAt = () => look()?.at
 export const oursAge = () => {
   const at = open()?.list('ours')?.at
   return at && Math.round((Date.now() - at) / 1_000)
+}
+/** And how long ago our part in the rounds was. */
+export const roundsAge = () => {
+  const at = open()?.list('rounds')?.at
+  return at && Math.round((Date.now() - at) / 1_000)
+}
+/** How the last rounds of a coin ended, bet on or not: when each started, and the two prices that decided it. */
+export function earlierRounds(coin: string, seconds: number, most: number): [number, number, number][] {
+  const all = open()?.heard(coin, seconds, most + 1) ?? []
+  return all.flatMap((end, i) => {
+    const from = all[i + 1]
+    // One that's missing in between isn't a longer round.
+    return from && end.at - from.at === seconds
+      ? [[from.at, dollarsOf(from.price), dollarsOf(end.price)] as [number, number, number]]
+      : []
+  })
 }
 export const listedThings = (): Thing[] => [...new Set(look()?.things.values())]
 /** What a shared link means, if its price is still today's. */

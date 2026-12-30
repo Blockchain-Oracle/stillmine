@@ -3,7 +3,7 @@ import type { Announced, Coming } from '../across/coming.ts'
 import type { Waits, Went } from '../alerts/index.ts'
 import type { Known } from '../bring/look.ts'
 import type { PairedCode } from '../change/pair.ts'
-import { type NetworkId, TIME } from '../config/index.ts'
+import { type NetworkId, type RoundCoin, TIME } from '../config/index.ts'
 import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
 import type { Candles, Facts, Step, Trades } from '../market/facts.ts'
@@ -15,6 +15,8 @@ import { type KnownAddress, type ListedCoin, nearby } from '../read/known.ts'
 import type { Moves } from '../read/moves.ts'
 import type { Point, Quote, Span } from '../read/price.ts'
 import type { Traded } from '../read/trading.ts'
+import { type Round, roundName } from '../rounds/check.ts'
+import type { EarlierRound, InRound, RoundsNow } from '../rounds/live.ts'
 import type { Language } from '../say.ts'
 import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
@@ -202,6 +204,15 @@ export interface OurServer extends Server {
   /** Other people's sites. */
   sites: Sites
   picture(network: NetworkId, item: Pick<Item, 'collection' | 'id'>): string
+  /** Every round that can be bet on now, and what each coin costs. */
+  rounds(network: NetworkId, signal?: AbortSignal): Promise<RoundsNow>
+  inRound(network: NetworkId, round: Round, signal?: AbortSignal): Promise<InRound>
+  /** The newest first, bet on or not. The public price is the same on both networks. */
+  earlierRounds(coin: RoundCoin, minutes: number, signal?: AbortSignal): Promise<EarlierRound[]>
+  /** Pays this guard's money out of a round that's over, for when our own part is late. Safe to repeat. */
+  payRound(network: NetworkId, round: Round, guard: string): Promise<boolean>
+  /** Sends an address what it couldn't take before. */
+  collectRounds(network: NetworkId, owner: string): Promise<boolean>
   /** Which phones it can tell something while their app is closed. */
   reaches(): Promise<PhoneKind[]>
   /** `token`: the phone's number for that, from Apple or Google. Nothing to hear about: it forgets the phone. */
@@ -396,6 +407,15 @@ export function ourServer(base: string): OurServer {
     },
     picture: (network, { collection, id }) =>
       `${base}/${network}/picture/${collection}/${id.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`,
+    rounds: async (network, signal) => good(await ask(`/${network}/rounds`, { signal })),
+    inRound: async (network, round, signal) =>
+      good(await ask(`/${network}/rounds/${roundName(round)}/who`, { signal })),
+    earlierRounds: async (coin, minutes, signal) =>
+      good(await ask(`/rounds/${coin}/${minutes}/earlier`, { signal })),
+    payRound: async (network, round, guard) =>
+      (await ask(`/${network}/rounds/${roundName(round)}/pay/${guard}`, { body: {}, ms: SLOW })).ok,
+    collectRounds: async (network, owner) =>
+      (await ask(`/${network}/rounds/collect/${owner}`, { body: {}, ms: SLOW })).ok,
     reaches: async () => (await good<{ messages?: PhoneKind[] }>(await ask('/health'))).messages ?? [],
     tellPhone: async (body) =>
       (await told<{ ok: boolean }>(await ask('/messages', { body, keepalive: true }))).ok,

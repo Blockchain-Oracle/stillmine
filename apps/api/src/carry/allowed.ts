@@ -37,11 +37,13 @@ import {
   type Network,
   PAPERS,
   RENEWALS,
+  ROUNDS,
   THEIRS,
   USDC,
 } from '@stillmine/core/config'
 import { earnIn } from '@stillmine/core/earn'
 import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
+import { betIn } from '@stillmine/core/rounds'
 import type { ChangePapers } from '@stillmine/core/server'
 
 export class NotAllowed extends Error {
@@ -64,7 +66,7 @@ export interface When {
 export interface Known {
   guard: string
   owner: string
-  kind: 'send' | 'swap' | 'earn' | 'out' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
+  kind: 'send' | 'swap' | 'earn' | 'bet' | 'out' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
   tree: Tree
   approvals: xdr.SorobanAuthorizationEntry[]
   until: number
@@ -109,11 +111,13 @@ interface Named {
   take: bigint
   least: bigint
 }
-/** A payment names no coins to take first or to bring back. What does goes to the exchange, the pool, or the bridge. */
+/** A payment names no coins to take first or to bring back. What does goes to the exchange, the pool, a round, or the bridge. */
 const kindOfRun = (args: unknown[], network: Network): Known['kind'] => {
   const [, coins, calls] = args as [unknown, unknown, Inner[] | undefined]
   if (!Array.isArray(coins) || !coins.length) return 'send'
   if (calls?.[0]?.contract === LEND[network.id].pool) return 'earn'
+  // Paid with another coin, the exchange comes first.
+  if (Array.isArray(calls) && calls.at(-1)?.contract === ROUNDS[network.id]?.at) return 'bet'
   return calls?.[1]?.contract === BRIDGE[network.id].takes ? 'out' : 'swap'
 }
 
@@ -325,12 +329,13 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const main = kind === 'renew' ? signed[0] : signed.find((s) => s.by === tree.contract)
   if (!main) return no('An approval is missing')
   if (main.call !== callIn(job.call)) no('Signed for something else')
-  const runs = kind === 'send' || kind === 'swap' || kind === 'earn' || kind === 'out'
+  const runs = ['send', 'swap', 'earn', 'bet', 'out'].includes(kind)
   const said = runs ? (args[0] as Record<string, unknown>) : undefined
   if (said && Object.keys(said).sort().join() !== 'made,random') no('Not an action number')
   const number = said ? hex(said.random as Uint8Array) : main.number
   if (number !== job.id) no('Its number doesn’t match')
-  if (said && job.call.length > (kind === 'swap' ? LONGEST_SWAP : LONGEST_PAYMENT)) no('Too long')
+  if (said && job.call.length > (kind === 'swap' || kind === 'bet' ? LONGEST_SWAP : LONGEST_PAYMENT))
+    no('Too long')
   const by = new Map(signed.map((s) => [s.by, s.key]))
   const state = await guards.of(guard)
   if (!state) no('Not one of our wallets')
@@ -366,6 +371,7 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   // Written here again from what it says, so it can't hold anything we don't know.
   const pool =
     kind === 'earn' ? (earnIn(network, tree)?.contracts ?? no('Not something the pool does')) : undefined
+  const bet = kind === 'bet' ? (betIn(network, owner, tree) ?? no('Not a bet on a round')) : undefined
   const out =
     kind === 'out'
       ? outIn(network, tree)
@@ -378,10 +384,10 @@ export async function known(job: Job, network: Network, newest: number, guards: 
       ? checkLink(args, filling, l)
       : kind === 'send'
         ? checkRun(args, guard, owner, tree)
-        : (swap?.coins ?? pool ?? out ?? [coinContract('native', network.passphrase)])
+        : (swap?.coins ?? pool ?? bet?.contracts ?? out ?? [coinContract('native', network.passphrase)])
   if (runs && !helped) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
   // Their coins are fine, but the way between them goes through somebody's own code.
-  if (!(await Promise.all((swap?.through ?? []).map((c) => guards.coin(c)))).every(Boolean))
+  if (!(await Promise.all((swap?.through ?? bet?.through ?? []).map((c) => guards.coin(c)))).every(Boolean))
     no('Not a way we take', 'no-route')
   // Each one makes it dearer, and a contract that isn't a coin could make us pay for whatever it likes to do.
   const grants = (kind === 'protect' ? args[1] : kind === 'renew' ? args[0] : []) as [string, string][]

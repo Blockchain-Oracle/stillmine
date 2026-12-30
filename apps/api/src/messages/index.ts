@@ -1,25 +1,27 @@
 /**
- * Messages for somebody whose app is closed: money came, a loan is getting close to being sold, a site is asking for
- * something, or a price they asked for is there. Nothing else, ever. What they say is only what everybody can read on
+ * Messages for somebody whose app is closed: money came, a loan is getting close to being sold, a round they were in is
+ * over, a site is asking for something, or a price they asked for is there. Nothing else, ever. What they say is only what everybody can read on
  * Stellar or in the list of prices, or what a site calls itself.
  */
 import { isAddress } from '@stillmine/core/address'
 import { type Alert, MOST, nowIn, saidOf, type Waits } from '@stillmine/core/alerts'
 import type { Stellar } from '@stillmine/core/chain'
 import type { NetworkId } from '@stillmine/core/config'
-import { FIRST_COINS, LEND, NETWORKS, OTHERS } from '@stillmine/core/config'
+import { FIRST_COINS, LEND, NETWORKS, OTHERS, ROUND } from '@stillmine/core/config'
 import { hasLoan, isClose, loanOf, poolPrices, readPool, sidesOf } from '@stillmine/core/earn'
 import { fromUnits } from '@stillmine/core/money'
 import { CURRENCIES, type Rates } from '@stillmine/core/prefs'
+import { roundName } from '@stillmine/core/rounds/check'
 import { isLanguage, LANGUAGES, type Language } from '@stillmine/core/say'
 import type { PhoneKind } from '@stillmine/core/server'
 import { short } from '@stillmine/core/words'
 import type { Message as Live } from '../live.ts'
 import { log } from '../log.ts'
 import { isListed } from '../public.ts'
+import type { Bettor, Heard } from '../rounds/table.ts'
 import type { Message, Send } from './send.ts'
 import { senders } from './senders.ts'
-import { bells, type Phone, type Rang, type Wanted, wants, warned } from './store.ts'
+import { bells, KINDS, type Phone, type Rang, type Wanted, wants, warned } from './store.ts'
 import { browserFrom } from './web.ts'
 import { type News, saying } from './words.ts'
 
@@ -50,7 +52,7 @@ const isKnown = (network: NetworkId, coin: string) =>
 /** Only from a person's own address. A swap, a pool and a change pay out too, and that isn't news to whoever did it. */
 const isPerson = (from: string) => from.startsWith('G')
 
-type More = Pick<Message, 'opens' | 'hash' | 'about' | 'good'>
+type More = Pick<Message, 'opens' | 'hash' | 'round' | 'about' | 'good'>
 /** How often somebody was told in this hour, and the most that came of each coin. */
 interface Told {
   times: number
@@ -95,6 +97,17 @@ export class Messages {
       const news: News = { what: 'came', amount, code: 'USDC', from: OTHERS[from].name }
       this.quietly(this.tell(m, news, { opens: 'activity', about: id, good: DAY }))
     }
+  }
+  /** Their money was sent, or there was none left to send. An hour later there are other rounds to think of. */
+  paid(network: NetworkId, h: Heard, who?: Bettor) {
+    if (h.type !== 'paid' || !who || h.who === ROUND.house) return
+    const by = BigInt(h.got) - who.up - who.down
+    const how = h.went === 'back' || !by ? 'back' : by > 0n ? 'won' : 'lost'
+    const units = how === 'back' ? BigInt(h.got) : by > 0n ? by : -by
+    const round = roundName(h.round)
+    const news: News = { what: 'round', how, went: h.went, name: ROUND.coins[h.round.coin].name, units }
+    const more: More = { opens: 'round', round, about: round, good: 60 * MINUTE }
+    this.quietly(this.tell({ network, owner: who.to }, news, more))
   }
   /** Not the thirteenth speck of an hour. A payment that's clearly more than all of those still is. */
   private isNews({ network, owner, from, coin, units }: Extract<Live, { type: 'received' }>) {
@@ -156,7 +169,8 @@ export class Messages {
   /** Whether at least one phone has it now. `owner`: the address it's about, or the number of the site. */
   private async tell(to: { network: NetworkId; owner: string }, news: News, m: More) {
     const { network, owner: about } = to
-    const phones = wants.of({ network, about }, news.what === 'loan' ? 'loan' : 'money')
+    const kind = news.what === 'loan' || news.what === 'round' ? news.what : 'money'
+    const phones = wants.of({ network, about }, kind)
     if (!phones.length) return false
     const how = await Promise.all(
       phones.map(({ mark, ...p }) =>
@@ -259,7 +273,9 @@ export function phoneFrom(p: {
       const known = network && Object.hasOwn(NETWORKS, network)
       if (!known || typeof mark !== 'string' || !CHANCE.test(mark)) return []
       if (typeof id !== 'string' || !is(id)) return []
-      return [{ network, about: id, mark, ...((only === 'money' || only === 'loan') && { only }) }]
+      const these = [only].flat()
+      const kinds = KINDS.filter((k) => these.includes(k))
+      return [{ network, about: id, mark, ...(kinds.length && { only: kinds }) }]
     })
   return {
     phone: { ...to, language: languageFrom(p.language) },

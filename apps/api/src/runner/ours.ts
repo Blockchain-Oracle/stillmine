@@ -5,7 +5,7 @@
  * well, only the price is asked for in the next ten minutes: Stellar's public servers answer everybody.
  */
 import { Operation } from '@stellar/stellar-sdk'
-import { asset, type Stellar } from '@stillmine/core/chain'
+import { asset } from '@stillmine/core/chain'
 import { MARKET, OUR_POOLS, STAND_INS, USDC } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import { inOrder } from '@stillmine/core/swap'
@@ -37,9 +37,10 @@ interface Mine {
 
 const codeOf = (id: string) => (id === 'native' ? 'XLM' : (id.split(':')[0] ?? id))
 
-export function ourMarket(stellar: Stellar, keys: RunnerKeys, usd: (coin: string) => number | undefined) {
+export function ourMarket(market: Acts, keys: RunnerKeys, usd: (coin: string) => number | undefined) {
+  const { stellar } = market
   const { network } = stellar
-  const [market, coins] = [new Acts(stellar, keys.market), new Acts(stellar, keys.coins)]
+  const coins = new Acts(stellar, keys.coins)
   const dollar = USDC[network.id]
   const made: readonly string[] = STAND_INS.filter((id) => id.endsWith(coins.address))
 

@@ -13,10 +13,11 @@ export interface Message {
   text: string
   /** What the phone calls the address or the site it's about. Whoever carries it can't tell which one that is. A price is about neither. */
   mark?: string
-  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. `coin`: whose page. */
-  opens: 'activity' | 'earn' | 'site' | 'coin'
+  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. `coin`: whose page. `round`: which one. */
+  opens: 'activity' | 'earn' | 'site' | 'coin' | 'round'
   hash?: string
   coin?: string
+  round?: string
   /** Two about the same thing: the second takes the first one's place. At most 64 letters. */
   about: string
   /** Milliseconds it's worth anything. After that nobody should hear it anymore. */
@@ -43,8 +44,8 @@ export function signed(
 const now = () => Math.floor(Date.now() / 1_000)
 
 /** What's inside, for the app: where to go when it's pressed. */
-export const inside = ({ mark, opens, hash, coin }: Message) => ({
-  ...{ opens, ...(mark && { mark }) },
+export const inside = ({ mark, opens, hash, coin, round }: Message) => ({
+  ...{ opens, ...(mark && { mark }), ...(round && { round }) },
   ...{ ...(hash && { hash }), ...(coin && { coin }) },
 })
 const forApple = (m: Message) => ({

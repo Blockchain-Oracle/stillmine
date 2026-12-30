@@ -10,9 +10,11 @@ import {
   type OtherId,
   OURS,
   otherBy,
+  ROUNDS,
 } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
+import { type Round, roundName, type Side } from '../rounds/check.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
 import { plain } from './plain.ts'
 
@@ -43,6 +45,9 @@ export interface Row {
     | 'swapped'
     /** Lent, borrowed, or brought back from there: `does` says which. */
     | 'earn'
+    /** Put on a round of Up or Down, and what came of one: `round` says which. */
+    | 'bet'
+    | 'paid-out'
     /** Money that was waiting for this address. */
     | 'picked-up'
     | 'pool'
@@ -55,6 +60,8 @@ export interface Row {
   /** What our server put down as Stellar's deposit when it opened this wallet. It isn't in `amount`. */
   deposit?: string
   does?: Earn['does']
+  /** Up or Down. `puts` is what stands on that side, in dollars, whatever it was paid with. */
+  round?: { name: string; side?: Side; puts?: string }
   /** What a swap took for it, or what was put down for a loan. `coin` and `amount` are what it brought. */
   gave?: { coin: { id: string; code: string }; amount: string }
   /** A collectible, instead of a coin. */
@@ -180,7 +187,17 @@ type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
   Partial<
     Pick<
       Row,
-      'gave' | 'deposit' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across' | 'via'
+      | 'gave'
+      | 'deposit'
+      | 'does'
+      | 'round'
+      | 'hash'
+      | 'memo'
+      | 'halfway'
+      | 'through'
+      | 'link'
+      | 'across'
+      | 'via'
     >
   >
 
@@ -267,6 +284,36 @@ function pooledIn(o: Operation, me: string): Part | undefined {
   return { kind: 'earn', does, ...main, ...(gave && { gave }), who: contractIn(guard.value) }
 }
 
+const TABLES = new Set(Object.values(ROUNDS).map((x) => x.at))
+const roundOf = (said: unknown): string | undefined => {
+  const [coin, minutes, start] = Array.isArray(said) ? said : []
+  return typeof start === 'bigint' ? roundName({ coin, minutes, start: Number(start) } as Round) : undefined
+}
+/** Money on a round, through a guard. The last call says which one, and which side. */
+function betOn(o: Operation, me: string): Part | undefined {
+  const [guard, name, , , asked] = o.parameters ?? []
+  if (name?.value !== RUN || !guard || !asked) return undefined
+  const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  if (!call || !TABLES.has(call.contract ?? '') || call.function !== 'bet') return undefined
+  const [, said, up, down] = Array.isArray(call.args) ? call.args : []
+  const round = roundOf(said)
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!round || !went || came || others || typeof up !== 'bigint' || typeof down !== 'bigint')
+    return undefined
+  const on = { side: up ? 'up' : 'down', puts: fromUnits(up || down) } as const
+  return { kind: 'bet', ...went, round: { name: round, ...on }, who: contractIn(guard.value) }
+}
+/** What a round paid. Anybody may send it, and the contract itself says where it goes. */
+function paidOut(o: Operation, me: string): Part | undefined {
+  const [at, name, said] = o.parameters ?? []
+  if (!at || !name || !TABLES.has(contractIn(at.value) ?? '')) return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!came || went || others) return undefined
+  const round = plain(name.value) === 'pay' ? roundOf(plain(said?.value ?? '')) : undefined
+  return { kind: 'paid-out', ...came, ...(round && { round: { name: round } }) }
+}
+
 const TAKES = new Set(Object.values(BRIDGE).map((b) => b.takes))
 const GIVES = new Set(Object.values(BRIDGE).map((b) => b.gives))
 /** An address out of the 32 bytes Circle writes it in. Ethereum's kind only fill the last twenty of them. */
@@ -324,6 +371,10 @@ export const asTheirs = (rows: Row[], guard?: string): Row[] =>
       const { who, across, ...rest } = r
       return [who === guard ? { ...rest, across } : { ...rest, who }]
     }
+    if (r.kind === 'bet' && r.who) {
+      const { who, round, ...rest } = r
+      return [who === guard ? { ...rest, ...(round && { round }) } : { ...rest, kind: 'sent' as const, who }]
+    }
     if ((r.kind !== 'swapped' && r.kind !== 'earn') || !r.who) return [r]
     const { who, gave, does, ...rest } = r
     if (who === guard) return [{ ...rest, ...(gave && { gave }), ...(does && { does }) }]
@@ -362,11 +413,18 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
       const via = (part.halfway || part.link?.state === 'open') && contractIn(o.parameters?.[0]?.value ?? '')
       return [{ ...part, ...(via && { via }) }]
     }
-    const known = pooledIn(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
+    const known = pooledIn(o, me) ?? betOn(o, me) ?? paidOut(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
     if (known) return [known]
     const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
     if (swapped) return [swapped]
     const found = (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])
+    // Somebody paid a round out, and nothing of it was theirs: they lost, or had their money already.
+    if (
+      !found.length &&
+      o.source_account !== me &&
+      TABLES.has(contractIn(o.parameters?.[0]?.value ?? '') ?? '')
+    )
+      return []
     if (found.length) return found
     // Someone else's call that moved nothing of ours isn't part of this history.
     if (o.source_account !== me && o.asset_balance_changes?.length) return []
@@ -423,6 +481,8 @@ const SAYS_MOST: Row['kind'][] = [
   'security',
   'swapped',
   'earn',
+  'bet',
+  'paid-out',
   'ended',
   'allowed',
   'picked-up',

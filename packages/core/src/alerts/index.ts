@@ -86,7 +86,7 @@ export const nowIn = (
 }
 
 /** What messages can be about. */
-export const ABOUT = ['money', 'price', 'loan', 'site'] as const
+export const ABOUT = ['money', 'price', 'round', 'loan', 'site'] as const
 export type About = (typeof ABOUT)[number]
 /** Whether they want to hear about it while the app is closed. A price was asked for on its own, after the others. */
 export const wants = (p: Pick<Prefs, 'told' | 'tells'>, what: About) =>

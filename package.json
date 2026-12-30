@@ -15,6 +15,7 @@
     "dev:api": "pnpm --filter @stillmine/api dev",
     "dev:extension": "pnpm --filter @stillmine/extension dev",
     "leave": "node packages/core/tools/leave.ts",
+    "settle": "node apps/api/tools/settle.ts",
     "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api --filter @stillmine/docs build",
     "words": "lingui extract --clean",
     "words:check": "node scripts/sentences.mjs",

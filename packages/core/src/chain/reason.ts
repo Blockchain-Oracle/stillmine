@@ -1,5 +1,5 @@
 /** Turns Stellar's refusals into something the wallet has words for. */
-import { BRIDGE, LEND } from '../config/index.ts'
+import { BRIDGE, LEND, ROUNDS } from '../config/index.ts'
 import type { Event, Reason } from '../flow/action.ts'
 import type { Refused } from './send.ts'
 
@@ -35,6 +35,17 @@ const POOL: Record<number, Reason['code']> = {
   1224: 'too-much',
 }
 
+const isRounds = (contract: string) => Object.values(ROUNDS).some((r) => r.at === contract)
+/** As in `contracts/rounds/src/types.rs`. */
+const ROUND: Record<number, Reason['code']> = {
+  2: 'round-closed',
+  3: 'round-closed',
+  5: 'round-most',
+  6: 'round-most',
+  7: 'round-waits',
+  8: 'round-waits',
+}
+
 /** `by`: it was going through a one-time address, through the exchange, or to the pool. */
 export function whyRefused(
   e: Refused,
@@ -52,6 +63,7 @@ export function whyRefused(
     // Less came out than there was a moment ago.
     if (by === 'pool' && e.by === guard && e.code === 6) return reason('pool-full')
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
+    if (isRounds(e.by)) return reason(ROUND[e.code] ?? 'other')
     const code = coins.includes(e.by) && COIN[e.code]
     if (by === 'exchange' && !code)
       return reason(e.code === LESS || e.code === MORE ? 'price-moved' : 'no-route')

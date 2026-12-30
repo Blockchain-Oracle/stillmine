@@ -8,6 +8,7 @@ import { type ReactNode, useState } from 'react'
 import { useAround } from '../../data.tsx'
 import { Bell, Down } from '../../icons/bold.tsx'
 import { Bin, Plugs } from '../../icons/bold-find.tsx'
+import { Ticket } from '../../icons/bold-round.tsx'
 import { type Icon, Percent } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { saidHere, useAlerts } from '../alerts.ts'
@@ -61,6 +62,7 @@ export function Messages({ onClose }: { onClose: () => void }) {
   const kinds: [About, Icon, string, string][] = [
     ['money', Down, t`Money coming in`, t`How much, and who from`],
     ['price', Bell, t`Price alerts`, t`Once a coin gets to your price`],
+    ['round', Ticket, t`My rounds`, t`What came of one you’re in`],
     ['loan', Percent, t`My loan`, t`When it gets risky`],
     ['site', Plugs, t`Other sites`, t`When one you connected asks for something`],
   ]

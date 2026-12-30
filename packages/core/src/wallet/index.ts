@@ -17,6 +17,7 @@ import {
   minuteOf,
   NETWORKS,
   type NetworkId,
+  ROUNDS,
   THEIRS,
   TIME,
   USDC,
@@ -25,6 +26,7 @@ import type { Priced } from '../earn/check.ts'
 import {
   type Action,
   again,
+  type Bet,
   begin,
   type Earn,
   isDue,
@@ -49,6 +51,7 @@ import type { Take } from '../people/links.ts'
 import { type Prefs, withDefaults } from '../prefs/index.ts'
 import { hasOwnServers, placeOf, setServers } from '../reach.ts'
 import type { Account } from '../read/index.ts'
+import { type Rooms, roomsWith } from '../rounds/rooms.ts'
 import { say } from '../say.ts'
 import type { Prepared } from '../send/index.ts'
 import type { Cancelled, Held, Took } from '../send/link.ts'
@@ -261,6 +264,8 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   onReceived(f: (m: Received, landed?: number) => void): () => void
   /** Dollars from another network, each time our server sees them get further. */
   onComing(f: (network: NetworkId, owner: string, c: Coming) => void): () => void
+  /** Rounds of Up or Down as they happen. Anybody may look, also without a wallet. */
+  rooms: Rooms
   start(): Promise<void>
   /** Makes a new passkey. Then `confirmKey` must read it a second, separate time. */
   create(network: NetworkId): Promise<void>
@@ -372,6 +377,8 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   swapInto(what: Swap, page?: AbortSignal): Promise<string | undefined>
   /** The same for what the pool gives: a loan, or what it pays on top, in a coin this wallet has never held. */
   earnInto(what: Earn, page?: AbortSignal): Promise<string | undefined>
+  /** The same for a bet, by somebody who has never held the dollars a round pays in. */
+  betInto(what: Bet, page?: AbortSignal): Promise<string | undefined>
   /** The same payment again, with the same number. If the first try turns out to have paid, it's looked up instead. */
   retry(a: Action, here?: AbortSignal): Promise<void>
   /** An exchange didn't take it: try once more, or bring it back. Asks for the passkey only if nothing else can. */
@@ -646,12 +653,11 @@ export function createWallet(p: {
     }
     return { m }
   }
-  const listen = () => {
-    const { wallet: w, wallets } = state
-    if (!w) return
+  const lineTo = () => {
     line ??= liveLine(p.base, {
       message: (m) => {
-        if (m.type === 'action') actions.heard(m.id, m.report)
+        if (m.type === 'line' || m.type === 'price' || m.type === 'round') rooms.hear(m)
+        else if (m.type === 'action') actions.heard(m.id, m.report)
         else if (m.type === 'across') for (const f of followers) f(m.network, m.owner, m.coming)
         else
           void reallyCame(m).then((r) => {
@@ -660,9 +666,17 @@ export function createWallet(p: {
       },
       open: (live) => set({ live }),
     })
+    return line
+  }
+  const rooms = roomsWith((list) => {
+    if (list.length || line) lineTo().rooms(list)
+  })
+  const listen = () => {
+    const { wallet: w, wallets } = state
+    if (!w) return
     // The others too: what they were doing carries on, and money may come. The one on screen first, as there's a limit.
     const others = wallets.filter((x) => walletId(x) !== walletId(w))
-    line.watch([w, ...others].map((x) => ({ network: x.network, address: x.owner })))
+    lineTo().watch([w, ...others].map((x) => ({ network: x.network, address: x.owner })))
     void actions.resume().then(() => {
       set({ actions: mine() })
       void homeward()
@@ -708,22 +722,29 @@ export function createWallet(p: {
   const atSites = onSites({ server, nearby, set, stored, chain, withKeys, get: () => state })
 
   /** With the best way there is at this moment. */
-  async function withWay(w: Saved, what: Swap): Promise<Swap> {
+  async function withWay<T extends Swap | Bet>(w: Saved, what: T): Promise<T> {
+    if (what.kind === 'bet' && !what.way) return what
     const [{ findRoute, goesThroughCoins }, { stellar }] = await Promise.all([
       import('../swap/index.ts'),
       chain(w.network),
     ])
-    const { coin, into, amount, gets, costs } = what
-    const exactly = costs !== undefined
-    const way = await findRoute(stellar, {
-      ...{ give: coin.id, get: into.id, units: BigInt(exactly ? gets : amount), exactly },
-    })
+    const { coin, amount } = what
+    // A bet is in dollars, whatever they pay with. So the exchange is asked what just that many cost.
+    const wants =
+      what.kind === 'bet'
+        ? { get: betsIn(w.network), units: BigInt(what.puts), exactly: true }
+        : what.costs === undefined
+          ? { get: what.into.id, units: BigInt(amount), exactly: false }
+          : { get: what.into.id, units: BigInt(what.gets), exactly: true }
+    const way = await findRoute(stellar, { give: coin.id, ...wants })
     // Our server carries nothing through somebody's own code, so that's said before they approve it.
-    if (!way || !(await goesThroughCoins(stellar, way.route, into.id)))
+    if (!way || !(await goesThroughCoins(stellar, way.route, wants.get)))
       throw new WouldFail({ code: 'no-route' })
     // More than they have, or than they said yes to. Tried out, that would only say the exchange refused.
     if (way.costs && BigInt(way.costs) > BigInt(amount)) throw new WouldFail({ code: 'price-moved' })
-    return { ...what, ...way }
+    if (what.kind !== 'bet') return { ...what, ...way }
+    const { route, costs = amount } = way
+    return { ...what, way: { route, costs, moves: what.way?.moves ?? 0 } }
   }
 
   /** One yes for two things: the coin is added, and once Stellar has it, `ready` tries out what it was for and it goes. */
@@ -769,6 +790,7 @@ export function createWallet(p: {
         send: undefined,
         give: undefined,
         out: undefined,
+        bet: what.kind === 'bet' && what.way ? 'exchange' : undefined,
       } as const
       const by = goes[what.kind] ?? (needsHelper(what) ? 'helper' : undefined)
       const why = c.whyRefused(e, w.guard, coins, by)
@@ -1039,6 +1061,8 @@ export function createWallet(p: {
       followers.add(f)
       return () => followers.delete(f)
     },
+
+    rooms,
 
     async start() {
       if (state.phase !== 'starting') return
@@ -1332,14 +1356,18 @@ export function createWallet(p: {
     async hears() {
       const all = await marked()
       const prefs = withDefaults((await stored.read()).prefs)
-      const [money, loan, site] = (['money', 'loan', 'site'] as const).map((what) => wants(prefs, what))
+      const kinds = ['money', 'loan', 'round'] as const
+      const only = kinds.filter((what) => wants(prefs, what))
       const plain = ({ network, owner, site, mark }: (typeof all)[number]) => ({
         ...{ network, id: site ?? owner, mark },
       })
-      const only = money === loan ? {} : { only: money ? ('money' as const) : ('loan' as const) }
       return {
-        addresses: money || loan ? all.filter((x) => !x.site).map((x) => ({ ...plain(x), ...only })) : [],
-        sites: site ? all.filter((x) => x.site).map(plain) : [],
+        addresses: only.length
+          ? all
+              .filter((x) => !x.site)
+              .map((x) => ({ ...plain(x), ...(only.length < kinds.length && { only }) }))
+          : [],
+        sites: wants(prefs, 'site') ? all.filter((x) => x.site).map(plain) : [],
       }
     },
     async heard(mark) {
@@ -1394,7 +1422,7 @@ export function createWallet(p: {
       const w = state.wallet as Saved
       if (isPriced(what)) {
         const [now] = await Promise.all([
-          what.kind === 'swap' ? withWay(w, what) : what,
+          what.kind === 'swap' || what.kind === 'bet' ? withWay(w, what) : what,
           // Another window may have tried it again, or stopped one of its own.
           actions.resume().catch(() => undefined),
         ])
@@ -1492,6 +1520,14 @@ export function createWallet(p: {
           BigInt(tried.what.kind === 'earn' ? tried.what.amount : 0) < BigInt(what.amount)
         )
           throw new WouldFail({ code: 'other', detail: 'The pool gives less than what was read' })
+        return tried
+      }),
+
+    betInto: (what, page) =>
+      withItsCoin({ id: betsIn((state.wallet as Saved).network) }, page, async (w) => {
+        const tried = await onceItsThere(async () => dryRun(w, await withWay(w, what)))
+        // They said yes to this much. If the same bet costs more by now, only they can say it again.
+        if (tried === 'already' || tried.what.kind !== 'bet') throw new WouldFail({ code: 'other' })
         return tried
       }),
 
@@ -1602,6 +1638,8 @@ async function onceItsThere<T>(ask: () => Promise<T>): Promise<T> {
     }
   }
 }
+/** The dollars every round is in. */
+const betsIn = (network: NetworkId) => ROUNDS[network]?.coin ?? USDC[network]
 /** Another try of a link goes back as many days from now as they chose. */
 const fromNow = ({ what, at }: Action): What => {
   const link = what.kind === 'send' && what.link

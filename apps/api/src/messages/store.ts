@@ -24,10 +24,12 @@ export interface About {
 /** `mark`: what the phone calls it. A message carries only that, and nobody on its way can tell what it stands for. */
 export interface Wanted extends About {
   mark: string
-  /** Of an address: only what comes in, or only a loan that's close to being sold. */
-  only?: Only
+  /** Of an address: only these kinds of news. Missing: all of them. */
+  only?: Of[]
 }
-export type Only = 'money' | 'loan'
+/** What there is to tell about an address: money that came, a loan that's close to being sold, and a round it was in. */
+export const KINDS = ['money', 'loan', 'round'] as const
+export type Of = (typeof KINDS)[number]
 
 const DAY = 86_400_000
 /** The app says it again every time it's opened. One that hasn't for this long is gone. */
@@ -75,7 +77,7 @@ const known = db.prepare('select 1 from hears where token = ? limit 1')
 const old = db.prepare('delete from hears where at < ?')
 const many = db.prepare('select count(*) as n from hears')
 const of = db.prepare(
-  'select token, kind, language, mark from hears where network = ? and about = ? and (what is null or what = ?)',
+  'select token, kind, language, mark from hears where network = ? and about = ? and (what is null or instr(what, ?))',
 )
 const owners = db.prepare("select distinct about from hears where network = ? and about glob '[GC]*'")
 const isWarned = db.prepare('select 1 from warned where network = ? and owner = ?')
@@ -100,7 +102,7 @@ export const wants = {
       forget.run(p.token)
       const now = Date.now()
       for (const { network, about, mark, only } of all)
-        put.run(network, about, p.token, p.kind, p.language, mark, now, only ?? null)
+        put.run(network, about, p.token, p.kind, p.language, mark, now, only?.join(' ') ?? null)
       db.exec('commit')
     } catch (e) {
       if (db.isTransaction) db.exec('rollback')
@@ -116,9 +118,9 @@ export const wants = {
     unheard.run()
     heard.clear()
   },
-  /** Who hears about it. `only`: what kind of news it is, when it's about an address. */
-  of: ({ network, about }: About, only?: Only) =>
-    of.all(network, about, only ?? '') as unknown as (Phone & { mark: string })[],
+  /** Who hears about it. `news`: what kind it is, when it's about an address. */
+  of: ({ network, about }: About, news?: Of) =>
+    of.all(network, about, news ?? '') as unknown as (Phone & { mark: string })[],
   owners(network: NetworkId): ReadonlySet<string> {
     const known = heard.get(network)
     if (known) return known

@@ -10,6 +10,7 @@
  * then, and is looked at once more.
  */
 import { atMinute, HELPER, type NetworkId, type OtherId, TIME } from '../config/index.ts'
+import type { Round, Side } from '../rounds/check.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
 export type Proof =
@@ -156,16 +157,29 @@ export interface Out {
   /** Their account for dollars there is opened on the way. The fee has that in it. Only Solana has such accounts. */
   opens?: true
 }
-export type What = Send | Give | Swap | Earn | Out
+/** Money on one side of a round of Up or Down. */
+export interface Bet {
+  kind: 'bet'
+  /** What they pay with, and the most of it that goes. What isn't needed comes back in the same moment. */
+  coin: { id: string; code: string }
+  amount: string
+  round: Round
+  side: Side
+  /** What it puts on that side: dollars, whatever they pay with. */
+  puts: string
+  /** Paid with another coin: the way to those dollars, what they cost as the price stands, and how far it may move. */
+  way?: { route: string; costs: string; moves: number }
+}
+export type What = Send | Give | Swap | Earn | Out | Bet
 
 /** What's left of it on the other network, once getting there is paid for. */
 export const whatLands = (w: Out) => `${BigInt(w.amount) - BigInt(w.fee)}`
 
-/** Who gets it. Nobody, for a swap or in the pool. */
+/** Who gets it. Nobody, for a swap, in the pool or in a round. */
 export const paidTo = (w: What): string => ('to' in w ? w.to : '')
 
 /** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap | Earn | Out): boolean =>
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Exclude<What, Send>): boolean =>
   'to' in w && !('item' in w || 'there' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
@@ -202,6 +216,12 @@ export type ReasonCode =
   | 'one-first'
   /** Circle isn't moving dollars to that network right now. */
   | 'way-closed'
+  /** Betting on that round has closed. The next one is open. */
+  | 'round-closed'
+  /** More than one person may put into one round, or into so many at once. */
+  | 'round-most'
+  /** The public price is late, or just moved as far as it can at once. Nobody bets until it's steady again. */
+  | 'round-waits'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -331,14 +351,14 @@ export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 /**
  * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
  * whatever its coins are and wherever it's started from, so only one of the two can ever happen. The same goes for
- * lending, borrowing and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
+ * lending, borrowing, betting and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
  */
 export function openLike(actions: readonly Action[], kind: What['kind'], id?: string): Action | undefined {
   const open = actions.filter((a) => a.what.kind === kind && needsLastLook(a))
   return open.find((a) => a.id === id) ?? open[0]
 }
 /** Its next try may be of something else. What such a try gave and got is only known from Stellar's own record. */
-export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn'
+export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn' || w.kind === 'bet'
 /** What it costs or brings is asked anew for each try, so nobody signs an old price. */
 export const isPriced = (w: What) => mayChange(w) || w.kind === 'out'
 
@@ -429,6 +449,13 @@ export const gave = (w: Swap, end?: Pick<Ending, 'spare'>): bigint =>
 /** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
 export const moved = (w: Earn, got?: string): bigint =>
   goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)
+/** What a bet takes from them, in the coin they paid with. Until it's over that's told by its price. */
+export const spent = (w: Bet, end?: Pick<Ending, 'spare'>): bigint =>
+  !w.way
+    ? BigInt(w.amount)
+    : end?.spare === undefined
+      ? BigInt(w.way.costs)
+      : BigInt(w.amount) - BigInt(end.spare)
 const putIn = (w: Earn, coin: string): bigint =>
   (goesIn(w.does) && w.coin.id === coin ? BigInt(w.amount) : 0n) +
   (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)

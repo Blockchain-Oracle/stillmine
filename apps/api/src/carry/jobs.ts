@@ -280,7 +280,7 @@ export class Jobs {
         if (e instanceof Refused) {
           void this.pool.give(c.n, c.next)
           const by =
-            r.kind === 'swap'
+            r.kind === 'swap' || r.kind === 'bet'
               ? 'exchange'
               : r.kind === 'earn'
                 ? 'pool'

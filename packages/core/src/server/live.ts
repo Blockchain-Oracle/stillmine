@@ -2,8 +2,10 @@
 import type { Coming } from '../across/coming.ts'
 import { type NetworkId, TIME } from '../config/index.ts'
 import type { Report } from '../flow/engine.ts'
+import type { Room, RoomMessage } from '../rounds/live.ts'
 
 export type LiveMessage =
+  | RoomMessage
   | { type: 'action'; network: NetworkId; owner: string; id: string; report: Report }
   | { type: 'across'; network: NetworkId; owner: string; coming: Coming }
   | {
@@ -19,6 +21,8 @@ export type LiveMessage =
 
 export interface LiveLine {
   watch(list: { network: NetworkId; address: string }[]): void
+  /** Where this page is. It hears what's said there for as long as it stays. */
+  rooms(list: Room[]): void
   close(): void
 }
 
@@ -31,6 +35,7 @@ export function liveLine(
   on: { message: (m: LiveMessage) => void; open?: (open: boolean) => void },
 ): LiveLine {
   let watching: { network: NetworkId; address: string }[] = []
+  let rooms: Room[] = []
   let line: WebSocket | undefined
   let closed = false
   let heard = 0
@@ -38,7 +43,7 @@ export function liveLine(
   let retry: ReturnType<typeof setTimeout> | undefined
 
   const say = () => {
-    if (line?.readyState === WebSocket.OPEN) line.send(JSON.stringify({ watch: watching }))
+    if (line?.readyState === WebSocket.OPEN) line.send(JSON.stringify({ watch: watching, rooms }))
   }
   const start = () => {
     if (closed) return
@@ -73,6 +78,10 @@ export function liveLine(
   return {
     watch(list) {
       watching = list
+      say()
+    },
+    rooms(list) {
+      rooms = list
       say()
     },
     close() {

@@ -197,10 +197,10 @@ export const Details = ({ children }: { children: string }) => (
   </details>
 )
 
-/** A coin with a small mark in its corner, for what was done with it. */
-export const Badged = ({ id, Icon }: { id: string; Icon: Icon }) => (
+/** A coin with a small mark in its corner, for what was done with it. `children`: its logo, when it isn't one of theirs. */
+export const Badged = ({ id, Icon, children }: { id?: string; Icon: Icon; children?: ReactNode }) => (
   <span className="wl-badged">
-    <Logo id={id} code={codeOf(id)} />
+    {children ?? (id && <Logo id={id} code={codeOf(id)} />)}
     <i>
       <Icon size={12} />
     </i>

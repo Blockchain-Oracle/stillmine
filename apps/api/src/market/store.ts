@@ -320,7 +320,14 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
     'select way, own, rewards from rate r where day = (select max(day) from rate where way = r.way)',
   )
   const body = market.prepare('select body, at from made where list = ?')
+  const heard = record.prepare(
+    `select at, price from oracle where coin = (select id from coin where asset = ?) and at % ? = 0
+     order by at desc limit ?`,
+  )
   return {
+    /** Reflector's prices at every full so many seconds, the newest first. In its own fourteen places. */
+    heard: (asset: string, every: number, most: number) =>
+      heard.all(asset, every, most).map((r) => ({ at: Number(r.at), price: BigInt(String(r.price)) })),
     /** The last ones before a moment, oldest first. */
     before: (asset: string, step: Step, at: number, most: number) =>
       (last.all(asset, step, at, most) as unknown as Candle[]).reverse(),

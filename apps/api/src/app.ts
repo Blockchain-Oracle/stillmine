@@ -33,6 +33,7 @@ import {
   listedLine,
   listedLogo,
   oursAge,
+  roundsAge,
   theList,
   tradesOf,
 } from './market/read.ts'
@@ -57,6 +58,8 @@ import {
   WARM,
   walletLogo,
 } from './public.ts'
+import { roundDoors } from './rounds/doors.ts'
+import { type RoomLine, roundRooms } from './rounds/rooms.ts'
 import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { siteLogo } from './sites/logo.ts'
@@ -99,6 +102,7 @@ gather(() => {
 
 const messages = new Messages()
 live.each((m) => messages.hear(m))
+roundRooms.each((network, h, who) => messages.paid(network, h, who))
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s, messages)]))
 
 const phones = new Phones(served)
@@ -121,6 +125,8 @@ app.get('/health', (c) =>
     market: listAge(),
     // The same for our own market on Testnet, where we look after one.
     pools: oursAge(),
+    // And for our part in Up or Down: the same money on both sides, and everybody's paid.
+    rounds: roundsAge(),
   }),
 )
 
@@ -521,6 +527,7 @@ const isCoin = (v: unknown): v is string =>
   (text(v, 70) && /^[a-zA-Z0-9]{1,12}$/.test(v.split(':')[0] ?? '') && isAddress(v.split(':')[1] ?? ''))
 const minutes = (n: number) => `public, max-age=${n * 60}`
 
+app.route('/', roundDoors(on, cameFrom))
 app.get('/:network/chart', async (c) => {
   const [coin, span] = [c.req.query('coin'), c.req.query('span') as Span]
   if (!isCoin(coin) || !SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
@@ -745,16 +752,17 @@ app.get(
         if (typeof e.data !== 'string' || !here) return
         if (++said > SAYS * (1 + (Date.now() - since) / 60_000)) return ws.close(1008)
         try {
-          const m = JSON.parse(e.data) as { watch?: unknown }
+          const m = JSON.parse(e.data) as { watch?: unknown; rooms?: unknown }
           if (m.watch) for (const n of live.watch(ws, m.watch)) served.get(n)?.blocks.wake()
+          if (m.rooms) roundRooms.set(ws as RoomLine, m.rooms)
           // Said back to anything, so a phone notices a dead line and a browser keeps its background awake.
           ws.send('{"type":"here"}')
         } catch {
           ws.close(1003)
         }
       },
-      onClose: (_, ws) => [leave(), live.leave(ws)],
-      onError: (_, ws) => [leave(), live.leave(ws)],
+      onClose: (_, ws) => [leave(), live.leave(ws), roundRooms.leave(ws as RoomLine)],
+      onError: (_, ws) => [leave(), live.leave(ws), roundRooms.leave(ws as RoomLine)],
     }
   }),
 )

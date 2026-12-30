@@ -21,6 +21,7 @@ import { placeName } from '@stillmine/core/words'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from '../icons/bold.tsx'
 import { Close, Sliders } from '../icons/bold-more.tsx'
+import { Ticket } from '../icons/bold-round.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { ArrowDown, ArrowUp, Percent, Repeat, ShieldTick } from '../icons.tsx'
 import { Button } from '../parts.tsx'
@@ -49,6 +50,12 @@ const KIND: Record<Kind, { name: string; Icon: Icon }> = {
       return t`Swaps`
     },
     Icon: Repeat,
+  },
+  rounds: {
+    get name() {
+      return t`Up or Down`
+    },
+    Icon: Ticket,
   },
   earn: {
     get name() {

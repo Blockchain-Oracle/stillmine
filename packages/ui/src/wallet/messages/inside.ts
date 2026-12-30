@@ -1,6 +1,8 @@
 /** Where a message leads. Our server put marks in it that only this device can read, so whoever brings it learns nothing. */
+import { roundIn } from '@stillmine/core/rounds/check'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import type { Around } from '../bindings.tsx'
+import { roundAt } from '../rounds/at.ts'
 
 export interface Inside {
   /** Whose it is. Missing: it's about a price, and that's nobody's. */
@@ -10,14 +12,21 @@ export interface Inside {
 }
 /** Looked at before any of it is used. Nothing: it isn't one of ours, or what it was about isn't here anymore. */
 export async function inside(wallet: Around['wallet'], data: unknown): Promise<Inside | undefined> {
-  const { mark, opens, hash, coin } = (data ?? {}) as Record<string, unknown>
+  const { mark, opens, hash, coin, round } = (data ?? {}) as Record<string, unknown>
   if (opens === 'coin')
     return typeof coin === 'string' && COIN.test(coin) ? { to: `/coin/${coin}` } : undefined
   const it = typeof mark === 'string' ? await wallet.heard(mark).catch(() => undefined) : undefined
   if (!it) return undefined
   const { site, ...of } = it
+  const which = opens === 'round' && typeof round === 'string' ? roundIn(round) : undefined
   const to =
-    opens === 'site' && site ? `/sites/${site}` : opens === 'activity' || opens === 'earn' ? `/${opens}` : ''
+    opens === 'site' && site
+      ? `/sites/${site}`
+      : opens === 'activity' || opens === 'earn'
+        ? `/${opens}`
+        : which
+          ? roundAt(which)
+          : ''
   return to ? { of, to, ...(typeof hash === 'string' && { hash }) } : undefined
 }
 const COIN = /^[\w:.-]{1,80}$/

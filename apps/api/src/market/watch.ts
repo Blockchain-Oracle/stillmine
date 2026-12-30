@@ -2,6 +2,8 @@
 import { type ChildProcess, fork } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { log } from '../log.ts'
+import { roundRooms } from '../rounds/rooms.ts'
+import type { ToFront } from '../rounds/run.ts'
 
 /** Beside this file as it's written, and beside the one everything is packed into. */
 const PROGRAM = import.meta.url.endsWith('.ts') ? 'main.ts' : 'market.js'
@@ -22,6 +24,16 @@ export function watchMarket() {
       // Not ours: `--watch` would start it a second time, and it needs far less room.
       execArgv: ['--max-old-space-size=160'],
     })
+    const mine = child
+    // Payments are carried in this program, so nothing said over there may ever stop it.
+    mine.on('message', (m) => {
+      try {
+        roundRooms.hear(m as ToFront)
+      } catch (e) {
+        log('rounds-misheard', { why: String((e as Error)?.message ?? e).slice(0, 200) })
+      }
+    })
+    roundRooms.starts((m) => void (mine.connected && mine.send(m)))
     child.once('exit', (code, signal) => {
       if (ended || code === NEVER) return
       wait = Date.now() - since > WELL ? FIRST : Math.min(wait * 2, MOST)

@@ -29,7 +29,15 @@ export function useThingPage() {
 
 /** Its own logo. `plain`: without the mark that says it's on Stellar. */
 /** `mark`: only what stands on it, without its disc. */
-export function ThingLogo({ of: it, plain, mark }: { of: Thing; plain?: boolean; mark?: boolean }) {
+export function ThingLogo({
+  of: it,
+  plain,
+  mark,
+}: {
+  of: Pick<Thing, 'id' | 'code' | 'on'>
+  plain?: boolean
+  mark?: boolean
+}) {
   const { server } = useAroundWallet()
   const [failed, setFailed] = useState(false)
   if (it.id === 'native' && !mark) return <Logo id="native" code="XLM" />

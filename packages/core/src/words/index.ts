@@ -70,6 +70,15 @@ export const WHY: Record<ReasonCode, string> = {
   get 'way-closed'() {
     return say(msg`Nothing goes to that network right now`)
   },
+  get 'round-closed'() {
+    return say(msg`That round has closed`)
+  },
+  get 'round-waits'() {
+    return say(msg`Betting waits until the price is steady`)
+  },
+  get 'round-most'() {
+    return say(msg`That’s more than one round takes`)
+  },
   get busy() {
     return say(msg`Stellar was too busy`)
   },

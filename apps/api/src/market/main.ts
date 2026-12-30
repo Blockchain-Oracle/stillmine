@@ -11,6 +11,8 @@ import { NETWORKS, USDC } from '@stillmine/core/config'
 import { readPool } from '@stillmine/core/earn/read'
 import type { Rules } from '@stillmine/core/market/facts'
 import { log } from '../log.ts'
+import { runRounds } from '../rounds/run.ts'
+import { Acts } from '../runner/account.ts'
 import { runnerKeys } from '../runner/keys.ts'
 import { ourMarket } from '../runner/ours.ts'
 import { FILE } from '../settings.ts'
@@ -102,6 +104,8 @@ const live = { book: new Map(), second: new Map(), warned: new Set() } as {
 const OTHERS = 'others'
 /** When our Testnet market was last looked after, for whoever asks how the server is. */
 const OURS = 'ours'
+/** The same for our part in the rounds. */
+const ROUNDS_DONE = 'rounds'
 const said = files.list(OTHERS)
 if (said && Date.now() - said.at < 24 * HOUR) live.second = new Map(JSON.parse(said.body))
 const seconds = () => Math.floor(Date.now() / 1_000)
@@ -585,12 +589,23 @@ void every(HOUR, 'copies', copy)
 void every(6 * HOUR, 'tidy', () => files.tidy(seconds()))
 setTimeout(() => void every(MINUTE, 'list', make), 8 * SECOND)
 
-// Our own market on Testnet. Only one server has this key, so no two of them trade against each other.
-const runner = process.env.RUNNER_SECRET
-if (runner) {
-  const look = ourMarket(connect(NETWORKS.testnet), runnerKeys(runner), usd)
+// Our own market on Testnet, and our part in the rounds. Only one server has this key, so no two of them trade against
+// each other.
+const secret = process.env.RUNNER_SECRET
+const keys = secret ? runnerKeys(secret) : undefined
+const market = keys && new Acts(connect(NETWORKS.testnet), keys.market)
+if (market && keys) {
+  const look = ourMarket(market, keys, usd)
   void every(MINUTE, 'ours', async () => {
     const went = await look()
     if (went) files.make(OURS, String(went), Date.now())
   })
 }
+const rounds = runRounds({
+  ...{ keys, market },
+  past: async (coin, since) => {
+    const t = THINGS.find((x) => x.book === coin)
+    return t ? (await bookCandles(book, t, 1, since)).map((c) => ({ at: c.at, usd: c.open })) : []
+  },
+})
+if (keys) void every(MINUTE, 'rounds', () => files.make(ROUNDS_DONE, '', rounds.at))

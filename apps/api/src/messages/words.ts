@@ -1,4 +1,5 @@
 /** What a message says, in the language of the phone it goes to. It's read on a locked screen, so it's one glance long. */
+import type { Went } from '@stillmine/core/rounds/check'
 import { LANGUAGES, type Language } from '@stillmine/core/say'
 
 export type News =
@@ -7,8 +8,11 @@ export type News =
   | { what: 'site'; name: string }
   /** `now`: what it costs. `said`: what they typed. Both written in their money already. */
   | { what: 'price'; name: string; now: string; said: string }
+  /** A round they were in. `units`: what they won or lost, or what came back, in the dollar's smallest parts. */
+  | { what: 'round'; how: How; went: Went; name: string; units: bigint }
+export type How = 'won' | 'lost' | 'back'
 
-type Says = Record<News['what'], [title: string, text: string]>
+type Says = Record<Exclude<News['what'], 'round'>, [title: string, text: string]>
 /** `{a}`: the amount with its coin. `{n}`: what it costs now, and `{s}` what they asked for. `{w}`: who it's from, or which site or coin. That can be long, and only the text may wrap. */
 const WORDS: Record<Language, Says> = {
   en: {
@@ -49,6 +53,58 @@ const WORDS: Record<Language, Says> = {
   },
 }
 
+/** How a round went. `{a}`: dollars. `{w}`: its coin. */
+const ROUNDS: Record<Language, Record<How | 'up' | 'down' | 'none', string>> = {
+  en: {
+    won: 'You won {a}',
+    lost: 'You lost {a}',
+    back: 'You got your {a} back',
+    up: '{w} went up',
+    down: '{w} went down',
+    none: 'Nobody won on {w}',
+  },
+  es: {
+    won: 'Ganaste {a}',
+    lost: 'Perdiste {a}',
+    back: 'Te devolvimos {a}',
+    up: '{w} subió',
+    down: '{w} bajó',
+    none: 'Nadie ganó con {w}',
+  },
+  pt: {
+    won: 'Você ganhou {a}',
+    lost: 'Você perdeu {a}',
+    back: 'Você recebeu {a} de volta',
+    up: '{w} subiu',
+    down: '{w} caiu',
+    none: 'Ninguém ganhou com {w}',
+  },
+  fr: {
+    won: 'Vous avez gagné {a}',
+    lost: 'Vous avez perdu {a}',
+    back: 'Vos {a} sont de retour',
+    up: '{w} a fini plus haut',
+    down: '{w} a fini plus bas',
+    none: 'Personne n’a gagné sur {w}',
+  },
+  id: {
+    won: 'Anda menang {a}',
+    lost: 'Anda kalah {a}',
+    back: '{a} Anda kembali',
+    up: '{w} naik',
+    down: '{w} turun',
+    none: 'Tidak ada yang menang di {w}',
+  },
+  ar: {
+    won: 'ربحت {a}',
+    lost: 'خسرت {a}',
+    back: 'عاد إليك {a}',
+    up: 'ارتفع {w}',
+    down: 'انخفض {w}',
+    none: 'لم يربح أحد في {w}',
+  },
+}
+
 /** An amount or an address keeps its own order inside a sentence that runs the other way. */
 const alone = (l: Language, text: string) => ('right' in LANGUAGES[l] ? `\u2066${text}\u2069` : text)
 /** Read as text and never as a number, so no digit of it can change. */
@@ -57,7 +113,24 @@ const amountIn = (l: Language, amount: string) =>
     amount as `${number}`,
   )
 
+/** Dollars, with cents only when there are any. */
+const dollarsIn = (l: Language, units: bigint) => {
+  const cents = units / 100_000n
+  const digits = cents % 100n ? 2 : 0
+  return new Intl.NumberFormat(`${LANGUAGES[l].as}-u-nu-latn`, {
+    ...{ style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' },
+    ...{ minimumFractionDigits: digits, maximumFractionDigits: digits },
+  }).format(Number(cents) / 100)
+}
+
 export function saying(l: Language, n: News): { title: string; text: string } {
+  if (n.what === 'round') {
+    const its = ROUNDS[l]
+    return {
+      title: its[n.how].replace('{a}', () => alone(l, dollarsIn(l, n.units))),
+      text: its[n.went === 'back' ? 'none' : n.went].replace('{w}', () => alone(l, n.name)),
+    }
+  }
   const a = n.what === 'came' ? `${amountIn(l, n.amount)}\u00a0${n.code}` : ''
   const w = n.what === 'came' ? n.from : n.what === 'loan' ? '' : n.name
   const [now, said] = n.what === 'price' ? [n.now, n.said] : ['', '']

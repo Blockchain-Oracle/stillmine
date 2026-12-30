@@ -10,7 +10,7 @@ const HOUR = 3_600_000
 export function Heard() {
   const { tells } = useAroundWallet()
   const { phase, prefs, wallets, sites } = useWallet()
-  const what = (['money', 'loan', 'site'] as const).filter((w) => wants(prefs, w))
+  const what = (['money', 'loan', 'round', 'site'] as const).filter((w) => wants(prefs, w))
   // Another address, another site or another language: our server has to know. Which ones they are, the wallet says.
   const about =
     phase !== 'starting' &&

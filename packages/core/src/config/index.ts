@@ -376,6 +376,47 @@ export const EARN = {
   pays: 100_000n,
 } as const
 
+/** Reflector's prices of large coins. They're the same on both networks, and they decide the rounds of Up or Down. */
+export const ORACLE = {
+  testnet: 'CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63',
+  mainnet: 'CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN',
+} as const satisfies Record<NetworkId, string>
+/** Up or Down. `at` is our own contract, which nobody can change, and `coin` is what bets are made in. */
+export const ROUNDS: Partial<Record<NetworkId, { at: string; coin: string }>> = {
+  testnet: { at: 'CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD', coin: USDC.testnet },
+}
+/** Fingerprint of its code. */
+export const ROUNDS_CODE = 'c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e'
+export type RoundCoin = 'BTC' | 'ETH' | 'SOL' | 'XRP' | 'XLM'
+export const ROUND = {
+  /** `moves`: how far each usually goes in a minute, as a part of its price. Counted over 3.5 days, 2026-12-30. */
+  coins: {
+    BTC: { name: 'Bitcoin', moves: 0.00066 },
+    ETH: { name: 'Ether', moves: 0.00072 },
+    SOL: { name: 'Solana', moves: 0.00071 },
+    XRP: { name: 'XRP', moves: 0.00069 },
+    XLM: { name: 'Lumens', moves: 0.00076 },
+  } satisfies Record<RoundCoin, { name: string; moves: number }>,
+  /** How long one can run. */
+  minutes: [5, 15, 60, 240, 1_440] as readonly number[],
+  /** Seconds. Reflector's price is the average of this long, so betting closes this long before a round starts. */
+  step: 300,
+  /**
+   * Gets what's kept. It's written into the contract, and it's the same address on both networks. Where it can't take
+   * dollars yet, they wait for it in the contract.
+   */
+  house: 'GBCSLUH3G5WNJBLY2OPCDRK2DZOUWBTWTVHYLPBTNTYOYDTV4PJOMVLI',
+  /** Kept of what's won, never of what's put in, in hundredths. */
+  ours: 3n,
+  dollar: 10_000_000n,
+  least: 10_000_000n,
+  /** For one person in one round. Written into the contract. */
+  most: { testnet: 10_000_000_000n, mainnet: 100_000_000n } satisfies Record<NetworkId, bigint>,
+  /** Rounds one wallet can be in at once, and people paid in one step. */
+  open: 20,
+  paid: 20,
+} as const
+
 /** Bringing in an address someone already has. */
 export const BRING = {
   /** One set of words opens many addresses. We look at this many. */

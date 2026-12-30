@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["common", "factory", "guard", "tests"]
+members = ["common", "factory", "guard", "rounds", "tests"]
 exclude = ["collection", "liar"]
 
 [workspace.package]

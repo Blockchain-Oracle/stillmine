@@ -1,7 +1,7 @@
 /**
- * Puts the guard's code and a factory on a network, and prints what goes into `src/config`. Run after
- * `stellar contract build`. The factory's address depends only on the paying account and on both contracts, so
- * running twice changes nothing.
+ * Puts the guard's code, a factory and the rounds of Up or Down on a network, and prints what goes into `src/config`.
+ * Run after `stellar contract build`. Each address depends only on the paying account, on the code and on what it's made
+ * with, so running twice changes nothing.
  *
  * Testnet: `DEPLOYER=S… node prove/deploy.ts`.
  * Mainnet costs real XLM, so a person does it, at a keyboard: `node prove/deploy.ts mainnet`. The first run makes an
@@ -13,21 +13,32 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { Address, hash, Keypair, Operation, StrKey, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
-import { codeKey, connect, hex, type Stellar, send } from '../src/chain/index.ts'
-import { FACTORY_CODE, GUARD_CODES, NETWORKS } from '../src/config/index.ts'
+import { codeKey, coinContract, connect, hex, type Stellar, send } from '../src/chain/index.ts'
+import {
+  FACTORY_CODE,
+  GUARD_CODES,
+  NETWORKS,
+  type Network,
+  ORACLE,
+  ROUND,
+  ROUNDS_CODE,
+  USDC,
+} from '../src/config/index.ts'
+import { roundTerms } from '../src/rounds/index.ts'
 
 const wasm = (name: string) =>
   readFileSync(new URL(`../../../contracts/target/wasm32v1-none/release/${name}.wasm`, import.meta.url))
-const NAMES = ['guard', 'factory'] as const
+const NAMES = ['guard', 'factory', 'rounds'] as const
 type Code = Record<(typeof NAMES)[number], Buffer>
 /** Read once, so what was checked is what gets sent, whatever happens to the files meanwhile. */
-const built = (): Code => ({ guard: wasm('guard'), factory: wasm('factory') })
-/** Making the factory costs a small part of this. */
+const built = (): Code => ({ guard: wasm('guard'), factory: wasm('factory'), rounds: wasm('rounds') })
+/** Making a contract out of its code costs a small part of this. */
 const MOST_CREATE = 1
 
-function parts(key: Keypair, passphrase: string, code: Code) {
-  const salt = hash(new Uint8Array([...hash(code.guard), ...hash(code.factory)]))
+/** A contract that's made out of its code, and the address it always gets. */
+function make(key: Keypair, passphrase: string, code: Buffer, salted: Uint8Array, args: xdr.ScVal[]) {
   const from = new Address(key.publicKey())
+  const salt = hash(salted)
   const id = hash(
     xdr.HashIdPreimage.envelopeTypeContractId(
       new xdr.HashIdPreimageContractId({
@@ -38,15 +49,23 @@ function parts(key: Keypair, passphrase: string, code: Code) {
       }),
     ).toXdr(),
   )
-  const create = Operation.createCustomContract({
-    ...{ address: from, wasmHash: hash(code.factory), salt },
-    constructorArgs: [xdr.ScVal.scvBytes(hash(code.guard))],
+  const how = { address: from, wasmHash: hash(code), salt, constructorArgs: args }
+  return { at: Address.contract(id).toString(), create: () => Operation.createCustomContract(how) }
+}
+
+function parts(key: Keypair, network: Network, code: Code) {
+  const { passphrase, id } = network
+  const both = new Uint8Array([...hash(code.guard), ...hash(code.factory)])
+  const terms = roundTerms({
+    ...{ oracle: ORACLE[id], coin: coinContract(USDC[id], passphrase) },
+    ...{ house: ROUND.house, most: ROUND.most[id] },
   })
+  const its = new Uint8Array([...hash(code.rounds), ...terms.toXdr()])
   return {
-    create,
-    factory: Address.contract(id).toString(),
-    guardCode: hex(hash(code.guard)),
-    factoryCode: hex(hash(code.factory)),
+    factory: make(key, passphrase, code.factory, both, [xdr.ScVal.scvBytes(hash(code.guard))]),
+    rounds: make(key, passphrase, code.rounds, its, [terms]),
+    ...{ guardCode: hex(hash(code.guard)), factoryCode: hex(hash(code.factory)) },
+    roundsCode: hex(hash(code.rounds)),
   }
 }
 
@@ -58,11 +77,11 @@ const draft = async (stellar: Stellar, key: Keypair, operation: xdr.Operation, f
     .setTimeout(120)
     .build()
 
-/** Which of the two contracts' code the network already has. */
+/** Which contracts' code the network already has. */
 async function there(stellar: Stellar, code: Code) {
   const has = async (name: (typeof NAMES)[number]) =>
     !!(await stellar.ask((s) => s.getLedgerEntries(codeKey(hex(hash(code[name])))))).entries.length
-  return { guard: await has('guard'), factory: await has('factory') }
+  return { guard: await has('guard'), factory: await has('factory'), rounds: await has('rounds') }
 }
 
 /** `most`: XLM each step may cost, when it's Mainnet. */
@@ -72,7 +91,7 @@ export async function deploy(
   code = built(),
   most?: Record<string, number>,
 ) {
-  const { create, factory, guardCode } = parts(key, stellar.network.passphrase, code)
+  const { factory, rounds, guardCode, roundsCode } = parts(key, stellar.network, code)
   const operate = async (operation: xdr.Operation, what: string) => {
     const ready = await draft(stellar, key, operation).then((t) =>
       stellar.ask((s) => s.prepareTransaction(t)),
@@ -91,12 +110,14 @@ export async function deploy(
     const landed = await operate(Operation.uploadContractWasm({ wasm: code[name] }), name)
     cost[name] = `${Number(landed.fee) / 1e7} XLM`
   }
-  const made = await operate(create, 'create').catch((e) => {
-    if (/ExistingValue/.test(e.message ?? '')) return undefined
-    throw e
-  })
-  if (made) cost.create = `${Number(made.fee) / 1e7} XLM`
-  return { factory, guardCode, cost }
+  for (const [name, one] of [['the factory', factory] as const, ['the rounds', rounds] as const]) {
+    const made = await operate(one.create(), name).catch((e) => {
+      if (/ExistingValue/.test(e.message ?? '')) return undefined
+      throw e
+    })
+    if (made) cost[name] = `${Number(made.fee) / 1e7} XLM`
+  }
+  return { factory: factory.at, guardCode, rounds: rounds.at, roundsCode, cost }
 }
 
 /** Mainnet. Nothing is sent without a person typing yes. */
@@ -114,8 +135,8 @@ async function mainnet(back?: string) {
     const key = Keypair.fromSecret(readFileSync(file, 'utf8').trim())
     const stellar = connect(NETWORKS.mainnet)
     const code = built()
-    const { guardCode, factoryCode } = parts(key, stellar.network.passphrase, code)
-    if (!GUARD_CODES.includes(guardCode) || factoryCode !== FACTORY_CODE)
+    const { guardCode, factoryCode, roundsCode } = parts(key, stellar.network, code)
+    if (!GUARD_CODES.includes(guardCode) || factoryCode !== FACTORY_CODE || roundsCode !== ROUNDS_CODE)
       throw new Error('These contracts aren’t the ones that were reviewed. Build them again')
     const horizon = await fetch(`${NETWORKS.mainnet.horizon}/accounts/${key.publicKey()}`)
     if (!horizon.ok && horizon.status !== 404) throw new Error('Couldn’t reach Stellar. Try again')
@@ -134,9 +155,9 @@ async function mainnet(back?: string) {
       return console.log('Sent:', `${NETWORKS.mainnet.explorer}/tx/${(await send(stellar, t)).hash}`)
     }
 
-    if (!has) return console.log(`Send 40 XLM to ${key.publicKey()} from any wallet, then run this again.`)
+    if (!has) return console.log(`Send 80 XLM to ${key.publicKey()} from any wallet, then run this again.`)
     const already = await there(stellar, code)
-    const most: Record<string, number> = { create: MOST_CREATE }
+    const most: Record<string, number> = { 'the factory': MOST_CREATE, 'the rounds': MOST_CREATE }
     for (const name of NAMES) {
       if (already[name]) continue
       const t = await draft(stellar, key, Operation.uploadContractWasm({ wasm: code[name] }))
