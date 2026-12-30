@@ -18,7 +18,7 @@ export interface Lines {
 }
 
 /** `each`: what one costs now. The market's own line can be a quarter of an hour old. */
-function priceLine(points: readonly Point[], each: number | undefined): Line | undefined {
+export function priceLine(points: readonly Point[], each: number | undefined): Line | undefined {
   const [first, last] = [points[0], points.at(-1)]
   if (!first || !last || points.length < 2) return undefined
   // Two at the same moment would be a payment.

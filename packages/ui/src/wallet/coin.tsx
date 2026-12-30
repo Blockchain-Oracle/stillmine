@@ -4,20 +4,22 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { USDC } from '@stillmine/core/config'
+import { thingOf } from '@stillmine/core/market'
 import { fromUnits } from '@stillmine/core/money'
 import { activity } from '@stillmine/core/read/activity'
 import { readCoin } from '@stillmine/core/read/assets'
 import { fits } from '@stillmine/core/read/find'
 import { holdings } from '@stillmine/core/read/holdings'
-import { SPANS, type Span } from '@stillmine/core/read/price'
+import { realCoin, SPANS, type Span } from '@stillmine/core/read/price'
 import { ltr, percent } from '@stillmine/core/say'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../data.tsx'
 import { Bridge, Down, Plus, Swap, Up } from '../icons/bold.tsx'
+import { Warning } from '../icons/bold-find.tsx'
 import { Back } from './back.tsx'
 import { type Act, moment, Round, Spans, signed, useTeller } from './beside.tsx'
-import { useHide, useHome, useLists, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { useHide, useHome, useLists, useMarket, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { About } from './coin-about.tsx'
 import { thenOf, useCoinTime } from './coin-time.ts'
 import { tinted, useTint } from './coin-tint.ts'
@@ -32,6 +34,7 @@ import { Again, brief, Change, codeOf, Logo, offline, Unread, useHasLogo, Waitin
 import { Rows } from './rows.tsx'
 import { useCoinName } from './swap/coins-there.ts'
 import { writeSwap } from './swap/draft.ts'
+import { ThingPage } from './thing-about.tsx'
 import './swap/swap.css'
 import './coin.css'
 
@@ -42,8 +45,21 @@ const NOBODY: Mark[] = []
 /** Its colour opens from behind its logo the first time. Coming back to it isn't news. */
 const opened = new Set<string>()
 
-export const CoinPage = ({ id }: { id: string }) =>
-  id === 'native' || readCoin(id)?.issuer ? <One key={id} id={id} /> : <Redirect to="/" replace />
+/**
+ * Theirs, or one they only look at: Bitcoin, a stock, or a coin that's on Mainnet while this wallet is on Testnet. A page
+ * for Lumens is there before the wallet has been opened on Stellar too.
+ */
+export function CoinPage({ id }: { id: string }) {
+  const { network } = useSaved()
+  const { data: home } = useHome()
+  const market = useMarket()
+  const it = market.data && thingOf(market.data.things, id)
+  const here =
+    id === 'native' ? !home || home.opened : !!readCoin(id)?.issuer && !(it && network === 'testnet')
+  if (here) return <One key={id} id={id} />
+  if (it) return <ThingPage key={id} of={it} />
+  return market.isLoading ? <main className="sc sw" aria-busy /> : <Redirect to="/explore" replace />
+}
 
 function One({ id }: { id: string }) {
   const q = useHome()
@@ -53,6 +69,7 @@ function One({ id }: { id: string }) {
   const { online, now } = useAround()
   const { money, price } = useMoney()
   const { pages } = useHistory()
+  const market = useMarket()
   const hide = useHide()
   const tell = useTeller()
   const named = useCoinName()
@@ -189,6 +206,11 @@ function One({ id }: { id: string }) {
           [add, Plus, () => open('/protection/coin', { meant: id }), true, !home],
           [t`Swap`, Swap, swap, false, !home],
         ]
+  // Everybody can make a coin with a famous name. The one that's really it is a press away.
+  const copies =
+    issuer &&
+    !named(id) &&
+    market.data?.things.find((it) => it.by && it.code === code && it.on !== realCoin(network, id))
   const round = (home || loading) && <Round {...{ acts, wide }} />
   const wrong = failed[view]
 
@@ -238,6 +260,15 @@ function One({ id }: { id: string }) {
         <Spans spans={SPANS} span={span} onPick={(s) => [setSpan(s), setTouch(undefined)]} />
       </div>
       <div className="hm-body">
+        {copies && (
+          <p className="cn-copy">
+            <Warning size={22} />
+            <span>
+              {t`This isn’t the ${code} from ${copies.by ?? ''}.`}
+              <button type="button" onClick={() => open(`/coin/${copies.id}`)}>{t`Open the real one`}</button>
+            </span>
+          </p>
+        )}
         {!home && !loading ? (
           <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />
         ) : (

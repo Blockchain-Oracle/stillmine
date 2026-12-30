@@ -1,10 +1,12 @@
-/** What they could use over time, and what made it go up or down. */
+/** Everything they have over time, and what made it go up or down. */
 
 import { t } from '@lingui/core/macro'
 import { OURS } from '@stillmine/core/config'
 import type { Earn } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
+import type { Pooled } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
+import { inPool } from '@stillmine/core/read/mine'
 import { balanceLine, type Line, type Move, type Moves } from '@stillmine/core/read/moves'
 import { LOOKS, SPANS, type Span } from '@stillmine/core/read/price'
 import { chartOf, movesQuery } from '@stillmine/core/read/query'
@@ -71,15 +73,18 @@ type Part = { id: string; units: bigint; kept?: bigint; each?: number }
 export function useOverTime({
   home,
   every,
+  there,
   span,
 }: {
   home: Home | undefined
   /** Missing while part of it is still being read. */
   every: readonly Part[] | undefined
+  /** What they have in the pool, less what they owe there. It's theirs, so it's in the line. Missing: nobody knows. */
+  there?: readonly Pooled[] | undefined
   span: Span
 }) {
   const { server } = useAroundWallet()
-  const { network } = useSaved()
+  const { network, guard } = useSaved()
   const minute = Math.floor(useAround().now / MINUTE)
   const names = useNames()
   const moves = useMoves(home)
@@ -87,7 +92,16 @@ export function useOverTime({
     const each = home?.prices[id]?.usd
     return { id, units, kept, ...(each !== undefined && { each }) }
   })
-  const priced = coins.filter((c) => (c.units || c.kept) && c.each !== undefined).map((c) => c.id)
+  const pool = there && inPool(there)
+  // A coin that's all in the pool still has a price of its own over time.
+  for (const id of Object.keys(pool ?? {}))
+    if (!coins.some((c) => c.id === id)) {
+      const each = home?.prices[id]?.usd
+      coins.push({ id, units: 0n, ...(each !== undefined && { each }) })
+    }
+  const priced = coins
+    .filter((c) => (c.units || c.kept || pool?.[c.id]) && c.each !== undefined)
+    .map((c) => c.id)
   const charts = useQueries({
     queries: priced.map((coin) => ({
       queryKey: ['chart', network, coin, span],
@@ -99,7 +113,7 @@ export function useOverTime({
   /** Answers come every few seconds, and most of them say the same again. The line is only worked out for new ones. */
   const what = [
     ...[span, minute, moves.dataUpdatedAt, read, every ? 'all' : ''],
-    ...coins.map((c) => `${c.id} ${c.units} ${c.kept} ${c.each}`),
+    ...coins.map((c) => `${c.id} ${c.units} ${c.kept} ${c.each} ${pool?.[c.id] ?? ''}`),
     ...charts.map((c) => c.dataUpdatedAt),
   ].join(' ')
   // biome-ignore lint/correctness/useExhaustiveDependencies: `what` is all of them, in words
@@ -108,6 +122,7 @@ export function useOverTime({
     return balanceLine({
       ...{ span, coins, moves: moves.data, now: Date.now() },
       charts: Object.fromEntries(priced.map((id, i) => [id, charts[i]?.data])),
+      there: pool && { guard, units: pool },
     })
   }, [what])
   // The last one stays until the next is there, so the line bends into it and never goes away in between.

@@ -1,7 +1,8 @@
 /** Looking for a coin to add. The known ones first, then every other one on Stellar that has the name they type. */
 import { plural, t } from '@lingui/core/macro'
-import { readCoin } from '@stillmine/core/read/assets'
+import { readCoin, readMaker } from '@stillmine/core/read/assets'
 import { locale } from '@stillmine/core/say'
+import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { Fragment, useDeferredValue, useEffect, useRef, useState } from 'react'
 import { useAround } from '../../data.tsx'
@@ -51,6 +52,7 @@ export function Find({ onPick }: { onPick: (coin: string) => void }) {
     typed && typed === asked
       ? (q.data ?? []).filter((a) => !has.has(a.id) && (a.holders > 0 || a.id === typed)).slice(0, SHOWN)
       : []
+  const made = readMaker(typed)
   const called = readCoin(typed)?.code ?? typed
   const row = (id: string, name: string, ...under: string[]) => (
     <li key={id}>
@@ -105,7 +107,7 @@ export function Find({ onPick }: { onPick: (coin: string) => void }) {
         )}
         {rest.length > 0 && (
           <section>
-            <h3>{t`Everything called ${called}`}</h3>
+            <h3>{made ? t`Made by ${short(made)}` : t`Everything called ${called}`}</h3>
             <ul>
               {rest.map((a) =>
                 row(
@@ -150,8 +152,14 @@ export function Find({ onPick }: { onPick: (coin: string) => void }) {
           !first.length &&
           !rest.length && (
             <p className="pk-none" role="status">
-              {q.data && `${t`Nobody holds a coin with that name.`} `}
-              {t`Check the spelling, or paste its maker’s address after it.`}
+              {made ? (
+                t`That address made no coin anybody holds.`
+              ) : (
+                <>
+                  {q.data && `${t`Nobody holds a coin with that name.`} `}
+                  {t`Check the spelling, or paste its maker’s address.`}
+                </>
+              )}
             </p>
           )
         )}

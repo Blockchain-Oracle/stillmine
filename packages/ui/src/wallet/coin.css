@@ -60,7 +60,7 @@
 .cn-name h1 {
   overflow: hidden;
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 25px;
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
@@ -126,7 +126,7 @@
   font-variant-numeric: tabular-nums;
 }
 .cn-under b:not(.wl-change) {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--on);
 }
 /* The pill under the line says it too, and the tile has no room for it in every language. */
@@ -154,7 +154,7 @@
 .cn-num > .ghost {
   flex: none;
   font-size: var(--size);
-  font-weight: 620;
+  font-weight: 580;
   line-height: 1.04;
   letter-spacing: -0.04em;
   white-space: pre;
@@ -281,7 +281,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  font-weight: 580;
+  font-weight: 510;
   text-align: end;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
@@ -324,7 +324,7 @@
   height: 44px;
   padding: 0 16px;
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   background: var(--color-page);
   border-radius: 99px;
 }
@@ -347,7 +347,7 @@
     padding-block: 6px;
   }
 }
-@container (min-width: 700px) and (min-height: 481px) {
+@container (min-width: 960px) and (min-height: 481px) {
   .cn > .sc-field {
     --at: 96px;
     --across: calc(50% - 254px);
@@ -406,4 +406,28 @@
   .cn .sc-toggle::after {
     transition: none;
   }
+}
+
+/* A coin that only shares a famous one's name */
+.cn-copy {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-out);
+  background: color-mix(in srgb, var(--color-out) 9%, var(--color-page));
+  border-radius: 20px;
+}
+.cn-copy svg {
+  flex: none;
+}
+.cn-copy button {
+  display: block;
+  min-height: 44px;
+  margin-bottom: -11px;
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

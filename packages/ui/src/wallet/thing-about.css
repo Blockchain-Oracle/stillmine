@@ -1,0 +1,128 @@
+/* One thing of the market: beside Explore's list on a computer, or on a page of its own. */
+.ta {
+  --side: 20px;
+  --on: var(--color-ink);
+  --quiet: var(--color-faint);
+  --raised: var(--color-fill);
+  --ground: var(--color-page);
+}
+.ta-name {
+  display: flex;
+  align-items: center;
+}
+.ta-name > :first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: start;
+}
+.ta-name > button:first-child > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+.ta-name .sc-what {
+  flex: 0 1 auto;
+}
+.ta-price {
+  margin-top: 14px;
+  font-size: 40px;
+  font-weight: 620;
+  line-height: 44px;
+  letter-spacing: -1.4px;
+}
+.ta-by {
+  min-height: 26px;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--color-faint);
+}
+.ta .wl-change {
+  padding: 0;
+  background: none;
+}
+.ta .hm-spans {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.ta .hm-weave {
+  stroke: var(--tint);
+  stroke-width: 0.9;
+}
+.ta-does {
+  margin-top: 16px;
+}
+.ta-not {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--color-faint);
+}
+.ta-not button {
+  min-height: 44px;
+  font-weight: 510;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ta-facts {
+  margin-top: 12px;
+}
+.ta-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.ta-facts dt {
+  color: var(--color-faint);
+}
+.ta-facts dd {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 510;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- On a page of its own ---- */
+.ta-page > .ta,
+.ta-page > .wl-from {
+  flex: none;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0 20px;
+}
+.ta-page > .wl-from {
+  padding-block: 24px var(--end);
+}
+.ta-page .ta-name h1 {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 25px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ta-page .ta-name h1:focus {
+  outline: none;
+}
+.ta-page .ta-price {
+  font-size: 50px;
+  line-height: 56px;
+  letter-spacing: -2px;
+}
+.ta-page .hm-line {
+  height: 210px;
+}

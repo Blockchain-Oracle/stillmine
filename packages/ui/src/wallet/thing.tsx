@@ -1,0 +1,123 @@
+/** One thing of the market in a list: a coin, a stock or a rate, whether they own any of it or not. */
+import { t } from '@lingui/core/macro'
+import { moved, type Thing, thingOf } from '@stillmine/core/market'
+import { holdings } from '@stillmine/core/read/holdings'
+import { realCoin } from '@stillmine/core/read/price'
+import { type CSSProperties, useState } from 'react'
+import { Star, Starred } from '../icons/bold-market.tsx'
+import xlm from '../logos/xlm.svg'
+import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { Letter, Logo, Moved } from './pieces.tsx'
+import { nameOf } from './thing-names.ts'
+import { curve, pointsOf } from './waves.ts'
+
+/** Which of their coins it is, when they hold it: Circle's Testnet euro is the euro too. */
+export function useTheirs() {
+  const { network } = useSaved()
+  const { actions } = useWallet()
+  const { data: home } = useHome()
+  const mine = home && holdings(home, actions)
+  return (it: Thing) => mine?.find((h) => thingOf([it], realCoin(network, h.id) ?? ''))
+}
+/** Its page. One they hold opens as theirs. */
+export function useThingPage() {
+  const theirs = useTheirs()
+  return (it: Thing) => `/coin/${theirs(it)?.id ?? it.id}`
+}
+
+/** Its own logo. `plain`: without the mark that says it's on Stellar. */
+export function ThingLogo({ of: it, plain }: { of: Thing; plain?: boolean }) {
+  const { server } = useAroundWallet()
+  const [failed, setFailed] = useState(false)
+  if (it.id === 'native') return <Logo id="native" code="XLM" />
+  return (
+    <span className="th-logo">
+      {failed ? (
+        <Letter of={it.code} />
+      ) : (
+        <span className="wl-logo">
+          <img src={server.marketLogo(it.id)} alt="" loading="lazy" onError={() => setFailed(true)} />
+        </span>
+      )}
+      {it.on && !plain && (
+        <i>
+          <img src={xlm} alt="" />
+        </i>
+      )}
+    </span>
+  )
+}
+
+/** How its price went today, in its own colour. Nothing, when nobody has a whole day of it. */
+export const Spark = ({ of: it }: { of: Thing }) =>
+  it.line.length > 1 ? (
+    <svg className="th-spark" viewBox="0 0 64 32" aria-hidden="true">
+      <path stroke={it.tint} d={curve(pointsOf([...it.line, it.usd], 64, 32))} />
+    </svg>
+  ) : (
+    <span className="th-spark" />
+  )
+
+/** What a line about it says. */
+export function ThingLine({ of: it }: { of: Thing }) {
+  const { price } = useMoney()
+  return (
+    <>
+      <ThingLogo of={it} />
+      <span className="sc-what">
+        <b>{nameOf(it)}</b>
+        <small>{it.code}</small>
+      </span>
+      <Spark of={it} />
+      <span className="wl-worth">
+        <b>{price(it.usd)}</b>
+        <Moved by={moved(it, '1D')} />
+      </span>
+    </>
+  )
+}
+
+/** Keeps an eye on it, or stops. The row stays where it is, so a slip can be undone. */
+export const StarButton = ({ on, name, onPress }: { on: boolean; name: string; onPress: () => void }) => (
+  <button
+    type="button"
+    className="th-star"
+    aria-pressed={on}
+    aria-label={t`Keep ${name} on my watchlist`}
+    onClick={onPress}
+  >
+    {on ? <Starred size={21} /> : <Star size={21} />}
+  </button>
+)
+
+/** A row that opens it, with its star at the end. */
+export const ThingRow = ({
+  of: it,
+  starred,
+  onStar,
+  onOpen,
+}: {
+  of: Thing
+  starred: boolean
+  onStar: () => void
+  onOpen: () => void
+}) => (
+  <li className="th-row">
+    <button type="button" className="sc-row" onClick={onOpen}>
+      <ThingLine of={it} />
+    </button>
+    <StarButton on={starred} name={nameOf(it)} onPress={onStar} />
+  </li>
+)
+/** Rows on their way, as tall as the ones that come. */
+export const ThingsWait = ({ many, label }: { many: number; label: string }) => (
+  <ul role="status" aria-label={label}>
+    {Array.from({ length: many }, (_, i) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: they're all the same, and never change places
+      <li key={i} className="sc-row">
+        <span className="ghost sc-logo" />
+        <span className="ghost" style={{ width: 84 + ((i * 37) % 52), height: 16 } as CSSProperties} />
+      </li>
+    ))}
+  </ul>
+)
