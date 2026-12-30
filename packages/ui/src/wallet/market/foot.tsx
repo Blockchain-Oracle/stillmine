@@ -6,9 +6,10 @@ import { ltr } from '@stillmine/core/say'
 import type { ReactNode, RefObject } from 'react'
 import { Bell } from '../../icons/bold.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHide, useMoney } from '../bindings.tsx'
+import { useAroundWallet, useHide, useMoney, useStranger } from '../bindings.tsx'
 import { brief } from '../pieces.tsx'
 import { goesDark } from '../scene.tsx'
+import { StrangerFoot } from '../stranger.tsx'
 import type { Aiming } from './aim.ts'
 import { AlertTray } from './alert.tsx'
 import type { Subject } from './subject.ts'
@@ -58,6 +59,7 @@ function Has({ of: { mine, priced }, code, worth, onMine }: FootOf) {
 function Does(p: FootOf) {
   const { here, elsewhere, mine } = p.of
   const { wallet } = useAroundWallet()
+  if (useStranger()) return <StrangerFoot />
   if (here)
     return (
       <>
@@ -112,6 +114,7 @@ export function Foot({ box, ...p }: FootOf & { box: RefObject<HTMLElement | null
 
 export function Side({ children, ...p }: FootOf & { children?: ReactNode }) {
   const { here, elsewhere, mine } = p.of
+  const stranger = useStranger()
   return (
     <aside className="cp-side">
       <div className="cp-card">
@@ -121,7 +124,7 @@ export function Side({ children, ...p }: FootOf & { children?: ReactNode }) {
           <Trade {...tradeOf(p, here)} way={p.way} />
         ) : (
           <>
-            {!here && !elsewhere && <h3 className="cp-when">{t`Know when it moves`}</h3>}
+            {!here && !elsewhere && !stranger && <h3 className="cp-when">{t`Know when it moves`}</h3>}
             <div className="cp-does">
               <Does {...p} />
             </div>

@@ -921,6 +921,25 @@
   line-height: 20px;
   color: var(--color-soft);
 }
+/* Somebody without a wallet: who made this page stands where their money would. */
+.cp-ours {
+  display: grid;
+  gap: 2px;
+}
+.cp-ours > .sc-name {
+  gap: 7px;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--color-ink);
+}
+.cp-ours > .sc-name > svg {
+  width: 22px;
+  height: 22px;
+}
+.cp-ours > small {
+  font-size: 13px;
+  line-height: 17px;
+}
 .cp-foot:has(> .cp-not) > button {
   flex: none;
   padding: 0 22px;

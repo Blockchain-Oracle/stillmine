@@ -922,6 +922,10 @@ msgstr "Rendu résistant au quantique"
 msgid "Make a new wallet"
 msgstr "Créer un nouveau portefeuille"
 
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Make a wallet"
+msgstr "Créer un portefeuille"
+
 #: packages/ui/src/wallet/need.tsx
 msgid "Make your Mainnet wallet"
 msgstr "Créez votre portefeuille sur Mainnet"
@@ -1208,6 +1212,10 @@ msgstr "Mise en garantie en cours"
 #: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "Résistant au quantique"
+
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Quantum-safe wallet for Stellar"
+msgstr "Portefeuille Stellar résistant au quantique"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Received"

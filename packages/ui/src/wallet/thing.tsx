@@ -1,6 +1,7 @@
 /** One thing of the market in a list: a coin, a stock or a rate, whether they own any of it or not. */
 import { t } from '@lingui/core/macro'
 import { moved, type Thing, thingOf } from '@stillmine/core/market'
+import { curve, pointsOf } from '@stillmine/core/market/waves'
 import { holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
@@ -11,7 +12,6 @@ import xlm from '../logos/xlm.svg'
 import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { Again, Letter, Logo, Moved } from './pieces.tsx'
 import { nameOf } from './thing-names.ts'
-import { curve, pointsOf } from './waves.ts'
 
 /** Which of their coins it is, when they hold it: Circle's Testnet euro is the euro too. */
 export function useTheirs() {

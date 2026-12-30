@@ -922,6 +922,10 @@ msgstr "Made quantum-safe"
 msgid "Make a new wallet"
 msgstr "Make a new wallet"
 
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Make a wallet"
+msgstr "Make a wallet"
+
 #: packages/ui/src/wallet/need.tsx
 msgid "Make your Mainnet wallet"
 msgstr "Make your Mainnet wallet"
@@ -1208,6 +1212,10 @@ msgstr "Putting it down"
 #: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "Quantum-safe"
+
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Quantum-safe wallet for Stellar"
+msgstr "Quantum-safe wallet for Stellar"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Received"

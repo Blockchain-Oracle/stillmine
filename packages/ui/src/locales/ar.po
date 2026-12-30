@@ -922,6 +922,10 @@ msgstr "أصبح آمنًا كمّيًا"
 msgid "Make a new wallet"
 msgstr "إنشاء محفظة جديدة"
 
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Make a wallet"
+msgstr "إنشاء محفظة"
+
 #: packages/ui/src/wallet/need.tsx
 msgid "Make your Mainnet wallet"
 msgstr "أنشئ محفظتك على Mainnet"
@@ -1208,6 +1212,10 @@ msgstr "جارٍ وضع الضمان"
 #: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "آمنة كمّيًا"
+
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Quantum-safe wallet for Stellar"
+msgstr "محفظة آمنة كمّيًا لستيلر"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Received"

@@ -234,18 +234,24 @@ export function useNetwork(): NetworkId {
   return useSyncExternalStore(v?.wallet.watch ?? none, () => v?.wallet.get().network ?? 'testnet')
 }
 
-/** The wallet on screen, or the address they're looking at. Only for screens that show when there is one. */
+/**
+ * The wallet on screen, or the address they're looking at. For somebody without a wallet it's nobody's: what they see then
+ * is what everybody can.
+ */
 export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[NetworkId] } {
-  const { wallet: open, visits, looking } = useWallet()
+  const { phase, network, wallet: open, visits, looking } = useWallet()
   // An address they only look at has no guard yet. It's read the same way.
-  const seen = visits ?? (looking && { ...looking, name: looking.by.name })
+  const nobody = phase === 'none' ? { network, owner: '', name: '' } : undefined
+  const seen = visits ?? (looking ? { ...looking, name: looking.by.name } : nobody)
   const wallet = open ?? (seen && ({ ...seen, guard: '' } as unknown as Saved))
   if (!wallet) throw new Error('No wallet')
   return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
 }
 
 /** They have no wallet on this network, and look around. Whatever needs one leads to making it. */
-export const useVisits = () => useWallet().phase === 'visiting'
+export const useVisits = () => ['visiting', 'none'].includes(useWallet().phase)
+/** They have none anywhere: somebody sent them here. */
+export const useStranger = () => useWallet().phase === 'none'
 
 /** Stands where an amount would, while they've closed the eye. */
 export const DOTS = '•••'

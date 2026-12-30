@@ -446,6 +446,11 @@ msgstr "Dapatkan ekstensinya"
 msgid "Go back"
 msgstr "Kembali"
 
+#. placeholder {0}: nameOf(seen)
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Go to {0}"
+msgstr "Buka {0}"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Go to the payment"
 msgstr "Buka pembayaran"

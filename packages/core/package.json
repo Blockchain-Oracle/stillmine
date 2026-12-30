@@ -29,6 +29,7 @@
     "./market/facts": "./src/market/facts.ts",
     "./market/look": "./src/market/look.ts",
     "./market/signals": "./src/market/signals.ts",
+    "./market/waves": "./src/market/waves.ts",
     "./read/assets": "./src/read/assets.ts",
     "./read/view": "./src/read/view.ts",
     "./keys/words": "./src/keys/words.ts",
@@ -89,7 +90,7 @@
     "./read/collectibles": "./src/read/collectibles.ts",
     "./change": "./src/change/index.ts",
     "./change/steps": "./src/change/steps.ts",
-    "./chain": "./src/chain/index.ts"
+    "./chain": "./src/chain/index.ts",
   },
   "scripts": {
     "typecheck": "tsc && tsc -p prove && tsc -p tools",

@@ -446,6 +446,11 @@ msgstr "Get the extension"
 msgid "Go back"
 msgstr "Go back"
 
+#. placeholder {0}: nameOf(seen)
+#: packages/ui/src/wallet/gate/index.tsx
+msgid "Go to {0}"
+msgstr "Go to {0}"
+
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Go to the payment"
 msgstr "Go to the payment"

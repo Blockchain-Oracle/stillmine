@@ -20,6 +20,7 @@ import {
   useKeepFresh,
   useNews,
   useSaved,
+  useStranger,
   useVisits,
   useWallet,
   WalletProvider,
@@ -39,6 +40,7 @@ import { NotHere } from './not-here.tsx'
 import { sum } from './pieces.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
+import { LOOKS, StrangerTop, useComesFor } from './stranger.tsx'
 import { useWants } from './touch/open.ts'
 
 export {
@@ -119,7 +121,7 @@ function Safe({ children }: { children: ReactNode }) {
 
 function Now() {
   const { wallet, extension } = useAroundWallet()
-  const { phase, wallet: saved, made: how, looking } = useWallet()
+  const { phase, wallet: saved, made: how, looking, adding } = useWallet()
   const [last, setLast] = useState(phase)
   /** The one made here a moment ago. Forgotten once it's locked, or another one is on screen. */
   const [made, setMade] = useState<{ id: string; entered?: boolean }>()
@@ -144,6 +146,11 @@ function Now() {
 
   // Whatever they do next, a passkey may be asked for. What makes its keys is too heavy to wait for before this is drawn.
   useEffect(() => void import('@stillmine/core/keys/sign').catch(() => undefined), [])
+
+  // Somebody was sent a coin and has no wallet: they see it first. What brings money or asks for some goes before it.
+  const asked = useAsked()
+  const looks = phase === 'none' && !adding && !extension && !(asked && !asked.later) && LOOKS.test(at)
+  useComesFor(looks ? at : undefined)
 
   // One of them turns into the next, so they're all there with the first.
   const isOutside = phase !== 'open' && phase !== 'starting'
@@ -173,9 +180,9 @@ function Now() {
         <Look at={looking} />
       </Suspense>
     )
-  if (phase === 'visiting')
+  if (phase === 'visiting' || looks)
     return (
-      <WithPictures key="visiting">
+      <WithPictures key={phase}>
         <Open isNew={false} />
       </WithPictures>
     )
@@ -246,6 +253,7 @@ function Open({ isNew }: { isNew: boolean }) {
   const { actions } = useWallet()
   const { server, touch, extension } = useAroundWallet()
   const visits = useVisits()
+  const stranger = useStranger()
   const saved = useSaved()
   const { data } = useHome()
   const [at, go] = useLocation()
@@ -281,7 +289,7 @@ function Open({ isNew }: { isNew: boolean }) {
 
   const news = useNews()
   /** Nothing sent to this address would arrive, so nobody is handed it. */
-  const wiped = !!data && !data.opened && !!saved.place.friendbot
+  const wiped = !!data && !data.opened && !visits && !!saved.place.friendbot
   const shows = opensOver(at)
   const [, list, one = ''] = shows ?? []
   const paid = list === 'payment' && actions.find((a) => a.id === plain(one))?.what.kind
@@ -322,7 +330,11 @@ function Open({ isNew }: { isNew: boolean }) {
   const arrived = asked && !asked.later && !approves(at) && !wiped
   const [choosing, setChoosing] = useState(false)
   const side = useOver()
-  const top = <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
+  const top = stranger ? (
+    <StrangerTop />
+  ) : (
+    <First {...{ isNew }} open={choosing} onOpen={() => setChoosing(true)} />
+  )
   if (arrived) return soon(<Arrived link={asked.link} />)
   if (visits && !SEEN.test(at)) return <Makes />
   const pay = soon(<Pay at={under} />)

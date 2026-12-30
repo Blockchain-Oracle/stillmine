@@ -922,6 +922,10 @@ msgstr "Agora à prova de quântica"
 msgid "Make a new wallet"
 msgstr "Criar uma carteira nova"
 
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Make a wallet"
+msgstr "Criar uma carteira"
+
 #: packages/ui/src/wallet/need.tsx
 msgid "Make your Mainnet wallet"
 msgstr "Crie sua carteira na Mainnet"
@@ -1208,6 +1212,10 @@ msgstr "Deixando em garantia"
 #: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "À prova de quântica"
+
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Quantum-safe wallet for Stellar"
+msgstr "Carteira à prova de quântica para Stellar"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Received"

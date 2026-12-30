@@ -43,6 +43,39 @@
 	# The wallet anybody may look into, in the phone on our front page. It holds nothing and has no passkey.
 	header /try* Content-Security-Policy "frame-ancestors 'self'"
 
+	# A link to a coin. Whoever opens it gets this website, as every other page. A chat that wants a title and a picture for
+	# it doesn't run a website, so our server tells it. A browser says that it is one, in a header no page can change, and is
+	# never sent there: a passkey belongs to this address, so nothing a server writes may ever run on it. The second lock is
+	# the header below, set here and not by that server: nothing in its answer can run, wherever it's opened.
+	@reader expression `path_regexp('^/c/[^/]+$') && (!header({'Sec-Fetch-Dest': '*'}) || header_regexp('User-Agent', '(?i)bot|externalhit|whatsapp'))`
+	handle @reader {
+		reverse_proxy {$API:https://api.stillmine.xyz} {
+			header_up Host {upstream_hostport}
+			header_down Content-Type "text/html; charset=utf-8"
+			header_down Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; sandbox"
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 4s
+			}
+			@none status 4xx 5xx
+			handle_response @none {
+				header Cache-Control "no-cache"
+				rewrite * /index.html
+				file_server
+			}
+		}
+	}
+	handle_errors 502 503 504 {
+		@link path /c/*
+		handle @link {
+			header Cache-Control "no-cache"
+			rewrite * /index.html
+			file_server {
+				status 200
+			}
+		}
+	}
+
 	handle /health {
 		respond "ok"
 	}

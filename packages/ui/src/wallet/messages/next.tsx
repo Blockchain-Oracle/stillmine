@@ -9,6 +9,7 @@ import { useAroundWallet, useHome, useWallet } from '../bindings.tsx'
 import { useOpen } from '../frame.tsx'
 import { approves } from '../link.ts'
 import { asking } from '../sites/visit.tsx'
+import { LOOKS } from '../stranger.tsx'
 
 interface Next {
   /** The page. Missing: whichever site is asking for something. */
@@ -45,7 +46,10 @@ export function Goes() {
   const [hash, setHash] = useState<string>()
   // What they pressed just now opens at once, wherever they are. If this page was asking for the passkey, that's called
   // off, as when they go back. What a site asks for comes later by itself, and never takes the place of an approval.
-  const here = phase === 'open' ? !!shown : phase === 'visiting' && !n?.of
+  const here =
+    phase === 'open'
+      ? !!shown
+      : !n?.of && (phase === 'visiting' || (phase === 'none' && !!n?.to && LOOKS.test(n.to)))
   const ready = here && (!!n?.to || !approves(at))
   const mine = !n?.of || (!!shown && walletId(n.of) === walletId(shown))
   const to = n && (n.to ?? (sites && siteAsking(sites.all)))

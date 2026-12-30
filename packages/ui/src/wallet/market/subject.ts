@@ -2,7 +2,7 @@
  * What a coin's page is about. Everything on the one list has its prices and facts from there, whichever network the
  * wallet is on. A coin that isn't on it, which anybody can make, has what this network and the public lists say about it.
  */
-import { buyOf, type Thing, thingOf } from '@stillmine/core/market'
+import { buyOf, linked, type Thing } from '@stillmine/core/market'
 import type { Facts } from '@stillmine/core/market/facts'
 import { readCoin } from '@stillmine/core/read/assets'
 import { type Held, holdings } from '@stillmine/core/read/holdings'
@@ -43,7 +43,7 @@ export function useSubject(id: string): { of?: Subject; waits: boolean } {
   const maker = useMaker()
   const things = market.data?.things
   const real = realCoin(network, id) ?? id
-  const found = things && thingOf(things, real)
+  const found = things && linked(things, real)
   const asset = id === 'native' ? { code: 'XLM', issuer: undefined } : readCoin(id)
   const own = !found && !!asset && (id === 'native' || !!asset.issuer)
   // Without the list a coin of theirs still opens, because this network knows enough about it. Only not before the

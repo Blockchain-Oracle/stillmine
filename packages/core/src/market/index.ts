@@ -66,6 +66,24 @@ export interface MarketList {
   big: Big[]
 }
 
+/** What the widget on a phone's home screen draws. The lines are paths: 164 by 66 for `line`, 76 by 30 for `row`. */
+export interface Glance {
+  at: number
+  coins: {
+    id: string
+    name: string
+    code: string
+    tint: string
+    price: string
+    /** Since a day ago. Missing: nobody knows. */
+    change?: string
+    up?: boolean
+    row?: string
+    line?: string
+    under?: { d: string; pale: number }[]
+  }[]
+}
+
 /** How far a price came since then, as a part of one. */
 export function moved(t: Thing, since: Ago): number | undefined {
   const from = t.ago[AGO.indexOf(since)]
@@ -83,6 +101,15 @@ const DOLLAR_KEPT = 0.02
 /** The thing a coin of theirs is, so Bitcoin on Stellar and Bitcoin in the list are one row. */
 export const thingOf = (things: readonly Thing[], coin: string) =>
   things.find((t) => t.id === coin || t.on === coin)
+
+/** Where a link to a coin leads, on our website and in the app. */
+export const COIN_LINK = '/c/'
+/** What a link calls it: its short code where only it has that one, and else its whole name. */
+export const inLink = (things: readonly Thing[], { id, code }: Pick<Thing, 'id' | 'code'>) =>
+  things.find((t) => t.code === code)?.id === id ? code : id
+/** What a link means by that. People type it too, so small letters are as good. */
+export const linked = (things: readonly Thing[], said: string) =>
+  thingOf(things, said) ?? things.find((t) => t.code.toLowerCase() === said.toLowerCase())
 
 /**
  * What Buy brings on that network: the coin's own address there. 'elsewhere': only Mainnet has it, so on Testnet it can be

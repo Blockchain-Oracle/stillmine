@@ -1,4 +1,7 @@
-/** The curves of a price, as lines for an SVG: a small one for a row, and one with waves hanging under it for a card. */
+/**
+ * The curves of a price, as lines for an SVG: a small one for a row, and one with waves hanging under it for a card. The
+ * same ones are on a screen, in a shared link's picture and on a phone's widget.
+ */
 
 type At = [x: number, y: number]
 const mix = (a: number, b: number, k: number) => a + (b - a) * k

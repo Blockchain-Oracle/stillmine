@@ -1,7 +1,7 @@
 /** What the front answers about the market. It only reads what the collector made, so a question takes no time. */
 import { gzipSync } from 'node:zlib'
 import { USDC } from '@stillmine/core/config'
-import type { MarketList, Thing } from '@stillmine/core/market'
+import { linked, type MarketList, type Thing } from '@stillmine/core/market'
 import {
   type Candles,
   type Facts,
@@ -70,6 +70,11 @@ export const listAge = () => {
 
 /** When it was made. A new time means new prices. */
 export const listedAt = () => look()?.at
+/** What a shared link means, if its price is still today's. */
+export const linkedThing = (said: string): Thing | undefined => {
+  const now = look()
+  return now && Date.now() - now.at < STALE ? linked([...now.things.values()], said) : undefined
+}
 
 /** What a coin costs, when it's on the list. The same number as everywhere else in the app. */
 export function listed(coin: string): Price | undefined {

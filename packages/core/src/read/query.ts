@@ -88,9 +88,14 @@ interface Memory {
  * Our server's answer comes first; without it, the wallet reads Stellar itself. Someone with a server of their own asks
  * that one, and ours hears nothing. When ours says there's more money than we knew, Stellar is asked before it's shown.
  */
+const NOBODYS: Omit<Home, 'address'> = {
+  ...{ block: 0, opened: false, coins: [], prices: {}, oldKey: false, things: 0, offered: '0', memo: false },
+}
 export const homeQuery = (server: OurServer, network: NetworkId, address: string, guard?: string) => ({
   queryKey: [network, address, 'home'] as const,
   queryFn: async ({ signal, client }: { signal: AbortSignal; client: Memory }): Promise<Home> => {
+    // Nobody's yet. Somebody was sent a coin's page, and looks at it before they have a wallet.
+    if (!address) return { ...NOBODYS, address }
     const place = placeOf(network)
     const key = [network, address, 'home']
     const known = () => client.getQueryData(key) as Home | undefined

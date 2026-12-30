@@ -1,12 +1,12 @@
 /** What moved most today, on Home: a card for each, with its day on it. */
 import { t } from '@lingui/core/macro'
 import { moved, type Thing } from '@stillmine/core/market'
+import { curve, pointsOf, wavesUnder } from '@stillmine/core/market/waves'
 import { ltr, percent } from '@stillmine/core/say'
 import { useMarket, useMoney } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
 import { ThingLogo, useThingPage } from './thing.tsx'
 import { Part } from './watch.tsx'
-import { curve, pointsOf, wavesUnder } from './waves.ts'
 
 const MOST = 6
 /** A price that a few dollars can move isn't news. */

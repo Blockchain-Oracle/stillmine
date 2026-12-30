@@ -407,7 +407,9 @@ export function makeGraph(stage: Stage) {
 
   function draw(now: number) {
     if (over) return
-    const ms = Math.min(48, now - last || 16)
+    // On a busy computer a frame can be dated before the moment it was asked for. Time going back would throw the line far
+    // past where it's going.
+    const ms = clamp(now - last || 16, 1, 48)
     last = now
     further(ms, now)
     pen.clearRect(0, 0, w, h)

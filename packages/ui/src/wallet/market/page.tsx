@@ -24,6 +24,7 @@ import {
   useSaved,
   useSeen,
   useStars,
+  useStranger,
   useVisits,
   useWallet,
 } from '../bindings.tsx'
@@ -114,6 +115,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
   const holds = useRef(false)
   const foot = useRef<HTMLElement>(null)
   const visits = useVisits()
+  const stranger = useStranger()
   const { actions } = useWallet()
   useTray(page, foot, (!!trade || !!alert) && !wide)
   const [past, setPast] = useState(false)
@@ -253,7 +255,7 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
     [t`Swap`, Swap, swap, false, false, undefined, not],
     [t`More`, Dots, () => setDrawer('more')],
   ]
-  const round = it.on && (
+  const round = it.on && !stranger && (
     <div className="cp-acts">
       {acts.map(([name, Icon, press, , , , waits]) => (
         <button

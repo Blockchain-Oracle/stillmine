@@ -922,6 +922,10 @@ msgstr "Dibuat tahan kuantum"
 msgid "Make a new wallet"
 msgstr "Buat dompet baru"
 
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Make a wallet"
+msgstr "Buat dompet"
+
 #: packages/ui/src/wallet/need.tsx
 msgid "Make your Mainnet wallet"
 msgstr "Buat dompet Mainnet Anda"
@@ -1208,6 +1212,10 @@ msgstr "Sedang menjaminkan"
 #: packages/ui/src/wallet/scene.tsx
 msgid "Quantum-safe"
 msgstr "Tahan kuantum"
+
+#: packages/ui/src/wallet/stranger.tsx
+msgid "Quantum-safe wallet for Stellar"
+msgstr "Dompet tahan kuantum untuk Stellar"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Received"

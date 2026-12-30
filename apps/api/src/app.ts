@@ -3,8 +3,9 @@ import { upgradeWebSocket } from '@hono/node-server'
 import type { Announced } from '@stillmine/core/across/coming'
 import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
-import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
+import { API, NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
+import { COIN_LINK } from '@stillmine/core/market'
 import { STEPS, type Step } from '@stillmine/core/market/facts'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
@@ -19,7 +20,9 @@ import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
+import { sharedLinks } from './links/index.ts'
 import { live } from './live.ts'
+import { glance } from './market/glance.ts'
 import {
   candlesOf,
   factsOf,
@@ -611,6 +614,21 @@ app.get('/market/logo/:id', (c) => {
   const body = listedLogo(c.req.param('id'))
   return body ? picture(c, { type: 'image/png', body }) : c.json({ error: 'none' }, 404)
 })
+/** A few of them, ready to be drawn by the widget on somebody's home screen. It says which coins, and nothing about whose. */
+app.get('/market/glance', (c) => {
+  const said = glance({ ...c.req.query(), coins: c.req.query('coins') ?? '' }, rates())
+  if (!said) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', minutes(1))
+  return c.json(said)
+})
+/** Links people share, with their own title and picture. The website's address leads here for them. */
+app.route(
+  COIN_LINK,
+  sharedLinks(
+    ORIGINS[0] as string,
+    process.env.ORIGINS ? API : `http://localhost:${process.env.PORT ?? 8787}`,
+  ),
+)
 app.get('/rates', (c) => {
   const r = rates()
   if (!r) return c.json({ error: 'none' }, 404)

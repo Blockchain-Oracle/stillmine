@@ -1,7 +1,7 @@
 /** Everything else that can be done with a coin. */
 import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
-import type { Thing } from '@stillmine/core/market'
+import { COIN_LINK, inLink, type Thing } from '@stillmine/core/market'
 import { inNetwork } from '@stillmine/core/prefs'
 import type { Held } from '@stillmine/core/read/holdings'
 import { Bridge, Grown } from '../../icons/bold.tsx'
@@ -9,15 +9,16 @@ import { Share } from '../../icons/bold-coin.tsx'
 import { Bin, File } from '../../icons/bold-find.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { LinkExternal } from '../../icons.tsx'
-import { useAroundWallet, usePool, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useMarket, usePool, useSaved, useWallet } from '../bindings.tsx'
 import { useHistory } from '../history.ts'
 import { site } from '../link.ts'
 import { note } from '../note.tsx'
 import type { Subject } from './subject.ts'
 
 /** Hands on the link to its page. A finger shares it, and at a keyboard it's copied. */
-export function useShare({ id }: Thing) {
-  const url = `${site}/app/coin/${encodeURIComponent(id)}`
+export function useShare(it: Thing) {
+  const { data } = useMarket()
+  const url = `${site}${COIN_LINK}${encodeURIComponent(inLink(data?.things ?? [], it))}`
   return () => {
     const copy = () =>
       navigator.clipboard.writeText(url).then(

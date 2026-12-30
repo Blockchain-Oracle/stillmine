@@ -41,7 +41,11 @@ const config: ExpoConfig = {
     intentFilters: [
       {
         ...{ action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'] },
-        data: { scheme: 'https', host: HOME, path: '/app' },
+        // What somebody was sent, and a coin somebody shared.
+        data: [
+          { scheme: 'https', host: HOME, path: '/app' },
+          { scheme: 'https', host: HOME, pathPrefix: '/c/' },
+        ],
       },
     ],
     ...(GOOGLE && { googleServicesFile: GOOGLE }),
