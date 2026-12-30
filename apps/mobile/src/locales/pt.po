@@ -37,6 +37,10 @@ msgstr "Não deu para criar"
 msgid "Couldn’t reach Stellar"
 msgstr "Sem contato com a Stellar"
 
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "Tudo, pelo quanto se moveu"
+
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
 msgstr "Notificações"

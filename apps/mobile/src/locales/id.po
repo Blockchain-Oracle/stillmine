@@ -37,6 +37,10 @@ msgstr "Tidak bisa dibuat"
 msgid "Couldn’t reach Stellar"
 msgstr "Tidak bisa menghubungi Stellar"
 
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "Semua, menurut besar geraknya"
+
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
 msgstr "Notifikasi"

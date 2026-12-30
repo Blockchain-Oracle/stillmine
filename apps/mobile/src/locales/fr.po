@@ -37,6 +37,10 @@ msgstr "Création impossible"
 msgid "Couldn’t reach Stellar"
 msgstr "Stellar est injoignable"
 
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "Tout, selon l’ampleur du mouvement"
+
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
 msgstr "Notifications"

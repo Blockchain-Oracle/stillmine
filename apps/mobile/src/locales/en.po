@@ -37,6 +37,10 @@ msgstr "Couldn’t make it"
 msgid "Couldn’t reach Stellar"
 msgstr "Couldn’t reach Stellar"
 
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "Everything by how far it moved"
+
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
 msgstr "Notifications"

@@ -33,12 +33,12 @@ const WALLETS: Record<Language, () => ReturnType<Words>> = {
   ar: () => import('./locales/ar.po'),
 }
 const LATER: typeof WALLETS = {
-  en: () => import('./locales/later/en.po'),
-  es: () => import('./locales/later/es.po'),
-  pt: () => import('./locales/later/pt.po'),
-  fr: () => import('./locales/later/fr.po'),
-  id: () => import('./locales/later/id.po'),
-  ar: () => import('./locales/later/ar.po'),
+  en: () => import('./locales/later/later-en.po'),
+  es: () => import('./locales/later/later-es.po'),
+  pt: () => import('./locales/later/later-pt.po'),
+  fr: () => import('./locales/later/later-fr.po'),
+  id: () => import('./locales/later/later-id.po'),
+  ar: () => import('./locales/later/later-ar.po'),
 }
 // Each by its name: the phone's builder can't look for one it's only told at the last moment.
 const wallets: Words = async (l) => {

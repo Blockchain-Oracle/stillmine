@@ -37,6 +37,10 @@ msgstr "تعذّر إنشاؤها"
 msgid "Couldn’t reach Stellar"
 msgstr "تعذّر الوصول إلى Stellar"
 
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "كل شيء بحسب مقدار تحركه"
+
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
 msgstr "الإشعارات"

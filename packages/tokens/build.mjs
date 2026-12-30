@@ -1,7 +1,7 @@
 /**
  * Turns tokens.json into the files each surface reads: web.css (Tailwind 4 for the website and extension),
- * native.css (Tailwind 4 through Uniwind for the phone), index.ts (plain values for code) and inks.ts (the wallets' own
- * colours, for code).
+ * native.css (Tailwind 4 through Uniwind for the phone), index.ts (plain values for code), page.ts (the two colours the very
+ * first moment needs) and inks.ts (the wallets' own colours, for code).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -108,5 +108,13 @@ writeFileSync(
   `// Made by build.mjs from tokens.json. Change that file, then run \`pnpm tokens\`.
 /** In a file of their own, so a page that only needs the plain colours doesn't carry them. */
 export const inks = ${JSON.stringify(t.inks, null, 2)} as const
+`,
+)
+
+writeFileSync(
+  at('page.ts'),
+  `// Made by build.mjs from tokens.json. Change that file, then run \`pnpm tokens\`.
+/** What the browser's own bar takes on, before anything else is here. */
+export const page = { light: '${t.light.page}', dark: '${t.dark.page}' } as const
 `,
 )
