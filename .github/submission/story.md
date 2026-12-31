@@ -127,7 +127,7 @@ One address on 31 December 2026, ordinary first and then quantum-safe:
 
 ![Two phones held together, and a real payment](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/tap-to-pay.gif)
 
-**And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, a widget with your coins’ prices for the phone’s home screen, and messages when money comes, a coin reaches your price or a trade ends. **It speaks six languages:** English, Spanish, Portuguese, French, Indonesian, and Arabic from right to left. The phone apps are drawn with the phone’s own parts, with no web page inside. No ads, and no counting of visits.
+**And the rest of a wallet:** your balance in 20 currencies with a graph you can touch, receipts you can share, people you’ve saved, history you can search and take with you, collectibles, a camera for codes, two widgets with your coins’ prices for the home screen of an iPhone or Android, and messages when money comes, a coin reaches your price or a trade ends. **It speaks six languages:** English, Spanish, Portuguese, French, Indonesian, and Arabic from right to left. The phone apps are drawn with the phone’s own parts, with no web page inside. No ads, and no counting of visits.
 
 **It does what you type.** “20 to Ada”, “ask Bayo for 5” or “100 xlm in usdc”, in six languages, and it’s ready to approve.
 
@@ -159,7 +159,7 @@ The guard’s rules are 354 lines of Rust. Its `run` is the only function that m
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027. A round on a price that no company decides and that pays by itself. And a leaderboard that can’t be lied to |
 | **Market fit:** who is it for, and would they use it? | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. The market, a round and what others did are a reason to open it every day. It’s a whole wallet, so they need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 79 contract tests, 1017 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 79 contract tests, 1094 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
 
 It also has five of the event’s own ideas inside, from all four levels: a market Stellar doesn’t have yet, the quantum-safe account, places to earn side by side with their rates and risks, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or gas.
 

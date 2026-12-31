@@ -74,13 +74,13 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 
 ```text
 ✓ 2  the libraries    3s  exactly the ones in the lockfile
-✓ 1  the record       5s  65 of 65 transactions as the README says, 27 of 27 signatures real
-✓ 3  the tests       27s  1017 passed, 0 failed
-✓ 5  a new address   39s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/d206efb069b6baff6633bd8540f19eec02a53aada5050a97cc7856195ff6103a
-✓ 4  the contracts  143s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 79 tests passed
+✓ 1  the record       8s  65 of 65 transactions as the README says, 27 of 27 signatures real
+✓ 3  the tests       28s  1094 passed, 0 failed
+✓ 5  a new address   40s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/b7b1f57832387a11f89d40c3fda8e44e2ecfb62cf6ac8f82610cef32df7b1066
+✓ 4  the contracts   45s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 79 tests passed
 
-Everything holds. 2.9 minutes.
+Everything holds. 1.3 minutes.
 ```
 
 | | What it proves | Alone |
@@ -107,7 +107,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Connects to** | Stellar dApps, by WalletConnect or through the extension. And MetaMask, Rabby, Phantom and other wallets, to bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana |
 | **What our server can do** | Pay the fee, carry an approval, and press what anybody may press: a round that’s over, a stop that’s reached. It can’t change an approval, add a key, or move a protected address’s money: [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts) |
 | **Contracts** | Five, in Rust, and we hold no key to any of them. The factory `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` makes one guard for each wallet. Up or Down is `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`. The other two hold [one person’s long or short on Lumens](#a-long-or-short-in-a-contract-of-your-own) |
-| **Tested by** | 79 contract tests on the compiled code, 1017 others, and [22 proofs](#proof) that make real transactions, some with our server killed on the way |
+| **Tested by** | 79 contract tests on the compiled code, 1094 others, and [22 proofs](#proof) that make real transactions, some with our server killed on the way |
 | **Where it runs** | Web, Chrome, iPhone and Android, from one set of screens |
 | **Languages** | English, Español, Português, Français, Bahasa Indonesia and العربية, which runs from right to left. Every screen and message, the search’s sentences too, with amounts in 20 currencies: [`locales/`](packages/ui/src/locales) |
 
@@ -115,7 +115,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 
 | | |
 |---|---|
-| **See it** | [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Check it yourself](#check-it-yourself) · [Trade with it](#trade-with-it) · [Tap to pay](#tap-to-pay) · [Every feature, with its transaction](#every-feature-with-its-transaction) · [Look round without signing up](#look-round-without-signing-up) |
+| **See it** | [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Check it yourself](#check-it-yourself) · [Trade with it](#trade-with-it) · [Widgets](#on-your-home-screen) · [Tap to pay](#tap-to-pay) · [Every feature, with its transaction](#every-feature-with-its-transaction) · [Look round without signing up](#look-round-without-signing-up) |
 | **Why it’s here** | [The problem](#the-problem) · [What there is today](#what-there-is-today) · [After Stellar’s own comes](#and-after-stellars-own-comes) · [**How we’re different**](#how-were-different) · [The idea](#the-idea) · [Who it’s for](#who-its-for) |
 | **How it works** | [A payment, block by block](#a-payment-block-by-block) · [What one approval says](#what-one-approval-says) · [Paying an exchange](#paying-an-exchange) · [Sending with a link](#sending-with-a-link) · [The switch, step by step](#the-switch-step-by-step) · [Your key](#your-key) · [Renewals](#renewals) · [Changing a locked address](#changing-a-locked-address) · [A round, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [A stop that holds while you sleep](#a-stop-that-holds-while-you-sleep) · [Where a trader’s results come from](#where-a-traders-results-come-from) · [What it uses on Stellar](#what-it-uses-on-stellar) |
 | **The contracts** | [What a guard does](#what-a-guard-does) · [What it remembers](#what-it-remembers) · [Every refusal](#every-refusal) · [The factory](#the-factory) · [Up or Down’s contract](#up-or-downs-contract) · [A long or short in a contract of your own](#a-long-or-short-in-a-contract-of-your-own) |
@@ -195,7 +195,7 @@ It also adds up what moved and whose coins they were, what it cost and who paid,
 | The code here is the code on Stellar | `cd contracts && stellar contract build` | `Wasm Hash:` `cca99051…3de0` for the guard, `a23d3572…e235` for the factory and `c16d3751…881e` for Up or Down. `check.mjs` asks Stellar for the same three, and [GitHub does both](.github/workflows/ci.yml) on every push |
 | The guard refuses what it should | then `cargo test -p tests` | 79 passed: a changed amount, a used approval, a stranger’s key, a swap that pays too little, a bet that comes too late, a stop pressed too early |
 | A brand-new address does it now | `cd packages/core && pnpm prove` | About two minutes. The new key pays, and `the real old key is refused` |
-| The rest of the code does what it says | `pnpm install && pnpm test` | 1017 passed |
+| The rest of the code does what it says | `pnpm install && pnpm test` | 1094 passed |
 | You can use it | [`pnpm start`](#how-to-run) | A wallet at `localhost:5180/app`, with free coins to try it |
 
 ## The problem
@@ -281,9 +281,32 @@ Going long, betting on a price, and copying a trade: here it’s all behind one 
 **Every coin has a page, whether you own it or not.** A line that folds into candles from a minute to a week, who holds it, its last trades, who made it and whether they could freeze it. Buy and Sell are on the same page, with one slide, under a graph that stays in sight. A copy that only borrows a famous name says so and leads to the real one.
 
 - **Tell me at a price.** Drag a line on the graph, and a message comes when the coin gets there, on the website, in Chrome and on the phone, also while they’re closed.
-- **On the phone’s home screen:** a widget with one coin or your watchlist, on iPhone and Android. It never knows an address.
+- **On the phone’s home screen:** a widget with one coin or your watchlist, on iPhone and Android. [How it works](#on-your-home-screen).
 - **A shared coin says its price in the chat,** with a picture of its day.
 - **On Testnet you can buy Bitcoin, Ether and euros at what they cost on Mainnet.** Nobody sells them there at a real price, so four pools of ours do, and our server puts their price right every minute. Their pages say that they stand in for the real coin.
+
+### On your home screen
+
+**Two widgets, on iPhone and on Android, say what your coins cost before you open anything.** Press one, and the app opens on that coin’s page, where Buy and Sell are.
+
+<table>
+  <tr>
+    <td width="25%"><img src="apps/docs/public/shots/widget-iphone.webp" alt="An iPhone’s home screen with both Stillmine widgets: one coin with its price and the line of its day, and the watchlist"></td>
+    <td width="25%"><img src="apps/docs/public/shots/widget-iphone-dark.webp" alt="The same two widgets on an iPhone in the dark"></td>
+    <td width="25%"><img src="apps/docs/public/shots/widget-android.webp" alt="An Android home screen with both widgets: the watchlist with Bitcoin, Lumens, Ether and Zcash, and Bitcoin by itself with threads under its line"></td>
+    <td width="25%"><img src="apps/docs/public/shots/widget-android-dark.webp" alt="The same two widgets on Android in the dark"></td>
+  </tr>
+</table>
+
+| Widget | What it shows | How large |
+|---|---|---|
+| **One coin** | Its price, how far it moved, and the line of its day with the threads under it. You choose which one: hold the widget and press Edit Widget on an iPhone, or the pencil on Android | Small. On Android you can pull it larger |
+| **Watchlist** | The coins you starred, and after them the best known ones, each with its day and its price | On an iPhone medium with three, or large with six. On Android as many as fit, up to six: pull at its edge |
+
+- **It renews itself while the app is closed,** about every fifteen minutes, or when the phone lets it. The time of the price stands on it.
+- **It never knows an address or an amount.** A home screen is seen by everybody nearby. The app leaves the widget only which coins you watch, your language and your currency, and that’s all our server is asked with.
+- **In your language and your money:** six languages and 20 currencies, in light and dark, and from right to left in Arabic.
+- **Drawn by the phone itself:** SwiftUI on an iPhone ([`Widget.swift`](apps/mobile/modules/glance/widget/Widget.swift)), Kotlin on Android ([`Widgets.kt`](apps/mobile/modules/glance/android/src/main/java/xyz/stillmine/glance/Widgets.kt)), and one answer from our server for both ([`market/glance.ts`](apps/api/src/market/glance.ts)).
 
 ### Up or Down
 
@@ -1164,7 +1187,7 @@ No ads, no counting of visits. [All of it, company by company](https://docs.stil
 | **Buy and Sell** | An amount in your own money or in the coin, one slide, and what’s left of your money stays in sight. A coin you never had gets its place in the same approval | [`market/trade.tsx`](packages/ui/src/wallet/market/trade.tsx) |
 | **A copy of a famous coin** | “This isn’t the BTC from …”, and a button that opens the real one | [`api/src/market/copies.ts`](apps/api/src/market/copies.ts) |
 | **Tell me at a price** | Pull a line on the graph, type it, or take one of the steps. 20 at once, from 2% of today’s price to 20 times it. It goes off once, by a message on the website, in Chrome or on the phone | [`market/alert.tsx`](packages/ui/src/wallet/market/alert.tsx), [`messages/web.ts`](apps/api/src/messages/web.ts) |
-| **The phone’s widget** | One coin, or your watchlist, in Swift and Kotlin. In your language and currency, light, dark and right to left | [`modules/glance`](apps/mobile/modules/glance) |
+| **The phone’s widgets** | One coin, or your watchlist, in Swift and Kotlin. In your language and currency, light, dark and right to left. A press opens that coin’s page, and it never knows an address: [on your home screen](#on-your-home-screen) | [`modules/glance`](apps/mobile/modules/glance), [`mobile/src/glance.tsx`](apps/mobile/src/glance.tsx) |
 | **A shared coin** | A short link whose picture shows the coin’s day, drawn by our server when a chat asks for it | [`api/src/links`](apps/api/src/links) |
 | **Without a wallet** | Somebody who was sent a link sees the coin’s whole page, Explore, search and Social, and can ask to be told at a price. When they make a wallet, they come back to what they came for | [`stranger.tsx`](packages/ui/src/wallet/stranger.tsx) |
 | **Both networks** | The market is Mainnet’s on both. Switch to Mainnet and its real screens open, without a wallet there too | [`network.tsx`](packages/ui/src/wallet/network.tsx) |
@@ -1435,7 +1458,7 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | **Working product** (30): “Does it build, run and do what your README says?” | One command starts it, one command checks it from a fresh clone, and every feature has its transaction | [Quick start](#quick-start), [the 35 steps on Stellar](#every-feature-with-its-transaction) |
 | **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | Perps, bets on a price and copying a trade inside a Stellar wallet, where we found no other that has them. ML-DSA on a normal `G…` address, which keeps its number. A round on a price that no company decides and that pays by itself. A stop that nobody can push into going off. And a leaderboard that can’t be lied to, because every result comes from Stellar’s record | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs), [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs), [`market/results.ts`](packages/core/src/market/results.ts) |
 | **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody with a Stellar wallet. There’s a reason to open this one every day: a round, a long or a short, what others did, what their dollars bring. And whoever is paid at a Stellar address keeps the one every customer has, and changes who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app | [Trade with it](#trade-with-it), [Everything Stillmine does](#everything-stillmine-does) |
-| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 1017 tests and 79 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
+| **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 1094 tests and 79 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 | “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Five contracts of ours, and every action a transaction | [Proof](#proof) |
 | “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
 
@@ -1463,7 +1486,7 @@ Five of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-f
 
 GitHub builds all five from this code on every push, and stops if a fingerprint is different from the one the wallet insists on. Then it runs `check.mjs`, which asks Stellar. [Compare them yourself](https://docs.stillmine.xyz/check/contracts#compare-it-yourself).
 
-**Tests:** 79 for the contracts, and 1,017 for the rest: core 557, server 329, the screens 97, extension 19, phone app 15. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
+**Tests:** 79 for the contracts, and 1,094 for the rest: core 600, server 359, the screens 101, extension 19, phone app 15. [GitHub](.github/workflows/ci.yml) has them all as its checks, with the linter, types, builds, size limits and a search for secrets. The screens are pressed the way a person presses them: an amount typed in, a slide that stops halfway, a passkey that’s cancelled, a server that doesn’t answer. `pnpm coverage` shows, line by line, what the tests reach.
 
 **Proofs** make real transactions on Testnet and stop at the first thing that isn’t true. The first one, `pnpm prove` in `packages/core`, ends like this:
 
@@ -1506,7 +1529,7 @@ A change gets to `main` through a pull request, once GitHub has done all of this
 | | What it looks at |
 |---|---|
 | **code** | Style, types, every sentence in six languages, and that no secret is in it |
-| **tests** | All 1017 tests, and that they still reach as much of the code as before. Each package has a floor, and the table is on every run’s page |
+| **tests** | All 1094 tests, and that they still reach as much of the code as before. Each package has a floor, and the table is on every run’s page |
 | **builds** | The website, the extension, the server and the docs, and that no surface grew past its limit |
 | **contracts** | Builds all five from the code here. The result has to be byte for byte what runs on Stellar. Then 79 tests on the compiled code |
 | **record** | Asks Stellar again about every transaction of the address above |
