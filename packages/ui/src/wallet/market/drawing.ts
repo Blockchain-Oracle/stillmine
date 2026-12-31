@@ -81,6 +81,8 @@ export interface Dot {
   at: number
   /** What one cost then. */
   usd?: number | undefined
+  /** So wide that two of them at nearly the same time would cover each other. They stand side by side. */
+  wide?: number | undefined
 }
 /** A price they're waiting for. It lies across the graph, and one that's out of sight waits at the edge. */
 export interface Ring {
@@ -604,9 +606,13 @@ export function makeGraph(stage: Stage) {
 
     lie({ level, lowest, foot, right: mix(w, barsEnd, E), A })
     let caught: string | undefined
-    for (const d of dots) {
-      const x = across(d.at)
-      const y = mix(at(x), d.usd === undefined ? at(x) : level(d.usd), E)
+    let next: { x: number; y: number } | undefined
+    for (const d of dots.toReversed()) {
+      const own = across(d.at)
+      const y = mix(at(own), d.usd === undefined ? at(own) : level(d.usd), E)
+      const { wide = 0 } = d
+      const x = next && Math.abs(next.y - y) < wide ? Math.min(own, Math.min(next.x, stop) - wide) : own
+      if (wide) next = { x, y }
       const inside = !!line && x > 4 && x < stop + 6 && y > 4 && y < h - 8 && dim < 0.5 && aimed < 0.1
       const on = inside && !!finger && Math.abs(x - finger.x) < 11
       if (on) caught = d.id

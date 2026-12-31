@@ -49,7 +49,7 @@ import { PasskeyError, type Passkeys } from '../keys/passkey.ts'
 import type { Agreed, Deposit, Making, Print, Step, Theirs } from '../make/index.ts'
 import type { Person } from '../people/index.ts'
 import type { Take } from '../people/links.ts'
-import { type Prefs, withDefaults } from '../prefs/index.ts'
+import { followed, inNetwork, type Prefs, withDefaults } from '../prefs/index.ts'
 import { hasOwnServers, placeOf, setServers } from '../reach.ts'
 import type { Account } from '../read/index.ts'
 import { type Rooms, roomsWith } from '../rounds/rooms.ts'
@@ -65,6 +65,8 @@ import {
   type Nearby,
   type OurServer,
 } from '../server/index.ts'
+import type { NameWhy } from '../social/names.ts'
+import type { Said } from '../social/say.ts'
 import type { Route } from '../swap/index.ts'
 import { dollarIn } from '../trade/check.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
@@ -330,6 +332,15 @@ export interface Wallet extends Devices, OnPhones, OnSites {
   /** Back to the wallet they came from. */
   back(): Promise<void>
   rename(name: string): Promise<void>
+  /**
+   * Lets people see their page, under this name, or by their address when it's empty. Signed with their quantum-safe
+   * key. Says why a name can't be theirs. Nothing: it's done.
+   */
+  showPage(name: string, here?: AbortSignal): Promise<NameWhy | undefined>
+  /** Takes it down at once. Without a pass on this device it's signed. */
+  hidePage(here?: AbortSignal): Promise<void>
+  /** Follows somebody, or not anymore. Only their number of followers leaves this device. */
+  follow(person: string): Promise<void>
   /** Every address on this device and every site they connected, for the messages a closed app gets. */
   hears(): Promise<Hears>
   /** Which address a message is about, and which of its sites. Nothing: neither is on this phone anymore. */
@@ -613,6 +624,39 @@ export function createWallet(p: {
     } finally {
       wipe(secret, ...(k ? [k.signing, k.sealing] : []))
     }
+  }
+
+  /** Says something about their page, signed. Nothing: our server has it. */
+  async function inPublic(
+    does: Said['does'],
+    name: string,
+    here?: AbortSignal,
+  ): Promise<NameWhy | undefined> {
+    const w = state.wallet as Saved
+    if (!w.guard) throw new Error('It isn’t quantum-safe yet')
+    const { markOf: printOf, speak } = await import('../social/say.ts')
+    const chance = (n: number) =>
+      [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('')
+    const pass = chance(32)
+    const at = Date.now()
+    const { network, owner, guard } = w
+    const said: Said = { network, guard, owner, does, name, pass: printOf(pass), at, once: chance(16) }
+    const spoken = await withKeys(w.passkey, w.key, (k) => speak(said, k), here)
+    const { why } = await server.people.say(network, spoken)
+    if (why || does === 'off') return why
+    await stored.change((k) => {
+      const prefs = withDefaults(k.prefs)
+      const passes = { ...prefs.passes, [inNetwork(network, owner)]: { pass, at } }
+      return { ...k, prefs: { ...prefs, passes } }
+    })
+    set({})
+    // Whom they followed before this counts from now on.
+    for (const whom of state.prefs.follows ?? []) {
+      const [on, person] = whom.split(' ')
+      if (on === network && person)
+        void server.people.follow(network, pass, person, true).catch(() => undefined)
+    }
+    return undefined
   }
 
   /** Everything on this device that a phone's messages can be about, with what they call it. */
@@ -1370,6 +1414,33 @@ export function createWallet(p: {
         wallets: k.wallets.map((x) => (walletId(x) === walletId(w) ? { ...x, name: said } : x)),
       }))
       set({ wallet: { ...w, name: said } })
+    },
+    showPage: (name, here) => inPublic('page', name, here),
+    async hidePage(here) {
+      const w = state.wallet as Saved
+      const id = inNetwork(w.network, w.owner)
+      const pass = state.prefs.passes?.[id]?.pass
+      if (!pass || !(await server.people.off(w.network, pass))) await inPublic('off', '', here)
+      await stored.change((k) => {
+        const { [id]: _, ...passes } = k.prefs?.passes ?? {}
+        return { ...k, prefs: { ...withDefaults(k.prefs), passes } }
+      })
+      set({})
+    },
+    async follow(person) {
+      const w = state.wallet as Saved
+      const whom = inNetwork(w.network, person)
+      await stored.change((k) => {
+        const prefs = withDefaults(k.prefs)
+        return { ...k, prefs: { ...prefs, follows: followed(prefs, whom) } }
+      })
+      set({})
+      const pass = state.prefs.passes?.[inNetwork(w.network, w.owner)]?.pass
+      // They follow whether our server counts it or not.
+      if (pass)
+        await server.people
+          .follow(w.network, pass, person, !!state.prefs.follows?.includes(whom))
+          .catch(() => undefined)
     },
     async hears() {
       const all = await marked()

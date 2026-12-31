@@ -193,7 +193,6 @@ msgstr "Sekarang kunci biasa yang membukanya, bukan Stillmine"
 msgid "Account {n}"
 msgstr "Akun {n}"
 
-#: packages/ui/src/wallet/bar.tsx
 #: packages/ui/src/wallet/first.tsx
 msgid "Activity"
 msgstr "Aktivitas"
@@ -1258,6 +1257,10 @@ msgstr "Perak"
 #: packages/core/src/words/index.ts
 msgid "So much is open there that it takes no more"
 msgstr "Sudah terlalu banyak yang terbuka di sana, jadi tidak menerima lagi"
+
+#: packages/ui/src/wallet/bar.tsx
+msgid "Social"
+msgstr "Sosial"
 
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"

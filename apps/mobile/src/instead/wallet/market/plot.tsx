@@ -14,6 +14,7 @@ import {
 } from 'react-native'
 import { Minus, Plus } from '../../../../../../packages/ui/src/icons/bold.tsx'
 import { Onward } from '../../../../../../packages/ui/src/icons/bold-market.tsx'
+import { Face } from '../../../../../../packages/ui/src/wallet/face.tsx'
 import { type Aim, moveTo, pressAim, useAim } from '../../../../../../packages/ui/src/wallet/market/aim.ts'
 import type { Inks, Pen, Pin } from '../../../../../../packages/ui/src/wallet/market/drawing.ts'
 import {
@@ -251,8 +252,21 @@ function Drawing({ label, says, tag, dots, onRing, children, ...p }: PlotOf) {
             pointerEvents="none"
             style={[DOT, { opacity: shows, transform: [{ translateX: x }, { translateY: y }] }]}
           >
-            <span className="gr-dot" data-way={d.way} data-held={d.id === held || undefined}>
-              <i>{d.way === 'bought' ? <Plus size={11} /> : <Minus size={11} />}</i>
+            <span
+              className="gr-dot"
+              data-way={d.way}
+              data-face={d.face ? '' : undefined}
+              data-held={d.id === held || undefined}
+            >
+              <i>
+                {d.face ? (
+                  <Face {...d.face} size={26} />
+                ) : d.way === 'bought' ? (
+                  <Plus size={11} />
+                ) : (
+                  <Minus size={11} />
+                )}
+              </i>
             </span>
           </Animated.View>
         )

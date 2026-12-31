@@ -42,6 +42,8 @@ export interface Asked {
   only: boolean
   /** One is on its way already, so nothing is asked. */
   rests: boolean
+  /** How far the price may still move, in hundredths of a percent. */
+  moves?: number | undefined
 }
 export interface Answer {
   gives: bigint
@@ -61,6 +63,7 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
   const [problem, setProblem] = useState<string>()
   const [busy, setBusy] = useState<{ answer: Answer; adds: boolean }>()
   const exactly = a.gets !== undefined
+  const moves = a.moves ?? SWAP.usual
   const units = a.gets ?? a.gives
   const key = `${a.give} ${a.get} ${exactly} ${units}`
   const still = usePaused(key, PAUSE) === key
@@ -69,7 +72,7 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
   const of = openLike(actions, 'swap')?.id
   const [coin, into] = [a.give, a.get].map((id) => ({ id, code: codeOf(id) })) as [Swap['coin'], Swap['into']]
   const what: Swap = {
-    ...{ kind: 'swap', coin, into, moves: SWAP.usual, route: '' },
+    ...{ kind: 'swap', coin, into, moves, route: '' },
     ...(exactly
       ? { amount: `${a.free}`, gets: `${units}`, least: `${units}`, costs: '0' }
       : { amount: `${units ?? 0}`, gets: '0', least: '0' }),
@@ -86,7 +89,7 @@ export function usePriceNow(a: Asked, onMade: (id: string) => void) {
       }
     : said && {
         ...said,
-        limit: exactly ? least(atMost(said.gives, SWAP.usual), a.free) : atLeast(said.gets, SWAP.usual),
+        limit: exactly ? least(atMost(said.gives, moves), a.free) : atLeast(said.gets, moves),
       }
   const answer = busy?.answer ?? (still ? found : undefined)
   const asks = tries ? q : r

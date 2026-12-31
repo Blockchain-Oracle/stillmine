@@ -32,7 +32,7 @@ const back = () => {
   history.back()
   return true
 }
-const TAB = /^\/(swap|earn|activity)$/
+const TAB = /^\/(swap|earn|activity|social(\/(board|following))?)$/
 
 const can = () => !!arrow.now || (location.pathname !== '/' && (pages.deep || TAB.test(location.pathname)))
 

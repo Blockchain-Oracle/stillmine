@@ -45,6 +45,8 @@ import { bells } from './messages/store.ts'
 import { publicKey } from './messages/web.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
+import { peopleDoors } from './people/doors.ts'
+import { keepPeople } from './people/index.ts'
 import { letIn, recordPermissions } from './permissions.ts'
 import { bringFrom, Phones, taskFrom } from './phone/index.ts'
 import { keepPrices, lineOf, pricesOf, quotes } from './prices.ts'
@@ -539,6 +541,8 @@ const minutes = (n: number) => `public, max-age=${n * 60}`
 
 app.route('/', roundDoors(on, cameFrom))
 app.route('/', tradeDoors(cameFrom))
+app.route('/', peopleDoors({ on, cameFrom, mayAsk }))
+keepPeople(new Map([...served].map(([id, s]) => [id, s.stellar])))
 app.get('/:network/chart', async (c) => {
   const [coin, span] = [c.req.query('coin'), c.req.query('span') as Span]
   if (!isCoin(coin) || !SPANS.includes(span)) return c.json({ error: 'shape' }, 400)

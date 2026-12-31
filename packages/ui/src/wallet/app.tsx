@@ -84,6 +84,7 @@ const WayPage = later(withWords(() => import('./earn/way.tsx').then((m) => m.Way
 /** The rounds they're in, wherever they are in the app. */
 const Watches = later(() => around().then((m) => m.Watches))
 const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
+const Social = later(withWords(() => import('./social/index.tsx').then((m) => m.Social), laterWords))
 /** What's said while the app is open, and what's heard about it while it's closed. */
 const Ringing = later(withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords))
 const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard))
@@ -97,6 +98,7 @@ const AHEAD = [
   ActivityPage,
   Wall,
   Explore,
+  Social,
   Pages,
   RoundPage,
   PerpPage,
@@ -237,15 +239,16 @@ function Now() {
 }
 
 /** The pages with the bar on them, so Home is always one press away. Whoever is paying or approving isn't led away. */
-const PLACES = /^\/(swap|earn|explore(\/.+)?|activity|people|settings|sites|protection)?$/
+const PLACES =
+  /^\/(swap|earn|explore(\/.+)?|social(\/(board|following))?|activity|people|settings|sites|protection)?$/
 /** A computer has room for it on these too: it stands in their first line. */
-const ROOMY = /^\/(settings\/about|protection\/devices|(coin|round|perp|way)\/.+)$/
+const ROOMY = /^\/(settings\/about|protection\/devices|(coin|round|perp|way|social)\/.+)$/
 /**
  * What can be seen on a network where they have no wallet. Everything else would pay from one, or hand out an address that
  * nobody has the key of there.
  */
 const SEEN =
-  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|(coin|round|perp|way)\/.+|settings\/(about|currency|language|messages|network))$/
+  /^\/((plus|find|swap|earn|activity|explore|settings)?|explore\/.+|social(\/(?!me$).+)?|(coin|round|perp|way)\/.+|settings\/(about|currency|language|messages|network))$/
 /** What they pressed needs a wallet, so this is where they make one. The pages that start with an old key are there too. */
 function Makes() {
   const { wallet } = useAroundWallet()
@@ -380,6 +383,11 @@ function Open({ isNew }: { isNew: boolean }) {
         <Route path="/activity/:id">{pay}</Route>
         <Route path="/swap/:step?/:id?">{onTab(<Pay top={top} at={under} />)}</Route>
         <Route path="/explore/:kind?">{(p) => onTab(<Explore kind={p.kind} top={top} />)}</Route>
+        <Route path="/social/*?">
+          {wide || PLACES.test(under)
+            ? onTab(<Social at={under} top={top} />)
+            : soon(<Social at={under} top={top} />)}
+        </Route>
         <Route path="/earn">{onTab(<EarnPage top={top} />)}</Route>
         <Route path="/earn/:does/:step?">{pay}</Route>
         <Route path="/send/:step?/:id?">{pay}</Route>

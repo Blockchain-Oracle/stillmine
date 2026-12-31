@@ -193,7 +193,6 @@ msgstr "يفتحه الآن مفتاح عادي، لا Stillmine"
 msgid "Account {n}"
 msgstr "الحساب {n}"
 
-#: packages/ui/src/wallet/bar.tsx
 #: packages/ui/src/wallet/first.tsx
 msgid "Activity"
 msgstr "النشاط"
@@ -1258,6 +1257,10 @@ msgstr "الفضة"
 #: packages/core/src/words/index.ts
 msgid "So much is open there that it takes no more"
 msgstr "الصفقات المفتوحة هناك كثيرة، فلا تقبل المزيد"
+
+#: packages/ui/src/wallet/bar.tsx
+msgid "Social"
+msgstr "اجتماعي"
 
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"

@@ -44,6 +44,8 @@ export const PURPOSE = {
   approve: 'stillmine/approve/v1',
   /** Says "I belong to this guard". */
   belong: 'stillmine/belong/v1',
+  /** Says something in public. No contract takes it, so it can never move money. */
+  say: 'stillmine/say/v1',
 } as const
 export type Purpose = keyof typeof PURPOSE
 

@@ -16,6 +16,7 @@ import { recordOf } from '../pieces-more.tsx'
 import { useCameOf, useTap } from '../swap/going.tsx'
 import { fixSwap, whySwap } from '../swap/says.ts'
 import type { Answer, PriceNow } from './price-now.ts'
+import type { Theirs } from './theirs.tsx'
 import type { Way } from './trade.tsx'
 
 interface AfterOf {
@@ -34,6 +35,8 @@ interface AfterOf {
   onAlert: (() => void) | undefined
   /** On a phone it goes away, and what's on its way goes on. */
   onClose?: (() => void) | undefined
+  /** Whose trade it was first. */
+  theirs?: Theirs | undefined
 }
 
 /** How far the ring is after each step. The last bit is only filled by Stellar's own record. */
@@ -75,6 +78,7 @@ function Going({
   onDone,
   onAlert,
   onClose,
+  theirs: copied,
 }: AfterOf & { a: Action; what: Swap }) {
   const online = useOnline()
   const { price: written } = useMoney()
@@ -155,9 +159,13 @@ function Going({
         says={
           unread
             ? t`Reading what you gave and got from Stellar.`
-            : took
-              ? t`for ${paid}, in ${took} seconds`
-              : t`for ${paid}`
+            : copied
+              ? took
+                ? t`Copied from ${copied.name}, in ${took} seconds`
+                : t`Copied from ${copied.name}`
+              : took
+                ? t`for ${paid}, in ${took} seconds`
+                : t`for ${paid}`
         }
       >
         <dl className="or-lines">

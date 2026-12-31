@@ -41,6 +41,8 @@ export interface Said {
   at?: number
   /** How far behind the price the stop follows, as a part of it. */
   follows?: number
+  /** How far the price could still move, in hundredths of a percent. */
+  moves?: number
 }
 
 export function AddTray({ of: o, now, pen, pins, onClose, rests, onMade, holds }: ChangeOf) {

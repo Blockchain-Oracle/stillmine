@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { BellOn, Down, Minus, Plus, Up } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
+import { Face } from '../face.tsx'
 import { type Aim, moveTo, pressAim, useAim } from './aim.ts'
 import type { Dot, Inks, Pen, Pin } from './drawing.ts'
 import { frames } from './frames.ts'
@@ -20,6 +21,8 @@ import { type PlotProps, useGraph } from './plot-of.ts'
 
 export interface Shown extends Dot {
   way: 'bought' | 'sold'
+  /** Whose it was, when it wasn't theirs. */
+  face?: { of: string; name?: string | undefined } | undefined
 }
 
 /** Held this long without moving, a finger is looking and not pulling. */
@@ -215,8 +218,23 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
       <canvas ref={paper} />
       <i ref={part('fades')} className="gr-fades" />
       {dots.map((d) => (
-        <span key={d.id} ref={part(d.id)} className="gr-dot" data-way={d.way} aria-hidden="true">
-          <i>{d.way === 'bought' ? <Plus size={11} /> : <Minus size={11} />}</i>
+        <span
+          key={d.id}
+          ref={part(d.id)}
+          className="gr-dot"
+          data-way={d.way}
+          data-face={d.face ? '' : undefined}
+          aria-hidden="true"
+        >
+          <i>
+            {d.face ? (
+              <Face {...d.face} size={26} />
+            ) : d.way === 'bought' ? (
+              <Plus size={11} />
+            ) : (
+              <Minus size={11} />
+            )}
+          </i>
         </span>
       ))}
       <span ref={part('tag')} className="gr-tag" aria-hidden="true">

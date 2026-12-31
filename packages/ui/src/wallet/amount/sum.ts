@@ -161,12 +161,12 @@ export function press(s: Sum, which: number | 'max', g: Ground): Sum {
   return { ...next, text: inUnit(next, s.unit, g) }
 }
 /** It opens on the smallest one, in the coin that leaves. In their money, when that's dollars or nobody can say better. */
-export function first(g: Ground, dollar: string): Sum {
+export function first(g: Ground, dollar: string, all = false): Sum {
   const unit = g.from.id !== dollar && g.other?.id === g.from.id ? g.from.id : MONEY
   const none: Sum = { text: '', unit }
   if (unit === MONEY && !each(g.from, g)) return none
   const smallest = press(none, 0, g)
-  return g.from.free > 0n && isOver(smallest, g) ? press(none, 'max', g) : smallest
+  return g.from.free > 0n && (all || isOver(smallest, g)) ? press(none, 'max', g) : smallest
 }
 
 /** In the other unit. `real`: what that came to when somebody was asked. */

@@ -80,9 +80,9 @@ export function withMore(o: Open, more: bigint, counts = 0.95 * 0.95): Open {
   return ends ? { ...plain, ends } : plain
 }
 
-/** The worst price an approval still takes. */
-export function worstOf(price: bigint, buys: boolean): bigint {
-  const moves = (price * BigInt(TRADE.moves)) / 10_000n
+/** The worst price an approval still takes. `by`: how much worse, in hundredths of a percent. */
+export function worstOf(price: bigint, buys: boolean, by: number = TRADE.moves): bigint {
+  const moves = (price * BigInt(by)) / 10_000n
   return buys ? price + moves : price - moves
 }
 
@@ -90,8 +90,8 @@ export function worstOf(price: bigint, buys: boolean): bigint {
  * What at least has to be there afterwards, at the worst price an approval takes. Opening through Blend: what stands
  * behind the loan, Lumens for a long and dollars for a short. Closing: the dollars that come back.
  */
-export const leastToOpen = (o: Open) => {
-  const slips = BigInt(TRADE.moves)
+export const leastToOpen = (o: Open, by: number = TRADE.moves) => {
+  const slips = BigInt(by)
   return o.long ? (o.coins * (10_000n - slips)) / 10_000n : o.fixed - (o.size * slips) / 10_000n
 }
 export const leastBack = (o: Open, price: bigint, part: number) =>

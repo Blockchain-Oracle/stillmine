@@ -118,6 +118,26 @@ export const pricesIn = (coin: string, from: number, to: number) =>
     o.at,
     dollarsOf(o.price),
   ])
+/** What a coin of the list is called there, by any name it has. */
+export const thingNamed = (coin: string): Thing | undefined => look()?.things.get(coin)
+/** Minutes of a candle, and how many seconds before a moment one may lie to say what a coin cost then. */
+const THEN = [
+  [1, 600],
+  [5, 3_600],
+  [60, 86_400],
+  [1440, 7 * 86_400],
+] as const
+/** What one cost at a moment, in dollars. */
+export function costThen(id: string, at: number): number | undefined {
+  if (id === USDC.mainnet) return 1
+  for (const [step, old] of THEN) {
+    const [c] = open()?.before(id, step, at + 1, 1) ?? []
+    if (c && at - c.at <= old) return c.close
+  }
+  return undefined
+}
+/** Everybody's swaps, as the public record has them. */
+export const recorded = () => open()
 export const listedThings = (): Thing[] => [...new Set(look()?.things.values())]
 /** What a shared link means, if its price is still today's. */
 export const linkedThing = (said: string): Thing | undefined => {

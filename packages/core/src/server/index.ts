@@ -19,6 +19,8 @@ import type { Traded } from '../read/trading.ts'
 import { type Round, roundName } from '../rounds/check.ts'
 import type { EarlierRound, InRound, RoundsNow } from '../rounds/live.ts'
 import type { Language } from '../say.ts'
+import type { AtPerson, Board, BoardDays, Did, LiveNow, NameWhy, Own, Stranger } from '../social/index.ts'
+import type { Spoken } from '../social/say.ts'
 import type { Ended } from '../trade/ended.ts'
 import type { Hears, OnPhone, PhoneApp, PhoneKind, Phones } from './phone.ts'
 
@@ -219,6 +221,8 @@ export interface OurServer extends Server {
   payRound(network: NetworkId, round: Round, guard: string): Promise<boolean>
   /** How somebody's trades ended, the newest first. No market keeps that. */
   ended(network: NetworkId, guard: string, signal?: AbortSignal): Promise<Ended[]>
+  /** Everybody who trades: what they did, and what somebody chose to show about themselves. */
+  people: People
   /** Sends an address what it couldn't take before. */
   collectRounds(network: NetworkId, owner: string): Promise<boolean>
   /** Which phones it can tell something while their app is closed. */
@@ -231,6 +235,25 @@ export interface OurServer extends Server {
   messageKey(): Promise<string>
   /** The networks it can carry actions on right now. */
   ready(): Promise<Partial<Record<NetworkId, boolean>>>
+}
+
+/** `pass`: what this device got when its owner signed. It does only small things, and none with money. */
+export interface People {
+  live(signal?: AbortSignal): Promise<LiveNow>
+  /** An address that isn't on Stillmine, or whose page is off. */
+  stranger(address: string, signal?: AbortSignal): Promise<Stranger>
+  board(network: NetworkId, days: BoardDays, signal?: AbortSignal): Promise<Board>
+  /** What everybody with a page did this week. The device picks out whom they follow, so we're never asked about one. */
+  lately(network: NetworkId, signal?: AbortSignal): Promise<Did[]>
+  at(network: NetworkId, address: string, signal?: AbortSignal): Promise<AtPerson>
+  own(network: NetworkId, w: { owner: string; guard: string }, signal?: AbortSignal): Promise<Own>
+  /** Why a name can't be theirs. Nothing: it can. */
+  name(network: NetworkId, owner: string, name: string, signal?: AbortSignal): Promise<NameWhy | undefined>
+  say(network: NetworkId, said: Spoken): Promise<{ ok?: true; why?: NameWhy }>
+  /** `false`: this device's pass is over, so it has to be signed. */
+  off(network: NetworkId, pass: string): Promise<boolean>
+  follow(network: NetworkId, pass: string, person: string, on: boolean): Promise<void>
+  copied(network: NetworkId, c: { person: string; trade: string; hash: string }): Promise<void>
 }
 
 /** Long enough for a few of Stellar's blocks. */
@@ -427,6 +450,37 @@ export function ourServer(base: string): OurServer {
       (await ask(`/${network}/rounds/${roundName(round)}/pay/${guard}`, { body: {}, ms: SLOW })).ok,
     ended: async (network, guard, signal) =>
       (await good<{ ended: Ended[] }>(await ask(`/${network}/trades/${guard}`, { signal }))).ended,
+    people: {
+      live: async (signal) => good(await ask('/social/live', { signal })),
+      stranger: async (address, signal) => good(await ask(`/social/person/${address}`, { signal })),
+      board: async (network, days, signal) =>
+        good(await ask(`/${network}/people/board?days=${days}`, { signal })),
+      lately: async (network, signal) =>
+        (await good<{ list: Did[] }>(await ask(`/${network}/people/lately`, { signal }))).list,
+      at: async (network, address, signal) => {
+        const r = await ask(`/${network}/people/${address}`, { signal, ms: SLOW })
+        return r.status === 404 ? 'gone' : good(r)
+      },
+      own: async (network, { owner, guard }, signal) =>
+        good(await ask(`/${network}/people/own/${owner}?guard=${guard}`, { signal, ms: SLOW })),
+      name: async (network, owner, name, signal) =>
+        (
+          await good<{ why?: NameWhy }>(
+            await ask(`/${network}/people/name?of=${owner}&is=${encodeURIComponent(name)}`, { signal }),
+          )
+        ).why,
+      say: async (network, body) => good(await ask(`/${network}/people/say`, { body, ms: SLOW })),
+      off: async (network, pass) => {
+        const r = await ask(`/${network}/people/off`, { body: {}, headers: { 'x-pass': pass } })
+        return r.status === 403 ? false : good<{ ok: true }>(r).then(() => true)
+      },
+      follow: async (network, pass, person, on) =>
+        void (await ask(`/${network}/people/follow`, {
+          ...{ body: { person, on }, headers: { 'x-pass': pass }, keepalive: true },
+        })),
+      copied: async (network, body) =>
+        void (await ask(`/${network}/people/copied`, { body, keepalive: true })),
+    },
     collectRounds: async (network, owner) =>
       (await ask(`/${network}/rounds/collect/${owner}`, { body: {}, ms: SLOW })).ok,
     reaches: async () => (await good<{ messages?: PhoneKind[] }>(await ask('/health'))).messages ?? [],

@@ -1,7 +1,8 @@
 /** After the slide: on its way, done and what came of it, or not done and why. In the place the tray was in. */
 import { t } from '@lingui/core/macro'
+import { TRADE } from '@stillmine/core/config'
 import { type Action, look, needsLastLook, type Trade, whyFailed } from '@stillmine/core/flow'
-import { ltr } from '@stillmine/core/say'
+import { ltr, percent } from '@stillmine/core/say'
 import { type Open, thingIdOf } from '@stillmine/core/trade/check'
 import { ON_ITS_WAY, WHY } from '@stillmine/core/words'
 import { useEffect, useRef } from 'react'
@@ -11,6 +12,7 @@ import { useWhole } from '../amount/rows.tsx'
 import { useMoney, useNow } from '../bindings.tsx'
 import { useShows } from '../frame.tsx'
 import { End, useTook } from '../market/after.tsx'
+import type { Theirs } from '../market/theirs.tsx'
 import { usdOf } from '../rounds/slips.ts'
 import { useTap } from '../swap/going.tsx'
 import { fixSwap, whySwap } from '../swap/says.ts'
@@ -35,9 +37,23 @@ interface AfterOf {
   onAgain: () => void
   onDone: () => void
   onClose: (() => void) | undefined
+  /** Whose trade it was first. Theirs is on the page, so this stays until it's closed. */
+  theirs?: Theirs | undefined
+  onSee?: (() => void) | undefined
 }
 
-export function After({ a, what: w, said, open, now: price, onAgain, onDone, onClose }: AfterOf) {
+export function After({
+  a,
+  what: w,
+  said,
+  open,
+  now: price,
+  onAgain,
+  onDone,
+  onClose,
+  onSee,
+  theirs,
+}: AfterOf) {
   const online = useOnline()
   const { price: written } = useMoney()
   const now = useNow(500)
@@ -46,34 +62,36 @@ export function After({ a, what: w, said, open, now: price, onAgain, onDone, onC
   useTap(over)
   const took = useTook(a, over)
   const says = useWords(w, said, open, over ? a.end?.got : undefined)
+  const after = theirs ? t`Copied from ${theirs.name}` : says.after
   const logo = <ThingLogo of={{ id: thingIdOf(w.on), code: w.on }} plain />
   const ends = useRef(onDone)
   ends.current = onDone
+  const stays = !!theirs
   useEffect(() => {
-    if (!over) return
+    if (!over || stays) return
     const id = setTimeout(() => ends.current(), LOOKS)
     return () => clearTimeout(id)
-  }, [over])
+  }, [over, stays])
 
   if (a.state === 'failed') {
     const why = whyFailed(a)
     const moved = why === 'price-moved'
     const at = price && written(price.usd)
     const name = nameOf(w.on)
-    const stays = needsLastLook(a) ? t`Your money hasn’t moved.` : t`Your money didn’t move.`
+    const safe = needsLastLook(a) ? t`Your money hasn’t moved.` : t`Your money didn’t move.`
     return (
       <End
         logo={logo}
         title={
           moved
-            ? t`It moved more than ${ltr('1%')}`
+            ? t`It moved more than ${ltr(percent((said.moves ?? TRADE.moves) / 10_000))}`
             : needsLastLook(a)
               ? ON_ITS_WAY.unsent.title
               : t`Didn’t go through`
         }
         says={(moved
-          ? [at ? t`${name} is at ${at} now, so nothing happened.` : `${WHY[why]}.`, stays]
-          : [`${whySwap(a.no ?? { code: why })}.`, stays, a.no && fixSwap(a.no)]
+          ? [at ? t`${name} is at ${at} now, so nothing happened.` : `${WHY[why]}.`, safe]
+          : [`${whySwap(a.no ?? { code: why })}.`, safe, a.no && fixSwap(a.no)]
         )
           .filter(Boolean)
           .join(' ')}
@@ -91,8 +109,15 @@ export function After({ a, what: w, said, open, now: price, onAgain, onDone, onC
         logo={logo}
         good
         title={says.done}
-        says={says.after ? (took ? t`${says.after}, in ${took} seconds` : says.after) : (says.alone ?? '')}
-      />
+        says={after ? (took ? t`${after}, in ${took} seconds` : after) : (says.alone ?? '')}
+      >
+        {stays && (
+          <div className="or-two">
+            {onSee && <Button quiet onClick={onSee}>{t`See yours`}</Button>}
+            <Button onClick={onDone}>{t`Done`}</Button>
+          </div>
+        )}
+      </End>
     )
   const seen = look(a, now, online)
   const waits = seen !== 'slow' && ['offline', 'unsent', 'still'].includes(seen)

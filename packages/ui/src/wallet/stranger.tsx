@@ -9,7 +9,7 @@ import { Button } from '../parts.tsx'
 import { Name } from './name.tsx'
 
 /** What can be looked at without a wallet. */
-export const LOOKS = /^\/(find|explore(\/.+)?|(coin|round|perp|way)\/.+)$/
+export const LOOKS = /^\/(find|explore(\/.+)?|social(\/(?!me$).+)?|(coin|round|perp|way)\/.+)$/
 
 const KEPT = 'stillmine-came-for'
 /** The page they were on when they went to make a wallet. */

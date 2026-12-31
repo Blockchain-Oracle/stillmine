@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: 14px;
 }
-.cp .or h3 {
+:is(.cp, .so-does) .or h3 {
   flex: 1;
   min-width: 0;
   font-size: 18px;
@@ -245,7 +245,7 @@
   right: auto;
   left: 0;
 }
-.cp .or-end > h3 {
+:is(.cp, .so-does) .or-end > h3 {
   flex: none;
   font-size: 22px;
   line-height: 28px;

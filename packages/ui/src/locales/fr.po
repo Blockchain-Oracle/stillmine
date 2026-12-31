@@ -193,7 +193,6 @@ msgstr "Une clé ordinaire l’ouvre maintenant, pas Stillmine"
 msgid "Account {n}"
 msgstr "Compte {n}"
 
-#: packages/ui/src/wallet/bar.tsx
 #: packages/ui/src/wallet/first.tsx
 msgid "Activity"
 msgstr "Activité"
@@ -1258,6 +1257,10 @@ msgstr "Argent"
 #: packages/core/src/words/index.ts
 msgid "So much is open there that it takes no more"
 msgstr "Il y a déjà tant d’ouvert qu’il n’en prend plus"
+
+#: packages/ui/src/wallet/bar.tsx
+msgid "Social"
+msgstr "Social"
 
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"

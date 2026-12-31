@@ -35,13 +35,15 @@ import { Slide } from '../swap/slide.tsx'
 import { After } from './after.tsx'
 import { type PriceNow, usePriceNow } from './price-now.ts'
 import type { Subject } from './subject.ts'
+import { COPIES_COIN, LimitRow, NowRow, type Theirs } from './theirs.tsx'
 import './trade.css'
 
 export type Way = 'buy' | 'sell'
 /** What the quick amounts are: dollars to buy with, hundredths of what they have to sell. */
-const [DOLLARS, PARTS] = [
+const [DOLLARS, PARTS, COPIES] = [
   [10, 25, 50],
   [25, 50, 75],
+  [10, 50, 100],
 ]
 /** Prices tick all the time. While somebody reads an amount, what it's worked out from holds still this long. */
 const HOLDS = 60_000
@@ -65,10 +67,14 @@ export interface TradeOf {
   holds: RefObject<boolean>
   onReal?: (() => void) | undefined
   onAlert: (() => void) | undefined
+  /** They do what somebody else did, so theirs is held against it. */
+  theirs?: Theirs | undefined
+  /** Whoever they copied has sold, so a sale begins with everything. */
+  follows?: boolean | undefined
 }
 
 export function Trade(p: TradeOf) {
-  const { of: subject, name, coin, way } = p
+  const { of: subject, name, coin, way, theirs } = p
   const { it, copies, priced } = subject
   const { network } = useSaved()
   const { actions } = useWallet()
@@ -77,11 +83,12 @@ export function Trade(p: TradeOf) {
   const { data: market } = useMarket()
   const { currency, rate, parts, money, price } = useMoney()
   const whole = useWhole()
-  const [, go] = useLocation()
+  const [here, go] = useLocation()
   const [pick, setPick] = useState<string>()
   const [sum, setSum] = useState<Sum>()
   const [list, setList] = useState(false)
   const [sure, setSure] = useState(false)
+  const [moves, setMoves] = useState(COPIES_COIN)
   const { made, onMade: setMade } = p
   const buys = way === 'buy'
   const [away, near] = useAway(!p.onClose)
@@ -124,7 +131,7 @@ export function Trade(p: TradeOf) {
           ? { id: against.id, usd: against.usd }
           : undefined,
     ...{ rate, places: digits },
-    quick: buying ? { dollars: DOLLARS as number[] } : { parts: PARTS as number[] },
+    quick: buying ? { dollars: (theirs ? COPIES : DOLLARS) as number[] } : { parts: PARTS as number[] },
   })
   const ground = groundOf(buys, other)
   // The other way, or another coin: what they typed keeps its worth.
@@ -134,7 +141,7 @@ export function Trade(p: TradeOf) {
     setWas({ way, other: other.id })
     if (sum) setSum(moved(sum, before, ground, dollar))
   }
-  const s = sum ?? first(ground, dollar)
+  const s = sum ?? first(ground, dollar, !buys && p.follows)
   const says = saysOf(s, ground)
   const [give, get] = buys ? [other.id, coin] : [coin, other.id]
   const empty = buys && !!home && purses.every((c) => c.units === 0n)
@@ -146,6 +153,7 @@ export function Trade(p: TradeOf) {
     {
       ...{ give, get, ...says, free: ground.from.free, held: has.some((h) => h.id === get) },
       ...{ only: empty || !home || roughly, rests: away || (!!made && a?.state !== 'failed') },
+      ...(theirs && { moves }),
     },
     setMade,
   )
@@ -172,7 +180,7 @@ export function Trade(p: TradeOf) {
   if (made || now.adding)
     return (
       <After
-        {...{ a, id: made, way, coin, usd, now }}
+        {...{ a, id: made, way, coin, usd, now, theirs }}
         first={answer}
         onAgain={() => setMade(undefined)}
         onClose={p.onClose}
@@ -237,14 +245,23 @@ export function Trade(p: TradeOf) {
               : now.tooMuch
                 ? t`Too much at this price`
                 : undefined
-  const slides = buys ? t`Slide to buy` : t`Slide to sell`
+  const slides = theirs ? t`Slide to buy ${code}` : buys ? t`Slide to buy` : t`Slide to sell`
+  /** The worst price that's still taken: what leaves at most for the least that comes. */
+  const [out, back] = answer
+    ? exactly
+      ? [answer.limit, answer.gets]
+      : [answer.gives, answer.limit]
+    : [0n, 0n]
+  const limit = back && usd(give) ? (Number(out) * (usd(give) ?? 0)) / Number(back) : undefined
   const choices = purses.length > 1
   return (
     // Nothing here is pressed by this. It only says that somebody is near.
     // biome-ignore lint/a11y/noStaticElementInteractions: said above
     <div className="or" data-way={way} onPointerMove={near} onPointerDown={near} onKeyDown={near}>
       <div className="or-top">
-        {mine.units > 0n || !buys ? (
+        {theirs ? (
+          <h3>{t`Copy ${theirs.name}`}</h3>
+        ) : mine.units > 0n || !buys ? (
           <Sides way={way} onWay={(to) => [setList(false), p.onWay(to)]} />
         ) : (
           <h3>{t`Buy ${name}`}</h3>
@@ -272,41 +289,51 @@ export function Trade(p: TradeOf) {
       {!list && (
         <>
           <dl className="or-lines">
-            <Row name={buys ? t`Price` : t`You get`}>
-              {buys ? (
-                each ? (
-                  t`${price(each)} each`
-                ) : (
-                  '—'
-                )
-              ) : (
-                <>
-                  {(get !== dollar || currency !== 'USD') &&
-                    guess.gets &&
-                    t`about ${brief(fromUnits(guess.gets))}`}
-                  <button
-                    type="button"
-                    className="or-gets"
-                    disabled={!choices}
-                    aria-label={choices ? t`Get ${codeOf(get)}. Change it` : codeOf(get)}
-                    onClick={() => setList(true)}
-                  >
-                    <Logo id={get} code={codeOf(get)} />
-                    {codeOf(get)}
-                    {choices && <Caret size={13} />}
-                  </button>
-                </>
-              )}
-            </Row>
-            <Row name={exactly ? t`At most` : t`At least`}>
-              {answer
-                ? t`${say(answer.limit, exactly ? give : get, exactly)}, or nothing happens`
-                : now.asking
-                  ? t`asking Stellar`
-                  : '—'}
-            </Row>
+            {theirs ? (
+              <>
+                <NowRow usd={each} from={theirs.from} buys than />
+                <LimitRow {...{ usd: limit, moves, onMoves: setMoves }} buys />
+              </>
+            ) : (
+              <>
+                <Row name={buys ? t`Price` : t`You get`}>
+                  {buys ? (
+                    each ? (
+                      t`${price(each)} each`
+                    ) : (
+                      '—'
+                    )
+                  ) : (
+                    <>
+                      {(get !== dollar || currency !== 'USD') &&
+                        guess.gets &&
+                        t`about ${brief(fromUnits(guess.gets))}`}
+                      <button
+                        type="button"
+                        className="or-gets"
+                        disabled={!choices}
+                        aria-label={choices ? t`Get ${codeOf(get)}. Change it` : codeOf(get)}
+                        onClick={() => setList(true)}
+                      >
+                        <Logo id={get} code={codeOf(get)} />
+                        {codeOf(get)}
+                        {choices && <Caret size={13} />}
+                      </button>
+                    </>
+                  )}
+                </Row>
+                <Row name={exactly ? t`At most` : t`At least`}>
+                  {answer
+                    ? t`${say(answer.limit, exactly ? give : get, exactly)}, or nothing happens`
+                    : now.asking
+                      ? t`asking Stellar`
+                      : '—'}
+                </Row>
+              </>
+            )}
             <Third
               {...{ now, buys }}
+              calm={!!theirs}
               say={(units) =>
                 usd(give) ? whole((Number(units) / 1e7) * (usd(give) ?? 0)) : say2(units, give)
               }
@@ -320,7 +347,7 @@ export function Trade(p: TradeOf) {
             </p>
           )}
           {empty ? (
-            <Button onClick={() => go('/add', { state: { from: `/coin/${it.id}` } })}>
+            <Button onClick={() => go('/add', { state: { from: here } })}>
               {buys ? t`Add money to buy` : t`Add money`}
             </Button>
           ) : now.no?.code === 'renew' ? (
@@ -352,12 +379,15 @@ const Row = ({ name, children }: { name: string; children: ReactNode }) => (
 function Third({
   now,
   buys,
+  calm,
   say,
   isMuch,
   onUse,
 }: {
   now: PriceNow
   buys: boolean
+  /** Nothing is said when nothing is wrong. */
+  calm: boolean
   say: (units: bigint) => string
   /** Worth a cent at least. */
   isMuch: (units: bigint) => boolean
@@ -396,7 +426,7 @@ function Third({
     )
   }
   if (now.freezes) return <Row name={t`Its maker can`}>{t`Freeze it or take it back`}</Row>
-  return <Row name={t`Network fee`}>{t`On us`}</Row>
+  return calm ? null : <Row name={t`Network fee`}>{t`On us`}</Row>
 }
 
 const WAYS: [Way, () => string][] = [

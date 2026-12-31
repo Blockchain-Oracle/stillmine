@@ -16,16 +16,16 @@ import {
   worstOf,
   wouldOpen,
 } from '@stillmine/core/trade/sums'
-import { type RefObject, useEffect } from 'react'
+import { type RefObject, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { Button } from '../../parts.tsx'
 import { Amount, useWhole } from '../amount/rows.tsx'
 import { useMoney } from '../bindings.tsx'
 import type { Pinning } from '../market/aim.ts'
 import type { Pull } from '../market/drawing.ts'
+import { COPIES_TRADE, LimitRow, NowRow, type Theirs } from '../market/theirs.tsx'
 import { useAway } from '../market/trade.tsx'
 import { usdOf } from '../rounds/slips.ts'
-import { perpAt } from './at.ts'
 import { Adding, Top, Yes } from './foot.tsx'
 import type { Live } from './live.ts'
 import { usePays } from './pays.ts'
@@ -58,7 +58,7 @@ export interface OpenOf {
   onUse: () => void
   /** One is on its way already. */
   rests: boolean
-  onMade: (id: string, says: { put: number; size: number }) => void
+  onMade: (id: string, says: { put: number; size: number; moves?: number }) => void
   /** Whether it can't be closed now. */
   holds: RefObject<boolean>
   /** The red line on the graph, once they've touched something. */
@@ -66,14 +66,17 @@ export interface OpenOf {
   pen: Pen
   /** The graph's tag tells it where it was pulled. */
   pulled: RefObject<((p: Pull) => void) | undefined>
+  /** They do what somebody else did, so theirs is held against it. */
+  theirs?: Theirs | undefined
 }
 
 export function OpenTray(p: OpenOf) {
-  const { on, by, long, times, now } = p
+  const { on, by, long, times, now, theirs } = p
   const { price, money } = useMoney()
   const whole = useWhole()
-  const [, go] = useLocation()
+  const [here, go] = useLocation()
   const [away, near] = useAway(!p.onClose)
+  const [moves, setMoves] = useState(COPIES_TRADE)
   const least = leastFor({ by, long, times })
   const pays = usePays(by, QUICK, least, p.begins)
   const { puts } = pays
@@ -82,7 +85,7 @@ export function OpenTray(p: OpenOf) {
   const is = wouldOpen({ by, on, long, times, put: puts || least }, at)
   const it = useTradeNow(
     {
-      key: `open ${by} ${on} ${long} ${times} ${pays.key}`,
+      key: `open ${by} ${on} ${long} ${times} ${moves} ${pays.key}`,
       price: now?.units,
       ...{ held: pays.held, about: pays.about },
       only: pays.empty || !pays.ready || pays.over || puts < least,
@@ -91,15 +94,15 @@ export function OpenTray(p: OpenOf) {
         puts > 0n
           ? {
               ...{ kind: 'trade', does: 'open', by, on, long, times, ...pays.paid },
-              ...{ price: `${price}`, worst: `${worstOf(price, long)}` },
+              ...{ price: `${price}`, worst: `${worstOf(price, long, moves)}` },
               ...(by === 'blend' && {
-                least: `${leastToOpen(wouldOpen({ by, on, long, times, put: puts }, price))}`,
+                least: `${leastToOpen(wouldOpen({ by, on, long, times, put: puts }, price), moves)}`,
                 ...(!p.made && { first: true as const }),
               }),
             }
           : undefined,
     },
-    (id) => p.onMade(id, { put: usdOf(puts), size: usdOf(size) }),
+    (id) => p.onMade(id, { put: usdOf(puts), size: usdOf(size), moves }),
   )
   p.holds.current = it.busy
 
@@ -152,20 +155,24 @@ export function OpenTray(p: OpenOf) {
     // biome-ignore lint/a11y/noStaticElementInteractions: said above
     <div className="or lv-open" onPointerMove={near} onPointerDown={near} onKeyDown={near}>
       <Top busy={it.busy} onClose={p.onClose}>
-        <fieldset className="or-sides" data-way={long ? 'buy' : 'sell'}>
-          <i aria-hidden="true" />
-          {[true, false].map((to) => (
-            <button
-              key={String(to)}
-              type="button"
-              aria-pressed={to === long}
-              disabled={it.busy}
-              onClick={() => [pays.shut(), p.onUse(), p.onLong(to)]}
-            >
-              {wayOf(to)}
-            </button>
-          ))}
-        </fieldset>
+        {theirs ? (
+          <h3>{t`Copy ${theirs.name}`}</h3>
+        ) : (
+          <fieldset className="or-sides" data-way={long ? 'buy' : 'sell'}>
+            <i aria-hidden="true" />
+            {[true, false].map((to) => (
+              <button
+                key={String(to)}
+                type="button"
+                aria-pressed={to === long}
+                disabled={it.busy}
+                onClick={() => [pays.shut(), p.onUse(), p.onLong(to)]}
+              >
+                {wayOf(to)}
+              </button>
+            ))}
+          </fieldset>
+        )}
       </Top>
       <Amount {...pays.rows(it.answer?.way?.costs)} onUse={p.onUse} />
       {!pays.list && (
@@ -178,6 +185,16 @@ export function OpenTray(p: OpenOf) {
             onNow={(n) => [p.onUse(), p.onTimes(n)]}
           />
           <dl className="or-lines">
+            {theirs && (
+              <>
+                <NowRow usd={now?.usd} from={theirs.from} buys={long} than />
+                <LimitRow
+                  usd={at ? usdOf(worstOf(at, long, moves)) : undefined}
+                  {...{ moves, buys: long }}
+                  onMoves={(to) => [p.onUse(), setMoves(to)]}
+                />
+              </>
+            )}
             <div>
               <dt>{t`Liquidation price`}</dt>
               <dd data-bad={!!ends || undefined}>
@@ -194,21 +211,21 @@ export function OpenTray(p: OpenOf) {
               <dt>{t`The most you can lose`}</dt>
               <dd>{lost}</dd>
             </div>
-            <div>
-              <dt>{t`To open`}</dt>
-              <dd>
-                {!size
-                  ? t`${ltr('0.05%')}, closing is free`
-                  : costs < 0.01
-                    ? t`Under 1¢, closing is free`
-                    : t`${money(costs)}, closing is free`}
-              </dd>
-            </div>
+            {!theirs && (
+              <div>
+                <dt>{t`To open`}</dt>
+                <dd>
+                  {!size
+                    ? t`${ltr('0.05%')}, closing is free`
+                    : costs < 0.01
+                      ? t`Under 1¢, closing is free`
+                      : t`${money(costs)}, closing is free`}
+                </dd>
+              </div>
+            )}
           </dl>
           {pays.empty ? (
-            <Button
-              onClick={() => go('/add', { state: { from: perpAt(on) } })}
-            >{t`Add money to trade`}</Button>
+            <Button onClick={() => go('/add', { state: { from: here } })}>{t`Add money to trade`}</Button>
           ) : (
             <Yes
               now={it}

@@ -11,7 +11,7 @@ import { useCallback } from 'react'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
 
 /** Every trade that's open, read from Stellar. */
-export function useTrades() {
+export function useTrades(near = true) {
   const { actions } = useWallet()
   const { network, owner, guard } = useSaved()
   const theirs = actions.filter((a) => a.what.kind === 'trade' && a.owner === owner && a.network === network)
@@ -19,7 +19,12 @@ export function useTrades() {
   const q = tradesQuery(network, owner, guard ?? '', since)
   // In the middle of one an answer could have it or not. Its end brings a new one.
   const moving = theirs.some(isRunning)
-  const read = useQuery({ ...q, staleTime: 5_000, ...(moving && { refetchInterval: false }) })
+  const read = useQuery({
+    ...q,
+    ...(!near && { enabled: false }),
+    staleTime: 5_000,
+    ...(moving && { refetchInterval: false }),
+  })
   return { ...read, late: (read.data?.block ?? 0) < since }
 }
 

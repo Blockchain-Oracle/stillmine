@@ -23,6 +23,10 @@
           {
             "/": "/r/*",
             "comment": "A round somebody shared."
+          },
+          {
+            "/": "/p/*",
+            "comment": "A person somebody shared."
           }
         ]
       }

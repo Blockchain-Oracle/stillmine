@@ -5,7 +5,7 @@
 import { t } from '@lingui/core/macro'
 import { type PointerEvent, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
-import { Clock, Grown, House, Plant } from '../icons/bold.tsx'
+import { Grown, House, People, Plant } from '../icons/bold.tsx'
 import { Trend } from '../icons/bold-market.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { useSaved } from './bindings.tsx'
@@ -37,11 +37,11 @@ const PLACES: { to: string; name: string; Icon: Icon; On?: Icon }[] = [
     ...{ Icon: Plant, On: Grown },
   },
   {
-    to: '/activity',
+    to: '/social',
     get name() {
-      return t`Activity`
+      return t`Social`
     },
-    Icon: Clock,
+    Icon: People,
   },
 ]
 /** The place a page belongs to. Explore's kinds are pages too, and so is each thing on its list. */

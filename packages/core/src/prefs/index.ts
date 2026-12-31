@@ -26,6 +26,14 @@ export interface Prefs {
   studies?: string[]
   /** What was explained to them with something to try. It isn't shown by itself again. */
   taught?: string[]
+  /** Whom they follow, as `network address`, the newest last. Only this device knows. */
+  follows?: string[]
+  /** People they don't want to see anymore, by address. */
+  unseen?: string[]
+  /** What this device may do small things with in public, for each wallet, as `network address`. Never anything with money. */
+  passes?: Record<string, Pass>
+  /** Trades of others they did too, the newest last. Our server isn't told whose device it was. */
+  copies?: Copy[]
   /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
   keptItems: string[]
   hiddenItems: string[]
@@ -40,6 +48,22 @@ export interface Prefs {
   /** What this device calls itself to our server, only for its alerts. Chance, made with the first one. */
   bell?: string
   servers?: Partial<Record<NetworkId, Servers>>
+}
+
+export interface Pass {
+  pass: string
+  /** When it was signed for, in milliseconds. */
+  at: number
+}
+export interface Copy {
+  network: NetworkId
+  /** Whose it was, and which. */
+  person: string
+  trade: string
+  /** What they paid for theirs, in cents, and what it cost then. */
+  put: number
+  from: number
+  at: number
 }
 
 const [MINUTE, HOUR] = [60_000, 3_600_000]
@@ -82,6 +106,13 @@ export const starsOf = (p: Pick<Prefs, 'stars'>): readonly string[] => p.stars ?
 export const starred = (p: Pick<Prefs, 'stars'>, what: string): string[] => {
   const all = starsOf(p)
   return all.includes(what) ? all.filter((s) => s !== what) : [...all, what].slice(-STARS)
+}
+
+/** As many as anybody reads. */
+export const FOLLOWS = 200
+export const followed = (p: Pick<Prefs, 'follows'>, whom: string): string[] => {
+  const all = p.follows ?? []
+  return all.includes(whom) ? all.filter((x) => x !== whom) : [...all, whom].slice(-FOLLOWS)
 }
 
 /** A row of small buttons: what's older than this they'd type again. */

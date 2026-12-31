@@ -397,7 +397,40 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
     `select said from ended where network = ? and guard = (select id from account where address = ?)
      order by at desc limit ?`,
   )
+  const swaps = `select cast(s.op as text) op, s.at, a.address who, x.asset sold, y.asset bought, s.gave, s.got, s.cents, s.hash
+     from swap s join account a on a.id = s.who join coin x on x.id = s.sold join coin y on y.id = s.bought`
+  const [recent, theirs, final] = [
+    record.prepare(`${swaps} where s.at >= ? and s.cents >= ? order by s.op desc limit ?`),
+    record.prepare(
+      `${swaps} where s.who = (select id from account where address = ?) order by s.at desc limit ?`,
+    ),
+    record.prepare(`${swaps} where s.cents >= ? order by s.op desc limit ?`),
+  ]
+  const busy = record.prepare(
+    `select a.address who from (select who, count(*) n from swap where at >= ? and cents >= ? group by who having n > ?) b
+     join account a on a.id = b.who`,
+  )
+  const whole = (r: Record<string, unknown>) => ({
+    ...{
+      op: String(r.op),
+      at: Number(r.at),
+      who: String(r.who),
+      sold: String(r.sold),
+      bought: String(r.bought),
+    },
+    ...{ gave: Number(r.gave) / 1e7, got: Number(r.got) / 1e7, usd: Number(r.cents) / 100 },
+    ...(r.hash ? { hash: Buffer.from(r.hash as Uint8Array).toString('hex') } : {}),
+  })
   return {
+    /** Everybody's swaps since then, from so many cents up, the newest first. */
+    recent: (since: number, cents: number, most: number) => recent.all(since, cents, most).map(whole),
+    /** The very last ones, however long ago. */
+    final: (cents: number, most: number) => final.all(cents, most).map(whole),
+    /** What one address did, the newest first. */
+    theirs: (who: string, most: number) => theirs.all(who, most).map(whole),
+    /** Who did more than so many since then. */
+    busy: (since: number, cents: number, most: number) =>
+      new Set(busy.all(since, cents, most).map((r) => String(r.who))),
     /** How somebody's trades ended, the newest first. */
     ended: (network: NetworkId, guard: string, most: number) =>
       ended.all(network, guard, most).map((r) => JSON.parse(String(r.said)) as Ended),
