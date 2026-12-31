@@ -10,6 +10,7 @@ export type Named =
   | { who: string }
   | { u32: number }
   | { u64: number }
+  | { is: boolean }
   /** Names and what they say, in the order of the alphabet, as Stellar keeps them. */
   | { map: [string, Named][] }
   | Named[]
@@ -40,6 +41,10 @@ export function record(contract: string, name?: Named[], brief = false): string 
     if ('u32' in v) {
       u32(3)
       return u32(v.u32)
+    }
+    if ('is' in v) {
+      u32(0)
+      return u32(v.is ? 1 : 0)
     }
     if ('map' in v) {
       for (const n of [17, 1, v.map.length]) u32(n)

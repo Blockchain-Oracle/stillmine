@@ -60,6 +60,7 @@ import {
   ROUNDS,
   THEIRS,
   USDC,
+  ZENEX,
 } from '@stillmine/core/config'
 import { earnTree } from '@stillmine/core/earn'
 import type { Bet, ByLink, Earn, Job, Out, Send, Swap, Trade } from '@stillmine/core/flow'
@@ -117,7 +118,14 @@ const read = (j: Job, asked: () => void = () => undefined) =>
     holds: async (g, key) => g === guard && key === nameOf(mine),
     open: async () => !off,
     coin: async (c) =>
-      [coin, dollar, itsDollar, lentAt, coinContract(LEND.testnet.reward, net.passphrase)].includes(c),
+      [
+        coin,
+        dollar,
+        itsDollar,
+        zenexDollar,
+        lentAt,
+        coinContract(LEND.testnet.reward, net.passphrase),
+      ].includes(c),
   })
 /** The wallet's old key, once it's locked. */
 let off = false
@@ -355,6 +363,7 @@ const signedPrice = (on: string) =>
   )
 const market = NOETHER.testnet as NonNullable<typeof NOETHER.testnet>
 const itsDollar = coinContract(market.coin, net.passphrase)
+const zenexDollar = coinContract(ZENEX.testnet?.coin ?? '', net.passphrase)
 const trade: Trade = {
   ...{ kind: 'trade', does: 'open', by: 'noether', on: 'BTC', long: true, times: 5, worst: '1' },
   ...{ coin: { id: market.coin, code: 'USDC' }, amount: '100000000', puts: '100000000' },
@@ -378,6 +387,26 @@ test('going long or short is known, and so is all that comes after', async () =>
     const k = await read(job(trading(p)))
     assert.deepEqual([k.kind, k.owner, k.coins], ['trade', owner, p.does === 'set' ? [] : [itsDollar]])
   }
+})
+test('an order at Zenex is known with everything that comes after it', async () => {
+  const at = ZENEX.testnet as NonNullable<typeof ZENEX.testnet>
+  const its = { by: 'zenex', on: 'XLM', coin: { id: at.coin, code: 'USDC' }, until: NOW + 36 } as const
+  const all: Partial<Trade>[] = [
+    { puts: '10000000', times: 10 },
+    { does: 'add', puts: '10000000' },
+    { does: 'close' },
+    { does: 'close', size: '50000000', frees: '1' },
+    { does: 'set', stop: '900000' },
+    { does: 'undo', id: '3', least: '10000000' },
+  ]
+  for (const p of all) {
+    const { worst: _, ...rest } = trade
+    const what = { ...rest, puts: '0', ...its, ...p }
+    const k = await read(job(tradeTree(net, { guard, owner, what }, newNumber(NOW))))
+    assert.deepEqual([k.kind, k.owner, k.coins], ['trade', owner, [zenexDollar]], what.does)
+  }
+  const other: Tree = { contract: at.market, function: 'claim_credit', args: [], inside: [] }
+  await assert.rejects(read(job(guardCalls(guard).run(newNumber(NOW), [], [other]))), forWhatItSays)
 })
 test('nothing goes to a market beside a trade', async () => {
   const own = trading({ does: 'set', id: '7', stop: '5' })

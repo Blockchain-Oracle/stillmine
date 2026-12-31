@@ -1,14 +1,31 @@
 /** Somebody's open trades, from the markets' own records on Stellar and without its library, so Home can count them. */
-import { type Network, NOETHER, POCKETS, TRADE, type TradeCoin } from '../config/index.ts'
+import { type Network, NOETHER, POCKETS, TRADE, type TradeCoin, ZENEX } from '../config/index.ts'
 import type { Plain } from '../read/plain.ts'
 import { type Named, type Recorded, readRecords, record } from '../read/records.ts'
 import { isTradeCoin, ONE, type Open } from './check.ts'
-import { costsToOpen, endsAtBlend, endsAtNoether } from './sums.ts'
+import { costsToOpen, endsAtBlend, endsAtPart } from './sums.ts'
 
+/** An order Zenex hasn't filled. */
+export interface Waiting {
+  id: string
+  does: 'open' | 'add' | 'close'
+  long: boolean
+  /** Dollars that lie there for it, and what it would open or close. */
+  put: bigint
+  size: bigint
+  /** The last block it may be filled in. After that it only waits to be taken back. */
+  until: number
+  /** In seconds. */
+  since: number
+}
 export interface Trades {
   open: Open[]
-  /** Nothing new opens there right now, or for `shut` nothing closes either. */
+  /** Nothing new opens at Noether right now, or for `shut` nothing closes either. */
   paused?: 'new' | 'shut'
+  /** The same for Zenex. */
+  zenex?: 'new' | 'shut'
+  /** What Zenex was asked and hasn't done yet. Money that goes in lies there until it's done, or taken back. */
+  waiting?: Waiting[]
   /** Single coins that nobody can open right now. */
   halted: TradeCoin[]
   /** What a long pays a short for each hour at Noether, in tenths of a millionth of its size. Below zero, a short pays. */
@@ -118,7 +135,7 @@ async function atNoether(network: Network, guard: string, signal?: AbortSignal) 
     )
     const behind = follows?.o.trailing_percent_bps ?? 0
     const peak = follows?.peak ?? p.entry_price
-    const ends = endsAtNoether(one)
+    const ends = endsAtPart(one)
     return [
       {
         ...one,
@@ -136,6 +153,136 @@ async function atNoether(network: Network, guard: string, signal?: AbortSignal) 
   })
   return { ...about, open }
 }
+
+type AtZenex = {
+  margin: bigint
+  notional: bigint
+  tokens: bigint
+  funding_idx: bigint
+  borrowing_idx: bigint
+  unlocks_at: bigint
+  decrease_orders: number[]
+}
+type Asked = {
+  is_long: boolean
+  kind: number
+  notional: bigint
+  margin: bigint
+  trigger_price: bigint
+  created_at: bigint
+  expiration: number
+}
+type Sides = { long: bigint; short: bigint }
+type ItsData = {
+  accrued_at: bigint
+  borrowing_idx: Sides
+  funding_idx: Sides
+  funding_rate: bigint
+  tokens: Sides
+}
+type Itself = {
+  Config?: Record<'borrow_rate' | 'fee_dom' | 'maintenance_margin' | 'notional_lock', bigint>
+  Status?: number
+  Adl?: { long: boolean; short: boolean }
+}
+/** Its rates and parts of one are written with eighteen places, and its prices too. */
+const [FINE, FINER] = [10n ** 18n, 10n ** 11n]
+/** So many of their last orders are looked at. Who waits for one opens no other, so there are never that many. */
+const LAST = 24
+/** Which of its kinds put more in, whether at once or at a price. */
+const MORE = 2
+const [LESS, PROFIT, STOP] = [3, 4, 5]
+
+/** One each way on Lumens, and the orders that wait. Two questions, the second only when they ever asked it anything. */
+async function atZenex(network: Network, guard: string, signal?: AbortSignal) {
+  const its = ZENEX[network.id]
+  if (!its) return undefined
+  const at = (...name: Named[]) => record(its.market, name)
+  const me = { who: guard }
+  const first = await readRecords(
+    network,
+    [
+      ...[record(its.market), at('MarketData'), at('OrderCounter', me)],
+      ...[true, false].map((is) => at('Position', me, { is })),
+    ],
+    signal,
+  )
+  const says = words(first.records)
+  const {
+    Config: rules,
+    Status: status = 0,
+    Adl: full,
+  } = (first.records.find((r) => !r.name)?.says ?? {}) as Itself
+  const data = says<ItsData>('MarketData')
+  // Frozen, or over: not even closing works. On ice, being wound down or with too much won on one side: nothing new.
+  const shut = status === 2 || status === 4
+  const paused = shut ? ('shut' as const) : status || full?.long || full?.short ? ('new' as const) : undefined
+  const next = says<number>('OrderCounter', guard) ?? 0
+  const about = { ...(paused && { paused }), block: first.block }
+  if (!next || !rules || !data) return { ...about, open: [], waiting: [] }
+  const both = [true, false].flatMap((long) => {
+    const p = says<AtZenex>('Position', guard, String(long))
+    return p ? [{ long, p }] : []
+  })
+  const ids = new Set(both.flatMap(({ p }) => p.decrease_orders))
+  for (let id = Math.max(0, next - LAST); id < next; id++) ids.add(id)
+  const second = await readRecords(
+    network,
+    [...ids].map((id) => at('Order', me, { u32: id })),
+    signal,
+  )
+  const those = words(second.records)
+  const orders = [...ids].flatMap((id) => {
+    const o = those<Asked>('Order', guard, id)
+    return o ? [{ id: String(id), ...o }] : []
+  })
+
+  // What has run up since somebody last touched the market, at the most it can be.
+  const passed = BigInt(Math.max(0, Math.floor(Date.now() / 1_000) - Number(data.accrued_at)))
+  const open = both.flatMap(({ long, p }): Open[] => {
+    if (p.notional <= 0n || p.tokens <= 0n) return []
+    const [side, other] = long ? (['long', 'short'] as const) : (['short', 'long'] as const)
+    const borrows = data.tokens[side] >= data.tokens[other] ? rules.borrow_rate * passed : 0n
+    const funds = data.funding_rate * passed * (long ? 1n : -1n)
+    const lent = p.notional * (data.borrowing_idx[side] + borrows - p.borrowing_idx)
+    const paid = p.notional * (data.funding_idx[side] + funds - p.funding_idx)
+    // What the other side pays them doesn't go to the trade. It's claimed by itself.
+    const costs = (lent + (paid > 0n ? paid : 0n) + p.notional * rules.fee_dom) / FINE
+    const kept = p.margin - costs
+    const put = p.margin + costsToOpen('zenex', p.notional)
+    const from = (p.notional * ONE) / p.tokens
+    // It has no number of its own there. Until it's closed, the moment it can be closed from doesn't change.
+    const id = zenexId(long, p.unlocks_at)
+    const one = {
+      ...({ by: 'zenex', on: 'XLM', id, version: 0, long } as const),
+      ...{ times: Math.max(1, Math.round(Number(p.notional) / Number(put))), put, back: 0n },
+      ...{ size: p.notional, from, since: Number(p.unlocks_at - rules.notional_lock) },
+      ...{ fixed: long ? kept - p.notional : kept + p.notional, coins: long ? p.tokens : -p.tokens },
+    }
+    const ends = endsAtPart(one, (rules.maintenance_margin * 10_000n) / FINE)
+    // Of several, the one that goes off first.
+    const nearest = (kind: number) =>
+      orders
+        .filter((o) => o.is_long === long && o.kind === kind)
+        .sort((a, b) => Number(a.trigger_price - b.trigger_price) * ((kind === STOP) === long ? -1 : 1))[0]
+    const set = (o?: (typeof orders)[number]) => o && { at: o.trigger_price / FINER, order: o.id }
+    const [stop, profit] = [set(nearest(STOP)), set(nearest(PROFIT))]
+    return [{ ...one, ...(ends && { ends }), ...(stop && { stop }), ...(profit && { profit }) }]
+  })
+  const waiting = orders.flatMap((o): Waiting[] => {
+    if (o.kind > MORE && o.kind !== LESS) return []
+    const does = o.kind === LESS ? 'close' : o.notional > 0n ? 'open' : 'add'
+    return [
+      {
+        ...{ id: o.id, does, long: o.is_long, put: o.kind === LESS ? 0n : o.margin, size: o.notional },
+        ...{ until: o.expiration, since: Number(o.created_at) },
+      },
+    ]
+  })
+  return { ...about, open, waiting }
+}
+/** What a trade there is called, by us and by our server. */
+export const zenexId = (long: boolean, unlocks: bigint) => `${long ? 'long' : 'short'}-${unlocks}`
 
 type Kept = {
   number: number
@@ -201,16 +348,21 @@ export async function readTrades(
   { guard, pocket }: { guard: string; pocket?: string },
   signal?: AbortSignal,
 ): Promise<Trades> {
-  const [there, own] = await Promise.all([
+  const [there, zenex, own] = await Promise.all([
     atNoether(network, guard, signal),
+    atZenex(network, guard, signal),
     pocket ? inPocket(network, pocket, signal) : undefined,
   ])
   return {
-    open: [...(there?.open ?? []), ...(own?.open ?? [])].sort((a, b) => (b.since ?? 0) - (a.since ?? 0)),
+    open: [...(there?.open ?? []), ...(zenex?.open ?? []), ...(own?.open ?? [])].sort(
+      (a, b) => (b.since ?? 0) - (a.since ?? 0),
+    ),
     ...(there?.paused && { paused: there.paused }),
+    ...(zenex?.paused && { zenex: zenex.paused }),
+    ...(zenex?.waiting.length && { waiting: zenex.waiting }),
     halted: there?.halted ?? [],
     hourly: there?.hourly ?? {},
     ...(own && { made: own.made }),
-    block: Math.max(there?.block ?? 0, own?.block ?? 0),
+    block: Math.max(there?.block ?? 0, zenex?.block ?? 0, own?.block ?? 0),
   }
 }

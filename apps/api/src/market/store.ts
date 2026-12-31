@@ -323,7 +323,8 @@ function trades(record: DatabaseSync, account: (address: string) => number) {
   const is = record.prepare('select 1 from ended where network = ? and guard = ? and hash = ?')
   const lately = record.prepare(
     `select distinct a.address guard from ended e join account a on a.id = e.guard
-     where e.network = ? and e.at > ? and json_extract(e.said, '$.why') <> 'self'`,
+     where e.network = ? and e.at > ?
+       and (json_extract(e.said, '$.why') <> 'self' or json_extract(e.said, '$.by') = 'zenex')`,
   )
   type Key = { guard: string; by: By; id: string }
   return {
@@ -341,7 +342,7 @@ function trades(record: DatabaseSync, account: (address: string) => number) {
     endTrade: (network: NetworkId, guard: string, e: Ended) =>
       Number(ends.run(network, account(guard), e.by, e.id, e.hash, e.at, JSON.stringify(e)).changes) > 0,
     knowsEnd: (network: NetworkId, guard: string, hash: string) => !!is.get(network, account(guard), hash),
-    /** Whose trades closed by themselves since then, so their money may still lie on their guard. */
+    /** Whose trades ended since then in a way that pays their guard, so the money may still lie there. */
     closedSince: (network: NetworkId, at: number) => lately.all(network, at).map((r) => String(r.guard)),
   }
 }

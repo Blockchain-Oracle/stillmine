@@ -18,12 +18,14 @@ import {
   type Tree,
 } from '../chain/index.ts'
 import { list, read } from '../chain/value.ts'
-import { NOETHER, POCKETS, TRADE } from '../config/index.ts'
+import { BLOCKS, NOETHER, ORDER, POCKETS, TRADE, ZENEX } from '../config/index.ts'
 import type { Trade } from '../flow/action.ts'
 import { waysThrough } from '../swap/check.ts'
 import { argOf, buysExactly, costsNow, EXACTLY, routeIn } from '../swap/exactly.ts'
 import { owedIn, pocketOf, pocketsAt, pocketTrades } from './blend.ts'
+import { dollarsFor } from './check.ts'
 import { type Calls, noetherAt, noetherCalls, signedPrice } from './noether.ts'
+import { DOES, FINER, WHOLE, zenexAt, zenexCalls, zenexTakes } from './zenex.ts'
 
 export * from './blend.ts'
 export * from './check.ts'
@@ -32,12 +34,17 @@ export * from './noether.ts'
 export * from './price.ts'
 export * from './read.ts'
 export * from './sums.ts'
+export * from './zenex.ts'
 
 type Net = Stellar['network']
 /** The dollars a market works in. */
 export const dollarsOf = (network: Net, by: Trade['by']): string =>
-  by === 'noether' ? noetherAt(network.id).coin : pocketsAt(network).coin
+  (by === 'noether' ? noetherAt(network.id) : by === 'zenex' ? zenexAt(network.id) : pocketsAt(network)).coin
 const needsPrice = (w: Trade) => w.by === 'noether' && (w.does === 'open' || w.does === 'close')
+/** An order at Zenex that's filled within a minute or not at all. A stop isn't one of these. */
+const waits = (w: Trade) => w.by === 'zenex' && w.does !== 'set' && w.does !== 'undo'
+/** The last block it may be filled in: a minute after the approval for it could land for the last time. */
+const untilFrom = (block: number) => ({ until: block + BLOCKS.approval + ORDER.waits })
 
 /** What the guard is asked to do. `give` is the contract of the coin they pay with, `price` the signed one. */
 function treeOf(
@@ -50,10 +57,13 @@ function treeOf(
   const { calls, inside }: Calls =
     what.by === 'noether'
       ? noetherCalls(network.id, { guard, what, dollars, ...(price && { price }) })
-      : pocketTrades(network, { ...p, dollars })
-  const puts = BigInt(what.puts ?? 0)
+      : what.by === 'zenex'
+        ? zenexCalls(network.id, { guard, what, dollars })
+        : pocketTrades(network, { ...p, dollars })
+  const puts = dollarsFor(what)
   const run = (coins: Coin[], first: Call[] = [], pays: Tree[] = []) =>
     guardCalls(guard).run(number, coins, [...first, ...calls], [...pays, ...inside])
+  if (what.by === 'zenex' && !what.way) return run([{ coin: dollars, ...zenexTakes(what) }])
   if (what.does === 'set') return run([])
   // Our own contract pays the person itself. Noether pays the guard, which passes it on and looks at how much it is.
   const least = what.by === 'noether' ? BigInt(what.least ?? 0) : 0n
@@ -82,11 +92,16 @@ export async function prepareTrade(
   const { guard, owner } = p
   const { network } = stellar
   const priced = needsPrice(p.what)
-  const [number, signed] = await Promise.all([
-    p.number ?? newest(stellar).then(newNumber),
+  const slow = waits(p.what)
+  const [block, signed] = await Promise.all([
+    p.number && !slow ? 0 : newest(stellar),
     priced ? signedPrice(p.what.on) : undefined,
   ])
-  const what = signed ? { ...p.what, price: String(signed.price) } : p.what
+  const number = p.number ?? newNumber(block)
+  const what: Trade = {
+    ...{ ...p.what, ...(slow && untilFrom(block)) },
+    ...(signed && { price: String(signed.price) }),
+  }
   const build = (w: Trade, price?: xdr.ScVal) =>
     tradeTree(network, { guard, owner, what: w, ...(price && { price }) }, number)
   const tried = build(what, signed?.value)
@@ -109,6 +124,8 @@ export async function prepareTrade(
         return build(now, value)
       },
     }),
+    // They may have looked at it for a while, and the approval counts from now.
+    ...(slow && { fresh: async () => build({ ...now, ...untilFrom(await newest(stellar)) }) }),
   }
 }
 
@@ -131,7 +148,10 @@ export function tradeIn(
   const guard = tree.contract
   const swap = calls[0]?.function === EXACTLY ? calls[0] : undefined
   const theirs = swap ? calls.slice(1) : calls
-  const said = noetherIn(network, theirs, coins) ?? pocketIn(network, { owner, guard }, theirs, coins)
+  const said =
+    noetherIn(network, theirs, coins) ??
+    zenexIn(network, theirs, coins) ??
+    pocketIn(network, { owner, guard }, theirs, coins)
   if (!said) return undefined
   const dollars = coinContract(said.coin.id, network.passphrase)
   const first = coins[0]
@@ -210,6 +230,48 @@ function openedAs(
   return {
     ...{ ...base, on: on as Trade['on'], long: p.way === 0, times: p.times },
     ...{ puts, amount: puts, worst: digits(p.worst) ?? '0' },
+  }
+}
+
+function zenexIn(network: Net, calls: Said[], coins: Taken[]): Trade | undefined {
+  const its = ZENEX[network.id]
+  if (!its || !calls.length || !calls.every((c) => c.contract === its.market)) return undefined
+  const base = { kind: 'trade', by: 'zenex', ...UNSAID, ...plainly(its.coin) } as const
+  const orders = calls
+    .filter((c) => c.function === 'create_order')
+    .map(({ args: [, long, does, size, puts, at, worst, until] }) => {
+      const units = [size, puts, at, worst].map((n) => (typeof n === 'bigint' && n >= 0n ? n : 0n))
+      const [much = 0n, goes = 0n, there = 0n, bound = 0n] = units
+      return { ...{ long: long === true, does, until: Number(until) }, much, goes, at: there, bound }
+    })
+  const off = calls.filter((c) => c.function === 'cancel_order').map((c) => digits(c.args[1]) ?? '')
+  const [one] = orders
+  if (!one) {
+    const least = coins[0]?.least ?? 0n
+    // One that waits gives its money back. A stop has none, only its cent.
+    if (off.length === 1 && least > 0n)
+      return { ...base, does: 'undo', id: off[0] ?? '', least: String(least), amount: String(least) }
+    return { ...base, does: 'set', off }
+  }
+  const { long, until } = one
+  if (one.does === DOES.more || one.does === DOES.less) {
+    if (calls.length !== 1) return undefined
+    if (one.does === DOES.less) {
+      const part = one.much !== WHOLE && { size: String(one.much), frees: String(one.goes) }
+      return { ...base, does: 'close', long, until, ...part }
+    }
+    const puts = String(one.goes)
+    const goes = { long, until, puts, amount: String(one.goes + ORDER.costs) }
+    if (!one.much) return { ...base, ...goes, does: 'add' }
+    const times = one.goes > 0n ? Number(one.much / one.goes) : 0
+    return { ...base, ...goes, does: 'open', times, worst: String(one.bound / FINER) }
+  }
+  const at = (does: number) => orders.find((o) => o.does === does)?.at
+  const [stop, profit] = [at(DOES.stop), at(DOES.profit)]
+  return {
+    ...{ ...base, does: 'set', long, ...(off.length && { off }) },
+    ...(stop && { stop: String(stop / FINER) }),
+    ...(profit && { profit: String(profit / FINER) }),
   }
 }
 

@@ -43,12 +43,14 @@ import {
   THEIRS,
   USDC,
   VAULTS,
+  ZENEX,
 } from '@stillmine/core/config'
 import { earnIn } from '@stillmine/core/earn'
 import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
 import { betIn } from '@stillmine/core/rounds'
 import type { ChangePapers } from '@stillmine/core/server'
 import { tradeIn } from '@stillmine/core/trade'
+import { ZENEX_OFF } from '../settings.ts'
 
 export class NotAllowed extends Error {
   readonly code: Reason['code']
@@ -137,6 +139,7 @@ const kindOfRun = (args: unknown[], network: Network): Known['kind'] => {
   // Where a trade closes by itself can be changed without any money.
   const its = NOETHER[network.id]
   if (last && its && [its.market, its.router].includes(last.contract)) return 'trade'
+  if (last && last.contract === ZENEX[network.id]?.market) return 'trade'
   if (last && POCKETS[network.id] && POCKET.includes(last.function)) return 'trade'
   if (!Array.isArray(coins) || !coins.length) return 'send'
   const vaults = Object.values(VAULTS[network.id] ?? {}).map((v) => v.at)
@@ -400,6 +403,8 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const pool = kind === 'earn' ? (earnIn(network, tree) ?? no('Not something the pool does')) : undefined
   const bet = kind === 'bet' ? (betIn(network, owner, tree) ?? no('Not a bet on a round')) : undefined
   const trade = kind === 'trade' ? (tradeIn(network, owner, tree) ?? no('Not a trade we know')) : undefined
+  if (ZENEX_OFF && trade?.what.by === 'zenex' && (trade.what.does === 'open' || trade.what.does === 'add'))
+    no('Nothing new goes in there now', 'market-paused')
   const out =
     kind === 'out'
       ? outIn(network, tree)

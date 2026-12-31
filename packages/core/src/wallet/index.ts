@@ -68,7 +68,7 @@ import {
 import type { NameWhy } from '../social/names.ts'
 import type { Said } from '../social/say.ts'
 import type { Route } from '../swap/index.ts'
-import { dollarIn } from '../trade/check.ts'
+import { dollarIn, dollarsFor } from '../trade/check.ts'
 import { type ChangeNow, type Changing, type Devices, devices } from './devices.ts'
 import { shared } from './kept.ts'
 import { markOf, newMarks } from './marks.ts'
@@ -786,7 +786,7 @@ export function createWallet(p: {
         : what.kind !== 'swap'
           ? {
               get: what.kind === 'bet' ? betsIn(w.network) : dollarIn(w.network, what.by),
-              ...{ units: BigInt(what.puts ?? 0), exactly: true },
+              ...{ units: what.kind === 'bet' ? BigInt(what.puts) : dollarsFor(what), exactly: true },
             }
           : what.costs === undefined
             ? { get: what.into.id, units: BigInt(amount), exactly: false }

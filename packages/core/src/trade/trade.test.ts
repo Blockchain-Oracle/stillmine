@@ -3,12 +3,16 @@ import { test } from 'node:test'
 import { xdr } from '@stellar/stellar-sdk'
 import { coinContract, guardCalls, newNumber, pocketAddress, type Tree } from '../chain/index.ts'
 import { address, i128, list, struct, symbol } from '../chain/value.ts'
-import { EXCHANGE, NETWORKS, NOETHER, POCKETS, USDC } from '../config/index.ts'
+import { EXCHANGE, NETWORKS, NOETHER, POCKETS, USDC, ZENEX } from '../config/index.ts'
 import type { Trade } from '../flow/action.ts'
 import { pocketAt } from '../read/pocket.ts'
+import { dollarsFor } from './check.ts'
 import {
   endsAtBlend,
+  freesAt,
+  marketsFor,
   mayClosePart,
+  mostFor,
   type Open,
   openStops,
   priceFor,
@@ -73,6 +77,43 @@ test('Blend ends it when what’s behind it no longer counts for what’s owed',
   }
   assert.equal(endsAtBlend({ long: true, fixed: 0n, coins: D(10) }, 0.7), undefined)
 })
+test('Zenex takes a dollar, costs the same to open and to close, and ends at a hundredth of its size', () => {
+  const p = { by: 'zenex', on: 'XLM', long: true, times: 10, put: D(1) } as const
+  const o = wouldOpen(p, D(0.1))
+  near(worthAt(o, D(0.1)), 1 - 0.014)
+  near(wonAt(o, D(0.11)), 1 - 0.014)
+  near(o.ends, 0.1 * (1 - 0.0986 + 0.01))
+  near(worthAt(o, o.ends as bigint), 0.1, 0.001)
+  near(wouldOpen({ ...p, long: false }, D(0.1)).ends, 0.1 * (1 + 0.0986 - 0.01))
+  assert.equal(openStops(p, []), undefined)
+  assert.equal(openStops({ ...p, put: D(0.99) }, []), 'too-little')
+  assert.equal(openStops(p, [o]), 'open-already')
+  // Two hundred dollars, or two thousand of size: whichever comes first.
+  assert.deepEqual(
+    [mostFor({ by: 'zenex', times: 2 }), mostFor({ by: 'zenex', times: 10 })],
+    [D(200), D(200)],
+  )
+  assert.equal(openStops({ ...p, put: D(200.01) }, []), 'too-big')
+  // A dollar of size has to be in both parts.
+  assert.deepEqual([mayClosePart(o, 25), mayClosePart({ ...o, size: D(3.9) }, 25)], [true, false])
+  near(freesAt(o, D(0.12), 50), 0.493)
+  near(freesAt(o, D(0.095), 50), 0.243)
+  // Another coin pays for all of it, and for a cent to close with.
+  const way = { route: '', costs: '0', moves: 100 }
+  const w = base({ by: 'zenex', puts: String(D(1)) })
+  assert.deepEqual([dollarsFor(w), dollarsFor({ ...w, way })], [D(1.01), D(1.03)])
+})
+test('Lumens go ten times on Mainnet, and Bitcoin waits for Noether', () => {
+  assert.deepEqual(
+    marketsFor('mainnet', 'XLM').map((m) => [m.by, m.most]),
+    [
+      ['noether', 10],
+      ['zenex', 10],
+      ['blend', 2],
+    ],
+  )
+  assert.equal(marketsFor('testnet', 'XLM')[0]?.by, 'noether')
+})
 test('the way to the end is told from where they came in', () => {
   const o = at() as Open & { ends: bigint }
   assert.equal(wayLeft(o, o.from), 1)
@@ -113,17 +154,15 @@ const [owner, guard, stranger] = [
 const theirs = NOETHER.testnet as NonNullable<typeof NOETHER.testnet>
 const signed = (on: string) =>
   struct({ asset: symbol(on), prices: list([i128(D(50_000))]), timestamp: xdr.ScVal.scvU64(1n) })
-const dollars = (by: Trade['by']) => (by === 'noether' ? theirs.coin : USDC.testnet)
+const zenex = ZENEX.testnet as NonNullable<typeof ZENEX.testnet>
+const dollars = (by: Trade['by']) => ({ noether: theirs, zenex, blend: { coin: USDC.testnet } })[by].coin
 const base = (p: Partial<Trade>): Trade => {
   const by = p.by ?? 'noether'
   const coin = { id: dollars(by), code: 'USDC' }
   return { ...{ kind: 'trade', does: 'open', by, on: 'BTC', long: true, times: 5, coin, amount: '0' }, ...p }
 }
-const way = () => {
-  const pool = [
-    address(coinContract('native', net.passphrase)),
-    address(coinContract(theirs.coin, net.passphrase)),
-  ]
+const way = (coin = theirs.coin) => {
+  const pool = [address(coinContract('native', net.passphrase)), address(coinContract(coin, net.passphrase))]
   return list([list([list(pool), xdr.ScVal.scvBytes(new Uint8Array(32)), pool[1] as xdr.ScVal])]).toXdr(
     'base64',
   )
@@ -167,6 +206,60 @@ for (const [name, what] of all)
       if (v !== undefined) assert.deepEqual(said[k as keyof Trade], v)
     if (does === 'open') assert.deepEqual([said.on, said.long, said.times], [what.on, what.long, what.times])
   })
+
+const orders: [string, Trade][] = [
+  ['open', { does: 'open', puts: '10000000', times: 10, worst: '1080000', until: 700 }],
+  ['open a short', { does: 'open', long: false, puts: '15000001', times: 7, worst: '1', until: 700 }],
+  ['add', { does: 'add', puts: '20000000', until: 700 }],
+  ['close all', { does: 'close', until: 700 }],
+  ['close a part of a short', { does: 'close', long: false, size: '50000000', frees: '4900000', until: 700 }],
+  ['set both', { does: 'set', stop: '1000000', profit: '1200000', off: ['7', '9'] }],
+  ['set one', { does: 'set', long: false, profit: '900000' }],
+  ['take one off', { does: 'set', off: ['7'] }],
+  ['take the money back', { does: 'undo', id: '3', least: '10000000' }],
+].map(([name, p]) => [name as string, base({ by: 'zenex', on: 'XLM', ...(p as Partial<Trade>) })])
+orders.push([
+  'open with Lumens',
+  base({
+    ...{ by: 'zenex', on: 'XLM', puts: '10000000', times: 10, worst: '1080000', until: 700 },
+    ...{ coin: { id: 'native', code: 'XLM' }, amount: '110000000' },
+    way: { route: way(zenex.coin), costs: '100000000', moves: 100 },
+  }),
+])
+for (const [name, what] of orders)
+  test(`Zenex, ${name}: read back out of its own bytes`, () => {
+    const said = tradeIn(net, owner, write(what))
+    assert.ok(said)
+    const { does, id, puts, worst, size, frees, stop, profit, off, until } = what
+    const same = { does, id, puts, worst, size, frees, stop, profit, off, until }
+    for (const [k, v] of Object.entries(same))
+      if (v !== undefined) assert.deepEqual(said.what[k as keyof Trade], v, k)
+    if (name !== 'take one off' && does !== 'undo') assert.equal(said.what.long, what.long)
+    if (does === 'open') assert.equal(said.what.times, what.times)
+  })
+test('an order at Zenex says what it takes, and nothing beside it gets in', () => {
+  const tree = write(base({ by: 'zenex', on: 'XLM', puts: '10000000', times: 10, worst: '1', until: 700 }))
+  const [number, coins, calls] = tree.args as [xdr.ScVal, xdr.ScVal, xdr.ScVal]
+  // A dollar more is taken from the wallet than the order names.
+  const more = guardCalls(guard).run(
+    newNumber(1),
+    [{ coin: coinContract(zenex.coin, net.passphrase), take: 20_100_000n, least: 0n }],
+    [],
+  )
+  assert.equal(tradeIn(net, owner, { ...tree, args: [number, more.args[1] as xdr.ScVal, calls] }), undefined)
+  // The same order, for somebody else's position.
+  const one = (calls.value as xdr.ScVal[])[0] as xdr.ScVal
+  const [{ val } = { val: one }] = one.value as xdr.ScMapEntry[]
+  const args = val.value as xdr.ScVal[]
+  const other = struct({
+    contract: address(zenex.market),
+    function: symbol('create_order'),
+    args: list([address(stranger), ...args.slice(1)]),
+  })
+  assert.equal(tradeIn(net, owner, { ...tree, args: [number, coins, list([other])] }), undefined)
+  // Two orders in one, the second with money of the first.
+  assert.equal(tradeIn(net, owner, { ...tree, args: [number, coins, list([one, one])] }), undefined)
+})
 
 test('nothing beside a trade gets in with it', () => {
   const tree = write(base({ puts: '250000000', amount: '250000000', worst: '505000000000' }))

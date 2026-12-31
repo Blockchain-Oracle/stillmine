@@ -1,11 +1,17 @@
 /** The sums of a long or short that only its own pages and our server need. Kept apart so that Home opens faster. */
-import { type NetworkId, NOETHER, POCKETS, TRADE, type TradeCoin } from '../config/index.ts'
+import { type NetworkId, NOETHER, ORDER, POCKETS, TRADE, type TradeCoin, ZENEX } from '../config/index.ts'
 import { type By, ONE, type Open, type Stops, type StopWrong, worthAt } from './check.ts'
 
-/** Who can run a trade on this coin here, and up to how many times. The one that takes the most first. */
+/**
+ * Who can run a trade on this coin here, and up to how many times. The one that takes the most first. On Testnet Zenex
+ * works in dollars only its own site hands out, and Noether is open there, so nobody is sent to it.
+ */
 export function marketsFor(network: NetworkId, on: TradeCoin): { by: By; most: number }[] {
   return [
     ...(NOETHER[network] ? [{ by: 'noether', most: TRADE.most } as const] : []),
+    ...(ZENEX[network] && network === 'mainnet' && on === 'XLM'
+      ? [{ by: 'zenex', most: TRADE.most } as const]
+      : []),
     ...(POCKETS[network] && on === 'XLM' ? [{ by: 'blend', most: 2 } as const] : []),
   ]
 }
@@ -31,7 +37,10 @@ export function isNearEnd(o: Open, price: bigint): boolean {
 
 /** What Noether keeps for opening: a twentieth of a percent of what it's about. */
 export const OPENS = 5n
-export const costsToOpen = (by: By, size: bigint) => (by === 'noether' ? (size * OPENS) / 10_000n : 0n)
+export const costsToOpen = (by: By, size: bigint) =>
+  (size * (by === 'noether' ? OPENS : by === 'zenex' ? ORDER.takes : 0n)) / 10_000n
+/** Closing is free but at Zenex, which takes the same again. */
+export const costsToClose = (by: By, size: bigint) => (by === 'zenex' ? costsToOpen(by, size) : 0n)
 /** Noether ends a trade when this part of its size is left. */
 const LEFT = 200n
 
@@ -47,20 +56,23 @@ export function wouldOpen(
   const { by, on, long, times, put } = p
   const size = put * BigInt(times)
   const coins = price > 0n ? (size * ONE) / price : 0n
-  const kept = put - costsToOpen(by, size)
+  const kept = put - costsToOpen(by, size) - costsToClose(by, size)
   const o: Open = {
     ...{ by, on, id: '', version: 0, long, times, put, back: 0n, size, from: price },
     fixed: long ? kept - size : kept + size,
     coins: long ? coins : -coins,
   }
-  const ends = by === 'noether' ? endsAtNoether(o) : endsAtBlend(o, counts)
+  const ends = by === 'blend' ? endsAtBlend(o, counts) : endsAtPart(o, by === 'zenex' ? ORDER.ends : LEFT)
   return ends ? { ...o, ends } : o
 }
 
-/** Where what's left is so little that Noether closes it. */
-export function endsAtNoether(o: Pick<Open, 'fixed' | 'coins' | 'size'>): bigint | undefined {
+/** Where what's left is so little that the market closes it. `left`: ten-thousandths of its size. */
+export function endsAtPart(
+  o: Pick<Open, 'fixed' | 'coins' | 'size'>,
+  left: bigint = LEFT,
+): bigint | undefined {
   if (o.coins === 0n) return undefined
-  const price = (((o.size * LEFT) / 10_000n - o.fixed) * ONE) / o.coins
+  const price = (((o.size * left) / 10_000n - o.fixed) * ONE) / o.coins
   return price > 0n ? price : undefined
 }
 /** Where what's owed is more than what stands behind it counts for. A long without a loan has no such place. */
@@ -72,11 +84,18 @@ export function endsAtBlend(o: Pick<Open, 'fixed' | 'coins' | 'long'>, counts: n
   return BigInt(Math.round((o.long ? owed / (behind * counts) : (behind * counts) / owed) * 1e7))
 }
 
+/** The part of its size this market ends it at, out of where it says that is. */
+const leftAt = (o: Open) =>
+  o.by === 'zenex'
+    ? o.ends && o.size
+      ? ((o.fixed + (o.coins * o.ends) / ONE) * 10_000n + o.size / 2n) / o.size
+      : ORDER.ends
+    : LEFT
 /** The same trade with this much more behind it. */
 export function withMore(o: Open, more: bigint, counts: number = TRADE.counts): Open {
   const now = { ...o, put: o.put + more, fixed: o.fixed + more }
   const { ends: _, ...plain } = now
-  const ends = o.by === 'noether' ? endsAtNoether(now) : endsAtBlend(now, counts)
+  const ends = o.by === 'blend' ? endsAtBlend(now, counts) : endsAtPart(now, leftAt(o))
   return ends ? { ...plain, ends } : plain
 }
 
@@ -103,21 +122,40 @@ export const dailyOf = (o: Pick<Open, 'size' | 'long'>, hourly: bigint) =>
 
 /** Everything Noether has to be told so that it closes just this part, in hundredths. */
 export const partOf = (all: bigint, part: number) => (part >= 100 ? all : (all * BigInt(part)) / 100n)
-/** At least this has to stay in at Noether, so a small trade can only be closed whole. */
+/** At least this has to stay in at Noether, so a small trade can only be closed whole. Zenex wants a dollar of size in both. */
 export const mayClosePart = (o: Open, part: number) =>
-  part >= 100 || o.by !== 'noether' || o.put - partOf(o.put, part) >= TRADE.least + costsToOpen(o.by, o.size)
+  part >= 100 ||
+  o.by === 'blend' ||
+  (o.by === 'zenex' && partOf(o.size, Math.min(part, 100 - part)) >= ORDER.least) ||
+  (o.by === 'noether' && o.put - partOf(o.put, part) >= TRADE.least + costsToOpen(o.by, o.size))
 /** Why it can't be opened, or nothing. */
 export function openStops(
   p: { by: By; on: TradeCoin; long: boolean; times: number; put: bigint },
   mine: readonly Open[],
 ): Stops | undefined {
-  const there = mine.some((o) => o.by === p.by && (p.by === 'blend' || (o.on === p.on && o.long !== p.long)))
+  const there = mine.some(
+    (o) => o.by === p.by && (p.by !== 'noether' || (o.on === p.on && o.long !== p.long)),
+  )
   if (there) return 'open-already'
   if (p.put < leastFor(p)) return 'too-little'
-  return p.put * BigInt(p.times) > TRADE.biggest ? 'too-big' : undefined
+  return p.put > mostFor(p) ? 'too-big' : undefined
 }
 export const leastFor = (p: { by: By; long: boolean; times: number }) =>
-  p.by === 'blend' && p.long && p.times > 1 ? TRADE.leastTwice : TRADE.least
+  p.by === 'zenex' ? ORDER.least : p.by === 'blend' && p.long && p.times > 1 ? TRADE.leastTwice : TRADE.least
+/** The most that goes into one. */
+export function mostFor(p: { by: By; times: number }): bigint {
+  if (p.by !== 'zenex') return TRADE.biggest / BigInt(p.times)
+  return less(ORDER.biggest / BigInt(p.times), ORDER.most)
+}
+/**
+ * Closing a part at Zenex pays out what it won, and from what was put in only what the order names. What it lost comes
+ * off that first, so what stays open is exactly the rest of the same trade.
+ */
+export function freesAt(o: Open, price: bigint, part: number): bigint {
+  const kept = o.fixed + (o.long ? o.size : -o.size)
+  return less(partOf(kept, part), partOf(worthAt(o, price), part))
+}
+const less = (a: bigint, b: bigint) => (a < b ? a : b)
 /** Whether a trade can have this stop, or this profit, with the price where it is. */
 export function stopWrong(
   o: Open,

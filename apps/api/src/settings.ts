@@ -193,6 +193,9 @@ export const settings: Settings[] = (Object.keys(NETWORKS) as NetworkId[]).flatM
 
 export const FILE = env.DATA ?? 'data/stillmine.db'
 
+/** Nothing new goes into Zenex while this is set. Closing there, and taking money back, always goes on. */
+export const ZENEX_OFF = !!env.ZENEX_OFF
+
 /** Wallets on phones, through WalletConnect. Without a project number they're off, and everything else works. */
 export const PHONES = {
   project: env.WALLETCONNECT_PROJECT_ID,

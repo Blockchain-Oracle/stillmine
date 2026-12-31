@@ -357,7 +357,7 @@ async function stillOpen(network: Asking<Want>['stellar']['network'], w: Locked)
     readLent(network, w.guard),
     hasTrades(network.id) ? readTrades(network, { guard: w.guard, ...(pocket && { pocket }) }) : undefined,
   ])
-  return hasAny(pool) || !!trades?.open.length
+  return hasAny(pool) || !!trades?.open.length || !!trades?.waiting?.length
 }
 
 export async function change(p: Asking<Want>): Promise<void> {

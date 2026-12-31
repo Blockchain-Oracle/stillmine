@@ -15,6 +15,7 @@ import {
   POCKETS,
   TRADE,
   type TradeCoin,
+  ZENEX,
 } from '@stillmine/core/config'
 import {
   byItself,
@@ -30,7 +31,7 @@ import { log } from '../log.ts'
 import type { writer } from '../market/store.ts'
 import type { Acts } from '../runner/account.ts'
 import { onceEach, why } from '../runner/once.ts'
-import { endedIn } from './ended.ts'
+import { endedIn, filledIn } from './ended.ts'
 import { ourPockets } from './pockets.ts'
 
 type Files = ReturnType<typeof writer>
@@ -46,6 +47,11 @@ const NAMES = [
   ...['position_liquidated', 'position_partial_liq', 'adl_executed'],
 ]
 const ENDS = /^(position_(closed|reduced|liquidated|partial_liq)|adl_executed)$/
+/** And what Zenex says, each with who, which order and which way. Theirs are read again after every one of them. */
+const FILLS = ['open_fill', 'increase_fill', 'decrease_fill', 'close_fill']
+/** These name one thing less: an ending without an order, and an order that isn't filled yet. */
+const SHORTER = ['liquidation', 'create_order', 'cancel_order']
+const ENDS_THERE = /^((decrease|close)_fill|liquidation)$/
 const DAY = 86_400
 /** Stellar forgets after a week, so that's how far back it looks when it starts. */
 const SINCE = 6 * DAY
@@ -68,13 +74,14 @@ interface Theirs {
   code: string
 }
 interface Heard {
-  name: string
+  /** It may have ended one, so the transaction itself is read. */
+  ends?: typeof endedIn
   guard: string
   hash: string
 }
 
 export function runTrades(p: { files: Files; house: (network: NetworkId) => Acts | undefined }) {
-  const all = (Object.keys(NOETHER) as NetworkId[]).map((id) =>
+  const all = (Object.keys({ ...NOETHER, ...ZENEX }) as NetworkId[]).map((id) =>
     watch(connect(NETWORKS[id]), p.files, p.house(id)),
   )
   return {
@@ -94,7 +101,7 @@ export function watch(
 ) {
   const { network } = stellar
   const id = network.id
-  const its = NOETHER[id]
+  const [its, zenex] = [NOETHER[id], ZENEX[id]]
   const once = onceEach('trades-late', id)
 
   // ---- Whose it is -----------------------------------------------------------------------------------------------------
@@ -137,16 +144,19 @@ export function watch(
   function ended(guard: string, owner: string, e: Ended) {
     if (!files.endTrade(id, guard, e)) return
     log('trade-ended', { network: id, by: e.by, on: e.on, why: e.why })
+    // Zenex pays a moment after it was asked, so also what they closed themselves lies there first.
+    if (e.by === 'zenex') lies.add(guard)
     if (!byItself(e)) return
     if (e.by === 'noether') lies.add(guard)
     if (now() - e.at < HOUR) say({ kind: 'ended', network: id, owner, ended: e })
   }
   async function bringHome(guard: string) {
     const theirs = await whose(guard)
-    if (its && us && theirs && !NO_HOME.includes(theirs.code)) {
-      const dollar = coinContract(its.coin, network.passphrase)
+    const coins = new Set([its, zenex].flatMap((m) => (m ? [m.coin] : [])))
+    for (const coin of us && theirs && !NO_HOME.includes(theirs.code) ? coins : []) {
+      const dollar = coinContract(coin, network.passphrase)
       const balance = { contract: dollar, function: 'balance', args: [address(guard)], inside: [] }
-      if ((await us.ask<bigint>(balance)) > 0n) {
+      if (us && (await us.ask<bigint>(balance)) > 0n) {
         const { hash } = await us.call(guardCalls(guard).home(dollar))
         log('trade-home', { network: id, hash })
       }
@@ -154,6 +164,23 @@ export function watch(
     lies.delete(guard)
   }
 
+  const zenexSays =
+    zenex &&
+    following<Heard>(stellar, {
+      filters: [
+        { names: FILLS, more: 3 },
+        { names: SHORTER, more: 2 },
+      ].map(({ names, more }) => ({
+        ...{ type: 'contract' as const, contractIds: [zenex.market] },
+        topics: names.map((n) => [symbol(n).toXdr('base64'), ...Array<string>(more).fill('*')]),
+      })),
+      since: SINCE,
+      means: (e) => {
+        const [name, guard] = e.topic.slice(0, 2).map((x) => scValToNative(x as never) as string)
+        const its = { guard: String(guard), hash: e.txHash }
+        return [{ ...its, ...(ENDS_THERE.test(String(name)) && { ends: filledIn }) }]
+      },
+    })
   const events =
     its &&
     following<Heard>(stellar, {
@@ -167,7 +194,8 @@ export function watch(
           string,
           unknown[],
         ]
-        return [{ name, guard: String(said[1]), hash: e.txHash }]
+        const its = { guard: String(said[1]), hash: e.txHash }
+        return [{ ...its, ...(ENDS.test(name) && { ends: endedIn }) }]
       },
     })
   const pockets = ourPockets(stellar, { whose, us })
@@ -176,15 +204,15 @@ export function watch(
   /** Whose trades have to be read again. They stay until that worked. */
   const touched = new Map<string, string>()
   async function hearThem() {
-    if (events) todo.push(...(await events.next()).list)
+    for (const says of [events, zenexSays]) if (says) todo.push(...(await says.next()).list)
     while (todo.length) {
       const h = todo[0] as Heard
       const theirs = await whose(h.guard)
       if (theirs) {
-        if (ENDS.test(h.name) && !files.knowsEnd(id, h.guard, h.hash)) {
+        if (h.ends && !files.knowsEnd(id, h.guard, h.hash)) {
           const t = await stellar.ask((s) => s.getTransaction(h.hash))
           if (t.status === 'SUCCESS')
-            for (const e of endedIn(network, t, h.hash, h.guard)) ended(h.guard, theirs.owner, e)
+            for (const e of h.ends(network, t, h.hash, h.guard)) ended(h.guard, theirs.owner, e)
         }
         touched.set(h.guard, theirs.owner)
       }

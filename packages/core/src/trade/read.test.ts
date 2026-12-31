@@ -20,7 +20,7 @@ function records(c: TestContext, invalid = false) {
       let val: xdr.ScVal | undefined
       if (name[0] === 'TraderPositions') val = list([u64(1n), u64(2n)])
       if (name[0] === 'FundingState') val = list([i128(200_000n), i128(100n)])
-      if (name[0] === 'Position')
+      if (name[0] === 'Position' && typeof name[1] === 'bigint')
         val = struct({
           id: u64(BigInt(name[1] as bigint)),
           asset: symbol('BTC'),
