@@ -31,10 +31,6 @@ msgstr "تعذّر تحميل تلك اللغة."
 msgid "Dark"
 msgstr "داكن"
 
-#: apps/web/src/front/opening.tsx
-msgid "Do what your Stellar wallet can’t."
-msgstr "افعل ما لا تستطيعه محفظتك على Stellar."
-
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -43,10 +39,6 @@ msgstr "الدليل"
 #: apps/web/src/front/panes.tsx
 msgid "Download the app"
 msgstr "نزّل التطبيق"
-
-#: apps/web/src/front/opening.tsx
-msgid "Gas is on us. Always."
-msgstr "رسوم الغاز علينا. دائمًا."
 
 #. Short for Get Stillmine, on a phone
 #: apps/web/src/front/head.tsx
@@ -85,6 +77,10 @@ msgstr "اللغة"
 msgid "Move our $500 and keep it"
 msgstr "انقل الـ500$ واحتفظ بها"
 
+#: apps/web/src/front/opening.tsx
+msgid "No other Stellar wallet does this."
+msgstr "لا محفظة أخرى على Stellar تفعل هذا."
+
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
 msgstr "لا شيء لتثبيته"
@@ -97,6 +93,10 @@ msgstr "على"
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "افتح المحفظة"
+
+#: apps/web/src/front/opening.tsx
+msgid "Quantum-safe. Gas is on us. Always."
+msgstr "آمنة كمّيًا. رسوم الغاز علينا. دائمًا."
 
 #: apps/web/src/front/strip.tsx
 msgid "See how"

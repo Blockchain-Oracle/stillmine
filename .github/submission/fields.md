@@ -38,7 +38,7 @@ If a question asks for it:
 
 | | |
 |---|---|
-| In one line | Do what your Stellar wallet can’t. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us. |
+| In one line | No other Stellar wallet does this. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us. |
 | What’s new | Perps, bets on a price and copying a trade inside a Stellar wallet. ML-DSA on a normal `G…` address, today: a 354-line contract joins the check that came with Protocol 30 to the address people already have. And a market Stellar didn’t have: rounds on where a price goes, decided by Reflector in a contract without an owner. |
 | Network | Stellar Testnet |
 | Factory contract | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |

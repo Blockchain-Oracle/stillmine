@@ -31,10 +31,6 @@ msgstr "Gagal memuat bahasa itu."
 msgid "Dark"
 msgstr "Gelap"
 
-#: apps/web/src/front/opening.tsx
-msgid "Do what your Stellar wallet can’t."
-msgstr "Lakukan yang tidak bisa dilakukan dompet Stellar Anda."
-
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -43,10 +39,6 @@ msgstr "Dokumentasi"
 #: apps/web/src/front/panes.tsx
 msgid "Download the app"
 msgstr "Unduh aplikasinya"
-
-#: apps/web/src/front/opening.tsx
-msgid "Gas is on us. Always."
-msgstr "Gas kami yang tanggung. Selalu."
 
 #. Short for Get Stillmine, on a phone
 #: apps/web/src/front/head.tsx
@@ -85,6 +77,10 @@ msgstr "Bahasa"
 msgid "Move our $500 and keep it"
 msgstr "Pindahkan $500 kami dan simpan"
 
+#: apps/web/src/front/opening.tsx
+msgid "No other Stellar wallet does this."
+msgstr "Dompet Stellar lain tidak bisa begini."
+
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
 msgstr "Tak perlu memasang apa pun"
@@ -97,6 +93,10 @@ msgstr "di"
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Buka dompet"
+
+#: apps/web/src/front/opening.tsx
+msgid "Quantum-safe. Gas is on us. Always."
+msgstr "Tahan kuantum. Gas kami yang tanggung. Selalu."
 
 #: apps/web/src/front/strip.tsx
 msgid "See how"

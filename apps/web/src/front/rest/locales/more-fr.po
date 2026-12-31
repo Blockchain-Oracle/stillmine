@@ -383,6 +383,10 @@ msgstr "Et si Stillmine ferme ?"
 msgid "What moved today"
 msgstr "Ce qui a bougé aujourd’hui"
 
+#: apps/web/src/front/rest/road.tsx
+msgid "What no other Stellar wallet does"
+msgstr "Ce qu’aucun autre portefeuille Stellar ne fait"
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "What we do"
 msgstr "Ce que nous faisons"
@@ -394,10 +398,6 @@ msgstr "Ce que vous pouvez faire"
 #: apps/web/src/front/rest/dare.tsx
 msgid "What you get"
 msgstr "Ce que vous recevez"
-
-#: apps/web/src/front/rest/road.tsx
-msgid "What your Stellar wallet can’t do"
-msgstr "Ce que votre portefeuille Stellar ne peut pas faire"
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "What’s in it"

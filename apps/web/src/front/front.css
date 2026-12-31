@@ -942,7 +942,7 @@
   }
   /* Few words, so they're large. What they mean is in the devices beside them. */
   h1 {
-    font-size: clamp(44px, min(7.1vw, 13.4vh), 116px);
+    font-size: clamp(44px, min(6.5vw, 13.4vh), 108px);
     line-height: 0.96;
 
     /* They take more words to say it. */
@@ -1869,9 +1869,15 @@
       top: 82px;
       translate: none;
     }
-    /* Its first line would go under the lamp. */
-    h1:lang(fr) {
-      max-width: 8.2em;
+    /* The first line stays clear of the lamp. */
+    h1 {
+      max-width: 6.9em;
+
+      &:lang(es),
+      &:lang(pt),
+      &:lang(fr) {
+        max-width: 8.2em;
+      }
     }
     .acts {
       gap: 8px 14px;

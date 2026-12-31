@@ -1,8 +1,8 @@
-**Do what your Stellar wallet can’t.**
+**No other Stellar wallet does this.**
 
 Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. **Gas is on us. Always.**
 
-![Stillmine: do what your Stellar wallet can’t](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
+![Stillmine: no other Stellar wallet does this](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
 
 Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
 

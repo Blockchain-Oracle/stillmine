@@ -31,10 +31,6 @@ msgstr "Couldn’t load that language."
 msgid "Dark"
 msgstr "Dark"
 
-#: apps/web/src/front/opening.tsx
-msgid "Do what your Stellar wallet can’t."
-msgstr "Do what your Stellar wallet can’t."
-
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -43,10 +39,6 @@ msgstr "Docs"
 #: apps/web/src/front/panes.tsx
 msgid "Download the app"
 msgstr "Download the app"
-
-#: apps/web/src/front/opening.tsx
-msgid "Gas is on us. Always."
-msgstr "Gas is on us. Always."
 
 #. Short for Get Stillmine, on a phone
 #: apps/web/src/front/head.tsx
@@ -85,6 +77,10 @@ msgstr "Language"
 msgid "Move our $500 and keep it"
 msgstr "Move our $500 and keep it"
 
+#: apps/web/src/front/opening.tsx
+msgid "No other Stellar wallet does this."
+msgstr "No other Stellar wallet does this."
+
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
 msgstr "Nothing to install"
@@ -97,6 +93,10 @@ msgstr "on"
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Open wallet"
+
+#: apps/web/src/front/opening.tsx
+msgid "Quantum-safe. Gas is on us. Always."
+msgstr "Quantum-safe. Gas is on us. Always."
 
 #: apps/web/src/front/strip.tsx
 msgid "See how"

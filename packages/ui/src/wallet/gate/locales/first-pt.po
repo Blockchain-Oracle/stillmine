@@ -428,7 +428,7 @@ msgstr "Continuar"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copied"
-msgstr ""
+msgstr "Copiada"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copy"
@@ -507,12 +507,6 @@ msgstr "Não permitiu isto? Mova agora."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Disconnect"
 msgstr "Desconectar"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Do what your\n"
-"Stellar wallet can’t."
-msgstr "Faça o que sua carteira\n"
-"Stellar não consegue."
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
@@ -602,6 +596,10 @@ msgstr "Voltar"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "Go long or short, up to 10×"
 msgstr "Vá long ou short, até 10×"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Go long, bet on Bitcoin, copy a trade. On your own address, or a new one."
+msgstr "Vá long, aposte no Bitcoin, copie uma negociação. No seu próprio endereço, ou em um novo."
 
 #. placeholder {0}: nameOf(seen)
 #: packages/ui/src/wallet/gate/index.tsx
@@ -792,10 +790,6 @@ msgstr "Deixar à prova de quântica"
 msgid "Make my wallet"
 msgstr "Criar minha carteira"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Make one in about 20 seconds, or keep the address you have."
-msgstr "Crie uma em cerca de 20 segundos, ou mantenha o endereço que você tem."
-
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
 msgstr "Crie sua carteira ou abra-a em uma aba inteira. Depois ela aparece aqui."
@@ -855,7 +849,7 @@ msgstr "Não dá para criar carteiras novas na {net} agora. Tente mais tarde."
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Next"
-msgstr ""
+msgstr "Próximo"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
@@ -876,6 +870,12 @@ msgstr ""
 #: packages/core/src/words/more.ts
 msgid "No longer used. Money sent here may be lost."
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "No other Stellar\n"
+"wallet does this."
+msgstr "Nenhuma outra carteira\n"
+"Stellar faz isso."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "No Stellar wallet here"

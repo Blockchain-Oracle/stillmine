@@ -61,7 +61,7 @@ const [YELLOW, DARK] = ['#ffd81f', '#17160f']
 
 /** What we found in no other Stellar wallet. */
 export const Only = () => (
-  <Road id="only" name={t`What your Stellar wallet can’t do`} behind={[YELLOW, DARK, YELLOW]}>
+  <Road id="only" name={t`What no other Stellar wallet does`} behind={[YELLOW, DARK, YELLOW]}>
     <Pan
       ink="cobalt"
       way="long"

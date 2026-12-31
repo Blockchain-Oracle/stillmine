@@ -428,7 +428,7 @@ msgstr "متابعة"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copied"
-msgstr ""
+msgstr "تم النسخ"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copy"
@@ -507,12 +507,6 @@ msgstr "لم تسمح بهذا؟ انقلها الآن."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Disconnect"
 msgstr "قطع الاتصال"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Do what your\n"
-"Stellar wallet can’t."
-msgstr "افعل ما لا تستطيعه\n"
-"محفظتك على Stellar."
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
@@ -602,6 +596,10 @@ msgstr "رجوع"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "Go long or short, up to 10×"
 msgstr "شراء أو بيع، حتى 10×"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Go long, bet on Bitcoin, copy a trade. On your own address, or a new one."
+msgstr "افتح صفقة شراء، وراهن على Bitcoin، وانسخ صفقة. على عنوانك الحالي، أو على عنوان جديد."
 
 #. placeholder {0}: nameOf(seen)
 #: packages/ui/src/wallet/gate/index.tsx
@@ -792,10 +790,6 @@ msgstr "اجعله آمنًا كمّيًا"
 msgid "Make my wallet"
 msgstr "أنشئ محفظتي"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Make one in about 20 seconds, or keep the address you have."
-msgstr "أنشئ واحدة في نحو 20 ثانية، أو احتفظ بعنوانك الحالي."
-
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
 msgstr "أنشئ محفظتك أو افتحها في علامة تبويب كاملة. ثم تظهر هنا."
@@ -855,7 +849,7 @@ msgstr "لا يمكن إنشاء محافظ جديدة على {net} الآن. ح
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Next"
-msgstr ""
+msgstr "التالي"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
@@ -876,6 +870,12 @@ msgstr ""
 #: packages/core/src/words/more.ts
 msgid "No longer used. Money sent here may be lost."
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "No other Stellar\n"
+"wallet does this."
+msgstr "لا محفظة أخرى على\n"
+"Stellar تفعل هذا."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "No Stellar wallet here"

@@ -10,7 +10,7 @@ export default function Home() {
     <HomeLayout {...shared}>
       <main className="mx-auto w-full max-w-[1080px] px-5 pt-14 pb-24 md:pt-20">
         <h1 className="max-w-[16ch] text-balance font-semibold text-[clamp(38px,6vw,64px)] leading-[1.02] tracking-[-0.036em]">
-          Do what your Stellar wallet can’t.
+          No other Stellar wallet does this.
         </h1>
         <p className="mt-5 max-w-[52ch] text-pretty text-[18px] text-fd-muted-foreground leading-[1.55]">
           Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. These

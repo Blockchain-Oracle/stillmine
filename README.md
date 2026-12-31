@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: do what your Stellar wallet can’t. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. Gas is on us" width="100%"></a>
+  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: no other Stellar wallet does this. Quantum-safe. Gas is on us. Always." width="100%"></a>
 </p>
 
 <h1 align="center">Stillmine</h1>
 
 <p align="center">
-  <b>Do what your Stellar wallet can’t.</b><br>
+  <b>No other Stellar wallet does this.</b><br>
   Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like.<br>
   All on the Stellar address you already have, now quantum-safe.<br>
   <b>Gas is on us. Always.</b>

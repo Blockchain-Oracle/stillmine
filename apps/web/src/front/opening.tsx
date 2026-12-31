@@ -1,4 +1,4 @@
-/** The first thing they see: what their own wallet can't do, in three real pictures of ours. */
+/** The first thing they see: what no other Stellar wallet does, in three real pictures of ours. */
 import { t } from '@lingui/core/macro'
 import { unbroken } from '@stillmine/ui/unbroken'
 import pop from './pics/copy-pop.webp'
@@ -17,8 +17,8 @@ export const Opening = () => (
     now
   >
     <div className="says" data-first>
-      <h1>{unbroken(t`Do what your Stellar wallet can’t.`)}</h1>
-      <p>{t`Gas is on us. Always.`}</p>
+      <h1>{unbroken(t`No other Stellar wallet does this.`)}</h1>
+      <p>{t`Quantum-safe. Gas is on us. Always.`}</p>
       <div className="acts">
         <Start />
         <Extension />

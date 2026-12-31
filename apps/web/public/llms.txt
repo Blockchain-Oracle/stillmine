@@ -1,6 +1,6 @@
 # Stillmine
 
-> Do what your Stellar wallet can't. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us.
+> No other Stellar wallet does this. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us.
 
 Four things we found in no other Stellar wallet (looked up on 31 December 2026, on their own pages): long or short up to 10 times, bets on a price, seeing what people trade and copying one trade, and a quantum-safe key on the address a person already has. Pay, get paid, tap, swap, bridge, earn and borrow are there too.
 

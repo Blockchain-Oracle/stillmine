@@ -383,6 +383,10 @@ msgstr "Bagaimana jika Stillmine tutup?"
 msgid "What moved today"
 msgstr "Yang bergerak hari ini"
 
+#: apps/web/src/front/rest/road.tsx
+msgid "What no other Stellar wallet does"
+msgstr "Yang tidak dilakukan dompet Stellar lain"
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "What we do"
 msgstr "Yang kami lakukan"
@@ -394,10 +398,6 @@ msgstr "Yang bisa Anda lakukan"
 #: apps/web/src/front/rest/dare.tsx
 msgid "What you get"
 msgstr "Yang Anda dapat"
-
-#: apps/web/src/front/rest/road.tsx
-msgid "What your Stellar wallet can’t do"
-msgstr "Yang tidak bisa dilakukan dompet Stellar Anda"
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "What’s in it"

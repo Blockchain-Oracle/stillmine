@@ -428,7 +428,7 @@ msgstr "Lanjut"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copied"
-msgstr ""
+msgstr "Disalin"
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copy"
@@ -507,12 +507,6 @@ msgstr "Tidak mengizinkan ini? Pindahkan sekarang."
 #: packages/ui/src/wallet/gate/look.tsx
 msgid "Disconnect"
 msgstr "Putuskan"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Do what your\n"
-"Stellar wallet can’t."
-msgstr "Lakukan yang tidak bisa\n"
-"dilakukan dompet Stellar Anda."
 
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
@@ -602,6 +596,10 @@ msgstr "Kembali"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "Go long or short, up to 10×"
 msgstr "Long atau short, hingga 10×"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Go long, bet on Bitcoin, copy a trade. On your own address, or a new one."
+msgstr "Buka long, taruhan Bitcoin, salin transaksi. Di alamat Anda sendiri, atau yang baru."
 
 #. placeholder {0}: nameOf(seen)
 #: packages/ui/src/wallet/gate/index.tsx
@@ -792,10 +790,6 @@ msgstr "Jadikan tahan kuantum"
 msgid "Make my wallet"
 msgstr "Buat dompet saya"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Make one in about 20 seconds, or keep the address you have."
-msgstr "Buat dalam sekitar 20 detik, atau pertahankan alamat Anda sekarang."
-
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
 msgstr "Buat dompet Anda atau buka di tab penuh. Setelah itu dompetnya muncul di sini."
@@ -855,7 +849,7 @@ msgstr "Dompet {net} baru belum bisa dibuat sekarang. Coba lagi nanti."
 
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Next"
-msgstr ""
+msgstr "Berikutnya"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "No answer from {name}. Try again."
@@ -876,6 +870,12 @@ msgstr ""
 #: packages/core/src/words/more.ts
 msgid "No longer used. Money sent here may be lost."
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "No other Stellar\n"
+"wallet does this."
+msgstr "Dompet Stellar lain\n"
+"tidak bisa begini."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "No Stellar wallet here"

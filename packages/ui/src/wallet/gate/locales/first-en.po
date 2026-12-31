@@ -508,12 +508,6 @@ msgstr "Didn’t allow this? Move it now."
 msgid "Disconnect"
 msgstr "Disconnect"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Do what your\n"
-"Stellar wallet can’t."
-msgstr "Do what your\n"
-"Stellar wallet can’t."
-
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
 msgstr "Does any device still have your passkey? That opens your wallet without them."
@@ -602,6 +596,10 @@ msgstr "Go back"
 #: packages/ui/src/wallet/gate/welcome.tsx
 msgid "Go long or short, up to 10×"
 msgstr "Go long or short, up to 10×"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Go long, bet on Bitcoin, copy a trade. On your own address, or a new one."
+msgstr "Go long, bet on Bitcoin, copy a trade. On your own address, or a new one."
 
 #. placeholder {0}: nameOf(seen)
 #: packages/ui/src/wallet/gate/index.tsx
@@ -792,10 +790,6 @@ msgstr "Make it quantum-safe"
 msgid "Make my wallet"
 msgstr "Make my wallet"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Make one in about 20 seconds, or keep the address you have."
-msgstr "Make one in about 20 seconds, or keep the address you have."
-
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
 msgstr "Make your wallet or open it, in a full tab. Then it shows up here."
@@ -876,6 +870,12 @@ msgstr "No change"
 #: packages/core/src/words/more.ts
 msgid "No longer used. Money sent here may be lost."
 msgstr "No longer used. Money sent here may be lost."
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "No other Stellar\n"
+"wallet does this."
+msgstr "No other Stellar\n"
+"wallet does this."
 
 #: packages/ui/src/wallet/gate/connect.tsx
 msgid "No Stellar wallet here"
