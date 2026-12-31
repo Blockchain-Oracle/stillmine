@@ -73,3 +73,12 @@ export interface InRound {
 }
 /** When it started, and the public prices it began and ended with. */
 export type EarlierRound = [start: number, from: number, to: number]
+
+/** Rounds one page hears about. Somebody who plays a lot has a slip for each of theirs beside the graph. */
+const MOST = 64
+/** What a page may ask for, on its side and on our server's: its prices, and the rounds it came to last. */
+export function roomsFor(said: unknown): Room[] {
+  const all = (Array.isArray(said) ? said : []).flatMap((r) => roomIn(r) ?? [])
+  const rounds = all.filter((it) => it.round).slice(-MOST)
+  return [...new Set([...all.filter((it) => !it.round), ...rounds].map((it) => it.room))]
+}

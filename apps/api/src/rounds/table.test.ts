@@ -98,6 +98,18 @@ test('a page hears only the rooms it is in, and what it missed when it comes', (
   assert.equal(heard.length, 3)
 })
 
+test('somebody with many slips still hears the price, and their newest rounds', () => {
+  const asked: string[][] = []
+  roundRooms.starts((m) => asked.push(m.rooms))
+  const many: RoomLine = { send: () => {} }
+  const slips = Array.from({ length: 100 }, (_, i) => `round:testnet:BTC-5-${START + i * 300}`)
+  roundRooms.set(many, [...slips, 'price:BTC'])
+  const last = asked.at(-1) ?? []
+  assert.equal(last.length, 65)
+  assert.ok(last.includes('price:BTC') && last.includes(slips.at(-1) as string))
+  roundRooms.leave(many)
+})
+
 test('a line that can’t keep up misses a price', () => {
   let told = 0
   const slow: RoomLine = { send: () => told++, raw: { bufferedAmount: 100_000 } }

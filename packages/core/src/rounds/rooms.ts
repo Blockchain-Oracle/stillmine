@@ -1,7 +1,7 @@
 /** The rooms a page is in, and what was said there last. Two parts of a page can be in the same one. */
 import type { NetworkId, RoundCoin } from '../config/index.ts'
 import type { Point, Round } from './check.ts'
-import { KEEPS, priceRoom, type Room, type RoomMessage, type RoundNow, roundRoom } from './live.ts'
+import { KEEPS, priceRoom, type Room, type RoomMessage, type RoundNow, roomsFor, roundRoom } from './live.ts'
 
 export interface PriceLine {
   /** What it costs, in order of time, already moved to where the public price was last. It grows in place. */
@@ -17,6 +17,20 @@ export function roomsWith(say: (rooms: Room[]) => void) {
   const lines = new Map<RoundCoin, { points: Point[]; off: number; heard: number }>()
   const rounds = new Map<Room, RoundNow>()
   let ahead: number | undefined
+  let due = false
+  /** Once, after everything that came and went in this moment: a page with thirty slips on it changes thirty rooms. */
+  const says = () => {
+    if (due) return
+    due = true
+    queueMicrotask(() => {
+      due = false
+      // Whoever comes back later gets all of it again. Until then it would only be old. And when one part of a page left
+      // while another came, our server never heard of it and wouldn't say it a second time.
+      for (const room of rounds.keys()) if (!inside.has(room)) rounds.delete(room)
+      for (const coin of lines.keys()) if (!inside.has(priceRoom(coin))) lines.delete(coin)
+      say(roomsFor([...inside.keys()]))
+    })
+  }
   const rings = (room: Room) => {
     for (const f of inside.get(room) ?? []) f()
   }
@@ -30,15 +44,12 @@ export function roomsWith(say: (rooms: Room[]) => void) {
     enter(room: Room, changed: () => void): () => void {
       const there = inside.get(room) ?? new Set()
       inside.set(room, there.add(changed))
-      if (there.size === 1) say([...inside.keys()])
+      if (there.size === 1) says()
       return () => {
         there.delete(changed)
         if (there.size || inside.get(room) !== there) return
         inside.delete(room)
-        // Whoever comes back gets all of it again. Until then it would only be old.
-        rounds.delete(room)
-        for (const coin of lines.keys()) if (priceRoom(coin) === room) lines.delete(coin)
-        say([...inside.keys()])
+        says()
       }
     },
     hear(m: RoomMessage) {

@@ -5,7 +5,7 @@
  */
 import type { NetworkId, RoundCoin } from '@stillmine/core/config'
 import { closesAt, type Round, roundName } from '@stillmine/core/rounds/check'
-import { type Room, type RoomMessage, roomIn, roundRoom } from '@stillmine/core/rounds/live'
+import { type Room, type RoomMessage, roomIn, roomsFor, roundRoom } from '@stillmine/core/rounds/live'
 import { Lines } from './line.ts'
 import type { FromFront, ToFront } from './run.ts'
 import { type Bettor, type Heard, Table } from './table.ts'
@@ -15,8 +15,6 @@ export interface RoomLine {
   /** The line itself, which knows how much of what we said hasn't left yet. */
   raw?: { bufferedAmount?: number } | undefined
 }
-/** More rooms than any page of ours is in. */
-const MOST = 8
 /** Lines told in one go. After that, whatever else waits has its turn. */
 const PART = 200
 /** Bytes that may wait on a line before it's left out of the next price. */
@@ -81,9 +79,7 @@ export const roundRooms = {
   },
   /** Replaces where this line is. Said again and again to keep it awake, so only a new room gets an answer. */
   set(line: RoomLine, said: unknown) {
-    const wanted = new Set(
-      (Array.isArray(said) ? said.slice(0, MOST) : []).flatMap((r) => roomIn(r)?.room ?? []),
-    )
+    const wanted = new Set(roomsFor(said))
     const was = rooms.get(line) ?? new Set<Room>()
     let moved = false
     for (const room of was)
