@@ -5,8 +5,9 @@ import { TIME } from '@stillmine/core/config'
 import type { Arrival } from '@stillmine/core/read/arrivals'
 import { holdings, pooled, unpriced } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
-import { mineOf } from '@stillmine/core/read/mine'
+import { isBetween, mineOf } from '@stillmine/core/read/mine'
 import { ltr } from '@stillmine/core/say'
+import { useRef } from 'react'
 import { useOnline } from '../data.tsx'
 import { Seal } from '../icons/bold.tsx'
 import { ArrowDown, type Icon, Key } from '../icons.tsx'
@@ -17,9 +18,24 @@ import { brief, fromWhom } from './pieces.tsx'
 import { useRides } from './rides.ts'
 import { Money } from './scene.tsx'
 
+/** Milliseconds that a number from before may stand. Longer than any of the lists takes to be read again. */
+const STANDS = 10_000
+
+/**
+ * Lending, betting and trading only move money from one list to another, and the lists are read one after the other.
+ * Until both know of it, the number from before stands. Without this it dips by that money for a moment.
+ */
+function useSteady(total: number | undefined, between: boolean): number | undefined {
+  const tooLong = useWaited(STANDS, between)
+  const before = useRef(total)
+  const stands = between && !tooLong && before.current !== undefined
+  if (!stands) before.current = total
+  return stands ? before.current : total
+}
+
 /** `failed`: nothing is known, and nothing answers. */
 export function useBalance(home: Home | undefined, failed: boolean) {
-  const { actions, prefs } = useWallet()
+  const { actions, prefs, network } = useWallet()
   const { money } = useMoney()
   const hide = useHide()
   const pool = usePool()
@@ -36,7 +52,11 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   /** Everything of theirs, less what they owe. Until all of it was asked for there's no number, or it would jump. */
   const waits = (noPool && pool.isLoading) || rides.waits
   const mine = every && !waits ? mineOf(every, there, rides.usd) : undefined
-  const total = mine?.total
+  const theirs = actions.filter((a) => a.owner === home?.address && a.network === network)
+  const total = useSteady(
+    mine?.total,
+    isBetween(theirs, { home: home?.block, earn: pool.data?.block, ...rides.read }),
+  )
   const none = every ? unpriced(every) : 0
   return {
     ...{ every, mine, total, waits, rides },
