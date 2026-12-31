@@ -1,6 +1,6 @@
 /** How prices and amounts are written on a round's page. A price changes every second, so it has only the digits that say something. */
 import { time } from '@stillmine/core/read/view'
-import { placesAt, placesOfWay } from '@stillmine/core/rounds/check'
+import { placesAt, placesOfWay } from '@stillmine/core/rounds/turns'
 import { locale, ltr } from '@stillmine/core/say'
 import { useMemo } from 'react'
 import { useWhole } from '../amount/rows.tsx'

@@ -235,7 +235,7 @@ await me.w.start()
 await me.w.create('testnet')
 await me.w.confirmKey()
 const { owner = '', guard = '' } = me.w.get().wallet ?? {}
-const ada = new Person((await me.passkeys.read()).secret)
+const ada = new Person(Uint8Array.from((await me.passkeys.read()).secret))
 await me.w.change({ kind: 'coin', coin: USDC.testnet })
 await calls(pays, leaf(DOLLAR, 'transfer', [address(boss.publicKey()), address(owner), i128(300n * ONE)]))
 const at = pocketAddress({ pockets, owner, guard, passphrase: net.passphrase })

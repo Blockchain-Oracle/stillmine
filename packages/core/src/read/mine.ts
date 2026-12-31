@@ -1,11 +1,11 @@
 /**
- * Everything of theirs in one sum: their coins, and what earns less what's owed. The big number on Home, the bar that
+ * Everything of theirs in one sum: their coins, what earns less what's owed, and what's in trades and rounds. The big number on Home, the bar that
  * shows how it's split and the line over time all come from here, so no two of them can disagree.
  */
 import { type Held, type Pooled, worth } from './holdings.ts'
 
 /** Where money of theirs can be. Each has its own list on Home. */
-export type Part = 'coins' | 'earning'
+export type Part = 'coins' | 'earning' | 'trades'
 
 export interface Mine {
   /** In dollars. Nothing when a price is missing, so a screen shows a dash and never too little. */
@@ -14,11 +14,12 @@ export interface Mine {
   total: number | undefined
 }
 
-export function mineOf(coins: readonly Held[], there: readonly Pooled[]): Mine {
-  const of = { coins: worth(coins), earning: worth(there) }
+/** `trades`: dollars, as things stand. */
+export function mineOf(coins: readonly Held[], there: readonly Pooled[], trades = 0): Mine {
+  const of = { coins: worth(coins), earning: worth(there), trades }
   return {
     of,
-    total: of.coins === undefined || of.earning === undefined ? undefined : of.coins + of.earning,
+    total: of.coins === undefined || of.earning === undefined ? undefined : of.coins + of.earning + trades,
   }
 }
 

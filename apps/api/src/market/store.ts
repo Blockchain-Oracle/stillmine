@@ -200,9 +200,10 @@ export function writer() {
   )
   const heard = record.prepare('insert or ignore into oracle (coin, at, price) values (?, ?, ?)')
   const pays = record.prepare(
-    `insert into rate (way, day, own, rewards) values (?, ?, ?, ?)
-     on conflict do update set own = excluded.own, rewards = excluded.rewards`,
+    `insert into rate (way, day, own, rewards, until) values (?, ?, ?, ?, ?)
+     on conflict do update set own = excluded.own, rewards = excluded.rewards, until = excluded.until`,
   )
+  const brought = record.prepare('insert or ignore into rate (way, day, own) values (?, ?, ?)')
   const supply = market.prepare('insert or replace into supply (coin, units, used, at) values (?, ?, ?, ?)')
   const held = market.prepare('insert or replace into held (coin, many, units, at) values (?, ?, ?, ?)')
   const unranked = market.prepare('delete from holder where coin = ?')
@@ -258,7 +259,13 @@ export function writer() {
         for (const o of list) heard.run(recorded(o.asset), o.at, String(o.price))
         place.run(source, upTo)
       }),
-    rate: (way: string, day: number, own: number, rewards = 0) => void pays.run(way, day, own, rewards),
+    rate: (way: string, day: number, own: number, rewards = 0, until?: number) =>
+      void pays.run(way, day, own, rewards, until ?? null),
+    /** Days from before we looked, as somebody else counted them. Never over one of ours. */
+    brought: (way: string, days: readonly (readonly [day: number, own: number])[]) =>
+      together(record, () => {
+        for (const [day, own] of days) brought.run(way, day, own)
+      }),
     keepSupply: (asset: string, units: number, used: boolean, at: number) =>
       void supply.run(coin(asset), units, Number(used), at),
     /** Everybody who has some, counted once a week. */
@@ -377,6 +384,7 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
   const pays = record.prepare(
     'select way, own, rewards from rate r where day = (select max(day) from rate where way = r.way)',
   )
+  const rated = record.prepare('select day, own from rate where way = ? and day >= ? order by day')
   const body = market.prepare('select body, at from made where list = ?')
   const heard = record.prepare(
     `select at, price from oracle where coin = (select id from coin where asset = ?) and at % ? = 0
@@ -441,6 +449,9 @@ function readers(market: DatabaseSync, record: DatabaseSync) {
     many: () => new Map(newest.all().map((r) => [String(r.asset), Number(r.many)])),
     rates: () =>
       new Map(pays.all().map((r) => [String(r.way), { own: Number(r.own), more: Number(r.rewards) }])),
+    /** What one brought day by day, the oldest first. */
+    rated: (way: string, since: number) =>
+      rated.all(way, since).map((r) => [Number(r.day), Number(r.own)] as [number, number]),
     list: (name: string) => {
       const r = body.get(name)
       return r && { body: String(r.body), at: Number(r.at) }

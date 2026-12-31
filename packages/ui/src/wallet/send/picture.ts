@@ -1,7 +1,7 @@
 /** Draws the receipt on a canvas: the same paper, on white with the wallet's own lines. Nothing in it comes from anywhere else. */
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { encode } from 'uqr'
-import { recordOf } from '../pieces.tsx'
+import { recordOf } from '../pieces-more.tsx'
 import { blob, faceOn, font, fonts, INK, linesOn, PAPER, SOFT, W, words } from './canvas.ts'
 
 export interface Drawn {

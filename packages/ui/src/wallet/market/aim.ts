@@ -4,6 +4,7 @@
  */
 import { inReach, tidy } from '@stillmine/core/alerts'
 import { useState, useSyncExternalStore } from 'react'
+import type { Pins } from './drawing.ts'
 
 export interface Aim {
   to: number
@@ -14,14 +15,17 @@ export interface Aim {
   /** A finger has it, so the graph stays as it is. */
   held?: boolean
 }
-export interface Aiming {
-  get: () => Aim | undefined
-  set: (to: Aim | undefined) => void
+interface Told<T> {
+  get: () => T | undefined
+  set: (to: T | undefined) => void
   watch: (f: () => void) => () => void
 }
+export type Aiming = Told<Aim>
+/** The prices of a trade of theirs. One of them can be pulled the same way. */
+export type Pinning = Told<Pins>
 
-function makeAim(): Aiming {
-  let is: Aim | undefined
+function tell<T>(): Told<T> {
+  let is: T | undefined
   const all = new Set<() => void>()
   return {
     get: () => is,
@@ -35,10 +39,12 @@ function makeAim(): Aiming {
     },
   }
 }
-export const useAiming = () => useState(makeAim)[0]
-export const useAim = (of: Aiming) => useSyncExternalStore(of.watch, of.get)
-/** Where no price is ever chosen. */
-export const NO_AIM = makeAim()
+export const useAiming = () => useState(tell<Aim>)[0]
+export const usePinning = () => useState(tell<Pins>)[0]
+export const useAim = <T>(of: Told<T>) => useSyncExternalStore(of.watch, of.get)
+/** Where no price is ever chosen, and where nothing is open. */
+export const NO_AIM = tell<Aim>()
+export const NO_PINS = tell<Pins>()
 
 /** Moved to about there, by hand or by a button. */
 export const moveTo = (of: Aiming, to: number, held = false) => {

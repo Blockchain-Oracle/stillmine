@@ -1,11 +1,11 @@
 /** What an exchange needs to know whose money it is. */
 import { t } from '@lingui/core/macro'
-import { sendProblem } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { Button } from '../../parts.tsx'
 import { useSaved } from '../bindings.tsx'
 import { memoIn, useDraft, writeDraft } from '../draft.ts'
 import { publicly, useReceiver } from '../pay/payee.ts'
-import { AsWhat, copied, TextButton } from '../pieces.tsx'
+import { AsWhat, copied, TextButton } from '../pieces-more.tsx'
 import { Foot } from '../swap/deal.tsx'
 
 export function MemoForm({ onDone }: { onDone: () => void }) {

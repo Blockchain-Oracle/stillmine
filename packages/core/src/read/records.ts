@@ -5,10 +5,17 @@ import { reach } from '../reach.ts'
 import { type Plain, reads } from './plain.ts'
 
 /** What a record is called: words of the contract's own, addresses and numbers, one inside the other. */
-export type Named = string | { who: string } | { u32: number } | { u64: number } | Named[]
+export type Named =
+  | string
+  | { who: string }
+  | { u32: number }
+  | { u64: number }
+  /** Names and what they say, in the order of the alphabet, as Stellar keeps them. */
+  | { map: [string, Named][] }
+  | Named[]
 
-/** The name of one record, as Stellar writes it. Without a name it's the contract itself. */
-export function record(contract: string, name?: Named[]): string {
+/** The name of one record, as Stellar writes it. Without a name it's the contract itself. `brief`: only kept for a while. */
+export function record(contract: string, name?: Named[], brief = false): string {
   const out: number[] = []
   const u32 = (n: number) => out.push(n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255)
   const who = (address: string) => {
@@ -34,14 +41,18 @@ export function record(contract: string, name?: Named[]): string {
       u32(3)
       return u32(v.u32)
     }
+    if ('map' in v) {
+      for (const n of [17, 1, v.map.length]) u32(n)
+      return v.map.flat().forEach(value)
+    }
     for (const n of [5, Math.floor(v.u64 / 2 ** 32), v.u64 % 2 ** 32]) u32(n)
   }
   u32(6)
   who(contract)
   if (name) value(name)
   else u32(20)
-  // Kept for good.
-  u32(1)
+  // Kept for good, or only for a while.
+  u32(brief ? 0 : 1)
   return btoa(String.fromCharCode(...out))
 }
 

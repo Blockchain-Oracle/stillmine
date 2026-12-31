@@ -1,7 +1,8 @@
 /** The top of a round's page: what the coin costs, the round in one sentence, and the ring with the time that's left. */
 import { t } from '@lingui/core/macro'
 import { ROUND } from '@stillmine/core/config'
-import { type Phase, phaseOf, type Round, turnsAt } from '@stillmine/core/rounds/check'
+import type { Phase, Round } from '@stillmine/core/rounds/check'
+import { phaseOf, turnsAt } from '@stillmine/core/rounds/turns'
 import { useEffect, useMemo, useRef } from 'react'
 import { Down, Minus, Up } from '../../icons/bold.tsx'
 import { useAroundWallet } from '../bindings.tsx'

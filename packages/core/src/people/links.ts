@@ -7,7 +7,7 @@ import { isAddress, isContract, isMany } from '../address.ts'
 import { NETWORKS, type NetworkId } from '../config/index.ts'
 import type { Memo } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
-import { fromBase64, type Outside, siteFile, tomlValue } from './names.ts'
+import { fromBase64 } from './names.ts'
 
 export interface Ask {
   to: string
@@ -37,39 +37,14 @@ export type Link =
   /** A link this wallet understands and won't do. */
   | { kind: 'no'; why: 'transaction' | 'sends-back' | 'network' | 'broken' | 'cut' }
 
-const SCHEME = 'web+stellar:'
+export const SCHEME = 'web+stellar:'
 /** Where our own pages keep a link: after the `#`, which no server is ever told. */
 export const IN_PAGE = '#'
 
-const utf8 = (t: string) => new TextEncoder().encode(t)
-
-/** The code others can scan. Spaces as %20: some wallets read a plus sign as a plus sign. */
-export function toLink(a: Ask): string {
-  const [code, issuer] = a.coin && a.coin !== 'native' ? a.coin.split(':') : []
-  const parts: [string, string | undefined][] = [
-    ['destination', a.to],
-    ['amount', a.amount],
-    ['asset_code', code],
-    ['asset_issuer', issuer],
-    ['memo', a.memo && (a.memo.kind === 'hash' ? toBase64(a.memo.value) : a.memo.value)],
-    ['memo_type', a.memo && { id: 'MEMO_ID', text: 'MEMO_TEXT', hash: 'MEMO_HASH' }[a.memo.kind]],
-    ['msg', a.note],
-    ['network_passphrase', a.network && a.network !== 'mainnet' ? NETWORKS[a.network].passphrase : undefined],
-  ]
-  const query = parts.flatMap(([k, v]) => (v ? [`${k}=${encodeURIComponent(v)}`] : []))
-  return `${SCHEME}pay?${query.join('&')}`
-}
-/** The same, as a page anyone can open. */
-export const toPage = (site: string, a: Ask) => `${site}/app${IN_PAGE}${encodeURIComponent(toLink(a))}`
+export const utf8 = (t: string) => new TextEncoder().encode(t)
 
 /** A page that hands its money to whoever opens it. Everything stands after the `#`, and it says when it's only Testnet money. */
-const TAKE = 'take='
-const TEST = 'test.'
-export const toTake = (site: string, { network, key }: Take) =>
-  `${site}/app${IN_PAGE}${TAKE}${network === 'testnet' ? TEST : ''}${btoa(String.fromCharCode(...key))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replaceAll('=', '')}`
+export const TAKE = 'take='
 /** Opens what `readLink` kept. Nothing if it isn't whole: some apps cut a long link short. */
 export function readTake(text: string): Take | undefined {
   const [, test, key = ''] = /^take=(test\.)?([\w-]{43})$/.exec(text.trim()) ?? []
@@ -77,9 +52,6 @@ export function readTake(text: string): Take | undefined {
   const bytes = atob(key.replaceAll('-', '+').replaceAll('_', '/'))
   return { network: test ? 'testnet' : 'mainnet', key: Uint8Array.from(bytes, (c) => c.charCodeAt(0)) }
 }
-
-const toBase64 = (hex: string) =>
-  btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map((h) => Number.parseInt(h, 16))))
 
 /** One that brings money, wherever it stands in a message. What follows it may be a full stop. */
 const TAKES = /https?:\/\/[^#\s]+#(take=(?:test\.)?[\w-]+)/i
@@ -197,37 +169,14 @@ function memoIn(value?: string, type?: string): Memo | undefined {
   return { kind: 'text', value }
 }
 
-const decoded = (t: string) => {
+export const decoded = (t: string) => {
   try {
     return decodeURIComponent(t)
   } catch {
     return undefined
   }
 }
-const split = (t: string, by: string): [string, string] => {
+export const split = (t: string, by: string): [string, string] => {
   const i = t.indexOf(by)
   return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + by.length)]
-}
-
-/** Whether the site it names really signed it. The key is on that site, so asking also proves the name is real. */
-export async function reallyBy(
-  { by, text, signature }: NonNullable<Extract<Link, { kind: 'ask' }>['signed']>,
-  outside: Outside,
-): Promise<boolean> {
-  if (!/^(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}$/i.test(by)) return false
-  const key = tomlValue(await outside(siteFile(by)), 'URI_REQUEST_SIGNING_KEY')
-  if (!key || !isAddress(key)) return false
-  const start = new Uint8Array(36)
-  start[35] = 4
-  const what = utf8(`stellar.sep.7 - URI Scheme${text}`)
-  const payload = new Uint8Array(start.length + what.length)
-  payload.set(start)
-  payload.set(what, start.length)
-  try {
-    const sig = Uint8Array.from(atob(decoded(signature) ?? signature), (c) => c.charCodeAt(0))
-    const { Keypair } = await import('@stellar/stellar-sdk')
-    return Keypair.fromPublicKey(key).verify(payload, sig)
-  } catch {
-    return false
-  }
 }

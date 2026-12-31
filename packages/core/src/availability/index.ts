@@ -2,7 +2,8 @@
  * Everything that can be impossible, once: what it's called, what to do about it, and the screen that says so. The words
  * themselves are in `words`, so there's only ever one way to say each. A test fails when one has no words or no screen.
  */
-import { FIX, PASSKEY, STANDS, STOP, sendProblem, WHY } from '../words/index.ts'
+import { FIX, PASSKEY, STANDS, WHY } from '../words/index.ts'
+import { STOP, sendProblem } from '../words/more.ts'
 
 export interface Not {
   says: string
@@ -118,9 +119,9 @@ export const NOTS: Record<string, Not> = {
     fix: 'Collect it, or leave it there',
     on: ['leave-reward'],
   },
-  'in-pool': {
-    says: 'Money is still in the pool',
-    fix: 'Pay back, and take the rest out',
+  'still-open': {
+    says: 'A trade, a loan or lent money is still open',
+    fix: 'Close it, pay it back or take it out',
     on: ['leave-in-pool', 'leave-in-pool-late'],
   },
   'session-ended': { says: 'This app’s time is up', fix: 'Allow 10 more minutes', later: 'S09' },

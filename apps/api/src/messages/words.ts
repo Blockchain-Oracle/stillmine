@@ -5,7 +5,8 @@ import { LANGUAGES, type Language } from '@stillmine/core/say'
 
 export type News =
   | { what: 'came'; amount: string; code: string; from: string }
-  | { what: 'loan' }
+  /** `fall`: how much cheaper Lumens can still get before some are sold, as a part of what they cost. */
+  | { what: 'loan'; fall: number }
   | { what: 'site'; name: string }
   /** `now`: what it costs. `said`: what they typed. Both written in their money already. */
   | { what: 'price'; name: string; now: string; said: string }
@@ -23,37 +24,52 @@ type Says = Record<Exclude<News['what'], 'round' | 'ended' | 'near'>, [title: st
 const WORDS: Record<Language, Says> = {
   en: {
     came: ['+{a}', 'From {w}'],
-    loan: ['Some of your XLM may be sold soon', 'Put down more, or pay back some'],
+    loan: [
+      'Lumens can fall only {n} more',
+      'Then some of yours are sold for your loan. Add more, or pay back.',
+    ],
     site: ['A site asks for something', '{w}: see what it would do, then decide.'],
     price: ['{w} is at {n}', 'You asked to know at {s}'],
   },
   es: {
     came: ['+{a}', 'De {w}'],
-    loan: ['Parte de tus XLM puede venderse pronto', 'Deja más en garantía, o devuelve una parte'],
+    loan: [
+      'Lumens solo puede bajar un {n} más',
+      'Después se vende parte de los tuyos por tu préstamo. Añade más o devuelve.',
+    ],
     site: ['Un sitio te pide algo', '{w}: mira qué haría y luego decide.'],
     price: ['{w} está en {n}', 'Pediste que te avisáramos en {s}'],
   },
   pt: {
     came: ['+{a}', 'De {w}'],
-    loan: ['Parte dos seus XLM pode ser vendida em breve', 'Deixe mais em garantia, ou pague uma parte'],
+    loan: [
+      'Lumens só pode cair mais {n}',
+      'Depois, parte dos seus é vendida pelo seu empréstimo. Adicione mais ou pague.',
+    ],
     site: ['Um site pede algo', '{w}: veja o que isso faria e depois decida.'],
     price: ['{w} está em {n}', 'Você pediu para saber em {s}'],
   },
   fr: {
     came: ['+{a}', 'De {w}'],
-    loan: ['Une part de vos XLM risque d’être vendue', 'Mettez plus en garantie, ou remboursez'],
+    loan: [
+      'Lumens ne peut plus baisser que de {n}',
+      'Ensuite, une part des vôtres est vendue pour votre prêt. Ajoutez-en ou remboursez.',
+    ],
     site: ['Un site vous demande quelque chose', '{w} : regardez ce que ça ferait, puis décidez.'],
     price: ['{w} est à {n}', 'Vous vouliez le savoir à {s}'],
   },
   id: {
     came: ['+{a}', 'Dari {w}'],
-    loan: ['Sebagian XLM Anda mungkin segera dijual', 'Jaminkan lebih banyak, atau bayar sebagian'],
+    loan: [
+      'Lumens hanya boleh turun {n} lagi',
+      'Setelah itu sebagian milik Anda dijual untuk pinjaman. Tambah, atau lunasi.',
+    ],
     site: ['Sebuah situs meminta sesuatu', '{w}: lihat apa yang akan terjadi, lalu putuskan.'],
     price: ['{w} kini {n}', 'Anda minta diberi tahu di {s}'],
   },
   ar: {
     came: ['+{a}', 'من {w}'],
-    loan: ['قد يُباع بعض XLM لديك قريبًا', 'ضع ضمانًا أكبر، أو سدّد جزءًا'],
+    loan: ['يمكن أن تنخفض Lumens بنسبة {n} فقط', 'بعدها يُباع جزء مما لديك لسداد قرضك. أضف المزيد أو سدّد.'],
     site: ['موقع يطلب شيئًا', '{w}: اطّلع على ما سيفعله، ثم قرّر.'],
     price: ['{w} الآن عند {n}', 'طلبت أن نخبرك عند {s}'],
   },
@@ -112,6 +128,14 @@ const ROUNDS: Record<Language, Record<How | 'up' | 'down' | 'none', string>> = {
 }
 
 /** Long and short. `{t}`: the trade by its name. `{a}`: what it won or lost, with its sign. `{n}`: the price it ends at. */
+/** Never rounded up: it's how far away the end is. */
+const partIn = (l: Language, part: number) =>
+  alone(
+    l,
+    new Intl.NumberFormat(l, { style: 'percent', maximumFractionDigits: 0, roundingMode: 'floor' }).format(
+      Math.max(0, part),
+    ),
+  )
 const TRADES: Record<Language, Record<'long' | 'short' | 'on' | 'near' | 'close' | 'do' | Why, string>> = {
   en: {
     ...{ long: '{w} long', short: '{w} short', on: '{a} on your {t}' },
@@ -204,7 +228,8 @@ export function saying(l: Language, n: News): { title: string; text: string } {
   }
   const a = n.what === 'came' ? `${amountIn(l, n.amount)}\u00a0${n.code}` : ''
   const w = n.what === 'came' ? n.from : n.what === 'loan' ? '' : n.name
-  const [now, said] = n.what === 'price' ? [n.now, n.said] : ['', '']
+  const [now, said] =
+    n.what === 'price' ? [n.now, n.said] : n.what === 'loan' ? [partIn(l, n.fall), ''] : ['', '']
   const [title, text] = WORDS[l][n.what].map((s) =>
     s
       .replace('+{a}', () => alone(l, `+${a}`))

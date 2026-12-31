@@ -10,6 +10,7 @@ import { useAround } from '../data.tsx'
 import { Star, Starred } from '../icons/bold-market.tsx'
 import xlm from '../logos/xlm.svg'
 import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
+import { onlyPerp, perpAt } from './perps/at.ts'
 import { Again, Letter, Logo, Moved } from './pieces.tsx'
 import { nameOf } from './thing-names.ts'
 
@@ -21,10 +22,14 @@ export function useTheirs() {
   const mine = home && holdings(home, actions)
   return (it: Thing) => mine?.find((h) => thingOf([it], realCoin(network, h.id) ?? ''))
 }
-/** Its page. One they hold opens as theirs. */
+/** Its page. One they hold opens as theirs, and one that nobody can buy on Stellar as its perp. */
 export function useThingPage() {
+  const { network } = useSaved()
   const theirs = useTheirs()
-  return (it: Thing) => `/coin/${theirs(it)?.id ?? it.id}`
+  return (it: Thing) => {
+    const [its, perp] = [theirs(it), onlyPerp(network, it)]
+    return perp && !its ? perpAt(perp) : `/coin/${its?.id ?? it.id}`
+  }
 }
 
 /** Its own logo. `plain`: without the mark that says it's on Stellar. */
@@ -100,11 +105,15 @@ export const Spark = ({ of: it }: { of: Thing }) =>
 /** What a line about it says. */
 export function ThingLine({ of: it }: { of: Thing }) {
   const { price } = useMoney()
+  const { network } = useSaved()
   return (
     <>
       <ThingLogo of={it} />
       <span className="sc-what">
-        <b>{nameOf(it)}</b>
+        <b>
+          <span>{nameOf(it)}</span>
+          {onlyPerp(network, it) && <em>{t`Perp`}</em>}
+        </b>
         <small>{it.code}</small>
       </span>
       <Spark of={it} />

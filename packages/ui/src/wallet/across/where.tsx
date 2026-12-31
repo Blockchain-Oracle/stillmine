@@ -11,7 +11,7 @@ import { TestMoney } from '../add.tsx'
 import { useHome, useNews, useSaved } from '../bindings.tsx'
 import { aboutMoney, writeDraft } from '../draft.ts'
 import { Title } from '../frame.tsx'
-import { TextButton } from '../pieces.tsx'
+import { TextButton } from '../pieces-more.tsx'
 import { Own } from '../protection/own.tsx'
 
 const Way = ({

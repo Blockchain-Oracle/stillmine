@@ -5,7 +5,6 @@
 import type { ReactNode } from 'react'
 import { Redirect, Route, Switch } from 'wouter'
 import { EarnDoes } from '../earn/pages.tsx'
-import { EarnPage } from '../earn/tab.tsx'
 import { GetPaidPage } from '../paid/index.tsx'
 import { PaymentPage, ReceiptPage, SendPage } from '../send/index.tsx'
 import { SwapPage } from '../swap/index.tsx'
@@ -19,9 +18,6 @@ export default function Pay({ top, at }: { top?: ReactNode; at: string }) {
     <Switch location={at}>
       {/* One route for all of it: what opens over the card leaves the card where it is. */}
       <Route path="/swap/:step?/:id?">{({ step, id }) => <SwapPage {...{ top, step, id }} />}</Route>
-      <Route path="/earn">
-        <EarnPage top={top} />
-      </Route>
       <Route path="/earn/:does/:step?">{(p) => <EarnDoes {...p} />}</Route>
       <Route path="/send/:step?/:id?">{({ step, id }) => <SendPage {...{ step, id }} />}</Route>
       <Route path="/receive/:ask?/:step?">{({ ask, step }) => <GetPaidPage step={step ?? ask} />}</Route>

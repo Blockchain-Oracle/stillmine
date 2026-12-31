@@ -1,7 +1,9 @@
 /** Where a message leads. Our server put marks in it that only this device can read, so whoever brings it learns nothing. */
 import { roundIn } from '@stillmine/core/rounds/check'
+import { isTradeCoin } from '@stillmine/core/trade/check'
 import { type Saved, walletId } from '@stillmine/core/wallet'
 import type { Around } from '../bindings.tsx'
+import { perpAt } from '../perps/at.ts'
 import { roundAt } from '../rounds/at.ts'
 
 export interface Inside {
@@ -21,6 +23,7 @@ export async function inside(wallet: Around['wallet'], data: unknown): Promise<I
   if (!it) return undefined
   const { site, ...of } = it
   const which = opens === 'round' && typeof round === 'string' ? roundIn(round) : undefined
+  const on = opens === 'trade' && typeof coin === 'string' && isTradeCoin(coin) ? coin : undefined
   const to =
     opens === 'site' && site
       ? `/sites/${site}`
@@ -28,8 +31,11 @@ export async function inside(wallet: Around['wallet'], data: unknown): Promise<I
         ? `/${opens}`
         : which
           ? roundAt(which)
-          : ''
-  // It's about how a round went, so its receipt opens with it.
+          : on
+            ? perpAt(on)
+            : ''
+  // It's about how one went, so its receipt opens with it. A trade's has its own way there.
+  if (on) return { of, to, ...(typeof hash === 'string' && { state: { slip: hash } }) }
   const state = which && { state: { told: true } }
   return to ? { of, to, ...state, ...(typeof hash === 'string' && { hash }) } : undefined
 }

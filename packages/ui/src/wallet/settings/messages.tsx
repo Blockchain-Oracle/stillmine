@@ -8,6 +8,7 @@ import { type ReactNode, useState } from 'react'
 import { useAround } from '../../data.tsx'
 import { Bell, Down } from '../../icons/bold.tsx'
 import { Bin, Plugs } from '../../icons/bold-find.tsx'
+import { Trend } from '../../icons/bold-market.tsx'
 import { Ticket } from '../../icons/bold-round.tsx'
 import { type Icon, Percent } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -15,7 +16,8 @@ import { saidHere, useAlerts } from '../alerts.ts'
 import { useAroundWallet, useMarket, useMoney, useVisits, useWallet } from '../bindings.tsx'
 import { useOpen, useWhileHere } from '../frame.tsx'
 import { note } from '../note.tsx'
-import { Logo, offline, TextButton, Wrong } from '../pieces.tsx'
+import { Logo } from '../pieces.tsx'
+import { offline, TextButton, Wrong } from '../pieces-more.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { ThingLogo } from '../thing.tsx'
 import { useAllowed, useCanTell } from '../told.tsx'
@@ -63,6 +65,7 @@ export function Messages({ onClose }: { onClose: () => void }) {
     ['money', Down, t`Money coming in`, t`How much, and who from`],
     ['price', Bell, t`Price alerts`, t`Once a coin gets to your price`],
     ['round', Ticket, t`My rounds`, t`What came of one you’re in`],
+    ['trade', Trend, t`My trades`, t`When one gets near its end, and how it ended`],
     ['loan', Percent, t`My loan`, t`When it gets risky`],
     ['site', Plugs, t`Other sites`, t`When one you connected asks for something`],
   ]

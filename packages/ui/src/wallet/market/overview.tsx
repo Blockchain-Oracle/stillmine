@@ -8,6 +8,8 @@ import { type ReactNode, useMemo } from 'react'
 import { Flask, Lock } from '../../icons/bold-coin.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { useHide, useMoney, useSaved } from '../bindings.tsx'
+import { perpOf } from '../perps/at.ts'
+import { CoinPerp } from '../perps/offers.tsx'
 import { CoinRound } from '../rounds/offers.tsx'
 import { coinOf } from '../rounds/words.ts'
 import { nameOf } from '../thing-names.ts'
@@ -49,6 +51,7 @@ export function Overview({
   const steady = isSteady(it)
   const { usd } = it
   const round = ROUNDS[network] && coinOf(it.id)
+  const perp = perpOf(network, it)
   const days = useMemo(
     () => (facts?.closes && !steady ? daysOf(facts.closes, usd, wide ? ALL : SOME) : []),
     [facts?.closes, steady, usd, wide],
@@ -111,7 +114,7 @@ export function Overview({
   const has = worth >= 1 ? worth : EXAMPLE
   return (
     <>
-      {(rate || it.one || standIn || round) && (
+      {(rate || it.one || standIn || round || perp) && (
         <section className="cp-rows">
           {rate && (
             <button type="button" className="cp-earns" onClick={onEarn}>
@@ -127,6 +130,7 @@ export function Overview({
               <Onward size={18} />
             </button>
           )}
+          {perp && <CoinPerp on={perp} />}
           {round && <CoinRound coin={round} />}
           {standIn && (
             <div className="cp-row">

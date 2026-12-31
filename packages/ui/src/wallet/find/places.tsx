@@ -3,7 +3,8 @@ import { t } from '@lingui/core/macro'
 import { OTHERS, ROUNDS } from '@stillmine/core/config'
 import { CURRENCIES, type Currency } from '@stillmine/core/prefs'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
-import { goesByLink } from '@stillmine/core/send/check'
+import { goesByLink } from '@stillmine/core/send/receiver'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { useLocation } from 'wouter'
 import {
   Bell,
@@ -121,6 +122,19 @@ export function usePlaces(): Place[] {
           },
         ]
       : []),
+    ...(hasTrades(network)
+      ? [
+          {
+            ...{
+              id: 'perps',
+              name: t`Perps`,
+              words: t`long, short, leverage, futures, margin`,
+              Icon: Trend,
+            },
+            run: to('/explore/perps'),
+          },
+        ]
+      : []),
     {
       ...{ id: 'link', name: t`Send with a link`, words: t`gift, someone without a wallet`, Icon: Chain },
       run: () => [writeLink(id, (coin) => goesByLink(network, coin)), to('/send/amount')()],
@@ -152,7 +166,13 @@ export function usePlaces(): Place[] {
       run: to('/explore'),
     },
     { id: 'earn', name: t`Earn`, words: t`lend, interest, yield, savings`, Icon: Plant, run: to('/earn') },
-    { id: 'borrow', name: t`Borrow`, words: t`loan, debt, pay back`, Icon: Loan, run: to('/earn') },
+    {
+      id: 'borrow',
+      name: t`Borrow`,
+      words: t`loan, debt, pay back`,
+      Icon: Loan,
+      run: to('/earn', { half: 'borrow', asks: Date.now() }),
+    },
     {
       ...{ id: 'activity', name: t`Activity`, words: t`history, transactions, receipts`, Icon: Clock },
       run: to('/activity'),

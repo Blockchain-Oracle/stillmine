@@ -73,7 +73,7 @@ import {
 import { address, hex } from '../chain/value.ts'
 import { BLOCKS, DEAREST, MOST_COINS, type NetworkId, PAPERS, TIME } from '../config/index.ts'
 import { hasAny } from '../earn/check.ts'
-import { readPool } from '../earn/read.ts'
+import { readLent } from '../earn/vaults.ts'
 import { type Job, TOO_DEAR } from '../flow/action.ts'
 import type { Report } from '../flow/engine.ts'
 import { type Keys, nameOf, nameOfPublic } from '../keys/derive.ts'
@@ -81,7 +81,10 @@ import { sign, verify } from '../keys/sign.ts'
 import { Unfinished } from '../make/index.ts'
 import { toUnits } from '../money.ts'
 import { readAccount as readCoins } from '../read/index.ts'
+import { pocketOn } from '../read/pocket.ts'
 import type { ChangePapers, OurServer } from '../server/index.ts'
+import { hasTrades } from '../trade/query.ts'
+import { readTrades } from '../trade/read.ts'
 import { type End, lacks, next, type Paper, type Parts } from './steps.ts'
 
 export interface Locked {
@@ -347,6 +350,16 @@ interface Asking<W extends Doing = Doing> extends Asked {
   every?: number
 }
 
+/** A loan, money that's lent out, or a trade. Whoever leaves could never end it: it listens to the guard, and that one stops. */
+async function stillOpen(network: Asking<Want>['stellar']['network'], w: Locked): Promise<boolean> {
+  const pocket = pocketOn(network.id, w)
+  const [pool, trades] = await Promise.all([
+    readLent(network, w.guard),
+    hasTrades(network.id) ? readTrades(network, { guard: w.guard, ...(pocket && { pocket }) }) : undefined,
+  ])
+  return hasAny(pool) || !!trades?.open.length
+}
+
 export async function change(p: Asking<Want>): Promise<void> {
   p.step?.('reading')
   let why: End | 'open' | 'visiting' = 'open'
@@ -370,15 +383,18 @@ export async function change(p: Asking<Want>): Promise<void> {
       const { coin } = want
       if (seen.held.get(coin)) throw stop('not-allowed', 'coin-left')
       // What's in the pool comes back to this address, and it couldn't.
-      const { mine } = await readPool(p.stellar.network, p.wallet.guard)
-      if ([mine?.lent, mine?.down, mine?.owed].some((all) => (all?.[coin] ?? 0n) > 0n))
+      const { mine, vaults = [] } = await readLent(p.stellar.network, p.wallet.guard)
+      if (
+        [mine?.lent, mine?.down, mine?.owed].some((all) => (all?.[coin] ?? 0n) > 0n) ||
+        vaults.some((v) => v.coin === coin && v.shares > 0n)
+      )
         throw stop('not-allowed', 'coin-lent')
     }
     if (want.kind === 'renew' || want.kind === 'coin')
       await prepared(p, seen.coins, want.kind === 'renew' && want.heals === 'coins')
     // It belongs to the guard they're leaving, so only their passkey could ever bring it home.
-    if (want.kind === 'leave' && hasAny(await readPool(p.stellar.network, p.wallet.guard)))
-      throw stop('not-allowed', 'in-pool')
+    if (want.kind === 'leave' && (await stillOpen(p.stellar.network, p.wallet)))
+      throw stop('not-allowed', 'still-open')
     const made = await papers({ ...p, want: doing }, seen)
     await p.keep?.(made.parts.id)
     why = await run(p, made)

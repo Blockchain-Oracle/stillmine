@@ -9,7 +9,15 @@
  * believed for good from Stellar itself, after every approval given for the action has ended. An earlier no stands until
  * then, and is looked at once more.
  */
-import { atMinute, HELPER, type NetworkId, type OtherId, TIME, type TradeCoin } from '../config/index.ts'
+import {
+  atMinute,
+  HELPER,
+  type NetworkId,
+  type OtherId,
+  TIME,
+  type TradeCoin,
+  type VaultId,
+} from '../config/index.ts'
 import type { Round, Side } from '../rounds/check.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
@@ -139,10 +147,38 @@ export interface Earn {
     /** How many times they wanted it covered. Only for another try. */
     covers?: number
   }
+  /**
+   * With all of a loan paid back, what stood behind it comes home in the same step. `amount` is the least of it, and
+   * `gets` what it should be: it earned something there, so it's a little more every second.
+   */
+  home?: { coin: { id: string; code: string }; amount: string; gets?: string }
   /** Everything there is. It grows by the second, so the exact amount is only known afterwards. */
   all?: boolean
   /** Which rewards are collected, by the pool's own numbers. */
   ids?: number[]
+  /** Another coin of theirs, which becomes the pool's on its way in, in the same step. */
+  pays?: Pays
+  /** What stands behind their loan is being sold right now, and this calls that off in the same step. */
+  frees?: true
+  /**
+   * A vault instead of the pool, by our own name for it. All of it comes out as `shares`, because they don't grow. The
+   * traders' pot counts in shares both ways: the least of them for what goes in, and so many for what comes out.
+   */
+  vault?: VaultId
+  shares?: string
+  /** What comes out as it stands, where that moves with prices. `amount` is the least it may be then. */
+  gets?: string
+}
+export interface Pays {
+  coin: { id: string; code: string }
+  /** The most of it that goes. What isn't needed comes back in the same moment. */
+  amount: string
+  /** The exchange's own way there, what it costs, and how far that may move, in hundredths of a percent. */
+  route: string
+  costs: string
+  moves: number
+  /** What they have of the needed coin itself goes in too, and this one only makes up what's missing. */
+  own?: string
 }
 /** Dollars to another network. */
 export interface Out {
@@ -245,6 +281,8 @@ export type ReasonCode =
   | 'pool-closed'
   /** So much is lent out already that it lends no more, or can't give that much back yet. */
   | 'pool-full'
+  /** They put money in a moment ago, and it gives nothing back so soon. */
+  | 'too-soon'
   /** What they put down doesn't cover it. */
   | 'too-much'
   /** The pool has no price, or one we don't trust. */
@@ -506,7 +544,7 @@ export const gave = (w: Swap, end?: Pick<Ending, 'spare'>): bigint =>
       : BigInt(w.amount) - BigInt(end.spare)
 /** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
 export const moved = (w: Earn, got?: string): bigint =>
-  goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)
+  goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.gets ?? w.amount)
 /** What a bet or a trade takes from them, in the coin they paid with. Until it's over that's told by its price. */
 export const spent = (w: Bet | Trade, end?: Pick<Ending, 'spare'>): bigint =>
   !w.way
@@ -514,9 +552,28 @@ export const spent = (w: Bet | Trade, end?: Pick<Ending, 'spare'>): bigint =>
     : end?.spare === undefined
       ? BigInt(w.way.costs)
       : BigInt(w.amount) - BigInt(end.spare)
-const putIn = (w: Earn, coin: string): bigint =>
-  (goesIn(w.does) && w.coin.id === coin ? BigInt(w.amount) : 0n) +
-  (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)
+/** What stood behind a loan came back with what wasn't needed, when that's the same coin. */
+export const cameHome = ({ home }: Earn, coin: string) =>
+  home?.coin.id === coin ? BigInt(home.gets ?? home.amount) : 0n
+/** What leaves their wallet for the pool, in the coin it leaves in. */
+export const paidIn = (w: Earn, end?: Pick<Ending, 'got' | 'spare'>) =>
+  w.pays
+    ? {
+        coin: w.pays.coin,
+        units:
+          end?.spare === undefined
+            ? BigInt(w.pays.costs)
+            : BigInt(w.pays.amount) - BigInt(end.spare) + cameHome(w, w.pays.coin.id),
+      }
+    : { coin: w.coin, units: moved(w, end?.got) }
+const putIn = (w: Earn, coin: string): bigint => {
+  const goes = w.pays ?? w
+  return (
+    (goesIn(w.does) && goes.coin.id === coin ? BigInt(goes.amount) : 0n) +
+    (w.pays?.own && w.coin.id === coin ? BigInt(w.pays.own) : 0n) +
+    (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)
+  )
+}
 
 /** What it will take of a coin when it lands, in smallest units. After that the balance itself shows it. */
 export function takes(a: Action, coin: string): bigint {

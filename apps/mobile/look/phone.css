@@ -25,6 +25,10 @@
 .wl-leaving {
   -rn-moves: closes;
 }
+/* The half they turned to. */
+.ea-half {
+  -rn-moves: in;
+}
 [data-is="now"] .sc-ring circle + circle {
   -rn-moves: draws;
 }
@@ -237,11 +241,6 @@ dd .wl-copy {
   opacity: 0.38;
 }
 
-/* A name and its logo have to fit, and this is as wide as the wider of the two needs. */
-.er-which {
-  grid-template-columns: repeat(var(--n), minmax(94px, 1fr));
-}
-
 /* An address's two ends stay on one line. */
 .sw-pill > .ad,
 .ad > span {
@@ -380,13 +379,18 @@ dd .wl-copy {
 .gr-tag,
 .gr-dot,
 .gr-ring,
-.gr-aim {
+.gr-aim,
+.gr-pin {
   opacity: 1;
 }
 /* They stand in the middle of what the phone moves. */
 .gr-aim {
   top: 0;
   right: 0;
+}
+.gr-pin {
+  top: 0;
+  left: 0;
 }
 /* It goes from a row of buttons to the tray and back. */
 .cp-foot {

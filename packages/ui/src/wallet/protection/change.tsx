@@ -14,7 +14,8 @@ import { useAroundWallet, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { deviceKind, deviceName } from '../device.ts'
 import { useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { CopyButton, codeOf, Logo, offline, TextButton } from '../pieces.tsx'
+import { codeOf, Logo } from '../pieces.tsx'
+import { CopyButton, offline, TextButton } from '../pieces-more.tsx'
 import { Foot, Way } from '../swap/deal.tsx'
 import { useTap } from '../swap/going.tsx'
 import { early, useEnough } from './drawer.tsx'
@@ -86,7 +87,7 @@ function On({ change: c }: { change: ChangeNow }) {
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const now = useNow()
-  const { seen, away, inPool, next } = useEnough(c)
+  const { seen, away, stillOpen, next } = useEnough(c)
   const says = CHANGING[c.want.kind](c.want)
   useTap(c.step === 'done')
 
@@ -100,9 +101,7 @@ function On({ change: c }: { change: ChangeNow }) {
         <Drawn of={c} keys={keys} />
         <Told big={done}>{says.note}</Told>
         <Foot>
-          <Button onClick={seen}>
-            {next === 'earn' ? t`Continue` : next === 'swap' ? t`Back to the swap` : t`Done`}
-          </Button>
+          <Button onClick={seen}>{next === 'swap' ? t`Back to the swap` : t`Done`}</Button>
         </Foot>
       </div>
     )
@@ -118,8 +117,8 @@ function On({ change: c }: { change: ChangeNow }) {
         <Told big={title}>{text}</Told>
         <Foot wrong={online ? problem : offline()}>
           {low && <CopyButton text={owner} />}
-          {inPool && <Button onClick={seen}>{t`Go to Earn`}</Button>}
-          {!over && !inPool && (
+          {stillOpen && <Button onClick={seen}>{t`See what’s open`}</Button>}
+          {!over && !stillOpen && (
             <Button quiet={low} busy={!!busy} disabled={!online} onClick={() => again()}>
               {!busy && <FaceId size={22} />}{' '}
               {c.stopped.open
@@ -131,7 +130,7 @@ function On({ change: c }: { change: ChangeNow }) {
                     : t`Try again`}
             </Button>
           )}
-          {inPool ? null : over ? (
+          {stillOpen ? null : over ? (
             <Gone />
           ) : c.stopped.open ? (
             // What they wanted may be the very thing that can't work. Closing it always comes first.

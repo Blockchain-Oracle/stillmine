@@ -100,7 +100,7 @@ export function thing(
   }
 }
 /** The money a bond pays in. */
-const MONEY: Record<string, string> = { CETES: 'MXN', TESOURO: 'BRL', USTRY: 'USD', USDY: 'USD' }
+const MONEY: Record<string, string> = { CETES: 'MXN', TESOURO: 'BRL', USTRY: 'USD' }
 
 export function makeList(files: Reader, live: Live, now: number): MarketList {
   const [many, rates] = [files.many(), files.rates()]

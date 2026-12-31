@@ -1,14 +1,7 @@
 /** The row under the graph: who is in, and the round that runs beside the one that takes bets. */
 import { plural, t } from '@lingui/core/macro'
-import {
-  endsAt,
-  liveRound,
-  type Phase,
-  phaseOf,
-  type Round,
-  roundName,
-  type Sides,
-} from '@stillmine/core/rounds/check'
+import { endsAt, type Phase, type Round, roundName, type Sides } from '@stillmine/core/rounds/check'
+import { liveRound, phaseOf } from '@stillmine/core/rounds/turns'
 import { useMemo, useRef } from 'react'
 import { Onward } from '../../icons/bold-market.tsx'
 import { useNames, useSaved } from '../bindings.tsx'

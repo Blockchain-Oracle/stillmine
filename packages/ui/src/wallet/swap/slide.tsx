@@ -26,8 +26,8 @@ export function Slide({
   /** Their passkey is asking. */
   asks?: boolean
   off: boolean
-  /** Money that comes in is green, and what goes out is red. */
-  tone?: 'in' | 'out'
+  /** Money that comes in is green, and what goes out is red. The third has a ring without a colour. */
+  tone?: 'in' | 'out' | 'ink'
   /** `says` is why it can't be slid. That's read, so only the knob is faint. */
   why?: boolean
   onYes: () => void
@@ -82,7 +82,7 @@ export function Slide({
     >
       <span role="status">
         <Cross of={says}>
-          <span>{says}</span>
+          <span dir="auto">{says}</span>
         </Cross>
       </span>
       <button

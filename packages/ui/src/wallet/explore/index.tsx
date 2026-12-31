@@ -6,6 +6,7 @@ import { t } from '@lingui/core/macro'
 import { ROUNDS } from '@stillmine/core/config'
 import { inOrder, isCoinKind, type Thing } from '@stillmine/core/market'
 import { locale } from '@stillmine/core/say'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
@@ -13,21 +14,22 @@ import { Search } from '../../icons/bold.tsx'
 import { useMarket, useSaved, useSeen } from '../bindings.tsx'
 import { keep, keeps, Title, Top, useKept, useOpen, useWide } from '../frame.tsx'
 import { Glance } from '../market/glance.tsx'
+import { onlyPerp, perpAt, perpOf, perpsOf } from '../perps/at.ts'
 import { RoundList } from '../rounds/offers.tsx'
 import { Bringing } from '../sites/bringing.tsx'
 import { ahead } from '../sites/drawer.tsx'
 import { NoPrices, ThingsWait, useThingPage } from '../thing.tsx'
 import { From } from '../watch.tsx'
-import { CoinsList, EarnList, RealList } from './lists.tsx'
+import { CoinsList, EarnList, PerpsList, RealList } from './lists.tsx'
 import { Now } from './now.tsx'
-import { paying } from './row.tsx'
+import { type As, keyOf, paying } from './row.tsx'
 import { SitesList } from './sites.tsx'
 import { hungOn, ranked } from './slope.ts'
 import { Kinds } from './words.tsx'
 import '../swap/swap.css'
 import './explore.css'
 
-const KINDS = ['now', 'coins', 'real', 'rounds', 'earn', 'sites'] as const
+const KINDS = ['now', 'coins', 'real', 'rounds', 'perps', 'earn', 'sites'] as const
 type Kind = (typeof KINDS)[number]
 const pathOf = (k: Kind) => (k === 'now' ? '/explore' : `/explore/${k}`)
 const saysKind = (k: Kind) =>
@@ -36,6 +38,7 @@ const saysKind = (k: Kind) =>
     coins: () => t`Coins`,
     real: () => t`Real assets`,
     rounds: () => t`Up or Down`,
+    perps: () => t`Perps`,
     earn: () => t`Earn`,
     sites: () => t`Sites`,
   })[k]()
@@ -47,10 +50,10 @@ export function Explore({ kind = 'now', top }: { kind?: string | undefined; top:
   return now ? <Page kind={now} top={top} /> : <Redirect to="/explore" replace />
 }
 
-/** Rounds are only where their contract is. */
+/** Rounds and perps are only where their contracts are. */
 function useHas() {
   const { network } = useSaved()
-  return (k: Kind) => k !== 'rounds' || !!ROUNDS[network]
+  return (k: Kind) => (k === 'rounds' ? !!ROUNDS[network] : k !== 'perps' || hasTrades(network))
 }
 
 function Page({ kind, top }: { kind: Kind; top: ReactNode }) {
@@ -132,19 +135,27 @@ function View({
 }) {
   const { data, isError } = useMarket()
   const { online } = useAround()
-  const { place } = useSaved()
+  const { place, network } = useSaved()
   const open = useOpen()
   const pageOf = useThingPage()
   const [opened, setOpened] = useKept<string | undefined>('opened', undefined)
   const things = data?.things
   const { saw } = useSeen()
-  const onOpen = (it: Thing) => [saw(it.id), wide ? setOpened(it.id) : open(pageOf(it))]
+  const onOpen = (it: Thing, as?: As) => {
+    saw(it.id)
+    const perp = as === 'perp' && perpOf(network, it)
+    if (wide) setOpened(keyOf(it, as))
+    else open(perp ? perpAt(perp) : pageOf(it))
+  }
   // Beside the list something always stands open: what moved most, until they press another.
-  const beside =
-    wide && kind !== 'sites'
-      ? (things?.find((it) => it.id === opened) ?? firstOf[kind](things ?? []))
-      : undefined
-  const list = { onOpen, opened: beside?.id }
+  const first = wide && kind !== 'sites' ? firstOf[kind](things ?? []) : undefined
+  const beside = (first && things?.find((it) => opened === it.id || opened === keyOf(it, 'perp'))) ?? first
+  const as: As =
+    beside && keyOf(beside, 'perp') === (opened ?? (kind === 'perps' && keyOf(beside, 'perp')))
+      ? 'perp'
+      : 'coin'
+  const perp = beside && (as === 'perp' ? perpOf(network, beside) : onlyPerp(network, beside))
+  const list = { onOpen, opened: beside && keyOf(beside, as) }
   useEffect(() => {
     if (kind === 'sites') ahead()
   }, [kind])
@@ -166,6 +177,8 @@ function View({
           <CoinsList things={things} {...list} />
         ) : kind === 'real' ? (
           <RealList things={things} {...list} />
+        ) : kind === 'perps' ? (
+          <PerpsList things={things} {...list} />
         ) : (
           <EarnList things={things} {...list} />
         )}
@@ -179,10 +192,12 @@ function View({
       {beside && (
         <aside className="ex-pane" aria-label={t`The one you opened`}>
           <Glance
-            key={beside.id}
+            key={keyOf(beside, as)}
             of={beside}
-            onOpen={() => open(pageOf(beside))}
+            perp={perp}
+            onOpen={() => open(perp ? perpAt(perp) : pageOf(beside))}
             onAlert={() => open(pageOf(beside), { rings: true })}
+            onWay={(long) => perp && open(perpAt(perp), { long })}
           />
         </aside>
       )}
@@ -201,6 +216,7 @@ const firstOf: Record<Exclude<Kind, 'sites'>, (things: readonly Thing[]) => Thin
   coins: (things) => inOrder(things, 'volume').find((it) => isCoinKind(it.kind)),
   real: (things) => paying(things).find((it) => it.kind === 'bill'),
   rounds: (things) => things.find((it) => it.id === 'BTC'),
+  perps: (things) => perpsOf(things)[0]?.it,
   earn: (things) => paying(things)[0],
 }
 const timeOf = (at: number) =>

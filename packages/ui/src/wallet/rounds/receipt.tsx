@@ -3,7 +3,8 @@
  * came from, and the record on Stellar.
  */
 import { t } from '@lingui/core/macro'
-import { endsAt, isAlone, other, phaseOf, type Round } from '@stillmine/core/rounds/check'
+import { endsAt, isAlone, other, type Round } from '@stillmine/core/rounds/check'
+import { phaseOf } from '@stillmine/core/rounds/turns'
 import { day, ltr } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { useMemo } from 'react'
@@ -15,7 +16,7 @@ import { useSaved } from '../bindings.tsx'
 import { cells } from '../cells.ts'
 import { site } from '../link.ts'
 import { handOn } from '../market/more.tsx'
-import { recordOf } from '../pieces.tsx'
+import { recordOf } from '../pieces-more.tsx'
 import { ThingLogo } from '../thing.tsx'
 import { type RoundIs, useRound } from './asks.ts'
 import { linkOf } from './at.ts'
@@ -26,7 +27,7 @@ import { clockAt, useSums, useWritten } from './written.ts'
 
 /** One torn edge, as wide as any drawer. */
 const TEETH = `M0 7${Array.from({ length: 90 }, (_, i) => `L${i * 14 + 7} 0L${i * 14 + 14} 7`).join('')}V8H0Z`
-const Torn = ({ low }: { low?: boolean }) => (
+export const Torn = ({ low }: { low?: boolean }) => (
   <svg className="rc-torn" data-low={low || undefined} width="100%" height="7" aria-hidden="true">
     <path d={TEETH} fill="currentColor" />
   </svg>

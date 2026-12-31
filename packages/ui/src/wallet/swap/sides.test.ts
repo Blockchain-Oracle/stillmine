@@ -1,7 +1,6 @@
 import { USDC } from '@stillmine/core/config'
 import type { Held } from '@stillmine/core/read/holdings'
 import { expect, test } from 'vitest'
-import { readEarn, writeEarn } from '../earn/draft.ts'
 import { pick, readSwap, writeSwap } from './draft.ts'
 import { pickSide, type Sides, turnSides } from './sides.ts'
 
@@ -60,12 +59,4 @@ test('a destination from an incompatible network is cleared before the next brid
   writeSwap('address', { to: '0x1111111111111111111111111111111111111111' })
   pickSide('address', 'get', { at: 'solana', coin: dollars }, sides, dollars)
   expect(readSwap('address').to).toBeUndefined()
-})
-
-test('starting to borrow never reuses the amount or all of a lending draft', () => {
-  writeEarn('loan', { does: 'lend', amount: '500', all: true, of: 'old' })
-  writeEarn('loan', { does: 'borrow' })
-  expect(readEarn('loan')).toEqual({ does: 'borrow', amount: '' })
-  writeEarn('loan', { amount: '3' })
-  expect(readEarn('loan')).toEqual({ does: 'borrow', amount: '3' })
 })

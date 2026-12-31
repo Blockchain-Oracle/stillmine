@@ -752,21 +752,21 @@
     radial-gradient(circle 9px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
 }
-.cp .rc-top > h3 {
+.rc .rc-top > h3 {
   padding: 0;
   font-size: 16px;
   font-weight: 510;
   line-height: 21px;
   letter-spacing: 0;
 }
-.cp .rc-top > b {
+.rc .rc-top > b {
   display: block;
   font-size: 46px;
   font-weight: 600;
   line-height: 54px;
   letter-spacing: -1.9px;
 }
-.cp .rc[data-is="won"] .rc-top > b {
+.rc[data-is="won"] .rc-top > b {
   color: var(--color-in);
 }
 .rc-top > p {
@@ -863,7 +863,7 @@
   flex: 1;
   color: var(--color-soft);
 }
-.cp .rc-code > b {
+.rc .rc-code > b {
   font-weight: 520;
 }
 .rc-rest > button,

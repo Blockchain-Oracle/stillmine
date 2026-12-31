@@ -4,16 +4,8 @@
  */
 import { t } from '@lingui/core/macro'
 import { ROUND, ROUNDS, type RoundCoin } from '@stillmine/core/config'
-import {
-  isRound,
-  nextRound,
-  phaseOf,
-  type Round,
-  roundName,
-  type Side,
-  timesFor,
-  turnsAt,
-} from '@stillmine/core/rounds/check'
+import { isRound, nextRound, type Round, roundName, type Side } from '@stillmine/core/rounds/check'
+import { phaseOf, timesFor, turnsAt } from '@stillmine/core/rounds/turns'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'

@@ -7,6 +7,7 @@ import { ROUNDS } from '@stillmine/core/config'
 import { inNetwork } from '@stillmine/core/prefs'
 import { activity } from '@stillmine/core/read/activity'
 import type { Arrival } from '@stillmine/core/read/arrivals'
+import { isLeftover } from '@stillmine/core/read/holdings'
 import type { Home as HomeData } from '@stillmine/core/read/home'
 import type { Line } from '@stillmine/core/read/moves'
 import type { Span } from '@stillmine/core/read/price'
@@ -44,6 +45,7 @@ import { HomeNeeds, useNeeds } from './need.tsx'
 import { NetworkSwitch, type Over } from './network.tsx'
 import { type Mark, SAID, spansOf, useOverTime } from './over-time.ts'
 import { Again, brief, Change, fromWhom, Unread } from './pieces.tsx'
+import { useRiding } from './rides.ts'
 import { Rows } from './rows.tsx'
 import { useStays } from './scene.tsx'
 import { useStarts } from './starts.ts'
@@ -98,8 +100,9 @@ export function HomePage({
   const starts = empty && !wiped && !visits
   const failed = !now && (q.isError || !around.online)
   const loading = !now && !failed
-  const { every, there, mine, total, above, waits, whole } = useBalance(now, failed)
-  const past = useOverTime({ home: now, every, there: whole ? there : undefined, span })
+  const { every, there, mine, total, above, waits, whole, rides } = useBalance(now, failed)
+  const riding = useRiding(now, rides)
+  const past = useOverTime({ home: now, every, there: whole ? there : undefined, riding, span })
 
   const needs = useNeeds(now, first)
   const { ask, due, unsure } = needs
@@ -120,7 +123,9 @@ export function HomePage({
   }, [asks, wallet, go])
 
   /** What they see of what they have, the most first. */
-  const shown = every?.filter((h) => !isAway(h.id)).sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1))
+  const shown = every
+    ?.filter((h) => !isAway(h.id) && !isLeftover(h))
+    .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1))
 
   const all = activity(actions, now?.history?.rows ?? [], { now: around.now, guard })
   // Without every price the amount is in XLM, and a line in dollars would be about something else.
@@ -211,7 +216,7 @@ export function HomePage({
               first={
                 !empty && (
                   <Mine
-                    {...{ every, shown, there, mine }}
+                    {...{ every, shown, there, mine, rides }}
                     prices={now?.prices}
                     away={every?.filter((h) => isAway(h.id)) ?? []}
                   />

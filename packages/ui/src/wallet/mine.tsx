@@ -7,17 +7,22 @@ import type { Mine as Sums } from '@stillmine/core/read/mine'
 import { ltr, percent } from '@stillmine/core/say'
 import { type CSSProperties, Suspense, useRef } from 'react'
 import { laterWords, withWords } from '../language.tsx'
-import { useHide, useLends, useMoney } from './bindings.tsx'
+import { useHide, useLends, useMoney, useSaved } from './bindings.tsx'
+import { lentAt } from './earn/at.ts'
 import { useKept, useOpen } from './frame.tsx'
 import { useSorted } from './items.ts'
 import { later } from './later.tsx'
 import { CoinLine, PoolLine, Waiting } from './pieces.tsx'
+import type { useRides } from './rides.ts'
 import { useSlide } from './slide.ts'
 
 /** Their collectibles. They come a moment after Home, before anyone can press the word. */
 export const Wall = later(withWords(() => import('./wall.tsx').then((m) => m.Wall), laterWords))
 
-type Listed = 'coins' | 'earning' | 'items'
+/** Their open trades and bets. */
+const Riding = later(withWords(() => import('./riding.tsx').then((m) => m.Riding), laterWords))
+
+type Listed = 'coins' | 'earning' | 'trades' | 'items'
 interface One {
   id: Listed
   name: string
@@ -32,6 +37,7 @@ export function Mine({
   shown,
   there,
   mine,
+  rides,
   prices,
   away,
 }: {
@@ -41,6 +47,7 @@ export function Mine({
   shown: readonly Held[] | undefined
   there: readonly Pooled[]
   mine: Sums | undefined
+  rides: ReturnType<typeof useRides>
   prices: Home['prices'] | undefined
   /** Coins they put away. The total still counts them. */
   away: readonly Held[]
@@ -48,6 +55,7 @@ export function Mine({
   const { money } = useMoney()
   const hide = useHide()
   const open = useOpen()
+  const { network } = useSaved()
   const lends = useLends()
   const { shown: items } = useSorted()
   const [seeing, setSeeing] = useKept<Listed>('seeing', 'coins')
@@ -59,6 +67,16 @@ export function Mine({
           {
             ...{ id: 'earning' as const, name: t`Earning`, says: says(mine?.of.earning) },
             usd: mine?.of.earning,
+          },
+        ]
+      : []),
+    ...(rides.many
+      ? [
+          {
+            id: 'trades' as const,
+            name: t({ message: 'Trades', context: 'Their own' }),
+            says: says(mine?.of.trades),
+            usd: mine?.of.trades,
           },
         ]
       : []),
@@ -82,11 +100,23 @@ export function Mine({
           <Suspense>
             <Wall />
           </Suspense>
+        ) : is.id === 'trades' ? (
+          <Suspense>
+            <Riding of={rides} />
+          </Suspense>
         ) : is.id === 'earning' ? (
           <ul>
             {there.map((p) => (
-              <li key={p.as + p.id}>
-                <button type="button" className="sc-row" onClick={() => open('/earn')}>
+              <li key={p.as + p.id + (p.vault ?? '')}>
+                <button
+                  type="button"
+                  className="sc-row"
+                  onClick={() =>
+                    p.as === 'lent'
+                      ? open(`/way/${p.vault ?? lentAt(network, p.id)}`)
+                      : open('/earn', { half: 'borrow', asks: Date.now() })
+                  }
+                >
                   <PoolLine of={p} day={prices?.[p.id]?.day} />
                 </button>
               </li>

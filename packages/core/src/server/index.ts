@@ -4,6 +4,7 @@ import type { Waits, Went } from '../alerts/index.ts'
 import type { Known } from '../bring/look.ts'
 import type { PairedCode } from '../change/pair.ts'
 import { type NetworkId, type RoundCoin, TIME } from '../config/index.ts'
+import type { WaysNow } from '../earn/ways.ts'
 import type { Item, Job, Reason } from '../flow/action.ts'
 import type { Report, Server } from '../flow/engine.ts'
 import type { Candles, Facts, Step, Trades } from '../market/facts.ts'
@@ -160,6 +161,8 @@ export interface OurServer extends Server {
   rates(): Promise<Rates>
   /** Every coin, stock and rate there is to look at, the same list for everybody. */
   market(signal?: AbortSignal): Promise<MarketList>
+  /** What each place brings that money can lie at, and has brought. */
+  ways(signal?: AbortSignal): Promise<WaysNow>
   /** What one of them cost over that time. Empty when nobody knows. */
   marketLine(thing: string, span: Span, signal?: AbortSignal): Promise<Point[]>
   /** The same in steps of so many minutes, the oldest first. `to`: only those from before that second. */
@@ -200,6 +203,8 @@ export interface OurServer extends Server {
   walletLogo(id: string): string
   /** The icon that a connected site has at its own web address. */
   siteLogo(host: string): string
+  /** Of whoever makes a way to earn. */
+  wayLogo(by: string): string
   /** Wallets on phones. */
   phones: Phones
   /** Other people's sites. */
@@ -342,6 +347,7 @@ export function ourServer(base: string): OurServer {
       good(await ask(`/${network}/moves/${address}${last ? `?last=${last}` : ''}`, { ms: SLOW, signal })),
     rates: async () => good(await ask('/rates')),
     market: async (signal) => good(await ask('/market', { signal })),
+    ways: async (signal) => good(await ask('/ways', { signal })),
     marketLine: async (thing, span, signal) =>
       good(await ask(`/market/line/${encodeURIComponent(thing)}?span=${span}`, { signal })),
     candles: async (thing, step, to, signal) =>
@@ -377,6 +383,7 @@ export function ourServer(base: string): OurServer {
     logo: (network, coin) => `${base}/${network}/logo/${coin}`,
     walletLogo: (id) => `${base}/wallet-logo/${id}`,
     siteLogo: (host) => `${base}/site-logo/${encodeURIComponent(host)}`,
+    wayLogo: (by) => `${base}/way-logo/${by}`,
     phones: {
       apps: async (network, what = 'switch') =>
         good<PhoneApp[]>(await ask(`/${network}/phone-apps?for=${what}`)),

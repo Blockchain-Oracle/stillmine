@@ -1,6 +1,7 @@
 /** What somebody asks for, and every payment that came since. */
 import type { NetworkId } from '@stillmine/core/config'
-import { type Ask, toLink } from '@stillmine/core/people/links'
+import type { Ask } from '@stillmine/core/people/links'
+import { toLink } from '@stillmine/core/people/make-link'
 import { cameSince } from '@stillmine/core/read/arrivals'
 import { shownSince } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'

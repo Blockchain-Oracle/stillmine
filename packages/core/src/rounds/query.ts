@@ -3,10 +3,12 @@ import { type NetworkId, ROUNDS } from '../config/index.ts'
 import type { Bet } from '../flow/action.ts'
 import { placeOf } from '../reach.ts'
 import { type Round, roundName } from './check.ts'
-import { type In, type Pot, readMine, readPots } from './read.ts'
+import type { In, Pot, readMine } from './read.ts'
 
 /** Milliseconds between two looks at a round nobody tells us about. */
 const LOOKS = 10_000
+/** Fetched when it's asked for: Home stands without it. */
+const reads = () => import('./read.ts')
 
 /** So many rounds that ended are kept beside the open ones. */
 const ENDED = 6
@@ -20,7 +22,7 @@ export type Mine = Awaited<ReturnType<typeof readMine>> & {
 export const potQuery = (network: NetworkId, round: Round, told: boolean) => ({
   queryKey: [network, 'round', roundName(round)] as const,
   queryFn: async ({ signal }: { signal: AbortSignal }) =>
-    (await readPots(placeOf(network), [round], signal))[0] as Pot,
+    (await (await reads()).readPots(placeOf(network), [round], signal))[0] as Pot,
   // What's decided stays that way.
   staleTime: ({ state }: { state: { data?: Pot } }) => (state.data?.went ? Number.POSITIVE_INFINITY : 2_000),
   refetchInterval: ({ state }: { state: { data?: Pot } }) =>
@@ -39,6 +41,7 @@ interface Asks {
 export const mineQuery = (network: NetworkId, owner: string, guard: string) => ({
   queryKey: [network, owner, 'rounds'] as const,
   queryFn: async ({ signal, client, queryKey }: Asks): Promise<Mine> => {
+    const { readMine, readPots } = await reads()
     const now = await readMine(placeOf(network), { guard, owner }, signal)
     const was = client.getQueryData<Mine>(queryKey)
     // Whoever is paid isn't on the list anymore, and how it went stays written down.

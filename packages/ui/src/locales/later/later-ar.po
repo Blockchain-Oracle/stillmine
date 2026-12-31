@@ -41,6 +41,11 @@ msgstr "{0, plural, zero {لا حساب يملكها} one {حساب واحد ي�
 msgid "{0, plural, one {# account} other {{1} accounts}}"
 msgstr "{0, plural, zero {لا حسابات} one {حساب واحد} two {حسابان} few {{1} حسابات} many {{1} حسابًا} other {{1} حساب}}"
 
+#. placeholder {0}: perps.length
+#: packages/ui/src/wallet/explore/lists.tsx
+msgid "{0, plural, one {# coin, up to {most}} other {# coins, up to {most}}}"
+msgstr "{0, plural, zero {# عملة، حتى {most}} one {عملة واحدة، حتى {most}} two {عملتان، حتى {most}} few {# عملات، حتى {most}} many {# عملة، حتى {most}} other {# عملة، حتى {most}}}"
+
 #. placeholder {0}: some.length
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "{0, plural, one {# coin} other {# coins}}"
@@ -93,6 +98,7 @@ msgstr "{0, plural, zero {لا أحد غيرها يستخدم هذا الاسم}
 
 #. placeholder {0}: rings.length
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "{0, plural, one {# price alert. Set another} other {# price alerts. Set another}}"
 msgstr "{0, plural, zero {لا تنبيهات أسعار. أضف تنبيهًا} one {تنبيه سعر واحد. أضف آخر} two {تنبيها سعر. أضف آخر} few {# تنبيهات أسعار. أضف آخر} many {# تنبيه سعر. أضف آخر} other {# تنبيه سعر. أضف آخر}}"
 
@@ -118,21 +124,50 @@ msgstr "{0, plural, zero {على لا شبكة} one {على شبكة واحدة}
 msgid "{0} {1} for {2}"
 msgstr "{0} {1} مقابل {2}"
 
-#. placeholder {0}: ltr(percent(rate.own, 2))
+#. placeholder {0}: ltr(`+${small((b.owed * (b.cost ?? 0)) / 365)}`)
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "{0} a day, at {cost} a year"
+msgstr "{0} يوميًا، بنسبة {cost} سنويًا"
+
+#. placeholder {0}: ltr(`${loses ? '−' : '+'}${money(Math.abs(year))}`)
+#. placeholder {0}: ltr(percent(b.cost ?? 0))
+#. placeholder {0}: ltr(percent(rate))
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/earn/way.tsx
 #: packages/ui/src/wallet/market/glance.tsx
 msgid "{0} a year"
 msgstr "{0} سنويًا"
 
-#. placeholder {0}: percent(there.lends)
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "{0} a year today"
-msgstr "{0} سنويًا اليوم"
+#. placeholder {0}: ltr(`+${hide(money(brings))}`)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "{0} a year if {rate} stays"
+msgstr "{0} سنويًا إذا بقيت النسبة {rate}"
 
-#. placeholder {0}: percent(there.lends)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "{0} a year today. It moves"
-msgstr "{0} سنويًا اليوم. يتغيّر"
+#. placeholder {0}: ltr(`+${hide(money(brings))}`)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "{0} a year if the rates stay"
+msgstr "{0} سنويًا إذا بقيت النسب كما هي"
+
+#. placeholder {0}: cents(put)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0} added"
+msgstr "أُضيف {0}"
+
+#. placeholder {0}: hide(many(back))
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "{0} are in your wallet again"
+msgstr "عاد {0} إلى محفظتك"
+
+#. placeholder {0}: farOf(awayFrom(o.ends, now.units))
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "{0} away"
+msgstr "على بُعد {0}"
+
+#. placeholder {0}: ltr(percent(Math.max(0, fall)))
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "{0} away from its end"
+msgstr "على بُعد {0} من نهايته"
 
 #. placeholder {0}: percent(bought / whole, 0)
 #: packages/ui/src/wallet/market/trades.tsx
@@ -145,11 +180,6 @@ msgstr "{0} شراء"
 msgid "{0} brings about {1}"
 msgstr "{0} تربح نحو {1}"
 
-#. placeholder {0}: about(most, coin.id)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "{0} can come back"
-msgstr "يمكن استرداد {0}"
-
 #. placeholder {0}: theirs.name
 #: packages/ui/src/wallet/send/who.tsx
 msgid "{0} can’t take collectibles."
@@ -159,6 +189,11 @@ msgstr "{0} لا تقبل المقتنيات."
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "{0} cm"
 msgstr "{0} سم"
+
+#. placeholder {0}: days.length
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "{0} days"
+msgstr "{0} يومًا"
 
 #. placeholder {0}: d.typed.split('*')[1] ?? ''
 #. placeholder {0}: to.split('*')[1] ?? ''
@@ -173,6 +208,16 @@ msgstr "لم يرد {0}."
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "{0} each"
 msgstr "{0} للواحدة"
+
+#. placeholder {0}: ltr(`+${hide(money(year.earned))}`)
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "{0} earned"
+msgstr "ربحت {0}"
+
+#. placeholder {0}: ltr(`${times}×`)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "{0} ends {far} away"
+msgstr "{0} تنتهي على بُعد {far}"
 
 #. placeholder {0}: says(o.sells).text
 #. placeholder {1}: says(o.buys).text
@@ -201,21 +246,38 @@ msgstr "يذهب {0} معه ثم يعود"
 msgid "{0} h ago"
 msgstr "قبل {0} س"
 
-#. placeholder {0}: about(after.down, XLM)
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "{0} in all"
-msgstr "{0} إجمالًا"
+#. placeholder {0}: farOf(far)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "{0} higher"
+msgstr "أعلى بـ {0}"
+
+#. placeholder {0}: money(near[0]).replace(/[.,]00/, '')
+#. placeholder {1}: money(near[1])
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "{0} in and out again costs about {1}"
+msgstr "إدخال {0} ثم إخراجها يكلّف نحو {1}"
 
 #. placeholder {0}: ltr(`${roughly(supply.units)} ${it.code}`)
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "{0} in use"
 msgstr "{0} متداولة"
 
+#. placeholder {0}: ltr(percent(p.keeps))
+#. placeholder {1}: ltr(percent(p.keeps))
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "{0} in, {1} out"
+msgstr "{0} عند الدخول، {1} عند الخروج"
+
 #. placeholder {0}: a.name
 #. placeholder {1}: price(a.went.usd)
 #: packages/ui/src/wallet/messages/ringing.tsx
 msgid "{0} is at {1}"
 msgstr "{0} عند {1}"
+
+#. placeholder {0}: money(back)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0} is back in your wallet"
+msgstr "عاد {0} إلى محفظتك"
 
 #. placeholder {0}: deviceName(on)
 #: packages/ui/src/wallet/protection/change.tsx
@@ -232,10 +294,30 @@ msgstr "{0} يفتحها الآن"
 msgid "{0} is in it. Only your passkey can move it."
 msgstr "فيها {0}. مفتاح مرورك وحده يمكنه نقله."
 
+#. placeholder {0}: hide(there)
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "{0} is in there"
+msgstr "يوجد فيه {0}"
+
 #. placeholder {0}: what.coin.code
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 msgid "{0} is new here"
 msgstr "{0} جديدة هنا"
+
+#. placeholder {0}: hide(money(lies))
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "{0} lies still"
+msgstr "{0} لا يعمل"
+
+#. placeholder {0}: ltr(`−${hide(money(-year.earned))}`)
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "{0} lost"
+msgstr "خسرت {0}"
+
+#. placeholder {0}: farOf(far)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "{0} lower"
+msgstr "أدنى بـ {0}"
 
 #. placeholder {0}: far.toFixed(1)
 #: packages/ui/src/wallet/touch/index.tsx
@@ -247,11 +329,24 @@ msgstr "{0} م"
 msgid "{0} min ago"
 msgstr "قبل {0} د"
 
+#. placeholder {0}: hide(many(BigInt(w.down.amount)))
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "{0} more"
+msgstr "{0} إضافية"
+
+#. placeholder {0}: at + 1
 #. placeholder {0}: now + 1
+#. placeholder {1}: LESSONS.length
 #. placeholder {1}: page.all.length
+#: packages/ui/src/wallet/perps/first.tsx
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
+
+#. placeholder {0}: cents(said.size ?? put * w.times)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0} of {name}"
+msgstr "{0} من {name}"
 
 #. placeholder {0}: percent(usd / ever, 0)
 #: packages/ui/src/wallet/market/overview.tsx
@@ -282,16 +377,6 @@ msgstr "{0} على Stellar"
 msgid "{0} pays {pays}"
 msgstr "{0} يدفع {pays}"
 
-#. placeholder {0}: hide(about(loan.down, XLM))
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "{0} put down, and still yours"
-msgstr "{0} كضمان، وما زالت لك"
-
-#. placeholder {0}: about(there.left, coin)
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "{0} right now"
-msgstr "{0} الآن"
-
 #. placeholder {0}: Math.floor(long / 1_000)
 #: packages/ui/src/wallet/market/since.ts
 msgid "{0} s ago"
@@ -302,10 +387,10 @@ msgstr "قبل {0} ث"
 msgid "{0} sold"
 msgstr "{0} بيع"
 
-#. placeholder {0}: about(lent - units, coin.id)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "{0} stays lent"
-msgstr "يبقى {0} مُقرَضًا"
+#. placeholder {0}: hide(ltr(`${some(fromUnits(loan.down))}\u00a0XLM`))
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "{0} still put down"
+msgstr "{0} ما زالت ضمانًا"
 
 #. placeholder {0}: siteName(s.who)
 #: packages/ui/src/wallet/sites/inside.tsx
@@ -329,11 +414,10 @@ msgstr "{0} إلى {1}"
 msgid "{0} to spend"
 msgstr "{0} للإنفاق"
 
-#. placeholder {0}: percent(there.borrows)
-#. placeholder {0}: percent(there.lends)
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "{0} today. It moves"
-msgstr "{0} اليوم. يتغيّر"
+#. placeholder {0}: rough(it.volume)
+#: packages/ui/src/wallet/perps/coins.tsx
+msgid "{0} today"
+msgstr "{0} اليوم"
 
 #. placeholder {0}: called(who)
 #: packages/ui/src/wallet/send/link.tsx
@@ -360,6 +444,18 @@ msgstr "{0}، تعود إليك"
 msgid "{0}, by {maker}"
 msgstr "{0}، من {maker}"
 
+#. placeholder {0}: ltr('0.05%')
+#. placeholder {0}: money(costs)
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{0}, closing is free"
+msgstr "{0}، والإغلاق مجاني"
+
+#. placeholder {0}: says.after
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0}, in {took} seconds"
+msgstr "{0}، خلال {took} ثانية"
+
 #. placeholder {0}: signed.by
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "{0}, not checked"
@@ -368,7 +464,7 @@ msgstr "{0}، لم يُتحقق منه"
 #. placeholder {0}: ltr(`${exact(RESERVE.each)} XLM`)
 #. placeholder {0}: ltr(`${exact(toUnits(r.deposit))} XLM`)
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "{0}, on us"
@@ -389,6 +485,13 @@ msgstr "{0}، صعود أم هبوط"
 msgid "{0}: {from}. Change it"
 msgstr "{0}: {from}. تغييرها"
 
+#. placeholder {0}: day(it.at, 'short')
+#. placeholder {1}: went(it.down)
+#. placeholder {2}: went(it.up)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "{0}: from {1} to {2}"
+msgstr "{0}: من {1} إلى {2}"
+
 #. placeholder {0}: OTHERS[p.there].name
 #. placeholder {1}: when(p.at)
 #: packages/ui/src/wallet/send/who.tsx
@@ -400,11 +503,10 @@ msgstr "{0}. {1}"
 msgid "{0}. Change it"
 msgstr "{0}. تغييره"
 
-#. placeholder {0}: coin.code
-#. placeholder {1}: codeOf(other)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "{0}. Change to {1}"
-msgstr "{0}. غيّرها إلى {1}"
+#. placeholder {0}: hide(money(usdOf(x.stake.up + x.stake.down)))
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "{0}. It pays this address by itself"
+msgstr "{0}. تُدفع إلى هذا العنوان تلقائيًا"
 
 #. placeholder {0}: k.note
 #: packages/ui/src/wallet/protection/inside.tsx
@@ -421,9 +523,21 @@ msgstr "{0}. حاول بعد دقيقة."
 msgid "{0}. You type them only in our browser extension, never on a website."
 msgstr "{0}. لا تكتبها إلا في إضافة المتصفح، ولا تكتبها أبدًا في موقع."
 
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{about} of {name}"
+msgstr "{about} من {name}"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "{about2} could bring"
+msgstr "قد تجلب {about2}"
+
 #: packages/ui/src/wallet/send/going.tsx
 msgid "{amount} is back in your wallet."
 msgstr "عاد {amount} إلى محفظتك."
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "{at} holds that key"
+msgstr "{at} يملك ذلك المفتاح"
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "{away, plural, one {On # other network} other {On # other networks}}"
@@ -432,6 +546,22 @@ msgstr "{away, plural, zero {على لا شبكة أخرى} one {على شبكة
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "{back} back"
 msgstr "عاد {back}"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "{back} or more"
+msgstr "{back} أو أكثر"
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "{by} a year"
+msgstr "{by} سنويًا"
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "{by} a year, out any time"
+msgstr "{by} سنويًا، تُخرجه متى شئت"
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "{by} a year, sell it any time"
+msgstr "{by} سنويًا، تبيعه متى شئت"
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "{by} above the market"
@@ -470,6 +600,10 @@ msgid "{coin} went up. <0>{won}</0>"
 msgstr "صعد {coin}. <0>{won}</0>"
 
 #: packages/ui/src/wallet/rounds/around.tsx
+msgid "{coin}, {all} is back"
+msgstr "{coin}، عاد {all}"
+
+#: packages/ui/src/wallet/rounds/around.tsx
 msgid "{coin}: {all} is back"
 msgstr "{coin}: عاد إليك {all}"
 
@@ -494,6 +628,14 @@ msgstr "{days, plural, zero {اليوم} one {بعد يوم} two {بعد يوم�
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "{devices, plural, one {# device} other {# devices}}"
 msgstr "{devices, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازان} few {# أجهزة} many {# جهازًا} other {# جهاز}}"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{ends}, {far} higher"
+msgstr "{ends}، أعلى بـ {far}"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{ends}, {far} lower"
+msgstr "{ends}، أدنى بـ {far}"
 
 #: packages/ui/src/wallet/market/trades.tsx
 msgid "{from, plural, one {# new} other {# new}}"
@@ -538,6 +680,14 @@ msgstr "{many, plural, zero {لا أحد} one {شخص واحد} two {شخصان}
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "{many, plural, one {# price alert} other {# price alerts}}"
 msgstr "{many, plural, zero {لا تنبيهات أسعار} one {تنبيه سعر واحد} two {تنبيها سعر} few {# تنبيهات أسعار} many {# تنبيه سعر} other {# تنبيه سعر}}"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{much}, when {name} is at {at}"
+msgstr "{much}، عندما يكون {name} عند {at}"
+
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "{n, plural, one {# time} other {# times}}"
+msgstr "{n, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "{n} in all"
@@ -587,6 +737,11 @@ msgstr "تسألك {name} مرتين: للسماح به، ثم لإرساله."
 msgid "{name} asks you once."
 msgstr "تسألك {name} مرة واحدة."
 
+#: packages/ui/src/wallet/riding.tsx
+#: packages/ui/src/wallet/rounds/elsewhere.tsx
+msgid "{name} both ways"
+msgstr "{name} في الاتجاهين"
+
 #: packages/ui/src/wallet/rounds/around.tsx
 msgid "{name} both ways, {sum}"
 msgstr "{name} في الاتجاهين، {sum}"
@@ -595,6 +750,9 @@ msgstr "{name} في الاتجاهين، {sum}"
 msgid "{name} couldn’t do it. Nothing was sent."
 msgstr "لم تتمكن {name} من ذلك. لم يُرسل شيء."
 
+#: packages/ui/src/wallet/protection/still-open.tsx
+#: packages/ui/src/wallet/riding.tsx
+#: packages/ui/src/wallet/rounds/elsewhere.tsx
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "{name} down"
 msgstr "هبوط {name}"
@@ -615,6 +773,14 @@ msgstr "قطعت {name} الاتصال. لم يُرسل شيء."
 msgid "{name} is asking you already. Open it, and answer there."
 msgstr "{name} تسألك الآن. افتحها وأجب هناك."
 
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{name} is at {at} now, so nothing happened."
+msgstr "{name} عند {at} الآن، لذا لم يحدث شيء."
+
+#: packages/core/src/words/more.ts
+msgid "{name} is connected again"
+msgstr ""
+
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "{name} is off your watchlist"
 msgstr "أُزيلت {name} من قائمة متابعتك"
@@ -626,8 +792,13 @@ msgstr "{name} على شبكة أخرى. بدّلها إلى {0} ثم حاول �
 
 #: packages/ui/src/wallet/explore/row.tsx
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "{name} is on your watchlist"
 msgstr "{name} في قائمة متابعتك"
+
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "{name} is paused right now. New trades open again later."
+msgstr "{name} متوقف مؤقتًا الآن. تُفتح الصفقات الجديدة لاحقًا."
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "{name} is showing another address. Switch it to the one you connected, then try again."
@@ -637,6 +808,22 @@ msgstr "{name} تعرض عنوانًا آخر. ارجع إلى العنوان ا
 msgid "{name} isn’t answering. Open it, unlock it, then try again."
 msgstr "{name} لا تجيب. افتحها وافتح قفلها ثم حاول مجددًا."
 
+#: packages/core/src/words/more.ts
+msgid "{name} isn’t connected anymore"
+msgstr ""
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{name} long"
+msgstr "شراء {name}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "{name} reached {at}, {when}"
+msgstr "بلغ {name} {at}، {when}"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{name} short"
+msgstr "بيع {name}"
+
 #: packages/ui/src/wallet/across/says.ts
 msgid "{name} shows another address now. Look at it again, then try once more."
 msgstr "تعرض {name} عنوانًا آخر الآن. تحقق منه ثم حاول مجددًا."
@@ -645,6 +832,13 @@ msgstr "تعرض {name} عنوانًا آخر الآن. تحقق منه ثم ح�
 msgid "{name} stayed on another network. Switch it to {place}, then try again."
 msgstr "بقيت {name} على شبكة أخرى. بدّلها إلى {place} ثم حاول مجددًا."
 
+#: packages/core/src/words/more.ts
+msgid "{name} still opens it. Look again to see what’s new."
+msgstr ""
+
+#: packages/ui/src/wallet/protection/still-open.tsx
+#: packages/ui/src/wallet/riding.tsx
+#: packages/ui/src/wallet/rounds/elsewhere.tsx
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "{name} up"
 msgstr "صعود {name}"
@@ -652,6 +846,10 @@ msgstr "صعود {name}"
 #: packages/ui/src/wallet/rounds/around.tsx
 msgid "{name} up, {sum}"
 msgstr "صعود {name}، {sum}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "{name} was at {at}, {when}"
+msgstr "كان {name} عند {at}، {when}"
 
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "{name} went down by {way}, {times}."
@@ -669,6 +867,12 @@ msgstr "{name}، {long}"
 msgid "{name}, up or down? {times}"
 msgstr "{name}، صعود أم هبوط؟ {times}"
 
+#. placeholder {0}: howOf(e)
+#: packages/ui/src/wallet/perps/around.tsx
+msgid "{name}: {0}."
+msgstr "{name}: {0}."
+
+#: packages/ui/src/wallet/perps/page.tsx
 #: packages/ui/src/wallet/rounds/page.tsx
 msgid "{name}. Pick another coin"
 msgstr "{name}. اختر عملة أخرى"
@@ -684,6 +888,14 @@ msgstr "صفحة {name}"
 #: packages/ui/src/wallet/device.ts
 msgid "{named} on {on}"
 msgstr "{named} على {on}"
+
+#: packages/ui/src/wallet/perps/around.tsx
+msgid "{on}, {coin}"
+msgstr "{on}، {coin}"
+
+#: packages/ui/src/wallet/rounds/around.tsx
+msgid "{on}: {name}"
+msgstr "{on}: {name}"
 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "{place} hasn’t shown it yet. If you said no, nothing left. You can close this."
@@ -714,6 +926,11 @@ msgstr "رسوم {place} نفسها، بعملة {0}"
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "{put} on {0}, {1}, {2}"
 msgstr "{put} على {0}، {1}، {2}"
+
+#: packages/ui/src/wallet/perps/around.tsx
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "{put} put in"
+msgstr "وضعت {put}"
 
 #: packages/ui/src/wallet/finding.tsx
 msgid "{rest} more"
@@ -748,15 +965,23 @@ msgstr "يستغرق {site} وقتًا لإرساله. أبقِ صفحته مف�
 msgid "{site} won’t work with this wallet"
 msgstr "لن يعمل {site} مع هذه المحفظة"
 
-#. placeholder {0}: percent(rate)
-#: packages/ui/src/wallet/earn/ahead.tsx
-msgid "{then}, at {0}"
-msgstr "{then}، بمعدل {0}"
+#: packages/ui/src/wallet/riding.tsx
+msgid "{size} of {name}"
+msgstr "{size} من {name}"
 
-#. placeholder {0}: short === 'could' ? hide(amount) : amount
-#: packages/ui/src/wallet/earn/ahead.tsx
-msgid "{then}, with {0}"
-msgstr "{then}، مع {0}"
+#. placeholder {0}: price(usdOf(o.from))
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "{size} of {name}, from {0}"
+msgstr "{size} من {name}، من {0}"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{times} times your {lost}"
+msgstr "{times} أضعاف {lost}"
+
+#. placeholder {0}: new Intl.NumberFormat().format(trades)
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "{traders} traders, {0} trades"
+msgstr "{traders} متداولًا، {0} صفقة"
 
 #: packages/ui/src/wallet/market/figures.tsx
 msgid "{up} up, {down} down"
@@ -814,6 +1039,26 @@ msgstr "{who} دفع لك"
 msgid "{won} of {0} won"
 msgstr "فزت في {won} من {0}"
 
+#. placeholder {0}: cents(said.put ?? 0)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{won} on {0}"
+msgstr "{won} على {0}"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "{xlm} behind it"
+msgstr "{xlm} ضمانًا له"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "{xlm} more behind it"
+msgstr "{xlm} إضافية ضمانًا له"
+
+#. placeholder {0}: day(it.at, 'short')
+#. placeholder {1}: went(it.down)
+#. placeholder {2}: went(it.up)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "<0>{0}</0> it went from {1} to {2}."
+msgstr "<0>{0}</0> تحرّك من {1} إلى {2}."
+
 #. placeholder {0}: percent(made, 0)
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "<0>{accounts}</0>, {0} with its makers"
@@ -827,6 +1072,22 @@ msgstr "<0>{accounts}</0>، وأكبر ثلاثة تملك {0}"
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "24 new words"
 msgstr "24 كلمة جديدة"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "3 of 5 people can freeze it"
+msgstr "يمكن لـ 3 من 5 أشخاص تجميده"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "3 of 5 people, together"
+msgstr "3 من 5 أشخاص معًا"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "4 of 7 people can change the pool"
+msgstr "يمكن لـ 4 من 7 أشخاص تغيير الصندوق"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "4 of 7 people, together"
+msgstr "4 من 7 أشخاص معًا"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "A code your wallet can scan"
@@ -852,9 +1113,17 @@ msgstr "أُضيف مفتاح للتو. راجع القائمة مرة أخرى.
 msgid "A letter is missing or wrong."
 msgstr "ينقصه حرف أو فيه حرف خاطئ."
 
+#: packages/core/src/words/more.ts
+msgid "A link needs {amount} to spare."
+msgstr ""
+
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "A link, or the collection’s address"
 msgstr "رابط، أو عنوان المجموعة"
+
+#: packages/core/src/words/more.ts
+msgid "A memo can’t go to this address."
+msgstr ""
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "A new {net} wallet starts empty."
@@ -894,22 +1163,44 @@ msgstr "موقع يريد الاتصال"
 msgid "A wallet on your phone"
 msgstr "محفظة على هاتفك"
 
+#: packages/ui/src/wallet/earn/way.tsx
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "a year"
 msgstr "سنويًا"
 
 #: packages/ui/src/wallet/market/overview.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 msgid "A year"
 msgstr "سنة"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "a year today. It moves"
-msgstr "سنويًا اليوم. يتغيّر"
+#. placeholder {0}: namesOf(pick, network).at
+#. placeholder {1}: ltr(percent(Math.max(0, rate)))
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "a year {0}, if {1} stays"
+msgstr "سنويًا {0}، إذا بقيت النسبة {1}"
 
 #. placeholder {0}: it.code
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "a year with {0}"
 msgstr "سنويًا مع {0}"
+
+#. placeholder {0}: ltr(percent(p.extra))
+#. placeholder {1}: day((p.until ?? 0) * 1_000, 'short')
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "a year, and {0} of it is a reward until {1}"
+msgstr "سنويًا، منها {0} مكافأة حتى {1}"
+
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "a year, on {when}"
+msgstr "سنويًا، في {when}"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "a year, since it opened"
+msgstr "سنويًا، منذ افتتاحه"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "a year, while it lies still"
+msgstr "سنويًا، ما دام لا يعمل"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
@@ -922,8 +1213,11 @@ msgid "About"
 msgstr "نحو"
 
 #. placeholder {0}: brief(fromUnits(guess.gets))
-#. placeholder {0}: same.text
+#. placeholder {0}: ltr(`+${money(said.year)}`)
+#. placeholder {0}: ltr(`+${money(year)}`)
 #: packages/ui/src/wallet/amount/rows.tsx
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "about {0}"
 msgstr "نحو {0}"
@@ -936,15 +1230,17 @@ msgstr "نحو {0}"
 msgid "About {0}"
 msgstr "حوالي {0}"
 
-#. placeholder {0}: yearly(after.owed, coin, there.borrows)
-#. placeholder {0}: yearly(units, coin, there.lends)
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "About {0} a year"
-msgstr "نحو {0} سنويًا"
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "about {back}"
+msgstr "نحو {back}"
 
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "about {brings}"
 msgstr "نحو {brings}"
+
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "About {name}"
+msgstr "عن {name}"
 
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "Accounts with some"
@@ -955,6 +1251,10 @@ msgstr "حسابات تملكها"
 #: packages/ui/src/wallet/finding.tsx
 msgid "Activity"
 msgstr "النشاط"
+
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Add"
+msgstr "إضافة"
 
 #: packages/ui/src/wallet/find/index.tsx
 msgctxt "Under a plus, after the faces of the people they know"
@@ -1016,6 +1316,10 @@ msgstr "إضافة محفظة"
 msgid "Add address"
 msgstr "إضافة عنوان"
 
+#: packages/core/src/words/more.ts
+msgid "Add an address"
+msgstr ""
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Add an address on {place}"
 msgstr "أضف عنوانًا على {place}"
@@ -1028,9 +1332,18 @@ msgstr "أضِفه"
 msgid "Add it anyway"
 msgstr "أضفها على أي حال"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Add Lumens"
+msgstr "أضف Lumens"
+
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Add Lumens to your loan"
+msgstr "أضف Lumens إلى قرضك"
+
+#: packages/ui/src/wallet/earn/facts.tsx
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 #: packages/ui/src/wallet/send/choose.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -1047,9 +1360,34 @@ msgstr "أضف مالًا من مكان آخر"
 msgid "Add money to bet"
 msgstr "أضف مالًا لتراهن"
 
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Add money to borrow"
+msgstr "أضف مالًا لتقترض"
+
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Add money to buy"
 msgstr "أضف مالًا للشراء"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Add money to earn"
+msgstr "أضف مالًا لتربح"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Add money to trade"
+msgstr "أضف مالًا لتتداول"
+
+#: packages/ui/src/wallet/perps/add.tsx
+msgid "Add money to your long"
+msgstr "أضف مالًا إلى صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/add.tsx
+msgid "Add money to your short"
+msgstr "أضف مالًا إلى صفقة البيع"
+
+#: packages/ui/src/wallet/perps/add.tsx
+msgid "Add money to your wallet"
+msgstr "أضف مالًا إلى محفظتك"
 
 #: packages/ui/src/wallet/rounds/receipt.tsx
 #: packages/ui/src/wallet/topup/index.tsx
@@ -1065,9 +1403,26 @@ msgstr "أضف واحدًا ناقصًا"
 msgid "Add someone"
 msgstr "إضافة شخص"
 
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/send/note.tsx
 msgid "Add the memo"
 msgstr "أضف المذكرة"
+
+#: packages/core/src/words/more.ts
+msgid "Add the rest"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Add the whole key"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Add XLM"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Add your words"
+msgstr ""
 
 #. placeholder {0}: on(known.at)
 #: packages/ui/src/wallet/protection/keys.ts
@@ -1078,7 +1433,11 @@ msgstr "أُضيف {0}"
 msgid "Added before this device"
 msgstr "أُضيف قبل هذا الجهاز"
 
+#. placeholder {0}: cents(put)
+#. placeholder {0}: put(puts)
 #. placeholder {0}: what.into.code
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Adding {0}"
 msgstr "تجري إضافة {0}"
@@ -1089,9 +1448,13 @@ msgid "Adding {0} takes about 30 seconds. Keep this open until it’s swapped."
 msgstr "تستغرق إضافة {0} نحو 30 ثانية. أبقِ هذه الصفحة مفتوحة حتى تتم المبادلة."
 
 #. placeholder {0}: what.coin.code
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 msgid "Adding {0}. Keep this open"
 msgstr "تُضاف {0}. أبقِ هذه مفتوحة"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Adding {much}"
+msgstr "جارٍ إضافة {much}"
 
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -1118,6 +1481,16 @@ msgstr "عنوان أو اسم"
 #: packages/ui/src/wallet/send/ends.tsx
 msgid "Address, {0}"
 msgstr "العنوان، {0}"
+
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "After half an hour"
+msgstr "بعد نصف ساعة"
+
+#. placeholder {0}: ltr(percent(p.keeps || 0.003))
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "After that it comes out any time. It keeps {0} each way"
+msgstr "بعدها يخرج متى شئت. ويأخذ {0} عند الدخول وعند الخروج"
 
 #: packages/ui/src/wallet/across/bringing.ts
 msgid "After that you can close this."
@@ -1151,9 +1524,20 @@ msgctxt "All networks, on a small button"
 msgid "All"
 msgstr "الكل"
 
+#: packages/ui/src/wallet/perps/close.tsx
+msgctxt "Closing all of a trade"
+msgid "All"
+msgstr "الكل"
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "all {0}"
+msgstr "كل {0}"
+
 #. placeholder {0}: all.length
 #. placeholder {0}: rounds.length
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/perps/coins.tsx
 msgid "All {0}"
 msgstr "الكل: {0}"
 
@@ -1169,13 +1553,13 @@ msgstr "الكل ({more})"
 msgid "All coins"
 msgstr "كل العملات"
 
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "all of it"
+msgstr "كله"
+
 #: packages/ui/src/wallet/began.tsx
 msgid "All of it on Stellar"
 msgstr "كل ذلك على Stellar"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "All of it, with what it earned until now."
-msgstr "كلها، مع ما ربحته حتى الآن."
 
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Allow it"
@@ -1184,6 +1568,20 @@ msgstr "السماح به"
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Allow Local Network and Nearby Interactions for Stillmine."
 msgstr "اسمح لـ Stillmine بالشبكة المحلية والتفاعلات القريبة."
+
+#: packages/core/src/words/more.ts
+msgid "Already quantum-safe"
+msgstr ""
+
+#. placeholder {0}: farOf(behind / 10_000)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Always {0} over its lowest"
+msgstr "دائمًا {0} فوق أدنى سعر"
+
+#. placeholder {0}: farOf(behind / 10_000)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Always {0} under its highest"
+msgstr "دائمًا {0} تحت أعلى سعر"
 
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Always there. It pays Stellar’s fees."
@@ -1231,6 +1629,14 @@ msgstr "و{more} غيرها"
 msgid "And any sharing its passkey"
 msgstr "وأي جهاز يشاركه مفتاح المرور"
 
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "and keep your Lumens. It costs {cost} a year."
+msgstr "وتحتفظ بما لديك من Lumens. يكلّف {cost} سنويًا."
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "And with"
+msgstr "ومعه"
+
 #: packages/ui/src/wallet/device.ts
 msgid "Android phone"
 msgstr "هاتف أندرويد"
@@ -1262,6 +1668,10 @@ msgstr "أُرسل هذا من جهاز آخر. اعرض الرابط أو أل�
 #: packages/ui/src/wallet/protection/keys.ts
 msgid "Another key"
 msgstr "مفتاح آخر"
+
+#: packages/core/src/words/more.ts
+msgid "Another key controls it now. If you made it quantum-safe, open it with your passkey."
+msgstr ""
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Another maker gave it the same name. Ask them for another link."
@@ -1304,9 +1714,10 @@ msgstr "أي جهاز يشاركه مفتاح المرور يفتح هذه ال�
 msgid "Any Stellar wallet can pay it."
 msgstr "يمكن لأي محفظة Stellar أن تدفعه."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Any time there’s enough"
-msgstr "في أي وقت يتوفر فيه ما يكفي"
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Any time"
+msgstr "متى شئت"
 
 #: packages/ui/src/wallet/send/paper.tsx
 msgid "Anyone can check this payment on Stellar."
@@ -1334,7 +1745,6 @@ msgid "Approve in {name}"
 msgstr "وافق في {name}"
 
 #: packages/ui/src/wallet/adding/going.tsx
-#: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
@@ -1370,10 +1780,12 @@ msgstr "وصل إلى {place}"
 msgid "Arrives"
 msgstr "الوصول"
 
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/send/check.tsx
 msgid "As a number"
 msgstr "كرقم"
 
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/send/check.tsx
 msgid "As text"
 msgstr "كنص"
@@ -1426,6 +1838,8 @@ msgstr "اطلب مبلغًا"
 msgid "Ask for money"
 msgstr "طلب مال"
 
+#: packages/ui/src/wallet/perps/foot.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Ask Stellar again"
 msgstr "اسأل Stellar مجددًا"
@@ -1477,6 +1891,51 @@ msgstr "يطلب شيئًا"
 msgid "Asks for this"
 msgstr "يطلب هذا"
 
+#. placeholder {0}: 'Blend'
+#. placeholder {0}: 'Gami'
+#. placeholder {0}: 'Spectra'
+#: packages/ui/src/wallet/earn/names.ts
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "at {0}"
+msgstr "لدى {0}"
+
+#. placeholder {0}: price(usdOf(open.from))
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "At {0}"
+msgstr "عند {0}"
+
+#. placeholder {0}: ltr(`${times}×`)
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "At {0} it’s over when the price gets here. Pull it there. Fewer times, and it’s further away."
+msgstr "عند {0} تنتهي عندما يصل السعر إلى هنا. اسحبه إلى هناك. كلما قلّت المضاعفة ابتعدت النهاية."
+
+#. placeholder {0}: ltr(`${times}×`)
+#. placeholder {1}: whole(10 * times)
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "At {0} your {ten} moves like {1} of {name}. You never lose more than the {ten}."
+msgstr "عند {0} تتحرك {ten} مثل {1} من {name}. لا تخسر أبدًا أكثر من {ten}."
+
+#. placeholder {0}: usdPrice(its.it.usd)
+#: packages/ui/src/wallet/find/answers.tsx
+msgid "At {0}. You check it before it opens."
+msgstr "عند {0}. تراجعها قبل أن تُفتح."
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "at {at}"
+msgstr "لدى {at}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "At {at}"
+msgstr "لدى {at}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "at Brazil’s treasury bills"
+msgstr "في أذون الخزانة البرازيلية"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "At its pace so far"
+msgstr "بوتيرته حتى الآن"
+
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -1484,13 +1943,28 @@ msgid "At least"
 msgstr "على الأقل"
 
 #. placeholder {0}: brief(fromUnits(least))
+#. placeholder {0}: ltr('1\u00a0XLM')
 #. placeholder {0}: many(w.least, w.into.id)
-#. placeholder {0}: whole(1)
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/open.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "At least {0}"
 msgstr "{0} على الأقل"
+
+#. placeholder {0}: whole(usdOf(TRADE.least))
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "At least {0} has to stay in"
+msgstr "يجب أن يبقى {0} على الأقل"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "at Mexico’s treasury bills"
+msgstr "في أذون الخزانة المكسيكية"
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "At most"
@@ -1506,6 +1980,19 @@ msgstr "{0} على الأكثر"
 msgid "At most {0} in one round"
 msgstr "{0} كحد أقصى في الجولة"
 
+#. placeholder {0}: whole(usdOf(TRADE.biggest))
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "At most {0} in one trade"
+msgstr "{0} كحد أقصى في الصفقة"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "At once, up to what lies free in it"
+msgstr "فورًا، بقدر المتاح فيه"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "at US treasury bills"
+msgstr "في أذون الخزانة الأمريكية"
+
 #: packages/ui/src/wallet/gate/gate.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 #: packages/ui/src/wallet/send/bar.tsx
@@ -1513,6 +2000,8 @@ msgstr "{0} كحد أقصى في الجولة"
 msgid "Back"
 msgstr "رجوع"
 
+#: packages/ui/src/wallet/earn/pay-back.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Back in your wallet"
 msgstr "عاد إلى محفظتك"
@@ -1537,6 +2026,10 @@ msgstr "العودة إلى المبادلة"
 msgid "Back up your wallet"
 msgstr "احتفظ بنسخة احتياطية لمحفظتك"
 
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Backed by"
+msgstr "الضمان"
+
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/protection/index.tsx
 #: packages/ui/src/wallet/protection/keys.ts
@@ -1557,6 +2050,12 @@ msgstr "الرصيد، البداية"
 msgid "Before you get any"
 msgstr "قبل أن تصلك"
 
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "Behind your loan"
+msgstr "ضمان لقرضك"
+
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Betting waits until the price is back"
 msgstr "الرهان ينتظر عودة السعر"
@@ -1569,21 +2068,42 @@ msgstr "بينكما"
 msgid "Big trades on Stellar"
 msgstr "صفقات كبيرة على Stellar"
 
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Blend is selling some of your Lumens"
+msgstr "يبيع Blend جزءًا مما لديك من Lumens"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Blend’s own dollar"
+msgstr "دولار Blend الخاص"
+
+#: packages/ui/src/wallet/earn/loaned.tsx
 #: packages/ui/src/wallet/find/places.tsx
 msgid "Borrow"
 msgstr "اقتراض"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
+msgctxt "The half of the page"
+msgid "Borrow"
+msgstr "اقتراض"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
 msgid "Borrow {code}"
 msgstr "اقترض {code}"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Borrow {code}, and keep your XLM"
-msgstr "اقترض {code} واحتفظ بـ XLM"
-
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
 msgid "Borrow more"
 msgstr "اقترض المزيد"
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Borrowing {0}"
+msgstr "جارٍ اقتراض {0}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Borrowing {much}"
+msgstr "جارٍ اقتراض {much}"
 
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Both phones show this picture."
@@ -1593,6 +2113,14 @@ msgstr "تظهر هذه الصورة على الهاتفين."
 #: packages/ui/src/wallet/market/trades.tsx
 msgid "Bought {0}"
 msgstr "اشترى {0}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Brazil’s bills"
+msgstr "أذون البرازيل"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Brazil’s treasury bills"
+msgstr "أذون الخزانة البرازيلية"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/market/more.tsx
@@ -1641,6 +2169,8 @@ msgstr "المتصفح"
 msgid "Burned"
 msgstr "محروقة"
 
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/way.tsx
 #: packages/ui/src/wallet/market/foot.tsx
 #: packages/ui/src/wallet/market/glance.tsx
 #: packages/ui/src/wallet/market/trade.tsx
@@ -1656,9 +2186,17 @@ msgstr "شراء {0}"
 msgid "Buy {name}"
 msgstr "شراء {name}"
 
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "Buy {name} itself"
+msgstr "اشترِ {name} نفسه"
+
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Buy anyway"
 msgstr "الشراء رغم ذلك"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Buy or sell"
+msgstr "شراء أو بيع"
 
 #: packages/ui/src/wallet/find/said.ts
 msgctxt "What people type before the coin they want. Words with commas between"
@@ -1674,6 +2212,20 @@ msgstr "جارٍ شراء {0}"
 #: packages/ui/src/wallet/market/page.tsx
 msgid "Buying goes on. We’ll tell you"
 msgstr "الشراء مستمر. سنخبرك"
+
+#. placeholder {0}: day(at)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "by {0}"
+msgstr "بحلول {0}"
+
+#. placeholder {0}: day(at)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "by {0}, if the rate stays"
+msgstr "بحلول {0}، إذا بقيت النسبة"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "By Etherfuse"
+msgstr "من Etherfuse"
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "By itself"
@@ -1719,6 +2271,10 @@ msgstr "هل يمكن لأحد تجميدها؟"
 msgid "Can anybody take it back?"
 msgstr "هل يمكن لأحد استردادها؟"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "can come out now"
+msgstr "يمكن أن يخرج الآن"
+
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "Can its maker freeze it?"
 msgstr "هل يمكن لمُصدرها تجميدها؟"
@@ -1730,6 +2286,10 @@ msgstr "هل يمكن لمُصدرها استردادها؟"
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "Can more be made?"
 msgstr "هل يمكن إصدار المزيد؟"
+
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Can still fall"
+msgstr "ما زال يمكن أن ينخفض"
 
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "Can we send you a message when it happens?"
@@ -1755,6 +2315,10 @@ msgstr "أُلغي. الأول ما زال في الطريق."
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "Candles"
 msgstr "شموع"
+
+#: packages/core/src/words/more.ts
+msgid "Carry on, and it asks you for the rest."
+msgstr ""
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Cash out to your bank there"
@@ -1790,17 +2354,31 @@ msgstr "تحقق في الموقع من العنوان الذي تستخدمه �
 msgid "Check that you have all of it, or ask for a new one."
 msgstr "تأكد من أن الرابط كامل، أو اطلب رابطًا جديدًا."
 
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "Check the address"
 msgstr "راجع العنوان"
 
+#: packages/core/src/words/more.ts
+msgid "Check the key"
+msgstr ""
+
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/send/memo.tsx
 msgid "Check the memo"
 msgstr "راجع المذكرة"
 
+#: packages/core/src/words/more.ts
+msgid "Check the order"
+msgstr ""
+
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "Check the spelling, or paste its maker’s address."
 msgstr "راجع الكتابة، أو ألصق عنوان صانعها."
+
+#: packages/core/src/words/more.ts
+msgid "Check word {number}"
+msgstr ""
 
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Check your new passkey"
@@ -1858,12 +2436,13 @@ msgstr "مسح"
 
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/first.tsx
+#: packages/ui/src/wallet/perps/page.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
@@ -1880,9 +2459,48 @@ msgstr "مسح"
 msgid "Close"
 msgstr "إغلاق"
 
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgctxt "End a long or a short"
+msgid "Close"
+msgstr "أغلق"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Close it whenever you like"
+msgstr "أغلقها متى شئت"
+
+#: packages/ui/src/wallet/perps/foot.tsx
+msgid "Close this"
+msgstr "أغلق هذه"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Close your long"
+msgstr "أغلق صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Close your long first"
+msgstr "أغلق صفقة الشراء أولًا"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Close your short"
+msgstr "أغلق صفقة البيع"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Close your short first"
+msgstr "أغلق صفقة البيع أولًا"
+
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Closer"
 msgstr "أقرب"
+
+#: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Closing your long"
+msgstr "جارٍ إغلاق صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Closing your short"
+msgstr "جارٍ إغلاق صفقة البيع"
 
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Code asking for {sum}"
@@ -1920,7 +2538,7 @@ msgstr "عملات صنعها"
 msgid "Coins, people or “pay Ana 5”"
 msgstr "عملات أو أشخاص أو “ادفع 5 إلى Ana”"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
 msgid "Collect"
 msgstr "تحصيل"
 
@@ -1945,6 +2563,11 @@ msgstr "المقتنى رقم {0}"
 msgid "Collectibles can’t leave Stellar."
 msgstr "لا يمكن للمقتنيات مغادرة Stellar."
 
+#. placeholder {0}: ltr(`${brief(fromUnits(units))}\u00a0${w.coin.code}`)
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Collecting {0}"
+msgstr "جارٍ تحصيل {0}"
+
 #: packages/ui/src/wallet/adding/allowing.tsx
 #: packages/ui/src/wallet/item.tsx
 msgid "Collection"
@@ -1953,6 +2576,15 @@ msgstr "المجموعة"
 #: packages/ui/src/wallet/wall.tsx
 msgid "Collections"
 msgstr "المجموعات"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "comes back to your wallet"
+msgstr "يعود إلى محفظتك"
+
+#. placeholder {0}: ltr(`${100 - part}%`)
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "comes back, {0} stays open"
+msgstr "يعود، ويبقى {0} مفتوحًا"
 
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "Compare them"
@@ -2023,7 +2655,6 @@ msgid "contacts, friends, address book"
 msgstr "جهات الاتصال، أصدقاء، دفتر العناوين"
 
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/send/opening.tsx
 #: packages/ui/src/wallet/send/who.tsx
 msgid "Continue"
@@ -2032,6 +2663,7 @@ msgstr "متابعة"
 #: packages/ui/src/wallet/made-by.tsx
 #: packages/ui/src/wallet/market/safety.tsx
 #: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/send/ends.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Copied"
@@ -2041,6 +2673,7 @@ msgstr "نُسخ"
 msgid "Copied. Paste them somewhere only you can open."
 msgstr "تم النسخ. الصقها في مكان لا يفتحه أحد غيرك."
 
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/protection/sheet-of-words.tsx
 #: packages/ui/src/wallet/send/ends.tsx
 msgid "Copy"
@@ -2048,6 +2681,7 @@ msgstr "نسخ"
 
 #: packages/ui/src/wallet/made-by.tsx
 #: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Copy address"
 msgstr "نسخ العنوان"
@@ -2056,11 +2690,16 @@ msgstr "نسخ العنوان"
 msgid "Copy again"
 msgstr "انسخ مرة أخرى"
 
+#: packages/core/src/words/more.ts
+msgid "Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours."
+msgstr ""
+
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "Copy it where you got it. The collection’s address is in the link, and starts with C."
 msgstr "انسخه من حيث حصلت عليه. عنوان المجموعة موجود في الرابط ويبدأ بحرف C."
 
 #: packages/ui/src/wallet/connect.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copy link"
 msgstr "نسخ الرابط"
 
@@ -2068,20 +2707,14 @@ msgstr "نسخ الرابط"
 msgid "Copy saved. Save a new one after any change."
 msgstr "حُفظت النسخة. احفظ واحدة جديدة بعد أي تغيير."
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Copy the address"
+msgstr ""
+
 #. placeholder {0}: dollars(fee.data)
 #: packages/ui/src/wallet/across/places.tsx
 msgid "Costs {0}"
 msgstr "التكلفة {0}"
-
-#. placeholder {0}: percent(c.borrows)
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Costs {0} a year today"
-msgstr "يكلّف {0} سنويًا اليوم"
-
-#. placeholder {0}: percent(there.borrows)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Costs {0} a year today. It moves"
-msgstr "يكلّف {0} سنويًا اليوم. يتغيّر"
 
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "Couldn’t add it right now. Try again."
@@ -2111,6 +2744,7 @@ msgstr "تعذّر التحقق من هذه العملة"
 
 #: packages/ui/src/wallet/made-by.tsx
 #: packages/ui/src/wallet/market/safety.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/send/ends.tsx
 msgid "Couldn’t copy"
 msgstr "تعذّر النسخ"
@@ -2118,6 +2752,14 @@ msgstr "تعذّر النسخ"
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Couldn’t copy the link"
 msgstr "تعذّر نسخ الرابط"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Couldn’t copy. Select it instead."
+msgstr ""
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Couldn’t copy. Take it from here."
+msgstr ""
 
 #: packages/ui/src/wallet/protection/sheet-of-words.tsx
 msgid "Couldn’t copy. Write them down instead."
@@ -2245,17 +2887,9 @@ msgstr "تعذّر الوصول إلى Stellar. لم يُرسل شيء."
 msgid "Couldn’t reach Stellar. Try again."
 msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
 
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Couldn’t reach the pool."
-msgstr "تعذّر الوصول إلى المجمّع."
-
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "Couldn’t read the earlier rounds"
 msgstr "تعذرت قراءة الجولات السابقة"
-
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Couldn’t read the price of XLM."
-msgstr "تعذرت قراءة سعر XLM."
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Couldn’t read the rest of the coins."
@@ -2357,12 +2991,17 @@ msgstr "حذف، تسجيل الخروج"
 msgid "Devices"
 msgstr "الأجهزة"
 
+#: packages/core/src/words/more.ts
+msgid "Did they give you a memo?"
+msgstr ""
+
 #: packages/ui/src/wallet/find/index.tsx
 msgid "Did you mean {like}?"
 msgstr "هل تقصد {like}؟"
 
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
@@ -2381,6 +3020,10 @@ msgstr "قطع الاتصال"
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Docs"
 msgstr "الدليل"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Dollars"
+msgstr "الدولار"
 
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Dollars on {one}, {two}, {three} and more"
@@ -2402,10 +3045,16 @@ msgstr "لا تدفع"
 msgid "Don’t pay this"
 msgstr "لا تدفع هذا"
 
+#: packages/core/src/words/more.ts
+msgid "Don’t send money to this address"
+msgstr ""
+
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/protection/add.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/protection/sheet-of-words.tsx
@@ -2424,6 +3073,11 @@ msgstr "تم"
 #: packages/ui/src/wallet/sites/going.tsx
 msgid "Done on {site}"
 msgstr "تم على {site}"
+
+#. placeholder {0}: percent(-by)
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Down {0}"
+msgstr ""
 
 #: packages/ui/src/wallet/rounds/around.tsx
 msgid "Down by {by}"
@@ -2458,7 +3112,7 @@ msgstr "السابقة"
 msgid "Earlier rounds"
 msgstr "الجولات السابقة"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/find/places.tsx
@@ -2480,15 +3134,56 @@ msgstr "تعديل"
 msgid "Ended"
 msgstr "انتهت"
 
+#. placeholder {0}: ltr(percent(1 - part, 0))
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Ends {0} lower"
+msgstr "ينتهي أدنى بـ {0}"
+
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "ends {far} away"
+msgstr "تنتهي على بُعد {far}"
+
+#: packages/ui/src/wallet/earn/loaned.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "Ends at"
+msgstr "ينتهي عند"
+
+#. placeholder {0}: price(ends)
+#. placeholder {0}: price(usdOf(ends))
+#. placeholder {0}: price(usdOf(o.ends))
+#: packages/ui/src/wallet/earn/loaned.tsx
+#: packages/ui/src/wallet/perps/card.tsx
+#: packages/ui/src/wallet/perps/pins.ts
+msgid "Ends at {0}"
+msgstr "تنتهي عند {0}"
+
+#: packages/ui/src/wallet/riding.tsx
+msgid "Ends at {ends}"
+msgstr "تنتهي عند {ends}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Ends if Lumens falls to"
+msgstr "ينتهي إذا انخفض Lumens إلى"
+
 #. placeholder {0}: leftOf(endsAt(slip.round) - s.now)
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "Ends in {0}"
 msgstr "تنتهي خلال {0}"
 
-#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Enter an amount"
 msgstr "أدخل مبلغًا"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Etherfuse can also take a coin back"
+msgstr "يمكن لـ Etherfuse أيضًا استرداد عملة"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Euro Coin, lent out"
+msgstr "Euro Coin، مُقرَض"
 
 #: packages/ui/src/wallet/rounds/price.tsx
 msgid "even"
@@ -2538,6 +3233,10 @@ msgstr "يتوقف كل ما عداه، وربما كلماتك الاحتياط
 msgid "Everything else stops. If someone can unlock a device, send your money first."
 msgstr "يتوقف كل ما عداه. إن كان أحد يستطيع فتح جهاز، فأرسل أموالك أولًا."
 
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Everything is lent out right now. It comes out when somebody pays back"
+msgstr "كل شيء مُقرَض الآن. يخرج عندما يسدّد أحدهم"
+
 #: packages/ui/src/wallet/explore/now.tsx
 msgid "Everything starts at the dotted line"
 msgstr "كل شيء يبدأ من الخط المنقّط"
@@ -2572,6 +3271,10 @@ msgstr "أسعار الصرف: {0}، {1}."
 msgid "exchange, trade, convert, buy, sell"
 msgstr "تبديل، تداول، تحويل، شراء، بيع"
 
+#: packages/core/src/words/more.ts
+msgid "Exchanges need {amount} to spare."
+msgstr ""
+
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/places.tsx
 msgid "Explore"
@@ -2586,8 +3289,7 @@ msgstr "تصدير، جدول، CSV، ضرائب"
 msgid "Falls {0}"
 msgstr "ينخفض {0}"
 
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
@@ -2636,6 +3338,14 @@ msgstr "مفتاح المرور الجديد أولًا، ثم الذي تستخ
 msgid "First time here? Try a small amount first."
 msgstr "أول مرة هنا؟ جرّب مبلغًا صغيرًا."
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Follow the price down"
+msgstr "اتبع السعر نزولًا"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Follow the price up"
+msgstr "اتبع السعر صعودًا"
+
 #. placeholder {0}: amount ? sum(amount, give) : codeOf(give)
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "For {0}"
@@ -2653,6 +3363,14 @@ msgstr "مقابل {paid}، خلال {took} ثانية"
 msgid "For a coin that isn’t on our list"
 msgstr "لعملة ليست في قائمتنا"
 
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "for one bill on {when}"
+msgstr "لكل إذن في {when}"
+
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "for one share on {when}"
+msgstr "لكل حصة في {when}"
+
 #: packages/ui/src/wallet/send/who.tsx
 msgid "For someone without a wallet"
 msgstr "لمن ليست لديه محفظة"
@@ -2662,6 +3380,10 @@ msgstr "لمن ليست لديه محفظة"
 msgid "Forget it on this device"
 msgstr "انسها على هذا الجهاز"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Free"
+msgstr "مجاني"
+
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Free on Testnet, in seconds"
 msgstr "مجانًا على Testnet، خلال ثوانٍ"
@@ -2669,6 +3391,15 @@ msgstr "مجانًا على Testnet، خلال ثوانٍ"
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Free Testnet coins"
 msgstr "عملات Testnet مجانية"
+
+#. placeholder {0}: money(cost)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Free. {0} when it closes"
+msgstr "مجاني. {0} عند الإغلاق"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Free. Under 1¢ when it closes"
+msgstr "مجاني. أقل من 1¢ عند الإغلاق"
 
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/market/trade.tsx
@@ -2711,6 +3442,10 @@ msgstr "من رصيدك من XLM"
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Funds"
 msgstr "صناديق"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Gami Labs holds that key"
+msgstr "تملك Gami Labs ذلك المفتاح"
 
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/topup/index.tsx
@@ -2760,6 +3495,11 @@ msgstr "احصل على XLM"
 msgid "Get your wallet ready"
 msgstr "تجهيز محفظتك"
 
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Getting it back"
+msgstr "استرداده"
+
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Getting the price"
@@ -2779,7 +3519,7 @@ msgstr "هدية، شخص بلا محفظة"
 msgid "Given back"
 msgstr "أُعيد إليك"
 
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/scan.tsx
 #: packages/ui/src/wallet/send/check.tsx
@@ -2794,11 +3534,6 @@ msgstr "العودة إلى خادمنا"
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "Go on there. Whatever it asks for shows up here."
 msgstr "تابع هناك. كل ما يطلبه يظهر هنا."
-
-#: packages/ui/src/wallet/protection/change.tsx
-#: packages/ui/src/wallet/protection/leave.tsx
-msgid "Go to Earn"
-msgstr "الانتقال إلى «اربح»"
 
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/link.tsx
@@ -2832,10 +3567,17 @@ msgstr "تسليم العنوان"
 msgid "Hand your address over?"
 msgstr "تسليم عنوانك؟"
 
-#: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Handed to Stellar"
 msgstr "سُلّم إلى Stellar"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Happening now"
+msgstr ""
+
+#: packages/ui/src/wallet/earn/facts.tsx
+msgid "Hardly anybody borrows Lumens, so they bring nothing here."
+msgstr "قلّما يقترض أحد Lumens، لذلك لا تجلب شيئًا هنا."
 
 #: packages/ui/src/wallet/explore/row.tsx
 msgid "Hardly traded"
@@ -2944,21 +3686,52 @@ msgstr "إلى أي مدى"
 msgid "How far it went each day"
 msgstr "كم تحرّكت كل يوم"
 
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "How far XLM may fall"
-msgstr "إلى أي حد يمكن أن ينخفض XLM"
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "How far Lumens can fall before it ends"
+msgstr "كم يمكن أن ينخفض Lumens قبل أن ينتهي"
+
+#: packages/ui/src/wallet/perps/add.tsx
+msgid "How far that is"
+msgstr "كم تبعد"
+
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "How it went"
+msgstr "كيف سار الأمر"
 
 #: packages/ui/src/wallet/rounds/offers.tsx
 msgid "How long a round takes"
 msgstr "مدة الجولة"
 
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "How long and short work"
+msgstr "كيف يعمل الشراء والبيع"
+
 #: packages/ui/src/wallet/rounds/watch.tsx
 msgid "How long it runs"
 msgstr "مدتها"
 
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "How many times"
+msgstr "كم ضعفًا"
+
 #: packages/ui/src/wallet/explore/lists.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
 msgid "How much"
 msgstr "كم"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "How much of it"
+msgstr "كم منها"
+
+#. placeholder {0}: parts(0).used
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "How much you’d lose, in {0}"
+msgstr "كم ستخسر، بـ {0}"
+
+#. placeholder {0}: parts(0).used
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "How much you’d make, in {0}"
+msgstr "كم ستربح، بـ {0}"
 
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "How much, and who from"
@@ -2971,6 +3744,7 @@ msgid "How much, in {0}"
 msgstr "كم، بعملة {0}"
 
 #: packages/ui/src/wallet/market/overview.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 msgid "Hyperliquid volume"
 msgstr "التداول على Hyperliquid"
 
@@ -2995,6 +3769,14 @@ msgstr "إذا هبط {name}"
 msgid "If {name} goes up"
 msgstr "إذا صعد {name}"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "If all of it is lent out, you wait until somebody pays back"
+msgstr "إذا كان كله مُقرَضًا، تنتظر حتى يسدّد أحدهم"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "If every dollar is lent out, you wait until somebody pays back"
+msgstr "إذا كانت كل الدولارات مُقرَضة، تنتظر حتى يسدّد أحدهم"
+
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "If it goes down"
 msgstr "إذا هبط"
@@ -3006,6 +3788,11 @@ msgstr "إذا صعد"
 #: packages/ui/src/wallet/item.tsx
 msgid "If it was sent, Activity shows where."
 msgstr "إن أُرسل، فالنشاط يبيّن إلى أين."
+
+#. placeholder {0}: price(b.ends)
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "If Lumens falls to {0}, Blend sells some of yours to pay the loan."
+msgstr "إذا انخفض Lumens إلى {0}، يبيع Blend جزءًا مما لديك لسداد القرض."
 
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/link.tsx
@@ -3033,9 +3820,17 @@ msgstr "إن كان أحد يستطيع فتح أحدها، فأرسل أموا�
 msgid "If someone can unlock the lost device, send your money first."
 msgstr "إن كان أحد يستطيع فتح الجهاز المفقود، فأرسل أموالك أولًا."
 
+#: packages/core/src/words/more.ts
+msgid "If they did, your money needs it to find you."
+msgstr ""
+
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "If they differ, someone else is trying to get in."
 msgstr "إن اختلفا، فهناك من يحاول الدخول."
+
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "if you close now"
+msgstr "إذا أغلقت الآن"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "If you lose your passkey, they bring your wallet back. No website ever needs them, not even ours."
@@ -3050,6 +3845,30 @@ msgstr "مستوردة"
 msgctxt "Money that came in, over a column of amounts"
 msgid "In"
 msgstr "وارد"
+
+#. placeholder {0}: days.length
+#. placeholder {1}: often(fell)
+#. placeholder {2}: often(rose)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "In {0} days {name} fell {far} in a single day <0>{1}</0>, and rose that far <1>{2}</1>."
+msgstr "خلال {0} يومًا هبط {name} بنسبة {far} في يوم واحد <0>{1}</0>، وصعد بالقدر نفسه <1>{2}</1>."
+
+#. placeholder {0}: days.length
+#. placeholder {1}: often(fell)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "In {0} days {name} fell {far} in a single day <0>{1}</0>. It never rose that far."
+msgstr "خلال {0} يومًا هبط {name} بنسبة {far} في يوم واحد <0>{1}</0>. لم يصعد بهذا القدر أبدًا."
+
+#. placeholder {0}: days.length
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "In {0} days {name} never moved {far} in a single day."
+msgstr "خلال {0} يومًا لم يتحرك {name} بنسبة {far} في يوم واحد أبدًا."
+
+#. placeholder {0}: days.length
+#. placeholder {1}: often(rose)
+#: packages/ui/src/wallet/perps/days.tsx
+msgid "In {0} days {name} rose {far} in a single day <0>{1}</0>. It never fell that far."
+msgstr "خلال {0} يومًا صعد {name} بنسبة {far} في يوم واحد <0>{1}</0>. لم يهبط بهذا القدر أبدًا."
 
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 msgid "In {took} seconds, and we paid the fee"
@@ -3069,6 +3888,11 @@ msgstr "خلال أسبوع"
 
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "in a year"
+msgstr "خلال سنة"
+
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "In a year"
 msgstr "خلال سنة"
 
 #: packages/ui/src/wallet/send/check.tsx
@@ -3091,6 +3915,31 @@ msgstr "خلال ساعة"
 msgid "In and out"
 msgstr "الوارد والصادر"
 
+#: packages/ui/src/wallet/earn/names.ts
+msgid "In Brazilian reais"
+msgstr "بالريال البرازيلي"
+
+#. placeholder {0}: 'Blend'
+#: packages/ui/src/wallet/earn/names.ts
+msgid "In euros, at {0}"
+msgstr "باليورو، لدى {0}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "In Mexican pesos"
+msgstr "بالبيزو المكسيكي"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "In other money"
+msgstr "بعملات أخرى"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "in other places"
+msgstr "في أماكن أخرى"
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "In there"
+msgstr "بداخله"
+
 #: packages/ui/src/wallet/send/check.tsx
 msgid "In under 10 seconds"
 msgstr "في أقل من 10 ثوانٍ"
@@ -3099,13 +3948,29 @@ msgstr "في أقل من 10 ثوانٍ"
 msgid "Indices"
 msgstr "مؤشرات"
 
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "It all stays yours"
-msgstr "تبقى كلها لك"
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "is back in your wallet"
+msgstr "عاد إلى محفظتك"
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "It all stays yours, and earns nothing there."
-msgstr "يبقى كله لك، ولا يربح شيئًا هناك."
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "is lent out"
+msgstr "مُقرَض"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "is what one share is worth now"
+msgstr "هي قيمة الحصة الواحدة الآن"
+
+#: packages/core/src/words/more.ts
+msgid "It all comes back."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "It already looks after another address. Start again and make a new one."
+msgstr ""
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It also lends on other networks. A loss there is a loss here"
+msgstr "يُقرض أيضًا على شبكات أخرى. والخسارة هناك خسارة هنا"
 
 #: packages/ui/src/wallet/sites/says.ts
 msgid "It asks for a permission that stays after you close this. We never give one."
@@ -3114,6 +3979,10 @@ msgstr "يطلب إذنًا يبقى بعد إغلاقك هذا. لا نمنح �
 #: packages/ui/src/wallet/sites/says.ts
 msgid "It asks for far too high a fee"
 msgstr "يطلب رسومًا مرتفعة جدًا"
+
+#: packages/core/src/words/more.ts
+msgid "It asks for more than one key before it changes. We can’t do that yet."
+msgstr ""
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "It becomes a normal Stellar address again, and isn’t quantum-safe anymore. Few wallets can open it after us, so sending your money out is easier."
@@ -3145,11 +4014,28 @@ msgstr "لا يمكن أن يضيع، ونواصل إحضاره إلى هنا. �
 msgid "It can’t see other phones"
 msgstr "لا يمكنه رؤية هواتف أخرى"
 
+#: packages/core/src/words/more.ts
+msgid "It closed before it finished."
+msgstr ""
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "It closes {far} over the lowest {name} gets"
+msgstr "تُغلق على {far} فوق أدنى سعر يبلغه {name}"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "It closes {far} under the highest {name} gets"
+msgstr "تُغلق على {far} تحت أعلى سعر يبلغه {name}"
+
 #: packages/ui/src/wallet/send/link.tsx
 msgid "It comes back by itself in a few minutes."
 msgstr "يعود وحده خلال دقائق."
 
-#: packages/ui/src/wallet/earn/check.tsx
+#. placeholder {0}: clock(p.from ?? 0, now)
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "It comes out from {0} on"
+msgstr "يخرج ابتداءً من {0}"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
 msgid "It costs"
 msgstr "التكلفة"
 
@@ -3175,13 +4061,23 @@ msgstr "لم يتحرك."
 msgid "It doesn’t say where it is. Only go on if you copied the code there yourself."
 msgstr "لا يذكر عنوانه. تابع فقط إن نسخت الرمز من هناك بنفسك."
 
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "It earns from now on"
-msgstr "بدأ يربح من الآن"
-
 #: packages/ui/src/wallet/rounds/stands.ts
 msgid "It ended where it began"
 msgstr "انتهى حيث بدأ"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "It ended. Your {ten} is gone."
+msgstr "انتهت. ذهبت {ten}."
+
+#. placeholder {0}: written(usdOf(o.ends))
+#: packages/ui/src/wallet/perps/track.tsx
+msgid "It ends at {0}. The price is {is}."
+msgstr "تنتهي عند {0}. السعر {is}."
+
+#. placeholder {0}: price(usdOf(o.ends))
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "It ends before that, at {0}"
+msgstr "تنتهي قبل ذلك، عند {0}"
 
 #: packages/ui/src/wallet/sites/going.tsx
 msgid "It finishes by itself. You can leave this."
@@ -3195,6 +4091,15 @@ msgstr "تتبع سعر العملة الحقيقية. وبقية هذه الص�
 msgid "It goes on there. If you closed that one, it goes on here."
 msgstr "يستمر هناك. وإن أغلقت تلك النافذة، يستمر هنا."
 
+#: packages/ui/src/wallet/earn/trays-open.tsx
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "It goes on. We’ll tell you"
+msgstr "مستمرة. سنخبرك"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It grew {own} a year this month"
+msgstr "نما بنسبة {own} سنويًا هذا الشهر"
+
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It has left {place}, and waits until this wallet can hold it. It can’t get lost."
 msgstr "غادر {place}، وينتظر حتى تتمكن هذه المحفظة من استلامه. لا يمكن أن يضيع."
@@ -3202,6 +4107,16 @@ msgstr "غادر {place}، وينتظر حتى تتمكن هذه المحفظة 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It has left Stellar and can’t get lost. Circle hands it over on {place}. You can close this."
 msgstr "غادر Stellar ولا يمكن أن يضيع. تسلّمه Circle على {place}. يمكنك إغلاق هذا."
+
+#. placeholder {0}: price(usdOf(o.from))
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "It has to be above {0}"
+msgstr "يجب أن يكون فوق {0}"
+
+#. placeholder {0}: price(usdOf(o.from))
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "It has to be below {0}"
+msgstr "يجب أن يكون تحت {0}"
 
 #: packages/ui/src/wallet/across/bringing.ts
 msgid "It has to be on {place} for this."
@@ -3232,6 +4147,20 @@ msgstr "لم يعد هناك"
 msgid "It just started"
 msgstr "بدأت للتو"
 
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "It keeps"
+msgstr "يأخذ"
+
+#. placeholder {0}: ltr('10%')
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It keeps {0} of what it earns"
+msgstr "يأخذ {0} مما يربحه"
+
+#. placeholder {0}: ltr('1%')
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "It moved more than {0}"
+msgstr "تحرّك أكثر من {0}"
+
 #. placeholder {0}: says(lacks).text
 #. placeholder {1}: says({ ...lacks, units: lacks.has }).text
 #: packages/ui/src/wallet/sites/asking.tsx
@@ -3250,6 +4179,10 @@ msgstr "لم يخرج أصلًا"
 msgid "It never reached Stellar"
 msgstr "لم يصل إلى Stellar قط"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It only earns while Etherfuse keeps the bills it sold you"
+msgstr "لا يربح إلا ما دامت Etherfuse تحتفظ بالأذون التي باعتك إياها"
+
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "It only leaves this device. Your money stays at your address, and your passkey or words open it again."
 msgstr "تُزال من هذا الجهاز فقط. أموالك تبقى في عنوانك، ومفتاح المرور أو الكلمات تفتحها من جديد."
@@ -3266,6 +4199,10 @@ msgstr "يبدو مألوفًا فقط"
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "It only looks like {0}, which you’ve used before. Compare every letter."
 msgstr "إنه يشبه فقط {0} الذي استخدمته من قبل. قارن كل حرف."
+
+#: packages/core/src/words/more.ts
+msgid "It owes money on Blend, and only its old key can pay that back."
+msgstr ""
 
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "It renews itself"
@@ -3306,17 +4243,21 @@ msgstr "يستخدم مفتاح المرور نفسه الذي على هذا ا�
 msgid "It shows here the moment it lands."
 msgstr "سيظهر هنا لحظة وصوله."
 
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "It stands behind your loan now"
-msgstr "يضمن قرضك الآن"
-
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "It stands on their phone."
 msgstr "الزر ظاهر على هاتفه."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "It stays there until you’ve paid"
-msgstr "يبقى هناك حتى تسدّد"
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It stays in for half an hour"
+msgstr "يبقى فيه نصف ساعة"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It stays in your name"
+msgstr "يبقى باسمك"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "It takes nothing in right now"
+msgstr "لا يقبل شيئًا الآن"
 
 #: packages/ui/src/wallet/sites/parts.tsx
 msgid "It takes nothing until you approve it here"
@@ -3344,6 +4285,11 @@ msgstr "السعر الآن {0}، لذا لم يُشترَ شيء."
 msgid "It’s {0} now, so nothing was sold."
 msgstr "السعر الآن {0}، لذا لم يُبَع شيء."
 
+#. placeholder {0}: price(usdOf(set.at))
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "It’s at {0} now"
+msgstr "هو عند {0} الآن"
+
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "It’s at a one-time address of yours. It should come back within the hour."
 msgstr "إنه في عنوان لك لمرة واحدة. يُفترض أن يعود خلال ساعة."
@@ -3364,7 +4310,8 @@ msgstr "هو لمن تعطيه الرابط. يمكنك إلغاؤه من الن
 msgid "It’s in"
 msgstr "دخل"
 
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It’s in your wallet"
 msgstr "إنه في محفظتك"
@@ -3391,6 +4338,14 @@ msgstr "إنه في قائمة مواقع تسرق. لم يُشارَك شيء."
 msgid "It’s on Home already."
 msgstr "إنه موجود في الرئيسية بالفعل."
 
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "It’s on its way and has to run its course."
+msgstr "بدأ الأمر ويجب أن يكتمل."
+
+#: packages/ui/src/wallet/earn/facts.tsx
+msgid "It’s on Mainnet"
+msgstr "إنه على Mainnet"
+
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "It’s on Stellar. Your activity shows it in a moment."
 msgstr "وصل إلى Stellar. سيظهر في نشاطك بعد لحظات."
@@ -3399,9 +4354,17 @@ msgstr "وصل إلى Stellar. سيظهر في نشاطك بعد لحظات."
 msgid "It’s on. Too early to call"
 msgstr "بدأت. من المبكر الحكم"
 
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "It’s paid back"
-msgstr "تم السداد"
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "It’s open now"
+msgstr "أصبحت مفتوحة"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "It’s paid in Lumens"
+msgstr "يُدفع بعملة Lumens"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "It’s safe here, and it doesn’t grow."
+msgstr "إنه آمن هنا، ولا ينمو."
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "It’s still at a one-time address of yours."
@@ -3447,6 +4410,10 @@ msgstr "عنوانها"
 msgid "Its code may be old. Get a new one, and keep that page open."
 msgstr "قد يكون رمزه قديمًا. احصل على رمز جديد وأبقِ تلك الصفحة مفتوحة."
 
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "Its contract holds what’s put in"
+msgstr "عقدها يحفظ ما يوضع فيها"
+
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -3461,9 +4428,25 @@ msgstr "يجب أن يوافق صانعها"
 msgid "Its maker locked the account for good."
 msgstr "أقفل مُصدرها الحساب إلى الأبد."
 
+#: packages/core/src/words/more.ts
+msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Its passkey opens it now. The old key doesn’t."
+msgstr ""
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Its price over the last year. That’s how it pays"
+msgstr "سعره خلال السنة الماضية. هكذا يعطي عائده"
+
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Its public record"
 msgstr "سجلها العام"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Its public record on Stellar"
+msgstr "سجله العام على Stellar"
 
 #: packages/ui/src/wallet/send/paper.tsx
 msgid "Its public record, as a code"
@@ -3486,6 +4469,7 @@ msgid "Just lock it"
 msgstr "اقفلها فقط"
 
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "Keep {name} on my watchlist"
 msgstr "إبقاء {name} في قائمة متابعتي"
 
@@ -3529,7 +4513,9 @@ msgstr "أبقِ هذه مفتوحة."
 msgid "Keep this open. Our server is away, so this device does it."
 msgstr "أبقِ هذه مفتوحة. خادمنا غائب، فيقوم هذا الجهاز بالأمر."
 
+#: packages/ui/src/wallet/earn/trays-open.tsx
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 #: packages/ui/src/wallet/rounds/page.tsx
 msgid "Keep this page open until it’s done"
 msgstr "أبقِ هذه الصفحة مفتوحة حتى ينتهي"
@@ -3568,6 +4554,10 @@ msgstr "آخر 30 يومًا"
 #: packages/ui/src/wallet/inout.tsx
 msgid "Last 7 days"
 msgstr "آخر 7 أيام"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Last that low"
+msgstr "آخر مرة بهذا الانخفاض"
 
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Later"
@@ -3613,37 +4603,42 @@ msgstr "غادر {0}"
 msgid "Left {place}"
 msgstr "غادر {place}"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Lend {code}"
-msgstr "أقرض {code}"
-
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Lend {code}, and earn"
-msgstr "أقرض {code} واكسب"
-
 #: packages/ui/src/wallet/sites/places.ts
 msgid "Lend and borrow"
 msgstr "أقرض واقترض"
+
+#. placeholder {0}: ltr(`${brief(fromUnits(owed))} ${codeOf(lays)}`)
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Lend it {0} for this step"
+msgstr "أقرضها {0} لهذه الخطوة"
 
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Lend it out, take it back any time"
 msgstr "أقرضها واستردّها في أي وقت"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Lend more"
-msgstr "أقرض المزيد"
-
 #: packages/ui/src/wallet/find/places.tsx
 msgid "lend, interest, yield, savings"
 msgstr "إقراض، فائدة، عائد، توفير"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Lending pool"
+msgstr "صندوق إقراض"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Lends your dollars to others"
+msgstr "يُقرض دولاراتك لآخرين"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Lends your Lumens to others"
+msgstr "يُقرض ما لديك من Lumens لآخرين"
 
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "Length of a candle"
 msgstr "مدة الشمعة"
 
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "Lent now"
-msgstr "المُقرَض الآن"
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "Lent out"
+msgstr "مُقرَضة"
 
 #: packages/ui/src/wallet/market/glance.tsx
 msgid "Lent out, it pays"
@@ -3653,9 +4648,22 @@ msgstr "عند إقراضها تدفع"
 msgid "Lent out, with Blend"
 msgstr "مُقرَضة عبر Blend"
 
+#. placeholder {0}: money(0.01)
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "Less than {0}"
+msgstr "أقل من {0}"
+
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Letting it in"
 msgstr "يُسمح له بالدخول"
+
+#: packages/ui/src/wallet/perps/strip.tsx
+msgid "Leverage"
+msgstr "الرافعة"
+
+#: packages/ui/src/wallet/earn/columns.tsx
+msgid "lies still"
+msgstr "لا يعمل"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/looks.tsx
@@ -3682,6 +4690,10 @@ msgstr "خط"
 msgid "Line or candles"
 msgstr "خط أو شموع"
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Link"
+msgstr ""
+
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Link copied"
 msgstr "نُسخ الرابط"
@@ -3689,6 +4701,11 @@ msgstr "نُسخ الرابط"
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "Link or address"
 msgstr "رابط أو عنوان"
+
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Liquidation price"
+msgstr "سعر التصفية"
 
 #: packages/ui/src/wallet/rounds/under.tsx
 #: packages/ui/src/wallet/rounds/yours.tsx
@@ -3707,6 +4724,7 @@ msgstr "تُحمَّل الأقدم"
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "Loading prices"
 msgstr "جارٍ تحميل الأسعار"
 
@@ -3744,9 +4762,35 @@ msgstr "اقفل الآن"
 msgid "log out"
 msgstr "تسجيل الخروج"
 
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Long and short"
+msgstr "شراء وبيع"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Long if it rises, short if it falls"
+msgstr "شراء إن صعد، وبيع إن هبط"
+
 #: packages/ui/src/wallet/finding.tsx
 msgid "Long or short"
 msgstr "شراء أو بيع"
+
+#: packages/ui/src/wallet/perps/offers.tsx
+msgid "Long or short {name}"
+msgstr "شراء أو بيع {name}"
+
+#. placeholder {0}: ltr(`${most}×`)
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Long or short, up to {0}"
+msgstr "شراء أو بيع، حتى {0}"
+
+#: packages/ui/src/wallet/find/places.tsx
+msgid "long, short, leverage, futures, margin"
+msgstr "شراء، بيع، رافعة، عقود آجلة، هامش"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type before a coin whose price they think will rise. Words with commas between"
+msgid "long, up"
+msgstr "شراء، صعود"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/looks.tsx
@@ -3835,9 +4879,34 @@ msgstr "خاسر"
 msgid "Lost"
 msgstr "خسرت"
 
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Lost as {name} fell"
+msgstr "خسرتها مع هبوط {name}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Lost as {name} rose"
+msgstr "خسرتها مع صعود {name}"
+
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Lost or seen by someone? Make new ones."
 msgstr "ضاعت أو رآها أحد؟ أنشئ كلمات جديدة."
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Lumens"
+msgstr "Lumens"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Lumens can fall"
+msgstr "يمكن أن ينخفض Lumens"
+
+#. placeholder {0}: inFall(n)
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Lumens can fall {0}"
+msgstr "يمكن أن ينخفض Lumens بنسبة {0}"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Lumens falls so fast that loans aren’t covered any more"
+msgstr "أن ينخفض Lumens بسرعة فلا تبقى القروض مغطاة"
 
 #: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
@@ -3850,7 +4919,7 @@ msgstr "صانعها"
 #. placeholder {0}: says(m).by ?? ''
 #. placeholder {0}: says.by
 #: packages/ui/src/wallet/adding/find.tsx
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 #: packages/ui/src/wallet/sites/parts.tsx
 msgid "Made by {0}"
@@ -3909,6 +4978,11 @@ msgstr "إجراء التغيير وقفلها"
 msgid "Making a place for {0} in your wallet. About 30 seconds, so keep this page open."
 msgstr "نهيئ مكانًا لـ {0} في محفظتك. نحو 30 ثانية، فأبقِ هذه الصفحة مفتوحة."
 
+#: packages/ui/src/wallet/earn/trays.tsx
+msgid "Making a place for {code} in your wallet. About 30 seconds, so keep this page open."
+msgstr "جارٍ تجهيز مكان لـ {code} في محفظتك. نحو 30 ثانية، فأبقِ هذه الصفحة مفتوحة."
+
+#: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 msgid "Making a place for USDC in your wallet. About 30 seconds, so keep this page open."
 msgstr "نجهز مكانًا لـ USDC في محفظتك. نحو 30 ثانية، فأبقِ هذه الصفحة مفتوحة."
@@ -3923,7 +4997,6 @@ msgid "Market cap"
 msgstr "القيمة السوقية"
 
 #: packages/ui/src/wallet/amount/rows.tsx
-#: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/pay/figure.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Max"
@@ -3957,6 +5030,14 @@ msgstr "مذكرة {0}"
 msgid "Messages"
 msgstr "الرسائل"
 
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Mexico’s bills"
+msgstr "أذون المكسيك"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Mexico’s treasury bills"
+msgstr "أذون الخزانة المكسيكية"
+
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "Money coming in"
 msgstr "أموال تصل"
@@ -3972,6 +5053,10 @@ msgstr "المال المنقول"
 #: packages/ui/src/wallet/viewfinder.tsx
 msgid "Money sent by link"
 msgstr "مال مُرسل برابط"
+
+#: packages/core/src/words/more.ts
+msgid "Money sent there could never come back out."
+msgstr ""
 
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "Money sent to you by link"
@@ -3996,6 +5081,10 @@ msgstr "المزيد لشبكة Stellar"
 #: packages/ui/src/wallet/sites/index.tsx
 msgid "More places"
 msgstr "أماكن أخرى"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "More times, more of both"
+msgstr "مضاعفة أكبر، والاثنان أكبر"
 
 #: packages/ui/src/wallet/market/page.tsx
 msgid "More with {name}"
@@ -4032,6 +5121,10 @@ msgstr "محفظتي على {place}"
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "My rounds"
 msgstr "جولاتي"
+
+#: packages/ui/src/wallet/settings/messages.tsx
+msgid "My trades"
+msgstr "صفقاتي"
 
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "My wallet is in this browser"
@@ -4111,6 +5204,8 @@ msgstr "جديد عليك. تأكد من العنوان معهم أولًا."
 msgid "New. This opens it."
 msgstr "جديد. هذا يفتحه."
 
+#: packages/ui/src/wallet/perps/first.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Next"
 msgstr "التالي"
@@ -4166,6 +5261,14 @@ msgstr "لا رد من خادمنا. ما توافق عليه في {name} يبق
 msgid "No answer from there."
 msgstr "لا رد من هناك."
 
+#: packages/core/src/words/more.ts
+msgid "No answer in time."
+msgstr ""
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "No change"
+msgstr ""
+
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "No change in a month"
 msgstr "لا تغيير خلال شهر"
@@ -4191,6 +5294,7 @@ msgid "No collectibles yet"
 msgstr "لا مقتنيات بعد"
 
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "No connection"
 msgstr "لا اتصال"
@@ -4200,11 +5304,45 @@ msgstr "لا اتصال"
 msgid "No connection since {0}"
 msgstr "لا اتصال منذ {0}"
 
+#. placeholder {0}: clock(at, now)
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "No connection. Rates from {0}"
+msgstr "لا يوجد اتصال. النسب من {0}"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "No fee"
 msgstr "بلا رسوم"
 
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "No leverage"
+msgstr "بلا رافعة"
+
+#: packages/core/src/words/more.ts
+msgid "No longer used. Money sent here may be lost."
+msgstr ""
+
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "No new trades right now. They open again later."
+msgstr "لا صفقات جديدة الآن. تُفتح لاحقًا."
+
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "No price ends it"
+msgstr "لا سعر ينهيها"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "No price ends your long now"
+msgstr "لا سعر ينهي صفقة الشراء الآن"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "No price ends your short now"
+msgstr "لا سعر ينهي صفقة البيع الآن"
+
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/close.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/open.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/rounds/stands.ts
 msgid "No price right now"
@@ -4254,7 +5392,7 @@ msgstr "لا أحد"
 msgid "Nobody asks for money there."
 msgstr "لا أحد يطلب المال هناك."
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/borrowing.ts
 msgid "Nobody can borrow right now"
 msgstr "لا يمكن لأحد الاقتراض الآن"
 
@@ -4281,6 +5419,10 @@ msgstr "لم يتحقق أحد من عنوان الويب هذا. هل هو ال
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "Nobody has named it"
 msgstr "لم يسمِّه أحد"
+
+#: packages/core/src/words/more.ts
+msgid "Nobody has opened this address. Check it’s right."
+msgstr ""
 
 #: packages/ui/src/wallet/pay/payee.ts
 msgid "Nobody has that name. Paste their address."
@@ -4353,7 +5495,25 @@ msgstr "لا نعرف من أصدرها"
 msgid "Nobody yet"
 msgstr "لا أحد بعد"
 
-#: packages/ui/src/wallet/earn/going.tsx
+#. placeholder {0}: ltr(percent(partCut(cut), 0))
+#. placeholder {1}: cents(cut.left)
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "Noether closed {0} of it. {1} is still open."
+msgstr "أغلقت Noether منها {0}. ما زال {1} مفتوحًا."
+
+#. placeholder {0}: ltr(percent(0.01, 0))
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Noether’s {0} for ending it"
+msgstr "{0} لـ Noether مقابل إنهائها"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/perps/pays.ts
+msgid "Noether’s own dollar"
+msgstr "دولار Noether الخاص"
+
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/card.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/card.tsx
@@ -4362,15 +5522,19 @@ msgstr "لا أحد بعد"
 msgid "None"
 msgstr "لا شيء"
 
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "None of it can be sold"
-msgstr "لا يمكن بيع أي منها"
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "None of it can come back yet. Pay back some first"
+msgstr "لا يمكن أن يعود شيء بعد. سدّد جزءًا أولًا"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "None, no price ends it"
+msgstr "لا شيء، لا سعر ينهيها"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "None. The site pays it."
 msgstr "لا شيء. يدفعها الموقع."
 
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/send/check.tsx
 msgid "None. We pay it."
 msgstr "لا شيء. ندفعها نحن."
@@ -4391,6 +5555,10 @@ msgstr "غير متصل بعد"
 msgid "Not enough {a}"
 msgstr "لا يوجد ما يكفي من {a}"
 
+#: packages/core/src/words/more.ts
+msgid "Not enough {coin}"
+msgstr ""
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Not enough {fuel} on {place}"
 msgstr "لا يوجد ما يكفي من {fuel} على {place}"
@@ -4398,6 +5566,10 @@ msgstr "لا يوجد ما يكفي من {fuel} على {place}"
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "Not in anybody’s account."
 msgstr "ليس في حساب أي أحد."
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Not in the last year"
+msgstr "ليس خلال السنة الماضية"
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Not known on this device"
@@ -4408,8 +5580,11 @@ msgid "Not money we know"
 msgstr "مال لا نعرفه"
 
 #: packages/ui/src/wallet/adding/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/protection/change.tsx
+#: packages/ui/src/wallet/protection/leave.tsx
 #: packages/ui/src/wallet/protection/words.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -4465,8 +5640,9 @@ msgstr "ليست لديك"
 msgid "Not yours?"
 msgstr "ليس لك؟"
 
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
 msgid "Nothing"
 msgstr "لا شيء"
 
@@ -4487,6 +5663,10 @@ msgstr "لا شيء باسم “{0}” يُتداول هنا."
 msgid "Nothing called “{text}”."
 msgstr "لا شيء باسم «{text}»."
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Nothing changes"
+msgstr "لا يتغير شيء"
+
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "Nothing else. Apple delivers them, so it can read them."
 msgstr "لا شيء غير ذلك. توصلها Apple، لذا يمكنها قراءتها."
@@ -4499,6 +5679,10 @@ msgstr "لا شيء غير ذلك. توصلها Google، لذا يمكنها ق�
 msgid "Nothing else. They’re locked until they reach this browser."
 msgstr "لا شيء غير ذلك. تبقى مقفلة إلى أن تصل إلى هذا المتصفح."
 
+#: packages/core/src/words/more.ts
+msgid "Nothing is there. Money sent to it would be lost."
+msgstr ""
+
 #. placeholder {0}: clockAt(closesAt(next))
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 msgid "Nothing left your wallet. The next one takes bets until {0}."
@@ -4507,10 +5691,6 @@ msgstr "لم يخرج شيء من محفظتك. التالية تقبل الره
 #: packages/ui/src/wallet/activity.tsx
 msgid "Nothing like that"
 msgstr "لا شيء مطابق"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Nothing more"
-msgstr "لا شيء إضافي"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Nothing starred yet"
@@ -4522,15 +5702,7 @@ msgstr "لا نجوم بعد"
 msgid "Nothing there? Switch {0} to {1}, then open it from here again."
 msgstr "لا شيء هناك؟ حوّل {0} إلى {1}، ثم افتحها من هنا مجددًا."
 
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Nothing to take back"
-msgstr "لا شيء لاسترداده"
-
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Nothing to take out"
-msgstr "لا شيء لسحبه"
-
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -4553,6 +5725,7 @@ msgstr "لم يُوقَّع شيء. يمكنك طلبه هناك مجددًا."
 msgid "Nothing yet"
 msgstr "لا شيء بعد"
 
+#: packages/ui/src/wallet/earn/columns.tsx
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "Now"
@@ -4583,6 +5756,10 @@ msgctxt "The price a candle opened at, one letter"
 msgid "O"
 msgstr "O"
 
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "of {name}"
+msgstr "من {name}"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Off"
 msgstr "متوقفة"
@@ -4592,6 +5769,7 @@ msgid "Off for good"
 msgstr "متوقف نهائيًا"
 
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "Off your watchlist"
 msgstr "أُزيلت من قائمة متابعتك"
 
@@ -4620,6 +5798,10 @@ msgstr "مفعّلة"
 msgid "On {0}"
 msgstr "على {0}"
 
+#: packages/ui/src/wallet/rounds/elsewhere.tsx
+msgid "On {on}"
+msgstr "على {on}"
+
 #: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/add.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
@@ -4638,6 +5820,8 @@ msgstr "في الطريق إلى {0}"
 
 #: packages/ui/src/wallet/explore/lists.tsx
 #: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "On Stellar"
 msgstr "على Stellar"
@@ -4646,14 +5830,15 @@ msgstr "على Stellar"
 msgid "On Stellar since"
 msgstr "على Stellar منذ"
 
+#. placeholder {0}: it.by
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "On Stellar, made by {0}"
+msgstr "على Stellar، أصدرها {0}"
+
 #. placeholder {0}: nameOf(it)
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "On Testnet this is our stand-in for {0}"
 msgstr "على Testnet، هذه بديلتنا عن {0}"
-
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "On Testnet, Blend sets the price of XLM itself."
-msgstr "على Testnet، تحدد Blend سعر XLM بنفسها."
 
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "On the site, press Connect and pick <0/>. Then bring its code here."
@@ -4679,6 +5864,11 @@ msgstr "علينا"
 msgid "On your watchlist"
 msgstr "في قائمة متابعتك"
 
+#: packages/ui/src/wallet/perps/days.tsx
+msgctxt "How often something happened: once, twice"
+msgid "once"
+msgstr "مرة"
+
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "Once a coin gets to your price"
 msgstr "عندما تصل عملة إلى سعرك"
@@ -4696,6 +5886,22 @@ msgstr "بعد فتح عنوانك، على {name} أن يطلب من جديد."
 msgid "One for one, says {0}"
 msgstr "واحدة بواحدة، بحسب {0}"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "One key can change it"
+msgstr "يمكن لمفتاح واحد تغييره"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "One key owns this market"
+msgstr "مفتاح واحد يملك هذا السوق"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "One key, {at}"
+msgstr "مفتاح واحد، {at}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "One key, Gami Labs"
+msgstr "مفتاح واحد، Gami Labs"
+
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "One of them is lost"
 msgstr "فقدت أحدها"
@@ -4704,15 +5910,28 @@ msgstr "فقدت أحدها"
 msgid "Ones you get on Stellar show here."
 msgstr "ما تستلمه على Stellar يظهر هنا."
 
-#. placeholder {0}: about(c.left, coin)
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Only {0} can come out right now."
-msgstr "يمكن سحب {0} فقط الآن."
+#. placeholder {0}: many(free)
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Only {0} can come back"
+msgstr "يمكن أن يعود {0} فقط"
+
+#. placeholder {0}: money(usdOf(p.left) * (p.usd ?? 0))
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Only {0} can come out now"
+msgstr "يمكن أن يخرج {0} فقط الآن"
 
 #. placeholder {0}: listed([...new Set(ids.map(codeOf))])
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Only {0}, on Stellar. No memo needed."
 msgstr "{0} فقط، على Stellar. لا حاجة إلى مذكرة."
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Only {covers} can be borrowed right now"
+msgstr "يمكن اقتراض {covers} فقط الآن"
+
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Only {there} is in there"
+msgstr "يوجد فيه {there} فقط"
 
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Only a Testnet wallet can pay it."
@@ -4767,6 +5986,10 @@ msgstr "لا تفتحها إلا أجهزتك. إذا فقدتها كلها، ت
 msgid "Only your passkey opens it. If you lose that, 24 words bring your money back."
 msgstr "لا يفتحها إلا مفتاح المرور. إذا فقدته، تعيد 24 كلمة أموالك."
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Only your wallet can take it out"
+msgstr "محفظتك وحدها يمكنها إخراجه"
+
 #. placeholder {0}: place.name
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "Open {0}"
@@ -4783,6 +6006,10 @@ msgstr "مفتوح بالفعل"
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Open in a full tab"
 msgstr "افتحها في علامة تبويب كاملة"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Open it again"
+msgstr "افتحها مجددًا"
 
 #: packages/ui/src/wallet/sites/going.tsx
 msgid "Open it for ten minutes"
@@ -4819,8 +6046,22 @@ msgid "Open this page in the browser inside your wallet’s app."
 msgstr "افتح هذه الصفحة في المتصفح داخل تطبيق محفظتك."
 
 #: packages/ui/src/wallet/send/receipt.tsx
+msgid "Opened it"
+msgstr "فتحها"
+
+#: packages/ui/src/wallet/send/receipt.tsx
 msgid "Opened this wallet"
 msgstr "فتح هذه المحفظة"
+
+#: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Opening your long"
+msgstr "جارٍ فتح صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Opening your short"
+msgstr "جارٍ فتح صفقة البيع"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Opens for ten minutes"
@@ -4833,6 +6074,10 @@ msgstr "أو USDC إن كانت Stellar ضمن شبكاته لديهم"
 #: packages/ui/src/wallet/rounds/page.tsx
 msgid "Other coins"
 msgstr "عملات أخرى"
+
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Other perps"
+msgstr "عقود دائمة أخرى"
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
@@ -4878,9 +6123,18 @@ msgstr "نظرة عامة"
 msgid "Paid by Stillmine"
 msgstr "تدفعها Stillmine"
 
+#: packages/ui/src/wallet/perps/slip.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "Paid to you"
 msgstr "دُفع لك"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Paid with"
+msgstr "دُفع بـ"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Paid you out"
+msgstr "دفعت لك"
 
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "Part of this code is missing. Copy it again on the site."
@@ -4889,6 +6143,14 @@ msgstr "جزء من هذا الرمز مفقود. انسخه مجددًا من �
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Part of this link is missing"
 msgstr "جزء من هذا الرابط ناقص"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Part of your long ended"
+msgstr "انتهى جزء من صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Part of your short ended"
+msgstr "انتهى جزء من صفقة البيع"
 
 #: packages/ui/src/wallet/adding/missing.tsx
 #: packages/ui/src/wallet/everyone.tsx
@@ -4937,9 +6199,19 @@ msgstr "الدفع مجددًا؟"
 msgid "Pay anyone"
 msgstr "ادفع لأي شخص"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
 msgid "Pay back"
 msgstr "سداد"
+
+#: packages/core/src/words/more.ts
+msgid "Pay back your loan first"
+msgstr ""
+
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Pay some back or add Lumens, and it stops."
+msgstr "سدّد جزءًا أو أضف Lumens فيتوقف."
 
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Pay the address they show you"
@@ -4953,6 +6225,7 @@ msgstr "ادفع إلى الجديد"
 msgid "Pay this?"
 msgstr "هل تدفع هذا؟"
 
+#: packages/ui/src/wallet/amount/pays.ts
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/send/note.tsx
@@ -4977,6 +6250,15 @@ msgstr "ادفع، دفع، أرسل، إرسال، حول، أعط"
 #: packages/ui/src/wallet/rounds/price.tsx
 msgid "paying"
 msgstr "يُدفع"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Paying back {much}"
+msgstr "جارٍ سداد {much}"
+
+#. placeholder {0}: money(usdOf(allOwed(loan.owed)))
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "Paying it all back takes {0}"
+msgstr "سداده كله يتطلب {0}"
 
 #: packages/ui/src/wallet/find/index.tsx
 msgid "Payments"
@@ -5010,19 +6292,38 @@ msgstr "الأعلى عائدًا"
 msgid "People"
 msgstr "الأشخاص"
 
+#: packages/core/src/words/more.ts
+msgid "People have reported this address for fraud."
+msgstr ""
+
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/market/price-now.ts
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "People have reported whoever made this coin for fraud."
 msgstr "أبلغ أشخاص عن صانع هذه العملة بالاحتيال."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "People who borrow on Blend"
-msgstr "من يقترضون على Blend"
-
 #: packages/ui/src/wallet/send/who.tsx
 msgid "People you’ve paid"
 msgstr "أشخاص دفعت لهم"
+
+#: packages/ui/src/wallet/explore/row.tsx
+#: packages/ui/src/wallet/market/glance.tsx
+#: packages/ui/src/wallet/perps/offers.tsx
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Perp"
+msgstr "عقد دائم"
+
+#: packages/ui/src/wallet/explore/index.tsx
+#: packages/ui/src/wallet/find/index.tsx
+#: packages/ui/src/wallet/find/places.tsx
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Perps"
+msgstr "عقود دائمة"
+
+#. placeholder {0}: timesOf(MOST)
+#: packages/ui/src/wallet/explore/lists.tsx
+msgid "Perps, up to {0}"
+msgstr "عقود دائمة، حتى {0}"
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "Person or wallet"
@@ -5035,6 +6336,10 @@ msgstr "هاتف، حاسوب، مفتاح مرور"
 #: packages/ui/src/wallet/rounds/page.tsx
 msgid "Pick a coin"
 msgstr "اختر عملة"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Pick a way, and choose here how much goes in."
+msgstr "اختر طريقة، وحدّد هنا كم يدخل."
 
 #: packages/ui/src/wallet/viewfinder.tsx
 msgid "Point it at somebody’s code."
@@ -5059,6 +6364,10 @@ msgstr "تفضيلات، خيارات، اسم هذه المحفظة"
 #: packages/ui/src/wallet/sites/inside.tsx
 msgid "Press Connect on the site if you still want to use it."
 msgstr "اضغط Connect في الموقع إن كنت لا تزال تريد استخدامه."
+
+#: packages/core/src/words/more.ts
+msgid "Press Show to check them."
+msgstr ""
 
 #: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/market/trade.tsx
@@ -5096,6 +6405,7 @@ msgstr "مفتاح خاص، مفتاح سري، عبارة الاسترداد، 
 msgid "private, balance"
 msgstr "خاص، الرصيد"
 
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/made-by.tsx
 #: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/send/paper.tsx
@@ -5103,38 +6413,66 @@ msgstr "خاص، الرصيد"
 msgid "Public record"
 msgstr "السجل العام"
 
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "Put down"
-msgstr "كضمان"
+#: packages/ui/src/wallet/riding.tsx
+msgid "put in"
+msgstr "وُضع"
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Put down in all"
-msgstr "إجمالي الضمان"
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Put in"
+msgstr "إدخال"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Put down more"
-msgstr "ضع ضمانًا أكبر"
+#. placeholder {0}: names.at
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Put in {0}"
+msgstr "أدخل {0}"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Put in {ten} and say {name} goes up. Pull its price, and see what your {ten} is worth."
+msgstr "ضع {ten} وقل إن {name} سيصعد. اسحب سعره وانظر كم تساوي {ten}."
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "Put in more"
+msgstr "إدخال المزيد"
+
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Put in the pot"
+msgstr "إدخال في الوعاء"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Put it in this wallet?"
 msgstr "هل تضعه في هذه المحفظة؟"
 
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Puts your dollars in many places"
+msgstr "يوزّع دولاراتك على أماكن كثيرة"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Puts your Lumens in many places"
+msgstr "يوزّع ما لديك من Lumens على أماكن كثيرة"
+
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 msgid "Putting {put} on {on}"
 msgstr "نضع {put} على {on}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Putting in {much}"
+msgstr "جارٍ إدخال {much}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Putting it in your wallet"
 msgstr "نضعه في محفظتك"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Reading the pool"
-msgstr "جارٍ قراءة المجمّع"
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Rates change all the time. What you see is today’s."
+msgstr "تتغير النسب باستمرار. ما تراه هو نسب اليوم."
 
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "Reading what happened from Stellar."
-msgstr "جارٍ قراءة ما حدث من Stellar."
+#: packages/ui/src/wallet/earn/page.tsx
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Reading what it brings"
+msgstr "جارٍ قراءة ما يجلبه"
 
 #: packages/ui/src/wallet/market/after.tsx
 #: packages/ui/src/wallet/swap/going.tsx
@@ -5146,6 +6484,8 @@ msgstr "نقرأ من Stellar ما أعطيته وما حصلت عليه."
 msgid "Real assets"
 msgstr "أصول حقيقية"
 
+#: packages/ui/src/wallet/perps/page.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
 #: packages/ui/src/wallet/rounds/page.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 #: packages/ui/src/wallet/send/going.tsx
@@ -5181,6 +6521,11 @@ msgstr "رفض"
 msgid "Remove"
 msgstr "إزالة"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgctxt "Taking a stop loss or a take profit off a trade"
+msgid "Remove"
+msgstr "إزالة"
+
 #: packages/ui/src/wallet/adding/dropping.tsx
 msgid "Remove {code}"
 msgstr "إزالة {code}"
@@ -5206,13 +6551,22 @@ msgstr "إزالة على أي حال"
 msgid "Remove it"
 msgstr "إزالة"
 
+#: packages/core/src/words/more.ts
+msgid "Remove the memo"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Remove the other key in the wallet that added it, then come back."
+msgstr ""
+
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Remove this wallet"
 msgstr "إزالة هذه المحفظة"
 
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -5237,7 +6591,6 @@ msgstr "استُبدل {0}"
 msgid "request, invoice, payment link"
 msgstr "طلب، فاتورة، رابط دفع"
 
-#: packages/ui/src/wallet/earn/amount.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
 msgid "Review"
@@ -5251,10 +6604,18 @@ msgstr "مراجعة الجسر"
 msgid "Review swap"
 msgstr "مراجعة المبادلة"
 
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Right away"
+msgstr "فورًا"
+
 #. placeholder {0}: by(goes.far)
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "Rises {0}"
 msgstr "يرتفع {0}"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "Round"
+msgstr "الجولة"
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "round, bet, higher or lower, prediction"
@@ -5271,6 +6632,11 @@ msgstr "ستظهر هنا الجولات التي تنضم إليها"
 #: packages/ui/src/wallet/rounds/page.tsx
 msgid "Rounds you joined"
 msgstr "الجولات التي انضممت إليها"
+
+#. placeholder {0}: 'Noether'
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "Runs on {0}"
+msgstr "يعمل على {0}"
 
 #: packages/ui/src/wallet/rounds/around.tsx
 #: packages/ui/src/wallet/rounds/ticket.tsx
@@ -5449,6 +6815,10 @@ msgstr "عرض النشاط"
 msgid "See all"
 msgstr "عرض الكل"
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "See details"
+msgstr ""
+
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "See for yourself"
 msgstr "تأكد بنفسك"
@@ -5462,6 +6832,7 @@ msgstr "عرض"
 msgid "See it on {0}"
 msgstr "عرضه على {0}"
 
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
 msgid "See it on Stellar"
 msgstr "عرضها على Stellar"
@@ -5474,9 +6845,25 @@ msgstr "عرض السعر الجديد"
 msgid "See the one I know"
 msgstr "عرض من أعرفه"
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "See the public record"
+msgstr ""
+
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "See the receipt"
 msgstr "عرض الإيصال"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "See the rest"
+msgstr ""
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "See the round"
+msgstr "شاهد الجولة"
+
+#: packages/ui/src/wallet/send/receipt.tsx
+msgid "See the trade"
+msgstr "شاهد الصفقة"
 
 #: packages/ui/src/wallet/protection/sheet-of-words.tsx
 msgid "See them again"
@@ -5494,6 +6881,10 @@ msgstr "انظر ماذا يطلب"
 msgid "See what’s next"
 msgstr "عرض التالي"
 
+#: packages/ui/src/wallet/protection/change.tsx
+msgid "See what’s open"
+msgstr "شاهد ما هو مفتوح"
+
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "See your activity"
 msgstr "عرض نشاطك"
@@ -5502,6 +6893,11 @@ msgstr "عرض نشاطك"
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Sell"
 msgstr "بيع"
+
+#: packages/ui/src/wallet/earn/facts.tsx
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Sell it any time"
+msgstr "بِعه متى شئت"
 
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Sell or send all of it first"
@@ -5527,6 +6923,10 @@ msgstr "إرسال"
 msgid "Send again"
 msgstr "إرسال مجددًا"
 
+#: packages/core/src/words/more.ts
+msgid "Send at least 1 XLM"
+msgstr ""
+
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Send back"
 msgstr "إرجاع"
@@ -5535,6 +6935,14 @@ msgstr "إرجاع"
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Send it"
 msgstr "إرساله"
+
+#: packages/core/src/words/more.ts
+msgid "Send it {amount} more"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Send it a little more XLM"
+msgstr ""
 
 #: packages/ui/src/wallet/across/where.tsx
 msgid "Send it to your address"
@@ -5570,6 +6978,14 @@ msgstr "الإرسال برابط"
 #: packages/ui/src/wallet/send/memo.tsx
 msgid "Send without one"
 msgstr "أرسل بدون مذكرة"
+
+#: packages/core/src/words/more.ts
+msgid "Send without the memo"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Send XLM first"
+msgstr ""
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "send, transfer"
@@ -5617,6 +7033,14 @@ msgstr "أضف تنبيهًا"
 msgid "Set one on any coin’s page."
 msgstr "أضف تنبيهًا من صفحة أي عملة."
 
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Setting stop loss"
+msgstr "جارٍ ضبط وقف الخسارة"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Setting take profit"
+msgstr "جارٍ ضبط جني الأرباح"
+
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/index.tsx
 #: packages/ui/src/wallet/wallets.tsx
@@ -5626,6 +7050,7 @@ msgstr "الإعدادات"
 #: packages/ui/src/wallet/market/more.tsx
 #: packages/ui/src/wallet/market/page.tsx
 #: packages/ui/src/wallet/paid/index.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
 #: packages/ui/src/wallet/receive.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 #: packages/ui/src/wallet/send/share.tsx
@@ -5635,6 +7060,11 @@ msgstr "مشاركة"
 #: packages/ui/src/wallet/send/share.tsx
 msgid "Share as a picture"
 msgstr "مشاركة كصورة"
+
+#: packages/ui/src/wallet/find/said.ts
+msgctxt "What people type before a coin whose price they think will fall. Words with commas between"
+msgid "short, down"
+msgstr "بيع، هبوط"
 
 #: packages/ui/src/wallet/settings/index.tsx
 #: packages/ui/src/wallet/spam.tsx
@@ -5662,6 +7092,14 @@ msgstr "إظهار المبالغ"
 #: packages/ui/src/wallet/activity.tsx
 msgid "Show everything"
 msgstr "عرض الكل"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Show it for dollars"
+msgstr "اعرضه للدولار"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Show it for Lumens"
+msgstr "اعرضه لـ Lumens"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Show it in Activity"
@@ -5709,23 +7147,43 @@ msgstr "اعرض رمزك، أو أرسل رابطًا يطلب المبلغ ب�
 msgid "Shown on Home"
 msgstr "يظهر في الرئيسية"
 
-#. placeholder {0}: day(put.since, 'short')
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "since {0}"
-msgstr "منذ {0}"
+#. placeholder {0}: day(since * DAY)
+#. placeholder {1}: money(Math.round(all)).replace(/[.,]00/, '')
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Since it opened on {0}. {1} is in the pot"
+msgstr "منذ افتتاحه في {0}. في الوعاء {1}"
 
 #: packages/ui/src/wallet/explore/index.tsx
 #: packages/ui/src/wallet/find/index.tsx
 msgid "Sites"
 msgstr "مواقع"
 
+#: packages/ui/src/wallet/perps/first.tsx
 #: packages/ui/src/wallet/tour/index.tsx
 msgid "Skip"
 msgstr "تخطَّ"
 
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Slide it for more room"
+msgstr "اسحبه لمساحة أكبر"
+
+#: packages/ui/src/wallet/perps/add.tsx
+msgid "Slide to add"
+msgstr "اسحب للإضافة"
+
+#. placeholder {0}: many(units)
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Slide to add {0}"
+msgstr "اسحب لإضافة {0}"
+
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Slide to bet"
 msgstr "اسحب لتراهن"
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Slide to borrow {0}"
+msgstr "اسحب لاقتراض {0}"
 
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Slide to bridge"
@@ -5737,6 +7195,22 @@ msgstr "اسحب للنقل مجددًا"
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Slide to buy"
+msgstr "اسحب للشراء"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Slide to change"
+msgstr "اسحب للتغيير"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Slide to close"
+msgstr "اسحب للإغلاق"
+
+#: packages/ui/src/wallet/earn/collect.tsx
+msgid "Slide to collect"
+msgstr "اسحب للتحصيل"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Slide to long"
 msgstr "اسحب للشراء"
 
 #: packages/ui/src/wallet/send/check.tsx
@@ -5751,6 +7225,24 @@ msgstr "اسحب للدفع"
 msgid "Slide to pay again"
 msgstr "اسحب للدفع مجددًا"
 
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "Slide to pay back {0}"
+msgstr "اسحب لسداد {0}"
+
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "Slide to pay it all back"
+msgstr "اسحب لسداده كله"
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "Slide to put in {0}"
+msgstr "اسحب لإدخال {0}"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Slide to remove"
+msgstr "اسحب للإزالة"
+
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Slide to sell"
 msgstr "اسحب للبيع"
@@ -5759,9 +7251,35 @@ msgstr "اسحب للبيع"
 msgid "Slide to send"
 msgstr "اسحب للإرسال"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Slide to set"
+msgstr "اسحب للضبط"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Slide to short"
+msgstr "اسحب للبيع"
+
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Slide to swap"
 msgstr "اسحب للمبادلة"
+
+#. placeholder {0}: many(units)
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Slide to take back {0}"
+msgstr "اسحب لاسترداد {0}"
+
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Slide to take it all back"
+msgstr "اسحب لاسترداده كله"
+
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Slide to take it all out"
+msgstr "اسحب لإخراجه كله"
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Slide to take out {0}"
+msgstr "اسحب لإخراج {0}"
 
 #: packages/ui/src/wallet/market/after.tsx
 msgid "So nothing was bought."
@@ -5784,11 +7302,6 @@ msgstr "لذلك لا نوقّعه. لم يخرج شيء من محفظتك."
 msgid "Sold {0}"
 msgstr "باع {0}"
 
-#. placeholder {0}: price(sold)
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "Sold at {0}"
-msgstr "تُباع عند {0}"
-
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Some apps cut a long link short. Ask them for it again."
 msgstr "بعض التطبيقات تقص الروابط الطويلة. اطلبه مرة أخرى."
@@ -5796,6 +7309,10 @@ msgstr "بعض التطبيقات تقص الروابط الطويلة. اطلب
 #: packages/ui/src/wallet/topup/exchange.tsx
 msgid "Some call it XLM"
 msgstr "يسميها بعضهم XLM"
+
+#: packages/core/src/words/more.ts
+msgid "Some is already on its way. Use Max."
+msgstr ""
 
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Some of it can still come back to you"
@@ -5829,6 +7346,10 @@ msgstr "شخص آخر يتلقى"
 msgid "Someone else has that name."
 msgstr "هذا الاسم لشخص آخر."
 
+#: packages/core/src/words/more.ts
+msgid "Someone else signs for it too"
+msgstr ""
+
 #: packages/ui/src/wallet/settings/inside.tsx
 msgid "Something isn’t finished, and this device still looks after it. Finish it first."
 msgstr "هناك شيء لم يكتمل بعد، وهذا الجهاز ما زال يتابعه. أكمله أولًا."
@@ -5837,6 +7358,10 @@ msgstr "هناك شيء لم يكتمل بعد، وهذا الجهاز ما زا
 msgid "Something isn’t finished, and this device still looks after it. It finishes by itself in a few minutes."
 msgstr "هناك شيء لم يكتمل بعد، وهذا الجهاز ما زال يتابعه. سيكتمل من تلقاء نفسه خلال بضع دقائق."
 
+#: packages/core/src/words/more.ts
+msgid "Something new on your address"
+msgstr ""
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Source code"
 msgstr "الشيفرة المصدرية"
@@ -5844,6 +7369,11 @@ msgstr "الشيفرة المصدرية"
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Starred"
 msgstr "بنجمة"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgctxt "After the short pages about long and short"
+msgid "Start"
+msgstr "ابدأ"
 
 #: packages/ui/src/wallet/rounds/under.tsx
 msgid "Starting"
@@ -5880,6 +7410,7 @@ msgid "Stellar costs almost nothing. We don’t sign this."
 msgstr "رسوم Stellar شبه معدومة. لا نوقّع هذا."
 
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Stellar didn’t answer"
 msgstr "لم تُجب Stellar"
@@ -5895,10 +7426,6 @@ msgstr "لم يقبله Stellar. لم يخرج شيء من محفظتك."
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "Stellar gets the price"
 msgstr "Stellar يستلم السعر"
-
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "Stellar hasn’t answered yet. Don’t do it again until we know. You can close this."
-msgstr "لم تُجب Stellar بعد. لا تكرّر ذلك حتى نعرف. يمكنك إغلاق هذا."
 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Stellar hasn’t answered yet. Don’t swap it again until we know. You can close this."
@@ -5926,6 +7453,7 @@ msgid "Stellar tried it and refused. A price may have moved, or there’s too li
 msgstr "جرّبه Stellar ورفضه. ربما تغيّر سعر، أو أن شيئًا لا يكفي."
 
 #: packages/ui/src/wallet/market/overview.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 msgid "Stellar volume"
 msgstr "التداول على Stellar"
 
@@ -5935,7 +7463,7 @@ msgstr "محفظة Stellar"
 
 #: packages/ui/src/wallet/adding/dropping.tsx
 #: packages/ui/src/wallet/adding/index.tsx
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/market/mine.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -5943,6 +7471,7 @@ msgid "Stellar’s deposit"
 msgstr "وديعة Stellar"
 
 #: packages/ui/src/wallet/market/safety.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 msgid "Stellar’s own coin"
 msgstr "عملة Stellar نفسها"
 
@@ -5960,9 +7489,9 @@ msgstr "الخطوة {0} من {1}"
 msgid "Still finding out what it would do."
 msgstr "ما زلنا نتحقق مما سيفعله."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Still lent"
-msgstr "ما يبقى مُقرَضًا"
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Still in there"
+msgstr "ما زال بداخله"
 
 #: packages/ui/src/wallet/wall.tsx
 msgid "Still looking through Stellar"
@@ -5972,10 +7501,9 @@ msgstr "ما زلنا نبحث في Stellar"
 msgid "Still on"
 msgstr "ما زال يعمل"
 
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Still put down"
-msgstr "ما يبقى كضمان"
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Still there"
+msgstr "ما زال هناك"
 
 #: packages/ui/src/wallet/scan.tsx
 msgid "Stillmine can’t use the camera. Allow it in your browser, or choose a picture of the code."
@@ -5988,6 +7516,36 @@ msgstr "الأسهم"
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Stop"
 msgstr "توقف"
+
+#: packages/ui/src/wallet/perps/card.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/pins.ts
+msgid "Stop loss"
+msgstr "وقف الخسارة"
+
+#: packages/ui/src/wallet/perps/pins.ts
+msgid "Stop loss {much}"
+msgstr "وقف الخسارة {much}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Stop loss closed your long"
+msgstr "أغلق وقف الخسارة صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Stop loss closed your short"
+msgstr "أغلق وقف الخسارة صفقة البيع"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Stop loss is off"
+msgstr "وقف الخسارة متوقف"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Stop loss is set"
+msgstr "ضُبط وقف الخسارة"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Stopped"
+msgstr ""
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "Stops opening it"
@@ -6012,19 +7570,6 @@ msgstr "بادل على أي حال"
 #: packages/ui/src/wallet/sites/places.ts
 msgid "Swap coins"
 msgstr "بدّل العملات"
-
-#. placeholder {0}: coin.code
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Swap for {0}"
-msgstr "بادل للحصول على {0}"
-
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Swap for {code}"
-msgstr "بادِل للحصول على {code}"
-
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Swap for some, or get paid in it."
-msgstr "بادِل للحصول عليها، أو استلم دفعة بها."
 
 #: packages/ui/src/wallet/swap/says.ts
 msgid "Swap less, or receive some first."
@@ -6064,25 +7609,41 @@ msgstr "أوقفها"
 msgid "Switch to {0}"
 msgstr "الانتقال إلى {0}"
 
+#: packages/ui/src/wallet/earn/facts.tsx
 #: packages/ui/src/wallet/market/foot.tsx
 #: packages/ui/src/wallet/market/glance.tsx
 msgid "Switch to Mainnet"
 msgstr "الانتقال إلى Mainnet"
+
+#: packages/core/src/words/more.ts
+msgid "Switching its key off would stop the coin. Use an address that only holds money."
+msgstr ""
+
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Take back"
+msgstr "استرداد"
 
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Take it"
 msgstr "خذه"
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Take it back when you like"
-msgstr "استردّه متى شئت"
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Take it back"
+msgstr "استرده"
 
-#: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/send/note.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Take it out"
 msgstr "السحب"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "Take it out any time"
+msgstr "أخرجه متى شئت"
+
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "Take Lumens back"
+msgstr "استرداد Lumens"
 
 #: packages/ui/src/wallet/across/where.tsx
 #: packages/ui/src/wallet/find/places.tsx
@@ -6090,17 +7651,51 @@ msgstr "السحب"
 msgid "Take money out"
 msgstr "سحب المال"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/earned.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
+#: packages/ui/src/wallet/earn/way.tsx
 msgid "Take out"
 msgstr "سحب"
+
+#. placeholder {0}: names.name
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Take out of {0}"
+msgstr "إخراج من {0}"
+
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Take out of the pot"
+msgstr "إخراج من الوعاء"
+
+#: packages/ui/src/wallet/perps/card.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/pins.ts
+msgid "Take profit"
+msgstr "جني الأرباح"
+
+#: packages/ui/src/wallet/perps/pins.ts
+msgid "Take profit {much}"
+msgstr "جني الأرباح {much}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Take profit closed your long"
+msgstr "أغلق جني الأرباح صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Take profit closed your short"
+msgstr "أغلق جني الأرباح صفقة البيع"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Take profit is off"
+msgstr "جني الأرباح متوقف"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Take profit is set"
+msgstr "ضُبط جني الأرباح"
 
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 msgid "Take the next one"
 msgstr "انضم إلى التالية"
-
-#: packages/ui/src/wallet/earn/going.tsx
-msgid "Take your XLM back"
-msgstr "استرد XLM الخاص بك"
 
 #: packages/ui/src/wallet/send/link.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -6110,6 +7705,10 @@ msgstr "أُخذ"
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Taken by"
 msgstr "أخذه"
+
+#: packages/core/src/words/more.ts
+msgid "Takes about 15 seconds. You can close this."
+msgstr ""
 
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Takes about 30 seconds. You can close this."
@@ -6123,11 +7722,21 @@ msgstr "يسحب عرضًا"
 msgid "Takes under 10 seconds."
 msgstr "يستغرق أقل من 10 ثوانٍ."
 
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Taking back {much}"
+msgstr "جارٍ استرداد {much}"
+
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Taking longer than usual"
 msgstr "يستغرق أطول من المعتاد"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Taking longer than usual. {children}"
+msgstr ""
 
 #: packages/ui/src/wallet/send/link.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -6139,6 +7748,23 @@ msgstr "يستغرق أطول من المعتاد. يمكنك إغلاق هذه.
 #: packages/ui/src/wallet/sites/going.tsx
 msgid "Taking longer than usual. Your money is fine."
 msgstr "يستغرق أطول من المعتاد. أموالك بخير."
+
+#. placeholder {0}: whole(usd)
+#: packages/ui/src/wallet/earn/take-out.tsx
+msgid "Taking out {0}"
+msgstr "جارٍ إخراج {0}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Taking out {much}"
+msgstr "جارٍ إخراج {much}"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Taking stop loss off"
+msgstr "جارٍ إيقاف وقف الخسارة"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Taking take profit off"
+msgstr "جارٍ إيقاف جني الأرباح"
 
 #: packages/ui/src/wallet/touch/together.tsx
 msgid "Tap to pay"
@@ -6158,6 +7784,7 @@ msgstr "أخبرني عند {usd}. غيّره"
 
 #: packages/ui/src/wallet/market/alert.tsx
 #: packages/ui/src/wallet/market/page.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "Tell me at a price"
 msgstr "أخبرني عند سعر معيّن"
 
@@ -6166,7 +7793,6 @@ msgid "Tell us something"
 msgstr "أخبرنا بشيء"
 
 #: packages/ui/src/wallet/activity.tsx
-#: packages/ui/src/wallet/earn/tab.tsx
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/send/bar.tsx
 #: packages/ui/src/wallet/sites/index.tsx
@@ -6211,6 +7837,14 @@ msgstr "ليس هذا رابطًا. يبدأ بـ https."
 msgid "That isn’t a Stellar address."
 msgstr "ليس هذا عنوان Stellar."
 
+#: packages/core/src/words/more.ts
+msgid "That isn’t a Stellar address. Check for a missing or wrong letter."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "That isn’t a whole secret key. It starts with S and has 56 letters and numbers."
+msgstr ""
+
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "That memo is too long."
 msgstr "تلك المذكرة طويلة جدًا."
@@ -6228,13 +7862,17 @@ msgstr "تلك أُغلقت للتو. الآن {0}"
 msgid "That opens a wallet. We emptied the field, and nothing was kept or sent."
 msgstr "هذا يفتح محفظة. أفرغنا الحقل، ولم يُحفظ شيء ولم يُرسل."
 
+#: packages/core/src/words/more.ts
+msgid "That passkey is taken"
+msgstr ""
+
 #: packages/ui/src/wallet/settings/server.ts
 msgid "That server is on another network."
 msgstr "ذلك الخادم على شبكة أخرى."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "That’s a big part of this pool, so getting all of it back at once may take a while. You can lose money, if loans aren’t paid back."
-msgstr "هذا جزء كبير من هذا المجمّع، لذا قد يستغرق استرداده كله دفعة واحدة وقتًا. قد تخسر مالًا إن لم تُسدَّد القروض."
+#: packages/core/src/words/more.ts
+msgid "That’s {count} words. A wallet has 12 or 24."
+msgstr ""
 
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "That’s a Stellar address. This one has to be on {place}."
@@ -6248,6 +7886,14 @@ msgstr "هذا أقصى عدد يمكننا إحضاره في اليوم. لم �
 msgid "That’s if nobody takes it. You can cancel any time before."
 msgstr "هذا إن لم يأخذه أحد. يمكنك الإلغاء في أي وقت قبل ذلك."
 
+#: packages/core/src/words/more.ts
+msgid "That’s its address. We need its words, or the secret key that starts with S."
+msgstr ""
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "That’s more than you put in"
+msgstr "هذا أكثر مما وضعت"
+
 #: packages/ui/src/wallet/adding/missing.tsx
 msgid "That’s somebody’s address. A collection’s starts with C."
 msgstr "هذا عنوان شخص. عنوان المجموعة يبدأ بحرف C."
@@ -6256,9 +7902,18 @@ msgstr "هذا عنوان شخص. عنوان المجموعة يبدأ بحرف 
 msgid "That’s something else"
 msgstr "هذا شيء آخر"
 
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "That’s this wallet’s own address."
 msgstr "هذا عنوان هذه المحفظة نفسها."
+
+#: packages/core/src/words/more.ts
+msgid "That’s too long. A memo has 28 letters at most."
+msgstr ""
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "That’s what it is now"
+msgstr "هو كذلك الآن"
 
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "The account that makes it. Press to copy"
@@ -6320,6 +7975,10 @@ msgstr "في المرة الأولى يجب أن تكون XLM"
 msgid "The five minutes are over"
 msgstr "انتهت الدقائق الخمس"
 
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "The last bit"
+msgstr "الجزء الأخير"
+
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "The last ones were made in 2019."
 msgstr "صُنعت آخرها في 2019."
@@ -6344,7 +8003,13 @@ msgstr "الجهاز المفقود يستخدم مفتاح المرور نفس�
 msgid "The money is still there, and still yours to take."
 msgstr "المال ما زال هناك، وما زال بإمكانك أخذه."
 
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "The most you can lose"
+msgstr "أقصى ما قد تخسره"
+
 #: packages/ui/src/wallet/person/alike.tsx
+#: packages/ui/src/wallet/pieces-more.tsx
 #: packages/ui/src/wallet/send/who.tsx
 msgid "The new one"
 msgstr "الجديد"
@@ -6386,21 +8051,33 @@ msgstr "ما فتحته"
 msgid "The only key it will have"
 msgstr "المفتاح الوحيد الذي سيبقى له"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
 msgid "The pool pays this on top"
 msgstr "يدفع المجمّع هذا فوق ذلك"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "The pool pays this on top, in its own coin. It can stop any day."
-msgstr "يدفع المجمّع هذا فوق ذلك، بعملته الخاصة. قد يتوقف في أي يوم."
 
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "The pool still has it for you. Once you leave, nobody can collect it."
 msgstr "ما زال المجمّع يحتفظ بها لك. بعد مغادرتك لن يستطيع أحد تحصيلها."
 
+#: packages/ui/src/wallet/perps/track.tsx
+msgid "The price is {is}."
+msgstr "السعر {is}."
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "The price is there now"
+msgstr "السعر هناك الآن"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "The price may move"
 msgstr "قد يتغير السعر بمقدار"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "The price of {name}"
+msgstr "سعر {name}"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "The price of {name} it closes at"
+msgstr "سعر {name} الذي تُغلق عنده"
 
 #. placeholder {0}: secondAt(s.stopped)
 #: packages/ui/src/wallet/rounds/stands.ts
@@ -6436,7 +8113,7 @@ msgstr "{0} الحقيقية"
 msgid "The real one"
 msgstr "الأصلية"
 
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 msgid "The same yes adds it"
 msgstr "تُضاف بالموافقة نفسها"
 
@@ -6448,9 +8125,29 @@ msgstr "لم يستجب الموقع"
 msgid "The site’s code"
 msgstr "رمز الموقع"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "The stop falls with it, never back up"
+msgstr "ينزل الوقف معه ولا يصعد أبدًا"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "The stop rises with it, never back down"
+msgstr "يصعد الوقف معه ولا ينزل أبدًا"
+
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "The time is over"
 msgstr "انتهى الوقت"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "The traders’ pot"
+msgstr "وعاء المتداولين"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "The US government pays"
+msgstr "تدفع الحكومة الأمريكية"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "The vault itself grew {own} a year this month. The rest is paid as rewards"
+msgstr "نما الخزن نفسه بنسبة {own} سنويًا هذا الشهر. ويُدفع الباقي كمكافآت"
 
 #: packages/ui/src/wallet/rounds/how.tsx
 msgid "The winners are paid"
@@ -6476,22 +8173,13 @@ msgstr "هاتفه Android"
 msgid "Then {name} asks once more. Keep this open."
 msgstr "ثم تسألك {name} مرة أخرى. أبقِ هذا مفتوحًا."
 
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "Then some of yours is sold, to pay this back"
-msgstr "عندها يُباع بعض ما لديك لسداد هذا"
+#: packages/core/src/words/more.ts
+msgid "Then carry on."
+msgstr ""
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Then you owe"
-msgstr "ثم يصبح ما عليك"
-
-#. placeholder {0}: about(loan.owed - units, coin.id)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Then you owe {0}"
-msgstr "بعدها يبقى عليك {0}"
-
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "Then you owe nothing"
-msgstr "بعدها لا يبقى عليك شيء"
+#: packages/ui/src/wallet/earn/more.tsx
+msgid "There are no Lumens in your wallet"
+msgstr "لا توجد Lumens في محفظتك"
 
 #: packages/ui/src/wallet/across/says.ts
 msgid "There isn’t enough {fuel} on {place} for its own fee. Nothing was sent."
@@ -6514,9 +8202,21 @@ msgstr "لا يوجد رمز في تلك الصورة."
 msgid "There’s no collection’s address in that. It starts with C."
 msgstr "لا يوجد عنوان مجموعة هنا. يبدأ بحرف C."
 
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "There’s no money in your wallet to pay it back with"
+msgstr "لا يوجد مال في محفظتك لسداده"
+
 #: packages/ui/src/wallet/send/choose.tsx
 msgid "There’s nothing in this wallet to pay with yet."
 msgstr "لا يوجد في هذه المحفظة ما تدفع به بعد."
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "These also rise and fall with that money."
+msgstr "هذه ترتفع وتنخفض أيضًا مع تلك العملة."
+
+#: packages/core/src/words/more.ts
+msgid "These are real words, but not in a wallet’s order, or one is wrong."
+msgstr ""
 
 #: packages/ui/src/wallet/protection/stays.tsx
 msgid "These stay"
@@ -6529,6 +8229,10 @@ msgstr "يمكنهم قفل ما في الحساب."
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "They can take it out of an account."
 msgstr "يمكنهم سحبها من الحساب."
+
+#: packages/core/src/words/more.ts
+msgid "They can’t receive {coin}"
+msgstr ""
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "They didn’t take it"
@@ -6550,6 +8254,10 @@ msgstr "لا يحصلون على شيء لا توافق عليه هنا."
 msgid "They have it"
 msgstr "وصل إليه"
 
+#: packages/core/src/words/more.ts
+msgid "They haven’t added {coin} yet. Send XLM, or ask them to add it."
+msgstr ""
+
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "They need one"
 msgstr "مطلوبة هنا"
@@ -6557,10 +8265,6 @@ msgstr "مطلوبة هنا"
 #: packages/ui/src/wallet/person/thread.tsx
 msgid "They paid"
 msgstr "دفع لك"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "They put down more than they take"
-msgstr "يضعون ضمانًا أكبر مما يأخذون"
 
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "They see it before they pay."
@@ -6599,6 +8303,10 @@ msgstr "ما زالت لك. هذه القائمة فقط."
 msgid "Thieves copy both ends."
 msgstr "اللصوص يقلدون البداية والنهاية."
 
+#: packages/core/src/words/more.ts
+msgid "This address already has the number inside. It doesn’t need a memo."
+msgstr ""
+
 #. placeholder {0}: 'USDC'
 #: packages/ui/src/wallet/send/who.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
@@ -6609,6 +8317,18 @@ msgstr "لا يستطيع هذا العنوان استلام {0}."
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 msgid "This address has a mistake in it."
 msgstr "في هذا العنوان خطأ."
+
+#: packages/core/src/words/more.ts
+msgid "This address is new. Opening it takes at least 1 XLM."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "This address is new. Send it 1 XLM first, then it can add {coin}."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "This address makes its own coin"
+msgstr ""
 
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "This browser can’t show messages while Stillmine is closed. You’ll see them in here."
@@ -6662,13 +8382,13 @@ msgstr "أُزيل هذا الجهاز"
 msgid "This exchange can’t take collectibles."
 msgstr "لا تقبل هذه المنصة المقتنيات."
 
+#: packages/core/src/words/more.ts
+msgid "This exchange only pays out from here. Use its deposit address."
+msgstr ""
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This is a different {code}"
 msgstr "هذه {code} مختلفة"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "This is a speck more than you owe, because it grows every second. What’s left over comes straight back."
-msgstr "هذا أكثر بقليل جدًا مما عليك، لأنه يزيد كل ثانية. يعود الفائض إليك فورًا."
 
 #: packages/ui/src/wallet/swap/elsewhere.tsx
 #: packages/ui/src/wallet/swap/review.tsx
@@ -6686,11 +8406,6 @@ msgstr "هذا تطبيق، لا شخص. لا تدفع إلا إن طلب منك
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This is for {net}"
 msgstr "هذا على {net}"
-
-#. placeholder {0}: clock(q.dataUpdatedAt, now)
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "This is from {0}"
-msgstr "آخر قراءة: {0}"
 
 #: packages/ui/src/wallet/send/who.tsx
 #: packages/ui/src/wallet/swap/elsewhere.tsx
@@ -6749,6 +8464,14 @@ msgstr "هذه ليست {0} من {1}."
 msgid "This isn’t the {0} people know"
 msgstr "هذه ليست {0} التي يعرفها الناس"
 
+#: packages/core/src/words/more.ts
+msgid "This key is switched off"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "This key isn’t enough"
+msgstr ""
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This link is broken"
 msgstr "هذا الرابط تالف"
@@ -6768,6 +8491,10 @@ msgstr "هذه تسمح لـ Circle بأخذ {amount}. لا يتحرك شيء ب
 #: packages/ui/src/wallet/person/alike.tsx
 msgid "This only looks like an address you know."
 msgstr "هذا العنوان يشبه فقط عنوانًا تعرفه."
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "This pool opened on {opened}"
+msgstr "افتُتح هذا الصندوق في {opened}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "This takes a few seconds."
@@ -6820,10 +8547,6 @@ msgstr "لن ينجح هذا الآن"
 #: packages/ui/src/wallet/settings/server.ts
 msgid "Those two are on different networks."
 msgstr "هذان على شبكتين مختلفتين."
-
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "Through Blend. You can lose money, if loans aren’t paid back."
-msgstr "عبر Blend. قد تخسر مالًا إذا لم تُسدَّد القروض."
 
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Time ran out"
@@ -6891,9 +8614,21 @@ msgstr "للرهان"
 msgid "to go"
 msgstr "متبقية"
 
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "To open"
+msgstr "للفتح"
+
 #: packages/ui/src/wallet/market/more.tsx
 msgid "To or from another network"
 msgstr "إلى شبكة أخرى أو منها"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "To remove it"
+msgstr "لإزالته"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "To set it"
+msgstr "لضبطه"
 
 #: packages/ui/src/wallet/rounds/price.tsx
 msgid "to start"
@@ -6902,6 +8637,22 @@ msgstr "حتى البدء"
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "To watch"
 msgstr "للمتابعة"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "to your loan"
+msgstr "إلى قرضك"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "To your loan"
+msgstr "إلى قرضك"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "to your long"
+msgstr "إلى صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "to your short"
+msgstr "إلى صفقة البيع"
 
 #: packages/ui/src/wallet/find/said.ts
 msgctxt "Small words around a name, an amount or a coin. Words with commas between"
@@ -6912,20 +8663,22 @@ msgstr "إلى، الى، ل، من، في، ب، مع، كم، هو، هي، ي
 msgid "today"
 msgstr "اليوم"
 
+#: packages/ui/src/wallet/earn/pictures.tsx
+#: packages/ui/src/wallet/earn/year.tsx
 #: packages/ui/src/wallet/inout.tsx
 #: packages/ui/src/wallet/market/overview.tsx
+#: packages/ui/src/wallet/perps/under.tsx
 msgid "Today"
 msgstr "اليوم"
-
-#. placeholder {0}: price(today)
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "Today {0}"
-msgstr "اليوم {0}"
 
 #. placeholder {0}: clock(at)
 #: packages/ui/src/wallet/market/when.ts
 msgid "Today, {0}"
 msgstr "اليوم، {0}"
+
+#: packages/core/src/words/more.ts
+msgid "Today’s free XLM is gone."
+msgstr ""
 
 #: packages/ui/src/wallet/find/places.tsx
 msgid "token, trustline"
@@ -6940,6 +8693,10 @@ msgstr "متقارب جدًا"
 msgid "Too far from today’s price"
 msgstr "بعيد جدًا عن سعر اليوم"
 
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Too far, and it ends"
+msgstr "أبعد من اللازم، وتنتهي"
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "Too little to bridge"
 msgstr "المبلغ أقل من أن يُنقل"
@@ -6947,6 +8704,14 @@ msgstr "المبلغ أقل من أن يُنقل"
 #: packages/ui/src/wallet/sites/bringing.tsx
 msgid "Too many sites are being connected right now. Try again in a few minutes."
 msgstr "يجري ربط مواقع كثيرة الآن. حاول بعد بضع دقائق."
+
+#: packages/core/src/words/more.ts
+msgid "Too many tries in a short time."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Too many words"
+msgstr ""
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "Too much at this price"
@@ -6997,11 +8762,11 @@ msgstr "جرّب مبلغًا أقل، أو استلم بعضها أولًا."
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/adding/missing.tsx
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/protection/change.tsx
 #: packages/ui/src/wallet/protection/inside.tsx
@@ -7036,6 +8801,10 @@ msgstr "جرّب بسعر {0}"
 msgid "Try it again"
 msgstr "جرّبه مجددًا"
 
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "Try it with {ten} that isn’t there"
+msgstr "جرّبها بـ {ten} غير حقيقية"
+
 #: packages/ui/src/wallet/protection/inside.tsx
 msgid "Turn it off"
 msgstr "أوقفه"
@@ -7043,6 +8812,10 @@ msgstr "أوقفه"
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Turn it on, and hold the phones together."
 msgstr "شغّله، ثم قرّبا الهاتفين."
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Turn it round and pull the price down. A short wins when it falls."
+msgstr "اقلبها واسحب السعر نزولًا. صفقة البيع تربح عندما يهبط."
 
 #: packages/ui/src/wallet/adding/allowing.tsx
 #: packages/ui/src/wallet/settings/messages.tsx
@@ -7061,11 +8834,25 @@ msgstr "تفعيل الإرسال؟"
 msgid "Turn them around"
 msgstr "اعكسهما"
 
+#: packages/ui/src/wallet/perps/days.tsx
+msgctxt "How often something happened: once, twice"
+msgid "twice"
+msgstr "مرتين"
+
 #: packages/ui/src/wallet/market/alert.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
 msgid "Type a price"
 msgstr "اكتب سعرًا"
 
+#: packages/ui/src/wallet/earn/borrow.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
+#: packages/ui/src/wallet/earn/take-out.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/open.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Type an amount"
 msgstr "اكتب مبلغًا"
@@ -7081,9 +8868,25 @@ msgstr "اكتبه بعملة {other}"
 msgid "Type it in {0}"
 msgstr "اكتبه بعملة {0}"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "type the money instead"
+msgstr "أو اكتب المبلغ"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Type the money instead"
+msgstr "اكتب المبلغ"
+
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "Type the price instead"
+msgstr "اكتب السعر"
+
 #: packages/ui/src/wallet/market/trades.tsx
 msgid "Under 1¢"
 msgstr "أقل من 1¢"
+
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "Under 1¢, closing is free"
+msgstr "أقل من 1¢، والإغلاق مجاني"
 
 #: packages/ui/src/wallet/item.tsx
 #: packages/ui/src/wallet/settings/inside.tsx
@@ -7100,9 +8903,10 @@ msgstr "حتى {0}"
 msgid "Until somebody takes it"
 msgstr "حتى يقبله أحد"
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Until then it all stays yours."
-msgstr "حتى ذلك الحين يبقى كله لك."
+#. placeholder {0}: percent(by)
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Up {0}"
+msgstr ""
 
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "Up and Down come back with your connection"
@@ -7133,14 +8937,33 @@ msgstr "صعود أم هبوط"
 msgid "Up or Down. The money waits in a contract on Stellar."
 msgstr "صعود أم هبوط. ينتظر المال في عقد على Stellar."
 
-#. placeholder {0}: brief(fromUnits(most))
-#. placeholder {0}: hide(brief(fromUnits(most)))
+#: packages/ui/src/wallet/market/glance.tsx
+msgctxt "So many times"
+msgid "Up to"
+msgstr "حتى"
+
+#. placeholder {0}: hide(many(free))
 #. placeholder {0}: many(toStellar(known.most), coin)
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/more.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Up to {0}"
 msgstr "حتى {0}"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Up to {covers}"
+msgstr "حتى {covers}"
+
+#: packages/ui/src/wallet/perps/offers.tsx
+msgid "Up to {times}, with USDC or Lumens"
+msgstr "حتى {times}، بـ USDC أو Lumens"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "US bills"
+msgstr "أذون أمريكية"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "US treasury bills"
+msgstr "أذون الخزانة الأمريكية"
 
 #: packages/ui/src/wallet/topup/index.tsx
 msgid "USDC in ~30 seconds"
@@ -7170,10 +8993,15 @@ msgstr "استخدم {0} على {1}"
 msgid "Use a new code"
 msgstr "استخدام رمز جديد"
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Use a number"
+msgstr ""
+
 #: packages/ui/src/wallet/settings/server.ts
 msgid "Use a Testnet one."
 msgstr "استخدم خادمًا على Testnet."
 
+#: packages/core/src/words/more.ts
 #: packages/ui/src/wallet/person/saving.tsx
 #: packages/ui/src/wallet/send/who.tsx
 msgid "Use another address"
@@ -7183,7 +9011,7 @@ msgstr "استخدم عنوانًا آخر"
 msgid "Use another coin"
 msgstr "استخدم عملة أخرى"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
 msgid "Use another Stellar site"
 msgstr "استخدام موقع Stellar آخر"
 
@@ -7191,9 +9019,21 @@ msgstr "استخدام موقع Stellar آخر"
 msgid "Use it on other sites"
 msgstr "استخدمها في مواقع أخرى"
 
+#: packages/core/src/words/more.ts
+msgid "Use Max."
+msgstr ""
+
 #: packages/ui/src/wallet/protection/gone.tsx
 msgid "Use my backup words"
 msgstr "استخدم كلماتي الاحتياطية"
+
+#: packages/core/src/words/more.ts
+msgid "Use numbers, with up to 7 places after the point."
+msgstr ""
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "Use text"
+msgstr ""
 
 #: packages/ui/src/wallet/send/who.tsx
 msgid "Use the old one"
@@ -7219,6 +9059,10 @@ msgstr "استخدم هذا العنوان"
 msgid "Usually within an hour"
 msgstr "عادةً خلال ساعة"
 
+#: packages/ui/src/wallet/earn/names.ts
+msgid "Vault on Upshift"
+msgstr "خزنة على Upshift"
+
 #: packages/ui/src/wallet/market/graph.tsx
 msgid "Volume"
 msgstr "حجم التداول"
@@ -7231,13 +9075,18 @@ msgstr "بانتظار"
 msgid "Waiting for {place}"
 msgstr "بانتظار {place}"
 
-#: packages/ui/src/wallet/earn/check.tsx
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Waiting for your passkey"
 msgstr "في انتظار مفتاح المرور"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "waits in its account"
+msgstr "ينتظر في حسابه"
 
 #: packages/ui/src/wallet/wallets.tsx
 msgid "Wallets"
@@ -7296,6 +9145,14 @@ msgstr "لا نرى مالًا يتحرك. لكنه قد يغيّر شيئًا �
 msgid "We’ll tell you at {0}"
 msgstr "سنخبرك عند {0}"
 
+#: packages/core/src/words/more.ts
+msgid "We’re not sure it finished"
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "We’ve run out of free XLM."
+msgstr ""
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Went back"
 msgstr "عاد"
@@ -7308,6 +9165,15 @@ msgstr "ما تربحه {sum} في سنة"
 msgid "What came of one you’re in"
 msgstr "نتيجة جولة أنت فيها"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "What can go wrong"
+msgstr "ما الذي قد يسوء"
+
+#. placeholder {0}: ltr('$100')
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "What each week did to {0}"
+msgstr "ما فعله كل أسبوع بـ {0}"
+
 #: packages/ui/src/wallet/finding.tsx
 msgid "What happened"
 msgstr "ما الذي حدث"
@@ -7315,10 +9181,6 @@ msgstr "ما الذي حدث"
 #: packages/ui/src/wallet/protection/leave.tsx
 msgid "What happens if you leave"
 msgstr "ماذا يحدث إن غادرت"
-
-#: packages/ui/src/wallet/earn/ahead.tsx
-msgid "What it brings, at today’s rate"
-msgstr "ما يحققه بمعدل اليوم"
 
 #: packages/ui/src/wallet/finding.tsx
 msgid "What it comes to"
@@ -7328,13 +9190,29 @@ msgstr "المجموع"
 msgid "What it did"
 msgstr "ما فعله"
 
+#: packages/ui/src/wallet/perps/under.tsx
+msgid "What it is, and its numbers"
+msgstr "ما هو، وأرقامه"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "What it paid, day by day"
+msgstr "ما دفعه يومًا بيوم"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "What it’s made with"
 msgstr "مما صُنع"
 
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "What it’s worth then is back in your wallet. Or set a price, and it closes by itself while you sleep."
+msgstr "ما تساويه حينها يعود إلى محفظتك. أو حدّد سعرًا، فتُغلق وحدها وأنت نائم."
+
 #: packages/ui/src/wallet/protection/drawer.tsx
 msgid "What opens it"
 msgstr "ما الذي يفتحها"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "What they’re worth in dollars goes up and down"
+msgstr "قيمتها بالدولار ترتفع وتنخفض"
 
 #: packages/ui/src/wallet/market/trade.tsx
 msgid "What to do"
@@ -7343,6 +9221,10 @@ msgstr "ماذا تفعل"
 #: packages/ui/src/wallet/find/index.tsx
 msgid "What to look for"
 msgstr "ما تبحث عنه"
+
+#: packages/ui/src/wallet/earn/year.tsx
+msgid "What you had earned by a week, and what’s ahead"
+msgstr "ما كنت قد ربحته كل أسبوع، وما هو قادم"
 
 #: packages/ui/src/wallet/market/safety.tsx
 msgid "What you have stays yours."
@@ -7378,6 +9260,11 @@ msgstr "أيًّا كانت محفظته. ثم ادفع له بالاسم."
 msgid "When"
 msgstr "متى"
 
+#. placeholder {0}: chosen ? price(usdOf(chosen)) : '…'
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "when {name} is at {0}"
+msgstr "عندما يكون {name} عند {0}"
+
 #: packages/ui/src/wallet/send/note.tsx
 msgid "When does it come back?"
 msgstr "متى يعود؟"
@@ -7395,8 +9282,20 @@ msgid "When it rises to {at}"
 msgstr "عندما يرتفع إلى {at}"
 
 #: packages/ui/src/wallet/settings/messages.tsx
+msgid "When one gets near its end, and how it ended"
+msgstr "عندما تقترب إحداها من نهايتها، وكيف انتهت"
+
+#: packages/ui/src/wallet/settings/messages.tsx
 msgid "When one you connected asks for something"
 msgstr "عندما يطلب موقع ربطته شيئًا"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "When they win, you lose"
+msgstr "عندما يربحون تخسر أنت"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "When traders lose, you earn"
+msgstr "عندما يخسر المتداولون تربح أنت"
 
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Where"
@@ -7406,6 +9305,10 @@ msgstr "أين"
 msgid "Where is your money now?"
 msgstr "أين مالك الآن؟"
 
+#: packages/ui/src/wallet/earn/columns.tsx
+msgid "Where it could go"
+msgstr "أين يمكن أن يذهب"
+
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "Where people swap it"
 msgstr "حيث يبادلها الناس"
@@ -7414,7 +9317,14 @@ msgstr "حيث يبادلها الناس"
 msgid "Where should it go?"
 msgstr "إلى أين يذهب؟"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "Where the dollars are"
+msgstr "أين الدولارات"
+
+#: packages/ui/src/wallet/earn/pictures.tsx
+msgid "Where the Lumens are"
+msgstr "أين الـ Lumens"
+
 #: packages/ui/src/wallet/paid/index.tsx
 msgid "Which coin?"
 msgstr "أي عملة؟"
@@ -7448,13 +9358,13 @@ msgstr "أي جولة"
 msgid "Which wallet?"
 msgstr "أي محفظة؟"
 
+#: packages/ui/src/wallet/earn/facts.tsx
+msgid "Who can change it"
+msgstr "من يمكنه تغييره"
+
 #: packages/ui/src/wallet/send/who.tsx
 msgid "Who gets it?"
 msgstr "من يستلمه؟"
-
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "Who has it"
-msgstr "عند من"
 
 #: packages/ui/src/wallet/market/holders.tsx
 msgid "Who made it"
@@ -7504,12 +9414,17 @@ msgstr "السبب"
 msgid "Winning"
 msgstr "رابح"
 
+#. placeholder {0}: ltr('1,000')
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "With {0} Lumens you could borrow"
+msgstr "مقابل {0} Lumens يمكنك اقتراض"
+
 #. placeholder {0}: whole(usdOf(already))
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "With the {0} you already have on it"
 msgstr "مع {0} التي وضعتها من قبل"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/page.tsx
 msgid "With this same address"
 msgstr "بهذا العنوان نفسه"
 
@@ -7529,6 +9444,14 @@ msgstr "بدونها، قد لا تعرف المنصة أن المال لك."
 msgid "Won"
 msgstr "فزت"
 
+#: packages/core/src/words/more.ts
+msgid "Word {number} isn’t a recovery word."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Word {number}, “{word}”, isn’t a recovery word."
+msgstr ""
+
 #: packages/ui/src/wallet/protection/add.tsx
 msgid "Works for 15 minutes. Waiting for it"
 msgstr "يعمل لمدة 15 دقيقة. بانتظاره"
@@ -7545,11 +9468,6 @@ msgstr "اكتبه أو انسخه بهذا الترتيب. تتوقف كلما�
 msgid "Write them down or copy them. Whoever has them has your money."
 msgstr "اكتبها أو انسخها. من يملكها يملك أموالك."
 
-#. placeholder {0}: percent(falls, 0)
-#: packages/ui/src/wallet/earn/fall.tsx
-msgid "XLM can fall {0}"
-msgstr "يمكن أن ينخفض XLM بنسبة {0}"
-
 #: packages/ui/src/wallet/market/safety.tsx
 msgctxt "The answer to: Can its maker freeze it?"
 msgid "Yes"
@@ -7564,9 +9482,17 @@ msgstr "نعم، أدخله"
 msgid "Yesterday, {0}"
 msgstr "أمس، {0}"
 
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "YieldBlox’s council signs together"
+msgstr "يوقّع مجلس YieldBlox معًا"
+
 #: packages/ui/src/wallet/rounds/who.tsx
 msgid "You"
 msgstr "أنت"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You added {much}"
+msgstr "أضفت {much}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "You already took this"
@@ -7584,6 +9510,10 @@ msgstr "طلبت أن تعرف عند {0}"
 #: packages/ui/src/wallet/rounds/how.tsx
 msgid "You bet"
 msgstr "تراهن"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You borrowed {much}"
+msgstr "اقترضت {much}"
 
 #. placeholder {0}: say(ours, coin)
 #: packages/ui/src/wallet/market/after.tsx
@@ -7603,9 +9533,17 @@ msgstr "يمكنك إغلاق هذا."
 msgid "You can leave this. It finishes by itself."
 msgstr "يمكنك المغادرة. يكتمل وحده."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "You can lose money, if loans aren’t paid back."
-msgstr "قد تخسر مالًا إذا لم تُسدَّد القروض."
+#: packages/ui/src/wallet/earn/put-in.tsx
+msgid "You can lose"
+msgstr "يمكن أن تخسر"
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "You can lose in this one"
+msgstr "يمكن أن تخسر في هذا"
+
+#: packages/ui/src/wallet/earn/way.tsx
+msgid "You can lose some of it, or all of it"
+msgstr "يمكن أن تخسر جزءًا منه أو كله"
 
 #: packages/ui/src/wallet/send/link.tsx
 msgid "You cancelled it"
@@ -7618,6 +9556,35 @@ msgstr "تراجعها قبل أن تُرسل."
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "You choose how much."
 msgstr "أنت تختار المبلغ."
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "You closed part of your long"
+msgstr "أغلقت جزءًا من صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "You closed part of your short"
+msgstr "أغلقت جزءًا من صفقة البيع"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "You closed your long"
+msgstr "أغلقت صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "You closed your short"
+msgstr "أغلقت صفقة البيع"
+
+#. placeholder {0}: ltr(`${brief(fromUnits(units))}\u00a0${w.coin.code}`)
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You collected {0}"
+msgstr "حصّلت {0}"
+
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "You could borrow up to"
+msgstr "يمكنك اقتراض حتى"
+
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "You didn’t ask for this one. Don’t follow what it says."
+msgstr ""
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "You don’t have {code}"
@@ -7636,6 +9603,10 @@ msgstr "ليس لديك عملة كهذه."
 msgid "You don’t have any {code}"
 msgstr "لا تملك أي {code}"
 
+#: packages/core/src/words/more.ts
+msgid "You don’t have that much {coin}."
+msgstr ""
+
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You don’t have that much there."
 msgstr "ليس لديك هذا القدر هناك."
@@ -7648,13 +9619,20 @@ msgstr "أنت لا تعرف من أرسل هذا. لا تُعِد إرسال أ
 msgid "You don’t need one here"
 msgstr "لا تحتاجها هنا"
 
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "You earn when traders lose"
+msgstr "تربح عندما يخسر المتداولون"
+
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "You earned"
+msgstr "ربحت"
+
 #: packages/ui/src/wallet/send/receipt.tsx
 #: packages/ui/src/wallet/sites/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "You gave"
 msgstr "أعطيت"
 
-#: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You get"
@@ -7690,6 +9668,10 @@ msgstr "تحصل على نحو {would}"
 msgid "You get at least"
 msgstr "تتلقى على الأقل"
 
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "You get back"
+msgstr "تستعيد"
+
 #. placeholder {0}: whole(put)
 #. placeholder {0}: whole(usdOf(total))
 #: packages/ui/src/wallet/rounds/bet.tsx
@@ -7718,18 +9700,23 @@ msgstr "تلقيت نحو"
 msgid "You had {put} on {on}"
 msgstr "كان لك {put} على {on}"
 
-#: packages/ui/src/wallet/earn/amount.tsx
+#: packages/ui/src/wallet/earn/way.tsx
 #: packages/ui/src/wallet/market/foot.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 msgid "You have"
 msgstr "لديك"
 
+#. placeholder {0}: goes.most
 #. placeholder {0}: hide(has)
-#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
-#. placeholder {0}: s.unit === MONEY || !pays.usd ? whole(mostOf(ground) / (rate || 1)) : ltr(`${brief(fromUnits(ground.from.free))} ${codeOf(pays.id)}`)
+#. placeholder {0}: hide(many(free))
 #: packages/ui/src/wallet/amount/rows.tsx
+#: packages/ui/src/wallet/earn/more.tsx
+#: packages/ui/src/wallet/earn/pay-back.tsx
+#: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/add.tsx
+#: packages/ui/src/wallet/perps/open.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "You have {0}"
 msgstr "لديك {0}"
@@ -7737,6 +9724,14 @@ msgstr "لديك {0}"
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "You have {MOST} price alerts. Delete one first"
 msgstr "لديك {MOST} تنبيه سعر. احذف واحدًا أولًا"
+
+#: packages/ui/src/wallet/perps/offers.tsx
+msgid "You have a {times} long open"
+msgstr "لديك صفقة شراء {times} مفتوحة"
+
+#: packages/ui/src/wallet/perps/offers.tsx
+msgid "You have a {times} short open"
+msgstr "لديك صفقة بيع {times} مفتوحة"
 
 #: packages/ui/src/wallet/adding/find.tsx
 msgid "You have it"
@@ -7746,11 +9741,6 @@ msgstr "لديك بالفعل"
 msgid "You have left"
 msgstr "المتبقي لديك"
 
-#. placeholder {0}: coin.code
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "You have no {0} here"
-msgstr "ليس لديك {0} هنا"
-
 #: packages/ui/src/wallet/find/answers.tsx
 msgid "You have none of it"
 msgstr "ليس لديك منها شيء"
@@ -7759,16 +9749,17 @@ msgstr "ليس لديك منها شيء"
 msgid "You have nothing here yet."
 msgstr "ليس لديك شيء هنا بعد."
 
-#: packages/ui/src/wallet/earn/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "You have now"
 msgstr "لديك الآن"
 
-#: packages/ui/src/wallet/earn/tab.tsx
-msgid "You lent"
-msgstr "أقرضت"
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "You keep the Lumens. It costs {cost} a year."
+msgstr "تحتفظ بـ Lumens. يكلّف {cost} سنويًا."
 
+#. placeholder {0}: whole(Math.round(much * 100) / 100)
 #. placeholder {0}: whole(usdOf(total))
+#: packages/ui/src/wallet/perps/ends.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 msgid "you lose {0}"
 msgstr "تخسر {0}"
@@ -7778,9 +9769,15 @@ msgstr "تخسر {0}"
 msgid "You lose about {0} on this swap"
 msgstr "تخسر نحو {0} في هذه المبادلة"
 
+#: packages/ui/src/wallet/earn/earned.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "You lost"
 msgstr "خسرت"
+
+#. placeholder {0}: whole(Math.round(much * 100) / 100)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "you make {0}"
+msgstr "تربح {0}"
 
 #. placeholder {0}: ltr(`${exact(missing)}\u00a0${code}`)
 #: packages/ui/src/wallet/send/opening.tsx
@@ -7799,30 +9796,32 @@ msgstr "تحتاج إلى محفظة على {net} لاستلامه."
 msgid "You need a little {fuel} on {place} for its own fee."
 msgstr "تحتاج إلى القليل من {fuel} على {place} لرسومها."
 
-#: packages/ui/src/wallet/earn/going.tsx
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
 msgid "You owe"
 msgstr "عليك"
 
-#. placeholder {0}: about(loan.owed, coin.id)
-#: packages/ui/src/wallet/earn/amount.tsx
+#. placeholder {0}: hide(owes)
+#: packages/ui/src/wallet/earn/pay-back.tsx
 msgid "You owe {0}"
 msgstr "عليك {0}"
 
-#. placeholder {0}: about(loan.owed, coin.id)
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "You owe {0}, and have none here"
-msgstr "عليك {0}، ولا تملك منها شيئًا هنا"
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "You owe {owes}"
+msgstr "عليك {owes}"
 
-#: packages/ui/src/wallet/earn/amount.tsx
-msgid "You owe nothing"
-msgstr "ليس عليك شيء"
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "You owe it"
+msgstr "عليك سدادها"
 
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You owe less now"
+msgstr "ما عليك صار أقل"
+
+#: packages/ui/src/wallet/earn/after.tsx
 msgid "You owe nothing now"
 msgstr "لم يعد عليك شيء"
 
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/earn/loaned.tsx
 msgid "You owe nothing. Take it back when you like."
 msgstr "ليس عليك شيء. استردّه متى شئت."
 
@@ -7834,6 +9833,10 @@ msgstr "دفعت"
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "You paid {who}"
 msgstr "دفعت إلى {who}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You paid back {much}"
+msgstr "سدّدت {much}"
 
 #. placeholder {0}: ago(lately.at, now)
 #: packages/ui/src/wallet/send/check.tsx
@@ -7848,15 +9851,19 @@ msgstr "دفعت له من قبل"
 msgid "You paid them here before"
 msgstr "دفعت لهم هنا من قبل"
 
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/check.tsx
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "You put down"
 msgstr "تضع كضمان"
 
+#: packages/ui/src/wallet/perps/card.tsx
+#: packages/ui/src/wallet/perps/slip.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
 msgid "You put in"
 msgstr "وضعت"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You put in {much}"
+msgstr "أدخلت {much}"
 
 #: packages/ui/src/wallet/connect.tsx
 msgid "You said no in {name}. Nothing has changed."
@@ -7871,6 +9878,10 @@ msgstr "رفضت في {name}. لم يُرسل شيء."
 #: packages/ui/src/wallet/person/saving.tsx
 msgid "You saved this one already, as {0}."
 msgstr "لقد حفظت هذا العنوان من قبل باسم {0}."
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "You say where the price goes"
+msgstr "أنت تقول إلى أين يذهب السعر"
 
 #. placeholder {0}: ago(same.at, now)
 #: packages/ui/src/wallet/swap/review.tsx
@@ -7890,10 +9901,27 @@ msgstr "بعت {0}"
 msgid "You sold {a} for {b}"
 msgstr "بعت {a} مقابل {b}"
 
-#. placeholder {0}: about(owed[1], owed[0])
-#: packages/ui/src/wallet/earn/going.tsx
+#. placeholder {0}: hide(money(owed))
+#: packages/ui/src/wallet/earn/after.tsx
 msgid "You still owe {0}"
 msgstr "ما زال عليك {0}"
+
+#. placeholder {0}: money(0.01)
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You still owe less than {0}"
+msgstr "ما زال عليك أقل من {0}"
+
+#: packages/core/src/words/more.ts
+msgid "You stopped it here"
+msgstr ""
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You took back {much}"
+msgstr "استرددت {much}"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "You took out {much}"
+msgstr "أخرجت {much}"
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "You type them only in our browser extension, never on a website."
@@ -7916,9 +9944,19 @@ msgstr "فزت"
 msgid "You’d lose about {0} on this swap."
 msgstr "ستخسر نحو {0} في هذه المبادلة."
 
-#: packages/ui/src/wallet/earn/check.tsx
-msgid "You’ll owe"
-msgstr "سيكون عليك"
+#: packages/ui/src/wallet/earn/pay-back.tsx
+msgid "You’d still owe"
+msgstr "سيبقى عليك"
+
+#. placeholder {0}: whole(-won)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "You’re already down {0}"
+msgstr "أنت خاسر {0} بالفعل"
+
+#. placeholder {0}: whole(won)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "You’re already up {0}"
+msgstr "أنت رابح {0} بالفعل"
 
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/rounds/receipt.tsx
@@ -7929,9 +9967,11 @@ msgstr "أنت مشارك"
 msgid "You’re in, in {took} seconds"
 msgstr "أنت مشارك، خلال {took} ثانية"
 
-#: packages/ui/src/wallet/earn/amount.tsx
-#: packages/ui/src/wallet/earn/check.tsx
-#: packages/ui/src/wallet/earn/tab.tsx
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "You’re long {size}"
+msgstr "اشتريت {size}"
+
+#: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/rounds/stands.ts
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/note.tsx
@@ -7972,13 +10012,48 @@ msgstr "لا اتصال لديك. هذه آخر أسعار وصلتنا."
 msgid "You’re offline. This still works."
 msgstr "أنت غير متصل. هذا ما زال يعمل."
 
+#: packages/ui/src/wallet/pieces-more.tsx
+msgid "You’re offline. Try again when you’re back."
+msgstr ""
+
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "You’re offline. We look again when you’re back."
 msgstr "لا اتصال لديك. نتحقق مرة أخرى عندما تعود."
 
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "You’re on Testnet."
+msgstr "أنت على Testnet."
+
+#. placeholder {0}: money(b.price)
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "You’re on Testnet. Blend’s pool here keeps Lumens at {0}, and a loan ends by that."
+msgstr "أنت على Testnet. يثبّت صندوق Blend هنا سعر Lumens عند {0}، وينتهي القرض بحسبه."
+
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "You’re on Testnet. What works here has its own rates, and the others are Mainnet’s."
+msgstr "أنت على Testnet. ما يعمل هنا له نسبه الخاصة، والبقية نسب Mainnet."
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "You’re short {size}"
+msgstr "بعت {size}"
+
+#: packages/ui/src/wallet/earn/names.ts
+msgid "You’re the other side of the traders"
+msgstr "أنت الطرف المقابل للمتداولين"
+
 #: packages/ui/src/wallet/add.tsx
 msgid "You’ve had today’s free coins. Send some here from another wallet."
 msgstr "حصلت على عملات اليوم المجانية. أرسل بعضها إلى هنا من محفظة أخرى."
+
+#. placeholder {0}: hide(money(base))
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Your {0} could bring"
+msgstr "قد تجلب {0} لديك"
+
+#. placeholder {0}: hide(money(base))
+#: packages/ui/src/wallet/earn/page.tsx
+msgid "Your {0} of Lumens could bring"
+msgstr "قد تجلب Lumens بقيمة {0} لديك"
 
 #. placeholder {0}: hide(money(has))
 #. placeholder {1}: hide(money(has * rate))
@@ -7989,6 +10064,10 @@ msgstr "{0} التي تملكها قد تربح نحو {1}"
 #: packages/ui/src/wallet/market/page.tsx
 msgid "Your {name}"
 msgstr "{name} لديك"
+
+#: packages/ui/src/wallet/perps/first.tsx
+msgid "Your {ten}"
+msgstr "{ten} التي وضعتها"
 
 #: packages/ui/src/wallet/sites/asking.tsx
 msgid "Your address"
@@ -8005,6 +10084,10 @@ msgstr "لن يستطيع عنوانك استلام {code} بعدها. يمكن�
 #: packages/ui/src/wallet/market/more.tsx
 msgid "Your address stops taking it"
 msgstr "يتوقّف عنوانك عن قبولها"
+
+#: packages/core/src/words/more.ts
+msgid "Your address was used somewhere else meanwhile."
+msgstr ""
 
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Your backup words"
@@ -8046,20 +10129,58 @@ msgstr "مفاتيحك وإعداداتك خلف وجهها. تعيد الكلم
 msgid "Your keys, your settings and your other wallets are behind its face."
 msgstr "مفاتيحك وإعداداتك ومحافظك الأخرى خلف وجهها."
 
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Your last long"
+msgstr "آخر صفقة شراء لك"
+
+#: packages/ui/src/wallet/perps/page.tsx
+msgid "Your last short"
+msgstr "آخر صفقة بيع لك"
+
+#: packages/ui/src/wallet/earn/after.tsx
+msgid "Your loan is paid: {much}"
+msgstr "سُدّد قرضك: {much}"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your long closes by itself at {at}"
+msgstr "تُغلق صفقة الشراء وحدها عند {at}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Your long ended"
+msgstr "انتهت صفقة الشراء"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your long ends at {ends} now"
+msgstr "تنتهي صفقة الشراء عند {ends} الآن"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your long stays open until you close it"
+msgstr "تبقى صفقة الشراء مفتوحة حتى تغلقها"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Your Lumens aren’t enough for that"
+msgstr "ما لديك من Lumens لا يكفي لذلك"
+
+#: packages/ui/src/wallet/earn/borrow.tsx
+msgid "Your Lumens cover {covers}"
+msgstr "ما لديك من Lumens يغطي {covers}"
+
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Your money comes once they approve it."
 msgstr "تصلك أموالك عندما يوافق."
 
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Your money didn’t move."
 msgstr "لم تتحرك أموالك."
 
-#: packages/ui/src/wallet/earn/going.tsx
+#: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/market/after.tsx
+#: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/rounds/bet-after.tsx
 #: packages/ui/src/wallet/send/going.tsx
 #: packages/ui/src/wallet/swap/going.tsx
@@ -8074,6 +10195,22 @@ msgstr "لم تتحرك أموالك. سنعرف خلال دقيقتين."
 msgid "Your money is fine. This is only the list."
 msgstr "أموالك بخير. هذه القائمة فقط."
 
+#: packages/core/src/words/more.ts
+msgid "Your money is safe, and {name} still opens it."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Your money is safe."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Your money is safe. Connect it again to carry on."
+msgstr ""
+
+#: packages/core/src/words/more.ts
+msgid "Your money is safe. Your old words still work."
+msgstr ""
+
 #. placeholder {0}: short(c.by)
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Your money is still on {place}, in {0}."
@@ -8083,9 +10220,17 @@ msgstr "مالك ما زال على {place}، في {0}."
 msgid "Your new key"
 msgstr "مفتاحك الجديد"
 
+#: packages/core/src/words/more.ts
+msgid "Your old key may be off already. Your money is safe either way."
+msgstr ""
+
 #: packages/ui/src/wallet/protection/words.tsx
 msgid "Your old words still work"
 msgstr "كلماتك القديمة ما زالت تعمل"
+
+#: packages/core/src/words/more.ts
+msgid "Your old words still work. Type them again to see it."
+msgstr ""
 
 #: packages/ui/src/wallet/find/places.tsx
 #: packages/ui/src/wallet/settings/drawer.tsx
@@ -8099,6 +10244,26 @@ msgstr "يمكن لمفتاح مرورك إظهار الرابط مجددًا."
 #: packages/ui/src/wallet/settings/messages.tsx
 msgid "Your phone keeps Stillmine quiet. Change it in its settings."
 msgstr "هاتفك يُسكت Stillmine. غيّر ذلك في إعداداته."
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your short closes by itself at {at}"
+msgstr "تُغلق صفقة البيع وحدها عند {at}"
+
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "Your short ended"
+msgstr "انتهت صفقة البيع"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your short ends at {ends} now"
+msgstr "تنتهي صفقة البيع عند {ends} الآن"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your short stays open until you close it"
+msgstr "تبقى صفقة البيع مفتوحة حتى تغلقها"
+
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "Your stop went off. The rest is being sold now."
+msgstr "انطلق الوقف. يُباع الباقي الآن."
 
 #: packages/ui/src/wallet/across/connecting.ts
 msgid "your wallet"

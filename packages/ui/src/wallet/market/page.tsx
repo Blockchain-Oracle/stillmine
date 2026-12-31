@@ -29,6 +29,7 @@ import {
   useWallet,
 } from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
+import { lentAt } from '../earn/at.ts'
 import {
   keep,
   keeps,
@@ -410,7 +411,9 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
             ) : !tabs || tab === 'overview' ? (
               <Overview
                 {...{ of: it, facts, worth, standIn, wide }}
-                onEarn={() => (it.rate?.how === 'lent' ? open('/earn') : onTrade('buy'))}
+                onEarn={() =>
+                  it.rate?.how === 'lent' ? open(`/way/${lentAt(network, it.id)}`) : onTrade('buy')
+                }
                 onHolders={() => show('holders')}
                 onSafety={() => show('safety')}
               />
@@ -435,7 +438,11 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
                     {...{ of: subject, wide }}
                     onShare={share}
                     onBridge={here === USDC[network] ? () => go('/swap', { state: 'bridge' }) : undefined}
-                    onEarn={it.rate?.how === 'lent' && here ? () => open('/earn') : undefined}
+                    onEarn={
+                      it.rate?.how === 'lent' && here
+                        ? () => open(`/way/${lentAt(network, it.id)}`)
+                        : undefined
+                    }
                     onRemove={
                       here && here !== 'native'
                         ? () => open('/protection/coin', { meant: here, drop: true })

@@ -9,6 +9,7 @@ import { inOrder, isCoinKind, type Thing } from '@stillmine/core/market'
 import { activity } from '@stillmine/core/read/activity'
 import { readCoin, readMaker } from '@stillmine/core/read/assets'
 import { fits } from '@stillmine/core/read/find'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { short } from '@stillmine/core/words'
 import {
   type FormEvent,
@@ -38,7 +39,8 @@ import { Face } from '../face.tsx'
 import { useMarked, useSays } from '../finding.tsx'
 import { keep, keeps, useKept, useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
-import { TextButton } from '../pieces.tsx'
+import { perpAt, perpOf, perpsOf } from '../perps/at.ts'
+import { TextButton } from '../pieces-more.tsx'
 import { Rows } from '../rows.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import type { Shown } from '../sheet.tsx'
@@ -212,6 +214,7 @@ const saysKind = (k: Kind) =>
     coins: () => t`Coins`,
     real: () => t`Real assets`,
     rounds: () => t`Up or Down`,
+    perps: () => t`Perps`,
     earn: () => t`Earn`,
     sites: () => t`Sites`,
   })[k]()
@@ -224,7 +227,8 @@ function Found({
 }: Hands & { words: string; caught: boolean; onWords: (w: string) => void }) {
   const [kind, pick] = useKept<Kind>('kind', 'all')
   const knows = useKnowing()
-  const rounds = !!ROUNDS[useSaved().network]
+  const { network } = useSaved()
+  const isHere = (k: Kind) => (k === 'rounds' ? !!ROUNDS[network] : k !== 'perps' || hasTrades(network))
   const text = words.trim()
   const { answers, one, read, lost, like } = useAnswers(text, knows, kind)
   const open = useOpen()
@@ -243,7 +247,7 @@ function Found({
     <div className="fd" onPointerMove={move}>
       <Kinds
         name={t`What to look for`}
-        all={KINDS.filter((k) => k !== 'rounds' || rounds).map((k) => [k, saysKind(k)] as const)}
+        all={KINDS.filter(isHere).map((k) => [k, saysKind(k)] as const)}
         now={kind}
         onPick={(k) => [pick(k), list.current?.scrollTo(0, 0)]}
       />
@@ -269,6 +273,8 @@ function Found({
                 ) : a.thing ? (
                   <PriceRow
                     of={a.thing}
+                    as={a.as}
+                    alike={kind === 'perps'}
                     by="volume"
                     onOpen={a.run}
                     sealed={a === real && !!same.rows.length}
@@ -519,6 +525,10 @@ function Nothing({
   const { online } = useAround()
   const pageOf = useThingPage()
   const onOpen = (it: Thing) => [saw(it.id), open(pageOf(it))]
+  const onPerp = (it: Thing) => {
+    const on = perpOf(network, it)
+    if (on) [saw(it.id), open(perpAt(on))]
+  }
   const adds = () => open('/people/new')
   if (kind === 'people')
     return (
@@ -545,6 +555,7 @@ function Nothing({
   const coins = most.filter((it) => isCoinKind(it.kind)).sort((a, b) => Number(!!b.on) - Number(!!a.on))
   const real = most.filter((it) => !isCoinKind(it.kind))
   const pays = paying(things)
+  const perps = hasTrades(network) ? perpsOf(things).map(({ it }) => it) : []
   const waiting = !things.length && !market.isError
   const lists: { is: Kind; all: Thing[]; few: Thing[] }[] = [
     { is: 'coins', all: coins, few: coins.slice(0, EACH) },
@@ -556,11 +567,14 @@ function Nothing({
         (k) => real.find((it) => it.kind === k && (it.on || k !== 'cash')) ?? [],
       ),
     },
+    ...(perps.length ? [{ is: 'perps' as const, all: perps, few: perps.slice(0, EACH) }] : []),
     { is: 'earn', all: pays, few: pays.slice(0, EACH) },
   ]
   const row = (is: Kind, it: Thing) =>
     is === 'earn' ? (
       <RateRow key={it.id} of={it} onOpen={onOpen} />
+    ) : is === 'perps' ? (
+      <PriceRow key={it.id} of={it} by="volume" as="perp" alike onOpen={onPerp} />
     ) : (
       <PriceRow key={it.id} of={it} by="volume" onOpen={onOpen} />
     )
@@ -571,6 +585,20 @@ function Nothing({
       couldnt || <ThingsWait many={8} label={t`Loading prices`} />
     ) : (
       <ul>{picked.all.map((it) => row(kind, it))}</ul>
+    )
+  const part = ({ is, all, few }: (typeof lists)[number]) =>
+    (waiting || few.length > 0) && (
+      <section key={is}>
+        <Part
+          name={saysKind(is)}
+          {...(all.length > few.length && { all: t`All ${all.length}`, onAll: () => onKind(is) })}
+        />
+        {waiting ? (
+          <ThingsWait many={EACH} label={t`Loading prices`} />
+        ) : (
+          <ul>{few.map((it) => row(is, it))}</ul>
+        )}
+      </section>
     )
   return (
     <>
@@ -622,28 +650,14 @@ function Nothing({
         </li>
       </ul>
       {couldnt}
-      {lists.map(
-        ({ is, all, few }) =>
-          (waiting || few.length > 0) && (
-            <section key={is}>
-              <Part
-                name={saysKind(is)}
-                {...(all.length > few.length && { all: t`All ${all.length}`, onAll: () => onKind(is) })}
-              />
-              {waiting ? (
-                <ThingsWait many={EACH} label={t`Loading prices`} />
-              ) : (
-                <ul>{few.map((it) => row(is, it))}</ul>
-              )}
-            </section>
-          ),
-      )}
+      {lists.slice(0, 2).map(part)}
       {rounds.length > 0 && (
         <section>
           <Part name={saysKind('rounds')} all={t`All ${rounds.length}`} onAll={() => onKind('rounds')} />
           <Lines of={rounds.slice(0, EACH)} />
         </section>
       )}
+      {lists.slice(2).map(part)}
       <section>
         <Part name={saysKind('sites')} />
         <Places of={placesOn(network).slice(0, EACH)} />

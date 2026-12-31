@@ -4,12 +4,14 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
   type Action,
+  type Earn,
   gave,
   goesIn,
   isRunning,
   type Memo,
   moved,
   needsLastLook,
+  paidIn,
   paidTo,
   spent,
   wayOn,
@@ -128,7 +130,7 @@ const Traded = ({ of: { on, long } }: { of: Pick<Which, 'on' | 'long'> }) => (
 )
 type Does = NonNullable<Row['trade']>['does']
 /** What was done with it, once it's done. An opening only says when. */
-const TRADED: Record<Does, () => string | undefined> = {
+export const TRADED: Record<Does, () => string | undefined> = {
   open: () => undefined,
   add: () => t`Money added`,
   set: () => t`Stop or profit changed`,
@@ -141,17 +143,28 @@ const TRADING: Record<Exclude<Does, 'by-itself'>, () => string> = {
   set: () => t`Changing it`,
   close: () => t`Closing`,
 }
-const roundOf = (r: Row) => (r.round ? roundIn(r.round.name) : undefined)
+export const roundOf = (r: Row) => (r.round ? roundIn(r.round.name) : undefined)
 /** When it runs. With its day, unless that's today or stands over it. */
-const runsAt = (of: Round, now: number, under?: boolean) => {
+export const runsAt = (of: Round, now: number, under?: boolean) => {
   const at = of.start * 1_000
   return under || isDay(at, now) ? timesOf(of) : `${day(at, 'short')} · ${timesOf(of)}`
 }
 
 /** Its name on its own, with the coin when that's the point of it. */
+/** Where it went by a vault's own name, and what was done with the pool. */
+const earned = (does: Earn['does'], vault: Earn['vault']) =>
+  !vault
+    ? DID[does]
+    : vault === 'pot'
+      ? goesIn(does)
+        ? t`Into the pot`
+        : t`Out of the pot`
+      : goesIn(does)
+        ? t`Into ${'Gami'}`
+        : t`Out of ${'Gami'}`
 export const named = (r: Row) =>
   r.does
-    ? DID[r.does]
+    ? earned(r.does, r.vault)
     : r.kind === 'coin-added' && r.coin
       ? t`${r.coin.code} added`
       : r.kind === 'coin-gone' && r.coin
@@ -252,7 +265,11 @@ function mine(
   const link = w.kind === 'send' && !!w.link
   const over = a.state === 'done'
   const title = pool ? (
-    (over ? DID : DO)[pool.does]
+    over || pool.vault ? (
+      earned(pool.does, pool.vault)
+    ) : (
+      DO[pool.does]
+    )
   ) : swap ? (
     intoWhat(swap.coin, swap.into)
   ) : bet ? (
@@ -287,6 +304,8 @@ function mine(
         : pool && !goesIn(pool.does) && `${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`
   const went = pool && !running ? ltr(`${brief(fromUnits(moved(pool, a.end?.got)))} ${pool.coin.code}`) : sum
   const paid = paidTo(w)
+  /** Another coin paid for it, so what went in never lay in their wallet. */
+  const turned = !!pool?.pays && !pool.pays.own
   return {
     mark: running ? <Spinner /> : waits ? <Link size={20} /> : <ArrowUp size={20} />,
     picture:
@@ -331,12 +350,18 @@ function mine(
         ? undefined
         : w.kind === 'give' || (running && (back || (pool && !goesIn(pool.does))))
           ? sum
-          : ltr(came ? `+${came}` : `−${went}`),
+          : ltr(came ? `+${came}` : turned ? went : `−${went}`),
     tone: pool || w.kind === 'give' ? undefined : came ? 'in' : 'out',
-    gave: swap && !running ? ltr(`−${sum}`) : undefined,
+    gave: swap && !running ? ltr(`−${sum}`) : pool && !running ? besides(pool, a.end) : undefined,
   }
 }
 
+/** The other coin that moved: what paid for it, or what stood behind a loan and came home. */
+const besides = (w: Earn, end: Action['end']) => {
+  const said = (units: bigint, code: string) => `${brief(fromUnits(units))} ${code}`
+  if (w.pays) return ltr(`−${said(paidIn(w, end).units, w.pays.coin.code)}`)
+  return w.home && ltr(`+${said(BigInt(w.home.gets ?? w.home.amount), w.home.coin.code)}`)
+}
 const doneAt = (what: string | undefined, at: string) => (what ? `${what} · ${at}` : at)
 /** With what they wrote on it. An exchange's number says nothing to anyone, and a stranger's words aren't repeated. */
 const noted = (at: string, memo?: Memo) => (memo?.kind === 'text' ? `${at} · ${memo.value}` : at)
@@ -355,30 +380,35 @@ function past(
 ): Said {
   const came = cameIn(r)
   const round = roundOf(r)
-  const money = r.amount && Number(r.amount) > 0
+  /** Another coin paid for all of it. */
+  const turned = !r.also && r.into
+  const { coin, amount } = turned || r
+  const money = amount && Number(amount) > 0
   const sum = r.item
     ? r.item.strange
       ? t`Collectible`
       : itemName(r.item)
-    : money && `${brief(r.amount ?? '0')} ${r.coin?.code}`
+    : money && `${brief(amount)} ${coin?.code}`
   const sign =
     r.item || r.halfway
       ? ''
-      : r.does
-        ? goesIn(r.does)
-          ? '−'
-          : '+'
-        : came || r.gave || r.kind === 'paid-out' || r.kind === 'trade-back'
-          ? '+'
-          : r.kind === 'sent' || r.kind === 'bet' || r.kind === 'trade'
+      : turned
+        ? ''
+        : r.does
+          ? goesIn(r.does)
             ? '−'
-            : ''
+            : '+'
+          : came || r.gave || r.kind === 'paid-out' || r.kind === 'trade-back'
+            ? '+'
+            : r.kind === 'sent' || r.kind === 'bet' || r.kind === 'trade'
+              ? '−'
+              : ''
   const link = came ? undefined : r.link
   return {
     mark: link?.state === 'open' ? <Link size={20} /> : markOf(r, 20),
     picture:
-      link?.state === 'open' || r.across ? undefined : r.does && r.coin ? (
-        <Badged id={r.coin.id} Icon={Grown} />
+      link?.state === 'open' || r.across ? undefined : r.does && coin ? (
+        <Badged id={coin.id} Icon={Grown} />
       ) : r.gave && r.coin ? (
         <Badged id={r.coin.id} Icon={Swap} />
       ) : round ? (
@@ -440,8 +470,17 @@ function past(
     ),
     end: sum && (r.kind === 'back' || r.unsure ? sum : ltr(`${sign}${sum}`)),
     tone: r.kind === 'back' || r.unsure ? 'quiet' : r.does || !sign ? undefined : sign === '+' ? 'in' : 'out',
-    gave: r.gave && !r.does && !r.unsure ? ltr(`−${brief(r.gave.amount)} ${r.gave.coin.code}`) : undefined,
+    gave: r.unsure ? undefined : (withIt(r) ?? undefined),
   }
+}
+
+/** The other coin in one line of it: what a swap took, what paid for lending, or what came home with a loan's end. */
+const withIt = (r: Row) => {
+  const said = (sign: string, x: { coin: { code: string }; amount?: string | undefined }) =>
+    ltr(`${sign}${brief(x.amount ?? '0')} ${x.coin.code}`)
+  if (!r.does) return r.gave && said('−', r.gave)
+  if (r.into && r.coin && !r.also) return said('−', { coin: r.coin, amount: r.amount })
+  return r.home ? said('+', r.home) : r.also && said('−', r.also)
 }
 
 interface One {

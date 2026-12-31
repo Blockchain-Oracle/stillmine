@@ -2,15 +2,13 @@
 import { t } from '@lingui/core/macro'
 import {
   type Ahead,
-  aheadIn,
   endsAt,
   type Phase,
   type Point,
-  phaseOf,
   type Round,
   type Side,
-  wouldEnd,
 } from '@stillmine/core/rounds/check'
+import { aheadIn, phaseOf, wouldEnd } from '@stillmine/core/rounds/turns'
 import { useAround } from '../../data.tsx'
 import { type RoundIs, useLine, useStopped } from './asks.ts'
 import { useClock } from './clock.ts'

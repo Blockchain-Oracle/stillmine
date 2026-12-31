@@ -14,6 +14,7 @@ import { useCalled, useHide, useHome, useMoney, usePool, useWaited, useWallet } 
 import { Coins, Cross } from './drawn.tsx'
 import { useUnsure } from './need.tsx'
 import { brief, fromWhom } from './pieces.tsx'
+import { useRides } from './rides.ts'
 import { Money } from './scene.tsx'
 
 /** `failed`: nothing is known, and nothing answers. */
@@ -23,20 +24,22 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const hide = useHide()
   const pool = usePool()
   const every = home && holdings(home, actions)
-  const there = home ? pooled(pool.data?.mine, home.prices) : []
+  const there = home ? pooled(pool.data, home.prices) : []
+  const rides = useRides()
   // Whoever never lent anything isn't told about a pool. With older pages still to come, nobody knows.
   const { history } = home ?? {}
-  const missing =
+  const noPool =
     !!home?.opened &&
     !pool.data &&
     (!history || !!history.more || history.rows.some((r) => r.kind === 'earn'))
+  const missing = noPool || rides.missing
   /** Everything of theirs, less what they owe. Until all of it was asked for there's no number, or it would jump. */
-  const waits = missing && pool.isLoading
-  const mine = every && !waits ? mineOf(every, there) : undefined
+  const waits = (noPool && pool.isLoading) || rides.waits
+  const mine = every && !waits ? mineOf(every, there, rides.usd) : undefined
   const total = mine?.total
   const none = every ? unpriced(every) : 0
   return {
-    ...{ every, mine, total, waits },
+    ...{ every, mine, total, waits, rides },
     there,
     /** Nothing is missing from it, so its past can be worked out. */
     whole: !missing,

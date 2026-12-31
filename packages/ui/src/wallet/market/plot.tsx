@@ -14,7 +14,7 @@ import {
 import { BellOn, Down, Minus, Plus, Up } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { type Aim, moveTo, pressAim, useAim } from './aim.ts'
-import type { Dot, Inks, Pen } from './drawing.ts'
+import type { Dot, Inks, Pen, Pin } from './drawing.ts'
 import { frames } from './frames.ts'
 import { type PlotProps, useGraph } from './plot-of.ts'
 
@@ -129,7 +129,7 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
     return { far: Math.hypot(a[0] - b[0], a[1] - b[1]), middle: (a[0] + b[0]) / 2 }
   }
   const down = (e: PointerEvent) => {
-    if ((e.target as Element).closest('button, .gr-aim')) return
+    if ((e.target as Element).closest('button, .gr-aim, [data-pulls]')) return
     const [x, y] = spot(e)
     downs.current.set(e.pointerId, [x, y])
     box.current?.setPointerCapture(e.pointerId)
@@ -239,6 +239,11 @@ export function Plot({ label, says, tag, dots, onRing, children, ...p }: PlotOf)
           </button>
         )
       })}
+      <Tags
+        {...{ pins: p.pins, onPin: p.onPin, part }}
+        heightOf={(id) => graph.current?.pinAt(id) ?? 0}
+        priceAt={(y) => graph.current?.priceAt(y)}
+      />
       <Handle
         {...{ aim: p.aim, price: p.price, part: part('aim') }}
         heightOf={(usd) => graph.current?.heightOf(usd) ?? 0}
@@ -271,6 +276,106 @@ export const RingFace = ({ says }: { says: string }) => (
     {says}
   </span>
 )
+
+/** What a trade's price is called, with an arrow to where it is when that's out of sight. */
+export const PinFace = ({ of: { says, pulls } }: { of: Pin }) => (
+  <span dir="auto">
+    {pulls && <i className="gr-grip" />}
+    <i className="gr-over">
+      <Up size={11} />
+    </i>
+    <i className="gr-under">
+      <Down size={11} />
+    </i>
+    {says}
+  </span>
+)
+/** Every price their trade has or had while this page is open. One that's gone still fades out under its name. */
+export function usePins(pins: PlotProps['pins']) {
+  const is = useAim(pins)
+  const had = useRef(new Map<Pin['id'], Pin>())
+  for (const p of is?.list ?? []) had.current.set(p.id, p)
+  return [...had.current.values()].map((of) => ({ of, on: !!is?.list.some((p) => p.id === of.id) }))
+}
+/** Up and down by one, with the keys of a slider. */
+export const STEPS: Record<string, 1 | -1> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }
+
+function Tags({
+  pins,
+  onPin,
+  part,
+  heightOf,
+  priceAt,
+}: {
+  pins: PlotProps['pins']
+  onPin: PlotProps['onPin']
+  part: (name: string) => (el: HTMLElement | null) => void
+  heightOf: (id: Pin['id']) => number
+  priceAt: (y: number) => number | undefined
+}) {
+  const all = usePins(pins)
+  /** How far under its middle the finger is, so it doesn't jump when it's taken. */
+  const under = useRef<number>(undefined)
+  const last = useRef<number>(undefined)
+  const heightIn = (e: PointerEvent) =>
+    e.clientY - (e.currentTarget.parentElement as Element).getBoundingClientRect().top
+  return all.map(({ of, on }) => {
+    const { id } = of
+    const has = { ref: part(`pin-${id}`), className: 'gr-pin', 'data-is': id, 'data-off': '' }
+    if (!of.pulls)
+      return (
+        <span key={id} {...has} aria-hidden="true">
+          <PinFace of={of} />
+        </span>
+      )
+    const lets = () => {
+      if (under.current === undefined) return
+      under.current = undefined
+      onPin({ id, held: false, ...(last.current !== undefined && { usd: last.current }) })
+    }
+    return (
+      <span
+        key={id}
+        {...has}
+        data-pulls=""
+        role="slider"
+        tabIndex={on ? 0 : -1}
+        aria-hidden={!on}
+        aria-label={of.says}
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={of.usd * 20}
+        aria-valuenow={of.usd}
+        aria-valuetext={of.says}
+        onPointerDown={(e) => {
+          if (!on) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          e.currentTarget.toggleAttribute('data-pulled', true)
+          under.current = heightIn(e) - heightOf(id)
+          last.current = undefined
+          navigator.vibrate?.(3)
+        }}
+        onPointerMove={(e) => {
+          if (under.current === undefined) return
+          const usd = priceAt(heightIn(e) - under.current)
+          last.current = usd
+          if (usd !== undefined) onPin({ id, usd, held: true })
+        }}
+        onPointerUp={(e) => [e.currentTarget.toggleAttribute('data-pulled', false), lets()]}
+        onPointerCancel={(e) => [e.currentTarget.toggleAttribute('data-pulled', false), lets()]}
+        onKeyDown={(e) => {
+          const by = STEPS[e.key]
+          if (!by) return
+          onPin({ id, by, held: false })
+          e.preventDefault()
+          e.stopPropagation()
+        }}
+      >
+        <PinFace of={of} />
+      </span>
+    )
+  })
+}
 
 /** The price they're choosing, with every digit they typed. */
 export const asSaid = (price: PlotProps['price'], to: number) =>

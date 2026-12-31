@@ -73,6 +73,37 @@
 .gl > button {
   margin-top: 12px;
 }
+.gl-name em {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 16px;
+  color: var(--color-soft);
+  vertical-align: 1px;
+  background: var(--color-fill);
+  border-radius: 7px;
+}
+.gl-ways {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gl-ways > .ud-side {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-in);
+  background: var(--color-in-wash);
+}
+.gl-ways > .ud-side[data-side="down"] {
+  color: var(--color-out);
+  background: var(--color-out-wash);
+}
 .gl-not {
   margin-top: 8px;
   font-size: 14px;

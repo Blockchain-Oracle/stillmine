@@ -42,6 +42,7 @@ import {
   ROUNDS,
   THEIRS,
   USDC,
+  VAULTS,
 } from '@stillmine/core/config'
 import { earnIn } from '@stillmine/core/earn'
 import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
@@ -86,6 +87,8 @@ export interface Known {
   until: number
   /** Coins on Stellar's own system it touches, so their refusals can be read. */
   coins: string[]
+  /** Who has the last word on something lent, when it's refused. */
+  asks?: 'pool' | 'vault' | 'exchange'
   /** How many coins it gives permission for. Each one makes it dearer. */
   gives: number
 }
@@ -136,7 +139,8 @@ const kindOfRun = (args: unknown[], network: Network): Known['kind'] => {
   if (last && its && [its.market, its.router].includes(last.contract)) return 'trade'
   if (last && POCKETS[network.id] && POCKET.includes(last.function)) return 'trade'
   if (!Array.isArray(coins) || !coins.length) return 'send'
-  if (calls?.[0]?.contract === LEND[network.id].pool) return 'earn'
+  const vaults = Object.values(VAULTS[network.id] ?? {}).map((v) => v.at)
+  if (last && [LEND[network.id].pool, ...vaults].includes(last.contract)) return 'earn'
   // Paid with another coin, the exchange comes first.
   if (last && last.contract === ROUNDS[network.id]?.at) return 'bet'
   return calls?.[1]?.contract === BRIDGE[network.id].takes ? 'out' : 'swap'
@@ -355,7 +359,10 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (said && Object.keys(said).sort().join() !== 'made,random') no('Not an action number')
   const number = said ? hex(said.random as Uint8Array) : main.number
   if (number !== job.id) no('Its number doesn’t match')
-  if (said && job.call.length > (['swap', 'bet', 'trade'].includes(kind) ? LONGEST_SWAP : LONGEST_PAYMENT))
+  if (
+    said &&
+    job.call.length > (['swap', 'earn', 'bet', 'trade'].includes(kind) ? LONGEST_SWAP : LONGEST_PAYMENT)
+  )
     no('Too long')
   const by = new Map(signed.map((s) => [s.by, s.key]))
   const state = await guards.of(guard)
@@ -390,8 +397,7 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const filling = { guard, owner, network, newest, until }
   const swap = kind === 'swap' ? checkSwap(args, guard, network) : undefined
   // Written here again from what it says, so it can't hold anything we don't know.
-  const pool =
-    kind === 'earn' ? (earnIn(network, tree)?.contracts ?? no('Not something the pool does')) : undefined
+  const pool = kind === 'earn' ? (earnIn(network, tree) ?? no('Not something the pool does')) : undefined
   const bet = kind === 'bet' ? (betIn(network, owner, tree) ?? no('Not a bet on a round')) : undefined
   const trade = kind === 'trade' ? (tradeIn(network, owner, tree) ?? no('Not a trade we know')) : undefined
   const out =
@@ -407,17 +413,14 @@ export async function known(job: Job, network: Network, newest: number, guards: 
       : kind === 'send'
         ? checkRun(args, guard, owner, tree)
         : (swap?.coins ??
-          pool ??
+          pool?.contracts ??
           bet?.contracts ??
           trade?.contracts ??
           out ?? [coinContract('native', network.passphrase)])
   if (runs && !helped) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
   // Their coins are fine, but the way between them goes through somebody's own code.
-  if (
-    !(
-      await Promise.all((swap?.through ?? bet?.through ?? trade?.through ?? []).map((c) => guards.coin(c)))
-    ).every(Boolean)
-  )
+  const through = swap?.through ?? pool?.through ?? bet?.through ?? trade?.through ?? []
+  if (!(await Promise.all(through.map((c) => guards.coin(c)))).every(Boolean))
     no('Not a way we take', 'no-route')
   // Each one makes it dearer, and a contract that isn't a coin could make us pay for whatever it likes to do.
   const grants = (kind === 'protect' ? args[1] : kind === 'renew' ? args[0] : []) as [string, string][]
@@ -425,7 +428,8 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (gives > MOST_COINS) no('Too many coins')
   if (grants.some(([is]) => is !== 'Coin')) no('Not a coin')
   if (!(await Promise.all(grants.map(([, c]) => guards.coin(c)))).every(Boolean)) no('Not a coin')
-  return { guard, owner, kind, tree, approvals, until, coins, gives }
+  const asks = !pool ? undefined : pool.what.vault ? 'vault' : pool.what.pays ? 'exchange' : 'pool'
+  return { guard, owner, kind, tree, approvals, until, coins, gives, ...(asks && { asks }) }
 }
 
 /** What an address's own wallet said yes to. */

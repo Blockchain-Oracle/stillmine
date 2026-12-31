@@ -5,15 +5,21 @@ import { locale, ltr, percent } from '@stillmine/core/say'
 import { type PointerEvent, type ReactNode, useRef } from 'react'
 import { Seal } from '../../icons/bold.tsx'
 import { Starred } from '../../icons/bold-market.tsx'
-import { useMoney, useStars } from '../bindings.tsx'
+import { useMoney, useSaved, useStars } from '../bindings.tsx'
 import { note } from '../note.tsx'
+import { onlyPerp } from '../perps/at.ts'
 import { Moved } from '../pieces.tsx'
 import { Spark, ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 
+/** The coin itself, or long and short on it. Those are two pages, so a list can have both. */
+export type As = 'coin' | 'perp'
+/** How a list calls the row that stands open. */
+export const keyOf = (it: Pick<Thing, 'id'>, as?: As) => (as === 'perp' ? `~${it.id}` : it.id)
+
 /** What a list needs to know about the page it's on. */
 export interface Listing {
-  onOpen: (it: Thing) => void
+  onOpen: (it: Thing, as?: As) => void
   /** The one that stands open beside the list, on a computer. */
   opened?: string | undefined
   /** Others use its name too, and this is the real one. */
@@ -62,25 +68,32 @@ function useStarByHolding(it: Thing) {
 /** The frame of a row, whatever it says. */
 export function Row({
   of: it,
+  as,
   small,
   badge,
   children,
   onOpen,
   opened,
   sealed,
-}: Listing & { of: Thing; small: ReactNode; badge?: string | undefined; children: ReactNode }) {
+}: Listing & {
+  of: Thing
+  as?: As | undefined
+  small: ReactNode
+  badge?: string | undefined
+  children: ReactNode
+}) {
   const { on, hand, wasHeld } = useStarByHolding(it)
   return (
     <li>
       <button
         type="button"
         className="sc-row ex-row"
-        data-now={opened === it.id || undefined}
-        onClick={() => !wasHeld() && onOpen(it)}
+        data-now={opened === keyOf(it, as) || undefined}
+        onClick={() => !wasHeld() && onOpen(it, as)}
         onContextMenu={(e) => wasHeld() && e.preventDefault()}
         {...hand}
       >
-        <ThingLogo of={it} />
+        <ThingLogo of={it} plain={as === 'perp'} />
         <span className="sc-what">
           <b>
             <span>{nameOf(it)}</span>
@@ -106,9 +119,16 @@ export function Row({
 
 /** A name that says the same as the letters isn't said twice. */
 const lettersOf = (it: Thing) => (it.code === it.name || it.code.length > 5 ? '' : it.code)
-/** A price, what it did, and how much of it was traded today. */
-export function PriceRow({ of: it, by, ...list }: Listing & { of: Thing; by: Order }) {
+/** A price, what it did, and how much of it was traded today. `alike`: every row of the list is a perp, so none says it. */
+export function PriceRow({
+  of: it,
+  by,
+  as,
+  alike,
+  ...list
+}: Listing & { of: Thing; by: Order; as?: As | undefined; alike?: boolean }) {
   const { price, rough } = useMoney()
+  const { network } = useSaved()
   const letters = lettersOf(it)
   const volume = it.volume >= 1 && rough(it.volume)
   const { holders = 0, by: maker } = it
@@ -118,9 +138,18 @@ export function PriceRow({ of: it, by, ...list }: Listing & { of: Thing; by: Ord
       : it.kind === 'cash' && maker
         ? t`${it.code}, by ${maker}`
         : [letters, volume && t`${volume} today`].filter(Boolean).join(', ') || maker
-  const badge = it.rate && it.rate.how === 'lent' ? rateOf(it) : it.fresh ? t`New` : undefined
+  const perp = as === 'perp' || (!as && !!onlyPerp(network, it))
+  const badge = perp
+    ? alike
+      ? undefined
+      : t`Perp`
+    : it.rate && it.rate.how === 'lent'
+      ? rateOf(it)
+      : it.fresh
+        ? t`New`
+        : undefined
   return (
-    <Row of={it} small={small} badge={badge} {...list}>
+    <Row {...{ of: it, as, small, badge }} {...list}>
       <Spark of={it} />
       <span className="wl-worth">
         <b>{price(it.usd)}</b>

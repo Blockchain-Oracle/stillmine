@@ -609,6 +609,27 @@
 .th-row .wl-worth {
   min-width: 82px;
 }
+.th-row .sc-what b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.th-row .sc-what b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th-row em {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 16px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 7px;
+}
 .th-logo {
   position: relative;
   flex: none;

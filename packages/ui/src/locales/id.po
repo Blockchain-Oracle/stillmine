@@ -47,7 +47,7 @@ msgstr "{0} kembali. Mereka tidak menerimanya."
 msgid "{0} can’t be sent yet"
 msgstr "{0} belum bisa dikirim"
 
-#. placeholder {0}: sum(over.what)
+#. placeholder {0}: calledOf(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} didn’t go through"
 msgstr "{0} tidak berhasil"
@@ -70,7 +70,7 @@ msgstr "{0} dari {1}"
 msgid "{0} from {name}"
 msgstr "{0} dari {name}"
 
-#. placeholder {0}: sum(over.what)
+#. placeholder {0}: calledOf(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} hasn’t gone yet"
 msgstr "{0} belum terkirim"
@@ -157,14 +157,6 @@ msgstr "{minutes} mnt"
 msgid "{more} more is lent. Take it out first."
 msgstr "{more} lagi sedang dipinjamkan. Tarik dulu."
 
-#: packages/core/src/words/index.ts
-msgid "{name} is connected again"
-msgstr "{name} terhubung lagi"
-
-#: packages/core/src/words/index.ts
-msgid "{name} isn’t connected anymore"
-msgstr "{name} tidak terhubung lagi"
-
 #: packages/ui/src/wallet/perps/words.ts
 msgid "{name} long, {how}"
 msgstr "{name} long, {how}"
@@ -172,10 +164,6 @@ msgstr "{name} long, {how}"
 #: packages/ui/src/wallet/perps/words.ts
 msgid "{name} short, {how}"
 msgstr "{name} short, {how}"
-
-#: packages/core/src/words/index.ts
-msgid "{name} still opens it. Look again to see what’s new."
-msgstr "{name} masih bisa membukanya. Lihat lagi untuk melihat yang baru."
 
 #: packages/ui/src/wallet/balance.tsx
 msgid "{none, plural, one {# coin has no price} other {# coins have no price}}"
@@ -192,14 +180,6 @@ msgstr "{site} belum mengirimnya"
 #: packages/core/src/words/index.ts
 msgid "A change isn’t finished"
 msgstr "Ada perubahan yang belum selesai"
-
-#: packages/core/src/words/index.ts
-msgid "A link needs {amount} to spare."
-msgstr "Tautan perlu sisa {amount}."
-
-#: packages/core/src/words/index.ts
-msgid "A memo can’t go to this address."
-msgstr "Alamat ini tak bisa menerima memo."
 
 #: packages/core/src/words/index.ts
 msgid "a moment ago"
@@ -232,10 +212,6 @@ msgstr "Tambah koin"
 msgid "Add a collectible"
 msgstr "Tambah barang koleksi"
 
-#: packages/core/src/words/index.ts
-msgid "Add an address"
-msgstr "Masukkan alamat"
-
 #: packages/ui/src/wallet/plus.tsx
 msgid "Add money"
 msgstr "Tambah uang"
@@ -255,26 +231,6 @@ msgid "Add money first. Then you can pay, swap and earn."
 msgstr "Tambah uang dulu. Setelah itu Anda bisa membayar, menukar, dan mendapat hasil."
 
 #: packages/core/src/words/index.ts
-msgid "Add the memo"
-msgstr "Tambahkan memo"
-
-#: packages/core/src/words/index.ts
-msgid "Add the rest"
-msgstr "Lengkapi sisanya"
-
-#: packages/core/src/words/index.ts
-msgid "Add the whole key"
-msgstr "Lengkapi kuncinya"
-
-#: packages/core/src/words/index.ts
-msgid "Add XLM"
-msgstr "Tambah XLM"
-
-#: packages/core/src/words/index.ts
-msgid "Add your words"
-msgstr "Masukkan kata Anda"
-
-#: packages/core/src/words/index.ts
 msgid "Adding {code}"
 msgstr "Menambahkan {code}"
 
@@ -290,10 +246,6 @@ msgstr "Mengizinkan koleksi ini"
 msgid "Already open in another window"
 msgstr "Sudah terbuka di jendela lain"
 
-#: packages/core/src/words/index.ts
-msgid "Already quantum-safe"
-msgstr "Sudah tahan kuantum"
-
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Another device did this. Close it now"
 msgstr "Dilakukan perangkat lain. Tutup sekarang"
@@ -301,10 +253,6 @@ msgstr "Dilakukan perangkat lain. Tutup sekarang"
 #: packages/ui/src/wallet/need.tsx
 msgid "Another device sent this. Bring it back from there."
 msgstr "Ini dikirim perangkat lain. Tarik kembali dari sana."
-
-#: packages/core/src/words/index.ts
-msgid "Another key controls it now. If you made it quantum-safe, open it with your passkey."
-msgstr "Sekarang kunci lain yang mengendalikannya. Jika Anda sudah membuatnya tahan kuantum, buka dengan kunci sandi Anda."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Another link waits after this one"
@@ -322,13 +270,10 @@ msgstr "Semua dari koleksi ini, selama setengah tahun."
 msgid "Approving it for {site}"
 msgstr "Menyetujuinya untuk {site}"
 
+#. placeholder {0}: 'Gami'
 #: packages/ui/src/wallet/pieces.tsx
-msgid "As a number"
-msgstr "Sebagai angka"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "As text"
-msgstr "Sebagai teks"
+msgid "At {0}"
+msgstr "Di {0}"
 
 #: packages/core/src/words/index.ts
 msgid "At least $10 has to stay in"
@@ -347,11 +292,6 @@ msgid "Betting waits until the price is steady"
 msgstr "Taruhan menunggu harga stabil"
 
 #: packages/ui/src/wallet/earn/words.ts
-msgid "Borrow"
-msgstr "Pinjam"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
 msgid "Borrow"
 msgstr "Pinjam"
 
@@ -431,10 +371,6 @@ msgstr "Dibatalkan. Masih terkunci."
 msgid "Cancelled. The words don’t work yet."
 msgstr "Dibatalkan. Kata-katanya belum aktif."
 
-#: packages/core/src/words/index.ts
-msgid "Carry on, and it asks you for the rest."
-msgstr "Lanjutkan, dan dompet itu meminta sisanya."
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Change not finished"
 msgstr "Perubahan belum selesai"
@@ -442,26 +378,6 @@ msgstr "Perubahan belum selesai"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Changing it"
 msgstr "Mengubahnya"
-
-#: packages/core/src/words/index.ts
-msgid "Check the address"
-msgstr "Periksa alamatnya"
-
-#: packages/core/src/words/index.ts
-msgid "Check the key"
-msgstr "Periksa kuncinya"
-
-#: packages/core/src/words/index.ts
-msgid "Check the memo"
-msgstr "Periksa memonya"
-
-#: packages/core/src/words/index.ts
-msgid "Check the order"
-msgstr "Periksa urutannya"
-
-#: packages/core/src/words/index.ts
-msgid "Check word {number}"
-msgstr "Periksa kata {number}"
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Chip makers"
@@ -478,6 +394,10 @@ msgstr "Tutup kini"
 #: packages/ui/src/wallet/frame.tsx
 msgid "Close this message"
 msgstr "Tutup pesan ini"
+
+#: packages/core/src/words/index.ts
+msgid "Close what’s open first"
+msgstr "Tutup dulu yang masih terbuka"
 
 #: packages/core/src/words/index.ts
 msgid "Close your other one first"
@@ -532,42 +452,6 @@ msgstr "Koleksi"
 msgid "Collecting"
 msgstr "Sedang mengambil"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copied"
-msgstr "Tersalin"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy"
-msgstr "Salin"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy address"
-msgstr "Salin alamat"
-
-#: packages/core/src/words/index.ts
-msgid "Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours."
-msgstr "Salin dari halaman setoran bursa. Tanpa itu, mereka tidak tahu uang ini milik Anda."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy link"
-msgstr "Salin tautan"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy the address"
-msgstr "Salin alamatnya"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy"
-msgstr "Gagal menyalin"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy. Select it instead."
-msgstr "Gagal menyalin. Pilih teksnya saja."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy. Take it from here."
-msgstr "Gagal menyalin. Ambil dari sini."
-
 #: packages/ui/src/wallet/thing.tsx
 msgid "Couldn’t load prices."
 msgstr "Harga tak bisa dimuat."
@@ -611,21 +495,9 @@ msgid "Cutting them off"
 msgstr "Memutuskan semuanya"
 
 #: packages/core/src/words/index.ts
-msgid "Did they give you a memo?"
-msgstr "Apakah mereka memberi Anda memo?"
-
-#: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/rows.tsx
 msgid "Didn’t go through"
 msgstr "Tidak berhasil"
-
-#: packages/core/src/words/index.ts
-msgid "Don’t send money to this address"
-msgstr "Jangan kirim uang ke alamat ini"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Done"
-msgstr "Selesai"
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Done on {site}"
@@ -634,11 +506,6 @@ msgstr "Selesai di {site}"
 #: packages/ui/src/wallet/rounds/words.ts
 msgid "Down"
 msgstr "Turun"
-
-#. placeholder {0}: percent(-by)
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Down {0}"
-msgstr "Turun {0}"
 
 #: packages/ui/src/wallet/bar.tsx
 #: packages/ui/src/wallet/plus.tsx
@@ -650,17 +517,9 @@ msgstr "Hasilkan"
 msgid "Earning"
 msgstr "Menghasilkan"
 
-#: packages/core/src/words/index.ts
-msgid "Enter an amount"
-msgstr "Masukkan jumlah"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Even while Stillmine is closed"
 msgstr "Bahkan saat Stillmine tertutup"
-
-#: packages/core/src/words/index.ts
-msgid "Exchanges need {amount} to spare."
-msgstr "Bursa perlu sisa {amount}."
 
 #: packages/ui/src/wallet/bar.tsx
 msgid "Explore"
@@ -729,10 +588,6 @@ msgstr "Emas"
 msgid "Handing it over"
 msgstr "Menyerahkannya"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Happening now"
-msgstr "Sedang berlangsung"
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Help"
 msgstr "Bantuan"
@@ -760,29 +615,22 @@ msgstr "Beranda"
 msgid "How far back"
 msgstr "Sejak kapan"
 
-#: packages/core/src/words/index.ts
-msgid "If they did, your money needs it to find you."
-msgstr "Jika ya, uang Anda memerlukannya untuk sampai ke Anda."
-
 #: packages/ui/src/wallet/over-time.ts
 msgid "in 24h"
 msgstr "24 jam"
 
-#: packages/core/src/words/index.ts
-msgid "It all comes back."
-msgstr "Semuanya kembali."
+#: packages/ui/src/wallet/pieces.tsx
+msgid "In the traders’ pot"
+msgstr "Di dana untuk trader"
 
-#: packages/core/src/words/index.ts
-msgid "It already looks after another address. Start again and make a new one."
-msgstr "Kunci itu sudah menjaga alamat lain. Mulai lagi dan buat yang baru."
+#. placeholder {0}: 'Gami'
+#: packages/ui/src/wallet/rows.tsx
+msgid "Into {0}"
+msgstr "Ke {0}"
 
-#: packages/core/src/words/index.ts
-msgid "It asks for more than one key before it changes. We can’t do that yet."
-msgstr "Alamat ini meminta lebih dari satu kunci untuk berubah. Kami belum bisa melakukannya."
-
-#: packages/core/src/words/index.ts
-msgid "It can’t leave with your address. Pay back what you owe, and take the rest out first."
-msgstr "Tidak bisa ikut bersama alamat Anda. Bayar dulu utang Anda, lalu tarik sisanya."
+#: packages/ui/src/wallet/rows.tsx
+msgid "Into the pot"
+msgstr "Ke dana"
 
 #: packages/core/src/words/index.ts
 msgid "It can’t open this wallet anymore."
@@ -795,10 +643,6 @@ msgstr "Butuh beberapa dolar lagi untuk melunasi pinjamannya"
 #: packages/core/src/words/index.ts
 msgid "It changed or closed in the meantime"
 msgstr "Sudah berubah atau tertutup sementara itu"
-
-#: packages/core/src/words/index.ts
-msgid "It closed before it finished."
-msgstr "Tertutup sebelum selesai."
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "It closes by itself"
@@ -830,16 +674,16 @@ msgid "It finishes by itself"
 msgstr "Selesai dengan sendirinya"
 
 #: packages/core/src/words/index.ts
+msgid "It gives nothing back for half an hour after money went in"
+msgstr "Tidak mengembalikan apa pun selama setengah jam setelah uang masuk"
+
+#: packages/core/src/words/index.ts
 msgid "It needs {amount} more"
 msgstr "Perlu {amount} lagi"
 
 #: packages/core/src/words/index.ts
 msgid "It needs a little more XLM"
 msgstr "Perlu sedikit XLM lagi"
-
-#: packages/core/src/words/index.ts
-msgid "It owes money on Blend, and only its old key can pay that back."
-msgstr "Alamat ini berutang di Blend, dan hanya kunci lamanya yang bisa melunasi."
 
 #: packages/core/src/words/index.ts
 msgid "It renews by itself from here."
@@ -897,14 +741,6 @@ msgstr "Tetap milik Anda. Selesaikan, atau tarik kembali"
 #: packages/core/src/words/index.ts
 msgid "Its market is paused right now"
 msgstr "Pasarnya sedang dijeda"
-
-#: packages/core/src/words/index.ts
-msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
-msgstr "Kunci lamanya sudah mati, tetapi penggantinya bukan yang Anda setujui. Jika kunci sandi Anda bisa membukanya, pindahkan uang Anda."
-
-#: packages/core/src/words/index.ts
-msgid "Its passkey opens it now. The old key doesn’t."
-msgstr "Sekarang kunci sandinya yang membukanya. Kunci lama tidak."
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Japanese companies"
@@ -967,10 +803,6 @@ msgstr "Sedang meminjamkan"
 msgid "Lent"
 msgstr "Dipinjamkan"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Link"
-msgstr "Tautan"
-
 #: packages/ui/src/wallet/perps/words.ts
 msgid "Liquidated"
 msgstr "Terlikuidasi"
@@ -1009,6 +841,10 @@ msgstr "Long"
 msgid "Long or short"
 msgstr "Long atau short"
 
+#: packages/ui/src/wallet/plus.tsx
+msgid "Long or short {MANY} coins, up to {most}"
+msgstr "Long atau short {MANY} koin, hingga {most}"
+
 #: packages/core/src/words/index.ts
 msgid "Look at the new price."
 msgstr "Lihat harga barunya."
@@ -1037,13 +873,13 @@ msgstr "Surat utang negara Meksiko"
 msgid "Money added"
 msgstr "Uang ditambahkan"
 
-#: packages/core/src/words/index.ts
-msgid "Money is still in the pool"
-msgstr "Masih ada uang di pool"
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Money is in your {name} long"
+msgstr "Uang masuk ke long {name} Anda"
 
-#: packages/core/src/words/index.ts
-msgid "Money sent there could never come back out."
-msgstr "Uang yang dikirim ke sana tidak akan pernah bisa keluar."
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Money is in your {name} short"
+msgstr "Uang masuk ke short {name} Anda"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "More"
@@ -1057,37 +893,13 @@ msgstr "Paling bergerak hari ini"
 msgid "New addresses need 1 XLM"
 msgstr "Alamat baru perlu 1 XLM"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Next"
-msgstr "Berikutnya"
-
 #: packages/ui/src/wallet/rounds/clock.ts
 msgid "Next round in {until}"
 msgstr "Ronde berikutnya dalam {until}"
 
-#: packages/core/src/words/index.ts
-msgid "No answer in time."
-msgstr "Tidak ada jawaban tepat waktu."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "No change"
-msgstr "Tak berubah"
-
-#: packages/core/src/words/index.ts
-msgid "No longer used. Money sent here may be lost."
-msgstr "Sudah tidak dipakai. Uang yang dikirim ke sini bisa hilang."
-
 #: packages/ui/src/wallet/balance.tsx
 msgid "No price right now"
 msgstr "Belum ada harga"
-
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Nobody can borrow right now"
-msgstr "Saat ini tak ada yang bisa meminjam"
-
-#: packages/core/src/words/index.ts
-msgid "Nobody has opened this address. Check it’s right."
-msgstr "Belum ada yang membuka alamat ini. Pastikan sudah benar."
 
 #: packages/core/src/read/view.ts
 msgid "Nobody has sent this address any XLM yet. It opens with its first payment."
@@ -1097,17 +909,9 @@ msgstr "Belum ada yang mengirim XLM ke alamat ini. Alamat terbuka dengan pembaya
 msgid "Nobody trades these two right now"
 msgstr "Saat ini tak ada yang menukar kedua koin ini"
 
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "None of it can come back yet. Pay back some first."
-msgstr "Belum ada yang bisa diambil. Bayar sebagian dulu."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Not confirmed yet"
 msgstr "Belum terkonfirmasi"
-
-#: packages/core/src/words/index.ts
-msgid "Not enough {coin}"
-msgstr "{coin} tidak cukup"
 
 #: packages/core/src/words/index.ts
 msgid "Not enough left"
@@ -1163,10 +967,6 @@ msgstr "Saat ini tidak bisa kirim ke jaringan itu"
 msgid "Nothing is lost. Carry on from here."
 msgstr "Tak ada yang hilang. Lanjutkan dari sini."
 
-#: packages/core/src/words/index.ts
-msgid "Nothing is there. Money sent to it would be lost."
-msgstr "Tak ada apa-apa di sana. Uang yang dikirim akan hilang."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
 msgstr "Penawaran dibatalkan"
@@ -1192,24 +992,13 @@ msgstr "Dalam perjalanan"
 msgid "One more step, about 5 seconds. You can close this."
 msgstr "Satu langkah lagi, sekitar 5 detik. Boleh ditutup."
 
-#. placeholder {0}: about(there.room, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can be borrowed right now."
-msgstr "Saat ini hanya {0} yang bisa dipinjam."
-
-#. placeholder {0}: about(most, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can come back while you owe this much."
-msgstr "Hanya {0} yang bisa diambil selama utang Anda sebesar ini."
-
-#. placeholder {0}: about(there.left, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can come out right now."
-msgstr "Saat ini hanya {0} yang bisa ditarik."
-
 #: packages/ui/src/wallet/guest.tsx
 msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
 msgstr "Hanya kunci sandi pemiliknya yang bisa menyetujui ini. Di dompet Anda, itu wajah, jari, atau kode sandi Anda."
+
+#: packages/core/src/words/index.ts
+msgid "Only this wallet can end it, and it stops when you leave."
+msgstr "Hanya dompet ini yang bisa mengakhirinya, dan ia berhenti saat Anda pergi."
 
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
@@ -1231,6 +1020,15 @@ msgstr "Membuka"
 #: packages/core/src/words/index.ts
 msgid "Our server isn’t answering. Keep Stillmine open while we try again."
 msgstr "Server kami tidak menjawab. Biarkan Stillmine terbuka selagi kami coba lagi."
+
+#. placeholder {0}: 'Gami'
+#: packages/ui/src/wallet/rows.tsx
+msgid "Out of {0}"
+msgstr "Dari {0}"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Out of the pot"
+msgstr "Dari dana"
 
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paid back"
@@ -1254,15 +1052,6 @@ msgstr "Bayar {0}"
 msgid "Pay back"
 msgstr "Bayar"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
-msgid "Pay back"
-msgstr "Bayar"
-
-#: packages/core/src/words/index.ts
-msgid "Pay back your loan first"
-msgstr "Lunasi dulu pinjaman Anda"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Pay in {code}"
 msgstr "Bayar dalam {code}"
@@ -1270,16 +1059,6 @@ msgstr "Bayar dalam {code}"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paying back"
 msgstr "Sedang membayar"
-
-#. placeholder {0}: many(allOwed(loan.owed), coin.id)
-#. placeholder {1}: many(free, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Paying it all back takes {0}. You have {1}."
-msgstr "Untuk melunasi semuanya perlu {0}. Anda punya {1}."
-
-#: packages/core/src/words/index.ts
-msgid "People have reported this address for fraud."
-msgstr "Alamat ini pernah dilaporkan atas penipuan."
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Permission ended"
@@ -1289,6 +1068,15 @@ msgstr "Izin diakhiri"
 msgid "Permission given"
 msgstr "Izin diberikan"
 
+#: packages/ui/src/wallet/thing.tsx
+msgid "Perp"
+msgstr "Perp"
+
+#: packages/ui/src/wallet/movers.tsx
+#: packages/ui/src/wallet/plus.tsx
+msgid "Perps"
+msgstr "Perp"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Picked up money"
 msgstr "Uang diambil"
@@ -1296,10 +1084,6 @@ msgstr "Uang diambil"
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Platinum"
 msgstr "Platina"
-
-#: packages/core/src/words/index.ts
-msgid "Press Show to check them."
-msgstr "Tekan Tampilkan untuk memeriksanya."
 
 #: packages/core/src/words/index.ts
 msgid "Protection needs renewing"
@@ -1337,14 +1121,6 @@ msgid "Received"
 msgstr "Diterima"
 
 #: packages/core/src/words/index.ts
-msgid "Remove the memo"
-msgstr "Hapus memo"
-
-#: packages/core/src/words/index.ts
-msgid "Remove the other key in the wallet that added it, then come back."
-msgstr "Hapus kunci lain di dompet yang menambahkannya, lalu kembali."
-
-#: packages/core/src/words/index.ts
 msgid "Removing {code}"
 msgstr "Menghapus {code}"
 
@@ -1377,22 +1153,10 @@ msgstr "Keamanan berubah"
 msgid "See all"
 msgstr "Lihat semua"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See details"
-msgstr "Lihat detail"
-
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "See it"
 msgstr "Lihat"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See the public record"
-msgstr "Lihat catatan publik"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See the rest"
-msgstr "Lihat sisanya"
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "See what happened"
@@ -1423,32 +1187,12 @@ msgid "Send another coin."
 msgstr "Kirim koin lain."
 
 #: packages/core/src/words/index.ts
-msgid "Send at least 1 XLM"
-msgstr "Kirim minimal 1 XLM"
-
-#: packages/core/src/words/index.ts
 msgid "Send at least 1 XLM to open it."
 msgstr "Kirim minimal 1 XLM untuk membukanya."
 
 #: packages/core/src/words/index.ts
-msgid "Send it {amount} more"
-msgstr "Kirimi {amount} lagi"
-
-#: packages/core/src/words/index.ts
-msgid "Send it a little more XLM"
-msgstr "Kirimi sedikit XLM lagi"
-
-#: packages/core/src/words/index.ts
 msgid "Send less, or receive some first."
 msgstr "Kirim lebih sedikit, atau terima dulu."
-
-#: packages/core/src/words/index.ts
-msgid "Send without the memo"
-msgstr "Kirim tanpa memonya"
-
-#: packages/core/src/words/index.ts
-msgid "Send XLM first"
-msgstr "Kirim XLM dulu"
 
 #: packages/core/src/words/index.ts
 msgid "Send XLM, or ask them to add this coin."
@@ -1507,34 +1251,6 @@ msgstr "Menutup aksesnya"
 msgid "Silver"
 msgstr "Perak"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to borrow"
-msgstr "Geser untuk meminjam"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to collect"
-msgstr "Geser untuk mengambil"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to lend"
-msgstr "Geser untuk meminjamkan"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to pay back"
-msgstr "Geser untuk melunasi"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to put it down"
-msgstr "Geser untuk menjaminkan"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to take it back"
-msgstr "Geser untuk mengambilnya"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to take it out"
-msgstr "Geser untuk menariknya"
-
 #: packages/core/src/words/index.ts
 msgid "So much is open there that it takes no more"
 msgstr "Sudah terlalu banyak yang terbuka di sana, jadi tidak menerima lagi"
@@ -1542,10 +1258,6 @@ msgstr "Sudah terlalu banyak yang terbuka di sana, jadi tidak menerima lagi"
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"
 msgstr "Beberapa koin belum bisa dikirim"
-
-#: packages/core/src/words/index.ts
-msgid "Some is already on its way. Use Max."
-msgstr "Sebagian sudah dalam perjalanan. Pakai Maks."
 
 #: packages/ui/src/wallet/balance.tsx
 msgid "Some of it couldn’t be read"
@@ -1556,20 +1268,12 @@ msgid "Some of your XLM may be sold soon"
 msgstr "Sebagian XLM Anda mungkin segera dijual"
 
 #: packages/core/src/words/index.ts
-msgid "Someone else signs for it too"
-msgstr "Orang lain juga menandatanganinya"
-
-#: packages/core/src/words/index.ts
 msgid "Someone may still have a way in"
 msgstr "Mungkin masih ada yang bisa masuk"
 
 #: packages/core/src/words/index.ts
 msgid "Something else on Stellar still uses it, like an offer on an exchange. End that first."
 msgstr "Sesuatu di Stellar masih memakainya, seperti penawaran di bursa. Akhiri itu dulu."
-
-#: packages/core/src/words/index.ts
-msgid "Something new on your address"
-msgstr "Ada yang baru di alamat Anda"
 
 #: packages/ui/src/wallet/plus.tsx
 msgid "Start something"
@@ -1629,10 +1333,6 @@ msgstr "Stop loss"
 msgid "Stop or profit changed"
 msgstr "Stop atau take profit diubah"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Stopped"
-msgstr "Berhenti"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Stranger"
 msgstr "Tidak dikenal"
@@ -1666,10 +1366,6 @@ msgid "Swapping"
 msgstr "Sedang menukar"
 
 #: packages/core/src/words/index.ts
-msgid "Switching its key off would stop the coin. Use an address that only holds money."
-msgstr "Mematikan kuncinya akan menghentikan koin itu. Pakai alamat yang hanya menyimpan uang."
-
-#: packages/core/src/words/index.ts
 msgid "Switching off the old words"
 msgstr "Mematikan kata lama"
 
@@ -1680,11 +1376,6 @@ msgstr "Ambil {amount}"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Take back"
 msgstr "Ambil kembali"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
-msgid "Take back"
-msgstr "Ambil"
 
 #: packages/core/src/words/index.ts
 msgid "Take it out, or pay it back, first. Then it can be removed."
@@ -1716,10 +1407,6 @@ msgid "Taken. {0}"
 msgstr "Diambil. {0}"
 
 #: packages/core/src/words/index.ts
-msgid "Takes about 15 seconds. You can close this."
-msgstr "Perlu sekitar 15 detik. Boleh ditutup."
-
-#: packages/core/src/words/index.ts
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Kurang dari 10 detik. Boleh ditutup."
 
@@ -1730,10 +1417,6 @@ msgstr "Sedang mengambil kembali"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Taking it out"
 msgstr "Sedang menarik"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Taking longer than usual. {children}"
-msgstr "Lebih lama dari biasanya. {children}"
 
 #: packages/core/src/words/index.ts
 msgid "Taking longer than usual. You can close this."
@@ -1748,18 +1431,6 @@ msgid "That didn’t work. Try again."
 msgstr "Tidak berhasil. Coba lagi."
 
 #: packages/core/src/words/index.ts
-msgid "That isn’t a Stellar address. Check for a missing or wrong letter."
-msgstr "Itu bukan alamat Stellar. Periksa huruf yang kurang atau salah."
-
-#: packages/core/src/words/index.ts
-msgid "That isn’t a whole secret key. It starts with S and has 56 letters and numbers."
-msgstr "Kunci rahasia itu belum lengkap. Diawali S dan berisi 56 huruf dan angka."
-
-#: packages/core/src/words/index.ts
-msgid "That passkey is taken"
-msgstr "Kunci sandi itu sudah dipakai"
-
-#: packages/core/src/words/index.ts
 msgid "That passkey won’t work. Save it on your phone instead."
 msgstr "Kunci sandi itu tak akan berfungsi. Simpan di ponsel Anda saja."
 
@@ -1767,35 +1438,13 @@ msgstr "Kunci sandi itu tak akan berfungsi. Simpan di ponsel Anda saja."
 msgid "That round has closed"
 msgstr "Ronde itu sudah ditutup"
 
-#. placeholder {0}: about(more, XLM)
-#. placeholder {1}: about(xlm, XLM)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "That takes {0}. You have {1}."
-msgstr "Perlu {0}. Anda punya {1}."
-
-#: packages/core/src/words/index.ts
-msgid "That’s {count} words. A wallet has 12 or 24."
-msgstr "Itu {count} kata. Dompet punya 12 atau 24."
-
 #: packages/core/src/words/index.ts
 msgid "That’s all for today"
 msgstr "Cukup untuk hari ini"
 
 #: packages/core/src/words/index.ts
-msgid "That’s its address. We need its words, or the secret key that starts with S."
-msgstr "Itu alamatnya. Kami perlu kata-katanya, atau kunci rahasia yang diawali S."
-
-#: packages/core/src/words/index.ts
 msgid "That’s more than one round takes"
 msgstr "Itu melebihi batas satu ronde"
-
-#: packages/core/src/words/index.ts
-msgid "That’s this wallet’s own address."
-msgstr "Itu alamat dompet ini sendiri."
-
-#: packages/core/src/words/index.ts
-msgid "That’s too long. A memo has 28 letters at most."
-msgstr "Terlalu panjang. Memo paling banyak 28 huruf."
 
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
@@ -1804,10 +1453,6 @@ msgstr "Perubahan terakhir berhenti di tengah. Selesaikan, agar orang lain tak b
 #: packages/core/src/read/view.ts
 msgid "The money is fine. We just couldn’t read it."
 msgstr "Uangnya baik-baik saja. Kami hanya tak bisa membacanya."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "The new one"
-msgstr "Yang baru"
 
 #: packages/core/src/words/index.ts
 msgid "The old passkey can’t open this wallet anymore."
@@ -1842,24 +1487,12 @@ msgid "The way back if you lose your passkey"
 msgstr "Jalan kembali jika kunci sandi hilang"
 
 #: packages/core/src/words/index.ts
-msgid "Then carry on."
-msgstr "Lalu lanjutkan."
-
-#: packages/core/src/words/index.ts
 msgid "There’s still some left"
 msgstr "Masih ada sisanya"
 
 #: packages/core/src/words/index.ts
-msgid "These are real words, but not in a wallet’s order, or one is wrong."
-msgstr "Semua kata ini memang ada, tetapi urutannya bukan urutan dompet, atau ada satu yang salah."
-
-#: packages/core/src/words/index.ts
 msgid "They can’t open this wallet anymore."
 msgstr "Tidak bisa membuka dompet ini lagi."
-
-#: packages/core/src/words/index.ts
-msgid "They can’t receive {coin}"
-msgstr "Tak bisa menerima {coin}"
 
 #: packages/core/src/words/index.ts
 msgid "They can’t receive this coin"
@@ -1875,10 +1508,6 @@ msgid "They don’t open this wallet anymore."
 msgstr "Tidak membuka dompet ini lagi."
 
 #: packages/core/src/words/index.ts
-msgid "They haven’t added {coin} yet. Send XLM, or ask them to add it."
-msgstr "Mereka belum menambah {coin}. Kirim XLM, atau minta ditambah."
-
-#: packages/core/src/words/index.ts
 msgid "They’re cut off"
 msgstr "Semua sudah diputus"
 
@@ -1887,28 +1516,12 @@ msgid "They’re out"
 msgstr "Mereka sudah di luar"
 
 #: packages/core/src/words/index.ts
-msgid "This address already has the number inside. It doesn’t need a memo."
-msgstr "Alamat ini sudah berisi nomornya. Tidak perlu memo."
-
-#: packages/core/src/words/index.ts
 msgid "This address can hold {code} now."
 msgstr "Alamat ini sekarang bisa menyimpan {code}."
 
 #: packages/core/src/words/index.ts
 msgid "This address has left"
 msgstr "Alamat ini sudah pergi"
-
-#: packages/core/src/words/index.ts
-msgid "This address is new. Opening it takes at least 1 XLM."
-msgstr "Alamat ini baru. Membukanya perlu minimal 1 XLM."
-
-#: packages/core/src/words/index.ts
-msgid "This address is new. Send it 1 XLM first, then it can add {coin}."
-msgstr "Alamat ini baru. Kirimi 1 XLM dulu, lalu bisa menambah {coin}."
-
-#: packages/core/src/words/index.ts
-msgid "This address makes its own coin"
-msgstr "Alamat ini membuat koinnya sendiri"
 
 #: packages/core/src/read/view.ts
 msgid "This balance hasn’t been loaded on this device before."
@@ -1931,10 +1544,6 @@ msgstr "Penerbit koin ini memblokirnya"
 msgid "This device was removed"
 msgstr "Perangkat ini dihapus"
 
-#: packages/core/src/words/index.ts
-msgid "This exchange only pays out from here. Use its deposit address."
-msgstr "Dari alamat ini bursa hanya mengirim, tidak menerima. Pakai alamat setorannya."
-
 #. placeholder {0}: clock(q.dataUpdatedAt, now)
 #: packages/ui/src/wallet/need.tsx
 msgid "This is from {0}"
@@ -1943,14 +1552,6 @@ msgstr "Terakhir dibaca: {0}"
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
 msgstr "Ini bukan kunci sandi dompet ini. Pilih yang Anda buat untuknya."
-
-#: packages/core/src/words/index.ts
-msgid "This key is switched off"
-msgstr "Kunci ini sudah mati"
-
-#: packages/core/src/words/index.ts
-msgid "This key isn’t enough"
-msgstr "Kunci ini tidak cukup"
 
 #: packages/ui/src/wallet/over-time.ts
 msgid "this month"
@@ -2007,24 +1608,12 @@ msgid "Today, {time}"
 msgstr "Hari ini, {time}"
 
 #: packages/core/src/words/index.ts
-msgid "Today’s free XLM is gone."
-msgstr "XLM gratis hari ini sudah habis."
-
-#: packages/core/src/words/index.ts
 msgid "Too many tries in a short time"
 msgstr "Terlalu banyak percobaan"
 
 #: packages/core/src/words/index.ts
-msgid "Too many tries in a short time."
-msgstr "Terlalu banyak percobaan."
-
-#: packages/core/src/words/index.ts
 msgid "Too many tries in a short time. Nothing is lost."
 msgstr "Terlalu banyak percobaan. Tak ada yang hilang."
-
-#: packages/core/src/words/index.ts
-msgid "Too many words"
-msgstr "Terlalu banyak kata"
 
 #: packages/core/src/words/index.ts
 msgid "Too much of it is lent out right now"
@@ -2033,6 +1622,11 @@ msgstr "Terlalu banyak yang sedang dipinjam"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trade closed"
 msgstr "Posisi ditutup"
+
+#: packages/ui/src/wallet/mine.tsx
+msgctxt "Their own"
+msgid "Trades"
+msgstr "Posisi"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trading pool"
@@ -2076,6 +1670,11 @@ msgstr "Coba lebih sedikit, atau coba lagi nanti."
 msgid "Turn it off to be quantum-safe"
 msgstr "Matikan agar tahan kuantum"
 
+#. placeholder {0}: ltr(percent(0.001))
+#: packages/ui/src/wallet/perps/words.ts
+msgid "under {0}"
+msgstr "kurang dari {0}"
+
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Unnamed site"
 msgstr "Situs tanpa nama"
@@ -2083,11 +1682,6 @@ msgstr "Situs tanpa nama"
 #: packages/ui/src/wallet/rounds/words.ts
 msgid "Up"
 msgstr "Naik"
-
-#. placeholder {0}: percent(by)
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Up {0}"
-msgstr "Naik {0}"
 
 #: packages/ui/src/wallet/plus.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -2110,29 +1704,9 @@ msgstr "Energi AS"
 msgid "US treasury bills"
 msgstr "Surat utang negara AS"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Use a number"
-msgstr "Pakai angka"
-
-#: packages/core/src/words/index.ts
-msgid "Use another address"
-msgstr "Pakai alamat lain"
-
 #: packages/core/src/words/index.ts
 msgid "Use another device, or your backup words."
 msgstr "Pakai perangkat lain, atau kata cadangan Anda."
-
-#: packages/core/src/words/index.ts
-msgid "Use Max."
-msgstr "Pakai Maks."
-
-#: packages/core/src/words/index.ts
-msgid "Use numbers, with up to 7 places after the point."
-msgstr "Pakai angka, paling banyak 7 desimal."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Use text"
-msgstr "Pakai teks"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Used an app"
@@ -2171,14 +1745,6 @@ msgid "We just couldn’t read it."
 msgstr "Kami hanya tak bisa membacanya."
 
 #: packages/core/src/words/index.ts
-msgid "We’re not sure it finished"
-msgstr "Kami tak yakin ini selesai"
-
-#: packages/core/src/words/index.ts
-msgid "We’ve run out of free XLM."
-msgstr "XLM gratis kami sudah habis."
-
-#: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "Batas kiriman kami hari ini tercapai"
 
@@ -2194,14 +1760,6 @@ msgstr "Jaminan Anda tidak mencukupi"
 msgid "What you put down is being sold"
 msgstr "Jaminan Anda sedang dijual"
 
-#: packages/core/src/words/index.ts
-msgid "Word {number} isn’t a recovery word."
-msgstr "Kata {number} bukan kata cadangan."
-
-#: packages/core/src/words/index.ts
-msgid "Word {number}, “{word}”, isn’t a recovery word."
-msgstr "Kata {number}, “{word}”, bukan kata cadangan."
-
 #. placeholder {0}: clock(at, at)
 #: packages/ui/src/wallet/rows.tsx
 msgid "Yesterday, {0}"
@@ -2210,10 +1768,6 @@ msgstr "Kemarin, {0}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "Yesterday, {time}"
 msgstr "Kemarin, {time}"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You borrow"
-msgstr "Anda meminjam"
 
 #: packages/core/src/words/index.ts
 msgid "You can add it again any time."
@@ -2227,56 +1781,9 @@ msgstr "Anda bisa mengirim semuanya sekarang."
 msgid "You can send these now"
 msgstr "Sekarang ini bisa Anda kirim"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You collect"
-msgstr "Anda ambil"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "You didn’t ask for this one. Don’t follow what it says."
-msgstr "Anda tidak memintanya. Jangan ikuti apa katanya."
-
-#: packages/core/src/words/index.ts
-msgid "You don’t have that much {coin}."
-msgstr "{coin} Anda tidak sebanyak itu."
-
-#. placeholder {0}: about(free, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You have {0}."
-msgstr "Anda punya {0}."
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You lend"
-msgstr "Anda meminjamkan"
-
-#. placeholder {0}: about(lent, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You lent {0}."
-msgstr "Anda meminjamkan {0}."
-
-#. placeholder {0}: about(loan.owed, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You only owe {0}."
-msgstr "Utang Anda hanya {0}."
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You pay back"
-msgstr "Anda bayar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You put down"
-msgstr "Anda jaminkan"
-
-#: packages/core/src/words/index.ts
-msgid "You stopped it here"
-msgstr "Anda menghentikannya di sini"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You take back"
-msgstr "Anda ambil kembali"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You take out"
-msgstr "Anda tarik"
+#: packages/ui/src/wallet/perps/words.ts
+msgid "You’re long on {name}"
+msgstr "Anda long {name}"
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
@@ -2297,17 +1804,33 @@ msgstr "Anda offline. Ini tetap berjalan. Boleh ditutup."
 msgid "You’re offline. Prices come when you’re back."
 msgstr "Anda offline. Harga muncul saat Anda kembali."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "You’re offline. Try again when you’re back."
-msgstr "Anda offline. Coba lagi saat kembali."
-
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
 msgstr "Anda di Testnet. Harga dari Mainnet."
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "You’re short on {name}"
+msgstr "Anda short {name}"
+
 #: packages/core/src/words/index.ts
 msgid "You’re staying"
 msgstr "Anda tetap di sini"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} long is changed"
+msgstr "Long {name} Anda diubah"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} long is closed"
+msgstr "Long {name} Anda ditutup"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} short is changed"
+msgstr "Short {name} Anda diubah"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} short is closed"
+msgstr "Short {name} Anda ditutup"
 
 #: packages/ui/src/wallet/rounds/collect.tsx
 msgid "Your address couldn’t take it before"
@@ -2316,10 +1839,6 @@ msgstr "Alamat Anda tadinya tidak bisa menerimanya"
 #: packages/core/src/words/index.ts
 msgid "Your address has left"
 msgstr "Alamat Anda sudah pergi"
-
-#: packages/core/src/words/index.ts
-msgid "Your address was used somewhere else meanwhile."
-msgstr "Sementara itu, alamat Anda dipakai di tempat lain."
 
 #: packages/ui/src/wallet/line.tsx
 msgid "Your balance over time"
@@ -2356,22 +1875,9 @@ msgstr "Uang Anda baik-baik saja."
 msgid "Your money is fine. It works again once you’re online."
 msgstr "Uang Anda aman. Ini akan berfungsi lagi saat Anda online."
 
-#: packages/core/src/words/index.ts
-msgid "Your money is safe, and {name} still opens it."
-msgstr "Uang Anda aman, dan {name} masih bisa membukanya."
-
-#: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."
 msgstr "Uang Anda aman."
-
-#: packages/core/src/words/index.ts
-msgid "Your money is safe. Connect it again to carry on."
-msgstr "Uang Anda aman. Hubungkan lagi untuk melanjutkan."
-
-#: packages/core/src/words/index.ts
-msgid "Your money is safe. Your old words still work."
-msgstr "Uang Anda aman. Kata lama Anda masih aktif."
 
 #: packages/core/src/words/index.ts
 msgid "Your new words open it now, in a wallet that takes extra signers. This device forgets it."
@@ -2380,14 +1886,6 @@ msgstr "Kata baru Anda membukanya sekarang, di dompet yang menerima penanda tang
 #: packages/ui/src/wallet/need.tsx
 msgid "Your old key is on"
 msgstr "Kunci lama Anda aktif"
-
-#: packages/core/src/words/index.ts
-msgid "Your old key may be off already. Your money is safe either way."
-msgstr "Kunci lama Anda mungkin sudah mati. Uang Anda tetap aman."
-
-#: packages/core/src/words/index.ts
-msgid "Your old words still work. Type them again to see it."
-msgstr "Kata lama Anda masih aktif. Ketik lagi untuk melihatnya."
 
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."

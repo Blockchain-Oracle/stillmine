@@ -2,7 +2,7 @@
 import type { ReactNode, Ref } from 'react'
 import { useSaved } from '../bindings.tsx'
 import { Gate } from '../gate/gate.tsx'
-import { Wrong } from '../pieces.tsx'
+import { Wrong } from '../pieces-more.tsx'
 import './safety.css'
 
 export function Step({

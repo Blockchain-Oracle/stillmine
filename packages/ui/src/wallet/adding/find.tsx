@@ -10,7 +10,7 @@ import { Search } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { useHome, useMaker, usePaused, useSaved } from '../bindings.tsx'
 import { useFound } from '../coin-asks.ts'
-import { offline, TextButton } from '../pieces.tsx'
+import { offline, TextButton } from '../pieces-more.tsx'
 import { useCoinName, useTraded } from '../swap/coins-there.ts'
 import { Coin } from '../swap/note.tsx'
 

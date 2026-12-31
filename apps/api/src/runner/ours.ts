@@ -6,21 +6,26 @@
  */
 import { Operation } from '@stellar/stellar-sdk'
 import { asset } from '@stillmine/core/chain'
-import { MARKET, OUR_POOLS, STAND_INS, USDC } from '@stillmine/core/config'
+import { BLEND_DOLLAR, MARKET, NOETHER_DOLLAR, OUR_POOLS, STAND_INS, USDC } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import { inOrder } from '@stillmine/core/swap'
 import { log } from '../log.ts'
 import { Acts } from './account.ts'
+import { gifts } from './gifts.ts'
 import type { RunnerKeys } from './keys.ts'
 import { around, priceOf, tickOf, toReach } from './narrow.ts'
 import { FEE, narrow } from './pools.ts'
 import { refill } from './refill.ts'
 
 const UNIT = 10_000_000
+/** Other makers' dollars on Testnet. They're only given out by the thousand. */
+const isGiven = (id: string) => id === NOETHER_DOLLAR || id === BLEND_DOLLAR
 /** Dollars on each side of a pool. */
-const SIDE = 10_000
-/** Money stands so far to both sides of the price, and moves along once the price has gone this part of the way out. */
-const [REACH, MOVES] = [0.05, 0.6]
+const sideOf = (id: string) => (isGiven(id) ? 2_500 : 10_000)
+/** Money stands so far to both sides of the price: close by where a dollar is changed into another dollar. */
+const reachOf = (id: string) => (isGiven(id) ? 0.02 : 0.05)
+/** It moves along once the price has gone this part of the way out. */
+const MOVES = 0.6
 /** Further off than this it's put right. */
 const OFF = 0.005
 /** Dollars one step may trade at most, so a wrong price from outside can't empty a pool at once. */
@@ -60,7 +65,8 @@ export function ourMarket(market: Acts, keys: RunnerKeys, usd: (coin: string) =>
 
   /** What it did, if anything. */
   async function look(id: string, address: string): Promise<string | undefined> {
-    const each = usd(id === 'native' ? id : (MARKET.same[id] ?? id))
+    // One dollar is one dollar, whoever made it.
+    const each = isGiven(id) ? 1 : usd(id === 'native' ? id : (MARKET.same[id] ?? id))
     if (!each) return undefined
     /** So many dollars' worth, of the coin or of dollars. */
     const worth = (usd: number, of: string) => BigInt(Math.floor((usd / (of === id ? each : 1)) * UNIT))
@@ -99,15 +105,26 @@ export function ourMarket(market: Acts, keys: RunnerKeys, usd: (coin: string) =>
       return 'took its money out, to put it around the new price'
     }
 
-    const both: bigint[] = []
-    for (const c of pair) both.push(await having(c, worth(SIDE, c)))
+    // Both sides have to be worth the same, or an empty pool refuses them. What's only given to us stays half with us, so
+    // there's something to bring the price back with.
+    let side = sideOf(id)
+    for (const c of pair) {
+      const has = await having(c, worth(side, c) * (isGiven(c) ? 2n : 1n))
+      const most = Number(isGiven(c) ? has / 2n : has) / UNIT
+      side = Math.min(side, most * (c === id ? each : 1))
+    }
+    const both = pair.map((c) => worth(side, c))
     if (both.some((units) => units <= 0n)) return undefined
-    const { from, to } = around(standing > 0n ? price : wants, REACH, spacing)
+    const { from, to } = around(standing > 0n ? price : wants, reachOf(id), spacing)
     await market.call(pool.put(market.address, from, to, both))
     return `put in ${both.map((units, i) => `${fromUnits(units)} ${codeOf(pair[i] ?? '')}`).join(' and ')}`
   }
 
-  const jobs: [string, Job][] = [['money', async () => (isResting('money') ? undefined : refill(market))]]
+  const gift = gifts(market, keys)
+  const jobs: [string, Job][] = [
+    ['money', async () => (isResting('money') ? undefined : refill(market))],
+    ['gifts', async () => (Object.keys(OUR_POOLS[network.id] ?? {}).some(isGiven) ? gift() : undefined)],
+  ]
   for (const [id, { pool }] of Object.entries(OUR_POOLS[network.id] ?? {}))
     jobs.push([id, () => look(id, pool)])
 

@@ -9,14 +9,8 @@ import { linked } from '@stillmine/core/market'
 import { toUnits } from '@stillmine/core/money'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
-import {
-  called,
-  ELSEWHERE,
-  type Stopped as Said,
-  short,
-  stopped,
-  stoppedBringing,
-} from '@stillmine/core/words'
+import { called, ELSEWHERE, type Stopped as Said, short, stopped } from '@stillmine/core/words'
+import { stoppedBringing } from '@stillmine/core/words/more'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
@@ -38,7 +32,8 @@ import { writeDraft } from '../draft.ts'
 import { openAsk, plain, useAsked } from '../link.ts'
 import { NetworkSwitch, otherOf } from '../network.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
-import { CopyButton, codeOf, exact, offline, TextButton, Wrong } from '../pieces.tsx'
+import { codeOf, exact } from '../pieces.tsx'
+import { CopyButton, offline, TextButton, Wrong } from '../pieces-more.tsx'
 import { Opening } from '../scene.tsx'
 import { useFirstSight } from '../sight.ts'
 import { Reaching } from '../sites/logo.tsx'

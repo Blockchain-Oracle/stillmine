@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Caret } from '../../icons/bold.tsx'
 import { Check, Copy } from '../../icons.tsx'
-import { useCopy, Whole } from '../pieces.tsx'
+import { useCopy, Whole } from '../pieces-more.tsx'
 import { ends } from '../swap/sides.ts'
 
 export function Ends({ of, copies = true }: { of: string; copies?: boolean }) {

@@ -1,11 +1,11 @@
 /**
- * Our market on Testnet, made once: the coins that stand in for Bitcoin, Ether and the euro, a pool for each coin, and
- * the money for them. Nothing is made twice, so it can be started again after it stopped halfway, or when Testnet starts
+ * Our market on Testnet, made once: the coins that stand in for Bitcoin, Ether and the euro, a pool for each coin and
+ * for the dollars of Noether and Blend, and the money for them. Nothing is made twice, so it can be started again after it stopped halfway, or when Testnet starts
  * over. What it prints goes into `OUR_POOLS` in `packages/core/src/config`. `RUNNER_SECRET` has to be in `.env`.
  */
 import { Operation } from '@stellar/stellar-sdk'
 import { asset, connect, contractKey, makeContract, readAccount } from '@stillmine/core/chain'
-import { NETWORKS, USDC } from '@stillmine/core/config'
+import { BLEND_DOLLAR, NETWORKS, NOETHER_DOLLAR, USDC } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import { readAccount as holds } from '@stillmine/core/read'
 import { Acts } from '../src/runner/account.ts'
@@ -38,7 +38,7 @@ if (!(await readAccount(stellar, coins.address).catch(() => undefined))) await c
 if (xlm < 10_000n * UNIT) await market.collect(5)
 
 const trusts = new Set((await holds(net, market.address)).coins.map((c) => c.id))
-const missing = [DOLLAR, AQUA, ...STAND_INS].filter((id) => !trusts.has(id))
+const missing = [DOLLAR, NOETHER_DOLLAR, BLEND_DOLLAR, AQUA, ...STAND_INS].filter((id) => !trusts.has(id))
 if (missing.length) await market.do(missing.map((id) => Operation.changeTrust({ asset: asset(id) })))
 
 for (const id of STAND_INS) {
@@ -62,7 +62,7 @@ while ((await has(DOLLAR)) < DOLLARS) {
 while ((await has('native')) < LUMENS) say('collected', await market.collect(10))
 if ((await has(AQUA)) < 5n * UNIT) await sold(AQUA, 100n * UNIT)
 
-for (const id of ['native', ...STAND_INS]) {
+for (const id of ['native', NOETHER_DOLLAR, BLEND_DOLLAR, ...STAND_INS]) {
   const pair = [id, DOLLAR]
   const kinds = await Promise.all(
     (await poolsOf(market, pair)).map(async (p) => ({

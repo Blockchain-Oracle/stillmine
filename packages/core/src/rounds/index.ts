@@ -15,17 +15,18 @@ import {
   newNumber,
   onlyThese,
   type Stellar,
-  spareOf,
   type Tree,
 } from '../chain/index.ts'
-import { address, choice, i128, list, read, struct, symbol, u32, u128 } from '../chain/value.ts'
-import { EXCHANGE, ROUND, ROUNDS } from '../config/index.ts'
+import { address, choice, i128, list, read, struct, symbol, u32 } from '../chain/value.ts'
+import { ROUND, ROUNDS } from '../config/index.ts'
 import type { Bet } from '../flow/action.ts'
-import { atMost, waysThrough } from '../swap/check.ts'
+import { waysThrough } from '../swap/check.ts'
+import { buysExactly, costsNow, routeIn } from '../swap/exactly.ts'
 import { isRound, type Round, type Sides } from './check.ts'
 
 export * from './check.ts'
 export * from './read.ts'
+export * from './turns.ts'
 
 const u64 = (n: number) => xdr.ScVal.scvU64(BigInt(n))
 export const roundValue = (r: Round) => list([symbol(r.coin), u32(r.minutes), u64(r.start)])
@@ -77,20 +78,11 @@ function treeOf(
   const run = (coins: Coin[], calls: Call[], inside: Tree[]) =>
     guardCalls(guard).run(number, coins, calls, inside)
   if (!what.way) return run([{ coin: dollars, take: puts, least: 0n }], [bet], [pays(dollars, at, puts)])
-  const { router } = EXCHANGE[network.id]
-  const most = BigInt(what.amount)
-  const change = {
-    ...{ contract: router, function: 'swap_chained_strict_receive' },
-    args: [me, xdr.ScVal.fromXdr(what.way.route, 'base64'), address(give), u128(puts), u128(most)],
-  }
-  return run(
-    [
-      { coin: give, take: most, least: 0n },
-      { coin: dollars, take: 0n, least: 0n },
-    ],
-    [change, bet],
-    [pays(give, router, most), pays(dollars, at, puts)],
-  )
+  const { route } = what.way
+  const change = buysExactly(network, {
+    ...{ guard, give, get: dollars, units: puts, most: BigInt(what.amount), route },
+  })
+  return run(change.coins, [change.call, bet], [change.pays, pays(dollars, at, puts)])
 }
 
 /**
@@ -125,7 +117,7 @@ export function betIn(
         ...plain,
         // Only its contract is known here. What it's called is for the wallet to say.
         ...{ coin: { id: first.coin, code: '' }, amount: `${first.take}` },
-        way: { route: wayIn(tree) ?? '', costs: `${first.take}`, moves: 0 },
+        way: { route: routeIn(tree), costs: `${first.take}`, moves: 0 },
       }
     : { ...plain, coin: { id: its.coin, code }, amount: plain.puts }
   if (BigInt(what.amount) <= 0n) return undefined
@@ -136,14 +128,6 @@ export function betIn(
     return undefined
   }
   return { what, contracts: coins.map((c) => c.coin), through }
-}
-
-/** The way through the exchange, in the bytes it came in. */
-function wayIn(tree: Tree): string | undefined {
-  const calls = tree.args[2]
-  const one = calls?.type === 'scvVec' ? calls.value?.[0] : undefined
-  const args = one?.type === 'scvMap' && one.value?.find((x) => read<string>(x.key) === 'args')?.val
-  return args && args.type === 'scvVec' ? args.value?.[1]?.toXdr('base64') : undefined
 }
 
 /** Tries it out for real. Paid with another coin, what it costs now is what the person reads. */
@@ -158,14 +142,8 @@ export async function prepareBet(
   onlyThese(dry.result?.auth ?? [], [{ by: guard, tree: tried }])
   const done = { number, block: dry.latestLedger, at: Date.now() }
   if (!what.way) return { ...{ what, tree: tried }, ...done }
-  const [has, spare] = [BigInt(what.amount), spareOf(dry.result?.retval)]
-  if (spare === undefined) throw new Error('The dry run doesn’t say what it costs')
-  const costs = has - BigInt(spare)
-  const most = atMost(costs, what.way.moves)
-  const now: Bet = {
-    ...{ ...what, amount: String(most < has ? most : has) },
-    way: { ...what.way, costs: String(costs) },
-  }
+  const { amount, costs } = costsNow(dry.result?.retval, BigInt(what.amount), what.way.moves)
+  const now: Bet = { ...what, amount, way: { ...what.way, costs } }
   return { ...{ what: now, tree: betTree(stellar.network, { guard, owner, what: now }, number) }, ...done }
 }
 

@@ -226,15 +226,6 @@ const LIST: readonly Known[] = [
   here('TESOURO', 'Brazil’s treasury bonds', 'bill', '#8a9a10', ETHERFUSE, 'etherfuse.com', 1744054453),
   here('USTRY', 'US treasury bills', 'bill', '#a5b41a', ETHERFUSE, 'etherfuse.com', 1734729464),
   here(
-    'USDY',
-    'Ondo dollar yield',
-    'bill',
-    '#1b3966',
-    'GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6',
-    'ondo.finance',
-    1756340239,
-  ),
-  here(
     'EURC',
     'Euro',
     'cash',

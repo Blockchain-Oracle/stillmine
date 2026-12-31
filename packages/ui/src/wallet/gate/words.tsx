@@ -4,9 +4,9 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { putWord, readTyped } from '@stillmine/core/bring/words'
-import { typedProblem } from '@stillmine/core/words'
+import { typedProblem } from '@stillmine/core/words/more'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
-import { copied, Wrong } from '../pieces.tsx'
+import { copied, Wrong } from '../pieces-more.tsx'
 
 export function useTyped() {
   const [text, setText] = useState('')

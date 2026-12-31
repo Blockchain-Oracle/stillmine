@@ -4,25 +4,30 @@ import { EARN } from '../config/index.ts'
 import type { Earn } from '../flow/action.ts'
 import {
   after,
-  allOwed,
   badPrice,
   covers,
-  freeDown,
+  hasAny,
   isClose,
   type Kept,
+  type Market,
+  type PoolNow,
+  rewardIds,
+  type Sides,
+} from './check.ts'
+import {
+  allOwed,
+  canFree,
+  endsSale,
+  freeDown,
   leastDown,
   lentOf,
   loanStops,
-  type Market,
   mostOwed,
   owedOf,
-  type PoolNow,
   rates,
-  rewardIds,
-  type Sides,
   soldAt,
   untilNow,
-} from './check.ts'
+} from './sums.ts'
 
 const ONE = 10_000_000n
 const pool = (p: Partial<Kept['data']> = {}): Kept => ({
@@ -127,6 +132,49 @@ test('what was just done shows at once, and an older answer never undoes it', ()
   assert.deepEqual([loan?.owed, loan?.down], [{ usd: 3n }, { native: 20n }])
   // The pool was read in that block or later, so it's in there already.
   assert.deepEqual(now('lend', '7', {}, 10)?.lent, { usd: 5n })
+})
+
+test('a sale that runs ends once enough is paid back, or put behind the loan', () => {
+  const s: Sides = { down: { usd: 0.4, counts: 0.75 }, owed: { usd: 1, owes: 0.75 } }
+  const l = { down: 400n * ONE, owed: 95n * ONE }
+  assert.ok(covers(l, s) < 1)
+  const { pays, puts } = endsSale(l, s)
+  for (const now of [
+    { ...l, owed: l.owed - pays },
+    { ...l, down: l.down + puts },
+  ])
+    assert.ok(covers(now, s) >= EARN.frees && covers(now, s) < EARN.frees * 1.02)
+  assert.deepEqual(endsSale({ down: 400n * ONE, owed: 50n * ONE }, s), { pays: 0n, puts: 0n })
+  assert.deepEqual(
+    [0, 1, 2, 4].map((status) => canFree({ status })),
+    [true, true, false, false],
+  )
+  // Called off is called off, and anything else leaves it running.
+  const p: PoolNow = {
+    ...{ block: 10, at: 0, status: 0, least: 0, coins: [] },
+    mine: { lent: {}, down: {}, owed: { usd: 9n }, sold: 5 },
+  }
+  const back = { kind: 'earn', does: 'pay-back', coin: { id: 'usd', code: 'USDC' }, amount: '4' } as const
+  assert.deepEqual(after(p, { ...back, frees: true }, 11).mine, { lent: {}, down: {}, owed: { usd: 5n } })
+  assert.equal(after(p, back, 11).mine?.sold, 5)
+  // What's in a vault isn't in the pool.
+  assert.equal(after(p, { ...back, does: 'lend', vault: 'gami' }, 11), p)
+})
+
+test('what goes into a vault and comes out is seen at once, and all of it leaves nothing', () => {
+  const pot = { id: 'pot', coin: 'usd', all: 900n * ONE, free: 800n * ONE, open: true, share: 1.5 } as const
+  const p: PoolNow = {
+    ...{ block: 10, at: 0, status: 0, least: 0, coins: [], mine: { lent: {}, down: {}, owed: {} } },
+    vaults: [{ ...pot, shares: 0n, mine: 0n, keeps: 0.01 }],
+  }
+  const one = { kind: 'earn', vault: 'pot', coin: { id: 'usd', code: 'USDC' } } as const
+  const put = after(p, { ...one, does: 'lend', amount: `${100n * ONE}`, shares: `${66n * ONE}` }, 11)
+  assert.deepEqual([put.vaults?.[0]?.mine, put.vaults?.[0]?.shares], [980_100_000n, 66n * ONE])
+  assert.ok(hasAny(put) && !hasAny(p))
+  const less = after(put, { ...one, does: 'take-out', amount: `${40n * ONE}` }, 12, `${49_005_0000n}`)
+  assert.deepEqual([less.vaults?.[0]?.mine, less.vaults?.[0]?.shares], [490_050_000n, 33n * ONE])
+  const none = after(less, { ...one, does: 'take-out', amount: '1', gets: `${48n * ONE}`, all: true }, 13)
+  assert.ok(!hasAny(none))
 })
 
 test('paying everything back takes a speck more than is owed', () => {

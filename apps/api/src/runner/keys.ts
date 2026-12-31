@@ -12,8 +12,11 @@ export interface RunnerKeys {
   rounds: Keypair
   /** Help it on Testnet when many rounds end at once. Anybody may pay a round out, and they can do nothing else. */
   hands: Keypair[]
+  /** Each asks for the Testnet dollars that Noether gives an address once a day, and hands them to our market. */
+  givers: Keypair[]
 }
 const HANDS = 4
+const GIVERS = 6
 
 export function runnerKeys(secret: string): RunnerKeys {
   const seed = Keypair.fromSecret(secret).rawSecretKey()
@@ -24,5 +27,6 @@ export function runnerKeys(secret: string): RunnerKeys {
   return {
     ...{ market: one('market'), coins: one('coins'), rounds: one('rounds') },
     hands: Array.from({ length: HANDS }, (_, i) => one(`rounds/${i + 1}`)),
+    givers: Array.from({ length: GIVERS }, (_, i) => one(`gifts/${i + 1}`)),
   }
 }

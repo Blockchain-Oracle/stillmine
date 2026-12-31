@@ -1,0 +1,1231 @@
+/* Earn and Borrow. Money growing in fine lines: a month is a line, a week is a bar. */
+/* What appears over their place never pushes the page down. */
+.ea {
+  overflow-anchor: none;
+  --turns: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ea :where(h1, h2, h3, p, dl, dd, ul, fieldset) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ea-half {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  animation: ea-from-left 0.26s var(--turns);
+}
+.ea-half[data-second] {
+  gap: 0;
+  animation-name: ea-from-right;
+}
+@keyframes ea-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes ea-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.ea-half section,
+.ea-page .ea-could {
+  padding-inline: 20px;
+}
+.ea-half h2 {
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 26px;
+  letter-spacing: -0.4px;
+}
+
+/* ---- Two sides of one thing ---- */
+.ea-halves {
+  display: flex;
+  width: 220px;
+  margin: 4px auto 10px;
+}
+.ea-two > i,
+[data-theme="dark"] .ea-two > i {
+  background: var(--color-page);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+.ea-two[data-way="second"] > i {
+  transform: translateX(100%);
+}
+[dir="rtl"] .ea-two[data-way="second"] > i {
+  transform: translateX(-100%);
+}
+.ea-two > [aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.ea-old {
+  padding: 11px 16px;
+  margin: 0 20px 14px;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 20px;
+  background: var(--color-fill);
+  border-radius: 16px;
+}
+
+/* ---- One number, what it is and what it goes by ---- */
+.ea-cap {
+  padding-top: 2px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.ea-big .hm-digits {
+  line-height: 1.04;
+}
+.ea-big {
+  display: flex;
+  align-items: baseline;
+  height: 60px;
+  font-size: 52px;
+  font-weight: 580;
+  line-height: 60px;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+[dir="rtl"] .ea-big {
+  justify-content: flex-end;
+}
+.ea-big[data-long] {
+  font-size: 44px;
+  letter-spacing: -1.6px;
+}
+.ea-big[data-quiet] {
+  color: var(--color-soft);
+}
+.ea-tail {
+  margin-inline-start: 2px;
+  font-size: 25px;
+  font-weight: 480;
+  letter-spacing: 0;
+  color: var(--color-soft);
+}
+.ea-big[data-off] > .ea-tail {
+  color: var(--color-faint);
+}
+.ea-say {
+  min-height: 21px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+
+/* ---- A year of weeks, added up ---- */
+.ea-over {
+  position: relative;
+  margin-top: 20px;
+}
+.ea-over > em {
+  position: absolute;
+  top: -22px;
+  right: 0;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 20px;
+  color: var(--color-soft);
+  transition: opacity 0.15s;
+}
+.ea-over > em[data-off] {
+  opacity: 0;
+}
+.ea-year {
+  display: flex;
+  gap: 2.5px;
+  align-items: flex-end;
+  height: 148px;
+  cursor: pointer;
+  user-select: none;
+  outline: 0;
+  touch-action: pan-y;
+}
+.ea-year:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.ea-year > i {
+  position: relative;
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  min-height: 3px;
+  background: color-mix(in oklab, var(--color-in) 24%, var(--color-page));
+  border-radius: 3px;
+  transform-origin: 50% 100%;
+  transition: background 0.15s;
+  animation: ea-rise 0.55s var(--turns) backwards;
+  animation-delay: calc(var(--k) * 9ms);
+}
+@keyframes ea-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ea-year > i[data-was] {
+  background: var(--color-in);
+}
+.ea-year > i[data-put]::before {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  content: "";
+  background: var(--color-ink);
+  border-radius: 50%;
+}
+.ea-year[data-hold] > i {
+  background: var(--color-ghost);
+}
+.ea-year[data-hold] > i[data-lit] {
+  background: color-mix(in oklab, var(--color-in) 42%, var(--color-page));
+}
+.ea-year[data-hold] > i[data-was][data-lit] {
+  background: var(--color-in);
+}
+.ea-axis {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  height: 28px;
+  padding-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-axis > span:first-child:not([data-now]) {
+  margin-right: auto;
+}
+.ea-axis > [data-now] {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  width: 80px;
+  margin-left: -40px;
+  color: var(--color-ink);
+  text-align: center;
+}
+/* In the first weeks today stands at the start, and not half outside. */
+.ea-axis > [data-now]:first-child {
+  left: 0;
+  margin-left: 0;
+  text-align: left;
+}
+
+/* ---- Rows: where it lies, and the other places ---- */
+.ea-at {
+  padding-top: 14px;
+}
+.ea-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 7px 0;
+  text-align: start;
+}
+.ea-row > :is(.wl-logo, .th-logo, i) {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+.ea-row > i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.ea-row > span:not(.wl-logo, .th-logo) {
+  flex: 1;
+  min-width: 0;
+}
+.ea-row :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ea-row b {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+  letter-spacing: -0.15px;
+}
+.ea-row small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.ea-row > .ea-much {
+  flex: none;
+  font-weight: 480;
+}
+.ea-row > svg {
+  flex: none;
+  margin-inline-start: -4px;
+  color: var(--color-faint);
+}
+.ea-two-acts,
+.ea-one {
+  display: flex;
+  gap: 8px;
+}
+.ea-two-acts {
+  padding-top: 8px;
+}
+.ea-one {
+  padding: 16px 20px 0;
+}
+.ea-two-acts > button {
+  flex: 1;
+  width: auto;
+}
+.ea-others > h2 {
+  padding-bottom: 4px;
+}
+.ea-others > p {
+  padding-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-sites {
+  width: calc(100% - 40px);
+  margin: 30px 20px 0;
+}
+.ea-foot {
+  padding: 16px 20px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-extra > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.ea-extra > div > span:not(.wl-logo) {
+  flex: 1;
+  min-width: 0;
+}
+.ea-extra :is(b, small) {
+  display: block;
+}
+.ea-extra b {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+}
+.ea-extra small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.ea-extra button {
+  flex: none;
+  width: auto;
+  height: 42px;
+  padding: 0 18px;
+}
+
+/* ---- The ways beside each other: twelve lines, and the room between two is what a month brings ---- */
+.ea-pills {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 0 -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ea-pills > button {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px 0 9px;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 40px;
+  color: var(--color-faint);
+  white-space: nowrap;
+  border-radius: 20px;
+}
+.ea-pills > button:first-child:last-child,
+.ea-pills > button:not(:has(.wl-logo)) {
+  padding: 0 16px;
+}
+.ea-pills .wl-logo {
+  width: 22px;
+  height: 22px;
+}
+.ea-pills > [aria-pressed="true"] {
+  font-weight: 520;
+  color: var(--color-ink);
+  background: var(--color-fill);
+}
+.ea-pills > .ea-turns {
+  margin-inline-start: auto;
+  color: var(--color-soft);
+}
+.ea-ways {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  min-width: 0;
+  margin: 4px -8px 0;
+}
+.ea-way {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 0;
+  min-width: 0;
+  padding: 26px 2px 10px;
+  border-radius: 20px;
+  transition: background 0.2s;
+}
+.ea-way[aria-pressed="true"] {
+  background: var(--color-fill);
+}
+.ea-lines {
+  --tall: 128px;
+  --gap: calc(var(--share) * var(--tall) / 12);
+  position: relative;
+  display: block;
+  width: 72px;
+  max-width: 100%;
+  height: calc(var(--tall) + 6px);
+  margin-bottom: 10px;
+  color: var(--color-faint);
+}
+.ea-lines > svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.62;
+  transform: translateY(calc(var(--gap) * var(--m) * -1));
+  transition:
+    transform 0.75s cubic-bezier(0.3, 1.32, 0.5, 1) calc(var(--m) * 14ms),
+    color 0.2s;
+}
+.ea-lines > svg > path {
+  vector-effect: non-scaling-stroke;
+  transform: scaleY(var(--amp, 1));
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  transition: transform 0.75s var(--turns);
+}
+.ea-lines > b {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: 100px;
+  margin-left: -50px;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  transform: translateY(calc(var(--gap) * -11));
+  transition: transform 0.75s cubic-bezier(0.3, 1.32, 0.5, 1) 154ms;
+}
+.ea-way[aria-pressed="true"] > .ea-lines {
+  color: var(--color-in);
+}
+.ea-way[aria-pressed="true"] > .ea-lines > svg {
+  opacity: 1;
+}
+.ea-way[aria-pressed="true"] > .ea-lines > b {
+  font-weight: 560;
+  color: var(--color-in);
+}
+.ea-way[data-is="now"][aria-pressed="true"] > .ea-lines,
+.ea-way[data-is="now"][aria-pressed="true"] > .ea-lines > b {
+  color: var(--color-soft);
+}
+.ea-way > :is(.wl-logo, .th-logo, .ea-me) {
+  width: 38px;
+  height: 38px;
+}
+.ea-name {
+  padding-top: 9px;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 20px;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
+}
+.ea-way > small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+
+/* ---- What's asked about the picked one ---- */
+.ea-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 7px;
+  animation: ea-dawns 0.22s;
+}
+@keyframes ea-dawns {
+  from {
+    opacity: 0;
+  }
+}
+.ea-pick > .ea-row {
+  min-height: 52px;
+}
+.ea-pick button:not(.ea-row) {
+  width: 100%;
+}
+.ea-nil {
+  padding: 6px 0 4px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.ea-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ea-facts > div {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  font-size: 15px;
+  line-height: 22px;
+}
+.ea-facts dt {
+  color: var(--color-soft);
+}
+.ea-facts dd {
+  font-weight: 520;
+  text-align: end;
+}
+.ea-there {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+.ea-there > p {
+  flex: 1;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-there > button,
+.ea-pick .ea-there > button {
+  flex: none;
+  width: auto;
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 27px;
+}
+
+/* ---- Borrow: Lumens' own graph, with the line where a loan ends ---- */
+.ea-graph {
+  position: relative;
+  padding-top: 14px;
+}
+.ea-graph > .wl-logo {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 20px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+}
+.ea-graph .gr-says {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 30px;
+  min-height: 0;
+  padding: 0 20px;
+  padding-inline-start: 60px;
+}
+.ea-graph .gr-price {
+  height: 26px;
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 26px;
+  letter-spacing: -0.4px;
+}
+.ea-graph .gr-went {
+  flex: 1;
+  min-width: 0;
+}
+.ea-graph .gr-went > p {
+  font-size: 15px;
+  line-height: 22px;
+}
+.ea-graph .gr-plot {
+  height: var(--plot, clamp(220px, 30dvh, 280px));
+}
+.ea-loan {
+  padding: 14px;
+  margin: 16px 20px 0;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.ea-loan > p {
+  padding: 0 2px 12px;
+}
+.ea-loan > p > :is(b, small) {
+  display: block;
+}
+.ea-loan > p > b {
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+}
+.ea-loan > p > small {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-loan[data-near] {
+  margin-bottom: 8px;
+  background: var(--color-out-wash);
+}
+.ea-loan[data-near] > p > b {
+  color: var(--color-out);
+}
+.ea-loan[data-near] > p > small {
+  color: color-mix(in oklab, var(--color-ink) 72%, var(--color-out-wash));
+}
+.ea-tiles {
+  display: flex;
+  gap: 6px;
+}
+.ea-tiles > :is(span, button) {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  text-align: start;
+  background: var(--color-page);
+  border-radius: 15px;
+}
+.ea-tiles :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ea-tiles small {
+  display: block;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.ea-tiles b {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+  letter-spacing: -0.2px;
+}
+.ea-tiles .wl-logo {
+  width: 16px;
+  height: 16px;
+}
+.ea-tiles svg {
+  color: var(--color-soft);
+}
+.ea-loan[data-near] .ea-tiles > span:first-child > b {
+  color: var(--color-out);
+}
+@media (max-width: 345px) {
+  .ea-tiles {
+    gap: 4px;
+  }
+  .ea-tiles > :is(span, button) {
+    padding-inline: 7px;
+  }
+  .ea-tiles small {
+    font-size: 12.5px;
+  }
+  .ea-tiles b {
+    font-size: 14.5px;
+  }
+}
+.ea-loan > .ea-two-acts {
+  padding-top: 12px;
+}
+
+/* ---- The tray at the foot of a phone ---- */
+.ea > .cp-foot:not([data-tray]):empty {
+  display: none;
+}
+.ea[data-tray] {
+  padding-bottom: 0;
+}
+.ea > .cp-foot[data-tray] {
+  z-index: 9;
+}
+.ea:not(.ea-page) > .cp-foot[data-tray] {
+  animation: ea-up 0.38s var(--turns);
+}
+@keyframes ea-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.ea:not(.ea-page) > .cp-foot[data-leaves] {
+  transform: translateY(100%);
+  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1);
+}
+/* The places give way to it, and come back when it's gone. */
+.wl > .wl-bar {
+  transition:
+    translate 0.32s var(--ease-press),
+    opacity 0.2s;
+}
+@media (max-width: 959px), (max-height: 480px) {
+  .wl:has(> .ea[data-tray]) > .wl-bar {
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+.ea-then dd {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.ea-then s {
+  font-weight: 440;
+  color: var(--color-soft);
+  text-decoration: none;
+}
+.ea-then dd > svg {
+  color: var(--color-soft);
+}
+
+/* ---- One way's own page ---- */
+.ea-rate {
+  font-size: 52px;
+  font-weight: 580;
+  line-height: 60px;
+  letter-spacing: -2px;
+}
+.ea-page .ea-could {
+  padding-top: 8px;
+}
+.ea-since {
+  padding: 12px 20px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-days {
+  display: flex;
+  gap: 8px;
+  padding: 30px 20px 0;
+}
+.ea-days > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 0;
+  max-width: 96px;
+}
+.ea-days .ea-lines {
+  margin-bottom: 4px;
+}
+.ea-days small {
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+.ea-days [data-now] > .ea-lines,
+.ea-days [data-now] > .ea-lines > b {
+  color: var(--color-in);
+}
+.ea-days [data-now] > .ea-lines > svg {
+  opacity: 1;
+}
+.ea-days [data-now] > small {
+  color: var(--color-ink);
+}
+.ea-line {
+  position: relative;
+  height: 200px;
+  margin-top: 8px;
+  overflow: hidden;
+  cursor: crosshair;
+  outline: 0;
+  touch-action: pan-y;
+}
+.ea-line:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.ea-line > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.ea-line path {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--color-in);
+  stroke-width: 1;
+  opacity: calc(0.7 - var(--k) * 0.08);
+}
+.ea-line path[data-line] {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+.ea-line > s {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: calc(var(--x) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--color-in);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-page);
+}
+.ea-line > u {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  width: 1px;
+  height: 100%;
+  background: var(--color-ink);
+  opacity: 0;
+}
+.ea-line[data-hold] > u {
+  opacity: 0.3;
+}
+.ea-ends {
+  display: flex;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 4px 20px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.ea-ends b {
+  font-weight: 520;
+  color: var(--color-ink);
+}
+.ea-weeks {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  height: 210px;
+  padding: 16px 20px 0;
+}
+.ea-weeks::before {
+  position: absolute;
+  top: 106px;
+  right: 20px;
+  left: 20px;
+  height: 1px;
+  content: "";
+  background: var(--color-hair);
+}
+.ea-weeks > span {
+  position: relative;
+  flex: 1;
+  height: 180px;
+}
+.ea-weeks > [data-way="up"] {
+  color: var(--color-in);
+}
+.ea-weeks > [data-way="down"] {
+  color: var(--color-out);
+}
+.ea-weeks i {
+  position: absolute;
+  right: 18%;
+  left: 18%;
+  height: calc(var(--v) * 58px + 3px);
+  background: currentColor;
+  border-radius: 7px;
+}
+.ea-weeks [data-way="up"] > i {
+  bottom: 90px;
+}
+.ea-weeks [data-way="down"] > i {
+  top: 90px;
+}
+.ea-weeks :is(b, small) {
+  position: absolute;
+  right: -8px;
+  left: -8px;
+  text-align: center;
+  white-space: nowrap;
+}
+.ea-weeks b {
+  font-size: 14px;
+  font-weight: 520;
+  line-height: 18px;
+}
+.ea-weeks [data-way="up"] > b {
+  bottom: calc(var(--v) * 58px + 99px);
+}
+.ea-weeks [data-way="down"] > b {
+  top: calc(var(--v) * 58px + 99px);
+}
+.ea-weeks small {
+  bottom: -14px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.ea-tank {
+  padding: 28px 20px 0;
+}
+.ea-tank > h3 {
+  padding-bottom: 12px;
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 26px;
+  letter-spacing: -0.4px;
+}
+.ea-tank > div {
+  display: flex;
+  gap: 20px;
+}
+.ea-tank svg {
+  flex: none;
+  width: 150px;
+  height: 168px;
+  background: var(--color-fill);
+  border-radius: 22px;
+  fill: none;
+  stroke-width: 1.7;
+}
+.ea-tank path {
+  vector-effect: non-scaling-stroke;
+}
+.ea-tank path[data-t="free"] {
+  stroke: var(--color-in);
+}
+.ea-tank path[data-t="ink"] {
+  stroke: var(--color-ink);
+}
+.ea-tank path[data-t="mid"] {
+  stroke: var(--color-faint);
+}
+.ea-tank path[data-t="low"] {
+  stroke: color-mix(in oklab, var(--color-faint) 50%, var(--color-fill));
+}
+.ea-tank i[data-t="free"] {
+  background: var(--color-in);
+}
+.ea-tank i[data-t="ink"] {
+  background: var(--color-ink);
+}
+.ea-tank i[data-t="mid"] {
+  background: var(--color-faint);
+}
+.ea-tank i[data-t="low"] {
+  background: color-mix(in oklab, var(--color-faint) 50%, var(--color-fill));
+}
+.ea-tank ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  list-style: none;
+}
+.ea-tank[data-n="2"] ul {
+  gap: 22px;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+.ea-tank li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.ea-tank li b {
+  display: block;
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 20px;
+  color: var(--color-ink);
+  letter-spacing: -0.15px;
+}
+.ea-tank[data-n="2"] li b {
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 27px;
+  letter-spacing: -0.5px;
+}
+.ea-tank li > i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+.ea-tank[data-n="2"] li > i {
+  margin-top: 9px;
+}
+.ea-asks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 30px 20px 26px;
+  list-style: none;
+}
+.ea-asks > li {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+.ea-asks > li > svg {
+  flex: none;
+  color: var(--color-soft);
+}
+.ea-asks > [data-red] > svg {
+  color: var(--color-out);
+}
+.ea-asks > li > span {
+  flex: 1;
+  min-width: 0;
+}
+.ea-asks :is(b, small) {
+  display: block;
+}
+.ea-asks b {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 22px;
+  letter-spacing: -0.15px;
+}
+.ea-asks small {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+
+/* ---- Small and low screens ---- */
+@container (max-width: 375px) {
+  .ea-big {
+    height: 54px;
+    font-size: 46px;
+    line-height: 54px;
+  }
+  .ea-big[data-long] {
+    font-size: 38px;
+  }
+  .ea-tail {
+    font-size: 22px;
+  }
+  .ea :is(.ea-name, .ea-lines > b) {
+    font-size: 14px;
+  }
+  .ea-pills {
+    gap: 2px;
+  }
+  .ea-pills > button {
+    gap: 6px;
+    padding: 0 11px 0 7px;
+    font-size: 14.5px;
+  }
+}
+@container (max-width: 345px) {
+  .ea-big {
+    font-size: 42px;
+  }
+  .ea-big[data-long] {
+    font-size: 34px;
+  }
+  .ea-tail {
+    font-size: 20px;
+  }
+  .ea :is(.ea-way > small, .ea-name) {
+    font-size: 13px;
+  }
+  .ea-lines {
+    width: 54px;
+  }
+  .ea-tank svg {
+    width: 110px;
+  }
+  .ea-loan {
+    padding: 10px;
+    margin-inline: 14px;
+  }
+  .ea-tiles b {
+    font-size: 14.5px;
+  }
+  .ea-tiles .wl-logo {
+    display: none;
+  }
+}
+@media (max-height: 680px) and (max-width: 959px) {
+  .ea-lines {
+    --tall: 102px;
+  }
+  .ea-year {
+    height: 116px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ea-way:not([aria-pressed="true"]):hover,
+  .ea-pills > button:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklab, var(--color-fill) 55%, var(--color-page));
+  }
+}
+
+/* ---- On a computer: the tray always stands beside the page ---- */
+@media (min-width: 960px) and (min-height: 481px) {
+  .ea > .cp-both {
+    padding-top: 14px;
+  }
+  .ea-page > .cp-both {
+    padding-top: 0;
+  }
+  .ea-halves {
+    width: 240px;
+    margin: 0 0 14px;
+  }
+  .ea-old {
+    margin-inline: 0;
+  }
+  .ea-half section,
+  .ea-page .ea-could,
+  .ea-tank,
+  .ea-asks,
+  .ea-since,
+  .ea-foot,
+  .ea-weeks,
+  .ea-days,
+  .ea-ends {
+    padding-inline: 0;
+  }
+  .ea-big {
+    height: 72px;
+    font-size: 64px;
+    line-height: 72px;
+    letter-spacing: -2.6px;
+  }
+  .ea-big[data-long] {
+    font-size: 56px;
+  }
+  .ea-tail {
+    font-size: 30px;
+  }
+  .ea-year {
+    gap: 4px;
+    height: 190px;
+  }
+  .ea-ways {
+    gap: 8px;
+    margin: 6px -10px 0;
+  }
+  .ea-lines {
+    --tall: 150px;
+    width: 96px;
+  }
+  .ea-lines > b {
+    font-size: 16px;
+  }
+  .ea-sites {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .ea-graph > .wl-logo {
+    inset-inline-start: 0;
+  }
+  .ea-graph .gr-says {
+    padding: 0;
+    padding-inline-start: 40px;
+  }
+  .ea-graph .gr-plot {
+    height: clamp(280px, 38dvh, 360px);
+  }
+  .ea-loan {
+    margin-inline: 0;
+  }
+  .ea-one {
+    padding-inline: 0;
+  }
+  .ea-line {
+    height: 260px;
+  }
+  .ea-weeks::before {
+    right: 0;
+    left: 0;
+  }
+  .ea-tank svg {
+    width: 240px;
+  }
+  .ea-asks {
+    flex-flow: row wrap;
+    gap: 20px 32px;
+  }
+  .ea-asks > li {
+    flex-basis: calc(50% - 16px);
+  }
+  .ea .cp-side > .cp-card > h3 {
+    padding-bottom: 10px;
+  }
+  .ea .cp-side .cp-has + button {
+    width: 100%;
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ea-half,
+  .ea-pick,
+  .ea-year > i,
+  .ea > .cp-foot[data-tray] {
+    animation: none;
+  }
+  .ea-lines > :is(svg, b),
+  .ea-lines path {
+    transition: none;
+  }
+}

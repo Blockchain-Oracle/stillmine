@@ -5,7 +5,7 @@
 import { t } from '@lingui/core/macro'
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../parts.tsx'
-import { TextButton } from './pieces.tsx'
+import { TextButton } from './pieces-more.tsx'
 import { reader, readPicture, type Seen } from './reader.ts'
 import { type Scans, useSeen, Viewfinder } from './viewfinder.tsx'
 

@@ -30,7 +30,8 @@ import { saveFile } from '../save.ts'
 import { useCalled, useHide, useNames, useSaved, useWallet } from './bindings.tsx'
 import { Digits } from './digits.tsx'
 import { Face } from './face.tsx'
-import { brief, Logo, TextButton } from './pieces.tsx'
+import { brief, Logo } from './pieces.tsx'
+import { TextButton } from './pieces-more.tsx'
 import { named } from './rows.tsx'
 
 const KIND: Record<Kind, { name: string; Icon: Icon }> = {

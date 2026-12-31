@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { NETWORKS } from '../config/index.ts'
 import { balanceLine, type Moves, moveOf, readMoves } from './moves.ts'
+import { ridingOf } from './riding.ts'
 
 const real = globalThis.fetch
 afterEach(() => {
@@ -111,4 +112,68 @@ test('lending and borrowing don’t move the line, and what the pool added is a 
   assert.equal(line.points.length, 3)
   assert.equal(line.points[1]?.[1], 200)
   assert.ok(Math.abs(line.gained - 10) < 1e-6)
+})
+
+test('a bet and a trade stay in the line, and what they won or lost is a gain where it happened', () => {
+  const [lost, open] = [`BTC-5-${(now - 5 * HOUR) / 1_000}`, `ETH-60-${(now + HOUR) / 1_000}`]
+  const moves: Moves = {
+    since: now - 20 * HOUR,
+    opened: true,
+    list: [
+      { id: '6', at: now - HOUR, by: { [USD]: String(-5n * FULL) }, rides: { by: 'G', round: open, usd: 5 } },
+      { id: '5', at: now - 2 * HOUR, by: { [USD]: String(-20n * FULL) }, rides: { by: 'G', usd: 20 } },
+      // Thirty came back from the trade before, and somebody else's contract that says it's one too took a dollar.
+      { id: '4', at: now - 3 * HOUR, by: { [USD]: String(30n * FULL) }, rides: { by: 'G' } },
+      { id: '3', at: now - 4 * HOUR, by: { [USD]: String(-1n * FULL) }, rides: { by: 'X', usd: 1 } },
+      {
+        id: '2',
+        at: now - 6 * HOUR,
+        by: { [USD]: String(-10n * FULL) },
+        rides: { by: 'G', round: lost, usd: 10 },
+      },
+      { id: '1b', at: now - 7 * HOUR, by: { [USD]: String(-25n * FULL) }, rides: { by: 'G', usd: 25 } },
+      { id: '1', at: now - 20 * HOUR, by: { [USD]: String(100n * FULL) } },
+    ],
+  }
+  const trade = {
+    ...{ by: 'noether', on: 'BTC', id: '9', version: 0, long: true, times: 2 },
+    ...{ put: 20n * FULL, back: 0n, size: 40n * FULL, from: 100n * FULL, since: (now - 2 * HOUR) / 1_000 },
+    ...{ fixed: -20n * FULL, coins: 4_000_000n },
+  } as const
+  const riding = ridingOf({
+    ...{ now, moves, through: ['G'], open: [trade], price: () => 110n * FULL },
+    mine: {
+      ...{ block: 1, unpaid: 0n },
+      rounds: [
+        {
+          round: { coin: 'ETH', minutes: 60, start: (now + HOUR) / 1_000 },
+          ...{ stake: { up: 5n * FULL, down: 0n }, pot: { up: 5n * FULL, down: 0n } },
+        },
+      ],
+    },
+    ended: [
+      {
+        ...{ by: 'noether', id: '8', on: 'BTC', long: true, times: 2, why: 'self', hash: '' },
+        ...{ put: String(25n * FULL), back: String(30n * FULL), size: '0', from: '0' },
+        at: (now - 3 * HOUR) / 1_000,
+      },
+    ],
+  })
+  // Five in the round, and twenty that are worth twenty-four.
+  assert.equal(riding.usd, 29)
+  const line = balanceLine({
+    ...{ span: '1D', now, moves, charts: {}, riding },
+    coins: [{ id: USD, units: 69n * FULL, each: 1 }],
+  })
+  const at = (hours: number) => line.points.filter(([t]) => t <= now - hours * HOUR).at(-1)?.[1] ?? 0
+  assert.equal(line.points.at(-1)?.[1], 98)
+  // Half of what the open one made, and the bet that nobody has lost yet.
+  assert.ok(Math.abs(at(1) - 96) < 1e-9)
+  assert.equal(at(2.5), 94)
+  assert.equal(at(3.5), 89)
+  assert.equal(at(4.5), 90)
+  assert.equal(at(5.5), 100)
+  assert.equal(at(6.5), 100)
+  assert.equal(at(10), 100)
+  assert.ok(Math.abs(line.gained - (4 + 5 - 10)) < 1e-9)
 })

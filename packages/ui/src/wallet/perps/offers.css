@@ -1,0 +1,17 @@
+/* The grey word that tells long and short on a coin from the coin itself. */
+.cp-row b.cp-perp {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cp-perp em {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 16px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 7px;
+}

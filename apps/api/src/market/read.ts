@@ -63,6 +63,18 @@ export const theList = (squeezed: boolean): Uint8Array<ArrayBuffer> | string | u
   return squeezed ? (k?.small as Uint8Array<ArrayBuffer> | undefined) : k?.body
 }
 
+/** What each place brings that money can lie at. Made by the collector too, and squeezed once. */
+let ways: { looked: number; at: number; body: string; small: Buffer } | undefined
+export const theWays = (squeezed: boolean): Uint8Array<ArrayBuffer> | string | undefined => {
+  const now = Date.now()
+  if (!ways || now - ways.looked >= LOOK) {
+    const said = open()?.list('ways')
+    if (said && said.at !== ways?.at) ways = { looked: now, ...said, small: gzipSync(said.body) }
+    else if (ways) ways.looked = now
+  }
+  return squeezed ? (ways?.small as Uint8Array<ArrayBuffer> | undefined) : ways?.body
+}
+
 /** How old the list is, in seconds. Nothing when there's none yet. */
 export const listAge = () => {
   const k = look()

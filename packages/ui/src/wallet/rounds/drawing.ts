@@ -9,12 +9,12 @@ import {
   endsAt,
   type Phase,
   type Point,
-  phaseOf,
   type Round,
   roundName,
   type Side,
 } from '@stillmine/core/rounds/check'
 import { averageOf } from '@stillmine/core/rounds/live'
+import { phaseOf } from '@stillmine/core/rounds/turns'
 import type { Board, Drawing } from './board-of.ts'
 import { makeThreads } from './threads.ts'
 

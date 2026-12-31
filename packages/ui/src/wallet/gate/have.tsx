@@ -13,7 +13,7 @@ import { useAroundWallet, useNetwork } from '../bindings.tsx'
 import { TheirLogo } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { site } from '../link.ts'
-import { Wrong } from '../pieces.tsx'
+import { Wrong } from '../pieces-more.tsx'
 import { Sheet, type Shown } from '../sheet.tsx'
 import { Connect, usePhoneApps } from './connect.tsx'
 

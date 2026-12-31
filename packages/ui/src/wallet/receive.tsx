@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Button } from '../parts.tsx'
-import { CopyButton } from './pieces.tsx'
+import { CopyButton } from './pieces-more.tsx'
 
 /** What they hand over: their address, or a `link`. A finger shares it, and at a keyboard it's pasted. */
 export function Give({ text, link }: { text: string; link?: boolean }) {

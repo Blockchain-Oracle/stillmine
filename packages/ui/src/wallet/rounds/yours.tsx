@@ -1,6 +1,7 @@
 /** What they joined, and how the last rounds ended. Both stand in one drawer, with the graph in sight above it. */
 import { t } from '@lingui/core/macro'
-import { endsAt, phaseOf, type Round, roundName } from '@stillmine/core/rounds/check'
+import { endsAt, type Round, roundName } from '@stillmine/core/rounds/check'
+import { phaseOf } from '@stillmine/core/rounds/turns'
 import { ltr } from '@stillmine/core/say'
 import { type PointerEvent, useEffect, useMemo, useRef } from 'react'
 import { Down, Up } from '../../icons/bold.tsx'

@@ -23,14 +23,18 @@ export function useTrades() {
   return { ...read, late: (read.data?.block ?? 0) < since }
 }
 
+/** One just went away, so how it ended is on its way to our server. In milliseconds between two looks. */
+const SOON = 2_000
+
 /** How theirs ended, the newest first. A market forgets a trade the moment it's closed, so our server keeps that. */
-export function useEnded(near = true) {
+export function useEnded(near = true, soon = false) {
   const { server } = useAroundWallet()
   const { network, owner, guard } = useSaved()
   return useQuery({
     queryKey: [network, owner, 'ended'],
     queryFn: ({ signal }) => server.ended(network, guard ?? '', signal),
     ...{ enabled: near && !!guard && hasTrades(network), staleTime: 15_000 },
+    ...(soon && { refetchInterval: SOON }),
   })
 }
 
@@ -55,6 +59,17 @@ export function whichOf(r: Row, open: readonly Open[], ended: readonly Ended[]):
     return one && is(one)
   }
   return open.find((o) => o.id === x.id) ?? ended.find((e) => e.id === x.id)
+}
+
+/** For one of them, on its own paper. */
+export function useWhichOf(r: Row | undefined) {
+  const { data: open } = useTrades()
+  const { data: ended, isPending } = useEnded(!!r?.trade)
+  return {
+    which: r && whichOf(r, open?.open ?? [], ended ?? []),
+    /** Nothing asks anymore, or it couldn't be read. */
+    waits: r?.kind === 'trade-back' && isPending,
+  }
 }
 
 /** For a list. Nothing is asked for as long as every line says it itself. */

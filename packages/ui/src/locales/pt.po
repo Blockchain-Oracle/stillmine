@@ -47,7 +47,7 @@ msgstr "{0} voltaram. A pessoa não aceitou."
 msgid "{0} can’t be sent yet"
 msgstr "{0} ainda não pode ser enviado"
 
-#. placeholder {0}: sum(over.what)
+#. placeholder {0}: calledOf(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} didn’t go through"
 msgstr "{0}: não foi concluído"
@@ -70,7 +70,7 @@ msgstr "{0} de {1}"
 msgid "{0} from {name}"
 msgstr "{0} de {name}"
 
-#. placeholder {0}: sum(over.what)
+#. placeholder {0}: calledOf(over.what)
 #: packages/ui/src/wallet/app.tsx
 msgid "{0} hasn’t gone yet"
 msgstr "{0}: ainda não saiu"
@@ -157,14 +157,6 @@ msgstr "{minutes} min"
 msgid "{more} more is lent. Take it out first."
 msgstr "Mais {more} estão emprestados. Retire primeiro."
 
-#: packages/core/src/words/index.ts
-msgid "{name} is connected again"
-msgstr "{name} está conectada de novo"
-
-#: packages/core/src/words/index.ts
-msgid "{name} isn’t connected anymore"
-msgstr "{name} não está mais conectada"
-
 #: packages/ui/src/wallet/perps/words.ts
 msgid "{name} long, {how}"
 msgstr "{name} long, {how}"
@@ -172,10 +164,6 @@ msgstr "{name} long, {how}"
 #: packages/ui/src/wallet/perps/words.ts
 msgid "{name} short, {how}"
 msgstr "{name} short, {how}"
-
-#: packages/core/src/words/index.ts
-msgid "{name} still opens it. Look again to see what’s new."
-msgstr "{name} ainda abre. Olhe de novo para ver o que mudou."
 
 #: packages/ui/src/wallet/balance.tsx
 msgid "{none, plural, one {# coin has no price} other {# coins have no price}}"
@@ -192,14 +180,6 @@ msgstr "{site} ainda não enviou"
 #: packages/core/src/words/index.ts
 msgid "A change isn’t finished"
 msgstr "Há uma mudança por terminar"
-
-#: packages/core/src/words/index.ts
-msgid "A link needs {amount} to spare."
-msgstr "Um link precisa de {amount} de sobra."
-
-#: packages/core/src/words/index.ts
-msgid "A memo can’t go to this address."
-msgstr "Este endereço não aceita memo."
 
 #: packages/core/src/words/index.ts
 msgid "a moment ago"
@@ -232,10 +212,6 @@ msgstr "Adicionar uma moeda"
 msgid "Add a collectible"
 msgstr "Adicionar um colecionável"
 
-#: packages/core/src/words/index.ts
-msgid "Add an address"
-msgstr "Adicione um endereço"
-
 #: packages/ui/src/wallet/plus.tsx
 msgid "Add money"
 msgstr "Adicionar"
@@ -255,26 +231,6 @@ msgid "Add money first. Then you can pay, swap and earn."
 msgstr "Adicione dinheiro primeiro. Depois você pode pagar, trocar e render."
 
 #: packages/core/src/words/index.ts
-msgid "Add the memo"
-msgstr "Adicione o memo"
-
-#: packages/core/src/words/index.ts
-msgid "Add the rest"
-msgstr "Adicione o resto"
-
-#: packages/core/src/words/index.ts
-msgid "Add the whole key"
-msgstr "Adicione a chave inteira"
-
-#: packages/core/src/words/index.ts
-msgid "Add XLM"
-msgstr "Adicionar XLM"
-
-#: packages/core/src/words/index.ts
-msgid "Add your words"
-msgstr "Adicione suas palavras"
-
-#: packages/core/src/words/index.ts
 msgid "Adding {code}"
 msgstr "Adicionando {code}"
 
@@ -290,10 +246,6 @@ msgstr "Permitindo esta coleção"
 msgid "Already open in another window"
 msgstr "Já está aberto em outra janela"
 
-#: packages/core/src/words/index.ts
-msgid "Already quantum-safe"
-msgstr "Já é à prova de quântica"
-
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Another device did this. Close it now"
 msgstr "Outro aparelho fez isso. Feche agora"
@@ -301,10 +253,6 @@ msgstr "Outro aparelho fez isso. Feche agora"
 #: packages/ui/src/wallet/need.tsx
 msgid "Another device sent this. Bring it back from there."
 msgstr "Outro dispositivo enviou isto. Traga de volta por lá."
-
-#: packages/core/src/words/index.ts
-msgid "Another key controls it now. If you made it quantum-safe, open it with your passkey."
-msgstr "Outra chave controla este endereço agora. Se você o deixou à prova de quântica, abra com sua chave de acesso."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Another link waits after this one"
@@ -322,13 +270,10 @@ msgstr "Qualquer um desta coleção, por meio ano."
 msgid "Approving it for {site}"
 msgstr "Aprovando para {site}"
 
+#. placeholder {0}: 'Gami'
 #: packages/ui/src/wallet/pieces.tsx
-msgid "As a number"
-msgstr "Como número"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "As text"
-msgstr "Como texto"
+msgid "At {0}"
+msgstr "Na {0}"
 
 #: packages/core/src/words/index.ts
 msgid "At least $10 has to stay in"
@@ -349,11 +294,6 @@ msgstr "As apostas esperam o preço se estabilizar"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Borrow"
 msgstr "Tomar emprestado"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
-msgid "Borrow"
-msgstr "Crédito"
 
 #: packages/core/src/words/index.ts
 msgid "Borrow less, or put down more."
@@ -431,10 +371,6 @@ msgstr "Cancelado. Continua bloqueada."
 msgid "Cancelled. The words don’t work yet."
 msgstr "Cancelado. As palavras ainda não funcionam."
 
-#: packages/core/src/words/index.ts
-msgid "Carry on, and it asks you for the rest."
-msgstr "Continue, e ela pede o resto."
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Change not finished"
 msgstr "Mudança não terminada"
@@ -442,26 +378,6 @@ msgstr "Mudança não terminada"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Changing it"
 msgstr "Alterando"
-
-#: packages/core/src/words/index.ts
-msgid "Check the address"
-msgstr "Confira o endereço"
-
-#: packages/core/src/words/index.ts
-msgid "Check the key"
-msgstr "Confira a chave"
-
-#: packages/core/src/words/index.ts
-msgid "Check the memo"
-msgstr "Confira o memo"
-
-#: packages/core/src/words/index.ts
-msgid "Check the order"
-msgstr "Confira a ordem"
-
-#: packages/core/src/words/index.ts
-msgid "Check word {number}"
-msgstr "Confira a palavra {number}"
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Chip makers"
@@ -478,6 +394,10 @@ msgstr "Fechar já"
 #: packages/ui/src/wallet/frame.tsx
 msgid "Close this message"
 msgstr "Fechar esta mensagem"
+
+#: packages/core/src/words/index.ts
+msgid "Close what’s open first"
+msgstr "Feche primeiro o que está aberto"
 
 #: packages/core/src/words/index.ts
 msgid "Close your other one first"
@@ -532,42 +452,6 @@ msgstr "Colecionáveis"
 msgid "Collecting"
 msgstr "Recebendo"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copied"
-msgstr "Copiado"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy"
-msgstr "Copiar"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy address"
-msgstr "Copiar endereço"
-
-#: packages/core/src/words/index.ts
-msgid "Copy it from the exchange’s deposit page. Without it, they can’t tell the money is yours."
-msgstr "Copie da página de depósito da corretora. Sem ele, não dá para saber que o dinheiro é seu."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy link"
-msgstr "Copiar link"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Copy the address"
-msgstr "Copiar o endereço"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy"
-msgstr "Não deu para copiar"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy. Select it instead."
-msgstr "Não deu para copiar. Selecione à mão."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Couldn’t copy. Take it from here."
-msgstr "Não deu para copiar. Pegue daqui."
-
 #: packages/ui/src/wallet/thing.tsx
 msgid "Couldn’t load prices."
 msgstr "Não foi possível carregar os preços."
@@ -611,21 +495,9 @@ msgid "Cutting them off"
 msgstr "Cortando os acessos"
 
 #: packages/core/src/words/index.ts
-msgid "Did they give you a memo?"
-msgstr "Deram um memo para você?"
-
-#: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/rows.tsx
 msgid "Didn’t go through"
 msgstr "Não foi concluído"
-
-#: packages/core/src/words/index.ts
-msgid "Don’t send money to this address"
-msgstr "Não envie dinheiro para este endereço"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Done"
-msgstr "Pronto"
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Done on {site}"
@@ -634,11 +506,6 @@ msgstr "Feito em {site}"
 #: packages/ui/src/wallet/rounds/words.ts
 msgid "Down"
 msgstr "Desce"
-
-#. placeholder {0}: percent(-by)
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Down {0}"
-msgstr "Cai {0}"
 
 #: packages/ui/src/wallet/bar.tsx
 #: packages/ui/src/wallet/plus.tsx
@@ -650,17 +517,9 @@ msgstr "Render"
 msgid "Earning"
 msgstr "Rendendo"
 
-#: packages/core/src/words/index.ts
-msgid "Enter an amount"
-msgstr "Digite um valor"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Even while Stillmine is closed"
 msgstr "Mesmo com o Stillmine fechado"
-
-#: packages/core/src/words/index.ts
-msgid "Exchanges need {amount} to spare."
-msgstr "Corretoras precisam de {amount} de sobra."
 
 #: packages/ui/src/wallet/bar.tsx
 msgid "Explore"
@@ -729,10 +588,6 @@ msgstr "Ouro"
 msgid "Handing it over"
 msgstr "Entregando"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Happening now"
-msgstr "Acontecendo agora"
-
 #: packages/ui/src/wallet/home.tsx
 msgid "Help"
 msgstr "Ajuda"
@@ -760,29 +615,22 @@ msgstr "Início"
 msgid "How far back"
 msgstr "Desde quando"
 
-#: packages/core/src/words/index.ts
-msgid "If they did, your money needs it to find you."
-msgstr "Se deram, seu dinheiro precisa dele para achar você."
-
 #: packages/ui/src/wallet/over-time.ts
 msgid "in 24h"
 msgstr "em 24 h"
 
-#: packages/core/src/words/index.ts
-msgid "It all comes back."
-msgstr "Tudo volta."
+#: packages/ui/src/wallet/pieces.tsx
+msgid "In the traders’ pot"
+msgstr "No fundo dos traders"
 
-#: packages/core/src/words/index.ts
-msgid "It already looks after another address. Start again and make a new one."
-msgstr "Ela já cuida de outro endereço. Comece de novo e crie outra chave."
+#. placeholder {0}: 'Gami'
+#: packages/ui/src/wallet/rows.tsx
+msgid "Into {0}"
+msgstr "Para {0}"
 
-#: packages/core/src/words/index.ts
-msgid "It asks for more than one key before it changes. We can’t do that yet."
-msgstr "Ele pede mais de uma chave para mudar. Ainda não fazemos isso."
-
-#: packages/core/src/words/index.ts
-msgid "It can’t leave with your address. Pay back what you owe, and take the rest out first."
-msgstr "Não pode sair com o seu endereço. Pague o que deve e retire o resto primeiro."
+#: packages/ui/src/wallet/rows.tsx
+msgid "Into the pot"
+msgstr "Para o fundo"
 
 #: packages/core/src/words/index.ts
 msgid "It can’t open this wallet anymore."
@@ -795,10 +643,6 @@ msgstr "Ela não consegue pagar o empréstimo sem mais alguns dólares"
 #: packages/core/src/words/index.ts
 msgid "It changed or closed in the meantime"
 msgstr "Mudou ou foi fechada nesse meio-tempo"
-
-#: packages/core/src/words/index.ts
-msgid "It closed before it finished."
-msgstr "Fechou antes de terminar."
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "It closes by itself"
@@ -830,16 +674,16 @@ msgid "It finishes by itself"
 msgstr "Termina sozinho"
 
 #: packages/core/src/words/index.ts
+msgid "It gives nothing back for half an hour after money went in"
+msgstr "Não devolve nada por meia hora depois de receber dinheiro"
+
+#: packages/core/src/words/index.ts
 msgid "It needs {amount} more"
 msgstr "Faltam {amount}"
 
 #: packages/core/src/words/index.ts
 msgid "It needs a little more XLM"
 msgstr "Falta um pouco de XLM"
-
-#: packages/core/src/words/index.ts
-msgid "It owes money on Blend, and only its old key can pay that back."
-msgstr "Ele deve dinheiro na Blend, e só a chave antiga pode pagar."
 
 #: packages/core/src/words/index.ts
 msgid "It renews by itself from here."
@@ -897,14 +741,6 @@ msgstr "Continua seu. Termine, ou traga de volta"
 #: packages/core/src/words/index.ts
 msgid "Its market is paused right now"
 msgstr "O mercado dela está pausado agora"
-
-#: packages/core/src/words/index.ts
-msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
-msgstr "A chave antiga está desligada, mas o que ficou no lugar não é o que você aceitou. Se sua chave de acesso abrir, tire seu dinheiro de lá."
-
-#: packages/core/src/words/index.ts
-msgid "Its passkey opens it now. The old key doesn’t."
-msgstr "A chave de acesso o abre agora. A chave antiga, não."
 
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Japanese companies"
@@ -967,10 +803,6 @@ msgstr "Emprestando"
 msgid "Lent"
 msgstr "Emprestado"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Link"
-msgstr "Link"
-
 #: packages/ui/src/wallet/perps/words.ts
 msgid "Liquidated"
 msgstr "Liquidado"
@@ -1009,6 +841,10 @@ msgstr "Long"
 msgid "Long or short"
 msgstr "Long ou short"
 
+#: packages/ui/src/wallet/plus.tsx
+msgid "Long or short {MANY} coins, up to {most}"
+msgstr "Long ou short em {MANY} moedas, até {most}"
+
 #: packages/core/src/words/index.ts
 msgid "Look at the new price."
 msgstr "Veja o novo preço."
@@ -1037,13 +873,13 @@ msgstr "Letras do Tesouro do México"
 msgid "Money added"
 msgstr "Dinheiro adicionado"
 
-#: packages/core/src/words/index.ts
-msgid "Money is still in the pool"
-msgstr "Ainda há dinheiro no fundo"
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Money is in your {name} long"
+msgstr "O dinheiro está no seu long de {name}"
 
-#: packages/core/src/words/index.ts
-msgid "Money sent there could never come back out."
-msgstr "O dinheiro enviado para lá nunca mais sairia."
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Money is in your {name} short"
+msgstr "O dinheiro está no seu short de {name}"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "More"
@@ -1057,37 +893,13 @@ msgstr "O que mais se move hoje"
 msgid "New addresses need 1 XLM"
 msgstr "Endereços novos precisam de 1 XLM"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Next"
-msgstr "Próximo"
-
 #: packages/ui/src/wallet/rounds/clock.ts
 msgid "Next round in {until}"
 msgstr "Próxima rodada em {until}"
 
-#: packages/core/src/words/index.ts
-msgid "No answer in time."
-msgstr "Não houve resposta a tempo."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "No change"
-msgstr "Sem mudança"
-
-#: packages/core/src/words/index.ts
-msgid "No longer used. Money sent here may be lost."
-msgstr "Não é mais usado. Dinheiro enviado para cá pode se perder."
-
 #: packages/ui/src/wallet/balance.tsx
 msgid "No price right now"
 msgstr "Sem preço agora"
-
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Nobody can borrow right now"
-msgstr "Ninguém pode tomar emprestado agora"
-
-#: packages/core/src/words/index.ts
-msgid "Nobody has opened this address. Check it’s right."
-msgstr "Ninguém abriu este endereço. Confira se está certo."
 
 #: packages/core/src/read/view.ts
 msgid "Nobody has sent this address any XLM yet. It opens with its first payment."
@@ -1097,17 +909,9 @@ msgstr "Ninguém enviou XLM para este endereço ainda. Ele abre com o primeiro p
 msgid "Nobody trades these two right now"
 msgstr "Ninguém troca estas duas moedas agora"
 
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "None of it can come back yet. Pay back some first."
-msgstr "Nada pode voltar ainda. Pague uma parte primeiro."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Not confirmed yet"
 msgstr "Ainda não confirmado"
-
-#: packages/core/src/words/index.ts
-msgid "Not enough {coin}"
-msgstr "{coin} insuficiente"
 
 #: packages/core/src/words/index.ts
 msgid "Not enough left"
@@ -1163,10 +967,6 @@ msgstr "Nada vai para essa rede agora"
 msgid "Nothing is lost. Carry on from here."
 msgstr "Nada se perdeu. Continue daqui."
 
-#: packages/core/src/words/index.ts
-msgid "Nothing is there. Money sent to it would be lost."
-msgstr "Não há nada lá. O dinheiro enviado se perderia."
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Offer cancelled"
 msgstr "Oferta cancelada"
@@ -1192,24 +992,13 @@ msgstr "A caminho"
 msgid "One more step, about 5 seconds. You can close this."
 msgstr "Mais um passo, cerca de 5 segundos. Pode fechar isto."
 
-#. placeholder {0}: about(there.room, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can be borrowed right now."
-msgstr "Agora só dá para tomar {0}."
-
-#. placeholder {0}: about(most, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can come back while you owe this much."
-msgstr "Só {0} podem voltar enquanto você dever tanto."
-
-#. placeholder {0}: about(there.left, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Only {0} can come out right now."
-msgstr "Agora só dá para retirar {0}."
-
 #: packages/ui/src/wallet/guest.tsx
 msgid "Only its owner’s passkey can approve this. In yours, that’s your face, finger or passcode."
 msgstr "Só a chave de acesso do dono pode aprovar isto. Na sua, é seu rosto, dedo ou código."
+
+#: packages/core/src/words/index.ts
+msgid "Only this wallet can end it, and it stops when you leave."
+msgstr "Só esta carteira pode encerrar, e ela para quando você sai."
 
 #: packages/core/src/words/index.ts
 msgid "Only your keys open this wallet."
@@ -1231,6 +1020,15 @@ msgstr "Abrindo"
 #: packages/core/src/words/index.ts
 msgid "Our server isn’t answering. Keep Stillmine open while we try again."
 msgstr "Nosso servidor não responde. Deixe o Stillmine aberto enquanto tentamos de novo."
+
+#. placeholder {0}: 'Gami'
+#: packages/ui/src/wallet/rows.tsx
+msgid "Out of {0}"
+msgstr "De {0}"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Out of the pot"
+msgstr "Do fundo"
 
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paid back"
@@ -1254,15 +1052,6 @@ msgstr "Pagar {0}"
 msgid "Pay back"
 msgstr "Devolver"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
-msgid "Pay back"
-msgstr "Devolver"
-
-#: packages/core/src/words/index.ts
-msgid "Pay back your loan first"
-msgstr "Pague seu empréstimo antes"
-
 #: packages/ui/src/wallet/need.tsx
 msgid "Pay in {code}"
 msgstr "Pagar em {code}"
@@ -1270,16 +1059,6 @@ msgstr "Pagar em {code}"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Paying back"
 msgstr "Devolvendo"
-
-#. placeholder {0}: many(allOwed(loan.owed), coin.id)
-#. placeholder {1}: many(free, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "Paying it all back takes {0}. You have {1}."
-msgstr "Para pagar tudo de volta são precisos {0}. Você tem {1}."
-
-#: packages/core/src/words/index.ts
-msgid "People have reported this address for fraud."
-msgstr "Este endereço foi denunciado por fraude."
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Permission ended"
@@ -1289,6 +1068,15 @@ msgstr "Permissão encerrada"
 msgid "Permission given"
 msgstr "Permissão dada"
 
+#: packages/ui/src/wallet/thing.tsx
+msgid "Perp"
+msgstr "Perp"
+
+#: packages/ui/src/wallet/movers.tsx
+#: packages/ui/src/wallet/plus.tsx
+msgid "Perps"
+msgstr "Perps"
+
 #: packages/ui/src/wallet/rows.tsx
 msgid "Picked up money"
 msgstr "Dinheiro recolhido"
@@ -1296,10 +1084,6 @@ msgstr "Dinheiro recolhido"
 #: packages/ui/src/wallet/thing-names.ts
 msgid "Platinum"
 msgstr "Platina"
-
-#: packages/core/src/words/index.ts
-msgid "Press Show to check them."
-msgstr "Toque em Mostrar para conferir."
 
 #: packages/core/src/words/index.ts
 msgid "Protection needs renewing"
@@ -1337,14 +1121,6 @@ msgid "Received"
 msgstr "Recebido"
 
 #: packages/core/src/words/index.ts
-msgid "Remove the memo"
-msgstr "Remover o memo"
-
-#: packages/core/src/words/index.ts
-msgid "Remove the other key in the wallet that added it, then come back."
-msgstr "Remova a outra chave na carteira que a adicionou e volte."
-
-#: packages/core/src/words/index.ts
 msgid "Removing {code}"
 msgstr "Removendo {code}"
 
@@ -1377,22 +1153,10 @@ msgstr "Segurança alterada"
 msgid "See all"
 msgstr "Ver tudo"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See details"
-msgstr "Ver detalhes"
-
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "See it"
 msgstr "Ver"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See the public record"
-msgstr "Ver o registro público"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "See the rest"
-msgstr "Ver o resto"
 
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "See what happened"
@@ -1423,32 +1187,12 @@ msgid "Send another coin."
 msgstr "Envie outra moeda."
 
 #: packages/core/src/words/index.ts
-msgid "Send at least 1 XLM"
-msgstr "Envie ao menos 1 XLM"
-
-#: packages/core/src/words/index.ts
 msgid "Send at least 1 XLM to open it."
 msgstr "Envie ao menos 1 XLM para abri-lo."
 
 #: packages/core/src/words/index.ts
-msgid "Send it {amount} more"
-msgstr "Envie mais {amount}"
-
-#: packages/core/src/words/index.ts
-msgid "Send it a little more XLM"
-msgstr "Envie um pouco mais de XLM"
-
-#: packages/core/src/words/index.ts
 msgid "Send less, or receive some first."
 msgstr "Envie menos, ou receba um pouco antes."
-
-#: packages/core/src/words/index.ts
-msgid "Send without the memo"
-msgstr "Enviar sem o memo"
-
-#: packages/core/src/words/index.ts
-msgid "Send XLM first"
-msgstr "Envie XLM antes"
 
 #: packages/core/src/words/index.ts
 msgid "Send XLM, or ask them to add this coin."
@@ -1507,34 +1251,6 @@ msgstr "Barrando a entrada"
 msgid "Silver"
 msgstr "Prata"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to borrow"
-msgstr "Deslize para pegar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to collect"
-msgstr "Deslize para coletar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to lend"
-msgstr "Deslize para emprestar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to pay back"
-msgstr "Deslize para pagar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to put it down"
-msgstr "Deslize para deixar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to take it back"
-msgstr "Deslize para recuperar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "Slide to take it out"
-msgstr "Deslize para retirar"
-
 #: packages/core/src/words/index.ts
 msgid "So much is open there that it takes no more"
 msgstr "Há tanto aberto ali que não aceita mais"
@@ -1542,10 +1258,6 @@ msgstr "Há tanto aberto ali que não aceita mais"
 #: packages/ui/src/wallet/protection/says.ts
 msgid "Some coins can’t be sent yet"
 msgstr "Algumas moedas ainda não podem ser enviadas"
-
-#: packages/core/src/words/index.ts
-msgid "Some is already on its way. Use Max."
-msgstr "Parte já está a caminho. Use Máx."
 
 #: packages/ui/src/wallet/balance.tsx
 msgid "Some of it couldn’t be read"
@@ -1556,20 +1268,12 @@ msgid "Some of your XLM may be sold soon"
 msgstr "Parte dos seus XLM pode ser vendida em breve"
 
 #: packages/core/src/words/index.ts
-msgid "Someone else signs for it too"
-msgstr "Outra pessoa também assina por ele"
-
-#: packages/core/src/words/index.ts
 msgid "Someone may still have a way in"
 msgstr "Talvez alguém ainda possa entrar"
 
 #: packages/core/src/words/index.ts
 msgid "Something else on Stellar still uses it, like an offer on an exchange. End that first."
 msgstr "Outra coisa na Stellar ainda a usa, como uma oferta em uma exchange. Encerre isso primeiro."
-
-#: packages/core/src/words/index.ts
-msgid "Something new on your address"
-msgstr "Há algo novo no seu endereço"
 
 #: packages/ui/src/wallet/plus.tsx
 msgid "Start something"
@@ -1629,10 +1333,6 @@ msgstr "Stop loss"
 msgid "Stop or profit changed"
 msgstr "Stop ou take profit alterado"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Stopped"
-msgstr "Parado"
-
 #: packages/ui/src/wallet/rows.tsx
 msgid "Stranger"
 msgstr "Desconhecido"
@@ -1666,10 +1366,6 @@ msgid "Swapping"
 msgstr "Trocando"
 
 #: packages/core/src/words/index.ts
-msgid "Switching its key off would stop the coin. Use an address that only holds money."
-msgstr "Desligar a chave dele pararia a moeda. Use um endereço que só guarda dinheiro."
-
-#: packages/core/src/words/index.ts
 msgid "Switching off the old words"
 msgstr "Desligando as palavras antigas"
 
@@ -1678,11 +1374,6 @@ msgid "Take {amount}"
 msgstr "Pegar {amount}"
 
 #: packages/ui/src/wallet/earn/words.ts
-msgid "Take back"
-msgstr "Recuperar"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgctxt "One or two short words, under a round button"
 msgid "Take back"
 msgstr "Recuperar"
 
@@ -1716,10 +1407,6 @@ msgid "Taken. {0}"
 msgstr "Pego. {0}"
 
 #: packages/core/src/words/index.ts
-msgid "Takes about 15 seconds. You can close this."
-msgstr "Leva cerca de 15 segundos. Pode fechar isto."
-
-#: packages/core/src/words/index.ts
 msgid "Takes under 10 seconds. You can close this."
 msgstr "Leva menos de 10 segundos. Pode fechar isto."
 
@@ -1730,10 +1417,6 @@ msgstr "Recuperando"
 #: packages/ui/src/wallet/earn/words.ts
 msgid "Taking it out"
 msgstr "Retirando"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Taking longer than usual. {children}"
-msgstr "Demorando mais que o normal. {children}"
 
 #: packages/core/src/words/index.ts
 msgid "Taking longer than usual. You can close this."
@@ -1748,18 +1431,6 @@ msgid "That didn’t work. Try again."
 msgstr "Não funcionou. Tente de novo."
 
 #: packages/core/src/words/index.ts
-msgid "That isn’t a Stellar address. Check for a missing or wrong letter."
-msgstr "Esse não é um endereço Stellar. Veja se falta ou está errada uma letra."
-
-#: packages/core/src/words/index.ts
-msgid "That isn’t a whole secret key. It starts with S and has 56 letters and numbers."
-msgstr "Essa chave secreta não está inteira. Começa com S e tem 56 letras e números."
-
-#: packages/core/src/words/index.ts
-msgid "That passkey is taken"
-msgstr "Essa chave já está em uso"
-
-#: packages/core/src/words/index.ts
 msgid "That passkey won’t work. Save it on your phone instead."
 msgstr "Essa chave não vai funcionar. Salve no seu celular."
 
@@ -1767,35 +1438,13 @@ msgstr "Essa chave não vai funcionar. Salve no seu celular."
 msgid "That round has closed"
 msgstr "Essa rodada já fechou"
 
-#. placeholder {0}: about(more, XLM)
-#. placeholder {1}: about(xlm, XLM)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "That takes {0}. You have {1}."
-msgstr "São precisos {0}. Você tem {1}."
-
-#: packages/core/src/words/index.ts
-msgid "That’s {count} words. A wallet has 12 or 24."
-msgstr "São {count} palavras. Uma carteira tem 12 ou 24."
-
 #: packages/core/src/words/index.ts
 msgid "That’s all for today"
 msgstr "Por hoje é só"
 
 #: packages/core/src/words/index.ts
-msgid "That’s its address. We need its words, or the secret key that starts with S."
-msgstr "Esse é o endereço. Precisamos das palavras, ou da chave secreta que começa com S."
-
-#: packages/core/src/words/index.ts
 msgid "That’s more than one round takes"
 msgstr "É mais do que uma rodada aceita"
-
-#: packages/core/src/words/index.ts
-msgid "That’s this wallet’s own address."
-msgstr "Esse é o endereço desta carteira."
-
-#: packages/core/src/words/index.ts
-msgid "That’s too long. A memo has 28 letters at most."
-msgstr "É longo demais. Um memo tem no máximo 28 letras."
 
 #: packages/core/src/words/index.ts
 msgid "The last change stopped halfway. Finish it, so nobody else can get in."
@@ -1804,10 +1453,6 @@ msgstr "A última mudança parou no meio. Termine, para que ninguém mais entre.
 #: packages/core/src/read/view.ts
 msgid "The money is fine. We just couldn’t read it."
 msgstr "O dinheiro está bem. Só não conseguimos ler."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "The new one"
-msgstr "O novo"
 
 #: packages/core/src/words/index.ts
 msgid "The old passkey can’t open this wallet anymore."
@@ -1842,24 +1487,12 @@ msgid "The way back if you lose your passkey"
 msgstr "O caminho de volta se perder sua chave"
 
 #: packages/core/src/words/index.ts
-msgid "Then carry on."
-msgstr "Depois continue."
-
-#: packages/core/src/words/index.ts
 msgid "There’s still some left"
 msgstr "Ainda sobrou um pouco"
 
 #: packages/core/src/words/index.ts
-msgid "These are real words, but not in a wallet’s order, or one is wrong."
-msgstr "São palavras reais, mas não na ordem de uma carteira, ou uma está errada."
-
-#: packages/core/src/words/index.ts
 msgid "They can’t open this wallet anymore."
 msgstr "Não abrem mais esta carteira."
-
-#: packages/core/src/words/index.ts
-msgid "They can’t receive {coin}"
-msgstr "Não recebe {coin}"
 
 #: packages/core/src/words/index.ts
 msgid "They can’t receive this coin"
@@ -1875,10 +1508,6 @@ msgid "They don’t open this wallet anymore."
 msgstr "Não abrem mais esta carteira."
 
 #: packages/core/src/words/index.ts
-msgid "They haven’t added {coin} yet. Send XLM, or ask them to add it."
-msgstr "Ainda não adicionaram {coin}. Envie XLM, ou peça que adicionem."
-
-#: packages/core/src/words/index.ts
 msgid "They’re cut off"
 msgstr "Ficaram sem acesso"
 
@@ -1887,28 +1516,12 @@ msgid "They’re out"
 msgstr "Estão fora"
 
 #: packages/core/src/words/index.ts
-msgid "This address already has the number inside. It doesn’t need a memo."
-msgstr "Este endereço já traz o número. Não precisa de memo."
-
-#: packages/core/src/words/index.ts
 msgid "This address can hold {code} now."
 msgstr "Este endereço já pode guardar {code}."
 
 #: packages/core/src/words/index.ts
 msgid "This address has left"
 msgstr "Este endereço saiu"
-
-#: packages/core/src/words/index.ts
-msgid "This address is new. Opening it takes at least 1 XLM."
-msgstr "Este endereço é novo. Abri-lo custa ao menos 1 XLM."
-
-#: packages/core/src/words/index.ts
-msgid "This address is new. Send it 1 XLM first, then it can add {coin}."
-msgstr "Este endereço é novo. Envie 1 XLM antes, e ele poderá adicionar {coin}."
-
-#: packages/core/src/words/index.ts
-msgid "This address makes its own coin"
-msgstr "Este endereço cria a própria moeda"
 
 #: packages/core/src/read/view.ts
 msgid "This balance hasn’t been loaded on this device before."
@@ -1931,10 +1544,6 @@ msgstr "O emissor desta moeda bloqueou"
 msgid "This device was removed"
 msgstr "Este dispositivo foi removido"
 
-#: packages/core/src/words/index.ts
-msgid "This exchange only pays out from here. Use its deposit address."
-msgstr "Daqui a corretora só envia, não recebe. Use o endereço de depósito dela."
-
 #. placeholder {0}: clock(q.dataUpdatedAt, now)
 #: packages/ui/src/wallet/need.tsx
 msgid "This is from {0}"
@@ -1943,14 +1552,6 @@ msgstr "Última leitura: {0}"
 #: packages/core/src/words/index.ts
 msgid "This isn’t the passkey for this wallet. Pick the one you made for it."
 msgstr "Essa não é a chave desta carteira. Escolha a que você criou para ela."
-
-#: packages/core/src/words/index.ts
-msgid "This key is switched off"
-msgstr "Esta chave está desligada"
-
-#: packages/core/src/words/index.ts
-msgid "This key isn’t enough"
-msgstr "Esta chave não basta"
 
 #: packages/ui/src/wallet/over-time.ts
 msgid "this month"
@@ -2007,24 +1608,12 @@ msgid "Today, {time}"
 msgstr "Hoje, {time}"
 
 #: packages/core/src/words/index.ts
-msgid "Today’s free XLM is gone."
-msgstr "O XLM grátis de hoje acabou."
-
-#: packages/core/src/words/index.ts
 msgid "Too many tries in a short time"
 msgstr "Tentativas demais em pouco tempo"
 
 #: packages/core/src/words/index.ts
-msgid "Too many tries in a short time."
-msgstr "Tentativas demais em pouco tempo."
-
-#: packages/core/src/words/index.ts
 msgid "Too many tries in a short time. Nothing is lost."
 msgstr "Tentativas demais em pouco tempo. Nada se perdeu."
-
-#: packages/core/src/words/index.ts
-msgid "Too many words"
-msgstr "Palavras demais"
 
 #: packages/core/src/words/index.ts
 msgid "Too much of it is lent out right now"
@@ -2033,6 +1622,11 @@ msgstr "Há muito emprestado agora"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trade closed"
 msgstr "Operação fechada"
+
+#: packages/ui/src/wallet/mine.tsx
+msgctxt "Their own"
+msgid "Trades"
+msgstr "Operações"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Trading pool"
@@ -2076,6 +1670,11 @@ msgstr "Tente menos, ou mais tarde."
 msgid "Turn it off to be quantum-safe"
 msgstr "Desligue para ficar à prova de quântica"
 
+#. placeholder {0}: ltr(percent(0.001))
+#: packages/ui/src/wallet/perps/words.ts
+msgid "under {0}"
+msgstr "menos de {0}"
+
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "Unnamed site"
 msgstr "Site sem nome"
@@ -2083,11 +1682,6 @@ msgstr "Site sem nome"
 #: packages/ui/src/wallet/rounds/words.ts
 msgid "Up"
 msgstr "Sobe"
-
-#. placeholder {0}: percent(by)
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Up {0}"
-msgstr "Sobe {0}"
 
 #: packages/ui/src/wallet/plus.tsx
 #: packages/ui/src/wallet/rows.tsx
@@ -2110,29 +1704,9 @@ msgstr "Energia dos EUA"
 msgid "US treasury bills"
 msgstr "Letras do Tesouro dos EUA"
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Use a number"
-msgstr "Usar um número"
-
-#: packages/core/src/words/index.ts
-msgid "Use another address"
-msgstr "Usar outro endereço"
-
 #: packages/core/src/words/index.ts
 msgid "Use another device, or your backup words."
 msgstr "Use outro dispositivo ou suas palavras de backup."
-
-#: packages/core/src/words/index.ts
-msgid "Use Max."
-msgstr "Use Máx."
-
-#: packages/core/src/words/index.ts
-msgid "Use numbers, with up to 7 places after the point."
-msgstr "Use números, com até 7 casas decimais."
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "Use text"
-msgstr "Usar texto"
 
 #: packages/ui/src/wallet/rows.tsx
 msgid "Used an app"
@@ -2171,14 +1745,6 @@ msgid "We just couldn’t read it."
 msgstr "Só não conseguimos ler."
 
 #: packages/core/src/words/index.ts
-msgid "We’re not sure it finished"
-msgstr "Não sabemos se terminou"
-
-#: packages/core/src/words/index.ts
-msgid "We’ve run out of free XLM."
-msgstr "Nosso XLM grátis acabou."
-
-#: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "Já enviamos tudo o que podíamos hoje"
 
@@ -2194,14 +1760,6 @@ msgstr "Sua garantia não cobre"
 msgid "What you put down is being sold"
 msgstr "Sua garantia está sendo vendida"
 
-#: packages/core/src/words/index.ts
-msgid "Word {number} isn’t a recovery word."
-msgstr "A palavra {number} não é de recuperação."
-
-#: packages/core/src/words/index.ts
-msgid "Word {number}, “{word}”, isn’t a recovery word."
-msgstr "A palavra {number}, “{word}”, não é de recuperação."
-
 #. placeholder {0}: clock(at, at)
 #: packages/ui/src/wallet/rows.tsx
 msgid "Yesterday, {0}"
@@ -2210,10 +1768,6 @@ msgstr "Ontem, {0}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "Yesterday, {time}"
 msgstr "Ontem, {time}"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You borrow"
-msgstr "Você toma emprestado"
 
 #: packages/core/src/words/index.ts
 msgid "You can add it again any time."
@@ -2227,56 +1781,9 @@ msgstr "Você já pode enviar todas."
 msgid "You can send these now"
 msgstr "Agora dá para enviar estes"
 
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You collect"
-msgstr "Você recebe"
-
-#: packages/ui/src/wallet/pieces.tsx
-msgid "You didn’t ask for this one. Don’t follow what it says."
-msgstr "Você não pediu este. Não siga o que ele diz."
-
-#: packages/core/src/words/index.ts
-msgid "You don’t have that much {coin}."
-msgstr "Você não tem tanto {coin}."
-
-#. placeholder {0}: about(free, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You have {0}."
-msgstr "Você tem {0}."
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You lend"
-msgstr "Você empresta"
-
-#. placeholder {0}: about(lent, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You lent {0}."
-msgstr "Você emprestou {0}."
-
-#. placeholder {0}: about(loan.owed, coin.id)
-#: packages/ui/src/wallet/earn/draft.ts
-msgid "You only owe {0}."
-msgstr "Você só deve {0}."
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You pay back"
-msgstr "Você devolve"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You put down"
-msgstr "Você deixa em garantia"
-
-#: packages/core/src/words/index.ts
-msgid "You stopped it here"
-msgstr "Você parou aqui"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You take back"
-msgstr "Você recupera"
-
-#: packages/ui/src/wallet/earn/words.ts
-msgid "You take out"
-msgstr "Você retira"
+#: packages/ui/src/wallet/perps/words.ts
+msgid "You’re long on {name}"
+msgstr "Você está long em {name}"
 
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
@@ -2297,17 +1804,33 @@ msgstr "Sem internet. Continua sem você. Pode fechar isto."
 msgid "You’re offline. Prices come when you’re back."
 msgstr "Sem internet. Os preços chegam quando você voltar."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "You’re offline. Try again when you’re back."
-msgstr "Sem internet. Tente quando voltar."
-
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
 msgstr "Você está na Testnet. Os preços são da Mainnet."
 
+#: packages/ui/src/wallet/perps/words.ts
+msgid "You’re short on {name}"
+msgstr "Você está short em {name}"
+
 #: packages/core/src/words/index.ts
 msgid "You’re staying"
 msgstr "Você fica"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} long is changed"
+msgstr "Seu long de {name} mudou"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} long is closed"
+msgstr "Seu long de {name} foi fechado"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} short is changed"
+msgstr "Seu short de {name} mudou"
+
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your {name} short is closed"
+msgstr "Seu short de {name} foi fechado"
 
 #: packages/ui/src/wallet/rounds/collect.tsx
 msgid "Your address couldn’t take it before"
@@ -2316,10 +1839,6 @@ msgstr "Seu endereço não podia receber antes"
 #: packages/core/src/words/index.ts
 msgid "Your address has left"
 msgstr "Seu endereço saiu"
-
-#: packages/core/src/words/index.ts
-msgid "Your address was used somewhere else meanwhile."
-msgstr "Enquanto isso, seu endereço foi usado em outro lugar."
 
 #: packages/ui/src/wallet/line.tsx
 msgid "Your balance over time"
@@ -2356,22 +1875,9 @@ msgstr "Seu dinheiro está bem."
 msgid "Your money is fine. It works again once you’re online."
 msgstr "Seu dinheiro está bem. Volta a funcionar quando você estiver online."
 
-#: packages/core/src/words/index.ts
-msgid "Your money is safe, and {name} still opens it."
-msgstr "Seu dinheiro está seguro, e {name} ainda o abre."
-
-#: packages/core/src/words/index.ts
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."
 msgstr "Seu dinheiro está seguro."
-
-#: packages/core/src/words/index.ts
-msgid "Your money is safe. Connect it again to carry on."
-msgstr "Seu dinheiro está seguro. Conecte de novo para continuar."
-
-#: packages/core/src/words/index.ts
-msgid "Your money is safe. Your old words still work."
-msgstr "Seu dinheiro está seguro. Suas palavras antigas ainda funcionam."
 
 #: packages/core/src/words/index.ts
 msgid "Your new words open it now, in a wallet that takes extra signers. This device forgets it."
@@ -2380,14 +1886,6 @@ msgstr "Suas palavras novas o abrem agora, em uma carteira que aceite assinantes
 #: packages/ui/src/wallet/need.tsx
 msgid "Your old key is on"
 msgstr "Sua chave antiga está ligada"
-
-#: packages/core/src/words/index.ts
-msgid "Your old key may be off already. Your money is safe either way."
-msgstr "Sua chave antiga talvez já esteja desligada. Seu dinheiro está seguro de qualquer jeito."
-
-#: packages/core/src/words/index.ts
-msgid "Your old words still work. Type them again to see it."
-msgstr "Suas palavras antigas ainda funcionam. Digite de novo para ver."
 
 #: packages/core/src/words/index.ts
 msgid "Your phone is still checking that this app is ours. Try again in a minute."

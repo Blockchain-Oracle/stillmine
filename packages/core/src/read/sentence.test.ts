@@ -1,7 +1,7 @@
 // A sum read wrong is a sum paid wrong, so this is about how amounts are written, and about never guessing.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readAmount, readSentence } from './sentence.ts'
+import { readAmount, readSentence, readTrade } from './sentence.ts'
 
 const about = {
   people: [
@@ -47,4 +47,19 @@ test('one word that belongs to nobody, and it’s only something to look for', (
   for (const text of ['20 20 ana', 'ana', 'xlm', 'ana 20 xlm usdc']) assert.equal(read(text), undefined, text)
   for (const text of ['rent 20', '20 to zoe', '20 abc'])
     assert.deepEqual(Object.keys(read(text) ?? {}), ['who', 'lost'], text)
+})
+test('long and short, a coin and how many times, in any order and never by guessing', () => {
+  const coins = [
+    { id: 'BTC', names: ['BTC', 'Bitcoin'] },
+    { id: 'BCH', names: ['BCH', 'Bitcoin Cash'] },
+    { id: 'XLM', names: ['XLM', 'Lumens', 'Stellar'] },
+  ]
+  const trade = (text: string) =>
+    readTrade(text, { coins, ways: { long: 'long', short: 'short' }, small: 'on, with', group: ',' })
+  assert.deepEqual(trade('long btc'), { id: 'BTC', long: true })
+  assert.deepEqual(trade('Lumens short 5x'), { id: 'XLM', long: false, times: 5 })
+  assert.deepEqual(trade('10× long on bitc'), { id: 'BTC', long: true, times: 10 })
+  assert.deepEqual(trade('short $20 btc 5x'), { id: 'BTC', long: false, times: 5, amount: '20' })
+  for (const text of ['btc', 'long', 'long shot', 'long btc xlm', 'long btc 20 30', 'long short btc'])
+    assert.equal(trade(text), undefined, text)
 })

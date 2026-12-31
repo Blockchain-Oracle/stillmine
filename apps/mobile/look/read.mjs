@@ -20,11 +20,11 @@ export const TO = join(here, '../src/draw/look.gen.json')
 
 /** A phone has none of these, or does them its own way. */
 const NOT_HERE = new Set(
-  `accent-color animation animation-delay appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
+  `accent-color animation animation-delay animation-name appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
    content-visibility counter-increment counter-reset cursor field-sizing filter font-variant-numeric image-rendering isolation list-style-type outline outline-color
-   outline-offset outline-style outline-width overscroll-behavior overscroll-behavior-x resize scroll-margin-bottom scroll-padding
+   outline-offset outline-style outline-width overflow-anchor overscroll-behavior overscroll-behavior-x resize scroll-margin-bottom scroll-padding
    scroll-snap-align scroll-snap-type scrollbar-width text-decoration-thickness
-   text-underline-offset transition transition-delay transition-duration transition-property
+   text-underline-offset transform-box transition transition-delay transition-duration transition-property
    transition-timing-function user-select vertical-align will-change word-spacing hyphens`.split(/\s+/),
 )
 /** What `src/draw/style.ts` knows how to put on. */

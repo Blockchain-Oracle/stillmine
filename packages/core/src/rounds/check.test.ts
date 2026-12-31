@@ -3,24 +3,17 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { ROUND, type RoundCoin } from '../config/index.ts'
 import {
-  aheadIn,
   closesAt,
   endsAt,
   isRound,
-  liveRound,
   nextRound,
   type Point,
-  paidFor,
-  phaseOf,
   roundIn,
   roundName,
   type Side,
-  swing,
-  timesFor,
   type Went,
-  wouldEnd,
-  wouldGet,
 } from './check.ts'
+import { aheadIn, liveRound, paidFor, phaseOf, swing, timesFor, wouldEnd, wouldGet } from './turns.ts'
 
 const coins = Object.keys(ROUND.coins) as RoundCoin[]
 const NIGHT = 1_798_588_800

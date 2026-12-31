@@ -7,7 +7,8 @@ import type { NetworkId } from '@stillmine/core/config'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { LinkExternal } from '../../icons.tsx'
 import { Code } from '../code.tsx'
-import { codeOf, Logo, recordOf } from '../pieces.tsx'
+import { codeOf, Logo } from '../pieces.tsx'
+import { recordOf } from '../pieces-more.tsx'
 
 /** How much paper comes at a time, in pixels, and how long each takes with the rest after it, in milliseconds. */
 const [LINE, EACH] = [20, 74]

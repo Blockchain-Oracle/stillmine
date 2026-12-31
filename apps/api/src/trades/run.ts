@@ -221,7 +221,7 @@ export function watch(
     for (const [guard, { owner, trades }] of open)
       for (const t of trades) {
         const key = `${guard} ${t.by} ${t.id}`
-        const [is, was] = [levelOf(t, prices.get(t.on)), warned.get(key) ?? 0]
+        const [is, was] = [levelOf(t, prices[t.on]), warned.get(key) ?? 0]
         const set = (level: number) => {
           warned.set(key, level)
           files.warnTrade(id, { guard, by: t.by, id: t.id }, level)
@@ -232,7 +232,7 @@ export function watch(
         }
         // They may have added money or set a stop since it was read.
         const same = (await refresh(guard, owner)).find((o) => o.by === t.by && o.id === t.id)
-        const still = same && levelOf(same, prices.get(t.on))
+        const still = same && levelOf(same, prices[t.on])
         if (!same?.ends || !still || still.level <= was) continue
         set(still.level)
         const { on, long, ends } = same

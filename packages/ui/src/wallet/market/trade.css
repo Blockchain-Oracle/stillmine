@@ -169,6 +169,9 @@
 .or .sl[data-way="out"] {
   --tone: var(--color-out);
 }
+.or .sl[data-way="ink"] {
+  --tone: var(--color-ink);
+}
 .or .sl > span {
   padding: 0 14px 0 calc(var(--sl) - 16px);
 }

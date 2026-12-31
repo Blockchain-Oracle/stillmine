@@ -1,7 +1,8 @@
 /** How a round works, told with the times of the one they're looking at. */
 import { t } from '@lingui/core/macro'
 import { NETWORKS, ORACLE } from '@stillmine/core/config'
-import { closesAt, endsAt, phaseOf, type Round } from '@stillmine/core/rounds/check'
+import { closesAt, endsAt, type Round } from '@stillmine/core/rounds/check'
+import { phaseOf } from '@stillmine/core/rounds/turns'
 import { Seal, Tick } from '../../icons/bold.tsx'
 import { Out } from '../../icons/bold-round.tsx'
 import { useSaved } from '../bindings.tsx'

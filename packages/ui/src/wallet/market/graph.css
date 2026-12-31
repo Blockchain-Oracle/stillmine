@@ -338,6 +338,69 @@
 :is(.gr-ring, .gr-aim)[data-off] {
   pointer-events: none;
 }
+/* What a trade's prices are called. As tall as a finger where they can be pulled, and drawn smaller. */
+.gr-pin {
+  position: absolute;
+  top: -22px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+}
+.gr-pin > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--color-out);
+  border-radius: 14px;
+  color: var(--color-page);
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 28px;
+  white-space: nowrap;
+  transition: scale 0.2s var(--spring);
+}
+.gr-pin[data-is="profit"] > span {
+  background: var(--color-in);
+}
+.gr-pin[data-is="entry"] > span {
+  background: var(--color-ink);
+}
+.gr-pin[data-pulls] {
+  outline: none;
+  pointer-events: auto;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.gr-pin[data-off] {
+  pointer-events: none;
+}
+.gr-pin[data-pulled] > span {
+  scale: 1.08;
+}
+.gr-pin:focus-visible > span {
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-ink);
+}
+.gr-pin .gr-grip {
+  width: 12px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.65;
+}
+.gr-pin :is(.gr-over, .gr-under) {
+  display: none;
+}
+.gr-pin[data-at="over"] .gr-over,
+.gr-pin[data-at="under"] .gr-under {
+  display: flex;
+}
 /* The price they're choosing. As tall as a finger, and drawn smaller. */
 .gr-aim {
   position: absolute;

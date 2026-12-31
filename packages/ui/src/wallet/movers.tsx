@@ -1,10 +1,12 @@
-/** What moved most today, on Home: a card for each, with its day on it. */
+/** What moved most today, on Home: a card for each, with its day on it. Where there are perps it's those, and each opens its own. */
 import { t } from '@lingui/core/macro'
 import { moved, type Thing } from '@stillmine/core/market'
 import { curve, pointsOf, wavesUnder } from '@stillmine/core/market/waves'
 import { ltr, percent } from '@stillmine/core/say'
-import { useMarket, useMoney } from './bindings.tsx'
+import { hasTrades } from '@stillmine/core/trade/query'
+import { useMarket, useMoney, useSaved } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
+import { perpAt, perpOf, perpsOf } from './perps/at.ts'
 import { ThingLogo, useThingPage } from './thing.tsx'
 import { Part } from './watch.tsx'
 
@@ -22,22 +24,30 @@ export const moversOf = (things: readonly Thing[], most: number) =>
     .slice(0, most)
 
 export function Movers() {
+  const { network } = useSaved()
   const { data } = useMarket()
   const { price } = useMoney()
   const open = useOpen()
   const pageOf = useThingPage()
   // Its room isn't kept: it's far down the page, and there's nothing here to wait for.
   if (!data) return null
+  const perps = hasTrades(network)
+  const some = perps ? perpsOf(data.things).map(({ it }) => it) : data.things
   return (
     <section aria-label={t`Moving most today`}>
-      <Part name={t`Moving most today`} all={t`See all`} onAll={() => open('/explore')} />
+      <Part
+        name={t`Moving most today`}
+        all={perps ? t`Perps` : t`See all`}
+        onAll={() => (perps ? open('/explore/perps', { order: 'change' }) : open('/explore'))}
+      />
       <ul className="hm-cards">
-        {moversOf(data.things, MOST).map((it) => {
+        {moversOf(some, MOST).map((it) => {
           const by = moved(it, '1D') ?? 0
+          const perp = perpOf(network, it)
           const points = pointsOf([...it.line, it.usd], WIDE, HIGH, 6, 22)
           return (
             <li key={it.id}>
-              <button type="button" onClick={() => open(pageOf(it))}>
+              <button type="button" onClick={() => open(perp ? perpAt(perp) : pageOf(it))}>
                 <span>
                   <ThingLogo of={it} plain />
                   <b>{it.code}</b>

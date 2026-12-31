@@ -1,8 +1,9 @@
 /** The pool and someone's money in it, from Stellar itself, without its library: Home counts it before that's loaded. */
 import { LEND, type Network, type NetworkId } from '../config/index.ts'
 import type { Plain } from '../read/plain.ts'
-import { readRecords, record } from '../read/records.ts'
-import { type Kept, lentOf, type Mine, owedOf, type PoolNow, rates, untilNow } from './check.ts'
+import { type Named, readRecords, record } from '../read/records.ts'
+import type { Kept, Mine, PoolNow } from './check.ts'
+import { lentOf, owedOf, rates, untilNow } from './sums.ts'
 
 export const poolCoins = (network: NetworkId) => Object.keys(LEND[network].coins)
 
@@ -21,6 +22,15 @@ interface Positions {
 
 export type Pool = PoolNow & { oracle: string }
 
+/** The sale of what stands behind somebody's loan, while there is one. */
+const saleOf = (pool: string, who: string) => {
+  const about: [string, Named][] = [
+    ['auct_type', { u32: 0 }],
+    ['user', { who }],
+  ]
+  return record(pool, ['Auction', { map: about }], true)
+}
+
 /** In one question. */
 export async function readPool(network: Network, guard?: string, signal?: AbortSignal): Promise<Pool> {
   const { pool, coins } = LEND[network.id]
@@ -34,18 +44,20 @@ export async function readPool(network: Network, guard?: string, signal?: AbortS
         of(pool, 'ResData', c),
         of(c, 'Balance', pool),
       ]),
-      ...(guard ? [of(pool, 'Positions', guard)] : []),
+      ...(guard ? [of(pool, 'Positions', guard), saleOf(pool, guard)] : []),
     ],
     signal,
   )
   let config: Config | undefined
   let mine: Positions | undefined
+  let sold: number | undefined
   const kept = new Map<string, Record<string, Plain>>()
   for (const { contract, name: called, says: said } of records) {
     const [name, of] = (called ?? []) as [string?, string?]
     const says = said as Record<string, Plain>
     if (!name) config = says.Config as unknown as Config
     else if (name === 'Positions') mine = says as unknown as Positions
+    else if (name === 'Auction') sold = Number(says.block)
     else {
       const at = name === 'Balance' ? contract : (of ?? '')
       kept.set(at, { ...kept.get(at), [name]: says })
@@ -54,7 +66,7 @@ export async function readPool(network: Network, guard?: string, signal?: AbortS
   if (!config) throw new Error('The pool can’t be read')
   const { bstop_rate: cut, status, min_collateral, oracle } = config
   const at = Math.floor(Date.now() / 1_000)
-  const own: Mine = { lent: {}, down: {}, owed: {} }
+  const own: Mine = { lent: {}, down: {}, owed: {}, ...(sold && { sold }) }
   const now = Object.entries(coins).map(([id, contract]) => {
     const k = kept.get(contract)
     if (!k?.ResConfig || !k.ResData) throw new Error('The pool can’t be read')
@@ -74,7 +86,7 @@ export async function readPool(network: Network, guard?: string, signal?: AbortS
       ...{ id, code: id === 'native' ? 'XLM' : (id.split(':')[0] ?? id), index: c.index },
       ...{ left, room: room < left ? room : left, ...rates(today, cut) },
       ...{ counts: c.c_factor / 1e7, owes: c.l_factor / 1e7 },
-      open: c.enabled && all < c.supply_cap,
+      ...{ open: c.enabled && all < c.supply_cap, all },
     }
   })
   return {

@@ -23,7 +23,8 @@ import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { later } from '../later.tsx'
 import { site } from '../link.ts'
-import { CopyButton, copied, TextButton, Waiting, Wrong } from '../pieces.tsx'
+import { Waiting } from '../pieces.tsx'
+import { CopyButton, copied, TextButton, Wrong } from '../pieces-more.tsx'
 import { Address, Foot } from './deal.tsx'
 
 const Camera = later(() => import('../scan.tsx').then((m) => m.default))

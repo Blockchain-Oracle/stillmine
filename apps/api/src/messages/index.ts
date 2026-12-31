@@ -7,8 +7,8 @@ import { isAddress } from '@stillmine/core/address'
 import { type Alert, MOST, nowIn, saidOf, type Waits } from '@stillmine/core/alerts'
 import type { Stellar } from '@stillmine/core/chain'
 import type { NetworkId } from '@stillmine/core/config'
-import { FIRST_COINS, LEND, NETWORKS, OTHERS, ROUND, TRADE } from '@stillmine/core/config'
-import { hasLoan, isClose, loanOf, poolPrices, readPool, sidesOf } from '@stillmine/core/earn'
+import { EARN, FIRST_COINS, LEND, NETWORKS, OTHERS, ROUND, TRADE } from '@stillmine/core/config'
+import { canFall, hasLoan, loanOf, poolPrices, readPool, sidesOf } from '@stillmine/core/earn'
 import { fromUnits } from '@stillmine/core/money'
 import { CURRENCIES, type Rates } from '@stillmine/core/prefs'
 import { roundName } from '@stillmine/core/rounds/check'
@@ -235,22 +235,25 @@ export class Messages {
   private async look(network: NetworkId, stellar: Stellar, owner: string, guards: string[]) {
     const { borrows } = LEND[network]
     /** Undefined while it can't be read, which says nothing about the loan. */
-    const close = await Promise.all(
+    const falls = await Promise.all(
       guards.map(async (guard) => {
         const pool = await readPool(NETWORKS[network], guard).catch(() => undefined)
         if (!pool) return undefined
-        if (!hasLoan(pool)) return false
+        if (!hasLoan(pool)) return 1
         const prices = await poolPrices(stellar, pool.oracle, ['native', borrows]).catch(() => undefined)
         const sides = sidesOf(pool, borrows, prices)
-        return sides && isClose(loanOf(pool, borrows), sides)
+        return sides && canFall(loanOf(pool, borrows), sides)
       }),
     )
-    if (close.includes(true)) {
-      if (warned.is(network, owner)) return
-      // One that didn't get there is sent again at the next look.
-      if (await this.tell({ network, owner }, { what: 'loan' }, { opens: 'earn', about: 'loan', good: DAY }))
-        warned.set(network, owner)
-    } else if (!close.includes(undefined)) {
+    const fall = Math.min(...falls.map((f) => f ?? 1))
+    const level = fall < EARN.near ? 2 : fall < 1 - 1 / EARN.warns ? 1 : 0
+    if (level) {
+      if (warned.level(network, owner) >= level) return
+      // One that didn't get there is sent again at the next look. The second takes the first one's place.
+      const about = { opens: 'earn', about: 'loan', good: DAY } as const
+      if (await this.tell({ network, owner }, { what: 'loan', fall }, about))
+        warned.set(network, owner, level)
+    } else if (!falls.includes(undefined)) {
       // Safe again or paid back, so the next time starts anew.
       warned.over(network, owner)
     }

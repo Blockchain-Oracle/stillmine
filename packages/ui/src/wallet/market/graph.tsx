@@ -16,16 +16,16 @@ import { type Bar, barsOf, type Point, pointsOf } from '@stillmine/core/market/l
 import { placesOf } from '@stillmine/core/prefs'
 import { SPANS } from '@stillmine/core/read/price'
 import { ltr, percent } from '@stillmine/core/say'
-import { type CSSProperties, memo, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useAround } from '../../data.tsx'
 import { useAroundWallet, useMoney, useWallet } from '../bindings.tsx'
 import { useChart } from '../coin-asks.ts'
 import { Digits } from '../digits.tsx'
 import { useKept } from '../frame.tsx'
 import { Again } from '../pieces.tsx'
-import { type Aiming, NO_AIM } from './aim.ts'
+import { type Aiming, NO_AIM, NO_PINS, type Pinning } from './aim.ts'
 import { useCandles } from './asks.ts'
-import { HUES, isStrip, type Ring, type Seen, STUDIES, type Study } from './drawing.ts'
+import { HUES, isStrip, type Pull, type Ring, type Seen, STUDIES, type Study } from './drawing.ts'
 import { Plot, type Shown } from './plot.tsx'
 import { momentOf, timeOf } from './when.ts'
 import './graph.css'
@@ -82,11 +82,31 @@ export interface GraphOf {
   plain?: boolean
   /** Its day and nothing to choose: beside a list. */
   only?: boolean
+  /** It opens on this one, until they pick another. */
+  opens?: Period
+  /** What picks how far back stands under it. Over it, otherwise. */
+  under?: boolean
   /** The prices they wait for, in dollars, and what a press on one does. */
   rings?: readonly Ring[]
   onRing?: (id: string) => void
   /** The one they're choosing, in the money they chose. */
   aim?: Aiming
+  /** The prices of a trade of theirs, in the same money, and what pulling one of them does. */
+  pins?: Pinning
+  onPin?: (to: Pull) => void
+  /** How far a price they have to judge is away, as a part of today's. For as long as it's there, more of the past is. */
+  away?: number | undefined
+}
+
+/** A price this far away, as a part of today's, needs candles at least this long. */
+const FAR: [part: number, step: Step][] = [
+  [0.2, 1440],
+  [0.07, 240],
+  [0.012, 60],
+]
+const looksBack = (step: Step, now: Period): Period => {
+  const least = step >= 240 ? '1M' : '1W'
+  return PERIODS.indexOf(now) < PERIODS.indexOf(least) ? least : now
 }
 
 const Drawn = memo(Plot)
@@ -108,7 +128,17 @@ export const Still = ({ label }: { label: string }) => (
     <div className="gr-over">
       <Drawn
         {...{ kind: 'line', line: undefined, bars: undefined, waits: true, steady: false, label }}
-        {...{ studies: NO, dots: NO, rings: NO, aim: NO_AIM, tag: null, says: '', onRing: never }}
+        {...{
+          studies: NO,
+          dots: NO,
+          rings: NO,
+          aim: NO_AIM,
+          pins: NO_PINS,
+          onPin: never,
+          tag: null,
+          says: '',
+          onRing: never,
+        }}
         {...{ price: nothing, bare: nothing, moment: nothing, time: nothing, onSeen: never, onOlder: never }}
       />
     </div>
@@ -138,13 +168,14 @@ export const Looks = ({ is, onPick }: { is: 'line' | 'bars'; onPick: (to: 'line'
 
 export function Graph(p: GraphOf) {
   const { id, usd, first, calm, steady, dots, rings: waiting = NO, aim = NO_AIM, onRing = never } = p
+  const { pins = NO_PINS, onPin = never } = p
   const { rate, written, bare } = useMoney()
   const { online, now } = useAround()
   const { wallet } = useAroundWallet()
   const { prefs } = useWallet()
   const [look, setKind] = useKept<'line' | 'bars'>('look', p.start ?? 'line')
   const kind = p.plain || p.only ? 'line' : look
-  const [picked, setPeriod] = useKept<Period>('span', '1D')
+  const [picked, setPeriod] = useKept<Period>('span', p.opens ?? '1D')
   const period = p.only ? '1D' : picked
   const [step, setStep] = useKept<Step>('step', 15)
   const studies = useMemo(
@@ -152,6 +183,24 @@ export function Graph(p: GraphOf) {
     [prefs.studies],
   )
   const [seen, setSeen] = useState<Seen>()
+  // To judge a price that's far away they need days, not minutes. Afterwards it's as it was, unless they chose another.
+  const stood = useRef<{ step: Step; period: Period; to: Step; back: Period }>(undefined)
+  const judges = p.away !== undefined
+  // biome-ignore lint/correctness/useExhaustiveDependencies: when they begin to choose, and when they've chosen
+  useEffect(() => {
+    const was = stood.current
+    if (judges && !was) {
+      const least = FAR.find(([part]) => (p.away ?? 0) > part)?.[1] ?? 15
+      const [to, back] = [Math.max(least, step) as Step, looksBack(least, period)]
+      stood.current = { step, period, to, back }
+      setStep(to)
+      setPeriod(back)
+    } else if (!judges && was) {
+      stood.current = undefined
+      if (step === was.to) setStep(was.step)
+      if (period === was.back) setPeriod(was.period)
+    }
+  }, [judges])
   const at = kind === 'line' ? STEP_OF[period] : step
   const kept = useCandles(id, at, !p.plain)
   const { list, older, before } = kept
@@ -240,6 +289,30 @@ export function Graph(p: GraphOf) {
   /** When somebody last did trade it, where that was a while ago. */
   const since = calm && kind === 'line' && period === '1D' ? lastTrade(bars?.list) : undefined
 
+  const periods = !p.never && !p.only && (
+    <div className="gr-pick" dir="ltr">
+      <div className="gr-times">
+        <Times
+          label={t`How far back`}
+          all={p.plain ? SPANS : PERIODS}
+          is={period}
+          on={kind === 'line'}
+          side="left"
+          onPick={(p) => [setPeriod(p), setSeen(undefined)]}
+        />
+        <Times
+          label={t`Length of a candle`}
+          all={STEPS}
+          is={step}
+          on={kind === 'bars'}
+          side="right"
+          names={STEP_NAMES}
+          onPick={(s) => [setStep(s), setSeen(undefined)]}
+        />
+      </div>
+      {!p.plain && <Looks is={kind} onPick={pick} />}
+    </div>
+  )
   return (
     <div className="gr" data-kind={kind} data-holds={seen?.bar ? '' : undefined}>
       <div className="gr-says">
@@ -264,33 +337,10 @@ export function Graph(p: GraphOf) {
           {seen?.bar && <Ends of={seen.bar} {...{ bare, written }} />}
         </div>
       </div>
-      {!p.never && !p.only && (
-        <div className="gr-pick" dir="ltr">
-          <div className="gr-times">
-            <Times
-              label={t`How far back`}
-              all={p.plain ? SPANS : PERIODS}
-              is={period}
-              on={kind === 'line'}
-              side="left"
-              onPick={(p) => [setPeriod(p), setSeen(undefined)]}
-            />
-            <Times
-              label={t`Length of a candle`}
-              all={STEPS}
-              is={step}
-              on={kind === 'bars'}
-              side="right"
-              names={STEP_NAMES}
-              onPick={(s) => [setStep(s), setSeen(undefined)]}
-            />
-          </div>
-          {!p.plain && <Looks is={kind} onPick={pick} />}
-        </div>
-      )}
+      {!p.under && periods}
       <div className="gr-over">
         <Drawn
-          {...{ kind, line, bars, steady, studies, dots, rings, aim, tag, onRing }}
+          {...{ kind, line, bars, steady, studies, dots, rings, aim, pins, onPin, tag, onRing }}
           waits={!list && !chart.data && !failed && online}
           label={t`Price of ${p.name} over time`}
           says={[says, when ?? (same ? still : `${change} ${after}`)].join(', ')}
@@ -318,6 +368,7 @@ export function Graph(p: GraphOf) {
         </div>
         {!p.never && quiet && <p className="gr-none">{t`Nobody has traded this yet.`}</p>}
       </div>
+      {p.under && periods}
       {failed && online ? (
         <Again busy={busy} onClick={again}>{t`Couldn’t load older prices.`}</Again>
       ) : (

@@ -51,7 +51,8 @@ db.exec(`
   );
   create index if not exists hearsby on hears (token);
   create table if not exists warned (
-    network text not null, owner text not null, at integer not null, primary key (network, owner)
+    network text not null, owner text not null, at integer not null, level integer not null default 1,
+    primary key (network, owner)
   );
   create table if not exists place (network text primary key, block integer not null);
   create table if not exists own (name text primary key, said text not null);
@@ -71,6 +72,9 @@ db.exec(`
 // A file made before a phone could choose.
 if (!db.prepare("select 1 from pragma_table_info('hears') where name = 'what'").get())
   db.exec('alter table hears add column what text')
+// And one made before there was a second word about a loan.
+if (!db.prepare("select 1 from pragma_table_info('warned') where name = 'level'").get())
+  db.exec('alter table warned add column level integer not null default 1')
 const put = db.prepare('insert or replace into hears values (?, ?, ?, ?, ?, ?, ?, ?)')
 const forget = db.prepare('delete from hears where token = ?')
 const known = db.prepare('select 1 from hears where token = ? limit 1')
@@ -80,8 +84,8 @@ const of = db.prepare(
   'select token, kind, language, mark from hears where network = ? and about = ? and (what is null or instr(what, ?))',
 )
 const owners = db.prepare("select distinct about from hears where network = ? and about glob '[GC]*'")
-const isWarned = db.prepare('select 1 from warned where network = ? and owner = ?')
-const warn = db.prepare('insert or replace into warned values (?, ?, ?)')
+const isWarned = db.prepare('select level from warned where network = ? and owner = ?')
+const warn = db.prepare('insert or replace into warned values (?, ?, ?, ?)')
 const calm = db.prepare('delete from warned where network = ? and owner = ?')
 /** Nobody listens to that address anymore, so nothing about it stays here either. */
 const unheard = db.prepare(
@@ -141,10 +145,10 @@ export const wants = {
     heard.clear()
   },
 }
-/** Told once that a loan is close, and again only after it had been safe in between. */
+/** Told once that a loan is close and once that it's very close, and again only after it had been safe in between. */
 export const warned = {
-  is: (network: NetworkId, owner: string) => !!isWarned.get(network, owner),
-  set: (network: NetworkId, owner: string) => void warn.run(network, owner, Date.now()),
+  level: (network: NetworkId, owner: string) => Number(isWarned.get(network, owner)?.level ?? 0),
+  set: (network: NetworkId, owner: string, level: number) => void warn.run(network, owner, Date.now(), level),
   over: (network: NetworkId, owner: string) => void calm.run(network, owner),
 }
 /** How far we've heard on each network, so what came while our server started over is still told. */

@@ -36,6 +36,7 @@ import {
   oursAge,
   roundsAge,
   theList,
+  theWays,
   tradesAge,
   tradesOf,
 } from './market/read.ts'
@@ -55,6 +56,7 @@ import {
   listedApps,
   listedCoins,
   logo,
+  pictures,
   rates,
   trouble,
   WARM,
@@ -177,6 +179,7 @@ app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
 app.use('/market/*', often(600, cameFrom))
+app.use('/ways', often(60, cameFrom))
 app.use('/wallet-logo/*', often(120, cameFrom))
 app.use('/site-logo/*', often(300, cameFrom))
 app.use('/:network/chart', often(300, cameFrom))
@@ -588,17 +591,21 @@ app.get('/quotes', (c) => {
   c.header('Cache-Control', minutes(5))
   return c.json(quotes())
 })
-/** The one list: every coin, stock and rate with its price, made once a minute and the same for everybody. */
-app.get('/market', (c) => {
+/** What the collector made, sent as it stands. */
+const ready = (c: Context, made: typeof theList, keep: string) => {
   const squeezed = /\bgzip\b/.test(c.req.header('accept-encoding') ?? '')
-  const said = theList(squeezed)
+  const said = made(squeezed)
   if (!said) return c.json({ error: 'busy' }, 503)
-  c.header('Cache-Control', 'public, max-age=20')
+  c.header('Cache-Control', keep)
   c.header('Vary', 'Accept-Encoding')
   c.header('Content-Type', 'application/json')
   if (squeezed) c.header('Content-Encoding', 'gzip')
   return c.body(said)
-})
+}
+/** The one list: every coin, stock and rate with its price, made once a minute and the same for everybody. */
+app.get('/market', (c) => ready(c, theList, 'public, max-age=20'))
+/** What each place brings that money can lie at, day by day. Written down here, because none of them keeps its past. */
+app.get('/ways', (c) => ready(c, theWays, minutes(5)))
 app.get('/market/line/:id', (c) => {
   const span = c.req.query('span') as Span
   if (!SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
@@ -701,6 +708,16 @@ app.get('/wallet-logo/:id', async (c) => {
 app.get('/site-logo/:host', async (c) => {
   const host = c.req.param('host')
   const p = sites.knows(host) ? await siteLogo(host).catch(() => undefined) : undefined
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+/** Who makes a way to earn, by the picture they use themselves. Only these, so nobody can make us fetch anything else. */
+const MAKERS = new Map([
+  ['gami', 'https://icons.llamao.fi/icons/protocols/gami-labs?w=96&h=96'],
+  ['zenex', 'https://docs.zenex.trade/img/favicon.svg'],
+])
+app.get('/way-logo/:by', async (c) => {
+  const [by, at] = [c.req.param('by'), MAKERS.get(c.req.param('by'))]
+  const p = at ? await pictures.get(`way ${by}`, async () => at).catch(() => undefined) : undefined
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
 /** Drawn inside a page, never run and never a page: a drawing can hold a script, or words that look like ours. */

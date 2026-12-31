@@ -26,7 +26,7 @@ import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arriv
 import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
 import { realCoin, type Span } from '@stillmine/core/read/price'
-import { homeQuery, marketQuery, poolQuery } from '@stillmine/core/read/query'
+import { homeQuery, marketQuery, poolQuery, waysQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
 import { roundName } from '@stillmine/core/rounds/check'
@@ -268,6 +268,11 @@ const HOUR = 3_600_000
 export function useMarket() {
   const { server } = useAroundWallet()
   return useQuery(marketQuery(server))
+}
+/** What each place to earn brings, and what it has brought. The same for everybody. */
+export function useWays() {
+  const { server } = useAroundWallet()
+  return useQuery(waysQuery(server))
 }
 /** One of them over time. The same for everybody, and it comes from our server, so nobody waits for a year of trades. */
 export function useMarketLine(thing: string, span: Span) {

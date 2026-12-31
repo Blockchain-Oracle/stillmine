@@ -11,7 +11,8 @@ import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
 import { useMoney, useNow } from '../bindings.tsx'
 import { useShows } from '../frame.tsx'
-import { brief, codeOf, Logo, recordOf } from '../pieces.tsx'
+import { brief, codeOf, Logo } from '../pieces.tsx'
+import { recordOf } from '../pieces-more.tsx'
 import { useCameOf, useTap } from '../swap/going.tsx'
 import { fixSwap, whySwap } from '../swap/says.ts'
 import type { Answer, PriceNow } from './price-now.ts'
@@ -244,7 +245,7 @@ export function End({
 }
 
 /** Seconds from their yes to Stellar's record. Only when they were here to see it land. */
-function useTook(a: Action, over: boolean): string | undefined {
+export function useTook(a: Action, over: boolean): string | undefined {
   const [was] = useState(over)
   const [ms, setMs] = useState<number>()
   useEffect(() => {

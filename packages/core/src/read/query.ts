@@ -2,7 +2,7 @@
 
 import { type Network, type NetworkId, TIME } from '../config/index.ts'
 import { hasAny } from '../earn/check.ts'
-import { type Pool, readPool } from '../earn/read.ts'
+import type { Pool } from '../earn/read.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
@@ -16,7 +16,7 @@ import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-export const SAVED_SHAPE = '8'
+export const SAVED_SHAPE = '10'
 
 export const QUERY_DEFAULTS = {
   queries: {
@@ -174,12 +174,13 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
 })
 
 /**
- * The pool, and what this wallet has there, from Stellar itself. It's part of what they have, so Home asks for it too.
+ * The pool and the vaults, and what this wallet has there, from Stellar itself. It's part of what they have, so Home asks for it too.
  * Asked again and again only for somebody with money in it. `near`: they're looking at the pool itself.
  */
 export const poolQuery = (network: NetworkId, address: string, guard: string, near?: boolean) => ({
   queryKey: [network, address, 'pool'] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) => readPool(placeOf(network), guard, signal),
+  queryFn: async ({ signal }: { signal: AbortSignal }) =>
+    (await import('../earn/vaults.ts')).readLent(placeOf(network), guard, signal),
   staleTime: ({ state }: { state: { data?: Pool } }) => (near || hasAny(state.data) ? TIME.block : TIME.pool),
   refetchInterval: ({ state }: { state: { data?: Pool } }) =>
     near || hasAny(state.data) ? TIME.refresh : (false as const),
@@ -198,6 +199,13 @@ export const marketQuery = (server: OurServer) => ({
   queryKey: ['market'] as const,
   queryFn: ({ signal }: { signal: AbortSignal }) => server.market(signal),
   ...{ staleTime: TIME.market, refetchInterval: TIME.market },
+})
+
+/** What each place brings that money can lie at. The same for everybody too, and it changes by the day. */
+export const waysQuery = (server: OurServer) => ({
+  queryKey: ['ways'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => server.ways(signal),
+  ...{ staleTime: TIME.pool, refetchInterval: false as const },
 })
 
 /** Our server's answer is shared by everyone who asks. Without it, or with a server of their own, straight from the market. */

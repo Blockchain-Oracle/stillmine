@@ -46,6 +46,7 @@ import {
   swapsOf,
   type Trade,
 } from './trades.ts'
+import { waysOf } from './ways.ts'
 
 const [SECOND, MINUTE, HOUR] = [1_000, 60_000, 3_600_000]
 const [HOURS, DAYS] = [3_600, 86_400]
@@ -240,10 +241,12 @@ const oracle = () =>
   })
 
 // ---- What lending and bonds bring ----------------------------------------------------------------------------------------
+const ways = waysOf(files, others)
 async function rates() {
   const day = Math.floor(seconds() / DAYS)
-  const [pool, bonds] = await Promise.allSettled([
+  const [pool, there, bonds] = await Promise.allSettled([
     readPool(NETWORKS.mainnet),
+    readPool(NETWORKS.testnet),
     others.json<
       Record<string, { token_symbol: string; current_basis_points: number; token_cost_in_usd: string }>
     >(BONDS),
@@ -260,7 +263,24 @@ async function rates() {
       files.rate(`held:${t.id}`, day, b.current_basis_points / 10_000)
       live.second.set(t.id, Number(b.token_cost_in_usd))
     }
-  for (const r of [pool, bonds]) if (r.status === 'rejected') throw r.reason
+  ways.pools(
+    pool.status === 'fulfilled' ? pool.value : undefined,
+    there.status === 'fulfilled' ? there.value : undefined,
+    (coin) => usd(coin) ?? 0,
+  )
+  for (const r of [pool, there, bonds]) if (r.status === 'rejected') throw r.reason
+}
+/** Everybody else's. One that doesn't answer keeps its last word, and doesn't hold up the others. */
+async function brings() {
+  const all = await Promise.allSettled([
+    ways.before(),
+    ways.gami('gami', () => 1),
+    ways.gami('gami-xlm', () => xlm() ?? 0),
+    ways.zenex(),
+    ways.noether(),
+    ...(['bills', 'brazil', 'mexico'] as const).map(ways.bond),
+  ])
+  for (const r of all) if (r.status === 'rejected') log('way-late', { why: String(r.reason).slice(0, 200) })
 }
 
 // ---- Old candles, slowly ---------------------------------------------------------------------------------------------------
@@ -581,6 +601,7 @@ void every(20 * SECOND, 'trades', trades)
 void every(10 * SECOND, 'aquarius', swaps)
 void every(MINUTE, 'reflector', oracle)
 void every(5 * MINUTE, 'rates', rates)
+setTimeout(() => void every(30 * MINUTE, 'ways', brings), 20 * SECOND)
 void every(2 * SECOND, 'candles', candles)
 void every(5 * SECOND, 'past', fill)
 void every(30 * SECOND, 'supply', supply)

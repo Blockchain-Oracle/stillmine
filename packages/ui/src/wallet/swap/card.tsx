@@ -11,7 +11,8 @@ import { fromUnits } from '@stillmine/core/money'
 import { ltr, percent } from '@stillmine/core/say'
 import { checkAmount } from '@stillmine/core/send/check'
 import { atLeast, isFair } from '@stillmine/core/swap/check'
-import { FIX, sendProblem, WHY } from '@stillmine/core/words'
+import { FIX, WHY } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
@@ -27,6 +28,7 @@ import { inAbout, nearly } from '../across/says.ts'
 import { useAroundWallet, useHide, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { Digits } from '../digits.tsx'
+import { earnOn, lentAt } from '../earn/at.ts'
 import { useAlsoLent } from '../earn/loan.ts'
 import { Top, useFor, useReadTo } from '../frame.tsx'
 import { Keys } from '../pay/keys.tsx'
@@ -305,7 +307,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
     : from && !by
       ? [t`Connect a wallet on ${place}`, () => setView('wallets')]
       : lent && (!free || problem === 'too-much')
-        ? [t`Take it out`, () => go('/earn/take-out')]
+        ? [t`Take it out`, () => go('/earn', { state: earnOn('take-out', lentAt(network, s.giveId)) })]
         : nothing
           ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
           : from && unread

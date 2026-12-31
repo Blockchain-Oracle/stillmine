@@ -22,6 +22,13 @@ export function polite(most: number) {
       return times.length
     },
     async json<T>(url: string, body?: unknown): Promise<T> {
+      return (await (await this.ask(url, body)).json()) as T
+    },
+    /** A whole page, for a number that stands nowhere else. */
+    async text(url: string): Promise<string> {
+      return (await this.ask(url)).text()
+    },
+    async ask(url: string, body?: unknown): Promise<Response> {
       const mine = turn.then(free)
       turn = mine.catch(() => undefined)
       await mine
@@ -38,7 +45,7 @@ export function polite(most: number) {
         await r.body?.cancel()
         throw new Refused(`${new URL(url).hostname} said ${r.status}`)
       }
-      return (await r.json()) as T
+      return r
     },
   }
 }

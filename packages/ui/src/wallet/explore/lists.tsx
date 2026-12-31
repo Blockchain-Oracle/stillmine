@@ -2,19 +2,23 @@
 import { plural, t } from '@lingui/core/macro'
 import { inOrder, isCoinKind, type Kind, type Order, type Thing } from '@stillmine/core/market'
 import { Onward, Sorted, Star } from '../../icons/bold-market.tsx'
-import { useMoney, useStars } from '../bindings.tsx'
+import { useMoney, useSaved, useStars } from '../bindings.tsx'
 import { useKept } from '../frame.tsx'
-import { type Listing, PriceRow, paying, RateRow } from './row.tsx'
+import { MOST, onlyPerp, perpOf, perpsOf } from '../perps/at.ts'
+import { timesOf } from '../perps/words.ts'
+import { type As, type Listing, PriceRow, paying, RateRow } from './row.tsx'
 import { Subs } from './words.tsx'
 
 type Has = Listing & { things: readonly Thing[] }
 
 const ORDERS: readonly Order[] = ['volume', 'change', 'held']
+/** Nobody holds a perp. */
+const PERPS: readonly Order[] = ['volume', 'change']
 const inAll = (n: number) => t`${n} in all`
 /** What the list is ordered by. Every press takes the next. */
-function useOrder(): [Order, () => void] {
+function useOrder(all = ORDERS): [Order, () => void] {
   const [by, setBy] = useKept<Order>('order', 'volume')
-  return [by, () => setBy(ORDERS[(ORDERS.indexOf(by) + 1) % ORDERS.length] as Order)]
+  return [by, () => setBy(all[(all.indexOf(by) + 1) % all.length] as Order)]
 }
 const saysOrder = (by: Order) =>
   by === 'change' ? t`Moved most` : by === 'held' ? t`Most held` : t`Most traded`
@@ -28,10 +32,10 @@ const Count = ({ many, by, onNext }: { many: string; by: Order; onNext: () => vo
   </div>
 )
 
-const Rows = ({ things, by, ...list }: Has & { by: Order }) => (
+const Rows = ({ things, ...list }: Has & { by: Order; as?: As; alike?: boolean }) => (
   <ul>
-    {inOrder(things, by).map((it) => (
-      <PriceRow key={it.id} of={it} by={by} {...list} />
+    {inOrder(things, list.by).map((it) => (
+      <PriceRow key={it.id} of={it} {...list} />
     ))}
   </ul>
 )
@@ -57,7 +61,9 @@ export function CoinsList({ things, ...list }: Has) {
     // Nobody presses a word that has nothing behind it.
     ...(fresh.length ? [['new', t`New`] as [Coins, string]] : []),
   ]
-  const [on, look] = [coins.filter((it) => it.on), coins.filter((it) => !it.on)]
+  const { network } = useSaved()
+  const [on, look] = [coins.filter((it) => it.on), coins.filter((it) => !it.on && !onlyPerp(network, it))]
+  const perps = coins.filter((it) => perpOf(network, it))
   const starred = things.filter((it) => stars.includes(it.id))
   const some = {
     ...{ all: coins, star: starred, on, new: fresh },
@@ -88,10 +94,18 @@ export function CoinsList({ things, ...list }: Has) {
                 <Head name={t`On Stellar`} side={on.length} />
                 <Rows things={on} by={by} {...list} />
               </section>
-              <section>
-                <Head name={t`To watch`} side={look.length} />
-                <Rows things={look} by={by} {...list} />
-              </section>
+              {perps.length > 0 && (
+                <section>
+                  <Head name={t`Perps, up to ${timesOf(MOST)}`} side={perps.length} />
+                  <Rows things={perps} by={by} as="perp" alike {...list} />
+                </section>
+              )}
+              {look.length > 0 && (
+                <section>
+                  <Head name={t`To watch`} side={look.length} />
+                  <Rows things={look} by={by} {...list} />
+                </section>
+              )}
             </>
           ) : (
             <section>
@@ -100,6 +114,25 @@ export function CoinsList({ things, ...list }: Has) {
           )}
         </>
       )}
+    </>
+  )
+}
+
+/** Every coin they can go long or short on. */
+export function PerpsList({ things, ...list }: Has) {
+  const [by, next] = useOrder(PERPS)
+  const perps = perpsOf(things).map(({ it }) => it)
+  const most = timesOf(MOST)
+  return (
+    <>
+      <Count
+        many={plural(perps.length, { one: `# coin, up to ${most}`, other: `# coins, up to ${most}` })}
+        by={by}
+        onNext={next}
+      />
+      <section>
+        <Rows things={perps} by={by} as="perp" alike {...list} />
+      </section>
     </>
   )
 }

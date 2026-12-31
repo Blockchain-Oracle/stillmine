@@ -1,5 +1,5 @@
 /** Turns Stellar's refusals into something the wallet has words for. */
-import { BRIDGE, LEND, NOETHER, ROUNDS } from '../config/index.ts'
+import { BRIDGE, LEND, NOETHER, ROUNDS, VAULTS } from '../config/index.ts'
 import type { Event, Reason } from '../flow/action.ts'
 import type { Refused } from './send.ts'
 
@@ -33,6 +33,20 @@ const POOL: Record<number, Reason['code']> = {
   1220: 'pool-full',
   1223: 'pool-closed',
   1224: 'too-much',
+}
+
+const vaultOf = (contract: string) =>
+  Object.values(VAULTS)
+    .flatMap((all) => Object.values(all))
+    .find((v) => v.at === contract)
+/** A vault's own numbers. */
+const VAULT: Record<number, Reason['code']> = {
+  ...{ 2: 'pool-closed', 405: 'pool-closed', 1000: 'pool-closed' },
+  ...{ 407: 'pool-full', 408: 'pool-full' },
+}
+/** The traders' pot says them in Noether's numbers, and there they mean something else than about a trade. */
+const POT: Record<number, Reason['code']> = {
+  ...{ 4: 'pool-closed', 40: 'pool-full', 43: 'pool-full', 66: 'price-moved', 93: 'too-soon' },
 }
 
 const isRounds = (contract: string) => Object.values(ROUNDS).some((r) => r.at === contract)
@@ -70,7 +84,7 @@ export function whyRefused(
   e: Refused,
   guard: string,
   coins: string[],
-  by?: 'helper' | 'exchange' | 'pool',
+  by?: 'helper' | 'exchange' | 'pool' | 'vault',
   pocket?: string,
 ): Reason | 'already' {
   const reason = (code: Reason['code']): Reason => ({ code, detail: e.detail.slice(0, 600) })
@@ -87,7 +101,11 @@ export function whyRefused(
     if (e.by === pocket) return reason(POCKET[e.code] ?? 'other')
     if (isRounds(e.by)) return reason(ROUND[e.code] ?? 'other')
     if (isPool(e.by)) return reason(POOL[e.code] ?? 'other')
+    const vault = vaultOf(e.by)
+    if (vault) return reason((vault.shares ? POT : VAULT)[e.code] ?? 'other')
     const code = coins.includes(e.by) && COIN[e.code]
+    // It has less lying there than they asked for, and what it handed over is what's missing.
+    if (by === 'vault' && code === 'too-little') return reason('pool-full')
     if (by === 'exchange' && !code)
       return reason(e.code === LESS || e.code === MORE ? 'price-moved' : 'no-route')
     if (isBridge(e.by)) return reason('way-closed')

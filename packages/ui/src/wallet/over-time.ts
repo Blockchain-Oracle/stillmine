@@ -10,6 +10,7 @@ import { inPool } from '@stillmine/core/read/mine'
 import { balanceLine, type Line, type Move, type Moves } from '@stillmine/core/read/moves'
 import { LOOKS, SPANS, type Span } from '@stillmine/core/read/price'
 import { chartOf, movesQuery } from '@stillmine/core/read/query'
+import type { Riding } from '@stillmine/core/read/riding'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
 import { useAround } from '../data.tsx'
@@ -74,6 +75,7 @@ export function useOverTime({
   home,
   every,
   there,
+  riding,
   span,
 }: {
   home: Home | undefined
@@ -81,6 +83,8 @@ export function useOverTime({
   every: readonly Part[] | undefined
   /** What they have in the pool, less what they owe there. It's theirs, so it's in the line. Missing: nobody knows. */
   there?: readonly Pooled[] | undefined
+  /** What's in rounds and trades. */
+  riding?: Riding | undefined
   span: Span
 }) {
   const { server } = useAroundWallet()
@@ -115,14 +119,16 @@ export function useOverTime({
     ...[span, minute, moves.dataUpdatedAt, read, every ? 'all' : ''],
     ...coins.map((c) => `${c.id} ${c.units} ${c.kept} ${c.each} ${pool?.[c.id] ?? ''}`),
     ...charts.map((c) => c.dataUpdatedAt),
+    // Its price moves all the time, and a minute later it's in the line.
+    riding && there ? riding.turns.length : '',
   ].join(' ')
   // biome-ignore lint/correctness/useExhaustiveDependencies: `what` is all of them, in words
   const line = useMemo<Line | undefined>(() => {
-    if (!every || !moves.data || !read || !priced.length) return undefined
+    if (!every || !moves.data || !read || !(priced.length || riding)) return undefined
     return balanceLine({
       ...{ span, coins, moves: moves.data, now: Date.now() },
       charts: Object.fromEntries(priced.map((id, i) => [id, charts[i]?.data])),
-      there: pool && { guard, units: pool },
+      ...{ there: pool && { guard, units: pool }, riding: there && riding },
     })
   }, [what])
   // The last one stays until the next is there, so the line bends into it and never goes away in between.

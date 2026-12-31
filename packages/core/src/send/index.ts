@@ -27,6 +27,7 @@ import { helperSeed, type Keys } from '../keys/derive.ts'
 import { prepareSwap } from '../swap/index.ts'
 
 export * from './check.ts'
+export * from './receiver.ts'
 
 export interface Prepared {
   what: What

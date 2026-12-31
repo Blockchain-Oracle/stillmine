@@ -284,7 +284,7 @@ export class Jobs {
             r.kind === 'swap' || r.kind === 'bet' || r.kind === 'trade'
               ? 'exchange'
               : r.kind === 'earn'
-                ? 'pool'
+                ? k.asks
                 : (r.onward ?? r.link)
                   ? 'helper'
                   : undefined

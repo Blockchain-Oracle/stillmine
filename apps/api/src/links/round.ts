@@ -1,7 +1,8 @@
 /** A round somebody shared, as a chat shows it: a question until it's over, and then how it ended. The prices are Stellar's. */
 import { ROUND } from '@stillmine/core/config'
 import { curve, wavesUnder } from '@stillmine/core/market/waves'
-import { endsAt, placesOfWay, type Round } from '@stillmine/core/rounds/check'
+import { endsAt, type Round } from '@stillmine/core/rounds/check'
+import { placesOfWay } from '@stillmine/core/rounds/turns'
 import { candlesOf, listedLogo, pricesIn } from '../market/read.ts'
 import { between, DOWN, framed, HIGH, INK, plain, SIDE, SOFT, text, UP, WIDE } from './card.ts'
 

@@ -1,6 +1,7 @@
 /** What Home lists: each coin with what it's worth and how much of it can leave right now. */
-import { GIFT, type NetworkId } from '../config/index.ts'
+import { BLEND_DOLLAR, GIFT, type NetworkId, NOETHER_DOLLAR, type VaultId } from '../config/index.ts'
 import type { Mine } from '../earn/check.ts'
+import type { Vault } from '../earn/vaults.ts'
 import { type Action, lends, takes } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import { freeXlm, type Holding } from '../send/check.ts'
@@ -26,7 +27,11 @@ export interface Held extends Holding {
   going: bigint
 }
 
-const NAMES: Record<string, string> = { native: 'Lumens' }
+/** On Testnet two markets take only a dollar of their own. It has the same three letters as the one people know. */
+const THEIRS: Record<string, string> = { [NOETHER_DOLLAR]: 'Noether USDC', [BLEND_DOLLAR]: 'Blend USDC' }
+const NAMES: Record<string, string> = { native: 'Lumens', ...THEIRS }
+/** It got its place here on the way into a market, and none of it is left. Nobody came for it, so no list has it. */
+export const isLeftover = (h: Pick<Held, 'id' | 'units'>) => h.id in THEIRS && h.units === 0n
 
 export function holdings(home: Home, actions: readonly Action[]): Held[] {
   return home.coins.map((c) => {
@@ -51,28 +56,37 @@ export function holdings(home: Home, actions: readonly Action[]): Held[] {
   })
 }
 
-/** Money of theirs that's in the pool, or that they owe it. */
+/** Money of theirs that's in the pool or in somebody's vault, or that they owe. */
 export interface Pooled {
-  as: keyof Mine
+  as: 'lent' | 'down' | 'owed'
+  vault?: VaultId
   id: string
   code: string
   units: bigint
   /** Below zero for what's owed. Missing when there's no price. */
   usd?: number
 }
-export const pooled = (mine: Mine | undefined, prices: Home['prices']): Pooled[] =>
-  (['lent', 'down', 'owed'] as const).flatMap((as) =>
-    Object.entries(mine?.[as] ?? {})
-      .filter(([, units]) => units > 0n)
-      .map(([id, units]) => {
-        const price = prices[id]?.usd
-        const usd = price === undefined ? undefined : Number(fromUnits(units)) * price
-        return {
-          ...{ as, id, code: id === 'native' ? 'XLM' : (id.split(':')[0] ?? id), units },
-          ...(usd !== undefined && { usd: as === 'owed' ? -usd : usd }),
-        }
-      }),
-  )
+export function pooled(
+  pool: { mine?: Mine; vaults?: readonly Pick<Vault, 'id' | 'coin' | 'mine'>[] } | undefined,
+  prices: Home['prices'],
+): Pooled[] {
+  const one = (as: Pooled['as'], id: string, units: bigint, vault?: VaultId): Pooled[] => {
+    if (units <= 0n) return []
+    const price = prices[id]?.usd
+    const usd = price === undefined ? undefined : Number(fromUnits(units)) * price
+    const what = { as, id, code: id === 'native' ? 'XLM' : (id.split(':')[0] ?? id), units }
+    return [
+      { ...what, ...(vault && { vault }), ...(usd !== undefined && { usd: as === 'owed' ? -usd : usd }) },
+    ]
+  }
+  const all = (as: Pooled['as']) =>
+    Object.entries(pool?.mine?.[as] ?? {}).flatMap(([id, units]) => one(as, id, units))
+  return [
+    ...all('lent'),
+    ...(pool?.vaults ?? []).flatMap((v) => one('lent', v.coin, v.mine, v.id)),
+    ...[...all('down'), ...all('owed')],
+  ]
+}
 
 /** Coins `worth` leaves out because nobody trades them. Said beside the total, never left out in silence. */
 export const unpriced = (list: readonly Counted[]) =>

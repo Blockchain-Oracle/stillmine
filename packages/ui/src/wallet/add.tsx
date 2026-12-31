@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAround } from '../data.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useSaved } from './bindings.tsx'
-import { offline, Wrong } from './pieces.tsx'
+import { offline, Wrong } from './pieces-more.tsx'
 
 /** It stays busy until the money lands: that's what was asked for, not a promise of it. */
 export function useTestMoney() {

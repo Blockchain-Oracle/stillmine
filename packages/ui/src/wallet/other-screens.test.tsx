@@ -1,16 +1,18 @@
 import { LEND, USDC } from '@stillmine/core/config'
 import type { Pool } from '@stillmine/core/earn/read'
+import { wayOn } from '@stillmine/core/earn/ways'
 import { readLink } from '@stillmine/core/people/links'
 import type { SiteAsk } from '@stillmine/core/server'
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { useLocation } from 'wouter'
 import { CONTRACT, OWNER, TO } from '../test/addresses.ts'
 import { home, walletPage } from '../test/wallet.tsx'
 import { ActivityPage } from './activity.tsx'
-import { Amount } from './earn/amount.tsx'
-import { useEarn, writeEarn } from './earn/draft.ts'
+import { COVER, useBorrowing } from './earn/borrowing.ts'
+import type { Place } from './earn/places.ts'
+import { PutIn } from './earn/put-in.tsx'
 import { useFinding } from './find/index.tsx'
 import { useGetting } from './paid/index.tsx'
 import Protection from './protection/index.tsx'
@@ -43,6 +45,7 @@ const pool = (): Pool => ({
     id,
     index,
     code: id === 'native' ? 'XLM' : 'USDC',
+    all: 5_000_0000000n,
     left: 1_000_0000000n,
     room: 500_0000000n,
     lends: 0.03,
@@ -120,28 +123,41 @@ test('an unreadable request from another site has a refusal and no sign anyway b
   expect(screen.queryByRole('button', { name: /approve|sign/i })).toBeNull()
 })
 
-test('lending more than is spendable cannot reach a review', async () => {
+test('lending more than they have can’t be slid for', async () => {
   const p = await walletPage()
   p.client.setQueryData(['testnet', OWNER, 'home'], {
     ...home(),
-    coins: [...home().coins, { id: dollars, code: 'USDC', amount: '20' }],
+    coins: [
+      { id: 'native', code: 'XLM', amount: '0' },
+      { id: dollars, code: 'USDC', amount: '20' },
+    ],
   })
   p.client.setQueryData(['testnet', OWNER, 'pool'], pool())
-  render(<Amount does="lend" onClose={noop} />, { wrapper: p.wrapper })
-  await userEvent.setup().type(screen.getByRole('textbox', { name: 'Amount in USDC' }), '21')
-  expect(screen.getByRole('button', { name: 'Not enough USDC' }).hasAttribute('disabled')).toBe(true)
-  expect(screen.getByRole('alert').textContent).toBe('You don’t have that much USDC.')
+  const place = {
+    ...{ id: 'blend', way: wayOn('blend', 'testnet'), coin: dollars, usd: 1, how: 'pool', open: true },
+    ...{ now: undefined, rate: 0.03, extra: 0, until: undefined, units: 0n, worth: 0, left: 0n },
+    ...{ from: undefined, keeps: 0 },
+  } as Place
+  render(
+    <PutIn
+      {...{ place, circles: USDC.testnet, holds: { current: false } }}
+      {...{ onTask: noop, onSum: noop, onMade: noop, onClose: noop, onUse: noop }}
+    />,
+    { wrapper: p.wrapper },
+  )
+  await userEvent.setup().type(screen.getByRole('textbox'), '21')
+  const over = screen.getAllByText('You have $20')
+  expect(over.some((x) => x.closest('.sl'))).toBe(true)
+  expect(p.passkeys.read).not.toHaveBeenCalled()
 })
 
-test('borrowing waits for prices and never uses the amount alone as an approval', async () => {
+test('nothing can be borrowed before the pool’s prices are read', async () => {
   const p = await walletPage()
   p.client.setQueryData(['testnet', OWNER, 'pool'], pool())
-  const h = renderHook(() => useEarn('borrow', true), { wrapper: p.wrapper })
-  act(() => writeEarn(`testnet ${OWNER}`, { does: 'borrow', amount: '50' }))
-  expect(h.result.current.what).toBeUndefined()
-  expect(h.result.current.units).toBe(50_0000000n)
-  expect(h.result.current.sides).toBeUndefined()
-  expect(h.result.current.what).toBeUndefined()
+  const { result } = renderHook(() => useBorrowing(), { wrapper: p.wrapper })
+  expect(result.current.known).toBeFalsy()
+  expect(result.current.needs(50_0000000n, 2)).toBeUndefined()
+  expect(result.current.mostAt(2)).toBeUndefined()
 })
 
 test('activity search keeps the matching payment and removes unrelated ones', async () => {
@@ -181,18 +197,20 @@ test('activity search keeps the matching payment and removes unrelated ones', as
   expect(screen.queryByText(/9\s*XLM/)).toBeNull()
 })
 
-test('a borrow that adds a dollar trustline can put down every XLM they can use', async () => {
+test('the most they can borrow never needs more Lumens than they have', async () => {
   const p = await walletPage()
   p.client.setQueryData(['testnet', OWNER, 'pool'], pool())
   p.client.setQueryData(['testnet', 'pool-prices', CONTRACT], {
     native: { usd: 0.4, at: Date.now() / 1000 },
     [dollars]: { usd: 1, at: Date.now() / 1000 },
   })
-  const h = renderHook(() => ({ plain: useEarn('borrow'), adds: useEarn('borrow', true) }), {
-    wrapper: p.wrapper,
-  })
-  expect(h.result.current.adds.xlm).toBe(h.result.current.plain.xlm)
-  expect(h.result.current.adds.isNew).toBe(true)
+  const { result } = renderHook(() => useBorrowing(), { wrapper: p.wrapper })
+  const { mostAt, needs, xlm } = result.current
+  for (const times of COVER) {
+    const most = mostAt(times)
+    expect(most).toBeGreaterThan(0n)
+    expect(needs(most ?? 0n, times)).toBeLessThanOrEqual(xlm)
+  }
 })
 
 test('turning a swap round twice brings back the amount originally typed', async () => {

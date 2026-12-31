@@ -2,7 +2,7 @@
 import { type NetworkId, NOETHER, POCKETS } from '../config/index.ts'
 import { placeOf } from '../reach.ts'
 import { pocketOn } from '../read/pocket.ts'
-import { readTrades, type Trades } from './read.ts'
+import type { Trades } from './read.ts'
 
 /** Milliseconds between two looks while one is open. Its worth moves with the price in between. */
 const LOOKS = 10_000
@@ -15,7 +15,9 @@ export const hasTrades = (network: NetworkId) => !!(NOETHER[network] || POCKETS[
 /** `since`: the block their last change to one landed in. An answer from before that doesn't count. */
 export const tradesQuery = (network: NetworkId, owner: string, guard: string, since = 0) => ({
   queryKey: [network, owner, 'trades'] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) => {
+  // Read when it's asked for: Home stands without it.
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const { readTrades } = await import('./read.ts')
     const pocket = pocketOn(network, { owner, guard })
     return readTrades(placeOf(network), { guard, ...(pocket && { pocket }) }, signal)
   },

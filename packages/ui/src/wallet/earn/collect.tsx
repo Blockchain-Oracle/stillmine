@@ -1,50 +1,26 @@
-/** The last look before the passkey, in the same drawer: who has it from then on, what can go wrong, and the facts. */
+/** The last look before the passkey, when the pool pays in a coin they never had. Leaving starts here too. */
 import { t } from '@lingui/core/macro'
-import { EARN, LEND, NETWORKS, RESERVE, TIME } from '@stillmine/core/config'
-import { type Loan, loanAfter, type PoolCoin, risks, type Sides, soldAt } from '@stillmine/core/earn/check'
-import { type Earn, goesIn, type Reason } from '@stillmine/core/flow'
-import { fromUnits } from '@stillmine/core/money'
+import { LEND, NETWORKS, RESERVE, TIME } from '@stillmine/core/config'
+import type { Earn, Reason } from '@stillmine/core/flow'
 import { findCoins } from '@stillmine/core/read/assets'
-import { ltr, percent } from '@stillmine/core/say'
+import { ltr } from '@stillmine/core/say'
 import { Happened, type Prepared, WouldFail } from '@stillmine/core/wallet'
 import { changeStopped } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
-import blend from '../../logos/blend.png'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useMaker, useNow, usePool, useSaved, useWallet } from '../bindings.tsx'
-import { Face } from '../face.tsx'
 import { useWhileHere } from '../frame.tsx'
 import { approving, unreached } from '../pay/explain.ts'
 import { useWorth } from '../pay/payee.ts'
-import { brief, codeOf, exact } from '../pieces.tsx'
-import { aCoin } from '../send/portrait.tsx'
-import type { Ends } from '../swap/crossing.tsx'
+import { codeOf, exact } from '../pieces.tsx'
 import { Foot, Line, Lines, Moving, many } from '../swap/deal.tsx'
 import { Slide } from '../swap/slide.tsx'
-import { useEarn } from './draft.ts'
-import { Fall } from './fall.tsx'
 import { useRewards } from './loan.ts'
-import { fixEarn, trying, useYearly, whyEarn } from './says.ts'
-import { SLIDE } from './words.ts'
-
-const XLM = 'native'
-const about = (units: bigint, coin: string) => ltr(`${brief(fromUnits(units))}\u00a0${codeOf(coin)}`)
-
-/** Between them and the pool, whichever way it goes. */
-export function useSidesOf(w: Earn): Ends {
-  const { owner, name } = useSaved()
-  const [me, pool] = [
-    <Face key="me" of={owner} name={name} size={76} />,
-    <span key="pool" className="er-pool">
-      <img src={blend} alt="" />
-    </span>,
-  ]
-  const [from, to] = goesIn(w.does) ? [me, pool] : [pool, me]
-  return { from, to, goes: () => aCoin(w.coin.id) }
-}
+import { fixEarn, trying, whyEarn } from './says.ts'
+import { useSidesOf } from './sides.tsx'
 
 interface Shared {
   onBusy: (busy: boolean) => void
@@ -52,28 +28,11 @@ interface Shared {
   /** It has a number now, and is followed from here on. */
   onSee: (id: string) => void
 }
-/** What they chose before. What it earns while they read doesn't change it. */
 interface Chosen {
   what: Earn
-  there?: PoolCoin | undefined
   isNew: boolean
 }
 
-export function Check({ does, ...at }: Shared & { does: Earn['does'] }) {
-  const e = useEarn(does, true)
-  const [chosen, choose] = useState<Chosen>()
-  if (!chosen && e.what && e.there) choose({ what: e.what, there: e.there, isNew: e.isNew })
-  const lost = !chosen && (e.known || e.silent)
-  const { onBack } = at
-  useEffect(() => {
-    if (lost) onBack()
-  }, [lost, onBack])
-  if (!chosen) return <div className="ck ck-waits" />
-  const { of, loan, sides, noPrice, again } = e
-  return <Checked {...at} {...chosen} {...{ of, loan, sides, noPrice }} onAgain={again} />
-}
-
-const NONE: Loan = { down: 0n, owed: 0n }
 /** What the pool pays on top. There's nothing to type, so it starts here. */
 export function Collect(at: Shared) {
   const { network } = useSaved()
@@ -96,7 +55,7 @@ export function Collect(at: Shared) {
   useEffect(() => {
     if (none) onBack()
   }, [none, onBack])
-  return chosen ? <Checked {...at} {...chosen} loan={NONE} /> : <div className="ck ck-waits" />
+  return chosen ? <Checked {...at} {...chosen} /> : <div className="ck ck-waits" />
 }
 
 /** What trying it out said, and what happens on their yes. */
@@ -117,11 +76,10 @@ interface Tried {
 /** Tried out on Stellar with their own coins first, so it's known that it works. */
 function useTried({
   what,
-  of,
   when,
   onBusy,
   onSee,
-}: Pick<Shared, 'onBusy' | 'onSee'> & { what: Earn; of?: string | undefined; when: boolean }): Tried {
+}: Pick<Shared, 'onBusy' | 'onSee'> & { what: Earn; when: boolean }): Tried {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
   const { online } = useAround()
@@ -132,7 +90,7 @@ function useTried({
   const [pressed, setPressed] = useState<Prepared>()
   const busy = !!pressed
   const q = useQuery({
-    ...trying(wallet, { network, owner }, what, of),
+    ...trying(wallet, { network, owner }, what),
     enabled: when,
     ...(busy && { refetchInterval: false, refetchOnWindowFocus: false, refetchOnReconnect: false }),
   })
@@ -247,43 +205,16 @@ function useAdded({
   }
 }
 
-function Checked({
-  what,
-  there,
-  isNew,
-  loan: now,
-  sides,
-  noPrice,
-  of,
-  onAgain,
-  onBack,
-  ...at
-}: Shared &
-  Chosen & {
-    loan: Loan
-    sides?: Sides | undefined
-    /** The pool has none, or one that isn't what the market says. */
-    noPrice?: boolean
-    of?: string | undefined
-    onAgain?: () => void
-  }) {
+function Checked({ what, isNew, onBack, ...at }: Shared & Chosen) {
   const [, go] = useLocation()
   const { online } = useAround()
   const worth = useWorth()
   const ends = useSidesOf(what)
-  const held = useTried({ ...at, what, of, when: !isNew })
+  const held = useTried({ ...at, what, when: !isNew })
   const added = useAdded({ ...at, what, when: isNew })
   const r: Tried = isNew ? added : held
-  /** From the press on, it stays as they read it. */
-  const [pressed, setPressed] = useState<Loan>()
-  const loan = (r.busy && pressed) || now
-  const is = r.is ?? what
-  const asks = risks(what, loan)
-  const no: Reason | undefined = r.no ?? (asks && noPrice && !r.busy ? { code: 'no-price' } : undefined)
-  // A price it's sold at has to be on the page before they say yes to it.
-  const press = asks && !sides ? undefined : r.press
-  const { says, risk, lines, falls } = useSaid({ what: is, there, loan, sides })
-  const amount = many(is.amount, what.coin.id)
+  const { no } = r
+  const amount = many((r.is ?? what).amount, what.coin.id)
   /** Nothing can be approved now, so all there is to say is why. */
   const stuck = !!no || (r.away && online)
   return (
@@ -291,22 +222,15 @@ function Checked({
       <Moving of={ends} done={0} state="ready" />
       <p className="go-says">
         <b style={{ '--n': amount.length } as CSSProperties}>{amount}</b>
-        <span>{worth(is)}</span>
+        <span>{worth(r.is ?? what)}</span>
       </p>
-      {falls && !stuck && <Fall {...falls} />}
-      {(no || (says && !stuck)) && (
-        <p
-          className="ck-says"
-          data-warns={!!no || undefined}
-          data-risk={(!no && risk) || undefined}
-          role={no ? 'alert' : undefined}
-        >
-          {no ? [`${whyEarn(no)}.`, t`Nothing was sent.`, fixEarn(no)].filter(Boolean).join(' ') : says}
+      {no && (
+        <p className="ck-says" data-warns role="alert">
+          {[`${whyEarn(no)}.`, t`Nothing was sent.`, fixEarn(no)].filter(Boolean).join(' ')}
         </p>
       )}
       {!stuck && (
         <Lines>
-          {lines}
           {isNew && added.facts}
           <Line name={t`Fee`}>{t`None. We pay it.`}</Line>
         </Lines>
@@ -321,144 +245,23 @@ function Checked({
         ) : !online && !r.busy ? (
           <Button disabled>{t`You’re offline`}</Button>
         ) : r.away ? (
-          <Button
-            busy={r.retries}
-            onClick={() => {
-              onAgain?.()
-              r.again()
-            }}
-          >{t`Try again`}</Button>
+          <Button busy={r.retries} onClick={r.again}>{t`Try again`}</Button>
         ) : (
           <Slide
             says={
               !r.busy
-                ? SLIDE[what.does]
+                ? t`Slide to collect`
                 : r.asks
                   ? t`Waiting for your passkey`
                   : t`Adding ${what.coin.code}. Keep this open`
             }
             busy={r.busy}
             asks={r.asks}
-            off={!press}
-            onYes={() => {
-              setPressed(loan)
-              press?.()
-            }}
+            off={!r.press}
+            onYes={() => r.press?.()}
           />
         )}
       </Foot>
     </div>
   )
-}
-
-/** What each of them means for this person. What can go wrong is said before the facts, never after them. */
-function useSaid({
-  what: w,
-  there,
-  loan,
-  sides,
-}: {
-  what: Earn
-  there?: PoolCoin | undefined
-  loan: Loan
-  sides?: Sides | undefined
-}): { says?: string; risk?: boolean; lines?: ReactNode; falls?: Parameters<typeof Fall>[0] } {
-  const { data: pool } = usePool()
-  const yearly = useYearly()
-  const units = BigInt(w.amount)
-  const coin = w.coin.id
-  const lent = pool?.mine?.lent[coin] ?? 0n
-  const after = loanAfter(w, loan)
-  const at = sides && soldAt(after, sides)
-  /** The price their XLM is sold at from then on. The ruler says it, so no sentence has to. */
-  const falls = after.owed > 0n ? { sold: at, today: sides?.down.usd } : undefined
-
-  switch (w.does) {
-    case 'lend': {
-      const much = there && Number(units) > Number(there.left) * EARN.much
-      return {
-        risk: true,
-        says: much
-          ? t`That’s a big part of this pool, so getting all of it back at once may take a while. You can lose money, if loans aren’t paid back.`
-          : t`You can lose money, if loans aren’t paid back.`,
-        lines: there && (
-          <>
-            <Line name={t`You get`}>
-              {t`About ${yearly(units, coin, there.lends)} a year`}
-              <small>{t`${percent(there.lends)} today. It moves`}</small>
-            </Line>
-            <Line name={t`Who has it`}>
-              {t`People who borrow on Blend`}
-              <small>{t`They put down more than they take`}</small>
-            </Line>
-            <Line name={t`Take it out`}>
-              {t`Any time there’s enough`}
-              <small>{t`${about(there.left, coin)} right now`}</small>
-            </Line>
-          </>
-        ),
-      }
-    }
-    case 'take-out':
-      return {
-        ...(w.all && { says: t`All of it, with what it earned until now.` }),
-        lines: (
-          <Line name={t`Still lent`}>
-            {w.all || lent <= units ? t`Nothing` : about(lent - units, coin)}
-            {!w.all && there && lent > units && <small>{t`${percent(there.lends)} a year today`}</small>}
-          </Line>
-        ),
-      }
-    case 'borrow':
-      return {
-        falls,
-        says: t`Until then it all stays yours.`,
-        lines: (
-          <>
-            <Line name={t`You put down`}>
-              {w.down ? many(w.down.amount, XLM) : t`Nothing more`}
-              {loan.down > 0n && <small>{t`${about(after.down, XLM)} in all`}</small>}
-            </Line>
-            {there && (
-              <Line name={t`It costs`}>
-                {t`About ${yearly(after.owed, coin, there.borrows)} a year`}
-                <small>{t`${percent(there.borrows)} today. It moves`}</small>
-              </Line>
-            )}
-            {loan.owed > 0n && <Line name={t`You’ll owe`}>{many(after.owed, coin)}</Line>}
-          </>
-        ),
-      }
-    case 'pay-back':
-      return {
-        ...(!w.all && { falls }),
-        ...(w.all && {
-          says: t`This is a speck more than you owe, because it grows every second. What’s left over comes straight back.`,
-        }),
-        lines: (
-          <>
-            <Line name={t`Then you owe`}>{w.all ? t`Nothing` : about(after.owed, coin)}</Line>
-            {loan.down > 0n && (
-              <Line name={t`Put down`}>
-                {about(loan.down, XLM)}
-                <small>{w.all ? t`Take it back when you like` : t`It stays there until you’ve paid`}</small>
-              </Line>
-            )}
-          </>
-        ),
-      }
-    case 'put-down':
-      return {
-        falls,
-        says: t`It all stays yours, and earns nothing there.`,
-        lines: <Line name={t`Put down in all`}>{about(after.down, XLM)}</Line>,
-      }
-    case 'take-back':
-      return {
-        falls,
-        lines: <Line name={t`Still put down`}>{after.down > 0n ? about(after.down, XLM) : t`Nothing`}</Line>,
-      }
-    default:
-      return { says: t`The pool pays this on top, in its own coin. It can stop any day.` }
-  }
 }

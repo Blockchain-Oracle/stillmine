@@ -13,7 +13,6 @@ import { paymentNetwork } from '../../../core/src/test/network.ts'
 import { InLanguage } from '../language.tsx'
 import { WalletProvider } from '../wallet/bindings.tsx'
 import { writeDraft } from '../wallet/draft.ts'
-import { writeEarn } from '../wallet/earn/draft.ts'
 import { writeSwap } from '../wallet/swap/draft.ts'
 import { CONTRACT, OWNER, TO } from './addresses.ts'
 
@@ -32,7 +31,6 @@ export const home = (): Home => ({
 
 export async function walletPage(initial: Action[] = []) {
   writeDraft(`testnet ${OWNER}`)
-  writeEarn(`testnet ${OWNER}`)
   writeSwap(`testnet ${OWNER}`)
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   onlineManager.setOnline(true)

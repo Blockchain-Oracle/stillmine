@@ -6,8 +6,9 @@
 import { xdr } from '@stellar/stellar-sdk'
 import type { Tree } from '../chain/index.ts'
 import { address, fromHex, i128, list, struct, symbol, u32 } from '../chain/value.ts'
-import { type NetworkId, NOETHER, SIGNED_PRICES, TIME, TRADE, type TradeCoin } from '../config/index.ts'
+import { type NetworkId, NOETHER, TRADE, type TradeCoin } from '../config/index.ts'
 import type { Trade } from '../flow/action.ts'
+import { latestPrices } from './price.ts'
 
 /** A price with who says so, as the market wants it. */
 export interface Signed {
@@ -20,19 +21,9 @@ export interface Signed {
 const u64 = (n: bigint | number | string) => xdr.ScVal.scvU64(BigInt(n))
 const bytes = (hex: string) => xdr.ScVal.scvBytes(fromHex(hex))
 
-type Said = { price: string; timestamp: number; round_id: number; publisher: string; signature: string }
-async function latest(signal?: AbortSignal): Promise<Record<string, Said | undefined>> {
-  const late = AbortSignal.timeout(TIME.request)
-  const r = await fetch(`${SIGNED_PRICES}/v1/latest`, {
-    ...{ credentials: 'omit', referrerPolicy: 'no-referrer' },
-    signal: signal ? AbortSignal.any([signal, late]) : late,
-  })
-  if (!r.ok) throw new Error(`Signed prices: ${r.status}`)
-  return ((await r.json()) as { assets: Record<string, Said> }).assets
-}
 /** The newest one there is. It only has to be the newest: a false one, the market itself refuses. */
 export async function signedPrice(on: TradeCoin, signal?: AbortSignal): Promise<Signed> {
-  const p = (await latest(signal))[`${on}/USD`]
+  const p = (await latestPrices(signal))[`${on}/USD`]
   if (!p) throw new Error(`Nobody says what ${on} costs`)
   const price = BigInt(p.price)
   return {
@@ -43,17 +34,6 @@ export async function signedPrice(on: TradeCoin, signal?: AbortSignal): Promise<
     }),
   }
 }
-/** What every coin costs there right now, to look at. */
-export async function pricesNow(signal?: AbortSignal): Promise<Map<TradeCoin, bigint>> {
-  const all = await latest(signal)
-  return new Map(
-    (Object.keys(TRADE.coins) as TradeCoin[]).flatMap((on) => {
-      const p = all[`${on}/USD`]
-      return p ? [[on, BigInt(p.price)] as const] : []
-    }),
-  )
-}
-
 /** What the guard is asked to call, and what its key has to agree to inside that. */
 export interface Calls {
   calls: Tree[]

@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useToWords } from '../bindings.tsx'
-import { TextButton } from '../pieces.tsx'
+import { TextButton } from '../pieces-more.tsx'
 
 /** This device's key opens nothing anymore. The words do, if they have them. */
 export function Gone() {

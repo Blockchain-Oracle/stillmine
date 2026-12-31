@@ -2,9 +2,10 @@
  * Going long or short. Whoever runs the market, it's one approval: the coin they pay with becomes the market's dollars,
  * the trade opens, and what isn't needed comes back, all in one step or not at all.
  */
-import { xdr } from '@stellar/stellar-sdk'
+import type { xdr } from '@stellar/stellar-sdk'
 import {
   type ActionNumber,
+  type Call,
   type Coin,
   coinContract,
   dryRun,
@@ -16,10 +17,11 @@ import {
   spareOf,
   type Tree,
 } from '../chain/index.ts'
-import { address, i128, list, read, u128 } from '../chain/value.ts'
-import { EXCHANGE, NOETHER, POCKETS, TRADE } from '../config/index.ts'
+import { list, read } from '../chain/value.ts'
+import { NOETHER, POCKETS, TRADE } from '../config/index.ts'
 import type { Trade } from '../flow/action.ts'
-import { atMost, waysThrough } from '../swap/check.ts'
+import { waysThrough } from '../swap/check.ts'
+import { argOf, buysExactly, costsNow, EXACTLY, routeIn } from '../swap/exactly.ts'
 import { owedIn, pocketOf, pocketsAt, pocketTrades } from './blend.ts'
 import { type Calls, noetherAt, noetherCalls, signedPrice } from './noether.ts'
 
@@ -27,7 +29,9 @@ export * from './blend.ts'
 export * from './check.ts'
 export * from './ended.ts'
 export * from './noether.ts'
+export * from './price.ts'
 export * from './read.ts'
+export * from './sums.ts'
 
 type Net = Stellar['network']
 /** The dollars a market works in. */
@@ -47,8 +51,8 @@ function treeOf(
     what.by === 'noether'
       ? noetherCalls(network.id, { guard, what, dollars, ...(price && { price }) })
       : pocketTrades(network, { ...p, dollars })
-  const [me, puts] = [address(guard), BigInt(what.puts ?? 0)]
-  const run = (coins: Coin[], first: Tree[] = [], pays: Tree[] = []) =>
+  const puts = BigInt(what.puts ?? 0)
+  const run = (coins: Coin[], first: Call[] = [], pays: Tree[] = []) =>
     guardCalls(guard).run(number, coins, [...first, ...calls], [...pays, ...inside])
   if (what.does === 'set') return run([])
   // Our own contract pays the person itself. Noether pays the guard, which passes it on and looks at how much it is.
@@ -58,17 +62,11 @@ function treeOf(
     return run([{ coin, take: BigInt(what.brings ?? 0), least }])
   }
   if (!what.way) return run([{ coin: dollars, take: puts, least: 0n }])
-  const { router } = EXCHANGE[network.id]
-  const most = BigInt(what.amount)
-  const args = [me, xdr.ScVal.fromXdr(what.way.route, 'base64'), address(give), u128(puts), u128(most)]
-  return run(
-    [
-      { coin: give, take: most, least: 0n },
-      { coin: dollars, take: 0n, least: 0n },
-    ],
-    [{ contract: router, function: 'swap_chained_strict_receive', args, inside: [] }],
-    [{ contract: give, function: 'transfer', args: [me, address(router), i128(most)], inside: [] }],
-  )
+  const { route } = what.way
+  const change = buysExactly(network, {
+    ...{ guard, give, get: dollars, units: puts, most: BigInt(what.amount), route },
+  })
+  return run(change.coins, [change.call], [change.pays])
 }
 export const tradeTree = (
   network: Net,
@@ -96,14 +94,8 @@ export async function prepareTrade(
   onlyThese(dry.result?.auth ?? [], [{ by: guard, tree: tried }])
   let now = what
   if (what.way) {
-    const [has, spare] = [BigInt(what.amount), spareOf(dry.result?.retval)]
-    if (spare === undefined) throw new Error('The dry run doesn’t say what it costs')
-    const costs = has - BigInt(spare)
-    const most = atMost(costs, what.way.moves)
-    now = {
-      ...{ ...what, amount: String(most < has ? most : has) },
-      way: { ...what.way, costs: String(costs) },
-    }
+    const { amount, costs } = costsNow(dry.result?.retval, BigInt(what.amount), what.way.moves)
+    now = { ...what, amount, way: { ...what.way, costs } }
   } else if (what.does === 'close' && what.by === 'noether') {
     const comes = spareOf(dry.result?.retval)
     if (comes !== undefined) now = { ...what, amount: comes }
@@ -137,7 +129,7 @@ export function tradeIn(
   ]
   if (!Array.isArray(calls) || !Array.isArray(coins) || !calls.length) return undefined
   const guard = tree.contract
-  const swap = calls[0]?.function === 'swap_chained_strict_receive' ? calls[0] : undefined
+  const swap = calls[0]?.function === EXACTLY ? calls[0] : undefined
   const theirs = swap ? calls.slice(1) : calls
   const said = noetherIn(network, theirs, coins) ?? pocketIn(network, { owner, guard }, theirs, coins)
   if (!said) return undefined
@@ -151,7 +143,7 @@ export function tradeIn(
           ...said,
           // Only its contract is known here. What it's called is for the wallet to say.
           ...{ coin: { id: first.coin, code: '' }, amount: `${first.take}` },
-          way: { route: argOf(tree, 0, 1)?.toXdr('base64') ?? '', costs: `${first.take}`, moves: 0 },
+          way: { route: routeIn(tree), costs: `${first.take}`, moves: 0 },
         }
       : said
   const give = swap && first ? first.coin : dollars
@@ -164,14 +156,6 @@ export function tradeIn(
     return undefined
   }
   return { what, contracts: coins.map((c) => c.coin), through }
-}
-
-/** One value of one of the calls, in the bytes it came in. */
-function argOf(tree: Tree, call: number, which: number): xdr.ScVal | undefined {
-  const calls = tree.args[2]
-  const one = calls?.type === 'scvVec' ? calls.value?.at(call) : undefined
-  const args = one?.type === 'scvMap' && one.value?.find((x) => read<string>(x.key) === 'args')?.val
-  return args && args.type === 'scvVec' ? args.value?.at(which) : undefined
 }
 
 type Said = { contract: string; function: string; args: unknown[] }

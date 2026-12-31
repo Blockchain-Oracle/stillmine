@@ -10,7 +10,7 @@ import type { Row } from '@stillmine/core/read/rows'
 import { ltr } from '@stillmine/core/say'
 import { placeName, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { type ReactNode, Suspense } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useAround } from '../../data.tsx'
@@ -20,20 +20,17 @@ import { RecordThere } from '../across/records.tsx'
 import { useAroundWallet, useCalled, useHome, useKnown, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useBringBack } from '../bringback.ts'
 import { withMemo, writeWho } from '../draft.ts'
+import { namesOf } from '../earn/names.ts'
 import { useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
-import {
-  exact,
-  fullDate,
-  itemName,
-  memoSaid,
-  OnRecord,
-  offline,
-  TextButton,
-  Thumb,
-  unasked,
-} from '../pieces.tsx'
-import { kindOf, markOf, named } from '../rows.tsx'
+import { later } from '../later.tsx'
+import { perpAt } from '../perps/at.ts'
+import { useWhichOf, type Which } from '../perps/mine.ts'
+import { titleOf } from '../perps/words.ts'
+import { exact, fullDate, itemName } from '../pieces.tsx'
+import { memoSaid, OnRecord, offline, TextButton, Thumb, unasked } from '../pieces-more.tsx'
+import { roundAt } from '../rounds/at.ts'
+import { kindOf, markOf, named, onRound, roundOf, runsAt, TRADED } from '../rows.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { writeSwap } from '../swap/draft.ts'
@@ -44,6 +41,8 @@ import { FromHistory } from './link.tsx'
 import { Paper, Said } from './paper.tsx'
 import { Portrait } from './portrait.tsx'
 import { ShareReceipt } from './share.tsx'
+
+const Slip = later(() => import('../perps/slip.tsx').then((m) => m.Slip))
 
 const HOUR = 3_600_000
 
@@ -76,6 +75,7 @@ export function useReceipt(
     ? (rows?.find((r) => r.id === id) ?? (kept && rows?.find((r) => isSame(r, kept))) ?? still)
     : undefined
   const known = useKnown(rows)
+  const { which, waits } = useWhichOf(row)
   const prices = q.data?.prices
   if (!id) return {}
   // It has a life of its own, with a card that follows it.
@@ -87,16 +87,34 @@ export function useReceipt(
         children: <FromHistory key={id} of={row} onClose={onClose} />,
       },
     }
-  if (row)
+  // One that's over has a slip of its own: what they put in, and what came of it.
+  const over = row?.kind === 'trade-back' ? which?.ended : undefined
+  if (over)
+    return {
+      shown: {
+        ...{ name: t`Receipt`, view: 'slip', bare: true, dim: 'light' },
+        children: (
+          <Suspense>
+            <Slip of={over} onClose={onClose} />
+          </Suspense>
+        ),
+      },
+    }
+  if (row && !waits)
     return {
       shown: {
         ...{ name: t`Receipt`, view: 'paper' },
         children: (
-          <Receipt key={id} of={row} onClose={onClose} stranger={!!prices && isTiny(row, prices, known)} />
+          <Receipt
+            key={id}
+            of={row}
+            {...{ which, onClose }}
+            stranger={!!prices && isTiny(row, prices, known)}
+          />
         ),
       },
     }
-  if (rows || q.isError || !online || (q.data && !q.isFetching)) return { lost: true }
+  if (!waits && (rows || q.isError || !online || (q.data && !q.isFetching))) return { lost: true }
   return {
     shown: {
       ...{ name: t`Receipt`, view: 'paper' },
@@ -106,7 +124,17 @@ export function useReceipt(
 }
 
 /** `stranger`: less than a cent, from someone they don't know. That's how a thief gets an address into this list. */
-function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; stranger: boolean }) {
+function Receipt({
+  of: r,
+  which,
+  onClose,
+  stranger,
+}: {
+  of: Row
+  which: Which | undefined
+  onClose: () => void
+  stranger: boolean
+}) {
   const { server } = useAroundWallet()
   const { id, owner, network } = useSaved()
   const { people } = useWallet()
@@ -119,6 +147,10 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
   const came = cameIn(r)
   const units = r.amount && Number(r.amount) > 0 ? toUnits(r.amount) : undefined
   const code = r.coin?.code ?? ''
+  const of = (x: { coin: { code: string }; amount: string }) =>
+    ltr(`${exact(toUnits(x.amount))}\u00a0${x.coin.code}`)
+  /** Another coin paid for all of it: then the paper says what went in, and that on a line of its own. */
+  const turned = !r.also && r.into
   const coin = r.coin?.id
   /** What a swap took. What it brought is the amount. */
   const gave = !r.does && r.gave && ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)
@@ -171,25 +203,39 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
   const name = them && called(them) !== short(them) ? called(them) : undefined
   /** It went to them, or came from them, and that's all there is to it. */
   const plain = !r.halfway && r.kind !== 'back' && !r.unsure && !strange && !r.item && !far
-  const title = gave
-    ? t`You got`
-    : !who
-      ? named(r)
-      : came && r.kind !== 'back'
-        ? plain
-          ? t`${who} paid you`
-          : t`From ${who}`
-        : r.kind === 'sent' || r.kind === 'back'
-          ? plain
-            ? t`You paid ${who}`
-            : t`To ${who}`
-          : named(r)
-  const out = r.kind === 'sent' || r.kind === 'left'
+  const round = roundOf(r)
+  const title = round
+    ? onRound(round, r.round?.side)
+    : which
+      ? titleOf(which)
+      : gave
+        ? t`You got`
+        : !who
+          ? named(r)
+          : came && r.kind !== 'back'
+            ? plain
+              ? t`${who} paid you`
+              : t`From ${who}`
+            : r.kind === 'sent' || r.kind === 'back'
+              ? plain
+                ? t`You paid ${who}`
+                : t`To ${who}`
+              : named(r)
+  const out = ['sent', 'left', 'bet', 'trade'].includes(r.kind)
+  const back = r.kind === 'paid-out' || r.kind === 'trade-back'
   const amount = units === undefined ? undefined : ltr(`${exact(units)}\u00a0${code}`)
   const big = r.item
     ? itemName(r.item)
-    : amount &&
-      (stays || r.kind === 'back' ? amount : out ? `−${amount}` : came || gave ? `+${amount}` : amount)
+    : turned
+      ? of(turned)
+      : amount &&
+        (stays || r.kind === 'back'
+          ? amount
+          : out
+            ? `−${amount}`
+            : came || gave || back
+              ? `+${amount}`
+              : amount)
   const worth =
     then && units !== undefined && !r.unsure && !strange
       ? t`${money(Number(fromUnits(units)) * then)} that day`
@@ -257,7 +303,10 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
           ) : them ? (
             <Portrait of={them} name={name} size={76} />
           ) : coin && units !== undefined ? (
-            <Coin of={{ coin, at: far?.id && !came ? far.id : 'stellar' }} size={64} />
+            <Coin
+              of={{ coin: turned ? turned.coin.id : coin, at: far?.id && !came ? far.id : 'stellar' }}
+              size={64}
+            />
           ) : (
             <span className="pp-mark">{markOf(r, 28)}</span>
           )
@@ -270,7 +319,7 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
             ? undefined
             : out
               ? 'out'
-              : came || gave
+              : came || gave || back
                 ? 'in'
                 : undefined
         }
@@ -288,7 +337,15 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
           ) : undefined
         }
       >
-        {r.does && <Said name={t`Where`}>{t`A pool on Blend`}</Said>}
+        {round && <Said name={t`Round`}>{runsAt(round, now)}</Said>}
+        {round && back && <Said name={t`What it did`}>{t`Paid you out`}</Said>}
+        {r.trade && <Said name={t`What it did`}>{TRADED[r.trade.does]() ?? t`Opened it`}</Said>}
+        {r.does && (
+          <Said name={t`Where`}>{r.vault ? namesOf(r.vault, network).name : t`A pool on Blend`}</Said>
+        )}
+        {turned && amount && <Said name={t`Paid with`}>{amount}</Said>}
+        {r.also && <Said name={t`And with`}>{of(r.also)}</Said>}
+        {r.home && <Said name={t`Back in your wallet`}>{of(r.home)}</Said>}
         {r.does && r.gave && (
           <Said name={t`You put down`}>
             {ltr(`${exact(toUnits(r.gave.amount))}\u00a0${r.gave.coin.code}`)}
@@ -350,6 +407,17 @@ function Receipt({ of: r, onClose, stranger }: { of: Row; onClose: () => void; s
         {s && !elsewhere ? (
           <Button busy={busy} disabled={!online} onClick={() => bring(s).then((ok) => ok && onClose())}>
             {t`Bring it back`}
+          </Button>
+        ) : round || which ? (
+          <Button
+            onClick={() =>
+              round
+                ? go(roundAt(round), { replace: true })
+                : which &&
+                  go(perpAt(which.on), { replace: true, state: r.trade?.id && { trade: r.trade.id } })
+            }
+          >
+            {round ? t`See the round` : t`See the trade`}
           </Button>
         ) : mayAgain ? (
           <div className="sc-two">

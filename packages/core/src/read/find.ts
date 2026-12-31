@@ -1,6 +1,6 @@
 /** Finding something in what happened: with whom, which coin, which month, what kind, or a word of it. And what it comes to. */
 
-import { type Action, gave, goesIn, moved, paidTo, spent } from '../flow/action.ts'
+import { type Action, gave, goesIn, paidIn, paidTo, spent } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import type { Item } from './activity.ts'
 import { cameIn } from './arrivals.ts'
@@ -42,7 +42,7 @@ export const coinsIn = (i: Item): Coin[] => {
   if (i.from === 'stellar') return [i.row.coin, i.row.gave?.coin].filter((c) => !!c)
   const { what: w } = i.action
   if (w.kind === 'give') return []
-  const other = w.kind === 'swap' ? w.into : w.kind === 'earn' ? w.down?.coin : undefined
+  const other = w.kind === 'swap' ? w.into : w.kind === 'earn' ? (w.down ?? w.pays)?.coin : undefined
   return other ? [w.coin, other] : [w.coin]
 }
 
@@ -194,9 +194,9 @@ function myMoves(a: Action): Move[] {
     return [{ coin: w.coin, went: spent(w, a.end) }]
   }
   if (w.kind !== 'earn') return [{ coin: w.coin, went: BigInt(w.amount) }]
-  const sum = moved(w, a.end?.got)
   const down = w.down ? [{ coin: w.down.coin, went: BigInt(w.down.amount) }] : []
-  return [goesIn(w.does) ? { coin: w.coin, went: sum } : { coin: w.coin, came: sum }, ...down]
+  const { coin, units } = paidIn(w, a.end)
+  return [goesIn(w.does) ? { coin, went: units } : { coin, came: units }, ...down]
 }
 
 export interface Sum {

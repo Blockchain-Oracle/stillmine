@@ -9,10 +9,10 @@ import type { ReactNode } from 'react'
 import { useAround } from '../../data.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { useHide, useHome, useMoney, usePool, useSaved, useWallet } from '../bindings.tsx'
-import { DID } from '../earn/words.ts'
+import { lentAt } from '../earn/at.ts'
 import { useOpen } from '../frame.tsx'
 import { useHistory } from '../history.ts'
-import { brief, exact } from '../pieces.tsx'
+import { asPooled, brief, exact } from '../pieces.tsx'
 import { Rows } from '../rows.tsx'
 
 /** A few of its last ones. The rest is in Activity. */
@@ -20,7 +20,7 @@ const LAST = 5
 
 export function Mine({ of: h, usd }: { of: Held; usd: number | undefined }) {
   const { now } = useAround()
-  const { guard } = useSaved()
+  const { guard, network } = useSaved()
   const { actions } = useWallet()
   const { data: home } = useHome()
   const { pages } = useHistory()
@@ -30,7 +30,7 @@ export function Mine({ of: h, usd }: { of: Held; usd: number | undefined }) {
   const pool = usePool().data
   const { id, code } = h
   const many = (units: bigint) => ltr(`${hide(exact(units))}\u00a0${code}`)
-  const there = home ? pooled(pool?.mine, home.prices).filter((p) => p.id === id) : []
+  const there = home ? pooled(pool, home.prices).filter((p) => p.id === id) : []
   const ofIt = activity(actions, pages?.rows ?? [], { now, only: fits({ coin: id }), guard })
   const last = [...ofIt.now, ...ofIt.months.flatMap((m) => m.items)].slice(0, LAST)
   return (
@@ -48,9 +48,18 @@ export function Mine({ of: h, usd }: { of: Held; usd: number | undefined }) {
         )}
       </dl>
       {there.map((p) => (
-        <button key={p.as} type="button" className="cp-more" onClick={() => open('/earn')}>
+        <button
+          key={p.as + (p.vault ?? '')}
+          type="button"
+          className="cp-more"
+          onClick={() =>
+            p.as === 'lent'
+              ? open(`/way/${p.vault ?? lentAt(network, p.id)}`)
+              : open('/earn', { half: 'borrow', asks: Date.now() })
+          }
+        >
           <span>
-            <b>{p.as === 'lent' ? DID.lend : p.as === 'down' ? DID['put-down'] : DID.borrow}</b>
+            <b>{asPooled(p)}</b>
           </span>
           <span>{ltr(`${hide(brief(String(Number(p.units) / 1e7)))}\u00a0${code}`)}</span>
           <Onward size={16} />

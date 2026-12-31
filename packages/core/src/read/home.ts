@@ -2,7 +2,7 @@
  * Everything Home shows, in one answer. Our server runs this and keeps the answer for a moment, so a wallet asks once.
  * If our server is down, the wallet runs the same code itself.
  */
-import { HISTORY, LEND, MARKET, type Network, USDC } from '../config/index.ts'
+import { HISTORY, LEND, MARKET, type Network, USDC, VAULTS } from '../config/index.ts'
 import { behindLink, mergedAmount, story } from './helpers.ts'
 import { type Account, get, ReadError, readAccount } from './index.ts'
 import type { KnownAddress } from './known.ts'
@@ -124,7 +124,11 @@ export async function readMoney(
   ask: typeof readPrices = readPrices,
 ): Promise<Home> {
   // Nearly everyone holds these, so they're on their way before we know. What's lent has a price too, with none left here.
-  const known = [...new Set(['native', USDC[network.id], ...Object.keys(LEND[network.id].coins)])]
+  const lent = [
+    ...Object.keys(LEND[network.id].coins),
+    ...Object.values(VAULTS[network.id] ?? {}).map((v) => v.coin),
+  ]
+  const known = [...new Set(['native', USDC[network.id], ...lent])]
   const usual = ask(network.id, known, signal)
   const account = await readAccount(network, address, signal)
   const others = account.coins.filter((c) => Number(c.amount) > 0 && listed(c.id)).map((c) => c.id)

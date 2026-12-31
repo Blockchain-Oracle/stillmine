@@ -4,17 +4,8 @@ import { Account, Keypair, MuxedAccount, StrKey } from '@stellar/stellar-sdk'
 import { NETWORKS } from '../config/index.ts'
 import type { Row } from '../read/rows.ts'
 import { compared, looksLike, recentPeople } from './index.ts'
-import {
-  type Ask,
-  holdsKey,
-  holdsMoney,
-  readLink,
-  readTake,
-  reallyBy,
-  toLink,
-  toPage,
-  toTake,
-} from './links.ts'
+import { type Ask, holdsKey, holdsMoney, readLink, readTake } from './links.ts'
+import { reallyBy, toLink, toPage, toTake } from './make-link.ts'
 import { lookUp, tomlValue } from './names.ts'
 
 const a = Keypair.random().publicKey()

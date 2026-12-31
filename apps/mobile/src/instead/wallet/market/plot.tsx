@@ -15,12 +15,14 @@ import {
 import { Minus, Plus } from '../../../../../../packages/ui/src/icons/bold.tsx'
 import { Onward } from '../../../../../../packages/ui/src/icons/bold-market.tsx'
 import { type Aim, moveTo, pressAim, useAim } from '../../../../../../packages/ui/src/wallet/market/aim.ts'
-import type { Inks, Pen } from '../../../../../../packages/ui/src/wallet/market/drawing.ts'
+import type { Inks, Pen, Pin } from '../../../../../../packages/ui/src/wallet/market/drawing.ts'
 import {
   asSaid,
+  PinFace,
   type PlotOf,
   RingFace,
   type Shown,
+  usePins,
 } from '../../../../../../packages/ui/src/wallet/market/plot.tsx'
 import { useGraph } from '../../../../../../packages/ui/src/wallet/market/plot-of.ts'
 import { useInk } from '../../../draw/ink.ts'
@@ -287,6 +289,12 @@ function Drawing({ label, says, tag, dots, onRing, children, ...p }: PlotOf) {
           </Animated.View>
         )
       })}
+      <Tags
+        {...{ pins: p.pins, onPin: p.onPin, partOf, edges }}
+        box={() => box.current?.getBoundingClientRect().top ?? 0}
+        heightOf={(id) => graph.current?.pinAt(id) ?? 0}
+        priceAt={(y) => graph.current?.priceAt(y)}
+      />
       <Handle
         {...{ aim: p.aim, price: p.price, at: partOf('aim') }}
         box={() => box.current?.getBoundingClientRect().top ?? 0}
@@ -305,6 +313,97 @@ function Drawing({ label, says, tag, dots, onRing, children, ...p }: PlotOf) {
       </button>
     </>
   )
+}
+
+/** The prices of a trade. What's still being chosen goes up and down with a finger. */
+function Tags({
+  pins,
+  onPin,
+  partOf,
+  edges,
+  box,
+  heightOf,
+  priceAt,
+}: Pick<PlotOf, 'pins' | 'onPin'> & {
+  partOf: (name: string) => Part
+  edges: Record<string, string>
+  /** Where the graph is on the screen. */
+  box: () => number
+  heightOf: (id: Pin['id']) => number
+  priceAt: (y: number) => number | undefined
+}) {
+  const from = useRef<{ top: number; under: number; last?: number | undefined }>(undefined)
+  const [pulled, setPulled] = useState<Pin['id']>()
+  return usePins(pins).map(({ of, on }) => {
+    const { id, says } = of
+    const { x, y, shows } = partOf(`pin-${id}`)
+    const edge = edges[`pin-${id}`] ?? 'off'
+    const lets = () => {
+      const { last } = from.current ?? {}
+      if (!from.current) return
+      from.current = undefined
+      sheet.now?.hold(false)
+      setPulled(undefined)
+      onPin({ id, held: false, ...(last !== undefined && { usd: last }) })
+    }
+    const pull = {
+      onStartShouldSetResponder: () => on,
+      onResponderGrant({ nativeEvent: { pageY } }: GestureResponderEvent) {
+        sheet.now?.hold(true)
+        const top = box()
+        from.current = { top, under: pageY - top - heightOf(id) }
+        setPulled(id)
+        navigator.vibrate(3)
+      },
+      onResponderMove({ nativeEvent: { pageY } }: GestureResponderEvent) {
+        const o = from.current
+        const usd = o && priceAt(pageY - o.top - o.under)
+        if (!o || usd === undefined) return
+        o.last = usd
+        onPin({ id, usd, held: true })
+      },
+      onResponderTerminationRequest: () => false,
+      onResponderRelease: lets,
+      onResponderTerminate: lets,
+    }
+    const face = (
+      <div
+        className="gr-pin"
+        data-is={id}
+        data-at={edge}
+        data-pulls={of.pulls ? '' : undefined}
+        data-pulled={pulled === id ? '' : undefined}
+      >
+        <PinFace of={of} />
+      </div>
+    )
+    return (
+      <Animated.View
+        key={id}
+        pointerEvents={of.pulls && edge !== 'off' ? 'box-none' : 'none'}
+        style={[RING, { opacity: shows, transform: [{ translateX: x }, { translateY: y }] }]}
+      >
+        {of.pulls ? (
+          <View
+            style={PIN}
+            {...pull}
+            accessible={on}
+            accessibilityRole="adjustable"
+            accessibilityLabel={says}
+            accessibilityValue={{ text: says }}
+            accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+            onAccessibilityAction={(e) =>
+              onPin({ id, by: e.nativeEvent.actionName === 'increment' ? 1 : -1, held: false })
+            }
+          >
+            {face}
+          </View>
+        ) : (
+          <View style={PIN}>{face}</View>
+        )}
+      </Animated.View>
+    )
+  })
 }
 
 /** What the line hangs on, pulled up and down with a finger. */
@@ -390,4 +489,5 @@ const DOT: ViewStyle = { position: 'absolute', top: 0, left: 0, width: 0, height
 /** As high as nothing, so it's put where its middle is. */
 const RING: ViewStyle = { position: 'absolute', top: 0, right: 0, left: 0, height: 0 }
 const KNOB: ViewStyle = { position: 'absolute', top: -24, right: 8, height: 48, justifyContent: 'center' }
+const PIN: ViewStyle = { position: 'absolute', top: -22, left: 8, height: 44, justifyContent: 'center' }
 const TAG: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0, height: 0 }

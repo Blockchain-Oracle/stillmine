@@ -9,6 +9,8 @@ const GROWS = { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }
 const HARDLY = 8
 /** The graph is never lower than this, and the periods stand under it while there's room for both. */
 const [LOW, UNDER, BOTH] = [150, 54, 330]
+/** Between the tray and what stays in sight over it. */
+const GAP = 8
 /** A page has gone where it's going by then. In milliseconds. */
 const GLIDES = 700
 /** A keyboard covers more than this. A browser's own bars don't. */
@@ -63,7 +65,7 @@ export function useTray(
     if (!open || !box || !el) return
     const plot = box.querySelector<HTMLElement>('.gr-plot')
     const says = box.querySelector<HTMLElement>('.gr-says')
-    const head = box.querySelector<HTMLElement>('.cp-head')
+    const head = box.querySelector<HTMLElement>('.cp-head, .wl-top')
     const seen = window.visualViewport
     const [before, full] = [box.scrollTop, plot?.offsetHeight ?? 0]
     let put = before
@@ -84,7 +86,17 @@ export function useTray(
     const fit = (foots: number) => {
       const keys = !!seen && seen.scale === 1 && window.innerHeight - seen.height > KEYBOARD
       box.toggleAttribute('data-keys', keys)
-      if (!plot || !says || !head) return
+      if (!plot || !says || !head) {
+        // Nothing here gives way, so the page goes up until the end of what matters stands over the tray.
+        const stays = box.querySelector<HTMLElement>('[data-stays]')
+        if (!stays) return
+        const end = stays.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop
+        put = Math.max(0, Math.round(end + GAP - (box.clientHeight - foots)))
+        if (put === went) return
+        went = put
+        theirs = false
+        return goes()
+      }
       const top = head.offsetHeight
       const room = box.clientHeight - top - foots
       const tall =

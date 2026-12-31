@@ -5,9 +5,11 @@
 import { t } from '@lingui/core/macro'
 import { LEND, ROUNDS } from '@stillmine/core/config'
 import { percent } from '@stillmine/core/say'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { type PointerEvent, type ReactNode, Suspense, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
 import { Bridge, Down, Plant, Plus as Sign, Swap, Up } from '../icons/bold.tsx'
+import { Trend } from '../icons/bold-market.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { laterWords, withWords } from '../language.tsx'
 import { Button } from '../parts.tsx'
@@ -16,6 +18,8 @@ import { useHome, useLends, useSaved, useStranger, useVisits } from './bindings.
 import { useOpen } from './frame.tsx'
 import { later } from './later.tsx'
 import { note } from './note.tsx'
+import { MANY, MOST } from './perps/at.ts'
+import { timesOf } from './perps/words.ts'
 import { NextIn } from './rounds/clock.ts'
 import { type Start, useStarts } from './starts.ts'
 
@@ -71,7 +75,10 @@ export function Plus({
   const over = useRef<HTMLElement>(undefined)
   const byKey = useRef(false)
   const visits = useVisits()
-  const mine = !useStranger() && !visits && !!ROUNDS[network]
+  const perps = hasTrades(network)
+  // Also without a wallet on this network: something of theirs may still run on the other one.
+  const mine = !useStranger()
+  const most = timesOf(MOST)
   const empty = !!home && !home.opened && !visits
 
   const close = () => void (leave() || go(at, { replace: true }))
@@ -222,6 +229,17 @@ export function Plus({
               <small>
                 <NextIn />
               </small>
+            </span>
+          </button>
+        )}
+        {perps && (
+          <button className="wl-start-row" {...one('perps', empty)}>
+            <span>
+              <Trend size={21} />
+            </span>
+            <span className="sc-what">
+              <b>{t`Perps`}</b>
+              <small>{t`Long or short ${MANY} coins, up to ${most}`}</small>
             </span>
           </button>
         )}

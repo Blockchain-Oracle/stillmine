@@ -1,7 +1,7 @@
 /** What they typed, read the way it's said in their language. */
 import { t } from '@lingui/core/macro'
 import { isPayable } from '@stillmine/core/people'
-import { readSentence, type Sentence, type Verbs } from '@stillmine/core/read/sentence'
+import { readSentence, readTrade, type Sentence, type Verbs } from '@stillmine/core/read/sentence'
 import { locale } from '@stillmine/core/say'
 import type { Someone } from '../everyone.tsx'
 import type { One } from '../swap/coins-there.ts'
@@ -39,6 +39,23 @@ const verbs = (): Verbs => ({
 /** What stands between thousands where they live. */
 const group = () =>
   new Intl.NumberFormat(locale()).formatToParts(1_234_567).find((p) => p.type === 'group')?.value ?? ','
+
+/** "long btc 5x". `coins`: the ones that can go long or short, with every name they go by. */
+export function saidTrade(text: string, coins: { id: string; names: string[] }[]) {
+  const long = t({
+    message: 'long, up',
+    context: 'What people type before a coin whose price they think will rise. Words with commas between',
+  })
+  const short = t({
+    message: 'short, down',
+    context: 'What people type before a coin whose price they think will fall. Words with commas between',
+  })
+  return readTrade(text, {
+    ...{ coins, group: group() },
+    ways: { long: `${long},long`, short: `${short},short` },
+    small: `${verbs().small},${ENGLISH.small},on,go,a,perp`,
+  })
+}
 
 /** `coins`: the known ones first, so a copy with the same name never takes their place. */
 export function said(text: string, people: readonly Someone[], coins: readonly One[]): Sentence | undefined {

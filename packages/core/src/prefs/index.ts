@@ -24,6 +24,8 @@ export interface Prefs {
   seen?: string[]
   /** What they lay over a graph of candles. */
   studies?: string[]
+  /** What was explained to them with something to try. It isn't shown by itself again. */
+  taught?: string[]
   /** `network collection id`: ones somebody sent that they want to see, and ones they don't. */
   keptItems: string[]
   hiddenItems: string[]
@@ -157,9 +159,12 @@ export function moneyIn(usd: number, currency: Currency = 'USD', rates?: Rates) 
   }
   const { maximumFractionDigits: places = 2 } = new Intl.NumberFormat('en-US', format).resolvedOptions()
   const step = 10 ** places
-  // The crumb undoes what binary loses.
-  return { value: Math.floor(usd * (rate ?? 1) * step + 1e-6) / step, format, used }
+  // The crumb undoes what binary loses, and the last unit a pool keeps when it rounds: $9.9999999 is $10.
+  return { value: Math.floor(usd * (rate ?? 1) * step + CRUMB) / step, format, used }
 }
+
+/** A little over two of a dollar's smallest units, in cents. */
+const CRUMB = 2.5e-5
 
 /** The network a new wallet goes on, and which names its settings use. */
 export const inNetwork = (network: NetworkId, ...rest: string[]) => [network, ...rest].join(' ')

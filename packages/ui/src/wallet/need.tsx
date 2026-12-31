@@ -233,7 +233,9 @@ export function useNeeds(home?: Home, first?: boolean) {
 
 function useClose({ close }: ReturnType<typeof useNeeds>): Need | undefined {
   const [, go] = useLocation()
-  return close ? { ...closeToSale(), go: () => go('/earn') } : undefined
+  return close
+    ? { ...closeToSale(), go: () => go('/earn', { state: { half: 'borrow', asks: Date.now() } }) }
+    : undefined
 }
 
 /** Money that's still theirs, and isn't where they think: a payment nobody took, or some at a one-time address. */

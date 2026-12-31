@@ -29,6 +29,8 @@ export interface AmountOf {
   /** The same amount in the other unit: what somebody said it comes to, or about what it should. */
   same?: { text: string; real?: number | undefined; about: boolean } | undefined
   over: boolean
+  /** Said in place of "You have …", when it's about money that lies somewhere else. */
+  has?: string | undefined
   /** There's nothing in the wallet, so every amount can only be looked at. */
   empty: boolean
   /** Whichever coin the list is about, and the ones there are. */
@@ -41,6 +43,8 @@ export interface AmountOf {
   list: boolean
   onList: (open: boolean) => void
   onCoin: (id: string) => void
+  /** They changed the amount, or what pays for it. */
+  onUse?: () => void
 }
 
 /** Pressing it doesn't put the keyboard away. */
@@ -74,8 +78,12 @@ export function useWhole() {
 const DIGIT = new Set(['integer', 'decimal', 'fraction', 'group'])
 
 export function Amount(p: AmountOf) {
-  const { of: s, ground: g, onSum, same, over, empty, now, coins, fixed, list } = p
+  const { of: s, ground: g, same, over, empty, now, coins, fixed, list } = p
   const { money, parts } = useMoney()
+  const onSum = (to: Sum) => {
+    p.onUse?.()
+    p.onSum(to)
+  }
   const hide = useHide()
   const sign = useSign()
   const whole = useWhole()
@@ -143,7 +151,7 @@ export function Amount(p: AmountOf) {
             onClick={() => onSum(press(s, 'max', g))}
             {...stays}
           >
-            {t`You have ${hide(has)}`}
+            {p.has ?? t`You have ${hide(has)}`}
           </button>
         </div>
       </div>
@@ -155,7 +163,10 @@ export function Amount(p: AmountOf) {
               type="button"
               role="option"
               aria-selected={c.id === now}
-              onClick={() => p.onCoin(c.id)}
+              onClick={() => {
+                p.onUse?.()
+                p.onCoin(c.id)
+              }}
             >
               <Logo id={c.id} code={codeOf(c.id)} />
               <span>

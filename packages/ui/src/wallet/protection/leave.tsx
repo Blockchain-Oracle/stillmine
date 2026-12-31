@@ -2,28 +2,28 @@
 import { t } from '@lingui/core/macro'
 import { addressBehind } from '@stillmine/core/bring'
 import { LEND } from '@stillmine/core/config'
-import { hasAny } from '@stillmine/core/earn/check'
-import { isRunning } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
-import { IN_POOL } from '@stillmine/core/words'
+import { STILL_OPEN } from '@stillmine/core/words'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, usePool, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { useRewards } from '../earn/loan.ts'
 import { useBack, useOpen, useWhileHere } from '../frame.tsx'
 import { Figure } from '../gate/figure.tsx'
 import { usePasskey } from '../outside.tsx'
-import { brief, codeOf, Logo, offline, TextButton } from '../pieces.tsx'
+import { brief, codeOf, Logo } from '../pieces.tsx'
+import { offline, TextButton } from '../pieces-more.tsx'
 import { Envelope } from './envelope.tsx'
 import { type Listed, ranked, useKeys } from './keys.ts'
 import { useNewWords } from './new-words.ts'
 import { Checked, Written } from './sheet-of-words.tsx'
 import { Step } from './step.tsx'
+import { StillOpen, useStillOpen } from './still-open.tsx'
 import { Mark, markOf } from './strands.tsx'
 
 export function LeavePage() {
@@ -35,25 +35,26 @@ export function LeavePage() {
   const back = useBack('/protection')
   const all = useNewWords()
   const [now, setNow] = useState<'asks' | 'written' | 'checking' | 'checked'>('asks')
-  const pool = usePool(true)
+  const still = useStillOpen()
   const [, go] = useLocation()
   const { network, owner, name: whose } = useSaved()
-  const { actions } = useWallet()
   const { units: extra } = useRewards()
   const { all: keys } = useKeys()
   /** They'd rather not collect it. */
   const [stays, letStay] = useState(false)
 
   // It belongs to the wallet they're leaving, so nobody could ever bring it home. Stellar is asked again at the end.
-  if (hasAny(pool.data) || actions.some((a) => a.what.kind === 'earn' && isRunning(a)))
+  if (still.any)
     return (
       <Step
-        {...{ is: 'in-pool', onBack: back }}
+        {...{ is: 'still-open', onBack: back }}
         art={<Figure of={owner} lit />}
-        title={IN_POOL.title}
-        says={IN_POOL.text}
-        acts={<Button onClick={() => go('/earn')}>{t`Go to Earn`}</Button>}
-      />
+        title={STILL_OPEN.title}
+        says={STILL_OPEN.text}
+        acts={<Button quiet onClick={back}>{t`Not now`}</Button>}
+      >
+        {still.many > 0 && <StillOpen of={still} />}
+      </Step>
     )
 
   // It can come late, so it's also asked right before the end.

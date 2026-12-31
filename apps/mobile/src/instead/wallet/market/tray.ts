@@ -23,7 +23,7 @@ export function useTray(
     if (!open || !box || !el) return
     const plot = box.querySelector<HTMLElement>('.gr-plot')
     const says = box.querySelector<HTMLElement>('.gr-says')
-    const head = box.querySelector<HTMLElement>('.cp-head')
+    const head = box.querySelector<HTMLElement>('.cp-head, .wl-top')
     const [before, full] = [box.scrollTop, plot?.offsetHeight ?? 0]
     let put = before
     let has = 0
@@ -35,7 +35,14 @@ export function useTray(
     const past = price + (says?.offsetHeight ?? 0)
     const fit = () => {
       box.toggleAttribute('data-keys', keys.current)
-      if (!plot || !says || !head) return
+      if (!plot || !says || !head) {
+        const stays = box.querySelector<HTMLElement>('[data-stays]')
+        if (!stays) return
+        const end = stays.getBoundingClientRect().bottom - box.getBoundingClientRect().top + before
+        put = Math.max(0, Math.round(end + 8 - (box.offsetHeight - el.offsetHeight)))
+        box.scrollTo({ top: put, behavior: 'smooth' })
+        return
+      }
       const top = head.offsetHeight
       const room = box.offsetHeight - top - el.offsetHeight
       const tall =

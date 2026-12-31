@@ -5,6 +5,7 @@ import {
   BRIDGE,
   DEPOSIT_MEMO,
   FINISHES,
+  LEND,
   LENDING,
   LINK,
   NOETHER,
@@ -15,6 +16,8 @@ import {
   ROUNDS,
   TRADE,
   type TradeCoin,
+  VAULTS,
+  type VaultId,
 } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo, type Trade } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
@@ -78,6 +81,14 @@ export interface Row {
     puts?: string
     id?: string
   }
+  /** Lent or paid back with another coin: what it became on the way in. `coin` and `amount` are what left. */
+  into?: { coin: { id: string; code: string }; amount: string }
+  /** A little of another coin that went with it, for what `coin` was short of. */
+  also?: { coin: { id: string; code: string }; amount: string }
+  /** What stood behind a loan and came home with the last of it paid back. It isn't in `amount`. */
+  home?: { coin: { id: string; code: string }; amount: string }
+  /** Somebody's vault, instead of the pool. */
+  vault?: VaultId
   /** What a swap took for it, or what was put down for a loan. `coin` and `amount` are what it brought. */
   gave?: { coin: { id: string; code: string }; amount: string }
   /** A collectible, instead of a coin. */
@@ -206,6 +217,8 @@ type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
       | 'gave'
       | 'deposit'
       | 'does'
+      | 'into'
+      | 'vault'
       | 'round'
       | 'trade'
       | 'hash'
@@ -271,8 +284,10 @@ function netOf(list: Moved[], me: string) {
     c && { coin: c.coin, amount: fromUnits(c.units < 0n ? -c.units : c.units) }
   const [went, came] = [left.find((c) => c.units < 0n), left.find((c) => c.units > 0n)]
   const to = [...new Set(list.filter((m) => m.from === me && m.to !== me).map((m) => m.to))]
+  // Two that went, and nothing else: one of them made up what the other was short of.
+  const also = left.length === 2 && !came && left.map((c) => said(c) as NonNullable<ReturnType<typeof said>>)
   return {
-    ...{ went: said(went), came: said(came) },
+    ...{ went: said(went), came: said(came), also: also || undefined },
     ...{ others: left.length > Number(!!went) + Number(!!came), who: to.some((x) => !x) ? undefined : to },
   }
 }
@@ -284,22 +299,89 @@ const ASKED: readonly Earn['does'][] = ['lend', 'take-out', 'put-down', 'take-ba
 /** Every one, also those we no longer send anyone to: what happened there still has its name. */
 const POOLS = new Set(Object.values(LENDING).flatMap((l) => l.pools))
 
-/** Lending to the pool, or borrowing from it, through a guard. Its call says what it was, and Stellar what moved. */
+/** The pools' coins by their contracts, for what's lent in one coin and paid with another. */
+const COINS = new Map(
+  Object.values(LEND).flatMap((l) => Object.entries(l.coins).map(([id, contract]) => [contract, id])),
+)
+const IN_VAULTS = new Map(
+  Object.values(VAULTS).flatMap((all) => Object.entries(all).map(([id, v]) => [v.at, id as VaultId])),
+)
+const VAULT_COINS = new Map(
+  Object.values(VAULTS).flatMap((all) => Object.entries(all).map(([id, v]) => [id as VaultId, v.coin])),
+)
+const TURNS: Record<string, Earn['does']> = { deposit: 'lend', withdraw: 'take-out', redeem: 'take-out' }
+
+/** Lumens the pool gave back while a loan was paid: they stood behind it. */
+function cameHome(list: Moved[], guard: string | undefined) {
+  const its = list.filter((m) => m.from && POOLS.has(m.from) && m.to === guard && coinOf(m).id === 'native')
+  const [as] = its
+  if (!as) return undefined
+  const amount = fromUnits(its.reduce((n, m) => n + toUnits(m.amount ?? '0'), 0n))
+  return { as: { ...as, amount }, coin: coinOf(as), amount }
+}
+
+type Sum = { coin: { id: string; code: string }; amount: string }
+/** The last of a loan, paid with what they had of its coin and a little of another one. */
+function shortOf(list: Moved[], pool: string | undefined, its: string | undefined, both: Sum[]) {
+  const [main, also] = [both.find((c) => c.coin.id === its), both.find((c) => c.coin.id !== its)]
+  if (!pool || !main || !also) return undefined
+  const paid = list.reduce((n, m) => {
+    if (coinOf(m).id !== its) return n
+    const units = toUnits(m.amount)
+    return m.to === pool ? n + units : m.from === pool ? n - units : n
+  }, 0n)
+  return { ...main, also, into: { coin: main.coin, amount: fromUnits(paid) } }
+}
+
+/** Lending to the pool or to a vault, or borrowing, through a guard. Its call says what it was, and Stellar what moved. */
 function pooledIn(o: Operation, me: string): Part | undefined {
   const [guard, name, , , asked] = o.parameters ?? []
   if (name?.value !== RUN || !guard || !asked) return undefined
   const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
-  const [call, ...more] = Array.isArray(calls) ? calls : []
-  if (!call || more.length || !POOLS.has(call.contract ?? '')) return undefined
-  const requests = call.args?.[3] as { request_type?: number }[] | undefined
-  const last = Array.isArray(requests) ? requests.at(-1)?.request_type : undefined
-  const does = call.function === 'claim' ? 'collect' : ASKED[last ?? -1]
-  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  // The exchange comes first when it's paid with another coin.
+  if (!call || !calls || calls.length > 2) return undefined
+  const vault = IN_VAULTS.get(call.contract ?? '')
+  if (!vault && !POOLS.has(call.contract ?? '')) return undefined
+  const requests = call.args?.[3] as
+    | { request_type?: number; address?: string; amount?: bigint }[]
+    | undefined
+  // The last of a loan, with what stood behind it coming home after it.
+  const asks = !vault && Array.isArray(requests) ? requests : []
+  const last = asks.find((r) => ASKED[r.request_type ?? -1] === 'pay-back') ?? asks.at(-1)
+  const does = vault
+    ? TURNS[call.function ?? '']
+    : call.function === 'claim'
+      ? 'collect'
+      : ASKED[last?.request_type ?? -1]
+  const list = o.asset_balance_changes ?? []
+  const home = does === 'pay-back' && cameHome(list, contractIn(guard.value))
+  // Put back into the sum, so what the loan itself took is what's left of it.
+  const net = home ? [...list, { ...home.as, from: me, to: home.as.to }] : list
+  const { went, came, others, also } = netOf(net, me)
+  const short =
+    also && does === 'pay-back' && shortOf(list, call.contract, COINS.get(last?.address ?? ''), also)
   const main = does && (goesIn(does) ? went : came)
-  if (!main || others || (goesIn(does) && came)) return undefined
+  if (!main || (others && !short)) return undefined
+  const more = { ...(vault && { vault }), ...(home && { home: { coin: home.coin, amount: home.amount } }) }
+  const part = { kind: 'earn', does, ...main, who: contractIn(guard.value), ...more } as const
+  if (short) return { ...part, ...short }
+  // What stands before a vault giving money back is only the permission to take its shares.
+  if (calls.length > 1 && !(vault && calls[0]?.function === 'approve')) {
+    const [coin, amount] = vault
+      ? [VAULT_COINS.get(vault), call.args?.find((x) => typeof x === 'bigint')]
+      : [COINS.get(last?.address ?? ''), last?.amount]
+    if (!goesIn(does) || !coin || typeof amount !== 'bigint' || (came && came.coin.id !== coin))
+      return undefined
+    // What the pool didn't need of it came back to them.
+    const units = amount - (came ? toUnits(came.amount) : 0n)
+    return { ...part, into: { coin: coinNamed(coin), amount: fromUnits(units) } }
+  }
+  if (goesIn(does) && came) return undefined
   const gave = !goesIn(does) && went
-  return { kind: 'earn', does, ...main, ...(gave && { gave }), who: contractIn(guard.value) }
+  return { ...part, ...(gave && { gave }) }
 }
+const coinNamed = (id: string) => ({ id, code: id === 'native' ? 'XLM' : (id.split(':')[0] ?? id) })
 
 const TABLES = new Set(Object.values(ROUNDS).map((x) => x.at))
 const roundOf = (said: unknown): string | undefined => {
@@ -447,8 +529,14 @@ export const asTheirs = (rows: Row[], guard?: string, pocket?: string): Row[] =>
       return [{ ...rest, kind: r.kind === 'trade' ? ('sent' as const) : ('received' as const), who }]
     }
     if ((r.kind !== 'swapped' && r.kind !== 'earn') || !r.who) return [r]
-    const { who, gave, does, ...rest } = r
-    if (who === guard) return [{ ...rest, ...(gave && { gave }), ...(does && { does }) }]
+    const { who, gave, does, into, vault, home, also, ...rest } = r
+    if (who === guard)
+      return [
+        {
+          ...{ ...rest, ...(gave && { gave }), ...(does && { does }) },
+          ...{ ...(into && { into }), ...(vault && { vault }), ...(home && { home }), ...(also && { also }) },
+        },
+      ]
     const out = does && goesIn(does)
     return [
       ...(gave ? [{ ...rest, kind: 'sent' as const, ...gave, who }] : []),

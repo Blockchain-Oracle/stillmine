@@ -10,6 +10,7 @@ import { type Held, holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
 import { ltr } from '@stillmine/core/say'
 import { siteCode } from '@stillmine/core/sites/code'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { short, WHY } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
@@ -37,6 +38,8 @@ import { useOpen } from '../frame.tsx'
 import { openAsk } from '../link.ts'
 import { NOTHING } from '../paid/asked.ts'
 import { useStranger } from '../pay/payee.ts'
+import { MOST as MOST_TIMES, onlyPerp, perpAt, perpsOf } from '../perps/at.ts'
+import { titleOf, wayOf } from '../perps/words.ts'
 import { useAlikeSays } from '../person/alike.tsx'
 import { usePays } from '../person/pays.ts'
 import { brief, codeOf } from '../pieces.tsx'
@@ -53,10 +56,10 @@ import { ThingLogo, useThingPage } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
 import { closest, nearest, nearness } from './near.ts'
 import { type Place, usePlaces } from './places.tsx'
-import { said } from './said.ts'
+import { said, saidTrade } from './said.ts'
 
 /** The kinds of things there are to look for. A place or a setting is none of them, so it's only found among all. */
-export const KINDS = ['all', 'people', 'coins', 'real', 'rounds', 'earn', 'sites'] as const
+export const KINDS = ['all', 'people', 'coins', 'real', 'rounds', 'perps', 'earn', 'sites'] as const
 export type Kind = (typeof KINDS)[number]
 
 export interface Answer {
@@ -64,6 +67,8 @@ export interface Answer {
   kind?: Kind
   /** It's on the one list, so its line says what it costs and what it did today. */
   thing?: Thing
+  /** Long or short on that thing, and not the thing itself. */
+  as?: 'perp'
   /** A coin's own letters. Others can have the same. */
   code?: string
   /** In the size it's asked for: the first answer's is larger. */
@@ -152,7 +157,7 @@ export function useAnswers(
   const { home, held, people, coins, things, connected } = knows
   const { id, owner, network, place: net } = useSaved()
   const names = useNames()
-  const { money, currency } = useMoney()
+  const { money, currency, price: usdPrice } = useMoney()
   const { saw } = useSeen()
   const pageOf = useThingPage()
   const hide = useHide()
@@ -268,6 +273,24 @@ export function useAnswers(
     picture: () => null,
     run: () => [saw(it.id), open(pageOf(it))],
   })
+  const perps = hasTrades(network) ? perpsOf(things) : []
+  /** "long btc 5x" is a page with that filled in. */
+  const trade = (): Answer | undefined => {
+    const names = perps.map(({ on, it }) => ({ id: on, names: calledOf(it).filter((n) => !!n) as string[] }))
+    const is = saidTrade(text, names)
+    const its = is && perps.find(({ on }) => on === is.id)
+    if (!is || !its) return undefined
+    const times = Math.min(MOST_TIMES, Math.max(1, is.times ?? 1))
+    const { long, amount } = is
+    const run = () => [saw(its.it.id), open(perpAt(its.on), { long, times, ...(amount && { amount }) })]
+    return {
+      ...{ id: `perp ${its.on}`, kind: 'perps', name: titleOf({ on: its.on, long, times }) },
+      picture: () => <ThingLogo of={its.it} plain />,
+      small: t`At ${usdPrice(its.it.usd)}. You check it before it opens.`,
+      run,
+      acts: [{ name: wayOf(long), Icon: long ? Up : Down, run }],
+    }
+  }
   const place = (p: Place): Answer => ({
     ...{ id: p.id, name: p.name, on: p.on, run: p.run, small: p.now },
     picture: (size) =>
@@ -504,6 +527,8 @@ export function useAnswers(
   // An amount for a whole address is a sentence, though its letters don't read as an address with the rest around it.
   const whole = s?.amount && !s.lost ? undefined : pasted()
   if (whole) return { answers: whole, one: true }
+  const opens = trade()
+  if (opens) return { answers: [opens], one: true, read: true }
   const meansIt = sentence()
   if (meansIt) return { answers: meansIt, one: !meansIt[0]?.thing && !!s?.amount, read: true }
 
@@ -521,6 +546,13 @@ export function useAnswers(
     }),
     ...things.flatMap((it) => fits(thing(it), ...named(calledOf(it)))),
     ...coins.flatMap((c) => (itsThing(c.id) ? [] : fits(coin(c), ...named([c.code, c.name])))),
+    // A coin nobody can buy on Stellar is its perp already, so among all it stands there once.
+    ...perps.flatMap(({ on, it }): Near[] => {
+      const near = nearest(named(calledOf(it)))
+      if (near === undefined || (kind !== 'perps' && onlyPerp(network, it))) return []
+      const run = () => [saw(it.id), open(perpAt(on))]
+      return [{ ...thing(it), id: `perp ${on}`, kind: 'perps', as: 'perp', run, near: near + 0.5 }]
+    }),
     // After the coin itself: whoever types its name more often wants that.
     ...(ROUNDS[network] ? roundsOf(open) : []).flatMap((r) => {
       const it = things.find((x) => `round ${x.id === 'native' ? 'XLM' : x.id}` === r.id)

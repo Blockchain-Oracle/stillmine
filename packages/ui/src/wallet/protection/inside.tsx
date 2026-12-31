@@ -13,7 +13,7 @@ import { useAroundWallet, useHealth, useHome, useNow, useSaved, useWallet } from
 import { useOpen, useWhileHere } from '../frame.tsx'
 import { useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
-import { addressOf, offline, SeeRest, Slow, TextButton } from '../pieces.tsx'
+import { addressOf, offline, SeeRest, Slow, TextButton } from '../pieces-more.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { useWhole } from '../whole.ts'
 import { Adding } from './add.tsx'

@@ -13,7 +13,8 @@ import { useAroundWallet, useNetwork, useWaited, useWallet } from './bindings.ts
 import { Code } from './code.tsx'
 import { inHand } from './device.ts'
 import { knownLogo } from './known.ts'
-import { CopyButton, Letter, TextButton, Wrong } from './pieces.tsx'
+import { Letter } from './pieces.tsx'
+import { CopyButton, TextButton, Wrong } from './pieces-more.tsx'
 
 const onNet = (network: NetworkId) => NETWORKS[network].name
 

@@ -2,7 +2,8 @@
 import { type Network, NOETHER, POCKETS, TRADE, type TradeCoin } from '../config/index.ts'
 import type { Plain } from '../read/plain.ts'
 import { type Named, type Recorded, readRecords, record } from '../read/records.ts'
-import { costsToOpen, endsAtBlend, endsAtNoether, isTradeCoin, ONE, type Open } from './check.ts'
+import { isTradeCoin, ONE, type Open } from './check.ts'
+import { costsToOpen, endsAtBlend, endsAtNoether } from './sums.ts'
 
 export interface Trades {
   open: Open[]
@@ -10,6 +11,8 @@ export interface Trades {
   paused?: 'new' | 'shut'
   /** Single coins that nobody can open right now. */
   halted: TradeCoin[]
+  /** What a long pays a short for each hour at Noether, in tenths of a millionth of its size. Below zero, a short pays. */
+  hourly: Partial<Record<TradeCoin, bigint>>
   /** Their own small contract has been made. */
   made?: boolean
   block: number
@@ -50,28 +53,30 @@ async function atNoether(network: Network, guard: string, signal?: AbortSignal) 
   const at = (...name: Named[]) => record(its.market, name)
   const first = await readRecords(
     network,
-    [record(its.market), at('TraderPositions', { who: guard }), ...COINS.map((c) => at('AssetHalted', c))],
+    [
+      ...[record(its.market), at('TraderPositions', { who: guard })],
+      ...COINS.flatMap((c) => [at('AssetHalted', c), at('FundingState', c)]),
+    ],
     signal,
   )
   const says = words(first.records)
+  const hourly: Trades['hourly'] = {}
+  for (const c of COINS) hourly[c] = says<bigint[]>('FundingState', c)?.[1] ?? 0n
   const itself = first.records.find((r) => !r.name)?.says as { PauseState?: [number, bigint] } | undefined
   const [mode = 0, since = 0n] = itself?.PauseState ?? []
   const shut = mode === 2 && Date.now() / 1_000 - Number(since) < SHUT_FOR
   const paused = shut ? ('shut' as const) : mode ? ('new' as const) : undefined
   const halted = COINS.filter((c) => says<boolean>('AssetHalted', c))
   const ids = (says<bigint[]>('TraderPositions', guard) ?? []).map(Number)
-  const about = { ...(paused && { paused }), halted, block: first.block }
+  const about = { ...(paused && { paused }), halted, hourly, block: first.block }
   if (!ids.length) return { ...about, open: [] }
   const second = await readRecords(
     network,
-    [
-      ...ids.flatMap((id) =>
-        ['Position', 'PositionStopLoss', 'PositionTakeProfit', 'PositionTrailingStop'].map((x) =>
-          at(x, { u64: id }),
-        ),
+    ids.flatMap((id) =>
+      ['Position', 'PositionStopLoss', 'PositionTakeProfit', 'PositionTrailingStop'].map((x) =>
+        at(x, { u64: id }),
       ),
-      ...COINS.map((c) => at('FundingState', c)),
-    ],
+    ),
     signal,
   )
   const those = words(second.records)
@@ -93,7 +98,7 @@ async function atNoether(network: Network, guard: string, signal?: AbortSignal) 
     // One of another kind isn't ours, and a coin we don't know can't be shown.
     if (!p || p.margin_mode || !isTradeCoin(p.asset) || p.entry_price <= 0n) return []
     const long = p.direction === 0
-    const [now = 0n] = those<bigint[]>('FundingState', p.asset) ?? []
+    const [now = 0n] = says<bigint[]>('FundingState', p.asset) ?? []
     const paid = (p.size * (now - p.entry_cumulative_funding)) / ONE
     const kept = p.collateral - (long ? paid : -paid)
     const coins = (p.size * ONE) / p.entry_price
@@ -204,6 +209,7 @@ export async function readTrades(
     open: [...(there?.open ?? []), ...(own?.open ?? [])].sort((a, b) => (b.since ?? 0) - (a.since ?? 0)),
     ...(there?.paused && { paused: there.paused }),
     halted: there?.halted ?? [],
+    hourly: there?.hourly ?? {},
     ...(own && { made: own.made }),
     block: Math.max(there?.block ?? 0, own?.block ?? 0),
   }

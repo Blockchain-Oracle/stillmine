@@ -233,8 +233,12 @@ export const DEAREST = 5_000_000n
 
 /** The dollar that Blend's own pool on Testnet uses. It's another one than everyone else's there. */
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
+/** The one Noether's market works in on Testnet. It gives them out itself. */
+export const NOETHER_DOLLAR = 'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN'
 
-/** Circle's euro on Testnet. */
+/** Circle's euro. */
+const EURO = 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2'
+/** The same on Testnet. */
 const EURO_THERE = 'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO'
 /** Whoever makes our own coins on Testnet. Nobody there sells Bitcoin, Ether or a euro at a price that means anything. */
 const OURS_THERE = 'GA65UXERDWVYNWEBE7JN3HC5FAY3BXHXRDLBOLOAEQ3VTG6UPGIK3VWM'
@@ -257,9 +261,10 @@ export const MARKET = {
   same: {
     [USDC.testnet]: USDC.mainnet,
     [BLEND_DOLLAR]: USDC.mainnet,
+    [NOETHER_DOLLAR]: USDC.mainnet,
     // Before Circle's own: whoever buys a euro there gets one that has a price.
-    [STAND_INS[2]]: 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
-    [EURO_THERE]: 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+    [STAND_INS[2]]: EURO,
+    [EURO_THERE]: EURO,
     [STAND_INS[0]]: 'BTC:GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM',
     [STAND_INS[1]]: 'ETH:GBFXOHVAS43OIWNIO7XLRJAHT3BICFEIKOJLZVXNT572MISM4CMGSOCC',
   } as Record<string, string>,
@@ -313,6 +318,10 @@ export const OUR_POOLS: Partial<Record<NetworkId, Record<string, { pool: string;
     [STAND_INS[0]]: { pool: 'CAFOCYSVIVH6QMLMRKHP26VXY7ANSEQE2VVOBKZXFOPAQ5ZR52CXGRJ3', index: NARROW },
     [STAND_INS[1]]: { pool: 'CAU7OVTJ4KBZU3HQOIBOOJJFES3PZAGBOTMH76P4UBBZROFPN5ETRZ3Z', index: NARROW },
     [STAND_INS[2]]: { pool: 'CB4AQ76GW4T43VSB2VWVBTG3YWJAXZEIVWRRDWP6DA7PYRTUVSID6VPZ', index: NARROW },
+    // Its other side is a dollar too, so whoever trades at Noether pays with the dollar they have.
+    [NOETHER_DOLLAR]: { pool: 'CBK2CS7WUFB43GSCSDEPINEWC4DUH4BK24BUM6WCGHPC7P5URW4UZBM4', index: NARROW },
+    // And whoever lends there, or pays a loan back.
+    [BLEND_DOLLAR]: { pool: 'CAOREE2LUVLOXAIMD7VO4SDUKFIB4VFCG5QO35IWVGMDMQGCJWWOGKYQ', index: NARROW },
   },
 }
 export const SWAP = {
@@ -349,8 +358,9 @@ export const LEND: Record<
     coins: {
       native: 'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA',
       [USDC.mainnet]: 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75',
+      [EURO]: 'CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV',
     },
-    lends: [USDC.mainnet],
+    lends: [USDC.mainnet, EURO],
     borrows: USDC.mainnet,
     reward: 'BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY',
   },
@@ -365,6 +375,42 @@ export const LEND: Record<
     reward: 'BLND:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56',
   },
 }
+/**
+ * Vaults somebody else runs, on Upshift's own contract. Whoever puts money in holds shares of it, and only they can turn
+ * them back. Read from Stellar on 2026-12-30: both hand money back at once, as far as it lies in the vault itself.
+ */
+export type VaultId = 'gami' | 'gami-xlm' | 'pot'
+export interface VaultAt {
+  at: string
+  coin: string
+  /** That coin's own contract. */
+  is: string
+  /** The coin a share is, where it's one of its own and the vault has to be allowed to take it back. */
+  shares?: string
+}
+export const VAULTS: Partial<Record<NetworkId, Partial<Record<VaultId, VaultAt>>>> = {
+  mainnet: {
+    gami: {
+      at: 'CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY',
+      coin: USDC.mainnet,
+      is: LEND.mainnet.coins[USDC.mainnet] ?? '',
+    },
+    'gami-xlm': {
+      at: 'CC6TRAPQD3NK7THUKWPV5SL2JHKQGNXZVB6S6MVYFSLRWAKEFUWZKZ7J',
+      coin: 'native',
+      is: LEND.mainnet.coins.native ?? '',
+    },
+  },
+  // The other side of the traders at Noether. It pays the ones who win, and keeps what the others lose.
+  testnet: {
+    pot: {
+      at: 'CBSWA5P75NGV2LP5KOY7A7LOAX2CENI5OYBSJ5IVLHENKQJF2I3ZBSYE',
+      coin: NOETHER_DOLLAR,
+      is: 'CA63EPM4EEXUVUANF6FQUJEJ37RWRYIXCARWFXYUMPP7RLZWFNLTVNR4',
+      shares: 'CADEAZ3TT5SIGJVBIWMMWC4TFZKPKGPGGJ6O4JGAAZTLR6MIBDRBQ4H5',
+    },
+  },
+}
 export const EARN = {
   /** A loan is covered this many times when it's made. The pool itself would go down to once. */
   covers: 1.5,
@@ -374,6 +420,10 @@ export const EARN = {
   over: 1.01,
   /** Below this it's said on Home, before anything is sold. */
   warns: 1.25,
+  /** From here on it's said in red, and told a second time: so little may Lumens still fall. */
+  near: 0.1,
+  /** A sale that already runs is only called off when the loan is covered this often afterwards. Blend wants 1.00001. */
+  frees: 1.02,
   /** Nobody borrows on a price older than this, in milliseconds, or this far from the market's. */
   stale: 600_000,
   off: 0.03,
@@ -459,8 +509,8 @@ export const NOETHER: Partial<
     market: 'CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN',
     router: 'CBDVQKYEN6QMRGQZC77DFYEQXQHDMCVJ3TPBJKNERJVMIESA6GQT44LG',
     vault: 'CBSWA5P75NGV2LP5KOY7A7LOAX2CENI5OYBSJ5IVLHENKQJF2I3ZBSYE',
-    // It gives these out itself. Circle's dollar is changed into them on the way, one for one.
-    coin: 'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN',
+    // Circle's dollar is changed into these on the way, one for one.
+    coin: NOETHER_DOLLAR,
   },
   // Paused until its audit is done. The buttons come by themselves the day it opens.
   mainnet: {

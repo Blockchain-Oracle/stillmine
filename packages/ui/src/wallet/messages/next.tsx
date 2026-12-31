@@ -46,10 +46,11 @@ export function Goes() {
   const [hash, setHash] = useState<string>()
   // What they pressed just now opens at once, wherever they are. If this page was asking for the passkey, that's called
   // off, as when they go back. What a site asks for comes later by itself, and never takes the place of an approval.
+  // On a network where they have no wallet they're only visiting, and one of theirs elsewhere opens from there too.
   const here =
     phase === 'open'
       ? !!shown
-      : !n?.of && (phase === 'visiting' || (phase === 'none' && !!n?.to && LOOKS.test(n.to)))
+      : phase === 'visiting' || (phase === 'none' && !n?.of && !!n?.to && LOOKS.test(n.to))
   const ready = here && (!!n?.to || !approves(at))
   const mine = !n?.of || (!!shown && walletId(n.of) === walletId(shown))
   const to = n && (n.to ?? (sites && siteAsking(sites.all)))
