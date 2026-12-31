@@ -298,6 +298,10 @@ body {
 
 /* On a phone: whatever is pressed is 44 px, and nothing lies on a command. */
 @media (width < 768px) {
+  #nd-subnav [data-header-body] button {
+    min-width: 44px;
+    height: 44px;
+  }
   .prose .shiki > .absolute:has(> button) {
     top: 2px;
     right: 2px;
