@@ -362,11 +362,14 @@ export function useOpenOn(network: NetworkId): boolean | undefined {
   // A network it doesn't serve isn't in its answer at all.
   return data && data[network] === true
 }
+/** A server that has just started says no for a few seconds, and nobody should be stuck with that. In milliseconds. */
+const STARTS = 3_000
 function useServed() {
   const { server } = useAroundWallet()
   return useQuery({
     ...{ queryKey: ['ready'], queryFn: () => server.ready() },
-    refetchInterval: ({ state }) => (state.data ? false : TIME.refresh),
+    refetchInterval: ({ state: { data } }) =>
+      !data ? TIME.refresh : Object.values(data).every(Boolean) ? false : STARTS,
   })
 }
 
