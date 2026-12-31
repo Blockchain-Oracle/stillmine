@@ -147,7 +147,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   const now = priceOf(prices?.[on], it.usd)
   const usd = now?.usd ?? it.usd
   const pen: Pen = { rate, price, whole }
-  const trades = useTrades()
+  const trades = useTrades(true, true)
   const all = trades.data?.open ?? (guard ? undefined : [])
   const mine = (all ?? []).filter((o) => o.on === on)
   const [came] = useState(() => keeps() as Came)
