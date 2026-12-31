@@ -21,11 +21,24 @@ import {
   Operation,
   Transaction,
   TransactionBuilder,
-  type xdr,
+  xdr,
 } from '@stellar/stellar-sdk'
-import { connect, readAccount, send } from '../src/chain/index.ts'
+import {
+  approval,
+  carry,
+  connect,
+  dryRun,
+  guardCalls,
+  newNumber,
+  readAccount,
+  send,
+  type Tree,
+  withQuantumKey,
+} from '../src/chain/index.ts'
+import { address, read as fromStellar, i128, u32 } from '../src/chain/value.ts'
 import { letters, openFor, pairingText, readPairing, visitKey } from '../src/change/index.ts'
 import {
+  BLOCKS,
   LEND,
   minuteIn,
   NETWORKS,
@@ -444,6 +457,127 @@ async function maybe(name: string, run: () => Promise<unknown>) {
     log('!', `${name} didn’t happen: ${String((e as Error).message ?? e)}`)
   })
 }
+// ── Ten times, with a dollar of its own ────────────────────────────────────────
+
+/**
+ * Zenex, a market for Lumens on Stellar with other people's money in its pot. It takes a trade from one dollar. An order
+ * goes in, and somebody of theirs fills it at the next price, a few seconds later. What it pays lands on the guard.
+ */
+const ZENEX = real
+  ? { market: 'CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB', coin: usd.id }
+  : {
+      market: 'CDNT4MLYK7FDJJIPMAWZQZ2IM2OOTSP7UVCO6WFLX6MMSXC3MGEWT5F4',
+      coin: 'USDC:GCLSQU55UGBZQITOD4JFGEMIFAAUZSHZ6V2BK7BQNZ2F76V5KNXLOUGC',
+    }
+const theirs = asset(ZENEX.coin).contractId(net.passphrase)
+const leaf = (contract: string, name: string, args: xdr.ScVal[]): Tree => ({
+  ...{ contract, function: name, args, inside: [] },
+})
+const LONG = xdr.ScVal.scvBool(true)
+const [ORDERS, CLOSES] = [0, 3]
+const FILLS = 100_000n
+const asks = async <T>(tree: Tree) =>
+  fromStellar<T>((await dryRun(stellar, pays.publicKey(), tree)).result?.retval ?? xdr.ScVal.scvVoid())
+const open10 = async () =>
+  asks<{ notional: bigint }>(leaf(ZENEX.market, 'get_position', [address(guard), LONG])).then(
+    (p) => p.notional > 0n,
+    () => false,
+  )
+/** Sent by whoever pays the gas. The guard takes it only with the quantum-safe key's yes, whoever sends it. */
+const sends = async (tree: Tree, signed: xdr.SorobanAuthorizationEntry[] = []) => {
+  const { sequence } = await readAccount(stellar, pays.publicKey())
+  return send(stellar, await carry(stellar, pays, sequence + 1n, tree, signed))
+}
+async function orders(kind: number, size: bigint, puts: bigint) {
+  const now = await block()
+  const takes = puts + FILLS
+  const order = [address(guard), LONG, u32(kind), i128(size), i128(puts), i128(0n), i128(0n), u32(now + 60)]
+  const tree = guardCalls(guard).run(
+    newNumber(now),
+    [{ coin: theirs, take: takes, least: 0n }],
+    [leaf(ZENEX.market, 'create_order', order)],
+    [leaf(theirs, 'transfer', [address(guard), address(ZENEX.market), i128(takes)])],
+  )
+  const secret = [...life.boxes.me.passkeys.values()].at(-1)
+  if (!secret) throw new Error('No passkey')
+  const yes = withQuantumKey(
+    approval(guard, tree, now + BLOCKS.approval),
+    new Person(Uint8Array.from(secret)),
+    net.passphrase,
+  )
+  return sends(tree, [yes])
+}
+/** The transaction in which theirs filled it. */
+const fill = (name: string, from: number) =>
+  until(
+    `Zenex’s ${name}`,
+    async () => {
+      const { events } = await stellar.ask((s) =>
+        s.getEvents({
+          ...{ startLedger: from, limit: 1_000 },
+          filters: [{ type: 'contract', contractIds: [ZENEX.market] }],
+        }),
+      )
+      const its = events.find((e) => {
+        const [what, who] = e.topic.slice(0, 2).map((t) => fromStellar<unknown>(t))
+        return what === name && who === guard
+      })
+      if (!its) return
+      const v = fromStellar<{ price: bigint; returned?: bigint }>(its.value)
+      return { hash: its.txHash, price: Number(v.price) / 1e18, back: Number(v.returned ?? 0n) / 1e7 }
+    },
+    90,
+  )
+/** Marked before it's sent. A second one goes out only once the first one's yes has run out. */
+const waits = () => Date.now() - Number(life.pays['ten times'] ?? 0) < 180_000
+if (!isOver('ten times')) {
+  await maybe('ten times', async () => {
+    if (!real && !(await has(ZENEX.coin))) {
+      await room(ZENEX.coin, 'Zenex’s own USDC')
+      await fetch('https://api-testnet.zenex.trade/v1/tx/faucet/claim', {
+        ...{ method: 'POST', headers: { 'content-type': 'application/json' } },
+        body: JSON.stringify({ account: owner, token: theirs }),
+      })
+      await until('their free dollars', async () => (await has(ZENEX.coin)) > 1.1, 40)
+    }
+    if (!(await open10()) && !life.pays['ten times closing']) {
+      if (waits()) throw new Error('One is still on its way. Run this again in three minutes')
+      must('a dollar of its own', (await has(ZENEX.coin)) >= 1.02)
+      const from = await block()
+      life.pays['ten times'] = `${Date.now()}`
+      save()
+      const { hash } = await orders(ORDERS, 100_000_000n, 10_000_000n)
+      const what = '$10 of Lumens with $1 of its own, ten times long at Zenex'
+      await write('Long or short', what, 'ml-dsa-65', hash)
+      const filled = await fill('open_fill', from)
+      await write('Long or short', `Zenex fills it at $${filled.price.toFixed(4)}`, 'someone', filled.hash)
+    }
+    let from = Number(life.pays['ten times closing'] ?? 0)
+    // Told to close before, and it's gone: then it did. Otherwise it's told, or told again once that yes has run out.
+    if (!from || (await open10())) {
+      await until('it’s open', open10, 60)
+      // Theirs keeps a new one shut for half a minute.
+      await pause(from ? 0 : 35_000)
+      if (from && (await block()) - from < 40)
+        throw new Error('It’s closing. Run this again in three minutes')
+      from = await block()
+      life.pays['ten times closing'] = `${from}`
+      save()
+      const { hash } = await orders(CLOSES, 2n ** 127n - 1n, 0n)
+      await write('Long or short', 'Closed again, all of it', 'ml-dsa-65', hash)
+    }
+    const closed = await fill('close_fill', from)
+    const what = `Zenex pays $${closed.back.toFixed(2)} of the dollar back, at $${closed.price.toFixed(4)}`
+    await write('Long or short', what, 'someone', closed.hash)
+  })
+  await maybe('ten times home', async () => {
+    if (!isOver('ten times')) throw new Error('Not closed yet')
+    const lies = () => asks<bigint>(leaf(theirs, 'balance', [address(guard)]))
+    if (await lies()) await sends(guardCalls(guard).home(theirs))
+    must('nothing is left on the guard', (await lies()) === 0n)
+  })
+}
+
 // ── Lend and borrow ────────────────────────────────────────────────────────────
 
 if (lends.id !== usd.id)
@@ -792,7 +926,7 @@ await maybe('shut out', async () => {
 
 // ── The end ────────────────────────────────────────────────────────────────────
 
-const missing = ['trade', 'trade closed', 'loan'].filter((s) => !isOver(s))
+const missing = ['ten times', 'trade', 'trade closed', 'loan'].filter((s) => !isOver(s))
 if (!missing.length && !left.length)
   await maybe('the end', async () => {
     const a = await record<{ subentry_count: number; num_sponsoring: number; num_sponsored: number }>(
