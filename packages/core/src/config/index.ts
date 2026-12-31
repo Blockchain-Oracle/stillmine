@@ -491,6 +491,11 @@ export const TRADE = {
   least: 100_000_000n,
   /** Twice Lumens through Blend: with less, a stop far away couldn't finish. */
   leastTwice: 150_000_000n,
+  /**
+   * Blend counts Lumens at 75% and dollars at 95%, whichever of them stands behind the loan and whichever is owed. From
+   * its pool on Mainnet, 2026-12-31. It's for a trade that isn't open yet; one that's open is read from the pool.
+   */
+  counts: 0.75 * 0.95,
   biggest: 1_000_000_000_000n,
   /** How far the price may move against them while they approve, in hundredths of a percent. */
   moves: 100,

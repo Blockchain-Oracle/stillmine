@@ -42,7 +42,7 @@ const LEFT = 200n
 export function wouldOpen(
   p: { by: By; on: TradeCoin; long: boolean; times: number; put: bigint },
   price: bigint,
-  counts = 0.95 * 0.95,
+  counts: number = TRADE.counts,
 ): Open {
   const { by, on, long, times, put } = p
   const size = put * BigInt(times)
@@ -73,7 +73,7 @@ export function endsAtBlend(o: Pick<Open, 'fixed' | 'coins' | 'long'>, counts: n
 }
 
 /** The same trade with this much more behind it. */
-export function withMore(o: Open, more: bigint, counts = 0.95 * 0.95): Open {
+export function withMore(o: Open, more: bigint, counts: number = TRADE.counts): Open {
   const now = { ...o, put: o.put + more, fixed: o.fixed + more }
   const { ends: _, ...plain } = now
   const ends = o.by === 'noether' ? endsAtNoether(now) : endsAtBlend(now, counts)
