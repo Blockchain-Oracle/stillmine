@@ -28,7 +28,7 @@ const list = JSON.parse(readFileSync(FILE, 'utf8'))
 const NETWORK = createHash('sha256')
   .update(real ? 'Public Global Stellar Network ; September 2015' : 'Test SDF Network ; September 2015')
   .digest()
-const WALLETS = [list, list.other]
+const WALLETS = [list, list.other].filter((w) => w?.guard)
 const GUARDS = WALLETS.map((w) => bytesOf(w.guard).toString('hex'))
 const sha = (...bytes) => createHash('sha256').update(Buffer.concat(bytes)).digest()
 const hexed = (text) => Buffer.from(text, 'hex')
@@ -287,9 +287,9 @@ for (const row of list.rows) {
     const { says, by, wrong } = t.lost ? { wrong: [t.lost] } : whoseYes(t)
     const main = t.hash === row.hash
     if (main && whole) {
-      if (by !== row.by) wrong.push(`the file says it was ${row.by}`)
+      if (by !== (row.by ?? 'someone')) wrong.push(`the file says it was ${row.by}`)
       if (t.at !== row.at) wrong.push(`it was at ${t.at}`)
-      if (JSON.stringify(found) !== JSON.stringify(row.moved)) wrong.push(`it moved ${JSON.stringify(found)}`)
+      if (JSON.stringify(found) !== JSON.stringify(row.moved ?? {})) wrong.push(`it moved ${JSON.stringify(found)}`)
     }
     if (!wrong.length) right++
     seen.push(...(t.approvals ?? []))
