@@ -12,7 +12,9 @@ export function toUnits(text: string, decimals = DECIMALS): bigint {
 /** 123400000n to "12.34". Exact, with no rounding. */
 export function fromUnits(units: bigint, decimals = DECIMALS): string {
   const s = (units < 0n ? -units : units).toString().padStart(decimals + 1, '0')
-  const part = s.slice(-decimals).replace(/0+$/, '')
+  let end = s.length
+  while (end > s.length - decimals && s[end - 1] === '0') end--
+  const part = s.slice(s.length - decimals, end)
   return `${units < 0n ? '-' : ''}${s.slice(0, -decimals)}${part && `.${part}`}`
 }
 

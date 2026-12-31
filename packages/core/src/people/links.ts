@@ -53,10 +53,43 @@ export function readTake(text: string): Take | undefined {
   return { network: test ? 'testnet' : 'mainnet', key: Uint8Array.from(bytes, (c) => c.charCodeAt(0)) }
 }
 
-/** One that brings money, wherever it stands in a message. What follows it may be a full stop. */
-const TAKES = /https?:\/\/[^#\s]+#(take=(?:test\.)?[\w-]+)/i
-/** One that asks for money, in the middle of one. */
-const ASKS = /(?:https?:\/\/[^#\s]+#web|web)(?:\+|%2b)stellar(?::|%3a)\S+/i
+/** The page a link stands on: "https://", and at least one more character. */
+const PAGE = /https?:\/\/./i
+/**
+ * One that brings money, wherever it stands in a message. What follows it may be a full stop. Whoever sends a message
+ * chooses its letters, so each is looked at once. One pattern for all of it starts again at every "http://" there is.
+ */
+function takeIn(text: string): string | undefined {
+  for (const word of text.split(/\s+/)) {
+    const parts = word.split(IN_PAGE)
+    for (let i = 1; i < parts.length; i++) {
+      const take = /^take=(?:test\.)?[\w-]+/i.exec(parts[i] as string)?.[0]
+      if (take && PAGE.test(parts[i - 1] as string)) return take
+    }
+  }
+  return undefined
+}
+const ASK = /web(?:\+|%2b)stellar(?::|%3a)./i
+const ENDS = '.,;!?)]>"\'”’'
+/** One that asks for money, in the middle of one, with the page it stands on and without the sentence's full stop. */
+function askIn(text: string): string | undefined {
+  for (const word of text.split(/\s+/)) {
+    const parts = word.split(IN_PAGE)
+    let from = 0
+    for (const [i, part] of parts.entries()) {
+      const ask = part.search(ASK)
+      const page = parts[i + 1]?.search(ASK) === 0 ? part.search(PAGE) : -1
+      const at = Math.min(...[ask, page].filter((n) => n >= 0))
+      if (at < part.length) {
+        let end = word.length
+        while (ENDS.includes(word[end - 1] as string)) end--
+        return word.slice(from + at, end)
+      }
+      from += part.length + 1
+    }
+  }
+  return undefined
+}
 /** Whatever this is, it may be somebody's money, so it's never written down. */
 export const holdsMoney = (text: string) => /take(?:=|%3d)/i.test(text)
 /**
@@ -77,11 +110,11 @@ export const holdsKey = (text: string) => {
  */
 export function readLink(text: string): Link | undefined {
   const t = text.trim()
-  const brings = TAKES.exec(t)?.[1]
+  const brings = takeIn(t)
   if (brings) return opens(brings)
   const alone = /\s/.test(t) ? undefined : readOne(t)
   if (alone) return alone
-  const asks = ASKS.exec(t)?.[0].replace(/[.,;!?)\]>"'”’]+$/, '')
+  const asks = askIn(t)
   return asks && asks !== t ? readOne(asks) : undefined
 }
 const opens = (link: string): Link => {

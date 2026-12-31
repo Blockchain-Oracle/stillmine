@@ -16,7 +16,9 @@ A change gets to `main` when the check called **passed** is green. It stands for
 | **record** | Every transaction the README links to, asked of Stellar again |
 | **images** | The three containers, started and asked something |
 
-Beside them [**review**](.github/workflows/review.yml) follows what comes in from outside through the code to where it could do harm, and stops a package with a known hole.
+Beside them [**review**](.github/workflows/review.yml) follows what comes in from outside through the code to where it could do harm.
+
+A new package has to be at least two weeks old, so that a stolen one is found before it gets here, and none may run a script while it’s installed: [`pnpm-workspace.yaml`](pnpm-workspace.yaml).
 
 After that GitHub makes the extension and the phone apps again, if something in them changed, and puts them under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
 

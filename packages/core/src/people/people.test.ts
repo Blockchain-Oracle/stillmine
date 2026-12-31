@@ -186,3 +186,17 @@ test('somebody’s words or key are known by their look, and nobody’s address 
   ]
   for (const t of fine) assert.ok(!holdsKey(t), t)
 })
+
+test('a message made to be slow is read at once, and the link in it is still found', () => {
+  const ask = `web+stellar:pay?destination=${Keypair.random().publicKey()}`
+  const slow = [
+    `${'http://'.repeat(40_000)} `,
+    `web+stellar:pay${'!'.repeat(200_000)}x `,
+    '#'.repeat(200_000),
+  ]
+  const from = performance.now()
+  for (const text of slow) assert.equal(readLink(`${text}#`)?.kind === 'ask', false)
+  assert.equal(readLink(`${slow[0]}Here: https://stillmine.xyz/app#${ask}.`)?.kind, 'ask')
+  // One look at every letter takes a few milliseconds. The old way took twenty seconds.
+  assert.ok(performance.now() - from < 2_000)
+})

@@ -12,8 +12,10 @@ export default defineContentScript({
     const open = new Map<string, (is: Answer) => void>()
     window.addEventListener('message', ({ source, data }: MessageEvent<Answered>) => {
       if (source !== window || data?.stillmine !== 'answer') return
-      open.get(data.id)?.(data.is)
+      const done = open.get(data.id)
+      if (typeof done !== 'function') return
       open.delete(data.id)
+      done(data.is)
     })
     const ask = (call: Call, text?: unknown, more?: unknown) =>
       new Promise<Answer>((done) => {

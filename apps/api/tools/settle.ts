@@ -3,7 +3,7 @@
  * doesn't. It asks Stellar only. The contract lets anybody do this, and it only ever pays those who bet, so whoever runs
  * it can't take anything. `pnpm settle mainnet` or `pnpm settle testnet` says which network.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
@@ -42,9 +42,12 @@ console.log(`${people} waiting, in ${due.length} ${due.length === 1 ? 'round' : 
 /** Pays Stellar's fee and nothing else. It's kept on this computer until what's left of it has gone back. */
 const folder = join(homedir(), '.stillmine')
 const file = join(folder, `settle-${network.id}`)
-if (!existsSync(file)) {
-  mkdirSync(folder, { recursive: true, mode: 0o700 })
-  writeFileSync(file, Keypair.random().secret(), { mode: 0o600 })
+mkdirSync(folder, { recursive: true, mode: 0o700 })
+try {
+  // Only if there isn't one: the one that's there may still have money.
+  writeFileSync(file, Keypair.random().secret(), { mode: 0o600, flag: 'wx' })
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
 }
 const payer = new Acts(stellar, Keypair.fromSecret(readFileSync(file, 'utf8').trim()))
 const has = () =>

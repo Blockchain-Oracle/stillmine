@@ -1511,7 +1511,8 @@ A change gets to `main` through a pull request, once GitHub has done all of this
 | **contracts** | Builds all five from the code here. The result has to be byte for byte what runs on Stellar. Then 79 tests on the compiled code |
 | **record** | Asks Stellar again about every transaction of the address above |
 | **images** | Makes the three containers, starts them, and asks each one something |
-| **review** | CodeQL follows what comes in from outside through the code to where it could do harm, in TypeScript, Rust and the workflows. A new package with a known hole is stopped |
+| **review** | CodeQL follows what comes in from outside through the code to where it could do harm, in TypeScript, Rust and the workflows |
+| **packages** | Only releases at least two weeks old get in, so a stolen one is found before it gets here. None may run a script while it’s installed: [`pnpm-workspace.yaml`](pnpm-workspace.yaml) |
 
 Then it makes the extension and the phone apps again, if something in them changed, checks that the Android app is signed with our key and asks for no permission it doesn’t need, and puts them under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest). How to take part: [CONTRIBUTING.md](CONTRIBUTING.md). The files: [`ci.yml`](.github/workflows/ci.yml), [`review.yml`](.github/workflows/review.yml).
 
