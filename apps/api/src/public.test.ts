@@ -22,3 +22,26 @@ test('a picture that failed doesn’t take the server down once the store is ful
   // The newest is still the same one, not fetched again.
   await p.get('19', async () => assert.fail('It was here'))
 })
+
+test('a picture larger than six megabytes is refused without using cache space', async (c) => {
+  c.mock.timers.enable({ apis: ['setTimeout'] })
+  const p = new Pictures()
+  await assert.rejects(
+    p.get('too large', async () => drawing(6 * MB)),
+    /Too large/,
+  )
+  assert.equal(p.holds.bytes, 0)
+})
+
+test('a claimed image type cannot make a page count as a picture', async (c) => {
+  c.mock.timers.enable({ apis: ['setTimeout'] })
+  const p = new Pictures()
+  await assert.rejects(
+    p.get('page', async () => 'data:image/png,<html>wrong picture</html>'),
+    /Not a picture/,
+  )
+  assert.equal(p.holds.bytes, 0)
+  const good = await p.get('fallback', async () => ['data:image/png,<html>wrong picture</html>', drawing(10)])
+  assert.equal(good.type, 'image/svg+xml')
+  assert.match(good.body.toString(), /^<svg /)
+})
