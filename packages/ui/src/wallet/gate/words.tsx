@@ -28,11 +28,16 @@ const wordsIn = (text: string) => {
  * The field lies over the place of the word that's typed now, and is the same one for all of them. Made new for every
  * word, a phone's keyboard lost it for a moment, and the letters typed in that moment.
  */
-const placeOf = (at: number, many: boolean) => ({
-  top: Math.floor(at / ACROSS) * ((many ? 38 : 44) + GAP),
-  left: `${((at % ACROSS) * 100) / ACROSS}%`,
-  marginLeft: ((at % ACROSS) * GAP) / ACROSS,
-})
+const placeOf = (next: number, places: number) => {
+  const at = Math.min(next, places - 1)
+  return {
+    top: Math.floor(at / ACROSS) * ((places === LONG ? 38 : 44) + GAP),
+    left: `${((at % ACROSS) * 100) / ACROSS}%`,
+    marginLeft: ((at % ACROSS) * GAP) / ACROSS,
+    // Every place is full. It isn't seen anymore, but Enter and Backspace still work in it.
+    ...(next > at && ({ opacity: 0, pointerEvents: 'none' } as const)),
+  }
+}
 /** As in gate.css. */
 const [ACROSS, GAP] = [3, 6]
 
@@ -91,6 +96,8 @@ export function WordsField({
     const value = before && all !== before && all.startsWith(before) ? all.slice(before.length) : all
     if (value === all) taken.current = ''
     const typedHere = value.split(/[^a-z]+/i).filter(Boolean)
+    // All of them at once were pasted, and those are what counts.
+    if (typedHere.length >= SHORT) return keep(typedHere.join(' '))
     const over = /[^a-z]$/i.test(value)
     if (over) taken.current = all
     if (back === undefined)
@@ -138,7 +145,7 @@ export function WordsField({
       onChange={(e) => change(e.target.value)}
       onBlur={() => setLeft(true)}
       onFocus={() => setLeft(false)}
-      style={key ? undefined : placeOf(at, places === LONG)}
+      style={key ? undefined : placeOf(at, places)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault()
@@ -158,7 +165,7 @@ export function WordsField({
       <div className={key ? 'wd-key' : 'wd-all'} data-many={places === LONG || undefined}>
         {!key && (
           <ol>
-            {Array.from({ length: Math.max(places, Math.min(words.length, LONG)) }, (_, i) => {
+            {Array.from({ length: places }, (_, i) => {
               const bad = typed.is === 'wrong-word' && typed.at === i + 1
               const word = words[i]
               return (
