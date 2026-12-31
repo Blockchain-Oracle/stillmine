@@ -7,31 +7,24 @@ import { holdings, pooled, unpriced } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { isBetween, mineOf } from '@stillmine/core/read/mine'
 import { ltr } from '@stillmine/core/say'
-import { useRef } from 'react'
 import { useOnline } from '../data.tsx'
 import { Seal } from '../icons/bold.tsx'
 import { ArrowDown, type Icon, Key } from '../icons.tsx'
-import { useCalled, useHide, useHome, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
+import {
+  useCalled,
+  useHide,
+  useHome,
+  useMoney,
+  usePool,
+  useSteady,
+  useWaited,
+  useWallet,
+} from './bindings.tsx'
 import { Coins, Cross } from './drawn.tsx'
 import { useUnsure } from './need.tsx'
 import { brief, fromWhom } from './pieces.tsx'
 import { useRides } from './rides.ts'
 import { Money } from './scene.tsx'
-
-/** Milliseconds that a number from before may stand. Longer than any of the lists takes to be read again. */
-const STANDS = 10_000
-
-/**
- * Lending, betting and trading only move money from one list to another, and the lists are read one after the other.
- * Until both know of it, the number from before stands. Without this it dips by that money for a moment.
- */
-function useSteady(total: number | undefined, between: boolean): number | undefined {
-  const tooLong = useWaited(STANDS, between)
-  const before = useRef(total)
-  const stands = between && !tooLong && before.current !== undefined
-  if (!stands) before.current = total
-  return stands ? before.current : total
-}
 
 /** `failed`: nothing is known, and nothing answers. */
 export function useBalance(home: Home | undefined, failed: boolean) {

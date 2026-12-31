@@ -603,6 +603,21 @@ export function useWaited(ms: number, on = true): boolean {
   return waited
 }
 
+/** Milliseconds that a number from before may stand. Longer than any of the lists takes to be read again. */
+const STANDS = 10_000
+
+/**
+ * Lending, betting and trading only move money from one list to another, and the lists are read one after the other.
+ * Until both know of it, the number from before stands. Without this it dips by that money for a moment.
+ */
+export function useSteady<T>(now: T, between: boolean): T {
+  const tooLong = useWaited(STANDS, between)
+  const before = useRef(now)
+  const stands = between && !tooLong && before.current !== undefined
+  if (!stands) before.current = now
+  return stands ? before.current : now
+}
+
 /** Paid while the page was still opening counts. */
 const JUST = 60_000
 /**

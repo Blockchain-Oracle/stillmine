@@ -73,6 +73,10 @@ const PAGES = 5
 /** Stellar numbers each step of a transaction after it. What's left without the step is the transaction's own number. */
 export const moveOf = (step: string) => String(BigInt(step.split('-')[0] ?? '0') >> 12n)
 
+/** The block its newest one is from. Stellar's own numbers for a transaction begin with it. */
+export const readTo = (m: Pick<Moves, 'list'> | undefined) =>
+  m?.list[0] && Number(BigInt(m.list[0].id) >> 20n)
+
 /** What one step did here. Nothing is counted twice: where money was moved, the trades on its way don't count. */
 function changes(list: Effect[]): [coin: string, units: bigint][] {
   const moved = list.flatMap((e): [string, bigint][] => {

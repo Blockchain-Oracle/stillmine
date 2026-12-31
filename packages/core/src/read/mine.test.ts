@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Action } from '../flow/action.ts'
 import { isBetween } from './mine.ts'
+import { moveOf, readTo } from './moves.ts'
 
 const done = (kind: string, block?: number) =>
   ({ what: { kind }, ...(block && { end: { block } }) }) as unknown as Action
@@ -24,4 +25,11 @@ test('nothing is held back by a payment, by something still on its way, or by a 
   assert.equal(isBetween([done('pay', 100)], { home: 99, earn: 101 }), false)
   assert.equal(isBetween([done('earn')], { home: 99, earn: 101 }), false)
   assert.equal(isBetween([done('earn', 100)], { home: 99 }), false)
+})
+
+test('the record of what they moved is as new as its newest one, by the block in Stellar’s own number', () => {
+  const step = String((61_234_567n << 32n) | (3n << 12n) | 1n)
+  assert.equal(readTo({ list: [{ id: moveOf(step), at: 0, by: {} }] }), 61_234_567)
+  assert.equal(readTo({ list: [] }), undefined)
+  assert.equal(readTo(undefined), undefined)
 })
