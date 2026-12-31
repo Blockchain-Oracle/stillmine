@@ -65,11 +65,6 @@ const server = ourServer(API)
 const secrets = join(homedir(), '.stillmine/secrets')
 const FILE = join(secrets, `life-${on}.bin`)
 
-/** XLM. What it starts with when there's enough for a short and a loan, what it starts with when there isn't, and what
- * stays with the wallet that pays everybody's gas. */
-const [ALL, FEW, STAYS] = real ? [120, 45, 38] : [300, 45, 38]
-/** What has to lie there for a trade of $10, and for a loan. */
-const [TRADES, LOANS] = real ? [86, 74] : [160, 25]
 /** A wallet may act six times a minute on Mainnet. */
 const APART = 11_000
 
@@ -144,6 +139,20 @@ async function until<T>(what: string, look: () => Promise<T | undefined | false>
   }
   throw new Error(`Never seen: ${what}`)
 }
+const priceOf = async (coin: 'XLM' | 'BTC') => (await until('a price', pricesNow, 30))[coin] ?? 0n
+const xlmFor = async (dollars: number) => dollars / (Number(await priceOf('XLM')) / 1e7)
+/** XLM it puts down for its loan. The pool makes none on less than $5, and it counts Lumens at three quarters. */
+const DOWN = real ? Math.ceil(await xlmFor(5.2 / 0.75)) : 20
+/** What its ordinary key swaps. */
+const FIRST = 22
+/** XLM for a trade of $10, together with what an address has to keep and a little for a price that moves. */
+const TEN = Math.ceil((await xlmFor(10.05)) * 1.02)
+/** XLM. What it starts with when there's enough for a short and a loan, what it starts with when there isn't, and what
+ * stays with the wallet that pays everybody's gas. That wallet gets most of it back before it pays for a second wallet. */
+const [ALL, FEW, STAYS] = real ? [TEN + 4, 45, 13] : [300, 45, 13]
+/** What has to lie there for a trade of $10, and for a loan. */
+const [TRADES, LOANS] = real ? [TEN + 7 - FIRST, DOWN + 7] : [160, 25]
+
 /** Written down once Stellar has it. */
 async function write(feature: string, what: string, by: Row['by'], hash = '', of?: string) {
   must(`${feature} has its transaction`, /^[0-9a-f]{64}$/.test(hash))
@@ -302,9 +311,9 @@ if (!isOver('the end')) {
   const enough = (n: number) => there - (n - here) >= STAYS
   const begun = isOver('start')
   // Started again, it only asks for more when what's missing can't be done with what's there.
-  const lacks = !isOver('trade closed')
-    ? !life.pays.trade && here <= TRADES
-    : !isOver('loan') && here <= LOANS
+  const away =
+    (life.pays.borrow && !isOver('loan')) || (life.pays['dollars for it'] && !isOver('trade closed'))
+  const lacks = !away && ((!isOver('trade closed') && here <= TRADES) || (!isOver('loan') && here <= LOANS))
   const more = begun ? lacks : true
   const goal = !more ? 0 : enough(ALL) ? ALL : begun ? 0 : FEW
   const gives = Math.ceil(goal - here)
@@ -323,7 +332,9 @@ if (!isOver('the end')) {
       )
     console.log(`${gives} XLM go to ${owner}, a new address of its own, which does everything once.`)
     console.log(
-      goal === ALL ? 'What’s left comes back at the end.' : 'What’s left stays there for the next run.',
+      goal === ALL
+        ? 'Most of it comes back after a few minutes, and what’s left at the end.'
+        : 'What’s left stays there for the next run.',
     )
     if (!(await agreed('Do it?'))) {
       console.log('Nothing was sent.')
@@ -345,7 +356,7 @@ if (!isOver('the end')) {
 // ── An ordinary address, with an ordinary key ──────────────────────────────────
 
 await step('ordinary', async () => {
-  const gives = 22
+  const gives = FIRST
   const what = `Its ordinary key adds USDC and swaps ${gives} XLM for it`
   const before = (await since(0)).find((o) => o.type.startsWith('path_payment'))?.transaction_hash
   if (before) return write('Before', what, 'ordinary', before)
@@ -423,7 +434,7 @@ async function room(coin: string, name: string) {
   await write('Add a coin', `Room for ${name}, while the ordinary key stays off`, 'one-time', trust)
 }
 
-// ── A trade with leverage, while there's still enough for it ───────────────────
+// ── What needs the most, first ─────────────────────────────────────────────────
 
 const left: string[] = []
 /** One that needs more than there may be. Whatever stops it, the rest goes on. */
@@ -433,6 +444,55 @@ async function maybe(name: string, run: () => Promise<unknown>) {
     log('!', `${name} didn’t happen: ${String((e as Error).message ?? e)}`)
   })
 }
+// ── Lend and borrow ────────────────────────────────────────────────────────────
+
+if (lends.id !== usd.id)
+  await maybe('the pool’s own dollar', async () => {
+    await room(lends.id, 'Blend’s own USDC')
+    await did('the pool’s own dollar', () => swap(xlm, lends, units(10)), me)
+  })
+await maybe('lend', async () => {
+  const lent = await did(
+    'lend',
+    () => ({ kind: 'earn', does: 'lend', coin: lends, amount: units(0.5) }) as What,
+    me,
+  )
+  await write('Lend', '0.5 USDC into Blend v2.1', 'ml-dsa-65', lent.hash)
+  const all = async () =>
+    ({ kind: 'earn', does: 'take-out', coin: lends, amount: units(0.5), all: true }) as What
+  const out = await did('take out', all, me)
+  await write('Lend', 'All of it back out', 'ml-dsa-65', out.hash)
+})
+if ((await has('native')) > DOWN + 6 || life.pays.borrow)
+  await maybe('loan', async () => {
+    const down = { coin: xlm, amount: units(DOWN) }
+    const takes = { kind: 'earn', does: 'borrow', coin: lends, amount: units(real ? 1 : 0.5), down } as What
+    const loan = await did('borrow', () => takes, me)
+    const what = `${real ? 1 : 0.5} USDC, with ${DOWN} XLM put down in the same approval`
+    await write('Borrow', what, 'ml-dsa-65', loan.hash)
+    const owes = async () => {
+      const owed = (await readPool(net, guard)).mine?.owed[lends.id] ?? 0n
+      return {
+        kind: 'earn',
+        does: 'pay-back',
+        coin: lends,
+        all: true,
+        amount: `${owed + owed / 100n}`,
+      } as What
+    }
+    const back = await did('pay back', owes, me)
+    await write('Borrow', 'All of it paid back', 'ml-dsa-65', back.hash)
+    const home = await did(
+      'take back',
+      () => ({ kind: 'earn', does: 'take-back', coin: xlm, amount: '0', all: true }) as What,
+      me,
+    )
+    await write('Borrow', 'And the XLM taken back', 'ml-dsa-65', home.hash)
+  })
+else left.push('loan: needs more XLM')
+
+// ── Long or short ──────────────────────────────────────────────────────────────
+
 /** The smallest there is. On Mainnet twice short on Lumens with a loan from Blend, on Testnet ten times long at Noether. */
 const goes = real
   ? ({ kind: 'trade', by: 'blend', on: 'XLM', long: false, times: 2 } as const)
@@ -440,11 +500,13 @@ const goes = real
 const PUTS = real ? 10 : 11
 /** What it comes back in. Noether has a dollar of its own on Testnet. */
 const margin = { id: real ? usd.id : (NOETHER.testnet?.coin ?? ''), code: 'USDC' }
-const priceOf = async (coin: 'XLM' | 'BTC') => (await until('a price', pricesNow, 30))[coin] ?? 0n
 const trades = () => readTrades(net, { guard, ...(real && { pocket: pocketOf(net, { owner, guard }) }) })
 
 /** About $8 of it, and what an address has to keep. Its first swap already brought two dollars. */
-if (!isOver('trade closed') && (life.pays.trade || (await has('native')) > TRADES)) {
+if (
+  !isOver('trade closed') &&
+  (life.pays['dollars for it'] || life.pays.trade || (await has('native')) > TRADES)
+) {
   await maybe('dollars for it', async () => {
     const lacks = PUTS + (real ? 0.05 : 1.5) - (await has(usd.id))
     if (lacks <= 0) return
@@ -501,6 +563,17 @@ if (!isOver('trade closed') && (life.pays.trade || (await has('native')) > TRADE
   await maybe('swap', async () => {
     const { hash } = await did('swap', () => swap(xlm, usd, units(5)), me)
     await write('Swap', '5 XLM for USDC on Aquarius, or everything back', 'ml-dsa-65', hash)
+  })
+
+/** XLM that everything after this needs. The rest pays for other people's wallets again. */
+const KEEPS = 28
+if (isOver('trade closed') && isOver('loan'))
+  await maybe('most of it back', async () => {
+    const goes = Math.floor(((await has('native')) - KEEPS) * 10) / 10
+    if (goes < 1) return
+    const back = () => ({ kind: 'send', to: pays.publicKey(), coin: xlm, amount: units(goes) }) as What
+    const { hash } = await did('most of it back', back, me)
+    await write('Pay', `${goes} XLM go back to where they came from`, 'ml-dsa-65', hash)
   })
 
 // ── A new wallet, a payment and a link ─────────────────────────────────────────
@@ -589,54 +662,7 @@ await step('bets', async () => {
   log('L', `${roundName(round)} ends in ${Math.round(endsAt(round) - seconds())} s`)
 })
 
-// ── Swap, lend, borrow ─────────────────────────────────────────────────────────
-
-if (lends.id !== usd.id)
-  await maybe('the pool’s own dollar', async () => {
-    await room(lends.id, 'Blend’s own USDC')
-    await did('the pool’s own dollar', () => swap(xlm, lends, units(10)), me)
-  })
-await maybe('lend', async () => {
-  const lent = await did(
-    'lend',
-    () => ({ kind: 'earn', does: 'lend', coin: lends, amount: units(0.5) }) as What,
-    me,
-  )
-  await write('Lend', '0.5 USDC into Blend v2.1', 'ml-dsa-65', lent.hash)
-  const all = async () =>
-    ({ kind: 'earn', does: 'take-out', coin: lends, amount: units(0.5), all: true }) as What
-  const out = await did('take out', all, me)
-  await write('Lend', 'All of it back out', 'ml-dsa-65', out.hash)
-})
-/** The pool makes no loan on less than $5, and it counts Lumens at three quarters. */
-const DOWN = real ? Math.ceil(5.2 / 0.75 / (Number(await priceOf('XLM')) / 1e7)) : 20
-if ((await has('native')) > DOWN + 5 || life.pays.borrow)
-  await maybe('loan', async () => {
-    const down = { coin: xlm, amount: units(DOWN) }
-    const takes = { kind: 'earn', does: 'borrow', coin: lends, amount: units(real ? 1 : 0.5), down } as What
-    const loan = await did('borrow', () => takes, me)
-    const what = `${real ? 1 : 0.5} USDC, with ${DOWN} XLM put down in the same approval`
-    await write('Borrow', what, 'ml-dsa-65', loan.hash)
-    const owes = async () => {
-      const owed = (await readPool(net, guard)).mine?.owed[lends.id] ?? 0n
-      return {
-        kind: 'earn',
-        does: 'pay-back',
-        coin: lends,
-        all: true,
-        amount: `${owed + owed / 100n}`,
-      } as What
-    }
-    const back = await did('pay back', owes, me)
-    await write('Borrow', 'All of it paid back', 'ml-dsa-65', back.hash)
-    const home = await did(
-      'take back',
-      () => ({ kind: 'earn', does: 'take-back', coin: xlm, amount: '0', all: true }) as What,
-      me,
-    )
-    await write('Borrow', 'And the XLM taken back', 'ml-dsa-65', home.hash)
-  })
-else left.push('loan: needs more XLM')
+// ── A coin it never had ────────────────────────────────────────────────────────
 
 await maybe('buy a coin', async () => {
   await room(euro.id, 'EURC')
