@@ -35,8 +35,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
       'https://mainnet.sorobanrpc.com',
       'https://rpc.lightsail.network',
     ],
-    // Goes in when the contracts are on mainnet, after their review.
-    factory: '',
+    factory: 'CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY',
     explorer: EXPLORER.mainnet,
   },
   testnet: {
@@ -52,8 +51,8 @@ export const NETWORKS: Record<NetworkId, Network> = {
   },
 }
 
-/** Where a new wallet is made. Mainnet, from the moment our contracts are there. */
-export const FIRST_NETWORK: NetworkId = NETWORKS.mainnet.factory ? 'mainnet' : 'testnet'
+/** Where a new wallet is made. Testnet gives everybody coins to try all of it with. Mainnet is one switch away. */
+export const FIRST_NETWORK: NetworkId = 'testnet'
 
 /** Our own accounts, which open wallets and give Testnet money. Shown by our name, never as a stranger's address. */
 export const OURS: readonly string[] = [
@@ -443,6 +442,7 @@ export const ORACLE = {
 /** Up or Down. `at` is our own contract, which nobody can change, and `coin` is what bets are made in. */
 export const ROUNDS: Partial<Record<NetworkId, { at: string; coin: string }>> = {
   testnet: { at: 'CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD', coin: USDC.testnet },
+  mainnet: { at: 'CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI', coin: USDC.mainnet },
 }
 /** Fingerprint of its code. */
 export const ROUNDS_CODE = 'c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e'
@@ -522,11 +522,6 @@ export const NOETHER: Partial<
 }
 /** The signed prices Noether decides by. Anybody may bring it the newest one. */
 export const SIGNED_PRICES = 'https://api.noeracle.org'
-/**
- * Long and short on Lumens, 1 and 2 times, with a loan from Blend. `at` makes the small contract that holds one person's
- * trade, `pool` is where it buys and sells. Ours, and nobody can change either.
- */
-export const POCKETS: Partial<Record<NetworkId, { at: string; pool: string; coin: string }>> = {}
 /** Fingerprints of both: what makes one, and the one that holds a trade. */
 export const POCKETS_CODE = 'db0fe0a436ae06574ace37ff418b74cb52271903b9647d898623defe9923853b'
 export const MARGIN_CODE = '0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb'
@@ -536,6 +531,17 @@ export const MARGIN_CODE = '0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee01
  */
 export const POCKETS_SELL: Partial<Record<NetworkId, string>> = {
   mainnet: 'CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE',
+}
+/**
+ * Long and short on Lumens, 1 and 2 times, with a loan from Blend. `at` makes the small contract that holds one person's
+ * trade, `pool` is where it buys and sells. Ours, and nobody can change either.
+ */
+export const POCKETS: Partial<Record<NetworkId, { at: string; pool: string; coin: string }>> = {
+  mainnet: {
+    at: 'CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA',
+    pool: 'CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE',
+    coin: USDC.mainnet,
+  },
 }
 
 /** Bringing in an address someone already has. */
