@@ -527,6 +527,16 @@ export const SIGNED_PRICES = 'https://api.noeracle.org'
  * trade, `pool` is where it buys and sells. Ours, and nobody can change either.
  */
 export const POCKETS: Partial<Record<NetworkId, { at: string; pool: string; coin: string }>> = {}
+/** Fingerprints of both: what makes one, and the one that holds a trade. */
+export const POCKETS_CODE = 'db0fe0a436ae06574ace37ff418b74cb52271903b9647d898623defe9923853b'
+export const MARGIN_CODE = '0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb'
+/**
+ * The exchange's plain pool of Lumens and dollars, 0.1%, with $790,000 on each side (asked 2026-12-31). It's told to
+ * them for good. Testnet has none that fits: Blend's price for Lumens there never moves.
+ */
+export const POCKETS_SELL: Partial<Record<NetworkId, string>> = {
+  mainnet: 'CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE',
+}
 
 /** Bringing in an address someone already has. */
 export const BRING = {

@@ -64,7 +64,7 @@ jobs:
       - run: stellar contract build
       # The code read here is the code that runs on Stellar: its fingerprint has to be the one the wallet insists on.
       - run: |
-          for made in guard factory rounds; do
+          for made in guard factory rounds margin pockets; do
             code=$(sha256sum target/wasm32v1-none/release/$made.wasm | cut -d' ' -f1)
             echo "$made $code"
             grep -q "'$code'" ../packages/core/src/config/index.ts
