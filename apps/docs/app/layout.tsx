@@ -2,6 +2,7 @@ import './global.css'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { Large } from '@/components/large'
 import Search from '@/components/search'
 import { SAYS, SITE } from '@/lib/source'
 
@@ -27,6 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           theme={{ attribute: ['class', 'data-theme'], defaultTheme: 'light', hotKey: false }}
         >
           {children}
+          <Large />
         </RootProvider>
       </body>
     </html>
