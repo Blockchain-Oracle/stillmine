@@ -173,6 +173,26 @@ body {
 .dark .shot img + img {
   display: block;
 }
+/* The website and the extension: in a browser's window. */
+.shot[data-in] {
+  border-radius: 18px;
+}
+.shot[data-in]::before {
+  content: "";
+  display: block;
+  --dot: color-mix(in srgb, var(--color-soft) 45%, transparent);
+  height: 30px;
+  border-bottom: 1px solid var(--color-hair);
+  background:
+    radial-gradient(circle at 18px, var(--dot) 4px, transparent 4.5px),
+    radial-gradient(circle at 32px, var(--dot) 4px, transparent 4.5px),
+    radial-gradient(circle at 46px, var(--dot) 4px, transparent 4.5px), var(--color-fill);
+}
+.shot[data-in="web"] img {
+  aspect-ratio: 1500 / 960;
+  object-fit: cover;
+  object-position: top;
+}
 .shot figcaption,
 .shots figcaption {
   max-width: 44ch;
@@ -360,8 +380,11 @@ body {
 }
 .front-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
+}
+.front-cards a:has([data-in="web"]) {
+  grid-column: span 2;
 }
 .front-cards a {
   display: flex;

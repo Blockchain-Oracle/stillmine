@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Drawing } from './drawings'
 import { Film } from './film'
 
-/** One screen of the real wallet: `public/shots/<name>.webp`, and `-dark` beside it. */
+/** One screen of the real wallet: `public/shots/<name>.webp`, and `-dark` beside it. `<name>-web` is the website on a laptop, `ext-<name>` the extension. */
 export function Shot({
   name,
   alt,
@@ -17,12 +17,13 @@ export function Shot({
   says?: ReactNode
   now?: boolean
 }) {
-  const wide = name.endsWith('-wide')
-  const size = wide ? { width: 1440, height: 900 } : { width: 780, height: 1688 }
+  const web = name.endsWith('-web')
+  const browser = web ? 'web' : name.startsWith('ext-') ? 'extension' : undefined
+  const size = web ? { width: 1500, height: 1039 } : { width: 780, height: 1688 }
   const loading = now ? 'eager' : 'lazy'
   return (
     <figure className="not-prose m-0">
-      <div className="shot" style={wide ? { borderRadius: 18 } : undefined}>
+      <div className="shot" data-in={browser}>
         {/* biome-ignore lint/performance/noImgElement: already the size it's shown at, twice over */}
         <img src={`/shots/${name}.webp`} alt={alt} loading={loading} {...size} />
         {/* biome-ignore lint/performance/noImgElement: already the size it's shown at, twice over */}
