@@ -672,7 +672,8 @@ if (
     await write('Long or short', what, 'ml-dsa-65', hash)
   })
   await maybe('trade closed', async () => {
-    const o = await until('it’s open', async () => (await trades()).open.find((x) => x.on === goes.on), 60)
+    const its = async () => (await trades()).open.find((x) => x.on === goes.on && x.by === goes.by)
+    const o = await until('it’s open', its, 60)
     const closes = async () => {
       const at = await priceOf(goes.on)
       return {
