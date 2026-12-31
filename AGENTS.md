@@ -15,7 +15,7 @@ pnpm start
 
 `pnpm start` runs the server on `http://localhost:8787` and the website on `http://localhost:5180`. The first time, the server makes itself a Testnet key in `apps/api/.env` and gets free coins for it, which takes about ten seconds. It's ready when it prints `"at":"ready"`, and `curl localhost:8787/health` answers.
 
-Then open `http://localhost:5180/app` in a browser with passkeys and press **Make my wallet**. A new wallet has free Testnet coins in it, so every feature can be tried at once. To drive it from a program, give the browser a virtual authenticator that supports PRF.
+Then open `http://localhost:5180/app` in a browser with passkeys and press **Make my wallet**. In the new wallet, **Add money** and then **Get** puts 10,000 free Testnet XLM in it, and with those every feature can be tried: a bet or a swap can be paid in XLM. To drive it from a program, give the browser a virtual authenticator that supports PRF.
 
 Without running anything: the website is [stillmine.xyz](https://stillmine.xyz), and every app is under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
 
