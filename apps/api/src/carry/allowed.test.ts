@@ -70,7 +70,7 @@ import { betTree, roundCalls } from '@stillmine/core/rounds'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
 import { swapTree } from '@stillmine/core/swap'
-import { tradeTree } from '@stillmine/core/trade'
+import { tradeIn, tradeTree } from '@stillmine/core/trade'
 import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock, readTidy } from './allowed.ts'
 
 const net = NETWORKS.testnet
@@ -407,6 +407,32 @@ test('an order at Zenex is known with everything that comes after it', async () 
   }
   const other: Tree = { contract: at.market, function: 'claim_credit', args: [], inside: [] }
   await assert.rejects(read(job(guardCalls(guard).run(newNumber(NOW), [], [other]))), forWhatItSays)
+})
+test('a dollar at Zenex can be paid in Lumens, on Testnet and on Mainnet', async () => {
+  const lumens = { coin: { id: 'native', code: 'XLM' }, amount: '120000000' } as const
+  const whole = { by: 'zenex', on: 'XLM', times: 10, puts: '10000000', until: NOW + 36 } as const
+  for (const at of [NETWORKS.testnet, NETWORKS.mainnet]) {
+    const its = coinContract(ZENEX[at.id]?.coin ?? '', at.passphrase)
+    for (const does of ['open', 'add'] as const) {
+      const buys = (last: string) => ({ route: way(1, last), costs: '110000000', moves: 100 })
+      const what = { ...trade, ...whole, ...lumens, does, way: buys(its) }
+      const tree = tradeTree(at, { guard, owner, what }, newNumber(NOW))
+      const said = tradeIn(at, owner, tree)?.what
+      assert.deepEqual(
+        [said?.by, said?.does, said?.puts, said?.amount, said?.coin.id],
+        ['zenex', does, whole.puts, lumens.amount, coinContract('native', at.passphrase)],
+      )
+      // Whatever is bought on the way has to be the market's own dollar.
+      const elsewhere = { ...what, way: buys(stranger) }
+      assert.equal(
+        tradeIn(at, owner, tradeTree(at, { guard, owner, what: elsewhere }, newNumber(NOW))),
+        undefined,
+      )
+      if (at.id !== 'testnet') continue
+      const k = await read(job(tree))
+      assert.deepEqual([k.kind, k.coins], ['trade', [coin, zenexDollar]])
+    }
+  }
 })
 test('nothing goes to a market beside a trade', async () => {
   const own = trading({ does: 'set', id: '7', stop: '5' })
