@@ -135,6 +135,7 @@ jobs:
         if: matrix.name == 'docs'
         run: |
           curl -fsS http://localhost:9000/check/safe | grep -q "</html>"
+          curl -fsS http://localhost:9000/check/safe/ | grep -q "</html>"
           curl -fsSi http://localhost:9000/llms-full.txt | grep -i "content-type: text/plain"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/nothing-here)" = 404
 

@@ -35,6 +35,9 @@
 
 	handle {
 		header Cache-Control "no-cache"
+		# A page is also a folder by the same name, so an address that ends in a slash would find that, and nothing in it.
+		@slash path_regexp ^/.+/$
+		uri @slash strip_suffix /
 		try_files {path} {path}.html {path}/index.html
 		file_server
 	}
