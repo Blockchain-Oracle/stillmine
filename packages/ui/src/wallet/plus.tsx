@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import { LEND, ROUNDS } from '@stillmine/core/config'
 import { percent } from '@stillmine/core/say'
 import { hasTrades } from '@stillmine/core/trade/query'
-import { type PointerEvent, type ReactNode, Suspense, useEffect, useRef } from 'react'
+import { type PointerEvent, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { Bridge, Down, Plant, Plus as Sign, Swap, Up } from '../icons/bold.tsx'
 import { Trend } from '../icons/bold-market.tsx'
@@ -30,6 +30,9 @@ const RunRows = later(() => around().then((m) => m.RunRows))
 
 /** This long a press is a hold. */
 const HOLD = 260
+
+/** Milliseconds until the menu can't be seen anymore. */
+const FADES = 260
 
 /** Fine rings around the plus, waved as they are on a banknote. */
 const ROSETTE = Array.from({ length: 16 }, (_, k) => {
@@ -80,6 +83,15 @@ export function Plus({
   const mine = !useStranger()
   const most = timesOf(MOST)
   const empty = !!home && !home.opened && !visits
+
+  // What runs in the menu runs only while it can be seen. It's on every page, closed.
+  const [lasts, setLasts] = useState(open)
+  useEffect(() => {
+    if (open) return setLasts(true)
+    const id = setTimeout(() => setLasts(false), FADES)
+    return () => clearTimeout(id)
+  }, [open])
+  const shows = open || lasts
 
   const close = () => void (leave() || go(at, { replace: true }))
   const shut = useRef(close)
@@ -197,7 +209,7 @@ export function Plus({
         data-on={open || undefined}
         inert={!open}
       >
-        {mine && (
+        {mine && shows && (
           <Suspense>
             <RunRows at={at} />
           </Suspense>
@@ -226,9 +238,7 @@ export function Plus({
             </span>
             <span className="sc-what">
               <b>{t`Up or Down`}</b>
-              <small>
-                <NextIn />
-              </small>
+              <small>{shows && <NextIn />}</small>
             </span>
           </button>
         )}

@@ -23,7 +23,7 @@ import { fixOf, ON_ITS_WAY, passkeyProblem, short, WHY, whyOf } from '@stillmine
 import { twoSteps } from '@stillmine/core/words/more'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
@@ -97,7 +97,7 @@ function OnItsWay({ a, onClose }: { a: Action; onClose: () => void }) {
   const to = paidTo(a.what)
   const who = useNameOf(to)
   const now = useNow(500)
-  const { online } = useAround()
+  const online = useOnline()
   const [busy, setBusy] = useState<Way | 'again'>()
   const [problem, setProblem] = useState<string>()
 

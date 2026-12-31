@@ -5,7 +5,7 @@ import { AGO } from '@stillmine/core/market'
 import { fromUnits } from '@stillmine/core/money'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { useEffect, useMemo } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Plus } from '../../icons/bold.tsx'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
@@ -57,7 +57,7 @@ export function Loaned({
   onTask: (to: Task) => void
   onAdd: () => void
 }) {
-  const { online } = useAround()
+  const online = useOnline()
   const { money, price, rate } = useMoney()
   const whole = useWhole()
   const hide = useHide()
@@ -85,8 +85,8 @@ export function Loaned({
   useEffect(() => {
     const pin: Pin | undefined =
       at === undefined ? undefined : { id: 'ends', usd: at * rate, says, past: 'under', pulls }
-    pins.set(pin && { list: [pin], ...(chosen && { sees: 'ends' as const }) })
-  }, [pins, at, says, pulls, rate, chosen])
+    pins.set(pin && { list: [pin], sees: 'ends' })
+  }, [pins, at, says, pulls, rate])
   useEffect(() => () => pins.set(undefined), [pins])
   const onPin = (p: Pull) => {
     if (p.usd && b.usd) onStep(stepAt(Math.max(0, 1 - p.usd / rate / b.usd)))

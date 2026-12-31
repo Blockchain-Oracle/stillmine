@@ -5,7 +5,7 @@ import { locale } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { Fragment, useDeferredValue, useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { useHome, useMaker, usePaused, useSaved } from '../bindings.tsx'
@@ -21,7 +21,7 @@ const count = (n: number) =>
 
 export function Find({ onPick }: { onPick: (coin: string) => void }) {
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const maker = useMaker()
   const named = useCoinName()

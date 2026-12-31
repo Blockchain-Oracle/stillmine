@@ -594,7 +594,8 @@
   line-height: 22px;
 }
 .ea-graph .gr-plot {
-  height: var(--plot, clamp(220px, 30dvh, 280px));
+  /* What can be done about it is in sight over the bar, also where the clock takes some of the height. */
+  height: var(--plot, clamp(190px, 30dvh - env(safe-area-inset-top, 0px), 280px));
 }
 .ea-loan {
   padding: 14px;

@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import { letters, pairingText } from '@stillmine/core/change'
 import type { NewDevice } from '@stillmine/core/wallet'
 import { useEffect, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Laptop, Mobile } from '../../icons/bold-safe.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button, Spinner } from '../../parts.tsx'
@@ -30,7 +30,7 @@ const LONG = 330
 export function Adding({ hold, onClose }: Way) {
   const { wallet } = useAroundWallet()
   const { owner, name } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const { refetch } = useHealth(false)
   const here = useWhileHere()

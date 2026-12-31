@@ -105,7 +105,12 @@ export function AddTray({ of: o, now, pen, pins, onClose, rests, onMade, holds }
       {!pays.list && (
         <>
           <dl className="or-lines">
-            <Then name={t`Liquidation price`} is={at(o.ends)} then={puts ? at(next) : undefined} bad />
+            <Then
+              name={t`Liquidation price`}
+              is={at(o.ends)}
+              then={puts ? at(next) : undefined}
+              bad={!!next}
+            />
             <Then name={t`How far that is`} is={far(o.ends)} then={puts ? far(next) : undefined} />
             <Then
               name={t`The most you can lose`}
@@ -118,7 +123,7 @@ export function AddTray({ of: o, now, pen, pins, onClose, rests, onMade, holds }
               onClick={() => go('/add', { state: { from: perpAt(o.on) } })}
             >{t`Add money to your wallet`}</Button>
           ) : (
-            <Yes now={it} why={why} says={t`Slide to add`} onYes={pays.stays} />
+            <Yes now={it} tone="ink" why={why} says={t`Slide to add`} onYes={pays.stays} />
           )}
         </>
       )}

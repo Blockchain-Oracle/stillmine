@@ -13,7 +13,7 @@ import { short } from '@stillmine/core/words'
 import { sendProblem } from '@stillmine/core/words/more'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { AlertCircle } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -47,7 +47,7 @@ type View = 'coin' | 'memo' | 'date'
 export function NotePage({ step, on }: { step: string; on?: string | undefined }) {
   const { id, owner } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const d = useDraft(id)
   const [, go] = useLocation()
   const page = useReadTo()
@@ -255,7 +255,7 @@ function Writing({
 }) {
   const { wallet } = useAroundWallet()
   const { network, id } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const hide = useHide()
   const [, go] = useLocation()

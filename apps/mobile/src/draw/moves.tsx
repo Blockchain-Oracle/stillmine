@@ -1,10 +1,14 @@
 /** The few ways something moves here. Named in `look/phone.css`, and none of them when somebody asked for less. */
 import {
   type ComponentProps,
+  createContext,
+  memo,
   type ReactNode,
   type RefObject,
+  use,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -216,6 +220,8 @@ export function Opening({
   )
 }
 
+/** What's on its way now. `look/phone.mjs` waits for it, as a finger does. */
+export const going = new Set<object>()
 const SOFTLY = Easing.bezier(0.22, 1, 0.36, 1)
 /** Taller or lower by less than this isn't worth a movement. */
 const HARDLY = 8
@@ -243,12 +249,10 @@ export function Grows({
   onLayout: ((e: LayoutChangeEvent) => void) | undefined
   children: ReactNode
 }) {
-  const [by] = useState(() => new Animated.Value(0, { useNativeDriver: true }))
-  // Only while it's on its way. The phone moves it by itself, and what's drawn again meanwhile would put it back to
-  // where it came from, for good if that was the last thing drawn.
-  const [moving, setMoving] = useState(false)
-  const ends = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(ends.current), [])
+  // A new one for each movement, so it's put on the screen together with what's new in the box. Set by itself, the phone
+  // moved what was in there before.
+  const [by, setBy] = useState<Animated.Value>()
+  const goes = useMemo(() => by && { transform: [{ translateY: by }] }, [by])
   const was = useRef(0)
   const read = () => {
     const tall = view.current?.getBoundingClientRect().height ?? 0
@@ -256,27 +260,46 @@ export function Grows({
     if (!tall || Math.abs(tall - from) < HARDLY) return
     was.current = tall
     if (!from || still) return
-    by.setValue(tall - from)
-    setMoving(true)
-    Animated.timing(by, { toValue: 0, ...GOES[how], useNativeDriver: true }).start()
-    clearTimeout(ends.current)
-    ends.current = setTimeout(() => setMoving(false), GOES[how].duration + 40)
+    setBy(new Animated.Value(tall - from, { useNativeDriver: true }))
   }
   // Before it's painted, or it would be seen tall for a moment first.
   useLayoutEffect(read)
+  // One picture later it stands there, and goes.
+  useLayoutEffect(() => {
+    if (!by) return
+    const move = Animated.timing(by, { toValue: 0, ...GOES[how], useNativeDriver: true })
+    going.add(move)
+    const next = requestAnimationFrame(() => move.start(() => going.delete(move)))
+    return () => {
+      cancelAnimationFrame(next)
+      move.stop()
+      going.delete(move)
+    }
+  }, [by, how])
   const under = StyleSheet.flatten(style)?.backgroundColor
-  return (
-    <Animated.View
-      ref={view}
-      pointerEvents="box-none"
-      onLayout={(e) => [read(), onLayout?.(e)]}
-      style={[style, { transform: [{ translateY: moving ? by : 0 }] }]}
-    >
+  const inside = (
+    <View ref={view} pointerEvents="box-none" onLayout={(e) => [read(), onLayout?.(e)]} style={style}>
       <View pointerEvents="none" style={[UNDER, { backgroundColor: under }]} />
       {children}
-    </Animated.View>
+    </View>
+  )
+  return (
+    <Inside value={inside}>
+      <Goes style={goes} />
+    </Inside>
   )
 }
+/**
+ * What moves, and nothing else. It's never drawn again: what changes is in the box inside it. Drawn again halfway, it
+ * would be told where it stood then, and could be left there, with its buttons elsewhere.
+ */
+const Goes = memo(({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) => (
+  <Animated.View pointerEvents="box-none" style={style}>
+    <In />
+  </Animated.View>
+))
+const Inside = createContext<ReactNode>(null)
+const In = () => use(Inside)
 const UNDER: ViewStyle = { position: 'absolute', top: '100%', left: 0, right: 0, height: 900 }
 
 /** The pill under a row of words. It's as wide as one of them, and goes over when another is picked. */

@@ -25,6 +25,9 @@ import {
   type HostInstance,
   type LayoutChangeEvent,
   Linking,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -886,6 +889,11 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     const at = {
       ...aria(props, tag, here.quiet),
       ...(whole && { accessible: true, 'aria-label': read(children).trim() }),
+      // Android fades what's in a box one by one, so a ring shone through its own middle. As one, as in a browser.
+      ...(Platform.OS === 'android' &&
+        typeof d.box.opacity === 'number' &&
+        d.box.opacity > 0 &&
+        d.box.opacity < 1 && { needsOffscreenAlphaCompositing: true }),
       // Said both ways: a list that was once told not to be touched keeps to it until it's told otherwise.
       ...('inert' in props && { pointerEvents: props.inert ? ('none' as const) : ('auto' as const) }),
       ...touches(props, dom, (is) => {
@@ -1143,22 +1151,26 @@ export function Scrolling({
     }),
     [scrolled],
   )
-  const onScroll = useMemo(
-    () =>
-      Animated.event<{ contentOffset: { y: number } }>(
-        [{ nativeEvent: { contentOffset: { y: scrolled } } }],
-        {
-          useNativeDriver: true,
-          listener: (e) => {
-            top.current = e.nativeEvent.contentOffset.y
-            sheet.moved()
-            if (main) passed(top.current)
-            pull(top.current)
-          },
-        },
-      ),
-    [scrolled, main, passed, pull],
-  )
+  // The phone tells `scrolled` by itself, for as long as the page is there. Given to the page as a prop it's let go of
+  // and taken up again whenever anything on the page changes, a moment later: a tray that opened moved the page in
+  // between, what stays in sight never heard of it, and went off the screen.
+  useLayoutEffect(() => {
+    const all = view.current?.getNativeScrollRef()
+    if (!all) return
+    const tells = Animated.attachNativeEvent(
+      all,
+      'onScroll',
+      [{ nativeEvent: { contentOffset: { y: scrolled } } }],
+      undefined,
+    )
+    return () => tells.detach()
+  }, [scrolled])
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    top.current = e.nativeEvent.contentOffset.y
+    sheet.moved()
+    if (main) passed(top.current)
+    pull(top.current)
+  }
   return (
     <Bar value={holds}>
       <View

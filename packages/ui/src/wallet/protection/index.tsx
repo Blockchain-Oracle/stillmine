@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import { FIX, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useEffect } from 'react'
 import { Redirect, useLocation, useParams } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { Devices } from '../../icons/bold-find.tsx'
 import { Lost, Out, Again as Renew } from '../../icons/bold-safe.tsx'
@@ -70,7 +70,7 @@ function Safety({ top }: { top: ReactNode }) {
   const { wallet } = useAroundWallet()
   const saved = useSaved()
   const { owner, name } = saved
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { data: h, isError, isFetching, refetch } = useHealth()
   const { all } = useKeys()

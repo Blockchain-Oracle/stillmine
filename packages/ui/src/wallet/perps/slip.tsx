@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { day, ltr, percent } from '@stillmine/core/say'
 import { thingIdOf } from '@stillmine/core/trade/check'
-import { type Ended, wonBy } from '@stillmine/core/trade/ended'
+import type { Ended } from '@stillmine/core/trade/ended'
 import { short } from '@stillmine/core/words'
 import { useMemo } from 'react'
 import { Close } from '../../icons/bold-more.tsx'
@@ -17,7 +17,7 @@ import { Torn } from '../rounds/receipt.tsx'
 import { usdOf } from '../rounds/slips.ts'
 import { clockAt } from '../rounds/written.ts'
 import { ThingLogo } from '../thing.tsx'
-import { nameOf, signed, titleOf } from './words.ts'
+import { endOf, nameOf, signed, titleOf } from './words.ts'
 import '../rounds/rounds.css'
 
 /** How it ended, as somebody would say it. */
@@ -49,17 +49,11 @@ export const howOf = ({ why, long, left }: Pick<Ended, 'why' | 'long' | 'left'>)
 export function Slip({ of: e, onClose }: { of: Ended; onClose: () => void }) {
   const { network } = useSaved()
   const { money, price } = useMoney()
-  const [put, back, kept] = [e.put, e.back, e.kept ?? 0].map((x) => usdOf(BigInt(x))) as [
-    number,
-    number,
-    number,
-  ]
-  const won = usdOf(wonBy(e))
+  const { put, back, kept, won, lost } = endOf(e)
   const name = nameOf(e.on)
   const at = e.price && price(usdOf(BigInt(e.price)))
   const when = `${day(e.at * 1_000, 'short')}, ${clockAt(e.at)}`
   const code = useMemo(() => cells(recordOf(network, e.hash)), [network, e.hash])
-  const lost = put - back - kept
   const good = won > 0.004
   const title = titleOf(e)
   const much = signed(won, money)

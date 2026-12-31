@@ -6,7 +6,7 @@
 import { t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
 import type { YesNow } from '@stillmine/core/wallet'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { One } from '../need.tsx'
@@ -28,7 +28,7 @@ export function Going({ yes: y, leave, to }: Around & { yes: YesNow }) {
   const { wallet, extension } = useAroundWallet()
   const { network, owner } = useSaved()
   const { sites } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const now = useNow()
   const visit = useVisit()
   const open = useOpenFor()

@@ -87,7 +87,7 @@ export function CloseTray({ of: o, now, pen, pins, onClose, rests, onMade, holds
           {t`Lend it ${ltr(`${brief(fromUnits(owed))} ${codeOf(lays)}`)} for this step`}
         </Button>
       )}
-      <Yes now={it} why={now ? undefined : t`No price right now`} says={t`Slide to close`} />
+      <Yes now={it} why={now ? undefined : t`No price right now`} says={t`Slide to close`} tone="ink" />
     </div>
   )
 }

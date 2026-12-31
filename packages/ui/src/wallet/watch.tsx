@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import type { Thing } from '@stillmine/core/market'
 import { useState } from 'react'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Onward } from '../icons/bold-market.tsx'
 import { useMarket, useStars } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
@@ -32,7 +32,7 @@ export const From = () => <p className="wl-from">{t`You’re on Testnet. Prices 
 
 export function Watchlist() {
   const { data, isError } = useMarket()
-  const { online } = useAround()
+  const online = useOnline()
   const [stars, press] = useStars()
   /** What was here when they came. It stays until they leave, so a star pressed by mistake can be pressed again. */
   const [came] = useState(stars)

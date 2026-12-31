@@ -13,7 +13,7 @@ import { chartOf, movesQuery } from '@stillmine/core/read/query'
 import type { Riding } from '@stillmine/core/read/riding'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
-import { useAround } from '../data.tsx'
+import { useMinute } from '../data.tsx'
 import { useAroundWallet, useNames, useSaved } from './bindings.tsx'
 
 /** How far back a line goes, said after how much changed. */
@@ -89,7 +89,7 @@ export function useOverTime({
 }) {
   const { server } = useAroundWallet()
   const { network, guard } = useSaved()
-  const minute = Math.floor(useAround().now / MINUTE)
+  const minute = Math.floor(useMinute() / MINUTE)
   const names = useNames()
   const moves = useMoves(home)
   const coins = (every ?? []).map(({ id, units, kept = 0n }): Part => {

@@ -4,7 +4,7 @@ import { TIME } from '@stillmine/core/config'
 import type { ChangeNow, Saved } from '@stillmine/core/wallet'
 import { CHANGING, changeStopped, mayLeave } from '@stillmine/core/words'
 import { useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { Picture } from '../../icons/bold-more.tsx'
 import { Again, Scissors } from '../../icons/bold-safe.tsx'
@@ -83,7 +83,7 @@ function On({ change: c }: { change: ChangeNow }) {
   const { owner } = saved
   // Whatever was cut off is forgotten at the end, and its name is still said then.
   const [keys] = useState<Known>(saved.keys)
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const now = useNow()

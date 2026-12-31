@@ -20,7 +20,7 @@ import {
 import { ltr } from '@stillmine/core/say'
 import { type RefObject, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Down, Up } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
@@ -87,7 +87,7 @@ export function BetTray(p: BetOf) {
   const { round, side, made, onMade } = p
   const { network } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { data: market } = useMarket()
   const { rate, parts, money } = useMoney()
@@ -320,7 +320,7 @@ export function BetTray(p: BetOf) {
 
 /** Why Up and Down can't be used now. Nothing, while they can. */
 export function Waits({ stopped }: { stopped: boolean }) {
-  const { online } = useAround()
+  const online = useOnline()
   if (online && !stopped) return null
   return (
     <p className="ud-waits" role="status">

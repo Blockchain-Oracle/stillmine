@@ -8,7 +8,7 @@ import { isRound, nextRound, type Round, roundName, type Side } from '@stillmine
 import { phaseOf, timesFor, turnsAt } from '@stillmine/core/rounds/turns'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret, Down, Up } from '../../icons/bold.tsx'
 import { Help } from '../../icons/bold-market.tsx'
 import { Ticket as Slips } from '../../icons/bold-round.tsx'
@@ -371,6 +371,15 @@ function One({
       </div>
       {!wide && (
         <footer ref={foot} className="cp-foot" data-tray={tray || undefined} data-paper={!!slip || undefined}>
+          {slip && (
+            <button
+              type="button"
+              className="rc-dim"
+              tabIndex={-1}
+              aria-label={t`Close this`}
+              onClick={() => tear()}
+            />
+          )}
           {slip || trays || <Sides next={next} onSide={bet} />}
         </footer>
       )}
@@ -397,7 +406,7 @@ function Sides({ next, onSide }: { next: Round; onSide: (side: Side) => void }) 
   const is = useRound(next)
   const stopped = useStopped(next.coin)
   const stranger = useStranger()
-  const { online } = useAround()
+  const online = useOnline()
   if (stranger) return <StrangerFoot />
   return (
     <>

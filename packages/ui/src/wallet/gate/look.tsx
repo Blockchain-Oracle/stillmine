@@ -8,7 +8,7 @@ import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { Spans } from '../beside.tsx'
 import { useAroundWallet, useHide, useMoney, WithPictures } from '../bindings.tsx'
@@ -42,7 +42,7 @@ export function LookPage({ at }: { at: Looking }) {
 function Looks({ at, onSwitch, onLeave }: { at: Looking; onSwitch: () => void; onLeave: () => void }) {
   const page = useReadTo()
   const cache = useQueryClient()
-  const { online } = useAround()
+  const online = useOnline()
   const { money } = useMoney()
   const hide = useHide()
   const { data, list, total, failed, busy, again } = useTheirs(at)

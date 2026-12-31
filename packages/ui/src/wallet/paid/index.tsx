@@ -16,7 +16,7 @@ import { sendProblem } from '@stillmine/core/words/more'
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { Tick } from '../../icons/bold-more.tsx'
 import { Plus } from '../../icons/few.tsx'
@@ -280,7 +280,7 @@ function Getting({
 function Mine({ onAsk }: { onAsk: () => void }) {
   const { owner, network, name } = useSaved()
   const { data } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const wide = useWide()
   const [, go] = useLocation()
   const [copied, setCopied] = useState(false)
@@ -516,7 +516,7 @@ function Request({
   came: ReturnType<typeof useCameSince>
 }) {
   const { place } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { money } = useMoney()
   const called = useCalled()

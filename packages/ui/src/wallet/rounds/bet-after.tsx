@@ -5,7 +5,7 @@ import { closesAt, nextRound, type Round, type Side } from '@stillmine/core/roun
 import { locale } from '@stillmine/core/say'
 import { ON_ITS_WAY, WHY } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow } from '../bindings.tsx'
 import { useShows } from '../frame.tsx'
@@ -44,7 +44,7 @@ interface AfterOf {
 
 export function After(p: AfterOf) {
   const { a, round, side, wide } = p
-  const { online } = useAround()
+  const online = useOnline()
   const { whole } = useSums()
   const now = useNow(500)
   useShows(a?.id)
@@ -52,6 +52,8 @@ export function After(p: AfterOf) {
   const w = a?.what.kind === 'bet' ? a.what : undefined
   const of = w?.round ?? round
   const [put, on, name] = [whole(usdOf(BigInt(w?.puts ?? p.puts))), SIDE[w?.side ?? side], nameOf(of.coin)]
+  /** Their yes. Making a place for their first dollars comes before the bet itself, and is part of the wait. */
+  const [from] = useState(() => a?.at ?? Date.now())
   const logo = <ThingLogo of={{ id: thingOf(of.coin), code: of.coin }} plain />
   const why = a?.state === 'failed' ? whyFailed(a) : undefined
   if (p.late || why === 'round-closed') return <Late {...{ logo, of }} onNext={p.onNext} onDone={p.onDone} />
@@ -76,7 +78,7 @@ export function After(p: AfterOf) {
         </div>
       </End>
     )
-  if (a?.state === 'done') return <In {...{ a, wide }} slip={p.slip} onDone={p.onDone} />
+  if (a?.state === 'done') return <In {...{ from, wide }} slip={p.slip} onDone={p.onDone} />
   const seen = a && look(a, now, online)
   const waits = seen && ['offline', 'unsent', 'still', 'slow'].includes(seen)
   return (
@@ -127,12 +129,12 @@ function Late({
 
 /** It's in: the ticket comes out of its slot, is looked at, and goes to its place. */
 function In({
-  a,
+  from: yes,
   slip,
   wide,
   onDone,
 }: {
-  a: Action
+  from: number
   slip: Slip | undefined
   wide: boolean
   onDone: (from?: DOMRect) => void
@@ -140,7 +142,7 @@ function In({
   const box = useRef<HTMLDivElement>(null)
   const [took] = useState(() =>
     new Intl.NumberFormat(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
-      (Date.now() - a.at) / 1_000,
+      (Date.now() - yes) / 1_000,
     ),
   )
   const ends = useRef(onDone)

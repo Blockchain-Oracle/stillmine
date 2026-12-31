@@ -7,7 +7,7 @@ import type { Collectible } from '@stillmine/core/read/collectibles'
 import { short } from '@stillmine/core/words'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Caret, Plus } from '../icons/bold.tsx'
 import { Button } from '../parts.tsx'
 import { useSaved } from './bindings.tsx'
@@ -26,7 +26,7 @@ let last = ''
 export function Wall() {
   const { shown, strange, hidden, data, isError, isFetching, refetch } = useSorted()
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const [only, setOnly] = useKept('wall', '')
   const [folds, setFolds] = useKept<boolean | undefined>('new', undefined)
   const [travelling, setTravelling] = useState(last)

@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import type { SiteAsk, SiteWho } from '@stillmine/core/server'
 import { askId, isNear, type SiteNow } from '@stillmine/core/wallet'
 import { useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
 import { One } from '../need.tsx'
@@ -136,7 +136,7 @@ function No({ s: { why, who }, ...around }: Around & { s: Extract<SiteNow, { at:
 /** Their answer to it, told to the site. */
 function useDecide(id: string, { leave, hold }: Pick<Around, 'leave' | 'hold'>) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const [busy, setBusy] = useState<'yes' | 'no'>()
   const [lost, setLost] = useState(false)
   useHold(hold, !!busy)
@@ -205,7 +205,7 @@ function useMeant() {
 
 function Who({ id, who, ...around }: Around & { id: string; who: SiteWho }) {
   const { busy, decide, problem } = useDecide(id, around)
-  const { online } = useAround()
+  const online = useOnline()
   const meant = useMeant()
   const named = !!who.name && !!(who.real || who.says)
   return (
@@ -281,7 +281,7 @@ function Here({ s, ...around }: Around & { s: Extract<SiteNow, { at: 'here' }> }
 
 function Connected({ s: { id, who }, leave, hold }: Around & { s: Extract<SiteNow, { at: 'here' }> }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const visit = useVisit()
   const open = useOpenFor()
   const [is, setIs] = useState<'busy' | 'lost'>()

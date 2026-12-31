@@ -7,7 +7,7 @@ import { holdings, pooled, unpriced } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { mineOf } from '@stillmine/core/read/mine'
 import { ltr } from '@stillmine/core/say'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Seal } from '../icons/bold.tsx'
 import { ArrowDown, type Icon, Key } from '../icons.tsx'
 import { useCalled, useHide, useHome, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
@@ -76,7 +76,7 @@ export function useBalance(home: Home | undefined, failed: boolean) {
 /** How the wallet stands: a mark, and the words for it. No words until Stellar has been read. */
 export function useStanding(isNew: boolean): [mark: Icon | undefined, words: string] {
   const { data: home, isError } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   // A fresh answer usually takes less than this. Said any sooner, the line would only flicker.
   const slow = useWaited(TIME.slow)
   const unsure = useUnsure(home)

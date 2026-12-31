@@ -9,7 +9,7 @@ import { locale } from '@stillmine/core/say'
 import { hasTrades } from '@stillmine/core/trade/query'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { useMarket, useSaved, useSeen } from '../bindings.tsx'
 import { keep, keeps, Title, Top, useKept, useOpen, useWide } from '../frame.tsx'
@@ -134,7 +134,7 @@ function View({
   onKind: (k: Kind) => void
 }) {
   const { data, isError } = useMarket()
-  const { online } = useAround()
+  const online = useOnline()
   const { place, network } = useSaved()
   const open = useOpen()
   const pageOf = useThingPage()

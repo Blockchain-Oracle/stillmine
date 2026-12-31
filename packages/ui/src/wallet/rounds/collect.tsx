@@ -4,7 +4,7 @@ import { USDC } from '@stillmine/core/config'
 import type { Mine } from '@stillmine/core/rounds/query'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, useSyncExternalStore } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { useAroundWallet, useHide, useHome, useMoney, useSaved } from '../bindings.tsx'
 import { useOpen } from '../frame.tsx'
 import type { Need } from '../need.tsx'
@@ -14,7 +14,7 @@ import { usdOf } from './slips.ts'
 export function useCollect(): Need | undefined {
   const { server } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const cache = useQueryClient()
   const open = useOpen()

@@ -9,7 +9,7 @@ import { changeStopped } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useMaker, useNow, usePool, useSaved, useWallet } from '../bindings.tsx'
 import { useWhileHere } from '../frame.tsx'
@@ -38,7 +38,7 @@ export function Collect(at: Shared) {
   const { network } = useSaved()
   const { data: home } = useHome()
   const { data: pool } = usePool(true)
-  const { online } = useAround()
+  const online = useOnline()
   const { units, ids, isError } = useRewards()
   const [chosen, choose] = useState<Chosen>()
   const { reward } = LEND[network]
@@ -82,7 +82,7 @@ function useTried({
 }: Pick<Shared, 'onBusy' | 'onSee'> & { what: Earn; when: boolean }): Tried {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const here = useWhileHere()
   const now = useNow()
@@ -144,7 +144,7 @@ function useAdded({
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
   const { change } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const here = useWhileHere()
   const maker = useMaker()
@@ -207,7 +207,7 @@ function useAdded({
 
 function Checked({ what, isNew, onBack, ...at }: Shared & Chosen) {
   const [, go] = useLocation()
-  const { online } = useAround()
+  const online = useOnline()
   const worth = useWorth()
   const ends = useSidesOf(what)
   const held = useTried({ ...at, what, when: !isNew })

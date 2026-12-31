@@ -18,9 +18,13 @@ export function useTray(
   open: boolean,
 ) {
   const keys = useRef(false)
+  /** The page on its way back, and its own again. */
+  const back = useRef<() => void>(undefined)
   useLayoutEffect(() => {
     const [box, el] = [page.current, foot.current]
     if (!open || !box || !el) return
+    // Opened again at once: what's measured now has to be the whole page.
+    back.current?.()
     const plot = box.querySelector<HTMLElement>('.gr-plot')
     const says = box.querySelector<HTMLElement>('.gr-says')
     const head = box.querySelector<HTMLElement>('.cp-head, .wl-top')
@@ -79,9 +83,17 @@ export function useTray(
       for (const t of told) t.remove()
       keys.current = false
       box.toggleAttribute('data-keys', false)
-      moves()
-      box.style.removeProperty('--plot')
-      if (Math.abs(box.scrollTop - put) < 40) box.scrollTo({ top: before, behavior: 'smooth' })
+      // One step after the foot, as when it opened. The phone lays out everything in one movement, and the foot has its own
+      // (`Grows`): moved by both, it jumped over the page and stayed a hundred points too high.
+      const goes = () => {
+        cancelAnimationFrame(next)
+        back.current = undefined
+        moves()
+        box.style.removeProperty('--plot')
+        if (Math.abs(box.scrollTop - put) < 40) box.scrollTo({ top: before, behavior: 'smooth' })
+      }
+      const next = requestAnimationFrame(goes)
+      back.current = goes
     }
   }, [open, page, foot])
 }

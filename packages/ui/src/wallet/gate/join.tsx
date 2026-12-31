@@ -4,7 +4,7 @@ import { type Pairing, readPairing } from '@stillmine/core/change'
 import { LinkOver, LinkUsed } from '@stillmine/core/wallet'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Button, Spinner } from '../../parts.tsx'
 import { useAroundWallet, useWallet } from '../bindings.tsx'
@@ -19,7 +19,7 @@ import { Whose } from './whose.tsx'
 
 export default function Join({ link }: { link: string }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { wallet: here } = useWallet()
   const { busy, problem, ask } = usePasskey()
   const [, go] = useLocation()

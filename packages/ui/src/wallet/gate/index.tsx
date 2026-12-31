@@ -14,7 +14,7 @@ import { stoppedBringing } from '@stillmine/core/words/more'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { laterWords, withWords } from '../../language.tsx'
 import { Button } from '../../parts.tsx'
@@ -245,7 +245,7 @@ export function Start() {
 
 function Making() {
   const { since, brings, makes, asks } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { says, doing, takes } = useSteps()
   const now = useNow()
   const under = useUnder()
@@ -296,7 +296,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
   /** The day it stopped for the day. Tomorrow it can go on. */
   const [day] = useState(() => new Date().toDateString())
   const network = useNetwork()
-  const { online } = useAround()
+  const online = useOnline()
   const under = useUnder()
   const said: Said = off
     ? { title: t`Nearly done`, text: t`Your old key is already off. Carry on to finish.` }

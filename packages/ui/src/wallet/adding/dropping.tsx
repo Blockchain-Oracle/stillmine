@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { RESERVE } from '@stillmine/core/config'
 import { ltr } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useMaker, useSaved } from '../bindings.tsx'
@@ -28,7 +28,7 @@ export const useBack = (coin: string): Ends => {
 
 export function Dropping({ coin }: { coin: string }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const maker = useMaker()

@@ -14,7 +14,7 @@ import { ltr } from '@stillmine/core/say'
 import { passkeyProblem, short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWaited } from '../bindings.tsx'
@@ -81,7 +81,7 @@ function ByLink({
 }) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const called = useCalled()
   const now = useNow(10_000)

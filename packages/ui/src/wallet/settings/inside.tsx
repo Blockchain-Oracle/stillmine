@@ -7,7 +7,7 @@ import { plain } from '@stillmine/core/read/find'
 import { capital, deviceLanguage, LANGUAGES, type Language, locale, ltr } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Close, Tick } from '../../icons/bold-more.tsx'
 import { setLanguage } from '../../language.tsx'
@@ -268,7 +268,7 @@ function OnHome(_: Way) {
 }
 
 function Server({ onClose }: Way) {
-  const { online } = useAround()
+  const online = useOnline()
   const { typed, type, own, check, ours, busy, problem } = useOwnServer(onClose)
   if (own)
     return (

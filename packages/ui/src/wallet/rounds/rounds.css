@@ -870,7 +870,22 @@
 .rc-rest > .or-two {
   width: 100%;
 }
+/* How it ended stands over the page, and the page goes dark behind it. */
+.cp-foot[data-paper] > .rc-dim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: #0000003d;
+  border-radius: 0;
+  animation: sc-fade 0.24s both;
+}
+[data-theme="dark"] .cp-foot[data-paper] > .rc-dim {
+  background: #000000a3;
+}
 .cp-foot[data-paper] {
+  z-index: 6;
   display: block;
   padding: 0;
   background: none;
@@ -1145,7 +1160,7 @@
   flex: 1;
   min-width: 0;
 }
-.ud-line > .ud-came {
+.ud-line > span.ud-came {
   flex: none;
   text-align: end;
 }

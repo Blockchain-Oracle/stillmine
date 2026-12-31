@@ -1,7 +1,7 @@
 /** What an open long or short does on every other page: the ring's colour, its row in the plus's menu, and a short note when the market closed it. */
 import { t } from '@lingui/core/macro'
 import { type Open, thingIdOf, wonAt } from '@stillmine/core/trade/check'
-import { byItself, type Ended, wonBy } from '@stillmine/core/trade/ended'
+import { byItself, type Ended } from '@stillmine/core/trade/ended'
 import { wayLeft } from '@stillmine/core/trade/sums'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -19,7 +19,7 @@ import { usePricesNow } from './live.ts'
 import { useEnded, useTrades } from './mine.ts'
 import { howOf } from './slip.tsx'
 import { timesNow } from './sums.ts'
-import { nameOf, signed, titleOf } from './words.ts'
+import { endOf, nameOf, signed, titleOf } from './words.ts'
 
 /** Milliseconds between two looks at the price, where nobody came for it. */
 const LOOKS = 10_000
@@ -88,7 +88,7 @@ export function useTellsTrade() {
   const { money } = useMoney()
   const hide = useHide()
   return (e: Ended, { on, onPress }: { on?: string; onPress: () => void }) => {
-    const won = usdOf(wonBy(e))
+    const { won } = endOf(e)
     const [coin, by] = [nameOf(e.on), hide(signed(won, money))]
     const name = on ? t`${on}, ${coin}` : coin
     note(

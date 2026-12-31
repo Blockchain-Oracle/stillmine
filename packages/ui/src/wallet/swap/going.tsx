@@ -23,7 +23,7 @@ import { fixOf, ON_ITS_WAY, short, WHY, whyOf } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { drop, kept } from '../across/kept.ts'
 import { comingAtKey } from '../across/keys.ts'
@@ -180,7 +180,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
   const { onto } = useSwapDraft(id)
   const [, go] = useLocation()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const replace = useReplace()
   const now = useNow(500)
   const over = a.state === 'done'
@@ -293,7 +293,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
 
 function Leaving({ a, what: w, onClose }: { a: Action; what: Out; onClose: () => void }) {
   const { id } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const replace = useReplace()
   const now = useNow(500)
   const over = a.state === 'done'
@@ -375,7 +375,7 @@ export function ComingIn({ id, onClose, onAgain }: { id: string; onClose: () => 
   const { server } = useAroundWallet()
   const { network } = useSaved()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const open = useOpen()
   const now = useNow()
   const q = useQuery({

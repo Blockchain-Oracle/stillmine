@@ -13,7 +13,7 @@ import { useCandles } from '../market/asks.ts'
 import { ThingLogo } from '../thing.tsx'
 import { Part } from '../watch.tsx'
 import { useNext } from './asks.ts'
-import { leftOf, useWhen } from './clock.ts'
+import { leftOf, NextIn, useWhen } from './clock.ts'
 import { TimeRing } from './time-ring.tsx'
 import { briefOf, longOf, nameOf, SIDE, thingOf } from './words.ts'
 import { times, useWritten } from './written.ts'
@@ -80,19 +80,20 @@ function Both({ is, long, onSide }: { is: Sides; long?: boolean; onSide: (side: 
 
 /** The size its line is drawn at. It's stretched to the card. */
 const [WIDE, HIGH, WAVES, MINUTES] = [360, 92, 8, 30]
+/** These two go with the seconds, and the card around them doesn't. */
+const LeftRing = () => <TimeRing part={useLeft(SHORTEST) / (SHORTEST * 60)} how="next" />
 /** On Home: the next one on Bitcoin, with its last half hour. */
 export function NextCard() {
   const open = useOpen()
   const join = useJoin(SHORTEST)
   const { usd, is } = useOffers(SHORTEST)(FIRST)
   const { price } = useWritten()
-  const left = useLeft(SHORTEST)
   const { list } = useCandles(thingOf(FIRST), 1)
   const { data: market } = useMarket()
   const tint = market?.things.find((x) => x.id === thingOf(FIRST))?.tint ?? '#f7931a'
   const line = (list ?? []).slice(-MINUTES).map((c) => c[4])
   const points = line.length > 1 ? pointsOf(usd ? [...line, usd] : line, WIDE, HIGH, 8, 34) : undefined
-  const [name, long, until] = [nameOf(FIRST), longOf(SHORTEST), leftOf(left)]
+  const [name, long] = [nameOf(FIRST), longOf(SHORTEST)]
   return (
     <section aria-label={t`Up or Down`}>
       <Part name={t`Up or Down`} all={t`See all`} onAll={() => open('/explore/rounds')} />
@@ -100,11 +101,13 @@ export function NextCard() {
         <button type="button" className="nx-one" onClick={() => join(FIRST)}>
           <span className="wl-rung">
             <ThingLogo of={{ id: thingOf(FIRST), code: FIRST }} plain />
-            <TimeRing part={left / (SHORTEST * 60)} how="next" />
+            <LeftRing />
           </span>
           <span className="sc-what">
             <b>{t`${name}, ${long}`}</b>
-            <small>{t`Next round in ${until}`}</small>
+            <small>
+              <NextIn minutes={SHORTEST} />
+            </small>
           </span>
           {usd !== undefined && <strong>{price(usd)}</strong>}
         </button>

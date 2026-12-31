@@ -9,7 +9,7 @@ import { short } from '@stillmine/core/words'
 import { typedProblem } from '@stillmine/core/words/more'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Pencil } from '../../icons/bold-more.tsx'
 import { ChevronRight, Lock } from '../../icons.tsx'
@@ -43,7 +43,7 @@ export default function Bring(props: Props) {
 function Typed({ onBack, onCreate }: Props) {
   const { wallet } = useAroundWallet()
   const network = useNetwork()
-  const { online } = useAround()
+  const online = useOnline()
   const typing = useTyped()
   const [accounts, setAccounts] = useState<Account[]>()
   const [owner, setOwner] = useState<string>()

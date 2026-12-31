@@ -18,7 +18,7 @@ import { sendProblem } from '@stillmine/core/words/more'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { ChevronRight } from '../../icons.tsx'
@@ -60,7 +60,7 @@ export function WhoPage() {
   const { wallet } = useAroundWallet()
   const camera = useCamera()
   const { id, owner, network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const called = useCalled()
   const draft = useDraft(id)
   // One on another network is nobody on Stellar, so nothing here is asked about it.

@@ -16,7 +16,7 @@ import { ago, changeStopped, fixOf, whyOf } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button, ButtonLink } from '../../parts.tsx'
 import { askingSays, useBringing, type Written } from '../across/bringing.ts'
 import { paidThere } from '../across/places.tsx'
@@ -67,7 +67,7 @@ function SwapView({
   children,
   onBack,
 }: Pick<Asks, 'sides' | 'onBack'> & { what: Swap; of: Ready; about?: string; children?: ReactNode }) {
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   const gives = BigInt(what.amount)
   const price = r.gets === undefined ? undefined : { gives, gets: r.gets }
@@ -149,7 +149,7 @@ export function HeldSwap({ what, of, ...at }: Asks & { what: Swap; of?: string }
   const { onBusy, onSee } = at
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const here = useWhileHere()
   const now = useNow()
@@ -216,7 +216,7 @@ export function NewSwap({ what, ...at }: Asks & { what: Swap }) {
   const { wallet, server } = useAroundWallet()
   const { network, owner } = useSaved()
   const { change } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const here = useWhileHere()
   const maker = useMaker()
@@ -341,7 +341,7 @@ export function BridgeOut({ what, of, sides, ...at }: Asks & { what: Out; of?: s
   const { wallet } = useAroundWallet()
   const { actions } = useWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const cache = useQueryClient()
   const [, go] = useLocation()
@@ -478,7 +478,7 @@ export function BridgeIn({
   onWallets: () => void
 }) {
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const asks = useBringing({ f, from, by, units, onSent: onSee })
   const { held, known, twice, asking, silent, problem, gone, busy, soon, least, away } = asks
   const place = OTHERS[from].name

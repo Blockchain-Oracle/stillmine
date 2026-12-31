@@ -14,7 +14,7 @@ import type { Span } from '@stillmine/core/read/price'
 import { locale, ltr, percent } from '@stillmine/core/say'
 import { type CSSProperties, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
+import { useMinute, useOnline } from '../data.tsx'
 import { Down, Eye, EyeOff, Plus, Swap, Up } from '../icons/bold.tsx'
 import { Help } from '../icons/bold-market.tsx'
 import { Picture } from '../icons/bold-more.tsx'
@@ -83,7 +83,8 @@ export function HomePage({
   const { wallet } = useAroundWallet()
   const { money } = useMoney()
   const hide = useHide()
-  const around = useAround()
+  const online = useOnline()
+  const minute = useMinute()
   const [, go] = useLocation()
   const wide = useWide()
   const page = useReadTo()
@@ -98,7 +99,7 @@ export function HomePage({
   const wiped = empty && !!place.friendbot
   /** Theirs, and nothing has come yet. */
   const starts = empty && !wiped && !visits
-  const failed = !now && (q.isError || !around.online)
+  const failed = !now && (q.isError || !online)
   const loading = !now && !failed
   const { every, there, mine, total, above, waits, whole, rides } = useBalance(now, failed)
   const riding = useRiding(now, rides)
@@ -127,11 +128,11 @@ export function HomePage({
     ?.filter((h) => !isAway(h.id) && !isLeftover(h))
     .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1))
 
-  const all = activity(actions, now?.history?.rows ?? [], { now: around.now, guard })
+  const all = activity(actions, now?.history?.rows ?? [], { now: minute, guard })
   // Without every price the amount is in XLM, and a line in dollars would be about something else.
   const line = total === undefined ? undefined : past.shown?.line
   const acts = !wiped && (
-    <Acts empty={empty && !visits} cannot={!visits && (!now || !around.online || !!ask?.cut)} wide={wide} />
+    <Acts empty={empty && !visits} cannot={!visits && (!now || !online || !!ask?.cut)} wide={wide} />
   )
   const spans = empty ? [] : spansOf(past.moves)
   const says = useTold(touch, line, past.shown?.span ?? span)
@@ -201,7 +202,7 @@ export function HomePage({
             </div>
           </>
         ) : failed ? (
-          <Unread online={around.online} busy={q.isFetching} onAgain={() => q.refetch()} />
+          <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />
         ) : (
           <>
             <HomeNeeds {...{ needs }} home={now} />

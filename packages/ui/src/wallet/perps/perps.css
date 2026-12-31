@@ -137,7 +137,15 @@
 
 /* ---- What's open ---- */
 .lv[data-has]:not([data-tray]) {
-  --plot: clamp(264px, 36dvh, 350px);
+  /* All of the card is in sight, over the bar with Close: what's left of the screen is the graph's. */
+  --plot: clamp(
+    200px,
+    100dvh -
+    526px -
+    env(safe-area-inset-top, 0px) -
+    env(safe-area-inset-bottom, 0px),
+    350px
+  );
 }
 .lv-card {
   --ring: var(--color-fill);
@@ -197,10 +205,15 @@
 .lv-card[data-near] .lv-head > span:first-child small {
   color: color-mix(in oklab, var(--color-ink) 64%, var(--color-out-wash));
 }
+.lv-head > span:first-child b,
+.lv-others > button > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
 .lv-head em,
 .lv-others em {
   padding: 0 7px;
-  margin-inline-start: 3px;
   font-size: 13px;
   font-style: normal;
   font-weight: 540;
@@ -412,7 +425,7 @@
 .lv > .cp-both > .cp-main > .lv-last {
   margin-top: 8px;
 }
-.lv-others span,
+.lv-others > button > span,
 .lv-last > b {
   flex: 1;
   font-size: 16px;

@@ -1,7 +1,7 @@
 /** What a person asks about the way they picked, before any money goes in. */
 import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
@@ -32,7 +32,7 @@ export function Facts({
   onAdd: () => void
 }) {
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const names = namesOf(p.id, network)
   if (p.rate !== undefined && p.rate <= NOTHING)
     return (

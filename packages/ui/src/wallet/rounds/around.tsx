@@ -22,7 +22,7 @@ import { hasTrades } from '@stillmine/core/trade/query'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { useAroundWallet, useHide, useSaved } from '../bindings.tsx'
 import { isShown, useOpen } from '../frame.tsx'
 import { note } from '../note.tsx'
@@ -35,7 +35,7 @@ import { leftOf, useWhen } from './clock.ts'
 import { RingThere, ThereRow, useElsewhere, WatchedThere } from './elsewhere.tsx'
 import { useMine } from './mine.ts'
 import { slipKey, usdOf } from './slips.ts'
-import { type Stands, useStands } from './stands.ts'
+import { type Stands, useStands, useStandsWhen } from './stands.ts'
 import { type How, TimeRing } from './time-ring.tsx'
 import { nameOf, thingOf } from './words.ts'
 import { clockAt, useSums, useWritten } from './written.ts'
@@ -80,9 +80,11 @@ interface Run {
   left: number
   part: number
 }
-export function useRun({ round, stake }: In): Run {
-  const is = useRound(round)
-  const s = useStands(round, is)
+export function useRun(of: In): Run {
+  const is = useRound(of.round)
+  return runOf(of, is, useStands(of.round, is))
+}
+function runOf({ round, stake }: In, is: RoundIs, s: Stands): Run {
   const side = sideOf(stake)
   const runs = s.phase === 'runs'
   const left = Math.max(0, (runs ? endsAt(round) : round.start) - s.now)
@@ -110,14 +112,20 @@ export function PlusRing() {
   return there ? <RingThere of={there} /> : null
 }
 function RingOf({ of }: { of: In }) {
-  const { part, how, left, s } = useRun(of)
-  const counts = s.phase === 'runs' && left > 0 && left <= LAST
+  const is = useRound(of.round)
+  // It's on every page, and the price comes three times a second: it's only drawn again for what can be seen of it.
+  const seen = useStandsWhen(of.round, is, (now) => {
+    const { part, how, left, s } = runOf(of, is, now)
+    const secs = s.phase === 'runs' && left > 0 && left <= LAST ? Math.ceil(left) : ''
+    return `${how} ${part.toFixed(3)} ${secs}`
+  })
+  const [how, part, secs] = seen.split(' ') as [Run['how'], string, string]
   return (
     <>
-      <TimeRing {...{ part, how }} />
-      {counts && (
+      <TimeRing part={Number(part)} how={how} />
+      {secs && (
         <b className="wl-secs" aria-hidden="true">
-          {Math.ceil(left)}
+          {secs}
         </b>
       )}
     </>
@@ -269,7 +277,7 @@ function RoundsWatched() {
 function Watched({ of: { round, stake }, onOver }: { of: In; onOver: (name: string) => void }) {
   const { server } = useAroundWallet()
   const { network, owner, guard } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const open = useOpen()
   const is = useRound(round)

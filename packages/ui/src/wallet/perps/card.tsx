@@ -53,7 +53,7 @@ export function Card({
       <div className="lv-head">
         <span>
           <b>
-            {wayOf(o.long)} <em>{timesOf(timesNow(o))}</em>
+            <span>{wayOf(o.long)}</span> <em>{timesOf(timesNow(o))}</em>
           </b>
           <small>{t`${size} of ${name}, from ${price(usdOf(o.from))}`}</small>
         </span>

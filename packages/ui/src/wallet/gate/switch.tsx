@@ -8,7 +8,7 @@ import type { Looking as Connected } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import { STOP } from '@stillmine/core/words/more'
 import { type ReactNode, useEffect, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Clock } from '../../icons/bold.tsx'
 import { Warning } from '../../icons/bold-find.tsx'
 import { Out } from '../../icons/bold-safe.tsx'
@@ -48,7 +48,7 @@ export function Switch({
 }) {
   const { wallet } = useAroundWallet()
   const network = useNetwork()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask, say } = usePasskey()
   const [turn, setTurn] = useState(0)
   const [found, setFound] = useState<Found | 'looking' | 'silent'>('looking')

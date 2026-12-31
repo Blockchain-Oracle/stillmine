@@ -311,7 +311,7 @@ export function Paper({ at, wide, high }: { at: RefObject<Paged | null>; wide: n
       {words.map((w) => (
         <Animated.View
           key={w.key}
-          style={[AT, { opacity: w.shows, transform: w.place.getTranslateTransform() }]}
+          style={[boxOf(w), { opacity: w.shows, transform: w.place.getTranslateTransform() }]}
         >
           <Text allowFontScaling={false} numberOfLines={1} style={lettersOf(w)}>
             {w.says}
@@ -321,14 +321,16 @@ export function Paper({ at, wide, high }: { at: RefObject<Paged | null>; wide: n
     </View>
   )
 }
-const AT: ViewStyle = { position: 'absolute', top: 0, left: 0, width: 0, height: 0 }
 /** Wider than any of them. It's written against the side it stands at. */
 const ROOM = 240
-const lettersOf = ({ size, bold, ink, align, halo }: Word): TextStyle => ({
+/** As large as its word: of one that hangs out of its box, the phone draws only what's inside while it's see-through. */
+const boxOf = ({ size, align }: Word): ViewStyle => ({
   position: 'absolute',
-  width: ROOM,
+  ...{ width: ROOM, height: size * 1.4 },
   left: align === 'left' ? 0 : align === 'right' ? -ROOM : -ROOM / 2,
   top: -size * 0.7,
+})
+const lettersOf = ({ size, bold, ink, align, halo }: Word): TextStyle => ({
   ...{ fontFamily: 'Geist', fontWeight: bold ? '600' : '500', fontSize: size, lineHeight: size * 1.4 },
   ...{ color: ink, textAlign: align, includeFontPadding: false, textAlignVertical: 'center' },
   ...(halo && { textShadowColor: halo, textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } }),

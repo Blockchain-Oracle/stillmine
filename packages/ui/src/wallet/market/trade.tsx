@@ -11,7 +11,7 @@ import { ltr, percent } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
@@ -72,7 +72,7 @@ export function Trade(p: TradeOf) {
   const { it, copies, priced } = subject
   const { network } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { data: market } = useMarket()
   const { currency, rate, parts, money, price } = useMoney()

@@ -74,7 +74,8 @@ export function First({
   const price1 = BigInt(Math.round(Number(start) * (1 + pulled)))
   const won =
     over || !pulled ? (over ? -usdOf(PUT) : 0) : Math.max(-usdOf(PUT), usdOf(wonAt(o, price1)) + costs)
-  const worth = usdOf(PUT) + won
+  // Both are read side by side, so what it's worth is counted from the cents that are shown.
+  const worth = usdOf(PUT) + Math.round(won * 100) / 100
   const show = (to: number) => {
     const next = LESSONS[to]
     if (!next) return onDone(true)

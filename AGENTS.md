@@ -28,7 +28,7 @@ All optional. They go in `apps/api/.env`; [`apps/api/.env.example`](apps/api/.en
 | | |
 |---|---|
 | Extension | `pnpm dev:extension` opens Chrome with it |
-| Phone app | `cd apps/mobile`, then `pnpm ios` or `pnpm android`. Needs Xcode or Android Studio |
+| Phone app | `cd apps/mobile`, then `pnpm ios` or `pnpm android`. Needs Xcode or Android Studio. [How to work on it](#working-on-the-phone-app) |
 | Docs | `pnpm dev:docs`, on `http://localhost:5181` |
 | Containers | `deploy/*.Dockerfile`, one each for the server, the website and the docs |
 
@@ -44,6 +44,25 @@ All optional. They go in `apps/api/.env`; [`apps/api/.env.example`](apps/api/.en
 | The money rules, with real Testnet transactions | in `packages/core`: `pnpm prove T1`, `pnpm prove:crash`, `pnpm prove:change`, `pnpm prove:earn` |
 
 The contracts' addresses are in [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts), and the transactions with who signed each one in [`proof/testnet.json`](proof/testnet.json).
+
+## Working on the phone app
+
+One command drives the app in a simulator, so nobody presses around by hand or waits for a guess. Start the bundler once with `npx expo start --dev-client --port 8081` in `apps/mobile`, and then:
+
+```bash
+node apps/mobile/look/phone.mjs ios go=/earn "tap=Put in more" "wait=Slide to" shot=tray.png
+```
+
+It opens a page at once, presses a button by its name, waits for words, and takes a small picture when the page has come to rest. When something isn't there, it stops and says what is. All its steps are at the top of [the file](apps/mobile/look/phone.mjs). `android` instead of `ios` does the same there.
+
+1. **Save, and look.** A change in a component is in the app within a second. `reload` (about five seconds) is for a new constant or a new app start. After a change in CSS, run `node apps/mobile/look/read.mjs` first: the phone draws the website's CSS itself.
+2. **Many steps in one command.** Open the page you want by its address with `go=`. Never press through three pages to get there.
+3. **Wait for a word, never for a number of seconds.** `wait=You owe`, `gone=Sending`. A payment gets longer with `WAIT=60`.
+4. **Something flickers or jumps?** `film=jump.png tap=Close` lays its moments side by side.
+5. **Something is slow?** `why=5` names the parts that were drawn again and what changed in them. `busy=2` says how much of the time its code ran. On a page where nothing happens, that's close to none.
+6. **Build the app itself again** only for native code, a new native package or a change in `app.config`. Everything else is JavaScript, and is there after a save. For Android on a Mac with Apple's chip: `-PreactNativeArchitectures=arm64-v8a`.
+
+**Memory.** An iPhone simulator takes 3 GB, an Android one 5, the bundler 1. On a Mac with 16 GB run one phone at a time, and one heavy build at a time. Close what you started when you're done with it (`xcrun simctl shutdown`, `adb emu kill`). When everything is slow, look at the memory before you look at the code: `sysctl vm.swapusage`. Never uninstall the app from a simulator: the wallet in it goes with it.
 
 ## Where things are
 

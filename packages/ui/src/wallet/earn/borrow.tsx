@@ -4,7 +4,7 @@ import { fromUnits } from '@stillmine/core/money'
 import { ltr, percent } from '@stillmine/core/say'
 import { useEffect } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useOne } from '../amount/one.ts'
 import { Amount, useWhole } from '../amount/rows.tsx'
@@ -46,7 +46,7 @@ export function Borrow({
   onTask: (to: Task) => void
 }) {
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const { price, money } = useMoney()
   const whole = useWhole()
   const [, go] = useLocation()

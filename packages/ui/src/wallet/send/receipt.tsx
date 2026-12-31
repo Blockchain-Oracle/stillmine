@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, Suspense } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useAround, useOnline } from '../../data.tsx'
 import { AlertCircle, ArrowUp } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { RecordThere } from '../across/records.tsx'
@@ -65,7 +65,7 @@ export function useReceipt(
   const { id: mine } = useSaved()
   const { pages } = useHistory()
   const q = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const state = useHistoryState() as { row?: Row; of?: string } | null
   const kept = id && state?.of === mine ? state.row : undefined
   const rows = pages?.rows

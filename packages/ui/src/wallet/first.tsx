@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { isRunning } from '@stillmine/core/flow'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Caret, Clock, Scan, Seal, Search } from '../icons/bold.tsx'
 import { useBalance, useStanding } from './balance.tsx'
 import { useAroundWallet, useHide, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
@@ -27,7 +27,7 @@ export function First({
   const [, go] = useLocation()
   const opens = useOpen()
   const { data, isError } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const { total } = useBalance(data, !data && (isError || !online))
   const { money } = useMoney()
   const hide = useHide()

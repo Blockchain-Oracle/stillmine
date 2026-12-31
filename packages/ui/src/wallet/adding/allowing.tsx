@@ -6,7 +6,7 @@ import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
@@ -87,7 +87,7 @@ const endsOf = (i: Collectible, owner: string): Ends => ({
 function Before({ of: i }: { of: Collectible }) {
   const { wallet } = useAroundWallet()
   const { owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const { collection } = i

@@ -5,7 +5,7 @@ import { ltr } from '@stillmine/core/say'
 import { type Open, thingIdOf } from '@stillmine/core/trade/check'
 import { ON_ITS_WAY, WHY } from '@stillmine/core/words'
 import { useEffect, useRef } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
 import { useMoney, useNow } from '../bindings.tsx'
@@ -38,7 +38,7 @@ interface AfterOf {
 }
 
 export function After({ a, what: w, said, open, now: price, onAgain, onDone, onClose }: AfterOf) {
-  const { online } = useAround()
+  const online = useOnline()
   const { price: written } = useMoney()
   const now = useNow(500)
   useShows(a.id)

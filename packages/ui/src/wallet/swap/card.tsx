@@ -17,7 +17,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { Purse, Turn } from '../../icons/bold-more.tsx'
 import { AlertCircle } from '../../icons.tsx'
@@ -68,7 +68,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const { wallet } = useAroundWallet()
   const { id, network, owner } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const [, go] = useLocation()
   const hide = useHide()

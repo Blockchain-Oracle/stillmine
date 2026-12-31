@@ -8,7 +8,7 @@ import { day } from '@stillmine/core/say'
 import { short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Caret, Up } from '../icons/bold.tsx'
 import { LinkExternal } from '../icons.tsx'
 import { Button } from '../parts.tsx'
@@ -35,7 +35,7 @@ const opened = new Set<string>()
 export function ItemPage({ collection, number }: { collection: string; number: string }) {
   const { wallet } = useAroundWallet()
   const { network, id } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data, hidden, stranger, isError, isFetching, refetch } = useSorted()
   const { actions } = useWallet()
   const called = useCalled()

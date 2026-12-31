@@ -5,14 +5,14 @@
 import { toUnits } from '@stillmine/core/money'
 import { type PricesNow, pricesNow } from '@stillmine/core/trade/price'
 import { useQuery } from '@tanstack/react-query'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 
 /** Milliseconds. As often as the number is worth reading again, and how long one still says something. */
 const [LOOKS, OLD] = [2_000, 30_000]
 
 /** `every`: milliseconds between two looks, where it's not what they came for. */
 export function usePricesNow(near = true, every = LOOKS): PricesNow | undefined {
-  const { online } = useAround()
+  const online = useOnline()
   const q = useQuery({
     queryKey: ['prices-now'],
     queryFn: ({ signal }) => pricesNow(signal),

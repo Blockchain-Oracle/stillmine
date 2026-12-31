@@ -14,7 +14,7 @@ import { hasTrades } from '@stillmine/core/trade/query'
 import { short, WHY } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Down, Swap, Up } from '../../icons/bold.tsx'
 import { Chain, Plugs, Users, Warning } from '../../icons/bold-find.tsx'
 import type { Icon } from '../../icons/few.tsx'
@@ -161,7 +161,7 @@ export function useAnswers(
   const { saw } = useSeen()
   const pageOf = useThingPage()
   const hide = useHide()
-  const { online } = useAround()
+  const online = useOnline()
   const open = useOpen()
   const pays = usePays()
   const [at, go] = useLocation()

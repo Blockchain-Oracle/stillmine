@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import type { Fresh } from '@stillmine/core/wallet'
 import { useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet } from '../bindings.tsx'
@@ -34,7 +34,7 @@ export function NewKey({
   onReady: (fresh: Fresh) => void
 }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const [fresh, setFresh] = useState<Fresh>()
   return (
     <Gate

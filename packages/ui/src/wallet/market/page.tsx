@@ -10,7 +10,7 @@ import { AGO, isSteady, moved } from '@stillmine/core/market'
 import { ltr, percent } from '@stillmine/core/say'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Bell, BellOn, Down, Seal, Swap, Up } from '../../icons/bold.tsx'
 import { Dots, Share } from '../../icons/bold-coin.tsx'
 import { Star, Starred } from '../../icons/bold-market.tsx'
@@ -88,7 +88,7 @@ export function CoinPage({ id, top }: { id: string; top?: ReactNode }) {
 function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
   const { it, listed, priced, here, standIn, mine, copies } = subject
   const { id: owner, network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { price } = useMoney()
   const [stars, press] = useStars()
@@ -502,7 +502,7 @@ function Tabs({
 
 /** Its page, while the list it's on is on its way, or when it didn't come. */
 function Waits({ top }: { top: ReactNode }) {
-  const { online } = useAround()
+  const online = useOnline()
   const back = useBack('/explore')
   const wide = useWide()
   const { isError } = useMarket()

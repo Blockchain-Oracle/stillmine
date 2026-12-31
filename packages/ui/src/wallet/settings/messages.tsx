@@ -5,7 +5,7 @@ import { type About, type Alert, wants } from '@stillmine/core/alerts'
 import { thingOf } from '@stillmine/core/market'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Bell, Down } from '../../icons/bold.tsx'
 import { Bin, Plugs } from '../../icons/bold-find.tsx'
 import { Trend } from '../../icons/bold-market.tsx'
@@ -24,7 +24,7 @@ import { useAllowed, useCanTell } from '../told.tsx'
 
 export function Messages({ onClose }: { onClose: () => void }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { prefs } = useWallet()
   const { all } = useAlerts()
   const visits = useVisits()

@@ -340,15 +340,64 @@ function ends(n: Node, s: Selector, at: number): Node | undefined {
 }
 
 const key = (t: Test | undefined) => (t?.cls?.[0] ? `.${t.cls[0]}` : (t?.tag ?? '*'))
+/** What stands over an element, by tags and classes alone, and which rules can fit something there. */
+interface Under {
+  has: ReadonlySet<string>
+  /** The same place always is the same one, so what was found out there counts for the next that's drawn there. */
+  deeper: Map<string, Under>
+  can: Map<object, Map<string, number[]>>
+}
+const under = (has: ReadonlySet<string>): Under => ({ has, deeper: new Map(), can: new Map() })
+const TOP = under(new Set())
+const unders = new WeakMap<object, Under>()
+const namesOf = (n: Node) => (n.cls.length ? `${n.tag}.${n.cls.join('.')}` : n.tag)
+function underOf(up: Node | undefined): Under {
+  if (!up) return TOP
+  let is = unders.get(up)
+  if (is) return is
+  const over = underOf(up.up)
+  const name = namesOf(up)
+  is = over.deeper.get(name)
+  if (!is) {
+    is = under(new Set([...over.has, up.tag, ...up.cls.map((c) => `.${c}`)]))
+    over.deeper.set(name, is)
+  }
+  unders.set(up, is)
+  return is
+}
+/** Which tags and classes have to stand over it somewhere. What stands beside it has the same ones over it. */
+const needs = (s: Selector): string[] =>
+  s.parts.flatMap((p, i) => {
+    const link = i ? s.links[i - 1] : undefined
+    return link === ' ' || link === '>'
+      ? [...(p.tag ? [p.tag] : []), ...(p.cls ?? []).map((c) => `.${c}`)]
+      : []
+  })
+/**
+ * The rules worth trying on an element. Nearly all of them fail because something they name isn't over it anywhere, and
+ * finding that out one by one, each up through the whole page, took most of the time a page needed.
+ */
 function shelves<T extends Selector>(all: readonly T[]) {
   const by = new Map<string, number[]>()
+  const need = all.map(needs)
   all.forEach((s, i) => {
     const k = key(s.parts[0])
     by.set(k, [...(by.get(k) ?? []), i])
   })
-  return (n: Node): number[] => {
-    const mine = [by.get('*'), by.get(n.tag), ...n.cls.map((c) => by.get(`.${c}`))].flatMap((x) => x ?? [])
-    return mine.sort((a, b) => a - b)
+  return (n: Node): readonly number[] => {
+    const at = underOf(n.up)
+    const can = at.can.get(by) ?? new Map<string, number[]>()
+    at.can.set(by, can)
+    const name = namesOf(n)
+    let is = can.get(name)
+    if (!is) {
+      is = [by.get('*'), by.get(n.tag), ...n.cls.map((c) => by.get(`.${c}`))]
+        .flatMap((x) => x ?? [])
+        .filter((i) => (need[i] as string[]).every((c) => at.has.has(c)))
+        .sort((a, b) => a - b)
+      can.set(name, is)
+    }
+    return is
   }
 }
 const rulesOf = shelves(RULES)

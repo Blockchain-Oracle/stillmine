@@ -6,7 +6,7 @@ import { holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useState } from 'react'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Star, Starred } from '../icons/bold-market.tsx'
 import xlm from '../logos/xlm.svg'
 import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
@@ -81,7 +81,7 @@ export function NoPrices() {
   // It only looks on. Whatever watches a list that didn't come asks for it again the moment it appears.
   const cache = useQueryClient()
   const isFetching = useIsFetching(MARKET) > 0
-  const { online } = useAround()
+  const online = useOnline()
   return online ? (
     <Again
       busy={isFetching}

@@ -482,6 +482,13 @@ dd .wl-copy {
   -rn-moves: printed;
   overflow: visible;
 }
+/* It goes up and down with the paper, so there's enough of it over the page. */
+.cp-foot[data-paper] > .rc-dim {
+  -rn-moves: comes;
+  top: auto;
+  bottom: 0;
+  height: 200dvh;
+}
 /* The website's shadow follows the teeth. Here a strip under the paper casts it, and the teeth lie on it. */
 .rc::before {
   content: "";
@@ -499,7 +506,7 @@ dd .wl-copy {
   z-index: 1;
   overflow: visible;
 }
-/* Two half holes where it was torn. A phone has no masks for a box, so they lie on it, as light as the page. */
+/* Two half holes where it was torn. A phone has no masks for a box, so they lie on it, as dark as the page is behind it. */
 .rc-top::before,
 .rc-top::after {
   content: "";
@@ -507,15 +514,23 @@ dd .wl-copy {
   bottom: -9px;
   width: 18px;
   height: 18px;
-  background: var(--color-page);
-  border: 1px solid rgb(10 10 8 / 0.09);
+  background: #c2c2c2;
+  border: 1px solid rgb(10 10 8 / 0.05);
   border-radius: 50%;
+}
+[data-theme="dark"] .rc-top::before,
+[data-theme="dark"] .rc-top::after {
+  background: #050505;
 }
 .rc-top::before {
   left: -9px;
 }
 .rc-top::after {
   right: -9px;
+}
+/* The part above lies over this one, holes and all, so the line starts under it. */
+.rc-rest::before {
+  top: 0.5px;
 }
 /* Two lists side by side, each as wide as the other. */
 .ud-heads,

@@ -8,10 +8,13 @@ import {
   type Round,
   type Side,
 } from '@stillmine/core/rounds/check'
+import { priceRoom } from '@stillmine/core/rounds/live'
 import { aheadIn, phaseOf, wouldEnd } from '@stillmine/core/rounds/turns'
-import { useAround } from '../../data.tsx'
+import { useEffect, useRef, useState } from 'react'
+import { useOnline } from '../../data.tsx'
+import { useAroundWallet } from '../bindings.tsx'
 import { type RoundIs, useLine, useStopped } from './asks.ts'
-import { useClock } from './clock.ts'
+import { useClock, useWhen } from './clock.ts'
 import { clockAt, dayAt, secondAt } from './written.ts'
 
 /** Less than this part of its price between them, and nobody should guess who won. */
@@ -43,9 +46,20 @@ export interface Stands {
 export function useStands(r: Round, is: RoundIs): Stands {
   const line = useLine(r.coin)
   const now = useClock()
-  const { online } = useAround()
+  const online = useOnline()
   const stopped = useStopped(r.coin)
   return { ...standsAt(r, is, line?.points, now), offline: !online, stopped }
+}
+
+/** Something that follows from how it stands. Whoever asks is only drawn again when it's another one. */
+export function useStandsWhen<T extends string>(r: Round, is: RoundIs, read: (s: Stands) => T): T {
+  const { wallet } = useAroundWallet()
+  const says = () => read(standsAt(r, is, wallet.rooms.price(r.coin)?.points, wallet.rooms.now()))
+  const now = useRef(says)
+  now.current = says
+  const [, set] = useState<T>()
+  useEffect(() => wallet.rooms.enter(priceRoom(r.coin), () => set(now.current())), [wallet, r.coin])
+  return useWhen(says)
 }
 
 const NONE: readonly Point[] = []

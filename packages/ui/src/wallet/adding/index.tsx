@@ -10,7 +10,7 @@ import { short } from '@stillmine/core/words'
 import { useEffect } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useMaker, useSaved, useWallet } from '../bindings.tsx'
@@ -128,7 +128,7 @@ const useEnds = (coin: string): Ends => {
 /** What it takes, and one yes. Names can be copied, so who made it always stands there. */
 function Before({ coin }: { coin: string }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const maker = useMaker()

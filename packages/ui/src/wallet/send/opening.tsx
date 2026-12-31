@@ -19,7 +19,7 @@ import { called as plainly, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, use, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { AlertCircle, Link as Chain } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { TestMoney } from '../add.tsx'
@@ -337,7 +337,7 @@ const GoesBack = ({ h }: { h: Held }) => (
 
 function Taking({ text, first }: { text: string; first?: ReactNode }) {
   const q = useBehind(text)
-  const { online } = useAround()
+  const online = useOnline()
   const asked = useAsked()
   const h = q.data
   if (h && !goesByLink(q.from?.network ?? 'mainnet', h.coin.id))
@@ -553,7 +553,7 @@ function Take({
   onLater: () => void
 }) {
   const { owner, name } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const called = useCalled()
   const costs = useCosts()
   const { is, slow, start } = useTake(h, text)

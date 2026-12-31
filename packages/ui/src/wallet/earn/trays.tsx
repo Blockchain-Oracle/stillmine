@@ -4,9 +4,9 @@ import type { WayId } from '@stillmine/core/earn/ways'
 import type { Earn } from '@stillmine/core/flow'
 import { ON_ITS_WAY } from '@stillmine/core/words'
 import type { RefObject } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Forth } from '../../icons/bold-more.tsx'
-import { End } from '../market/after.tsx'
+import { End, useFirst } from '../market/after.tsx'
 import { codeOf, Logo } from '../pieces.tsx'
 
 /** What was slid for, for the words that come after it. In dollars. */
@@ -66,7 +66,8 @@ export function Two<K extends string>({
 
 /** The first of a coin needs a place in their wallet. That's a change to the address, and it takes a while. */
 export function Adding({ coin, title }: { coin: string; title: string }) {
-  const { online } = useAround()
+  const online = useOnline()
+  useFirst()
   const code = codeOf(coin)
   return (
     <End

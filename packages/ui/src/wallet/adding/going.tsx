@@ -5,7 +5,7 @@ import type { ChangeNow } from '@stillmine/core/wallet'
 import { CHANGING, changeStopped } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow } from '../bindings.tsx'
@@ -58,7 +58,7 @@ export function Going({
   children: ReactNode
 }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const [, go] = useLocation()
   const here = useWhileHere()

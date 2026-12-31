@@ -8,11 +8,11 @@ import type { TradeCoin } from '@stillmine/core/config'
 import { AGO, isSteady, moved, type Thing, thingOf } from '@stillmine/core/market'
 import { ltr, percent } from '@stillmine/core/say'
 import { isTradeCoin, type Open, thingIdOf, wonAt, worthAt } from '@stillmine/core/trade/check'
-import { byItself, wonBy } from '@stillmine/core/trade/ended'
+import { byItself } from '@stillmine/core/trade/ended'
 import { isNearEnd, marketsFor } from '@stillmine/core/trade/sums'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Bell, BellOn, Caret, Down, Up } from '../../icons/bold.tsx'
 import { Onward, Star, Starred } from '../../icons/bold-market.tsx'
 import { Button } from '../../parts.tsx'
@@ -61,7 +61,7 @@ import { type Pen, restPins } from './pins.ts'
 import { Slip } from './slip.tsx'
 import { spanOf, stepFor, timesNow } from './sums.ts'
 import { Under } from './under.tsx'
-import { nameOf, signed, timesOf, wayOf } from './words.ts'
+import { endOf, nameOf, signed, timesOf, wayOf } from './words.ts'
 import '../swap/swap.css'
 import '../market/page.css'
 import '../market/graph.css'
@@ -100,7 +100,7 @@ export function PerpPage({ on, top }: { on: string; top?: ReactNode }) {
 
 function One({ on, top }: { on: TradeCoin; top: ReactNode }) {
   const { data: market, isError } = useMarket()
-  const { online } = useAround()
+  const online = useOnline()
   const back = useBack('/explore')
   const wide = useWide()
   const it = thingOf(market?.things ?? [], thingIdOf(on))
@@ -133,7 +133,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   useShows(perpAt(on))
   const foot = useRef<HTMLElement>(null)
   const { network, guard } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { actions } = useWallet()
   const { rate, price, money } = useMoney()
   const whole = useWhole()
@@ -400,7 +400,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
         .map((x) => (
           <button key={x.id} type="button" onClick={() => [setTask(undefined), setWhich(x.id)]}>
             <span>
-              {wayOf(x.long)} <em>{timesOf(timesNow(x))}</em>
+              <span>{wayOf(x.long)}</span> <em>{timesOf(timesNow(x))}</em>
             </span>
             <b data-tone={wonAt(x, now.units) < 0n ? 'out' : 'in'}>
               {hide(signed(usdOf(wonAt(x, now.units)), money))}
@@ -413,9 +413,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   const lastRow = !o && last && (
     <button type="button" className="lv-last" onClick={() => setPaper(last.hash)}>
       <b>{last.long ? t`Your last long` : t`Your last short`}</b>
-      <span data-tone={wonBy(last) > 40_000n ? 'in' : undefined}>
-        {hide(signed(usdOf(wonBy(last)), money))}
-      </span>
+      <span data-tone={endOf(last).won > 0 ? 'in' : undefined}>{hide(signed(endOf(last).won, money))}</span>
       <Onward size={18} />
     </button>
   )
@@ -610,6 +608,15 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
           data-tray={tray || undefined}
           data-paper={!!inFoot || undefined}
         >
+          {inFoot && (
+            <button
+              type="button"
+              className="rc-dim"
+              tabIndex={-1}
+              aria-label={t`Close this`}
+              onClick={tear}
+            />
+          )}
           {inFoot || form || rest}
         </footer>
       )}

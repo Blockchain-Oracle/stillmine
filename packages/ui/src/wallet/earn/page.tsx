@@ -13,7 +13,7 @@ import { ltr, percent } from '@stillmine/core/say'
 import { WouldFail } from '@stillmine/core/wallet'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useAround, useOnline } from '../../data.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { Globe } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -450,7 +450,7 @@ const Reading = () => (
 function Extra() {
   const { wallet } = useAroundWallet()
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { ids, units } = useRewards()
   const open = useOpen()

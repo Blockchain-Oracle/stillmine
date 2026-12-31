@@ -5,7 +5,7 @@ import { fromUnits, toUnits } from '@stillmine/core/money'
 import { locale, ltr } from '@stillmine/core/say'
 import { ON_ITS_WAY, WHY } from '@stillmine/core/words'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Close, Tick } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
@@ -38,12 +38,19 @@ interface AfterOf {
 
 /** How far the ring is after each step. The last bit is only filled by Stellar's own record. */
 const [ADDS, CHECKS, SENDS, ALL] = [0.2, 0.42, 0.8, 1]
+/** Making a place for a coin never takes longer. An older yes was to something else. */
+const WAITS = 120_000
 
 export function After(p: AfterOf) {
   const { a, way, coin, first } = p
-  const { online } = useAround()
   useShows(p.id)
   if (a?.what.kind === 'swap') return <Going {...p} a={a} what={a.what} />
+  return <Adding {...{ way, coin, first }} />
+}
+
+function Adding({ way, coin, first }: Pick<AfterOf, 'way' | 'coin' | 'first'>) {
+  const online = useOnline()
+  useFirst()
   const [much, paid] = first ? [first.gets, first.gives] : [0n, 0n]
   return (
     <End
@@ -69,7 +76,7 @@ function Going({
   onAlert,
   onClose,
 }: AfterOf & { a: Action; what: Swap }) {
-  const { online } = useAround()
+  const online = useOnline()
   const { price: written } = useMoney()
   const whole = useWhole()
   const now = useNow(500)
@@ -244,13 +251,26 @@ export function End({
   )
 }
 
+/** When they said yes to something whose coin needs a place in the wallet first. */
+let yes = 0
+/** For the wait before it: what comes after it counts its seconds from there. */
+export function useFirst() {
+  useEffect(() => {
+    yes = Date.now()
+  }, [])
+}
+
 /** Seconds from their yes to Stellar's record. Only when they were here to see it land. */
 export function useTook(a: Action, over: boolean): string | undefined {
   const [was] = useState(over)
+  const [from] = useState(() => (a.at > yes && a.at - yes < WAITS ? yes : a.at))
   const [ms, setMs] = useState<number>()
   useEffect(() => {
-    if (over && !was) setMs(Date.now() - a.at)
-  }, [over, was, a.at])
+    yes = 0
+  }, [])
+  useEffect(() => {
+    if (over && !was) setMs(Date.now() - from)
+  }, [over, was, from])
   if (!ms) return undefined
   return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(
     ms / 1_000,

@@ -394,7 +394,9 @@
   border-bottom: 2px solid currentColor;
   opacity: 0.65;
 }
-.gr-pin :is(.gr-over, .gr-under) {
+/* Out of sight, an arrow says where it is, and it isn't there to be pulled. */
+.gr-pin :is(.gr-over, .gr-under),
+.gr-pin:is([data-at="over"], [data-at="under"]) .gr-grip {
   display: none;
 }
 .gr-pin[data-at="over"] .gr-over,

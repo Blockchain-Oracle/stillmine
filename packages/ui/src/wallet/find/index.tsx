@@ -24,7 +24,7 @@ import {
   useState,
 } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useMinute, useOnline } from '../../data.tsx'
 import { Caret, Page, Plus, Search } from '../../icons/bold.tsx'
 import { Enter, Warning } from '../../icons/bold-find.tsx'
 import { Close, Tick } from '../../icons/bold-more.tsx'
@@ -459,10 +459,9 @@ function usePayments(text: string) {
   const { pages } = useHistory()
   const { data: home } = useHome()
   const [at, go] = useLocation()
-  const around = useAround()
   const says = useSays()
   const known = useKnown(pages?.rows)
-  const now = Math.floor(around.now / 60_000) * 60_000
+  const now = useMinute()
   const prices = home?.prices
   // Typing never waits for a long list.
   const typed = useDeferredValue(text)
@@ -486,7 +485,7 @@ function usePayments(text: string) {
  * asked, once they've stopped typing.
  */
 function useOthers(text: string, { coins, things, home }: ReturnType<typeof useKnowing>) {
-  const { online } = useAround()
+  const online = useOnline()
   const maker = useMaker()
   const open = useOpen()
   const asked = usePaused(text, 350)
@@ -522,7 +521,7 @@ function Nothing({
   const open = useOpen()
   const { network } = useSaved()
   const { seen, saw, forget } = useSeen()
-  const { online } = useAround()
+  const online = useOnline()
   const pageOf = useThingPage()
   const onOpen = (it: Thing) => [saw(it.id), open(pageOf(it))]
   const onPerp = (it: Thing) => {

@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { day, ltr, percent } from '@stillmine/core/say'
 import { useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
 import { Button } from '../../parts.tsx'
 import { useHide, useMoney, useSaved } from '../bindings.tsx'
@@ -40,7 +40,7 @@ export function Earned({
   onTask: (to: Task, p: Place) => void
 }) {
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { money } = useMoney()
   const hide = useHide()
   const [held, setHeld] = useState<number>()

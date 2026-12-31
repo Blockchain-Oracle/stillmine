@@ -4,7 +4,7 @@ import { SWAP } from '@stillmine/core/config'
 import { ltr, percent } from '@stillmine/core/say'
 import { useEffect } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useGoes } from '../amount/pays.ts'
 import { Amount, useWhole } from '../amount/rows.tsx'
@@ -50,7 +50,7 @@ export function PutIn({
   onSum: (usd: number | undefined) => void
 }) {
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { money } = useMoney()
   const whole = useWhole()
   const [, go] = useLocation()

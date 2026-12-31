@@ -12,7 +12,7 @@ import { ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
+import { useAround, useOnline } from '../data.tsx'
 import { Bell, Page, Seal } from '../icons/bold.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
@@ -242,7 +242,7 @@ function useClose({ close }: ReturnType<typeof useNeeds>): Need | undefined {
 function useStray({ stuck, left }: ReturnType<typeof useNeeds>) {
   const follow = useFollow()
   const called = useCalled()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, elsewhere, bring } = useBringBack()
   if (stuck)
     return {

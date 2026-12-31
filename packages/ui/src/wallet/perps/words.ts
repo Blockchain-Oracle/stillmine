@@ -49,6 +49,20 @@ export const farOf = (part: number) =>
 export const signed = (n: number, says: (n: number) => string) =>
   Math.abs(n) < 0.005 ? says(0) : ltr(`${n < 0 ? '−' : '+'}${says(Math.round(Math.abs(n) * 100) / 100)}`)
 
+/**
+ * How one ended, in whole cents, each rounded down as all money here is. What it won is counted from those, so the lines
+ * of a slip add up: $10.00 put in and $9.99 back is a cent lost, never nothing.
+ */
+export function endOf(e: Pick<Ended, 'put' | 'back' | 'kept'>) {
+  const [put, back, kept] = [e.put, e.back, e.kept ?? 0].map((x) => Number(BigInt(x) / 100_000n)) as [
+    number,
+    number,
+    number,
+  ]
+  const [won, lost] = [back - put, put - back - kept]
+  return { put: put / 100, back: back / 100, kept: kept / 100, won: won / 100, lost: lost / 100 }
+}
+
 /** What just happened with one, for a note on another page. */
 export function didOf({ does, on, long }: Pick<Trade, 'does' | 'on' | 'long'>) {
   const name = nameOf(on)

@@ -2469,6 +2469,8 @@ msgid "Close it whenever you like"
 msgstr "Feche quando quiser"
 
 #: packages/ui/src/wallet/perps/foot.tsx
+#: packages/ui/src/wallet/perps/page.tsx
+#: packages/ui/src/wallet/rounds/page.tsx
 msgid "Close this"
 msgstr "Fechar isto"
 

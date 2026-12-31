@@ -281,13 +281,13 @@ export const RingFace = ({ says }: { says: string }) => (
 export const PinFace = ({ of: { says, pulls } }: { of: Pin }) => (
   <span dir="auto">
     {pulls && <i className="gr-grip" />}
+    {says}
     <i className="gr-over">
       <Up size={11} />
     </i>
     <i className="gr-under">
       <Down size={11} />
     </i>
-    {says}
   </span>
 )
 /** Every price their trade has or had while this page is open. One that's gone still fades out under its name. */

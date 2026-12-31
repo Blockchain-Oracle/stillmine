@@ -6,10 +6,10 @@ import { thingIdOf } from '@stillmine/core/trade/check'
 import { ON_ITS_WAY } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
-import { End } from '../market/after.tsx'
+import { End, useFirst } from '../market/after.tsx'
 import { whySwap } from '../swap/says.ts'
 import { Slide } from '../swap/slide.tsx'
 import { ThingLogo } from '../thing.tsx'
@@ -50,7 +50,8 @@ export function Top({
 
 /** Their wallet's first dollars need a place there. That's a change to the address, and it takes a while. */
 export function Adding({ on, title }: { on: TradeCoin; title: string }) {
-  const { online } = useAround()
+  const online = useOnline()
+  useFirst()
   return (
     <End
       logo={<ThingLogo of={{ id: thingIdOf(on), code: on }} plain />}
@@ -82,7 +83,7 @@ export function Yes({
   tone?: 'in' | 'out' | 'ink'
   onYes?: () => void
 }) {
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   const stops = !online
     ? t`No connection`

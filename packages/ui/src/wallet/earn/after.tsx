@@ -14,7 +14,7 @@ import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
 import { ON_ITS_WAY } from '@stillmine/core/words'
 import type { ReactNode } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
 import { useHide, useMoney, useNow, useSaved } from '../bindings.tsx'
@@ -47,7 +47,7 @@ export interface AfterOf {
 }
 
 export function After({ a, what: w, said, owed, onAgain, onDone, onClose }: AfterOf) {
-  const { online } = useAround()
+  const online = useOnline()
   const { price, money } = useMoney()
   const hide = useHide()
   const now = useNow(500)

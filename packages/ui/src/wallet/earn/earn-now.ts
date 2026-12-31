@@ -8,7 +8,7 @@ import { Happened, WouldFail } from '@stillmine/core/wallet'
 import { changeStopped } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { useAroundWallet, useNow, usePaused, useSaved, useWallet } from '../bindings.tsx'
 import { useWhileHere } from '../frame.tsx'
 import { approving } from '../pay/explain.ts'
@@ -33,7 +33,7 @@ export function useEarnNow(a: Asked, onMade: (id: string) => void) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
   const { actions, change } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const here = useWhileHere()
   const now = useNow(5_000)

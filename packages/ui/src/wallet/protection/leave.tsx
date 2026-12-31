@@ -7,7 +7,7 @@ import { ltr } from '@stillmine/core/say'
 import { STILL_OPEN } from '@stillmine/core/words'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -28,7 +28,7 @@ import { Mark, markOf } from './strands.tsx'
 
 export function LeavePage() {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const open = useOpen()

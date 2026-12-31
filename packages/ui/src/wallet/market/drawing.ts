@@ -401,7 +401,7 @@ export function makeGraph(stage: Stage) {
     }
     const { x: a, y: b } = labels[which] as { x: number; y: number }
     const named = names.reduce(
-      (is, n) => (a - half > n.wide + 14 ? is : Math.min(is, clamp((Math.abs(n.y - b) - 18) / 8))),
+      (is, n) => (a - half > n.wide + 14 ? is : Math.min(is, clamp((Math.abs(n.y - b) - 26) / 8))),
       1,
     )
     pen.globalAlpha = alpha * free(b, a + half) * named
@@ -568,7 +568,8 @@ export function makeGraph(stage: Stage) {
       pen.globalAlpha = 1
     }
     /** The lowest a name may stand. */
-    const lowest = mix(h - 18, foot + 2, E)
+    // It may lie on the volume, never on the hours under it.
+    const lowest = mix(h - 18, foot - 16 + Math.min(18, strips), E)
     place(level, lowest)
     for (const p of pins.values()) {
       const y = level(p.at)
@@ -651,7 +652,7 @@ export function makeGraph(stage: Stage) {
       p.y = away ? (main as number) + (p.at >= (first as { at: number }).at ? -APART : APART) : y
       if (p.is.id === 'entry') continue
       const out = level(p.at) < 6 || level(p.at) > lowest + 12
-      const more = (p.is.pulls ? NAME.pull : 0) + (out ? NAME.arrow : 0)
+      const more = out ? NAME.arrow : p.is.pulls ? NAME.pull : 0
       if (p.on) names.push({ y: p.y, wide: pen.measureText(p.is.says).width + NAME.room + more })
     }
   }

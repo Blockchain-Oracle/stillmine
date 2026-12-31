@@ -11,7 +11,7 @@ import { meant } from '@stillmine/core/people/typed'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
@@ -33,7 +33,7 @@ export function Saving({ address, onClose }: { address: string; onClose: () => v
   const { network, owner } = useSaved()
   const { people } = useWallet()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   const field = useRef<HTMLInputElement>(null)
   const isNew = address === 'new'
