@@ -177,7 +177,7 @@ export interface Operation extends Partial<Moved>, Source {
 /** What had to be asked for on the side: one-time addresses, and what closed addresses brought. */
 export interface Aside {
   stories: ReadonlyMap<string, Story>
-  /** The same for addresses behind links that somebody else sent and this wallet took. */
+  /** The same for one-time addresses of others that paid this wallet: behind a link, or to carry a memo. */
   links: ReadonlyMap<string, Story>
   merged: ReadonlyMap<string, string>
 }
@@ -198,9 +198,12 @@ export function toAsk(operations: Operation[], me: string) {
     (o) =>
       o.type === 'account_merge' && o.into === me && !!o.account && (used.has(o.account) || others++ < MOST),
   )
-  const links = operations.flatMap((o) =>
-    o.type === 'payment' && o.to === me && o.from && o.from !== me && o.transaction?.memo === LINK.memo
-      ? [o.from]
+  // Nobody can pay back an address that lived for a few seconds. Somebody else always pays the fee of one.
+  const links = operations.flatMap(({ type, to, from, transaction: t }) =>
+    type === 'payment' && to === me && from && from !== me && t?.memo
+      ? t.memo === LINK.memo || t.fee_account !== from
+        ? [from]
+        : []
       : [],
   )
   return {
@@ -619,8 +622,13 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
     return [{ kind: 'deposit', deposit: m.amount, who: o.from }]
   const from = o.to === me ? aside.links.get(o.from ?? '') : undefined
   // Whoever takes a link has its key, and could go on paying others from there. Only the taking came from its sender.
-  if (m && o.from && from?.link && from.to === me && from.hash === o.transaction_hash)
-    return [{ ...m, who: from.by, link: { until: from.link, address: o.from, state: 'taken' } }]
+  if (m && o.from && from?.to === me && from.hash === o.transaction_hash)
+    return [
+      {
+        ...{ ...m, who: from.by },
+        ...(from.link && { link: { until: from.link, address: o.from, state: 'taken' as const } }),
+      },
+    ]
   if (m) return [m]
   // A coin's maker, or somebody who puts money aside for them, is in their history too. That's nothing they did.
   return o.source_account === me ? [{ kind: 'app' }] : []

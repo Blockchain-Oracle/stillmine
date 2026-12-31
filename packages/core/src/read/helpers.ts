@@ -77,6 +77,13 @@ const strangers = new Set<string>()
 /** Whose money it was, for whoever was paid from there. */
 export const behindLink = (network: Network, address: string, signal?: AbortSignal) =>
   whole(network, address, true, signal)
+/** The same for several, for one wallet. Only for who it's from: the money is right without it, so nothing fails here. */
+export async function behindLinks(network: Network, all: string[], me: string, signal?: AbortSignal) {
+  const found = await Promise.all(
+    all.map(async (a) => [a, await behindLink(network, a, signal).catch(() => undefined)] as const),
+  )
+  return new Map(found.flatMap(([a, s]) => (s && s.by !== me ? [[a, s] as const] : [])))
+}
 
 /**
  * The whole life of a one-time address. Nothing if it isn't one. `me`: nothing either if it was somebody else's.

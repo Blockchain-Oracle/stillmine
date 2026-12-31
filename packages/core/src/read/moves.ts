@@ -5,11 +5,11 @@
 import type { Network, VaultId } from '../config/index.ts'
 import type { Earn } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
-import { coinOf } from './helpers.ts'
+import { behindLinks, coinOf } from './helpers.ts'
 import { get, ReadError } from './index.ts'
 import { LOOKS, type Point, type Span } from './price.ts'
 import { type Riding, rodeAt } from './riding.ts'
-import { type Moved, type Operation, rowsFrom } from './rows.ts'
+import { type Moved, NOTHING_ASIDE, type Operation, rowsFrom, toAsk } from './rows.ts'
 
 /** One transaction, and what it did to each coin here. */
 export interface Move {
@@ -142,7 +142,8 @@ export async function readMoves(network: Network, address: string, signal?: Abor
   const start = effects.all.findIndex(isStart)
   const opened = start >= 0
   const list = opened ? effects.all.slice(0, start + 1) : effects.all
-  const rows = rowsFrom(paid.all, address)
+  const links = await behindLinks(network, toAsk(paid.all, address).links, address, signal)
+  const rows = rowsFrom(paid.all, address, { ...NOTHING_ASIDE, links })
   const who = new Map(
     rows.flatMap((r) => (PEOPLE.has(r.kind) && r.who ? [[moveOf(r.id), r.who] as const] : [])),
   )
