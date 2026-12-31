@@ -410,18 +410,17 @@ const swap = (coin: typeof xlm, into: typeof xlm, amount: string) =>
     ...{ gets: '0', least: '0', route: '' },
   }) as What
 /** Room for a coin it never had. */
-async function room(coin: string) {
-  if ((await holds(net, owner)).coins.some((c) => c.id === coin)) {
-    type Did = { _embedded: { records: { type: string; asset_issuer?: string; transaction_hash: string }[] } }
+async function room(coin: string, name: string) {
+  const issuer = coin.split(':')[1]
+  if (!(await holds(net, owner)).coins.some((c) => c.id === coin))
+    await changed('room for a coin', me, () => me.w.change({ kind: 'coin', coin }))
+  type Did = { _embedded: { records: { type: string; asset_issuer?: string; transaction_hash: string }[] } }
+  const trust = await until('room for it on Stellar’s record', async () => {
     const { _embedded } = await record<Did>(`/accounts/${owner}/operations?order=desc&limit=200`)
-    return _embedded.records.find((o) => o.type === 'change_trust' && o.asset_issuer === coin.split(':')[1])
+    return _embedded.records.find((o) => o.type === 'change_trust' && o.asset_issuer === issuer)
       ?.transaction_hash
-  }
-  const at = await changed('room for a coin', me, () => me.w.change({ kind: 'coin', coin }))
-  return until(
-    'room for it on Stellar’s record',
-    async () => (await since(at)).find((o) => o.type === 'change_trust')?.transaction_hash,
-  )
+  })
+  await write('Add a coin', `Room for ${name}, while the ordinary key stays off`, 'one-time', trust)
 }
 
 // ── A trade with leverage, while there's still enough for it ───────────────────
@@ -454,7 +453,7 @@ if (!isOver('trade closed') && (life.pays.trade || (await has('native')) > TRADE
     await write('Swap', `${gives} XLM for USDC on Aquarius, or everything back`, 'ml-dsa-65', hash)
   })
   await maybe('trade', async () => {
-    if (margin.id !== usd.id) await room(margin.id)
+    if (margin.id !== usd.id) await room(margin.id, 'Noether’s own USDC')
     const { made } = await trades()
     const opens = async () => {
       const [at, puts] = [await priceOf(goes.on), BigInt(units(PUTS))]
@@ -594,7 +593,7 @@ await step('bets', async () => {
 
 if (lends.id !== usd.id)
   await maybe('the pool’s own dollar', async () => {
-    await room(lends.id)
+    await room(lends.id, 'Blend’s own USDC')
     await did('the pool’s own dollar', () => swap(xlm, lends, units(10)), me)
   })
 await maybe('lend', async () => {
@@ -640,9 +639,7 @@ if ((await has('native')) > DOWN + 5 || life.pays.borrow)
 else left.push('loan: needs more XLM')
 
 await maybe('buy a coin', async () => {
-  const trust = await room(euro.id)
-  const added = 'Room for EURC, while the ordinary key stays off'
-  if (trust) await write('Add a coin', added, 'one-time', trust)
+  await room(euro.id, 'EURC')
   const dollars = (await has(usd.id)) >= 0.4
   const buys = dollars ? swap(usd, euro, units(0.4)) : swap(xlm, euro, units(4))
   const { hash } = await did('buy a coin', () => buys, me)
