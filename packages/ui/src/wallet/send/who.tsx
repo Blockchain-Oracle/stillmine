@@ -10,13 +10,15 @@ import { PLACES } from '@stillmine/core/config/others'
 import type { Person } from '@stillmine/core/people'
 import { NoSuchName } from '@stillmine/core/people/names'
 import { meant } from '@stillmine/core/people/typed'
-import { goesByLink, type SendProblem } from '@stillmine/core/send/check'
+import type { SendProblem } from '@stillmine/core/send/check'
+import { goesByLink } from '@stillmine/core/send/receiver'
 import { siteCode } from '@stillmine/core/sites/code'
-import { sendProblem, short } from '@stillmine/core/words'
+import { short } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { ChevronRight } from '../../icons.tsx'
@@ -40,7 +42,7 @@ import {
   useStar,
   useStranger,
 } from '../pay/payee.ts'
-import { Compared, copied, offline, TextButton, Thumb, Wrong } from '../pieces.tsx'
+import { Compared, copied, offline, TextButton, Thumb, Wrong } from '../pieces-more.tsx'
 import { when } from '../rows.tsx'
 import Camera from '../scan.tsx'
 import { writeSwap } from '../swap/draft.ts'
@@ -58,7 +60,7 @@ export function WhoPage() {
   const { wallet } = useAroundWallet()
   const camera = useCamera()
   const { id, owner, network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const called = useCalled()
   const draft = useDraft(id)
   // One on another network is nobody on Stellar, so nothing here is asked about it.

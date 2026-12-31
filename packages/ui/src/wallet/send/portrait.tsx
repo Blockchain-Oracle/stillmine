@@ -3,7 +3,7 @@ import type { Item } from '@stillmine/core/flow'
 import { type CSSProperties, memo, type ReactNode } from 'react'
 import { Link } from '../../icons.tsx'
 import { Face, weaveOf } from '../face.tsx'
-import { Thumb } from '../pieces.tsx'
+import { Thumb } from '../pieces-more.tsx'
 import type { Ends } from '../swap/crossing.tsx'
 import { Coin } from '../swap/note.tsx'
 

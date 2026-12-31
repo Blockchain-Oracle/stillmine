@@ -17,6 +17,7 @@ import {
   realCoin,
   type Span,
 } from '@stillmine/core/read/price'
+import { listed, listedLine } from './market/read.ts'
 import { listedCoins } from './public.ts'
 import { FILE } from './settings.ts'
 
@@ -70,7 +71,11 @@ async function next(): Promise<void> {
   const now = Date.now()
   for (const [coin, at] of looked) if (now - at > OPEN) looked.delete(coin)
   const due = (coin: string) => (kept.get(coin)?.at ?? 0) + (looked.has(coin) ? SOON : HOUR)
-  const all = [...looked.keys(), ...ALWAYS, ...listedCoins().map((c) => c.id)]
+  // What's on the one list is priced there already, from every trade there is.
+  const all = [...new Set([...looked.keys(), ...ALWAYS, ...listedCoins().map((c) => c.id)])].filter(
+    (c) => !listed(c),
+  )
+  if (!all.length) return void setTimeout(() => void next(), PACE).unref()
   const coin = all.reduce((a, b) => (due(b) < due(a) ? b : a))
   let wait = PACE
   // Refused, or no answer. Stellar looks at the last five minutes, so asking on at once only makes it longer.
@@ -87,6 +92,8 @@ export function keepPrices() {
 export const pricesOf: typeof readPrices = async (network, coins, signal) => {
   if (!keeping) return readPrices(network, coins, signal)
   const one = async (coin: string): Promise<Price | undefined> => {
+    const said = listed(coin)
+    if (said) return said
     looked.set(coin, Date.now())
     // Nearly everyone has it and it moves all day, so it's asked fresh: once in half a minute, for everybody.
     const fresh = coin === 'native' ? await readPrice(coin).catch(() => undefined) : undefined
@@ -107,6 +114,8 @@ export const pricesOf: typeof readPrices = async (network, coins, signal) => {
 export async function lineOf(network: NetworkId, id: string, span: Span): Promise<Point[]> {
   const coin = realCoin(network, id)
   if (!coin) return []
+  const said = listedLine(coin, span)
+  if (said) return said
   const week = coin !== 'native' && (span === '1D' || span === '1W') ? today(coin)?.line : undefined
   if (!keeping || !week?.length) return readChart(coin, span)
   looked.set(coin, Date.now())

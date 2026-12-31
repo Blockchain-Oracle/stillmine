@@ -11,7 +11,7 @@
  *
  * About five minutes the first time. Only Node 24.8 or newer is needed. The contracts also take Rust and Stellar's
  * command-line tool: without those they're skipped, and the end says so. `node proof/all.mjs 1 5` runs only those two,
- * and `--life` adds the ten-minute run that the README's transactions came from. It ends with 0 when all of it holds,
+ * and `--life` adds the long run that the README's transactions came from. It ends with 0 when all of it holds,
  * 1 when something doesn't, and 2 when something was skipped. Nothing here takes a key, an account or real money.
  */
 import { spawn } from 'node:child_process'
@@ -90,11 +90,14 @@ const PARTS = {
       const built = await run('stellar', ['contract', 'build'], CONTRACTS)
       if (!built.good) return built
       const wanted = readFileSync(join(CORE, 'src/config/index.ts'), 'utf8')
-      const codes = ['guard', 'factory'].map((name) => {
+      const line = {
+        ...{ guard: 'GUARD_CODES', factory: 'FACTORY_CODE', rounds: 'ROUNDS_CODE' },
+        ...{ margin: 'MARGIN_CODE', pockets: 'POCKETS_CODE' },
+      }
+      const codes = Object.keys(line).map((name) => {
         const made = readFileSync(join(CONTRACTS, `target/wasm32v1-none/release/${name}.wasm`))
         return { name, code: createHash('sha256').update(made).digest('hex') }
       })
-      const line = { guard: 'GUARD_CODES', factory: 'FACTORY_CODE' }
       const others = codes.filter(
         ({ name, code }) => !new RegExp(`${line[name]}[^=]*=[^']*'${code}'`).test(wanted),
       )

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { evenly, startsOf, widths } from './even.ts'
-import { draw, isAtEnd, type Node, type Props, split } from './style.ts'
+import { draw, drawsAs, isAtEnd, type Node, type Props, split } from './style.ts'
 
 const PHONE = { w: 402, h: 874, top: 62, bottom: 34 }
 function stands(tag: string, props: Props, up?: Node, screen = PHONE): Node {
@@ -82,6 +82,18 @@ test('what’s written into an element is known before any of it is drawn', () =
   assert.equal(sheet(false, tag('span', { className: 'sc-chip' })), 0)
   // What stands in a part of ours is only there if that part draws it.
   assert.equal(sheet(ours({ children: tag('span', { className: 'sc-above' }) })), 0)
+})
+
+test('a page that makes room for our header has it before the header is drawn', () => {
+  const header = { ours: true }
+  const room = () => {
+    const children = [{ type: header, props: { children: [] } }]
+    const main = stands('main', { className: 'sc hm', children }, stands('div', { className: 'wl' }))
+    return Number(stands('div', { className: 'sc-field' }, main).drawn.box.paddingTop)
+  }
+  const without = room()
+  drawsAs(header, 'header', 'sc-top wl-top')
+  assert.ok(room() > without)
 })
 
 test('a sentence on its own line stays there while the lines are evened', () => {

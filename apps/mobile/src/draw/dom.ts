@@ -50,6 +50,8 @@ interface Is {
   view: () => HostInstance | null
   put: Put
   does?: Partial<Handle> | undefined
+  /** How far it's been read, for what scrolls. */
+  read?: () => number
 }
 export interface Dom extends Omit<Handle, 'closest'> {
   readonly isDom: true
@@ -60,6 +62,7 @@ export interface Dom extends Omit<Handle, 'closest'> {
   readonly clientHeight: number
   readonly clientWidth: number
   readonly scrollHeight: number
+  readonly scrollTop: number
   readonly style: { setProperty(name: string, to: string): void; removeProperty(name: string): void }
   readonly dataset: Record<string, string | undefined>
   readonly children: readonly never[]
@@ -77,8 +80,9 @@ export interface Dom extends Omit<Handle, 'closest'> {
   releasePointerCapture(): void
   /** What moves here is named in `phone.css`. */
   animate(): { onfinish?: () => void }
-  addEventListener(): void
-  removeEventListener(): void
+  /** Only for being scrolled. Everything else is said by the page itself. */
+  addEventListener(what: string, tell: () => void): void
+  removeEventListener(what: string, tell: () => void): void
   /** Told whenever its size changes. */
   sizes: Set<() => void>
 }
@@ -97,9 +101,15 @@ export const NOWHERE: Box = { ...{ x: 0, y: 0, left: 0, top: 0, right: 0, bottom
 /** Everything that's on screen, by what stays the same about it for as long as it's there. */
 const all = new Map<Set<number>, Dom>()
 export const domOf = (n: Node | undefined): Dom | undefined => n && all.get(n.found)
-/** In the order they came. */
-export const find = (what: string, inside?: Node) =>
-  [...all.values()].filter((d) => d.matches(what) && (!inside || within(d, inside)))
+/** From the top of the screen down. They're kept in the order they came, and the first answer may have come last. */
+export const find = (what: string, inside?: Node) => {
+  const some = [...all.values()].filter((d) => d.matches(what) && (!inside || within(d, inside)))
+  if (some.length < 2) return some
+  return some
+    .map((d) => [d, d.getBoundingClientRect()] as const)
+    .sort(([, a], [, b]) => a.top - b.top || a.left - b.left)
+    .map(([d]) => d)
+}
 const nodes = new WeakMap<Dom, () => Node>()
 const within = (d: Dom, inside: Node) => {
   for (let u = nodes.get(d)?.().up; u; u = u.up) if (u.found === inside.found) return true
@@ -132,7 +142,7 @@ const over = () => ({
 const drawnAs = (name: string) =>
   /^(data|aria)-/.test(name) ? name : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
 const kebab = (s: string) => `data-${s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
-export function makeDom({ node, view, put, does }: Is): Dom {
+export function makeDom({ node, view, put, does, read }: Is): Dom {
   const box = () => (view()?.getBoundingClientRect() as unknown as Box | undefined) ?? NOWHERE
   const around = () => domOf(node().up)?.getBoundingClientRect() ?? NOWHERE
   const mark = (name: string, to: string | undefined) =>
@@ -141,10 +151,11 @@ export function makeDom({ node, view, put, does }: Is): Dom {
         was.marks[name] === to && name in was.marks ? was : { ...was, marks: { ...was.marks, [name]: to } },
       ...([name, to] as const),
     )
+  const hears = new Map<() => void, () => void>()
   const self: Dom = {
     isDom: true,
     ...{ focus: () => undefined, blur: () => undefined, select: () => undefined, scrollTo: () => undefined },
-    scrollIntoView: () => undefined,
+    ...{ scrollIntoView: () => undefined, click: () => undefined },
     ...does,
     get offsetWidth() {
       return Math.round(box().width)
@@ -152,11 +163,16 @@ export function makeDom({ node, view, put, does }: Is): Dom {
     get offsetHeight() {
       return Math.round(box().height)
     },
+    // On a page that scrolls it's as far down as it was written, wherever it has been read to.
     get offsetTop() {
-      return Math.round(box().top - around().top)
+      const on = view()
+      const own = node().up?.drawn.scrolls === 'y' && on?.offsetTop
+      return Math.round(typeof own === 'number' ? own : box().top - around().top)
     },
     get offsetLeft() {
-      return Math.round(box().left - around().left)
+      const on = view()
+      const own = node().up?.drawn.scrolls === 'x' && on?.offsetLeft
+      return Math.round(typeof own === 'number' ? own : box().left - around().left)
     },
     get clientWidth() {
       return Math.round(box().width)
@@ -166,6 +182,9 @@ export function makeDom({ node, view, put, does }: Is): Dom {
     },
     get scrollHeight() {
       return Math.round(box().height)
+    },
+    get scrollTop() {
+      return read?.() ?? 0
     },
     style: {
       setProperty: (name, to) =>
@@ -210,7 +229,14 @@ export function makeDom({ node, view, put, does }: Is): Dom {
       return false
     },
     ...{ setPointerCapture: () => undefined, releasePointerCapture: () => undefined, animate: () => over() },
-    ...{ addEventListener: () => undefined, removeEventListener: () => undefined },
+    addEventListener(what, tell) {
+      if (what !== 'scroll' || hears.has(tell)) return
+      hears.set(tell, sheet.watch(tell))
+    },
+    removeEventListener(_, tell) {
+      hears.get(tell)?.()
+      hears.delete(tell)
+    },
     sizes: new Set(),
   }
   nodes.set(self, node)

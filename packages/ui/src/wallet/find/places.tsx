@@ -1,9 +1,10 @@
 /** Everywhere they can go, and everything that can be changed on the spot, under the names people use for it. */
 import { t } from '@lingui/core/macro'
-import { OTHERS } from '@stillmine/core/config'
+import { OTHERS, ROUNDS } from '@stillmine/core/config'
 import { CURRENCIES, type Currency } from '@stillmine/core/prefs'
 import { capital, LANGUAGES, type Language, locale } from '@stillmine/core/say'
-import { goesByLink } from '@stillmine/core/send/check'
+import { goesByLink } from '@stillmine/core/send/receiver'
+import { hasTrades } from '@stillmine/core/trade/query'
 import { useLocation } from 'wouter'
 import {
   Bell,
@@ -39,6 +40,7 @@ import {
   Users,
   World,
 } from '../../icons/bold-find.tsx'
+import { Trend } from '../../icons/bold-market.tsx'
 import { Picture } from '../../icons/bold-more.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { pickLanguage } from '../../language.tsx'
@@ -48,7 +50,6 @@ import { aboutMoney, writeLink } from '../draft.ts'
 import { NOTHING } from '../paid/asked.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { USUAL } from '../swap/sides.ts'
-import { useCanTell } from '../told.tsx'
 import { Meets } from '../touch/meets.tsx'
 import { holdTogether } from '../touch/open.ts'
 import { again } from '../tour/seen.ts'
@@ -69,15 +70,12 @@ export interface Place {
   many?: boolean
   run: () => void
 }
-/** The few that are offered before anything is typed. */
-export const FIRST: readonly string[] = ['swap', 'bridge', 'earn', 'activity', 'settings']
 
 export function usePlaces(): Place[] {
   const { wallet, touch } = useAroundWallet()
   const { id, network, place } = useSaved()
   const { prefs, wallet: saved } = useWallet()
   const camera = useCamera()
-  const tells = useCanTell()
   const [at, go] = useLocation()
   // It takes the search's own step in the history, so Back goes to the page they were on.
   const to = (path: string, more?: object | string) => () =>
@@ -124,6 +122,19 @@ export function usePlaces(): Place[] {
           },
         ]
       : []),
+    ...(hasTrades(network)
+      ? [
+          {
+            ...{
+              id: 'perps',
+              name: t`Perps`,
+              words: t`long, short, leverage, futures, margin`,
+              Icon: Trend,
+            },
+            run: to('/explore/perps'),
+          },
+        ]
+      : []),
     {
       ...{ id: 'link', name: t`Send with a link`, words: t`gift, someone without a wallet`, Icon: Chain },
       run: () => [writeLink(id, (coin) => goesByLink(network, coin)), to('/send/amount')()],
@@ -150,8 +161,18 @@ export function usePlaces(): Place[] {
       ...{ id: 'out', name: t`Take money out`, words: t`withdraw, cash out, bank`, Icon: Up },
       run: to('/add/out'),
     },
+    {
+      ...{ id: 'explore', name: t`Explore`, words: t`prices, market, coins, stocks, gold`, Icon: Trend },
+      run: to('/explore'),
+    },
     { id: 'earn', name: t`Earn`, words: t`lend, interest, yield, savings`, Icon: Plant, run: to('/earn') },
-    { id: 'borrow', name: t`Borrow`, words: t`loan, debt, pay back`, Icon: Loan, run: to('/earn') },
+    {
+      id: 'borrow',
+      name: t`Borrow`,
+      words: t`loan, debt, pay back`,
+      Icon: Loan,
+      run: to('/earn', { half: 'borrow', asks: Date.now() }),
+    },
     {
       ...{ id: 'activity', name: t`Activity`, words: t`history, transactions, receipts`, Icon: Clock },
       run: to('/activity'),
@@ -209,18 +230,27 @@ export function usePlaces(): Place[] {
       ...{ id: 'devices', name: t`Devices`, words: t`phone, computer, passkey`, Icon: Devices },
       run: to('/protection/devices'),
     },
+    ...(ROUNDS[network]
+      ? [
+          {
+            ...{
+              id: 'rounds',
+              name: t`Up or Down`,
+              words: t`round, bet, higher or lower, prediction`,
+              Icon: Up,
+            },
+            run: to('/explore/rounds'),
+          },
+        ]
+      : []),
     {
       ...{ id: 'sites', name: t`Other sites`, words: t`connected apps, dapps, WalletConnect`, Icon: Plugs },
       run: to('/sites'),
     },
-    ...(tells
-      ? [
-          {
-            ...{ id: 'told', name: t`Notifications`, words: t`alerts, messages`, Icon: Bell },
-            run: to('/settings/notifications'),
-          },
-        ]
-      : []),
+    {
+      ...{ id: 'told', name: t`Messages`, words: t`price alerts, notifications`, Icon: Bell },
+      run: to('/settings/messages'),
+    },
     {
       ...{ id: 'network', name: t`Network`, words: t`Testnet, Mainnet`, Icon: World, now: place.name },
       // The switch is there.

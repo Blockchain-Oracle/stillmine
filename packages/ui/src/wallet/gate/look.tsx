@@ -8,7 +8,7 @@ import { short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { Spans } from '../beside.tsx'
 import { useAroundWallet, useHide, useMoney, WithPictures } from '../bindings.tsx'
@@ -17,7 +17,8 @@ import { Title, useReadTo } from '../frame.tsx'
 import { Big, useTold, xlmIn } from '../home.tsx'
 import { BalanceLine, type Touch } from '../line.tsx'
 import { SAID, spansOf, useOverTime } from '../over-time.ts'
-import { brief, CoinLine, itemName, TextButton, Unread, Waiting, Words } from '../pieces.tsx'
+import { brief, CoinLine, itemName, Unread, Waiting, Words } from '../pieces.tsx'
+import { TextButton } from '../pieces-more.tsx'
 import { markOf, named, when } from '../rows.tsx'
 import { useTheirs } from '../theirs-money.tsx'
 import { Figure } from './figure.tsx'
@@ -41,7 +42,7 @@ export function LookPage({ at }: { at: Looking }) {
 function Looks({ at, onSwitch, onLeave }: { at: Looking; onSwitch: () => void; onLeave: () => void }) {
   const page = useReadTo()
   const cache = useQueryClient()
-  const { online } = useAround()
+  const online = useOnline()
   const { money } = useMoney()
   const hide = useHide()
   const { data, list, total, failed, busy, again } = useTheirs(at)

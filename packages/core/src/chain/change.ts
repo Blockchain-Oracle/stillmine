@@ -361,6 +361,15 @@ export const accepts = (p: During & { at: number; coin: Asset }): Transaction =>
     p.secret,
   )
 
+/** Ends that, for a coin with nothing in it. Stellar refuses it while there's any, or while something else needs it. */
+export const forgets = (p: During & { at: number; coin: Asset }): Transaction =>
+  forBoth(
+    step(p, p.at)
+      .addOperation(Operation.changeTrust({ asset: p.coin, limit: '0' }))
+      .build(),
+    p.secret,
+  )
+
 /**
  * Lets in the weak key, for as long as the address is open for another site. It can sign what a site asks for, and
  * Stellar itself refuses it anything about who controls the address.

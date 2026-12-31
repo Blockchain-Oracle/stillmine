@@ -16,6 +16,8 @@ export interface Network {
   rpc: readonly string[]
   /** Makes every guard. Its address, with a person's first key, gives the guard's address: never change it. */
   factory: string
+  /** The ones before it. Whoever made a wallet there still finds it with their key. */
+  before?: readonly string[]
   /** Public record of a transaction or an account. */
   explorer: string
   /** Only testnet gives away money. */
@@ -43,7 +45,8 @@ export const NETWORKS: Record<NetworkId, Network> = {
     passphrase: 'Test SDF Network ; September 2015',
     horizon: 'https://horizon-testnet.stellar.org',
     rpc: ['https://soroban-testnet.stellar.org'],
-    factory: 'CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3',
+    factory: 'CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA',
+    before: ['CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3'],
     explorer: EXPLORER.testnet,
     friendbot: 'https://friendbot.stellar.org',
   },
@@ -62,8 +65,12 @@ export const OURS: readonly string[] = [
 
 /** Fingerprints of every guard version we've released. Our server pays for these and no others. */
 export const GUARD_CODES: readonly string[] = [
+  'cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0',
+  // Without `home`. Only on Testnet.
   '7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e',
 ]
+/** Guards of these can't send home what somebody else paid them. The owner's next action does it. */
+export const NO_HOME: readonly string[] = ['7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e']
 /** Fingerprint of the factory that was reviewed. It makes every guard, so nothing else goes on mainnet. */
 export const FACTORY_CODE = 'a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235'
 
@@ -73,8 +80,12 @@ export const TIME = {
   block: 5_000,
   /** One request to a public service, before it counts as no answer. */
   request: 10_000,
+  /** A public server with a full queue is asked again after each of these. */
+  full: [400, 900, 1_800],
   /** Refresh while a screen is open and the live line is down. */
   refresh: 30_000,
+  /** Our server makes the one list of prices this often. */
+  market: 60_000,
   /** The pool's rate, for somebody who has nothing there and isn't looking at it. */
   pool: 300_000,
   /** A balance older than this says when it was read. Longer than any refresh, so the line never flashes. */
@@ -222,6 +233,16 @@ export const DEAREST = 5_000_000n
 
 /** The dollar that Blend's own pool on Testnet uses. It's another one than everyone else's there. */
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
+/** The one Noether's market works in on Testnet. It gives them out itself. */
+export const NOETHER_DOLLAR = 'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN'
+
+/** Circle's euro. */
+const EURO = 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2'
+/** The same on Testnet. */
+const EURO_THERE = 'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO'
+/** Whoever makes our own coins on Testnet. Nobody there sells Bitcoin, Ether or a euro at a price that means anything. */
+const OURS_THERE = 'GA65UXERDWVYNWEBE7JN3HC5FAY3BXHXRDLBOLOAEQ3VTG6UPGIK3VWM'
+export const STAND_INS = [`BTC:${OURS_THERE}`, `ETH:${OURS_THERE}`, `EURC:${OURS_THERE}`] as const
 
 /** What makes a price worth showing, and which test coins stand for a real one. Euro checked with Circle's list, 2026-12-24. */
 export const MARKET = {
@@ -240,8 +261,12 @@ export const MARKET = {
   same: {
     [USDC.testnet]: USDC.mainnet,
     [BLEND_DOLLAR]: USDC.mainnet,
-    'EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO':
-      'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+    [NOETHER_DOLLAR]: USDC.mainnet,
+    // Before Circle's own: whoever buys a euro there gets one that has a price.
+    [STAND_INS[2]]: EURO,
+    [EURO_THERE]: EURO,
+    [STAND_INS[0]]: 'BTC:GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM',
+    [STAND_INS[1]]: 'ETH:GBFXOHVAS43OIWNIO7XLRJAHT3BICFEIKOJLZVXNT572MISM4CMGSOCC',
   } as Record<string, string>,
 } as const
 
@@ -280,6 +305,25 @@ export const EXCHANGE: Record<NetworkId, { router: string; prices: string; pools
     pools: [1, 3],
   },
 }
+/**
+ * Our own market on Testnet: one pool on that exchange for each coin, against Circle's dollar. Everybody else's hold the
+ * same coins at five prices at once, so there a swap between these goes through ours and nowhere else, and our server
+ * keeps them at what the coin costs on Mainnet. `index`: the exchange's name for this kind of pool. Made by
+ * `apps/api/tools/market.ts`, 2026-12-30.
+ */
+const NARROW = '24f9c991c44acf33fff5f44031c40385d235dc212d7379e824ba3db1c35371f3'
+export const OUR_POOLS: Partial<Record<NetworkId, Record<string, { pool: string; index: string }>>> = {
+  testnet: {
+    native: { pool: 'CCY6DRXAKQULTNHQNNABG4A7Y6XQRK5KJM6OCY5YVCNIQIP5XLJZZPOF', index: NARROW },
+    [STAND_INS[0]]: { pool: 'CAFOCYSVIVH6QMLMRKHP26VXY7ANSEQE2VVOBKZXFOPAQ5ZR52CXGRJ3', index: NARROW },
+    [STAND_INS[1]]: { pool: 'CAU7OVTJ4KBZU3HQOIBOOJJFES3PZAGBOTMH76P4UBBZROFPN5ETRZ3Z', index: NARROW },
+    [STAND_INS[2]]: { pool: 'CB4AQ76GW4T43VSB2VWVBTG3YWJAXZEIVWRRDWP6DA7PYRTUVSID6VPZ', index: NARROW },
+    // Its other side is a dollar too, so whoever trades at Noether pays with the dollar they have.
+    [NOETHER_DOLLAR]: { pool: 'CBK2CS7WUFB43GSCSDEPINEWC4DUH4BK24BUM6WCGHPC7P5URW4UZBM4', index: NARROW },
+    // And whoever lends there, or pays a loan back.
+    [BLEND_DOLLAR]: { pool: 'CAOREE2LUVLOXAIMD7VO4SDUKFIB4VFCG5QO35IWVGMDMQGCJWWOGKYQ', index: NARROW },
+  },
+}
 export const SWAP = {
   /** Milliseconds a price is shown before it's asked for again. */
   fresh: 15_000,
@@ -314,8 +358,9 @@ export const LEND: Record<
     coins: {
       native: 'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA',
       [USDC.mainnet]: 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75',
+      [EURO]: 'CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV',
     },
-    lends: [USDC.mainnet],
+    lends: [USDC.mainnet, EURO],
     borrows: USDC.mainnet,
     reward: 'BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY',
   },
@@ -330,6 +375,42 @@ export const LEND: Record<
     reward: 'BLND:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56',
   },
 }
+/**
+ * Vaults somebody else runs, on Upshift's own contract. Whoever puts money in holds shares of it, and only they can turn
+ * them back. Read from Stellar on 2026-12-30: both hand money back at once, as far as it lies in the vault itself.
+ */
+export type VaultId = 'gami' | 'gami-xlm' | 'pot'
+export interface VaultAt {
+  at: string
+  coin: string
+  /** That coin's own contract. */
+  is: string
+  /** The coin a share is, where it's one of its own and the vault has to be allowed to take it back. */
+  shares?: string
+}
+export const VAULTS: Partial<Record<NetworkId, Partial<Record<VaultId, VaultAt>>>> = {
+  mainnet: {
+    gami: {
+      at: 'CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY',
+      coin: USDC.mainnet,
+      is: LEND.mainnet.coins[USDC.mainnet] ?? '',
+    },
+    'gami-xlm': {
+      at: 'CC6TRAPQD3NK7THUKWPV5SL2JHKQGNXZVB6S6MVYFSLRWAKEFUWZKZ7J',
+      coin: 'native',
+      is: LEND.mainnet.coins.native ?? '',
+    },
+  },
+  // The other side of the traders at Noether. It pays the ones who win, and keeps what the others lose.
+  testnet: {
+    pot: {
+      at: 'CBSWA5P75NGV2LP5KOY7A7LOAX2CENI5OYBSJ5IVLHENKQJF2I3ZBSYE',
+      coin: NOETHER_DOLLAR,
+      is: 'CA63EPM4EEXUVUANF6FQUJEJ37RWRYIXCARWFXYUMPP7RLZWFNLTVNR4',
+      shares: 'CADEAZ3TT5SIGJVBIWMMWC4TFZKPKGPGGJ6O4JGAAZTLR6MIBDRBQ4H5',
+    },
+  },
+}
 export const EARN = {
   /** A loan is covered this many times when it's made. The pool itself would go down to once. */
   covers: 1.5,
@@ -339,6 +420,10 @@ export const EARN = {
   over: 1.01,
   /** Below this it's said on Home, before anything is sold. */
   warns: 1.25,
+  /** From here on it's said in red, and told a second time: so little may Lumens still fall. */
+  near: 0.1,
+  /** A sale that already runs is only called off when the loan is covered this often afterwards. Blend wants 1.00001. */
+  frees: 1.02,
   /** Nobody borrows on a price older than this, in milliseconds, or this far from the market's. */
   stale: 600_000,
   off: 0.03,
@@ -349,6 +434,109 @@ export const EARN = {
   /** Rewards worth showing, in the reward's smallest units. Less isn't worth a passkey. */
   pays: 100_000n,
 } as const
+
+/** Reflector's prices of large coins. They're the same on both networks, and they decide the rounds of Up or Down. */
+export const ORACLE = {
+  testnet: 'CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63',
+  mainnet: 'CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN',
+} as const satisfies Record<NetworkId, string>
+/** Up or Down. `at` is our own contract, which nobody can change, and `coin` is what bets are made in. */
+export const ROUNDS: Partial<Record<NetworkId, { at: string; coin: string }>> = {
+  testnet: { at: 'CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD', coin: USDC.testnet },
+}
+/** Fingerprint of its code. */
+export const ROUNDS_CODE = 'c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e'
+export type RoundCoin = 'BTC' | 'ETH' | 'SOL' | 'XRP' | 'XLM'
+export const ROUND = {
+  /** `moves`: how far each usually goes in a minute, as a part of its price. Counted over 3.5 days, 2026-12-30. */
+  coins: {
+    BTC: { name: 'Bitcoin', moves: 0.00066 },
+    ETH: { name: 'Ether', moves: 0.00072 },
+    SOL: { name: 'Solana', moves: 0.00071 },
+    XRP: { name: 'XRP', moves: 0.00069 },
+    XLM: { name: 'Lumens', moves: 0.00076 },
+  } satisfies Record<RoundCoin, { name: string; moves: number }>,
+  /** How long one can run. */
+  minutes: [5, 15, 60, 240, 1_440] as readonly number[],
+  /** Seconds. Reflector's price is the average of this long, so betting closes this long before a round starts. */
+  step: 300,
+  /**
+   * Gets what's kept. It's written into the contract, and it's the same address on both networks. Where it can't take
+   * dollars yet, they wait for it in the contract.
+   */
+  house: 'GBCSLUH3G5WNJBLY2OPCDRK2DZOUWBTWTVHYLPBTNTYOYDTV4PJOMVLI',
+  /** Kept of what's won, never of what's put in, in hundredths. */
+  ours: 3n,
+  dollar: 10_000_000n,
+  least: 10_000_000n,
+  /** For one person in one round. Written into the contract. */
+  most: { testnet: 10_000_000_000n, mainnet: 100_000_000n } satisfies Record<NetworkId, bigint>,
+  /** Rounds one wallet can be in at once, and people paid in one step. */
+  open: 20,
+  paid: 20,
+} as const
+
+/** The coins somebody can be long or short on, by the public price's own names. */
+export type TradeCoin = keyof typeof TRADE.coins
+export const TRADE = {
+  coins: {
+    ...{ BTC: 'Bitcoin', ETH: 'Ether', XLM: 'Lumens', SOL: 'Solana', XRP: 'XRP', ADA: 'Cardano', BNB: 'BNB' },
+    ...{ TRX: 'Tron', HYPE: 'Hyperliquid', DOGE: 'Dogecoin', ZEC: 'Zcash', LINK: 'Chainlink' },
+    ...{ BCH: 'Bitcoin Cash', LTC: 'Litecoin' },
+  },
+  /** We offer up to ten times. Noether allows 25, and ends those 2% away. */
+  most: 10,
+  /** Whole units of a dollar, of which there are ten million. */
+  dollar: 10_000_000n,
+  least: 100_000_000n,
+  /** Twice Lumens through Blend: with less, a stop far away couldn't finish. */
+  leastTwice: 150_000_000n,
+  biggest: 1_000_000_000_000n,
+  /** How far the price may move against them while they approve, in hundredths of a percent. */
+  moves: 100,
+  /** Noether takes no price older than a minute. Milliseconds, with time to spare for getting there. */
+  fresh: 20_000,
+  /** What a stop may be off by at Noether, in hundredths of a percent. It closes at the price it finds. */
+  slips: 10_000,
+  /** The last quarter of the way to its end: the page turns red. */
+  near: 0.25,
+} as const
+/** Noether: long and short on 14 coins. From its own `/v1/health` and code, 2026-12-30. */
+export const NOETHER: Partial<
+  Record<NetworkId, { market: string; router: string; vault: string; coin: string }>
+> = {
+  testnet: {
+    market: 'CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN',
+    router: 'CBDVQKYEN6QMRGQZC77DFYEQXQHDMCVJ3TPBJKNERJVMIESA6GQT44LG',
+    vault: 'CBSWA5P75NGV2LP5KOY7A7LOAX2CENI5OYBSJ5IVLHENKQJF2I3ZBSYE',
+    // Circle's dollar is changed into these on the way, one for one.
+    coin: NOETHER_DOLLAR,
+  },
+  // Paused until its audit is done. The buttons come by themselves the day it opens.
+  mainnet: {
+    market: 'CBC2XPFPI2DI7CVGRHDLVIHENIPFJJOGSUPAHLWZ43UTHK5TFJVIHJTC',
+    router: 'CDQ3IIOHD3ROBIJGMAQY7XNXOOJMJVUNVJKISZKRL2HDXS2OVRRK3FJZ',
+    vault: 'CCKLYRVPC7V3N46C22MOPGLPWFLMCBTEZXLFH6USLMOUI34M2TIGBJZG',
+    coin: USDC.mainnet,
+  },
+}
+/** The signed prices Noether decides by. Anybody may bring it the newest one. */
+export const SIGNED_PRICES = 'https://api.noeracle.org'
+/**
+ * Long and short on Lumens, 1 and 2 times, with a loan from Blend. `at` makes the small contract that holds one person's
+ * trade, `pool` is where it buys and sells. Ours, and nobody can change either.
+ */
+export const POCKETS: Partial<Record<NetworkId, { at: string; pool: string; coin: string }>> = {}
+/** Fingerprints of both: what makes one, and the one that holds a trade. */
+export const POCKETS_CODE = 'db0fe0a436ae06574ace37ff418b74cb52271903b9647d898623defe9923853b'
+export const MARGIN_CODE = '0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb'
+/**
+ * The exchange's plain pool of Lumens and dollars, 0.1%, with $790,000 on each side (asked 2026-12-31). It's told to
+ * them for good. Testnet has none that fits: Blend's price for Lumens there never moves.
+ */
+export const POCKETS_SELL: Partial<Record<NetworkId, string>> = {
+  mainnet: 'CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE',
+}
 
 /** Bringing in an address someone already has. */
 export const BRING = {
@@ -450,6 +638,7 @@ export const REACHES: readonly string[] = [
       EXCHANGE[n.id].prices,
     ]),
   ),
+  SIGNED_PRICES,
 ]
 
 /** The website a passkey belongs to. Changing it cuts every wallet off from its key. */

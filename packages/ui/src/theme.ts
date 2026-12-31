@@ -1,4 +1,4 @@
-import { tokens } from '@stillmine/tokens'
+import { page } from '@stillmine/tokens/page'
 
 /** Light, until somebody chooses the dark, or whatever their device has. */
 export type Theme = 'device' | 'light' | 'dark'
@@ -18,7 +18,7 @@ const paint = () => {
   const now = t === 'device' ? (dark().matches ? 'dark' : 'light') : t
   document.documentElement.dataset.theme = now
   // The browser's own bar goes with it.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens[now].page)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page[now])
 }
 
 /** The one they chose on this device, if they ever did. */

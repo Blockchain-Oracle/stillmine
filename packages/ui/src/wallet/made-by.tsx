@@ -5,7 +5,7 @@ import { Caret } from '../icons/bold.tsx'
 import { Tick } from '../icons/bold-more.tsx'
 import { Copy, LinkExternal } from '../icons.tsx'
 import { useSaved } from './bindings.tsx'
-import { addressOf, useCopy, Whole } from './pieces.tsx'
+import { addressOf, useCopy, Whole } from './pieces-more.tsx'
 
 export function MadeBy({
   name,

@@ -12,6 +12,7 @@ import {
   type Out,
   type Swap,
   TODAY,
+  gave as tookOf,
   wayOn,
   whyFailed,
 } from '@stillmine/core/flow'
@@ -22,7 +23,7 @@ import { fixOf, ON_ITS_WAY, short, WHY, whyOf } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { drop, kept } from '../across/kept.ts'
 import { comingAtKey } from '../across/keys.ts'
@@ -30,7 +31,8 @@ import { ByHand, RecordThere } from '../across/records.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWaited, useWallet } from '../bindings.tsx'
 import { useOpen } from '../frame.tsx'
 import { tap } from '../landing.ts'
-import { brief, codeOf, Details, OnRecord, TextButton } from '../pieces.tsx'
+import { brief, codeOf } from '../pieces.tsx'
+import { Details, OnRecord, TextButton } from '../pieces-more.tsx'
 import type { Ends, Goes } from './crossing.tsx'
 import { Address, Foot, Line, Lines, Moving, many, Way } from './deal.tsx'
 import { useSwapDraft, writeSwap } from './draft.ts'
@@ -159,24 +161,31 @@ const useReplace = () => {
   return (to: string) => go(to, { replace: true, state: window.history.state })
 }
 
+/** What a swap gave and brought, once it's over. `unread`: only Stellar's own record can say, and it isn't here yet. */
+export function useCameOf(a: Action, w: Swap) {
+  const { data: home } = useHome()
+  /** Stellar's own record of it. One that only our server speaks of isn't that. */
+  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
+  // After more than one try, only that record says which of them happened, and so what they gave and got.
+  const its = a.tried || a.end?.got === undefined ? row : undefined
+  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(tookOf(w, a.end)) }
+  const into = its?.coin ?? w.into
+  const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
+  const unread = a.state === 'done' && !!a.tried && !row
+  return { gave, into, got, unread }
+}
+
 function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () => void }) {
   const { id } = useSaved()
   const { onto } = useSwapDraft(id)
   const [, go] = useLocation()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const replace = useReplace()
   const now = useNow(500)
   const over = a.state === 'done'
   useTap(over)
-  /** Stellar's own record of it. One that only our server speaks of isn't that. */
-  const row = home?.history?.rows.find((r) => r.kind === 'swapped' && r.hash === a.end?.hash && !r.unsure)
-  // After more than one try, only that record says which of them happened, and so what they gave and got.
-  const its = a.tried || a.end?.got === undefined ? row : undefined
-  const gave = its?.gave ?? { coin: w.coin, amount: fromUnits(BigInt(w.amount)) }
-  const into = its?.coin ?? w.into
-  const got = its?.amount ? toUnits(its.amount) : a.tried ? undefined : a.end?.got
-  const unread = over && !!a.tried && !row
+  const { gave, into, got, unread } = useCameOf(a, w)
   const sides: Sides = {
     give: { coin: over ? gave.coin.id : w.coin.id, at: 'stellar' },
     get: { coin: over ? into.id : w.into.id, at: 'stellar' },
@@ -202,7 +211,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
         again={() => {
           const { coin, into, moves } = w
           writeSwap(id, {
-            ...{ give: coin.id, into: into.id, amount: fromUnits(BigInt(w.amount)), moves, of: a.id },
+            ...{ give: coin.id, into: into.id, amount: fromUnits(tookOf(w)), moves, of: a.id },
             ...{ giveAt: undefined, intoAt: undefined },
           })
           // The next one takes this one's number while this one could still happen, so only one of the two ever does.
@@ -284,7 +293,7 @@ function Swapping({ a, what: w, onClose }: { a: Action; what: Swap; onClose: () 
 
 function Leaving({ a, what: w, onClose }: { a: Action; what: Out; onClose: () => void }) {
   const { id } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const replace = useReplace()
   const now = useNow(500)
   const over = a.state === 'done'
@@ -366,7 +375,7 @@ export function ComingIn({ id, onClose, onAgain }: { id: string; onClose: () => 
   const { server } = useAroundWallet()
   const { network } = useSaved()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const open = useOpen()
   const now = useNow()
   const q = useQuery({

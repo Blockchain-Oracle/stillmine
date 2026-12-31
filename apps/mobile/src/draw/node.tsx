@@ -137,12 +137,13 @@ const sizeOf = (size: number) => {
   return Math.floor(size * pixels + 0.01) / pixels - 0.001
 }
 export const lettersOf = (l: Letters, inWords = false): TextStyle => ({
-  fontFamily: 'Host Grotesk',
+  fontFamily: 'Geist',
   fontWeight: l.weight >= BOLD ? '600' : '500',
   fontSize: sizeOf(l.size),
   color: l.color,
   letterSpacing: l.spacing,
   textDecorationLine: l.under,
+  textDecorationColor: l.underIn,
   ...(!inWords && {
     lineHeight: Math.round((l.linePx ? l.line : l.line * l.size) * 2) / 2,
     // The phone turns these two around by itself where a page runs the other way.
@@ -172,8 +173,8 @@ export const apart = (dir: unknown, words: ReactNode) => {
     </>
   )
 }
-/** How tall Host Grotesk is by itself, from its own file: what it needs over and under the line it's written on. */
-const TALL = 1.35
+/** How tall Geist is by itself, from its own file: what it needs over and under the line it's written on. */
+const TALL = 1.3
 /**
  * Where lines stand close, the phone would cut off what reaches out of them. So they get room, and give it back around.
  * An iPhone also takes what's missing off the top alone, so there they go down by half of that, to where a browser has

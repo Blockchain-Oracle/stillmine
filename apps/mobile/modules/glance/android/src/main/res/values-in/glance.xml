@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="glance_one">Satu koin</string>
+  <string name="glance_one_says">Harganya dan satu hari terakhirnya.</string>
+  <string name="glance_coins">Daftar pantauan</string>
+  <string name="glance_coins_says">Koin yang Anda pantau, lalu yang paling dikenal.</string>
+  <string name="glance_pick">Koin</string>
+  <string name="glance_now">Sedang ditampilkan</string>
+</resources>

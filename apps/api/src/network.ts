@@ -22,6 +22,7 @@ import { Wallets } from './wallets.ts'
 export interface Served {
   stellar: Stellar
   blocks: Blocks
+  ours: Ours
   jobs: Jobs
   wallets: Wallets
   changes: Changes
@@ -56,8 +57,7 @@ export function serveNetwork(settings: Settings, messages: Messages): Served {
     },
   })
   const served: Served = {
-    stellar,
-    blocks,
+    ...{ stellar, blocks, ours },
     wallets,
     jobs: carried,
     changes: new Changes({ ours, wallets, settings }),

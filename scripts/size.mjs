@@ -20,7 +20,7 @@ function take(file) {
 for (const [, src] of readFileSync(join(folder, page), 'utf8').matchAll(/<script[^>]+src="\/?([^"]+)"/g))
   take(resolve(folder, src))
 for (const name of names.split(',').filter(Boolean)) {
-  const found = all.filter((f) => new RegExp(`(^|/)${name}-[^/]+\\.js$`).test(f))
+  const found = all.filter((f) => f.split('/').at(-1).startsWith(`${name}-`))
   if (!found.length) throw new Error(`No file called ${name} in ${folder}`)
   for (const f of found) take(resolve(folder, f))
 }

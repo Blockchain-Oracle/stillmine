@@ -22,10 +22,11 @@ import {
   whyRefused,
   whyStuck,
 } from '@stillmine/core/chain'
-import { TIME } from '@stillmine/core/config'
+import { POCKETS, TIME } from '@stillmine/core/config'
 import { type Event, type Job, TODAY, TOO_DEAR, type Way } from '@stillmine/core/flow'
 import { story } from '@stillmine/core/read/helpers'
 import { wayNow } from '@stillmine/core/send/onward'
+import { pocketOf } from '@stillmine/core/trade'
 import { log } from '../log.ts'
 import type { Settings } from '../settings.ts'
 import { type Halfway, jobs, links, type Row, wallets } from '../store.ts'
@@ -280,14 +281,18 @@ export class Jobs {
         if (e instanceof Refused) {
           void this.pool.give(c.n, c.next)
           const by =
-            r.kind === 'swap'
+            r.kind === 'swap' || r.kind === 'bet' || r.kind === 'trade'
               ? 'exchange'
               : r.kind === 'earn'
-                ? 'pool'
+                ? k.asks
                 : (r.onward ?? r.link)
                   ? 'helper'
                   : undefined
-          const why = refusal(whyRefused(e, r.guard, k.coins, by), r.public)
+          const own =
+            r.kind === 'trade' && POCKETS[this.stellar.network.id]
+              ? pocketOf(this.stellar.network, k)
+              : undefined
+          const why = refusal(whyRefused(e, r.guard, k.coins, by, own), r.public)
           if (why.type === 'already' && r.onward) {
             // An earlier try did it. The money may still be at the one-time address, so its papers have to go out.
             const there: Row = { ...r, state: 'halfway', onward: { ...r.onward, since: Date.now() } }

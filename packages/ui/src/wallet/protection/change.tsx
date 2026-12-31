@@ -4,7 +4,7 @@ import { TIME } from '@stillmine/core/config'
 import type { ChangeNow, Saved } from '@stillmine/core/wallet'
 import { CHANGING, changeStopped, mayLeave } from '@stillmine/core/words'
 import { useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { Picture } from '../../icons/bold-more.tsx'
 import { Again, Scissors } from '../../icons/bold-safe.tsx'
@@ -14,11 +14,13 @@ import { useAroundWallet, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { deviceKind, deviceName } from '../device.ts'
 import { useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { CopyButton, codeOf, Logo, offline, TextButton } from '../pieces.tsx'
+import { codeOf, Logo } from '../pieces.tsx'
+import { CopyButton, offline, TextButton } from '../pieces-more.tsx'
 import { Foot, Way } from '../swap/deal.tsx'
 import { useTap } from '../swap/going.tsx'
 import { early, useEnough } from './drawer.tsx'
 import { Gone } from './gone.tsx'
+import { coinIn } from './says.ts'
 import { markOf, OneStrand } from './strands.tsx'
 
 /** What it was stays on screen while the drawer goes. */
@@ -34,6 +36,7 @@ function Drawn({ of: c, keys }: { of: ChangeNow; keys: Known }) {
   const { owner, name } = useSaved()
   const { want } = c
   const done = c.step === 'done'
+  const coin = coinIn(want)
   if (want.kind === 'remove') {
     const [first = '', ...more] = want.keys
     const k = keys?.[first]
@@ -50,9 +53,12 @@ function Drawn({ of: c, keys }: { of: ChangeNow; keys: Known }) {
     )
   }
   return (
-    <OneStrand is={done || want.kind === 'renew' ? 'on' : 'none'} {...{ owner, name }}>
-      {want.kind === 'coin' ? (
-        <Logo id={want.coin} code={codeOf(want.coin)} big />
+    <OneStrand
+      is={want.kind === 'drop' ? (done ? 'off' : 'on') : done || want.kind === 'renew' ? 'on' : 'none'}
+      {...{ owner, name }}
+    >
+      {coin ? (
+        <Logo id={coin} code={codeOf(coin)} big />
       ) : want.kind === 'leave' ? (
         <Page size={30} />
       ) : want.kind === 'collection' ? (
@@ -77,11 +83,11 @@ function On({ change: c }: { change: ChangeNow }) {
   const { owner } = saved
   // Whatever was cut off is forgotten at the end, and its name is still said then.
   const [keys] = useState<Known>(saved.keys)
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const now = useNow()
-  const { seen, away, inPool, next } = useEnough(c)
+  const { seen, away, stillOpen, next } = useEnough(c)
   const says = CHANGING[c.want.kind](c.want)
   useTap(c.step === 'done')
 
@@ -95,9 +101,7 @@ function On({ change: c }: { change: ChangeNow }) {
         <Drawn of={c} keys={keys} />
         <Told big={done}>{says.note}</Told>
         <Foot>
-          <Button onClick={seen}>
-            {next === 'earn' ? t`Continue` : next === 'swap' ? t`Back to the swap` : t`Done`}
-          </Button>
+          <Button onClick={seen}>{next === 'swap' ? t`Back to the swap` : t`Done`}</Button>
         </Foot>
       </div>
     )
@@ -113,8 +117,8 @@ function On({ change: c }: { change: ChangeNow }) {
         <Told big={title}>{text}</Told>
         <Foot wrong={online ? problem : offline()}>
           {low && <CopyButton text={owner} />}
-          {inPool && <Button onClick={seen}>{t`Go to Earn`}</Button>}
-          {!over && !inPool && (
+          {stillOpen && <Button onClick={seen}>{t`See what’s open`}</Button>}
+          {!over && !stillOpen && (
             <Button quiet={low} busy={!!busy} disabled={!online} onClick={() => again()}>
               {!busy && <FaceId size={22} />}{' '}
               {c.stopped.open
@@ -126,7 +130,7 @@ function On({ change: c }: { change: ChangeNow }) {
                     : t`Try again`}
             </Button>
           )}
-          {inPool ? null : over ? (
+          {stillOpen ? null : over ? (
             <Gone />
           ) : c.stopped.open ? (
             // What they wanted may be the very thing that can't work. Closing it always comes first.

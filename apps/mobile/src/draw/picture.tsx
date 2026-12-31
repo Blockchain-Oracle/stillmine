@@ -37,11 +37,11 @@ import Svg, {
 } from 'react-native-svg'
 import { changed, isThere, makeDom, useChanges } from './dom.ts'
 import { event, give } from './hand.ts'
-import { isStill } from './moves.tsx'
+import { isStill, Moves } from './moves.tsx'
 import { flat, kid, Placed, useNode } from './node.tsx'
-import { Here } from './page.tsx'
-import type { Node, Props } from './style.ts'
-import { type Around, length, words } from './values.ts'
+import { Here, theScreen } from './page.tsx'
+import type { Drawn, Node, Props } from './style.ts'
+import { type Around, color, length, named, words } from './values.ts'
 
 export const shapes = new Map<string, ComponentType<never>>([
   ['svg', Svg],
@@ -75,7 +75,21 @@ function long(d: string) {
   return all || 100
 }
 const MINE = /^(className|style|children|key|ref|xmlns|aria-.*|role|data-.*|pathLength|shapeRendering|dir)$/
-const given = (p: Props) => Object.fromEntries(Object.entries(p).filter(([k]) => !MINE.test(k)))
+/** A colour that's written on the drawing itself may still be one of the look's. */
+const INKS = /^(stroke|fill|stopColor|floodColor)$/
+const given = (p: Props, { vars, letters }: Pick<Drawn, 'vars' | 'letters'>) =>
+  Object.fromEntries(
+    Object.entries(p).flatMap(([k, v]) => {
+      if (MINE.test(k)) return []
+      if (!INKS.test(k) || typeof v !== 'string' || !/var\(|color-mix\(/.test(v)) return [[k, v]]
+      const is = named(v, vars)
+      const around = { screen: theScreen(), vars, em: 16, line: 16, color: letters.color }
+      return [[k, (is && color(is, around)) ?? v]]
+    }),
+  )
+
+const FILLS: ViewStyle = { alignSelf: 'stretch' }
+const less = (margin: unknown) => typeof margin === 'number' && margin < 0
 
 /** What the look does to a shape, round the point it says. A phone wants the sum of it. */
 type Matrix = [number, number, number, number, number, number]
@@ -210,23 +224,30 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
     const [, , across = 1, down = 1] = at
     // Without a size it's as wide as there's room, and as tall as its own shape makes it.
     const over = d.box.position === 'absolute'
+    // All of its room, and what its margins take beside that.
+    const reaches = width === undefined && !props.width && (less(box.marginStart) || less(box.marginEnd))
     const w =
-      width ?? props.width ?? (over && box.start !== undefined && box.end !== undefined ? undefined : '100%')
+      width ??
+      props.width ??
+      (reaches || (over && box.start !== undefined && box.end !== undefined) ? undefined : '100%')
     const h =
       height ??
       props.height ??
       (over && !(box.top !== undefined && box.bottom !== undefined) ? '100%' : undefined)
     const shape = h === undefined && !over ? { aspectRatio: across / down } : { height: h }
+    // One that goes round by itself has to be a thing that can.
+    const Box = d.moves ? Moves : View
     return (
-      <View
+      <Box
         ref={view}
+        how={d.moves}
         aria-hidden
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
-        style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 } as ViewStyle]}
+        style={[box as ViewStyle, { width: w, ...shape, flexShrink: 0 }, reaches && FILLS] as ViewStyle[]}
       >
         <Here value={inside}>
-          <Drawn {...given(props)} {...d.ink} width="100%" height="100%" color={d.letters.color}>
+          <Drawn {...given(props, d)} {...d.ink} width="100%" height="100%" color={d.letters.color}>
             {d.fades && at.length ? (
               <Fades how={d.fades} {...{ at }} vars={d.vars}>
                 {props.children as ReactNode}
@@ -236,7 +257,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
             )}
           </Drawn>
         </Here>
-      </View>
+      </Box>
     )
   }
   // A phone counts a line's dashes in points, and the look in parts of how long the line is.
@@ -254,7 +275,7 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
     delete ink.strokeDashoffset
   }
   if (d.moves && tag === 'circle')
-    return <Draws how={d.moves} vars={d.vars} round={round} {...given(props)} {...ink} />
+    return <Draws how={d.moves} vars={d.vars} round={round} {...given(props, d)} {...ink} />
   const turn = turned(d.box.transform, d.box.transformOrigin)
   // It's folded away to nothing.
   if (turn && !(turn[0] * turn[3] - turn[1] * turn[2])) return null
@@ -262,10 +283,10 @@ export function Shape({ tag, props: written }: { tag: string; props: Props }) {
   const drawn = (
     <Drawn
       {...(ref ? { ref: line } : undefined)}
-      {...given(props)}
+      {...given(props, d)}
       {...ink}
       {...(tag === 'text' && {
-        ...{ fontFamily: 'Host Grotesk', fontSize: d.letters.size },
+        ...{ fontFamily: 'Geist', fontSize: d.letters.size },
         fontWeight: d.letters.weight >= 560 ? '600' : '500',
       })}
       {...(turn && { transform: `matrix(${turn.map((n) => +n.toFixed(4)).join(' ')})${own}` })}
@@ -350,6 +371,8 @@ function Seen({ node, props }: { node: Node; props: Props }) {
     )
   }
   if (!src) return null
+  // One that comes with the app brings its own size along. As in a browser, one side given decides the other.
+  const own = typeof src === 'number' ? Image.resolveAssetSource(src) : undefined
   return (
     <Image
       source={typeof src === 'number' ? src : { uri: src }}
@@ -358,7 +381,11 @@ function Seen({ node, props }: { node: Node; props: Props }) {
       onLoad={({ nativeEvent: { source: s } }) => told('onLoad', s?.width, s?.height)}
       onError={() => told('onError')}
       style={[
-        { aspectRatio: box.height ? undefined : 1 },
+        { aspectRatio: box.height ? undefined : own?.width && own.height ? own.width / own.height : 1 },
+        !!own && !!box.width && { height: undefined },
+        !!own && !!box.height && { width: undefined },
+        // A shape that's one colour, as above.
+        !!node.drawn.vars['--ink'] && { tintColor: node.drawn.vars['--ink'] },
         rest as ImageStyle,
         { objectFit: objectFit as 'cover' },
       ]}

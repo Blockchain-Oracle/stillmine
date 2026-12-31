@@ -5,7 +5,7 @@ import { File, Paths } from 'expo-file-system'
 import { useState } from 'react'
 import { Platform, Share as Sheet } from 'react-native'
 import { Button } from '../../../../../../packages/ui/src/parts.tsx'
-import { recordOf, TextButton } from '../../../../../../packages/ui/src/wallet/pieces.tsx'
+import { recordOf, TextButton } from '../../../../../../packages/ui/src/wallet/pieces-more.tsx'
 import { type Drawn, pictureOf } from '../../../../../../packages/ui/src/wallet/send/picture.ts'
 
 interface Shares {

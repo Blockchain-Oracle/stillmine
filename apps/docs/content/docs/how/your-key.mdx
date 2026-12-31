@@ -37,7 +37,7 @@ Your key is never stored on the device, and never sent anywhere.
 | Approves payments and changes | ML-DSA-65, [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final). Public key 1,952 bytes, signature 3,309 bytes |
 | Opens what only you may read | ML-KEM-768, [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), with XChaCha20-Poly1305 |
 | From the passkey to the keys | The passkey’s PRF answer, through HKDF-SHA256 with the salt `stillmine.xyz` and a different label for each key |
-| Who checks the signature | Stellar itself. It has a built-in check for ML-DSA, and your guard calls it |
+| Who checks the signature | Your guard, a contract on Stellar. It calls the ML-DSA check that’s built into the network |
 
 An approval is good for about two minutes and can be used once. It names the coin, the amount and the person, so nobody can turn it into a different payment.
 

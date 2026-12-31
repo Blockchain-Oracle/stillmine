@@ -12,8 +12,8 @@ import { ltr } from '@stillmine/core/say'
 import { CHANGING, changeStopped, mayLeave, placeName, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../data.tsx'
-import { Bell, Page } from '../icons/bold.tsx'
+import { useAround, useOnline } from '../data.tsx'
+import { Bell, Page, Seal } from '../icons/bold.tsx'
 import { AlertCircle, ChevronRight, Link as LinkMark, WifiOff } from '../icons.tsx'
 import { useComing } from './across/coming.ts'
 import {
@@ -23,6 +23,7 @@ import {
   useHome,
   usePool,
   useSaved,
+  useVisits,
   useWaited,
   useWallet,
 } from './bindings.tsx'
@@ -33,7 +34,8 @@ import { useFollow, useOpen } from './frame.tsx'
 import { openAsk, useAsked, useMore } from './link.ts'
 import { codeOf, exact, fullDate, Logo, sum } from './pieces.tsx'
 import { useOpened } from './protection/own.tsx'
-import { trouble } from './protection/says.ts'
+import { coinIn, trouble } from './protection/says.ts'
+import { useCollect } from './rounds/collect.tsx'
 import { useOurs, useSiteNeed, useVisit } from './sites/visit.tsx'
 import { useCanTell } from './told.tsx'
 
@@ -140,7 +142,7 @@ function useAsk(ready: boolean): Ask | undefined {
   const ours = useOurs()
   if (change) {
     const says = CHANGING[change.want.kind](change.want)
-    const coin = change.want.kind === 'coin' ? change.want.coin : undefined
+    const coin = coinIn(change.want)
     const go = coin ? '/protection/coin' : '/protection'
     const mark = coin && <Logo id={coin} code={codeOf(coin)} />
     if (change.stopped)
@@ -198,7 +200,9 @@ export function useNeeds(home?: Home, first?: boolean) {
   const { actions, change, prefs } = useWallet()
   const { told } = prefs
   const { network, words, asked } = useSaved()
-  const settled = !!home?.opened && !first
+  const visits = useVisits()
+  const there = !!home?.opened && !first
+  const settled = there && !visits
   const ask = useAsk(settled && !home.oldKey)
   const opened = useOpened()
   const { data: h } = useHealth(false)
@@ -212,7 +216,7 @@ export function useNeeds(home?: Home, first?: boolean) {
     stuck: actions.find((a) => a.state === 'halfway' && a.stuck),
     // One that's still being handled has its own row. This is for money nobody is looking after.
     left: home?.leftovers?.find((l) => !actions.some((a) => a.job.onward?.helper === l.helper)),
-    warn: settled && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
+    warn: there && home.oldKey && home.coins.some((c) => toUnits(c.amount) > 0n),
     ask,
     /** What stands over it in place of "Quantum-safe". */
     unsure: opened ? t`Not quantum-safe right now` : ask?.unsure,
@@ -229,14 +233,16 @@ export function useNeeds(home?: Home, first?: boolean) {
 
 function useClose({ close }: ReturnType<typeof useNeeds>): Need | undefined {
   const [, go] = useLocation()
-  return close ? { ...closeToSale(), go: () => go('/earn') } : undefined
+  return close
+    ? { ...closeToSale(), go: () => go('/earn', { state: { half: 'borrow', asks: Date.now() } }) }
+    : undefined
 }
 
 /** Money that's still theirs, and isn't where they think: a payment nobody took, or some at a one-time address. */
 function useStray({ stuck, left }: ReturnType<typeof useNeeds>) {
   const follow = useFollow()
   const called = useCalled()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, elsewhere, bring } = useBringBack()
   if (stuck)
     return {
@@ -313,14 +319,23 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   const site = useSiteNeed()
   const visit = useVisit()
   const tells = useCanTell(needs.untold)
+  const visits = useVisits()
+  const { wallet } = useAroundWallet()
+  const unpaid = useCollect()
   if (connection) return connection
   if (warn) return undefined
+  if (visits)
+    return {
+      ...{ id: 'make', mark: <Seal size={24} />, go: () => wallet.add() },
+      ...{ title: t`Make your Mainnet wallet`, text: t`Your Testnet wallet stays as it is` },
+    }
   if (ask && !ask.calm) return ask
   // A site waits for an answer, and its page is open right now.
   if (site) return site
   if (visit) return visit
   if (close) return close
   if (stray) return stray
+  if (unpaid) return unpaid
   const problem = troubled(home)
   if (problem) return problem
   if (ask) return ask
@@ -354,7 +369,7 @@ function useNeed(needs: ReturnType<typeof useNeeds>, home?: Home) {
   }
   if (tells && needs.untold)
     return {
-      ...{ id: 'told', go: '/settings/notifications', slim: true, mark: <Bell size={20} /> },
+      ...{ id: 'told', go: '/settings/messages', slim: true, mark: <Bell size={20} /> },
       ...{ title: t`Know when money arrives`, text: t`Even while Stillmine is closed` },
     }
   if (backup)

@@ -1,14 +1,12 @@
 /**
- * A coin's own colour, for the top of its page, and a collectible's, for the room it hangs in. It's read off the logo or
- * the picture, and comes in two shades: a light one with dark writing for a white page, and a deep one with light writing
- * for a black page. The logo is seen on both.
+ * A collectible's own colour, for the room it hangs in. It's read off the picture, and comes in two shades: a light one
+ * with dark writing for a white page, and a deep one with light writing for a black page. The picture is seen on both.
  */
-import { USDC } from '@stillmine/core/config'
 import type { Collectible } from '@stillmine/core/read/collectibles'
 import { inks } from '@stillmine/tokens/inks'
 import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
-import { useAroundWallet, usePicture, useSaved } from './bindings.tsx'
+import { useAroundWallet, useSaved } from './bindings.tsx'
 import { inkOf } from './face.tsx'
 import { pixelsOf } from './pixels.ts'
 
@@ -132,26 +130,8 @@ async function mainOf(picture: string): Promise<string | null> {
   return css(rgbOf([most[0] / most[3], most[1] / most[3], most[2] / most[3]]))
 }
 
-/** Two whose logos come with the page. Stellar's own logo is black, and its colour is this yellow. */
-const OURS: Record<string, string> = {
-  native: '#fdda24',
-  ...Object.fromEntries(Object.values(USDC).map((id) => [id, '#2775ca'])),
-}
-/** A logo with no colour in it at all. */
+/** A picture with no colour in it at all. */
 const GRAPHITE = '#3b3b3e'
-
-/** Nothing while it's being read. A coin with no logo has the colour its picture is drawn in. */
-export function useTint(id: string, waits: boolean): string | undefined {
-  const picture = usePicture(id)
-  const ours = OURS[id]
-  const { data, isError } = useQuery({
-    queryKey: ['tint', id],
-    queryFn: async () => (await mainOf(picture ?? '')) ?? GRAPHITE,
-    enabled: !ours && !!picture,
-    ...{ staleTime: Number.POSITIVE_INFINITY, refetchInterval: false, retry: 1 },
-  })
-  return ours ?? data ?? (isError || (!picture && !waits) ? inks[inkOf(id)].light.field : undefined)
-}
 
 /** Nothing while it's being read. One without a picture has the colour its collection is drawn in. */
 export function useRoom(i: Collectible | undefined): string | undefined {

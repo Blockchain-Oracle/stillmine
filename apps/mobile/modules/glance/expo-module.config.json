@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["GlanceModule"]
+  },
+  "android": {
+    "modules": ["xyz.stillmine.glance.GlanceModule"]
+  }
+}

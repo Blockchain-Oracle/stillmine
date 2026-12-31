@@ -18,7 +18,7 @@ import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } 
  * least height for it, in pixels.
  */
 export function useKeys(tall = 620) {
-  const touch = `(pointer: coarse) and (min-height: ${tall}px) and (max-width: 819px)`
+  const touch = `(pointer: coarse) and (min-height: ${tall}px) and (max-width: 959px)`
   const watch = useCallback(
     (tell: () => void) => {
       const m = matchMedia(touch)

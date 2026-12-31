@@ -5,10 +5,11 @@ import { DOCS, NETWORKS } from '@stillmine/core/config'
 import { toUnits } from '@stillmine/core/money'
 import type { Account } from '@stillmine/core/read'
 import { listed, ltr } from '@stillmine/core/say'
-import { short, typedProblem } from '@stillmine/core/words'
+import { short } from '@stillmine/core/words'
+import { typedProblem } from '@stillmine/core/words/more'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Pencil } from '../../icons/bold-more.tsx'
 import { ChevronRight, Lock } from '../../icons.tsx'
@@ -17,7 +18,8 @@ import { useAroundWallet, useNetwork } from '../bindings.tsx'
 import { Face } from '../face.tsx'
 import { site } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
-import { brief, offline, TextButton } from '../pieces.tsx'
+import { brief } from '../pieces.tsx'
+import { offline, TextButton } from '../pieces-more.tsx'
 import { Figure } from './figure.tsx'
 import { Gate } from './gate.tsx'
 import { NewKey } from './newkey.tsx'
@@ -41,7 +43,7 @@ export default function Bring(props: Props) {
 function Typed({ onBack, onCreate }: Props) {
   const { wallet } = useAroundWallet()
   const network = useNetwork()
-  const { online } = useAround()
+  const online = useOnline()
   const typing = useTyped()
   const [accounts, setAccounts] = useState<Account[]>()
   const [owner, setOwner] = useState<string>()

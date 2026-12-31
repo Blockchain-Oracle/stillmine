@@ -11,7 +11,7 @@
 }
 .sf-says h2 {
   font-size: 30px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 36px;
   letter-spacing: -0.03em;
 }
@@ -111,7 +111,7 @@
 }
 .sf-row .pk-what > b {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 510;
 }
 .sf-row small[data-is="open"] {
   color: var(--color-out);
@@ -120,7 +120,7 @@
   flex: none;
   padding: 3px 9px;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-soft);
   background: var(--color-fill);
   border-radius: 99px;
@@ -210,7 +210,7 @@
 .sf-head {
   padding: 10px 4px 4px;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .sf-too {
@@ -218,7 +218,7 @@
   min-height: 40px;
   padding-inline: 15px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   background: var(--color-fill);
   border-radius: 99px;
 }
@@ -228,7 +228,7 @@
   align-items: center;
   justify-content: center;
   height: 58px;
-  font-weight: 620;
+  font-weight: 510;
   background: var(--color-fill);
   border-radius: 99px;
 }
@@ -245,7 +245,7 @@
   place-items: center;
   height: 76px;
   font-size: 27px;
-  font-weight: 640;
+  font-weight: 580;
   letter-spacing: 0.04em;
   background: var(--color-fill);
   border-radius: 24px;
@@ -271,7 +271,7 @@
   gap: 8px;
   overflow: hidden;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-soft);
   text-align: center;
 }
@@ -314,23 +314,17 @@
   }
 }
 
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .st .sf-both {
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
     gap: 56px;
   }
   .sf-both > .st-all {
     position: sticky;
-    top: 24px;
+    top: calc(var(--head) + 10px);
   }
   .sf-stand .sf-says {
     padding-top: 12px;
-  }
-}
-@media (min-width: 700px) and (max-width: 859px) {
-  .st .sf-both {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    gap: 28px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

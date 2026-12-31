@@ -35,14 +35,20 @@ import {
   MOST_COINS,
   minuteOf,
   type Network,
+  NOETHER,
   PAPERS,
+  POCKETS,
   RENEWALS,
+  ROUNDS,
   THEIRS,
   USDC,
+  VAULTS,
 } from '@stillmine/core/config'
 import { earnIn } from '@stillmine/core/earn'
 import { type ByLink, type Job, keeps, type Onward, type Reason } from '@stillmine/core/flow'
+import { betIn } from '@stillmine/core/rounds'
 import type { ChangePapers } from '@stillmine/core/server'
+import { tradeIn } from '@stillmine/core/trade'
 
 export class NotAllowed extends Error {
   readonly code: Reason['code']
@@ -64,12 +70,25 @@ export interface When {
 export interface Known {
   guard: string
   owner: string
-  kind: 'send' | 'swap' | 'earn' | 'out' | 'protect' | 'renew' | 'save' | 'add-key' | 'keep-only'
+  kind:
+    | 'send'
+    | 'swap'
+    | 'earn'
+    | 'bet'
+    | 'trade'
+    | 'out'
+    | 'protect'
+    | 'renew'
+    | 'save'
+    | 'add-key'
+    | 'keep-only'
   tree: Tree
   approvals: xdr.SorobanAuthorizationEntry[]
   until: number
   /** Coins on Stellar's own system it touches, so their refusals can be read. */
   coins: string[]
+  /** Who has the last word on something lent, when it's refused. */
+  asks?: 'pool' | 'vault' | 'exchange'
   /** How many coins it gives permission for. Each one makes it dearer. */
   gives: number
 }
@@ -109,11 +128,21 @@ interface Named {
   take: bigint
   least: bigint
 }
-/** A payment names no coins to take first or to bring back. What does goes to the exchange, the pool, or the bridge. */
+/** What somebody's own small contract for a trade is asked. Which address it has to be is checked with the rest. */
+const POCKET = ['open', 'add', 'close', 'set']
+/** A payment names no coins to take first or to bring back. What does goes to the exchange, the pool, a round, a market or the bridge. */
 const kindOfRun = (args: unknown[], network: Network): Known['kind'] => {
   const [, coins, calls] = args as [unknown, unknown, Inner[] | undefined]
+  const last = Array.isArray(calls) ? calls.at(-1) : undefined
+  // Where a trade closes by itself can be changed without any money.
+  const its = NOETHER[network.id]
+  if (last && its && [its.market, its.router].includes(last.contract)) return 'trade'
+  if (last && POCKETS[network.id] && POCKET.includes(last.function)) return 'trade'
   if (!Array.isArray(coins) || !coins.length) return 'send'
-  if (calls?.[0]?.contract === LEND[network.id].pool) return 'earn'
+  const vaults = Object.values(VAULTS[network.id] ?? {}).map((v) => v.at)
+  if (last && [LEND[network.id].pool, ...vaults].includes(last.contract)) return 'earn'
+  // Paid with another coin, the exchange comes first.
+  if (last && last.contract === ROUNDS[network.id]?.at) return 'bet'
   return calls?.[1]?.contract === BRIDGE[network.id].takes ? 'out' : 'swap'
 }
 
@@ -124,8 +153,12 @@ function checkSwap(args: unknown[], guard: string, network: Network) {
   const [only, ...more] = calls
   if (!give || !get || others.length || !only || more.length) return no('Not a swap')
   const { router, pools } = EXCHANGE[network.id]
-  if (only.contract !== router || only.function !== 'swap_chained') no('Not an exchange we know')
-  const [who, way, from, amount, least, ...rest] = only.args
+  // The other call names what comes out first, and then the most that goes in. What isn't needed of that comes back.
+  const exactly = only.function === 'swap_chained_strict_receive'
+  if (only.contract !== router || (only.function !== 'swap_chained' && !exactly))
+    no('Not an exchange we know')
+  const [who, way, from, one, other, ...rest] = only.args
+  const [amount, least] = exactly ? [other, one] : [one, other]
   if (rest.length || who !== guard) no('Not for this wallet')
   if (!Array.isArray(way) || !way.length || way.length > Math.max(...pools)) no('Not a way we take')
   if (give.coin === get.coin || give.take <= 0n || give.least !== 0n || get.take !== 0n || get.least <= 0n)
@@ -321,12 +354,16 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const main = kind === 'renew' ? signed[0] : signed.find((s) => s.by === tree.contract)
   if (!main) return no('An approval is missing')
   if (main.call !== callIn(job.call)) no('Signed for something else')
-  const runs = kind === 'send' || kind === 'swap' || kind === 'earn' || kind === 'out'
+  const runs = ['send', 'swap', 'earn', 'bet', 'trade', 'out'].includes(kind)
   const said = runs ? (args[0] as Record<string, unknown>) : undefined
   if (said && Object.keys(said).sort().join() !== 'made,random') no('Not an action number')
   const number = said ? hex(said.random as Uint8Array) : main.number
   if (number !== job.id) no('Its number doesn’t match')
-  if (said && job.call.length > (kind === 'swap' ? LONGEST_SWAP : LONGEST_PAYMENT)) no('Too long')
+  if (
+    said &&
+    job.call.length > (['swap', 'earn', 'bet', 'trade'].includes(kind) ? LONGEST_SWAP : LONGEST_PAYMENT)
+  )
+    no('Too long')
   const by = new Map(signed.map((s) => [s.by, s.key]))
   const state = await guards.of(guard)
   if (!state) no('Not one of our wallets')
@@ -360,8 +397,9 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   const filling = { guard, owner, network, newest, until }
   const swap = kind === 'swap' ? checkSwap(args, guard, network) : undefined
   // Written here again from what it says, so it can't hold anything we don't know.
-  const pool =
-    kind === 'earn' ? (earnIn(network, tree)?.contracts ?? no('Not something the pool does')) : undefined
+  const pool = kind === 'earn' ? (earnIn(network, tree) ?? no('Not something the pool does')) : undefined
+  const bet = kind === 'bet' ? (betIn(network, owner, tree) ?? no('Not a bet on a round')) : undefined
+  const trade = kind === 'trade' ? (tradeIn(network, owner, tree) ?? no('Not a trade we know')) : undefined
   const out =
     kind === 'out'
       ? outIn(network, tree)
@@ -374,10 +412,15 @@ export async function known(job: Job, network: Network, newest: number, guards: 
       ? checkLink(args, filling, l)
       : kind === 'send'
         ? checkRun(args, guard, owner, tree)
-        : (swap?.coins ?? pool ?? out ?? [coinContract('native', network.passphrase)])
+        : (swap?.coins ??
+          pool?.contracts ??
+          bet?.contracts ??
+          trade?.contracts ??
+          out ?? [coinContract('native', network.passphrase)])
   if (runs && !helped) for (const c of new Set(coins)) if (!(await guards.coin(c))) no('Not a coin')
   // Their coins are fine, but the way between them goes through somebody's own code.
-  if (!(await Promise.all((swap?.through ?? []).map((c) => guards.coin(c)))).every(Boolean))
+  const through = swap?.through ?? pool?.through ?? bet?.through ?? trade?.through ?? []
+  if (!(await Promise.all(through.map((c) => guards.coin(c)))).every(Boolean))
     no('Not a way we take', 'no-route')
   // Each one makes it dearer, and a contract that isn't a coin could make us pay for whatever it likes to do.
   const grants = (kind === 'protect' ? args[1] : kind === 'renew' ? args[0] : []) as [string, string][]
@@ -385,7 +428,8 @@ export async function known(job: Job, network: Network, newest: number, guards: 
   if (gives > MOST_COINS) no('Too many coins')
   if (grants.some(([is]) => is !== 'Coin')) no('Not a coin')
   if (!(await Promise.all(grants.map(([, c]) => guards.coin(c)))).every(Boolean)) no('Not a coin')
-  return { guard, owner, kind, tree, approvals, until, coins, gives }
+  const asks = !pool ? undefined : pool.what.vault ? 'vault' : pool.what.pays ? 'exchange' : 'pool'
+  return { guard, owner, kind, tree, approvals, until, coins, gives, ...(asks && { asks }) }
 }
 
 /** What an address's own wallet said yes to. */

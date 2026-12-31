@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { atMinute, LINK, minuteIn, minuteOf, TIME, USDC } from '../config/index.ts'
 import type { Action } from '../flow/action.ts'
-import { checkReceiver, checkTyped, cleanAmount, goesByLink, memoFrom, sentLately } from './check.ts'
+import { cleanAmount, memoFrom } from './check.ts'
+import { checkReceiver, checkTyped, goesByLink, sentLately } from './receiver.ts'
 
 test('an amount never grows or shrinks because of how it was written', () => {
   const typed = {

@@ -1,6 +1,7 @@
 /** Looking for something in what happened. What they pick stands in the search field as its picture: a face, or a coin. */
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { gave } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { asFile, type Item } from '@stillmine/core/read/activity'
 import {
@@ -19,7 +20,9 @@ import { capital, day, locale, ltr } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from '../icons/bold.tsx'
+import { Trend } from '../icons/bold-market.tsx'
 import { Close, Sliders } from '../icons/bold-more.tsx'
+import { Ticket } from '../icons/bold-round.tsx'
 import type { Icon } from '../icons/few.tsx'
 import { ArrowDown, ArrowUp, Percent, Repeat, ShieldTick } from '../icons.tsx'
 import { Button } from '../parts.tsx'
@@ -27,7 +30,8 @@ import { saveFile } from '../save.ts'
 import { useCalled, useHide, useNames, useSaved, useWallet } from './bindings.tsx'
 import { Digits } from './digits.tsx'
 import { Face } from './face.tsx'
-import { brief, Logo, TextButton } from './pieces.tsx'
+import { brief, Logo } from './pieces.tsx'
+import { TextButton } from './pieces-more.tsx'
 import { named } from './rows.tsx'
 
 const KIND: Record<Kind, { name: string; Icon: Icon }> = {
@@ -48,6 +52,18 @@ const KIND: Record<Kind, { name: string; Icon: Icon }> = {
       return t`Swaps`
     },
     Icon: Repeat,
+  },
+  trades: {
+    get name() {
+      return t`Long or short`
+    },
+    Icon: Trend,
+  },
+  rounds: {
+    get name() {
+      return t`Up or Down`
+    },
+    Icon: Ticket,
   },
   earn: {
     get name() {
@@ -84,7 +100,8 @@ export function useSays() {
     (i: Item): (string | undefined)[] => {
       if (i.from === 'here') {
         const { what: w } = i.action
-        const amount = 'amount' in w ? brief(fromUnits(BigInt(w.amount))) : undefined
+        const units = w.kind === 'swap' ? gave(w, i.action.end) : 'amount' in w ? BigInt(w.amount) : undefined
+        const amount = units === undefined ? undefined : brief(fromUnits(units))
         return [
           'to' in w ? names(w.to) : undefined,
           w.kind === 'out' ? placeName(w.there) : undefined,

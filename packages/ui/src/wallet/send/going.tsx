@@ -19,17 +19,19 @@ import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr } from '@stillmine/core/say'
 import { WouldFail } from '@stillmine/core/wallet'
-import { fixOf, ON_ITS_WAY, passkeyProblem, short, twoSteps, WHY, whyOf } from '@stillmine/core/words'
+import { fixOf, ON_ITS_WAY, passkeyProblem, short, WHY, whyOf } from '@stillmine/core/words'
+import { twoSteps } from '@stillmine/core/words/more'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNameOf, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { withMemo, writeWho } from '../draft.ts'
 import { useWhileHere } from '../frame.tsx'
 import { itemPath } from '../items.ts'
 import { useWorth } from '../pay/payee.ts'
-import { Details, exact, fullDate, itemName, memoSaid, sum, TextButton, Thumb } from '../pieces.tsx'
+import { exact, fullDate, itemName, sum } from '../pieces.tsx'
+import { Details, memoSaid, TextButton, Thumb } from '../pieces-more.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { Lost, useTap, View } from '../swap/going.tsx'
@@ -95,7 +97,7 @@ function OnItsWay({ a, onClose }: { a: Action; onClose: () => void }) {
   const to = paidTo(a.what)
   const who = useNameOf(to)
   const now = useNow(500)
-  const { online } = useAround()
+  const online = useOnline()
   const [busy, setBusy] = useState<Way | 'again'>()
   const [problem, setProblem] = useState<string>()
 

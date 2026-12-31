@@ -112,7 +112,7 @@
 }
 .gp-who > b {
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 26px;
   letter-spacing: -0.015em;
 }
@@ -123,7 +123,7 @@
   min-height: 40px;
   padding-inline: 14px;
   font-size: 16px;
-  font-weight: 560;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
   color: var(--color-soft);
   border-radius: 99px;
@@ -172,12 +172,12 @@
 }
 .gp-says[role="alert"] {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 510;
 }
 .gp-note {
   padding: 2px 16px 8px;
   font-size: 17px;
-  font-weight: 540;
+  font-weight: 510;
   line-height: 23px;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -258,11 +258,17 @@
 .ar b {
   display: block;
   font-size: 19px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 24px;
   letter-spacing: -0.015em;
   color: var(--color-in);
   font-variant-numeric: tabular-nums;
+}
+.ar[data-plain] b {
+  overflow: hidden;
+  font-size: 17px;
+  color: inherit;
+  text-overflow: ellipsis;
 }
 .ar small {
   display: block;
@@ -299,7 +305,7 @@
   padding-inline: 14px 18px;
   margin-block: 4px 10px;
   font-size: 16px;
-  font-weight: 620;
+  font-weight: 510;
   color: var(--on-accent);
   background: var(--accent);
   border-radius: 22px;

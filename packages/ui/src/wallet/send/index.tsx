@@ -6,12 +6,15 @@ import { useAllowing } from '../adding/allowing.tsx'
 import { useAdding } from '../adding/index.tsx'
 import { useMissing } from '../adding/missing.tsx'
 import { useWallet } from '../bindings.tsx'
+import { earnMade } from '../earn/at.ts'
 import { useEarning } from '../earn/index.tsx'
 import { useFinding } from '../find/index.tsx'
 import { plain } from '../link.ts'
 import { useGetting } from '../paid/index.tsx'
+import { perpAt } from '../perps/at.ts'
 import { usePerson } from '../person/index.tsx'
 import { useGuarding } from '../protection/drawer.tsx'
+import { roundAt } from '../rounds/at.ts'
 import { useSetting } from '../settings/drawer.tsx'
 import { Sheet } from '../sheet.tsx'
 import { useSiting } from '../sites/drawer.tsx'
@@ -39,6 +42,17 @@ export const SendPage = ({ step, id }: { step?: string | undefined; id?: string 
 export function PaymentPage({ id }: { id: string }) {
   const { actions } = useWallet()
   const a = actions.find((x) => x.id === plain(id))
+  // It's looked at on its round's page, and as long as it isn't in, that page shows how it goes.
+  if (a?.what.kind === 'bet') {
+    const { round, side } = a.what
+    return <Redirect to={roundAt(round)} state={a.state === 'done' ? {} : { side, made: a.id }} replace />
+  }
+  // The same for a long or a short.
+  if (a?.what.kind === 'trade') {
+    const { on, long } = a.what
+    return <Redirect to={perpAt(on)} state={a.state === 'done' ? {} : { long, made: a.id }} replace />
+  }
+  if (a?.what.kind === 'earn') return <Redirect to="/earn" state={earnMade({ ...a, what: a.what })} replace />
   return a?.what.kind === 'swap' || a?.what.kind === 'out' ? <Follow of={a} /> : null
 }
 /** Never a page here: it opens over the list it's in. */
@@ -54,11 +68,9 @@ export function Over({ at }: { at: string }) {
     if (at === '/items/find') go('/', { replace: true, state: { seeing: 'items' } })
     else go(pageUnder(at), { replace: true })
   }
-  const { actions } = useWallet()
   const followed = kind === 'payment' ? id : undefined
-  const pool = actions.find((a) => a.id === followed)?.what.kind === 'earn'
-  const earning = useEarning(at, pool ? followed : undefined, shut)
-  const paying = usePaying(pool ? undefined : followed, shut)
+  const earning = useEarning(at)
+  const paying = usePaying(followed, shut)
   const { shown, lost } = useReceipt(kind === 'activity' ? id : undefined, shut)
   const adding = useAdding(at, shut)
   const allowing = useAllowing(at, shut)

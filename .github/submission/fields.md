@@ -8,7 +8,7 @@ Ready to paste into DoraHacks, in the order of its form, as its [own guide](http
 |---|---|
 | **Name** * | Stillmine |
 | **Logo** * | [`logo.png`](logo.png), 512 × 512 |
-| **Vision** * (“the problem which this project solves”) | On Stellar, your address is your public key, so a large quantum computer could spend your money. Stillmine keeps your address, switches its old key off, and a quantum-safe one takes over. |
+| **Vision** * (“the problem which this project solves”) | Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader you leave the wallet, and to be quantum-safe you leave your address. Stillmine does it all in one wallet, on the address you already have, and pays the gas. |
 | **Category** * | Crypto / Web3 |
 | **Is this an AI agent?** * | No |
 | **GitHub** | https://github.com/Blockchain-Oracle/stillmine |
@@ -22,7 +22,7 @@ All of [`story.md`](story.md), pasted as it is. The editor reads Markdown, and t
 
 ## 3. Team *
 
-**Team information:** One builder, Blockchain Oracle: blockchain engineer, auditor and researcher. The contracts in Rust, the wallet on the web, in Chrome, on iPhone and on Android, the server and the docs were all written for this event.
+**Team information:** One builder, Blockchain Oracle: blockchain engineer, auditor and researcher. The five contracts in Rust, the wallet on the web, in Chrome, on iPhone and on Android, the server and the docs were all written for this event.
 
 **Open recruitment:** No
 
@@ -38,11 +38,12 @@ If a question asks for it:
 
 | | |
 |---|---|
-| In one line | Keep your Stellar address. Make it quantum-safe. The old key is switched off, a new one takes over, and everybody pays you as before. Pay, tap, swap, bridge, lend and borrow. Gas is on us. |
-| What’s new | ML-DSA on a normal `G…` address, today. A 341-line contract joins the check that came with Protocol 30 to the address people already have. |
+| In one line | No other Stellar wallet does this. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us. |
+| What’s new | Perps, bets on a price and copying a trade inside a Stellar wallet. ML-DSA on a normal `G…` address, today: a 354-line contract joins the check that came with Protocol 30 to the address people already have. And a market Stellar didn’t have: rounds on where a price goes, decided by Reflector in a contract without an owner. |
 | Network | Stellar Testnet |
-| Factory contract | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
-| An address with its old key off, and 44 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GB7ZCLRUUZOLKIE56TKDWH3MX32ZDEKJ4IBYX7HM4E2VDTXZR3ZWVKTT |
+| Factory contract | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
+| Up or Down’s contract | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
+| An address with its old key off, and 65 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P |
 | How to run it | `git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm install && pnpm start` |
 | How to check it | `node proof/all.mjs`, with no account and no key |
 | The wallet | https://stillmine.xyz/app |

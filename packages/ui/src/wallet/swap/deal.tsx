@@ -3,7 +3,8 @@ import { ltr } from '@stillmine/core/say'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Tick } from '../../icons/bold-more.tsx'
 import { Face } from '../face.tsx'
-import { codeOf, exact, Soon, Wrong } from '../pieces.tsx'
+import { codeOf, exact } from '../pieces.tsx'
+import { Soon, Wrong } from '../pieces-more.tsx'
 import { Crossing, type Ends, type Goes } from './crossing.tsx'
 import { Coin } from './note.tsx'
 import { ends, nameOf, type Side, type Sides } from './sides.ts'
@@ -34,7 +35,16 @@ export function Moving({ of, done, state }: { of: Sides | Ends; done: number; st
 
 const Half = ({ side, units, waits }: { side: Side; units?: bigint; waits?: string }) => (
   <span>
-    <b>{units !== undefined ? many(units, side.coin) : waits ? <Soon label={waits} /> : '—'}</b>
+    <b>
+      {units !== undefined ? (
+        // Too long for one line, the coin goes to the next one whole.
+        many(units, side.coin).replace('\u00a0', ' ')
+      ) : waits ? (
+        <Soon label={waits} />
+      ) : (
+        '—'
+      )}
+    </b>
     {nameOf(side.at)}
   </span>
 )

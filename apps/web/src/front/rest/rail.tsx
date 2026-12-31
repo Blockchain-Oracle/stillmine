@@ -8,7 +8,7 @@ import type { Pics } from '../pic.tsx'
 
 /** Every picture is there in the light and in the dark, under the same name. */
 const files = import.meta.glob<string>(
-  '../pics/{price,person,link,bridge,metamask,sites,receipt,find,arabic,euro,item,memo,words}-*.webp',
+  '../pics/{explore,coin,person,link,bridge,metamask,sites,receipt,find,arabic,euro,item,memo,words}-*.webp',
   { eager: true, import: 'default' },
 )
 const both = (name: string): Pics => [
@@ -17,7 +17,8 @@ const both = (name: string): Pics => [
 ]
 
 const shown = (): [name: string, says: string][] => [
-  ['price-web', t`Prices`],
+  ['explore-phone', t`What moved today`],
+  ['coin-web', t`Every coin up close`],
   ['person-pop', t`People`],
   ['link-phone', t`Money by link`],
   ['bridge-web', t`USDC from other chains`],

@@ -171,3 +171,51 @@ export function readSentence(
   const acts = !!said.amount || !!said.into || (!!said.does && (said.who.length > 0 || !!coin))
   return acts ? said : undefined
 }
+
+/**
+ * "long btc", "short eth 5x 20": which coin, which way it should go, how many times, and how much of their money goes in.
+ * Nothing when any word of it means something else.
+ */
+export function readTrade(
+  text: string,
+  {
+    coins,
+    ways,
+    small,
+    group,
+  }: {
+    coins: { id: string; names: string[] }[]
+    ways: Record<'long' | 'short', string>
+    small: string
+    group: string
+  },
+): { id: string; long: boolean; times?: number; amount?: string } | undefined {
+  let [long, id, times, amount] = [] as [boolean?, string?, number?, string?]
+  const [longs, shorts, says] = [list(ways.long), list(ways.short), list(small)]
+  for (const w of plain(plainDigits(text)).split(/\s+/).filter(Boolean)) {
+    if (long === undefined && (longs.includes(w) || shorts.includes(w))) {
+      long = longs.includes(w)
+      continue
+    }
+    const many = /^(\d{1,2})[x×]$/.exec(w)?.[1]
+    if (many && times === undefined) {
+      times = Number(many)
+      continue
+    }
+    const much = amount === undefined ? readAmount(w.replace(/^\$|\$$/, ''), group) : undefined
+    if (much) {
+      amount = much
+      continue
+    }
+    const called = (fits: (name: string) => boolean) =>
+      coins.find((c) => c.names.some((n) => fits(plain(n))))?.id
+    const its = called((n) => n === w) ?? (w.length > 2 ? called((n) => n.startsWith(w)) : undefined)
+    if (its && id === undefined) {
+      id = its
+      continue
+    }
+    if (!says.includes(w)) return undefined
+  }
+  if (id === undefined || long === undefined) return undefined
+  return { id, long, ...(times && { times }), ...(amount && { amount }) }
+}

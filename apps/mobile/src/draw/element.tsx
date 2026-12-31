@@ -8,6 +8,7 @@ import {
   createContext,
   Fragment,
   type ReactNode,
+  type Ref,
   type RefObject,
   use,
   useCallback,
@@ -24,6 +25,9 @@ import {
   type HostInstance,
   type LayoutChangeEvent,
   Linking,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -43,7 +47,7 @@ import { Field } from './field.tsx'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { Layer, Layers } from './layers.tsx'
 import { Light } from './light.tsx'
-import { isStill, Moves, Opening, Slides } from './moves.tsx'
+import { type Growing, Grows, isGrowing, isStill, Moves, Opening, Slides } from './moves.tsx'
 import {
   apart,
   BIGGER,
@@ -604,6 +608,8 @@ function touches(p: Props, dom: Dom, still: (is: boolean) => void) {
           event({
             ...{ clientX: f.clientX, clientY: f.clientY, pointerId: f.identifier, timeStamp: e.timestamp },
             ...{ pointerType: 'touch', button: 0, isPrimary: true, currentTarget: dom, target: dom },
+            // The finger is the button, and it's down until it's lifted.
+            buttons: k === 'onTouchStart' || k === 'onTouchMove' ? 1 : 0,
           }),
         )
     }
@@ -651,18 +657,32 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
   const page = useRef<Sheet>(undefined)
   const { ref } = props
   const view = useRef<HostInstance>(null)
+  const act = useRef<((detail?: number) => void) | undefined>(undefined)
   const [dom] = useState(() =>
     makeDom({
       ...{ node: () => now.current, view: () => view.current, put: change },
       does: {
+        click: () => act.current?.(),
         // Read aloud from here on, once what it belongs to is on screen. Nothing happens while nobody has that on.
         focus: () =>
           void setTimeout(
             () => view.current && AccessibilityInfo.sendAccessibilityEvent(view.current, 'focus'),
             100,
           ),
-        scrollTo: (x, y) => page.current?.scrollTo(typeof x === 'number' ? (y ?? 0) : (x.top ?? 0)),
+        scrollTo(x, y) {
+          const to: ScrollToOptions = typeof x === 'number' ? { left: x, ...(y && { top: y }) } : x
+          const { left = 0, top = 0 } = to
+          if (now.current.drawn.scrolls !== 'x') return page.current?.scrollTo(top)
+          const go = () => {
+            const row = view.current as unknown as { scrollTo?: (to: object) => void } | null
+            row?.scrollTo?.({ x: Math.max(0, left), animated: to.behavior === 'smooth' && !isStill() })
+          }
+          go()
+          // One that has just come can't go anywhere until the phone has put it on screen.
+          requestAnimationFrame(() => requestAnimationFrame(go))
+        },
       },
+      read: () => page.current?.top ?? 0,
     }),
   )
   // As soon as it's there: what it stands in may measure it before it's painted.
@@ -690,7 +710,10 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
         },
       })
     if (!d.holds) return
-    if (width && (holds?.cw !== width || holds.ch !== height)) setHolds({ cw: width, ch: height })
+    // What stands in it goes by the room inside, without what it keeps around that.
+    const cw = width - num(d.box.paddingStart) - num(d.box.paddingEnd)
+    const ch = height - num(d.box.paddingTop) - num(d.box.paddingBottom)
+    if (width && (holds?.cw !== cw || holds.ch !== ch)) setHolds({ cw, ch })
   }
   useLayoutEffect(measure)
   const screen = useMemo(() => (holds ? { ...outside, ...holds } : outside), [outside, holds])
@@ -703,9 +726,12 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     return () => mine?.tell(undefined)
   }, [mine, stands])
 
-  const act = useRef<(() => void) | undefined>(undefined)
   /** Nothing happens when what was pressed is gone by the time it's its turn, or can't be pressed any more. */
-  const onPress = useCallback(() => inTurn(() => view.current && act.current?.()), [])
+  const onPress = useCallback((e?: GestureResponderEvent) => {
+    // Pressed by a voice reader or by us, there's no finger. As in a browser that's told apart by `detail`.
+    const detail = e?.nativeEvent?.changedTouches ? 1 : 0
+    inTurn(() => view.current && act.current?.(detail))
+  }, [])
   const found =
     __DEV__ && (PRESSED.has(tag) || tag === 'label' || !!props.onClick || tag === 'li' || !!props['data-n'])
   useEffect(() => {
@@ -768,8 +794,8 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       href?: string
       disabled?: boolean
     }
-    const go = () => {
-      const e = event({ currentTarget: dom, target: dom })
+    const go = (detail = 0) => {
+      const e = event({ currentTarget: dom, target: dom, detail })
       onClick?.(e)
       if (tag === 'button' && props.type === 'submit') form?.send()
       if (href && !e.stopped) void Linking.openURL(href).catch(() => undefined)
@@ -800,6 +826,8 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     if (
       flows &&
       !pressed &&
+      // Nothing in it but what the look adds: that's a shape, like the knob of a switch.
+      (all.length > 0 || !hasExtra(node, '::after')) &&
       ((WORDS.has(tag) && !cls.includes('sc-address')) ||
         all.some(isWord) ||
         areLetters(all, node, screen)) &&
@@ -861,7 +889,13 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
     const at = {
       ...aria(props, tag, here.quiet),
       ...(whole && { accessible: true, 'aria-label': read(children).trim() }),
-      ...(props.inert ? { pointerEvents: 'none' as const } : undefined),
+      // Android fades what's in a box one by one, so a ring shone through its own middle. As one, as in a browser.
+      ...(Platform.OS === 'android' &&
+        typeof d.box.opacity === 'number' &&
+        d.box.opacity > 0 &&
+        d.box.opacity < 1 && { needsOffscreenAlphaCompositing: true }),
+      // Said both ways: a list that was once told not to be touched keeps to it until it's told otherwise.
+      ...('inert' in props && { pointerEvents: props.inert ? ('none' as const) : ('auto' as const) }),
       ...touches(props, dom, (is) => {
         if (d.mine) sheet.around(node)?.hold(is)
       }),
@@ -883,16 +917,34 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       }),
     }
 
-    if (d.stuck) return <Stuck style={style}>{inn}</Stuck>
+    if (d.stuck)
+      return (
+        <Stuck
+          style={style}
+          view={view}
+          grows={isGrowing(d.moves) ? d.moves : undefined}
+          onLayout={at.onLayout as Tells}
+        >
+          {inn}
+        </Stuck>
+      )
+    if (d.stays !== undefined)
+      return (
+        <Stays {...{ ...at, view, style }} top={d.stays}>
+          {inn}
+        </Stays>
+      )
     // As tall as the screen: written so, or held by both its edges.
     const tall = d.box.height === '100%' || (d.box.top === 0 && d.box.bottom === 0)
-    const underClock = tag === 'dialog' && tall && d.box.backgroundColor
+    // The menu of the plus lays the page's colour over all of it, and takes it away again.
+    const [veil, dialog] = [cls.includes('wl-veil'), tag === 'dialog']
+    const underClock = tall && (dialog || (veil && props['data-on'])) && d.box.backgroundColor
     const drawn = d.holds ? (
       <Room value={screen}>{shown()}</Room>
-    ) : underClock ? (
+    ) : veil || (dialog && underClock) ? (
       <>
         {shown()}
-        <ClockOn page={String(underClock)} />
+        {underClock && <ClockOn page={String(underClock)} />}
       </>
     ) : (
       shown()
@@ -919,7 +971,11 @@ function Element({ tag, props: written }: { tag: string; props: Props }) {
       if (d.scrolls === 'x')
         return (
           <ScrollView
+            // It's the phone's own part, with how it's scrolled added to it.
+            ref={view as unknown as Ref<ScrollViewInstance>}
             horizontal
+            // Picking a word while the keyboard is open picks it. It doesn't only put the keyboard away.
+            keyboardShouldPersistTaps="handled"
             {...at}
             showsHorizontalScrollIndicator={false}
             style={[parted(d.box)[0], { flexGrow: 0 }]}
@@ -1038,7 +1094,13 @@ export function Scrolling({
   rests.current = settled
   const [is] = useState<Sheet>(() => {
     const box = () => view.current?.getNativeScrollRef() as unknown as HTMLElement | null | undefined
-    const go = (y: number, animated: boolean) => view.current?.scrollTo({ y, animated })
+    // While React is changing the page it lets go of it for a moment, and what's asked then would be lost: a tray that
+    // closes sends the page back in just that moment.
+    const go = (y: number, animated: boolean) => {
+      const now = () => view.current?.scrollTo({ y, animated })
+      if (view.current) now()
+      else queueMicrotask(now)
+    }
     return {
       get top() {
         return top.current
@@ -1082,22 +1144,33 @@ export function Scrolling({
     setMost(Number.isFinite(is.long) ? Math.max(0, Math.round(is.long - is.tall)) : 0)
   }
   useLayoutEffect(measured)
-  const onScroll = useMemo(
-    () =>
-      Animated.event<{ contentOffset: { y: number } }>(
-        [{ nativeEvent: { contentOffset: { y: scrolled } } }],
-        {
-          useNativeDriver: true,
-          listener: (e) => {
-            top.current = e.nativeEvent.contentOffset.y
-            sheet.moved()
-            if (main) passed(top.current)
-            pull(top.current)
-          },
-        },
-      ),
-    [scrolled, main, passed, pull],
+  const reads = useMemo(
+    () => ({
+      scrolled,
+      all: () => (view.current?.getInnerViewRef() as unknown as HTMLElement | null | undefined) ?? null,
+    }),
+    [scrolled],
   )
+  // The phone tells `scrolled` by itself, for as long as the page is there. Given to the page as a prop it's let go of
+  // and taken up again whenever anything on the page changes, a moment later: a tray that opened moved the page in
+  // between, what stays in sight never heard of it, and went off the screen.
+  useLayoutEffect(() => {
+    const all = view.current?.getNativeScrollRef()
+    if (!all) return
+    const tells = Animated.attachNativeEvent(
+      all,
+      'onScroll',
+      [{ nativeEvent: { contentOffset: { y: scrolled } } }],
+      undefined,
+    )
+    return () => tells.detach()
+  }, [scrolled])
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    top.current = e.nativeEvent.contentOffset.y
+    sheet.moved()
+    if (main) passed(top.current)
+    pull(top.current)
+  }
   return (
     <Bar value={holds}>
       <View
@@ -1120,7 +1193,9 @@ export function Scrolling({
           onLayout={measured}
           onContentSizeChange={measured}
         >
-          <Top value={main ? tops : undefined}>{inn}</Top>
+          <Read value={main ? reads : undefined}>
+            <Top value={main ? tops : undefined}>{inn}</Top>
+          </Read>
         </Animated.ScrollView>
         {strings}
         {main && edge}
@@ -1131,28 +1206,40 @@ export function Scrolling({
   )
 }
 
+type Tells = ((e: LayoutChangeEvent) => void) | undefined
 /**
  * What has to stay in sight stands over the end of what scrolls, with the room beside it that it had where it was
  * written. The page keeps as much room free for it as it takes.
  */
-function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
+function Stuck({
+  style,
+  view,
+  grows,
+  onLayout,
+  children,
+}: {
+  style: ViewStyle
+  view: RefObject<HostInstance | null>
+  /** What's in it is sometimes a lot more, and then it goes there from how tall it was. */
+  grows: Growing | undefined
+  onLayout: Tells
+  children: ReactNode
+}) {
   const { node } = useHere()
   const { hold, tall } = use(Bar) ?? {}
   const form = use(Form)
   const id = useRef({})
-  const {
-    bottom,
-    position: _,
-    marginBottom,
-    marginTop: __,
-    marginStart: ___,
-    marginEnd: ____,
-    ...rest
-  } = style as Props
+  const { bottom, position: _, marginBottom, marginTop: __, marginStart, marginEnd, ...rest } = style as Props
   // Over the line at the bottom of a phone that has no button.
   const up = Math.max(0, num(bottom))
   const sinks = Math.max(0, -num(bottom))
-  const sides = { paddingStart: 0, paddingEnd: 0, paddingBottom: num(rest.paddingBottom) + up }
+  // It stands at the edge of the page here, so the room it had beside it goes inside: its own, and that of what it's in.
+  // A margin that took it out over that room is a part of the sum.
+  const sides = {
+    paddingStart: num(rest.paddingStart) + num(marginStart),
+    paddingEnd: num(rest.paddingEnd) + num(marginEnd),
+    paddingBottom: num(rest.paddingBottom) + up,
+  }
   let under = num(marginBottom)
   for (let u: Node | undefined = node; u && !u.drawn.scrolls; u = u.up) {
     const { box } = u.drawn
@@ -1167,9 +1254,15 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
     hold?.(
       id.current,
       <Form value={form}>
-        <View pointerEvents="box-none" style={[rest as ViewStyle, sides]}>
-          {children}
-        </View>
+        {grows ? (
+          <Grows how={grows} {...{ view, onLayout }} style={[rest as ViewStyle, sides]}>
+            {children}
+          </Grows>
+        ) : (
+          <View ref={view} onLayout={onLayout} pointerEvents="box-none" style={[rest as ViewStyle, sides]}>
+            {children}
+          </View>
+        )}
       </Form>,
       sinks,
     )
@@ -1190,6 +1283,62 @@ function Stuck({ style, children }: { style: ViewStyle; children: ReactNode }) {
   )
 }
 const num = (v: unknown) => (typeof v === 'number' ? v : 0)
+
+/** How far the page is, for what goes along with it, and what all of the page stands in. */
+const Read = createContext<{ scrolled: Animated.Value; all: () => HTMLElement | null } | undefined>(undefined)
+/**
+ * Stays in sight under the top of the page once that has brought it there. The phone moves it by itself, as far as the
+ * page has gone, so it never comes after the finger.
+ */
+function Stays({
+  top,
+  style,
+  onLayout,
+  view,
+  ...rest
+}: ComponentProps<typeof Animated.View> & { top: number; view: RefObject<HostInstance | null> }) {
+  const { scrolled, all } = use(Read) ?? {}
+  const tops = use(Top)
+  const [y, setY] = useState<number>()
+  /** How far down it was written. */
+  const measure = () => {
+    const page = all?.()
+    let [at, down] = [view.current as unknown as HTMLElement | null, 0]
+    for (; at && at !== page; at = at.offsetParent as HTMLElement | null) down += at.offsetTop
+    setY(Math.round(down))
+  }
+  useEffect(() => (top ? undefined : () => tops?.head(0)), [top, tops])
+  const from = y === undefined ? undefined : Math.max(0, y - top)
+  const move = useMemo(
+    () =>
+      from === undefined || !scrolled
+        ? undefined
+        : scrolled.interpolate({
+            ...{ inputRange: [from, from + 1], outputRange: [0, 1] },
+            ...{ extrapolateLeft: 'clamp', extrapolateRight: 'extend' },
+          }),
+    [scrolled, from],
+  )
+  // What moves has nothing else to it. When the page is laid out in one movement (`tray.ts`), the phone writes back
+  // whatever changed in that moment as React knows it, and React doesn't know how far this was moved: the line stood
+  // somewhere on the page then, or above it, until the next scroll. Its colours change on the view inside.
+  const { zIndex } = (style ?? {}) as ViewStyle
+  const goes = useMemo(() => [{ zIndex }, move && { transform: [{ translateY: move }] }], [zIndex, move])
+  return (
+    <Animated.View pointerEvents="box-none" style={goes}>
+      <Animated.View
+        {...rest}
+        ref={view}
+        onLayout={(e) => {
+          measure()
+          if (!top) tops?.head(e.nativeEvent.layout.height)
+          if (typeof onLayout === 'function') onLayout(e)
+        }}
+        style={style}
+      />
+    </Animated.View>
+  )
+}
 
 /** Over every page, from `showModal` until it's closed. */
 function Dialog({ tag, props }: { tag: string; props: Props }) {

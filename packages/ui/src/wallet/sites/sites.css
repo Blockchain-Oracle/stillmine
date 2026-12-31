@@ -20,7 +20,7 @@
 .si-connect > h2 {
   margin-bottom: 4px;
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 620;
   letter-spacing: -0.015em;
 }
 .si-connect > .ck {
@@ -52,7 +52,7 @@
   padding-inline: 8px;
   margin-bottom: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .si-more ul {
@@ -73,7 +73,7 @@
 .si-more b {
   margin-top: 9px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 20px;
 }
 .si-more small {
@@ -91,7 +91,7 @@
   text-wrap: pretty;
 }
 .si-wc {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
   white-space: nowrap;
 }
@@ -109,7 +109,7 @@
   width: auto;
   padding-inline: 14px;
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   color: var(--color-ink);
   background: var(--color-page);
   border-radius: 99px;
@@ -176,7 +176,7 @@
 }
 .si-from h1 {
   font-size: 18px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 22px;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
@@ -227,7 +227,7 @@
   display: block;
   /* It gets smaller before it touches what it's worth, and is never cut. */
   font-size: clamp(11px, calc((100cqw - var(--room)) / var(--n) / 0.6), 24px);
-  font-weight: 640;
+  font-weight: 580;
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -269,7 +269,7 @@
   min-width: 0;
   min-height: 44px;
   font-size: 16px;
-  font-weight: 620;
+  font-weight: 510;
 }
 .si-alone > .sc-top b {
   overflow: hidden;
@@ -292,11 +292,11 @@
 .si-alone > .ck > h1 {
   padding-block: 8px 14px;
   font-size: 26px;
-  font-weight: 640;
+  font-weight: 620;
   letter-spacing: -0.03em;
 }
 
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .si-connect {
     padding: 26px 26px 24px;
   }

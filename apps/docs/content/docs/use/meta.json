@@ -1,5 +1,17 @@
 {
   "title": "Use it",
   "root": true,
-  "pages": ["start", "pay", "swap-and-earn", "other-networks", "safety", "other-sites", "extension"]
+  "pages": [
+    "start",
+    "long-or-short",
+    "up-or-down",
+    "social",
+    "market",
+    "pay",
+    "swap-and-earn",
+    "other-networks",
+    "safety",
+    "other-sites",
+    "extension"
+  ]
 }

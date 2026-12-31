@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["common", "factory", "guard", "tests"]
-exclude = ["collection", "liar"]
+members = ["common", "factory", "guard", "margin", "pocket", "pockets", "rounds", "tests"]
+exclude = ["collection", "liar", "stage"]
 
 [workspace.package]
 version = "1.0.0"
@@ -12,6 +12,7 @@ publish = false
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"
 common = { path = "common" }
+pocket = { path = "pocket" }
 
 [profile.release]
 opt-level = "z"

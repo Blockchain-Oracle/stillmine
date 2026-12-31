@@ -44,9 +44,9 @@ const stops = (words: boolean, touches: boolean): Stop[] => [
       : t`Show your code, or send a link that asks for the exact amount.`,
   },
   {
-    is: 'swap',
-    title: t`Swap and bridge`,
-    text: t`One coin for another, or USDC to and from other networks.`,
+    is: 'plus',
+    title: t`Swap, bridge and earn`,
+    text: t`Everything you can start is behind the plus, on every page.`,
   },
   { is: 'activity', title: t`Everything that happened`, text: t`Every payment, with its receipt.` },
   {

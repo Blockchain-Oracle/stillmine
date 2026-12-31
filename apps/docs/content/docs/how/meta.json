@@ -1,5 +1,5 @@
 {
   "title": "How it works",
   "root": true,
-  "pages": ["index", "old-key", "your-key", "payment", "renewals", "server", "for-sites"]
+  "pages": ["index", "old-key", "your-key", "payment", "renewals", "rounds", "results", "server", "for-sites"]
 }

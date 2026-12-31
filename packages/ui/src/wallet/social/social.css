@@ -1,0 +1,1274 @@
+/* Social. A trade is a thread on a line: up went well or was bought, down went badly or was sold. */
+.so :is(.sc-what, .wl-worth) b {
+  letter-spacing: -0.15px;
+}
+
+/* ---- Which list, and their own face at its end ---- */
+.so-strip {
+  display: flex;
+  align-items: center;
+}
+.so-strip > .ex-kinds {
+  flex: 1;
+  min-width: 0;
+}
+.so-strip > .ex-kinds > div {
+  padding-inline: 10px 0;
+}
+.so-strip > .ex-kinds button {
+  padding: 0 10px;
+  font-size: 15.5px;
+}
+.so-strip > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 44px;
+  padding-inline-end: 10px;
+}
+
+/* Nothing to search stands on these pages, so the way to it is always in the first line. */
+.ex.so:not([data-stuck]) > .wl-top .sc-find {
+  visibility: visible;
+}
+
+/* ---- A row ---- */
+.so-row {
+  gap: 12px;
+}
+.so-row[data-now] {
+  background: var(--color-fill);
+}
+.so-row .sc-what b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.so-row .sc-what b > span,
+.so-row .sc-what small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-row em {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 16px;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 7px;
+}
+.so-row .wl-worth {
+  min-width: 74px;
+}
+.so-row .wl-worth b {
+  font-weight: 510;
+}
+.so-row .wl-worth small {
+  color: var(--color-soft);
+}
+.so-pair {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+.so-pair > .th-logo {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  background: var(--color-page);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--color-page);
+}
+.so-pair > .th-logo > .wl-logo {
+  width: 20px;
+  height: 20px;
+}
+.so-round {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+/* ---- A part of a page ---- */
+.so-part {
+  padding-top: 14px;
+}
+.so-part > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.so-part h2 {
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 28px;
+  letter-spacing: -0.55px;
+}
+.so-soft {
+  padding: 14px 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.so-foot {
+  padding: 18px 0 8px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-faint);
+}
+.so-all {
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 510;
+  background: var(--color-fill);
+  border-radius: 24px;
+}
+.so-none {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 44px 16px;
+  text-align: center;
+}
+.so-none > b {
+  font-size: 18px;
+  font-weight: 560;
+  line-height: 24px;
+}
+.so-none > p {
+  max-width: 32ch;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.so-none > button {
+  width: auto;
+  margin-top: 10px;
+  padding: 0 24px;
+}
+
+/* ---- Which ones they want to see ---- */
+.so-sift {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 480;
+  color: var(--color-faint);
+  white-space: nowrap;
+}
+.so-sift[data-is] {
+  color: var(--color-ink);
+}
+.so-chips {
+  padding: 0 22px 24px;
+}
+.so-chips h4 {
+  padding: 12px 0 8px;
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.so-chips > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.so-chips button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 480;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.so-chips button > .th-logo {
+  width: 22px;
+  height: 22px;
+  margin-inline-start: -5px;
+}
+.so-chips button > .th-logo > .wl-logo {
+  width: 22px;
+  height: 22px;
+}
+.so-chips [aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+
+/* ---- The last hour ---- */
+.so-hour {
+  position: relative;
+  padding-top: 4px;
+}
+.so-hour > .so-sift {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+[dir="rtl"] .so-hour > .so-sift {
+  right: auto;
+  left: 0;
+}
+.so-says {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding-inline-end: 74px;
+  text-align: start;
+}
+.so-says > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 26px;
+  font-weight: 620;
+  line-height: 32px;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+.so-says > b > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+.so-says > small {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-line {
+  position: relative;
+  height: clamp(250px, 38dvh, 318px);
+  margin: 8px -20px 0;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+.so-line:focus-visible,
+.so-month:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+.so-zero {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-ink);
+  border-radius: 1px;
+}
+.so-bone {
+  position: absolute;
+  width: 2px;
+  background: var(--color-ghost);
+  border-radius: 1px;
+}
+.so-bone::after {
+  position: absolute;
+  bottom: -20px;
+  left: -10px;
+  width: 22px;
+  height: 22px;
+  content: "";
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.so-bone[data-up]::after {
+  top: -20px;
+  bottom: auto;
+}
+.so-hung {
+  --weave: var(--day-weave, var(--color-faint));
+  position: absolute;
+  width: 0;
+  height: 0;
+  transition: opacity 0.18s;
+  animation: so-hangs 0.6s var(--spring) backwards;
+}
+[data-theme="dark"] .so-hung {
+  --weave: var(--night-weave, var(--color-faint));
+}
+@keyframes so-hangs {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+.so-hung > svg {
+  position: absolute;
+  left: -6px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--weave);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.so-hung > svg circle {
+  fill: var(--weave);
+  stroke: none;
+}
+.so-hung > span {
+  position: absolute;
+  transform-origin: 50% 0;
+  transition: transform 0.28s var(--spring);
+}
+.so-hung[data-up] > span {
+  transform-origin: 50% 100%;
+}
+.so-hung .wl-face {
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.so-coin {
+  position: absolute;
+  background: var(--color-page);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-page);
+}
+.so-hung .so-coin {
+  right: -5px;
+  bottom: -4px;
+}
+.so-coin > .th-logo,
+.so-coin > .th-logo > .wl-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.so-line[data-held] > .so-hung:not([data-held]) {
+  opacity: 0.22;
+}
+.so-hung[data-held] {
+  z-index: 3;
+}
+.so-hung[data-held] > span {
+  transform: scale(1.28);
+}
+.so-ends {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-faint);
+}
+.so-list {
+  position: relative;
+  padding-top: 12px;
+}
+.so .ex-view > .so-list {
+  margin-top: 0;
+}
+.so-new {
+  position: sticky;
+  top: calc(var(--head) + 66px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  margin: 0 auto -38px;
+  padding: 0 16px 0 12px;
+  font-size: 14px;
+  font-weight: 520;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 19px;
+}
+
+/* ---- The leaderboard ---- */
+.so-tops {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+.so-place {
+  gap: 10px;
+}
+.so-place > i {
+  flex: none;
+  width: 18px;
+  font-size: 15px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  color: var(--color-faint);
+  text-align: center;
+}
+.so-place .wl-worth {
+  min-width: 64px;
+}
+.so-own {
+  margin-block: 4px 8px;
+  background: var(--color-fill);
+}
+.so-own .wl-face {
+  box-shadow: none;
+}
+.so-tiny {
+  flex: none;
+  overflow: visible;
+}
+.so-tiny path,
+.so-month path {
+  fill: none;
+  stroke-linecap: round;
+}
+.so-tiny [data-tone="up"],
+.so-month [data-tone="up"] {
+  stroke: var(--color-up);
+}
+.so-tiny [data-tone="down"],
+.so-month [data-tone="down"] {
+  stroke: var(--color-down);
+}
+.so-month [data-tone="up"] circle {
+  fill: var(--color-up);
+}
+.so-month [data-tone="down"] circle {
+  fill: var(--color-down);
+}
+.so-month circle {
+  stroke: none;
+}
+.so-tiny .so-floor {
+  stroke: var(--color-faint);
+  stroke-width: 1;
+}
+.so-month .so-floor {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+.so-opening {
+  padding-top: 18px;
+  text-align: center;
+}
+.so-seats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  height: 128px;
+  padding-inline: 18px;
+  border-bottom: 2px solid var(--color-ink);
+}
+.so-seats > i {
+  position: relative;
+  width: 3px;
+  background: var(--color-ghost);
+  border-radius: 2px 2px 0 0;
+}
+.so-seats > i::after {
+  position: absolute;
+  top: -9px;
+  left: -8px;
+  width: 19px;
+  height: 19px;
+  content: "";
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.so-seats > i[data-is],
+.so-seats > i[data-is]::after {
+  background: var(--color-up);
+}
+.so-opening > h2 {
+  padding-top: 24px;
+  font-size: 26px;
+  font-weight: 620;
+  line-height: 32px;
+  letter-spacing: -0.8px;
+}
+.so-opening > p {
+  max-width: 34ch;
+  margin-inline: auto;
+  padding: 8px 0 20px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.so-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 54px;
+  padding: 0 22px 0 26px;
+  font-size: 17px;
+  font-weight: 560;
+  color: var(--color-page);
+  background: var(--color-ink);
+  border-radius: 27px;
+}
+
+/* ---- Whom they follow ---- */
+.so-faces {
+  display: flex;
+  gap: 6px;
+  margin: 0 -20px 4px;
+  padding: 4px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.so-faces > button {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 7px;
+  width: 76px;
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 19px;
+}
+.so-faces > button > span:last-child {
+  max-width: 74px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-faces > [data-find] {
+  color: var(--color-soft);
+}
+.so-faces i {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-ink);
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.so-suggests {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.so-suggests > .sc-row {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+.so-suggests .so-row .sc-what small {
+  line-height: 18px;
+  white-space: normal;
+}
+.so-follow {
+  flex: none;
+  min-width: 84px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--color-page);
+  white-space: nowrap;
+  background: var(--color-ink);
+  border-radius: 20px;
+}
+.so-follow[aria-pressed="true"] {
+  color: var(--color-ink);
+  background: var(--color-fill);
+}
+.so-follow:disabled {
+  color: var(--color-faint);
+  background: var(--color-fill);
+}
+
+/* ---- What stands on top of a list ---- */
+.so .so-past {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.so .so-past[data-stays],
+.so[data-past] .so-past {
+  opacity: 1;
+}
+.so-past > :is(b, h1) {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 560;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-main.so-stand {
+  padding: 0 20px 28px;
+}
+.so-stand > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -8px -8px 0;
+}
+.so-stand > header > b {
+  flex: 1;
+  padding-inline-start: 8px;
+  font-size: 17px;
+  font-weight: 560;
+}
+.so-stand > header > .sc-back {
+  flex: none;
+  margin: 0;
+}
+.so-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 0 4px;
+  text-align: start;
+}
+.so-head > span:not(.wl-face) {
+  flex: 1;
+  min-width: 0;
+}
+.so-head b,
+.so-head small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-head > span:not(.wl-face) > b {
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 28px;
+  letter-spacing: -0.55px;
+}
+.so-head > span:not(.wl-face) > small {
+  min-height: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.so-head[data-small] {
+  gap: 12px;
+  min-height: 58px;
+}
+.so-head[data-small] > span:not(.wl-face) > b {
+  font-size: 18px;
+  line-height: 23px;
+  letter-spacing: -0.35px;
+}
+.so-head[data-small] > span:not(.wl-face) > small {
+  line-height: 19px;
+  white-space: normal;
+}
+.so-head > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+.so-big {
+  padding: 14px 0 0;
+}
+.so-big > b {
+  display: block;
+  font-size: 52px;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  line-height: 58px;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+.so-big > b[data-long] {
+  font-size: 42px;
+  letter-spacing: -1.6px;
+}
+.so-big > p {
+  padding-top: 2px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.so-big[data-words] > b {
+  font-size: 30px;
+  font-weight: 620;
+  line-height: 37px;
+  letter-spacing: -1px;
+  white-space: normal;
+}
+.so-month {
+  position: relative;
+  height: clamp(168px, 24dvh, 210px);
+  margin-top: 10px;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+.so-swung {
+  height: clamp(150px, 22dvh, 190px);
+}
+.so-month > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.so-month g {
+  transition: opacity 0.15s;
+}
+.so-month[data-held] g:not([data-lit]) {
+  opacity: 0.24;
+}
+.so-month .so-held {
+  stroke: var(--color-ink);
+  stroke-width: 5;
+}
+.so-thread {
+  --weave: var(--day-weave, var(--color-faint));
+  stroke: var(--weave);
+}
+[data-theme="dark"] .so-thread {
+  --weave: var(--night-weave, var(--color-faint));
+}
+.so-thread circle {
+  fill: var(--weave);
+}
+.so-month > .so-coin {
+  transition:
+    opacity 0.15s,
+    transform 0.28s var(--spring);
+}
+.so-month[data-held] > .so-coin:not([data-lit]) {
+  opacity: 0.34;
+}
+.so-month > .so-coin[data-lit] {
+  z-index: 1;
+  transform: scale(1.42);
+}
+.so-facts {
+  display: grid;
+  gap: 9px;
+  padding: 14px 0 4px;
+}
+.so-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 21px;
+}
+.so-facts dt {
+  flex: none;
+  color: var(--color-soft);
+}
+.so-facts dd {
+  min-width: 0;
+  font-weight: 510;
+  text-align: end;
+}
+.so-facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 21px;
+}
+
+/* ---- One trade ---- */
+/* The coin, what it costs and how it went today, in one line. */
+.so-graph {
+  position: relative;
+  margin-inline: -20px;
+}
+.so-graph > .th-logo {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+}
+.so-graph > .th-logo > .wl-logo {
+  width: 30px;
+  height: 30px;
+}
+[dir="rtl"] .so-graph > .th-logo {
+  right: 20px;
+  left: auto;
+}
+.so-graph .gr-says {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px 0;
+  padding-inline-start: 60px;
+}
+.so-graph .gr-price,
+.so-graph .gr-price[data-long] {
+  flex: none;
+  height: 30px;
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 30px;
+  letter-spacing: -0.5px;
+}
+.so-graph .gr-price > .ghost {
+  width: 96px;
+  height: 22px;
+}
+.so-graph .gr-went {
+  flex: 1;
+  min-width: 0;
+  margin-top: 1px;
+}
+.so-graph .gr-went > p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.so-graph .gr-pick {
+  padding: 10px 20px 0;
+}
+.so-graph .gr-over {
+  margin-top: 8px;
+}
+.so-graph .gr-plot {
+  height: clamp(196px, 28dvh, 260px);
+}
+.gr-dot[data-face] > i {
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 0 0 2.5px var(--color-page);
+}
+.gr-dot[data-face][data-held] > i {
+  transform: scale(1.25);
+}
+.so-copied {
+  padding-top: 14px;
+  font-size: 15px;
+  font-weight: 510;
+  line-height: 21px;
+}
+.so-does {
+  padding-top: 16px;
+}
+.so-does :is(b, h3) {
+  font-weight: 510;
+}
+.so-does small {
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.so-coinpage {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 66px;
+  margin-top: 8px;
+  text-align: start;
+}
+.so-coinpage > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.so-coinpage > .th-logo,
+.so-coinpage > .th-logo > .wl-logo {
+  width: 42px;
+  height: 42px;
+}
+.so-coinpage > span:not(.th-logo) {
+  flex: 1;
+  min-width: 0;
+}
+.so-coinpage :is(b, small) {
+  display: block;
+}
+.so-coinpage b {
+  font-weight: 510;
+}
+.so-coinpage small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.so-coinpage > svg {
+  flex: none;
+  color: var(--color-faint);
+}
+/* How much more it may get before nothing happens. */
+.or-lines > div > .or-limit {
+  gap: 4px;
+}
+.or-limit > b {
+  min-width: 62px;
+  font-weight: 510;
+  text-align: center;
+}
+.or-lines .or-limit > button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -5px;
+  background: var(--color-fill);
+  border-radius: 50%;
+}
+.or-lines .or-limit > button::after {
+  inset: -6px;
+}
+.or-limit > button:disabled {
+  opacity: 0.35;
+}
+
+/* ---- Their own page ---- */
+.so-name {
+  flex: 1;
+  min-width: 0;
+}
+.so-name > input {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 620;
+  letter-spacing: -0.55px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--color-hair);
+  border-radius: 0;
+  outline: none;
+}
+.so-name > input:focus {
+  border-color: var(--color-ink);
+}
+.so-name > input[aria-invalid] {
+  border-color: var(--color-out);
+}
+.so-name > input::placeholder {
+  color: var(--color-faint);
+}
+.so-hint {
+  min-height: 20px;
+  padding: 4px 0 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+.so-hint[data-bad] {
+  color: var(--color-out);
+}
+.so-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  font-size: 14px;
+  font-weight: 560;
+  background: var(--color-fill);
+  border-radius: 20px;
+}
+.so-edit > svg {
+  color: var(--color-soft);
+}
+.so-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 0 14px;
+  text-align: start;
+  background: var(--color-fill);
+  border-radius: 18px;
+}
+.so-switch > i {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  background: var(--color-ink);
+  border-radius: 14px;
+}
+.so-switch > i::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  content: "";
+  background: var(--color-page);
+  border-radius: 50%;
+}
+.so-switch:disabled {
+  opacity: 0.5;
+}
+.so-sees {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 6px;
+}
+.so-sees > div {
+  display: flex;
+  gap: 14px;
+}
+.so-sees > div > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.so-sees :is(b, small) {
+  display: block;
+}
+.so-sees b {
+  font-weight: 510;
+  line-height: 22px;
+}
+.so-sees small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.so-show {
+  flex: 1;
+  min-width: 0;
+}
+.so-show > p {
+  padding-bottom: 10px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+  text-align: center;
+}
+.so-up {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+}
+.so-up > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--color-page);
+  background: var(--color-in);
+  border-radius: 50%;
+}
+.so-up :is(b, small) {
+  display: block;
+}
+.so-bones {
+  position: relative;
+  height: 210px;
+  margin: 14px 0 10px;
+}
+
+@container (max-width: 375px) {
+  .so-strip > .ex-kinds button {
+    padding: 0 8px;
+    font-size: 14.5px;
+  }
+  .so-strip > button {
+    width: 44px;
+  }
+  .so-says > b {
+    font-size: 23px;
+    letter-spacing: -0.6px;
+  }
+  .so-place {
+    gap: 8px;
+  }
+}
+@container (max-width: 345px) {
+  .so-graph .gr-price,
+  .so-graph .gr-price[data-long] {
+    font-size: 18px;
+  }
+  .so-graph .gr-went {
+    font-size: 13px;
+    letter-spacing: -0.3px;
+  }
+  .so-graph .gr-went b + span {
+    display: none;
+  }
+  .so-strip > .ex-kinds button {
+    padding: 0 7px;
+  }
+  .so-says > b {
+    font-size: 21px;
+  }
+  .so-head {
+    gap: 10px;
+  }
+  .so-head > .wl-face {
+    width: 50px;
+    height: 50px;
+  }
+  .so-head > span:not(.wl-face) > b,
+  .so-name > input {
+    font-size: 19px;
+  }
+  .so-follow {
+    min-width: 78px;
+    padding: 0 12px;
+  }
+  .so-suggests .so-tiny,
+  .so-place .so-tiny,
+  .so-threads {
+    display: none;
+  }
+  .so-big[data-words] > b {
+    font-size: 25px;
+    line-height: 31px;
+  }
+}
+@media (max-height: 680px) and (max-width: 959px) {
+  .so-line {
+    height: 228px;
+  }
+  .so-month {
+    height: 150px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .so-chips button:not([aria-pressed="true"]):hover,
+  .so-all:hover,
+  .so-edit:hover {
+    background: var(--color-press);
+  }
+  .so-sift:hover {
+    color: var(--color-ink);
+  }
+}
+@container (min-width: 960px) and (min-height: 481px) {
+  .so-strip > .ex-kinds > div {
+    padding-inline: 19px 0;
+  }
+  .so-strip > .ex-kinds button {
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .so-strip > button {
+    width: 58px;
+  }
+  .so-line {
+    height: 400px;
+    margin-inline: 0;
+  }
+  .so-says > b {
+    font-size: 30px;
+    line-height: 36px;
+    letter-spacing: -1px;
+  }
+  .so-place {
+    gap: 14px;
+  }
+  .so-faces {
+    gap: 10px;
+    margin-inline: -10px;
+    padding-inline: 0;
+  }
+  .ex-pane .so-big > b {
+    font-size: 46px;
+    line-height: 52px;
+    letter-spacing: -1.7px;
+  }
+  .ex-pane .so-big > b[data-long] {
+    font-size: 40px;
+  }
+  .ex-pane .so-big[data-words] > b {
+    font-size: 26px;
+    line-height: 32px;
+    letter-spacing: -0.8px;
+  }
+  .ex-pane .so-month {
+    height: 160px;
+  }
+  .ex-pane .so-head > .wl-face {
+    width: 52px;
+    height: 52px;
+  }
+  .ex-pane .so-head[data-small] > .wl-face {
+    width: 44px;
+    height: 44px;
+  }
+  .ex-pane .so-head > span:not(.wl-face) > b {
+    font-size: 20px;
+  }
+  .ex-pane .so-head[data-small] > span:not(.wl-face) > b {
+    font-size: 17px;
+  }
+  .ex-pane .so-follow {
+    min-width: 80px;
+    padding: 0 12px;
+  }
+  .ex-pane .so-graph .gr-plot {
+    height: 156px;
+  }
+  .ex-pane .so-graph .gr-price,
+  .ex-pane .so-graph .gr-price[data-long] {
+    font-size: 18px;
+    letter-spacing: -0.4px;
+  }
+  .ex-pane .so-graph .gr-went {
+    font-size: 14px;
+    letter-spacing: -0.2px;
+  }
+}
+/* In the card whatever ends it is always in sight, however long the page above it is. */
+@media (min-width: 960px) and (min-height: 481px) {
+  .so-does > .cp-does,
+  .so-does .or > :is(.sl, .or-two, button:not(.or-shut)) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    box-shadow:
+      0 0 0 6px var(--color-page),
+      0 18px 0 14px var(--color-page);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-hung {
+    animation: none;
+  }
+}

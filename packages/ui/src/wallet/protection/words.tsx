@@ -3,13 +3,13 @@ import { t } from '@lingui/core/macro'
 import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { type ReactNode, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useSaved } from '../bindings.tsx'
 import { useBack, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { offline, SeeRest, Slow, TextButton } from '../pieces.tsx'
+import { offline, SeeRest, Slow, TextButton } from '../pieces-more.tsx'
 import { useWhole } from '../whole.ts'
 import { Envelope, type Is } from './envelope.tsx'
 import { type Listed, namesOf, useKeys } from './keys.ts'
@@ -24,7 +24,7 @@ export function WordsPage({ asked }: { asked?: boolean }) {
   const { wallet, site } = useAroundWallet()
   const saved = useSaved()
   const { owner, name: whose } = saved
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask, say } = usePasskey()
   const { all: keys, order, sure, isError, again, changed } = useKeys()
   const [, go] = useLocation()
@@ -242,7 +242,7 @@ function OldOnes({
   problem?: string | undefined
   children: ReactNode
 }) {
-  const { online } = useAround()
+  const online = useOnline()
   const { end, seen, down } = useWhole(known ? namesOf(list) : '')
   return (
     <Step

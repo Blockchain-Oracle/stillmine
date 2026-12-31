@@ -43,14 +43,14 @@ type Mark = Pick<How, 'at' | 'alpha' | 'clip'> &
 
 /** How wide our letters are, from the space to the wave, in hundredths of their size. It's written in the typeface. */
 const WIDE =
-  '31 28 35 80 65 86 71 20 39 39 46 59 22 49 22 47 65 65 65 65 65 65 65 65 65 65 22 22 59 59 59 50 89 67 60 71 69 54 52 73 68 23 40 63 52 86 69 76 59 79 64 61 59 63 71 101 64 64 54 39 47 39 59 67 40 56 60 55 60 56 33 62 57 21 21 53 21 90 57 58 60 60 38 50 36 54 55 81 57 59 47 39 23 39 59'
+  '24 23 36 52 64 81 65 19 29 29 43 56 21 42 21 49 67 41 63 63 63 64 60 53 62 61 30 30 55 54 55 57 93 69 69 71 70 61 60 71 72 28 61 66 58 89 75 75 66 75 68 65 57 69 69 97 63 59 56 36 47 36 44 56 26 56 61 56 61 58 41 61 59 26 28 61 28 89 59 59 61 61 39 54 41 59 56 83 61 55 55 40 27 40 52'
     .split(' ')
     .map(Number)
 /** Letters of other alphabets aren't in it. Most are narrower than this, and those of Chinese are square. */
-const widthOf = (c: string) => WIDE[(c.codePointAt(0) ?? 0) - 32] ?? (c >= '\u2e80' ? 100 : 62)
-const inFont = (font: string) => {
+export const widthOf = (c: string) => WIDE[(c.codePointAt(0) ?? 0) - 32] ?? (c >= '\u2e80' ? 100 : 62)
+export const inFont = (font: string) => {
   const [, weight = '500', size = '10'] = /^(\d+) ([\d.]+)px/.exec(font) ?? []
-  return { bold: Number(weight) >= 560, size: Number(size) }
+  return { weight: Number(weight), bold: Number(weight) >= 560, size: Number(size) }
 }
 
 /** As much of what a browser's canvas can do as our pictures ask of it. */
@@ -198,7 +198,7 @@ function Marks({ of, screen }: { of: readonly Mark[]; screen: Screen }) {
           x={m.x}
           y={m.y}
           fill={ink(m.fill)}
-          fontFamily="Host Grotesk"
+          fontFamily="Geist"
           fontWeight={m.bold ? '600' : '500'}
           fontSize={m.size}
           textAnchor={ANCHOR[m.align] ?? 'start'}

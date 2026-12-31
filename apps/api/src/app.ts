@@ -3,11 +3,14 @@ import { upgradeWebSocket } from '@hono/node-server'
 import type { Announced } from '@stillmine/core/across/coming'
 import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
-import { NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
+import { API, NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
+import { COIN_LINK } from '@stillmine/core/market'
+import { STEPS, type Step } from '@stillmine/core/market/facts'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
 import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
+import { ROUND_LINK } from '@stillmine/core/rounds/check'
 import type { ChangePapers } from '@stillmine/core/server'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
@@ -18,10 +21,32 @@ import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
 import { often, placesOf, shares } from './limits.ts'
+import { sharedLinks, sharedRounds } from './links/index.ts'
 import { live } from './live.ts'
-import { Messages, phoneFrom } from './messages/index.ts'
+import { glance } from './market/glance.ts'
+import {
+  candlesOf,
+  factsOf,
+  isLive,
+  listAge,
+  listed,
+  listedAt,
+  listedLine,
+  listedLogo,
+  oursAge,
+  roundsAge,
+  theList,
+  theWays,
+  tradesAge,
+  tradesOf,
+} from './market/read.ts'
+import { Messages, phoneFrom, waitsFrom } from './messages/index.ts'
+import { bells } from './messages/store.ts'
+import { publicKey } from './messages/web.ts'
 import { type Served, serveNetwork } from './network.ts'
 import { Pairs } from './pairs.ts'
+import { peopleDoors } from './people/doors.ts'
+import { keepPeople } from './people/index.ts'
 import { letIn, recordPermissions } from './permissions.ts'
 import { bringFrom, Phones, taskFrom } from './phone/index.ts'
 import { keepPrices, lineOf, pricesOf, quotes } from './prices.ts'
@@ -33,15 +58,20 @@ import {
   listedApps,
   listedCoins,
   logo,
+  pictures,
   rates,
   trouble,
   WARM,
   walletLogo,
 } from './public.ts'
+import { roundDoors } from './rounds/doors.ts'
+import { type RoomLine, roundRooms } from './rounds/rooms.ts'
 import { PHONES, phonesOn, settings } from './settings.ts'
 import { answerFrom, Sites, wanted } from './sites/index.ts'
 import { siteLogo } from './sites/logo.ts'
 import { jobs, papers, perVisitor, wallets } from './store.ts'
+import { tradeDoors } from './trades/doors.ts'
+import { tradeNews } from './trades/news.ts'
 import { keepTraded, traded } from './trading.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
@@ -80,6 +110,8 @@ gather(() => {
 
 const messages = new Messages()
 live.each((m) => messages.hear(m))
+roundRooms.each((network, h, who) => messages.paid(network, h, who))
+tradeNews.each((m) => messages.trade(m))
 const served = new Map<NetworkId, Served>(settings.map((s) => [s.network, serveNetwork(s, messages)]))
 
 const phones = new Phones(served)
@@ -98,6 +130,14 @@ app.get('/health', (c) =>
     // Networks where our own XLM is running out.
     low: [...served].flatMap(([id, s]) => (s.keeper.short ? [id] : [])),
     messages: messages.kinds,
+    // Seconds since the list of prices was made. Every minute, when all is well.
+    market: listAge(),
+    // The same for our own market on Testnet, where we look after one.
+    pools: oursAge(),
+    // And for our part in Up or Down: the same money on both sides, and everybody's paid.
+    rounds: roundsAge(),
+    // And for how trades end, and what has to be pressed.
+    trades: tradesAge(),
   }),
 )
 
@@ -140,6 +180,8 @@ app.use('/:network/moves/*', often(60, cameFrom))
 app.use('/:network/collectibles/*', often(300, cameFrom))
 app.use('/:network/picture/*', often(600, cameFrom))
 app.use('/:network/logo/*', often(600, cameFrom))
+app.use('/market/*', often(600, cameFrom))
+app.use('/ways', often(60, cameFrom))
 app.use('/wallet-logo/*', often(120, cameFrom))
 app.use('/site-logo/*', often(300, cameFrom))
 app.use('/:network/chart', often(300, cameFrom))
@@ -497,6 +539,10 @@ const isCoin = (v: unknown): v is string =>
   (text(v, 70) && /^[a-zA-Z0-9]{1,12}$/.test(v.split(':')[0] ?? '') && isAddress(v.split(':')[1] ?? ''))
 const minutes = (n: number) => `public, max-age=${n * 60}`
 
+app.route('/', roundDoors(on, cameFrom))
+app.route('/', tradeDoors(cameFrom))
+app.route('/', peopleDoors({ on, cameFrom, mayAsk }))
+keepPeople(new Map([...served].map(([id, s]) => [id, s.stellar])))
 app.get('/:network/chart', async (c) => {
   const [coin, span] = [c.req.query('coin'), c.req.query('span') as Span]
   if (!isCoin(coin) || !SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
@@ -549,6 +595,65 @@ app.get('/quotes', (c) => {
   c.header('Cache-Control', minutes(5))
   return c.json(quotes())
 })
+/** What the collector made, sent as it stands. */
+const ready = (c: Context, made: typeof theList, keep: string) => {
+  const squeezed = /\bgzip\b/.test(c.req.header('accept-encoding') ?? '')
+  const said = made(squeezed)
+  if (!said) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', keep)
+  c.header('Vary', 'Accept-Encoding')
+  c.header('Content-Type', 'application/json')
+  if (squeezed) c.header('Content-Encoding', 'gzip')
+  return c.body(said)
+}
+/** The one list: every coin, stock and rate with its price, made once a minute and the same for everybody. */
+app.get('/market', (c) => ready(c, theList, 'public, max-age=20'))
+/** What each place brings that money can lie at, day by day. Written down here, because none of them keeps its past. */
+app.get('/ways', (c) => ready(c, theWays, minutes(5)))
+app.get('/market/line/:id', (c) => {
+  const span = c.req.query('span') as Span
+  if (!SPANS.includes(span)) return c.json({ error: 'shape' }, 400)
+  const line = listedLine(c.req.param('id'), span)
+  c.header('Cache-Control', minutes(span === '1D' ? 1 : 10))
+  return c.json(line ?? [])
+})
+app.get('/market/candles/:id', async (c) => {
+  const step = Number(c.req.query('step')) as Step
+  const to = c.req.query('to')
+  if (!STEPS.includes(step) || (to !== undefined && !/^\d{9,10}$/.test(to)))
+    return c.json({ error: 'shape' }, 400)
+  const said = await candlesOf(c.req.param('id'), step, to === undefined ? undefined : Number(to))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', to ? minutes(60) : isLive(step) ? 'public, max-age=15' : minutes(1))
+  return c.json(said)
+})
+app.get('/market/coin/:id', async (c) => {
+  const said = await factsOf(c.req.param('id'))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', minutes(5))
+  return c.json(said)
+})
+app.get('/market/trades/:id', async (c) => {
+  const said = await tradesOf(c.req.param('id'))
+  if (!said) return c.json({ error: 'none' }, 404)
+  c.header('Cache-Control', 'public, max-age=20')
+  return c.json(said)
+})
+app.get('/market/logo/:id', (c) => {
+  const body = listedLogo(c.req.param('id'))
+  return body ? picture(c, { type: 'image/png', body }) : c.json({ error: 'none' }, 404)
+})
+/** A few of them, ready to be drawn by the widget on somebody's home screen. It says which coins, and nothing about whose. */
+app.get('/market/glance', (c) => {
+  const said = glance({ ...c.req.query(), coins: c.req.query('coins') ?? '' }, rates())
+  if (!said) return c.json({ error: 'busy' }, 503)
+  c.header('Cache-Control', minutes(1))
+  return c.json(said)
+})
+/** Links people share, with their own title and picture. The website's address leads here for them. */
+const HERE = process.env.ORIGINS ? API : `http://localhost:${process.env.PORT ?? 8787}`
+app.route(COIN_LINK, sharedLinks(ORIGINS[0] as string, HERE))
+app.route(ROUND_LINK, sharedRounds(ORIGINS[0] as string, HERE))
 app.get('/rates', (c) => {
   const r = rates()
   if (!r) return c.json({ error: 'none' }, 404)
@@ -594,6 +699,8 @@ app.get('/:network/picture/:collection/:id', async (c) => {
 app.get('/:network/logo/:coin', async (c) => {
   const coin = c.req.param('coin')
   if (!isCoin(coin)) return c.json({ error: 'shape' }, 400)
+  const own = listedLogo(realCoin(c.req.param('network') as NetworkId, coin) ?? '')
+  if (own) return picture(c, { type: 'image/png', body: own })
   const p = await logo(c.req.param('network') as NetworkId, coin).catch(() => undefined)
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
@@ -605,6 +712,16 @@ app.get('/wallet-logo/:id', async (c) => {
 app.get('/site-logo/:host', async (c) => {
   const host = c.req.param('host')
   const p = sites.knows(host) ? await siteLogo(host).catch(() => undefined) : undefined
+  return p ? picture(c, p) : c.json({ error: 'none' }, 404)
+})
+/** Who makes a way to earn, by the picture they use themselves. Only these, so nobody can make us fetch anything else. */
+const MAKERS = new Map([
+  ['gami', 'https://icons.llamao.fi/icons/protocols/gami-labs?w=96&h=96'],
+  ['zenex', 'https://docs.zenex.trade/img/favicon.svg'],
+])
+app.get('/way-logo/:by', async (c) => {
+  const [by, at] = [c.req.param('by'), MAKERS.get(c.req.param('by'))]
+  const p = at ? await pictures.get(`way ${by}`, async () => at).catch(() => undefined) : undefined
   return p ? picture(c, p) : c.json({ error: 'none' }, 404)
 })
 /** Drawn inside a page, never run and never a page: a drawing can hold a script, or words that look like ours. */
@@ -660,16 +777,17 @@ app.get(
         if (typeof e.data !== 'string' || !here) return
         if (++said > SAYS * (1 + (Date.now() - since) / 60_000)) return ws.close(1008)
         try {
-          const m = JSON.parse(e.data) as { watch?: unknown }
+          const m = JSON.parse(e.data) as { watch?: unknown; rooms?: unknown }
           if (m.watch) for (const n of live.watch(ws, m.watch)) served.get(n)?.blocks.wake()
+          if (m.rooms) roundRooms.set(ws as RoomLine, m.rooms)
           // Said back to anything, so a phone notices a dead line and a browser keeps its background awake.
           ws.send('{"type":"here"}')
         } catch {
           ws.close(1003)
         }
       },
-      onClose: (_, ws) => [leave(), live.leave(ws)],
-      onError: (_, ws) => [leave(), live.leave(ws)],
+      onClose: (_, ws) => [leave(), live.leave(ws), roundRooms.leave(ws as RoomLine)],
+      onError: (_, ws) => [leave(), live.leave(ws), roundRooms.leave(ws as RoomLine)],
     }
   }),
 )
@@ -692,6 +810,35 @@ app.post('/messages', body, async (c) => {
   for (const { network } of wants) served.get(network)?.blocks.wake()
   return c.json({ ok: true })
 })
+
+/** What a browser wants to have before it takes messages from us. */
+app.get('/messages/key', (c) => {
+  c.header('Cache-Control', 'public, max-age=300')
+  return c.json({ key: publicKey() })
+})
+
+/** Devices that set their first price, in a day. */
+const NEW_BELLS = { each: 60, all: 20_000 }
+/** The prices a device waits for. It says all of them each time, and hears which have gone off. */
+app.post('/alerts', body, async (c) => {
+  const waits = waitsFrom(await json(c))
+  if (!waits) return c.json({ error: 'shape' }, 400)
+  if (waits.all.length && !bells.knows(waits.device)) {
+    const [network, who] = [settings[0]?.network ?? 'testnet', visitor(c)]
+    if (!perVisitor.may(network, 'bell', who, NEW_BELLS)) return c.json({ error: 'many' }, 429)
+    perVisitor.add(network, 'bell', who)
+  }
+  const went = bells.save(waits)
+  return went ? c.json({ went }) : c.json({ error: 'full' }, 503)
+})
+/** The list is new every minute. Looking for one costs nothing. */
+let heldAgainst = 0
+setInterval(() => {
+  const at = listedAt()
+  if (!at || at === heldAgainst) return
+  heldAgainst = at
+  messages.prices((coin) => listed(coin)?.usd, rates)
+}, 5_000).unref()
 
 /** How long our server waits for Stellar. The app times the whole trip and compares. */
 app.get('/trip/:network', async (c) => {

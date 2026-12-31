@@ -2,23 +2,8 @@
 import { t } from '@lingui/core/macro'
 import { TIME } from '@stillmine/core/config'
 import type { Earn, Reason } from '@stillmine/core/flow'
-import { fromUnits } from '@stillmine/core/money'
-import { ltr } from '@stillmine/core/say'
 import { Happened, type Wallet, WouldFail } from '@stillmine/core/wallet'
 import { fixOf, whyOf } from '@stillmine/core/words'
-import { useHome, useMoney } from '../bindings.tsx'
-import { brief, codeOf } from '../pieces.tsx'
-
-/** So much of a coin, for a year at today's rate. In the coin itself when nobody has a price for it. */
-export function useYearly() {
-  const { data: home } = useHome()
-  const { money } = useMoney()
-  return (units: bigint, coin: string, rate: number) => {
-    const a = Number(fromUnits(units)) * rate
-    const price = home?.prices[coin]?.usd
-    return price === undefined ? ltr(`${brief(a.toFixed(7))}\u00a0${codeOf(coin)}`) : money(a * price)
-  }
-}
 
 /** Tried out on Stellar with their own coins. What comes back is exactly what they'd sign. */
 export const trying = (

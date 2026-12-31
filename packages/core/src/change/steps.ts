@@ -109,7 +109,9 @@ export function next(p: Parts, account: AccountState, { stored, released, sent, 
   if (p.after.every(has)) return stop('strangers')
   const way = has(p.opening?.hash) ? p.opening : has(p.spare?.hash) ? p.spare : undefined
   if (!way) return stop('overtaken')
-  const coins = p.middle.filter((m) => m.transaction.operations.some((o) => o.type === 'changeTrust')).length
+  const coins = p.middle.filter((m) =>
+    m.transaction.operations.some((o) => o.type === 'changeTrust' && Number(o.limit) > 0),
+  ).length
   // The weak key takes as much room as a coin.
   if (lacks(account, p.after.length, coins + (p.visit ? 1 : 0)) > 0n) return stop('too-little')
   return !stored && !alone ? { do: 'store' } : send(way, 'opening')

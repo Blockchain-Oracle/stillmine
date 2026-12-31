@@ -17,7 +17,6 @@ import { Button } from '../parts.tsx'
 import { WalletApp } from './app.tsx'
 import { type Around, browserWallet, useAroundWallet, useHome, useSaved, useWallet } from './bindings.tsx'
 import { type Draft, writeDraft } from './draft.ts'
-import { writeEarn } from './earn/draft.ts'
 import { type Draft as SwapDraft, writeSwap } from './swap/draft.ts'
 
 /** What the page around it asks for: one of the wallet's pages, and what's already written on it. */
@@ -26,7 +25,6 @@ export interface Show {
   at?: string
   send?: Partial<Draft>
   swap?: Partial<SwapDraft>
-  earn?: Parameters<typeof writeEarn>[1]
   theme?: Prefs['theme']
 }
 export interface Whose extends Pick<Saved, 'owner' | 'guard' | 'key' | 'name'> {
@@ -161,10 +159,9 @@ function Follows() {
       if (source !== window.parent || origin !== location.origin || !data) return
       if (data.theme) void wallet.prefer({ theme: data.theme })
       if (!data.at) return
-      for (const write of [writeDraft, writeSwap, writeEarn]) write(id)
+      for (const write of [writeDraft, writeSwap]) write(id)
       if (data.send) writeDraft(id, data.send)
       if (data.swap) writeSwap(id, data.swap)
-      if (data.earn) writeEarn(id, data.earn)
       go(data.at, { replace: true, state: null })
     }
     window.addEventListener('message', heard)

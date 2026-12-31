@@ -196,3 +196,39 @@ test('no digit of an amount changes, in any language', () => {
   assert.equal(saying('en', news).text, 'From $& {w}')
   assert.match(saying('ar', news).title, /^\u2066\+1.*\u2069$/)
 })
+
+test('how a round went is told to those who were in it, in dollars', async () => {
+  const { messages, got, phone } = phones()
+  const round = { coin: 'BTC', minutes: 5, start: 1_798_640_700 } as const
+  const [who, dollar] = [`C${'A'.repeat(55)}`, 10_000_000n]
+  const paid = (went: 'up' | 'down' | 'back', sum: string, up: bigint, to = ANA) =>
+    messages.paid(
+      'testnet',
+      { type: 'paid', round, who, got: sum, went, hash: 'cafe' },
+      { who, to, up: up * dollar, down: 0n },
+    )
+  paid('up', '310099999', 20n)
+  paid('down', '0', 20n)
+  paid('back', '200000000', 20n)
+  paid('up', '310100000', 20n, BEN)
+  await wait()
+  assert.deepEqual(
+    got.map((m) => [m.title, m.text]),
+    [
+      ['You won $11', 'Bitcoin went up'],
+      ['You lost $20', 'Bitcoin went down'],
+      ['You got your $20 back', 'Nobody won on Bitcoin'],
+    ],
+  )
+  assert.deepEqual([got[0]?.opens, got[0]?.round, got[0]?.mark], ['round', 'BTC-5-1798640700', MARK])
+  // A phone that only wants to hear of money isn't told.
+  messages.want(phone, [{ network: 'testnet', about: ANA, mark: MARK, only: ['money', 'loan'] }])
+  paid('up', '310100000', 20n)
+  await wait()
+  assert.equal(got.length, 3)
+  messages.want(phone, [{ network: 'testnet', about: ANA, mark: MARK, only: ['round'] }])
+  paid('up', '310110000', 20n)
+  messages.hear(came())
+  await wait()
+  assert.deepEqual([got.length, got[3]?.title], [4, 'You won $11.01'])
+})

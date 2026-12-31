@@ -15,6 +15,18 @@
             "/": "/app",
             "#": "?*",
             "comment": "Only a link with something in it. Someone on their way to the website stays there."
+          },
+          {
+            "/": "/c/*",
+            "comment": "A coin somebody shared."
+          },
+          {
+            "/": "/r/*",
+            "comment": "A round somebody shared."
+          },
+          {
+            "/": "/p/*",
+            "comment": "A person somebody shared."
           }
         ]
       }

@@ -1,12 +1,12 @@
 {
   "name": "stillmine",
   "private": true,
-  "description": "Keep your Stellar address. Make it quantum-safe. Then pay, tap, swap, bridge, lend and borrow with it.",
+  "description": "No other Stellar wallet does this: perps up to 10×, bets on Bitcoin and trades to copy, on the Stellar address you already have, now quantum-safe.",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",
   "engines": {
-    "node": ">=24.5"
+    "node": ">=24.8"
   },
   "scripts": {
     "start": "pnpm --parallel --filter @stillmine/api --filter @stillmine/web dev",
@@ -15,8 +15,10 @@
     "dev:api": "pnpm --filter @stillmine/api dev",
     "dev:extension": "pnpm --filter @stillmine/extension dev",
     "leave": "node packages/core/tools/leave.ts",
+    "settle": "node apps/api/tools/settle.ts",
     "build": "pnpm --filter @stillmine/web --filter @stillmine/extension --filter @stillmine/api --filter @stillmine/docs build",
     "words": "lingui extract --clean",
+    "words:check": "node scripts/sentences.mjs",
     "tokens": "node packages/tokens/build.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -24,7 +26,7 @@
     "size": "pnpm -r size",
     "test": "pnpm -r test",
     "secrets": "node scripts/secrets.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm secrets",
+    "check": "pnpm lint && pnpm words:check && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm secrets",
     "coverage": "pnpm -r --if-present coverage"
   },
   "devDependencies": {

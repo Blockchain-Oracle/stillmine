@@ -10,12 +10,14 @@ export default function Home() {
     <HomeLayout {...shared}>
       <main className="mx-auto w-full max-w-[1080px] px-5 pt-14 pb-24 md:pt-20">
         <h1 className="max-w-[16ch] text-balance font-semibold text-[clamp(38px,6vw,64px)] leading-[1.02] tracking-[-0.036em]">
-          Same address. New key.
+          No other Stellar wallet does this.
         </h1>
         <p className="mt-5 max-w-[52ch] text-pretty text-[18px] text-fd-muted-foreground leading-[1.55]">
-          Stillmine is a Stellar wallet that switches your old key off and gives your address a quantum-safe
-          one. These pages show how, and how to check it without trusting us.
+          Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. These
+          pages show how each one works, how your address becomes quantum-safe, and how to check it all
+          without trusting us.
         </p>
+        <h2 className="mt-14 font-semibold text-[24px] tracking-[-0.02em]">Same address. New key.</h2>
         <Drawing
           of="change"
           alt="Before: your old key can do everything, and your address is public to all. After: your new quantum-safe key approves, your guard checks the approval, and your address is the same as before. Your old key counts for nothing."

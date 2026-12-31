@@ -1,6 +1,6 @@
 /**
- * Making room for one more coin, in the drawer over whatever they were doing: which one, what it takes, and how far it
- * is. The phone's app has a page of its own for it.
+ * Making room for one more coin, or taking an empty one off again, in the drawer over whatever they were doing: which
+ * one, what it takes, and how far it is. The phone's app has a page of its own for it.
  */
 import { t } from '@lingui/core/macro'
 import { MOST_COINS, RESERVE } from '@stillmine/core/config'
@@ -10,7 +10,7 @@ import { short } from '@stillmine/core/words'
 import { useEffect } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useMaker, useSaved, useWallet } from '../bindings.tsx'
@@ -20,14 +20,16 @@ import { useWhileHere } from '../frame.tsx'
 import { openAsk, useAsked } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import type { Asked } from '../paid/asked.ts'
-import { codeOf, exact, offline, Soon, TextButton } from '../pieces.tsx'
-import { onlyA } from '../protection/says.ts'
+import { codeOf, exact } from '../pieces.tsx'
+import { offline, Soon, TextButton } from '../pieces-more.tsx'
+import { coinIn, onlyA } from '../protection/says.ts'
 import type { Shown } from '../sheet.tsx'
 import { useCoinName } from '../swap/coins-there.ts'
 import type { Ends } from '../swap/crossing.tsx'
 import { Foot, Line, Lines } from '../swap/deal.tsx'
 import { View } from '../swap/going.tsx'
 import { Coin } from '../swap/note.tsx'
+import { Dropping, useBack } from './dropping.tsx'
 import { Find } from './find.tsx'
 import { Going, useDeep } from './going.tsx'
 
@@ -38,6 +40,8 @@ interface Wanted {
   meant?: string
   /** They came to it from the list. */
   found?: boolean
+  /** It goes, instead of coming. */
+  drop?: boolean
   /** They're asking for money, and want it in this coin. */
   ask?: Asked
   from?: string
@@ -48,10 +52,12 @@ export function useAdding(at: string, onClose: () => void): Shown | undefined {
   const [, go] = useLocation()
   const wanted = useHistoryState<Wanted | null>() ?? {}
   const here = at === ADDING
-  const coins = change?.want.kind === 'coin' ? change : undefined
+  const about = coinIn(change?.want)
+  const coins = about ? change : undefined
+  const drops = change ? change.want.kind === 'drop' : !!wanted.drop
   const deep = useDeep(here, change, !!change && onlyA('coin', change))
 
-  const coin = coins?.want.kind === 'coin' ? coins.want.coin : wanted.meant
+  const coin = about ?? wanted.meant
   const has = !!coin && !!home?.coins.some((c) => c.id === coin)
   const { ask, from } = wanted
   const asks = (id?: string) =>
@@ -59,8 +65,8 @@ export function useAdding(at: string, onClose: () => void): Shown | undefined {
       replace: true,
       state: { ...ask, ...(id && id !== ask?.coin && { coin: id, amount: '' }), ...(from && { from }) },
     })
-  /** They have it already, so there's nothing to add. */
-  const needless = here && has && !change
+  /** They have it already, so there's nothing to add. Or it's gone already. */
+  const needless = here && !change && (drops ? !!home && !has : has)
   useEffect(() => {
     if (!needless) return
     if (ask) asks(coin)
@@ -69,6 +75,11 @@ export function useAdding(at: string, onClose: () => void): Shown | undefined {
   if (!here || deep) return undefined
 
   const to = (more: Partial<Wanted>) => go(ADDING, { replace: true, state: { ...wanted, ...more } })
+  if (drops && coin)
+    return {
+      ...{ name: t`Remove a coin`, view: 'drop' },
+      children: coins ? <Dropped change={coins} coin={coin} onClose={onClose} /> : <Dropping coin={coin} />,
+    }
   const full = !change && !has && (home?.coins.length ?? 0) >= MOST_COINS
   const name = t`Add a coin`
   if (!full && !coin)
@@ -117,7 +128,7 @@ const useEnds = (coin: string): Ends => {
 /** What it takes, and one yes. Names can be copied, so who made it always stands there. */
 function Before({ coin }: { coin: string }) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask } = usePasskey()
   const here = useWhileHere()
   const maker = useMaker()
@@ -187,6 +198,12 @@ function Before({ coin }: { coin: string }) {
     </View>
   )
 }
+
+const Dropped = ({ change, coin, onClose }: { change: ChangeNow; coin: string; onClose: () => void }) => (
+  <Going {...{ change, onClose }} sides={useBack(coin)}>
+    <Button onClick={onClose}>{t`Done`}</Button>
+  </Going>
+)
 
 function Added({
   change,

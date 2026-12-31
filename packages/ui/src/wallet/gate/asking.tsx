@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '../../parts.tsx'
 import { useAroundWallet, useNetwork, useWaited } from '../bindings.tsx'
 import { TheirLogo, troubleWith } from '../connect.tsx'
 import { inHand } from '../device.ts'
-import { TextButton, Wrong } from '../pieces.tsx'
+import { TextButton, Wrong } from '../pieces-more.tsx'
 import { type Doing, Figure } from './figure.tsx'
 import { Gate } from './gate.tsx'
 

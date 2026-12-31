@@ -6,7 +6,8 @@ import { t } from '@lingui/core/macro'
 import { USDC } from '@stillmine/core/config'
 import type { ReactNode } from 'react'
 import { useHome, useSaved } from '../bindings.tsx'
-import { CopyButton, Logo } from '../pieces.tsx'
+import { Logo } from '../pieces.tsx'
+import { CopyButton } from '../pieces-more.tsx'
 import { Address, Foot } from '../swap/deal.tsx'
 
 const Ask = ({ asks, more, children }: { asks: string; more?: string; children: ReactNode }) => (

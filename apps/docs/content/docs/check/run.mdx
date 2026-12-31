@@ -60,11 +60,12 @@ A proof makes real transactions on Testnet and stops at the first thing that isn
 | Command | What it proves |
 |---|---|
 | `pnpm prove` | The same address pays with the new key, and its old key is refused |
-| `pnpm prove:life` | A new address’s whole life in 28 steps, from its ordinary key to other sites and other networks. About ten minutes |
+| `pnpm prove:life` | A new address’s whole life in 35 steps, from its ordinary key to a bet, a long, other sites and other networks. Under half an hour, with `pnpm dev:api` beside it |
 | `pnpm prove:crash` | Our server is killed at the worst moments. Two payments arrive, never three |
 | `pnpm prove:change` | 24 changes, most of them interrupted or attacked on the way |
 | `pnpm prove:thief` | What a stranger without a key can try |
 | `pnpm prove:link` | Money by link, with races and thieves |
+| `pnpm prove:pocket` | A long or short on Lumens in a contract of its own, opened, stopped and closed |
 | `pnpm prove:across` | Dollars to other networks and back, with our server killed on the way |
 | `pnpm prove:leave` | [Leaving](/check/leave) with nothing but backup words, stopped and killed on the way |
 
@@ -74,7 +75,7 @@ Before `prove:change` and `prove:thief`, run `stellar contract build` in `contra
 
 | Folder | What’s in it |
 |---|---|
-| `contracts` | The guard, the factory and their tests |
+| `contracts` | All five contracts and their tests |
 | `packages/core` | Everything that isn’t a screen: keys, payments, changes, and the proofs |
 | `proof` | What one address did, and the program that checks it |
 | `packages/ui` | The screens |

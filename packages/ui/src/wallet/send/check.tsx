@@ -13,19 +13,21 @@ import {
 import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { isPaid } from '@stillmine/core/people'
 import { ltr } from '@stillmine/core/say'
-import { type Lately, sentLately } from '@stillmine/core/send/check'
+import type { Lately } from '@stillmine/core/send/check'
+import { sentLately } from '@stillmine/core/send/receiver'
 import { WouldFail } from '@stillmine/core/wallet'
 import { ago, fixOf, whyOf } from '@stillmine/core/words'
 import { type CSSProperties, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHome, useNow, useSaved, useWallet } from '../bindings.tsx'
 import type { Draft } from '../draft.ts'
 import { useWhileHere } from '../frame.tsx'
 import { approving } from '../pay/explain.ts'
 import { roundly, usePayee, useWorth } from '../pay/payee.ts'
-import { exact, fullDate, memoSaid, Soon, sum } from '../pieces.tsx'
+import { exact, fullDate, sum } from '../pieces.tsx'
+import { memoSaid, Soon } from '../pieces-more.tsx'
 import { Foot, Line, Lines, Moving } from '../swap/deal.tsx'
 import { Slide } from '../swap/slide.tsx'
 import { Ends } from './ends.tsx'
@@ -55,7 +57,7 @@ export function Checked({
   const { actions } = useWallet()
   const { owner, name: mine } = useSaved()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   // The draft is empty the moment it's approved, and this is still in sight then.
   const payee = usePayee(d)

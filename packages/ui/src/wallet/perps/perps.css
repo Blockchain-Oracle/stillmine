@@ -1,0 +1,1007 @@
+/* Long and short: how many times, how far a coin goes in a day, what's open, and what it left behind. */
+.cp .lv-perp {
+  flex: none;
+  padding: 0 7px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 510;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--color-soft);
+  background: var(--color-fill);
+  border-radius: 7px;
+}
+
+/* ---- How many times ---- */
+.lv-times {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-inline-start: 4px;
+}
+.lv-times > p {
+  flex: 1;
+  min-width: 0;
+}
+.lv-times > p > :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-times > p > b {
+  font-size: 17px;
+  font-weight: 560;
+  line-height: 22px;
+  letter-spacing: -0.3px;
+}
+.lv-times > p > small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.lv-times[data-alone] {
+  padding: 0;
+}
+.lv-times[data-alone] > .lv-strip {
+  flex: 1;
+}
+.lv-strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  width: 176px;
+  height: 52px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 8px;
+}
+.lv-strip:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}
+.lv-strip[data-held] {
+  cursor: grabbing;
+}
+.lv-strip > i {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  height: calc(var(--h) * 26px);
+  transition: height 0.32s var(--spring);
+}
+.lv-strip > i::before {
+  width: 3px;
+  height: 100%;
+  content: "";
+  background: #c6c5c0;
+}
+[data-theme="dark"] .lv-strip > i::before {
+  background: #4d4c48;
+}
+.lv-strip > i[data-on]::before,
+[data-theme="dark"] .lv-strip > i[data-on]::before {
+  background: var(--color-ink);
+}
+.lv-strip > s {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--color-faint);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.lv-strip > s[data-last] {
+  right: 0;
+  left: auto;
+}
+.lv-strip > s[data-off] {
+  opacity: 0;
+}
+.lv-strip > em {
+  position: absolute;
+  top: 0;
+  left: calc((var(--k) + 0.5) / var(--n) * 100%);
+  min-width: 36px;
+  height: 22px;
+  padding: 0 7px;
+  margin-left: -18px;
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-page);
+  text-align: center;
+  background: var(--color-ink);
+  border-radius: 11px;
+  transition:
+    left 0.32s var(--spring),
+    transform 0.2s;
+}
+.lv-strip[data-held] > em {
+  transform: scale(1.12);
+}
+@media (max-width: 360px) {
+  .lv-strip {
+    width: 150px;
+  }
+  /* Its words take a second line sooner than losing their end. */
+  .lv-times > p > :is(b, small) {
+    white-space: normal;
+  }
+}
+
+/* ---- What's open ---- */
+.lv[data-has]:not([data-tray]) {
+  /* All of the card is in sight, over the bar with Close: what's left of the screen is the graph's. */
+  --plot: clamp(
+    200px,
+    100dvh -
+    526px -
+    env(safe-area-inset-top, 0px) -
+    env(safe-area-inset-bottom, 0px),
+    350px
+  );
+}
+.lv-card {
+  --ring: var(--color-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 14px;
+  margin: 16px 16px 0;
+  background: var(--color-fill);
+  border-radius: 24px;
+  transition:
+    background 0.3s,
+    opacity 0.2s;
+}
+.lv-card[data-near] {
+  --ring: var(--color-out-wash);
+  background: var(--color-out-wash);
+}
+.lv[data-tray] .lv-card,
+.lv[data-tray] .lv-others,
+.lv[data-tray] .lv-last {
+  pointer-events: none;
+  opacity: 0;
+}
+.lv-head {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.lv-head > span {
+  min-width: 0;
+}
+.lv-head > span:last-child {
+  flex: none;
+  text-align: end;
+}
+.lv-head :is(b, small) {
+  display: block;
+  white-space: nowrap;
+}
+.lv-head b {
+  font-size: 19px;
+  font-weight: 580;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+}
+.lv-head small {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 19px;
+  text-overflow: ellipsis;
+}
+.lv-head > span:first-child small,
+.lv-card .lv-ends {
+  color: var(--color-soft);
+}
+.lv-card[data-near] .lv-head > span:first-child small {
+  color: color-mix(in oklab, var(--color-ink) 64%, var(--color-out-wash));
+}
+.lv-head > span:first-child b,
+.lv-others > button > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.lv-head em,
+.lv-others em {
+  padding: 0 7px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 540;
+  line-height: 20px;
+  letter-spacing: 0;
+  background: var(--color-page);
+  border-radius: 7px;
+}
+.lv-card[data-near] .lv-head em {
+  background: color-mix(in oklab, var(--color-out) 13%, var(--color-out-wash));
+}
+.lv-track {
+  position: relative;
+  height: 18px;
+}
+.lv-track > i {
+  position: absolute;
+}
+.lv-rest {
+  top: 7px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--color-ghost);
+  border-radius: 2px;
+}
+.lv-rest[data-ends] {
+  background: linear-gradient(90deg, var(--color-out) 4px, var(--color-ghost) 4px);
+}
+.lv-card[data-near] .lv-rest {
+  background: linear-gradient(
+    90deg,
+    var(--color-out) 4px,
+    color-mix(in oklab, var(--color-out) 20%, var(--color-out-wash)) 4px
+  );
+}
+.lv-gone {
+  top: 7px;
+  left: var(--at);
+  width: var(--wide);
+  height: 4px;
+  background: var(--color-in);
+  border-radius: 2px;
+  transition:
+    left 0.5s,
+    width 0.5s;
+}
+.lv-gone[data-lost] {
+  background: var(--color-out);
+}
+.lv-from {
+  top: 2px;
+  left: var(--at);
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--color-soft);
+  border-radius: 1px;
+  transition: left 0.5s;
+}
+.lv-set {
+  top: 2px;
+  left: var(--at);
+  width: 3px;
+  height: 14px;
+  margin-left: -1.5px;
+  background: var(--color-out);
+  border-radius: 2px;
+  transition: left 0.5s;
+}
+.lv-set[data-is="profit"] {
+  background: var(--color-in);
+}
+.lv-track > span {
+  position: absolute;
+  top: 0;
+  right: 9px;
+  left: 9px;
+  height: 18px;
+}
+.lv-knob {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: var(--color-ink);
+  border: 3px solid var(--ring);
+  border-radius: 50%;
+  transition: left 0.5s;
+}
+.lv-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+.lv-ends > span:first-child:not([data-never]) {
+  color: var(--color-out);
+}
+.lv-tiles {
+  display: flex;
+  gap: 6px;
+  margin: 0 -6px;
+}
+.lv-tiles > button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  text-align: start;
+  background: var(--color-page);
+  border-radius: 15px;
+}
+[data-theme="dark"] .lv-tiles > button {
+  background: #2b2b28;
+}
+[data-theme="dark"] .lv-card[data-near] .lv-tiles > button {
+  background: #4a2826;
+}
+.lv-tiles :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-tiles small {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--color-soft);
+}
+.lv-tiles b {
+  font-size: 16px;
+  font-weight: 540;
+  line-height: 21px;
+}
+.lv-tiles > [data-is="stop"] b {
+  color: var(--color-out);
+}
+.lv-tiles > [data-is="profit"] b {
+  color: var(--color-in);
+}
+.lv-tiles svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 13px;
+}
+.lv-tiles > button:disabled {
+  opacity: 0.5;
+}
+/* On the narrowest phones a language with long words needs every point of the tile. */
+@media (max-width: 345px) {
+  .lv-tiles {
+    gap: 4px;
+  }
+  .lv-tiles > button {
+    padding-inline: 7px;
+  }
+  .lv-tiles small {
+    font-size: 12.5px;
+  }
+  .lv-tiles b {
+    font-size: 14.5px;
+  }
+}
+/* The price it goes by is never cut: what's beside it goes under it instead. */
+.lv-ends-tray .am-row {
+  flex-wrap: wrap;
+}
+.lv-going {
+  font-size: 14px;
+  line-height: 19px;
+}
+.cp-side .lv-card {
+  --ring: var(--color-page);
+  padding: 0;
+  margin: 0 0 18px;
+  background: none;
+  border-radius: 0;
+}
+[data-theme="dark"] .cp-side .lv-card {
+  --ring: #0f0f0e;
+}
+.cp-side :is(.lv-head em, .lv-tiles > button) {
+  background: var(--color-fill);
+}
+.cp-side .lv-card[data-near] {
+  --ring: var(--color-out-wash);
+  padding: 14px;
+  margin: -6px -6px 14px;
+  background: var(--color-out-wash);
+  border-radius: 20px;
+}
+.lv-others > button,
+.lv-last {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  text-align: start;
+}
+.lv-others,
+.lv > .cp-both > .cp-main > .lv-last {
+  padding: 0 20px;
+}
+.lv > .cp-both > .cp-main > .lv-last {
+  margin-top: 8px;
+}
+.lv-others > button > span,
+.lv-last > b {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+}
+.lv-others em {
+  background: var(--color-fill);
+}
+.lv-others b,
+.lv-last > span {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+}
+:is(.lv-others, .lv-last) svg {
+  flex: none;
+  color: var(--color-soft);
+}
+.cp-side .cp-card:has(> :is(.lv-others, .lv-last)) {
+  padding-block: 0;
+}
+.cp-side .lv-others {
+  padding: 0;
+}
+
+/* ---- The foot ---- */
+.lv-now {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
+.lv-now > span {
+  flex: 1;
+  min-width: 0;
+}
+.lv-now > span > :is(b, small) {
+  display: block;
+  white-space: nowrap;
+}
+.lv-now > span > b {
+  font-size: 19px;
+  font-weight: 580;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+}
+.lv-now > span > small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.lv-now > button {
+  flex: none;
+  width: auto;
+  min-width: 112px;
+  padding: 0 20px;
+}
+.lv-now[data-near] > button {
+  min-width: 0;
+}
+@media (max-width: 360px) {
+  .lv-now > button {
+    padding: 0 14px;
+  }
+}
+.cp-side .lv-now {
+  flex-wrap: wrap;
+}
+.cp-side .lv-now > span {
+  flex: 1 1 100%;
+  margin-bottom: 6px;
+}
+.cp-side .lv-now > button {
+  flex: 1;
+}
+.lv-why {
+  flex: 1;
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-align: center;
+}
+
+/* ---- The trays ---- */
+.lv-back {
+  padding: 4px 4px 2px;
+}
+.lv-back > :is(b, small) {
+  display: block;
+}
+.cp .lv-back > b {
+  font-size: 42px;
+  font-weight: 580;
+  line-height: 46px;
+  letter-spacing: -1.7px;
+}
+.lv-back > small {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.lv-know {
+  margin-top: -6px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+  text-align: center;
+}
+.lv-add .or-lines dd {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.lv-add .or-lines dd > s {
+  font-weight: 430;
+  color: var(--color-soft);
+  text-decoration: none;
+}
+.lv-add .or-lines dd > svg {
+  color: var(--color-soft);
+}
+[dir="rtl"] .lv-add .or-lines dd > svg {
+  transform: scaleX(-1);
+}
+.am-sum.lv-none {
+  align-items: center;
+  color: var(--color-faint);
+}
+.lv-off {
+  flex: none;
+  height: 40px;
+  padding: 0 15px;
+  font-size: 15px;
+  font-weight: 510;
+  background: var(--color-fill);
+  border-radius: 20px;
+}
+.lv-off[aria-pressed="true"] {
+  color: var(--color-page);
+  background: var(--color-ink);
+}
+.lv-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 97px;
+}
+.lv-follow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px;
+  text-align: start;
+  transition: opacity 0.2s;
+}
+.lv-follow:disabled {
+  opacity: 0.45;
+}
+.lv-follow > span {
+  flex: 1;
+  min-width: 0;
+}
+.lv-follow :is(b, small) {
+  display: block;
+}
+.lv-follow b {
+  font-size: 15px;
+  font-weight: 540;
+  line-height: 20px;
+}
+.lv-follow small {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  background: var(--color-ghost);
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.lv-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  content: "";
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.28s var(--spring);
+}
+[aria-checked="true"] > .lv-switch {
+  background: var(--color-in);
+}
+[aria-checked="true"] > .lv-switch::after {
+  transform: translateX(18px);
+}
+.cp[data-keys] :is(.lv-follow, .lv-times, .lv-know) {
+  display: none;
+}
+.cp[data-keys] .lv-lines {
+  min-height: 0;
+}
+
+/* ---- How far it goes in a day ---- */
+.lv .cp-panel.lv-under {
+  padding-top: 26px;
+}
+.lv-look {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.lv-look > fieldset {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: -13px;
+}
+.lv-look > fieldset > button {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 13px;
+  font-size: 16px;
+  color: var(--color-soft);
+  border-radius: 20px;
+}
+.lv-look > fieldset > [aria-pressed="true"] {
+  font-weight: 560;
+  color: var(--color-ink);
+  background: var(--color-fill);
+}
+.lv-look > b {
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 20px;
+  color: var(--color-out);
+  text-align: end;
+}
+.lv-days {
+  position: relative;
+  height: 132px;
+  touch-action: pan-y;
+}
+.lv-days > svg {
+  display: block;
+  width: 100%;
+  height: 132px;
+  overflow: visible;
+}
+.lv-days path {
+  fill: none;
+  stroke: var(--weave);
+  stroke-width: 1.7px;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 0.15s;
+}
+.lv-days .lv-zero {
+  stroke: var(--color-hair);
+  stroke-width: 1px;
+}
+.lv-days .lv-hot {
+  stroke: var(--color-out);
+  stroke-width: 2.2px;
+}
+.lv-days .lv-one {
+  stroke: var(--color-ink);
+  stroke-width: 2.6px;
+}
+.lv-days[data-held] :is(.lv-quiet, .lv-hot) {
+  opacity: 0.35;
+}
+.lv-days > i {
+  position: absolute;
+  top: var(--y);
+  right: 0;
+  left: 0;
+  height: 0;
+  margin-top: -0.75px;
+  border-top: 1.5px dashed var(--color-out);
+  opacity: 0.75;
+}
+.lv-said {
+  min-height: 42px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+}
+.lv-said b {
+  font-weight: 560;
+  color: var(--color-ink);
+}
+.lv-runs > img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.lv-under .cp-rows > a.cp-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- The other ones ---- */
+.lv-coins em > small {
+  display: block;
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 19px;
+  color: var(--color-soft);
+}
+.lv-coins > button > span {
+  text-align: end;
+}
+.lv-coins > button > span > :is(b, small) {
+  display: block;
+}
+.lv-coins > button > span > b {
+  font-size: 16px;
+  font-weight: 520;
+  line-height: 21px;
+}
+.lv-coins > button > span > small {
+  font-size: 14px;
+  line-height: 19px;
+}
+.lv-coins > button > span > [data-way="up"] {
+  color: var(--color-in);
+}
+.lv-coins > button > span > [data-way="down"] {
+  color: var(--color-out);
+}
+.ud-coins.lv-coins > .lv-all {
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--color-soft);
+}
+
+/* ---- Before the first one ---- */
+.lv-first {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 20px 20px;
+}
+.sh .lv-first {
+  margin-top: -52px;
+}
+.lv-page {
+  pointer-events: none;
+  animation: lv-turns 0.32s var(--ease-press);
+}
+@keyframes lv-turns {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.lv-page > h2 {
+  min-height: 56px;
+  padding-inline-end: 56px;
+  font-size: 22px;
+  font-weight: 620;
+  line-height: 28px;
+  letter-spacing: -0.5px;
+}
+.lv-page > p {
+  min-height: 69px;
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-soft);
+}
+.cp-side .lv-first {
+  padding: 0;
+}
+.cp-side .lv-page > h2 {
+  min-height: 28px;
+  padding-inline-end: 0;
+}
+.lv-play {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 254px;
+  padding: 20px 16px 16px;
+  background: var(--color-fill);
+  border-radius: 24px;
+  transition: background 0.3s;
+}
+.lv-play[data-over] {
+  background: var(--color-out-wash);
+}
+.lv-play > span {
+  display: block;
+  text-align: center;
+}
+.lv-play > span > :is(b, small) {
+  display: block;
+}
+.lv-play > span > b {
+  font-size: 42px;
+  font-weight: 580;
+  line-height: 48px;
+  letter-spacing: -1.7px;
+  color: var(--color-ink);
+}
+.lv-play > span > small {
+  font-size: 16px;
+  line-height: 22px;
+}
+.lv-play .or-sides,
+.lv-play > button {
+  background: var(--color-page);
+}
+[data-theme="dark"] .lv-play :is(.or-sides, .lv-play > button) {
+  background: #1c1c1a;
+}
+.lv-pull > p {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-soft);
+  text-align: center;
+}
+.lv-pull > p > b {
+  font-weight: 540;
+  color: var(--color-ink);
+}
+.lv-pulls {
+  position: relative;
+  height: 48px;
+  margin-top: 8px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 24px;
+}
+.lv-pulls:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.lv-pulls > i {
+  position: absolute;
+  top: 21px;
+  height: 6px;
+  border-radius: 3px;
+}
+.lv-all-of-it {
+  right: 0;
+  left: 0;
+  background: var(--color-ghost);
+}
+.lv-past {
+  left: var(--at);
+  width: var(--wide);
+  background: color-mix(in oklab, var(--color-out) 45%, var(--color-fill));
+}
+.lv-went {
+  left: var(--at);
+  width: var(--wide);
+  background: var(--color-in);
+}
+.lv-went[data-lost] {
+  background: var(--color-out);
+}
+.lv-pulls > .lv-middle {
+  top: 16px;
+  left: 50%;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--color-soft);
+}
+.lv-pulls > span {
+  position: absolute;
+  top: 4px;
+  right: 20px;
+  left: 20px;
+  height: 40px;
+}
+.lv-hold {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  background: var(--color-page);
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #00000026;
+}
+.lv-hold .wl-logo {
+  width: 32px;
+  height: 32px;
+}
+.lv-pulls[data-nudges] .lv-hold {
+  animation: lv-nudges 2.4s 0.6s var(--ease-press) 2;
+}
+@keyframes lv-nudges {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(16px);
+  }
+  30% {
+    transform: translateX(-10px);
+  }
+}
+.lv-steps {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lv-steps > button {
+  flex: 1;
+}
+.lv-steps > .wl-text {
+  text-align: start;
+}
+.lv-steps > span {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.lv-steps i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-ghost);
+  border-radius: 4px;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.lv-steps i[data-done] {
+  background: var(--color-soft);
+}
+.lv-steps i[data-now] {
+  width: 20px;
+  background: var(--color-ink);
+}
+@media (min-width: 960px) and (min-height: 481px) {
+  .lv-said {
+    min-height: 21px;
+  }
+  .lv-days path {
+    stroke-width: 1.3px;
+  }
+  .lv-days .lv-hot {
+    stroke-width: 1.9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-page,
+  .lv-pulls[data-nudges] .lv-hold {
+    animation: none;
+  }
+}

@@ -8,20 +8,21 @@ import { atMinute, TIME } from '@stillmine/core/config'
 import type { Action } from '@stillmine/core/flow'
 import { PasskeyError } from '@stillmine/core/keys/passkey'
 import { toUnits } from '@stillmine/core/money'
-import { toTake } from '@stillmine/core/people/links'
+import { toTake } from '@stillmine/core/people/make-link'
 import type { Row } from '@stillmine/core/read/rows'
 import { ltr } from '@stillmine/core/say'
 import { passkeyProblem, short } from '@stillmine/core/words'
 import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWaited } from '../bindings.tsx'
 import { Code } from '../code.tsx'
 import { useWhileHere } from '../frame.tsx'
 import { site } from '../link.ts'
-import { exact, fullDate, OnRecord, offline, TextButton } from '../pieces.tsx'
+import { exact, fullDate } from '../pieces.tsx'
+import { OnRecord, offline, TextButton } from '../pieces-more.tsx'
 import { Give } from '../receive.tsx'
 import { Foot, Line, Lines } from '../swap/deal.tsx'
 import { Note } from '../swap/note.tsx'
@@ -80,7 +81,7 @@ function ByLink({
 }) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const called = useCalled()
   const now = useNow(10_000)

@@ -1,0 +1,589 @@
+/* The price of something, now and before. */
+.gr {
+  --weave: var(--day-weave, var(--color-faint));
+}
+[data-theme="dark"] .gr {
+  --weave: var(--night-weave, var(--color-faint));
+}
+.gr-says {
+  padding: 10px 20px 0;
+}
+.gr-price {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  font-size: 52px;
+  font-weight: 580;
+  line-height: 56px;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+.gr-price > .ghost {
+  width: 168px;
+  height: 44px;
+}
+/* Each digit rolls in a box as tall as itself. */
+.gr-price .hm-digits {
+  line-height: 1.04;
+}
+.gr-price[data-long] {
+  font-size: 44px;
+  letter-spacing: -1.6px;
+}
+.gr-went {
+  position: relative;
+  height: 22px;
+  margin-top: 5px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-soft);
+}
+.gr-went > p {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  transition: opacity 0.16s;
+}
+.gr-went b {
+  font-weight: 510;
+  color: var(--color-ink);
+}
+.gr-went b[data-way="up"] {
+  color: var(--color-in);
+}
+.gr-went b[data-way="down"] {
+  color: var(--color-out);
+}
+.gr[data-holds] .gr-went > p:first-child {
+  opacity: 0;
+}
+.gr-ends {
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+.gr-ends:has(> span) {
+  display: flex;
+  gap: 8px;
+}
+.gr-ends > span {
+  display: flex;
+  gap: 3px;
+}
+
+/* How far back, and a line or candles. */
+.gr-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px 0 12px;
+}
+.gr-times {
+  position: relative;
+  flex: 1;
+  height: 44px;
+}
+.gr-set {
+  --wide: 46px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition:
+    opacity 0.22s,
+    transform 0.34s var(--ease-press);
+}
+.gr-set[data-side="right"] {
+  --wide: calc(100% / var(--n));
+}
+.gr-set[data-off] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition:
+    opacity 0.16s,
+    transform 0.3s,
+    visibility 0s 0.2s;
+}
+.gr-set[data-side="right"][data-off] {
+  transform: translateX(14px);
+}
+.gr-set > i {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: var(--wide);
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-fill);
+  transform: translateX(calc(var(--now) * 100%));
+  transition: transform 0.38s cubic-bezier(0.34, 1.16, 0.5, 1);
+}
+.gr-set > button {
+  position: relative;
+  flex: none;
+  width: var(--wide);
+  height: 44px;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 44px;
+  text-align: center;
+  color: var(--color-faint);
+  transition: color 0.2s;
+}
+.gr-set > [aria-checked="true"] {
+  font-weight: 560;
+  color: var(--color-ink);
+}
+.gr-look {
+  position: relative;
+  display: flex;
+  flex: none;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-fill);
+}
+.gr-look > i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 36px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--color-page);
+  box-shadow: 0 1px 3px #00000024;
+  transition: transform 0.38s cubic-bezier(0.34, 1.16, 0.5, 1);
+}
+[data-theme="dark"] .gr-look > i {
+  background: var(--color-ghost);
+}
+.gr-look[data-on="bars"] > i {
+  transform: translateX(42px);
+}
+.gr-look > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 36px;
+  color: var(--color-faint);
+  transition: color 0.2s;
+}
+/* As tall as a finger, though it's drawn smaller. */
+.gr-look > button::before {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+.gr-look > [aria-checked="true"] {
+  color: var(--color-ink);
+}
+
+/* The graph, and what stands on it. */
+.gr-over {
+  position: relative;
+}
+.gr-plot {
+  position: relative;
+  height: var(--plot, clamp(300px, 42dvh, 400px));
+  transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gr-plot:focus-visible {
+  border-radius: 18px;
+  outline-offset: -4px;
+}
+.gr-plot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gr-ghost {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  display: grid;
+  width: min(52%, 260px);
+  aspect-ratio: 1;
+  opacity: 0.05;
+  filter: grayscale(1);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+[data-theme="dark"] .gr-ghost {
+  opacity: 0.07;
+}
+.gr-ghost :is(.th-logo, .wl-logo, img) {
+  width: 100%;
+  height: 100%;
+}
+.gr-ghost .wl-logo {
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-theme="dark"] .gr-ghost img {
+  filter: invert(1);
+}
+/* Past the last price there's nothing yet, so the waves go out there. */
+.gr-fades {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 26px;
+  background: linear-gradient(to right, transparent, var(--color-page));
+  pointer-events: none;
+}
+.gr-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.gr-dot > i {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-page);
+  box-shadow: 0 0 0 2px var(--color-ink);
+  color: var(--color-in);
+  transition: transform 0.3s cubic-bezier(0.34, 1.16, 0.5, 1);
+}
+.gr-dot[data-way="sold"] > i {
+  color: var(--color-out);
+}
+.gr-dot[data-held] > i {
+  transform: scale(1.35);
+}
+.gr-tag {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--color-in);
+  color: var(--color-page);
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 24px;
+  opacity: 0;
+  transition: background-color 0.25s;
+  pointer-events: none;
+}
+/* On a page where "up" and "down" are written in their colours, here the ground has it. */
+.gr .gr-tag[data-way] {
+  color: var(--color-page);
+}
+.gr-tag .hm-digits {
+  height: 24px;
+  align-items: center;
+  line-height: 1.24;
+}
+/* The figures above and below the one it stands at don't look out. */
+.gr-tag .hm-digit {
+  overflow: hidden;
+}
+.gr-tag[data-way="down"] {
+  background: var(--color-out);
+}
+/* A price they wait for, at its height. Out of sight, it waits at the edge with an arrow. */
+.gr-ring {
+  position: absolute;
+  top: -22px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.gr-ring > span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  background: var(--color-page);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 2px 8px #0000001a;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 28px;
+}
+[data-theme="dark"] .gr-ring > span {
+  background: var(--color-press);
+}
+.gr-ring :is(.gr-over, .gr-under) {
+  display: none;
+}
+.gr-ring[data-at="over"] .gr-over,
+.gr-ring[data-at="under"] .gr-under {
+  display: flex;
+}
+:is(.gr-ring, .gr-aim)[data-off] {
+  pointer-events: none;
+}
+/* What a trade's prices are called. As tall as a finger where they can be pulled, and drawn smaller. */
+.gr-pin {
+  position: absolute;
+  top: -22px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+}
+.gr-pin > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--color-out);
+  border-radius: 14px;
+  color: var(--color-page);
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 28px;
+  white-space: nowrap;
+  transition: scale 0.2s var(--spring);
+}
+.gr-pin[data-is="profit"] > span {
+  background: var(--color-in);
+}
+.gr-pin[data-is="entry"] > span {
+  background: var(--color-ink);
+}
+.gr-pin[data-pulls] {
+  outline: none;
+  pointer-events: auto;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.gr-pin[data-off] {
+  pointer-events: none;
+}
+.gr-pin[data-pulled] > span {
+  scale: 1.08;
+}
+.gr-pin:focus-visible > span {
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-ink);
+}
+.gr-pin .gr-grip {
+  width: 12px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.65;
+}
+/* Out of sight, an arrow says where it is, and it isn't there to be pulled. */
+.gr-pin :is(.gr-over, .gr-under),
+.gr-pin:is([data-at="over"], [data-at="under"]) .gr-grip {
+  display: none;
+}
+.gr-pin[data-at="over"] .gr-over,
+.gr-pin[data-at="under"] .gr-under {
+  display: flex;
+}
+/* The price they're choosing. As tall as a finger, and drawn smaller. */
+.gr-aim {
+  position: absolute;
+  top: -24px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  outline: none;
+  opacity: 0;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.gr-aim > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--color-ink);
+  border-radius: 18px;
+  color: var(--color-page);
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 36px;
+  transition: scale 0.2s var(--spring);
+}
+.gr-aim[data-pulled] > span {
+  scale: 1.08;
+}
+.gr-aim i {
+  width: 12px;
+  height: 7px;
+  border-top: 2px solid var(--color-page);
+  border-bottom: 2px solid var(--color-page);
+  opacity: 0.6;
+}
+.gr-aim:focus-visible > span {
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-ink);
+}
+.gr-now {
+  position: absolute;
+  right: 12px;
+  bottom: 72px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-page);
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.34, 1.16, 0.5, 1),
+    visibility 0s 0.2s;
+}
+.gr-now[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.gr-studies {
+  position: absolute;
+  bottom: 0;
+  left: 9px;
+  display: flex;
+  height: 40px;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+.gr[data-kind="bars"] .gr-studies {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.3s 0.16s,
+    visibility 0s;
+}
+.gr-studies > button {
+  position: relative;
+  padding: 0 11px;
+  font-size: 14px;
+  font-weight: 480;
+  line-height: 40px;
+  color: var(--color-faint);
+  transition: color 0.2s;
+}
+.gr-studies > button::after {
+  position: absolute;
+  right: 11px;
+  bottom: 6px;
+  left: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--of, var(--color-ink));
+  transform: scaleX(0);
+  transition: transform 0.28s var(--ease-press);
+  content: "";
+}
+.gr-studies > [aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.gr-studies > [aria-pressed="true"]::after {
+  transform: none;
+}
+.gr-none {
+  position: absolute;
+  inset: 0 24px auto;
+  top: 34%;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-soft);
+}
+.gr-note {
+  padding: 10px 20px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-soft);
+}
+@media (max-width: 360px) {
+  .gr-price {
+    font-size: 46px;
+  }
+  .gr-price[data-long] {
+    font-size: 38px;
+  }
+  .gr-set[data-side="left"] {
+    --wide: 40px;
+  }
+  .gr-plot {
+    height: var(--plot, clamp(240px, 40dvh, 300px));
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .gr-set > button:hover,
+  .gr-look > button:hover,
+  .gr-studies > button:hover {
+    color: var(--color-ink);
+  }
+}
+@media (min-width: 960px) and (min-height: 481px) {
+  .gr-says {
+    padding: 8px 0 0;
+  }
+  .gr-price {
+    height: 64px;
+    font-size: 60px;
+    line-height: 64px;
+    letter-spacing: -2.4px;
+  }
+  .gr-price[data-long] {
+    font-size: 52px;
+    letter-spacing: -2px;
+  }
+  .gr-pick {
+    padding: 16px 0 0;
+  }
+  .gr-set[data-side="right"] {
+    --wide: 50px;
+  }
+  .gr-plot {
+    height: clamp(320px, 46dvh, 440px);
+  }
+  .gr-plot > canvas {
+    mask-image: linear-gradient(to right, transparent, #000 36px);
+  }
+  .gr-note {
+    padding: 10px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr *,
+  .gr *::after {
+    transition: none;
+  }
+}

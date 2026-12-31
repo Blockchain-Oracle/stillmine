@@ -9,13 +9,14 @@ import type { Asked, Moves, SiteNo } from '@stillmine/core/sites'
 import { short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHome, useNow, useSaved, useWaited, useWallet } from '../bindings.tsx'
 import { Title, useWhileHere } from '../frame.tsx'
 import { usePasskey } from '../outside.tsx'
-import { codeOf, Details, offline, SeeRest, TextButton } from '../pieces.tsx'
+import { codeOf } from '../pieces.tsx'
+import { Details, offline, SeeRest, TextButton } from '../pieces-more.tsx'
 import { Ends } from '../send/ends.tsx'
 import { Foot, Line, Lines } from '../swap/deal.tsx'
 import { useWhole } from '../whole.ts'
@@ -36,7 +37,7 @@ export function Asking({
 }: Around & { site: string; who: SiteWho; ask: SiteAsk; onAnswered: () => void }) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask: withKey, say } = usePasskey()
   const [refusing, setRefusing] = useState(false)
   const here = useWhileHere()
@@ -181,7 +182,7 @@ function Reading({
   onRefuse: () => void
   onYes: () => void
 }) {
-  const { online } = useAround()
+  const online = useOnline()
   const says = useSays(a.coins)
   const called = useCalled()
   const { sites, actions } = useWallet()

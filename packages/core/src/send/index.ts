@@ -27,6 +27,7 @@ import { helperSeed, type Keys } from '../keys/derive.ts'
 import { prepareSwap } from '../swap/index.ts'
 
 export * from './check.ts'
+export * from './receiver.ts'
 
 export interface Prepared {
   what: What
@@ -35,6 +36,8 @@ export interface Prepared {
   /** The newest block when this was checked. */
   block: number
   at: number
+  /** The same once more with the newest price, for the moment they've said yes. Only a market that wants one signed. */
+  fresh?: () => Promise<Tree>
 }
 
 /** `number` is kept when this is another try of the same payment. */
@@ -46,6 +49,8 @@ export async function prepareSend(
   if (what.kind === 'swap') return prepareSwap(stellar, { ...p, what })
   if (what.kind === 'earn') return (await import('../earn/index.ts')).prepareEarn(stellar, { ...p, what })
   if (what.kind === 'out') return (await import('../across/index.ts')).prepareOut(stellar, { ...p, what })
+  if (what.kind === 'bet') return (await import('../rounds/index.ts')).prepareBet(stellar, { ...p, what })
+  if (what.kind === 'trade') return (await import('../trade/index.ts')).prepareTrade(stellar, { ...p, what })
   const number = p.number ?? newNumber(await block(stellar))
   if (what.kind === 'send' && needsHelper(what)) return prepareHelped(stellar, { ...p, what, number })
   const { guard, owner } = p

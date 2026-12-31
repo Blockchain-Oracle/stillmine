@@ -40,15 +40,16 @@ let busy = false
 
 /** Something that acts on an element: brings a field's keyboard, or puts a page back where it was read. */
 export interface Handle {
+  click(): void
   focus(): void
   blur(): void
   select(): void
-  scrollTo(x: number | { top?: number }, y?: number): void
+  scrollTo(x: number | { left?: number; top?: number }, y?: number): void
   scrollIntoView(): void
 }
 export const handle = (more: Partial<Handle> = {}): Handle => ({
   ...{ focus: () => undefined, blur: () => undefined, select: () => undefined, scrollTo: () => undefined },
-  ...{ scrollIntoView: () => undefined },
+  ...{ scrollIntoView: () => undefined, click: () => undefined },
   ...more,
 })
 export function give(ref: unknown, to: unknown) {

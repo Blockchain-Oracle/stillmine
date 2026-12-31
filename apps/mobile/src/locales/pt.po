@@ -16,18 +16,26 @@ msgstr "Valor em {code}"
 msgid "Back"
 msgstr "Voltar"
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Back to now"
+msgstr "Voltar para agora"
+
+#: apps/mobile/src/instead/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "Cancelar"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Choose a picture"
 msgstr "Escolher uma imagem"
-
-#: apps/mobile/src/instead/wallet/sheet.tsx
-msgid "Clear"
-msgstr "Limpar"
 
 #: apps/mobile/src/draw/choose.tsx
 #: apps/mobile/src/instead/wallet/sheet.tsx
 msgid "Close"
 msgstr "Fechar"
+
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "Moeda"
 
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
@@ -36,6 +44,14 @@ msgstr "Não deu para criar"
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Couldn’t reach Stellar"
 msgstr "Sem contato com a Stellar"
+
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "Tudo, pelo quanto se moveu"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "Ainda não há preços"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -61,6 +77,14 @@ msgstr "Compartilhar como imagem"
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or choose a picture of the code."
 msgstr "O Stillmine não pode usar a câmera. Permita nos ajustes do celular ou escolha uma imagem do código."
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Tell me at {usd}. Change it"
+msgstr "Me avise a {usd}. Mudar"
+
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "The price to tell you at"
+msgstr "O preço para avisar você"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Choose a picture of the code instead."
 msgstr "Não há câmera aqui. Escolha uma imagem do código."
@@ -68,6 +92,10 @@ msgstr "Não há câmera aqui. Escolha uma imagem do código."
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "Não há código nessa imagem."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "Eles chegam quando você estiver online de novo."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

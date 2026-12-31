@@ -5,7 +5,7 @@ import { LinkExternal } from '../icons.tsx'
 import stellar from '../logos/networks/stellar.svg'
 import { useSaved } from './bindings.tsx'
 import { Face } from './face.tsx'
-import { addressOf } from './pieces.tsx'
+import { addressOf } from './pieces-more.tsx'
 import { twist } from './round.ts'
 
 const DOWN = twist([12, 2], [12, 24], [12, 48], [12, 70], 4)

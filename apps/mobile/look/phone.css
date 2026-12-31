@@ -25,6 +25,10 @@
 .wl-leaving {
   -rn-moves: closes;
 }
+/* The half they turned to. */
+.ea-half {
+  -rn-moves: in;
+}
 [data-is="now"] .sc-ring circle + circle {
   -rn-moves: draws;
 }
@@ -49,6 +53,14 @@
   --ink: #000;
 }
 
+/* Behind a graph it's the other way round. */
+.gr-ghost .th-logo img {
+  --ink: #000;
+}
+[data-theme="dark"] .gr-ghost .th-logo img {
+  --ink: #fff;
+}
+
 /* Its room, open or closed. */
 :is(.sc-needs, .pk-fold, .sw-more) {
   -rn-moves: room;
@@ -61,21 +73,23 @@
 }
 
 /* The pill under a day, a week, a month and a year. */
-.hm-spans i {
+.hm-spans i,
+.hm-parts > i,
+.wl-places > i,
+.gr-set > i,
+.gr-look > i,
+.cp-tabs > i,
+.or-sides > i,
+.ex-kinds i {
   -rn-moves: slides;
 }
-.hm-shut {
-  -rn-moves: comes;
+/* Its pill comes once it's measured, and until then the word would be in the colour of the page. */
+.ex-kinds > div:not([data-laid]) > [aria-current] {
+  color: var(--color-ink);
 }
 /* The coins they hold, and the sun over Mainnet with its light. */
 .hm:not([data-already]) .hm-held > span {
   -rn-moves: pops;
-}
-.hm-dawn > i {
-  -rn-moves: dawns;
-}
-.hm-dawn > span > span {
-  -rn-moves: rises;
 }
 
 /* Four letters stay together, and may take some of the room between them. */
@@ -207,6 +221,10 @@ dd .wl-copy {
 .sh-view {
   -rn-moves: comes;
 }
+/* A page with a field on top moves as a whole, and only its list scrolls. */
+.sh[data-field] .sh-view {
+  -rn-moves: none;
+}
 
 /* ---- An amount while it's typed, drawn in `src/instead/wallet/pay/typed.tsx` ---- */
 .ty {
@@ -222,11 +240,6 @@ dd .wl-copy {
 }
 .ty-none {
   opacity: 0.38;
-}
-
-/* A name and its logo have to fit, and this is as wide as the wider of the two needs. */
-.er-which {
-  grid-template-columns: repeat(var(--n), minmax(94px, 1fr));
 }
 
 /* An address's two ends stay on one line. */
@@ -259,15 +272,6 @@ dd .wl-copy {
   border-color: rgb(10 10 8 / 0.18);
   box-shadow: 0 10px 22px rgb(10 10 8 / 0.22);
 }
-/* A label over the highest or the lowest of a line: as wide as its words, in the middle of where it was that. */
-.cn-end > i {
-  background: none;
-}
-.cn-under:has(> .wl-change) {
-  display: flex;
-  align-items: center;
-}
-
 /* The scanner. Its corners stand by their sides here, so the phone itself can move them onto a code. */
 .cm {
   -rn-moves: in;
@@ -305,7 +309,7 @@ dd .wl-copy {
 }
 
 /* Nothing is blurred behind it here, so words would be read through it. */
-.wl-tabs,
+.wl-places,
 .wl-back {
   background: var(--color-page);
 }
@@ -340,4 +344,201 @@ dd .wl-copy {
 }
 .lf-words li[data-is="found"] b {
   -rn-moves: pops;
+}
+
+/* ---- The falling line, drawn in `src/instead/wallet/explore/slope.tsx`. It moves and grows its logos itself. ---- */
+.ex-hung {
+  position: static;
+  width: 34px;
+  height: 34px;
+}
+.ex-hung > :is(.wl-logo, .th-logo) {
+  position: static;
+  scale: 1;
+}
+/* The places come from a part of their own, so nobody can say beforehand which column each is in. */
+.wl-places {
+  display: flex;
+}
+.wl-places > a {
+  flex: 1 1 0;
+}
+.wl-places > a[data-is="/earn"] {
+  margin-inline-start: 74px;
+}
+.ex-by {
+  width: 80px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 510;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* ---- A coin's page ---- */
+/* The graph's own parts are moved and faded by the phone, around these. */
+.gr-tag,
+.gr-dot,
+.gr-ring,
+.gr-aim,
+.gr-pin {
+  opacity: 1;
+}
+/* They stand in the middle of what the phone moves. */
+.gr-aim {
+  top: 0;
+  right: 0;
+}
+.gr-pin {
+  top: 0;
+  left: 0;
+}
+/* It goes from a row of buttons to the tray and back. */
+.cp-foot {
+  -rn-moves: grows;
+}
+/* Two of them side by side. */
+.fg-box {
+  flex: 1 1 40%;
+}
+/* The cursor takes no room here, so this leaves it some. */
+.am-digits > small {
+  margin-inline-start: 10px;
+}
+/* A phone's voice reader passes by what can't be seen at all, so only its letters can't. Wholly see-through, Android
+   would write them in its own colour. */
+.am-sum > input {
+  color: rgb(128 128 128 / 0.01);
+  opacity: 1;
+}
+/* Somebody else's coin under a known name has no colour. */
+.cp-fake .wl-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #808080;
+  border-radius: 50%;
+  mix-blend-mode: saturation;
+}
+
+/* ---- Up or Down ---- */
+/* It stays a page that scrolls, with nothing to scroll. As another kind of view, everything in it would be drawn anew. */
+.ud[data-tray] {
+  overflow-y: auto;
+}
+.ud-say {
+  -rn-moves: comes;
+}
+.ud-which > i {
+  -rn-moves: slides;
+}
+.tk-steps > [data-now] > i,
+.wl-ring[data-how="asks"] {
+  -rn-moves: spins;
+}
+/* The drawing's own part is moved and faded by the phone, around it. */
+.ud-plot .past {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 1;
+}
+.tk {
+  -rn-moves: in;
+}
+/* A row that goes sideways has no width of its own to take a part of. A ticket is as wide as the page. */
+.tk-row > .tk {
+  flex: none;
+  width: calc(100cqw - 32px);
+}
+.tk-row[data-many] > .tk {
+  flex: none;
+  width: calc(100cqw - 58px);
+}
+.ud-out {
+  -rn-moves: prints;
+}
+.wl-tells > * {
+  -rn-moves: in;
+}
+/* What comes after them in the search is drawn by another part, so they bring the room between themselves. */
+.fd-list > :is(section, .fd-faces, ul) {
+  margin-bottom: 26px;
+}
+.fd-list > section:has(> .fd-last) {
+  margin-bottom: 0;
+}
+/* A finger goes through these, and not through what's in them. In a browser one word says both. */
+.wl-tells,
+.pn-top,
+.ar {
+  pointer-events: box-none;
+}
+.wl-tells > span {
+  pointer-events: none;
+}
+/* The foot becomes the receipt, printed line by line. Its shadow lies over the page above it. */
+.cp-foot[data-paper] {
+  -rn-moves: printed;
+  overflow: visible;
+}
+/* It goes up and down with the paper, so there's enough of it over the page. */
+.cp-foot[data-paper] > .rc-dim {
+  -rn-moves: comes;
+  top: auto;
+  bottom: 0;
+  height: 200dvh;
+}
+/* The website's shadow follows the teeth. Here a strip under the paper casts it, and the teeth lie on it. */
+.rc::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  box-shadow: 0 -2px 18px rgb(10 10 8 / 0.16);
+}
+[data-theme="dark"] .rc::before {
+  box-shadow: 0 -2px 18px rgb(0 0 0 / 0.45);
+}
+.rc-top {
+  z-index: 1;
+  overflow: visible;
+}
+/* Two half holes where it was torn. A phone has no masks for a box, so they lie on it, as dark as the page is behind it. */
+.rc-top::before,
+.rc-top::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  background: #c2c2c2;
+  border: 1px solid rgb(10 10 8 / 0.05);
+  border-radius: 50%;
+}
+[data-theme="dark"] .rc-top::before,
+[data-theme="dark"] .rc-top::after {
+  background: #050505;
+}
+.rc-top::before {
+  left: -9px;
+}
+.rc-top::after {
+  right: -9px;
+}
+/* The part above lies over this one, holes and all, so the line starts under it. */
+.rc-rest::before {
+  top: 0.5px;
+}
+/* Two lists side by side, each as wide as the other. */
+.ud-heads,
+.ud-people {
+  display: flex;
+}
+.ud-heads > *,
+.ud-people > * {
+  flex: 1 1 0;
+  min-width: 0;
 }

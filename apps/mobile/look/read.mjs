@@ -20,10 +20,11 @@ export const TO = join(here, '../src/draw/look.gen.json')
 
 /** A phone has none of these, or does them its own way. */
 const NOT_HERE = new Set(
-  `accent-color animation animation-delay appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
+  `accent-color animation animation-delay animation-name appearance backdrop-filter border-collapse border-style border-top-style caret-color clip-path color-scheme contain-intrinsic-size
    content-visibility counter-increment counter-reset cursor field-sizing filter font-variant-numeric image-rendering isolation list-style-type outline outline-color
-   outline-offset outline-style outline-width overscroll-behavior resize scroll-margin-bottom scrollbar-width text-decoration-color text-decoration-thickness
-   text-underline-offset transition transition-delay transition-duration transition-property
+   outline-offset outline-style outline-width overflow-anchor overscroll-behavior overscroll-behavior-x resize scroll-margin-bottom scroll-padding
+   scroll-snap-align scroll-snap-type scrollbar-width text-decoration-thickness
+   text-underline-offset transform-box transition transition-delay transition-duration transition-property
    transition-timing-function user-select vertical-align will-change word-spacing hyphens`.split(/\s+/),
 )
 /** What `src/draw/style.ts` knows how to put on. */
@@ -38,8 +39,8 @@ const KNOWN = new Set(
    margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order overflow
    overflow-wrap overflow-x overflow-y padding padding-block padding-block-end padding-block-start padding-bottom
    padding-inline padding-inline-end padding-inline-start padding-left padding-right padding-top place-items
-   pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-anchor text-decoration
-   text-decoration-line text-overflow text-wrap top touch-action transform transform-origin translate unicode-bidi vector-effect visibility white-space width word-break z-index zoom
+   mix-blend-mode pointer-events position right rotate row-gap scale stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-anchor text-decoration
+   text-decoration-color text-decoration-line text-overflow text-wrap top touch-action transform transform-origin translate unicode-bidi vector-effect visibility white-space width word-break z-index zoom
    -rn-moves -rn-tears font-family`.split(/\s+/),
 )
 /** A finger never rests on something without pressing it, and nothing here has a browser's own parts. */
@@ -54,7 +55,7 @@ const ORDERED = ['swap.css', 'send.css', 'settings.css', 'coin.css', 'paid.css',
 const turn = (f) => (ORDERED.indexOf(basename(f)) + ORDERED.length + 1) % (ORDERED.length + 1)
 
 /** Whatever a rule asks of the screen, or nothing when no phone is ever like that. */
-function when(params, now) {
+function one(params, now) {
   if (/prefers-reduced-motion|hover|forced-colors|print|prefers-color-scheme|orientation/.test(params))
     return undefined
   const is = { ...now }
@@ -67,6 +68,11 @@ function when(params, now) {
   // One column, on the biggest phone too.
   return is.minw >= 480 ? undefined : is
 }
+/** With a comma any of them will do, so each stands by itself. */
+const when = (params, now) =>
+  split(params)
+    .map((p) => one(p, now))
+    .filter(Boolean)
 
 /** `a :is(b, c)` as `a b` and `a c`, so what's left to compare is simple. */
 function spread(selector) {
@@ -84,7 +90,10 @@ function spread(selector) {
       if (s[to] === ')') depth--
       to++
     }
-    const parts = split(s.slice(from, to - 1))
+    // Whatever stands in `:where()` weighs nothing, so what it would weigh is written behind it, to be taken off again.
+    const parts = split(s.slice(from, to - 1)).map((p) =>
+      m[1] === 'where' ? `${p}:weighs(n${spread(p).map(take)[0].weight})` : p,
+    )
     const [before, after] = [s.slice(0, m.index), s.slice(to)]
     out.splice(
       at,
@@ -133,6 +142,8 @@ function take(selector) {
     } else if (n.type === 'attribute') {
       p.attr = [...(p.attr ?? []), n.value === undefined ? [n.attribute] : [n.attribute, n.value]]
       weight += 100
+    } else if (n.type === 'pseudo' && n.value === ':weighs') {
+      weight -= Number(`${n.nodes[0]}`.slice(1))
     } else if (n.type === 'pseudo' && n.value === ':not') {
       const all = n.nodes.flatMap((x) => spread(`${x}`.trim())).map(take)
       p.not = [...(p.not ?? []), ...all.map(({ weight: _, ...s }) => s)]
@@ -149,7 +160,7 @@ function take(selector) {
     } else if (n.type === 'pseudo') {
       const is = `${n}`.trim()
       if (
-        !/^:(first-child|last-child|only-child|only-of-type|last-of-type|nth-child\(\d+\)|nth-of-type\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
+        !/^:(first-child|last-child|only-child|only-of-type|first-of-type|last-of-type|nth-child\(\d+\)|nth-of-type\(\d+\)|disabled|enabled|active|checked|empty|focus|focus-within|root|placeholder-shown)$|^::placeholder$/.test(
           is,
         )
       )
@@ -183,8 +194,7 @@ function walk(container, { layer, now, above }) {
       if (n.name === 'layer') {
         if (n.nodes) walk(n, { layer: ORDER[n.params] ?? PLAIN, now, above })
       } else if (n.name === 'media' || n.name === 'container') {
-        const is = when(n.params, now)
-        if (is) walk(n, { layer, now: is, above })
+        for (const is of when(n.params, now)) walk(n, { layer, now: is, above })
       } else if (
         !['keyframes', 'property', 'supports', 'font-face', 'starting-style', 'charset'].includes(n.name)
       )
@@ -246,7 +256,7 @@ export async function readLook() {
       `The phone can't draw these. Say what it does instead in look/phone.css:\n${[...new Set(wrong)].join('\n')}`,
     )
   rules.sort((a, b) => a.w[0] - b.w[0] || a.w[1] - b.w[1] || a.w[2] - b.w[2])
-  const font = (name) => widthsOf(find(`@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`))
+  const font = (name) => widthsOf(find(`@expo-google-fonts/geist/${name}/Geist_${name}.ttf`))
   return {
     rules: rules.map(({ w: _, ...r }) => r),
     asked: asked.map(({ inner: _, ...a }) => a),

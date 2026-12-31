@@ -16,18 +16,26 @@ msgstr "المبلغ بـ {code}"
 msgid "Back"
 msgstr "رجوع"
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Back to now"
+msgstr "العودة إلى الآن"
+
+#: apps/mobile/src/instead/wallet/sheet.tsx
+msgid "Cancel"
+msgstr "إلغاء"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "Choose a picture"
 msgstr "اختر صورة"
-
-#: apps/mobile/src/instead/wallet/sheet.tsx
-msgid "Clear"
-msgstr "مسح"
 
 #: apps/mobile/src/draw/choose.tsx
 #: apps/mobile/src/instead/wallet/sheet.tsx
 msgid "Close"
 msgstr "إغلاق"
+
+#: apps/mobile/src/glance.tsx
+msgid "Coin"
+msgstr "العملة"
 
 #: apps/mobile/src/instead/wallet/send/share.tsx
 msgid "Couldn’t make it"
@@ -36,6 +44,14 @@ msgstr "تعذّر إنشاؤها"
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Couldn’t reach Stellar"
 msgstr "تعذّر الوصول إلى Stellar"
+
+#: apps/mobile/src/instead/wallet/explore/slope.tsx
+msgid "Everything by how far it moved"
+msgstr "كل شيء بحسب مقدار تحركه"
+
+#: apps/mobile/src/glance.tsx
+msgid "No prices yet"
+msgstr "لا أسعار بعد"
 
 #: apps/mobile/src/messages.tsx
 msgid "Notifications"
@@ -61,6 +77,14 @@ msgstr "مشاركة كصورة"
 msgid "Stillmine can’t use the camera. Allow it in your phone’s settings, or choose a picture of the code."
 msgstr "لا يستطيع Stillmine استخدام الكاميرا. اسمح بها في إعدادات هاتفك، أو اختر صورة للرمز."
 
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "Tell me at {usd}. Change it"
+msgstr "أخبرني عند {usd}. غيّره"
+
+#: apps/mobile/src/instead/wallet/market/plot.tsx
+msgid "The price to tell you at"
+msgstr "السعر الذي نخبرك عنده"
+
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no camera here. Choose a picture of the code instead."
 msgstr "لا توجد كاميرا هنا. اختر صورة للرمز بدلًا من ذلك."
@@ -68,6 +92,10 @@ msgstr "لا توجد كاميرا هنا. اختر صورة للرمز بدلً
 #: apps/mobile/src/instead/wallet/scan.tsx
 msgid "There’s no code in that picture."
 msgstr "لا يوجد رمز في تلك الصورة."
+
+#: apps/mobile/src/glance.tsx
+msgid "They come when you’re back online."
+msgstr "ستصل عندما يعود اتصالك بالإنترنت."
 
 #: apps/mobile/src/draw/pulled.tsx
 msgid "Up to date"

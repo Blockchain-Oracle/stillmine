@@ -1,0 +1,377 @@
+/* Buying and selling: grown out of the foot of a phone, or in a card beside the graph. */
+.or {
+  --sl: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+:is(.cp, .so-does) .or h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+}
+.or-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.or-sides {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 44px;
+  padding: 3px;
+  background: var(--color-fill);
+  border-radius: 22px;
+}
+.or-sides > i {
+  position: absolute;
+  inset-block: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  background: var(--color-in-wash);
+  border-radius: 19px;
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.16, 0.5, 1),
+    background 0.2s;
+}
+[dir="rtl"] .or-sides > i {
+  right: 3px;
+  left: auto;
+}
+.or-sides[data-way="sell"] > i {
+  background: var(--color-out-wash);
+  transform: translateX(100%);
+}
+[dir="rtl"] .or-sides[data-way="sell"] > i {
+  transform: translateX(-100%);
+}
+[data-theme="dark"] .or-sides > i {
+  background: #1b4a30;
+}
+[data-theme="dark"] .or-sides[data-way="sell"] > i {
+  background: #5a2826;
+}
+.or-sides > button {
+  position: relative;
+  flex: 1;
+  height: 38px;
+  font-size: 16px;
+  font-weight: 480;
+  line-height: 38px;
+  text-align: center;
+  color: var(--color-soft);
+  transition: color 0.2s;
+}
+.or-sides > button::before {
+  position: absolute;
+  inset: -3px 0;
+  content: "";
+}
+.or-sides > [aria-pressed="true"] {
+  font-weight: 560;
+  color: var(--color-in);
+}
+.or-sides[data-way="sell"] > [aria-pressed="true"] {
+  color: var(--color-out);
+}
+.or-shut {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -6px;
+  color: var(--color-soft);
+}
+/* The page writes its bold words lighter than an amount. */
+.or .am-digits > b {
+  font-weight: 580;
+}
+
+.or-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 0 4px;
+}
+.or-lines > div {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  font-size: 14.5px;
+  line-height: 21px;
+}
+.or-lines dt {
+  color: var(--color-soft);
+}
+.or-lines dd {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 510;
+  text-align: end;
+}
+.or-lines [data-bad] {
+  color: var(--color-out);
+}
+.or-lines :is(a, button) {
+  position: relative;
+  font-weight: 510;
+  white-space: nowrap;
+}
+.or-lines :is(a, button):not(.or-gets) {
+  text-decoration: underline;
+  text-decoration-color: var(--color-ghost);
+  text-underline-offset: 4px;
+}
+.or-lines :is(a, button)::after {
+  position: absolute;
+  inset: -11px -8px;
+  content: "";
+}
+.or-gets {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.or-gets > .wl-logo {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+.or-gets > svg {
+  color: var(--color-soft);
+}
+.or-wrong {
+  padding: 0 4px;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--color-out);
+}
+
+/* The slide, in the colour of where the money goes. */
+.or .sl {
+  height: var(--sl);
+}
+.or .sl::before {
+  width: calc(var(--x, 0px) + var(--sl));
+  background: var(--tone);
+}
+.or .sl[data-way="in"] {
+  --tone: var(--color-in);
+}
+.or .sl[data-way="out"] {
+  --tone: var(--color-out);
+}
+.or .sl[data-way="ink"] {
+  --tone: var(--color-ink);
+}
+.or .sl > span {
+  padding: 0 14px 0 calc(var(--sl) - 16px);
+}
+@media (max-width: 359px) {
+  /* Long words take two lines here, and none of them stands under the knob. */
+  .or .sl:not([data-gone]) > span {
+    padding: 0 12px 0 calc(var(--sl) + 2px);
+  }
+}
+.or .sl[data-gone] > span {
+  padding: 0 var(--sl) 0 14px;
+  color: var(--color-page);
+}
+/* It runs the same way everywhere, so its arrow does too. */
+[dir="rtl"] .or .sl > button > svg {
+  scale: 1;
+}
+.or .sl > button {
+  width: calc(var(--sl) - 8px);
+  height: calc(var(--sl) - 8px);
+  color: var(--color-ink);
+  background: var(--color-page);
+  transition: translate 0.45s var(--spring);
+  translate: var(--x, 0px) 0;
+}
+.or .sl[data-held] > button {
+  transition: none;
+}
+/* Waiting for an answer it's faint, all of it. When it says why, that can be read. */
+.or .sl[data-off] {
+  color: inherit;
+  opacity: 0.4;
+}
+.or .sl[data-off] > button {
+  opacity: 1;
+}
+.or .sl[data-why] {
+  opacity: 1;
+}
+.or .sl[data-why]::before {
+  opacity: 0.3;
+}
+.or .sl[data-why] > button {
+  color: var(--color-faint);
+}
+.sl[data-nudge] > button {
+  animation: sl-nudges 0.5s var(--ease-press);
+}
+@keyframes sl-nudges {
+  40% {
+    transform: translateX(14px);
+  }
+}
+
+/* What came of it. */
+.or-end {
+  position: relative;
+  gap: 6px;
+  align-items: center;
+  padding: 14px 0 6px;
+  text-align: center;
+}
+.or-end > .or-shut {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  width: 44px;
+  margin: 0;
+}
+[dir="rtl"] .or-end > .or-shut {
+  right: auto;
+  left: 0;
+}
+:is(.cp, .so-does) .or-end > h3 {
+  flex: none;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.5px;
+}
+.or-end > p {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-soft);
+  text-wrap: balance;
+}
+.or-end > .or-step {
+  min-height: 21px;
+  margin: 6px 0;
+  font-weight: 510;
+  color: var(--color-ink);
+  animation: or-comes 0.3s var(--ease-press);
+}
+@keyframes or-comes {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.or-end > .or-lines {
+  margin-top: 14px;
+  text-align: start;
+}
+.or-end > button:not(.or-shut),
+.or-two {
+  width: 100%;
+  margin-top: 12px;
+}
+.or-two {
+  display: flex;
+  gap: 8px;
+}
+.or-two > button {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding-inline: 14px;
+}
+.or-two > button,
+.or > button:not(.or-shut) {
+  height: 54px;
+  border-radius: 27px;
+}
+.or-face {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 10px;
+}
+.or-face > .wl-logo,
+.or-face > .th-logo > .wl-logo {
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+}
+.or-face > svg {
+  position: absolute;
+  inset: -5px;
+  width: 70px;
+  height: 70px;
+  fill: none;
+  stroke-width: 3;
+  transform: rotate(-90deg);
+}
+.or-face circle {
+  stroke: var(--color-ghost);
+}
+.or-face circle:last-child {
+  stroke: var(--color-in);
+  stroke-dasharray: var(--done) 2;
+  stroke-linecap: round;
+  transition: stroke-dasharray 1s linear;
+}
+.or-face > i {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--color-page);
+  background: var(--color-in);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--color-page);
+  animation: or-lands 0.5s var(--spring) both;
+}
+@keyframes or-lands {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (max-height: 760px) {
+  .or {
+    gap: 12px;
+  }
+}
+@media (max-height: 660px) {
+  .or {
+    --sl: 56px;
+    gap: 9px;
+  }
+  .or-lines {
+    gap: 3px;
+  }
+}
+/* The phone's keyboard is up: what they need while they type stays, and the slide with it. */
+.cp[data-keys] .or {
+  gap: 9px;
+}
+.cp[data-keys] .am-quick,
+.cp[data-keys] .or-lines > div {
+  display: none;
+}
+.cp[data-keys] .or-lines > div:first-child {
+  display: flex;
+}
+@media (max-width: 340px) {
+  .or-two > button {
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+}

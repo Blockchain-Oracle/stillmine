@@ -34,7 +34,7 @@ export interface Touch {
 /** Points along the line. Every line has as many, so one can bend into the next. */
 const N = 340
 /** The room over it, under it and after it. */
-const [TOP, FOOT, END] = [40, 46, 26]
+const [TOP, FOOT, END] = [32, 42, 26]
 /** Where it's only this high nobody stands on it, so it needs less of that. */
 const LOW = 90
 /** How far apart two pictures have to be to stand alone, and how near a finger has to come to catch one. */

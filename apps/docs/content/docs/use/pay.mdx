@@ -4,9 +4,9 @@ description: Pay an address, someone you saved, a phone held to yours, or someon
 ---
 
 <Shots>
-  <Shot now name="pay-who" alt="Who’s it for? A field for an address or a name, Ada who was saved before, and Send with a link" says="Type an address, or pick someone you saved." />
-  <Shot now name="pay-check" alt="Check and pay: 20 XLM to Ada, her address, no fee, in under 10 seconds, and Slide to pay" says="You see all of it before you slide." />
-  <Shot now name="pay-done" alt="The receipt: you paid Ada 20 XLM, when, to which address, no fee, 9,990 XLM left, and a code for the public record" says="The receipt comes when Stellar says that it arrived." />
+  <Shot now name="pay-who" alt="Who’s it for? A field for an address or a name, two people who were paid before, and Send with a link" says="Type an address, or pick someone you saved." />
+  <Shot now name="pay-check" alt="Check and pay: 12.5 XLM, the address it goes to, no fee because we pay it, in under 10 seconds, and Slide to pay" says="You see all of it before you slide." />
+  <Shot now name="pay-done" alt="The receipt: you paid Ada 20 USDC, when, to which address, no fee, and a code for the public record" says="The receipt comes when Stellar says that it arrived." />
 </Shots>
 
 Press **Pay**, choose who it’s for and type the amount. Before anything is sent you see who gets it, how much, and the fee. Press the address to see all of it. Then slide to pay, and approve with your face or finger. Every payment asks for it.
@@ -28,9 +28,9 @@ If the exchange doesn’t accept the payment, the money is still yours. It comes
 ## To someone without a wallet
 
 <Shots>
-  <Shot name="link-made" alt="Send them this link: a code and 25 XLM. Whoever opens it first can take the money. It goes back on 4 January 2027 if nobody takes it" says="You send the link yourself, in any message." />
-  <Shot name="link-opened" alt="Sent to you: 25 XLM for you. Make a wallet and it goes straight in" says="They open it and see what’s waiting." />
-  <Shot name="link-has" alt="Your wallet is ready. 25 XLM is in it" says="Their new wallet is ready with the money in it." />
+  <Shot name="link-made" alt="Send them this link: a code and 20 USDC. Whoever opens it first can take the money. It goes back on 5 January 2027 if nobody takes it" says="You send the link yourself, in any message." />
+  <Shot name="link-opened" alt="Sent to you: 20 USDC for you. Make a wallet and it goes straight in" says="They open it and see what’s waiting." />
+  <Shot name="link-has" alt="Your wallet is ready. 20 USDC is in it. Only your passkey can move it" says="Their new wallet is ready with the money in it." />
 </Shots>
 
 Press **Pay**, then **Send with a link**. Whoever opens the link first can take the money, so send it only to the person it’s for. You can send XLM or USDC this way, and a little over 1 XLM travels along and comes home.
@@ -45,7 +45,7 @@ If nobody takes it, our server sends it back to you after 7 days, or 1 or 30 if 
 
 <Shots>
   <Shot name="get-paid" alt="Get paid: a code printed around the wallet’s own face, its address, and Ask for an amount" says="Anyone can scan it, or you copy the address." />
-  <Shot name="asked" alt="Ask for money: a code for exactly 25 XLM, with Copy and Share" says="This one asks for exactly 25 XLM." />
+  <Shot name="asked" alt="Ask for money: a code for exactly 25 XLM, with Copy and Save picture" says="This one asks for exactly 25 XLM." />
 </Shots>
 
 Press **Get paid** to show your code, printed around your wallet’s own face. Press your address to copy all of it, or share the code as a picture.
@@ -77,6 +77,12 @@ It only works while Stillmine is open in front of you. When it’s closed or in 
 
 Press the code icon at the top of Home. Hold the camera over an address, a request for money, or a site’s code. You see whose it is before anything else happens, and nothing is paid until you approve it. Without a camera, choose a picture of the code instead.
 
+## Add money, or take it out
+
+**Add money** on Home gives you 10,000 free XLM on Testnet, once a day. On Mainnet it says line by line what to fill in at your exchange. From another network, [bring dollars over](/use/other-networks).
+
+**Take money out** sends it to a person, to another network, or to an exchange.
+
 ## When something goes wrong
 
 | What you see | What it means |
@@ -84,4 +90,8 @@ Press the code icon at the top of Home. Hold the camera over an address, a reque
 | **Still checking** | We don’t know for certain yet. Don’t send it again. The page knows within about two minutes, and you can close it |
 | **Didn’t go through** | It’s certain: your money didn’t move. The reason is on the page |
 | **Not sent yet** | Our server isn’t answering. Your approval is good for two minutes, and after that it can’t be used by anyone |
+| **Pay again?** | You paid the same amount there a moment ago. Slide only if you mean it |
+| **Don’t pay this** | The link says it’s from a site, and that site doesn’t confirm it |
+| **Don’t pay yet** | The site the link names can’t be reached, so nobody can say if it’s real |
+| People reported this address, or it’s given up, or it only pays out | We looked it up in public lists. Our server hears two characters of a fingerprint, never whom you’re paying |
 | **It only looks familiar** | Someone made an address that resembles one you know. Thieves copy the first and last letters |

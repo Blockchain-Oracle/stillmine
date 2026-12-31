@@ -9,16 +9,28 @@ import { type Action, isRunning, oneTimeOf, type Store } from '@stillmine/core/f
 import type { Passkeys } from '@stillmine/core/keys/passkey'
 import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
-import { moneyIn, showMoney, showPrice } from '@stillmine/core/prefs'
+import {
+  moneyIn,
+  placesOf,
+  priceIn,
+  sawLast,
+  showMoney,
+  showPrice,
+  showRough,
+  starred,
+  starsOf,
+} from '@stillmine/core/prefs'
 import { reachWith } from '@stillmine/core/reach'
 import { withBalances } from '@stillmine/core/read'
 import { type Arrival, arrivals, withReceived } from '@stillmine/core/read/arrivals'
 import type { Home } from '@stillmine/core/read/home'
 import type { ListedCoin } from '@stillmine/core/read/known'
-import { realCoin } from '@stillmine/core/read/price'
-import { homeQuery, poolQuery } from '@stillmine/core/read/query'
+import { realCoin, type Span } from '@stillmine/core/read/price'
+import { homeQuery, marketQuery, poolQuery, waysQuery } from '@stillmine/core/read/query'
 import type { Row } from '@stillmine/core/read/rows'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
+import { roundName } from '@stillmine/core/rounds/check'
+import { type Mine, withBet } from '@stillmine/core/rounds/query'
 import { locale, ltr } from '@stillmine/core/say'
 import type { Receiver } from '@stillmine/core/send/check'
 import { type Nearby, type OurServer, ourServer, type PhoneKind, type SiteWho } from '@stillmine/core/server'
@@ -71,17 +83,22 @@ export interface Extension {
   /** Drawn where a wallet can't be made or opened, because one click elsewhere closes it. */
   Instead?: ComponentType
 }
-/** What only our app on a phone can do: say something while it's closed. */
+/** Saying something while it's closed: our app on a phone can, and a browser that takes messages. */
 export interface PhoneTells {
   kind: PhoneKind
-  /** What its owner lets us do, as the phone says. */
+  /** What its owner lets us do, as the phone or the browser says. */
   allowed(): Promise<'yes' | 'no' | 'unasked'>
-  /** The phone's own question. It asks once, ever. */
+  /** Its own question. A phone asks it once, ever. */
   ask(): Promise<boolean>
-  /** Tells our server what to listen for, or to forget this phone. `false`: it couldn't. */
-  tell(on: boolean): Promise<boolean>
-  /** The phone's own settings for this app. */
-  settings(): void
+  /**
+   * Where a message to this device goes. Nothing while its owner doesn't let us, and then nothing is asked. `known`: the
+   * one our server may still have, to have it forgotten.
+   */
+  token(known?: boolean): Promise<string | undefined>
+  /** Tells our server what they want to hear, or to forget this device when that's nothing. `false`: it couldn't. */
+  tell(): Promise<boolean>
+  /** Its own settings for this app. A browser has no page we could open. */
+  settings?: () => void
 }
 /**
  * What the other phone did. `far`: metres. `ink`: which of our colours its wallet has. `beside`: it touches this one,
@@ -219,14 +236,24 @@ export function useNetwork(): NetworkId {
   return useSyncExternalStore(v?.wallet.watch ?? none, () => v?.wallet.get().network ?? 'testnet')
 }
 
-/** The wallet on screen, or the address they're looking at. Only for screens that show when there is one. */
+/**
+ * The wallet on screen, or the address they're looking at. For somebody without a wallet it's nobody's: what they see then
+ * is what everybody can.
+ */
 export function useSaved(): Saved & { id: string; place: (typeof NETWORKS)[NetworkId] } {
-  const { wallet: open, looking } = useWallet()
+  const { phase, network, wallet: open, visits, looking } = useWallet()
   // An address they only look at has no guard yet. It's read the same way.
-  const wallet = open ?? (looking && ({ ...looking, name: looking.by.name, guard: '' } as unknown as Saved))
+  const nobody = phase === 'none' ? { network, owner: '', name: '' } : undefined
+  const seen = visits ?? (looking ? { ...looking, name: looking.by.name } : nobody)
+  const wallet = open ?? (seen && ({ ...seen, guard: '' } as unknown as Saved))
   if (!wallet) throw new Error('No wallet')
   return { ...wallet, id: walletId(wallet), place: NETWORKS[wallet.network] }
 }
+
+/** They have no wallet on this network, and look around. Whatever needs one leads to making it. */
+export const useVisits = () => ['visiting', 'none'].includes(useWallet().phase)
+/** They have none anywhere: somebody sent them here. */
+export const useStranger = () => useWallet().phase === 'none'
 
 /** Stands where an amount would, while they've closed the eye. */
 export const DOTS = '•••'
@@ -237,6 +264,41 @@ export function useHide(): (amount: string) => string {
 }
 
 const HOUR = 3_600_000
+/** The one list of everything there is to look at, with its price. It says nothing about whoever asks. */
+export function useMarket() {
+  const { server } = useAroundWallet()
+  return useQuery(marketQuery(server))
+}
+/** What each place to earn brings, and what it has brought. The same for everybody. */
+export function useWays() {
+  const { server } = useAroundWallet()
+  return useQuery(waysQuery(server))
+}
+/** One of them over time. The same for everybody, and it comes from our server, so nobody waits for a year of trades. */
+export function useMarketLine(thing: string, span: Span) {
+  const { server } = useAroundWallet()
+  return useQuery({
+    queryKey: ['market-line', thing, span],
+    queryFn: ({ signal }) => server.marketLine(thing, span, signal),
+    ...{ staleTime: TIME.market, refetchInterval: TIME.market },
+  })
+}
+/** What they keep an eye on, and what a press on a star does. Written on this device, and nowhere else. */
+export function useStars(): [stars: readonly string[], press: (thing: string) => void] {
+  const { wallet } = useAroundWallet()
+  const { prefs } = useWallet()
+  return [starsOf(prefs), (thing) => void wallet.prefer({ stars: starred(prefs, thing) })]
+}
+/** What they opened last. Written on this device, and nowhere else. */
+export function useSeen() {
+  const { wallet } = useAroundWallet()
+  const { prefs } = useWallet()
+  return {
+    seen: prefs.seen ?? [],
+    saw: (thing: string) => void wallet.prefer({ seen: sawLast(prefs, thing) }),
+    forget: () => void wallet.prefer({ seen: [] }),
+  }
+}
 /** What a dollar buys in every money there is a choice of. */
 export function useRates(when = true) {
   const { server } = useAroundWallet()
@@ -249,16 +311,27 @@ export function useRates(when = true) {
 export function useMoney() {
   const { currency } = useWallet().prefs
   const rates = useRates(currency !== 'USD')
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const { format, used } = moneyIn(0, currency, rates)
+    return {
       currency,
       rates,
       money: (usd: number) => plainly(showMoney(usd, currency, rates, locale())),
       price: (usd: number) => plainly(showPrice(usd, currency, rates, locale())),
+      rough: (usd: number) => plainly(showRough(usd, currency, rates, locale())),
       parts: (usd: number) => moneyIn(usd, currency, rates),
-    }),
-    [currency, rates],
-  )
+      /** What a dollar is in it, and how a price that's counted in it already is written. */
+      rate: used === 'USD' ? 1 : (rates?.of[used] ?? 1),
+      written: (n: number, digits?: number) => plainly(priceIn(n, format, locale(), digits)),
+      /** The same without a sign, where there's little room. */
+      bare: (n: number, digits = placesOf(n)) =>
+        plainly(
+          new Intl.NumberFormat(locale(), {
+            ...{ minimumFractionDigits: digits, maximumFractionDigits: digits },
+          }).format(n),
+        ),
+    }
+  }, [currency, rates])
 }
 
 /** Arabic amounts arrive with their own marks for direction, and those turn “US$” round in the middle of a line. */
@@ -288,11 +361,6 @@ export function useOpenOn(network: NetworkId): boolean | undefined {
   const { data } = useServed()
   // A network it doesn't serve isn't in its answer at all.
   return data && data[network] === true
-}
-/** Our server gave no answer to that. It's asked again until it does. */
-export function useUnsaid(): boolean {
-  const { data, failureCount, isError } = useServed()
-  return !data && (isError || failureCount > 0)
 }
 function useServed() {
   const { server } = useAroundWallet()
@@ -386,12 +454,19 @@ export function useHome() {
 
 /** The pool, and what a wallet has there. `near`: they're looking at the pool itself, so its rate is kept fresh. */
 export function usePool(near?: boolean, of?: Pick<Saved, 'network' | 'owner'> & { guard?: string }) {
-  const { wallet, actions } = useWallet()
-  const { network, owner, guard } = of ?? (wallet as Saved)
+  const { actions } = useWallet()
+  const visits = useVisits()
+  const here = useSaved()
+  const { network, owner, guard } = of ?? here
   const q = poolQuery(network, owner, guard ?? '', near)
   // In the middle of it, an answer could have it twice or not at all. Its end brings a new one.
   const moving = actions.some((a) => a.what.kind === 'earn' && a.owner === owner && isRunning(a))
-  return useQuery({ ...q, enabled: !!guard, ...(moving && { refetchInterval: false as const }) })
+  return useQuery({ ...q, enabled: !!guard || visits, ...(moving && { refetchInterval: false as const }) })
+}
+/** What lending a coin brings in a year, as the pool on their network pays it now. Nothing, when it doesn't take it. */
+export function useLends(): (coin: string) => number | undefined {
+  const { data } = usePool()
+  return (coin) => data?.coins.find((c) => c.id === coin && c.open)?.lends
 }
 /** What the pool itself thinks its coins cost. Read only where a loan is looked at: it takes Stellar's whole library. */
 export function usePoolPrices(when: boolean) {
@@ -415,12 +490,13 @@ export function useHealth(when: boolean | 'always' = true) {
   const { wallet } = useAroundWallet()
   const { network, owner, key } = useSaved()
   const { change } = useWallet()
+  const visits = useVisits()
   return useQuery({
     // An answer about the passkey this device had before would say that this device was removed.
     queryKey: [network, owner, 'health', key],
     queryFn: () => wallet.health(),
     // In the middle of a change it's open on purpose. Read then, that would still be said once the change is over.
-    enabled: !!when && (!change || change.step === 'done'),
+    enabled: !!when && !visits && (!change || change.step === 'done'),
     // Someone may have been cut off since. The last answer is only there to draw the page at once.
     staleTime: 5_000,
     refetchOnMount: when === 'always' ? 'always' : true,
@@ -482,7 +558,7 @@ export function useKeepFresh() {
   const landed = sites?.yes?.end === 'landed' ? sites.yes.hash : undefined
   useEffect(() => {
     if (!landed) return
-    for (const what of ['home', 'pool', 'items'])
+    for (const what of ['home', 'pool', 'items', 'rounds', 'trades'])
       void cache.invalidateQueries({ queryKey: [network, owner, what] })
   }, [landed, network, owner, cache])
 
@@ -599,5 +675,14 @@ function settle(cache: ReturnType<typeof useQueryClient>, a: Action) {
       cache.setQueryData<Pool>(there, (p) => p && { ...p, ...after(p, what, block, a.end?.got) })
     void cache.invalidateQueries({ queryKey: there })
   }
+  if (what.kind === 'bet') {
+    const mine = [a.network, a.owner, 'rounds']
+    if (block && !a.tried) cache.setQueryData<Mine>(mine, (m) => m && withBet(m, what, block))
+    void cache.invalidateQueries({ queryKey: mine })
+    void cache.invalidateQueries({ queryKey: [a.network, 'round', roundName(what.round)] })
+  }
+  if (what.kind === 'trade')
+    for (const its of ['trades', 'ended'])
+      void cache.invalidateQueries({ queryKey: [a.network, a.owner, its] })
   if (what.kind === 'give') void cache.invalidateQueries({ queryKey: [a.network, a.owner, 'items'] })
 }

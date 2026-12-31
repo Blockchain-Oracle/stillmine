@@ -27,10 +27,16 @@ export interface Shown {
   onShut?: () => void
   /** What's in it already says whose it is, larger. */
   plain?: boolean
-  /** Something to type in, where the name would stand. On a phone that's at the bottom, by the thumb. */
+  /** Something to type in, where the name would stand. On a phone it fills the page then, and a word leaves it. */
   field?: ReactNode
-  /** While there's something typed, the cross only takes that away. */
-  onClear?: () => void
+  /** Stands in the place of its name. */
+  head?: ReactNode
+  /** What's in it is its own piece of paper: no ground, no name, and it closes itself. */
+  bare?: boolean
+  /** How much of the page stays in sight. */
+  dim?: 'light' | 'none'
+  /** On a computer it stands over this one instead of in the middle. */
+  over?: () => Element | null | undefined
   /** A round button beside the one that closes it. */
   also?: { name: string; mark: ReactNode; onPress: () => void } | undefined
   children: ReactNode
@@ -81,6 +87,14 @@ export function Sheet({
     return () => watch.disconnect()
   }, [shows, now?.view])
 
+  useLayoutEffect(() => {
+    const [d, el] = [box.current, shows && last.current?.over?.()]
+    if (!d || !el) return
+    const { left, width, top } = el.getBoundingClientRect()
+    d.style.setProperty('--x', `${left + width / 2}px`)
+    d.style.setProperty('--y', `${Math.max(24, top)}px`)
+  }, [shows])
+
   // A phone's keyboard covers the page instead of shrinking it, so the drawer stands on it.
   useEffect(() => {
     const seen = window.visualViewport
@@ -121,6 +135,9 @@ export function Sheet({
       data-leaves={!open || undefined}
       data-wide={now.wide || undefined}
       data-field={!!now.field || undefined}
+      data-bare={now.bare || undefined}
+      data-dim={now.dim}
+      data-over={!!now.over || undefined}
       onCancel={(e) => {
         e.preventDefault()
         shut()
@@ -129,44 +146,53 @@ export function Sheet({
       <button type="button" className="sh-away" tabIndex={-1} aria-hidden="true" onClick={shut} />
       <div className="sh-box">
         <div ref={inside} className="sh-in">
-          <header
-            className="sh-top"
-            onPointerDown={(e) => {
-              if ((e.target as Element).closest('button, form')) return
-              e.currentTarget.setPointerCapture(e.pointerId)
-              pull.current = { y: e.clientY, at: e.timeStamp }
-              if (box.current) box.current.dataset.held = ''
-            }}
-            onPointerMove={move}
-            onPointerUp={drop}
-            onPointerCancel={drop}
-          >
-            {now.onBack && (
-              <button type="button" className="sh-round" aria-label={t`Back`} onClick={now.onBack}>
-                <ArrowLeft size={22} />
-              </button>
-            )}
-            {now.field ?? (now.plain ? <span className="sh-gap" /> : <h2>{now.name}</h2>)}
-            {now.also && (
-              <button
-                type="button"
-                className="sh-round"
-                aria-label={now.also.name}
-                onClick={now.also.onPress}
-              >
-                {now.also.mark}
-              </button>
-            )}
-            <button
-              type="button"
-              className="sh-round"
-              aria-label={now.onClear ? t`Clear` : t`Close`}
-              disabled={stays}
-              onClick={now.onClear ?? shut}
+          {!now.bare && (
+            <header
+              className="sh-top"
+              onPointerDown={(e) => {
+                if ((e.target as Element).closest('button, form')) return
+                e.currentTarget.setPointerCapture(e.pointerId)
+                pull.current = { y: e.clientY, at: e.timeStamp }
+                if (box.current) box.current.dataset.held = ''
+              }}
+              onPointerMove={move}
+              onPointerUp={drop}
+              onPointerCancel={drop}
             >
-              <Close size={18} />
-            </button>
-          </header>
+              {now.onBack && (
+                <button type="button" className="sh-round" aria-label={t`Back`} onClick={now.onBack}>
+                  <ArrowLeft size={22} />
+                </button>
+              )}
+              {now.field ??
+                (now.plain || now.head ? <span className="sh-gap">{now.head}</span> : <h2>{now.name}</h2>)}
+              {now.also && (
+                <button
+                  type="button"
+                  className="sh-round"
+                  aria-label={now.also.name}
+                  onClick={now.also.onPress}
+                >
+                  {now.also.mark}
+                </button>
+              )}
+              {now.field ? (
+                <button type="button" className="sh-cancel" onClick={shut}>
+                  {t`Cancel`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="sh-round"
+                  aria-label={t`Close`}
+                  disabled={stays}
+                  onClick={shut}
+                >
+                  <Close size={18} />
+                </button>
+              )}
+            </header>
+          )}
           <div key={now.view} className="sh-view">
             {now.children}
           </div>

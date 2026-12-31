@@ -157,10 +157,12 @@ const ask = async (path) => {
 }
 const short = (hash) => `${hash.slice(0, 8)}…`
 
-/** The coins by who makes them. Blend's pool on Testnet lends a dollar of its own, which isn't Circle's. */
+/** The coins by who makes them. Blend's pool and Noether each have a dollar of their own on Testnet, not Circle's. */
 const COINS = {
   'USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5': 'USDC',
   'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56': 'Blend USDC',
+  'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN': 'Noether USDC',
+  'BTC:GA65UXERDWVYNWEBE7JN3HC5FAY3BXHXRDLBOLOAEQ3VTG6UPGIK3VWM': 'BTC',
 }
 /** What came to an address, less what left it. Stellar's own numbers, coin by coin, without the network's fee. */
 function moved(steps, whose) {
@@ -400,11 +402,12 @@ const landed = async (hash) => {
 }
 
 const nothing = Buffer.alloc(0)
-const [arc, account, guard, factory] = await Promise.all([
+const [arc, account, guard, factory, rounds] = await Promise.all([
   Promise.all(crossed.map(landed)).catch(() => undefined),
   signersOf(list.address),
   entryOf(list.guard).catch(() => nothing),
   entryOf(list.factory).catch(() => nothing),
+  entryOf(list.rounds).catch(() => nothing),
 ])
 /** The fingerprints this repository works with. GitHub builds the contracts and holds them against these. */
 const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import.meta.url), 'utf8')
@@ -412,7 +415,7 @@ const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import
 const named = (name) => ours.match(new RegExp(`${name}[^=]*=[^']*'([0-9a-f]{64})'`))?.[1]
 const its = behind(guard, OWNER) === bytesOf(list.address).toString('hex')
 const [real, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
-const codes = [codeIn(guard), codeIn(factory)]
+const codes = [codeIn(guard), codeIn(factory), codeIn(rounds)]
 
 const all = [
   [
@@ -445,6 +448,7 @@ const all = [
   ['its guard', its ? `${list.guard}, and it belongs to this address` : 'belongs to somebody else', its],
   ['the guard runs', codes[0] || 'no answer from Stellar’s node', codes[0] === named('GUARD_CODES')],
   ['the factory runs', codes[1] || 'no answer from Stellar’s node', codes[1] === named('FACTORY_CODE')],
+  ['Up or Down runs', codes[2] || 'no answer from Stellar’s node', codes[2] === named('ROUNDS_CODE')],
 ]
 console.log(`\n${list.address}`)
 for (const [what, says, good] of all)

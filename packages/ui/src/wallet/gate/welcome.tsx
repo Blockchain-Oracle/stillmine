@@ -24,28 +24,33 @@ interface Scene extends Words {
 const scenes = (): Scene[] => [
   {
     ...{ id: 'hello', ink: 'yellow', name: t`Your wallet` },
+    title: t`No other Stellar\nwallet does this.`,
+    says: t`Go long, bet on Bitcoin, copy a trade. On your own address, or a new one.`,
+  },
+  {
+    ...{ id: 'long', ink: 'cobalt', name: t`Long or short` },
+    title: t`Go long or short, up to 10×`,
+    says: t`On 14 coins. You see the most you can lose before you slide.`,
+  },
+  {
+    ...{ id: 'round', ink: 'yellow', name: t`Up or Down` },
+    title: t`Bitcoin up or down, in five minutes`,
+    says: t`If you’re right, the contract pays you by itself.`,
+  },
+  {
+    ...{ id: 'copy', ink: 'indigo', name: t`Copy a trade` },
+    title: t`See what others trade, and copy it`,
+    says: t`You see what it costs now beside what they paid.`,
+  },
+  {
+    ...{ id: 'safe', ink: 'teal', name: t`Quantum-safe` },
     title: t`Keep your Stellar address.\nMake it quantum-safe.`,
-    says: t`Or get a new one in about 20 seconds, with your face or finger.`,
+    says: t`Your old key is switched off, and your face or finger takes over.`,
   },
   {
-    ...{ id: 'pay', ink: 'plum', name: t`Pay` },
-    title: t`Pay anyone, and get paid`,
-    says: t`With an address, a code or just a link.`,
-  },
-  {
-    ...{ id: 'swap', ink: 'apricot', name: t`Swap` },
-    title: t`Swap one coin for another`,
-    says: t`Or bring dollars over from Ethereum, Base or Solana.`,
-  },
-  {
-    ...{ id: 'earn', ink: 'teal', name: t`Earn` },
-    title: t`Earn on what you keep`,
-    says: t`You lend it through Blend. Rates change, and you can lose money.`,
-  },
-  {
-    ...{ id: 'safe', ink: 'cobalt', name: t`Quantum-safe` },
-    title: t`Your passkey moves your money`,
-    says: t`It’s quantum-safe, and our contract on Stellar checks it every time.`,
+    ...{ id: 'pay', ink: 'plum', name: t`Everything else` },
+    title: t`Pay, swap, earn and borrow too`,
+    says: t`Gas is on us. Always.`,
   },
 ]
 

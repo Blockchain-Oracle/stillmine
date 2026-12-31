@@ -9,9 +9,9 @@ import { fromUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
 import type { Link } from '@stillmine/core/people/links'
 import type { SendProblem } from '@stillmine/core/send/check'
-import { sendProblem } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { useEffect, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useHide, useHome, useWallet } from '../bindings.tsx'
@@ -58,7 +58,7 @@ export function Paying({
 }) {
   const { ask } = link
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const [d, setD] = useState<Draft>(() =>
     draftFor(ask.to, {
       ...{ amount: ask.amount ?? '', coin: ask.coin ?? 'native' },
@@ -173,7 +173,7 @@ export function Paying({
 
 /** Before the last look can be drawn, or when the address couldn't be looked up. */
 function Reading({ of }: { of: ReturnType<typeof useWritten>['receiver'] }) {
-  const { online } = useAround()
+  const online = useOnline()
   if (online && !of.isError) return <div className="ck ck-waits" role="status" aria-label={t`Checking`} />
   return (
     <div className="ck">
@@ -202,7 +202,7 @@ function Much({
   onNext: () => void
 }) {
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const hide = useHide()
   const name = usePayee(d)
   const known = usualName(name, d.to)

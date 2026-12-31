@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../parts.tsx'
-import { recordOf, TextButton } from '../pieces.tsx'
+import { recordOf, TextButton } from '../pieces-more.tsx'
 import type { Drawn } from './picture.ts'
 
 export const inHand = () => matchMedia('(pointer: coarse)').matches

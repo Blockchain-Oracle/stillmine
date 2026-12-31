@@ -10,13 +10,14 @@ import { type Out, openLike, type Swap } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { ltr, percent } from '@stillmine/core/say'
 import { checkAmount } from '@stillmine/core/send/check'
-import { atLeast } from '@stillmine/core/swap/check'
-import { FIX, sendProblem, WHY } from '@stillmine/core/words'
+import { atLeast, isFair } from '@stillmine/core/swap/check'
+import { FIX, WHY } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { Purse, Turn } from '../../icons/bold-more.tsx'
 import { AlertCircle } from '../../icons.tsx'
@@ -27,8 +28,9 @@ import { inAbout, nearly } from '../across/says.ts'
 import { useAroundWallet, useHide, useMoney, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { Digits } from '../digits.tsx'
+import { earnOn, lentAt } from '../earn/at.ts'
 import { useAlsoLent } from '../earn/loan.ts'
-import { useFor, useReadTo } from '../frame.tsx'
+import { Top, useFor, useReadTo } from '../frame.tsx'
 import { Keys } from '../pay/keys.tsx'
 import { TypedInput, useKeys } from '../pay/typed.tsx'
 import { brief, codeOf } from '../pieces.tsx'
@@ -66,7 +68,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const { wallet } = useAroundWallet()
   const { id, network, owner } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const cache = useQueryClient()
   const [, go] = useLocation()
   const hide = useHide()
@@ -305,7 +307,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
     : from && !by
       ? [t`Connect a wallet on ${place}`, () => setView('wallets')]
       : lent && (!free || problem === 'too-much')
-        ? [t`Take it out`, () => go('/earn/take-out')]
+        ? [t`Take it out`, () => go('/earn', { state: earnOn('take-out', lentAt(network, s.giveId)) })]
         : nothing
           ? [t`Add money`, () => go('/add', { state: { from: '/swap' } })]
           : from && unread
@@ -474,7 +476,7 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
   const detailed = more && !wrong
   return (
     <main className="sc sw" ref={page} data-keys={keys || undefined}>
-      <header className="sc-top sw-top">{top}</header>
+      <Top>{top}</Top>
       <div className="sw-main">
         <div className="sw-title">
           <h1>{title}</h1>
@@ -563,12 +565,12 @@ export function Card({ top, step, on }: { top: ReactNode; step?: string; on?: st
               <CoinButton of={get} label={t`You get ${b}. Change it`} onClick={() => setView('get')} />
             </div>
             <div className="sw-line sw-small">
-              {/* On Testnet a pool's price has nothing to do with the market's, so only one side says what it's worth. */}
+              {/* Where a pool's price has nothing to do with the market's, only one side says what it's worth. */}
               <span>
                 {(q.gets &&
                   units &&
                   !none &&
-                  network === 'mainnet' &&
+                  isFair(network, give.coin, get.coin) &&
                   inMoney(q.gets, home?.prices[get.coin]?.usd)) ||
                   (!there && home && !got && t`New to this wallet`)}
               </span>

@@ -4,7 +4,7 @@ import { TIME } from '@stillmine/core/config'
 import { locale } from '@stillmine/core/say'
 import type { Fresh } from '@stillmine/core/wallet'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scissors } from '../../icons/bold-safe.tsx'
 import { FaceId, Key, LinkExternal } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -13,7 +13,7 @@ import { useAroundWallet, useHealth, useHome, useNow, useSaved, useWallet } from
 import { useOpen, useWhileHere } from '../frame.tsx'
 import { useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
-import { addressOf, offline, SeeRest, Slow, TextButton } from '../pieces.tsx'
+import { addressOf, offline, SeeRest, Slow, TextButton } from '../pieces-more.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { useWhole } from '../whole.ts'
 import { Adding } from './add.tsx'
@@ -83,7 +83,7 @@ function OneKey({ its, to, onClose }: Way & { its: string }) {
   const { site } = useAroundWallet()
   const { key, keys } = useSaved()
   const open = useOpen()
-  const { online } = useAround()
+  const online = useOnline()
   const k = all?.find((x) => x.key === its)
   const gone = !!all && !k
   useEffect(() => {
@@ -276,7 +276,7 @@ function Cut({
   does: string
   cut: () => void
 }) {
-  const { online } = useAround()
+  const online = useOnline()
   const open = useOpen()
   const { end, seen, down } = useWhole(parts)
   return (
@@ -301,7 +301,7 @@ function Cut({
 /** Which one it was decides what to do, so that comes first. */
 function Lost(way: Way) {
   const { to } = way
-  const { online } = useAround()
+  const online = useOnline()
   const { all, isError, again } = useKeys()
   const list = all && others(all)
   // This wallet has one passkey, so whatever was lost shares it.
@@ -345,7 +345,7 @@ function Lost(way: Way) {
 function Shared({ hold }: Way) {
   const { wallet } = useAroundWallet()
   const saved = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { busy, problem, ask, say } = usePasskey()
   const here = useWhileHere()
   const [fresh, setFresh] = useState<Fresh>()
@@ -456,7 +456,7 @@ function Months({ from, until }: { from: number; until: number }) {
 /** Stellar forgets what isn't renewed, every few months. We do it, and they can too. */
 function Renewals({ hold }: Way) {
   const { wallet } = useAroundWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: h } = useHealth()
   const { change } = useWallet()
   const { busy, problem, ask, say } = usePasskey()

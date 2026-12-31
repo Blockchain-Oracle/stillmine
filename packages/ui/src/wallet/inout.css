@@ -19,7 +19,7 @@
   min-width: 42px;
   height: 30px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
   border-radius: 99px;
 }
@@ -54,12 +54,20 @@
 .io-sums dd {
   overflow: hidden;
   font-size: 24px;
-  font-weight: 640;
+  font-weight: 580;
   font-variant-numeric: tabular-nums;
   line-height: 30px;
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.io-sums[data-long] dd {
+  font-size: 20px;
+}
+@media (max-width: 345px) {
+  .io-sums[data-long] dd {
+    font-size: 18px;
+  }
 }
 .io-days {
   display: grid;

@@ -4,34 +4,42 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { TIME } from '@stillmine/core/config'
+import { NETWORKS, TIME } from '@stillmine/core/config'
+import { linked } from '@stillmine/core/market'
 import { toUnits } from '@stillmine/core/money'
 import { time } from '@stillmine/core/read/view'
 import { ltr } from '@stillmine/core/say'
-import {
-  called,
-  ELSEWHERE,
-  type Stopped as Said,
-  short,
-  stopped,
-  stoppedBringing,
-} from '@stillmine/core/words'
+import { called, ELSEWHERE, type Stopped as Said, short, stopped } from '@stillmine/core/words'
+import { stoppedBringing } from '@stillmine/core/words/more'
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
+import { laterWords, withWords } from '../../language.tsx'
 import { Button } from '../../parts.tsx'
-import { useAroundWallet, useHome, useNetwork, useNow, useOpenOn, useSaved, useWallet } from '../bindings.tsx'
+import {
+  useAroundWallet,
+  useHome,
+  useMarket,
+  useNetwork,
+  useNow,
+  useOpenOn,
+  useSaved,
+  useWallet,
+} from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
-import { openAsk, useAsked } from '../link.ts'
+import { openAsk, plain, useAsked } from '../link.ts'
 import { NetworkSwitch, otherOf } from '../network.tsx'
 import { canTake, usePasskey } from '../outside.tsx'
-import { CopyButton, codeOf, exact, offline, TextButton, Wrong } from '../pieces.tsx'
+import { codeOf, exact } from '../pieces.tsx'
+import { CopyButton, offline, TextButton, Wrong } from '../pieces-more.tsx'
 import { Opening } from '../scene.tsx'
 import { useFirstSight } from '../sight.ts'
 import { Reaching } from '../sites/logo.tsx'
 import { siteName } from '../sites/visit.tsx'
+import { cameFor, cameHome } from '../stranger.tsx'
+import { nameOf } from '../thing-names.ts'
 import { Asking } from './asking.tsx'
 import { type Doing, Figure } from './figure.tsx'
 import { Gate, Onward } from './gate.tsx'
@@ -40,8 +48,9 @@ import { Left } from './left.tsx'
 import { Welcome } from './welcome.tsx'
 import { Whose } from './whose.tsx'
 
-const Arrived = lazy(() => import('../send/opening.tsx').then((m) => ({ default: m.Arrived })))
-const IntoNew = lazy(() => import('../send/opening.tsx').then((m) => ({ default: m.IntoNew })))
+const opening = withWords(() => import('../send/opening.tsx'), laterWords)
+const Arrived = lazy(() => opening().then((m) => ({ default: m.Arrived })))
+const IntoNew = lazy(() => opening().then((m) => ({ default: m.IntoNew })))
 const Bring = lazy(() => import('./bring.tsx'))
 const ConnectAgain = lazy(() => import('./again.tsx'))
 const Deposit = lazy(() => import('./deposit.tsx'))
@@ -107,7 +116,11 @@ export function Start() {
   const under = useUnder()
   const other = otherOf(network)
   const both = useOpenOn(other)
+  const serves = useOpenOn(network)
+  const net = NETWORKS[network].name
   const isFirst = useFirstSight()
+  /** The coin they were sent, to go back to. */
+  const [looked] = useState(cameFor)
   /** They came with a link, and slid on from it to see what this is. */
   const [beyond, setBeyond] = useState(false)
 
@@ -185,7 +198,10 @@ export function Start() {
         busy={busy === 'make'}
         disabled={!!busy || never}
         onClick={() =>
-          ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
+          // Asked before the passkey: one that opens nothing would stay on their phone.
+          serves === false
+            ? say(t`New ${net} wallets can’t be made right now. Try again later.`)
+            : ask('make', () => wallet.create(network)).then((why) => setNever(why === 'unsupported'))
         }
       >
         {busy !== 'make' && <FaceId size={22} />} {t`Make my wallet`}
@@ -209,7 +225,15 @@ export function Start() {
           rests={isHave(at) || !!busy}
           unfolds={isFirst && !beyond}
           onBefore={asked && beyond ? () => setBeyond(false) : undefined}
-          onBack={adding ? () => void wallet.back() : before && (() => void wallet.lock())}
+          onBack={
+            adding
+              ? () => void wallet.back()
+              : before
+                ? () => void wallet.lock()
+                : looked
+                  ? () => go(looked)
+                  : undefined
+          }
           side={both ? <NetworkSwitch now={network} onPress={() => void wallet.turn(other)} /> : undefined}
           acts={acts}
         />
@@ -221,7 +245,7 @@ export function Start() {
 
 function Making() {
   const { since, brings, makes, asks } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const { says, doing, takes } = useSteps()
   const now = useNow()
   const under = useUnder()
@@ -272,7 +296,7 @@ function Stopped({ onUndone }: { onUndone: (owner: string, next: 'show' | 'again
   /** The day it stopped for the day. Tomorrow it can go on. */
   const [day] = useState(() => new Date().toDateString())
   const network = useNetwork()
-  const { online } = useAround()
+  const online = useOnline()
   const under = useUnder()
   const said: Said = off
     ? { title: t`Nearly done`, text: t`Your old key is already off. Carry on to finish.` }
@@ -465,6 +489,8 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   const { network, owner, id } = useSaved()
   const { made } = useWallet()
   const cache = useQueryClient()
+  // They're back at it once.
+  useEffect(() => cameHome, [])
   // Read while they look at this, so the first money lands the moment they go in.
   const { data: home } = useHome()
   // What was read during the switch still says that the old key is on. Asked again now, and once more when they go in:
@@ -476,6 +502,10 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
   }, [cache, network, owner])
   const asked = useAsked()
   const came = useCameFor()
+  const [looked] = useState(cameFor)
+  const { data: market } = useMarket()
+  const coin = looked && plain(looked.slice('/coin/'.length))
+  const seen = coin && market && linked(market.things, coin)
   const still = made?.brought ? made.still : []
   // It was made to have the money at their link, so that goes in first.
   if (!made?.brought && asked?.link.kind === 'take')
@@ -557,14 +587,16 @@ export function Made({ onEnter }: { onEnter: (to?: string) => void }) {
         <Button
           onClick={() => {
             if (asked) openAsk(asked.link)
-            onEnter()
+            onEnter(asked ? undefined : looked)
           }}
         >
           {asked
             ? asked.link.kind === 'take'
               ? t`See what you were sent`
               : t`Go to the payment`
-            : t`Open my wallet`}
+            : seen
+              ? t`Go to ${nameOf(seen)}`
+              : t`Open my wallet`}
         </Button>
       }
     />

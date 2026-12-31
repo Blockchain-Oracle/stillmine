@@ -8,17 +8,18 @@ import { Trans } from '@lingui/react/macro'
 import { NETWORKS, type NetworkId } from '@stillmine/core/config'
 import { fromUnits, toUnits } from '@stillmine/core/money'
 import { isPaid } from '@stillmine/core/people'
-import { type Ask, type Link, reallyBy } from '@stillmine/core/people/links'
+import type { Ask, Link } from '@stillmine/core/people/links'
+import { reallyBy } from '@stillmine/core/people/make-link'
 import { readOutside } from '@stillmine/core/reach'
 import { holdings } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
-import { goesByLink } from '@stillmine/core/send/check'
 import type { Held } from '@stillmine/core/send/link'
+import { goesByLink } from '@stillmine/core/send/receiver'
 import { called as plainly, short } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, use, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { AlertCircle, Link as Chain } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { TestMoney } from '../add.tsx'
@@ -29,7 +30,6 @@ import {
   useHome,
   useMoney,
   useNetwork,
-  useOpenOn,
   useSaved,
   useWallet,
 } from '../bindings.tsx'
@@ -40,7 +40,8 @@ import { Gate, Onward } from '../gate/gate.tsx'
 import { type Going, OnTheWay, type Way } from '../gate/way.tsx'
 import { closeAsk, putOff, useAsked } from '../link.ts'
 import { Name } from '../name.tsx'
-import { codeOf, Details, exact, fullDate, memoSaid, offline, TextButton, Wrong } from '../pieces.tsx'
+import { codeOf, exact, fullDate } from '../pieces.tsx'
+import { Details, memoSaid, offline, TextButton, Wrong } from '../pieces-more.tsx'
 import { Line, Lines } from '../swap/deal.tsx'
 import { Coin, fit, Note } from '../swap/note.tsx'
 import { Ends } from './ends.tsx'
@@ -227,20 +228,17 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
   const { wallet } = useAroundWallet()
   const { wallets, wallet: here } = useWallet()
   const [, go] = useLocation()
-  const open = useOpenOn(to)
   const there = wallets.find((w) => w.network === to)
   const { friendbot: test, name: net } = NETWORKS[to]
   const then = there
     ? brings
       ? t`“${there.name}” can take it.`
       : t`“${there.name}” can pay it.`
-    : open === false
-      ? t`Stillmine isn’t open on ${net} yet.`
-      : brings
-        ? t`You need a ${net} wallet to take it.`
-        : test
-          ? t`You need a ${net} wallet to pay it.`
-          : t`A new ${net} wallet starts empty.`
+    : brings
+      ? t`You need a ${net} wallet to take it.`
+      : test
+        ? t`You need a ${net} wallet to pay it.`
+        : t`A new ${net} wallet starts empty.`
   return (
     <Page
       note={<Blank />}
@@ -252,22 +250,18 @@ function Elsewhere({ to, brings }: { to: NetworkId; brings?: boolean }) {
         </>
       }
       acts={
-        there || open !== false ? (
-          <>
-            <Button
-              busy={!there && open === undefined}
-              onClick={() => {
-                go('/', { replace: true })
-                void wallet.turn(to)
-              }}
-            >
-              {there ? t`Switch to ${there.name}` : t`Add a ${net} wallet`}
-            </Button>
-            <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
-          </>
-        ) : (
-          <Button onClick={closeAsk}>{t`Close`}</Button>
-        )
+        <>
+          <Button
+            onClick={() => {
+              go('/', { replace: true })
+              if (there) void wallet.turn(to)
+              else wallet.add(to)
+            }}
+          >
+            {there ? t`Switch to ${there.name}` : t`Add a ${net} wallet`}
+          </Button>
+          <TextButton onClick={brings ? putOff : closeAsk}>{t`Not now`}</TextButton>
+        </>
       }
     />
   )
@@ -343,7 +337,7 @@ const GoesBack = ({ h }: { h: Held }) => (
 
 function Taking({ text, first }: { text: string; first?: ReactNode }) {
   const q = useBehind(text)
-  const { online } = useAround()
+  const online = useOnline()
   const asked = useAsked()
   const h = q.data
   if (h && !goesByLink(q.from?.network ?? 'mainnet', h.coin.id))
@@ -559,7 +553,7 @@ function Take({
   onLater: () => void
 }) {
   const { owner, name } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const called = useCalled()
   const costs = useCosts()
   const { is, slow, start } = useTake(h, text)

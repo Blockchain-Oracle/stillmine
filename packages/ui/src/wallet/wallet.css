@@ -3,9 +3,15 @@
   /* The height there is. A phone's keyboard makes it less. */
   --tall: 100dvh;
   --box: var(--tall);
+  /* What floats, and how what they press comes to rest: a little past it, and back. */
+  --lift: 0 10px 30px rgb(0 0 0 / 0.12);
+  --spring: cubic-bezier(0.3, 1.25, 0.5, 1);
   display: flex;
   height: var(--tall);
   background: var(--color-page);
+}
+[data-theme="dark"] .wl-stage {
+  --lift: 0 14px 40px rgb(0 0 0 / 0.65);
 }
 .wl {
   position: relative;
@@ -52,9 +58,15 @@
   }
 }
 /* The bar floats over the page, so what's at the page's end stops above it. */
-.wl:has(> .wl-tabs) {
+.wl:has(> .wl-bar) {
   --under: calc(66px + max(14px, env(safe-area-inset-bottom)));
-  --end: calc(var(--under) + 20px);
+  --end: calc(var(--under) + 36px);
+}
+@media (min-width: 960px) and (min-height: 481px) {
+  .wl:has(> .wl-bar) {
+    --under: 0px;
+    --end: 80px;
+  }
 }
 .wl > .sc {
   margin-block: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-bottom));
@@ -232,7 +244,7 @@ ul.wl-whole-lines .wl-row.wl-row {
   padding-top: 16px;
 }
 .wl-broken h2 {
-  font-weight: 600;
+  font-weight: 510;
 }
 .wl-broken p {
   margin-top: 4px;
@@ -240,114 +252,6 @@ ul.wl-whole-lines .wl-row.wl-row {
   text-wrap: balance;
   color: var(--color-soft);
 }
-.wl-tabs {
-  position: absolute;
-  inset-inline: calc((100cqw - min(322px, 100cqw - 16px)) / 2);
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 5;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 5px;
-  border-radius: 32px;
-  background: color-mix(in oklab, var(--color-page) 82%, transparent);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow:
-    0 0 0 1px var(--color-hair),
-    0 10px 30px rgb(0 0 0 / 0.1);
-}
-.wl-tabs a {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 8px 0 7px;
-  font-size: 12px;
-  font-weight: 560;
-  line-height: 16px;
-  letter-spacing: 0;
-  color: var(--color-soft);
-  border-radius: 27px;
-}
-.wl-tabs [aria-current] {
-  color: var(--color-ink);
-  background: var(--color-fill);
-}
-
-/* The same bar on a computer: at the top, and only words. */
-.wl-row-top {
-  position: absolute;
-  inset-inline: 0;
-  top: 18px;
-  z-index: 5;
-  display: flex;
-  width: max-content;
-  margin-inline: auto;
-  padding: 4px;
-  border-radius: 24px;
-  background: color-mix(in oklab, var(--color-page) 86%, transparent);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 0 0 1px var(--color-hair);
-}
-.wl-row-top button {
-  position: relative;
-  height: 40px;
-  padding: 0 17px;
-  font-size: 15px;
-  font-weight: 580;
-  color: var(--color-soft);
-  border-radius: 20px;
-  transition: color 0.2s;
-}
-.wl-row-top button:is(:hover, [aria-current]) {
-  color: var(--color-ink);
-}
-.wl-row-top > i {
-  position: absolute;
-  inset-block: 4px;
-  left: 0;
-  width: var(--w);
-  background: var(--color-fill);
-  border-radius: 20px;
-  translate: var(--x) 0;
-  transition:
-    translate 0.42s var(--spring),
-    width 0.42s var(--spring);
-}
-.wl-row-top[data-none] > i {
-  opacity: 0;
-  transition: none;
-}
-/* The row and what's beside it, before there's room for every word. */
-@media (max-width: 999px) {
-  .wl:has(> .wl-row-top) .sc-find > span {
-    display: none;
-  }
-  .wl:has(> .wl-row-top) .sc-top .sc-find {
-    width: 44px;
-    margin: 0;
-    padding: 0;
-    justify-content: center;
-    background: none;
-  }
-  .wl:has(> .wl-row-top) .sc-find > svg {
-    width: 22px;
-    height: 22px;
-  }
-  .wl-row-top button {
-    padding-inline: 13px;
-  }
-}
-@media (max-width: 859px) {
-  .wl:has(> .wl-row-top) .sc-whose {
-    max-width: 96px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wl-row-top > i {
-    transition: none;
-  }
-}
-
 /* People and wallets, drawn from their addresses. */
 .wl-face {
   position: relative;
@@ -418,7 +322,7 @@ ul.wl-whole-lines .wl-row.wl-row {
   height: 24px;
   padding: 0 9px;
   font-size: 14px;
-  font-weight: 640;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   background: var(--color-page);
@@ -440,7 +344,7 @@ ul.wl-whole-lines .wl-row.wl-row {
 }
 .wl-worth b {
   display: block;
-  font-weight: 600;
+  font-weight: 430;
 }
 .wl-worth small {
   display: block;
@@ -577,7 +481,7 @@ ul.wl-whole-lines .wl-row.wl-row {
 .wl-text {
   height: 44px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .wl-text:hover {
@@ -612,7 +516,7 @@ button.wl-text {
   padding-inline: 14px;
   border-radius: 12px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   background: var(--color-press);
 }
 .wl-pill:disabled {
@@ -784,7 +688,7 @@ button.wl-text {
   gap: 6px;
   width: fit-content;
   padding-block: 8px;
-  font-weight: 600;
+  font-weight: 510;
   list-style: none;
   cursor: pointer;
 }
@@ -828,7 +732,7 @@ button.wl-text {
   gap: 14px;
 }
 .wl-todo h2 {
-  font-weight: 600;
+  font-weight: 510;
 }
 .wl-todo ul {
   display: grid;
@@ -873,26 +777,26 @@ button.wl-text {
   gap: 10px;
   min-height: 40px;
   text-align: start;
-  font-weight: 600;
+  font-weight: 510;
 }
 .wl-toast small {
   display: block;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 0.75;
 }
 /* What it would cover can be scrolled out from under it. */
-.wl:has(> .wl-toast) > .sc:not(:has(.sc-foot)) {
+.wl:has(> .wl-toast) > .sc:not(:has(.sc-foot, .cp-foot)) {
   --end: calc(var(--under) + 80px);
 }
 /* On a page with buttons at the thumb it goes under the page's top line instead, where nothing is pressed,
    and nothing moves: a thumb already on its way to the button must land on the button. */
-.wl:has(> .sc .sc-foot) > .wl-toast {
+.wl:has(> .sc :is(.sc-foot, .cp-foot)) > .wl-toast {
   top: 60px;
   bottom: auto;
 }
 @container (max-height: 480px) {
-  .wl:has(> .sc .sc-foot) > .wl-toast {
+  .wl:has(> .sc :is(.sc-foot, .cp-foot)) > .wl-toast {
     top: 4px;
   }
 }
@@ -916,7 +820,7 @@ button.wl-text {
 /* ---- The object a page's name holds up ---- */
 @keyframes wl-now {
   from {
-    stroke: var(--faint);
+    stroke: var(--color-faint);
   }
   to {
     stroke: var(--color-ink);
@@ -1038,7 +942,7 @@ button.wl-text {
 }
 .wl-stays h2 {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 22px;
   color: var(--color-soft);
 }
@@ -1065,7 +969,7 @@ button.wl-text {
   color: var(--color-soft);
 }
 button:not(:disabled) > .wl-end {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .wl-row:disabled {
@@ -1075,7 +979,7 @@ button:not(:disabled) > .wl-end {
 .wl-same-code {
   margin-block: clamp(20px, 6dvh, 48px) 20px;
   font-size: min(38px, 9.4cqw);
-  font-weight: 600;
+  font-weight: 580;
   line-height: 1.25;
   font-variant-numeric: lining-nums;
   white-space: nowrap;
@@ -1123,7 +1027,7 @@ button:not(:disabled) > .wl-end {
   width: fit-content;
   height: 44px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .wl-extra:hover {
@@ -1140,13 +1044,23 @@ button:not(:disabled) > .wl-end {
   scrollbar-width: none;
 }
 .wl-filter button {
+  display: grid;
   flex: none;
+  align-content: center;
   height: 44px;
   font-size: 16px;
-  font-weight: 600;
-  color: var(--color-soft);
+  font-weight: 430;
+  color: var(--color-faint);
+}
+.wl-filter button::after {
+  height: 0;
+  overflow: hidden;
+  font-weight: 560;
+  visibility: hidden;
+  content: attr(data-t);
 }
 .wl-filter [aria-pressed="true"] {
+  font-weight: 560;
   color: var(--color-ink);
 }
 .wl-row > .wl-name + svg {
@@ -1297,11 +1211,11 @@ button:not(:disabled) > .wl-end {
 }
 /* A phone's keyboard is open, and what the amount turns into matters more than another tab. */
 @container (max-height: 480px) {
-  .wl:has(.sc-typed input:focus) > .wl-tabs {
+  .wl:has(.sc-typed input:focus) > .wl-bar {
     display: none;
   }
 }
-@media (min-width: 820px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .wl-toast {
     inset-inline-end: auto;
     bottom: 24px;
@@ -1337,7 +1251,7 @@ button:not(:disabled) > .wl-end {
 [dir="rtl"] .wl-choice input:checked::before {
   translate: -20px 0;
 }
-@media (min-width: 820px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   [dir="rtl"] .wl-toast {
     translate: 50% 0;
   }

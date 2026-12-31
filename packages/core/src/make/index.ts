@@ -17,6 +17,7 @@ import {
   coinContract,
   draft,
   type Fingerprints,
+  factories,
   firstSecret,
   type Grant,
   type GuardState,
@@ -127,8 +128,8 @@ const PACE = 600
 const PATIENCE = 60_000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
-export const guardOf = (stellar: Stellar, keys: Keys) =>
-  guardAddress(stellar.network.factory, nameOf(keys), 0, stellar.network.passphrase)
+export const guardOf = (stellar: Stellar, keys: Keys, factory = stellar.network.factory) =>
+  guardAddress(factory, nameOf(keys), 0, stellar.network.passphrase)
 
 /** Nothing has happened on Stellar yet. Save what comes back before calling `finish`. */
 export function begin(
@@ -189,7 +190,10 @@ export async function find(
 ): Promise<{ owner: string; guard: string; done: boolean; alone: boolean } | undefined> {
   const me = nameOf(keys)
   const all = await Promise.all(
-    [guardOf(stellar, keys), ...(await readListed(stellar, me))].map(async (guard) => {
+    [
+      ...factories(stellar.network).map((at) => guardOf(stellar, keys, at)),
+      ...(await readListed(stellar, me)),
+    ].map(async (guard) => {
       const state = await readGuard(stellar, guard)
       if (!state?.owner || !state.keys.includes(me)) return undefined
       const { oldKey, signers } = await readAccount(stellar, state.owner)

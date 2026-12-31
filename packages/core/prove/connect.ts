@@ -164,7 +164,7 @@ try {
     page.see('quantum-safe yet', 25000),
     inTheirs('connect', YES).then(() => page.see('quantum-safe yet', 25000)),
   ])
-  await page.see('Stellar Lumens', 25000)
+  await page.see('Lumens', 25000)
   await sleep(1200)
   await shot('looking')
   const before = await readAccount(stellar, owner)

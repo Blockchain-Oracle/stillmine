@@ -8,7 +8,7 @@ import {
   PersistQueryClientProvider,
 } from '@tanstack/react-query-persist-client'
 import { createStore, del, get, set } from 'idb-keyval'
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
+import { type ReactNode, useSyncExternalStore } from 'react'
 
 // The library assumes there's a connection until it hears otherwise. The device already knows.
 onlineManager.setOnline(navigator.onLine)
@@ -52,16 +52,27 @@ export const DataProvider = ({ children }: { children: ReactNode }) => (
 
 export const useAccount = (network: NetworkId, address: string) => useQuery(accountQuery(network, address))
 
-/** The time, moving once a block, and whether there's a connection. Lets "You're offline" show at once. */
-export function useAround(): Around {
-  const [now, tick] = useState(Date.now)
-  useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), TIME.block)
-    return () => clearInterval(id)
-  }, [])
-  const online = useSyncExternalStore(
-    (changed) => onlineManager.subscribe(changed),
-    () => onlineManager.isOnline(),
-  )
-  return { now, online }
+/** One clock for the whole app: whatever says a time is drawn again in one go, and only while something does. */
+const hears = new Set<() => void>()
+let ticks: ReturnType<typeof setInterval>
+const clock = (changed: () => void) => {
+  const goes = () => {
+    for (const says of [...hears]) says()
+  }
+  if (!hears.size) ticks = setInterval(goes, TIME.block)
+  hears.add(changed)
+  return () => {
+    hears.delete(changed)
+    if (!hears.size) clearInterval(ticks)
+  }
 }
+const useTime = (step: number) => useSyncExternalStore(clock, () => Math.floor(Date.now() / step) * step)
+/** For what says a day or an hour: it isn't drawn again for less than a minute. */
+export const useMinute = () => useTime(60_000)
+
+const online = (changed: () => void) => onlineManager.subscribe(changed)
+/** Whether there's a connection. Lets "You're offline" show at once. Whoever only asks this isn't drawn for the time. */
+export const useOnline = () => useSyncExternalStore(online, () => onlineManager.isOnline())
+
+/** The time, moving once a block, and whether there's a connection. */
+export const useAround = (): Around => ({ now: useTime(TIME.block), online: useOnline() })

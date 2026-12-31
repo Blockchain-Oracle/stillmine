@@ -4,6 +4,7 @@ import { REACHES_ACROSS } from '@stillmine/core/config/others'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { messagesProgram } from '../../scripts/messages.ts'
 import { outsidePage } from '../../scripts/outside.ts'
 
 const api = process.env.VITE_API ?? API
@@ -35,17 +36,22 @@ const policy = (): Plugin => ({
   ],
 })
 
-/** Reaches places nobody listed, and holds nothing. */
+/** Two files that stand on their own: one reaches places nobody listed and holds nothing, the other says our messages. */
+const APART = [
+  { fileName: 'outside.html', type: 'text/html', source: outsidePage },
+  { fileName: 'messages.js', type: 'text/javascript', source: messagesProgram },
+]
 const apart = (): Plugin => ({
-  name: 'stillmine-outside',
+  name: 'stillmine-apart',
   configureServer: (s) => {
-    s.middlewares.use('/outside.html', (_, r) => {
-      r.setHeader('content-type', 'text/html')
-      r.end(outsidePage)
-    })
+    for (const { fileName, type, source } of APART)
+      s.middlewares.use(`/${fileName}`, (_, r) => {
+        r.setHeader('content-type', type)
+        r.end(source)
+      })
   },
   generateBundle() {
-    this.emitFile({ type: 'asset', fileName: 'outside.html', source: outsidePage })
+    for (const { fileName, source } of APART) this.emitFile({ type: 'asset', fileName, source })
   },
 })
 

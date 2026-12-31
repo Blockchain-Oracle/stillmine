@@ -2,7 +2,7 @@
 
 import { type Network, type NetworkId, TIME } from '../config/index.ts'
 import { hasAny } from '../earn/check.ts'
-import { type Pool, readPool } from '../earn/read.ts'
+import type { Pool } from '../earn/read.ts'
 import { hasOwnServers, placeOf } from '../reach.ts'
 import type { OurServer } from '../server/index.ts'
 import { newerHistory } from './arrivals.ts'
@@ -10,12 +10,13 @@ import { behindLink } from './helpers.ts'
 import { type History, type Home, readHistory, readHome, readMoney } from './home.ts'
 import { type Account, get, newer, ReadError, readAccount } from './index.ts'
 import { readMoves } from './moves.ts'
+import { pocketOn } from './pocket.ts'
 import { type Point, readChart, readWorth, realCoin, type Span } from './price.ts'
 import { asTheirs, type Row } from './rows.ts'
 import { type Source, sure, sureMoney } from './sure.ts'
 
 /** Change this when the shape of a saved answer changes. Old ones are then dropped, not misread. */
-export const SAVED_SHAPE = '7'
+export const SAVED_SHAPE = '10'
 
 export const QUERY_DEFAULTS = {
   queries: {
@@ -53,7 +54,10 @@ const shownBy = (h: History, ahead: number): History => ({
   rows: h.rows.map((r) => ({ ...r, landed: r.at + ahead })),
 })
 /** A server doesn't know which guard is theirs, so whether a swap was their own is said here. */
-const whose = (h: History, guard?: string): History => ({ ...h, rows: asTheirs(h.rows, guard) })
+const whose = (network: NetworkId, owner: string, h: History, guard?: string): History => {
+  const pocket = guard && pocketOn(network, { owner, guard })
+  return { ...h, rows: asTheirs(h.rows, guard, pocket) }
+}
 /** Far enough back for somebody who asked for money, and was paid by hundreds of others before they looked. */
 const FAR = 20
 /** What happened since then, from Stellar itself. For when the newest page doesn't reach back that far. */
@@ -88,9 +92,14 @@ interface Memory {
  * Our server's answer comes first; without it, the wallet reads Stellar itself. Someone with a server of their own asks
  * that one, and ours hears nothing. When ours says there's more money than we knew, Stellar is asked before it's shown.
  */
+const NOBODYS: Omit<Home, 'address'> = {
+  ...{ block: 0, opened: false, coins: [], prices: {}, oldKey: false, things: 0, offered: '0', memo: false },
+}
 export const homeQuery = (server: OurServer, network: NetworkId, address: string, guard?: string) => ({
   queryKey: [network, address, 'home'] as const,
   queryFn: async ({ signal, client }: { signal: AbortSignal; client: Memory }): Promise<Home> => {
+    // Nobody's yet. Somebody was sent a coin's page, and looks at it before they have a wallet.
+    if (!address) return { ...NOBODYS, address }
     const place = placeOf(network)
     const key = [network, address, 'home']
     const known = () => client.getQueryData(key) as Home | undefined
@@ -112,7 +121,8 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
       ])
       return theirs({ ...all, history: all.history && shownBy(all.history, ahead) })
     }
-    const theirs = (h: Home): Home => (h.history ? { ...h, history: whose(h.history, guard) } : h)
+    const theirs = (h: Home): Home =>
+      h.history ? { ...h, history: whose(network, address, h.history, guard) } : h
     if (hasOwnServers(network)) return alone()
     const before = known()
     const read = () => readAccount(place, address, signal)
@@ -164,12 +174,13 @@ export const homeQuery = (server: OurServer, network: NetworkId, address: string
 })
 
 /**
- * The pool, and what this wallet has there, from Stellar itself. It's part of what they have, so Home asks for it too.
+ * The pool and the vaults, and what this wallet has there, from Stellar itself. It's part of what they have, so Home asks for it too.
  * Asked again and again only for somebody with money in it. `near`: they're looking at the pool itself.
  */
 export const poolQuery = (network: NetworkId, address: string, guard: string, near?: boolean) => ({
   queryKey: [network, address, 'pool'] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) => readPool(placeOf(network), guard, signal),
+  queryFn: async ({ signal }: { signal: AbortSignal }) =>
+    (await import('../earn/vaults.ts')).readLent(placeOf(network), guard, signal),
   staleTime: ({ state }: { state: { data?: Pool } }) => (near || hasAny(state.data) ? TIME.block : TIME.pool),
   refetchInterval: ({ state }: { state: { data?: Pool } }) =>
     near || hasAny(state.data) ? TIME.refresh : (false as const),
@@ -178,6 +189,23 @@ export const poolQuery = (network: NetworkId, address: string, guard: string, ne
     const [a, b] = [before as Pool | undefined, now as Pool]
     return a && a.block > b.block ? a : b
   },
+})
+
+/**
+ * The one list of every coin, stock and rate. It's the same for everybody, so asking for it says nothing about whoever
+ * asks. Without our server the last one stays, and says when it's from.
+ */
+export const marketQuery = (server: OurServer) => ({
+  queryKey: ['market'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => server.market(signal),
+  ...{ staleTime: TIME.market, refetchInterval: TIME.market },
+})
+
+/** What each place brings that money can lie at. The same for everybody too, and it changes by the day. */
+export const waysQuery = (server: OurServer) => ({
+  queryKey: ['ways'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => server.ways(signal),
+  ...{ staleTime: TIME.pool, refetchInterval: false as const },
 })
 
 /** Our server's answer is shared by everyone who asks. Without it, or with a server of their own, straight from the market. */
@@ -242,7 +270,7 @@ export const olderHistory = (
     : server
         .history(network, address, before, signal)
         .catch(() => readHistory(placeOf(network), address, before, signal))
-  ).then((h) => whose(h, guard))
+  ).then((h) => whose(network, address, h, guard))
 
 /** Everything back to a day, page after page, for a file. `tell` hears how far it is. */
 export async function historySince(

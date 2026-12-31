@@ -1,6 +1,6 @@
 /**
  * Three devices, one secret key and our two lines. All of it is worked out from how far they scrolled, so the same place
- * on the page is always the same moment.
+ * on the page is always the same moment. Where there's no key, as at the top of the page, they only stand there.
  */
 import { clamp, drawn, even, glides, knock, type Line, mix, type Point } from '@stillmine/ui/wires'
 import { follows, still, turned } from './moves.ts'
@@ -110,7 +110,8 @@ const STILLS = [0, 1, 2.1, 3.7, 4.9]
 /** Tells the story on what's inside `tale`, until it's told to stop. */
 export function tells(tale: HTMLElement): () => void {
   const $ = <E extends Element = HTMLElement>(q: string) => tale.querySelector(q) as unknown as E
-  const [stage, trio, card, note] = [$('.stage'), $('.trio'), $('.card'), $('.card-note')]
+  const [stage, trio, note] = [$('.stage'), $('.trio'), $('.card-note')]
+  const card = tale.querySelector<HTMLElement>('.card')
   const says = [...tale.querySelectorAll<HTMLElement>('.says')]
   const letters = [...tale.querySelectorAll<HTMLElement>('.front i')]
   const devices = NAMES.map((n) => $(`.t-${n}`))
@@ -141,7 +142,7 @@ export function tells(tale: HTMLElement): () => void {
     ]
     if (small) {
       const hero = says[0] as HTMLElement
-      const others = Math.max(...says.slice(1, 4).map((el) => el.offsetHeight))
+      const others = Math.max(0, ...says.slice(1, 4).map((el) => el.offsetHeight))
       // All of it can be seen before they scroll, with the strip still there.
       const [top, floor] = [hero.offsetTop + hero.offsetHeight, H - 46]
       const w = Math.min(W - 2 * reach - 12, 600, Math.max(190, (floor - top - 2 * reach - 26) / GROUP))
@@ -298,6 +299,13 @@ export function tells(tale: HTMLElement): () => void {
         `translate(${L.over ? W - x - w : x}px, ${y}px) scale(${w / own})`
     })
 
+    says.forEach((el, i) => {
+      const [from, to] = SAID[i] as readonly [number, number]
+      const on = p >= from && p < to
+      el.classList.toggle('on', on)
+      el.inert = !on
+    })
+    if (!card) return
     // The card: it comes, it's found out, it flies at the lock, it's thrown back, and it turns round.
     const comes = glides(p, 0.3, 0.84)
     const flies = clamp((p - T.hits[0]) / (T.hits[1] - T.hits[0])) ** 2.2
@@ -327,18 +335,11 @@ export function tells(tale: HTMLElement): () => void {
       if (el.textContent !== reads) el.textContent = reads
     })
     note.dataset.says = p > 1 && p < T.hits[0] ? 'key' : p > T.turns[1] ? 'address' : ''
-
-    says.forEach((el, i) => {
-      const [from, to] = SAID[i] as readonly [number, number]
-      const on = p >= from && p < to
-      el.classList.toggle('on', on)
-      el.inert = !on
-    })
   }
 
   let last = -1
   function moves(force = false) {
-    let p = clamp((scrollY - tale.offsetTop) / (L.H * L.pace * T.ends)) * T.ends
+    let p = card ? clamp((scrollY - tale.offsetTop) / (L.H * L.pace * T.ends)) * T.ends : 0
     if (still()) p = STILLS.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a))
     if (force || p !== last) draw(p)
     last = p
@@ -349,8 +350,10 @@ export function tells(tale: HTMLElement): () => void {
     style.setProperty('--thick', `${L.thick}px`)
     style.setProperty('--says', `${L.tight.x - L.reach - L.M - 24}px`)
     style.setProperty('--card', `${L.cy}px`)
-    tale.style.height = `${L.H * (T.ends * L.pace + 1)}px`
+    tale.style.height = `${L.H * (card ? T.ends * L.pace + 1 : 1)}px`
     trio.style.width = `${L.first.w}px`
+    moves(true)
+    if (!card) return
     Object.assign(card.style, {
       width: `${L.cw}px`,
       height: `${L.ch}px`,
@@ -358,7 +361,6 @@ export function tells(tale: HTMLElement): () => void {
     })
     const [near, far] = L.small === L.over ? ['left', 'right'] : ['right', 'left']
     Object.assign(note.style, { [near]: `${L.cx + 4}px`, [far]: '', top: `${L.cy + L.ch + 14}px` })
-    moves(true)
   }
   return follows({ fits, moves: () => moves() }, [stage, ...says])
 }

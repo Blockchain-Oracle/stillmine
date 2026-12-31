@@ -1,0 +1,9 @@
+name: what the security review reads
+# Only what never runs for anybody else: programs we start by hand against Testnet, the tool that presses the phone app's
+# buttons, tests, and the keys that stand in for passkeys in a simulator.
+paths-ignore:
+  - packages/core/prove
+  - apps/mobile/look
+  - apps/mobile/src/stand-in.ts
+  - "**/*.test.ts"
+  - "**/*.test.tsx"

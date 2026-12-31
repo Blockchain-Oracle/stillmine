@@ -7,6 +7,8 @@ minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   # Released 2026-12-18. Fixes two ways to take a server down (GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525).
   - ws@8.23.4
+  # The same two, for the older line that WalletConnect uses.
+  - ws@7.5.16
 saveExact: true
 
 # Install scripts are off unless listed here.
@@ -17,6 +19,11 @@ allowBuilds:
 overrides:
   react: "catalog:"
   react-dom: "catalog:"
+  # Known holes in packages that others bring along. Each goes away once the one that brings it asks for a newer one.
+  axios: 1.22.0
+  es-toolkit: 1.53.2
+  ws@7: 7.5.16
+  "@stellar/freighter-api>semver": 7.8.6
   # The wallet kit brings 300 packages for its own window, hardware wallets and other networks. We use only the small
   # pieces that talk to a wallet in this browser, so the rest is never installed.
   "@creit.tech/stellar-wallets-kit>@reown/appkit": "-"

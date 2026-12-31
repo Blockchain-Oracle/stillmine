@@ -8,7 +8,7 @@ import { SAYS, SITE } from '@/lib/source'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'Stillmine docs: how the quantum-safe Stellar wallet works',
+    default: 'Stillmine docs: no other Stellar wallet does this',
     template: '%s · Stillmine docs',
   },
   description: SAYS,

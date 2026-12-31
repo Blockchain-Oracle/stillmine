@@ -112,8 +112,9 @@ interface Paid {
   units: bigint
   rows: Row[]
 }
-/** What a swap brought, or the pool, is money too, though nobody sent it. */
-const brought = (r: Row) => r.kind === 'swapped' || (r.kind === 'earn' && !!r.does && !goesIn(r.does))
+/** What a swap brought, the pool or a round, is money too, though nobody sent it. */
+const brought = (r: Row) =>
+  r.kind === 'swapped' || r.kind === 'paid-out' || (r.kind === 'earn' && !!r.does && !goesIn(r.does))
 const isMoney = (r: Row) => (cameIn(r) || brought(r)) && !!r.coin && !!r.amount && toUnits(r.amount) > 0n
 function together(rows: Row[]): Map<string, Paid> {
   const by = new Map<string, Paid>()

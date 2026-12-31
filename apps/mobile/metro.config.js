@@ -34,6 +34,10 @@ const OWN = join(__dirname, 'src/instead')
 
 module.exports = {
   ...config,
+  serializer: {
+    ...config.serializer,
+    getPolyfills: (on) => [...config.serializer.getPolyfills(on), join(__dirname, 'look/fast.js')],
+  },
   transformer: {
     ...config.transformer,
     babelTransformerPath: join(__dirname, 'look/transform.js'),

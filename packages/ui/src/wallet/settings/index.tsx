@@ -4,13 +4,14 @@
  */
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { ABOUT, wants } from '@stillmine/core/alerts'
 import { DOCS } from '@stillmine/core/config'
 import { LANGUAGES } from '@stillmine/core/say'
 import type { SiteNow } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
-import { Down, Eye, Plus, Seal } from '../../icons/bold.tsx'
+import { Bell, Down, Eye, Plus, Seal } from '../../icons/bold.tsx'
 import {
   About,
   Bin,
@@ -28,17 +29,18 @@ import {
 import { Pencil, Tick } from '../../icons/bold-more.tsx'
 import { Copy, type Icon, LinkExternal } from '../../icons.tsx'
 import { useStanding } from '../balance.tsx'
-import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
+import { useAroundWallet, useHealth, useHome, useSaved, useVisits, useWallet } from '../bindings.tsx'
 import { useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
 import { Flag } from '../flag.tsx'
-import { useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
+import { Top, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { onWeb, site } from '../link.ts'
-import { addressOf, Whole } from '../pieces.tsx'
+import { addressOf, Whole } from '../pieces-more.tsx'
 import { trouble } from '../protection/says.ts'
 import { Bar, Head } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { SiteLogo } from '../sites/logo.tsx'
+import { useAllowed, useCanTell } from '../told.tsx'
 import { again } from '../tour/seen.ts'
 import { ahead } from './drawer.tsx'
 import { useFile } from './file.ts'
@@ -53,6 +55,7 @@ export default function Settings({ top }: { top?: ReactNode }) {
   const page = useReadTo()
   const back = useBack('/')
   const wide = useWide()
+  const visits = useVisits()
   const end = useRef<HTMLElement>(null)
   useEffect(ahead, [])
   // Search and old links ask for what stands at the end.
@@ -61,18 +64,21 @@ export default function Settings({ top }: { top?: ReactNode }) {
   }, [at])
   return (
     <main className="sc sw st" ref={page}>
-      {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Settings`} onBack={back} />}
+      {wide ? <Top>{top}</Top> : <Bar title={t`Settings`} onBack={back} />}
       <div className="sw-main">
         {wide && <Head title={t`Settings`} onBack={back} />}
         <div className="st-both">
-          <div className="st-side">
-            <Whose />
-            <div className="st-tiles">
-              <Safety />
-              <People />
-              <Sites />
+          {/* The address is shown to be copied, so it's only here where they have a wallet. */}
+          {!visits && (
+            <div className="st-side">
+              <Whose />
+              <div className="st-tiles">
+                <Safety />
+                <People />
+                <Sites />
+              </div>
             </div>
-          </div>
+          )}
           <div className="st-all">
             <Choices />
             <End at={end} />
@@ -248,6 +254,17 @@ function Sites() {
   )
 }
 
+/** How many prices they wait for, and otherwise whether they hear from us at all. */
+function useHears() {
+  const { prefs } = useWallet()
+  const can = !!useCanTell()
+  const may = useAllowed() === 'yes'
+  const on = can && may && ABOUT.some((what) => wants(prefs, what))
+  const many = prefs.alerts?.length ?? 0
+  if (many) return plural(many, { one: '# price alert', other: '# price alerts' })
+  return on ? t`On` : t`Off`
+}
+
 function Choices() {
   const { wallet } = useAroundWallet()
   const { prefs } = useWallet()
@@ -260,6 +277,8 @@ function Choices() {
   const file = useFile()
   const [, go] = useLocation()
   const [links, setLinks] = useState(false)
+  /** What's about a wallet waits until there is one. */
+  const visits = useVisits()
   return (
     <>
       <div className="st-box">
@@ -289,12 +308,15 @@ function Choices() {
             }
             to="/settings/language"
           />
-          <Row
-            Mark={Eye}
-            name={t`Shown on Home`}
-            end={hidden ? plural(hidden, { one: '# hidden', other: '# hidden' }) : t`Everything`}
-            to="/settings/hidden"
-          />
+          {!visits && (
+            <Row
+              Mark={Eye}
+              name={t`Shown on Home`}
+              end={hidden ? plural(hidden, { one: '# hidden', other: '# hidden' }) : t`Everything`}
+              to="/settings/hidden"
+            />
+          )}
+          <Row Mark={Bell} name={t`Messages`} end={useHears()} to="/settings/messages" />
         </ul>
       </div>
       <div className="st-box">
@@ -305,43 +327,49 @@ function Choices() {
             <LockAfter />
           </li>
           <Row Mark={Shut} name={t`Lock now`} onPress={() => void wallet.lock()} />
-          <Row
-            Mark={Keys}
-            name={t`Backup words`}
-            end={!words ? t`Not saved yet` : shows ? t`Show` : undefined}
-            to="/protection/words"
-          />
+          {!visits && (
+            <Row
+              Mark={Keys}
+              name={t`Backup words`}
+              end={!words ? t`Not saved yet` : shows ? t`Show` : undefined}
+              to="/protection/words"
+            />
+          )}
         </ul>
       </div>
       <div className="st-box">
         <ul>
-          <Row
-            Mark={About}
-            name={t`Show me around`}
-            onPress={() => {
-              again()
-              go('/')
-            }}
-          />
-          <Row
-            Mark={File}
-            name={t`Download my history`}
-            disabled={file.is === 'busy'}
-            onPress={file.save}
-            end={
-              file.is === 'busy' ? (
-                plural(file.rows, { one: '# so far', other: '# so far' })
-              ) : file.is === 'done' ? (
-                t`Saved`
-              ) : file.is === 'failed' ? (
-                t`Couldn’t. Try again`
-              ) : (
-                <>
-                  {t`The last year`} <Down size={16} />
-                </>
-              )
-            }
-          />
+          {!visits && (
+            <>
+              <Row
+                Mark={About}
+                name={t`Show me around`}
+                onPress={() => {
+                  again()
+                  go('/')
+                }}
+              />
+              <Row
+                Mark={File}
+                name={t`Download my history`}
+                disabled={file.is === 'busy'}
+                onPress={file.save}
+                end={
+                  file.is === 'busy' ? (
+                    plural(file.rows, { one: '# so far', other: '# so far' })
+                  ) : file.is === 'done' ? (
+                    t`Saved`
+                  ) : file.is === 'failed' ? (
+                    t`Couldn’t. Try again`
+                  ) : (
+                    <>
+                      {t`The last year`} <Down size={16} />
+                    </>
+                  )
+                }
+              />
+            </>
+          )}
           {onWeb && 'registerProtocolHandler' in navigator && (
             <Row
               Mark={Chain}
@@ -363,11 +391,13 @@ function Choices() {
           />
         </ul>
       </div>
-      <div className="st-box">
-        <ul>
-          <Row Mark={Bin} name={t`Remove this wallet`} to="/settings/remove" />
-        </ul>
-      </div>
+      {!visits && (
+        <div className="st-box">
+          <ul>
+            <Row Mark={Bin} name={t`Remove this wallet`} to="/settings/remove" />
+          </ul>
+        </div>
+      )}
     </>
   )
 }
@@ -375,12 +405,14 @@ function Choices() {
 const CODE = 'https://github.com/Blockchain-Oracle/stillmine'
 const End = ({ at }: { at: React.Ref<HTMLElement> }) => (
   <footer className="st-end" ref={at}>
-    <p>
-      <Trans>
-        Your key here is <span className="whitespace-nowrap">quantum-safe</span>. Stellar’s own network isn’t
-        yet.
-      </Trans>
-    </p>
+    {!useVisits() && (
+      <p>
+        <Trans>
+          Your key here is <span className="whitespace-nowrap">quantum-safe</span>. Stellar’s own network
+          isn’t yet.
+        </Trans>
+      </p>
+    )}
     <nav aria-label={t`About`}>
       {(
         [

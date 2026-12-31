@@ -28,6 +28,25 @@ export const App = () => (
         <Route path="/try/*?" component={Try} />
         <Route path="/proof" component={Proof} />
         {Own && <Route path="/dev/:name?" component={Own} />}
+        {/* Our server has written the coin's own title and picture into this page's first lines, for whoever it was sent to. */}
+        <Route path="/c/:coin">
+          {({ coin }) => <Redirect to={`/app/coin/${encodeURIComponent(coin)}`} replace />}
+        </Route>
+        {/* A round, by its name: coin, minutes and start. */}
+        <Route path="/r/:round">
+          {({ round }) => (
+            <Redirect to={`/app/round/${encodeURIComponent(round).replaceAll('-', '/')}`} replace />
+          )}
+        </Route>
+        {/* Somebody's page, by their address, and one trade of theirs. */}
+        <Route path="/p/:who">
+          {({ who }) => <Redirect to={`/app/social/p/${encodeURIComponent(who)}`} replace />}
+        </Route>
+        <Route path="/p/:who/:trade">
+          {({ who, trade }) => (
+            <Redirect to={`/app/social/t/${encodeURIComponent(who)}/${encodeURIComponent(trade)}`} replace />
+          )}
+        </Route>
         <Route path="/look">
           <Redirect to="/app" replace />
         </Route>
@@ -41,7 +60,7 @@ export const App = () => (
 const While = () => {
   const [at] = useLocation()
   if (at.startsWith('/try')) return <Coming ink={inkOf(address)} />
-  return at.startsWith('/app') ? <Coming /> : <main className="fixed inset-0 bg-page" aria-busy />
+  return /^\/(app|c|r|p)(\/|$)/.test(at) ? <Coming /> : <main className="fixed inset-0 bg-page" aria-busy />
 }
 
 const Missing = () => (

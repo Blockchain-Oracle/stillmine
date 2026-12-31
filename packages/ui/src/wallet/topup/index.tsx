@@ -7,7 +7,7 @@ import { FIRST } from '@stillmine/core/config/others'
 import { locale, ltr } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import binance from '../../logos/exchanges/binance.svg'
 import coinbase from '../../logos/exchanges/coinbase.svg'
 import kraken from '../../logos/exchanges/kraken.svg'
@@ -20,7 +20,7 @@ import { useHome, useNews, useSaved } from '../bindings.tsx'
 import { aboutMoney, writeDraft } from '../draft.ts'
 import { useOpen } from '../frame.tsx'
 import { Landed } from '../paid/index.tsx'
-import { offline, TextButton } from '../pieces.tsx'
+import { offline, TextButton } from '../pieces-more.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { writeSwap } from '../swap/draft.ts'
@@ -83,7 +83,7 @@ const over = () => t`USDC in ~30 seconds`
 function In({ free }: { free: ReturnType<typeof useTestMoney> }) {
   const { id, place } = useSaved()
   const { data } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   const open = useOpen()
   /** Nobody ever sent it anything, so Stellar doesn't know it yet, and nothing but XLM can land there. */

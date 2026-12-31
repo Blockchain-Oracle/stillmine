@@ -113,8 +113,8 @@ interface Inside {
   closes(w: Saved): Promise<void>
   /** This device is about to forget it. */
   leaving(w: Saved): void
-  /** Something of theirs is on its way to the pool, or could still get there. */
-  earning(): Promise<boolean>
+  /** Something of theirs is on its way into the pool or a trade, or could still get there. */
+  opening(): Promise<boolean>
 }
 
 const PACE = 1_500
@@ -387,8 +387,8 @@ export function devices(p: Inside): Devices & { load(): void; forget(): void } {
             try {
               await p.closes(w)
               // It would land with a guard this wallet has just let go of.
-              if (want.kind === 'leave' && (await p.earning()))
-                throw new Unfinished({ code: 'not-allowed', detail: 'in-pool' })
+              if (want.kind === 'leave' && (await p.opening()))
+                throw new Unfinished({ code: 'not-allowed', detail: 'still-open' })
               await change({
                 stellar,
                 server,

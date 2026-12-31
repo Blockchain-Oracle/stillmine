@@ -1,12 +1,12 @@
 /** Finding something in what happened: with whom, which coin, which month, what kind, or a word of it. And what it comes to. */
 
-import { type Action, goesIn, moved, paidTo } from '../flow/action.ts'
+import { type Action, gave, goesIn, paidIn, paidTo, spent } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
 import type { Item } from './activity.ts'
 import { cameIn } from './arrivals.ts'
 import type { Row } from './rows.ts'
 
-export const KINDS = ['sent', 'received', 'swaps', 'earn', 'security'] as const
+export const KINDS = ['sent', 'received', 'swaps', 'trades', 'rounds', 'earn', 'security'] as const
 export type Kind = (typeof KINDS)[number]
 const SWAPS: readonly Row['kind'][] = ['swapped', 'offer', 'offer-ended', 'pool']
 const rowKind = (r: Row): Kind =>
@@ -18,8 +18,22 @@ const rowKind = (r: Row): Kind =>
         ? 'swaps'
         : r.kind === 'earn'
           ? 'earn'
-          : 'security'
-const ACTIONS = { swap: 'swaps', earn: 'earn', send: 'sent', give: 'sent', out: 'sent' } as const
+          : r.kind === 'bet' || r.kind === 'paid-out'
+            ? 'rounds'
+            : r.kind === 'trade' || r.kind === 'trade-back'
+              ? 'trades'
+              : 'security'
+const ACTIONS: Record<Action['what']['kind'], Kind> = {
+  ...({
+    swap: 'swaps',
+    earn: 'earn',
+    bet: 'rounds',
+    trade: 'trades',
+    send: 'sent',
+    give: 'sent',
+    out: 'sent',
+  } as const),
+}
 export const kindIn = (i: Item): Kind => (i.from === 'stellar' ? rowKind(i.row) : ACTIONS[i.action.what.kind])
 
 type Coin = { id: string; code: string }
@@ -28,7 +42,7 @@ export const coinsIn = (i: Item): Coin[] => {
   if (i.from === 'stellar') return [i.row.coin, i.row.gave?.coin].filter((c) => !!c)
   const { what: w } = i.action
   if (w.kind === 'give') return []
-  const other = w.kind === 'swap' ? w.into : w.kind === 'earn' ? w.down?.coin : undefined
+  const other = w.kind === 'swap' ? w.into : w.kind === 'earn' ? (w.down ?? w.pays)?.coin : undefined
   return other ? [w.coin, other] : [w.coin]
 }
 
@@ -75,7 +89,12 @@ function textIn(i: Item): (string | undefined)[] {
     const { what: w } = i.action
     const memo = w.kind === 'send' ? w.memo?.value : undefined
     const item = w.kind === 'give' ? w.item : undefined
-    const amounts = 'amount' in w ? [fromUnits(BigInt(w.amount))] : []
+    const amounts =
+      w.kind === 'swap'
+        ? [fromUnits(gave(w, i.action.end))]
+        : 'amount' in w && BigInt(w.amount) > 0n
+          ? [fromUnits(BigInt(w.amount))]
+          : []
     return [...codes, ...amounts, memo, item?.name, item?.number]
   }
   const { row: r } = i
@@ -148,14 +167,16 @@ interface Move {
   went?: bigint
 }
 const units = (amount?: string) => (amount ? toUnits(amount) : 0n)
+const CAME: readonly Row['kind'][] = ['picked-up', 'paid-out', 'trade-back', 'swapped', 'earn']
 function rowMoves(r: Row): Move[] {
   // Not told by Stellar itself, or not over yet: it isn't counted before it's true.
   if (r.unsure || r.halfway || r.item || !r.coin || !r.amount) return []
   const [coin, amount] = [r.coin, units(r.amount)]
   const gave = r.gave ? [{ coin: r.gave.coin, went: units(r.gave.amount) }] : []
   if (r.kind === 'back') return [{ coin, went: -amount }]
-  if (r.kind === 'sent' || (r.does && goesIn(r.does))) return [{ coin, went: amount }, ...gave]
-  const came = cameIn(r) || r.kind === 'picked-up' || r.kind === 'swapped' || r.kind === 'earn'
+  if (r.kind === 'sent' || r.kind === 'bet' || r.kind === 'trade' || (r.does && goesIn(r.does)))
+    return [{ coin, went: amount }, ...gave]
+  const came = cameIn(r) || CAME.includes(r.kind)
   return came ? [{ coin, came: amount }, ...gave] : []
 }
 function myMoves(a: Action): Move[] {
@@ -164,12 +185,18 @@ function myMoves(a: Action): Move[] {
   if (w.kind === 'swap')
     return [
       { coin: w.into, came: BigInt(a.end?.got ?? w.gets) },
-      { coin: w.coin, went: BigInt(w.amount) },
+      { coin: w.coin, went: gave(w, a.end) },
     ]
+  if (w.kind === 'bet') return [{ coin: w.coin, went: spent(w, a.end) }]
+  if (w.kind === 'trade') {
+    if (w.does === 'set') return []
+    if (w.does === 'close') return [{ coin: w.coin, came: BigInt(a.end?.got ?? w.amount) }]
+    return [{ coin: w.coin, went: spent(w, a.end) }]
+  }
   if (w.kind !== 'earn') return [{ coin: w.coin, went: BigInt(w.amount) }]
-  const sum = moved(w, a.end?.got)
   const down = w.down ? [{ coin: w.down.coin, went: BigInt(w.down.amount) }] : []
-  return [goesIn(w.does) ? { coin: w.coin, went: sum } : { coin: w.coin, came: sum }, ...down]
+  const { coin, units } = paidIn(w, a.end)
+  return [goesIn(w.does) ? { coin, went: units } : { coin, came: units }, ...down]
 }
 
 export interface Sum {

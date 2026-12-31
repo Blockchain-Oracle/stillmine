@@ -1,7 +1,7 @@
 /* Everything that happened: a field that holds what's being looked for, what that comes to, and the days under it. */
 .ac-find {
   position: sticky;
-  top: 0;
+  top: var(--head);
   z-index: 2;
   display: flex;
   align-items: flex-start;
@@ -72,7 +72,7 @@
 }
 .ac-pill b {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -134,7 +134,7 @@
   gap: 12px;
 }
 .ac-sums header p {
-  font-weight: 600;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
 }
 .ac-sums table {
@@ -146,7 +146,7 @@
 .ac-sums thead th {
   height: 30px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-soft);
   text-align: end;
 }
@@ -154,7 +154,7 @@
   height: 46px;
 }
 .ac-sums tbody th {
-  font-weight: 600;
+  font-weight: 510;
   text-align: start;
 }
 .ac-sums tbody th > span {
@@ -167,7 +167,7 @@
   text-align: end;
 }
 .ac-sums td b {
-  font-weight: 600;
+  font-weight: 430;
   white-space: nowrap;
 }
 .ac-sums td i {
@@ -188,7 +188,7 @@
 .ac-list h2 {
   margin-top: 18px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 22px;
   color: var(--color-soft);
 }
@@ -213,7 +213,7 @@
 .ac-none h2 {
   margin: 0;
   font-size: 22px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 28px;
   letter-spacing: -0.02em;
   color: var(--color-ink);
@@ -335,7 +335,7 @@
 .ac-began h2 {
   margin-top: 12px;
   font-size: 18px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 24px;
   color: var(--color-ink);
 }
@@ -382,7 +382,7 @@
 }
 .ac-parts h3 {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .ac-parts header .wl-text {
@@ -405,7 +405,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 510;
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -440,7 +440,7 @@
   padding-inline-start: 9px;
 }
 .ac-pills b {
-  font-weight: 600;
+  font-weight: 510;
 }
 .ac-pills [aria-pressed="true"] {
   color: var(--color-page);
@@ -471,7 +471,7 @@
   align-items: baseline;
 }
 
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .ac-filter {
     max-height: min(calc(100dvh - 140px), 760px);
   }

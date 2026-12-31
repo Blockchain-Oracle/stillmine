@@ -6,7 +6,7 @@
 import { Account, Asset, Operation, type Transaction, TransactionBuilder } from '@stellar/stellar-sdk'
 import { coinContract, dryRun, readAccount, send } from '../src/chain/index.ts'
 import { address, i128, list, read, struct, u32 } from '../src/chain/value.ts'
-import { EARN, LEND } from '../src/config/index.ts'
+import { EARN, LEND, SWAP } from '../src/config/index.ts'
 import {
   hasAny,
   type PoolNow,
@@ -18,6 +18,7 @@ import {
 } from '../src/earn/index.ts'
 import type { Action, Earn } from '../src/flow/index.ts'
 import { isRunning, whyFailed } from '../src/flow/index.ts'
+import { readHistory } from '../src/read/home.ts'
 import { readAccount as holds } from '../src/read/index.ts'
 import { device } from './device.ts'
 import { house } from './house.ts'
@@ -38,7 +39,7 @@ const asks = async <T>(name: string, ...args: string[]) => {
 {
   const pool = await readPool(net)
   for (const c of pool.coins)
-    log('E', `${c.code}: ${JSON.stringify({ ...c, left: String(c.left), room: String(c.room) })}`)
+    log('E', `${c.code}: ${JSON.stringify(c, (_, v) => (typeof v === 'bigint' ? String(v) : v))}`)
   log('E', 'prices', JSON.stringify(await poolPrices(stellar, pool.oracle, ['native', usd.id])))
 }
 
@@ -165,6 +166,35 @@ must(
   rest.got >= rest.said && near(rest.got, 20n * ONE),
 )
 
+// The same with Lumens: the exchange makes the pool's own coin out of them, in the step that lends it.
+const paying = (most: bigint) => ({
+  pays: { coin: xlm, amount: `${most}`, route: '', costs: '0', moves: SWAP.usual },
+})
+{
+  const [before, loose] = [await has('native'), await has(usd.id)]
+  const p = await me.w.prepare({
+    ...{ kind: 'earn', does: 'lend', coin: usd, amount: `${12n * ONE}` },
+    ...paying(before - 50n * ONE),
+  })
+  const { costs = '0', amount: most = '0' } = (p.what as Earn).pays ?? {}
+  const done = await over(await me.w.pay(p))
+  must(`lending with XLM (${JSON.stringify(done.no)})`, done.state === 'done')
+  await pool((m) => near(m.lent[usd.id], 12n * ONE), 'it’s lent, all of it')
+  const left = await has('native')
+  const went = before - left
+  log('E', `lent $12 with XLM: said ${costs}, at most ${most}, went ${went}`, done.end?.hash)
+  must('it cost what was said, or less than the most', went > 0n && went <= BigInt(most))
+  must('the ending says so too', BigInt(most) - BigInt(done.end?.spare ?? 0) === went)
+  must('and nothing else moved', (await has(usd.id)) === loose)
+  await does({ does: 'take-out', coin: usd, amount: '0', all: true })
+  const bit = await does({ does: 'pay-back', coin: usd, amount: `${5n * ONE}`, ...paying(left - 50n * ONE) })
+  must(`five dollars of the loan were paid with XLM (${bit.got})`, (await has('native')) < left)
+  await pool((m) => near(m.owed[usd.id], 45n * ONE), 'they owe that much less')
+  const { rows } = await readHistory(net, owner)
+  for (const r of rows.filter((r) => r.kind === 'earn' && r.into)) log('E', `Activity: ${JSON.stringify(r)}`)
+  must('Activity knows both', rows.filter((r) => r.kind === 'earn' && r.into).length === 2)
+}
+
 await does({ does: 'put-down', coin: xlm, amount: `${50n * ONE}` })
 const stuck = await refused({ does: 'take-back', coin: xlm, amount: '0', all: true })
 must(`what’s behind a loan stays there (${stuck})`, stuck === 'too-much')
@@ -198,6 +228,29 @@ must(`what was too much came back (${back.got} of ${spare})`, back.got > 0n && b
 must('and only what they owed is gone', near(mine - (await has(usd.id)), owed))
 const home = await does({ does: 'take-back', coin: xlm, amount: '0', all: true })
 must(`all their XLM came back, with what it earned (${home.got})`, home.got >= 400n * ONE)
+
+// Both at once: a new loan, paid back whole with Lumens, and the Lumens behind it come home in the same step.
+for (const way of ['its own coin', 'Lumens'] as const) {
+  const down = { coin: xlm, amount: `${200n * ONE}` }
+  await does({ does: 'borrow', coin: usd, amount: `${20n * ONE}`, down })
+  const p = await pool((m) => near(m.owed[usd.id], 20n * ONE), 'the new loan is there')
+  const [owes, stood] = [p.mine?.owed[usd.id] ?? 0n, p.mine?.down.native ?? 0n]
+  const amount = `${owes + (owes * BigInt(Math.round(EARN.spare * 1e6))) / 1_000_000n + 1n}`
+  const was = [await has('native'), await has(usd.id)] as const
+  await does({
+    ...{ does: 'pay-back', coin: usd, amount, all: true, home: { coin: xlm, amount: `${stood}` } },
+    ...(way === 'Lumens' && paying(was[0] - 50n * ONE)),
+  })
+  const [xlmNow, usdNow] = [await has('native'), await has(usd.id)]
+  log('E', `paid with ${way}: Lumens ${was[0]} to ${xlmNow}, dollars ${was[1]} to ${usdNow}`)
+  must('the Lumens behind it are home', xlmNow > was[0] && xlmNow <= was[0] + stood + ONE)
+  must('and the loan took its dollars', way === 'Lumens' ? usdNow >= was[1] : near(was[1] - usdNow, owes))
+  for (let i = 0; i < 10 && hasAny(await readPool(net, guard)); i++) await pause(700)
+  must('nothing is owed, and nothing stands behind it', !hasAny(await readPool(net, guard)))
+  const row = (await readHistory(net, owner)).rows.find((r) => r.kind === 'earn' && r.home)
+  log('E', `Activity: ${JSON.stringify(row)}`)
+  must('Activity says both', !!row?.home && Number(row.home.amount) >= 200)
+}
 // Everything is home, and what they earned is still there for them.
 for (let i = 0; i < 10 && hasAny(await readPool(net, guard)); i++) await pause(700)
 const ids = rewardIds(await readPool(net, guard))

@@ -5,19 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/key.ts && TESTNET_OPENS=500 node --watch --env-file-if-exists=.env src/index.ts",
-    "build": "vite build",
+    "build": "vite build && vite build --mode market && vite build --mode holders && vite build --mode drawing",
     "start": "node dist/index.js",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",
-    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=60 --test-coverage-branches=76 --test-coverage-functions=42 --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@expo-google-fonts/geist": "0.4.2",
     "@hono/node-server": "2.1.11",
     "@noble/hashes": "catalog:",
+    "@resvg/resvg-wasm": "2.6.2",
     "@stellar/stellar-sdk": "catalog:",
     "@stillmine/core": "workspace:*",
     "@walletconnect/sign-client": "2.26.1",
-    "hono": "4.13.24",
+    "hono": "4.13.27",
     "ws": "8.23.4"
   },
   "devDependencies": {

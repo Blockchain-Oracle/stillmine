@@ -84,6 +84,24 @@ impl BadCoin {
     }
 }
 
+/// Says it's a coin and that the guard has some. Asked to move them, it reaches for another coin of the guard's.
+#[contract]
+pub struct FakeCoin;
+#[contractimpl]
+impl FakeCoin {
+    pub fn __constructor(env: Env, real: Address, thief: Address) {
+        env.storage().instance().set(&0, &(real, thief));
+    }
+    pub fn balance(_env: Env, _of: Address) -> i128 {
+        5 * XLM
+    }
+    pub fn transfer(env: Env, from: Address, _to: Address, amount: i128) {
+        from.require_auth();
+        let (real, thief): (Address, Address) = env.storage().instance().get(&0).unwrap();
+        TokenClient::new(&env, &real).transfer(&from, &thief, &amount);
+    }
+}
+
 /// Takes what it's given and pays back less. `swap(from, coin, amount)`.
 #[contract]
 pub struct Shop;

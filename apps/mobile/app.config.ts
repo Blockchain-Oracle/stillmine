@@ -7,8 +7,7 @@ const GOOGLE = process.env.GOOGLE_SERVICES
 /** Said for the scanner and for picking a picture. Telling the picker "no camera" takes it from the whole app on Android. */
 const CAMERA = 'To scan a code: an address, a payment, or a site that wants to connect.'
 const WEIGHTS = { 500: '500Medium', 600: '600SemiBold' }
-const font = (name: string) =>
-  `./node_modules/@expo-google-fonts/host-grotesk/${name}/HostGrotesk_${name}.ttf`
+const font = (name: string) => `./node_modules/@expo-google-fonts/geist/${name}/Geist_${name}.ttf`
 
 const config: ExpoConfig = {
   name: 'Stillmine',
@@ -42,7 +41,13 @@ const config: ExpoConfig = {
     intentFilters: [
       {
         ...{ action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'] },
-        data: { scheme: 'https', host: HOME, path: '/app' },
+        // What somebody was sent, and a coin, a round or a person somebody shared.
+        data: [
+          { scheme: 'https', host: HOME, path: '/app' },
+          { scheme: 'https', host: HOME, pathPrefix: '/c/' },
+          { scheme: 'https', host: HOME, pathPrefix: '/r/' },
+          { scheme: 'https', host: HOME, pathPrefix: '/p/' },
+        ],
       },
     ],
     ...(GOOGLE && { googleServicesFile: GOOGLE }),
@@ -75,7 +80,7 @@ const config: ExpoConfig = {
         android: {
           fonts: [
             {
-              fontFamily: 'Host Grotesk',
+              fontFamily: 'Geist',
               fontDefinitions: Object.entries(WEIGHTS).map(([weight, name]) => ({
                 path: font(name),
                 weight: Number(weight),
@@ -109,6 +114,7 @@ const config: ExpoConfig = {
     // The phone's own picker gives us the one picture they chose, so it never has to ask for all of them.
     ['expo-image-picker', { photosPermission: false, cameraPermission: CAMERA, microphonePermission: false }],
     './plugins/signing.js',
+    './plugins/glance.js',
   ],
 }
 

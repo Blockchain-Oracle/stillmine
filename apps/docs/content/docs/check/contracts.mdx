@@ -7,13 +7,15 @@ description: Where they are, what each function needs, and how to compare what�
 
 On Testnet. Mainnet is next.
 
-| | |
-|---|---|
-| Factory | `CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3` |
-| Factory’s code, SHA-256 | `a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235` |
-| Each guard’s code, SHA-256 | `7351df8f99b4b1bbf6335078767a3a17d3ab552e05bef38b1703e4926a32494e` |
+| | Address | Its code, SHA-256 |
+|---|---|---|
+| Factory | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` | `a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235` |
+| Guards | One for each wallet | `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0` |
+| Up or Down | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` | `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e` |
+| What makes pockets | Made anew by `pnpm prove:pocket` | `db0fe0a436ae06574ace37ff418b74cb52271903b9647d898623defe9923853b` |
+| Pockets | One for each long or short on Lumens | `0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb` |
 
-The factory makes one guard for each wallet. A guard’s address follows from its first key, so a passkey alone is enough to find its wallet again. The factory has no owner, and its code can’t be changed.
+They’re written in Rust, and we hold no key to any of them. The factory makes one guard for each wallet. A guard’s address follows from its first key, so a passkey alone is enough to find its wallet again. The factory has no owner, and its code can’t be changed.
 
 ## What a guard does
 
@@ -27,6 +29,7 @@ No guard has a master key, and we have no say in any of them. What the code call
 | `keep_only` | Names the keys that stay. All others stop at once | One of your keys |
 | `save` | Stores the next encrypted ways in | One of your keys |
 | `renew` | Makes the permissions last longer, for this guard only | Your address, which agreed ahead |
+| `home` | Sends what somebody else paid to the guard on to your address. A stop that goes off while you sleep pays the guard | Nobody. It can’t go anywhere else |
 | `release` | Takes the permissions back, when you leave | Your address |
 | `upgrade` | Replaces this one guard’s code | One of your keys and your address |
 
@@ -42,14 +45,39 @@ No guard has a master key, and we have no say in any of them. What the code call
 - **Removing the last key.**
 - **More than 10 keys.**
 
-These and more are [29 tests](https://github.com/Blockchain-Oracle/stillmine/tree/main/contracts/tests/src) that run against the compiled code.
+All five contracts have [79 tests](https://github.com/Blockchain-Oracle/stillmine/tree/main/contracts/tests/src) that run against the compiled code.
+
+## Up or Down
+
+One contract holds the pots of all rounds, and it has no owner. [How a round is decided](/how/rounds).
+
+| Function | What it does | Who may |
+|---|---|---|
+| `bet` | Puts dollars on one side or both, until betting closes. Where the money goes back to is part of what’s approved | Whoever’s money it is |
+| `end` | Reads the price of the start and the end, and decides. Once it’s decided, it stays that way | Anybody |
+| `pay` | Sends people what’s theirs, twenty in one step. Whoever was paid already is skipped | Anybody |
+| `collect` | Sends an address what it couldn’t take before | Anybody. It goes nowhere else |
+| `mark` | Writes a public price down for good, because Reflector forgets it after 21 hours | Anybody |
+
+Four more only read: `pot`, `stakes`, `unpaid` and `terms`.
+
+## A long or short of your own
+
+On most exchanges everybody’s money lies in one place. Here each person has a small contract, a pocket, and only their trade is in it. Nobody’s loss can touch anybody else’s money.
+
+- **It opens as a whole or not at all.** For a long at two times Blend lends the other half, the exchange turns it into Lumens, and those are put down for the loan, all in one step.
+- **It closes the same way backwards.** If Blend can’t lend for that moment, it closes bit by bit instead.
+- **Its money has one way out:** your address, whoever presses.
+- **A stop sells near the public price.** At most 1% under it at first, and 3% if the market keeps running.
+
+It’s proven on Testnet, and it’s for Mainnet, where Noether hasn’t opened yet. On Testnet the wallet’s [long or short](/use/long-or-short) runs at Noether.
 
 ## Compare it yourself
 
 Fetch the code that’s running and take its fingerprint:
 
 ```bash
-stellar contract fetch --network testnet --id CDRPE2OIJZAB3UF5OUKFOVA3YE73WJGTZVIUE63H6KDWZ2KAYYZY7XU3 --out-file factory.wasm
+stellar contract fetch --network testnet --id CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA --out-file factory.wasm
 ```
 
 ```bash
@@ -64,6 +92,9 @@ The same works for any guard. To find its address, open **See the public record*
 |---|---|
 | Swapping | [Aquarius](https://aqua.network) |
 | Lending and borrowing | [Blend](https://www.blend.capital) |
+| Long or short | [Noether](https://noether.exchange) |
+| The price that decides a round | [Reflector](https://reflector.network) |
 | Dollars to and from other networks | [Circle’s CCTP](https://developers.circle.com/cctp) |
 
 Your guard gives them only what one approval says, and only for that moment.
+

@@ -172,7 +172,12 @@ export function Viewfinder({
           </button>
         )}
         {light && (
-          <button type="button" aria-label={t`Light`} aria-pressed={light.on} onClick={light.turn}>
+          <button
+            type="button"
+            aria-label={t({ message: 'Light', context: 'The lamp of a phone’s camera' })}
+            aria-pressed={light.on}
+            onClick={light.turn}
+          >
             <Torch size={24} />
           </button>
         )}

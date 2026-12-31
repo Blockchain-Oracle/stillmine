@@ -13,6 +13,8 @@ interface Tops {
   field(color: string): void
   /** Where the sheet begins, its colour, and how round it is there. */
   sheet(is: Begins): void
+  /** This much of the page is always covered by its first line, which goes up behind the clock itself. */
+  head(tall: number): void
 }
 interface Begins {
   y: number
@@ -26,15 +28,18 @@ export function useTop() {
   const [scrolled] = useState(() => new Animated.Value(0))
   const [field, setField] = useState<string>()
   const [begins, setBegins] = useState<Begins>()
+  const [head, setHead] = useState(0)
   const [under, setUnder] = useState(false)
   const tops = useMemo<Tops>(
     () => ({
       field: setField,
       sheet: (is) => setBegins((was) => (JSON.stringify(was) === JSON.stringify(is) ? was : is)),
+      head: setHead,
     }),
     [],
   )
-  const covers = begins ? begins.y - top / 2 : Number.POSITIVE_INFINITY
+  // The first line turns to the page's colour a little before the field has gone, as `Top` in `frame.tsx` says.
+  const covers = begins ? begins.y - (head ? head + 14 : top / 2) : Number.POSITIVE_INFINITY
   const passed = useCallback((y: number) => setUnder(y > covers), [covers])
   // Gone before the sheet is there. On the sheet it would look like a shadow.
   const last = (begins?.y ?? 0) - top - SOFT
@@ -90,7 +95,7 @@ export function useTop() {
       )}
     </View>
   )
-  const edge = (
+  const edge = !head && (
     <>
       {soft}
       {strip}

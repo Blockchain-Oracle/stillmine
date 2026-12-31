@@ -2,7 +2,7 @@
 import { t } from '@lingui/core/macro'
 import { short } from '@stillmine/core/words'
 import { useCalled } from '../bindings.tsx'
-import { Compared } from '../pieces.tsx'
+import { Compared } from '../pieces-more.tsx'
 import { Portrait } from '../send/portrait.tsx'
 
 /** Their pictures stand side by side, and the letters that differ stand out under them. */

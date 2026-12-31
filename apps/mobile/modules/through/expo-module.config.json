@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ThroughModule"]
+  },
+  "android": {
+    "modules": ["xyz.stillmine.through.ThroughModule"]
+  }
+}

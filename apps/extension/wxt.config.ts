@@ -36,9 +36,11 @@ export default defineConfig({
     // The first Chrome that lets an extension use its website's passkey.
     minimum_chrome_version: '122',
     description:
-      'Keep your Stellar address and make it quantum-safe. Then pay, swap, bridge and earn with your face or finger.',
+      'No other Stellar wallet does this: perps up to 10×, bets on Bitcoin, trades to copy. On your own address, now quantum-safe.',
     ...(!forStore && { key: KEY }),
     permissions: ['storage', 'sidePanel'],
+    // Asked for once somebody wants messages, so installing it says nothing about them.
+    optional_permissions: ['notifications'],
     // Lets the extension use the same passkey as the website.
     // Both from the first version: adding one later switches the extension off until each person accepts it.
     host_permissions: [`https://${PASSKEY_HOME}/*`, `${API}/*`],

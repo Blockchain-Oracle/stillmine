@@ -8,13 +8,14 @@ import { activity, type Item } from '@stillmine/core/read/activity'
 import { cameIn } from '@stillmine/core/read/arrivals'
 import { coinsIn } from '@stillmine/core/read/find'
 import { type CSSProperties, memo, useMemo } from 'react'
-import { useAround } from '../../data.tsx'
+import { useMinute, useOnline } from '../../data.tsx'
 import { Picture } from '../../icons/bold-more.tsx'
 import { Spinner } from '../../parts.tsx'
 import { useHide, useHome, useKnown, useNames, useSaved, useWallet } from '../bindings.tsx'
 import { useHistory } from '../history.ts'
 import { BY_ITSELF, Older } from '../older.tsx'
-import { Again, Thumb } from '../pieces.tsx'
+import { Again } from '../pieces.tsx'
+import { Thumb } from '../pieces-more.tsx'
 import { useReceiptOf, useSaid, withKeys } from '../rows.tsx'
 import { Coin } from '../swap/note.tsx'
 
@@ -65,13 +66,13 @@ export function Thread({ of, memo: theirMemo }: { of: string; memo?: Memo | unde
   const { actions } = useWallet()
   const { data: home, isError, isFetching, refetch } = useHome()
   const { pages, older, is } = useHistory()
-  const around = useAround()
+  const online = useOnline()
   const known = useKnown(pages?.rows)
   const names = useNames()
   const hide = useHide()
   const said = useSaid()
   const receipt = useReceiptOf()
-  const now = Math.floor(around.now / 60_000) * 60_000
+  const now = useMinute()
   const prices = home?.prices
   const value = theirMemo?.value
   const all = useMemo(() => {
@@ -89,7 +90,7 @@ export function Thread({ of, memo: theirMemo }: { of: string; memo?: Memo | unde
   const named = !!names(of)
   const more = !!pages?.more
   if (!pages)
-    return isError || !around.online ? (
+    return isError || !online ? (
       <Again busy={isFetching} onClick={() => void refetch()}>{t`Couldn’t load what’s between you.`}</Again>
     ) : (
       <ol className="th" role="status" aria-label={t`Loading`}>
@@ -141,7 +142,7 @@ export function Thread({ of, memo: theirMemo }: { of: string; memo?: Memo | unde
         </ol>
       )}
       {more ? (
-        <Older most={BY_ITSELF} count={all.length} online={around.online} {...{ older, is }} />
+        <Older most={BY_ITSELF} count={all.length} online={online} {...{ older, is }} />
       ) : (
         !all.length && <p className="th-none">{t`Nothing between you yet.`}</p>
       )}

@@ -5,14 +5,14 @@ import { choices, fits, startOf } from '@stillmine/core/read/find'
 import { memo, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../data.tsx'
+import { useMinute, useOnline } from '../data.tsx'
 import { Button } from '../parts.tsx'
 import { TestMoney } from './add.tsx'
 import { Began } from './began.tsx'
 import { useHome, useKnown, useNews, useSaved, useWallet } from './bindings.tsx'
 import { Field, Filter, type Picked, Sums, useMarked, useSays } from './finding.tsx'
 import { FirstReceipt } from './first-receipt.tsx'
-import { Title, useKept, useReadTo } from './frame.tsx'
+import { Title, Top, useKept, useReadTo } from './frame.tsx'
 import { useHistory } from './history.ts'
 import { InOut, InOutWaits } from './inout.tsx'
 import { ActivityNeeds, useNeeds, useWrong } from './need.tsx'
@@ -34,8 +34,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   const { actions } = useWallet()
   const { guard, network, place } = useSaved()
   const { pages, older, is } = useHistory()
-  const around = useAround()
-  const { online } = around
+  const online = useOnline()
   const [, go] = useLocation()
   const page = useReadTo()
   const box = useRef<HTMLDivElement>(null)
@@ -55,7 +54,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   /** The news they've seen come in. Looking for something draws the list again, and that isn't news. */
   const [told, setTold] = useState<typeof news>()
   // The time only matters for "Today", so a list of a thousand isn't sorted again every few seconds.
-  const now = Math.floor(around.now / 60_000) * 60_000
+  const now = useMinute()
   const known = useKnown(pages?.rows)
   const prices = q.data?.prices
   // Typing never waits for a long list.
@@ -95,7 +94,7 @@ export function ActivityPage({ top }: { top: ReactNode }) {
   const pick = (p: Picked) => [setTold(news), setPicked(p)]
   return (
     <main className="sc sw ac" ref={page}>
-      <header className="sc-top sw-top">{top}</header>
+      <Top>{top}</Top>
       <div className="sw-main">
         <div className="sw-title">
           <Title className="">{t`Activity`}</Title>

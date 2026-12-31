@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   },
   names: { flexDirection: 'row', alignItems: 'center', width: ROOM, height: HIGH - EDGE * 2 },
   name: {
-    ...{ width: HALF, textAlign: 'center', fontFamily: 'Host Grotesk', fontWeight: '600', fontSize: 14 },
+    ...{ width: HALF, textAlign: 'center', fontFamily: 'Geist', fontWeight: '600', fontSize: 14 },
     letterSpacing: -0.07,
   },
   cut: {

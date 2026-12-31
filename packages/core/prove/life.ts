@@ -1,9 +1,10 @@
 /**
  * One address's whole life on Testnet, with everything a person can do in the wallet done once, one after another: it's
  * an ordinary address first, with an ordinary key that trades. Then that key goes off, and the same address pays, swaps,
- * lends, borrows, sends by link and to another network, opens for a site, changes devices. Every transaction is written
- * down in `proof/testnet.json`, and `node proof/check.mjs` asks Stellar about each of them again.
- * `pnpm prove:life`, about ten minutes. It needs `cast` for the way home from Arc, and leaves that out without it.
+ * lends, borrows, buys Bitcoin, bets on a round, goes long, sends by link and to another network, opens for a site and
+ * changes devices. Every transaction is written down in `proof/testnet.json`, and `node proof/check.mjs` asks Stellar about each of them again.
+ * `pnpm prove:life`, about a quarter of an hour. It needs `cast` for the way home from Arc, and leaves that out without
+ * it. A round is paid out by whoever has our runner's key, so `pnpm dev:api` has to run beside it, or stillmine.xyz.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -23,15 +24,21 @@ import { feeTo, wayIn } from '../src/across/circle.ts'
 import { coinContract, readAccount, send } from '../src/chain/index.ts'
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
 import { letters, openFor, pairingText, readPairing, visitKey } from '../src/change/index.ts'
-import { LEND, minuteOf, STONES, USDC } from '../src/config/index.ts'
+import { LEND, minuteOf, NOETHER, ROUNDS, STAND_INS, STONES, SWAP, USDC } from '../src/config/index.ts'
 import { placeAt } from '../src/config/others.ts'
 import { readPool } from '../src/earn/index.ts'
 import type { Action, Item, What } from '../src/flow/index.ts'
 import { isRunning } from '../src/flow/index.ts'
 import { newWords } from '../src/keys/words.ts'
-import { readLink, readTake, toTake } from '../src/people/links.ts'
+import { readLink, readTake } from '../src/people/links.ts'
+import { toTake } from '../src/people/make-link.ts'
+import { readHistory } from '../src/read/home.ts'
 import { readAccount as holds } from '../src/read/index.ts'
+import { closesAt, endsAt, nextRound, roundName, type Side } from '../src/rounds/index.ts'
 import { follow, giveYes, lookAt } from '../src/sites/index.ts'
+import { readTrades, worthAt } from '../src/trade/index.ts'
+import { pricesNow } from '../src/trade/price.ts'
+import { leastBack, worstOf } from '../src/trade/sums.ts'
 import { device } from './device.ts'
 import { house } from './house.ts'
 import { fund, log, must, net, ONE, Person, stellar } from './kit.ts'
@@ -357,6 +364,106 @@ await changes(
   write('Collectibles', `“${one.name}” goes to the other wallet`, 'ml-dsa-65', hash)
 }
 
+// ── The market: a coin, a round, a long ──────────────────────────────────────────────────────────────────────────
+
+/** Room for a coin they never had is made on the way, as in the app. All of it belongs to what it was made for. */
+async function roomFor(coin: string) {
+  await since(owner)
+  const from = Date.now()
+  await me.w.change({ kind: 'coin', coin })
+  must(`room for it (${JSON.stringify(me.w.get().change?.stopped ?? '')})`, !me.w.get().change?.stopped)
+  await me.w.seen().catch(() => {})
+  const said = await until('the yes for it', async () => own.sent(guard, from).at(-1))
+  await pause(6_000)
+  return [said, ...(await since(owner))]
+}
+const paying = { way: { route: '', costs: '0', moves: SWAP.usual } }
+{
+  const bitcoin = { id: STAND_INS[0], code: 'BTC' }
+  const steps = await roomFor(bitcoin.id)
+  const { hash } = await did({
+    ...{ kind: 'swap', coin: usd, into: bitcoin, amount: units(25), moves: 100 },
+    ...{ gets: '0', least: '0', route: '' },
+  })
+  const bought = 'Bitcoin for 25 USDC, on Stellar’s own exchange. Room for it was made on the way'
+  write('Buy a coin', bought, 'ml-dsa-65', hash, { steps: [...steps, hash] })
+}
+const market = NOETHER.testnet
+if (!market) throw new Error('No market for longs on Testnet')
+const margin = { id: market.coin, code: 'USDC' }
+{
+  const steps = await roomFor(margin.id)
+  const priceOf = async () => (await until('a price', pricesNow, 20)).BTC ?? 0n
+  const goes = { kind: 'trade', by: 'noether', on: 'BTC', long: true, times: 5 } as const
+  const at = await priceOf()
+  const opened = await did({
+    ...{ ...goes, does: 'open', coin: usd, amount: units(22), puts: units(20), ...paying },
+    ...{ price: `${at}`, worst: `${worstOf(at, true)}` },
+  })
+  const opens = '$100 of Bitcoin with 20 USDC, five times long at Noether'
+  write('Long or short', opens, 'ml-dsa-65', opened.hash, { steps: [...steps, opened.hash] })
+  const o = await until(
+    'it’s open',
+    async () => (await readTrades(net, { guard })).open.find((x) => x.on === 'BTC'),
+    30,
+  )
+  const now = await priceOf()
+  const closed = await did({
+    ...{ ...goes, does: 'close', id: o.id, version: o.version, coin: margin, part: 100 },
+    ...{ amount: `${worthAt(o, now)}`, price: `${now}`, worst: `${worstOf(now, false)}` },
+    least: `${leastBack(o, now, 100)}`,
+  })
+  write('Long or short', 'Closed again, and what it was worth is back', 'ml-dsa-65', closed.hash)
+}
+{
+  const { hash } = await did({
+    ...{ kind: 'earn', vault: 'pot', does: 'lend', coin: margin, amount: units(12) },
+    pays: { coin: usd, amount: units(13), route: '', costs: '0', moves: SWAP.usual },
+  } as What)
+  const pot = '12 USDC into the pot that pays Noether’s traders when they win, and earns what they lose'
+  write('The traders’ pot', pot, 'ml-dsa-65', hash)
+}
+
+/** Two wallets on two sides of one round, so one of them wins. */
+const pots = ROUNDS.testnet?.at
+if (!pots) throw new Error('No rounds on Testnet')
+await does(ada, [Operation.payment({ destination: hers, asset: Asset.native(), amount: '150' })])
+const seconds = () => Date.now() / 1_000
+let round = nextRound('BTC', 5, seconds())
+if (closesAt(round) - seconds() < 60) {
+  await pause((closesAt(round) - seconds() + 2) * 1_000)
+  round = nextRound('BTC', 5, seconds())
+}
+{
+  const on = (side: Side) => ({ kind: 'bet', round, side, puts: units(5) }) as const
+  const { hash } = await did({ ...on('up'), coin: usd, amount: units(5) })
+  const up = '5 USDC on Bitcoin being higher when the five-minute round ends'
+  write('Up or Down', up, 'ml-dsa-65', hash)
+  const down = await did({ ...on('down'), coin: xlm, amount: units(100), ...paying }, friend.w)
+  write('Up or Down', 'The other wallet puts 5 on lower, and pays in XLM', 'ml-dsa-65', down.hash, {
+    of: hers,
+  })
+  log('L', `${roundName(round)} ends in ${Math.round(endsAt(round) - seconds())} s`)
+}
+/** Whoever was right gets both sides' money. Nobody has to ask for it: our server brings it. */
+async function roundPaid() {
+  await pause(Math.max(0, endsAt(round) - seconds()) * 1_000)
+  const won = await until(
+    'the round is paid out',
+    async () => {
+      for (const who of [owner, hers]) {
+        const { rows: all } = await readHistory(net, who)
+        const row = all.find((r) => r.kind === 'paid-out' && r.round?.name === roundName(round))
+        if (row) return { who, hash: row.hash }
+      }
+    },
+    400,
+  )
+  const first = won.who === owner
+  const what = `${first ? 'Bitcoin was higher, so this address' : 'Bitcoin was lower, so the other wallet'} gets paid. Nobody had to ask`
+  write('Up or Down', what, 'someone', won.hash, first ? {} : { of: hers })
+}
+
 // ── Another site ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 {
@@ -518,6 +625,8 @@ if (cast('--version')) {
   })
 }
 
+await roundPaid()
+
 // ── Leaving ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 {
@@ -528,7 +637,10 @@ if (cast('--version')) {
   const { _embedded } = await record<{ _embedded: { records: { hash: string; created_at: string }[] } }>(
     `/accounts/${hers}/transactions?order=desc&limit=20`,
   )
-  const hashes = _embedded.records.filter((r) => Date.parse(r.created_at) > from - 5_000).map((r) => r.hash)
+  // The round's payout can be only seconds older, and it's written down already.
+  const hashes = _embedded.records
+    .filter((r) => Date.parse(r.created_at) > from - 5_000 && !rows.some((x) => x.hash === r.hash))
+    .map((r) => r.hash)
   // No signature of the guard's: the way out was agreed to ahead, and only her own keys can open the safe it lies in.
   const leaves = 'The other wallet goes back to an ordinary key, and out of Stillmine'
   write('Leaving', leaves, 'one-time', hashes[0], { of: hers, steps: hashes.reverse() })
@@ -547,7 +659,7 @@ mkdirSync(at, { recursive: true })
 const { factory, horizon, rpc } = net
 const all = {
   ...{ network: 'testnet', horizon, rpc: rpc[0], factory },
-  ...{ address: owner, guard, other: { address: hers, guard: herGuard }, rows, refused },
+  ...{ rounds: pots, address: owner, guard, other: { address: hers, guard: herGuard }, rows, refused },
 }
 writeFileSync(join(at, 'testnet.json'), `${JSON.stringify(all, null, 2)}\n`)
 // It asks Stellar what moved, writes that beside each one, and stops us here if anything isn't as it says.

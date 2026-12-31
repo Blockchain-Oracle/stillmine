@@ -7,7 +7,7 @@ import { isAddress, isContract, isMany } from '../address.ts'
 import { NETWORKS, type NetworkId } from '../config/index.ts'
 import type { Memo } from '../flow/action.ts'
 import { toUnits } from '../money.ts'
-import { fromBase64, type Outside, siteFile, tomlValue } from './names.ts'
+import { fromBase64 } from './names.ts'
 
 export interface Ask {
   to: string
@@ -37,39 +37,14 @@ export type Link =
   /** A link this wallet understands and won't do. */
   | { kind: 'no'; why: 'transaction' | 'sends-back' | 'network' | 'broken' | 'cut' }
 
-const SCHEME = 'web+stellar:'
+export const SCHEME = 'web+stellar:'
 /** Where our own pages keep a link: after the `#`, which no server is ever told. */
 export const IN_PAGE = '#'
 
-const utf8 = (t: string) => new TextEncoder().encode(t)
-
-/** The code others can scan. Spaces as %20: some wallets read a plus sign as a plus sign. */
-export function toLink(a: Ask): string {
-  const [code, issuer] = a.coin && a.coin !== 'native' ? a.coin.split(':') : []
-  const parts: [string, string | undefined][] = [
-    ['destination', a.to],
-    ['amount', a.amount],
-    ['asset_code', code],
-    ['asset_issuer', issuer],
-    ['memo', a.memo && (a.memo.kind === 'hash' ? toBase64(a.memo.value) : a.memo.value)],
-    ['memo_type', a.memo && { id: 'MEMO_ID', text: 'MEMO_TEXT', hash: 'MEMO_HASH' }[a.memo.kind]],
-    ['msg', a.note],
-    ['network_passphrase', a.network && a.network !== 'mainnet' ? NETWORKS[a.network].passphrase : undefined],
-  ]
-  const query = parts.flatMap(([k, v]) => (v ? [`${k}=${encodeURIComponent(v)}`] : []))
-  return `${SCHEME}pay?${query.join('&')}`
-}
-/** The same, as a page anyone can open. */
-export const toPage = (site: string, a: Ask) => `${site}/app${IN_PAGE}${encodeURIComponent(toLink(a))}`
+export const utf8 = (t: string) => new TextEncoder().encode(t)
 
 /** A page that hands its money to whoever opens it. Everything stands after the `#`, and it says when it's only Testnet money. */
-const TAKE = 'take='
-const TEST = 'test.'
-export const toTake = (site: string, { network, key }: Take) =>
-  `${site}/app${IN_PAGE}${TAKE}${network === 'testnet' ? TEST : ''}${btoa(String.fromCharCode(...key))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replaceAll('=', '')}`
+export const TAKE = 'take='
 /** Opens what `readLink` kept. Nothing if it isn't whole: some apps cut a long link short. */
 export function readTake(text: string): Take | undefined {
   const [, test, key = ''] = /^take=(test\.)?([\w-]{43})$/.exec(text.trim()) ?? []
@@ -78,13 +53,43 @@ export function readTake(text: string): Take | undefined {
   return { network: test ? 'testnet' : 'mainnet', key: Uint8Array.from(bytes, (c) => c.charCodeAt(0)) }
 }
 
-const toBase64 = (hex: string) =>
-  btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map((h) => Number.parseInt(h, 16))))
-
-/** One that brings money, wherever it stands in a message. What follows it may be a full stop. */
-const TAKES = /https?:\/\/[^#\s]+#(take=(?:test\.)?[\w-]+)/i
-/** One that asks for money, in the middle of one. */
-const ASKS = /(?:https?:\/\/[^#\s]+#web|web)(?:\+|%2b)stellar(?::|%3a)\S+/i
+/** The page a link stands on: "https://", and at least one more character. */
+const PAGE = /https?:\/\/./i
+/**
+ * One that brings money, wherever it stands in a message. What follows it may be a full stop. Whoever sends a message
+ * chooses its letters, so each is looked at once. One pattern for all of it starts again at every "http://" there is.
+ */
+function takeIn(text: string): string | undefined {
+  for (const word of text.split(/\s+/)) {
+    const parts = word.split(IN_PAGE)
+    for (let i = 1; i < parts.length; i++) {
+      const take = /^take=(?:test\.)?[\w-]+/i.exec(parts[i] as string)?.[0]
+      if (take && PAGE.test(parts[i - 1] as string)) return take
+    }
+  }
+  return undefined
+}
+const ASK = /web(?:\+|%2b)stellar(?::|%3a)./i
+const ENDS = '.,;!?)]>"\'”’'
+/** One that asks for money, in the middle of one, with the page it stands on and without the sentence's full stop. */
+function askIn(text: string): string | undefined {
+  for (const word of text.split(/\s+/)) {
+    const parts = word.split(IN_PAGE)
+    let from = 0
+    for (const [i, part] of parts.entries()) {
+      const ask = part.search(ASK)
+      const page = parts[i + 1]?.search(ASK) === 0 ? part.search(PAGE) : -1
+      const at = Math.min(...[ask, page].filter((n) => n >= 0))
+      if (at < part.length) {
+        let end = word.length
+        while (ENDS.includes(word[end - 1] as string)) end--
+        return word.slice(from + at, end)
+      }
+      from += part.length + 1
+    }
+  }
+  return undefined
+}
 /** Whatever this is, it may be somebody's money, so it's never written down. */
 export const holdsMoney = (text: string) => /take(?:=|%3d)/i.test(text)
 /**
@@ -105,11 +110,11 @@ export const holdsKey = (text: string) => {
  */
 export function readLink(text: string): Link | undefined {
   const t = text.trim()
-  const brings = TAKES.exec(t)?.[1]
+  const brings = takeIn(t)
   if (brings) return opens(brings)
   const alone = /\s/.test(t) ? undefined : readOne(t)
   if (alone) return alone
-  const asks = ASKS.exec(t)?.[0].replace(/[.,;!?)\]>"'”’]+$/, '')
+  const asks = askIn(t)
   return asks && asks !== t ? readOne(asks) : undefined
 }
 const opens = (link: string): Link => {
@@ -197,37 +202,14 @@ function memoIn(value?: string, type?: string): Memo | undefined {
   return { kind: 'text', value }
 }
 
-const decoded = (t: string) => {
+export const decoded = (t: string) => {
   try {
     return decodeURIComponent(t)
   } catch {
     return undefined
   }
 }
-const split = (t: string, by: string): [string, string] => {
+export const split = (t: string, by: string): [string, string] => {
   const i = t.indexOf(by)
   return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + by.length)]
-}
-
-/** Whether the site it names really signed it. The key is on that site, so asking also proves the name is real. */
-export async function reallyBy(
-  { by, text, signature }: NonNullable<Extract<Link, { kind: 'ask' }>['signed']>,
-  outside: Outside,
-): Promise<boolean> {
-  if (!/^(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}$/i.test(by)) return false
-  const key = tomlValue(await outside(siteFile(by)), 'URI_REQUEST_SIGNING_KEY')
-  if (!key || !isAddress(key)) return false
-  const start = new Uint8Array(36)
-  start[35] = 4
-  const what = utf8(`stellar.sep.7 - URI Scheme${text}`)
-  const payload = new Uint8Array(start.length + what.length)
-  payload.set(start)
-  payload.set(what, start.length)
-  try {
-    const sig = Uint8Array.from(atob(decoded(signature) ?? signature), (c) => c.charCodeAt(0))
-    const { Keypair } = await import('@stellar/stellar-sdk')
-    return Keypair.fromPublicKey(key).verify(payload, sig)
-  } catch {
-    return false
-  }
 }

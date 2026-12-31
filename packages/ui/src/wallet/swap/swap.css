@@ -42,6 +42,10 @@
   background: var(--color-page);
   padding: env(safe-area-inset-top) 0 0;
 }
+/* The first line of a place keeps that room itself. */
+.sw:has(> .wl-top) {
+  padding-top: 0;
+}
 
 /* Where the money is. This wallet's own colour comes from the stage. */
 .sw :is(.sw-note, .cr-end)[data-place="ethereum"] {
@@ -96,7 +100,7 @@
 }
 .sw-title h1 {
   font-size: 28px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 34px;
   letter-spacing: -0.03em;
 }
@@ -168,7 +172,7 @@
   gap: 10px;
   min-height: 34px;
   font-size: 15px;
-  font-weight: 520;
+  font-weight: 510;
 }
 .sw-line > span:first-child:not(.sw-amount, .sw-parts) {
   color: var(--color-soft);
@@ -198,7 +202,7 @@
   align-items: center;
   min-width: 0;
   height: 60px;
-  font-weight: 600;
+  font-weight: 580;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
@@ -261,7 +265,7 @@
   height: 34px;
   padding: 0 13px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 510;
   white-space: nowrap;
   background: var(--color-press);
   border-radius: 99px;
@@ -300,7 +304,7 @@
   max-width: 104px;
   overflow: hidden;
   font-size: 17px;
-  font-weight: 640;
+  font-weight: 510;
   line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -388,7 +392,7 @@
   min-height: 48px;
   padding: 6px 12px;
   font-size: 15px;
-  font-weight: 540;
+  font-weight: 510;
   text-align: center;
   text-wrap: balance;
   font-variant-numeric: tabular-nums;
@@ -488,7 +492,7 @@
 .sw-moves button {
   position: relative;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .sw-moves [aria-checked="true"] {
@@ -548,6 +552,22 @@
   translate: 0 calc(100% + 16px);
   transition: translate 0.26s cubic-bezier(0.5, 0, 0.9, 0.6);
 }
+.sh[data-dim="light"]::backdrop {
+  background: rgb(10 10 8 / 0.18);
+}
+.sh[data-dim="none"]::backdrop {
+  background: none;
+}
+/* Without a dimmed page behind it, its edge has to say where it is. */
+.sh[data-dim] .sh-box {
+  box-shadow: 0 2px 30px #0000001f;
+}
+.sh[data-bare] .sh-box {
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
 @keyframes sh-comes {
   from {
     translate: 0 calc(100% + 16px);
@@ -574,7 +594,7 @@
   min-width: 0;
   overflow: hidden;
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 620;
   letter-spacing: -0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -600,8 +620,8 @@
     filter: blur(4px);
   }
 }
-/* In the dark a drawer is lifted, or its edge is lost in the page. */
-[data-theme="dark"] .sh {
+/* In the dark a drawer is lifted, or its edge is lost in the page. One that fills the page has no edge. */
+[data-theme="dark"] .sh:not([data-field]) {
   --color-page: #1c1c1a;
   --color-fill: #2a2a27;
   --color-hair: #3a3936;
@@ -672,7 +692,7 @@
   border-radius: 99px;
 }
 .pk-nets b {
-  font-weight: 580;
+  font-weight: 510;
   white-space: nowrap;
 }
 .pk-nets button:not(:first-child, [aria-pressed="true"]) b {
@@ -709,7 +729,7 @@
 .pk-list h3 {
   padding: 14px 12px 6px;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .sh .pk-row {
@@ -743,7 +763,7 @@
 .pk-what b {
   display: block;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -771,7 +791,7 @@
 }
 .pk-has b {
   display: block;
-  font-weight: 580;
+  font-weight: 430;
 }
 .pk-has small {
   display: block;
@@ -792,7 +812,7 @@
   margin-inline-start: 5px;
   font-size: 13px;
   font-style: normal;
-  font-weight: 580;
+  font-weight: 510;
   color: var(--color-soft);
 }
 [aria-expanded="true"] > .pk-marks {
@@ -833,7 +853,7 @@
 }
 .pk-places b {
   overflow: hidden;
-  font-weight: 580;
+  font-weight: 510;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -849,7 +869,7 @@
   height: 48px;
   margin: 6px 12px 0;
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   background: var(--color-fill);
   border-radius: 99px;
 }
@@ -986,7 +1006,7 @@
   display: block;
   min-height: 26px;
   font-size: 18px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 26px;
   letter-spacing: -0.01em;
   color: var(--color-ink);
@@ -1051,7 +1071,7 @@
 }
 .ck-lines dd {
   min-width: 0;
-  font-weight: 580;
+  font-weight: 430;
   text-align: end;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -1068,7 +1088,7 @@
 }
 .sh .ad b {
   display: inline;
-  font-weight: 640;
+  font-weight: 510;
 }
 .ad i {
   font-style: normal;
@@ -1081,7 +1101,7 @@
   height: 64px;
   overflow: hidden;
   font-size: 17px;
-  font-weight: 640;
+  font-weight: 510;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -1330,7 +1350,7 @@
   }
 }
 /* A computer: the same card in the middle, typed on real keys, and the networks always in sight. */
-@media (min-width: 700px) and (min-height: 481px) {
+@media (min-width: 960px) and (min-height: 481px) {
   .sw-top {
     width: 100%;
     max-width: 1040px;
@@ -1371,6 +1391,23 @@
   }
   .sh[data-wide] .sh-box {
     width: 700px;
+  }
+  .sh[data-over] .sh-box {
+    top: min(var(--y), calc(100dvh - 24px - var(--sheet)));
+    left: var(--x);
+    width: 368px;
+    max-height: calc(100dvh - 48px);
+    translate: -50% 0;
+    animation-name: sh-shows;
+  }
+  .sh[data-over][data-leaves] .sh-box {
+    translate: -50% 0;
+  }
+  @keyframes sh-shows {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
   }
   .sh[data-leaves] .sh-box {
     opacity: 0;
@@ -1460,7 +1497,7 @@
   padding-inline: 14px;
   margin-inline-end: -8px;
   font-size: 15px;
-  font-weight: 580;
+  font-weight: 510;
   color: var(--color-ink);
   background: var(--color-page);
   border-radius: 99px;
@@ -1499,7 +1536,7 @@
   display: block;
   overflow: hidden;
   font-size: 14px;
-  font-weight: 580;
+  font-weight: 510;
   line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1517,7 +1554,7 @@
 }
 .ms-found > [data-one] b {
   font-size: 19px;
-  font-weight: 620;
+  font-weight: 580;
   line-height: 25px;
 }
 .ms-found li > .ghost {

@@ -6,17 +6,18 @@ import { execFile } from 'node:child_process'
 import { createPrivateKey, type KeyObject, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { type ClientHttp2Session, connect } from 'node:http2'
-import type { PhoneKind } from '@stillmine/core/server'
 import type { Phone } from './store.ts'
 
 export interface Message {
   title: string
   text: string
-  /** What the phone calls the address or the site it's about. Whoever carries it can't tell which one that is. */
-  mark: string
-  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. */
-  opens: 'activity' | 'earn' | 'site'
+  /** What the phone calls the address or the site it's about. Whoever carries it can't tell which one that is. A price is about neither. */
+  mark?: string
+  /** The page that opens when it's pressed. `hash`: its receipt there, once that's been read. `coin`: whose page, also for a trade. `round`: which one. */
+  opens: 'activity' | 'earn' | 'site' | 'coin' | 'round' | 'trade'
   hash?: string
+  coin?: string
+  round?: string
   /** Two about the same thing: the second takes the first one's place. At most 64 letters. */
   about: string
   /** Milliseconds it's worth anything. After that nobody should hear it anymore. */
@@ -32,14 +33,21 @@ const MINUTE = 60_000
 
 const base = (x: object | Buffer) =>
   (Buffer.isBuffer(x) ? x : Buffer.from(JSON.stringify(x))).toString('base64url')
-function signed(head: { alg: 'ES256' | 'RS256' } & Record<string, string>, says: object, key: KeyObject) {
+export function signed(
+  head: { alg: 'ES256' | 'RS256' } & Record<string, string>,
+  says: object,
+  key: KeyObject,
+) {
   const text = `${base(head)}.${base(says)}`
   return `${text}.${base(sign('sha256', Buffer.from(text), head.alg === 'ES256' ? { key, dsaEncoding: 'ieee-p1363' } : key))}`
 }
 const now = () => Math.floor(Date.now() / 1_000)
 
 /** What's inside, for the app: where to go when it's pressed. */
-const inside = ({ mark, opens, hash }: Message) => ({ mark, opens, ...(hash && { hash }) })
+export const inside = ({ mark, opens, hash, coin, round }: Message) => ({
+  ...{ opens, ...(mark && { mark }), ...(round && { round }) },
+  ...{ ...(hash && { hash }), ...(coin && { coin }) },
+})
 const forApple = (m: Message) => ({
   aps: { alert: { title: m.title, body: m.text }, sound: 'default' },
   body: inside(m),
@@ -182,14 +190,3 @@ export const simulator: Send = (_, m) =>
     const it = execFile('xcrun', ['simctl', 'push', 'booted', APP, '-'], (e) => done(e ? 'failed' : 'ok'))
     it.stdin?.end(JSON.stringify(forApple(m)))
   })
-
-const env = process.env
-/** Without a key from Apple or Google, phones of that kind hear nothing, and the app doesn't offer it. */
-export function senders(): Partial<Record<PhoneKind, Send>> {
-  const { APPLE_KEY: key, APPLE_KEY_ID: id, APPLE_TEAM: team, GOOGLE_KEY } = env
-  if (env.MESSAGES === 'simulator') return { ios: simulator }
-  return {
-    ...(key && id && team && { ios: apple({ key, id, team, host: env.APPLE_HOST ?? 'api.push.apple.com' }) }),
-    ...(GOOGLE_KEY && { android: google(GOOGLE_KEY) }),
-  }
-}

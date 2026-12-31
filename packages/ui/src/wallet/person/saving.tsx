@@ -11,7 +11,7 @@ import { meant } from '@stillmine/core/people/typed'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scan as ScanIcon } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Button } from '../../parts.tsx'
@@ -19,7 +19,7 @@ import { way } from '../above.ts'
 import { useAroundWallet, useCamera, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { memoIn } from '../draft.ts'
 import { nobody, publicly, useReceiver, useStar, useStranger } from '../pay/payee.ts'
-import { AsWhat, TextButton, Wrong } from '../pieces.tsx'
+import { AsWhat, TextButton, Wrong } from '../pieces-more.tsx'
 import Camera from '../scan.tsx'
 import { Ends } from '../send/ends.tsx'
 import { Portrait } from '../send/portrait.tsx'
@@ -33,7 +33,7 @@ export function Saving({ address, onClose }: { address: string; onClose: () => v
   const { network, owner } = useSaved()
   const { people } = useWallet()
   const { data: home } = useHome()
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   const field = useRef<HTMLInputElement>(null)
   const isNew = address === 'new'

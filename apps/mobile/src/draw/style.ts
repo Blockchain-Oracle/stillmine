@@ -67,6 +67,8 @@ export interface Letters {
   oneLine: boolean
   cut: boolean
   under: 'none' | 'underline' | 'line-through'
+  /** The colour of that line, when it isn't the letters' own. */
+  underIn: string | undefined
   /** No more lines than this. */
   most: number | undefined
   /** Its lines come out about as long as each other, or at least no word is left alone on the last one. */
@@ -109,6 +111,8 @@ export interface Drawn {
   scrolls?: 'x' | 'y' | undefined
   /** Stays in sight at the bottom, whatever scrolls behind it. */
   stuck: boolean
+  /** Stays in sight this far under the top, once the page has brought it there. */
+  stays?: number | undefined
   /** Over the ones before it, in the same place. */
   over: boolean
   whole: boolean
@@ -219,6 +223,8 @@ function are(n: Node, is: string): boolean {
       return n.up?.kids.length === 1
     case 'only-of-type':
       return !!n.up && n.up.kids.filter((k) => k.tag === n.tag).length === 1
+    case 'first-of-type':
+      return !!n.up && n.up.kids.findIndex((k) => k.tag === n.tag) === place(n)
     case 'last-of-type':
       return !!n.up && n.up.kids.findLastIndex((k) => k.tag === n.tag) === place(n)
     case 'placeholder-shown':
@@ -275,7 +281,7 @@ function written(n: Node): Set<number> {
   seenIn.set(n.props, is)
   const look = (up: Node) => {
     for (const k of up.kids) {
-      // What a component of ours draws, only it knows.
+      // What a component of ours draws, only it knows, unless it was said.
       if (!k.tag) continue
       const one = { ...stand(k, up), kids: inside(k.props.children) }
       for (const [end, i] of answers(one)) {
@@ -292,11 +298,20 @@ function written(n: Node): Set<number> {
   look({ ...n, kids: inside(n.props.children) })
   return is
 }
+/**
+ * A component that always draws the same first element. A page that makes room for it is drawn right at once then,
+ * and doesn't open without it and jump.
+ */
+const known = new Map<unknown, Kid>()
+export const drawsAs = (component: unknown, tag: string, className: string) =>
+  void known.set(component, { tag, props: { className } })
 const inside = (c: unknown): Kid[] => {
   if (Array.isArray(c)) return c.flatMap(inside)
   const is = c as { type?: { tag?: string; open?: true } | symbol; props?: Props } | undefined | null
   if (!is?.props) return []
   if (isOpen(is)) return inside(is.props.children)
+  const says = known.get(is.type)
+  if (says) return [says]
   return [{ tag: (is.type as { tag?: string }).tag ?? '', props: is.props }]
 }
 function reaches(n: Node, s: Selector, at = 0): boolean {
@@ -325,15 +340,64 @@ function ends(n: Node, s: Selector, at: number): Node | undefined {
 }
 
 const key = (t: Test | undefined) => (t?.cls?.[0] ? `.${t.cls[0]}` : (t?.tag ?? '*'))
+/** What stands over an element, by tags and classes alone, and which rules can fit something there. */
+interface Under {
+  has: ReadonlySet<string>
+  /** The same place always is the same one, so what was found out there counts for the next that's drawn there. */
+  deeper: Map<string, Under>
+  can: Map<object, Map<string, number[]>>
+}
+const under = (has: ReadonlySet<string>): Under => ({ has, deeper: new Map(), can: new Map() })
+const TOP = under(new Set())
+const unders = new WeakMap<object, Under>()
+const namesOf = (n: Node) => (n.cls.length ? `${n.tag}.${n.cls.join('.')}` : n.tag)
+function underOf(up: Node | undefined): Under {
+  if (!up) return TOP
+  let is = unders.get(up)
+  if (is) return is
+  const over = underOf(up.up)
+  const name = namesOf(up)
+  is = over.deeper.get(name)
+  if (!is) {
+    is = under(new Set([...over.has, up.tag, ...up.cls.map((c) => `.${c}`)]))
+    over.deeper.set(name, is)
+  }
+  unders.set(up, is)
+  return is
+}
+/** Which tags and classes have to stand over it somewhere. What stands beside it has the same ones over it. */
+const needs = (s: Selector): string[] =>
+  s.parts.flatMap((p, i) => {
+    const link = i ? s.links[i - 1] : undefined
+    return link === ' ' || link === '>'
+      ? [...(p.tag ? [p.tag] : []), ...(p.cls ?? []).map((c) => `.${c}`)]
+      : []
+  })
+/**
+ * The rules worth trying on an element. Nearly all of them fail because something they name isn't over it anywhere, and
+ * finding that out one by one, each up through the whole page, took most of the time a page needed.
+ */
 function shelves<T extends Selector>(all: readonly T[]) {
   const by = new Map<string, number[]>()
+  const need = all.map(needs)
   all.forEach((s, i) => {
     const k = key(s.parts[0])
     by.set(k, [...(by.get(k) ?? []), i])
   })
-  return (n: Node): number[] => {
-    const mine = [by.get('*'), by.get(n.tag), ...n.cls.map((c) => by.get(`.${c}`))].flatMap((x) => x ?? [])
-    return mine.sort((a, b) => a - b)
+  return (n: Node): readonly number[] => {
+    const at = underOf(n.up)
+    const can = at.can.get(by) ?? new Map<string, number[]>()
+    at.can.set(by, can)
+    const name = namesOf(n)
+    let is = can.get(name)
+    if (!is) {
+      is = [by.get('*'), by.get(n.tag), ...n.cls.map((c) => by.get(`.${c}`))]
+        .flatMap((x) => x ?? [])
+        .filter((i) => (need[i] as string[]).every((c) => at.has.has(c)))
+        .sort((a, b) => a - b)
+      can.set(name, is)
+    }
+    return is
   }
 }
 const rulesOf = shelves(RULES)
@@ -394,6 +458,7 @@ export const FIRST: Letters = {
     oneLine: false,
     cut: false,
     under: 'none',
+    underIn: undefined,
     most: undefined,
     even: false,
     dots: false,
@@ -552,7 +617,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   // What a tag means by itself.
   if (tag === 'b' || tag === 'strong') letters.weight = 600
   if (tag === 'small') letters.size = from.size * 0.8
-  if (tag === 'i' || tag === 'em') letters.under = from.under
+  if (tag === 'i' || tag === 'em') Object.assign(letters, { under: from.under, underIn: from.underIn })
   if (tag === 'button') letters.align = 'center'
   // `u` has no line: the typeface's own file asks for one a third as thick as its letters, and a phone draws just that.
   letters.cut = false
@@ -718,7 +783,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       }
       case 'flex': {
-        const parts = v === 'none' ? ['0', '0', 'auto'] : words(v)
+        const parts = v === 'none' ? ['0', '0', 'auto'] : v === 'auto' ? ['1', '1', 'auto'] : words(v)
         const [grow = '0', shrink = '1', basis = parts.length === 1 ? '0px' : 'auto'] = parts
         Object.assign(box, { flexGrow: Number(grow), flexShrink: Number(shrink) })
         // The least it can do with: as much as is left, on a phone.
@@ -903,7 +968,6 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'visibility':
         letters.unseen = v === 'hidden'
         box.opacity = letters.unseen ? 0 : 1
-        if (letters.unseen) box.pointerEvents = 'none'
         break
       case 'pointer-events':
         box.pointerEvents = v
@@ -974,6 +1038,12 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
       case 'text-decoration-line':
         letters.under = /line-through/.test(v) ? 'line-through' : /underline/.test(v) ? 'underline' : 'none'
         break
+      case 'text-decoration-color':
+        letters.underIn = color(v, a)
+        break
+      case 'mix-blend-mode':
+        box.mixBlendMode = v
+        break
       case 'fill':
       case 'stroke':
         ink[p] = v === 'none' ? 'none' : (color(v, a) ?? v)
@@ -1016,9 +1086,13 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
 
   // How it lays out what's in it.
   if (lay.is !== 'grid') Object.assign(lay, { cols: undefined, rows: undefined, each: undefined })
-  // Only what stays at the bottom is kept in sight. What would stay at the top goes away with the page here.
+  // What stays at the top is moved along by the page itself, so that's only for what stands straight in one.
+  let stays: number | undefined
   if (stuck && box.bottom === undefined) {
     stuck = false
+    // As far as two deep: further in, nobody hears when what's before it changes.
+    if ([n.up, n.up?.up].some((u) => u?.drawn.scrolls === 'y' && u.cls.includes('sc')))
+      stays = typeof box.top === 'number' ? box.top : 0
     delete box.top
   }
   if (lay.is === 'flex') {
@@ -1066,7 +1140,8 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
     }
   }
   if (letters.way !== from.way) box.direction = letters.way
-  if (from.unseen) Object.assign(box, { opacity: 0, pointerEvents: 'none' })
+  // Asked at the end: something that's hidden first and shown by a later rule can be pressed.
+  if (from.unseen || letters.unseen) Object.assign(box, { opacity: 0, pointerEvents: 'none' })
   const spans = !!box.spans
   delete box.spans
   // It has no box: what's in it stands in the one around it.
@@ -1078,7 +1153,24 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
   if (scrolls === 'y' || scrolls === 'x') delete box.overflow
 
   const out: Drawn = {
-    ...{ box, letters, lay, vars, ink, moves, scrolls, stuck, asks, col, order, writes, holds, fades, tears },
+    ...{
+      box,
+      letters,
+      lay,
+      vars,
+      ink,
+      moves,
+      scrolls,
+      stuck,
+      stays,
+      asks,
+      col,
+      order,
+      writes,
+      holds,
+      fades,
+      tears,
+    },
     // Only a place that can hold a few at once has them over each other.
     ...{
       over: isOver && over?.lay.is === 'grid',

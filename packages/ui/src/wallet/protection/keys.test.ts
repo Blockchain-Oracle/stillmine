@@ -61,8 +61,9 @@ test('a problem with one coin is explained as a coin problem and healed as one',
 
 test('a coin refusal is local only while it has not left the wallet open', () => {
   type Change = Parameters<typeof onlyA>[1]
-  const c = { want: { kind: 'coin' } } as Change
+  const c = { want: { kind: 'coin', coin: 'AQUA:G' } } as Change
   expect(onlyA('coin', c)).toBe(true)
   expect(onlyA('collection', c)).toBe(false)
+  expect(onlyA('coin', { want: { kind: 'drop', coin: 'AQUA:G' } } as Change)).toBe(true)
   expect(onlyA('coin', { ...c, stopped: { code: 'busy', open: true } } as Change)).toBe(false)
 })

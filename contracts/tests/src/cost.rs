@@ -3,7 +3,8 @@
 use soroban_sdk::{
     map,
     testutils::{Address as _, Ledger as _},
-    vec, Address, IntoVal, Val, Vec,
+    token::StellarAssetClient,
+    vec, Address, Env, IntoVal, Val, Vec,
 };
 
 use crate::world::*;
@@ -24,8 +25,8 @@ const WRITE_KB: f64 = 437.0;
 const ASKED: f64 = 1.15;
 
 /// What the last call asked for.
-fn asks(w: &World, what: &str) {
-    let r = w.env.cost_estimate().resources();
+pub fn asks(env: &Env, what: &str) {
+    let r = env.cost_estimate().resources();
     let room = |bytes: i64, divider: f64| bytes as f64 * ROOM / (1_024.0 * divider);
     let bumps = (r.persistent_entry_rent_bumps + r.temporary_entry_rent_bumps) as f64;
     let units = room(r.persistent_rent_ledger_bytes, LASTING)
@@ -52,7 +53,7 @@ impl Wallet {
         let w = &self.0;
         w.approve(&[(Signer::Quantum(who), &w.guard, function, args.clone(), std::vec![])]);
         w.call::<Val>(&w.guard, function, args).unwrap();
-        asks(w, what);
+        asks(&w.env, what);
     }
     fn adds(&self, what: &str, new: &Person, safes: &[u8]) {
         let w = &self.0;
@@ -67,7 +68,7 @@ impl Wallet {
     fn pays(&self, what: &str, to: &Address) {
         let w = &self.0;
         w.pay(Signer::Quantum(&w.ada), to, XLM).unwrap();
-        asks(w, what);
+        asks(&w.env, what);
     }
     /// Four months and a day of nothing but payments. What they don't touch falls asleep.
     fn waits(&self) {
@@ -84,12 +85,18 @@ fn every_step_stays_well_under_what_we_pay_for_one() {
     let (words, new) = (Person::new(2), Wallet::new());
     let w = &new.0;
     factory::Client::new(&w.env, &w.factory).create(&w.ada.fingerprint(&w.env), &0);
-    asks(w, "make a guard");
+    asks(&w.env, "make a guard");
     w.start(&w.owner, &w.ada).unwrap();
-    asks(w, "protect an address with two coins");
+    asks(&w.env, "protect an address with two coins");
     let shop = Address::generate(&w.env);
     new.pays("a payment to someone who never had this coin", &shop);
     new.pays("every other payment", &shop);
+    // What a market sends when a stop goes off. Anybody presses this, so mostly it's us who pays.
+    w.env.mock_all_auths();
+    StellarAssetClient::new(&w.env, &w.coin).mint(&w.guard, &(5 * XLM));
+    w.env.set_auths(&[]);
+    assert_eq!(w.call::<i128>(&w.guard, "home", vec![&w.env, w.coin.into_val(&w.env)]), Ok(5 * XLM));
+    asks(&w.env, "sending home what somebody else paid");
     new.saves("a change, with one key", 1, &[&w.ada]);
     new.adds("backup words, with two safes", &words, &[1, 2]);
     new.waits();

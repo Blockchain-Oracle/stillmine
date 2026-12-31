@@ -4,10 +4,12 @@ import { DataProvider, useIsRestoring } from '@stillmine/ui'
 import { browserWallet, useWallet, WalletApp } from '@stillmine/ui/wallet'
 import { useEffect } from 'react'
 import { Pictures } from '../../../packages/ui/src/wallet/bindings.tsx'
+import { Top } from '../../../packages/ui/src/wallet/frame.tsx'
 import { askUs, served } from './browser/window.ts'
 import { carries } from './draw/layers.tsx'
-import { phoneTells, Told } from './messages.tsx'
-import { Goes } from './next.tsx'
+import { drawsAs } from './draw/style.ts'
+import { Glances } from './glance.tsx'
+import { Pressed, phoneTells } from './messages.tsx'
 import { openedByLinks } from './opened.ts'
 import { opened } from './opening.tsx'
 import { phonePasskeys as passkeys } from './passkeys.ts'
@@ -21,6 +23,8 @@ const value = browserWallet({ base, passkeys, app: true, tells: phoneTells, touc
 openedByLinks()
 // A drawer, or a page over the others, shows the same coins as what it opened over.
 carries(Pictures)
+// A page's own look goes by whether it has this header.
+drawsAs(Top, 'header', 'sc-top wl-top')
 
 /** The picture the phone shows while the app starts stays until the first page is there, with what was last known. */
 function Ready() {
@@ -36,8 +40,8 @@ export default () => (
   <DataProvider>
     <WalletApp value={value}>
       <Ready />
-      <Told />
-      <Goes />
+      <Pressed />
+      <Glances server={base} />
     </WalletApp>
   </DataProvider>
 )

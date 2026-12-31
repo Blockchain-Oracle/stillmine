@@ -3,13 +3,13 @@ import { t } from '@lingui/core/macro'
 import { SWAP } from '@stillmine/core/config'
 import type { Reason, Swap } from '@stillmine/core/flow'
 import { locale } from '@stillmine/core/say'
-import { loses, sample, tells } from '@stillmine/core/swap/check'
+import { isFair, loses, sample, tells } from '@stillmine/core/swap/check'
 import { Happened, type Wallet, WouldFail } from '@stillmine/core/wallet'
 import { fixOf, whyOf } from '@stillmine/core/words'
 import { useQuery } from '@tanstack/react-query'
 import { useAroundWallet, useHome, useSaved } from '../bindings.tsx'
 
-const FRESH = {
+export const FRESH = {
   ...{ staleTime: SWAP.fresh, refetchInterval: SWAP.fresh, gcTime: 60_000 },
   retryDelay: 300,
   // A price is worth nothing tomorrow.
@@ -24,15 +24,20 @@ interface Brings {
  * What so much of one coin brings now. Every amount has an answer of its own, so an old one never takes the place of a
  * newer one. Until that's there, `data` is the last one for the same two coins: enough to say about how much.
  */
-export function useRoute(give: string, get: string, units?: bigint) {
+export function useRoute(
+  give: string,
+  get: string,
+  units?: bigint,
+  /** `units` is what they get then, and the answer says what that costs. */
+  exactly = false,
+) {
   const { wallet } = useAroundWallet()
   const { network } = useSaved()
   return useQuery({
-    queryKey: [network, 'route', give, get, `${units}`],
+    queryKey: [network, 'route', give, get, `${units}`, ...(exactly ? ['exactly'] : [])],
     queryFn: async ({ signal }): Promise<Brings | null> => {
-      const gives = units ?? 0n
-      const way = await wallet.route({ give, get, units: gives }, signal)
-      return way ? { gives, gets: BigInt(way.gets) } : null
+      const way = await wallet.route({ give, get, units: units ?? 0n, exactly }, signal)
+      return way ? { gives: BigInt(way.costs ?? units ?? 0), gets: BigInt(way.gets) } : null
     },
     enabled: !!units && give !== get,
     placeholderData: (last, of) =>
@@ -56,7 +61,7 @@ export function useLost(give: string, get: string, b?: Brings) {
   const small = data?.gives === units ? (data ?? undefined) : undefined
   const [is, will] = [home?.prices[give]?.usd, home?.prices[get]?.usd]
   const real = network === 'mainnet'
-  const worth = real && is && will ? { give: is, get: will } : undefined
+  const worth = isFair(network, give, get) && is && will ? { give: is, get: will } : undefined
   const other = useQuery({
     queryKey: [network, 'elsewhere', give, get, `${b?.gives}`],
     queryFn: async ({ signal }) =>
@@ -67,11 +72,13 @@ export function useLost(give: string, get: string, b?: Brings) {
   })
   const there = other.data ?? undefined
   const lost = b ? loses({ ...b, small, worth, there }) : 0
+  /** How much of that their own amount does. */
+  const own = b ? loses({ ...b, small }) : 0
   const waits = isLoading || other.isLoading
   return {
-    ...{ lost, tells: tells(lost) },
+    ...{ lost, own, tells: tells(lost) },
     /** It's their own amount that moves it. */
-    big: !!b && loses({ ...b, small }) >= SWAP.warns,
+    big: own >= SWAP.warns,
     waits,
     alone: real && !!b && !waits && !worth && !there && !other.isError,
     /** There may be another price, and it couldn't be read. */
@@ -87,7 +94,11 @@ export const trying = (
   /** One that stopped, whose number this one takes. An answer from before that is never used. */
   of?: string,
 ) => ({
-  queryKey: [network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
+  queryKey: [
+    ...[network, owner, 'swap', what.coin.id, what.into.id, what.amount, what.moves, of ?? ''],
+    // Said the other way round: how much they get.
+    ...(what.costs === undefined ? [] : [what.gets]),
+  ],
   queryFn: () => wallet.prepare(what, of),
   ...FRESH,
   // Its number belongs to its price, so two answers are never mixed.

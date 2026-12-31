@@ -21,7 +21,8 @@ import {
   usePhone,
 } from '../connect.tsx'
 import { inHand } from '../device.ts'
-import { CopyButton, Waiting, Wrong } from '../pieces.tsx'
+import { Waiting } from '../pieces.tsx'
+import { CopyButton, Wrong } from '../pieces-more.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Figure } from './figure.tsx'
 

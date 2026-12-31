@@ -9,23 +9,26 @@ import { type Action, keepsFor, paidTo, type What } from '@stillmine/core/flow'
 import { fromUnits } from '@stillmine/core/money'
 import { isPayable } from '@stillmine/core/people'
 import { ltr } from '@stillmine/core/say'
-import { sendProblem, short } from '@stillmine/core/words'
+import { short } from '@stillmine/core/words'
+import { sendProblem } from '@stillmine/core/words/more'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Caret } from '../../icons/bold.tsx'
 import { AlertCircle } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
 import { useAroundWallet, useCalled, useHide, useHome, useSaved, useWallet } from '../bindings.tsx'
 import { useCash } from '../cash.ts'
 import { type Draft, useDraft, writeDraft } from '../draft.ts'
+import { earnOn, lentAt } from '../earn/at.ts'
 import { useAlsoLent } from '../earn/loan.ts'
 import { useReadTo } from '../frame.tsx'
 import { Figure, Parts, Worth } from '../pay/figure.tsx'
 import { Keys } from '../pay/keys.tsx'
 import { ABOUT_WHO, giving, publicly, roundly, useStranger, useWorth, useWritten } from '../pay/payee.ts'
 import { useKeys } from '../pay/typed.tsx'
-import { brief, codeOf, exact, itemName, Thumb } from '../pieces.tsx'
+import { brief, codeOf, exact, itemName } from '../pieces.tsx'
+import { Thumb } from '../pieces-more.tsx'
 import { Sheet, type Shown } from '../sheet.tsx'
 import { Coin, fit, Note } from '../swap/note.tsx'
 import { Bar } from './bar.tsx'
@@ -44,7 +47,7 @@ type View = 'coin' | 'memo' | 'date'
 export function NotePage({ step, on }: { step: string; on?: string | undefined }) {
   const { id, owner } = useSaved()
   const { actions } = useWallet()
-  const { online } = useAround()
+  const online = useOnline()
   const d = useDraft(id)
   const [, go] = useLocation()
   const page = useReadTo()
@@ -251,8 +254,8 @@ function Writing({
   open: (view: View) => void
 }) {
   const { wallet } = useAroundWallet()
-  const { id } = useSaved()
-  const { online } = useAround()
+  const { network, id } = useSaved()
+  const online = useOnline()
   const { data: home } = useHome()
   const hide = useHide()
   const [, go] = useLocation()
@@ -303,7 +306,7 @@ function Writing({
   const [press, onPress, waiting]: [string, (() => void)?, boolean?] = !online
     ? [t`You’re offline`]
     : lent && (!free || problem === 'too-much')
-      ? [t`Take it out`, () => go('/earn/take-out')]
+      ? [t`Take it out`, () => go('/earn', { state: earnOn('take-out', lentAt(network, coin?.id)) })]
       : lacks
         ? spendable.length
           ? [t`Choose another coin`, () => open('coin')]

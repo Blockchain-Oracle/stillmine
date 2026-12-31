@@ -10,11 +10,10 @@ import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { way } from '../above.ts'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
-import { readEarn } from '../earn/draft.ts'
 import { plain } from '../link.ts'
 import type { Shown } from '../sheet.tsx'
 import { readSwap } from '../swap/draft.ts'
-import { onlyA } from './says.ts'
+import { coinIn, onlyA } from './says.ts'
 
 const inside = () => import('./inside.tsx')
 const Inside = lazy(inside)
@@ -44,16 +43,14 @@ export function useEnough(c: ChangeNow | undefined) {
   const { id } = useSaved()
   const [, go] = useLocation()
   const coin = c?.want.kind === 'coin' ? c.want.coin : undefined
-  /** The coin they wanted to swap into, or to borrow, can arrive now. */
+  /** The coin they wanted to swap into can arrive now. */
   const swaps = !!coin && readSwap(id).into === coin
-  const earn = readEarn(id)
-  const earns = coin && earn.coin === coin ? earn.does : undefined
-  /** They still have something in the pool, and it can't come along. */
-  const inPool = c?.stopped?.detail === 'in-pool'
+  /** A trade, a loan or money that's lent out can't come along. */
+  const stillOpen = c?.stopped?.detail === 'still-open'
   const left = c?.want.kind === 'leave' && c.step === 'done'
-  const home = left || !!coin || c?.want.kind === 'collection'
+  const home = left || !!coinIn(c?.want) || c?.want.kind === 'collection'
   const seen = () => {
-    const to = earns ? `/earn/${earns}` : inPool ? '/earn' : swaps ? '/swap' : home ? '/' : '/protection'
+    const to = stillOpen ? '/protection/leave' : swaps ? '/swap' : home ? '/' : '/protection'
     void wallet.seen().then(() => go(to, { replace: true }))
   }
   /** What's still going on, or has to be finished, isn't over because they looked away. */
@@ -63,7 +60,7 @@ export function useEnough(c: ChangeNow | undefined) {
     if (over) seen()
     else go('/', { replace: true })
   }
-  return { seen, away, inPool, next: earns ? ('earn' as const) : swaps ? ('swap' as const) : undefined }
+  return { seen, away, stillOpen, next: swaps ? ('swap' as const) : undefined }
 }
 
 export function useGuarding(at: string, onClose: () => void): Shown | undefined {

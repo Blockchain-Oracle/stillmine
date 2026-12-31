@@ -144,6 +144,8 @@ export const guardCalls = (guard: string) => ({
     ]),
     inside,
   }),
+  /** Sends the owner whatever of a coin lies on the guard. Anybody may press it. Guards from before it don't know it. */
+  home: (coin: string) => leaf(guard, 'home', [address(coin)]),
   save: (live: string, next: xdr.ScVal) => leaf(guard, 'save', [bytes(fromHex(live)), next]),
   addKey: (key: NewKey, secrets: Record<string, Uint8Array>) =>
     leaf(guard, 'add_key', [
@@ -161,9 +163,12 @@ export const guardCalls = (guard: string) => ({
 export const payment = (p: { coin: string; guard: string; owner: string; to: string; amount: bigint }) =>
   leaf(p.coin, 'transfer_from', [address(p.guard), address(p.owner), address(p.to), i128(p.amount)])
 
-/** What came of it, from what the guard answers: what it handed back of each coin, with what was wanted last. */
-export const broughtBy = (answer?: xdr.ScVal): string | undefined => {
+const handedBack = (answer: xdr.ScVal | undefined, which: number): string | undefined => {
   const back = answer && read<unknown>(answer)
-  const last = Array.isArray(back) ? back.at(-1) : undefined
-  return typeof last === 'bigint' ? String(last) : undefined
+  const one = Array.isArray(back) ? back.at(which) : undefined
+  return typeof one === 'bigint' ? String(one) : undefined
 }
+/** What came of it, from what the guard answers: what it handed back of each coin, with what was wanted last. */
+export const broughtBy = (answer?: xdr.ScVal) => handedBack(answer, -1)
+/** What wasn't needed of the coin it took first. */
+export const spareOf = (answer?: xdr.ScVal) => handedBack(answer, 0)

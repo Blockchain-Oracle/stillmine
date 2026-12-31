@@ -62,7 +62,7 @@
   text-wrap: balance;
   margin-top: 11px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 21px;
 }
 .ev-wall button > b[data-plain] {
@@ -129,7 +129,7 @@
 }
 .ev-none h2 {
   font-size: 22px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 28px;
   letter-spacing: -0.02em;
 }
@@ -149,7 +149,7 @@
     color: var(--color-ink);
   }
 }
-@container (min-width: 700px) and (min-height: 481px) {
+@container (min-width: 960px) and (min-height: 481px) {
   .ev-wall {
     grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
     gap: 34px 12px;

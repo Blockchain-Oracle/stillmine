@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { brokenCode, siteCode } from '@stillmine/core/sites/code'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Scan } from '../../icons/bold.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { LinkExternal } from '../../icons/few.tsx'
@@ -13,7 +13,7 @@ import { Button, ButtonLink } from '../../parts.tsx'
 import { useAroundWallet, useCamera, useSaved } from '../bindings.tsx'
 import { useKept, useWhileHere } from '../frame.tsx'
 import { later } from '../later.tsx'
-import { offline } from '../pieces.tsx'
+import { offline } from '../pieces-more.tsx'
 import { Ringed } from '../protection/strands.tsx'
 import { Foot } from '../swap/deal.tsx'
 import { Reaching } from './logo.tsx'
@@ -38,7 +38,7 @@ export function Bringing({ onSite, first }: { onSite: (id: string) => void; firs
   const place = first ? undefined : placeOf(network, chosen)
   const camera = useCamera()
   useEffect(() => void (camera && Camera.load().catch(() => undefined)), [camera])
-  const { online } = useAround()
+  const online = useOnline()
   const here = useWhileHere()
   const field = useRef<HTMLInputElement>(null)
   /** Scanned somewhere else in the wallet. */

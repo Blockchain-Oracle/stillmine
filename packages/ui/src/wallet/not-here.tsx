@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro'
 import { useLocation } from 'wouter'
 import { Adrift } from '../coming.tsx'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Button } from '../parts.tsx'
 import { Back } from './back.tsx'
 import { Title } from './frame.tsx'
@@ -11,7 +11,7 @@ import { Title } from './frame.tsx'
  * nothing of a wallet, because there may be none, and what's wrong may be in there.
  */
 export function NotHere() {
-  const { online } = useAround()
+  const online = useOnline()
   const [, go] = useLocation()
   return (
     <main className="sc sc-plain">

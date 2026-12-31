@@ -7,7 +7,7 @@ import { plain } from '@stillmine/core/read/find'
 import { capital, deviceLanguage, LANGUAGES, type Language, locale, ltr } from '@stillmine/core/say'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Search } from '../../icons/bold.tsx'
 import { Close, Tick } from '../../icons/bold-more.tsx'
 import { setLanguage } from '../../language.tsx'
@@ -17,16 +17,25 @@ import { useAroundWallet, useHide, useHome, useRates, useSaved, useWallet } from
 import { Flag } from '../flag.tsx'
 import { useFollow, useOpen } from '../frame.tsx'
 import { markOf, useSorted } from '../items.ts'
-import { brief, itemName, Logo, offline, TextButton, Thumb, Wrong } from '../pieces.tsx'
+import { brief, itemName, Logo } from '../pieces.tsx'
+import { offline, TextButton, Thumb, Wrong } from '../pieces-more.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { Foot } from '../swap/deal.tsx'
 import type { Setting } from './drawer.tsx'
+import { Messages } from './messages.tsx'
 import { useOwnServer } from './server.ts'
 import './settings.css'
 
 type Way = { onClose: () => void }
 export default function Inside({ of, onClose }: { of: Setting } & Way) {
-  const Of = { currency: Money, language: Tongue, hidden: OnHome, network: Server, remove: Remove }[of]
+  const Of = {
+    currency: Money,
+    language: Tongue,
+    hidden: OnHome,
+    messages: Messages,
+    network: Server,
+    remove: Remove,
+  }[of]
   return <Of onClose={onClose} />
 }
 
@@ -259,7 +268,7 @@ function OnHome(_: Way) {
 }
 
 function Server({ onClose }: Way) {
-  const { online } = useAround()
+  const online = useOnline()
   const { typed, type, own, check, ours, busy, problem } = useOwnServer(onClose)
   if (own)
     return (

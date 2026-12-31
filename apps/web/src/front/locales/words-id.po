@@ -19,22 +19,6 @@ msgstr "14 hari dengan kunci rahasia kami, dan $500 itu tak pernah berpindah"
 msgid "A code that opens Stillmine on your phone"
 msgstr "Kode yang membuka Stillmine di ponsel Anda"
 
-#: apps/web/src/front/tale.tsx
-msgid "A real address"
-msgstr "Alamat sungguhan"
-
-#: apps/web/src/front/tale.tsx
-msgid "A real address. Its old key is off right now."
-msgstr "Alamat sungguhan. Kunci lamanya sudah mati."
-
-#: apps/web/src/front/tale.tsx
-msgid "An example key"
-msgstr "Contoh kunci"
-
-#: apps/web/src/front/tale.tsx
-msgid "And you keep your address."
-msgstr "Dan alamat Anda tetap sama."
-
 #: apps/web/src/front/panes.tsx
 msgid "Chrome extension"
 msgstr "Ekstensi Chrome"
@@ -55,14 +39,6 @@ msgstr "Dokumentasi"
 #: apps/web/src/front/panes.tsx
 msgid "Download the app"
 msgstr "Unduh aplikasinya"
-
-#: apps/web/src/front/tale.tsx
-msgid "Every wallet has a secret key."
-msgstr "Setiap dompet punya kunci rahasia."
-
-#: apps/web/src/front/tale.tsx
-msgid "Gas is on us. Always."
-msgstr "Gas kami yang tanggung. Selalu."
 
 #. Short for Get Stillmine, on a phone
 #: apps/web/src/front/head.tsx
@@ -85,15 +61,13 @@ msgstr "Ini kunci rahasia kami. Pindahkan $500-nya dan simpan"
 msgid "How it works, step by step"
 msgstr "Cara kerjanya, langkah demi langkah"
 
+#: apps/web/src/front/opening.tsx
+msgid "In the browser, a five-minute round on Bitcoin. On the phone, a long on Bitcoin that’s open. In the extension, a trade about to be copied."
+msgstr "Di browser, ronde Bitcoin lima menit. Di ponsel, long Bitcoin yang terbuka. Di ekstensi, transaksi yang siap disalin."
+
 #: apps/web/src/front/panes.tsx
 msgid "Install it from a file, in three steps"
 msgstr "Pasang dari file, dalam tiga langkah"
-
-#: apps/web/src/front/tale.tsx
-msgid "Keep your Stellar address.\n"
-"Make it quantum-safe."
-msgstr "Pertahankan alamat Stellar Anda.\n"
-"Buat tahan kuantum."
 
 #: apps/web/src/front/head.tsx
 msgid "Language"
@@ -102,6 +76,10 @@ msgstr "Bahasa"
 #: apps/web/src/front/strip.tsx
 msgid "Move our $500 and keep it"
 msgstr "Pindahkan $500 kami dan simpan"
+
+#: apps/web/src/front/opening.tsx
+msgid "No other Stellar wallet does this."
+msgstr "Dompet Stellar lain tidak bisa begini."
 
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
@@ -112,13 +90,13 @@ msgstr "Tak perlu memasang apa pun"
 msgid "on"
 msgstr "di"
 
-#: apps/web/src/front/tale.tsx
-msgid "One day, a quantum computer could work it out."
-msgstr "Suatu hari, komputer kuantum bisa menebaknya."
-
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Buka dompet"
+
+#: apps/web/src/front/opening.tsx
+msgid "Quantum-safe. Gas is on us. Always."
+msgstr "Tahan kuantum. Gas kami yang tanggung. Selalu."
 
 #: apps/web/src/front/strip.tsx
 msgid "See how"
@@ -140,14 +118,6 @@ msgstr "Segera: $500 kalau bisa memindahkannya"
 msgid "Soon: our secret key, and $500 behind it"
 msgstr "Segera: kunci rahasia kami, dan $500 di baliknya"
 
-#: apps/web/src/front/tale.tsx
-msgid "Stellar’s plan for 2027, working today"
-msgstr "Rencana Stellar untuk 2027, berjalan hari ini"
-
-#: apps/web/src/front/tale.tsx
-msgid "Stillmine in a browser, as a Chrome extension and on a phone"
-msgstr "Stillmine di browser, sebagai ekstensi Chrome, dan di ponsel"
-
 #: apps/web/src/front/strip.tsx
 msgid "The $500 never moved"
 msgstr "$500 itu tak pernah berpindah"
@@ -159,11 +129,3 @@ msgstr "Versi terbaru, untuk Simulator Apple"
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Situs web"
-
-#: apps/web/src/front/tale.tsx
-msgid "Why the key opens nothing"
-msgstr "Mengapa kunci itu tidak membuka apa pun"
-
-#: apps/web/src/front/tale.tsx
-msgid "With Stillmine, it opens nothing."
-msgstr "Dengan Stillmine, kunci itu tak membuka apa pun."

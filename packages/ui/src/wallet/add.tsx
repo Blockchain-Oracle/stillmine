@@ -5,17 +5,17 @@ import { fromUnits, toUnits } from '@stillmine/core/money'
 import { locale, ltr } from '@stillmine/core/say'
 import { WHY } from '@stillmine/core/words'
 import { useEffect, useRef, useState } from 'react'
-import { useAround } from '../data.tsx'
+import { useOnline } from '../data.tsx'
 import { Button } from '../parts.tsx'
 import { useAroundWallet, useHome, useSaved } from './bindings.tsx'
-import { offline, Wrong } from './pieces.tsx'
+import { offline, Wrong } from './pieces-more.tsx'
 
 /** It stays busy until the money lands: that's what was asked for, not a promise of it. */
 export function useTestMoney() {
   const { data, refetch, isError } = useHome()
   const { server } = useAroundWallet()
   const { place, owner } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState(false)
   const [sent, setSent] = useState(false)
@@ -79,7 +79,7 @@ export function useTestMoney() {
 
 export function TestMoney({ onCame }: { onCame?: () => void }) {
   const { ask, busy, got, problem, can } = useTestMoney()
-  const { online } = useAround()
+  const online = useOnline()
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when it's there
   useEffect(() => {
     if (got) onCame?.()

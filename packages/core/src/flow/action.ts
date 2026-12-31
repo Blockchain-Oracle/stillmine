@@ -9,7 +9,16 @@
  * believed for good from Stellar itself, after every approval given for the action has ended. An earlier no stands until
  * then, and is looked at once more.
  */
-import { atMinute, HELPER, type NetworkId, type OtherId, TIME } from '../config/index.ts'
+import {
+  atMinute,
+  HELPER,
+  type NetworkId,
+  type OtherId,
+  TIME,
+  type TradeCoin,
+  type VaultId,
+} from '../config/index.ts'
+import type { Round, Side } from '../rounds/check.ts'
 
 /** How anyone can find out whether it happened, asking only Stellar. */
 export type Proof =
@@ -117,6 +126,11 @@ export interface Swap {
   moves: number
   /** The pools it goes through, as the exchange wrote them down, in Stellar's own bytes. */
   route: string
+  /**
+   * They said how much they get, and not how much they give. `gets` and `least` are that number then, `amount` is the
+   * most it may cost, and what isn't needed comes back in the same moment. This is what it takes as the price stands.
+   */
+  costs?: string
 }
 /** Lending to the pool, or borrowing from it. */
 export interface Earn {
@@ -133,10 +147,38 @@ export interface Earn {
     /** How many times they wanted it covered. Only for another try. */
     covers?: number
   }
+  /**
+   * With all of a loan paid back, what stood behind it comes home in the same step. `amount` is the least of it, and
+   * `gets` what it should be: it earned something there, so it's a little more every second.
+   */
+  home?: { coin: { id: string; code: string }; amount: string; gets?: string }
   /** Everything there is. It grows by the second, so the exact amount is only known afterwards. */
   all?: boolean
   /** Which rewards are collected, by the pool's own numbers. */
   ids?: number[]
+  /** Another coin of theirs, which becomes the pool's on its way in, in the same step. */
+  pays?: Pays
+  /** What stands behind their loan is being sold right now, and this calls that off in the same step. */
+  frees?: true
+  /**
+   * A vault instead of the pool, by our own name for it. All of it comes out as `shares`, because they don't grow. The
+   * traders' pot counts in shares both ways: the least of them for what goes in, and so many for what comes out.
+   */
+  vault?: VaultId
+  shares?: string
+  /** What comes out as it stands, where that moves with prices. `amount` is the least it may be then. */
+  gets?: string
+}
+export interface Pays {
+  coin: { id: string; code: string }
+  /** The most of it that goes. What isn't needed comes back in the same moment. */
+  amount: string
+  /** The exchange's own way there, what it costs, and how far that may move, in hundredths of a percent. */
+  route: string
+  costs: string
+  moves: number
+  /** What they have of the needed coin itself goes in too, and this one only makes up what's missing. */
+  own?: string
 }
 /** Dollars to another network. */
 export interface Out {
@@ -151,16 +193,68 @@ export interface Out {
   /** Their account for dollars there is opened on the way. The fee has that in it. Only Solana has such accounts. */
   opens?: true
 }
-export type What = Send | Give | Swap | Earn | Out
+/** Money on one side of a round of Up or Down. */
+export interface Bet {
+  kind: 'bet'
+  /** What they pay with, and the most of it that goes. What isn't needed comes back in the same moment. */
+  coin: { id: string; code: string }
+  amount: string
+  round: Round
+  side: Side
+  /** What it puts on that side: dollars, whatever they pay with. */
+  puts: string
+  /** Paid with another coin: the way to those dollars, what they cost as the price stands, and how far it may move. */
+  way?: { route: string; costs: string; moves: number }
+}
+/** Long or short on a coin's price. Dollars and prices have seven places here, in whole units. */
+export interface Trade {
+  kind: 'trade'
+  does: 'open' | 'add' | 'close' | 'set'
+  /** Whose market it is: Noether's, or Blend's loan through a small contract of ours that belongs to them alone. */
+  by: 'noether' | 'blend'
+  on: TradeCoin
+  long: boolean
+  times: number
+  /** The market's own number for it, and which version of it this approval is about. Nothing until it's open. */
+  id?: string
+  version?: number
+  /** Opening or adding: what they pay with, and the most of it that goes. Closing: the dollars that come back, about. */
+  coin: { id: string; code: string }
+  amount: string
+  /** Dollars it puts in, whatever they pay with. */
+  puts?: string
+  /** Paid with another coin: the way to those dollars, what they cost as the price stands, and how far it may move. */
+  way?: { route: string; costs: string; moves: number }
+  /** The coin's price when they looked, and the worst this approval takes. */
+  price?: string
+  worst?: string
+  /** What at least has to be behind it once it's open, or come back when it closes. */
+  least?: string
+  /** Closing: this many hundredths. `size`: Noether wants it in dollars of what the trade is about. */
+  part?: number
+  size?: string
+  /** Brought for a moment, because it's so far down that it can't pay for itself. Dollars, and Lumens for a short. */
+  brings?: string
+  /** Where it closes by itself from now on. '0' takes it off, and at Noether what isn't named stays as it is. */
+  stop?: string
+  profit?: string
+  /** The stop goes along behind the price, this many hundredths of a percent away. */
+  follow?: number
+  /** What Noether has to take off for that. */
+  off?: string[]
+  /** Their own small contract is made on the way. */
+  first?: true
+}
+export type What = Send | Give | Swap | Earn | Out | Bet | Trade
 
 /** What's left of it on the other network, once getting there is paid for. */
 export const whatLands = (w: Out) => `${BigInt(w.amount) - BigInt(w.fee)}`
 
-/** Who gets it. Nobody, for a swap or in the pool. */
+/** Who gets it. Nobody, for a swap, in the pool or in a round. */
 export const paidTo = (w: What): string => ('to' in w ? w.to : '')
 
 /** It goes to a one-time address first: it has a memo, an address with a number inside, or it's sent by link. */
-export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Give | Swap | Earn | Out): boolean =>
+export const needsHelper = (w: Pick<Send, 'to' | 'memo' | 'link'> | Exclude<What, Send>): boolean =>
   'to' in w && !('item' in w || 'there' in w) && (!!w.link || !!w.memo || w.to.startsWith('M'))
 
 /** Why it was refused. `code` picks the words, `detail` keeps Stellar's own for "See details". */
@@ -187,6 +281,8 @@ export type ReasonCode =
   | 'pool-closed'
   /** So much is lent out already that it lends no more, or can't give that much back yet. */
   | 'pool-full'
+  /** They put money in a moment ago, and it gives nothing back so soon. */
+  | 'too-soon'
   /** What they put down doesn't cover it. */
   | 'too-much'
   /** The pool has no price, or one we don't trust. */
@@ -197,6 +293,30 @@ export type ReasonCode =
   | 'one-first'
   /** Circle isn't moving dollars to that network right now. */
   | 'way-closed'
+  /** Betting on that round has closed. The next one is open. */
+  | 'round-closed'
+  /** More than one person may put into one round, or into so many at once. */
+  | 'round-most'
+  /** The public price is late, or just moved as far as it can at once. Nobody bets until it's steady again. */
+  | 'round-waits'
+  /** Its market is paused, or this coin is. */
+  | 'market-paused'
+  /** The coin moved so far in the last minutes that its market opens nothing new. */
+  | 'market-fast'
+  /** So much is open there already that it takes no more. */
+  | 'market-full'
+  /** The signed price got too old while they approved. */
+  | 'price-old'
+  /** One the other way is open on this coin, or one at all where there can only be one. */
+  | 'trade-open'
+  /** It's closed or changed since they looked. */
+  | 'trade-gone'
+  /** Less than it takes to open, or less than has to stay in. */
+  | 'trade-small'
+  /** The price is past it already, or it's too near the end. */
+  | 'stop-wrong'
+  /** It can't pay for its own loan anymore. A few dollars have to be brought along. */
+  | 'bring-money'
   | 'busy'
   | 'limit'
   /** Stellar asked for more than the person did. We stop before the passkey. */
@@ -218,6 +338,8 @@ export interface Ending {
   balances?: Balance[]
   /** What a swap really brought, in smallest units. */
   got?: string
+  /** What came back of the most it could have cost. */
+  spare?: string
   /** Where it arrived on another network: its record there. */
   there?: string
 }
@@ -324,14 +446,15 @@ export const needsLastLook = (a: Action) => a.state === 'failed' && !a.final
 /**
  * A swap that stopped, while its approval could still be used by whoever has it. The next swap takes its number,
  * whatever its coins are and wherever it's started from, so only one of the two can ever happen. The same goes for
- * lending, borrowing and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
+ * lending, borrowing, betting, going long or short and taking dollars to another network. `id`: the one they're trying again. With two of them, that's whose number it takes.
  */
 export function openLike(actions: readonly Action[], kind: What['kind'], id?: string): Action | undefined {
   const open = actions.filter((a) => a.what.kind === kind && needsLastLook(a))
   return open.find((a) => a.id === id) ?? open[0]
 }
 /** Its next try may be of something else. What such a try gave and got is only known from Stellar's own record. */
-export const mayChange = (w: What) => w.kind === 'swap' || w.kind === 'earn'
+export const mayChange = (w: What) =>
+  w.kind === 'swap' || w.kind === 'earn' || w.kind === 'bet' || w.kind === 'trade'
 /** What it costs or brings is asked anew for each try, so nobody signs an old price. */
 export const isPriced = (w: What) => mayChange(w) || w.kind === 'out'
 
@@ -412,12 +535,50 @@ function onward(a: Action, e: Event, now: number): Action | undefined {
 
 /** Whether its money goes to the pool, or comes from it. */
 export const goesIn = (does: Earn['does']) => does === 'lend' || does === 'put-down' || does === 'pay-back'
+/** What a swap takes from them. Until it's over, one that says how much they get is told by its price. */
+export const gave = (w: Swap, end?: Pick<Ending, 'spare'>): bigint =>
+  w.costs === undefined
+    ? BigInt(w.amount)
+    : end?.spare === undefined
+      ? BigInt(w.costs)
+      : BigInt(w.amount) - BigInt(end.spare)
 /** What really moved. All of a loan is paid back with a speck too much, and that speck is what they `got`. */
 export const moved = (w: Earn, got?: string): bigint =>
-  goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.amount)
-const putIn = (w: Earn, coin: string): bigint =>
-  (goesIn(w.does) && w.coin.id === coin ? BigInt(w.amount) : 0n) +
-  (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)
+  goesIn(w.does) ? BigInt(w.amount) - BigInt(got ?? 0) : BigInt(got ?? w.gets ?? w.amount)
+/** What a bet or a trade takes from them, in the coin they paid with. Until it's over that's told by its price. */
+export const spent = (w: Bet | Trade, end?: Pick<Ending, 'spare'>): bigint =>
+  !w.way
+    ? BigInt(w.amount)
+    : end?.spare === undefined
+      ? BigInt(w.way.costs)
+      : BigInt(w.amount) - BigInt(end.spare)
+/** What stood behind a loan came back with what wasn't needed, when that's the same coin. */
+export const cameHome = ({ home }: Earn, coin: string) =>
+  home?.coin.id === coin ? BigInt(home.gets ?? home.amount) : 0n
+/** What leaves their wallet for the pool, in the coin it leaves in. */
+export const paidIn = (w: Earn, end?: Pick<Ending, 'got' | 'spare'>) =>
+  w.pays
+    ? {
+        coin: w.pays.coin,
+        units:
+          end?.spare === undefined
+            ? BigInt(w.pays.costs)
+            : BigInt(w.pays.amount) - BigInt(end.spare) + cameHome(w, w.pays.coin.id),
+      }
+    : { coin: w.coin, units: moved(w, end?.got) }
+const putIn = (w: Earn, coin: string): bigint => {
+  const goes = w.pays ?? w
+  return (
+    (goesIn(w.does) && goes.coin.id === coin ? BigInt(goes.amount) : 0n) +
+    (w.pays?.own && w.coin.id === coin ? BigInt(w.pays.own) : 0n) +
+    (w.down?.coin.id === coin ? BigInt(w.down.amount) : 0n)
+  )
+}
+
+const closes = (w: What): w is Trade => w.kind === 'trade' && w.does === 'close'
+/** Closing brings money back. All it takes is what it's lent for that one step: dollars for a long, Lumens for a short. */
+const brought = (w: Trade, coin: string): bigint =>
+  coin === (w.long ? w.coin.id : 'native') ? BigInt(w.brings ?? 0) : 0n
 
 /** What it will take of a coin when it lands, in smallest units. After that the balance itself shows it. */
 export function takes(a: Action, coin: string): bigint {
@@ -425,12 +586,16 @@ export function takes(a: Action, coin: string): bigint {
   const { what } = a
   if (what.kind === 'give') return 0n
   if (what.kind === 'earn') return putIn(what, coin)
+  if (closes(what)) return brought(what, coin)
   const money = what.coin.id === coin ? BigInt(what.amount) : 0n
   return coin === 'native' && what.kind === 'send' ? money + keepsFor(what) : money
 }
 /** The part of that which is only borrowed. */
-export const lends = (a: Action, coin: string): bigint =>
-  coin === 'native' && isRunning(a) && a.state !== 'halfway' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
+export function lends(a: Action, coin: string): bigint {
+  if (!isRunning(a) || a.state === 'halfway') return 0n
+  if (closes(a.what)) return brought(a.what, coin)
+  return coin === 'native' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
+}
 /** XLM the one-time address borrows. All of it comes home. */
 export const keepsFor = (w: Send): bigint => (needsHelper(w) ? keeps(w.coin.id, w.link) : 0n)
 /** The bit of XLM a one-time address gets. For a link, its date is in there too. */

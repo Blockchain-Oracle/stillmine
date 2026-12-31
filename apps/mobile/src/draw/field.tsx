@@ -147,6 +147,7 @@ function Typed({ tag, props }: { tag: string; props: Props }) {
       aria-label={named}
       maxFontSizeMultiplier={BIGGER}
       cursorColor={d.letters.color}
+      selectionHandleColor={d.letters.color}
       selectionColor={Platform.OS === 'ios' ? d.letters.color : undefined}
       underlineColorAndroid="transparent"
       style={[

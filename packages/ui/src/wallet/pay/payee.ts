@@ -9,14 +9,8 @@ import { type Looked, lookUp } from '@stillmine/core/people/look'
 import { lookUp as whoIs } from '@stillmine/core/people/names'
 import { readOutside } from '@stillmine/core/reach'
 import { holdings } from '@stillmine/core/read/holdings'
-import {
-  checkReceiver,
-  checkTyped,
-  goesByLink,
-  parseAmount,
-  type Receiver,
-  type SendProblem,
-} from '@stillmine/core/send/check'
+import { parseAmount, type Receiver, type SendProblem } from '@stillmine/core/send/check'
+import { checkReceiver, checkTyped, goesByLink } from '@stillmine/core/send/receiver'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useAroundWallet, useHome, useMoney, useNameOf, useSaved, useWallet } from '../bindings.tsx'

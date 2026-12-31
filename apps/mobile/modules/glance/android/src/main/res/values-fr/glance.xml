@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="glance_one">Un jeton</string>
+  <string name="glance_one_says">Son prix et sa dernière journée.</string>
+  <string name="glance_coins">Liste de suivi</string>
+  <string name="glance_coins_says">Les jetons que vous suivez, puis les plus connus.</string>
+  <string name="glance_pick">Jeton</string>
+  <string name="glance_now">Affiché maintenant</string>
+</resources>

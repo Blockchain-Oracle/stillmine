@@ -1,5 +1,5 @@
 /** Every coin that can be swapped here, the known ones apart from the ones that only share their name. */
-import { FIRST_COINS, USDC } from '@stillmine/core/config'
+import { FIRST_COINS, OUR_POOLS, USDC } from '@stillmine/core/config'
 import { KNOWN_THERE } from '@stillmine/core/read/trading'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
@@ -22,7 +22,7 @@ export function useCoinName(): (id: string) => string | undefined {
   return useCallback(
     (id) =>
       id === 'native'
-        ? 'Stellar Lumens'
+        ? 'Lumens'
         : id === USDC[network]
           ? 'USD Coin'
           : (KNOWN_THERE[id]?.name ?? listed.get(id)?.name),
@@ -41,11 +41,15 @@ export function useTraded() {
   })
   const one = (id: string): One => ({ id, code: codeOf(id), name: name(id), issuer: id.split(':')[1] })
   const ids = q.data?.map((x) => x.id) ?? []
+  // Ours come first. Another one there with the same name costs anything at all, so it's among those anybody made.
+  const ours = Object.keys(OUR_POOLS[network] ?? {}).filter((id) => id !== 'native')
+  const named = (id: string) =>
+    !!name(id) && (ours.includes(id) || !ours.some((o) => codeOf(o) === codeOf(id)))
   // Without the list, there are still the two that every wallet starts with.
-  const known = [...new Set([...FIRST_COINS[network], ...ids.filter((id) => name(id))])].map(one)
+  const known = [...new Set([...FIRST_COINS[network], ...ours, ...ids.filter(named)])].map(one)
   const rest = new Map<string, One[]>()
   // The one with the most money behind it stands for its name.
-  for (const id of ids) if (!name(id)) rest.set(codeOf(id), [...(rest.get(codeOf(id)) ?? []), one(id)])
+  for (const id of ids) if (!named(id)) rest.set(codeOf(id), [...(rest.get(codeOf(id)) ?? []), one(id)])
   return {
     known,
     rest: [...rest.values()],

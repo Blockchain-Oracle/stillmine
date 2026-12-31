@@ -36,7 +36,7 @@ import {
   hasAny,
   type PoolNow,
   prepareEarn,
-  readPool,
+  readLent,
   rewardIds,
   rewards,
 } from '../src/earn/index.ts'
@@ -231,7 +231,7 @@ async function does(what: Earn) {
 const kept = (p: PoolNow, side: 'lent' | 'owed' | 'down') =>
   Object.entries(p.mine?.[side] ?? {}).filter(([, units]) => units > 0n)
 
-let pool = await readPool(network, guard)
+let pool = await readLent(network, guard)
 const blend = LEND[network.id].reward
 const extra = held.coins.some((c) => c.id === blend) ? await rewards(stellar, guard, rewardIds(pool)) : 0n
 const collects =
@@ -243,7 +243,12 @@ const collects =
       )
     ).toUpperCase() === 'YES')
 if (hasAny(pool) || collects) {
-  if (hasAny(pool)) say('\nThe lending pool still has something of yours, and it comes home first:')
+  const others = () => (pool.vaults ?? []).filter((v) => v.shares > 0n)
+  if (hasAny(pool)) say('\nSomething of yours is still lent out or owed, and it comes home first:')
+  for (const v of others())
+    say(
+      `  ${showUnits(v.mine, 'en')} ${codeOf(v.coin)} in ${v.id === 'pot' ? 'the traders’ pot' : 'a vault'}`,
+    )
   for (const side of ['lent', 'down', 'owed'] as const)
     for (const [id, units] of kept(pool, side))
       say(
@@ -265,6 +270,22 @@ if (hasAny(pool) || collects) {
     const [now, may] = await Promise.all([block(stellar), readPermissions(stellar, owes, owner, guard)])
     if (may.some((m) => m.amount === 0n || m.until < now + SOON)) await changes({ kind: 'renew' })
   }
+  for (const v of others()) {
+    // Whoever put money in a moment ago waits, and nothing here can make that shorter.
+    const wait = (v.from ?? 0) * 1_000 - Date.now()
+    if (wait > 0)
+      say(
+        `It gives nothing back until ${new Date((v.from ?? 0) * 1_000).toLocaleTimeString('en')}. Waiting …`,
+      )
+    if (wait > 0) await pause(wait + 10_000)
+    say(`Taking out ${codeOf(v.coin)} …`)
+    await does({
+      ...{ kind: 'earn', does: 'take-out', vault: v.id, coin: { id: v.coin, code: codeOf(v.coin) } },
+      ...{ amount: '0', all: true },
+    })
+  }
+  for (let i = 0; others().length && i < 20; i++, await pause(1_500)) pool = await readLent(network, guard)
+  if (others().length) stop('A vault still has something of yours.')
   // What's lent may be what pays the loan back, and what was put down only comes home once nothing is owed.
   for (const [side, how] of [
     ['lent', 'take-out'],
@@ -281,7 +302,7 @@ if (hasAny(pool) || collects) {
     }
     // One of Stellar's servers can be a few blocks behind, and the next step needs this one to be seen.
     for (let i = 0; kept(pool, side).length && i < 20; i++, await pause(1_500))
-      pool = await readPool(network, guard)
+      pool = await readLent(network, guard)
     if (kept(pool, side).length) stop('The pool still has something of yours.')
   }
   if (collects) {

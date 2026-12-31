@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, xdr } from '@stellar/stellar-sdk'
 import { coinContract } from '../chain/index.ts'
-import { choice } from '../chain/value.ts'
+import { choice, struct, u32 } from '../chain/value.ts'
 import { LEND, NETWORKS, type NetworkId } from '../config/index.ts'
 import { readPool } from './read.ts'
 
@@ -17,12 +17,13 @@ test('each coin goes by the contract that Stellar itself works out for it', () =
     for (const coin of [...LEND[id].lends, LEND[id].borrows]) assert.ok(LEND[id].coins[coin], coin)
 })
 
-const key = (contract: string, name: xdr.ScVal) =>
+const { persistent, temporary } = xdr.ContractDataDurability
+const key = (contract: string, name: xdr.ScVal, durability = persistent) =>
   xdr.LedgerKey.contractData(
     new xdr.LedgerKeyContractData({
       contract: new Address(contract).toScAddress(),
       key: name,
-      durability: xdr.ContractDataDurability.persistent,
+      durability,
     }),
   ).toXdr('base64')
 
@@ -43,5 +44,10 @@ test('it asks for the same records that Stellar’s own library would', async (t
       of(c, 'Balance', pool),
     ]),
     of(pool, 'Positions', GUARD),
+    key(
+      pool,
+      choice('Auction', struct({ auct_type: u32(0), user: new Address(GUARD).toScVal() })),
+      temporary,
+    ),
   ])
 })

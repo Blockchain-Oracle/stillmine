@@ -12,18 +12,20 @@ export const wordsOf = (secret: Uint8Array) => entropyToMnemonic(secret, wordlis
 export const secretIn = (words: string): Uint8Array | undefined =>
   words.split(' ').length === 24 ? Uint8Array.from(mnemonicToEntropy(words, wordlist)) : undefined
 
-/** Which words to ask for, to know they were written down. In the order they come. */
-export function ask(count = 3, of = 24): number[] {
-  const all = Array.from({ length: of }, (_, i) => i + 1)
-  const picked: number[] = []
-  while (picked.length < count) {
-    const at = (crypto.getRandomValues(new Uint32Array(1))[0] as number) % all.length
-    picked.push(...all.splice(at, 1))
-  }
-  return picked.sort((a, b) => a - b)
+/** The same things in an order nobody can guess: each draws a number, and they line up by it. */
+function mixed<T>(list: readonly T[]): T[] {
+  const drawn = crypto.getRandomValues(new Uint32Array(list.length))
+  return list
+    .map((is, i) => ({ is, at: drawn[i] as number }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ is }) => is)
 }
+/** Which words to ask for, to know they were written down. In the order they come. */
+export const ask = (count = 3, of = 24): number[] =>
+  mixed(Array.from({ length: of }, (_, i) => i + 1))
+    .slice(0, count)
+    .sort((a, b) => a - b)
 
-const upTo = (n: number) => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % n
 /**
  * The right word for that place among others of theirs, mixed up. They're all on the paper, so only somebody who wrote
  * them in order can tell. Tapped and never typed: a page that asks for words to be typed isn't Stillmine.
@@ -31,11 +33,5 @@ const upTo = (n: number) => (crypto.getRandomValues(new Uint32Array(1))[0] as nu
 export function choices(all: string[], n: number, count = 4): string[] {
   const right = all[n - 1] as string
   const others = [...new Set(all)].filter((w) => w !== right)
-  const some = [right]
-  while (some.length < count && others.length) some.push(...others.splice(upTo(others.length), 1))
-  for (let i = some.length - 1; i > 0; i--) {
-    const j = upTo(i + 1)
-    ;[some[i], some[j]] = [some[j] as string, some[i] as string]
-  }
-  return some
+  return mixed([right, ...mixed(others).slice(0, count - 1)])
 }

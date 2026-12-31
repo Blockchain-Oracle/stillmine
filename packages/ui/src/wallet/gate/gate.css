@@ -99,14 +99,14 @@
   min-height: 24px;
   margin-bottom: 12px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-soft);
 }
 .gt-under:empty {
   display: none;
 }
 .gt-under b {
-  font-weight: 600;
+  font-weight: 510;
   color: var(--color-ink);
 }
 .gt-work {
@@ -151,7 +151,7 @@
 }
 .gt-title {
   font-size: 34px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 38px;
   letter-spacing: -0.032em;
   /* A second sentence begins its own line. */
@@ -203,7 +203,7 @@
 }
 .gt-left > b {
   font-size: 88px;
-  font-weight: 640;
+  font-weight: 580;
   line-height: 1.04;
   letter-spacing: -0.05em;
 }
@@ -211,7 +211,7 @@
 .gt-what {
   height: 44px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 510;
 }
 [data-slides] {
   touch-action: pan-y;
@@ -363,7 +363,7 @@
 }
 .gt-facts dd {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 430;
   line-height: 22px;
   text-align: end;
   text-wrap: balance;
@@ -398,7 +398,7 @@
 }
 .gt-todo h2 {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 22px;
 }
 .gt-todo p,
@@ -479,7 +479,7 @@
 .hv-what b {
   display: block;
   font-size: 17px;
-  font-weight: 620;
+  font-weight: 510;
   line-height: 23px;
 }
 .hv-what small {
@@ -519,7 +519,7 @@
   width: 32px;
   height: 32px;
   font-size: 15px;
-  font-weight: 640;
+  font-weight: 510;
   content: counter(hv);
   background: var(--color-fill);
   border-radius: 50%;
@@ -599,7 +599,7 @@
 .lk-whose b {
   display: block;
   font-size: 16px;
-  font-weight: 620;
+  font-weight: 510;
   line-height: 20px;
 }
 .lk-whose small {
@@ -624,7 +624,7 @@
 }
 .lk-offer h2 {
   font-size: 19px;
-  font-weight: 640;
+  font-weight: 620;
   line-height: 24px;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -675,7 +675,7 @@
 }
 .gt-now {
   display: block;
-  font-weight: 620;
+  font-weight: 510;
   color: var(--color-ink);
   animation: gt-step 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -728,7 +728,7 @@
   place-items: center;
   height: 76px;
   font-size: 27px;
-  font-weight: 640;
+  font-weight: 580;
   letter-spacing: 0.04em;
   background: var(--color-fill);
   border-radius: 24px;
@@ -766,7 +766,7 @@
   min-width: 0;
   height: 100%;
   font-size: 16px;
-  font-weight: 580;
+  font-weight: 510;
   text-align: start;
   background: none;
   outline: 0;

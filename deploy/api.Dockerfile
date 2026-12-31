@@ -8,7 +8,9 @@ RUN pnpm --filter @stillmine/api build
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=8787 DATA=/data/stillmine.db
-COPY --from=build /repo/apps/api/dist/index.js ./index.js
+# The server, and beside it the programs it starts: one reads the market, one counts once a week who holds what, and one
+# draws the picture of a shared link, with its letters.
+COPY --from=build /repo/apps/api/dist ./
 # Everything it has promised to send is written here first. Mount a disk on it, or a new version forgets.
 RUN mkdir /data && chown node:node /data
 VOLUME /data

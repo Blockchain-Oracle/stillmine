@@ -1,7 +1,8 @@
-@import "@fontsource-variable/host-grotesk/index.css";
+@import "@fontsource-variable/geist/index.css";
 @import "tailwindcss";
 @import "@stillmine/tokens/web.css";
 @import "./wallet/wallet.css";
+@import "./wallet/bar.css";
 @import "./wallet/scene.css";
 @import "./wallet/home.css";
 @source ".";
@@ -47,12 +48,16 @@ body {
 }
 
 /* Light, dark and another language open out of whatever was pressed: `opens.ts`. */
-[data-goes="light"]::view-transition-old(root),
-[data-goes="light"]::view-transition-new(root) {
+[data-goes]::view-transition-old(root),
+[data-goes]::view-transition-new(root) {
   mix-blend-mode: normal;
   animation: none;
 }
+/* A page that goes into the plus is the one on top: `wallet/travel.ts`. */
+[data-goes="in"]::view-transition-old(root) {
+  z-index: 1;
+}
 /* Whoever still holds what they pressed goes on holding it. */
-[data-goes="light"]::view-transition {
+[data-goes]::view-transition {
   pointer-events: none;
 }

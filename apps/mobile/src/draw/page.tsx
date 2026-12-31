@@ -1,5 +1,15 @@
 /** What every element on screen needs to know: how much room there is, what it stands in, and what's being typed in. */
-import { createContext, type ReactNode, use, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Keyboard, LayoutAnimation, Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { draw, type Node, typeIn } from './style.ts'
@@ -14,10 +24,26 @@ export const changed = () => {
   seen++
   if (due) return
   due = true
+  settle?.()
   queueMicrotask(() => {
     due = false
     for (const f of [...listening]) f()
   })
+}
+/**
+ * What has just come begins to listen only after it's painted, and then a page opens without what depends on its header
+ * and jumps. An update that's asked for while it comes makes React go through all of that first.
+ */
+let settle: (() => void) | undefined
+function Settles() {
+  const [, again] = useReducer((n: number) => n + 1, 0)
+  useLayoutEffect(() => {
+    settle = again
+    return () => {
+      settle = undefined
+    }
+  }, [])
+  return null
 }
 const listen = (f: () => void) => {
   listening.add(f)
@@ -125,6 +151,7 @@ export function Page({ dark, right, children }: { dark: boolean; right: boolean;
             backgroundColor: node.drawn.box.backgroundColor as string,
           }}
         >
+          <Settles />
           {children}
         </View>
       </Here>

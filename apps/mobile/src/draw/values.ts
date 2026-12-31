@@ -68,8 +68,8 @@ const UNITS: Record<string, (n: number, a: Around) => number> = {
   rem: (n) => n * 16,
   em: (n, a) => n * a.em,
   lh: (n, a) => n * a.line,
-  // A nought of Host Grotesk.
-  ch: (n, a) => n * a.em * 0.65,
+  // A nought of Geist.
+  ch: (n, a) => n * a.em * 0.67,
   cqw: (n, a) => (n * (a.screen.cw ?? a.screen.w)) / 100,
   vw: (n, a) => (n * a.screen.w) / 100,
   cqh: (n, a) => (n * (a.screen.ch ?? tall(a.screen))) / 100,

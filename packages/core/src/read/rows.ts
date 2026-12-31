@@ -5,14 +5,23 @@ import {
   BRIDGE,
   DEPOSIT_MEMO,
   FINISHES,
+  LEND,
   LENDING,
   LINK,
+  NOETHER,
   type OtherId,
   OURS,
   otherBy,
+  POCKETS,
+  ROUNDS,
+  TRADE,
+  type TradeCoin,
+  VAULTS,
+  type VaultId,
 } from '../config/index.ts'
-import { type Earn, goesIn, type Item, type Memo } from '../flow/action.ts'
+import { type Earn, goesIn, type Item, type Memo, type Trade } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
+import { type Round, roundName, type Side } from '../rounds/check.ts'
 import { coinOf, filled, memoOf, type Story } from './helpers.ts'
 import { plain } from './plain.ts'
 
@@ -32,6 +41,7 @@ export interface Row {
     /** Stellar's deposit, put down by our server. Nobody's money to spend, so it isn't money that came. */
     | 'deposit'
     | 'coin-added'
+    | 'coin-gone'
     | 'security'
     /** Someone was given a permission to take a coin, or lost it. */
     | 'allowed'
@@ -42,6 +52,12 @@ export interface Row {
     | 'swapped'
     /** Lent, borrowed, or brought back from there: `does` says which. */
     | 'earn'
+    /** Put on a round of Up or Down, and what came of one: `round` says which. */
+    | 'bet'
+    | 'paid-out'
+    /** Into a trade, long or short, and out of one: `trade` says more. */
+    | 'trade'
+    | 'trade-back'
     /** Money that was waiting for this address. */
     | 'picked-up'
     | 'pool'
@@ -54,6 +70,25 @@ export interface Row {
   /** What our server put down as Stellar's deposit when it opened this wallet. It isn't in `amount`. */
   deposit?: string
   does?: Earn['does']
+  /** Up or Down. `puts` is what stands on that side, in dollars, whatever it was paid with. */
+  round?: { name: string; side?: Side; puts?: string }
+  /** Long or short. An opening says all of it. What came after only says which one, by its market's own number. */
+  trade?: {
+    does: Trade['does'] | 'by-itself'
+    on?: TradeCoin
+    long?: boolean
+    times?: number
+    puts?: string
+    id?: string
+  }
+  /** Lent or paid back with another coin: what it became on the way in. `coin` and `amount` are what left. */
+  into?: { coin: { id: string; code: string }; amount: string }
+  /** A little of another coin that went with it, for what `coin` was short of. */
+  also?: { coin: { id: string; code: string }; amount: string }
+  /** What stood behind a loan and came home with the last of it paid back. It isn't in `amount`. */
+  home?: { coin: { id: string; code: string }; amount: string }
+  /** Somebody's vault, instead of the pool. */
+  vault?: VaultId
   /** What a swap took for it, or what was put down for a loan. `coin` and `amount` are what it brought. */
   gave?: { coin: { id: string; code: string }; amount: string }
   /** A collectible, instead of a coin. */
@@ -131,6 +166,8 @@ export interface Operation extends Partial<Moved>, Source {
   master_key_weight?: number
   signer_key?: string
   signer_weight?: number
+  /** How much of a coin an address takes. Nothing: it took that coin off itself. */
+  limit?: string
   asset_balance_changes?: Moved[]
   /** What a contract was called with, in Stellar's own bytes: the contract, the function, then its arguments. */
   parameters?: { value: string }[]
@@ -177,7 +214,20 @@ type Part = Pick<Row, 'kind' | 'coin' | 'amount' | 'who'> &
   Partial<
     Pick<
       Row,
-      'gave' | 'deposit' | 'does' | 'hash' | 'memo' | 'halfway' | 'through' | 'link' | 'across' | 'via'
+      | 'gave'
+      | 'deposit'
+      | 'does'
+      | 'into'
+      | 'vault'
+      | 'round'
+      | 'trade'
+      | 'hash'
+      | 'memo'
+      | 'halfway'
+      | 'through'
+      | 'link'
+      | 'across'
+      | 'via'
     >
   >
 
@@ -234,8 +284,10 @@ function netOf(list: Moved[], me: string) {
     c && { coin: c.coin, amount: fromUnits(c.units < 0n ? -c.units : c.units) }
   const [went, came] = [left.find((c) => c.units < 0n), left.find((c) => c.units > 0n)]
   const to = [...new Set(list.filter((m) => m.from === me && m.to !== me).map((m) => m.to))]
+  // Two that went, and nothing else: one of them made up what the other was short of.
+  const also = left.length === 2 && !came && left.map((c) => said(c) as NonNullable<ReturnType<typeof said>>)
   return {
-    ...{ went: said(went), came: said(came) },
+    ...{ went: said(went), came: said(came), also: also || undefined },
     ...{ others: left.length > Number(!!went) + Number(!!came), who: to.some((x) => !x) ? undefined : to },
   }
 }
@@ -247,21 +299,164 @@ const ASKED: readonly Earn['does'][] = ['lend', 'take-out', 'put-down', 'take-ba
 /** Every one, also those we no longer send anyone to: what happened there still has its name. */
 const POOLS = new Set(Object.values(LENDING).flatMap((l) => l.pools))
 
-/** Lending to the pool, or borrowing from it, through a guard. Its call says what it was, and Stellar what moved. */
+/** The pools' coins by their contracts, for what's lent in one coin and paid with another. */
+const COINS = new Map(
+  Object.values(LEND).flatMap((l) => Object.entries(l.coins).map(([id, contract]) => [contract, id])),
+)
+const IN_VAULTS = new Map(
+  Object.values(VAULTS).flatMap((all) => Object.entries(all).map(([id, v]) => [v.at, id as VaultId])),
+)
+const VAULT_COINS = new Map(
+  Object.values(VAULTS).flatMap((all) => Object.entries(all).map(([id, v]) => [id as VaultId, v.coin])),
+)
+const TURNS: Record<string, Earn['does']> = { deposit: 'lend', withdraw: 'take-out', redeem: 'take-out' }
+
+/** Lumens the pool gave back while a loan was paid: they stood behind it. */
+function cameHome(list: Moved[], guard: string | undefined) {
+  const its = list.filter((m) => m.from && POOLS.has(m.from) && m.to === guard && coinOf(m).id === 'native')
+  const [as] = its
+  if (!as) return undefined
+  const amount = fromUnits(its.reduce((n, m) => n + toUnits(m.amount ?? '0'), 0n))
+  return { as: { ...as, amount }, coin: coinOf(as), amount }
+}
+
+type Sum = { coin: { id: string; code: string }; amount: string }
+/** The last of a loan, paid with what they had of its coin and a little of another one. */
+function shortOf(list: Moved[], pool: string | undefined, its: string | undefined, both: Sum[]) {
+  const [main, also] = [both.find((c) => c.coin.id === its), both.find((c) => c.coin.id !== its)]
+  if (!pool || !main || !also) return undefined
+  const paid = list.reduce((n, m) => {
+    if (coinOf(m).id !== its) return n
+    const units = toUnits(m.amount)
+    return m.to === pool ? n + units : m.from === pool ? n - units : n
+  }, 0n)
+  return { ...main, also, into: { coin: main.coin, amount: fromUnits(paid) } }
+}
+
+/** Lending to the pool or to a vault, or borrowing, through a guard. Its call says what it was, and Stellar what moved. */
 function pooledIn(o: Operation, me: string): Part | undefined {
   const [guard, name, , , asked] = o.parameters ?? []
   if (name?.value !== RUN || !guard || !asked) return undefined
   const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
-  const [call, ...more] = Array.isArray(calls) ? calls : []
-  if (!call || more.length || !POOLS.has(call.contract ?? '')) return undefined
-  const requests = call.args?.[3] as { request_type?: number }[] | undefined
-  const last = Array.isArray(requests) ? requests.at(-1)?.request_type : undefined
-  const does = call.function === 'claim' ? 'collect' : ASKED[last ?? -1]
-  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  // The exchange comes first when it's paid with another coin.
+  if (!call || !calls || calls.length > 2) return undefined
+  const vault = IN_VAULTS.get(call.contract ?? '')
+  if (!vault && !POOLS.has(call.contract ?? '')) return undefined
+  const requests = call.args?.[3] as
+    | { request_type?: number; address?: string; amount?: bigint }[]
+    | undefined
+  // The last of a loan, with what stood behind it coming home after it.
+  const asks = !vault && Array.isArray(requests) ? requests : []
+  const last = asks.find((r) => ASKED[r.request_type ?? -1] === 'pay-back') ?? asks.at(-1)
+  const does = vault
+    ? TURNS[call.function ?? '']
+    : call.function === 'claim'
+      ? 'collect'
+      : ASKED[last?.request_type ?? -1]
+  const list = o.asset_balance_changes ?? []
+  const home = does === 'pay-back' && cameHome(list, contractIn(guard.value))
+  // Put back into the sum, so what the loan itself took is what's left of it.
+  const net = home ? [...list, { ...home.as, from: me, to: home.as.to }] : list
+  const { went, came, others, also } = netOf(net, me)
+  const short =
+    also && does === 'pay-back' && shortOf(list, call.contract, COINS.get(last?.address ?? ''), also)
   const main = does && (goesIn(does) ? went : came)
-  if (!main || others || (goesIn(does) && came)) return undefined
+  if (!main || (others && !short)) return undefined
+  const more = { ...(vault && { vault }), ...(home && { home: { coin: home.coin, amount: home.amount } }) }
+  const part = { kind: 'earn', does, ...main, who: contractIn(guard.value), ...more } as const
+  if (short) return { ...part, ...short }
+  // What stands before a vault giving money back is only the permission to take its shares.
+  if (calls.length > 1 && !(vault && calls[0]?.function === 'approve')) {
+    const [coin, amount] = vault
+      ? [VAULT_COINS.get(vault), call.args?.find((x) => typeof x === 'bigint')]
+      : [COINS.get(last?.address ?? ''), last?.amount]
+    if (!goesIn(does) || !coin || typeof amount !== 'bigint' || (came && came.coin.id !== coin))
+      return undefined
+    // What the pool didn't need of it came back to them.
+    const units = amount - (came ? toUnits(came.amount) : 0n)
+    return { ...part, into: { coin: coinNamed(coin), amount: fromUnits(units) } }
+  }
+  if (goesIn(does) && came) return undefined
   const gave = !goesIn(does) && went
-  return { kind: 'earn', does, ...main, ...(gave && { gave }), who: contractIn(guard.value) }
+  return { ...part, ...(gave && { gave }) }
+}
+const coinNamed = (id: string) => ({ id, code: id === 'native' ? 'XLM' : (id.split(':')[0] ?? id) })
+
+const TABLES = new Set(Object.values(ROUNDS).map((x) => x.at))
+const roundOf = (said: unknown): string | undefined => {
+  const [coin, minutes, start] = Array.isArray(said) ? said : []
+  return typeof start === 'bigint' ? roundName({ coin, minutes, start: Number(start) } as Round) : undefined
+}
+/** Money on a round, through a guard. The last call says which one, and which side. */
+function betOn(o: Operation, me: string): Part | undefined {
+  const [guard, name, , , asked] = o.parameters ?? []
+  if (name?.value !== RUN || !guard || !asked) return undefined
+  const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  if (!call || !TABLES.has(call.contract ?? '') || call.function !== 'bet') return undefined
+  const [, said, up, down] = Array.isArray(call.args) ? call.args : []
+  const round = roundOf(said)
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!round || !went || came || others || typeof up !== 'bigint' || typeof down !== 'bigint')
+    return undefined
+  const on = { side: up ? 'up' : 'down', puts: fromUnits(up || down) } as const
+  return { kind: 'bet', ...went, round: { name: round, ...on }, who: contractIn(guard.value) }
+}
+/** What a round paid. Anybody may send it, and the contract itself says where it goes. */
+function paidOut(o: Operation, me: string): Part | undefined {
+  const [at, name, said] = o.parameters ?? []
+  if (!at || !name || !TABLES.has(contractIn(at.value) ?? '')) return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!came || went || others) return undefined
+  const round = plain(name.value) === 'pay' ? roundOf(plain(said?.value ?? '')) : undefined
+  return { kind: 'paid-out', ...came, ...(round && { round: { name: round } }) }
+}
+
+const MARKETS = new Set(Object.values(NOETHER).flatMap((n) => [n.market, n.router]))
+const HAS_POCKETS = Object.keys(POCKETS).length > 0
+const DOES: Record<string, Trade['does']> = {
+  ...{ open_with_price: 'open', add_collateral: 'add' },
+  ...{ close_with_price: 'close', close_partial_with_price: 'close' },
+  ...{ set_stop_loss: 'set', set_take_profit: 'set', place_trailing_stop: 'set', cancel_order: 'set' },
+}
+/** The four things their own small contract does for them. */
+const OWN: Record<string, Trade['does']> = { open: 'open', add: 'add', close: 'close', set: 'set' }
+/** Into a trade, out of one, or a change to it, through a guard. */
+function tradeOf(o: Operation, me: string): Part | undefined {
+  const [at, name, , , asked] = o.parameters ?? []
+  if (name?.value !== RUN || !at || !asked) return undefined
+  const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
+  const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  const theirs = MARKETS.has(call?.contract ?? '')
+  const does = theirs ? DOES[call?.function ?? ''] : HAS_POCKETS ? OWN[call?.function ?? ''] : undefined
+  if (!call || !does) return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (others || (went && came)) return undefined
+  const args = Array.isArray(call.args) ? call.args : []
+  const [, first, second, third] = args
+  const trade: NonNullable<Row['trade']> = { does }
+  if (does === 'open') {
+    // Noether is told how much, how often and which way. Our own is told which way first.
+    const [puts, times, long] = theirs ? [first, second, third === 0] : [third, second, first === true]
+    const on = theirs ? (args[5] as { asset?: string } | undefined)?.asset : 'XLM'
+    if (typeof puts !== 'bigint' || typeof times !== 'number') return undefined
+    Object.assign(trade, { long, times, puts: fromUnits(puts), ...(on && on in TRADE.coins && { on }) })
+  } else if (typeof first === 'bigint' || typeof first === 'number') trade.id = String(first)
+  const kind = does === 'close' ? 'trade-back' : 'trade'
+  return { kind, ...(went ?? came), trade, who: contractIn(at.value) }
+}
+/**
+ * A trade that closed by itself. The market pays the guard and somebody sends that on, or their own small contract pays
+ * them straight away. Whose it was is looked at in `asTheirs`.
+ */
+function wentOff(o: Operation, me: string): Part | undefined {
+  const [at, name] = o.parameters ?? []
+  const says = at && name && plain(name.value)
+  if (says !== 'home' && says !== 'press') return undefined
+  const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+  if (!came || went || others) return undefined
+  return { kind: 'trade-back', ...came, trade: { does: 'by-itself' }, who: contractIn(at?.value ?? '') }
 }
 
 const TAKES = new Set(Object.values(BRIDGE).map((b) => b.takes))
@@ -307,9 +502,9 @@ function cameFrom(o: Operation, me: string): Part | undefined {
 /**
  * A swap or a loan that somebody else carried is only theirs if it went through their own guard, which takes nothing
  * without their passkey. Anyone else who took a coin and sent a speck of another back is a thief, and is named as who
- * got it.
+ * got it. `pocket`: their own small contract for a trade, where the network has them.
  */
-export const asTheirs = (rows: Row[], guard?: string): Row[] =>
+export const asTheirs = (rows: Row[], guard?: string, pocket?: string): Row[] =>
   rows.flatMap((r) => {
     if (r.via) {
       const { via, halfway, link, ...rest } = r
@@ -321,9 +516,27 @@ export const asTheirs = (rows: Row[], guard?: string): Row[] =>
       const { who, across, ...rest } = r
       return [who === guard ? { ...rest, across } : { ...rest, who }]
     }
+    if (r.kind === 'bet' && r.who) {
+      const { who, round, ...rest } = r
+      return [who === guard ? { ...rest, ...(round && { round }) } : { ...rest, kind: 'sent' as const, who }]
+    }
+    if ((r.kind === 'trade' || r.kind === 'trade-back') && r.who) {
+      const { who, trade, ...rest } = r
+      if (who === guard || (who === pocket && trade?.does === 'by-itself'))
+        return [{ ...rest, ...(trade && { trade }) }]
+      // Somebody else's contract, with the same words. Money is money, and the rest says nothing.
+      if (!rest.amount) return []
+      return [{ ...rest, kind: r.kind === 'trade' ? ('sent' as const) : ('received' as const), who }]
+    }
     if ((r.kind !== 'swapped' && r.kind !== 'earn') || !r.who) return [r]
-    const { who, gave, does, ...rest } = r
-    if (who === guard) return [{ ...rest, ...(gave && { gave }), ...(does && { does }) }]
+    const { who, gave, does, into, vault, home, also, ...rest } = r
+    if (who === guard)
+      return [
+        {
+          ...{ ...rest, ...(gave && { gave }), ...(does && { does }) },
+          ...{ ...(into && { into }), ...(vault && { vault }), ...(home && { home }), ...(also && { also }) },
+        },
+      ]
     const out = does && goesIn(does)
     return [
       ...(gave ? [{ ...rest, kind: 'sent' as const, ...gave, who }] : []),
@@ -359,11 +572,25 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
       const via = (part.halfway || part.link?.state === 'open') && contractIn(o.parameters?.[0]?.value ?? '')
       return [{ ...part, ...(via && { via }) }]
     }
-    const known = pooledIn(o, me) ?? leftFor(o, me) ?? cameFrom(o, me)
+    const known =
+      pooledIn(o, me) ??
+      betOn(o, me) ??
+      tradeOf(o, me) ??
+      wentOff(o, me) ??
+      paidOut(o, me) ??
+      leftFor(o, me) ??
+      cameFrom(o, me)
     if (known) return [known]
     const swapped = swappedIn(o.asset_balance_changes ?? [], me, o.source_account === me)
     if (swapped) return [swapped]
     const found = (o.asset_balance_changes ?? []).flatMap((m) => moved(m, me) ?? [])
+    // Somebody paid a round out, and nothing of it was theirs: they lost, or had their money already.
+    if (
+      !found.length &&
+      o.source_account !== me &&
+      TABLES.has(contractIn(o.parameters?.[0]?.value ?? '') ?? '')
+    )
+      return []
     if (found.length) return found
     // Someone else's call that moved nothing of ours isn't part of this history.
     if (o.source_account !== me && o.asset_balance_changes?.length) return []
@@ -372,7 +599,8 @@ function parts(o: Operation, me: string, aside: Aside): Part[] {
     return [{ kind: amount?.value === ZERO ? 'ended' : 'allowed' }]
   }
   if (o.type === 'set_options') return [{ kind: o.master_key_weight === 0 ? 'protected' : 'security' }]
-  if (o.type === 'change_trust') return [{ kind: 'coin-added', coin: coinOf(o) }]
+  if (o.type === 'change_trust')
+    return [{ kind: Number(o.limit) === 0 ? 'coin-gone' : 'coin-added', coin: coinOf(o) }]
   if (/^manage_(sell|buy)_offer$/.test(o.type)) return [{ kind: Number(o.amount) ? 'offer' : 'offer-ended' }]
   if (o.type === 'claim_claimable_balance') return [{ kind: 'picked-up' }]
   if (o.type.startsWith('liquidity_pool_')) return [{ kind: 'pool' }]
@@ -415,9 +643,14 @@ const SAYS_MOST: Row['kind'][] = [
   'opened',
   'deposit',
   'coin-added',
+  'coin-gone',
   'security',
   'swapped',
   'earn',
+  'bet',
+  'paid-out',
+  'trade',
+  'trade-back',
   'ended',
   'allowed',
   'picked-up',

@@ -3,15 +3,15 @@ import { t } from '@lingui/core/macro'
 import { FINISHES, TIME } from '@stillmine/core/config'
 import { showUnits } from '@stillmine/core/money'
 import { locale, ltr } from '@stillmine/core/say'
-import { FREE } from '@stillmine/core/words'
+import { FREE } from '@stillmine/core/words/more'
 import { useQuery } from '@tanstack/react-query'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { FaceId } from '../../icons.tsx'
 import { Button, Spinner } from '../../parts.tsx'
 import { useAroundWallet, useWallet } from '../bindings.tsx'
 import { Code } from '../code.tsx'
 import { usePasskey } from '../outside.tsx'
-import { CopyButton, offline, TextButton, Whole, Wrong } from '../pieces.tsx'
+import { CopyButton, offline, TextButton, Whole, Wrong } from '../pieces-more.tsx'
 import { Figure } from './figure.tsx'
 import { Gate } from './gate.tsx'
 
@@ -24,7 +24,7 @@ export default function Deposit({ address }: { address: string }) {
   const { wallet } = useAroundWallet()
   const { stopped: why } = useWallet()
   const { busy, problem, ask } = usePasskey()
-  const { online } = useAround()
+  const online = useOnline()
   const { data: came, isError } = useQuery({
     ...{ queryKey: ['deposit', address], queryFn: async () => (await wallet.deposit()) ?? null },
     ...{ refetchInterval: TIME.judge, staleTime: 0, retry: false },

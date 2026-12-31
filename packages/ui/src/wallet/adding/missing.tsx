@@ -7,7 +7,7 @@ import { isAddress } from '@stillmine/core/address'
 import { type Collectible, collectibleIn } from '@stillmine/core/read/collectibles'
 import { short } from '@stillmine/core/words'
 import { useEffect, useRef, useState } from 'react'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Close } from '../../icons/bold-more.tsx'
 import { Link } from '../../icons.tsx'
 import { Button } from '../../parts.tsx'
@@ -15,7 +15,8 @@ import { useAroundWallet, usePaused, useSaved } from '../bindings.tsx'
 import { useAdd, useSeen } from '../item-asks.ts'
 import { Picture } from '../item-picture.tsx'
 import { markOf, useSorted } from '../items.ts'
-import { itemName, offline, TextButton } from '../pieces.tsx'
+import { itemName } from '../pieces.tsx'
+import { offline, TextButton } from '../pieces-more.tsx'
 import type { Shown } from '../sheet.tsx'
 import { Foot } from '../swap/deal.tsx'
 
@@ -27,7 +28,7 @@ export const useMissing = (at: string, onClose: () => void): Shown | undefined =
 function Missing({ onClose }: { onClose: () => void }) {
   const { wallet } = useAroundWallet()
   const { network } = useSaved()
-  const { online } = useAround()
+  const online = useOnline()
   const { shown } = useSorted()
   const add = useAdd()
   const field = useRef<HTMLInputElement>(null)

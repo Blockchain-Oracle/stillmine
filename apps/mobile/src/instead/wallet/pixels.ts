@@ -7,7 +7,12 @@ import { dotsOf } from '../../draw/png.ts'
 export async function pixelsOf(picture: string, side: number): Promise<ArrayLike<number>> {
   const all = { width: side, height: side }
   const here = /^data:image\/svg\+xml([^,]*),(.*)$/s.exec(picture)
-  const kind = here ? 'svg' : (await fetch(picture, { method: 'HEAD' })).headers.get('content-type')
+  // One that's written out here says itself what it is, and a phone can't ask about it.
+  const kind = here
+    ? 'svg'
+    : picture.startsWith('data:')
+      ? ''
+      : (await fetch(picture, { method: 'HEAD' })).headers.get('content-type')
   const drawing = here
     ? /;base64/.test(here[1] ?? '')
       ? atob(here[2] ?? '')

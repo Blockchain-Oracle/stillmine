@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import { FIX, STANDS } from '@stillmine/core/words'
 import { type ReactNode, useEffect } from 'react'
 import { Redirect, useLocation, useParams } from 'wouter'
-import { useAround } from '../../data.tsx'
+import { useOnline } from '../../data.tsx'
 import { Page } from '../../icons/bold.tsx'
 import { Devices } from '../../icons/bold-find.tsx'
 import { Lost, Out, Again as Renew } from '../../icons/bold-safe.tsx'
@@ -15,10 +15,11 @@ import { Button } from '../../parts.tsx'
 import { way } from '../above.ts'
 import { useStanding } from '../balance.tsx'
 import { useAroundWallet, useHealth, useHome, useSaved, useWallet } from '../bindings.tsx'
-import { useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
+import { Top, useBack, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
 import { OldKey, One, useTurnOff } from '../need.tsx'
 import { usePasskey } from '../outside.tsx'
-import { Again, offline, Wrong } from '../pieces.tsx'
+import { Again } from '../pieces.tsx'
+import { offline, Wrong } from '../pieces-more.tsx'
 import { Bar, Head } from '../send/bar.tsx'
 import { Portrait } from '../send/portrait.tsx'
 import { Row } from '../settings/row.tsx'
@@ -69,7 +70,7 @@ function Safety({ top }: { top: ReactNode }) {
   const { wallet } = useAroundWallet()
   const saved = useSaved()
   const { owner, name } = saved
-  const { online } = useAround()
+  const online = useOnline()
   const { data: home } = useHome()
   const { data: h, isError, isFetching, refetch } = useHealth()
   const { all } = useKeys()
@@ -91,7 +92,7 @@ function Safety({ top }: { top: ReactNode }) {
   const cut = !!h && !h.keys.includes(saved.key)
   const frame = (inside: ReactNode) => (
     <main className="sc sw st sf" ref={page}>
-      {wide ? <header className="sc-top sw-top">{top}</header> : <Bar title={t`Safety`} onBack={back} />}
+      {wide ? <Top>{top}</Top> : <Bar title={t`Safety`} onBack={back} />}
       <div className="sw-main">
         {wide && <Head title={t`Safety`} onBack={back} />}
         {inside}

@@ -55,17 +55,21 @@ import {
   MOST_COINS,
   minuteOf,
   NETWORKS,
+  NOETHER,
   RENEWALS,
+  ROUNDS,
   THEIRS,
   USDC,
 } from '@stillmine/core/config'
 import { earnTree } from '@stillmine/core/earn'
-import type { ByLink, Earn, Job, Out, Send, Swap } from '@stillmine/core/flow'
+import type { Bet, ByLink, Earn, Job, Out, Send, Swap, Trade } from '@stillmine/core/flow'
 import { type Keys, nameOf } from '@stillmine/core/keys/derive'
 import { sealingKey, signingKey } from '@stillmine/core/keys/sign'
+import { betTree, roundCalls } from '@stillmine/core/rounds'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
 import { swapTree } from '@stillmine/core/swap'
+import { tradeTree } from '@stillmine/core/trade'
 import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock, readTidy } from './allowed.ts'
 
 const net = NETWORKS.testnet
@@ -112,7 +116,8 @@ const read = (j: Job, asked: () => void = () => undefined) =>
     },
     holds: async (g, key) => g === guard && key === nameOf(mine),
     open: async () => !off,
-    coin: async (c) => [coin, dollar, lentAt, coinContract(LEND.testnet.reward, net.passphrase)].includes(c),
+    coin: async (c) =>
+      [coin, dollar, itsDollar, lentAt, coinContract(LEND.testnet.reward, net.passphrase)].includes(c),
   })
 /** The wallet's old key, once it's locked. */
 let off = false
@@ -162,6 +167,19 @@ test('a swap on the exchange we know is known, both ways', async () => {
   const k = await read(job(swaps()))
   assert.deepEqual([k.kind, k.owner, k.coins], ['swap', owner, [coin, dollar]])
   await read(job(swaps({ coin: swap.into, into: swap.coin, route: way(1, coin) })))
+})
+test('a swap that says how much they get is known too, and says the same in both places', async () => {
+  const k = await read(job(swaps({ costs: '490' })))
+  assert.deepEqual([k.kind, k.coins], ['swap', [coin, dollar]])
+  const exactly = { function: 'swap_chained_strict_receive' }
+  const [least, most] = [sum(198), sum(500)]
+  await read(bent({ call: exactly, args: { 3: least, 4: most } }))
+  for (const args of [
+    { 3: most, 4: least },
+    { 3: sum(197), 4: most },
+    { 3: least, 4: sum(501) },
+  ])
+    await assert.rejects(read(bent({ call: exactly, args })), forWhatItSays)
 })
 const earn = (p: Partial<Earn> = {}) =>
   earnTree(
@@ -310,6 +328,101 @@ test('a swap through a coin that’s somebody’s own code isn’t paid for', as
 })
 for (const [what, make] of notSwaps)
   test(`refuses a swap ${what}`, () => assert.rejects(read(make()), forWhatItSays))
+
+const rounds = ROUNDS.testnet?.at as string
+const round = { coin: 'BTC', minutes: 5, start: 1_798_640_400 } as const
+const bet: Bet = {
+  ...{ kind: 'bet', coin: { id: USDC.testnet, code: 'USDC' }, amount: '30', round, side: 'up', puts: '30' },
+}
+const inLumens: Partial<Bet> = {
+  ...{ coin: { id: 'native', code: 'XLM' }, amount: '500' },
+  way: { route: way(1), costs: '490', moves: 100 },
+}
+const betting = (p: Partial<Bet> = {}, whose = owner) =>
+  betTree(net, { guard, owner: whose, what: { ...bet, ...p } }, newNumber(NOW))
+test('a bet on a round is known, in dollars and in any other coin', async () => {
+  for (const side of ['up', 'down'] as const) {
+    const k = await read(job(betting({ side })))
+    assert.deepEqual([k.kind, k.owner, k.coins], ['bet', owner, [dollar]])
+  }
+  const k = await read(job(betting(inLumens)))
+  assert.deepEqual([k.kind, k.owner, k.coins], ['bet', owner, [coin, dollar]])
+})
+const signedPrice = (on: string) =>
+  nativeToScVal(
+    { asset: on, prices: [1n] },
+    { type: { asset: ['symbol', 'symbol'], prices: ['symbol', 'i128'] } },
+  )
+const market = NOETHER.testnet as NonNullable<typeof NOETHER.testnet>
+const itsDollar = coinContract(market.coin, net.passphrase)
+const trade: Trade = {
+  ...{ kind: 'trade', does: 'open', by: 'noether', on: 'BTC', long: true, times: 5, worst: '1' },
+  ...{ coin: { id: market.coin, code: 'USDC' }, amount: '100000000', puts: '100000000' },
+}
+const trading = (p: Partial<Trade> = {}) => {
+  const what = { ...trade, ...p }
+  const price = what.does === 'open' || what.does === 'close' ? signedPrice(what.on) : undefined
+  return tradeTree(net, { guard, owner, what, ...(price && { price }) }, newNumber(NOW))
+}
+test('going long or short is known, and so is all that comes after', async () => {
+  const all: Partial<Trade>[] = [
+    {},
+    { long: false, on: 'SOL' },
+    { does: 'add', id: '7' },
+    { does: 'close', id: '7', least: '1' },
+    { does: 'close', id: '7', size: '100000000', least: '1' },
+    { does: 'set', id: '7', stop: '5', off: ['3'] },
+    { does: 'set', id: '7', follow: 100 },
+  ]
+  for (const p of all) {
+    const k = await read(job(trading(p)))
+    assert.deepEqual([k.kind, k.owner, k.coins], ['trade', owner, p.does === 'set' ? [] : [itsDollar]])
+  }
+})
+test('nothing goes to a market beside a trade', async () => {
+  const own = trading({ does: 'set', id: '7', stop: '5' })
+  const [number, coins] = own.args as [xdr.ScVal, xdr.ScVal]
+  const [, , calls] = guardCalls(guard).run(newNumber(NOW), [], [pays()]).args as xdr.ScVal[]
+  const both = xdr.ScVal.scvVec([
+    ...((calls?.value ?? []) as xdr.ScVal[]),
+    ...((own.args[2]?.value ?? []) as xdr.ScVal[]),
+  ])
+  await read(job(own))
+  await assert.rejects(read(job({ ...own, args: [number, coins, both] })), forWhatItSays)
+  const other: Tree = { contract: market.market, function: 'withdraw', args: [], inside: [] }
+  await assert.rejects(read(job(guardCalls(guard).run(newNumber(NOW), [], [other]))), forWhatItSays)
+})
+/** The same bet, with something else in what the guard is asked to do. */
+const bentBet = (p: { on?: { up: bigint; down: bigint }; take?: bigint; who?: string; more?: Tree[] }) => {
+  const { up, down } = p.on ?? { up: 30n, down: 0n }
+  const one = roundCalls(rounds).bet(p.who ?? guard, round, { up, down }, owner)
+  const coins = [{ coin: dollar, take: p.take ?? 30n, least: 0n }]
+  return job(guardCalls(guard).run(newNumber(NOW), coins, [...(p.more ?? []), one]))
+}
+const viaPools = (route: string) => job(betting({ ...inLumens, way: { route, costs: '490', moves: 100 } }))
+const notBets: [string, () => Job][] = [
+  ['that pays somebody else', () => job(betting({}, to))],
+  ['on both sides at once', () => bentBet({ on: { up: 30n, down: 30n }, take: 60n })],
+  ['on neither side', () => bentBet({ on: { up: 0n, down: 0n } })],
+  ['that takes more than it puts in', () => bentBet({ take: 31n })],
+  ['for somebody else', () => bentBet({ who: stranger })],
+  ['with a payment beside it', () => bentBet({ more: [pays()] })],
+  ['of nothing', () => job(betting({ amount: '0', puts: '0' }))],
+  ['on a round there isn’t', () => job(betting({ round: { ...round, start: round.start + 1 } }))],
+  ['of a length there isn’t', () => job(betting({ round: { ...round, minutes: 7 } }))],
+  ['that goes through none', () => viaPools(way(0))],
+  ['that goes through more pools than we go', () => viaPools(way(Math.max(...EXCHANGE.testnet.pools) + 1))],
+  ['that ends in another coin than dollars', () => viaPools(way(1, coin))],
+]
+test('nothing else goes to a round on our account', async () => {
+  // The same pieces, unbent, are fine. So each of these is refused for its own bend.
+  await read(bentBet({}))
+  for (const [what, make] of notBets) await assert.rejects(read(make()), forWhatItSays, what)
+  await assert.rejects(
+    read(viaPools(through(stranger, dollar))),
+    (e) => e instanceof NotAllowed && e.code === 'no-route',
+  )
+})
 
 /** Sent by link the way a wallet does it, seven days from now unless said otherwise. */
 const byLink = (id: string = USDC.testnet, minutes = 7 * 1_440) => {
