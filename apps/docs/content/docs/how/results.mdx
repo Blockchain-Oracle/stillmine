@@ -1,0 +1,29 @@
+---
+title: Where a trader’s results come from
+description: The leaderboard, a person’s page and a single trade all use one set of rules, and only what’s on Stellar’s record.
+---
+
+Nobody types in how well they did. One function works it out from the address’s own history on Stellar: [`market/results.ts`](https://github.com/Blockchain-Oracle/stillmine/blob/main/packages/core/src/market/results.ts).
+
+| What somebody could try | What it brings them |
+|---|---|
+| Sell coins they were sent, and call it a win | Nothing. What nobody saw them buy isn’t counted |
+| Move a losing coin to another wallet | It’s closed at that minute’s price, so the loss stays |
+| Sell to a friend at a silly price | A price more than 2% better than the public one counts as the public one |
+| Trade with themselves, back and forth | Three times in and out within five minutes, for nearly the same, and they have no place |
+| Keep a losing trade open, so nobody counts it | It counts as it stands. An open win doesn’t |
+| Let a robot trade | More than 14 trades a day have no place |
+| Get lucky once | It takes five finished trades, from ten dollars each |
+| Use somebody else’s name | Names that look alike are refused, and a name stays its owner’s for 30 days after they leave |
+
+## What a page is
+
+Somebody’s page is one sentence: “people may see this page, under this name”. Their quantum-safe key signs it for a purpose of its own, so that signature can never move money. Our server looks up on Stellar whether the key belongs to that address, and takes the sentence only then.
+
+Hiding the page is signed the same way, and our server forgets the name’s page at once.
+
+## What isn’t on it
+
+What you have, whom you pay and whom you follow are never on your page. Your list of whom you follow stays on your device. The person sees how many follow them, never who: our server adds one to their count and keeps [a fingerprint, not your address](/check/privacy#what-our-server-learns).
+
+Stellar’s record is public for everybody. Somebody who knows your address can look up its payments there, with or without a page here.

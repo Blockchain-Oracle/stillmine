@@ -3,7 +3,7 @@ title: What anyone learns about you
 description: What stays on your device, what our server keeps, and which other companies’ servers your wallet asks. This is our privacy policy.
 ---
 
-This is the privacy policy of the Stillmine website, browser extension and phone app. Last changed on 28 December 2026.
+This is the privacy policy of the Stillmine website, browser extension and phone app. Last changed on 31 December 2026.
 
 We don’t ask for your name, your e-mail address or your phone number. We show no ads, count no visits, and sell nothing about you.
 
@@ -14,6 +14,7 @@ Stellar is a public record. Your address, what’s on it, and every payment, swa
 ## What stays on your device
 
 - Your saved people, the names of your wallets and your settings
+- Your watchlist, and whom you follow
 - What your wallet showed last, so it opens at once
 - Which sites you connected in the extension
 - Your key, for the moment you use it. It’s [made from your passkey](/how/your-key) each time and never stored
@@ -29,6 +30,12 @@ It carries your payments, so it keeps your address, your guard, and what it carr
 
 If you connect a site or another wallet with a code, our server holds that line and reads what comes over it. With the extension it doesn’t: the site talks to your wallet inside your browser. In both cases our server helps open your address, so it knows when it was open.
 
+**If you show a page in Social,** our server keeps your address, the name you chose and what you signed, for as long as the page is up, and works out your trades from Stellar’s public record. Hide it, and nobody can open it any more. Your name stays reserved for you.
+
+**When you follow somebody or copy their trade,** our server adds one to that person’s count. So that nobody is counted twice, it keeps a fingerprint made with a secret, never your address beside theirs. They see how many, not who.
+
+**When you ask to be told at a price,** our server keeps the coin, the price and the number that reaches your device.
+
 ## Who else your wallet asks
 
 Pictures of coins and collectibles come through our server, so whoever hosts them doesn’t learn who looked. The others are asked directly, so they see your internet address too:
@@ -36,21 +43,27 @@ Pictures of coins and collectibles come through our server, so whoever hosts the
 | Who | When | What they learn |
 |---|---|---|
 | Servers of the Stellar network: `stellar.org`, `gateway.fm`, `sorobanrpc.com`, `lightsail.network` | Whenever you use the wallet | The addresses you look at |
-| `aqua.network` | When you type a swap | The two coins and the amount |
+| `aqua.network` | When you type a swap, buy or sell | The two coins and the amount |
+| `noeracle.org`, which signs the prices for Noether | When you open or close a long or short | Which price you need |
 | `stellar.expert` | When you turn an old key off, on Mainnet | Which apps and people that key gave permission to |
 | Servers of another network, and Circle | When you bring dollars in, or take them out | The addresses on both sides |
 | The site behind a name like `ana*example.com` | When you type one | The name you typed |
 | WalletConnect | When you connect with a code | That our server is connected. It doesn’t see your internet address, and the messages are encrypted |
 
-## Notifications on your phone
+## Notifications
 
-They’re off until you turn them on, and **Settings** turns them off again. While they’re on, our server keeps the number Apple or Google gave your phone for this, the phone’s language, the addresses in your app, and a number for each site you connected. When you turn them off, we delete all of it. We also delete it 60 days after you last opened the app.
+They’re off until you turn them on, and **Settings** turns them off again. While they’re on, our server keeps the number that reaches your device, its language, the addresses in your wallet, and a number for each site you connected. When you turn them off, we delete all of it. We also delete it 60 days after you last opened Stillmine.
 
-A closed app can only be woken by Apple or Google, so each notification passes through them. They can read what it says:
+**In a browser,** each one passes through whoever made that browser. It’s locked for your browser alone, so they can’t read it.
+
+**On a phone,** a closed app can only be woken by Apple or Google. They can read what it says:
 
 | When | What it says |
 |---|---|
 | Money comes | How much, and the first and last letters of the address it’s from, or the network |
+| A coin reaches your price | The coin, what it costs and what you asked for |
+| A round ends | The coin, and what you won or lost |
+| A long or short ends, or gets close to its end | The coin, and what you won or lost, or the price where it ends |
 | A loan gets close to being sold | Only that |
 | A connected site asks for something | What the site calls itself |
 
@@ -59,6 +72,8 @@ Your address and the site’s web address aren’t in it. A notification about m
 Money that comes from a smart wallet, which is an address starting with `C`, isn’t announced. You see it when you open the app.
 
 ## The phone app
+
+**The widget** on your home screen asks our server for prices, and nothing else. It doesn’t know your address or what you have.
 
 The camera is used only while the scanning page is open. The picture never leaves your phone. The app has nothing in it that counts visits or reports what you press.
 

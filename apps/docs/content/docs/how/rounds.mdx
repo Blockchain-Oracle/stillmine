@@ -1,0 +1,50 @@
+---
+title: How a round is decided
+description: Up or Down runs in a contract that nobody owns. What it does minute by minute, and what it does when something is wrong.
+---
+
+```text
+        betting is open            closes          starts                      ends
+  ├──────────────────────────────────┤───── 5 min ───┤──────── 5 min ─────────────┤
+  everybody meets in the same round   the price to    who’s ahead moves            the public price of
+  the pot and both sides are public   beat is made    with every price             this moment decides
+```
+
+## Whose price it is
+
+[Reflector](https://reflector.network) publishes prices on Stellar, and the contract reads them there. We don’t send it any, and we can’t change one.
+
+Reflector’s price of a moment is the average of the five minutes before it. If somebody could still bet in those minutes, they’d have seen part of the answer. So betting closes five minutes before a round starts.
+
+The page shows a faster price while a round runs, so you can follow it. It decides nothing. While it’s too close, the page says **Too early to call**.
+
+## Who ends it
+
+Anybody may. Our server does it a few seconds after the end, and the contract sends everybody’s money to the address that was named in their bet. On Testnet it took 32 to 43 seconds.
+
+It can’t go anywhere else, whoever presses. And whoever was paid already is skipped, so pressing twice pays nobody twice.
+
+## When something is wrong
+
+| What | What the contract does |
+|---|---|
+| The public price is late, missing, or just jumped as far as it can in one step | Takes no bets |
+| The round starts in the middle of such a jump | Everybody gets their money back |
+| The start and the end cost exactly the same | Everybody gets their money back |
+| Nobody bet on the other side | Everybody gets their money back as soon as betting closes |
+| The public price stops for good | Everybody gets their money back after a day at most |
+| Somebody’s address can’t take dollars any more | Theirs waits under their address, and nobody else has to wait for them |
+
+## If our server is gone
+
+Any computer can pay the rounds out. From a clone of [our code](https://github.com/Blockchain-Oracle/stillmine), this ends and pays every round of the last week:
+
+```bash
+pnpm settle testnet
+```
+
+It asks only Stellar. Whoever runs it pays the network’s fees and can’t take anything.
+
+## The contract
+
+It has nine functions, and not one is only ours. It has no owner, and its code can’t be changed. [All five contracts](/check/contracts).

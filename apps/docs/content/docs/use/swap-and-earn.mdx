@@ -1,40 +1,58 @@
 ---
-title: Swap, lend and borrow
-description: Change one coin into another, lend coins to earn interest, or borrow dollars and keep your XLM.
+title: Swap, earn and borrow
+description: Change one coin into another, let your money earn, or borrow dollars and keep your XLM.
 ---
 
 ## Swap
 
 <Shots>
-  <Shot now name="swap" alt="You give 500 XLM and get 195.06 USDC, at least 193.11. One XLM is 0.3901 USDC" says="The price is asked for again every 15 seconds." />
-  <Shot now name="swap-check" alt="500 XLM for 195.0673759 USDC, at least 193.1167022 USDC, network fee paid by Stillmine, and Slide to swap" says="At least this much arrives, or nothing happens." />
-  <Shot now name="swap-done" alt="Plus 195.0673759 USDC. It’s in your wallet. You gave 500 XLM, no fee" says="What really arrived, to the last digit." />
+  <Shot now name="swap" alt="You give 100 XLM and get 40.88 USDC, at least 40.48. One XLM is 0.4089 USDC" says="The price is asked for again every 15 seconds." />
+  <Shot now name="swap-check" alt="100 XLM for 40.8899959 USDC, at least 40.4810959 USDC, network fee paid by Stillmine, and Slide to swap" says="At least this much arrives, or nothing happens." />
+  <Shot now name="swap-done" alt="Plus 40.865 USDC. It’s in your wallet. You gave 100 XLM, no fee" says="What really arrived." />
 </Shots>
 
 Prices come from [Aquarius](https://aqua.network), an exchange that runs on Stellar. You approve once, and the whole swap happens or none of it does. If the price moves more than 1% against you, nothing is swapped. Press the price line under the amounts to allow 0.5% or 3% instead.
+
+You can type either side: as much as you give, or exactly as much as you want to get.
 
 We add no fee. The people whose coins you swap with earn a small one, and it’s already in the price you see. If a swap would lose you a lot, the page says how much, and the big button becomes **Change the amount**.
 
 If you’ve never held the coin you’re getting, the same yes adds it to your address. Stellar holds half an XLM for each coin, and we put that down.
 
-## Lend
+## Earn
+
+**Earn** shows how much of your money lies still, and what it could bring in a year at each place. The places stand beside each other as columns, and the tallest one pays the most.
 
 <Shots>
-  <Shot name="earn" alt="Earn: lend XLM at today’s rate, or borrow USDC and keep your XLM, with how far XLM can fall before some is sold" says="Today’s rates on Testnet, where rates mean little." />
-  <Shot name="lend-check" alt="Lend 500 XLM. You can lose money, if loans aren’t paid back. What you get, who has it, and when you can take it out" says="The risk is on the page where you approve." />
-  <Shot name="lend-done" alt="500 XLM lent. It earns from now on, no fee" says="Take it out any time there’s enough in the pool." />
+  <Shot name="earn" alt="Earn: what your dollars could bring in a year, with a column for each place" says="Every place beside the others." />
+  <Shot name="earn-place" alt="Blend’s page: what it pays a year, what it paid day by day, how much can come out now and how much is lent out, and what can go wrong" says="What it is, who runs it, and what can go wrong." />
+  <Shot name="earn-put" alt="Putting dollars in: the amount, what a year would bring, and Slide to put in" says="One slide, with any coin you have." />
 </Shots>
 
-What you lend goes into one lending pool on [Blend](https://www.blend.capital). People borrow from it and pay interest, and they put down more than they take.
+| Where | What happens to your money |
+|---|---|
+| [Blend](https://www.blend.capital) | People borrow it and pay interest. They put down more than they take |
+| Gami’s vaults | Somebody spreads it over several pools for you |
+| Treasury bills of the US, Brazil and Mexico | You own a coin that stands for a government’s debt, by [Etherfuse](https://www.etherfuse.com). Its price grows |
+| The traders’ pot | It’s the other side of everybody’s [long or short](/use/long-or-short). It earns what they lose, and pays what they win |
+
+Each page says who runs the place, and how many people have to agree before its rules can change: four of seven, or just one. On Testnet some of them don’t exist. Then the page says **It’s on Mainnet**.
 
 <Callout title="You can lose money">
-  If borrowers don’t pay back and what they put down isn’t enough, lenders share the loss. The rate moves every day. This money sits in Blend’s contract, so Blend’s risks come with it.
+  Borrowers may not pay back, traders may win, a currency may fall. What can go wrong is on each page, above the button. The money sits in that place’s contract, so its risks come with it.
 </Callout>
 
-You can take your money out whenever the pool has enough left. The page shows how much that is right now, and warns you if you lend a large part of it.
+You can take it out whenever there’s enough left in the place. The page shows how much that is right now.
 
 ## Borrow
 
-Press **Borrow** to put XLM down and take dollars without selling. You put down at least 1.5 times what you borrow, as the pool counts it, and can choose 2 or 3 times. The pool counts XLM at less than its price, so in dollars it’s more. The page shows exactly how much XLM.
+<Shots>
+  <Shot name="borrow" alt="Borrow: how many dollars you could borrow and keep your Lumens, what it costs a year, and the price of XLM over the year" says="How much you could borrow, and what it costs." />
+  <Shot name="borrow-check" alt="Borrowing dollars: how much XLM is put down, and a line on the graph where some of it would be sold" says="The line shows where some of your XLM would be sold." />
+</Shots>
 
-If XLM falls far enough, some of yours is sold to pay the loan back. The page shows that price before you approve. When a loan comes close to it, Home and Earn say so. The phone app can also tell you while it’s closed, once you’ve turned that on. On a computer **nothing reaches you while Stillmine is closed,** so look in now and then while you have a loan.
+Put XLM down and take dollars without selling. You put down at least 1.5 times what you borrow, as the pool counts it. The pool counts XLM at less than its price, so in dollars it’s more. The page shows exactly how much XLM.
+
+If XLM falls far enough, some of yours is sold to pay the loan back. That price is a line on the graph, before you approve and afterwards. When a loan comes close to it, Home and Earn say so, and you get a message with 20% of room left and another with 10, once you’ve turned messages on.
+
+Pay back a part or all of it, whenever you like.
