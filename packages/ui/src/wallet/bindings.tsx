@@ -604,7 +604,7 @@ export function useWaited(ms: number, on = true): boolean {
 }
 
 /** Milliseconds that a number from before may stand. Longer than any of the lists takes to be read again. */
-const STANDS = 10_000
+export const STANDS = 10_000
 
 /**
  * Lending, betting and trading only move money from one list to another, and the lists are read one after the other.

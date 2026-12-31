@@ -7,14 +7,14 @@ import { fromUnits } from '@stillmine/core/money'
 import type { Pooled } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
 import { inPool } from '@stillmine/core/read/mine'
-import { balanceLine, type Line, type Move, type Moves } from '@stillmine/core/read/moves'
+import { balanceLine, type Line, type Move, type Moves, readTo } from '@stillmine/core/read/moves'
 import { LOOKS, SPANS, type Span } from '@stillmine/core/read/price'
 import { chartOf, movesQuery } from '@stillmine/core/read/query'
 import type { Riding } from '@stillmine/core/read/riding'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
 import { useMinute } from '../data.tsx'
-import { useAroundWallet, useNames, useSaved } from './bindings.tsx'
+import { STANDS, useAroundWallet, useNames, useSaved, useWaited, useWallet } from './bindings.tsx'
 
 /** How far back a line goes, said after how much changed. */
 export const SAID: Record<Span, string> = {
@@ -76,6 +76,7 @@ export function useOverTime({
   every,
   there,
   riding,
+  between,
   span,
 }: {
   home: Home | undefined
@@ -85,6 +86,8 @@ export function useOverTime({
   there?: readonly Pooled[] | undefined
   /** What's in rounds and trades. */
   riding?: Riding | undefined
+  /** Their money is moving from one list to another, and one of the two doesn't know it yet. */
+  between?: boolean
   span: Span
 }) {
   const { server } = useAroundWallet()
@@ -133,7 +136,15 @@ export function useOverTime({
   }, [what])
   // The last one stays until the next is there, so the line bends into it and never goes away in between.
   const last = useRef<{ line: Line; span: Span }>(undefined)
-  if (line) last.current = { line, span }
+  // The record of what they did comes after its money. Without it, what they put into Earn would look like a gain.
+  const { actions } = useWallet()
+  const [holds, record] = [home?.block ?? 0, readTo(moves.data) ?? 0]
+  const behind = actions.some(
+    (a) => a.owner === home?.address && !!a.end && a.end.block <= holds && a.end.block > record,
+  )
+  const waits = !!between || behind
+  const tooLong = useWaited(STANDS, waits)
+  if (line && !(waits && !tooLong && last.current?.span === span)) last.current = { line, span }
   const shown = last.current
 
   const prices = home?.prices

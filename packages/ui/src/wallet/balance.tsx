@@ -46,13 +46,11 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   const waits = (noPool && pool.isLoading) || rides.waits
   const mine = every && !waits ? mineOf(every, there, rides.usd) : undefined
   const theirs = actions.filter((a) => a.owner === home?.address && a.network === network)
-  const total = useSteady(
-    mine?.total,
-    isBetween(theirs, { home: home?.block, earn: pool.data?.block, ...rides.read }),
-  )
+  const between = isBetween(theirs, { home: home?.block, earn: pool.data?.block, ...rides.read })
+  const total = useSteady(mine?.total, between)
   const none = every ? unpriced(every) : 0
   return {
-    ...{ every, mine, total, waits, rides },
+    ...{ every, mine, total, waits, rides, between },
     there,
     /** Nothing is missing from it, so its past can be worked out. */
     whole: !missing,
