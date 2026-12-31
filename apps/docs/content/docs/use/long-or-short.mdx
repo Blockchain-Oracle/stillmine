@@ -3,7 +3,16 @@ title: Long or short
 description: Earn when a price rises, or when it falls, with up to ten times your money behind it. And how to keep a loss small.
 ---
 
-**Long** means that you earn when the price rises. **Short** means that you earn when it falls. You can put up to ten times your own money behind it, on 14 coins: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin.
+**Long** means that you earn when the price rises. **Short** means that you earn when it falls. What you put in can count for up to ten times as much. That’s called leverage.
+
+| | Which coins | How many times | From | Where |
+|---|---|---|---|---|
+| **On Mainnet** | Lumens | Up to 10 | $1 | At [Zenex](https://zenex.trade), a market of its own on Stellar |
+| **On Testnet,** where coins are free | 14: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin | Up to 10 | $10 | At [Noether](https://noether.exchange), an exchange that runs in Stellar contracts |
+
+**An example on Mainnet.** Put in $1, take 10 times, and it counts as $10 of Lumens. Lumens goes up 5%, you close it, and you have about $1.47. Had it gone down 5%, you’d have about 47 cents.
+
+You do all of it in the wallet you have, from the same address: open it, add money, close all or a part, and set a stop loss and a take profit. Your quantum-safe key says yes to each, and [the contract checks that key](/check/contracts). We pay the gas, and the money comes home to your address.
 
 <Devices>
   <Shot now name="long-web" alt="A long on Bitcoin on the web: the candles on the left, and on the right the trade with what it’s worth, stop loss, take profit and Close" says="On the web" />
@@ -24,8 +33,10 @@ description: Earn when a price rises, or when it falls, with up to ten times you
 ## Open one
 
 1. Press **Long** or **Short** on a coin’s page under **Perps**. The first time, five short pages let you practise with the coin’s real price and $10 that isn’t there. **How long and short work** opens them again.
-2. Say how many dollars, from $10, and how many times. The page shows **where it would end**, the most you can lose, and what opening costs. You can also pull the line where it ends on the graph, and it picks how many times for you.
-3. Slide. If the price moves more than 1% while you approve, nothing happens.
+2. Say how many dollars and how many times. On Mainnet you put in from $1 to $200, and one trade can count for up to $2,000. On Testnet you put in from $10. You pay in USDC or in Lumens. The page shows **where it would end**, the most you can lose, and what opening costs. You can also pull the line where it ends on the graph, and it picks how many times for you.
+3. Slide. If the price moves more than 1% while you approve, nothing is opened.
+
+On Mainnet your order goes to Zenex, and Zenex fills it about 4 to 5 seconds later. The page says so while it waits. If the price has moved too far by then, Zenex opens nothing and your money waits there. After three minutes the page has **Take it back**, and one slide brings it home.
 
 ## Would you have survived?
 
@@ -33,33 +44,44 @@ For 2, 3, 5 and 10 times, the page says how often the coin really moved that far
 
 ## What it costs
 
-| | |
-|---|---|
-| Opening | 0.05% of the whole size. $100 at five times is $500, so 25 cents |
-| Closing | Nothing |
-| Holding it | Longs and shorts pay each other a little every hour. The page says who pays whom, and how much in a day |
-| Gas | On us |
+| | On Mainnet, at Zenex | On Testnet, at Noether |
+|---|---|---|
+| Opening | At most 0.07% of the whole size, and 1 cent. $1 at ten times is $10, so under 2 cents | 0.05% of the whole size. $100 at five times is $500, so 25 cents |
+| Closing | The same again | Nothing |
+| A stop loss or a take profit | 1 cent each. Moving one costs nothing more | Free. When it goes off, 0.01% of the whole size |
+| Holding it | Longs and shorts pay each other a little as time goes by, and the side with more in it pays interest too | Longs and shorts pay each other a little every hour |
+| Gas | On us | On us |
+
+What the page says your trade is worth has the cost of holding it in it already.
+
+## When it ends by itself
+
+The more times you take, the nearer the price where the market ends the trade. At ten times on Mainnet that’s when Lumens has gone about 9% the wrong way. The page shows that price before you slide, and as a line on the graph afterwards. You can never lose more than you put in.
 
 ## Keep a loss small
 
 - **Stop loss** ends the trade when the price goes against you as far as you allow.
 - **Take profit** ends it when it has earned what you wanted.
-- **A stop that follows** moves along while the price goes your way, and stays put when it doesn’t. You choose how far behind, from 0.1% to 50%.
+- **A stop that follows** moves along while the price goes your way, and stays put when it doesn’t. You choose how far behind, from 0.1% to 50%. It’s there for trades at Noether and in [a contract of your own](/check/contracts#a-long-or-short-of-your-own).
 
 Each is a tag on the graph. Pull it to a price, or type it. They go off by themselves, also while your phone is off, and the money comes home to your address.
 
-You can also **put in more**, which moves the end further away, or close a quarter or half of it.
+You can also **put in more**, from $1, which moves the end further away, or close a quarter or half of it. A trade at Zenex can be closed from 30 seconds after it was opened.
 
 **If you have no stop, we warn you twice:** halfway to the end, and in the last quarter. The message comes also while the wallet is closed, and says at which price it ends.
 
 ## Who’s on the other side
 
-[Noether](https://noether.exchange), an exchange that runs in Stellar contracts. It runs on Testnet today. Its keepers watch the price and end a trade at your stop. Your wallet’s contract holds the trade and can only send the money to your own address.
+**On Mainnet, [Zenex](https://zenex.trade).** Other people put dollars in its pot. The pot pays the traders who win, and keeps what the others lose. While your trade is open, Zenex’s contract holds the money you put in. Its own machine watches the price and ends a trade at your stop, also while your phone and our server are off. The trade belongs to your wallet’s contract, and that can only send the money to your own address.
 
-For Mainnet we also wrote [a contract of our own](/check/contracts#a-long-or-short-of-your-own): a long or short on Lumens that needs no exchange’s pot. It borrows from Blend, and only your trade is in it. Switch the wallet to Mainnet, and that’s the one it opens.
+Nobody outside has checked Zenex’s newest code, and its owner can pause it. The wallet says so before you slide, and that’s why no more than $200 goes into one trade.
+
+**On Testnet, [Noether](https://noether.exchange),** an exchange that runs in Stellar contracts. Its contract holds the money you put in, and its keepers watch the price and end a trade at your stop. Your wallet’s contract holds the trade and can only send the money to your own address. The day Noether opens on Mainnet, the wallet turns its coins on there too.
+
+**For Lumens on Mainnet we also wrote [a contract of our own](/check/contracts#a-long-or-short-of-your-own):** a long or short that needs no exchange’s pot. It borrows from Blend, and only your trade is in it. It goes one or two times, from $10, and from $15 for a long at two times. When Zenex takes no new trades, that’s the one the wallet opens.
 
 ## See how it went
 
 **Trades** on Home has what’s open and what’s finished, from your address’s own history on Stellar. When a trade ends, a slip says what you put in, what came back and why it ended. One that won can be shared as a picture.
 
-In a hurry? Press search and type it: **long btc 5x 20**.
+In a hurry? Press search and type it: **long btc 5x 20** on Testnet, or **long xlm 10x 1** on Mainnet.

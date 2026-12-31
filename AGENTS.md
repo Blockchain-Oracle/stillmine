@@ -50,7 +50,7 @@ The contracts' addresses are [below](#what-it-does-and-where), and the transacti
 
 | What a person can do | The screens | What's behind it |
 |---|---|---|
-| Go long or short on 14 coins, up to 10×, with stops | [`wallet/perps`](packages/ui/src/wallet/perps) | [`core/src/trade`](packages/core/src/trade), [`api/src/trades`](apps/api/src/trades), and for Mainnet [`contracts/margin`](contracts/margin/src/lib.rs) |
+| Go long or short up to 10×, with stops: on Mainnet on Lumens, from $1, at Zenex. On Testnet on 14 coins, at Noether | [`wallet/perps`](packages/ui/src/wallet/perps) | [`core/src/trade`](packages/core/src/trade): [`zenex.ts`](packages/core/src/trade/zenex.ts), [`noether.ts`](packages/core/src/trade/noether.ts), and who runs which coin where in `marketsFor` in [`sums.ts`](packages/core/src/trade/sums.ts). [`api/src/trades`](apps/api/src/trades). And our own contract for Lumens on Mainnet, [`contracts/margin`](contracts/margin/src/lib.rs) |
 | Bet on where a price goes, in five minutes to a day | [`wallet/rounds`](packages/ui/src/wallet/rounds) | [`contracts/rounds`](contracts/rounds/src/lib.rs), [`core/src/rounds`](packages/core/src/rounds), [`api/src/rounds`](apps/api/src/rounds) |
 | See what people trade, and copy a trade | [`wallet/social`](packages/ui/src/wallet/social) | [`core/src/market/results.ts`](packages/core/src/market/results.ts), [`core/src/social`](packages/core/src/social), [`api/src/people`](apps/api/src/people) |
 | Make the address quantum-safe, and keep it | [`wallet/gate`](packages/ui/src/wallet/gate), [`wallet/protection`](packages/ui/src/wallet/protection) | [`contracts/guard`](contracts/guard/src/lib.rs), [`contracts/factory`](contracts/factory/src/lib.rs), [`core/src/change`](packages/core/src/change) |
@@ -70,8 +70,10 @@ Every feature with its transaction on Stellar: [README](README.md#every-feature-
 |---|---|
 | The factory, which makes one guard for each wallet | Mainnet `CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY`<br>Testnet `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
 | Up or Down | Mainnet `CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI`<br>Testnet `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
-| What makes one small contract per person, for a long or short on Lumens. Used on Mainnet, where Noether isn't open yet | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`<br>On Testnet `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
-| One address that did all of it, 65 transactions | [`GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) |
+| What makes one small contract per person, for a long or short on Lumens, 1 or 2 times, with a loan from Blend. Used on Mainnet when Zenex takes no new trades | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`<br>On Testnet `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
+| Not ours: Zenex's market, for a long or short on Lumens, 1 to 10 times, from $1. It holds the money while a trade is open. Used on Mainnet | Mainnet `CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB`<br>Testnet `CDNT4MLYK7FDJJIPMAWZQZ2IM2OOTSP7UVCO6WFLX6MMSXC3MGEWT5F4`, for trying it |
+| Not ours: Noether's market, for a long or short on 14 coins. Used on Testnet. On Mainnet the wallet turns it on by itself the day it opens | Mainnet `CBC2XPFPI2DI7CVGRHDLVIHENIPFJJOGSUPAHLWZ43UTHK5TFJVIHJTC`<br>Testnet `CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN` |
+| One address that did all of it on Testnet, 65 transactions | [`GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) |
 
 ## Working on the phone app
 
