@@ -1768,12 +1768,11 @@ New code from the first line, in this repository, with every step in [the histor
 ## What’s next
 
 - **Mainnet.** The five contracts go up with one command that has been run on Testnet, and each step’s cost there is [worked out](#what-it-costs). An outside review of the contracts comes with it.
-- **Copying everything somebody does,** within a sum and a limit that you set ahead. Today it’s one trade at a time.
-- **More rounds:** a week, a month, stocks and gold. And getting out of a round before it ends.
-- **The stores:** the App Store, Google Play and the Chrome Web Store. Until then [every app is here](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
-- **Tap to pay, from hand to hand.** NFC and Apple’s Nearby Interaction are in the phone apps, [a payment from one app to the other](#tap-to-pay) is on Stellar, and two phones in two hands come next.
-- **A first transfer on five more networks.** Dollars have crossed both ways with Arc, and out to Base and Solana. Ethereum, Arbitrum, Polygon, Optimism and Avalanche use the same code.
-- **Stellar’s own quantum-safe keys,** when they come. Your address takes one the way it takes every change today, and stays where it is.
+- **The App Store, Google Play and the Chrome Web Store.** Until then [every app is here](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
+- **Cash.** Take dollars out of the wallet as cash at a MoneyGram desk, in [more than 170 countries](https://moneygram.com/us/en/ramps), and bring cash in where they accept it. Their service already runs on Stellar.
+- **Bitcoin and other coins from more networks,** straight to your Stellar address, through NEAR Intents.
+- **Copy a trader.** Everything they do, within a sum and a limit that you set ahead.
+- **More to bet on:** gold, stocks and currencies, over a week or a month. And getting out of a round before it ends.
 
 ## Questions people ask
 

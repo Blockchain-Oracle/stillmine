@@ -5,6 +5,7 @@ const config: NextConfig = {
   // Plain files, so the docs stay up on their own and need no server.
   output: 'export',
   images: { unoptimized: true },
+  devIndicators: false,
 }
 
 export default createMDX()(config)

@@ -166,9 +166,9 @@ It also has five of the event’s own ideas inside, from all four levels: a mark
 ## What’s next
 
 - **Mainnet.** The contracts go up with one command that has been run on Testnet, and what each step costs there is worked out. An outside review comes with it.
-- **Copying everything somebody does,** within a sum you set ahead. **More rounds:** a week, a month, stocks and gold.
 - **The App Store, Google Play and the Chrome Web Store.** Until then every app is on [GitHub](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
-- **Tap to pay between two phones in two hands,** and a first transfer on five more of the bridge’s networks. Arc has gone both ways, and Base and Solana outwards.
-- **Stellar’s own quantum-safe keys,** when they come. Your address takes one the way it takes every change today, and stays where it is.
+- **Cash.** Take dollars out as cash at a MoneyGram desk, in [more than 170 countries](https://moneygram.com/us/en/ramps). Their service already runs on Stellar.
+- **Bitcoin and other coins from more networks,** straight to your Stellar address.
+- **Copy a trader:** everything they do, within a sum you set ahead. **More to bet on:** gold, stocks and currencies, over a week or a month.
 
 Every payment here really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).

@@ -120,6 +120,40 @@ body {
 .prose td:first-child code {
   white-space: nowrap;
 }
+@media (width < 640px) {
+  .prose .rows :is(tbody, tr, td) {
+    display: block;
+    border: 0;
+  }
+  .prose table.rows {
+    display: block;
+  }
+  .prose .rows thead {
+    display: none;
+  }
+  .prose .rows tr {
+    padding: 16px;
+  }
+  .prose .rows tr + tr {
+    border-top: 1px solid var(--color-hair);
+  }
+  .prose .rows td {
+    padding: 0;
+  }
+  .prose .rows td:first-child {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .prose .rows [data-name] {
+    margin-top: 10px;
+  }
+  .prose .rows [data-name]::before {
+    content: attr(data-name);
+    display: block;
+    color: var(--color-fd-muted-foreground);
+    font-size: 13px;
+  }
+}
 
 /* A real screen of the wallet. Its light picture by day, its dark one by night. */
 .shot {
@@ -260,4 +294,487 @@ body {
 }
 .drawing .turn text {
   fill: var(--color-page);
+}
+
+/* On a phone: whatever is pressed is 44 px, and nothing lies on a command. */
+@media (width < 768px) {
+  #nd-subnav [data-header-body] button {
+    min-width: 44px;
+    height: 44px;
+  }
+  .prose .shiki > .absolute:has(> button) {
+    top: 2px;
+    right: 2px;
+  }
+  .prose .shiki > .absolute > button {
+    width: 44px;
+    height: 44px;
+  }
+  .prose .shiki > .absolute:has(> button) + .fd-scroll-container {
+    margin-right: 48px;
+  }
+  #nd-page[data-full="false"] > p + div:has(> button) {
+    padding-bottom: 12px;
+  }
+  #nd-page[data-full="false"] > p + div > button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #nd-notebook-layout:has([data-toc-popover]) {
+    --fd-toc-popover-height: 45px;
+  }
+  [data-toc-popover-trigger] {
+    height: 44px;
+  }
+  [data-toc-popover-content] a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* The first page. */
+.front-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+.front-top p {
+  margin-top: 10px;
+  color: var(--color-soft);
+  font-size: 18px;
+}
+.front-top a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding-inline: 22px;
+  border-radius: 24px;
+  background: var(--color-fill);
+  font-weight: 560;
+}
+.front-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.front-cards a {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--color-fill);
+  transition: background 0.2s;
+}
+.front-cards a:hover {
+  background: var(--color-press);
+}
+.front-cards b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.front-cards span {
+  color: var(--color-soft);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+/* A piece of the screen, standing on the card's lower edge. */
+.front-cards figure {
+  order: 1;
+  height: 236px;
+  margin: 16px 0 -16px;
+}
+.front-cards .shot {
+  border-radius: 18px;
+}
+.front-cards img {
+  margin-top: var(--from);
+}
+/* Without the dimmed page at both sides of its sheet. */
+.front-cards img[src*="get-paid"] {
+  width: 108%;
+  max-width: none;
+  margin-inline: -4%;
+}
+@media (width < 1100px) {
+  .front-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 768px) {
+  .phone {
+    display: none;
+  }
+}
+
+/* On a phone: a home screen. It's as tall as what's left under the header, so there's nothing to scroll to. */
+@media (width < 768px) {
+  .front-top,
+  .front-cards {
+    display: none;
+  }
+  #nd-page:has(.phone) {
+    padding: 12px 12px 14px;
+  }
+  .phone {
+    display: grid;
+    grid-template: 1.1fr 1fr 1fr auto auto / 1fr 1fr;
+    gap: 10px;
+    height: clamp(470px, 100svh - 82px, 740px);
+    letter-spacing: -0.01em;
+  }
+  .phone > a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 13px 15px 0;
+    border-radius: 24px;
+    background: var(--color-fill);
+  }
+  .phone a,
+  .dock > * {
+    transition: scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .phone > a:active {
+    background: var(--color-press);
+  }
+  .phone > a:active,
+  .phone nav a:active,
+  .dock > :active {
+    scale: 0.96;
+  }
+  .phone .wide,
+  .phone nav,
+  .dock {
+    grid-column: 1 / -1;
+  }
+  .phone b {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .phone > a > span {
+    color: var(--color-soft);
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .phone > a > :is(i, svg) {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    font-style: normal;
+  }
+  .seal {
+    display: block;
+    border-radius: 50%;
+    background: var(--disc);
+    aspect-ratio: 1;
+  }
+  .seal path {
+    fill: none;
+    stroke: var(--mark);
+  }
+
+  .candles {
+    width: calc(100% + 30px);
+    margin: 6px -15px 12px;
+    overflow: visible;
+  }
+  .candles g g {
+    fill: var(--color-down);
+    stroke: var(--color-down);
+  }
+  .candles g[data-up] {
+    fill: var(--color-up);
+    stroke: var(--color-up);
+  }
+  .candles path {
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  .candles rect {
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: top;
+  }
+  .candles [data-up] rect {
+    transform-origin: bottom;
+  }
+
+  .phone > a > .turn {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0 14px;
+  }
+  .turn svg {
+    height: 100%;
+  }
+  .turn path {
+    fill: none;
+    stroke: var(--color-up);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+  .turn path + path {
+    stroke: var(--color-down);
+  }
+  .clock circle {
+    fill: none;
+    stroke: var(--color-hair);
+    stroke-width: 7;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+  .clock circle + circle {
+    stroke: var(--color-up);
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .clock text {
+    fill: var(--color-ink);
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-anchor: middle;
+  }
+
+  .trades {
+    margin: 4px 0 10px;
+  }
+  .trades::before {
+    content: "";
+    position: absolute;
+    inset: 50% -15px auto;
+    height: 1.5px;
+    background: var(--color-ink);
+  }
+  .trades > i {
+    position: absolute;
+    bottom: 50%;
+    left: var(--at);
+    width: 1.5px;
+    height: var(--by);
+    background: var(--color-soft);
+    transition: left 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .trades > [data-sold] {
+    top: 50%;
+    bottom: auto;
+  }
+  .trades .seal {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    translate: -50% -50%;
+  }
+  .trades > [data-sold] .seal {
+    top: 100%;
+  }
+  /* You, beside the one you copied. */
+  .copied {
+    position: absolute;
+    top: 5px;
+    left: 15px;
+  }
+  .copied .seal {
+    width: 18px;
+    outline: 2px solid var(--color-fill);
+  }
+
+  .big .seal {
+    position: absolute;
+    top: 0;
+    right: -30px;
+    width: 136px;
+  }
+  .big path {
+    stroke-width: 0.8;
+    transform-origin: 50px 50px;
+    transition: rotate 1.2s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+
+  .phone > a > .pay {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pay > svg {
+    position: absolute;
+    inset: 0 20px;
+    width: calc(100% - 40px);
+    height: 100%;
+  }
+  .pay > svg path {
+    fill: none;
+    stroke: var(--color-soft);
+    stroke-width: 1.1;
+    vector-effect: non-scaling-stroke;
+  }
+  .pay .seal {
+    position: relative;
+    width: 44px;
+  }
+  .road {
+    position: absolute;
+    inset: 0 20px;
+  }
+  .coin {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    opacity: 0;
+    translate: -50% -50%;
+  }
+  .got {
+    position: absolute;
+    right: 8px;
+    bottom: calc(50% + 24px);
+    color: var(--color-in);
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 650;
+    opacity: 0;
+  }
+
+  .phone nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 2px;
+  }
+  .phone nav a {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .phone nav i {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+    background: var(--color-fill);
+  }
+  .phone nav svg {
+    width: 24px;
+    fill: currentColor;
+  }
+
+  .dock {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .dock > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding-inline: 22px;
+    border-radius: 28px;
+    background: var(--color-fill);
+    font-size: 16px;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .dock > a {
+    padding-right: 6px;
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+  .dock svg {
+    width: 46px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+  .dock g {
+    transform-origin: 50px 50px;
+    transition: rotate 1.2s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .dock .arrow {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+
+  /* The smallest phones: the names say enough, and the drawings get the room. */
+  @media (height < 600px) {
+    .phone > a > span {
+      display: none;
+    }
+  }
+  @media (width < 360px) {
+    .phone b {
+      font-size: 15.5px;
+    }
+  }
+
+  /* It stands up from the top down when the page opens. What moves after that: `alive.tsx`. */
+  @media (prefers-reduced-motion: no-preference) {
+    .candles g g {
+      animation: front-stand 0.5s calc(var(--i) * 14ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .trades > i {
+      animation: front-rise 0.5s calc(0.3s + var(--i) * 70ms) cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+    }
+    .trades .seal {
+      animation: front-pop 0.5s calc(0.3s + var(--i) * 70ms) cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+    }
+    .copied .seal {
+      animation-delay: 1.1s;
+    }
+    .big .seal {
+      animation: front-turn 1.1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    .phone nav i {
+      animation: front-pop 0.45s 0.1s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+    }
+  }
+}
+/* While a widget opens, `alive.tsx` moves both pages. */
+.opens::view-transition-old(root),
+.opens::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes front-rise {
+  from {
+    height: 0;
+  }
+}
+@keyframes front-pop {
+  from {
+    scale: 0;
+  }
+}
+@keyframes front-stand {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes front-turn {
+  from {
+    transform: rotate(-70deg) scale(0.7);
+  }
 }

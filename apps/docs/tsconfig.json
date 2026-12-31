@@ -5,7 +5,12 @@
     "incremental": true,
     "allowJs": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./*"], "collections/*": ["./.source/*"] }
+    // The wallet's `shape.ts` draws the seals here too, and its own packages aren't installed for the docs.
+    "paths": {
+      "@/*": ["./*"],
+      "collections/*": ["./.source/*"],
+      "@stillmine/tokens": ["../../packages/tokens/index.ts"]
+    }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules", "out"]
