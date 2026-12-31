@@ -403,15 +403,12 @@
       "hash": "7aa0aee19a72a6866aaad7bb9d7fc72a1bec9110a381e72a1efe0b8686b1068e",
       "of": "GCX64CFBFMEUDGKDDQ4ZMLQASOSG7EC2HBH43Z52GSTVICXGU7AE6A5T",
       "steps": [
-        "2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721",
         "1bce388ea2b3e4af1f79ec3d66a82736a3303904da8d86636a20bc0200f86841",
         "d923e15ecc9f7efb6cfbe7b1105987acc8e9c978c6985d6c7aa9807e75607a89",
         "7aa0aee19a72a6866aaad7bb9d7fc72a1bec9110a381e72a1efe0b8686b1068e"
       ],
       "at": "2026-12-31T10:50:57Z",
-      "moved": {
-        "USDC": "+9.85"
-      }
+      "moved": {}
     }
   ],
   "refused": [

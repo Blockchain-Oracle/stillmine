@@ -637,7 +637,10 @@ await roundPaid()
   const { _embedded } = await record<{ _embedded: { records: { hash: string; created_at: string }[] } }>(
     `/accounts/${hers}/transactions?order=desc&limit=20`,
   )
-  const hashes = _embedded.records.filter((r) => Date.parse(r.created_at) > from - 5_000).map((r) => r.hash)
+  // The round's payout can be only seconds older, and it's written down already.
+  const hashes = _embedded.records
+    .filter((r) => Date.parse(r.created_at) > from - 5_000 && !rows.some((x) => x.hash === r.hash))
+    .map((r) => r.hash)
   // No signature of the guard's: the way out was agreed to ahead, and only her own keys can open the safe it lies in.
   const leaves = 'The other wallet goes back to an ordinary key, and out of Stillmine'
   write('Leaving', leaves, 'one-time', hashes[0], { of: hers, steps: hashes.reverse() })
