@@ -120,6 +120,40 @@ body {
 .prose td:first-child code {
   white-space: nowrap;
 }
+@media (width < 640px) {
+  .prose .rows :is(tbody, tr, td) {
+    display: block;
+    border: 0;
+  }
+  .prose table.rows {
+    display: block;
+  }
+  .prose .rows thead {
+    display: none;
+  }
+  .prose .rows tr {
+    padding: 16px;
+  }
+  .prose .rows tr + tr {
+    border-top: 1px solid var(--color-hair);
+  }
+  .prose .rows td {
+    padding: 0;
+  }
+  .prose .rows td:first-child {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .prose .rows [data-name] {
+    margin-top: 10px;
+  }
+  .prose .rows [data-name]::before {
+    content: attr(data-name);
+    display: block;
+    color: var(--color-fd-muted-foreground);
+    font-size: 13px;
+  }
+}
 
 /* A real screen of the wallet. Its light picture by day, its dark one by night. */
 .shot {
