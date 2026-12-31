@@ -477,3 +477,10 @@ for (const lost of [false, true])
       }
     },
   )
+
+test("a coin's trades aren't taken for somebody's long or short on a network called market", async () => {
+  const coin = await (await app.request('/market/trades/native')).json()
+  assert.notDeepEqual(coin, { error: 'shape' })
+  for (const network of ['testnet', 'mainnet'])
+    assert.equal((await app.request(`/${network}/trades/native`)).status, 400)
+})
