@@ -36,9 +36,11 @@ export function useLive() {
   const { data, dataUpdatedAt } = q
   const since = now - dataUpdatedAt
   const late = !online || since > OLD
+  // Back after a while: the new answer is on its way, and that isn't a lost connection.
+  const renews = online && late && q.isFetching && !q.failureCount
   const at = data ? data.at + (late ? 0 : Math.max(0, since) / SECOND) : now / SECOND
   const list = useMemo(() => data?.list.filter((s) => !unseen.has(s.who)), [data, unseen])
-  return { ...{ list, at, late, failed: q.isError && !data }, again: () => void q.refetch() }
+  return { ...{ list, at, late, renews, failed: q.isError && !data }, again: () => void q.refetch() }
 }
 /** Somebody's last swaps from the public record. */
 export function useStranger(address: string, wanted = true) {
