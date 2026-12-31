@@ -752,6 +752,12 @@ body {
     }
   }
 }
+/* While a widget opens, `alive.tsx` moves both pages. */
+.opens::view-transition-old(root),
+.opens::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 @keyframes front-rise {
   from {
     height: 0;

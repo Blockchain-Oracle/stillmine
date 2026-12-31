@@ -77,15 +77,15 @@ export const CANDLES = [
 ] as const
 /** So many stand on the graph at once. The rest come one by one. */
 export const SHOWN = 31
-/** Where the graph has to be so that candle `last` is its newest: how far along, how far up, and how tall. */
-export function placeOf(last: number) {
-  const seen = CANDLES.slice(last - SHOWN + 1, last + 1)
+/** Where the graph has to be so that candle `last` is its newest and `many` can be seen: how far along and up, how wide and tall. */
+export function placeOf(last: number, many = SHOWN) {
+  const seen = CANDLES.slice(last - many + 1, last + 1)
   const top = Math.min(...seen.map(([, high]) => high))
-  const tall = 100 / (Math.max(...seen.map(([, , low]) => low)) - top)
-  return [(SHOWN - 1 - last) * 10, -top * tall, tall] as const
+  const [wide, tall] = [SHOWN / many, 100 / (Math.max(...seen.map(([, , low]) => low)) - top)]
+  return [(many - 1 - last) * 10 * wide, -top * tall, wide, tall] as const
 }
-export const graph = ([along, up, tall]: readonly [number, number, number]) =>
-  `translate(${along.toFixed(2)}px, ${up.toFixed(2)}px) scaleY(${tall.toFixed(5)})`
+export const graph = ([along, up, wide, tall]: readonly [number, number, number, number]) =>
+  `translate(${along.toFixed(2)}px, ${up.toFixed(2)}px) scale(${wide.toFixed(4)}, ${tall.toFixed(5)})`
 
 /** The threads between two people: one wave, each a little later than the one before, and all meet at both ends. */
 export const THREADS = 6

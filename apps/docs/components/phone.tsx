@@ -36,7 +36,7 @@ const trades = [
   [30, -48, 'teal'],
   [49, 72, 'indigo'],
   [69, -72, 'sky'],
-  [88, 54, 'apricot'],
+  [88, 54, 'plum'],
 ] as const
 
 /** Somebody's seal, woven the way the wallet does it. */
