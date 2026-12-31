@@ -19,6 +19,22 @@ const NOT_A_PASSWORD = { 'data-1p-ignore': true, 'data-lpignore': 'true', 'data-
 /** One long run, and no word has twenty letters. */
 const isKey = (text: string) => /^\s*[sg][a-z2-7]{12}/i.test(text) && !/\s/.test(text.trim())
 const [SHORT, LONG] = [12, 24]
+const wordsIn = (text: string) => {
+  const words = text.split(/\s+/).filter(Boolean)
+  /** A space after the last one starts the next. */
+  return { words, next: !text || /\s$/.test(text) ? words.length : words.length - 1 }
+}
+/**
+ * The field lies over the place of the word that's typed now, and is the same one for all of them. Made new for every
+ * word, a phone's keyboard lost it for a moment, and the letters typed in that moment.
+ */
+const placeOf = (at: number, many: boolean) => ({
+  top: Math.floor(at / ACROSS) * ((many ? 38 : 44) + GAP),
+  left: `${((at % ACROSS) * 100) / ACROSS}%`,
+  marginLeft: ((at % ACROSS) * GAP) / ACROSS,
+})
+/** As in gate.css. */
+const [ACROSS, GAP] = [3, 6]
 
 export function WordsField({
   of: { text, setText, setLeft, typed },
@@ -38,9 +54,7 @@ export function WordsField({
 }) {
   const [shown, setShown] = useState(false)
   const field = useRef<HTMLInputElement>(null)
-  const words = text.split(/\s+/).filter(Boolean)
-  /** A space after the last one starts the next. */
-  const next = !text || /\s$/.test(text) ? words.length : words.length - 1
+  const { words, next } = wordsIn(text)
   /** One before it that they went back to. */
   const [back, setBack] = useState<number>()
   const at = back ?? next
@@ -54,23 +68,36 @@ export function WordsField({
     moved.current = at
   }, [at])
 
-  const put = (all: string) => {
-    setBack(undefined)
+  // Quick fingers are ahead of the page, so every letter is added to what was typed and not to what was drawn last.
+  const latest = useRef({ text, back })
+  latest.current = { text, back }
+  const keep = (all: string, still?: number) => {
+    latest.current = { text: all, back: still }
     setText(all)
+    setBack(still)
+  }
+  /** What was just taken out of the field. On a phone, a letter typed before it's empty still comes with it in front. */
+  const taken = useRef('')
+  const put = (all: string) => {
+    taken.current = ''
+    keep(all)
     field.current?.focus()
   }
-  const change = (value: string) => {
-    if (key || isKey(value)) return setText(value.trim())
+  const change = (all: string) => {
+    if (key || isKey(all)) return keep(all.trim())
+    const { text, back } = latest.current
+    const { words, next } = wordsIn(text)
+    const before = taken.current
+    const value = before && all !== before && all.startsWith(before) ? all.slice(before.length) : all
+    if (value === all) taken.current = ''
     const typedHere = value.split(/[^a-z]+/i).filter(Boolean)
     const over = /[^a-z]$/i.test(value)
-    if (back !== undefined) {
-      const rest = words.with(back, typedHere[0] ?? '')
-      if (typedHere.length > 1) rest.splice(back, 1, ...typedHere)
-      setText(`${rest.join(' ')}${/\s$/.test(text) ? ' ' : ''}`)
-      if (over || typedHere.length > 1) setBack(undefined)
-      return
-    }
-    setText([...words.slice(0, next), ...typedHere].join(' ') + (over || (!value && next) ? ' ' : ''))
+    if (over) taken.current = all
+    if (back === undefined)
+      return keep([...words.slice(0, next), ...typedHere].join(' ') + (over || (!value && next) ? ' ' : ''))
+    const rest = words.with(back, typedHere[0] ?? '')
+    if (typedHere.length > 1) rest.splice(back, 1, ...typedHere)
+    keep(`${rest.join(' ')}${/\s$/.test(text) ? ' ' : ''}`, over || typedHere.length > 1 ? undefined : back)
   }
   const paste = async (from: HTMLElement) => {
     const found = await copied(from)
@@ -111,6 +138,7 @@ export function WordsField({
       onChange={(e) => change(e.target.value)}
       onBlur={() => setLeft(true)}
       onFocus={() => setLeft(false)}
+      style={key ? undefined : placeOf(at, places === LONG)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault()
@@ -119,43 +147,43 @@ export function WordsField({
         // Back over the edge of one word is into the one before it.
         if (e.key === 'Backspace' && !e.currentTarget.value && at && back === undefined) {
           e.preventDefault()
-          setText(words.join(' '))
+          taken.current = ''
+          keep(words.join(' '))
         }
       }}
     />
   )
   return (
     <div className="gt-body wd" dir="ltr">
-      {key ? (
-        <div className="wd-key">{input}</div>
-      ) : (
-        <ol className="wd-all" data-many={places === LONG || undefined}>
-          {Array.from({ length: Math.max(places, Math.min(words.length, LONG)) }, (_, i) => {
-            const bad = typed.is === 'wrong-word' && typed.at === i + 1
-            const word = words[i]
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a place for a word never moves
-              <li key={i} data-now={i === at || undefined} data-wrong={bad || undefined}>
-                <i>{i + 1}</i>
-                {i === at ? (
-                  input
-                ) : word ? (
-                  <button type="button" aria-label={t`Word ${i + 1}`} onClick={() => setBack(i)}>
-                    {shown || bad ? word : '•••••'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    onClick={() => field.current?.focus()}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      )}
+      <div className={key ? 'wd-key' : 'wd-all'} data-many={places === LONG || undefined}>
+        {!key && (
+          <ol>
+            {Array.from({ length: Math.max(places, Math.min(words.length, LONG)) }, (_, i) => {
+              const bad = typed.is === 'wrong-word' && typed.at === i + 1
+              const word = words[i]
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a place for a word never moves
+                <li key={i} data-now={i === at || undefined} data-wrong={bad || undefined}>
+                  <i>{i + 1}</i>
+                  {i === at ? null : word ? (
+                    <button type="button" aria-label={t`Word ${i + 1}`} onClick={() => setBack(i)}>
+                      {shown || bad ? word : '•••••'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onClick={() => field.current?.focus()}
+                    />
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+        {input}
+      </div>
       <div className="wd-under">
         <div className="wl-under">
           {says ? (
