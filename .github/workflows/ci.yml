@@ -32,9 +32,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm words:check
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm size
       - run: pnpm secrets
       - name: Which apps have to be made again
         id: changed
@@ -42,6 +39,31 @@ jobs:
         run: scripts/changed.sh | tee -a "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Every test, and how much of the code they reach. Each package has a floor, in its own `coverage` script: new code
+  # without tests that pulls it under that floor fails here, and with `pnpm coverage` on your own computer.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: |
+          set -o pipefail
+          pnpm coverage | tee coverage.log
+      - name: How much the tests reach
+        if: always()
+        run: node scripts/coverage.mjs coverage.log | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Everything that ships is made, and none of it may grow past its limit.
+  builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm size
 
   contracts:
     runs-on: ubuntu-latest
@@ -116,10 +138,21 @@ jobs:
           curl -fsSi http://localhost:9000/llms-full.txt | grep -i "content-type: text/plain"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/nothing-here)" = 404
 
+  # One name for all of it. A pull request can be merged when this one is green.
+  passed:
+    needs: [code, tests, builds, contracts, record, images]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: jq -e 'all(.[]; .result == "success")' <<<"$ALL"
+        env:
+          ALL: ${{ toJSON(needs) }}
+
   # The three apps people download. Each is made only when something in it changed and every check passed, and goes to
   # github.com/Blockchain-Oracle/stillmine/releases, where the link to a file never changes.
   extension:
-    needs: [code, contracts]
+    needs: [code, tests, builds, contracts]
     if: needs.code.outputs.extension == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -137,7 +170,7 @@ jobs:
   # most of the time. It's made once and kept under a fingerprint of everything in it. While that stays the same, only
   # the new screens are put in.
   android:
-    needs: [code, contracts]
+    needs: [code, tests, builds, contracts]
     if: needs.code.outputs.android == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -241,7 +274,7 @@ jobs:
           retention-days: 3
 
   iphone:
-    needs: [code, contracts]
+    needs: [code, tests, builds, contracts]
     if: needs.code.outputs.iphone == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15

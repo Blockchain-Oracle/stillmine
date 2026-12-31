@@ -39,6 +39,7 @@ All optional. They go in `apps/api/.env`; [`apps/api/.env.example`](apps/api/.en
 | Everything the README promises, in one go | `node proof/all.mjs`. About two minutes, exit code 0 when it all holds |
 | Only the transactions on Stellar | `node proof/all.mjs 1`. Installs nothing |
 | Linter, types, tests, builds, sizes, secrets | `pnpm check` |
+| How much of the code the tests reach | `pnpm coverage`. Fails under each package's floor, and so does GitHub |
 | One package's tests | `pnpm --filter @stillmine/core test`, and the same for `ui`, `api`, `web`, `extension`, `mobile` |
 | The contracts | `cd contracts && stellar contract build && cargo test -p tests`. Needs Rust and [Stellar's tool](https://developers.stellar.org/docs/tools/cli) |
 | The money rules, with real Testnet transactions | in `packages/core`: `pnpm prove T1`, `pnpm prove:crash`, `pnpm prove:change`, `pnpm prove:earn` |

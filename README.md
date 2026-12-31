@@ -1497,6 +1497,24 @@ GitHub builds all five from this code on every push, and stops if a fingerprint 
 
 `prove:thief` and `prove:change` need `stellar contract build` in `contracts/liar` first. `prove:server` and `prove:bring` need `pnpm dev:api` running, and `prove:across` needs [Foundry’s](https://getfoundry.sh) `cast`.
 
+### Checked on every change
+
+[![checks](https://github.com/Blockchain-Oracle/stillmine/actions/workflows/ci.yml/badge.svg)](https://github.com/Blockchain-Oracle/stillmine/actions/workflows/ci.yml) [![review](https://github.com/Blockchain-Oracle/stillmine/actions/workflows/review.yml/badge.svg)](https://github.com/Blockchain-Oracle/stillmine/actions/workflows/review.yml)
+
+A change gets to `main` through a pull request, once GitHub has done all of this with it:
+
+| | What it looks at |
+|---|---|
+| **code** | Style, types, every sentence in six languages, and that no secret is in it |
+| **tests** | All 1017 tests, and that they still reach as much of the code as before. Each package has a floor, and the table is on every run’s page |
+| **builds** | The website, the extension, the server and the docs, and that no surface grew past its limit |
+| **contracts** | Builds all five from the code here. The result has to be byte for byte what runs on Stellar. Then 79 tests on the compiled code |
+| **record** | Asks Stellar again about every transaction of the address above |
+| **images** | Makes the three containers, starts them, and asks each one something |
+| **review** | CodeQL follows what comes in from outside through the code to where it could do harm, in TypeScript, Rust and the workflows. A new package with a known hole is stopped |
+
+Then it makes the extension and the phone apps again, if something in them changed, checks that the Android app is signed with our key and asks for no permission it doesn’t need, and puts them under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest). How to take part: [CONTRIBUTING.md](CONTRIBUTING.md). The files: [`ci.yml`](.github/workflows/ci.yml), [`review.yml`](.github/workflows/review.yml).
+
 ### How each part was tried
 
 Every payment in this file moved on Stellar’s Testnet. What pressed the button differs:
