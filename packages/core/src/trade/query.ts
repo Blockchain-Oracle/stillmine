@@ -12,13 +12,16 @@ const CATCHES_UP = 1_000
 
 export const hasTrades = (network: NetworkId) => !!(NOETHER[network] || POCKETS[network])
 
+/** Somebody without a wallet here has no trades. The market itself stands in for them, so it still says whether it's open. */
+export const nobodyAt = (network: NetworkId) => NOETHER[network]?.market ?? ''
+
 /** `since`: the block their last change to one landed in. An answer from before that doesn't count. */
 export const tradesQuery = (network: NetworkId, owner: string, guard: string, since = 0) => ({
   queryKey: [network, owner, 'trades'] as const,
   // Read when it's asked for: Home stands without it.
   queryFn: async ({ signal }: { signal: AbortSignal }) => {
     const { readTrades } = await import('./read.ts')
-    const pocket = pocketOn(network, { owner, guard })
+    const pocket = guard === nobodyAt(network) ? undefined : pocketOn(network, { owner, guard })
     return readTrades(placeOf(network), { guard, ...(pocket && { pocket }) }, signal)
   },
   enabled: !!guard && hasTrades(network),

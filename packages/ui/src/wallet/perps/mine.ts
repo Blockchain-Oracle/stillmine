@@ -5,18 +5,21 @@ import type { Item } from '@stillmine/core/read/activity'
 import type { Row } from '@stillmine/core/read/rows'
 import type { Open } from '@stillmine/core/trade/check'
 import type { Ended } from '@stillmine/core/trade/ended'
-import { hasTrades, tradesQuery } from '@stillmine/core/trade/query'
+import { hasTrades, nobodyAt, tradesQuery } from '@stillmine/core/trade/query'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useAroundWallet, useSaved, useWallet } from '../bindings.tsx'
 
-/** Every trade that's open, read from Stellar. */
-export function useTrades(near = true) {
+/**
+ * Every trade that's open, read from Stellar. `looks`: also for somebody without a wallet here, who only wants to know
+ * whether the market is open.
+ */
+export function useTrades(near = true, looks = false) {
   const { actions } = useWallet()
   const { network, owner, guard } = useSaved()
   const theirs = actions.filter((a) => a.what.kind === 'trade' && a.owner === owner && a.network === network)
   const since = theirs.reduce((n, a) => Math.max(n, a.end?.block ?? 0), 0)
-  const q = tradesQuery(network, owner, guard ?? '', since)
+  const q = tradesQuery(network, owner, guard || (looks ? nobodyAt(network) : ''), since)
   // In the middle of one an answer could have it or not. Its end brings a new one.
   const moving = theirs.some(isRunning)
   const read = useQuery({

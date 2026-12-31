@@ -60,6 +60,17 @@ test('Blend ends it when what’s behind it no longer counts for what’s owed',
   near(blend(true, 2, 0.7125).ends, 0.1 * (0.5 / 0.7125))
   near(blend(false, 1, 0.7125).ends, 0.1 * 2 * 0.7125)
   near(blend(false, 2, 0.7125).ends, 0.1 * 1.5 * 0.7125)
+  // What the page shows before anything is open, when nobody has read the pool yet.
+  for (const [long, times] of [
+    [true, 2],
+    [false, 1],
+    [false, 2],
+  ] as const) {
+    const shown = wouldOpen({ by: 'blend', on: 'XLM', long, times, put: D(100) }, D(0.1))
+    assert.equal(shown.ends, blend(long, times, 0.7125).ends)
+    const more = blend(long, times, 0.7125)
+    assert.equal(withMore(more, D(10)).ends, withMore(more, D(10), 0.7125).ends)
+  }
   assert.equal(endsAtBlend({ long: true, fixed: 0n, coins: D(10) }, 0.7), undefined)
 })
 test('the way to the end is told from where they came in', () => {

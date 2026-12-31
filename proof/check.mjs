@@ -2,7 +2,9 @@
  * Asks Stellar about every transaction in `testnet.json` again. Nothing to install, and none of our servers is asked:
  *
  *     node proof/check.mjs
- *     node proof/check.mjs G…   only who may sign for one address, of ours or your own, from Stellar's ledger
+ *     node proof/check.mjs mainnet      the same for Mainnet, with `mainnet.json`
+ *     node proof/check.mjs G…           only who may sign for one address, of ours or your own, from Stellar's ledger
+ *     node proof/check.mjs mainnet G…   the same on Mainnet
  *
  * The file only says what happened. Who said yes to it is worked out here, from the bytes on Stellar's record:
  *
@@ -20,10 +22,13 @@
 import { createHash, createPublicKey, verify } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const FILE = new URL('testnet.json', import.meta.url)
+const real = process.argv[2] === 'mainnet'
+const FILE = new URL(real ? 'mainnet.json' : 'testnet.json', import.meta.url)
 const list = JSON.parse(readFileSync(FILE, 'utf8'))
-const NETWORK = createHash('sha256').update('Test SDF Network ; September 2015').digest()
-const WALLETS = [list, list.other]
+const NETWORK = createHash('sha256')
+  .update(real ? 'Public Global Stellar Network ; September 2015' : 'Test SDF Network ; September 2015')
+  .digest()
+const WALLETS = [list, list.other].filter((w) => w?.guard)
 const GUARDS = WALLETS.map((w) => bytesOf(w.guard).toString('hex'))
 const sha = (...bytes) => createHash('sha256').update(Buffer.concat(bytes)).digest()
 const hexed = (text) => Buffer.from(text, 'hex')
@@ -163,6 +168,8 @@ const COINS = {
   'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56': 'Blend USDC',
   'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN': 'Noether USDC',
   'BTC:GA65UXERDWVYNWEBE7JN3HC5FAY3BXHXRDLBOLOAEQ3VTG6UPGIK3VWM': 'BTC',
+  'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN': 'USDC',
+  'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2': 'EURC',
 }
 /** What came to an address, less what left it. Stellar's own numbers, coin by coin, without the network's fee. */
 function moved(steps, whose) {
@@ -246,7 +253,7 @@ function whoseYes(t) {
   return { ...yes, wrong }
 }
 
-const one = process.argv[2]
+const one = process.argv[real ? 3 : 2]
 if (/^G[A-Z2-7]{55}$/.test(one ?? '')) {
   const a = await signersOf(one)
   const says = {
@@ -280,9 +287,10 @@ for (const row of list.rows) {
     const { says, by, wrong } = t.lost ? { wrong: [t.lost] } : whoseYes(t)
     const main = t.hash === row.hash
     if (main && whole) {
-      if (by !== row.by) wrong.push(`the file says it was ${row.by}`)
+      if (by !== (row.by ?? 'someone')) wrong.push(`the file says it was ${row.by}`)
       if (t.at !== row.at) wrong.push(`it was at ${t.at}`)
-      if (JSON.stringify(found) !== JSON.stringify(row.moved)) wrong.push(`it moved ${JSON.stringify(found)}`)
+      if (JSON.stringify(found) !== JSON.stringify(row.moved ?? {}))
+        wrong.push(`it moved ${JSON.stringify(found)}`)
     }
     if (!wrong.length) right++
     seen.push(...(t.approvals ?? []))
@@ -317,7 +325,11 @@ const pages = ['README.md', '.github/submission', 'apps/docs/content'].flatMap((
 })
 const linked = new Set(
   pages.flatMap((page) =>
-    [...readFileSync(page, 'utf8').matchAll(/testnet\/tx\/([0-9a-f]{64})/g)].map(([, hash]) => hash),
+    [
+      ...readFileSync(page, 'utf8').matchAll(
+        real ? /public\/tx\/([0-9a-f]{64})/g : /testnet\/tx\/([0-9a-f]{64})/g,
+      ),
+    ].map(([, hash]) => hash),
   ),
 )
 const others = [...linked].filter((hash) => !records.has(hash))
@@ -414,7 +426,7 @@ const ours = readFileSync(new URL('../packages/core/src/config/index.ts', import
 /** Each contract against its own line there, so one can't pass for the other. */
 const named = (name) => ours.match(new RegExp(`${name}[^=]*=[^']*'([0-9a-f]{64})'`))?.[1]
 const its = behind(guard, OWNER) === bytesOf(list.address).toString('hex')
-const [real, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
+const [genuine, fooled] = ['real', 'bent'].map((is) => seen.filter((a) => a[is]).length)
 const codes = [codeIn(guard), codeIn(factory), codeIn(rounds)]
 
 const all = [
@@ -425,15 +437,21 @@ const all = [
   ],
   [
     'quantum-safe signatures',
-    canCheck ? `${real} of ${seen.length} are real` : `${seen.length}. Checking them takes Node 24.8`,
-    canCheck && seen.length > 0 && real === seen.length,
+    canCheck ? `${genuine} of ${seen.length} are real` : `${seen.length}. Checking them takes Node 24.8`,
+    canCheck && seen.length > 0 && genuine === seen.length,
   ],
   ['with one bit changed', canCheck ? `${fooled} of ${seen.length} are` : 'the same', canCheck && !fooled],
-  [
-    'on Arc',
-    arc ? `${arc.filter(Boolean).length} of ${arc.length} succeeded there too` : 'no answer from Arc’s node',
-    arc?.every(Boolean),
-  ],
+  ...(crossed.length
+    ? [
+        [
+          'on Arc',
+          arc
+            ? `${arc.filter(Boolean).length} of ${arc.length} succeeded there too`
+            : 'no answer from Arc’s node',
+          arc?.every(Boolean),
+        ],
+      ]
+    : []),
   [
     'the fees',
     `${fees.all} XLM for all ${hashes.length}. Our server paid for ${fees.transactions} of them`,

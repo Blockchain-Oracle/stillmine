@@ -144,6 +144,7 @@
     "prove:read": "node prove/read.ts",
     "prove:thief": "node prove/thief.ts",
     "prove:life": "node prove/life.ts",
+    "prove:mainnet": "node prove/mainnet.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=76 --test-coverage-branches=81 --test-coverage-functions=67 --test \"src/**/*.test.ts\""
   },
