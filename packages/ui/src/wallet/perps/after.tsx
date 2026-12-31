@@ -212,14 +212,15 @@ function useWords(w: Trade, said: Said, open: Open | undefined, got: string | un
   }
   if (w.does === 'close') {
     const back = usdOf(BigInt(got ?? w.amount))
-    const won = said.put === undefined ? undefined : signed(back - said.put, money)
+    // Zenex says what it gave a moment after this. Until its slip is there, this is only what we expect.
+    const soon = w.by === 'zenex'
+    const won = soon || said.put === undefined ? undefined : signed(back - said.put, money)
     return {
       goes: long ? t`Closing your long` : t`Closing your short`,
       about: said.size === undefined ? name : size,
-      done:
-        w.by === 'zenex' ? t`${money(back)} is on its way home` : t`${money(back)} is back in your wallet`,
+      done: soon ? t`About ${money(back)} is on its way home` : t`${money(back)} is back in your wallet`,
       after: won && t`${won} on ${cents(said.put ?? 0)}`,
-      alone: w.by === 'zenex' ? t`In your wallet in a few seconds` : t`It’s in your wallet`,
+      alone: soon ? t`In your wallet in a few seconds` : t`It’s in your wallet`,
     }
   }
   const profit = said.goal ? said.goal === 'profit' : w.stop === undefined && w.follow === undefined
