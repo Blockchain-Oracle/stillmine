@@ -951,6 +951,10 @@ msgstr "As palavras antigas ainda funcionam"
 msgid "On 14 coins. You see the most you can lose before you slide."
 msgstr "Em 14 moedas. Você vê o máximo que pode perder antes de deslizar."
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "On Lumens, from $1. You see the most you can lose before you slide."
+msgstr "Em Lumens, a partir de $1. Você vê o máximo que pode perder antes de deslizar."
+
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "On our website, next to its extension"
 msgstr "No nosso site, ao lado da extensão dela"

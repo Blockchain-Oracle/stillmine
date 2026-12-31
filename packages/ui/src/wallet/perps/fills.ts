@@ -10,6 +10,12 @@ const LATE = 15
 /** Whether an order has waited longer than it should. `now` in milliseconds. */
 export const isLate = (w: Pick<Waiting, 'since'>, now: number) => now / 1_000 - w.since > LATE
 
+/** An older one the same way may still lie there, never taken. Its last block was over before this one was even sent. */
+export const orderOf = ({ what: w, end }: Pick<Action, 'what' | 'end'>, all: readonly Waiting[] = []) =>
+  w.kind === 'trade'
+    ? all.find((x) => x.does === w.does && x.long === w.long && x.until >= (end?.block ?? 0))
+    : undefined
+
 /**
  * Zenex has the order and fills it a few seconds later, so until that's read it isn't done. `never`: its time is over,
  * and the money that lies there can be taken back.
@@ -20,7 +26,7 @@ export function useFills(a: Action, now: number): 'soon' | 'late' | 'never' | un
   if (w.kind !== 'trade' || w.by !== 'zenex' || w.does === 'set' || w.does === 'undo') return undefined
   if (state !== 'done') return undefined
   if (!data || late) return 'soon'
-  const its = data.waiting?.find((x) => x.does === w.does && x.long === w.long)
+  const its = orderOf(a, data.waiting)
   return its && (its.until < data.block ? 'never' : isLate(its, now) ? 'late' : 'soon')
 }
 

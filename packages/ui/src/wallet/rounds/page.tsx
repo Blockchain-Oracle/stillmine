@@ -204,7 +204,7 @@ function One({
   }, [page])
 
   const bet = (to: Side) => {
-    if (visits) return open('/swap')
+    if (visits) return open('/add')
     // Up and Down are always about the round that takes bets now.
     if (start !== undefined && start !== next.start && !joins) show(undefined)
     setLands(undefined)

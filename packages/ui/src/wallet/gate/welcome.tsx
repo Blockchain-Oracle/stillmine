@@ -3,8 +3,10 @@
  * It goes round once and rests. A dot or a swipe goes to one of them, and from then on it waits.
  */
 import { t } from '@lingui/core/macro'
+import type { NetworkId } from '@stillmine/core/config'
 import type { InkName } from '@stillmine/tokens'
 import { type ReactNode, useEffect, useState } from 'react'
+import { useNetwork } from '../bindings.tsx'
 import { Gate } from './gate.tsx'
 import type { TaleId } from './lines.ts'
 import { Said, type Words } from './said.tsx'
@@ -21,7 +23,7 @@ interface Scene extends Words {
   name: string
 }
 /** Asked for while drawing, so they're in the language that's on. */
-const scenes = (): Scene[] => [
+const scenes = (network: NetworkId): Scene[] => [
   {
     ...{ id: 'hello', ink: 'yellow', name: t`Your wallet` },
     title: t`No other Stellar\nwallet does this.`,
@@ -30,7 +32,10 @@ const scenes = (): Scene[] => [
   {
     ...{ id: 'long', ink: 'cobalt', name: t`Long or short` },
     title: t`Go long or short, up to 10×`,
-    says: t`On 14 coins. You see the most you can lose before you slide.`,
+    says:
+      network === 'mainnet'
+        ? t`On Lumens, from $1. You see the most you can lose before you slide.`
+        : t`On 14 coins. You see the most you can lose before you slide.`,
   },
   {
     ...{ id: 'round', ink: 'yellow', name: t`Up or Down` },
@@ -72,7 +77,7 @@ export function Welcome({
   side?: ReactNode
   acts: ReactNode
 }) {
-  const all = scenes()
+  const all = scenes(useNetwork())
   const [at, setAt] = useState(0)
   /** They chose one themselves, or it has been round once. */
   const [waits, setWaits] = useState(false)

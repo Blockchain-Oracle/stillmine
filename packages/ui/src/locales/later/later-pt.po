@@ -356,11 +356,6 @@ msgstr "Há {0} lá"
 msgid "{0} is new here"
 msgstr "{0} é novo aqui"
 
-#. placeholder {0}: money(back)
-#: packages/ui/src/wallet/perps/after.tsx
-msgid "{0} is on its way home"
-msgstr "{0} a caminho da sua carteira"
-
 #. placeholder {0}: hide(money(lies))
 #: packages/ui/src/wallet/earn/page.tsx
 msgid "{0} lies still"
@@ -1446,6 +1441,11 @@ msgstr "cerca de {0}"
 #: packages/ui/src/wallet/rounds/how.tsx
 msgid "About {0}"
 msgstr "Cerca de {0}"
+
+#. placeholder {0}: money(back)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "About {0} is on its way home"
+msgstr "Cerca de {0} a caminho da sua carteira"
 
 #. placeholder {0}: money(Math.ceil(cost * 100) / 100)
 #: packages/ui/src/wallet/perps/ends.tsx
