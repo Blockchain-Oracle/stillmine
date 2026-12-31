@@ -8,7 +8,7 @@ Stellar wallets send, swap and earn. To go long, bet on a price or follow a trad
 
 **What we found in no other Stellar wallet** (looked up on 31 December 2026, on their own pages):
 
-- **Long or short, up to 10×:** 14 coins, with a stop loss, a take profit, and the price where it ends in sight from the start. [$100 of Bitcoin with 20 USDC, on Stellar](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194).
+- **Long or short, up to 10×:** on Mainnet on Lumens, from $1. On Testnet on 14 coins. With a stop loss, a take profit, and the price where it ends in sight from the start. [$100 of Bitcoin with 20 USDC, on Stellar’s Testnet](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194).
 - **Bet on where a price goes:** will Bitcoin be higher when the five-minute round ends? Everybody’s dollars go into one contract that nobody owns. [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [it pays whoever was right by itself](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721).
 - **See what people trade, and copy it:** what’s bought and sold right now, what each person really won and lost, and one slide to copy one trade. Every result is worked out from Stellar’s public record, so nobody can invent one.
 - **Quantum-safe, on the address you already have:** your old key is switched off and an ML-DSA-65 key takes over. Other quantum-safe wallets give you a new address. Here everybody pays you where they always did.
@@ -48,13 +48,13 @@ Or one thing at a time:
 - Factory on Mainnet: [`CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY`](https://stellar.expert/explorer/public/contract/CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY), on Testnet: `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA`
 - Every guard’s code, SHA-256: `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0`
 - Up or Down on Mainnet: [`CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI`](https://stellar.expert/explorer/public/contract/CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI), on Testnet: `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`, SHA-256 `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e`
-- What makes a long or short on Lumens, on Mainnet: [`CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`](https://stellar.expert/explorer/public/contract/CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA)
+- What makes a long or short on Lumens in a contract of your own, on Mainnet: [`CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`](https://stellar.expert/explorer/public/contract/CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA)
 - [Every Mainnet transaction](https://github.com/Blockchain-Oracle/stillmine#on-mainnet) that put them there
 - The address that lived the life below: `GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`
 
 ## The problem
 
-**Stellar can do more than its wallets let you.** You can go long on Bitcoin on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside.
+**Stellar can do more than its wallets let you.** You can go long on Lumens on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside.
 
 **And the address itself won’t be safe forever.** On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
 
@@ -83,7 +83,9 @@ Somebody without a wallet skips the first two: two touches, about 20 seconds, no
 
 ![A round while it runs, with the price to beat and the time that’s left](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/round.webp)
 
-**A stop holds while you sleep.** Long or short runs at Noether, on 14 coins. The stop and the profit are tags on the graph that you can pull, they go off with your phone and our server off, and the money comes home to your address. For Lumens we wrote a contract of our own: one person’s trade in one person’s contract, with a loan from Blend.
+**Ten times, from one dollar, on Mainnet.** You can go long or short on Lumens at [Zenex](https://zenex.trade), a market of its own on Stellar. Put in $1, take 10 times, and it counts as $10 of Lumens. Lumens goes up 5%, you close it, and you have about $1.47. The same wallet opens it, adds money, closes all or a part, and sets a stop loss and a take profit. Your quantum-safe key says yes to each, we pay the gas, and the money comes home to the same address. Zenex holds it while the trade is open, and you never lose more than you put in.
+
+**A stop holds while you sleep.** On Testnet long or short runs at Noether, on 14 coins, and the wallet turns them on on Mainnet the day Noether opens there. At Zenex and at Noether the stop and the profit are tags on the graph that you can pull, they go off with your phone and our server off, and the money comes home to your address. For Lumens on Mainnet we also wrote a contract of our own: one person’s trade in one person’s contract, with a loan from Blend. The wallet opens it when Zenex takes no new trades.
 
 ![An open long on Bitcoin, with its stop, its profit and the price where it would end](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/long.webp)
 
@@ -163,7 +165,7 @@ One address on 31 December 2026, ordinary first and then quantum-safe:
 - **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts with `__check_auth`
 - **Signer weights and transactions agreed ahead,** for the switch, renewals and a way out
 - **Reflector’s** public prices, which decide a round
-- **Blend v2.1** to lend and borrow, **Aquarius** to swap and to buy, **Noether** for long and short, **Circle’s CCTP** for dollars from eight other networks
+- **Blend v2.1** to lend and borrow, **Aquarius** to swap and to buy, **Zenex** on Mainnet and **Noether** on Testnet for long and short, **Circle’s CCTP** for dollars from eight other networks
 - **SEP-60 and SEP-43,** so a Stellar site can find the extension and ask it for a payment, and the **Stellar Wallets Kit** to bring an address over from Varial and others
 
 ![Who does what: your device signs, our server pays the fee, and the guard on Stellar decides](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/system-light.png)

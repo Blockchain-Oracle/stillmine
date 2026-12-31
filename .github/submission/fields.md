@@ -43,7 +43,8 @@ If a question asks for it:
 | Network | Stellar Mainnet and Testnet |
 | Factory contract | Mainnet `CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY` · Testnet `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
 | Up or Down’s contract | Mainnet `CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI` · Testnet `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
-| What makes a long or short on Lumens | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA` |
+| What makes a long or short on Lumens in a contract of your own | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA` |
+| Long or short, up to 10× | On Mainnet on Lumens, from $1, at Zenex, `CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB`. On Testnet on 14 coins, at Noether, `CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN` |
 | The transactions that put them on Mainnet | https://github.com/Blockchain-Oracle/stillmine#on-mainnet |
 | An address with its old key off, and 65 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P |
 | How to run it | `git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm install && pnpm start` |

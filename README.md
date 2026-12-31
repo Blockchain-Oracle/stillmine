@@ -21,7 +21,7 @@
 
 | | | On Stellar | In the code |
 |---|---|---|---|
-| **Long or short, up to 10×** | 14 coins, with a stop loss, a take profit, a stop that follows the price, and the price where it ends in sight from the start | [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed again](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) | [`trade/noether.ts`](packages/core/src/trade/noether.ts) |
+| **Long or short, up to 10×** | On Mainnet on Lumens, from $1. On Testnet on 14 coins, also with a stop that follows the price. Always with a stop loss, a take profit, and the price where it ends in sight from the start | On Testnet: [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed again](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`trade/noether.ts`](packages/core/src/trade/noether.ts) |
 | **Bet on where a price goes** | Bitcoin, Ether, Solana, XRP or Lumens, up or down, in five minutes to a day. Everybody’s dollars go into one contract that nobody owns | [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [the contract pays whoever was right](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721) | [`contracts/rounds`](contracts/rounds/src/lib.rs) |
 | **See what people trade, and copy it** | What’s bought and sold right now, what each person really won and lost, and one slide to copy one trade | Every result is [worked out from Stellar’s public record](#where-a-traders-results-come-from), so nobody can invent one | [`market/results.ts`](packages/core/src/market/results.ts), [`social/copy.tsx`](packages/ui/src/wallet/social/copy.tsx) |
 | **Quantum-safe, on the address you already have** | Your old key is switched off and an ML-DSA-65 key takes over. Everybody pays you where they always did | [The old key switches itself off](https://stellar.expert/explorer/testnet/tx/194574dcb3dbb1df0febb1c03b299aaa9a622f1d029b3db1c56246ffefec5815), [the new one pays](https://stellar.expert/explorer/testnet/tx/3bf48d6da746810570ab70bfbfe7d9e64c00bc44c05e216c8ca6cf8bead8a2d7) | [`contracts/guard`](contracts/guard/src/lib.rs) |
@@ -107,7 +107,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Connects to** | Stellar dApps, by WalletConnect or through the extension. And MetaMask, Rabby, Phantom and other wallets, to bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana |
 | **What our server can do** | Pay the fee, carry an approval, and press what anybody may press: a round that’s over, a stop that’s reached. It can’t change an approval, add a key, or move a protected address’s money: [`apps/api/src/carry/allowed.ts`](apps/api/src/carry/allowed.ts) |
 | **Contracts** | Five, in Rust, on [Mainnet](#on-mainnet) and on Testnet, and we hold no key to any of them. On Testnet the factory `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` makes one guard for each wallet, and Up or Down is `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`. The other two hold [one person’s long or short on Lumens](#a-long-or-short-in-a-contract-of-your-own) |
-| **Tested by** | 80 contract tests on the compiled code, 1095 others, and [22 proofs](#proof) that make real transactions, some with our server killed on the way |
+| **Tested by** | 80 contract tests on the compiled code, 1095 others, and [23 proofs](#proof) that make real transactions, some with our server killed on the way |
 | **Where it runs** | Web, Chrome, iPhone and Android, from one set of screens |
 | **Languages** | English, Español, Português, Français, Bahasa Indonesia and العربية, which runs from right to left. Every screen and message, the search’s sentences too, with amounts in 20 currencies: [`locales/`](packages/ui/src/locales) |
 
@@ -200,7 +200,7 @@ It also adds up what moved and whose coins they were, what it cost and who paid,
 
 ## The problem
 
-**Stellar can do more than its wallets let you.** You can go long on Bitcoin on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside. On Stellar a wallet sends, swaps, earns, and opens other people’s sites.
+**Stellar can do more than its wallets let you.** You can go long on Lumens on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside. On Stellar a wallet sends, swaps, earns, and opens other people’s sites.
 
 **And the address itself won’t be safe forever.** On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
 
@@ -242,7 +242,7 @@ Every Stellar wallet sends, and most of them swap. This is what we found in none
 
 | | **Stillmine** | Everyday Stellar wallets | Wallets for sending dollars | The other quantum-safe ones | In the code |
 |---|---|---|---|---|---|
-| **Long or short, up to 10×** | **Yes,** on 14 coins | No | No | No | [`trade/noether.ts`](packages/core/src/trade/noether.ts), [`wallet/perps`](packages/ui/src/wallet/perps) |
+| **Long or short, up to 10×** | **Yes,** on Lumens on Mainnet, and on 14 coins on Testnet | No | No | No | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`trade/noether.ts`](packages/core/src/trade/noether.ts), [`wallet/perps`](packages/ui/src/wallet/perps) |
 | **Bet on where a price goes** | **Yes,** in five minutes to a day | No | No | No | [`contracts/rounds`](contracts/rounds/src/lib.rs), [`wallet/rounds`](packages/ui/src/wallet/rounds) |
 | **See what people trade, and copy a trade** | **Yes** | No | No | No | [`market/results.ts`](packages/core/src/market/results.ts), [`social/copy.tsx`](packages/ui/src/wallet/social/copy.tsx) |
 | **Quantum-safe, and you keep your address** | **Yes** | Not quantum-safe | Not quantum-safe | Quantum-safe, and your money moves to a new address | [`contracts/guard`](contracts/guard/src/lib.rs), [`core/src/change`](packages/core/src/change) |
@@ -321,10 +321,16 @@ Going long, betting on a price, and copying a trade: here it’s all behind one 
 
 ### Long or short
 
-**14 coins, up to ten times,** at Noether, an exchange that lives in Stellar contracts: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin. You say how many dollars and how many times, and before you slide the page shows the most you can lose and the price where it would end.
+**On Mainnet: Lumens, up to ten times, from $1,** at [Zenex](https://zenex.trade), a market of its own on Stellar. Put in $1, take 10 times, and it counts as $10 of Lumens. Lumens goes up 5%, you close it, and after everything Zenex takes you have about $1.47. At ten times Zenex ends the trade when the price goes about 9% the wrong way, and you never lose more than you put in.
 
-- **The stop and the profit are tags on the graph.** Pull them. They go off by themselves, a stop can follow the price, and the money comes home to your address.
-- **And one of our own, for Mainnet.** Noether hasn’t opened there yet. So we wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), with a loan from Blend. On Mainnet, the wallet’s long or short on Lumens is this one. On Testnet every long and short is Noether’s.
+**On Testnet: 14 coins, up to ten times,** at Noether, an exchange that lives in Stellar contracts: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin. The day Noether opens on Mainnet, the wallet turns them on there too.
+
+You say how many dollars and how many times, and before you slide the page shows the most you can lose and the price where it would end.
+
+- **The stop and the profit are tags on the graph.** Pull them. They go off by themselves, and the money comes home to your address. At Noether and in a contract of your own, a stop can also follow the price.
+- **One wallet does all of it, on the address you have.** It opens the trade, adds money, closes all or a part, and sets a stop loss and a take profit. Your quantum-safe key says yes to each, the contract checks that key, and we pay the gas.
+- **Zenex holds the money while your trade there is open.** Your order lands on Stellar, and Zenex fills it about 4 to 5 seconds later. If the price has moved further than you agreed to, Zenex opens nothing, and one slide brings your money back.
+- **And one of our own, for Lumens on Mainnet.** We wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), one or two times, from $10, with a loan from Blend. When Zenex takes no new trades, the wallet opens this one. On Testnet every long and short is Noether’s.
 
 ### Social, and copying one trade
 
@@ -757,14 +763,14 @@ you get               10 + 38.80 × 10 ÷ 60  =  $16.47
 
 ### A stop that holds while you sleep
 
-| | At Noether, on 14 coins | On Lumens, in a contract of your own |
-|---|---|---|
-| **Who holds the trade** | Noether’s market, under your guard | A small contract that belongs to you. Its loan comes from Blend |
-| **Who watches the price** | Noether’s keepers, also while our server is off | Our server, as soon as there’s a new price. A minute later anybody may, for a small thank-you |
-| **What it may sell for** | Noether’s signed price of that moment | Never more than 1% under the public price at first, and at most 3% if the market keeps running |
-| **Where the money goes** | To your guard, and the guard sends it to your address and nowhere else (`home`) | To your address and nowhere else |
+| | At Zenex, on Lumens, on Mainnet | At Noether, on 14 coins, on Testnet | On Lumens, in a contract of your own |
+|---|---|---|---|
+| **Who holds the trade** | Zenex’s market, under your guard. The money you put in lies in its contract while the trade is open | Noether’s market, under your guard | A small contract that belongs to you. Its loan comes from Blend |
+| **Who watches the price** | Zenex’s own machine, also while our server is off | Noether’s keepers, also while our server is off | Our server, as soon as there’s a new price. A minute later anybody may, for a small thank-you |
+| **What it may sell for** | The signed price that Zenex brings at that moment | Noether’s signed price of that moment | Never more than 1% under the public price at first, and at most 3% if the market keeps running |
+| **Where the money goes** | To your guard, and the guard sends it to your address and nowhere else (`home`) | The same: to your guard, and home from there | To your address and nowhere else |
 
-**Nobody can push the price to make your stop go off and win by it.** Whoever does has to pay the exchange’s fee twice, and your contract sells so little at a time that what they’d win back is less than that. The rest follows in the next blocks: [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs) (`room`), and the test that tries it, `pushing_the_price_and_pressing_costs_more_than_it_brings`.
+**In a contract of your own, nobody can push the price to make your stop go off and win by it.** Whoever does has to pay the exchange’s fee twice, and your contract sells so little at a time that what they’d win back is less than that. The rest follows in the next blocks: [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs) (`room`), and the test that tries it, `pushing_the_price_and_pressing_costs_more_than_it_brings`.
 
 ### Where a trader’s results come from
 
@@ -793,10 +799,11 @@ Nobody types in how well they did. One function works it out from the address’
 | **Weights and transactions agreed ahead** | The old key goes to 0. Renewals and later changes are approved in advance | [`chain/change.ts`](packages/core/src/chain/change.ts) |
 | **Allowances** (SEP-41) | A normal address lets its guard move its coins | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) (`allow`) |
 | **Passkeys** (WebAuthn PRF) | A face or finger unlocks the secret that the key is made from | [`keys/derive.ts`](packages/core/src/keys/derive.ts) |
-| **Blend v2.1** | Lend, borrow, collect BLND. And the loan behind a long or short on Lumens | [`core/src/earn`](packages/core/src/earn), [`margin/src/blend.rs`](contracts/margin/src/blend.rs) |
+| **Blend v2.1** | Lend, borrow, collect BLND. And the loan behind a long or short on Lumens in a contract of your own | [`core/src/earn`](packages/core/src/earn), [`margin/src/blend.rs`](contracts/margin/src/blend.rs) |
 | **Aquarius** | Swaps, buying and selling, and paying for anything with the coin you have | [`core/src/swap`](packages/core/src/swap) |
 | **Reflector** | Its public price decides a round of Up or Down, and when a stop on Lumens goes off | [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs) (`price`) |
-| **Noether** | Long and short on 14 coins, and the pot on the traders’ other side | [`trade/noether.ts`](packages/core/src/trade/noether.ts), [`earn/vaults.ts`](packages/core/src/earn/vaults.ts) |
+| **Zenex,** on Mainnet | Long and short on Lumens, up to ten times, from $1. And the pot on the traders’ other side, beside the others in Earn | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
+| **Noether,** on Testnet | Long and short on 14 coins, and the pot on the traders’ other side | [`trade/noether.ts`](packages/core/src/trade/noether.ts), [`earn/vaults.ts`](packages/core/src/earn/vaults.ts) |
 | **Etherfuse and Gami,** on Mainnet | US, Brazilian and Mexican treasury bills, and vaults for dollars and XLM, beside the others in Earn | [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
 | **Stellar’s own record** | Everybody’s results, holders counted from all of Stellar’s files once a week, and the last trades of a coin | [`market/results.ts`](packages/core/src/market/results.ts), [`market/holders.ts`](apps/api/src/market/holders.ts) |
 | **Circle’s CCTP** | Dollars to and from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana | [`core/src/across`](packages/core/src/across) |
@@ -903,6 +910,8 @@ One person can be in 20 rounds at once, with 1 to 1,000 dollars in each on Testn
 ### A long or short in a contract of your own
 
 On most exchanges everybody’s money lies in one place. Here each person has a small contract, a pocket, and only their trade is in it. So nobody’s loss can touch anybody else’s money, and whoever finds a mistake in one trade finds nothing else behind it.
+
+It’s for Lumens on Mainnet, one or two times, from $10. For more times there’s [Zenex](#long-or-short), and the wallet opens a trade here when Zenex takes no new ones.
 
 - **It opens as a whole or not at all.** For a long at two times Blend lends the other half, the exchange turns it into Lumens, and those are put down for the loan, all in one step.
 - **It closes the same way backwards.** If Blend can’t lend for that moment, it closes bit by bit instead.
@@ -1105,7 +1114,7 @@ Code: [`flow/action.ts`](packages/core/src/flow/action.ts), [`flow/engine.ts`](p
 | **Dollars on their way** | Circle’s signed note names the receiver, so [anybody can bring them home](https://docs.stillmine.xyz/check/late), and nobody can change where they go |
 | **Money behind a link** | It comes home by papers that were signed when it was sent. Your wallet sends them when it opens |
 | **Money in a round** | `pnpm settle testnet` ends every round of the last week and sends everybody theirs. Anybody can run it, and it can’t send money anywhere else |
-| **An open long or short** | At Noether its stop still goes off. A pocket’s stop can be pressed by anybody, and the money goes to your address |
+| **An open long or short** | At Zenex and at Noether its stop still goes off. A pocket’s stop can be pressed by anybody, and the money goes to your address |
 
 ### What anyone learns about you
 
@@ -1230,20 +1239,23 @@ No ads, no counting of visits. [All of it, company by company](https://docs.stil
 </details>
 
 <details>
-<summary><b>Long or short</b>: 14 coins, up to ten times, with stops you can pull on the graph</summary>
+<summary><b>Long or short</b>: Lumens on Mainnet from $1, 14 coins on Testnet, up to ten times, with stops you can pull on the graph</summary>
 
 | | What happens | Where |
 |---|---|---|
-| **Opening** | From $10 up to $100,000 in size. How many dollars, how many times, long or short. Before you slide: the price where it ends, the most you can lose, and what opening costs. Pull the line where it ends on the graph, and it picks how many times for you | [`perps/open.tsx`](packages/ui/src/wallet/perps/open.tsx), [`trade/sums.ts`](packages/core/src/trade/sums.ts) |
+| **Opening** | At Zenex from $1, with up to $200 of your own in one trade and $2,000 in size. At Noether from $10, up to $100,000 in size. How many dollars, how many times, long or short. Before you slide: the price where it ends, the most you can lose, and what opening costs. Pull the line where it ends on the graph, and it picks how many times for you | [`perps/open.tsx`](packages/ui/src/wallet/perps/open.tsx), [`trade/sums.ts`](packages/core/src/trade/sums.ts) |
 | **Practice first** | Before the first one: five short pages with the coin’s real price and $10 that isn’t there. You pull the price up and down and see what becomes of the money, with the same sums as a real trade. **How long and short work** opens it again | [`perps/first.tsx`](packages/ui/src/wallet/perps/first.tsx) |
 | **Would I have survived?** | For 2, 3, 5 and 10 times it says how often the coin really moved that far: “In 120 days Bitcoin fell 9% in a single day twice.” 120 days on a phone, 365 on a computer, and each day can be touched | [`perps/days.tsx`](packages/ui/src/wallet/perps/days.tsx) |
-| **What it costs** | Noether takes 0.05% for opening and nothing for closing. Longs and shorts pay each other a little every hour, and the page says who pays whom. A trade ends when 2% of its size is left | [`trade/sums.ts`](packages/core/src/trade/sums.ts) |
-| **Stop loss and take profit** | As dollars or as a price, typed or pulled on the graph. A stop can follow the price, from 0.1% to 50% behind it. One on the wrong side, or too near the end to work, is refused | [`perps/ends.tsx`](packages/ui/src/wallet/perps/ends.tsx), [`trade/sums.ts`](packages/core/src/trade/sums.ts) (`stopWrong`) |
+| **What it costs at Zenex** | At most 0.07% of the size for opening and the same again for closing, and one cent for each order. With $1 at ten times that’s about 3 cents for both. A trade ends when 1% of its size is left, which at ten times is about 9% away | [`trade/sums.ts`](packages/core/src/trade/sums.ts), [`core/src/config`](packages/core/src/config/index.ts) (`ORDER`) |
+| **What it costs at Noether** | 0.05% for opening and nothing for closing. A trade ends when 2% of its size is left | [`trade/sums.ts`](packages/core/src/trade/sums.ts) |
+| **What holding it costs** | At both, longs and shorts pay each other a little as time goes by. At Zenex the side with more in it also pays interest to the pot. What the page says your trade is worth has all of that in it already | [`trade/read.ts`](packages/core/src/trade/read.ts) |
+| **An order at Zenex** | Your yes lands on Stellar, and Zenex fills it about 4 to 5 seconds later. The page says so while it waits. If the price has moved further than you agreed to, Zenex opens nothing. After three minutes the page has **Take it back**, and one slide brings your money home | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`perps/lies.tsx`](packages/ui/src/wallet/perps/lies.tsx) |
+| **Stop loss and take profit** | As dollars or as a price, typed or pulled on the graph. At Noether and in a contract of your own, a stop can follow the price, from 0.1% to 50% behind it. One on the wrong side, or too near the end to work, is refused | [`perps/ends.tsx`](packages/ui/src/wallet/perps/ends.tsx), [`trade/sums.ts`](packages/core/src/trade/sums.ts) (`stopWrong`) |
 | **Adding money** | From $1. Moves the price where it ends further away, and shows from where to where | [`perps/add.tsx`](packages/ui/src/wallet/perps/add.tsx) |
-| **Closing** | A quarter, half or all of it. A slip says how it went, in whole cents. A won one can be shared as a picture | [`perps/close.tsx`](packages/ui/src/wallet/perps/close.tsx), [`perps/slip.tsx`](packages/ui/src/wallet/perps/slip.tsx) |
+| **Closing** | A quarter, half or all of it. At Zenex from 30 seconds after it was opened. A slip says how it went, in whole cents. A won one can be shared as a picture | [`perps/close.tsx`](packages/ui/src/wallet/perps/close.tsx), [`perps/slip.tsx`](packages/ui/src/wallet/perps/slip.tsx) |
 | **A warning before it’s too late** | A trade without a stop tells you twice, also with the wallet closed: halfway to its end, and in the last quarter. “It ends at $X. Add money or close it.” | [`api/src/trades/run.ts`](apps/api/src/trades/run.ts) |
-| **When the market pauses** | The wallet reads from Noether’s contract whether everything or one coin is paused, and stops new trades there. While only new ones are paused, closing still works | [`trade/read.ts`](packages/core/src/trade/read.ts) |
-| **When the market closes a part** | The card says how much Noether closed and how much is still open | [`perps/card.tsx`](packages/ui/src/wallet/perps/card.tsx) |
+| **When the market pauses** | The wallet reads from Noether’s contract whether everything or one coin is paused, and stops new trades there. While only new ones are paused, closing still works. It reads the same from Zenex’s contract, and when that takes no new trades, a long or short on Lumens opens in a contract of your own | [`trade/read.ts`](packages/core/src/trade/read.ts) |
+| **When the market closes a part** | The card says how much Zenex or Noether closed and how much is still open | [`perps/card.tsx`](packages/ui/src/wallet/perps/card.tsx) |
 | **When it ends by itself** | The market pays the guard, the guard pays you, and our server keeps how it ended, because the market forgets it | [`api/src/trades/ended.ts`](apps/api/src/trades/ended.ts) |
 
 **One trade in the running app,** on 31 December 2026: $10 long on Bitcoin at five times. A stop at −$2 was set in 6.2 seconds. $5 more went in after 6.1 and moved its end from $42,008 to $36,888. It closed in 5.4, and $15.00 came back.
@@ -1274,7 +1286,7 @@ No ads, no counting of visits. [All of it, company by company](https://docs.stil
 | **Swap** | The price renews every 15 seconds. The guard gives everything back unless at least what you agreed to arrives, and you choose how far the price may move: 0.5, 1 or 3% | [`core/src/swap`](packages/core/src/swap) |
 | **As much as you give, or as much as you get** | Type either side. The exchange takes no more than the most you agreed to, and the rest is back in the same moment | [`swap/exactly.ts`](packages/core/src/swap/exactly.ts) |
 | **A coin you never had** | The same yes adds it and swaps into it. So do lending, a round and a long | [`swap/review.tsx`](packages/ui/src/wallet/swap/review.tsx) |
-| **Earn** | Every place beside the others, as a column for what a year brings: Blend, Gami’s vaults, treasury bills of the US, Brazil and Mexico through Etherfuse, and the pot on the other side of the traders. For each one who runs it, and how many keys can change its rules: four of seven people at Blend, three of five at Etherfuse, one at Gami. **On Testnet** money goes into Blend, in USDC or XLM, and into Noether’s pot. The others are shown there with Mainnet’s real rates | [`wallet/earn`](packages/ui/src/wallet/earn), [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
+| **Earn** | Every place beside the others, as a column for what a year brings: Blend, Gami’s vaults, treasury bills of the US, Brazil and Mexico through Etherfuse, and the pot on the other side of the traders, at Zenex. For each one who runs it, and how many keys can change its rules: four of seven people at Blend, three of five at Etherfuse, one at Gami. **On Testnet** money goes into Blend, in USDC or XLM, and into Noether’s pot. The others are shown there with Mainnet’s real rates | [`wallet/earn`](packages/ui/src/wallet/earn), [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
 | **Put in and take out** | With the coin you have, in one approval. What you can lose is said before you press, and what bills really cost to buy and sell | [`earn/put-in.tsx`](packages/ui/src/wallet/earn/put-in.tsx) |
 | **Borrow** | Dollars, with XLM put down in the same approval. Our own rule asks for 1.5 times the loan, though the pool would allow less. XLM’s own graph shows the price where it would be sold | [`earn/check.ts`](packages/core/src/earn/check.ts), [`earn/borrow.tsx`](packages/ui/src/wallet/earn/borrow.tsx) |
 | **Paying back** | A part or all of it. The cents that grow while you slide come from another coin by themselves, so no loan stays open over one cent | [`earn/pay-back.tsx`](packages/ui/src/wallet/earn/pay-back.tsx) |
@@ -1413,7 +1425,7 @@ Our server pays at most 2 XLM for one step, and 0.2 more for each coin that gets
 
 Bring an address that has 9,999.9388364 XLM, two other coins, an offer and two permissions, and it has 9,999.9388364 XLM to use afterwards. `pnpm prove:bring` does exactly that on Testnet, and stops if a single unit is missing. The code: [`keptXlm`](packages/core/src/send/check.ts) says what Stellar holds, and [`cover`](apps/api/src/wallets.ts) puts it down. A wallet can also be opened with its owner’s own XLM: `pnpm prove:deposit`.
 
-A swap costs what Aquarius’s pools take, the bridge what Circle takes, a loan what Blend takes, and a long or short what Noether takes. We add nothing to any of them. **The one thing we keep is 3% of what’s won in a round of Up or Down,** and it’s [written into the contract](#a-round-of-up-or-down-minute-by-minute).
+A swap costs what Aquarius’s pools take, the bridge what Circle takes, a loan what Blend takes, and a long or short what Zenex or Noether takes. We add nothing to any of them. **The one thing we keep is 3% of what’s won in a round of Up or Down,** and it’s [written into the contract](#a-round-of-up-or-down-minute-by-minute).
 
 ### How long it takes
 
@@ -1428,7 +1440,8 @@ Measured on Testnet between 24 and 31 December 2026. Stellar closes a block abou
 | Lending | 6.8 s |
 | A bet on a round | 6.7 to 8.1 s |
 | Paid after a round has ended, by our server | 32 to 43 s, and 21 to 44 of them until Reflector has the price |
-| A long: a stop set, money added, closed | 6.2 s, 6.1 s, 5.4 s |
+| A long at Noether: a stop set, money added, closed | 6.2 s, 6.1 s, 5.4 s |
+| An order at Zenex, from when it has landed until it’s filled | about 4 to 5 s |
 | Borrowing, paying a part back, paying all of it back | 8.2 s, 6.0 s, 4.6 s |
 | Copying somebody’s trade | 10 s, or up to 44 with a coin you never had |
 | Room for a coin you never had, made on the way | about 30 s, once for each coin |
@@ -1437,7 +1450,7 @@ Measured on Testnet between 24 and 31 December 2026. Stellar closes a block abou
 | The first request of another site, for which the address opens | about 20 s, then 2 to 3 s each |
 | Leaving with the backup words, without our server | 45 s for the first part |
 
-**The build fails when it gets heavier than this,** compressed: the wallet 200 kB, the front page 80 kB, the extension’s window 200 kB. [`scripts/size.mjs`](scripts/size.mjs)
+**The build fails when it gets heavier than this,** compressed: the wallet 201 kB, the front page 80 kB, the extension’s window 200 kB. [`scripts/size.mjs`](scripts/size.mjs)
 
 ### Limits
 
@@ -1455,7 +1468,9 @@ Measured on Testnet between 24 and 31 December 2026. Stellar closes a block abou
 | A swap that would lose 3% | Warns. From 10% on the button is **Change the amount** |
 | A loan | At least 1.5 times what’s borrowed is put down |
 | A bet | $1 to $1,000 for one person in one round on Testnet, and 20 rounds at once |
-| A long or short | From $10, up to ten times and $100,000 in size. The price may move 1% while you approve |
+| A long or short at Zenex, on Mainnet | From $1, up to ten times, with up to $200 of your own and $2,000 in size. The price may move 1% until it’s filled |
+| A long or short at Noether, on Testnet | From $10, up to ten times and $100,000 in size. The price may move 1% while you approve |
+| A long or short in a contract of your own | From $10, and from $15 for a long at two times |
 | Price alerts | 20 at once |
 | A copied trade | Starts at three times at most |
 | Dollars from another network | From 1 USDC, 30 times a day for each visitor |
@@ -1598,6 +1613,7 @@ Every payment in the table of features moved on Stellar’s Testnet. What presse
 | Swap | Yes | Web, iPhone app |
 | Buying and selling on a coin’s page | Yes | Web, iPhone app, Android app |
 | Up or Down | Yes, also paid out without our server | Web, iPhone app, Android app. Won, lost, and both sides at once |
+| Long or short on Lumens at Zenex | Yes: $10 of Lumens with $1, opened, filled and closed | Web: a long and a short at ten times, more added, a stop and a profit, half closed, all closed, and one taken back that Zenex didn’t fill. iPhone app: opened, a stop set, closed |
 | Long or short at Noether | Yes | Web, iPhone app, Android app: opened, stopped, more added, closed |
 | Long or short on Lumens in a contract of its own | Yes, with a stage for the price, because Blend’s pool on Testnet always says the same one | |
 | Earn and borrow | Yes | Web, iPhone app, Android app, with a loan to its very end |
@@ -1649,6 +1665,7 @@ Open `http://localhost:5180/app` in a browser with passkeys. There’s nothing t
 | `ORIGINS`, `SITE` | The website’s address, when it isn’t `http://localhost:5180` |
 | `RUNNER_SECRET` | Our part in the market on Testnet: the pools at Mainnet’s prices, and ending rounds as soon as they’re over. Only one server in the world has it. Without it a round is still paid when somebody presses, or by `pnpm settle testnet` |
 | `MARKET`, `RECORD`, `COPIES`, `MARKET_OFF` | Where the prices are kept, a copy of them every hour, or no market at all |
+| `ZENEX_OFF` | While it’s set, no new long or short goes into Zenex. Closing there and taking money back always work |
 | `BOUNTY` | The bounty: when it opens, its address and the key it gives away, as `{"opens":"…","address":"G…","key":"S…"}`. The key stays on the server until that minute, and is never in the code |
 | `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_TEAM`, `GOOGLE_KEY` | Messages to phones while the app is closed. Needs accounts at Apple and Firebase. The Android app also needs Firebase’s own file when it’s built, in `GOOGLE_SERVICES` |
 
@@ -1812,6 +1829,7 @@ New code from the first line, in this repository, with every step in [the histor
 | **28 December** | The rest of the design. Tap to pay. Blend v2.1. GitHub makes all the apps, and compares the contracts with the ones on Stellar. One address lives its whole life on Testnet, and a program checks it |
 | **29 and 30 December** | A new look, from the first screen on: one bar, one plus, white and near-black. The market with every coin’s real price, its page with candles, holders, trades and safety, search over all of it, a message at a price, widgets and shared coins. Up or Down, contract and screens. The guard learns to send home what a stop brought |
 | **31 December** | All five contracts [on Mainnet](#on-mainnet). Long or short on 14 coins, and a contract of its own for Lumens. Every place to earn, and borrowing. Social with the leaderboard and copying a trade. All of it on the website, iPhone and Android, paid for with real Testnet transactions |
+| **1 January 2027** | Lumens on Mainnet up to ten times, from $1, at Zenex: open, add, close a part, a stop, a profit, and taking back what wasn’t filled |
 
 ## What’s next
 
