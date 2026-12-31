@@ -66,6 +66,7 @@ export function Columns({
         const share = open && rate && rate > NOTHING ? Math.min(1, rate / Math.max(0.001, best)) : 0
         const brings = rate === undefined ? undefined : rate > NOTHING ? base * rate : 0
         const on = id === now
+        const still = id === 'now' || (rate !== undefined && rate <= NOTHING)
         return (
           <button
             key={id}
@@ -85,11 +86,12 @@ export function Columns({
                   style={
                     {
                       '--m': m,
-                      '--amp': share ? Math.max(LOWEST, Math.min(1, share * 1.4)).toFixed(3) : 0,
+                      // A straight line has nothing to flatten, and flattened to nothing it wouldn't be drawn.
+                      '--amp': still ? 1 : share ? Math.max(LOWEST, Math.min(1, share * 1.4)).toFixed(3) : 0,
                     } as CSSProperties
                   }
                 >
-                  <path d={id === 'now' || (rate !== undefined && rate <= NOTHING) ? STILL : WAVES[m]} />
+                  <path d={still ? STILL : WAVES[m]} />
                 </svg>
               ))}
               <b>

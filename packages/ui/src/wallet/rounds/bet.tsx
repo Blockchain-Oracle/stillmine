@@ -193,6 +193,10 @@ export function BetTray(p: BetOf) {
   const name = nameOf(round.coin)
   const goes = { up: t`If ${name} goes up`, down: t`If ${name} goes down` }
   const limit = ROUND.most[network]
+  const reach =
+    s.unit === MONEY || !pays.usd
+      ? whole(mostOf(ground) / (rate || 1))
+      : ltr(`${brief(fromUnits(ground.from.free))} ${codeOf(pays.id)}`)
   const why = !online
     ? t`No connection`
     : stopped
@@ -200,7 +204,9 @@ export function BetTray(p: BetOf) {
       : !puts
         ? t`Type an amount`
         : over
-          ? t`You have ${s.unit === MONEY || !pays.usd ? whole(mostOf(ground) / (rate || 1)) : ltr(`${brief(fromUnits(ground.from.free))} ${codeOf(pays.id)}`)}`
+          ? pays.id === dollar
+            ? t`You have ${reach}`
+            : t`Up to ${reach}`
           : puts < ROUND.least
             ? t`At least ${whole(1)}`
             : total > limit
@@ -260,6 +266,7 @@ export function BetTray(p: BetOf) {
         now={pays.id}
         asks={t`Pay with`}
         fixed={false}
+        nearly={pays.id !== dollar}
         onCoin={(id) => [setPick(id), setList(false)]}
       />
       {!list && (

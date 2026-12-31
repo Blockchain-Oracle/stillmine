@@ -112,7 +112,7 @@ export function PayBack({
         : goes.over
           ? usd > b.owed
             ? t`You owe ${owes}`
-            : t`You have ${goes.most}`
+            : goes.tops
           : !all && puts >= loan.owed
             ? t`Paying it all back takes ${money(usdOf(allOwed(loan.owed)))}`
             : undefined

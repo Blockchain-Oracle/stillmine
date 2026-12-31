@@ -75,6 +75,12 @@
 .cp-name h1[data-long] {
   font-size: 15px;
 }
+@media (max-width: 359px) {
+  .cp-name h1[data-long] {
+    line-height: 18px;
+    white-space: normal;
+  }
+}
 .cp-name > small {
   position: relative;
   display: block;
@@ -914,6 +920,21 @@
   flex: none;
   min-width: 92px;
   padding: 0 24px;
+}
+@media (max-width: 359px) {
+  .cp-foot:not([data-tray]):has(> .cp-has ~ button ~ button) {
+    flex-wrap: wrap;
+  }
+  .cp-foot:not([data-tray]) > .cp-has:has(~ button ~ button) {
+    display: flex;
+    flex: 1 0 100%;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .cp-foot:not([data-tray]) > .cp-has ~ button {
+    flex: 1;
+  }
 }
 .cp-not {
   flex: 1;

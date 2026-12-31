@@ -113,7 +113,7 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
   const rows = (costs?: string) => {
     const takes = costs ? BigInt(costs) : gives
     return {
-      ...{ of: s, ground, onSum: setSum, over, empty, list, onList: setList },
+      ...{ of: s, ground, onSum: setSum, over, empty, list, onList: setList, nearly: pays.id !== own.id },
       same:
         s.unit === MONEY
           ? takes
@@ -124,6 +124,11 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
       onCoin: (id: string) => [setPick(id), setList(false)],
     }
   }
+  /** "$231.50", or in the coin when nobody knows what it's worth. */
+  const reach =
+    s.unit === MONEY || !pays.usd
+      ? whole(mostOf(ground) / (rate || 1))
+      : ltr(`${brief(fromUnits(ground.from.free))} ${codeOf(pays.id)}`)
   return {
     ...{ puts, rows, over, empty, list, full, ready: !!home },
     /** They asked for all of it, whether they have that much or not. */
@@ -145,11 +150,8 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
     /** They have a place for the coin that goes in. */
     held: has.some((h) => h.id === own.id),
     about: smaller(about, pays.units),
-    /** "$231.50", or in the coin when nobody knows what it's worth. */
-    most:
-      s.unit === MONEY || !pays.usd
-        ? whole(mostOf(ground) / (rate || 1))
-        : ltr(`${brief(fromUnits(ground.from.free))} ${codeOf(pays.id)}`),
+    /** When they typed more: what they have, or how far they can go when another coin pays. */
+    tops: pays.id === own.id ? t`You have ${reach}` : t`Up to ${reach}`,
     key: `${pays.id} ${puts}${full ? ' all' : ''}`,
   }
 }

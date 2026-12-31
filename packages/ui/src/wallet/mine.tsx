@@ -59,13 +59,16 @@ export function Mine({
   const lends = useLends()
   const { shown: items } = useSorted()
   const [seeing, setSeeing] = useKept<Listed>('seeing', 'coins')
-  const says = (usd: number | undefined) => (usd === undefined ? '—' : hide(money(usd)))
+  const says = (usd: number | undefined) => (usd === undefined ? '—' : hide(money(usd).replace('-', '−')))
   const all: One[] = [
     { ...{ id: 'coins', name: t`Coins`, says: says(mine?.of.coins) }, usd: mine?.of.coins },
     ...(there.length
       ? [
           {
-            ...{ id: 'earning' as const, name: t`Earning`, says: says(mine?.of.earning) },
+            id: 'earning' as const,
+            // What they owe isn't earning, and it's taken off here.
+            name: there.some((p) => p.as === 'owed') ? t`Loans` : t`Earning`,
+            says: says(mine?.of.earning),
             usd: mine?.of.earning,
           },
         ]
@@ -155,7 +158,7 @@ function Split({ all, is }: { all: One[]; is: One }) {
           style={{ flexGrow: (one.usd ?? 0) / total } as CSSProperties}
         />
       ))}
-      <em>{is.usd ? ltr(percent(is.usd / total, 0)) : ''}</em>
+      <em>{is.usd && is.usd > 0 ? ltr(percent(is.usd / total, 0)) : ''}</em>
     </div>
   )
 }

@@ -86,7 +86,7 @@ export function AddTray({ of: o, now, pen, pins, onClose, rests, onMade, holds }
     : !puts
       ? t`Type an amount`
       : pays.over
-        ? t`You have ${pays.most}`
+        ? pays.tops
         : puts < ONE
           ? t`At least ${whole(1)}`
           : undefined

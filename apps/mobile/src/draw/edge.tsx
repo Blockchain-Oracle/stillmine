@@ -29,7 +29,7 @@ export function Edge({
   const { width } = useWindowDimensions()
   /** How far the finger has come, and how high it is. */
   const [come] = useState(() => new Animated.Value(0))
-  const [high, setHigh] = useState(0)
+  const [high, setHigh] = useState<number>()
   const [will, setWill] = useState(false)
   const now = useRef(false)
   const pan = useMemo(() => {
@@ -40,7 +40,10 @@ export function Edge({
       if (is) void Haptics.selectionAsync()
     }
     const leaves = (goes: boolean) => {
-      Animated.timing(come, { toValue: 0, duration: goes ? 120 : 200, useNativeDriver: true }).start()
+      // Gone when it's back, and not only unseen: its shadow stayed in the page.
+      Animated.timing(come, { toValue: 0, duration: goes ? 120 : 200, useNativeDriver: false }).start(
+        ({ finished }) => finished && setHigh(undefined),
+      )
       turns(false)
     }
     return PanResponder.create({
@@ -74,34 +77,36 @@ export function Edge({
   return (
     <View style={{ flex: 1 }} {...pan.panHandlers}>
       {children}
-      <Animated.View
-        pointerEvents="none"
-        style={{
-          ...{ position: 'absolute', top: high - SIZE / 2, width: SIZE, height: SIZE },
-          ...(right ? { right: -SIZE } : { left: -SIZE }),
-          ...{ alignItems: 'center', justifyContent: 'center', borderRadius: SIZE / 2 },
-          backgroundColor: will ? ink : paper,
-          boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
-          // Its shadow would look in from the edge all the time.
-          opacity: come.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: 'clamp' }),
-          transform: [
-            {
-              translateX: come.interpolate({
-                inputRange: [0, FAR, FAR * 4],
-                outputRange: [0, way * (SIZE + 14), way * (SIZE + 26)],
-              }),
-            },
-          ],
-        }}
-      >
-        <Svg width={22} height={22} viewBox="0 0 24 24">
-          <Path
-            d={right ? 'M5 12h14m-7 7 7-7-7-7' : 'M19 12H5m7 7-7-7 7-7'}
-            {...{ stroke: will ? paper : ink, strokeWidth: 2.2, fill: 'none' }}
-            {...{ strokeLinecap: 'round', strokeLinejoin: 'round' }}
-          />
-        </Svg>
-      </Animated.View>
+      {high !== undefined && (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            ...{ position: 'absolute', top: high - SIZE / 2, width: SIZE, height: SIZE },
+            ...(right ? { right: -SIZE } : { left: -SIZE }),
+            ...{ alignItems: 'center', justifyContent: 'center', borderRadius: SIZE / 2 },
+            backgroundColor: will ? ink : paper,
+            boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
+            // Its shadow would look in from the edge all the time.
+            opacity: come.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: 'clamp' }),
+            transform: [
+              {
+                translateX: come.interpolate({
+                  inputRange: [0, FAR, FAR * 4],
+                  outputRange: [0, way * (SIZE + 14), way * (SIZE + 26)],
+                }),
+              },
+            ],
+          }}
+        >
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path
+              d={right ? 'M5 12h14m-7 7 7-7-7-7' : 'M19 12H5m7 7-7-7 7-7'}
+              {...{ stroke: will ? paper : ink, strokeWidth: 2.2, fill: 'none' }}
+              {...{ strokeLinecap: 'round', strokeLinejoin: 'round' }}
+            />
+          </Svg>
+        </Animated.View>
+      )}
     </View>
   )
 }

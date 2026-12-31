@@ -7147,6 +7147,11 @@ msgstr "Montrez votre code, ou envoyez un lien qui demande le montant exact."
 msgid "Shown on Home"
 msgstr "Visible sur l’accueil"
 
+#. placeholder {0}: day(year.since)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "since {0}"
+msgstr "depuis le {0}"
+
 #. placeholder {0}: day(since * DAY)
 #. placeholder {1}: money(Math.round(all)).replace(/[.,]00/, '')
 #: packages/ui/src/wallet/earn/way.tsx
@@ -8942,8 +8947,10 @@ msgctxt "So many times"
 msgid "Up to"
 msgstr "Jusqu’à"
 
+#. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
 #. placeholder {0}: many(toStellar(known.most), coin)
+#: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Up to {0}"
@@ -8952,6 +8959,11 @@ msgstr "Jusqu’à {0}"
 #: packages/ui/src/wallet/earn/borrow.tsx
 msgid "Up to {covers}"
 msgstr "Jusqu’à {covers}"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "Up to {reach}"
+msgstr "Jusqu’à {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "Up to {times}, with USDC or Lumens"
@@ -9706,24 +9718,24 @@ msgstr "Vous aviez {put} sur {on}"
 msgid "You have"
 msgstr "Vous avez"
 
-#. placeholder {0}: goes.most
 #. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
+#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
 #: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
-#: packages/ui/src/wallet/earn/pay-back.tsx
-#: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/market/trade.tsx
-#: packages/ui/src/wallet/perps/add.tsx
-#: packages/ui/src/wallet/perps/open.tsx
-#: packages/ui/src/wallet/rounds/bet.tsx
 msgid "You have {0}"
 msgstr "Vous avez {0}"
 
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "You have {MOST} price alerts. Delete one first"
 msgstr "Vous avez {MOST} alertes de prix. Supprimez-en une d’abord"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "You have {reach}"
+msgstr "Vous avez {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "You have a {times} long open"

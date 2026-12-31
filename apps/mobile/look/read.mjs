@@ -55,7 +55,7 @@ const ORDERED = ['swap.css', 'send.css', 'settings.css', 'coin.css', 'paid.css',
 const turn = (f) => (ORDERED.indexOf(basename(f)) + ORDERED.length + 1) % (ORDERED.length + 1)
 
 /** Whatever a rule asks of the screen, or nothing when no phone is ever like that. */
-function when(params, now) {
+function one(params, now) {
   if (/prefers-reduced-motion|hover|forced-colors|print|prefers-color-scheme|orientation/.test(params))
     return undefined
   const is = { ...now }
@@ -68,6 +68,11 @@ function when(params, now) {
   // One column, on the biggest phone too.
   return is.minw >= 480 ? undefined : is
 }
+/** With a comma any of them will do, so each stands by itself. */
+const when = (params, now) =>
+  split(params)
+    .map((p) => one(p, now))
+    .filter(Boolean)
 
 /** `a :is(b, c)` as `a b` and `a c`, so what's left to compare is simple. */
 function spread(selector) {
@@ -85,7 +90,10 @@ function spread(selector) {
       if (s[to] === ')') depth--
       to++
     }
-    const parts = split(s.slice(from, to - 1))
+    // Whatever stands in `:where()` weighs nothing, so what it would weigh is written behind it, to be taken off again.
+    const parts = split(s.slice(from, to - 1)).map((p) =>
+      m[1] === 'where' ? `${p}:weighs(n${spread(p).map(take)[0].weight})` : p,
+    )
     const [before, after] = [s.slice(0, m.index), s.slice(to)]
     out.splice(
       at,
@@ -134,6 +142,8 @@ function take(selector) {
     } else if (n.type === 'attribute') {
       p.attr = [...(p.attr ?? []), n.value === undefined ? [n.attribute] : [n.attribute, n.value]]
       weight += 100
+    } else if (n.type === 'pseudo' && n.value === ':weighs') {
+      weight -= Number(`${n.nodes[0]}`.slice(1))
     } else if (n.type === 'pseudo' && n.value === ':not') {
       const all = n.nodes.flatMap((x) => spread(`${x}`.trim())).map(take)
       p.not = [...(p.not ?? []), ...all.map(({ weight: _, ...s }) => s)]
@@ -184,8 +194,7 @@ function walk(container, { layer, now, above }) {
       if (n.name === 'layer') {
         if (n.nodes) walk(n, { layer: ORDER[n.params] ?? PLAIN, now, above })
       } else if (n.name === 'media' || n.name === 'container') {
-        const is = when(n.params, now)
-        if (is) walk(n, { layer, now: is, above })
+        for (const is of when(n.params, now)) walk(n, { layer, now: is, above })
       } else if (
         !['keyframes', 'property', 'supports', 'font-face', 'starting-style', 'charset'].includes(n.name)
       )

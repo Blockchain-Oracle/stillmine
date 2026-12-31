@@ -19,6 +19,8 @@ export interface Said {
   way?: WayId
   /** Lumens that moved. */
   xlm?: bigint
+  /** Some lay behind the loan already. */
+  more?: boolean
 }
 export type Task = 'in' | 'out' | 'borrow' | 'back' | 'more' | 'less'
 export interface TrayOf {

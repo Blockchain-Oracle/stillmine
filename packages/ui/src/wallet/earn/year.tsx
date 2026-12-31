@@ -23,6 +23,7 @@ export function Bars({
   const box = useRef<HTMLDivElement>(null)
   const { money } = useMoney()
   const hide = useHide()
+  const sum = (usd: number) => hide(money(usd)).replace('-', '−')
   const past = pastOf(y.since, now)
   const at = (k: number) => weekAt(k, past, now)
   const top = Math.max(1e-9, y.by(at(WEEKS - 1)))
@@ -43,7 +44,7 @@ export function Bars({
   const spans = new Date(first).getFullYear() !== new Date(last).getFullYear()
   return (
     <div className="ea-over" dir="ltr">
-      <em data-off={held !== undefined || undefined}>{hide(money(y.by(last)))}</em>
+      <em data-off={held !== undefined || undefined}>{sum(y.by(last))}</em>
       <div
         ref={box}
         className="ea-year"
@@ -53,7 +54,7 @@ export function Bars({
         aria-valuemin={0}
         aria-valuemax={WEEKS - 1}
         aria-valuenow={k}
-        aria-valuetext={`${hide(money(y.by(at(k))))}, ${day(at(k))}`}
+        aria-valuetext={`${sum(y.by(at(k)))}, ${day(at(k))}`}
         data-hold={held !== undefined || undefined}
         onKeyDown={keys}
         onBlur={() => onHold(undefined)}

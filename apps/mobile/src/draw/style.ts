@@ -734,7 +734,7 @@ export function draw(n: Omit<Node, 'drawn'>, screen: Screen): Drawn {
         break
       }
       case 'flex': {
-        const parts = v === 'none' ? ['0', '0', 'auto'] : words(v)
+        const parts = v === 'none' ? ['0', '0', 'auto'] : v === 'auto' ? ['1', '1', 'auto'] : words(v)
         const [grow = '0', shrink = '1', basis = parts.length === 1 ? '0px' : 'auto'] = parts
         Object.assign(box, { flexGrow: Number(grow), flexShrink: Number(shrink) })
         // The least it can do with: as much as is left, on a phone.

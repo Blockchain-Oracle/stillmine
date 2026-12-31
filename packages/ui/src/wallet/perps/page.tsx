@@ -30,18 +30,8 @@ import {
   useVisits,
   useWallet,
 } from '../bindings.tsx'
-import {
-  keep,
-  keeps,
-  Title,
-  Top,
-  useBack,
-  useEscape,
-  useOpen,
-  useReadTo,
-  useShows,
-  useWide,
-} from '../frame.tsx'
+import { useEscape } from '../escape.ts'
+import { keep, keeps, Title, Top, useBack, useOpen, useReadTo, useShows, useWide } from '../frame.tsx'
 import { useAiming, usePinning } from '../market/aim.ts'
 import { AlertTray, useMayAlert } from '../market/alert.tsx'
 import type { Pull } from '../market/drawing.ts'

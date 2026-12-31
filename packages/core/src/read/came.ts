@@ -2,7 +2,7 @@
 import { Address, type rpc, scValToNative, xdr } from '@stellar/stellar-sdk'
 import { coinContract } from '../chain/coin.ts'
 import { connect, type Stellar } from '../chain/stellar.ts'
-import { BRING, type Network } from '../config/index.ts'
+import { BRING, DEPOSIT_MEMO, type Network, OURS } from '../config/index.ts'
 
 export interface Came {
   to: string
@@ -13,6 +13,8 @@ export interface Came {
   block: number
   /** When it landed, by this device's clock, however wrong that is: Stellar's own clock says how long ago. */
   landed: number
+  /** Stellar's deposit, put down by our server. Nobody's money to spend, so it's no news. */
+  deposit?: true
 }
 
 const ANY = '*'
@@ -39,12 +41,17 @@ export function heard(
     const [from, to] = kind === 'mint' ? [coin.split(':')[1], rest[0]] : rest
     if (!from || !to || from === to || String(e.contractId) !== coinContract(coin, passphrase))
       return undefined
-    const value = scValToNative(e.value) as bigint | { amount: bigint }
+    // What was written with a payment comes along with it, in the same place as a number for who it's for.
+    const value = scValToNative(e.value) as bigint | { amount: bigint; to_muxed_id?: unknown }
     const units = typeof value === 'bigint' ? value : value.amount
     // Anyone can move nothing from anyone to anyone.
     if (units <= 0n) return undefined
     const ago = latest ? Math.max(0, latest - Date.parse(e.ledgerClosedAt)) : 0
-    return { to, from, coin, units, hash: e.txHash, block: e.ledger, landed: Date.now() - ago }
+    const deposit =
+      typeof value !== 'bigint' && value.to_muxed_id === DEPOSIT_MEMO && OURS.includes(from)
+        ? { deposit: true as const }
+        : {}
+    return { to, from, coin, units, hash: e.txHash, block: e.ledger, landed: Date.now() - ago, ...deposit }
   } catch {
     return undefined
   }

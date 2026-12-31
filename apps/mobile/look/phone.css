@@ -74,6 +74,7 @@
 
 /* The pill under a day, a week, a month and a year. */
 .hm-spans i,
+.hm-parts > i,
 .wl-places > i,
 .gr-set > i,
 .gr-look > i,

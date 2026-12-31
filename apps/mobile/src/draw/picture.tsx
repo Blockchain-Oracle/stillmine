@@ -371,6 +371,8 @@ function Seen({ node, props }: { node: Node; props: Props }) {
     )
   }
   if (!src) return null
+  // One that comes with the app brings its own size along. As in a browser, one side given decides the other.
+  const own = typeof src === 'number' ? Image.resolveAssetSource(src) : undefined
   return (
     <Image
       source={typeof src === 'number' ? src : { uri: src }}
@@ -379,7 +381,9 @@ function Seen({ node, props }: { node: Node; props: Props }) {
       onLoad={({ nativeEvent: { source: s } }) => told('onLoad', s?.width, s?.height)}
       onError={() => told('onError')}
       style={[
-        { aspectRatio: box.height ? undefined : 1 },
+        { aspectRatio: box.height ? undefined : own?.width && own.height ? own.width / own.height : 1 },
+        !!own && !!box.width && { height: undefined },
+        !!own && !!box.height && { width: undefined },
         // A shape that's one colour, as above.
         !!node.drawn.vars['--ink'] && { tintColor: node.drawn.vars['--ink'] },
         rest as ImageStyle,

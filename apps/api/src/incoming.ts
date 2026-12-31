@@ -62,7 +62,7 @@ export async function incoming(
   for (const { all } of answers)
     for (const e of all) {
       const c = heard(e, stellar.network.passphrase)
-      if (!c || !watched.has(c.to) || c.block > read) continue
+      if (!c || c.deposit || !watched.has(c.to) || c.block > read) continue
       live.tell({
         type: 'received',
         network,

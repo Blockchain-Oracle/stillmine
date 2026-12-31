@@ -83,7 +83,7 @@ export function Borrow({
             }
           : undefined,
     },
-    (id) => onMade(id, { usd, ends, ...(year !== undefined && { year }) }),
+    (id) => onMade(id, { usd, ends, more: b.loan.down > 0n, ...(year !== undefined && { year }) }),
   )
   holds.current = it.busy
   useEffect(() => onEnds(ends), [ends, onEnds])

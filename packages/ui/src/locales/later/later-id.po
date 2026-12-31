@@ -7147,6 +7147,11 @@ msgstr "Tunjukkan kode Anda, atau kirim tautan yang meminta jumlah pasnya."
 msgid "Shown on Home"
 msgstr "Tampil di Beranda"
 
+#. placeholder {0}: day(year.since)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "since {0}"
+msgstr "sejak {0}"
+
 #. placeholder {0}: day(since * DAY)
 #. placeholder {1}: money(Math.round(all)).replace(/[.,]00/, '')
 #: packages/ui/src/wallet/earn/way.tsx
@@ -8942,8 +8947,10 @@ msgctxt "So many times"
 msgid "Up to"
 msgstr "Hingga"
 
+#. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
 #. placeholder {0}: many(toStellar(known.most), coin)
+#: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Up to {0}"
@@ -8952,6 +8959,11 @@ msgstr "Hingga {0}"
 #: packages/ui/src/wallet/earn/borrow.tsx
 msgid "Up to {covers}"
 msgstr "Hingga {covers}"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "Up to {reach}"
+msgstr "Hingga {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "Up to {times}, with USDC or Lumens"
@@ -9706,24 +9718,24 @@ msgstr "Anda memasang {put} untuk {on}"
 msgid "You have"
 msgstr "Anda punya"
 
-#. placeholder {0}: goes.most
 #. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
+#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
 #: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
-#: packages/ui/src/wallet/earn/pay-back.tsx
-#: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/market/trade.tsx
-#: packages/ui/src/wallet/perps/add.tsx
-#: packages/ui/src/wallet/perps/open.tsx
-#: packages/ui/src/wallet/rounds/bet.tsx
 msgid "You have {0}"
 msgstr "Anda punya {0}"
 
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "You have {MOST} price alerts. Delete one first"
 msgstr "Anda punya {MOST} peringatan harga. Hapus satu dulu"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "You have {reach}"
+msgstr "Anda punya {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "You have a {times} long open"

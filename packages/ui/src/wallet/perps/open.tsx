@@ -114,7 +114,7 @@ export function OpenTray(p: OpenOf) {
       : !puts
         ? t`Type an amount`
         : pays.over
-          ? t`You have ${pays.most}`
+          ? pays.tops
           : stops === 'too-little'
             ? t`At least ${whole(usdOf(least))}`
             : stops

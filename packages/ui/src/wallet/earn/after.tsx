@@ -97,7 +97,9 @@ export function After({ a, what: w, said, owed, onAgain, onDone, onClose }: Afte
             <Line name={t`Ends if Lumens falls to`}>{price(said.ends)}</Line>
           )}
           {w.does === 'borrow' && !!w.down && (
-            <Line name={t`Behind your loan`}>{t`${hide(many(BigInt(w.down.amount)))} more`}</Line>
+            <Line name={t`Behind your loan`}>
+              {said.more ? t`${hide(many(BigInt(w.down.amount)))} more` : hide(many(BigInt(w.down.amount)))}
+            </Line>
           )}
           {a.end?.hash && (
             <Line name={t`Public record`}>

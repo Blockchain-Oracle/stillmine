@@ -821,6 +821,10 @@ msgstr "Loading your balance"
 msgid "Loading your coins"
 msgstr "Loading your coins"
 
+#: packages/ui/src/wallet/mine.tsx
+msgid "Loans"
+msgstr "Loans"
+
 #: packages/ui/src/wallet/scene.tsx
 msgid "Locked"
 msgstr "Locked"

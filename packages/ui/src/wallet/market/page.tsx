@@ -30,18 +30,8 @@ import {
 } from '../bindings.tsx'
 import { writeDraft } from '../draft.ts'
 import { lentAt } from '../earn/at.ts'
-import {
-  keep,
-  keeps,
-  Title,
-  Top,
-  useBack,
-  useEscape,
-  useKept,
-  useOpen,
-  useReadTo,
-  useWide,
-} from '../frame.tsx'
+import { useEscape } from '../escape.ts'
+import { keep, keeps, Title, Top, useBack, useKept, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { Note, note } from '../note.tsx'
 import { markOf, useMoves } from '../over-time.ts'
 import { NOTHING } from '../paid/asked.ts'

@@ -821,6 +821,10 @@ msgstr "يُحمَّل رصيدك"
 msgid "Loading your coins"
 msgstr "تُحمَّل عملاتك"
 
+#: packages/ui/src/wallet/mine.tsx
+msgid "Loans"
+msgstr "القروض"
+
 #: packages/ui/src/wallet/scene.tsx
 msgid "Locked"
 msgstr "مقفلة"

@@ -27,6 +27,11 @@ export function useTray(
     const [before, full] = [box.scrollTop, plot?.offsetHeight ?? 0]
     let put = before
     let has = 0
+    // A short page can't go all the way up, so where it went is what counts when it closes.
+    const goes = () => {
+      box.scrollTo({ top: put, behavior: 'smooth' })
+      put = box.scrollTop
+    }
     // Where each of them is on the page, under its first line. Read while it stands still: halfway through a scroll the
     // phone says where things were, and not how far the page has gone.
     const from = box.getBoundingClientRect().top + (head?.offsetHeight ?? 0) - before
@@ -40,8 +45,7 @@ export function useTray(
         if (!stays) return
         const end = stays.getBoundingClientRect().bottom - box.getBoundingClientRect().top + before
         put = Math.max(0, Math.round(end + 8 - (box.offsetHeight - el.offsetHeight)))
-        box.scrollTo({ top: put, behavior: 'smooth' })
-        return
+        return goes()
       }
       const top = head.offsetHeight
       const room = box.offsetHeight - top - el.offsetHeight
@@ -56,7 +60,7 @@ export function useTray(
       const over = line + (tall + UNDER > room ? 0 : tall + 6 - room)
       // The large price goes whole or not at all: then the small one stands beside the name.
       put = Math.max(0, over > price + 6 ? Math.max(over, past) : price)
-      box.scrollTo({ top: put, behavior: 'smooth' })
+      goes()
     }
     const watch = new ResizeObserver(fit)
     watch.observe(el)

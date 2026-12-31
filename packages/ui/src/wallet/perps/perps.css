@@ -129,6 +129,10 @@
   .lv-strip {
     width: 150px;
   }
+  /* Its words take a second line sooner than losing their end. */
+  .lv-times > p > :is(b, small) {
+    white-space: normal;
+  }
 }
 
 /* ---- What's open ---- */

@@ -1086,7 +1086,13 @@ export function Scrolling({
   rests.current = settled
   const [is] = useState<Sheet>(() => {
     const box = () => view.current?.getNativeScrollRef() as unknown as HTMLElement | null | undefined
-    const go = (y: number, animated: boolean) => view.current?.scrollTo({ y, animated })
+    // While React is changing the page it lets go of it for a moment, and what's asked then would be lost: a tray that
+    // closes sends the page back in just that moment.
+    const go = (y: number, animated: boolean) => {
+      const now = () => view.current?.scrollTo({ y, animated })
+      if (view.current) now()
+      else queueMicrotask(now)
+    }
     return {
       get top() {
         return top.current
@@ -1301,17 +1307,24 @@ function Stays({
           }),
     [scrolled, from],
   )
+  // What moves has nothing else to it. When the page is laid out in one movement (`tray.ts`), the phone writes back
+  // whatever changed in that moment as React knows it, and React doesn't know how far this was moved: the line stood
+  // somewhere on the page then, or above it, until the next scroll. Its colours change on the view inside.
+  const { zIndex } = (style ?? {}) as ViewStyle
+  const goes = useMemo(() => [{ zIndex }, move && { transform: [{ translateY: move }] }], [zIndex, move])
   return (
-    <Animated.View
-      {...rest}
-      ref={view}
-      onLayout={(e) => {
-        measure()
-        if (!top) tops?.head(e.nativeEvent.layout.height)
-        if (typeof onLayout === 'function') onLayout(e)
-      }}
-      style={[style, move && { transform: [{ translateY: move }] }]}
-    />
+    <Animated.View pointerEvents="box-none" style={goes}>
+      <Animated.View
+        {...rest}
+        ref={view}
+        onLayout={(e) => {
+          measure()
+          if (!top) tops?.head(e.nativeEvent.layout.height)
+          if (typeof onLayout === 'function') onLayout(e)
+        }}
+        style={style}
+      />
+    </Animated.View>
   )
 }
 

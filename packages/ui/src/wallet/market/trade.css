@@ -175,6 +175,12 @@
 .or .sl > span {
   padding: 0 14px 0 calc(var(--sl) - 16px);
 }
+@media (max-width: 359px) {
+  /* Long words take two lines here, and none of them stands under the knob. */
+  .or .sl:not([data-gone]) > span {
+    padding: 0 12px 0 calc(var(--sl) + 2px);
+  }
+}
 .or .sl[data-gone] > span {
   padding: 0 var(--sl) 0 14px;
   color: var(--color-page);

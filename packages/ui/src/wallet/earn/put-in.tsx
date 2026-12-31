@@ -97,7 +97,7 @@ export function PutIn({
       : !usd
         ? t`Type an amount`
         : pays.over
-          ? t`You have ${pays.most}`
+          ? pays.tops
           : small
             ? t`At least ${whole(1)}`
             : undefined

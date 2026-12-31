@@ -109,20 +109,6 @@ export function useFollow() {
   return (id: string) => open(`/payment/${id}`)
 }
 
-/** Escape closes this, wherever the focus is. A drawer in front of it closes first. */
-export function useEscape(shut: (() => void) | undefined) {
-  const now = useRef(shut)
-  now.current = shut
-  useEffect(() => {
-    const press = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]'))
-        now.current?.()
-    }
-    window.addEventListener('keydown', press)
-    return () => window.removeEventListener('keydown', press)
-  }, [])
-}
-
 /** Ends when they leave this page. Given to whatever asks for a passkey, so that never outlives its page. */
 export function useWhileHere(): () => AbortSignal {
   const here = useRef(new AbortController())

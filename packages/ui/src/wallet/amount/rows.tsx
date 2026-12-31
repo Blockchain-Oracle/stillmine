@@ -31,6 +31,8 @@ export interface AmountOf {
   over: boolean
   /** Said in place of "You have …", when it's about money that lies somewhere else. */
   has?: string | undefined
+  /** A little stays behind for the price, because another coin pays. So it's how far they can go, and not what they have. */
+  nearly?: boolean | undefined
   /** There's nothing in the wallet, so every amount can only be looked at. */
   empty: boolean
   /** Whichever coin the list is about, and the ones there are. */
@@ -151,7 +153,7 @@ export function Amount(p: AmountOf) {
             onClick={() => onSum(press(s, 'max', g))}
             {...stays}
           >
-            {p.has ?? t`You have ${hide(has)}`}
+            {p.has ?? (p.nearly ? t`Up to ${hide(has)}` : t`You have ${hide(has)}`)}
           </button>
         </div>
       </div>

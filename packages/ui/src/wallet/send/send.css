@@ -575,15 +575,22 @@
   padding-block: 7px;
 }
 .pp-facts dt {
-  flex: none;
+  /* Its name takes a second line sooner than an amount is broken in the middle. */
+  flex: 0 1000 auto;
   color: var(--color-soft);
 }
 .pp-facts dd {
+  flex: 0 1 auto;
   min-width: 0;
   font-weight: 430;
   text-align: end;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 359px) {
+  .pp-facts > div {
+    gap: 10px;
+  }
 }
 .pp-facts .en > button {
   min-height: 0;

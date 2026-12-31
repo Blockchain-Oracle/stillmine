@@ -47,6 +47,8 @@ export function Earned({
   const [one] = theirs
   const all = theirs.reduce((sum, p) => sum + p.worth, 0)
   const brings = theirs.reduce((sum, p) => sum + p.worth * Math.max(0, p.rate ?? 0), 0)
+  /** The traders' pot has no rate: nobody knows what a year brings there. */
+  const known = theirs.some((p) => p.rate !== undefined)
   const rate = theirs.length === 1 && one?.rate !== undefined ? ltr(percent(one.rate)) : undefined
   const at = year && held !== undefined ? weekAt(held, pastOf(year.since, now), now) : undefined
   const then = at === undefined || !year ? undefined : year.by(at)
@@ -56,7 +58,7 @@ export function Earned({
     <section className="ea-mine">
       <p className="ea-cap">{year ? (year.earned < -0.005 ? t`You lost` : t`You earned`) : t`In there`}</p>
       {then !== undefined ? (
-        <Sum says={hide(money(then))} />
+        <Sum says={hide(money(then)).replace('-', '−')} />
       ) : (
         <Turning usd={year?.earned ?? all} from={read} {...{ a }} still={!online} />
       )}
@@ -65,11 +67,13 @@ export function Earned({
           ? ahead
             ? t`by ${day(at)}, if the rate stays`
             : t`by ${day(at)}`
-          : rate
-            ? t`${ltr(`+${hide(money(brings))}`)} a year if ${rate} stays`
-            : t`${ltr(`+${hide(money(brings))}`)} a year if the rates stay`}
+          : !known
+            ? year && t`since ${day(year.since)}`
+            : rate
+              ? t`${ltr(`+${hide(money(brings))}`)} a year if ${rate} stays`
+              : t`${ltr(`+${hide(money(brings))}`)} a year if the rates stay`}
       </p>
-      {year && <Bars of={year} {...{ now, held }} onHold={setHeld} />}
+      {year && known && <Bars of={year} {...{ now, held }} onHold={setHeld} />}
       <div className="ea-at" data-stays={stays || undefined}>
         {theirs.map((p) => {
           const names = namesOf(p.id, network)

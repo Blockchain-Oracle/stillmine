@@ -36,6 +36,8 @@ const DAY = 86_400_000
 const PAST = 60
 /** Fewer days than this stand beside each other. More of them are a line. */
 const FEW = 12
+/** A name longer than this is written smaller, and takes two lines on the narrowest screens. */
+const LONG_NAME = 19
 const isWay = (id: string): id is WayId => Object.hasOwn(WAYS, id)
 
 export function WayPage({ id, top }: { id: string; top?: ReactNode }) {
@@ -156,7 +158,9 @@ function One({ id, top }: { id: WayId; top: ReactNode }) {
         <div className="cp-who">
           <WayLogo id={id} />
           <span className="cp-name">
-            <Title className="">{names.name}</Title>
+            <Title className="" long={names.name.length > LONG_NAME}>
+              {names.name}
+            </Title>
             <small>
               <span>{names.by}</span>
               <span aria-hidden="true">{rate === undefined ? '' : t`${ltr(percent(rate))} a year`}</span>

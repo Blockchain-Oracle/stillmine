@@ -821,6 +821,10 @@ msgstr "Chargement de votre solde"
 msgid "Loading your coins"
 msgstr "Chargement de vos jetons"
 
+#: packages/ui/src/wallet/mine.tsx
+msgid "Loans"
+msgstr "Prêts"
+
 #: packages/ui/src/wallet/scene.tsx
 msgid "Locked"
 msgstr "Verrouillé"

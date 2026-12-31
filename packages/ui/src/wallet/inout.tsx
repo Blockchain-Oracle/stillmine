@@ -20,6 +20,8 @@ type Look = (typeof LOOKS)[number]
 const BACK: Record<Look, number> = { '1W': 7 * DAY, '1M': 30 * DAY, '1Y': 365 * DAY }
 /** Pixels a column has above the line and below it, and what the smallest amount still gets. */
 const [UP, DOWN, LEAST] = [66, 42, 5]
+/** A sum with more signs than this is written smaller, so both have room. */
+const LONG_SUM = 10
 
 interface Column {
   from: number
@@ -119,6 +121,8 @@ export function InOut({ home }: { home: Home | undefined }) {
         ? t`Last 30 days`
         : t`Last 12 months`
   const amount = (sign: string, worth: number) => ltr(`${worth ? sign : ''}${hide(money(worth))}`)
+  const [into, out] = [amount('+', came), amount('−', went)]
+  const wide = Math.max(into.length, out.length) > LONG_SUM
   return (
     <section className="io" data-look={look} aria-label={t`In and out`}>
       <header>
@@ -138,18 +142,18 @@ export function InOut({ home }: { home: Home | undefined }) {
           </span>
         )}
       </header>
-      <dl className="io-sums">
+      <dl className="io-sums" data-long={wide || undefined}>
         <div>
           <dt data-tone="in">
             {t({ message: 'In', context: 'Money that came in, over a column of amounts' })}
           </dt>
-          <dd>{amount('+', came)}</dd>
+          <dd>{into}</dd>
         </div>
         <div>
           <dt data-tone="out">
             {t({ message: 'Out', context: 'Money that went out, over a column of amounts' })}
           </dt>
-          <dd>{amount('−', went)}</dd>
+          <dd>{out}</dd>
         </div>
       </dl>
       <div className="io-days" key={look} style={{ '--many': all.length } as CSSProperties}>

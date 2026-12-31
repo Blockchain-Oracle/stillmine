@@ -48,18 +48,18 @@
   width: 220px;
   margin: 4px auto 10px;
 }
-.ea-two > i,
-[data-theme="dark"] .ea-two > i {
+.or-sides.ea-two > i,
+[data-theme="dark"] .or-sides.ea-two > i {
   background: var(--color-page);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
 }
-.ea-two[data-way="second"] > i {
+.or-sides.ea-two[data-way="second"] > i {
   transform: translateX(100%);
 }
-[dir="rtl"] .ea-two[data-way="second"] > i {
+[dir="rtl"] .or-sides.ea-two[data-way="second"] > i {
   transform: translateX(-100%);
 }
-.ea-two > [aria-pressed="true"] {
+.or-sides.ea-two > [aria-pressed="true"] {
   color: var(--color-ink);
 }
 .ea-old {
@@ -208,6 +208,7 @@
 }
 .ea-axis > [data-now] {
   position: absolute;
+  top: 8px;
   left: calc(var(--at) * 100%);
   width: 80px;
   margin-left: -40px;
@@ -261,6 +262,9 @@
   font-weight: 520;
   line-height: 21px;
   letter-spacing: -0.15px;
+}
+.ea-row > span > b {
+  white-space: normal;
 }
 .ea-row small {
   font-size: 14px;
@@ -434,8 +438,8 @@
 .ea-lines > svg > path {
   vector-effect: non-scaling-stroke;
   transform: scaleY(var(--amp, 1));
-  transform-origin: 50% 50%;
-  transform-box: fill-box;
+  /* The middle of its drawing, in the drawing's own measure: the phone knows no other. */
+  transform-origin: 28px 4px;
   transition: transform 0.75s var(--turns);
 }
 .ea-lines > b {
@@ -1097,11 +1101,40 @@
     padding: 10px;
     margin-inline: 14px;
   }
+  .ea-tiles > :is(span, button) {
+    flex: 1 0 min-content;
+  }
+  .ea-tiles > :is(span, button) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ea-tiles small {
+    line-height: 16px;
+    white-space: normal;
+  }
   .ea-tiles b {
     font-size: 14.5px;
   }
   .ea-tiles .wl-logo {
     display: none;
+  }
+  .ea-pills > button {
+    gap: 5px;
+    padding: 0 9px 0 5px;
+    font-size: 13px;
+  }
+  .ea-pills > [aria-pressed="false"] > span:not(.wl-logo) {
+    display: none;
+  }
+  .ea-graph .gr-says {
+    flex-wrap: wrap;
+    gap: 0 9px;
+    height: 48px;
+  }
+  .ea-graph .gr-went {
+    flex: 1 0 100%;
+    margin-top: 0;
   }
 }
 @media (max-height: 680px) and (max-width: 959px) {

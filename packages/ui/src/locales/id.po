@@ -821,6 +821,10 @@ msgstr "Memuat saldo Anda"
 msgid "Loading your coins"
 msgstr "Memuat koin Anda"
 
+#: packages/ui/src/wallet/mine.tsx
+msgid "Loans"
+msgstr "Pinjaman"
+
 #: packages/ui/src/wallet/scene.tsx
 msgid "Locked"
 msgstr "Terkunci"

@@ -2289,7 +2289,7 @@ msgstr "هل يمكن إصدار المزيد؟"
 
 #: packages/ui/src/wallet/earn/loaned.tsx
 msgid "Can still fall"
-msgstr "ما زال يمكن أن ينخفض"
+msgstr "هامش الهبوط"
 
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "Can we send you a message when it happens?"
@@ -4897,7 +4897,7 @@ msgstr "Lumens"
 
 #: packages/ui/src/wallet/earn/borrow.tsx
 msgid "Lumens can fall"
-msgstr "يمكن أن ينخفض Lumens"
+msgstr "قد ينخفض Lumens"
 
 #. placeholder {0}: inFall(n)
 #: packages/ui/src/wallet/earn/borrow.tsx
@@ -7147,6 +7147,11 @@ msgstr "اعرض رمزك، أو أرسل رابطًا يطلب المبلغ ب�
 msgid "Shown on Home"
 msgstr "يظهر في الرئيسية"
 
+#. placeholder {0}: day(year.since)
+#: packages/ui/src/wallet/earn/earned.tsx
+msgid "since {0}"
+msgstr "منذ {0}"
+
 #. placeholder {0}: day(since * DAY)
 #. placeholder {1}: money(Math.round(all)).replace(/[.,]00/, '')
 #: packages/ui/src/wallet/earn/way.tsx
@@ -8942,8 +8947,10 @@ msgctxt "So many times"
 msgid "Up to"
 msgstr "حتى"
 
+#. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
 #. placeholder {0}: many(toStellar(known.most), coin)
+#: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Up to {0}"
@@ -8952,6 +8959,11 @@ msgstr "حتى {0}"
 #: packages/ui/src/wallet/earn/borrow.tsx
 msgid "Up to {covers}"
 msgstr "حتى {covers}"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "Up to {reach}"
+msgstr "حتى {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "Up to {times}, with USDC or Lumens"
@@ -9706,24 +9718,24 @@ msgstr "كان لك {put} على {on}"
 msgid "You have"
 msgstr "لديك"
 
-#. placeholder {0}: goes.most
 #. placeholder {0}: hide(has)
 #. placeholder {0}: hide(many(free))
+#. placeholder {0}: hide(sum(fromUnits(h.units), h.id))
 #: packages/ui/src/wallet/amount/rows.tsx
 #: packages/ui/src/wallet/earn/more.tsx
-#: packages/ui/src/wallet/earn/pay-back.tsx
-#: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/find/answers.tsx
 #: packages/ui/src/wallet/market/trade.tsx
-#: packages/ui/src/wallet/perps/add.tsx
-#: packages/ui/src/wallet/perps/open.tsx
-#: packages/ui/src/wallet/rounds/bet.tsx
 msgid "You have {0}"
 msgstr "لديك {0}"
 
 #: packages/ui/src/wallet/market/alert.tsx
 msgid "You have {MOST} price alerts. Delete one first"
 msgstr "لديك {MOST} تنبيه سعر. احذف واحدًا أولًا"
+
+#: packages/ui/src/wallet/amount/pays.ts
+#: packages/ui/src/wallet/rounds/bet.tsx
+msgid "You have {reach}"
+msgstr "لديك {reach}"
 
 #: packages/ui/src/wallet/perps/offers.tsx
 msgid "You have a {times} long open"
