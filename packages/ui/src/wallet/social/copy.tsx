@@ -115,7 +115,7 @@ export function useCopy({
     setWay(undefined)
     setMade(undefined)
   }
-  const starts = (to: Way) => (visits ? open('/swap') : setWay(to))
+  const starts = (to: Way) => (visits ? open('/add') : setWay(to))
   const tray = (to: Way, stands: boolean) =>
     perp ? (
       <CopyTrade

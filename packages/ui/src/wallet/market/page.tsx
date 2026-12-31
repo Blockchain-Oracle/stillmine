@@ -197,8 +197,8 @@ function One({ of: subject, top: first }: { of: Subject; top: ReactNode }) {
   }
   const going = actions.some((a) => a.id === made && isRunning(a))
   const onTrade = (to: Way) => {
-    // Without a wallet here there's nothing to pay with. The page of that name leads to making one.
-    if (visits) return open('/swap')
+    // Without a wallet on this network there's nothing to pay with, so that page makes one.
+    if (visits) return open('/add')
     setWay(to)
     if (!wide) setTrade(to)
   }

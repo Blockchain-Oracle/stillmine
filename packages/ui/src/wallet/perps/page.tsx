@@ -208,7 +208,8 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   const does: Task | undefined = task ?? (busy ? 'open' : wide && !o && place && !lies ? 'open' : undefined)
   const chosen = does === 'open' ? (wide && !task ? uses : true) : !!does
   const change = (to: Task) => {
-    if (visits) return open('/swap')
+    // Without a wallet on this network there's nothing to pay with, so that page makes one.
+    if (visits) return open('/add')
     if (holds.current) return note(t`Keep this page open until it’s done`)
     setAlert(undefined)
     setPaper(undefined)
@@ -216,7 +217,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
     setTask(to)
   }
   const starts = (to: boolean) => {
-    if (visits) return open('/swap')
+    if (visits) return open('/add')
     setLong(to)
     if (!taught && now && !wide) {
       goes.current = to

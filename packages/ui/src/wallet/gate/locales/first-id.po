@@ -951,6 +951,10 @@ msgstr "Kata lama masih aktif"
 msgid "On 14 coins. You see the most you can lose before you slide."
 msgstr "Pada 14 koin. Anda melihat kerugian terbesar Anda sebelum menggeser."
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "On Lumens, from $1. You see the most you can lose before you slide."
+msgstr "Pada Lumens, mulai $1. Anda melihat kerugian terbesar Anda sebelum menggeser."
+
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "On our website, next to its extension"
 msgstr "Di situs kami, di samping ekstensinya"
