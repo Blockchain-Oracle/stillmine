@@ -575,18 +575,27 @@ const putIn = (w: Earn, coin: string): bigint => {
   )
 }
 
+const closes = (w: What): w is Trade => w.kind === 'trade' && w.does === 'close'
+/** Closing brings money back. All it takes is what it's lent for that one step: dollars for a long, Lumens for a short. */
+const brought = (w: Trade, coin: string): bigint =>
+  coin === (w.long ? w.coin.id : 'native') ? BigInt(w.brings ?? 0) : 0n
+
 /** What it will take of a coin when it lands, in smallest units. After that the balance itself shows it. */
 export function takes(a: Action, coin: string): bigint {
   if (!isRunning(a) || a.state === 'halfway') return 0n
   const { what } = a
   if (what.kind === 'give') return 0n
   if (what.kind === 'earn') return putIn(what, coin)
+  if (closes(what)) return brought(what, coin)
   const money = what.coin.id === coin ? BigInt(what.amount) : 0n
   return coin === 'native' && what.kind === 'send' ? money + keepsFor(what) : money
 }
 /** The part of that which is only borrowed. */
-export const lends = (a: Action, coin: string): bigint =>
-  coin === 'native' && isRunning(a) && a.state !== 'halfway' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
+export function lends(a: Action, coin: string): bigint {
+  if (!isRunning(a) || a.state === 'halfway') return 0n
+  if (closes(a.what)) return brought(a.what, coin)
+  return coin === 'native' && a.what.kind === 'send' ? keepsFor(a.what) : 0n
+}
 /** XLM the one-time address borrows. All of it comes home. */
 export const keepsFor = (w: Send): bigint => (needsHelper(w) ? keeps(w.coin.id, w.link) : 0n)
 /** The bit of XLM a one-time address gets. For a link, its date is in there too. */
