@@ -11,7 +11,6 @@ const guard = 'CD6F546D2SHOGWRRPNLA6OGGD6RHCUFDOIITOMINJJGVTISREWNZS5R4'
 const market = ZENEX.testnet?.market
 const u64 = (n: number) => xdr.ScVal.scvU64(BigInt(n))
 const sides = (long: bigint, short: bigint) => struct({ long: i128(long), short: i128(short) })
-const now = () => Math.floor(Date.now() / 1_000)
 
 const position = (p: { margin?: bigint; notional?: bigint; tokens?: bigint; off?: number[] } = {}) =>
   struct({
@@ -66,6 +65,8 @@ const itself = (status: number, adl = false) => {
 }
 
 function stellar(c: TestContext, has: Record<string, xdr.ScVal>, status = 0, adl = false) {
+  // What it costs grows with every second, so the clock stands still.
+  c.mock.timers.enable({ apis: ['Date'], now: 1_798_760_000_000 })
   c.mock.method(globalThis, 'fetch', async (_: unknown, init: RequestInit) => {
     const { keys } = (JSON.parse(String(init.body)) as { params: { keys: string[] } }).params
     const entries = keys.flatMap((raw) => {
@@ -85,7 +86,7 @@ function stellar(c: TestContext, has: Record<string, xdr.ScVal>, status = 0, adl
 }
 const data = (rate = 0n) =>
   struct({
-    accrued_at: u64(now()),
+    accrued_at: u64(1_798_760_000),
     borrowing_idx: sides(0n, 0n),
     funding_idx: sides(1_000_000_000_000_000n, -1_000_000_000_000_000n),
     funding_rate: i128(rate),
@@ -152,6 +153,7 @@ test('a frozen market says that nothing closes, and too much won on one side onl
   stellar(c, { MarketData: data() }, 2)
   assert.equal((await readTrades(NETWORKS.testnet, { guard })).zenex, 'shut')
   c.mock.restoreAll()
+  c.mock.timers.reset()
   stellar(c, { MarketData: data() }, 0, true)
   assert.equal((await readTrades(NETWORKS.testnet, { guard })).zenex, 'new')
 })

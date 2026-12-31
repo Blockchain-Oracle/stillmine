@@ -18,11 +18,12 @@ import { useTap } from '../swap/going.tsx'
 import { fixSwap, whySwap } from '../swap/says.ts'
 import { ThingLogo } from '../thing.tsx'
 import type { Said } from './add.tsx'
+import { useFills, waitsFor } from './fills.ts'
 import type { Live } from './live.ts'
-import { farOf, nameOf, signed, timesOf } from './words.ts'
+import { farOf, NAME, nameOf, signed, timesOf } from './words.ts'
 
 /** How far the ring is after each step. */
-const [CHECKS, SENDS] = [0.45, 0.85]
+const [CHECKS, SENDS, FILLS] = [0.45, 0.85, 0.94]
 /** What came of it is looked at for this long before the trade itself stands there, in milliseconds. */
 const LOOKS = 2_100
 
@@ -58,10 +59,12 @@ export function After({
   const { price: written } = useMoney()
   const now = useNow(500)
   useShows(a.id)
-  const over = a.state === 'done'
+  const fills = useFills(a, now)
+  const over = a.state === 'done' && !fills
   useTap(over)
   const took = useTook(a, over)
-  const says = useWords(w, said, open, over ? a.end?.got : undefined)
+  // Zenex pays a moment after it has the order, so what came with the order itself isn't the money.
+  const says = useWords(w, said, open, over && w.by !== 'zenex' ? a.end?.got : undefined)
   const after = theirs ? t`Copied from ${theirs.name}` : says.after
   const logo = <ThingLogo of={{ id: thingIdOf(w.on), code: w.on }} plain />
   const ends = useRef(onDone)
@@ -103,6 +106,24 @@ export function After({
       </End>
     )
   }
+  if (fills === 'never')
+    return (
+      <End
+        logo={logo}
+        title={t`${NAME[w.by]} didn’t take it`}
+        says={
+          w.does === 'close'
+            ? t`Your trade is still open. Close it again.`
+            : t`Nothing was opened, and your money can come back.`
+        }
+      >
+        <Button onClick={onDone}>{t`OK`}</Button>
+      </End>
+    )
+  if (fills)
+    return (
+      <End {...{ logo, onClose }} done={FILLS} title={says.goes} says={waitsFor(w.does, fills === 'late')} />
+    )
   if (over)
     return (
       <End
@@ -180,15 +201,25 @@ function useWords(w: Trade, said: Said, open: Open | undefined, got: string | un
           : t`No price ends your short now`,
     }
   }
+  if (w.does === 'undo') {
+    const back = money(usdOf(BigInt(w.amount)))
+    return {
+      goes: t`Taking ${back} back`,
+      about: t`from ${NAME[w.by]}`,
+      done: t`${back} is back in your wallet`,
+      alone: t`Nothing is open`,
+    }
+  }
   if (w.does === 'close') {
     const back = usdOf(BigInt(got ?? w.amount))
     const won = said.put === undefined ? undefined : signed(back - said.put, money)
     return {
       goes: long ? t`Closing your long` : t`Closing your short`,
       about: said.size === undefined ? name : size,
-      done: t`${money(back)} is back in your wallet`,
+      done:
+        w.by === 'zenex' ? t`${money(back)} is on its way home` : t`${money(back)} is back in your wallet`,
       after: won && t`${won} on ${cents(said.put ?? 0)}`,
-      alone: t`It’s in your wallet`,
+      alone: w.by === 'zenex' ? t`In your wallet in a few seconds` : t`It’s in your wallet`,
     }
   }
   const profit = said.goal ? said.goal === 'profit' : w.stop === undefined && w.follow === undefined

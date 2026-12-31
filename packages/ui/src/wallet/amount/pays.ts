@@ -43,9 +43,11 @@ export interface Goes {
   said?: string | undefined
   /** No more than this goes in, in the coin itself: what they owe. */
   cap?: bigint | undefined
+  /** So much of the coin itself stays in their wallet, for what comes after. */
+  keeps?: bigint | undefined
 }
 
-export function useGoes({ own, quick, least, said, cap }: Goes) {
+export function useGoes({ own, quick, least, said, cap, keeps = 0n }: Goes) {
   const { network } = useSaved()
   const { actions } = useWallet()
   const { data: home } = useHome()
@@ -71,15 +73,21 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
   const purses = [...new Set([own.id, circles, 'native'])]
     .map(purse)
     .filter((c) => c.id === circles || c.id === 'native' || c.units > 0n)
-  const enough = (c: Purse) => unitsOf(worth(c)) >= least
+  const enough = (c: Purse) => unitsOf(worth(c)) >= least + keeps
   const pays =
     purses.find((c) => c.id === pick) ??
     purses.find(enough) ??
     purses.reduce((a, b) => (worth(b) > worth(a) ? b : a))
+  /** So much of what goes in, in the coin that pays for it. */
+  const inCoin = (c: Purse, much: bigint) =>
+    c.id === own.id || !much ? much : unitsOf((usdOf(much) * one) / (c.usd || 1))
   /** All of what goes in at most, in the coin that pays for it. */
-  const capIn = (c: Purse) =>
-    cap === undefined ? undefined : c.id === own.id ? cap : unitsOf((usdOf(cap) * one) / (c.usd || 1))
-  const freeIn = (c: Purse) => (c.id === own.id ? c.units : (c.units * NEARLY) / 100n)
+  const capIn = (c: Purse) => (cap === undefined ? undefined : inCoin(c, cap))
+  const freeIn = (c: Purse) => {
+    const its = c.id === own.id
+    const free = (its ? c.units : (c.units * NEARLY) / 100n) - inCoin(c, keeps)
+    return free > 0n ? free : 0n
+  }
   const groundOf = (c: Purse): Ground => ({
     from: { ...c, free: smaller(freeIn(c), capIn(c) ?? freeIn(c)) },
     // Dollars are what's put in, so there's nothing to turn round when they're what's paid with.
@@ -107,13 +115,22 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
   const rough = pays.id === own.id ? (gives ?? 0n) : typed ? into : (into / CENT) * CENT
   const puts = cap === undefined ? rough : full ? cap : smaller(rough, cap)
   const over = !empty && !!home && isOver(s, ground)
-  const about = unitsOf(((usdOf(puts) * one) / (pays.usd || 1)) * SPARE)
+  const about = unitsOf(((usdOf(puts + keeps) * one) / (pays.usd || 1)) * SPARE)
 
   /** `costs`: what Stellar said it takes, once it has. */
   const rows = (costs?: string) => {
     const takes = costs ? BigInt(costs) : gives
     return {
-      ...{ of: s, ground, onSum: setSum, over, empty, list, onList: setList, nearly: pays.id !== own.id },
+      ...{
+        of: s,
+        ground,
+        onSum: setSum,
+        over,
+        empty,
+        list,
+        onList: setList,
+        nearly: pays.id !== own.id || keeps > 0n,
+      },
       same:
         s.unit === MONEY
           ? takes
@@ -151,7 +168,7 @@ export function useGoes({ own, quick, least, said, cap }: Goes) {
     held: has.some((h) => h.id === own.id),
     about: smaller(about, pays.units),
     /** When they typed more: what they have, or how far they can go when another coin pays. */
-    tops: pays.id === own.id ? t`You have ${reach}` : t`Up to ${reach}`,
+    tops: pays.id === own.id && !keeps ? t`You have ${reach}` : t`Up to ${reach}`,
     key: `${pays.id} ${puts}${full ? ' all' : ''}`,
   }
 }

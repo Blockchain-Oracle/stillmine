@@ -84,6 +84,15 @@ export function endsAtBlend(o: Pick<Open, 'fixed' | 'coins' | 'long'>, counts: n
   return BigInt(Math.round((o.long ? owed / (behind * counts) : (behind * counts) / owed) * 1e7))
 }
 
+/** The one of them that takes new trades right now, as far as anybody has read. */
+export const openAt = <M extends { by: By }>(
+  markets: readonly M[],
+  on: TradeCoin,
+  now: { paused?: unknown; halted: readonly TradeCoin[]; zenex?: unknown } | undefined,
+): M | undefined =>
+  markets.find(({ by }) =>
+    by === 'noether' ? !now?.paused && !now?.halted.includes(on) : by === 'zenex' ? !now?.zenex : true,
+  )
 /** The part of its size this market ends it at, out of where it says that is. */
 const leftAt = (o: Open) =>
   o.by === 'zenex'

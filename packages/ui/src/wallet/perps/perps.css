@@ -459,13 +459,21 @@
   gap: 8px;
   align-items: center;
 }
-.lv-now > span {
+.lv-now > span:has(> b) {
   flex: 1;
   min-width: 0;
 }
 .lv-now > span > :is(b, small) {
   display: block;
   white-space: nowrap;
+}
+/* An order that waits says more than a number, so it goes onto a second line. */
+.lv-now[data-waits] {
+  gap: 14px;
+}
+.lv-now[data-waits] > span > small {
+  text-wrap: pretty;
+  white-space: normal;
 }
 .lv-now > span > b {
   font-size: 19px;
@@ -492,14 +500,14 @@
     padding: 0 14px;
   }
 }
-.cp-side .lv-now {
+.cp-side .lv-now:not([data-waits]) {
   flex-wrap: wrap;
 }
-.cp-side .lv-now > span {
+.cp-side .lv-now:not([data-waits]) > span {
   flex: 1 1 100%;
   margin-bottom: 6px;
 }
-.cp-side .lv-now > button {
+.cp-side .lv-now:not([data-waits]) > button {
   flex: 1;
 }
 .lv-why {
@@ -535,6 +543,7 @@
   line-height: 19px;
   color: var(--color-soft);
   text-align: center;
+  text-wrap: balance;
 }
 .lv-add .or-lines dd {
   display: flex;

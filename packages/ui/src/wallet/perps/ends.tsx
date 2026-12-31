@@ -3,6 +3,7 @@
  * places. While they choose, the tag on the graph shows the same and can be pulled.
  */
 import { t } from '@lingui/core/macro'
+import { ORDER } from '@stillmine/core/config'
 import { locale, ltr } from '@stillmine/core/say'
 import { showTyped } from '@stillmine/core/send/typing'
 import { dollarIn, type Open, wonAt } from '@stillmine/core/trade/check'
@@ -24,8 +25,8 @@ import { useTradeNow } from './trade-now.ts'
 import { farOf, nameOf } from './words.ts'
 import '../market/trade.css'
 
-/** Of its size, what Noether gives whoever closes it when the price gets there. */
-const CARRIES = 0.0001
+/** Of its size, what goes to whoever closes it when the price gets there. Zenex takes its own for closing. */
+const CARRIES = { noether: 0.0001, zenex: Number(ORDER.takes) / 10_000, blend: 0.0001 }
 /** Less than half a cent isn't money. */
 const NONE = 0.005
 /** A stop that follows stays this near at least and this far at most, in hundredths of a percent. */
@@ -157,7 +158,7 @@ export function EndsTray({
           : goes && !off
             ? { follow: behind, stop: '0' }
             : { stop: off ? '0' : `${chosen}`, ...(o.by === 'blend' && { follow: 0 }) }),
-        ...(o.by === 'noether' && set?.order && { off: [set.order] }),
+        ...(o.by !== 'blend' && set?.order && { off: [set.order] }),
       }),
     },
     (id) =>
@@ -233,7 +234,9 @@ export function EndsTray({
   const says = (n: number) =>
     ltr(`${minus}${sign.before}${showTyped(tidy(n), locale())}${sign.after && `\u00a0${sign.after}`}`)
   const comes = Math.max(0, usdOf(o.put) + way * much)
-  const cost = usdOf(o.size) * CARRIES
+  const zenex = o.by === 'zenex'
+  // The cent of the one that was there pays for the next.
+  const cost = usdOf(o.size) * CARRIES[o.by] + (zenex && !set ? usdOf(ORDER.costs) : 0)
   const back = whole(Math.round(comes * 100) / 100)
   return (
     <div className="or lv-ends-tray" data-goal={goal}>
@@ -345,13 +348,15 @@ export function EndsTray({
             <dd>
               {off
                 ? t`Free`
-                : cost < 0.01
-                  ? t`Free. Under 1¢ when it closes`
-                  : t`Free. ${money(cost)} when it closes`}
+                : zenex
+                  ? t`about ${money(Math.ceil(cost * 100) / 100)}, with closing`
+                  : cost < 0.01
+                    ? t`Free. Under 1¢ when it closes`
+                    : t`Free. ${money(cost)} when it closes`}
             </dd>
           </div>
         </dl>
-        {goal === 'stop' && (
+        {goal === 'stop' && !zenex && (
           <button
             type="button"
             className="lv-follow"

@@ -17,7 +17,7 @@ import { useOpen } from '../frame.tsx'
 import { perpAt } from '../perps/at.ts'
 import { useTrades } from '../perps/mine.ts'
 import { timesNow } from '../perps/sums.ts'
-import { titleOf } from '../perps/words.ts'
+import { NAME, titleOf } from '../perps/words.ts'
 import { brief, Logo } from '../pieces.tsx'
 import { type In, sideOf } from '../rounds/around.tsx'
 import { useMine } from '../rounds/mine.ts'
@@ -33,11 +33,12 @@ export function useStillOpen() {
   const { actions } = useWallet()
   const moving = actions.some((a) => (a.what.kind === 'earn' || a.what.kind === 'trade') && isRunning(a))
   const [open, there] = [trades?.open ?? [], pooled(pool.data, home?.prices ?? {})]
+  const lies = (trades?.waiting ?? []).filter((w) => w.put > 0n)
   return {
-    ...{ open, there, bets: mine?.rounds ?? [] },
+    ...{ open, there, lies, bets: mine?.rounds ?? [] },
     /** They can't leave yet. A round pays the address by itself, so that doesn't hold anybody up. */
-    any: moving || open.length > 0 || hasAny(pool.data),
-    many: open.length + there.length,
+    any: moving || open.length > 0 || lies.length > 0 || hasAny(pool.data),
+    many: open.length + lies.length + there.length,
   }
 }
 
@@ -65,6 +66,18 @@ export function StillOpen({ of }: { of: ReturnType<typeof useStillOpen> }) {
           act={{
             name: t({ message: 'Close', context: 'End a long or a short' }),
             run: () => go(perpAt(o.on), { trade: o.id, closes: true }),
+          }}
+        />
+      ))}
+      {of.lies.map((w) => (
+        <Line
+          key={w.id}
+          mark={<ThingLogo of={{ id: 'native', code: 'XLM' }} plain />}
+          name={hide(money(usdOf(w.put)))}
+          says={t`Waits at ${NAME.zenex}`}
+          act={{
+            name: t({ message: 'Take back', context: 'Money for a long or a short that was never opened' }),
+            run: () => go(perpAt('XLM')),
           }}
         />
       ))}

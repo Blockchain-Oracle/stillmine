@@ -64,7 +64,9 @@ export const dollarIn = (network: NetworkId, by: By): string =>
  * The dollars that have to be there for it. Zenex wants a cent for each order on top of what goes in, and one that's
  * taken off pays for the next.
  */
-export function dollarsFor(w: Trade): bigint {
+export function dollarsFor(
+  w: Pick<Trade, 'by' | 'does' | 'puts' | 'way' | 'stop' | 'profit' | 'off'>,
+): bigint {
   const puts = BigInt(w.puts ?? 0)
   if (w.by !== 'zenex') return puts
   if (w.does === 'undo') return 0n

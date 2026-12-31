@@ -11,7 +11,7 @@ import { usdOf } from '../rounds/slips.ts'
 import type { Live } from './live.ts'
 import { type Goal, timesNow } from './sums.ts'
 import { Track } from './track.tsx'
-import { farOf, nameOf, signed, timesOf, wayOf } from './words.ts'
+import { farOf, NAME, nameOf, signed, timesOf, wayOf } from './words.ts'
 
 export type Changes = Goal | 'add'
 
@@ -20,6 +20,7 @@ export function Card({
   now,
   off,
   cut,
+  closes = false,
   onChange,
 }: {
   of: Open
@@ -28,6 +29,8 @@ export function Card({
   off: boolean
   /** The market closed a part of it by itself, because it was near its end. */
   cut?: Ended | undefined
+  /** They closed it, and the market hasn't done it yet. */
+  closes?: boolean | undefined
   onChange: (what: Changes) => void
 }) {
   const { price, money } = useMoney()
@@ -79,7 +82,7 @@ export function Card({
             key={what}
             type="button"
             data-is={is ? what : undefined}
-            disabled={off || !!o.going}
+            disabled={off || !!o.going || closes}
             onClick={() => onChange(what)}
           >
             <small>{says}</small>
@@ -90,9 +93,10 @@ export function Card({
       </div>
       {cut?.left && (
         <p className="lv-going">
-          {t`Noether closed ${ltr(percent(partCut(cut), 0))} of it. ${cents(cut.left)} is still open.`}
+          {t`${NAME[o.by]} closed ${ltr(percent(partCut(cut), 0))} of it. ${cents(cut.left)} is still open.`}
         </p>
       )}
+      {closes && <p className="lv-going">{t`${NAME[o.by]} is closing it now.`}</p>}
       {o.going && <p className="lv-going">{t`Your stop went off. The rest is being sold now.`}</p>}
     </section>
   )

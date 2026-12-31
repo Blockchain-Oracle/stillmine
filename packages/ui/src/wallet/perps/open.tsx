@@ -4,14 +4,16 @@
  */
 import { t } from '@lingui/core/macro'
 import type { TradeCoin } from '@stillmine/core/config'
-import { TRADE } from '@stillmine/core/config'
+import { ORDER, TRADE } from '@stillmine/core/config'
 import { ltr } from '@stillmine/core/say'
 import type { By, Open } from '@stillmine/core/trade/check'
 import {
   awayFrom,
+  costsToClose,
   costsToOpen,
   leastFor,
   leastToOpen,
+  mostFor,
   openStops,
   worstOf,
   wouldOpen,
@@ -33,10 +35,13 @@ import { endsPin, type Pen } from './pins.ts'
 import { Strip } from './strip.tsx'
 import { endsAway } from './sums.ts'
 import { useTradeNow } from './trade-now.ts'
-import { farOf, nameOf, wayOf } from './words.ts'
+import { farOf, NAME, nameOf, wayOf } from './words.ts'
 import '../market/trade.css'
 
-const QUICK = [10, 25, 50]
+const [QUICK, SMALL] = [
+  [10, 25, 50],
+  [1, 5, 25],
+]
 
 export interface OpenOf {
   on: TradeCoin
@@ -78,7 +83,7 @@ export function OpenTray(p: OpenOf) {
   const [away, near] = useAway(!p.onClose)
   const [moves, setMoves] = useState(COPIES_TRADE)
   const least = leastFor({ by, long, times })
-  const pays = usePays(by, QUICK, least, p.begins)
+  const pays = usePays(by, by === 'zenex' ? SMALL : QUICK, least, p.begins)
   const { puts } = pays
   const size = puts * BigInt(times)
   const at = now?.units ?? 0n
@@ -108,12 +113,13 @@ export function OpenTray(p: OpenOf) {
 
   const name = nameOf(on)
   const stops = openStops({ by, on, long, times, put: puts }, p.open)
+  const other = p.open.find((o) => o.by === by && (by !== 'noether' || o.on === on))?.long ?? !long
   const why = !now
     ? t`No price right now`
     : stops === 'open-already'
-      ? long
-        ? t`Close your short first`
-        : t`Close your long first`
+      ? other
+        ? t`Close your long first`
+        : t`Close your short first`
       : !puts
         ? t`Type an amount`
         : pays.over
@@ -121,7 +127,7 @@ export function OpenTray(p: OpenOf) {
           : stops === 'too-little'
             ? t`At least ${whole(usdOf(least))}`
             : stops
-              ? t`At most ${whole(usdOf(TRADE.biggest))} in one trade`
+              ? t`At most ${whole(usdOf(by === 'zenex' ? mostFor({ by, times }) : TRADE.biggest))} in one trade`
               : undefined
   // The red line stands where it would end, and pulling it says how many times. More times, and it's nearer.
   const { pins, pen } = p
@@ -145,6 +151,8 @@ export function OpenTray(p: OpenOf) {
   }
 
   const costs = usdOf(costsToOpen(by, size))
+  /** Zenex takes the same again when it closes, and a cent for each of the two orders. */
+  const both = usdOf(costsToOpen(by, size) + costsToClose(by, size) + 2n * ORDER.costs)
   const lost = whole(Math.round(usdOf(puts) * 100) / 100)
   const about = whole(Math.round(usdOf(size) * 100) / 100)
   const far = is.ends && at ? farOf(awayFrom(is.ends, at)) : ''
@@ -211,7 +219,12 @@ export function OpenTray(p: OpenOf) {
               <dt>{t`The most you can lose`}</dt>
               <dd>{lost}</dd>
             </div>
-            {!theirs && (
+            {by === 'zenex' ? (
+              <div>
+                <dt>{t`To open and close`}</dt>
+                <dd>{size ? t`about ${money(both)}` : '…'}</dd>
+              </div>
+            ) : theirs ? undefined : (
               <div>
                 <dt>{t`To open`}</dt>
                 <dd>
@@ -224,6 +237,11 @@ export function OpenTray(p: OpenOf) {
               </div>
             )}
           </dl>
+          {by === 'zenex' && (
+            <p className="lv-know">
+              {t`${NAME.zenex} holds it while it’s open. Nobody outside has checked its newest code, and its owner can pause it.`}
+            </p>
+          )}
           {pays.empty ? (
             <Button onClick={() => go('/add', { state: { from: here } })}>{t`Add money to trade`}</Button>
           ) : (

@@ -187,51 +187,54 @@ type Itself = {
 }
 /** Its rates and parts of one are written with eighteen places, and its prices too. */
 const [FINE, FINER] = [10n ** 18n, 10n ** 11n]
-/** So many of their last orders are looked at. Who waits for one opens no other, so there are never that many. */
-const LAST = 24
+/**
+ * So many of their last orders are looked at, and the next few there may be by now. Who waits for one opens no other, so
+ * there are never that many.
+ */
+const [LAST, NEXT] = [24, 2]
 /** Which of its kinds put more in, whether at once or at a price. */
 const MORE = 2
 const [LESS, PROFIT, STOP] = [3, 4, 5]
 
-/** One each way on Lumens, and the orders that wait. Two questions, the second only when they ever asked it anything. */
+/**
+ * One each way on Lumens, and the orders that wait. Two questions, the second only when they ever asked it anything. The
+ * first says which orders there are. An order is filled at any moment, so it and the trade are read in the same block.
+ */
 async function atZenex(network: Network, guard: string, signal?: AbortSignal) {
   const its = ZENEX[network.id]
   if (!its) return undefined
   const at = (...name: Named[]) => record(its.market, name)
   const me = { who: guard }
-  const first = await readRecords(
-    network,
-    [
-      ...[record(its.market), at('MarketData'), at('OrderCounter', me)],
-      ...[true, false].map((is) => at('Position', me, { is })),
-    ],
-    signal,
-  )
+  const theirs = [at('MarketData'), ...[true, false].map((is) => at('Position', me, { is }))]
+  const first = await readRecords(network, [record(its.market), at('OrderCounter', me), ...theirs], signal)
   const says = words(first.records)
   const {
     Config: rules,
     Status: status = 0,
     Adl: full,
   } = (first.records.find((r) => !r.name)?.says ?? {}) as Itself
-  const data = says<ItsData>('MarketData')
   // Frozen, or over: not even closing works. On ice, being wound down or with too much won on one side: nothing new.
   const shut = status === 2 || status === 4
   const paused = shut ? ('shut' as const) : status || full?.long || full?.short ? ('new' as const) : undefined
   const next = says<number>('OrderCounter', guard) ?? 0
   const about = { ...(paused && { paused }), block: first.block }
-  if (!next || !rules || !data) return { ...about, open: [], waiting: [] }
-  const both = [true, false].flatMap((long) => {
-    const p = says<AtZenex>('Position', guard, String(long))
-    return p ? [{ long, p }] : []
-  })
-  const ids = new Set(both.flatMap(({ p }) => p.decrease_orders))
-  for (let id = Math.max(0, next - LAST); id < next; id++) ids.add(id)
+  if (!next || !rules) return { ...about, open: [], waiting: [] }
+  const inThose = (read: typeof says) =>
+    [true, false].flatMap((long) => {
+      const p = read<AtZenex>('Position', guard, String(long))
+      return p ? [{ long, p }] : []
+    })
+  const ids = new Set(inThose(says).flatMap(({ p }) => p.decrease_orders))
+  for (let id = Math.max(0, next - LAST); id < next + NEXT; id++) ids.add(id)
   const second = await readRecords(
     network,
-    [...ids].map((id) => at('Order', me, { u32: id })),
+    [...theirs, ...[...ids].map((id) => at('Order', me, { u32: id }))],
     signal,
   )
   const those = words(second.records)
+  const { block } = second
+  const data = those<ItsData>('MarketData')
+  if (!data) return { ...about, block, open: [], waiting: [] }
   const orders = [...ids].flatMap((id) => {
     const o = those<Asked>('Order', guard, id)
     return o ? [{ id: String(id), ...o }] : []
@@ -239,7 +242,7 @@ async function atZenex(network: Network, guard: string, signal?: AbortSignal) {
 
   // What has run up since somebody last touched the market, at the most it can be.
   const passed = BigInt(Math.max(0, Math.floor(Date.now() / 1_000) - Number(data.accrued_at)))
-  const open = both.flatMap(({ long, p }): Open[] => {
+  const open = inThose(those).flatMap(({ long, p }): Open[] => {
     if (p.notional <= 0n || p.tokens <= 0n) return []
     const [side, other] = long ? (['long', 'short'] as const) : (['short', 'long'] as const)
     const borrows = data.tokens[side] >= data.tokens[other] ? rules.borrow_rate * passed : 0n
@@ -279,7 +282,7 @@ async function atZenex(network: Network, guard: string, signal?: AbortSignal) {
       },
     ]
   })
-  return { ...about, open, waiting }
+  return { ...about, block, open, waiting }
 }
 /** What a trade there is called, by us and by our server. */
 export const zenexId = (long: boolean, unlocks: bigint) => `${long ? 'long' : 'short'}-${unlocks}`
@@ -363,6 +366,7 @@ export async function readTrades(
     halted: there?.halted ?? [],
     hourly: there?.hourly ?? {},
     ...(own && { made: own.made }),
-    block: Math.max(there?.block ?? 0, zenex?.block ?? 0, own?.block ?? 0),
+    // Three answers at once. What they did in a later block than the oldest of them isn't in all three.
+    block: Math.min(...[there, zenex, own].flatMap((x) => (x ? [x.block] : []))),
   }
 }

@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import type { TradeCoin } from '@stillmine/core/config'
 import { ltr, percent } from '@stillmine/core/say'
 import { type By, ONE, thingIdOf, wonAt } from '@stillmine/core/trade/check'
-import { costsToOpen, wouldOpen } from '@stillmine/core/trade/sums'
+import { costsToClose, costsToOpen, wouldOpen } from '@stillmine/core/trade/sums'
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
@@ -66,7 +66,8 @@ export function First({
   const name = nameOf(on)
   const o = wouldOpen({ by, on, long, times, put: PUT }, start)
   // What opening costs isn't told here. The tray says it, to the cent.
-  const costs = usdOf(costsToOpen(by, PUT * BigInt(times)))
+  const about = PUT * BigInt(times)
+  const costs = usdOf(costsToOpen(by, about) + costsToClose(by, about))
   const end = o.ends ? Number(o.ends) / Number(start) - 1 : undefined
   const reach = Math.max(REACH, end !== undefined && Math.abs(end) < 0.4 ? Math.abs(end) * 1.35 : 0)
   const pulled = Math.max(-reach, Math.min(reach, far))

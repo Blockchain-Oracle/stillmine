@@ -17,7 +17,7 @@ import { Torn } from '../rounds/receipt.tsx'
 import { usdOf } from '../rounds/slips.ts'
 import { clockAt } from '../rounds/written.ts'
 import { ThingLogo } from '../thing.tsx'
-import { endOf, nameOf, signed, titleOf } from './words.ts'
+import { endOf, NAME, nameOf, signed, titleOf } from './words.ts'
 import '../rounds/rounds.css'
 
 /** How it ended, as somebody would say it. */
@@ -91,7 +91,7 @@ export function Slip({ of: e, onClose }: { of: Ended; onClose: () => void }) {
           )}
           {kept > 0.004 && (
             <div>
-              <dt>{t`Noether’s ${ltr(percent(0.01, 0))} for ending it`}</dt>
+              <dt>{t`${NAME[e.by]}’s ${ltr(percent(e.by === 'zenex' ? 0.005 : 0.01, 1))} for ending it`}</dt>
               <dd>{ltr(`−${money(kept)}`)}</dd>
             </div>
           )}

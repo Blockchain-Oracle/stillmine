@@ -61,7 +61,8 @@ export function Slide({
     const x = e.clientX - from.current
     from.current = undefined
     delete track.current?.dataset.held
-    if (x > room() * ENOUGH) yes()
+    // What it was slid for may have run out on the way. Then the knob goes back, and doesn't wait there for nothing.
+    if (x > room() * ENOUGH && !off && !busy) yes()
     else put(0)
   }
   return (

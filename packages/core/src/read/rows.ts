@@ -452,7 +452,8 @@ function tradeOf(o: Operation, me: string): Part | undefined {
     if (!trade) return undefined
     // The cent an order costs isn't what it was about. What a closing brings comes home by itself, a moment later.
     const moved = trade.does === 'open' || trade.does === 'add' ? went : trade.does === 'undo' ? came : {}
-    return { kind: 'trade', ...moved, trade, who: contractIn(at.value) }
+    const kind = trade.does === 'undo' ? 'trade-back' : 'trade'
+    return { kind, ...moved, trade, who: contractIn(at.value) }
   }
   const theirs = MARKETS.has(call?.contract ?? '')
   const does = theirs ? DOES[call?.function ?? ''] : HAS_POCKETS ? OWN[call?.function ?? ''] : undefined

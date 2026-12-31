@@ -36,6 +36,9 @@ export const ENDS: Record<Ended['why'], string> = {
   },
 }
 
+/** Whose market it is. */
+export const NAME: Record<Ended['by'], string> = { noether: 'Noether', zenex: 'Zenex', blend: 'Blend' }
+
 /** "8%" and "12.3%": a digit after the point only while it says something. */
 export const farOf = (part: number) =>
   part < 0.0005
@@ -68,6 +71,7 @@ export function didOf({ does, on, long }: Pick<Trade, 'does' | 'on' | 'long'>) {
   const name = nameOf(on)
   if (does === 'open') return long ? t`You’re long on ${name}` : t`You’re short on ${name}`
   if (does === 'close') return long ? t`Your ${name} long is closed` : t`Your ${name} short is closed`
+  if (does === 'undo') return t`Your money is back from ${NAME.zenex}`
   if (does === 'add') return long ? t`Money is in your ${name} long` : t`Money is in your ${name} short`
   return long ? t`Your ${name} long is changed` : t`Your ${name} short is changed`
 }

@@ -9,7 +9,8 @@ import { AGO, isSteady, moved, type Thing, thingOf } from '@stillmine/core/marke
 import { ltr, percent } from '@stillmine/core/say'
 import { isTradeCoin, type Open, thingIdOf, wonAt, worthAt } from '@stillmine/core/trade/check'
 import { byItself } from '@stillmine/core/trade/ended'
-import { isNearEnd, marketsFor } from '@stillmine/core/trade/sums'
+import type { Waiting } from '@stillmine/core/trade/read'
+import { isNearEnd, marketsFor, openAt } from '@stillmine/core/trade/sums'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Redirect, useLocation } from 'wouter'
 import { useOnline } from '../../data.tsx'
@@ -54,6 +55,7 @@ import { Coins } from './coins.tsx'
 import { Days } from './days.tsx'
 import { EndsTray } from './ends.tsx'
 import { First, useTaught } from './first.tsx'
+import { BackTray, Lies } from './lies.tsx'
 import { priceOf, usePricesNow } from './live.ts'
 import { useEnded, useTrades } from './mine.ts'
 import { OpenTray } from './open.tsx'
@@ -61,7 +63,7 @@ import { type Pen, restPins } from './pins.ts'
 import { Slip } from './slip.tsx'
 import { spanOf, stepFor, timesNow } from './sums.ts'
 import { Under } from './under.tsx'
-import { endOf, nameOf, signed, timesOf, wayOf } from './words.ts'
+import { endOf, NAME, nameOf, signed, timesOf, wayOf } from './words.ts'
 import '../swap/swap.css'
 import '../market/page.css'
 import '../market/graph.css'
@@ -75,7 +77,7 @@ const PAST = 66
 const [PRINTS, WAITS] = [240, 420]
 const NONE: number[] = []
 /** What they're doing, in the foot or in the card. */
-type Task = 'open' | 'close' | Changes
+type Task = 'open' | 'close' | 'undo' | Changes
 /** What brought them here: which way, how one ended, or one that's still on its way. */
 interface Came {
   long?: boolean
@@ -156,8 +158,13 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   /** With one open, the page goes into the plus: that's where it is from now on. */
   const leave = () => (o ? intoPlus(back) : back())
   const markets = marketsFor(network, on)
-  const stops = trades.data?.paused || trades.data?.halted.includes(on)
-  const place = markets.find((m) => m.by !== 'noether' || !stops)
+  const place = openAt(markets, on, trades.data)
+  // Zenex fills an order a few seconds after it has it. One it never took still has their money.
+  const waits = (on === 'XLM' && trades.data?.waiting) || NOTHING
+  const isSoon = (w: Waiting) => w.until >= (trades.data?.block ?? 0)
+  const soon = waits.find(isSoon)
+  const stuck = waits.find((w) => !isSoon(w) && w.put > 0n)
+  const lies = soon ?? stuck
   const { by, most } = place ?? (markets[0] as (typeof markets)[number])
 
   /* ---- What they do ---- */
@@ -198,7 +205,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
     if (busy) holds.current = false
   }, [busy])
   /** Anything but looking at it. */
-  const does: Task | undefined = task ?? (busy ? 'open' : wide && !o && place ? 'open' : undefined)
+  const does: Task | undefined = task ?? (busy ? 'open' : wide && !o && place && !lies ? 'open' : undefined)
   const chosen = does === 'open' ? (wide && !task ? uses : true) : !!does
   const change = (to: Task) => {
     if (visits) return open('/swap')
@@ -238,7 +245,9 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
   useEffect(() => {
     if (!chosen || busy) return setAway(undefined)
     if (does === 'open') return setAway(1)
-    setAway(o && now && does && does !== 'close' ? spanOf(o, does, now.units, step) : undefined)
+    setAway(
+      o && now && does && does !== 'close' && does !== 'undo' ? spanOf(o, does, now.units, step) : undefined,
+    )
   }, [chosen, busy, does, on])
   const rests = !chosen && !busy
   const says = o && `${o.id} ${o.version} ${o.put} ${o.stop?.at} ${o.stop?.follow} ${o.profit?.at} ${o.ends}`
@@ -343,6 +352,8 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
         rests={busy}
         onMade={tells.onMade}
       />
+    ) : stuck && does === 'undo' ? (
+      <BackTray {...tells} of={stuck} />
     ) : o && does === 'add' ? (
       <AddTray {...tells} />
     ) : o && does === 'close' ? (
@@ -363,13 +374,15 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
         <b>{now ? hide(money(usdOf(worthAt(o, now.units)))) : '—'}</b>
         <small>{t`if you close now`}</small>
       </span>
-      <Button quiet={near} disabled={off || !now} onClick={() => change('close')}>
+      <Button quiet={near} disabled={off || !now || soon?.does === 'close'} onClick={() => change('close')}>
         {t`Close`}
       </Button>
       {near && <Button disabled={off} onClick={() => change('add')}>{t`Add money`}</Button>}
     </div>
   ) : stranger ? (
     <StrangerFoot />
+  ) : lies ? (
+    <Lies of={lies} soon={!!soon} {...{ off }} onBack={() => change('undo')} />
   ) : why ? (
     <p className="lv-why">{why}</p>
   ) : trades.isError && !all ? (
@@ -391,7 +404,11 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
     ))
   )
   const card = o && now && (
-    <Card of={o} {...{ now, cut }} off={off || !!alert} onChange={(what) => change(what)} />
+    <Card
+      {...{ of: o, now, cut, closes: soon?.does === 'close' }}
+      off={off || !!alert}
+      onChange={(what) => change(what)}
+    />
   )
   const others = mine.length > 1 && now && (
     <div className="lv-others">
@@ -409,6 +426,13 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
           </button>
         ))}
     </div>
+  )
+  const stuckRow = o && stuck && (
+    <button type="button" className="lv-last" disabled={off} onClick={() => change('undo')}>
+      <b>{t`${hide(money(usdOf(stuck.put)))} is at ${NAME.zenex}`}</b>
+      <span>{t`Take it back`}</span>
+      <Onward size={18} />
+    </button>
   )
   const lastRow = !o && last && (
     <button type="button" className="lv-last" onClick={() => setPaper(last.hash)}>
@@ -557,6 +581,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
             start="bars"
           />
           {!wide && card}
+          {!wide && stuckRow}
           {!wide && others}
           {!wide && lastRow}
           <Under
@@ -588,6 +613,7 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
                 ))
               )}
             </div>
+            {stuckRow && <div className="cp-card">{stuckRow}</div>}
             {others && <div className="cp-card">{others}</div>}
             {lastRow && <div className="cp-card">{lastRow}</div>}
             <section className="cp-card">
@@ -633,5 +659,5 @@ function Its({ on, it, top, wide }: { on: TradeCoin; it: Thing; top: ReactNode; 
     </main>
   )
 }
-const NOTHING: readonly Open[] = []
+const NOTHING: readonly never[] = []
 const NO_DOTS: [] = []

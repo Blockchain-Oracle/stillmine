@@ -8,14 +8,14 @@ import { Help, Onward } from '../../icons/bold-market.tsx'
 import { Out } from '../../icons/bold-round.tsx'
 import noether from '../../logos/sites/noether.png'
 import { useWhole } from '../amount/rows.tsx'
-import { useMoney, useSaved } from '../bindings.tsx'
+import { useAroundWallet, useMoney, useSaved } from '../bindings.tsx'
 import { useFacts } from '../market/asks.ts'
 import { Bars, Between, Box } from '../market/figures.tsx'
 import { ThingLogo } from '../thing.tsx'
 import { From } from '../watch.tsx'
-import { nameOf } from './words.ts'
+import { NAME, nameOf } from './words.ts'
 
-const SITE = 'https://noether.exchange'
+const SITE = { noether: 'https://noether.exchange', zenex: 'https://zenex.trade' }
 
 export function Under({
   on,
@@ -36,6 +36,7 @@ export function Under({
   children: ReactNode
 }) {
   const { price, rough } = useMoney()
+  const { server } = useAroundWallet()
   const { place, network } = useSaved()
   const whole = useWhole()
   const { data: facts } = useFacts(it.id)
@@ -106,13 +107,13 @@ export function Under({
           </span>
           <Onward size={18} />
         </button>
-        {by === 'noether' && (
-          <a className="cp-row" href={SITE} target="_blank" rel="noreferrer">
+        {by !== 'blend' && (
+          <a className="cp-row" href={SITE[by]} target="_blank" rel="noreferrer">
             <span className="lv-runs">
-              <img src={noether} alt="" width={42} height={42} />
+              <img src={by === 'noether' ? noether : server.wayLogo(by)} alt="" width={42} height={42} />
             </span>
             <span>
-              <b>{t`Runs on ${'Noether'}`}</b>
+              <b>{t`Runs on ${NAME[by]}`}</b>
               <small>{t`Its contract holds what’s put in`}</small>
             </span>
             <Out size={18} />

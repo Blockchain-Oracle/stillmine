@@ -445,7 +445,7 @@ test('an order at Zenex: what it was for, and never the cent it costs', () => {
     { does: 'set', ...on },
   ])
   assert.deepEqual(row({ does: 'undo', id: '3' }, '1.0100000', true), [
-    'trade',
+    'trade-back',
     '1.01',
     { does: 'undo', on: 'XLM' },
   ])
