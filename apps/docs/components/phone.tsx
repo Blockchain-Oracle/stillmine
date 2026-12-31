@@ -1,44 +1,10 @@
 import { SidebarTrigger } from 'fumadocs-ui/layouts/notebook/slots/sidebar'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { drawn, ring } from '../../../packages/ui/src/wallet/shape.ts'
+import { drawn, ring, shapeOf } from '../../../packages/ui/src/wallet/shape.ts'
+import { Alive } from './alive'
 import { Clock } from './clock'
-
-/** Bitcoin's real way over five days, four hours a candle, in parts of a hundred from the top: open, high, low, close. */
-const candles = [
-  [61, 54, 63, 58],
-  [58, 50, 61, 55],
-  [55, 55, 68, 59],
-  [59, 56, 65, 61],
-  [61, 51, 64, 53],
-  [53, 38, 54, 43],
-  [43, 40, 61, 45],
-  [45, 34, 47, 38],
-  [38, 36, 70, 61],
-  [61, 57, 82, 78],
-  [78, 78, 100, 92],
-  [92, 82, 95, 89],
-  [89, 69, 90, 79],
-  [79, 75, 87, 78],
-  [78, 63, 80, 67],
-  [67, 61, 75, 64],
-  [64, 60, 81, 80],
-  [80, 71, 88, 85],
-  [85, 77, 95, 85],
-  [85, 83, 99, 96],
-  [96, 85, 96, 90],
-  [90, 81, 95, 95],
-  [95, 71, 100, 77],
-  [77, 68, 79, 76],
-  [76, 62, 79, 70],
-  [70, 69, 88, 82],
-  [82, 39, 87, 43],
-  [43, 0, 44, 15],
-  [15, 7, 22, 12],
-  [12, 11, 26, 17],
-  [17, 13, 51, 51],
-  [51, 48, 70, 65],
-] as const
+import { CANDLES, graph, placeOf, SHOWN, THREADS, thread } from './moves'
 
 /** The parts that are an icon, from the wallet's own set: Phosphor, bold (MIT, github.com/phosphor-icons/core). */
 const small = [
@@ -66,21 +32,12 @@ const small = [
 
 /** Who traded: how far along the hour, how much over or under the line, and the colour of their seal. */
 const trades = [
-  [11, 46, 'apricot'],
+  [11, 40, 'apricot'],
   [30, -48, 'teal'],
-  [49, 80, 'indigo'],
+  [49, 72, 'indigo'],
   [69, -72, 'sky'],
-  [88, 58, 'apricot'],
+  [88, 54, 'apricot'],
 ] as const
-
-/** The threads between two people: the same wave, each a little later, and all of them meet at both ends. */
-const threads = Array.from({ length: 6 }, (_, line) =>
-  Array.from({ length: 41 }, (_, step) => {
-    const x = step / 40
-    const y = 30 + 15 * Math.sin(Math.PI * x) * Math.sin(x * Math.PI * 3 + line * 0.42)
-    return `${step ? 'L' : 'M'}${x * 100} ${y.toFixed(1)}`
-  }).join(''),
-)
 
 /** Somebody's seal, woven the way the wallet does it. */
 const Seal = ({ of, ink, lines = 1.6 }: { of: string; ink: string; lines?: number }) => (
@@ -93,27 +50,29 @@ const Seal = ({ of, ink, lines = 1.6 }: { of: string; ink: string; lines?: numbe
 
 /** The docs' first page on a phone, laid out like the one screen everybody knows there: widgets, icons and a dock. */
 export const Phone = () => (
-  <div className="phone">
+  <Alive>
     <h1 className="sr-only">Stillmine docs</h1>
     <Link href="/use/long-or-short" className="wide">
       <b>Long or short</b>
       <span>Up to 10×</span>
       <svg className="candles" viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
-        {candles.map(([open, high, low, close], i) => (
-          <g
-            key={`${open} ${high} ${low} ${close}`}
-            data-up={close <= open || undefined}
-            style={{ '--i': i } as CSSProperties}
-          >
-            <path d={`M${i * 10 + 5} ${high}V${low}`} />
-            <rect
-              x={i * 10 + 1.8}
-              width={6.4}
-              y={Math.min(open, close)}
-              height={Math.max(1.5, Math.abs(open - close))}
-            />
-          </g>
-        ))}
+        <g style={{ transform: graph(placeOf(SHOWN - 1)) }}>
+          {CANDLES.map(([open, high, low, close], i) => (
+            <g
+              key={`${open} ${high} ${low} ${close}`}
+              data-up={close <= open || undefined}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <path d={`M${i * 10 + 5} ${high}V${low}`} />
+              <rect
+                x={i * 10 + 1.8}
+                width={6.4}
+                y={Math.min(open, close)}
+                height={Math.max(12, Math.abs(open - close))}
+              />
+            </g>
+          ))}
+        </g>
       </svg>
     </Link>
     <Link href="/use/up-or-down">
@@ -138,6 +97,12 @@ export const Phone = () => (
             style={{ '--at': `${at}%`, '--by': `${Math.abs(by) / 2}%`, '--i': i } as CSSProperties}
           >
             <Seal of={`trade ${at}`} ink={ink} lines={2.6} />
+            {/* You. */}
+            {ink === 'indigo' && (
+              <i className="copied">
+                <Seal of="you" ink="yellow" lines={2.6} />
+              </i>
+            )}
           </i>
         ))}
       </i>
@@ -146,7 +111,13 @@ export const Phone = () => (
       <b>Quantum-safe</b>
       <span>Same address</span>
       <i className="big">
-        <Seal of="Stillmine" ink="yellow" lines={1} />
+        <i className="seal" data-face="yellow">
+          <svg aria-hidden="true" viewBox="0 0 100 100">
+            {[false, true].map((inside) => (
+              <path key={`${inside}`} d={ring(shapeOf('Stillmine'), inside, 7, true).join('')} />
+            ))}
+          </svg>
+        </i>
       </i>
     </Link>
     <Link href="/use/pay">
@@ -154,12 +125,16 @@ export const Phone = () => (
       <span>Or send a link</span>
       <i className="pay">
         <svg aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none">
-          {threads.map((d) => (
+          {Array.from({ length: THREADS }, (_, line) => thread(line)).map((d) => (
             <path key={d} d={d} />
           ))}
         </svg>
+        <i className="road">
+          <i className="coin" />
+        </i>
         <Seal of="you" ink="yellow" lines={2.2} />
         <Seal of="a friend" ink="sky" lines={2.2} />
+        <em className="got">+5</em>
       </i>
     </Link>
     <nav aria-label="More">
@@ -178,13 +153,15 @@ export const Phone = () => (
       <Link href="/use/start">
         Make a wallet
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          {ring({ waves: 9, deep: 0.09, lean: 0.8 }, false, 6).map((d) => (
-            <path key={d.slice(0, 12)} d={d} />
-          ))}
+          <g>
+            {ring({ waves: 9, deep: 0.09, lean: 0.8 }, false, 6).map((d) => (
+              <path key={d.slice(0, 12)} d={d} />
+            ))}
+          </g>
           <path className="arrow" d="M36 50H64M53 39L64 50L53 61" />
         </svg>
       </Link>
       <SidebarTrigger>All pages</SidebarTrigger>
     </div>
-  </div>
+  </Alive>
 )
