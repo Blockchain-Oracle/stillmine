@@ -261,3 +261,265 @@ body {
 .drawing .turn text {
   fill: var(--color-page);
 }
+
+/* The first page: the wallet as a manual draws it, with a thread from each part to its name (components/map.tsx). */
+.front-page {
+  --fd-sidebar-col: 0px !important;
+}
+@media (width >= 768px) {
+  .front-page :is(#nd-sidebar, [data-sidebar-placeholder], [aria-label="Collapse Sidebar"]) {
+    display: none;
+  }
+}
+.front {
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
+}
+.front-top {
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 56px);
+  height: clamp(480px, 100svh - var(--fd-docs-row-2, 104px), 820px);
+  padding-inline: max(24px, (100vw - 1440px) / 2);
+  background: #17160f;
+  color: #fff;
+}
+.front h1 {
+  width: min-content;
+  font-size: clamp(44px, 6.4vw, 96px);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.front-top p {
+  margin-top: 22px;
+  max-width: 24ch;
+  color: #d6d3c4;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.front-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 26px;
+  padding-inline: 22px;
+  border-radius: 24px;
+  background: #ffd81f;
+  color: #17160f;
+  font-weight: 600;
+}
+
+.map {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 160px minmax(32px, 1fr) auto minmax(32px, 1fr) 160px;
+  height: calc(100% - 40px);
+}
+.map-names {
+  position: relative;
+  list-style: none;
+}
+.map-names li {
+  position: absolute;
+  inset-inline: 0;
+  translate: 0 -50%;
+}
+.map-names a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.map-names a::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--accent);
+  transition: scale 0.18s;
+}
+.map-names a:is(:hover, :focus-visible)::before {
+  scale: 1.5;
+}
+.map-left a {
+  flex-direction: row-reverse;
+}
+.map-left a::before {
+  margin-inline: 12px -7px;
+}
+.map-right a::before {
+  margin-inline: -7px 12px;
+}
+.map svg {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+.map svg :is(path, rect) {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.map .under {
+  stroke: #17160f;
+  stroke-width: 9px;
+}
+/* Over the ends of the threads on the phone, so each goes on without a gap. */
+.map-out {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.map-out .under {
+  display: none;
+}
+/* Once, from the wallet out to the names. */
+@media (prefers-reduced-motion: no-preference) {
+  .map-out {
+    animation: map-out 0.9s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
+.map-out.map-left {
+  --from: inset(-20px 0 -20px 100%);
+}
+.map-out.map-right {
+  --from: inset(-20px 100% -20px 0);
+}
+@keyframes map-out {
+  from {
+    clip-path: var(--from);
+  }
+  to {
+    clip-path: inset(-20px 0);
+  }
+}
+.map .over {
+  stroke: var(--accent);
+  stroke-width: 4.5px;
+}
+.map svg > g {
+  transition: opacity 0.18s;
+}
+.map[data-on] svg > g:not([data-on]) {
+  opacity: 0.16;
+}
+.map-phone {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 390 / 932;
+}
+.map-screen {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  border-radius: 11% / 5.08%;
+  outline: 6px solid #38362b;
+}
+.map-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.map-screen .map-shot {
+  position: absolute;
+  inset: 0;
+  animation: map-shot 0.2s ease-out;
+}
+@keyframes map-shot {
+  from {
+    opacity: 0;
+  }
+}
+.map .map-in {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.18s;
+}
+.map[data-shows] .map-in {
+  opacity: 0;
+}
+.map-spot {
+  position: absolute;
+  border-radius: 99px;
+}
+
+.front-book {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 40px;
+  padding: 64px max(24px, (100vw - 1440px) / 2) 72px;
+}
+.front-book h2 {
+  margin-bottom: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.front-book a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16.5px;
+}
+.front-book a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* On a phone the names are a list, and the coloured rings on the picture belong to them. */
+@media (width < 900px) {
+  .front-top {
+    display: block;
+    height: auto;
+    padding-block: 36px 40px;
+  }
+  .front h1 {
+    font-size: clamp(56px, 17vw, 92px);
+  }
+  .map {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 8px;
+    height: auto;
+    margin-top: 40px;
+  }
+  .map-out {
+    display: none;
+  }
+  .map-names {
+    order: 1;
+    flex: 1;
+  }
+  .map-names li {
+    position: static;
+    translate: none;
+  }
+  .map-names a {
+    flex-direction: row;
+    font-size: 16px;
+  }
+  .map-names a::before {
+    margin-inline: 0 10px;
+  }
+  .map-phone {
+    width: min(100%, 300px);
+    height: auto;
+    margin-inline: calc((100% - min(100%, 300px)) / 2);
+    aspect-ratio: 390 / 844;
+  }
+  .map .map-in {
+    height: auto;
+  }
+  .map .map-in path:not(.ring) {
+    display: none;
+  }
+}
