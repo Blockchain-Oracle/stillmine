@@ -882,6 +882,44 @@ fn it_closes_without_the_exchange_and_without_a_price() {
 }
 
 /// It fell past its end, and Blend is about to sell what's behind it to whoever asks for the least.
+/// Blend stops lending: put on ice (2), or frozen (4). What's open still closes, by hand and by its stop.
+#[test]
+fn it_closes_while_blend_lends_nothing() {
+    for (status, (long, times)) in [2, 4].into_iter().flat_map(|s| KINDS.map(|k| (s, k))) {
+        let d = Desk::new();
+        let (ada, ben) = (d.person(100), d.person(100));
+        for one in [&ada, &ben] {
+            d.open(one, long, times, 100).unwrap();
+        }
+        d.set(&ben, LUMEN * if long { 98 } else { 102 } / 100, 0, 0).unwrap();
+        d.env.mock_all_auths();
+        d.blend().set_status(&status);
+        d.env.set_auths(&[]);
+
+        // A short at 2 times has too little free to pay all of its loan with. A quarter goes, and for the rest its owner
+        // brings some of the Lumens it owes for one step. They come back as dollars that weren't needed.
+        let back = d.close(&ada, 100).unwrap_or_else(|no| {
+            assert!(!long && times == 2 && no == Refusal::BringMoney, "{status} {long} {times}: {no:?}");
+            let first = d.close(&ada, 25).unwrap();
+            let brings = d.pocket(&ada).held().owed / 4;
+            d.gives(&d.lumens, &ada.guard, brings);
+            let rest = d.closes(&ada, 100, i128::MIN, brings, Some(d.plain.clone())).unwrap();
+            first + rest - brings * LUMEN / ONE
+        });
+        assert!(back > 99 * ONE && back < 100 * ONE, "{status} {long} {times}: {back}");
+        d.is_empty(&ada);
+
+        // Nobody's there for this one: three prices at most, and it's home.
+        let closed = (0..3).any(|_| {
+            d.next(LUMEN * if long { 97 } else { 103 } / 100);
+            d.press(&d.runner, &ben) == Ok(Pressed::Closed)
+        });
+        let home = d.has(&d.dollar, &ben.owner);
+        assert!(closed && home > 93 * ONE && home < 97 * ONE, "{status} {long} {times}: {home}");
+        d.is_empty(&ben);
+    }
+}
+
 #[test]
 fn a_running_sale_is_called_off_by_adding_money_or_closing() {
     for closes in [true, false] {
