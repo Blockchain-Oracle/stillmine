@@ -73,14 +73,14 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 ```
 
 ```text
+✓ 2  the libraries    4s  exactly the ones in the lockfile
 ✓ 1  the record       6s  65 of 65 transactions as the README says, 27 of 27 signatures real
-✓ 2  the libraries   13s  exactly the ones in the lockfile
-✓ 3  the tests       29s  1095 passed, 0 failed
-✓ 5  a new address   46s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/d6463f9cf9507e2848dd120b9480f7786a7ce1ca8ee9ef9f55518f3fea936058
-✓ 4  the contracts  118s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 80 tests passed
+✓ 3  the tests       26s  1114 passed, 0 failed
+✓ 4  the contracts   38s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 80 tests passed
+✓ 5  a new address   42s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/ed874fbe8f53079eef80d14fe0fd80382e45587e4e3c46bed71a2783a3e76fce
 
-Everything holds. 2.7 minutes.
+Everything holds. 1.2 minutes.
 ```
 
 | | What it proves | Alone |
