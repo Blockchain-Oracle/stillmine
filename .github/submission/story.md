@@ -89,6 +89,22 @@ Somebody without a wallet skips the first two: two touches, about 20 seconds, no
 
 ![Somebody’s page in Social, with each finished trade as a thread](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/person.webp)
 
+## Every screen
+
+One wallet on a computer, on a phone and in Chrome. Every picture was taken in the running wallet on Testnet.
+
+**Desktop, 100 screens**
+
+![100 screens of Stillmine on a computer](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/screens-desktop.webp)
+
+**Phone, 106 screens**
+
+![106 screens of Stillmine at the size of a phone](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/screens-phone.webp)
+
+**Chrome extension, 100 screens**
+
+![100 screens of Stillmine in Chrome’s side panel](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/screens-extension.webp)
+
 ## Everything it does, with a transaction for each
 
 ![Checking a payment before it goes](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/apps/docs/public/shots/pay-check.webp)
@@ -159,7 +175,7 @@ The guard’s rules are 354 lines of Rust. Its `run` is the only function that m
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027. A round on a price that no company decides and that pays by itself. And a leaderboard that can’t be lied to |
 | **Market fit:** who is it for, and would they use it? | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. The market, a round and what others did are a reason to open it every day. It’s a whole wallet, so they need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 79 contract tests, 1094 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 79 contract tests, 1095 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
 
 It also has five of the event’s own ideas inside, from all four levels: a market Stellar doesn’t have yet, the quantum-safe account, places to earn side by side with their rates and risks, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or gas.
 
