@@ -276,14 +276,18 @@ body {
   color: var(--color-soft);
   font-size: 18px;
 }
-.front-start {
+.front-go > * {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 48px;
   padding-inline: 22px;
   border-radius: 24px;
   background: var(--color-fill);
   font-weight: 560;
+}
+.front-go button {
+  display: none;
 }
 .front-cards {
   display: grid;
@@ -330,64 +334,101 @@ body {
   max-width: none;
   margin-inline: -4%;
 }
-.front-book section {
-  margin-top: 32px;
-}
-.front-book h2 {
-  margin-bottom: 6px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.front-book a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  border-top: 1px solid var(--color-hair);
-  font-size: 16px;
-}
-.front-book h2 + a {
-  border-top: 0;
-}
-.front-book a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 @media (width < 1100px) {
   .front-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (width >= 768px) {
-  .front-book {
-    display: none;
-  }
-}
+/* On a phone the cards are swiped, and each is as tall as what the name and the two buttons leave of its screen. */
 @media (width < 768px) {
-  .front-start {
+  .front-top {
+    display: contents;
+  }
+  .front-top p {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+  .front-go {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    order: 1;
+    gap: 8px;
+  }
+  .front-go > * {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .front-go a {
     background: var(--color-ink);
     color: var(--color-page);
   }
+  .front-go button {
+    display: flex;
+  }
   .front-cards {
+    grid-template-columns: none;
+    grid-auto-columns: min(80%, 340px);
+    grid-auto-flow: column;
     gap: 10px;
+    height: clamp(300px, 100svh - 254px, 620px);
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
   .front-cards a {
-    padding: 14px;
+    position: relative;
+    padding: 18px 18px 0;
+    border-radius: 26px;
+    scroll-snap-align: center;
   }
-  .front-cards a:nth-child(n + 5) {
-    display: none;
+  .front-cards a::after {
+    content: "→" / "";
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--color-page);
+    font-size: 18px;
   }
   .front-cards b {
+    font-size: 22px;
+    line-height: 26px;
+    letter-spacing: -0.025em;
+  }
+  .front-cards span {
     font-size: 16px;
   }
   .front-cards figure {
-    height: 150px;
-    margin: 12px 0 -14px;
+    flex: 1;
+    min-height: 0;
+    margin: 16px 0 0;
   }
   .front-cards .shot {
-    border-radius: 14px;
+    border-radius: 24px;
   }
-  .front-book a {
-    min-height: 50px;
+  /* The one in the middle is a little nearer. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(inline)) {
+      .front-cards a {
+        animation: front-near linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+}
+@keyframes front-near {
+  0%,
+  100% {
+    scale: 0.88;
+  }
+  42%,
+  58% {
+    scale: 1;
   }
 }

@@ -1,8 +1,8 @@
 import { DocsPage } from 'fumadocs-ui/layouts/notebook/page'
+import { SidebarTrigger } from 'fumadocs-ui/layouts/notebook/slots/sidebar'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { Shot } from '@/components/parts'
-import { book } from '@/lib/source'
 
 /** A part of the wallet, its page, its screen, and how far down that screen the picture starts. */
 const cards = [
@@ -16,7 +16,7 @@ const cards = [
   ['Earn and borrow', 'Let your money work', '/use/swap-and-earn#earn', 'earn', 15],
 ] as const
 
-/** The docs' first page. Beside it stands the list of all pages; a phone has no room for that, so there it comes under the cards. */
+/** The docs' first page, all of it on one screen: a laptop shows the parts side by side, a phone one after the other. */
 export default function Home() {
   return (
     <DocsPage full breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
@@ -25,31 +25,21 @@ export default function Home() {
           <h1>Stillmine docs</h1>
           <p>How each part of the wallet works.</p>
         </div>
-        <Link className="front-start" href="/use/start">
-          Make a wallet
-        </Link>
+        <div className="front-go">
+          <Link href="/use/start">Make a wallet</Link>
+          {/* A laptop has the list of all pages beside this one. */}
+          <SidebarTrigger>All pages</SidebarTrigger>
+        </div>
       </header>
       <div className="front-cards">
         {cards.map(([name, says, page, shot, from]) => (
           <Link key={page} href={page} style={{ '--from': `${-from}%` } as CSSProperties}>
-            <Shot name={shot} alt="" now />
+            <Shot name={shot} alt="" />
             <b>{name}</b>
             <span>{says}</span>
           </Link>
         ))}
       </div>
-      <nav className="front-book" aria-label="All pages">
-        {book.map(({ name, pages }) => (
-          <section key={name}>
-            <h2>{name}</h2>
-            {pages.map((page) => (
-              <Link key={page.url} href={page.url}>
-                {page.data.title}
-              </Link>
-            ))}
-          </section>
-        ))}
-      </nav>
     </DocsPage>
   )
 }
