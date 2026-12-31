@@ -26,7 +26,7 @@ Stellar wallets send, swap and earn. To go long, bet on a price or follow a trad
 
 **And everything you’re used to, so nobody needs a second app:** pay a person, a name, a link, an exchange, or a phone held against yours. Every coin on Stellar with its real price and its graph. Swap, earn and borrow. USDC in from eight other networks, and back out. Other Stellar sites, and collectibles.
 
-With your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
+With your face or finger, on the web, in Chrome, on iPhone and on Android. Our five contracts are on **Stellar’s Mainnet** since 31 December. A new wallet starts on Testnet, where coins are free, and one switch in it opens Mainnet.
 
 ## Check it yourself
 
@@ -45,9 +45,11 @@ Or one thing at a time:
 | `node proof/all.mjs 5` | A brand-new address pays with its new key, and Stellar turns its ordinary one down |
 | [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
 
-- Factory on Testnet: `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA`
+- Factory on Mainnet: [`CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY`](https://stellar.expert/explorer/public/contract/CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY), on Testnet: `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA`
 - Every guard’s code, SHA-256: `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0`
-- Up or Down on Testnet: `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`, SHA-256 `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e`
+- Up or Down on Mainnet: [`CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI`](https://stellar.expert/explorer/public/contract/CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI), on Testnet: `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`, SHA-256 `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e`
+- What makes a long or short on Lumens, on Mainnet: [`CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`](https://stellar.expert/explorer/public/contract/CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA)
+- [Every Mainnet transaction](https://github.com/Blockchain-Oracle/stillmine#on-mainnet) that put them there
 - The address that lived the life below: `GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`
 
 ## The problem
@@ -175,16 +177,16 @@ The guard’s rules are 354 lines of Rust. Its `run` is the only function that m
 | **Working product:** does it build, run and do what the README says? | `pnpm start` runs all of it from a fresh clone. Every feature has its transaction above |
 | **Innovation:** is this new for Stellar? | ML-DSA on a normal `G…` address that keeps its number. Stellar plans its own for early 2027. A round on a price that no company decides and that pays by itself. And a leaderboard that can’t be lied to |
 | **Market fit:** who is it for, and would they use it? | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. The market, a round and what others did are a reason to open it every day. It’s a whole wallet, so they need no second app |
-| **Code quality:** would another developer build on it? | One core under four surfaces. 79 contract tests, 1095 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
+| **Code quality:** would another developer build on it? | One core under four surfaces. 80 contract tests, 1095 others, and proofs that make real transactions, some with our server killed on the way. GitHub’s checks rebuild the contracts, compare their fingerprints, and ask Stellar about every transaction above again |
 
 It also has five of the event’s own ideas inside, from all four levels: a market Stellar doesn’t have yet, the quantum-safe account, places to earn side by side with their rates and risks, a deposit from any chain through CCTP, and passkey sign-up without a seed phrase or gas.
 
 ## What’s next
 
-- **Mainnet.** The contracts go up with one command that has been run on Testnet, and what each step costs there is worked out. An outside review comes with it.
+- **An outside review of the contracts,** by people who do this for Stellar. They’re on Mainnet already.
 - **The App Store, Google Play and the Chrome Web Store.** Until then every app is on [GitHub](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
 - **Cash.** Take dollars out as cash at a MoneyGram desk, in [more than 170 countries](https://moneygram.com/us/en/ramps). Their service already runs on Stellar.
 - **Bitcoin and other coins from more networks,** straight to your Stellar address.
 - **Copy a trader:** everything they do, within a sum you set ahead. **More to bet on:** gold, stocks and currencies, over a week or a month.
 
-Every payment here really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
+Every payment in the life above really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).

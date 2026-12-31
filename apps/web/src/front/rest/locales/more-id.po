@@ -200,10 +200,6 @@ msgstr "Pertahankan alamat Stellar Anda.\n"
 msgid "Look around first"
 msgstr "Lihat-lihat dulu"
 
-#: apps/web/src/front/rest/questions.tsx
-msgid "Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe."
-msgstr "Mainnet adalah langkah berikutnya. Saat ini Stillmine berjalan di Testnet, tempat koin gratis, jadi Anda bisa mencoba semuanya. Yang Anda ganti di sana hanya berlaku di sana: di Mainnet alamat Anda tetap terbuka dengan kunci lama, jadi simpan kunci itu baik-baik."
-
 #. Short for minutes, under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
 msgid "min"
@@ -418,6 +414,10 @@ msgstr "Apakah Anda akan meminta kata rahasia saya?"
 #: apps/web/src/front/rest/key.tsx
 msgid "With Stillmine, it opens nothing."
 msgstr "Dengan Stillmine, kunci itu tak membuka apa pun."
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Yes, since 31 December 2026. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet."
+msgstr "Ya, sejak 31 Desember 2026. Dompet baru dimulai di Testnet, tempat koinnya gratis, jadi kamu bisa mencoba semuanya. Tombol di bagian atas Beranda membuka Mainnet. Tiap jaringan diganti sendiri-sendiri: alamat yang kamu amankan di Testnet masih terbuka dengan kunci lamanya di Mainnet."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."

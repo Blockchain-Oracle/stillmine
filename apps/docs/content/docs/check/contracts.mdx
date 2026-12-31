@@ -5,9 +5,15 @@ description: Where they are, what each function needs, and how to compare what�
 
 ## Where they are
 
-On Testnet. Mainnet is next.
+On Mainnet since 31 December 2026, and on Testnet. It’s the same code on both. [The transactions that put it there](https://github.com/Blockchain-Oracle/stillmine#on-mainnet).
 
-| | Address | Its code, SHA-256 |
+| | On Mainnet |
+|---|---|
+| Factory | `CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY` |
+| Up or Down | `CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI` |
+| What makes pockets | `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA` |
+
+| | On Testnet | Its code on both, SHA-256 |
 |---|---|---|
 | Factory | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` | `a23d3572cf57c30d428999eb9784a11623d5915f4d4c8b0da6c079f5ec61e235` |
 | Guards | One for each wallet | `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0` |
@@ -45,7 +51,7 @@ No guard has a master key, and we have no say in any of them. What the code call
 - **Removing the last key.**
 - **More than 10 keys.**
 
-All five contracts have [79 tests](https://github.com/Blockchain-Oracle/stillmine/tree/main/contracts/tests/src) that run against the compiled code.
+All five contracts have [80 tests](https://github.com/Blockchain-Oracle/stillmine/tree/main/contracts/tests/src) that run against the compiled code.
 
 ## Up or Down
 
@@ -70,7 +76,7 @@ On most exchanges everybody’s money lies in one place. Here each person has a 
 - **Its money has one way out:** your address, whoever presses.
 - **A stop sells near the public price.** At most 1% under it at first, and 3% if the market keeps running.
 
-It’s proven on Testnet, and it’s for Mainnet, where Noether hasn’t opened yet. On Testnet the wallet’s [long or short](/use/long-or-short) runs at Noether.
+On Mainnet the wallet’s long or short on Lumens is this one. On Testnet the wallet’s [long or short](/use/long-or-short) runs at Noether.
 
 ## Compare it yourself
 
@@ -82,6 +88,13 @@ stellar contract fetch --network testnet --id CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZ
 
 ```bash
 shasum -a 256 factory.wasm
+```
+
+On Mainnet:
+
+```bash
+stellar contract fetch --id CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY --out-file factory.wasm \
+  --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015"
 ```
 
 The same works for any guard. To find its address, open **See the public record** on any payment. It’s the contract that was called.

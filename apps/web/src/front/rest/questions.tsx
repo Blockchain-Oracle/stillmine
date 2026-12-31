@@ -41,7 +41,7 @@ const asked = (): [string, string][] => [
     ? [
         [
           t`Is Stillmine on Mainnet?`,
-          t`Mainnet is next. Today it runs on Testnet, where coins are free, so you can try all of it. What you switch there is only switched there: on Mainnet your address still opens with your old key, so keep that key safe.`,
+          t`Yes, since 31 December 2026. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet.`,
         ],
       ]
     : []) as [string, string][]),

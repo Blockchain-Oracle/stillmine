@@ -1,6 +1,6 @@
 # Stillmine, for agents and anybody new to the code
 
-Stillmine is a Stellar wallet with what we found in no other one: long or short up to 10×, bets on where Bitcoin is in five minutes, and copying a trade. It does all of it on the Stellar address a person already has, and makes that address quantum-safe: its old key is set to 0 on Stellar, and a contract moves its money only for a new ML-DSA-65 key. Around that is the everyday wallet: pay, get paid, swap, bridge, lend, borrow, collectibles, other Stellar sites. It runs as a website, a Chrome extension and an app for iPhone and Android. Everything here runs on Stellar's Testnet, with real transactions.
+Stillmine is a Stellar wallet with what we found in no other one: long or short up to 10×, bets on where Bitcoin is in five minutes, and copying a trade. It does all of it on the Stellar address a person already has, and makes that address quantum-safe: its old key is set to 0 on Stellar, and a contract moves its money only for a new ML-DSA-65 key. Around that is the everyday wallet: pay, get paid, swap, bridge, lend, borrow, collectibles, other Stellar sites. It runs as a website, a Chrome extension and an app for iPhone and Android. The contracts are on Stellar's Mainnet and on its Testnet. A new wallet starts on Testnet, where coins are free, and every transaction in the proof is real.
 
 The whole story, with every transaction, is in [README.md](README.md). The docs as one plain file: [docs.stillmine.xyz/llms-full.txt](https://docs.stillmine.xyz/llms-full.txt).
 
@@ -64,13 +64,13 @@ The contracts' addresses are [below](#what-it-does-and-where), and the transacti
 
 Every feature with its transaction on Stellar: [README](README.md#every-feature-with-its-transaction).
 
-**Our contracts on Testnet.** All in one file, with everybody else's that we use: [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts).
+**Our contracts.** All in one file, with everybody else's that we use: [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts).
 
 | | |
 |---|---|
-| The factory, which makes one guard for each wallet | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
-| Up or Down | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
-| One small contract per person, for a long or short on Lumens. For Mainnet, where Noether isn't open yet | No fixed address: `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
+| The factory, which makes one guard for each wallet | Mainnet `CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY`<br>Testnet `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
+| Up or Down | Mainnet `CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI`<br>Testnet `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
+| What makes one small contract per person, for a long or short on Lumens. Used on Mainnet, where Noether isn't open yet | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`<br>On Testnet `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
 | One address that did all of it, 65 transactions | [`GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) |
 
 ## Working on the phone app
