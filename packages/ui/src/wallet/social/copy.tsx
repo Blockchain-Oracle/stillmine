@@ -4,7 +4,7 @@
  */
 import { t } from '@lingui/core/macro'
 import type { Copy } from '@stillmine/core/prefs'
-import { marketsFor } from '@stillmine/core/trade/sums'
+import { marketsFor, openAt } from '@stillmine/core/trade/sums'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useOnline } from '../../data.tsx'
@@ -32,6 +32,7 @@ import { priceOf, usePricesNow } from '../perps/live.ts'
 import { useTrades } from '../perps/mine.ts'
 import { OpenTray } from '../perps/open.tsx'
 import type { Pen } from '../perps/pins.ts'
+import { NAME } from '../perps/words.ts'
 import { goesOn } from '../rounds/bet.tsx'
 import { goesDark } from '../scene.tsx'
 import { StrangerFoot } from '../stranger.tsx'
@@ -215,9 +216,8 @@ function CopyTrade({
   const online = useOnline()
   const now = priceOf(usePricesNow()?.[on], listed)
   const markets = marketsFor(network, on)
-  const place = markets.find(
-    (m) => m.by !== 'noether' || !(trades.data?.paused || trades.data?.halted.includes(on)),
-  )
+  const place = openAt(markets, on, trades.data)
+  const fills = place?.by === 'zenex' && trades.data?.waiting?.some((w) => w.does !== 'close')
   const most = Math.min(MOST, place?.most ?? 1)
   const [times, setTimes] = useState(Math.max(1, Math.min(most, Math.round(x.times ?? 1))))
   const pulled = useRef<((p: Pull) => void) | undefined>(undefined)
@@ -238,10 +238,14 @@ function CopyTrade({
         onSee={() => open(perpAt(on))}
       />
     )
-  if (!place || !online)
+  if (!place || !online || fills)
     return (
       <p className="so-soft">
-        {online ? t`No new trades right now. They open again later.` : t`No connection`}
+        {!online
+          ? t`No connection`
+          : fills
+            ? t`${NAME.zenex} still has your last one. It’s on its page.`
+            : t`No new trades right now. They open again later.`}
       </p>
     )
   return (

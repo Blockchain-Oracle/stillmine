@@ -2,7 +2,16 @@
  * Long or short, in sums only: what a trade is worth at a price, where it ends, and what may be asked of it. No network
  * and no screen. Whoever runs the market, it's one shape: some dollars that stay as they are, and some of the coin.
  */
-import { type NetworkId, NOETHER, POCKETS, TRADE, type TradeCoin, USDC } from '../config/index.ts'
+import {
+  type NetworkId,
+  NOETHER,
+  ORDER,
+  POCKETS,
+  TRADE,
+  type TradeCoin,
+  USDC,
+  ZENEX,
+} from '../config/index.ts'
 import type { Trade } from '../flow/action.ts'
 
 export type By = Trade['by']
@@ -50,7 +59,21 @@ export const tradeCoinOf = (thing: string): TradeCoin | undefined => {
 
 /** The dollars a market works in. */
 export const dollarIn = (network: NetworkId, by: By): string =>
-  (by === 'noether' ? NOETHER : POCKETS)[network]?.coin ?? USDC[network]
+  ({ noether: NOETHER, zenex: ZENEX, blend: POCKETS })[by][network]?.coin ?? USDC[network]
+/**
+ * The dollars that have to be there for it. Zenex wants a cent for each order on top of what goes in, and one that's
+ * taken off pays for the next.
+ */
+export function dollarsFor(
+  w: Pick<Trade, 'by' | 'does' | 'puts' | 'way' | 'stop' | 'profit' | 'off'>,
+): bigint {
+  const puts = BigInt(w.puts ?? 0)
+  if (w.by !== 'zenex') return puts
+  if (w.does === 'undo') return 0n
+  if (w.does !== 'set') return puts + ORDER.costs + (w.way ? ORDER.spare : 0n)
+  const more = [w.stop, w.profit].filter((at) => BigInt(at ?? 0) > 0n).length - (w.off?.length ?? 0)
+  return more > 0 ? BigInt(more) * ORDER.costs : 0n
+}
 
 export const worthAt = (o: Pick<Open, 'fixed' | 'coins'>, price: bigint): bigint => {
   const worth = o.fixed + (o.coins * price) / ONE

@@ -418,6 +418,10 @@
   font-weight: 510;
   color: var(--color-ink);
 }
+/* The fifth of them, under two columns. */
+.st-end a:last-child {
+  grid-column: 1 / -1;
+}
 
 /* ---- In the drawer ---- */
 .st-list {
@@ -539,6 +543,7 @@
   }
   .st-end nav {
     display: flex;
+    flex-wrap: wrap;
   }
   .st-row {
     min-height: 62px;

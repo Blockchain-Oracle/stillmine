@@ -1,21 +1,23 @@
 /** Closing all of it, or a part. The money that comes back is the largest thing on it. */
-import { t } from '@lingui/core/macro'
-import { TRADE } from '@stillmine/core/config'
+import { plural, t } from '@lingui/core/macro'
+import { ORDER, TRADE } from '@stillmine/core/config'
 import { fromUnits } from '@stillmine/core/money'
 import { holdings } from '@stillmine/core/read/holdings'
 import { ltr } from '@stillmine/core/say'
 import { dollarIn, worthAt } from '@stillmine/core/trade/check'
-import { leastBack, mayClosePart, partOf, worstOf } from '@stillmine/core/trade/sums'
+import { freesAt, leastBack, mayClosePart, partOf, worstOf } from '@stillmine/core/trade/sums'
 import { useEffect, useState } from 'react'
+import { useLocation } from 'wouter'
 import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
-import { useHide, useHome, useMoney, useSaved, useWallet } from '../bindings.tsx'
+import { useHide, useHome, useMoney, useNow, useSaved, useWallet } from '../bindings.tsx'
 import { brief, codeOf } from '../pieces.tsx'
 import { usdOf } from '../rounds/slips.ts'
 import type { ChangeOf } from './add.tsx'
 import { Adding, Top, Yes } from './foot.tsx'
 import { restPins } from './pins.ts'
 import { useTradeNow } from './trade-now.ts'
+import { NAME } from './words.ts'
 import '../market/trade.css'
 
 const PARTS = [25, 50, 100] as const
@@ -27,6 +29,7 @@ export function CloseTray({ of: o, now, pen, pins, onClose, rests, onMade, holds
   const { money } = useMoney()
   const whole = useWhole()
   const hide = useHide()
+  const [, go] = useLocation()
   const [part, setPart] = useState<number>(100)
   const dollar = dollarIn(network, o.by)
   const back = now ? partOf(worthAt(o, now.units), part) : 0n
@@ -36,17 +39,24 @@ export function CloseTray({ of: o, now, pen, pins, onClose, rests, onMade, holds
   const owed = lent > 0n ? (lent * 101n) / 100n : 0n
   const lays = o.long ? dollar : 'native'
   const canLay = (home ? holdings(home, actions) : []).some((h) => h.id === lays && h.free >= owed)
+  const zenex = o.by === 'zenex'
+  // It closes nothing in the first half minute, and wants a cent for the order.
+  const clock = useNow(1_000)
+  const left = zenex ? Math.ceil((o.since ?? 0) + ORDER.locked + 1 - clock / 1_000) : 0
+  const has = home && holdings(home, actions).find((h) => h.id === dollar)
+  const short = zenex && !!home && (has?.free ?? 0n) < ORDER.costs
   const it = useTradeNow(
     {
       key: `close ${o.id} ${o.version} ${part} ${brings}`,
       price: now?.units,
       held: !!home?.coins.some((c) => c.id === dollar),
-      ...{ only: !home, rests },
+      ...{ only: !home || left > 0 || short, rests },
       what: (price) => ({
         ...{ kind: 'trade', does: 'close', by: o.by, on: o.on, long: o.long, times: o.times },
         ...{ id: o.id, version: o.version, coin: { id: dollar, code: codeOf(dollar) } },
         ...{ amount: `${partOf(worthAt(o, price), part)}`, part },
-        ...(part < 100 && o.by === 'noether' && { size: `${partOf(o.size, part)}` }),
+        ...(part < 100 && o.by !== 'blend' && { size: `${partOf(o.size, part)}` }),
+        ...(part < 100 && zenex && { frees: `${freesAt(o, price, part)}` }),
         ...(brings && { brings: `${owed}` }),
         ...{ price: `${price}`, worst: `${worstOf(price, !o.long)}`, least: `${leastBack(o, price, part)}` },
       }),
@@ -81,13 +91,32 @@ export function CloseTray({ of: o, now, pen, pins, onClose, rests, onMade, holds
           </button>
         ))}
       </fieldset>
-      {few && <p className="lv-know">{t`At least ${whole(usdOf(TRADE.least))} has to stay in`}</p>}
+      {few && (
+        <p className="lv-know">
+          {t`At least ${whole(usdOf(zenex ? ORDER.least : TRADE.least))} has to stay in`}
+        </p>
+      )}
       {it.no?.code === 'bring-money' && canLay && (
         <Button quiet onClick={() => setBrings(true)}>
           {t`Lend it ${ltr(`${brief(fromUnits(owed))} ${codeOf(lays)}`)} for this step`}
         </Button>
       )}
-      <Yes now={it} why={now ? undefined : t`No price right now`} says={t`Slide to close`} tone="ink" />
+      {short ? (
+        <Button onClick={() => go('/swap')}>{t`Swap for 1¢ of USDC first. ${NAME.zenex} asks for it`}</Button>
+      ) : (
+        <Yes
+          now={it}
+          why={
+            !now
+              ? t`No price right now`
+              : left > 0
+                ? plural(left, { one: 'It can close in # second', other: 'It can close in # seconds' })
+                : undefined
+          }
+          says={t`Slide to close`}
+          tone="ink"
+        />
+      )}
     </div>
   )
 }

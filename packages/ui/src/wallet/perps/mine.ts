@@ -1,5 +1,5 @@
 /** Their own trades: the ones that are open, how the others ended, and which of them a line of Activity is about. */
-import { isRunning } from '@stillmine/core/flow'
+import { type Action, isRunning } from '@stillmine/core/flow'
 import { toUnits } from '@stillmine/core/money'
 import type { Item } from '@stillmine/core/read/activity'
 import type { Row } from '@stillmine/core/read/rows'
@@ -62,11 +62,18 @@ export function whichOf(r: Row, open: readonly Open[], ended: readonly Ended[]):
     const units = toUnits(r.amount ?? '0')
     const at = r.at / 1_000
     const one = ended.find(
-      (e) => e.why !== 'self' && BigInt(e.back) === units && e.at <= at + OFF && e.at > at - HOME,
+      (e) =>
+        (e.why !== 'self' || e.by === 'zenex') &&
+        BigInt(e.back) === units &&
+        e.at <= at + OFF &&
+        e.at > at - HOME,
     )
     return one && is(one)
   }
-  return open.find((o) => o.id === x.id) ?? ended.find((e) => e.id === x.id)
+  if (x.id) return open.find((o) => o.id === x.id) ?? ended.find((e) => e.id === x.id)
+  // Zenex has only one each way, so the way names it: the first that ended after this, or the one that's open.
+  const next = ended.findLast((e) => e.by === 'zenex' && e.long === x.long && e.at > r.at / 1_000 - OFF)
+  return next ? is(next) : open.find((o) => o.by === 'zenex' && o.long === x.long)
 }
 
 /** For one of them, on its own paper. */

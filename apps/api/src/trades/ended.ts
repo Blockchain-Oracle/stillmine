@@ -4,8 +4,8 @@
  */
 import { type rpc, StrKey, scValToNative, type xdr } from '@stellar/stellar-sdk'
 import { coinContract, type Stellar } from '@stillmine/core/chain'
-import { NOETHER } from '@stillmine/core/config'
-import { costsToOpen, type Ended, isTradeCoin } from '@stillmine/core/trade'
+import { NOETHER, ZENEX } from '@stillmine/core/config'
+import { costsToOpen, DOES, type Ended, FINER, isTradeCoin, ONE, zenexId } from '@stillmine/core/trade'
 
 type Said = Pick<rpc.Api.GetSuccessfulTransactionResponse, 'resultMetaXdr' | 'events' | 'createdAt'>
 type Position = {
@@ -41,16 +41,55 @@ function records(meta: xdr.TransactionMeta) {
   return { before, after }
 }
 
+const told = (t: Said) =>
+  (t.events?.contractEventsXdr ?? []).flat().map((e) => ({
+    by: e.contractId ? StrKey.encodeContract(e.contractId.toBytes()) : '',
+    topics: e.body.value.topics.map((x) => scValToNative(x) as unknown),
+    data: e.body.value.data,
+  }))
+type Was = { margin: bigint; notional: bigint; tokens: bigint; unlocks_at: bigint }
+type Filled = { price: bigint; notional: bigint; returned: bigint; liq_fee?: bigint }
+
+/** The same at Zenex, which has one each way and says itself what it paid. Its orders say why. */
+export function filledIn(stellar: Stellar['network'], t: Said, hash: string, trader: string): Ended[] {
+  const its = ZENEX[stellar.id]
+  if (!its) return []
+  const { before, after } = records(t.resultMetaXdr)
+  return told(t).flatMap((e): Ended[] => {
+    const [name, who, ...more] = e.topics
+    if (e.by !== its.market || who !== trader || !/^((decrease|close)_fill|liquidation)$/.test(String(name)))
+      return []
+    const [long, order] = name === 'liquidation' ? [more[0]] : [more[1], more[0]]
+    const at = `Position ${trader} ${long}`
+    const [was, now] = [before.get(at), after.get(at)] as (Was | undefined)[]
+    if (!was?.tokens) return []
+    const said = scValToNative(e.data) as Filled
+    // Forced ones name no order. Of the others the order itself was there until just now.
+    const asked = before.get(`Order ${trader} ${order}`) as { kind: number } | undefined
+    const why = !asked
+      ? 'end'
+      : { [DOES.stop]: 'stop' as const, [DOES.profit]: 'profit' as const }[asked.kind]
+    const put = was.margin - (now?.margin ?? 0n) + costsToOpen('zenex', said.notional)
+    return [
+      {
+        ...{ by: 'zenex', id: zenexId(long === true, was.unlocks_at), on: 'XLM', long: long === true },
+        ...{ times: Math.max(1, Math.round(Number(said.notional) / Number(put))) },
+        ...{ at: Number(t.createdAt), hash, put: String(put), back: String(said.returned) },
+        ...{ size: String(said.notional), from: String((was.notional * ONE) / was.tokens) },
+        ...{ price: String(said.price / FINER), why: why ?? 'self' },
+        ...(said.liq_fee && { kept: String(said.liq_fee) }),
+        ...(now?.notional && { left: String(now.notional) }),
+      },
+    ]
+  })
+}
+
 /** Every trade of this address that this transaction closed, whole or in part. */
 export function endedIn(stellar: Stellar['network'], t: Said, hash: string, trader: string): Ended[] {
   const its = NOETHER[stellar.id]
   if (!its) return []
   const { before, after } = records(t.resultMetaXdr)
-  const events = (t.events?.contractEventsXdr ?? []).flat().map((e) => ({
-    by: e.contractId ? StrKey.encodeContract(e.contractId.toBytes()) : '',
-    topics: e.body.value.topics.map((x) => scValToNative(x) as unknown),
-    data: e.body.value.data,
-  }))
+  const events = told(t)
   const market = events.filter((e) => e.by === its.market)
   const dollar = coinContract(its.coin, stellar.passphrase)
   const paid = events

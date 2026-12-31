@@ -19,7 +19,7 @@ On Mainnet since 31 December 2026, and on Testnet. It’s the same code on both.
 | Guards | One for each wallet | `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0` |
 | Up or Down | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` | `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e` |
 | What makes pockets | Made anew by `pnpm prove:pocket` | `db0fe0a436ae06574ace37ff418b74cb52271903b9647d898623defe9923853b` |
-| Pockets | One for each long or short on Lumens | `0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb` |
+| Pockets | One for each person’s long or short on Lumens, with a loan from Blend | `0a33f50b0db1f02737f43064198a34ea0e7c7110405d89f0ee012b3726bf95cb` |
 
 They’re written in Rust, and we hold no key to any of them. The factory makes one guard for each wallet. A guard’s address follows from its first key, so a passkey alone is enough to find its wallet again. The factory has no owner, and its code can’t be changed.
 
@@ -76,7 +76,7 @@ On most exchanges everybody’s money lies in one place. Here each person has a 
 - **Its money has one way out:** your address, whoever presses.
 - **A stop sells near the public price.** At most 1% under it at first, and 3% if the market keeps running.
 
-On Mainnet the wallet’s long or short on Lumens is this one. On Testnet the wallet’s [long or short](/use/long-or-short) runs at Noether.
+This one goes one or two times, from $10. On Mainnet the wallet opens [a long or short on Lumens](/use/long-or-short) at Zenex, up to ten times and from $1, and takes this one when Zenex takes no new trades. On Testnet long and short run at Noether.
 
 ## Compare it yourself
 
@@ -105,9 +105,10 @@ The same works for any guard. To find its address, open **See the public record*
 |---|---|
 | Swapping | [Aquarius](https://aqua.network) |
 | Lending and borrowing | [Blend](https://www.blend.capital) |
-| Long or short | [Noether](https://noether.exchange) |
+| Long or short on Mainnet | [Zenex](https://zenex.trade), at `CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB`. A pocket’s loan comes from [Blend](https://www.blend.capital) |
+| Long or short on Testnet | [Noether](https://noether.exchange) |
 | The price that decides a round | [Reflector](https://reflector.network) |
 | Dollars to and from other networks | [Circle’s CCTP](https://developers.circle.com/cctp) |
 
-Your guard gives them only what one approval says, and only for that moment.
+Your guard gives them only what one approval says, and only for that moment. What you lend, put down for a loan or put behind a long or short lies in their contract until you take it out or close it.
 

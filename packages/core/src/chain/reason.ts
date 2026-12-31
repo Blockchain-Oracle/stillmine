@@ -1,5 +1,5 @@
 /** Turns Stellar's refusals into something the wallet has words for. */
-import { BRIDGE, LEND, NOETHER, ROUNDS, VAULTS } from '../config/index.ts'
+import { BRIDGE, LEND, NOETHER, ROUNDS, VAULTS, ZENEX } from '../config/index.ts'
 import type { Event, Reason } from '../flow/action.ts'
 import type { Refused } from './send.ts'
 
@@ -70,6 +70,19 @@ const MARKET: Record<number, Reason['code']> = {
   ...{ 20: 'trade-gone', 24: 'trade-gone', 60: 'trade-gone', 61: 'trade-gone', 67: 'trade-gone' },
   ...{ 22: 'trade-small', 27: 'trade-small', 41: 'trade-small', 65: 'stop-wrong', 91: 'trade-open' },
 }
+const isZenex = (contract: string) => Object.values(ZENEX).some((z) => z.market === contract)
+/** Zenex's own, from its docs. What goes wrong when it fills an order never gets here. */
+const ORDERS: Record<number, Reason['code']> = {
+  ...{
+    704: 'market-paused',
+    705: 'market-paused',
+    711: 'trade-small',
+    712: 'market-full',
+    714: 'market-full',
+  },
+  ...{ 715: 'market-full', 720: 'trade-gone', 721: 'trade-locked', 730: 'trade-gone', 731: 'too-old' },
+  ...{ 733: 'market-full', 740: 'price-old', 741: 'price-moved', 782: 'price-old' },
+}
 /** As in `contracts/margin/src/types.rs`. */
 const POCKET: Record<number, Reason['code']> = {
   ...{ 2: 'trade-open', 3: 'trade-gone', 4: 'trade-small', 5: 'price-moved', 6: 'too-much' },
@@ -98,6 +111,7 @@ export function whyRefused(
     if (by === 'pool' && e.by === guard && e.code === 6) return reason('pool-full')
     if (e.by === guard) return reason(GUARD[e.code] ?? 'other')
     if (isNoether(e.by)) return reason(MARKET[e.code] ?? 'other')
+    if (isZenex(e.by)) return reason(ORDERS[e.code] ?? 'other')
     if (e.by === pocket) return reason(POCKET[e.code] ?? 'other')
     if (isRounds(e.by)) return reason(ROUND[e.code] ?? 'other')
     if (isPool(e.by)) return reason(POOL[e.code] ?? 'other')

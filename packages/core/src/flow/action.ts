@@ -209,9 +209,10 @@ export interface Bet {
 /** Long or short on a coin's price. Dollars and prices have seven places here, in whole units. */
 export interface Trade {
   kind: 'trade'
-  does: 'open' | 'add' | 'close' | 'set'
-  /** Whose market it is: Noether's, or Blend's loan through a small contract of ours that belongs to them alone. */
-  by: 'noether' | 'blend'
+  /** `undo`: takes back what waits at Zenex and was never filled. */
+  does: 'open' | 'add' | 'close' | 'set' | 'undo'
+  /** Whose market it is: Noether's, Zenex's, or Blend's loan through a small contract of ours that belongs to them alone. */
+  by: 'noether' | 'zenex' | 'blend'
   on: TradeCoin
   long: boolean
   times: number
@@ -230,17 +231,21 @@ export interface Trade {
   worst?: string
   /** What at least has to be behind it once it's open, or come back when it closes. */
   least?: string
-  /** Closing: this many hundredths. `size`: Noether wants it in dollars of what the trade is about. */
+  /** Closing: this many hundredths. `size`: Noether and Zenex want it in dollars of what the trade is about. */
   part?: number
   size?: string
+  /** Closing a part at Zenex: the dollars that come out of what was put in. What it won comes on top. */
+  frees?: string
+  /** The last block in which Zenex may fill it. */
+  until?: number
   /** Brought for a moment, because it's so far down that it can't pay for itself. Dollars, and Lumens for a short. */
   brings?: string
-  /** Where it closes by itself from now on. '0' takes it off, and at Noether what isn't named stays as it is. */
+  /** Where it closes by itself from now on. '0' takes it off, and but for Blend what isn't named stays as it is. */
   stop?: string
   profit?: string
   /** The stop goes along behind the price, this many hundredths of a percent away. */
   follow?: number
-  /** What Noether has to take off for that. */
+  /** What the market has to take off for that. */
   off?: string[]
   /** Their own small contract is made on the way. */
   first?: true
@@ -315,6 +320,8 @@ export type ReasonCode =
   | 'trade-small'
   /** The price is past it already, or it's too near the end. */
   | 'stop-wrong'
+  /** Zenex closes nothing in the first half minute. */
+  | 'trade-locked'
   /** It can't pay for its own loan anymore. A few dollars have to be brought along. */
   | 'bring-money'
   | 'busy'
@@ -575,7 +582,8 @@ const putIn = (w: Earn, coin: string): bigint => {
   )
 }
 
-const closes = (w: What): w is Trade => w.kind === 'trade' && w.does === 'close'
+/** Money comes out of the market with these, and none goes in. */
+const closes = (w: What): w is Trade => w.kind === 'trade' && (w.does === 'close' || w.does === 'undo')
 /** Closing brings money back. All it takes is what it's lent for that one step: dollars for a long, Lumens for a short. */
 const brought = (w: Trade, coin: string): bigint =>
   coin === (w.long ? w.coin.id : 'native') ? BigInt(w.brings ?? 0) : 0n

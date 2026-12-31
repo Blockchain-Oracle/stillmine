@@ -19,7 +19,7 @@ const asked = (): [string, string][] => [
   ],
   [
     t`What if Stillmine closes?`,
-    t`Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them.`,
+    t`What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them.`,
   ],
   [
     t`What does it cost?`,
@@ -41,7 +41,7 @@ const asked = (): [string, string][] => [
     ? [
         [
           t`Is Stillmine on Mainnet?`,
-          t`Yes, since 31 December 2026. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet.`,
+          t`Yes, since 31 December 2026, with long or short on Lumens up to 10×, from $1. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet.`,
         ],
       ]
     : []) as [string, string][]),

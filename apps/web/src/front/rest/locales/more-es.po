@@ -399,6 +399,10 @@ msgstr "Qué recibes"
 msgid "What’s in it"
 msgstr "Qué contiene"
 
+#: apps/web/src/front/rest/questions.tsx
+msgid "What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "Lo que hay en tu billetera sigue en tu propia dirección, pero ya no podrías pagar desde aquí. Con tus 24 palabras de respaldo y nuestro código público puedes pasar la dirección a una clave común sin nosotros. Lo probamos con nuestro servidor apagado. Sin esas palabras no puedes, así que guárdalas."
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "Why can you publish it?"
 msgstr "¿Por qué pueden publicarla?"
@@ -416,8 +420,8 @@ msgid "With Stillmine, it opens nothing."
 msgstr "Con Stillmine, no abre nada."
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Yes, since 31 December 2026. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet."
-msgstr "Sí, desde el 31 de diciembre de 2026. Una billetera nueva empieza en Testnet, donde las monedas son gratis, así que puedes probarlo todo. El interruptor de arriba, en Inicio, abre Mainnet. Cada red se cambia por separado: una dirección que protegiste en Testnet se sigue abriendo con su clave antigua en Mainnet."
+msgid "Yes, since 31 December 2026, with long or short on Lumens up to 10×, from $1. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet."
+msgstr "Sí, desde el 31 de diciembre de 2026, con long o short en Lumens hasta 10×, desde $1. Una billetera nueva empieza en Testnet, donde las monedas son gratis, así que puedes probarlo todo. El interruptor de arriba, en Inicio, abre Mainnet. Cada red se cambia por separado: una dirección que protegiste en Testnet se sigue abriendo con su clave antigua en Mainnet."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
@@ -426,10 +430,6 @@ msgstr "Sí. Conéctalas con WalletConnect, o deja que encuentren nuestra extens
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. Stellar holds a small deposit at every address, and that’s on us. Your old key never works again, even if you leave."
 msgstr "Tu dirección y tu dinero se quedan donde están. Tu billetera anterior todavía puede mirar, pero ya no puede pagar. Stellar guarda un pequeño depósito en cada dirección, y corre por nuestra cuenta. Tu clave antigua no vuelve a funcionar nunca, ni siquiera si te vas."
-
-#: apps/web/src/front/rest/questions.tsx
-msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
-msgstr "Tu dinero sigue en tu propia dirección, pero ya no podrías pagar desde aquí. Con tus 24 palabras de respaldo y nuestro código público puedes pasar la dirección a una clave común sin nosotros. Lo probamos con nuestro servidor apagado. Sin esas palabras no puedes, así que guárdalas."
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"

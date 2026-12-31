@@ -2,7 +2,7 @@
 
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { BLEND_DOLLAR, NOETHER_DOLLAR, USDC } from '@stillmine/core/config'
+import { BLEND_DOLLAR, NOETHER_DOLLAR, USDC, ZENEX_DOLLAR } from '@stillmine/core/config'
 import type { Item, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
 import type { Arrival } from '@stillmine/core/read/arrivals'
@@ -21,7 +21,7 @@ import { DID } from './earn/words.ts'
 import { initial, Minted } from './face.tsx'
 
 /** Circle's, and the one the pool hands out on Testnet in its place. */
-const DOLLARS: string[] = [...Object.values(USDC), BLEND_DOLLAR, NOETHER_DOLLAR]
+const DOLLARS: string[] = [...Object.values(USDC), BLEND_DOLLAR, NOETHER_DOLLAR, ZENEX_DOLLAR]
 
 /** Real logos for coins on the public lists. Anything else shows its first letter, so a copied name never gets the real picture. */
 /** Whether it has a logo of its own, and not only the one we draw for it. */

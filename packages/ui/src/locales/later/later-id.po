@@ -192,6 +192,13 @@ msgstr "{0} menghasilkan sekitar {1}"
 msgid "{0} can’t take collectibles."
 msgstr "{0} tidak menerima barang koleksi."
 
+#. placeholder {0}: NAME[o.by]
+#. placeholder {1}: ltr(percent(partCut(cut), 0))
+#. placeholder {2}: cents(cut.left)
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "{0} closed {1} of it. {2} is still open."
+msgstr "{0} menutup {1} darinya. {2} masih terbuka."
+
 #. placeholder {0}: Math.max(1, Math.round(far * 100))
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "{0} cm"
@@ -208,6 +215,11 @@ msgstr "{0} hari"
 #: packages/ui/src/wallet/send/who.tsx
 msgid "{0} didn’t answer."
 msgstr "{0} tidak menjawab."
+
+#. placeholder {0}: NAME[w.by]
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0} didn’t take it"
+msgstr "{0} tidak mengambilnya"
 
 #. placeholder {0}: price(each)
 #. placeholder {0}: written(each)
@@ -258,10 +270,30 @@ msgstr "{0} jam"
 msgid "{0} h ago"
 msgstr "{0} jam lalu"
 
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/fills.ts
+msgid "{0} has it. A few seconds more"
+msgstr "{0} sudah menerimanya. Beberapa detik lagi"
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/fills.ts
+msgid "{0} hasn’t taken it yet. After 3 minutes you can close it again."
+msgstr "{0} belum mengambilnya. Setelah 3 menit Anda bisa menutupnya lagi."
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/fills.ts
+msgid "{0} hasn’t taken it yet. After 3 minutes your money can come back."
+msgstr "{0} belum mengambilnya. Setelah 3 menit uang Anda bisa kembali."
+
 #. placeholder {0}: farOf(far)
 #: packages/ui/src/wallet/perps/ends.tsx
 msgid "{0} higher"
 msgstr "{0} lebih tinggi"
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "{0} holds it while it’s open. Nobody outside has checked its newest code, and its owner can pause it."
+msgstr "{0} memegangnya selama terbuka. Belum ada pihak luar yang memeriksa kode terbarunya, dan pemiliknya bisa menjedanya."
 
 #. placeholder {0}: money(near[0]).replace(/[.,]00/, '')
 #. placeholder {1}: money(near[1])
@@ -281,8 +313,11 @@ msgid "{0} in, {1} out"
 msgstr "{0} saat masuk, {1} saat keluar"
 
 #. placeholder {0}: a.name
+#. placeholder {0}: hide(money(usdOf(stuck.put)))
+#. placeholder {1}: NAME.zenex
 #. placeholder {1}: price(a.went.usd)
 #: packages/ui/src/wallet/messages/ringing.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "{0} is at {1}"
 msgstr "{0} di {1}"
 
@@ -290,6 +325,11 @@ msgstr "{0} di {1}"
 #: packages/ui/src/wallet/perps/after.tsx
 msgid "{0} is back in your wallet"
 msgstr "{0} kembali ke dompet Anda"
+
+#. placeholder {0}: NAME[o.by]
+#: packages/ui/src/wallet/perps/card.tsx
+msgid "{0} is closing it now."
+msgstr "{0} sedang menutupnya."
 
 #. placeholder {0}: deviceName(on)
 #: packages/ui/src/wallet/protection/change.tsx
@@ -315,6 +355,11 @@ msgstr "Ada {0} di sana"
 #: packages/ui/src/wallet/earn/collect.tsx
 msgid "{0} is new here"
 msgstr "{0} baru di sini"
+
+#. placeholder {0}: money(back)
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{0} is on its way home"
+msgstr "{0} sedang menuju dompet Anda"
 
 #. placeholder {0}: hide(money(lies))
 #: packages/ui/src/wallet/earn/page.tsx
@@ -408,6 +453,11 @@ msgstr "{0} dtk lalu"
 #: packages/ui/src/wallet/market/trades.tsx
 msgid "{0} sold"
 msgstr "{0} dijual"
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/social/copy.tsx
+msgid "{0} still has your last one. It’s on its page."
+msgstr "{0} masih memegang yang terakhir. Lihat di halamannya."
 
 #. placeholder {0}: hide(ltr(`${some(fromUnits(loan.down))}\u00a0XLM`))
 #: packages/ui/src/wallet/earn/loaned.tsx
@@ -556,6 +606,12 @@ msgstr "{0}. Coba lagi sebentar lagi."
 msgid "{0}. You type them only in our browser extension, never on a website."
 msgstr "{0}. Ketik hanya di ekstensi browser kami, jangan pernah di situs web."
 
+#. placeholder {0}: NAME[e.by]
+#. placeholder {1}: ltr(percent(e.by === 'zenex' ? 0.005 : 0.01, 1))
+#: packages/ui/src/wallet/perps/slip.tsx
+msgid "{0}’s {1} for ending it"
+msgstr "{1} untuk {0} karena mengakhirinya"
+
 #: packages/ui/src/wallet/perps/open.tsx
 msgid "{about} of {name}"
 msgstr "{about} {name}"
@@ -583,6 +639,10 @@ msgstr "{away, plural, other {Di # jaringan lain}}"
 #: packages/ui/src/wallet/rounds/ticket.tsx
 msgid "{back} back"
 msgstr "{back} kembali"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "{back} is back in your wallet"
+msgstr "{back} kembali ke dompet Anda"
 
 #: packages/ui/src/wallet/perps/ends.tsx
 msgid "{back} or more"
@@ -737,6 +797,10 @@ msgstr "{holders, plural, other {{many} dompet}}"
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "{known} sent you"
 msgstr "{known} mengirimi Anda"
+
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "{left, plural, one {It can close in # second} other {It can close in # seconds}}"
+msgstr "{left, plural, other {Bisa ditutup dalam # detik}}"
 
 #. placeholder {0}: money(whole)
 #. placeholder {1}: money(whole)
@@ -1026,6 +1090,11 @@ msgstr "{place} butuh waktu untuk memastikan. Tiba sekitar {0}. Anda boleh menut
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "{place}’s own, in {0}"
 msgstr "Biaya {place} sendiri, dalam {0}"
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/lies.tsx
+msgid "{put} is at {0}"
+msgstr "{put} ada di {0}"
 
 #. placeholder {0}: nameOf(round.coin)
 #. placeholder {1}: SIDE[side]
@@ -1366,6 +1435,7 @@ msgstr "Sekitar"
 #: packages/ui/src/wallet/earn/after.tsx
 #: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/market/trade.tsx
+#: packages/ui/src/wallet/perps/open.tsx
 msgid "about {0}"
 msgstr "sekitar {0}"
 
@@ -1376,6 +1446,11 @@ msgstr "sekitar {0}"
 #: packages/ui/src/wallet/rounds/how.tsx
 msgid "About {0}"
 msgstr "Sekitar {0}"
+
+#. placeholder {0}: money(Math.ceil(cost * 100) / 100)
+#: packages/ui/src/wallet/perps/ends.tsx
+msgid "about {0}, with closing"
+msgstr "sekitar {0}, termasuk penutupan"
 
 #: packages/ui/src/wallet/perps/ends.tsx
 msgid "about {back}"
@@ -1606,6 +1681,10 @@ msgstr "Menambahkan {0}. Jangan tutup ini"
 #: packages/ui/src/wallet/earn/after.tsx
 msgid "Adding {much}"
 msgstr "Menambah {much}"
+
+#: packages/ui/src/wallet/perps/lies.tsx
+msgid "Adding money"
+msgstr "Menambah uang"
 
 #: packages/ui/src/wallet/send/check.tsx
 #: packages/ui/src/wallet/send/opening.tsx
@@ -2122,7 +2201,7 @@ msgstr "Paling sedikit"
 msgid "At least {0}"
 msgstr "Paling sedikit {0}"
 
-#. placeholder {0}: whole(usdOf(TRADE.least))
+#. placeholder {0}: whole(usdOf(zenex ? ORDER.least : TRADE.least))
 #: packages/ui/src/wallet/perps/close.tsx
 msgid "At least {0} has to stay in"
 msgstr "Minimal {0} harus tetap di dalam"
@@ -2145,7 +2224,7 @@ msgstr "Paling banyak {0}"
 msgid "At most {0} in one round"
 msgstr "Paling banyak {0} per ronde"
 
-#. placeholder {0}: whole(usdOf(TRADE.biggest))
+#. placeholder {0}: whole(usdOf(by === 'zenex' ? mostFor({ by, times }) : TRADE.biggest))
 #: packages/ui/src/wallet/perps/open.tsx
 msgid "At most {0} in one trade"
 msgstr "Paling banyak {0} per posisi"
@@ -2712,11 +2791,13 @@ msgstr "Lebih dekat"
 
 #: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/perps/close.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 msgid "Closing your long"
 msgstr "Menutup long Anda"
 
 #: packages/ui/src/wallet/perps/after.tsx
 #: packages/ui/src/wallet/perps/close.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 msgid "Closing your short"
 msgstr "Menutup short Anda"
 
@@ -3725,6 +3806,11 @@ msgstr "Membekukan atau mengambilnya kembali"
 msgid "From"
 msgstr "Dari"
 
+#. placeholder {0}: NAME[w.by]
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "from {0}"
+msgstr "dari {0}"
+
 #. placeholder {0}: called(i.who)
 #. placeholder {0}: fromWhom(a, called)
 #: packages/ui/src/wallet/item.tsx
@@ -4305,6 +4391,10 @@ msgstr "Di sana"
 msgid "In under 10 seconds"
 msgstr "Kurang dari 10 detik"
 
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "In your wallet in a few seconds"
+msgstr "Masuk dompet Anda dalam beberapa detik"
+
 #: packages/ui/src/wallet/explore/lists.tsx
 msgid "Indices"
 msgstr "Indeks"
@@ -4628,6 +4718,10 @@ msgstr "Situs tidak mengambil apa pun sebelum Anda setujui di sini"
 #: packages/ui/src/wallet/sites/says.ts
 msgid "It wants to go on taking your money"
 msgstr "Ia ingin terus mengambil uang Anda"
+
+#: packages/ui/src/wallet/perps/lies.tsx
+msgid "It was never opened"
+msgstr "Tidak pernah dibuka"
 
 #: packages/ui/src/wallet/rounds/stands.ts
 msgid "It went down by {by}"
@@ -5780,6 +5874,7 @@ msgstr "Kini tak ada harga yang mengakhiri short Anda"
 #: packages/ui/src/wallet/perps/add.tsx
 #: packages/ui/src/wallet/perps/close.tsx
 #: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 #: packages/ui/src/wallet/perps/open.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
 #: packages/ui/src/wallet/rounds/stands.ts
@@ -5957,17 +6052,6 @@ msgstr "Belum ada"
 #: packages/ui/src/wallet/social/following.tsx
 msgid "Nobody you follow traded in the last days."
 msgstr "Tak ada yang Anda ikuti bertransaksi beberapa hari ini."
-
-#. placeholder {0}: ltr(percent(partCut(cut), 0))
-#. placeholder {1}: cents(cut.left)
-#: packages/ui/src/wallet/perps/card.tsx
-msgid "Noether closed {0} of it. {1} is still open."
-msgstr "Noether menutup {0} darinya. {1} masih terbuka."
-
-#. placeholder {0}: ltr(percent(0.01, 0))
-#: packages/ui/src/wallet/perps/slip.tsx
-msgid "Noether’s {0} for ending it"
-msgstr "{0} Noether untuk mengakhirinya"
 
 #: packages/ui/src/wallet/earn/put-in.tsx
 #: packages/ui/src/wallet/perps/pays.ts
@@ -6159,6 +6243,10 @@ msgstr "Tidak ada lagi. Google yang mengantar, jadi bisa membacanya."
 msgid "Nothing else. They’re locked until they reach this browser."
 msgstr "Tidak ada lagi. Pesannya terkunci sampai tiba di browser ini."
 
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Nothing is open"
+msgstr "Tidak ada yang terbuka"
+
 #: packages/core/src/words/more.ts
 msgid "Nothing is there. Money sent to it would be lost."
 msgstr "Tak ada apa-apa di sana. Uang yang dikirim akan hilang."
@@ -6194,6 +6282,10 @@ msgstr "Belum ada yang ditandai"
 #: packages/ui/src/wallet/connect.tsx
 msgid "Nothing there? Switch {0} to {1}, then open it from here again."
 msgstr "Tidak ada apa-apa? Ubah {0} ke {1}, lalu buka lagi dari sini."
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Nothing was opened, and your money can come back."
+msgstr "Tidak ada yang dibuka, dan uang Anda bisa kembali."
 
 #: packages/ui/src/wallet/earn/collect.tsx
 #: packages/ui/src/wallet/send/check.tsx
@@ -6278,6 +6370,10 @@ msgstr "Keluar dari daftar pantauan"
 #: packages/ui/src/wallet/send/receipt.tsx
 msgid "Often a sale, or an old permission"
 msgstr "Biasanya penjualan, atau izin lama"
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "OK"
+msgstr "OK"
 
 #: packages/ui/src/wallet/protection/index.tsx
 msgid "Old ones still work"
@@ -6592,11 +6688,13 @@ msgid "Opened this wallet"
 msgstr "Membuka dompet ini"
 
 #: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 #: packages/ui/src/wallet/perps/open.tsx
 msgid "Opening your long"
 msgstr "Membuka long Anda"
 
 #: packages/ui/src/wallet/perps/after.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 #: packages/ui/src/wallet/perps/open.tsx
 msgid "Opening your short"
 msgstr "Membuka short Anda"
@@ -7212,7 +7310,7 @@ msgstr "Ronde yang Anda ikuti akan ada di sini"
 msgid "Rounds you joined"
 msgstr "Ronde yang Anda ikuti"
 
-#. placeholder {0}: 'Noether'
+#. placeholder {0}: NAME[by]
 #: packages/ui/src/wallet/perps/under.tsx
 msgid "Runs on {0}"
 msgstr "Berjalan di {0}"
@@ -7918,6 +8016,10 @@ msgstr "Geser untuk menarik semua"
 msgid "Slide to take it all out"
 msgstr "Geser untuk mengambil semua"
 
+#: packages/ui/src/wallet/perps/lies.tsx
+msgid "Slide to take it back"
+msgstr "Geser untuk mengambilnya kembali"
+
 #. placeholder {0}: whole(usd)
 #: packages/ui/src/wallet/earn/take-out.tsx
 msgid "Slide to take out {0}"
@@ -8259,6 +8361,11 @@ msgstr "Tetap tukar"
 msgid "Swap coins"
 msgstr "Tukar koin"
 
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/close.tsx
+msgid "Swap for 1¢ of USDC first. {0} asks for it"
+msgstr "Tukar dulu ke 1¢ USDC. {0} memintanya"
+
 #: packages/ui/src/wallet/swap/says.ts
 msgid "Swap less, or receive some first."
 msgstr "Tukar lebih sedikit, atau terima dulu."
@@ -8318,12 +8425,19 @@ msgstr "Mematikan kuncinya akan menghentikan koin itu. Pakai alamat yang hanya m
 msgid "Take back"
 msgstr "Tarik"
 
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgctxt "Money for a long or a short that was never opened"
+msgid "Take back"
+msgstr "Ambil kembali"
+
 #: packages/ui/src/wallet/adding/index.tsx
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Take it"
 msgstr "Ambil"
 
 #: packages/ui/src/wallet/earn/loaned.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
+#: packages/ui/src/wallet/perps/page.tsx
 msgid "Take it back"
 msgstr "Tarik kembali"
 
@@ -8392,6 +8506,10 @@ msgstr "Take profit terpasang"
 msgid "Take the next one"
 msgstr "Ambil yang berikutnya"
 
+#: packages/ui/src/wallet/perps/lies.tsx
+msgid "Take your money back"
+msgstr "Ambil kembali uang Anda"
+
 #: packages/ui/src/wallet/send/link.tsx
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Taken"
@@ -8416,6 +8534,10 @@ msgstr "Menarik penawaran"
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Takes under 10 seconds."
 msgstr "Kurang dari 10 detik."
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Taking {back} back"
+msgstr "Mengambil kembali {back}"
 
 #: packages/ui/src/wallet/earn/after.tsx
 msgid "Taking back {much}"
@@ -9442,6 +9564,10 @@ msgstr "tersisa"
 msgid "To open"
 msgstr "Untuk membuka"
 
+#: packages/ui/src/wallet/perps/open.tsx
+msgid "To open and close"
+msgstr "Untuk buka dan tutup"
+
 #: packages/ui/src/wallet/market/more.tsx
 msgid "To or from another network"
 msgstr "Ke atau dari jaringan lain"
@@ -9956,6 +10082,11 @@ msgstr "Menunggu {place}"
 #: packages/ui/src/wallet/swap/review.tsx
 msgid "Waiting for your passkey"
 msgstr "Menunggu kunci sandi Anda"
+
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/protection/still-open.tsx
+msgid "Waits at {0}"
+msgstr "Menunggu di {0}"
 
 #: packages/ui/src/wallet/earn/way.tsx
 msgid "waits in its account"
@@ -10617,6 +10748,7 @@ msgid "You get at least"
 msgstr "Anda terima minimal"
 
 #: packages/ui/src/wallet/perps/ends.tsx
+#: packages/ui/src/wallet/perps/lies.tsx
 msgid "You get back"
 msgstr "Anda dapat kembali"
 
@@ -11253,6 +11385,10 @@ msgstr "Short Anda tetap terbuka sampai Anda menutupnya"
 #: packages/ui/src/wallet/perps/card.tsx
 msgid "Your stop went off. The rest is being sold now."
 msgstr "Stop Anda aktif. Sisanya sedang dijual."
+
+#: packages/ui/src/wallet/perps/after.tsx
+msgid "Your trade is still open. Close it again."
+msgstr "Trading Anda masih terbuka. Tutup lagi."
 
 #: packages/ui/src/wallet/social/me.tsx
 msgid "Your trades hang here"

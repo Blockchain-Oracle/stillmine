@@ -1401,6 +1401,7 @@ msgid "Take what you were sent"
 msgstr "Take what you were sent"
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/rows.tsx
 msgid "Taken back"
 msgstr "Taken back"
 
@@ -1418,6 +1419,7 @@ msgid "Takes under 10 seconds. You can close this."
 msgstr "Takes under 10 seconds. You can close this."
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/rows.tsx
 msgid "Taking it back"
 msgstr "Taking it back"
 
@@ -1613,6 +1615,10 @@ msgstr "Today, {0}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "Today, {time}"
 msgstr "Today, {time}"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Told to close"
+msgstr "Told to close"
 
 #: packages/core/src/words/index.ts
 msgid "Too many tries in a short time"
@@ -1873,6 +1879,11 @@ msgstr "Your last one is still on its way"
 msgid "Your link for {0} is ready"
 msgstr "Your link for {0} is ready"
 
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your money is back from {0}"
+msgstr "Your money is back from {0}"
+
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
@@ -1906,3 +1917,7 @@ msgstr "Your server isn’t answering"
 #: packages/ui/src/wallet/need.tsx
 msgid "Your Testnet wallet stays as it is"
 msgstr "Your Testnet wallet stays as it is"
+
+#: packages/core/src/words/index.ts
+msgid "Zenex closes nothing in the first half minute"
+msgstr "Zenex closes nothing in the first half minute"

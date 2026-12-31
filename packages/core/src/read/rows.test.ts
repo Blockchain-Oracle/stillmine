@@ -4,9 +4,10 @@ import { Address, nativeToScVal, type xdr } from '@stellar/stellar-sdk'
 import { outTree } from '../across/index.ts'
 import { guardCalls, newNumber, type Tree } from '../chain/index.ts'
 import { address, i128, list, struct, symbol, u32 } from '../chain/value.ts'
-import { BRIDGE, DEPOSIT_MEMO, NETWORKS, NOETHER, OURS, ROUNDS, USDC } from '../config/index.ts'
-import type { Out } from '../flow/action.ts'
+import { BRIDGE, DEPOSIT_MEMO, NETWORKS, NOETHER, OURS, ROUNDS, USDC, ZENEX } from '../config/index.ts'
+import type { Out, Trade } from '../flow/action.ts'
 import { betTree, type Round, roundCalls } from '../rounds/index.ts'
+import { zenexCalls } from '../trade/zenex.ts'
 import { asTheirs, type Operation, rowsFrom, toAsk } from './rows.ts'
 
 const ME = 'GAROTBRBI6KR7W76G6UVGOJVVKEDKTLY3BIX4NMIWOHNKBKSCA6NR77T'
@@ -401,6 +402,53 @@ test('A bet says which round and side, and what a round paid says which one', ()
   assert.deepEqual([won?.kind, won?.amount, won?.round?.name], ['paid-out', '11.85', 'BTC-5-1798640700'])
   // Somebody else was a second too late with the same, and Stellar lists it here all the same.
   assert.deepEqual(kinds(op('c', 'invoke_host_function', paid)), [])
+})
+
+test('an order at Zenex: what it was for, and never the cent it costs', () => {
+  const its = ZENEX.mainnet as NonNullable<typeof ZENEX.mainnet>
+  const guard = 'CCBNPPR56ENZ6CRBISB3YEX3BNVUJVDIUF25PMUCJRVVQZ5CF632YSEJ'
+  const usd = { asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: 'GI' }
+  const row = (what: Partial<Trade>, amount: string, back = false) => {
+    const w: Trade = {
+      ...{ kind: 'trade', does: 'open', by: 'zenex', on: 'XLM', long: true, times: 10 },
+      ...{ coin: { id: its.coin, code: 'USDC' }, amount: '0', ...what },
+    }
+    const { calls } = zenexCalls('mainnet', { guard, what: w, dollars: its.market })
+    const { args } = guardCalls(guard).run(newNumber(1), [], calls)
+    const parameters = [address(guard), symbol('run'), ...args].map((v) => ({
+      ...{ type: '', value: v.toXdr('base64') },
+    }))
+    const moved = { ...usd, from: back ? guard : ME, to: back ? ME : guard, amount }
+    const asset_balance_changes = amount === '0' ? [] : [moved]
+    const [r] = asTheirs(
+      rowsFrom(
+        [op('a', 'invoke_host_function', { source_account: 'CARRIER', parameters, asset_balance_changes })],
+        ME,
+      ),
+      guard,
+    )
+    return [r?.kind, r?.amount, r?.trade]
+  }
+  const on = { on: 'XLM', long: true } as const
+  assert.deepEqual(row({ puts: '10000000' }, '1.0100000'), [
+    ...['trade', '1.01'],
+    { does: 'open', ...on, times: 10, puts: '1' },
+  ])
+  assert.deepEqual(row({ does: 'add', puts: '20000000' }, '2.0100000'), [
+    'trade',
+    '2.01',
+    { does: 'add', ...on },
+  ])
+  assert.deepEqual(row({ does: 'close' }, '0.0100000'), ['trade', undefined, { does: 'close', ...on }])
+  assert.deepEqual(row({ does: 'set', stop: '900000' }, '0.0100000'), [
+    ...['trade', undefined],
+    { does: 'set', ...on },
+  ])
+  assert.deepEqual(row({ does: 'undo', id: '3' }, '1.0100000', true), [
+    'trade-back',
+    '1.01',
+    { does: 'undo', on: 'XLM' },
+  ])
 })
 
 test('money into a trade, and what came home from it by itself', () => {

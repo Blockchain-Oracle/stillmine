@@ -18,6 +18,7 @@ import {
   type TradeCoin,
   VAULTS,
   type VaultId,
+  ZENEX,
 } from '../config/index.ts'
 import { type Earn, goesIn, type Item, type Memo, type Trade } from '../flow/action.ts'
 import { fromUnits, toUnits } from '../money.ts'
@@ -417,6 +418,7 @@ function paidOut(o: Operation, me: string): Part | undefined {
 }
 
 const MARKETS = new Set(Object.values(NOETHER).flatMap((n) => [n.market, n.router]))
+const ZENEXES = new Set(Object.values(ZENEX).map((z) => z.market))
 const HAS_POCKETS = Object.keys(POCKETS).length > 0
 const DOES: Record<string, Trade['does']> = {
   ...{ open_with_price: 'open', add_collateral: 'add' },
@@ -425,12 +427,34 @@ const DOES: Record<string, Trade['does']> = {
 }
 /** The four things their own small contract does for them. */
 const OWN: Record<string, Trade['does']> = { open: 'open', add: 'add', close: 'close', set: 'set' }
+/** An order at Zenex, or one taken off. What it's for is a number in it: more is 0, less is 3, and the rest are stops. */
+function orderIn(call: { function?: string; args?: unknown[] }, came: boolean): Row['trade'] | undefined {
+  const [, long, kind, size, puts] = Array.isArray(call.args) ? call.args : []
+  // Only what waited gives money back when it's taken off. A stop has none.
+  if (call.function === 'cancel_order') return { does: came ? 'undo' : 'set', on: 'XLM' }
+  if (call.function !== 'create_order' || typeof size !== 'bigint' || typeof puts !== 'bigint')
+    return undefined
+  const its = { on: 'XLM', long: long === true } as const
+  if (kind !== 0) return { does: kind === 3 ? 'close' : 'set', ...its }
+  if (!size) return { does: 'add', ...its }
+  if (puts <= 0n) return undefined
+  return { does: 'open', ...its, times: Math.round(Number(size) / Number(puts)), puts: fromUnits(puts) }
+}
 /** Into a trade, out of one, or a change to it, through a guard. */
 function tradeOf(o: Operation, me: string): Part | undefined {
   const [at, name, , , asked] = o.parameters ?? []
   if (name?.value !== RUN || !at || !asked) return undefined
   const calls = plain(asked.value) as { contract?: string; function?: string; args?: unknown[] }[] | undefined
   const call = Array.isArray(calls) ? calls.at(-1) : undefined
+  if (call && ZENEXES.has(call.contract ?? '')) {
+    const { went, came, others } = netOf(o.asset_balance_changes ?? [], me)
+    const trade = others || (went && came) ? undefined : orderIn(call, !!came)
+    if (!trade) return undefined
+    // The cent an order costs isn't what it was about. What a closing brings comes home by itself, a moment later.
+    const moved = trade.does === 'open' || trade.does === 'add' ? went : trade.does === 'undo' ? came : {}
+    const kind = trade.does === 'undo' ? 'trade-back' : 'trade'
+    return { kind, ...moved, trade, who: contractIn(at.value) }
+  }
   const theirs = MARKETS.has(call?.contract ?? '')
   const does = theirs ? DOES[call?.function ?? ''] : HAS_POCKETS ? OWN[call?.function ?? ''] : undefined
   if (!call || !does) return undefined

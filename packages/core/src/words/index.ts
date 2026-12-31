@@ -94,6 +94,9 @@ export const WHY: Record<ReasonCode, string> = {
   get 'stop-wrong'() {
     return say(msg`The price has already passed it`)
   },
+  get 'trade-locked'() {
+    return say(msg`Zenex closes nothing in the first half minute`)
+  },
   get 'bring-money'() {
     return say(msg`It can’t pay its loan back without a few more dollars`)
   },

@@ -10,6 +10,19 @@
 	# One address only: a passkey belongs to the site it was made on.
 	@www host www.stillmine.xyz
 	redir @www https://stillmine.xyz{uri} permanent
+	# The wallet's short address leads to where it lives. A passkey and what a browser keeps belong to stillmine.xyz.
+	@inside {
+		host wallet.stillmine.xyz
+		path /app /app/*
+	}
+	redir @inside https://stillmine.xyz{uri} 302
+	@home {
+		host wallet.stillmine.xyz
+		path /
+	}
+	redir @home https://stillmine.xyz/app 302
+	@short host wallet.stillmine.xyz
+	redir @short https://stillmine.xyz/app{uri} 302
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"

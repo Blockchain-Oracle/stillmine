@@ -1401,6 +1401,7 @@ msgid "Take what you were sent"
 msgstr "خذ ما أُرسل إليك"
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/rows.tsx
 msgid "Taken back"
 msgstr "تم الاسترداد"
 
@@ -1418,6 +1419,7 @@ msgid "Takes under 10 seconds. You can close this."
 msgstr "يستغرق أقل من 10 ثوانٍ. يمكنك إغلاق هذه."
 
 #: packages/ui/src/wallet/earn/words.ts
+#: packages/ui/src/wallet/rows.tsx
 msgid "Taking it back"
 msgstr "جارٍ الاسترداد"
 
@@ -1613,6 +1615,10 @@ msgstr "اليوم، {0}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "Today, {time}"
 msgstr "اليوم، {time}"
+
+#: packages/ui/src/wallet/rows.tsx
+msgid "Told to close"
+msgstr "طُلب إغلاقها"
 
 #: packages/core/src/words/index.ts
 msgid "Too many tries in a short time"
@@ -1873,6 +1879,11 @@ msgstr "طلبك الأخير ما زال قيد التنفيذ"
 msgid "Your link for {0} is ready"
 msgstr "رابطك بقيمة {0} جاهز"
 
+#. placeholder {0}: NAME.zenex
+#: packages/ui/src/wallet/perps/words.ts
+msgid "Your money is back from {0}"
+msgstr "عاد مالك من {0}"
+
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
@@ -1906,3 +1917,7 @@ msgstr "خادمك لا يرد"
 #: packages/ui/src/wallet/need.tsx
 msgid "Your Testnet wallet stays as it is"
 msgstr "محفظتك على Testnet تبقى كما هي"
+
+#: packages/core/src/words/index.ts
+msgid "Zenex closes nothing in the first half minute"
+msgstr "لا يغلق Zenex شيئًا في أول نصف دقيقة"

@@ -5,6 +5,8 @@ export const WEB = 'https://stillmine.xyz/app'
 export const DOCS = 'https://docs.stillmine.xyz'
 /** All of it, for whoever wants to read it or run it without us. */
 export const SOURCE = 'https://github.com/Blockchain-Oracle/stillmine'
+/** Where we post what's new. */
+export const X = 'https://x.com/Chain_Oracle'
 /** The newest of every app, made from that by GitHub. The link to a file never changes. */
 export const RELEASES = `${SOURCE}/releases/latest`
 export const ANDROID = `${RELEASES}/download/stillmine.apk`

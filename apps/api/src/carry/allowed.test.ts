@@ -60,6 +60,7 @@ import {
   ROUNDS,
   THEIRS,
   USDC,
+  ZENEX,
 } from '@stillmine/core/config'
 import { earnTree } from '@stillmine/core/earn'
 import type { Bet, ByLink, Earn, Job, Out, Send, Swap, Trade } from '@stillmine/core/flow'
@@ -69,7 +70,7 @@ import { betTree, roundCalls } from '@stillmine/core/rounds'
 import { approveHelped } from '@stillmine/core/send'
 import type { ChangePapers } from '@stillmine/core/server'
 import { swapTree } from '@stillmine/core/swap'
-import { tradeTree } from '@stillmine/core/trade'
+import { tradeIn, tradeTree } from '@stillmine/core/trade'
 import { agreedTo, costOf, known, NotAllowed, readAllow, readChange, readLock, readTidy } from './allowed.ts'
 
 const net = NETWORKS.testnet
@@ -117,7 +118,14 @@ const read = (j: Job, asked: () => void = () => undefined) =>
     holds: async (g, key) => g === guard && key === nameOf(mine),
     open: async () => !off,
     coin: async (c) =>
-      [coin, dollar, itsDollar, lentAt, coinContract(LEND.testnet.reward, net.passphrase)].includes(c),
+      [
+        coin,
+        dollar,
+        itsDollar,
+        zenexDollar,
+        lentAt,
+        coinContract(LEND.testnet.reward, net.passphrase),
+      ].includes(c),
   })
 /** The wallet's old key, once it's locked. */
 let off = false
@@ -355,6 +363,7 @@ const signedPrice = (on: string) =>
   )
 const market = NOETHER.testnet as NonNullable<typeof NOETHER.testnet>
 const itsDollar = coinContract(market.coin, net.passphrase)
+const zenexDollar = coinContract(ZENEX.testnet?.coin ?? '', net.passphrase)
 const trade: Trade = {
   ...{ kind: 'trade', does: 'open', by: 'noether', on: 'BTC', long: true, times: 5, worst: '1' },
   ...{ coin: { id: market.coin, code: 'USDC' }, amount: '100000000', puts: '100000000' },
@@ -377,6 +386,52 @@ test('going long or short is known, and so is all that comes after', async () =>
   for (const p of all) {
     const k = await read(job(trading(p)))
     assert.deepEqual([k.kind, k.owner, k.coins], ['trade', owner, p.does === 'set' ? [] : [itsDollar]])
+  }
+})
+test('an order at Zenex is known with everything that comes after it', async () => {
+  const at = ZENEX.testnet as NonNullable<typeof ZENEX.testnet>
+  const its = { by: 'zenex', on: 'XLM', coin: { id: at.coin, code: 'USDC' }, until: NOW + 36 } as const
+  const all: Partial<Trade>[] = [
+    { puts: '10000000', times: 10 },
+    { does: 'add', puts: '10000000' },
+    { does: 'close' },
+    { does: 'close', size: '50000000', frees: '1' },
+    { does: 'set', stop: '900000' },
+    { does: 'undo', id: '3', least: '10000000' },
+  ]
+  for (const p of all) {
+    const { worst: _, ...rest } = trade
+    const what = { ...rest, puts: '0', ...its, ...p }
+    const k = await read(job(tradeTree(net, { guard, owner, what }, newNumber(NOW))))
+    assert.deepEqual([k.kind, k.owner, k.coins], ['trade', owner, [zenexDollar]], what.does)
+  }
+  const other: Tree = { contract: at.market, function: 'claim_credit', args: [], inside: [] }
+  await assert.rejects(read(job(guardCalls(guard).run(newNumber(NOW), [], [other]))), forWhatItSays)
+})
+test('a dollar at Zenex can be paid in Lumens, on Testnet and on Mainnet', async () => {
+  const lumens = { coin: { id: 'native', code: 'XLM' }, amount: '120000000' } as const
+  const whole = { by: 'zenex', on: 'XLM', times: 10, puts: '10000000', until: NOW + 36 } as const
+  for (const at of [NETWORKS.testnet, NETWORKS.mainnet]) {
+    const its = coinContract(ZENEX[at.id]?.coin ?? '', at.passphrase)
+    for (const does of ['open', 'add'] as const) {
+      const buys = (last: string) => ({ route: way(1, last), costs: '110000000', moves: 100 })
+      const what = { ...trade, ...whole, ...lumens, does, way: buys(its) }
+      const tree = tradeTree(at, { guard, owner, what }, newNumber(NOW))
+      const said = tradeIn(at, owner, tree)?.what
+      assert.deepEqual(
+        [said?.by, said?.does, said?.puts, said?.amount, said?.coin.id],
+        ['zenex', does, whole.puts, lumens.amount, coinContract('native', at.passphrase)],
+      )
+      // Whatever is bought on the way has to be the market's own dollar.
+      const elsewhere = { ...what, way: buys(stranger) }
+      assert.equal(
+        tradeIn(at, owner, tradeTree(at, { guard, owner, what: elsewhere }, newNumber(NOW))),
+        undefined,
+      )
+      if (at.id !== 'testnet') continue
+      const k = await read(job(tree))
+      assert.deepEqual([k.kind, k.coins], ['trade', [coin, zenexDollar]])
+    }
   }
 })
 test('nothing goes to a market beside a trade', async () => {

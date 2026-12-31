@@ -399,6 +399,10 @@ msgstr "ماذا تحصل عليه"
 msgid "What’s in it"
 msgstr "ما بداخلها"
 
+#: apps/web/src/front/rest/questions.tsx
+msgid "What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
+msgstr "يبقى ما في محفظتك في عنوانك أنت، لكن لن يمكنك الدفع من هنا بعد ذلك. بكلماتك الاحتياطية الـ24 وشفرتنا المفتوحة يمكنك نقل العنوان إلى مفتاح عادي من دوننا. جرّبنا ذلك وخادمنا متوقف. من دون تلك الكلمات لا يمكنك ذلك، فاحفظها."
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "Why can you publish it?"
 msgstr "لماذا يمكنكم نشره؟"
@@ -416,8 +420,8 @@ msgid "With Stillmine, it opens nothing."
 msgstr "مع Stillmine، لا يفتح شيئًا."
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Yes, since 31 December 2026. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet."
-msgstr "نعم، منذ 31 ديسمبر 2026. تبدأ المحفظة الجديدة على Testnet حيث العملات مجانية، فيمكنك تجربة كل شيء. والمفتاح في أعلى الرئيسية يفتح Mainnet. وكل شبكة تُبدَّل وحدها: العنوان الذي أمّنته على Testnet لا يزال يُفتح بمفتاحه القديم على Mainnet."
+msgid "Yes, since 31 December 2026, with long or short on Lumens up to 10×, from $1. A new wallet starts on Testnet, where coins are free, so you can try all of it. The switch at the top of Home opens Mainnet. Each network is switched by itself: an address you made safe on Testnet still opens with its old key on Mainnet."
+msgstr "نعم، منذ 31 ديسمبر 2026، مع شراء أو بيع على Lumens حتى 10×، ابتداءً من $1. تبدأ المحفظة الجديدة على Testnet حيث العملات مجانية، فيمكنك تجربة كل شيء. والمفتاح في أعلى الرئيسية يفتح Mainnet. وكل شبكة تُبدَّل وحدها: العنوان الذي أمّنته على Testnet لا يزال يُفتح بمفتاحه القديم على Mainnet."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
@@ -426,10 +430,6 @@ msgstr "نعم. اربطها عبر WalletConnect، أو دعها تجد إضا�
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. Stellar holds a small deposit at every address, and that’s on us. Your old key never works again, even if you leave."
 msgstr "يبقى عنوانك ومالك في مكانهما. تستطيع محفظتك القديمة العرض فقط، ولا تستطيع الدفع بعد ذلك. تحتفظ Stellar بوديعة صغيرة في كل عنوان، وهي علينا. لن يعمل مفتاحك القديم مرة أخرى أبدًا، حتى إن غادرت."
-
-#: apps/web/src/front/rest/questions.tsx
-msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
-msgstr "يبقى مالك في عنوانك أنت، لكن لن يمكنك الدفع من هنا بعد ذلك. بكلماتك الاحتياطية الـ24 وشفرتنا المفتوحة يمكنك نقل العنوان إلى مفتاح عادي من دوننا. جرّبنا ذلك وخادمنا متوقف. من دون تلك الكلمات لا يمكنك ذلك، فاحفظها."
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"

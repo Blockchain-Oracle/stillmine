@@ -234,6 +234,8 @@ export const DEAREST = 5_000_000n
 export const BLEND_DOLLAR = 'USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'
 /** The one Noether's market works in on Testnet. It gives them out itself. */
 export const NOETHER_DOLLAR = 'USDC:GCKIUOTK3NWD33ONH7TQERCSLECXLWQMA377HSJR4E2MV7KPQFAQLOLN'
+/** And the one Zenex works in there. Its own site hands them out. */
+export const ZENEX_DOLLAR = 'USDC:GCLSQU55UGBZQITOD4JFGEMIFAAUZSHZ6V2BK7BQNZ2F76V5KNXLOUGC'
 
 /** Circle's euro. */
 const EURO = 'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2'
@@ -261,6 +263,7 @@ export const MARKET = {
     [USDC.testnet]: USDC.mainnet,
     [BLEND_DOLLAR]: USDC.mainnet,
     [NOETHER_DOLLAR]: USDC.mainnet,
+    [ZENEX_DOLLAR]: USDC.mainnet,
     // Before Circle's own: whoever buys a euro there gets one that has a price.
     [STAND_INS[2]]: EURO,
     [EURO_THERE]: EURO,
@@ -525,6 +528,42 @@ export const NOETHER: Partial<
     coin: USDC.mainnet,
   },
 }
+/**
+ * Zenex: long and short on Lumens, against a pot of dollars that others put in. An order goes in, and a few seconds
+ * later Zenex fills it at a price only its own machine can bring. From its contracts and docs, 2026-12-31.
+ */
+export const ZENEX: Partial<Record<NetworkId, { market: string; coin: string }>> = {
+  testnet: {
+    market: 'CDNT4MLYK7FDJJIPMAWZQZ2IM2OOTSP7UVCO6WFLX6MMSXC3MGEWT5F4',
+    coin: ZENEX_DOLLAR,
+  },
+  mainnet: {
+    market: 'CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB',
+    coin: USDC.mainnet,
+  },
+}
+/** What an order at Zenex is held to. Dollars are whole units. */
+export const ORDER = {
+  /** A cent for each, also for one that closes and for a stop. It comes back when the order is taken off. */
+  costs: 100_000n,
+  /** Bought along when another coin pays, so there's a cent to close with, and one for a stop. */
+  spare: 200_000n,
+  least: 10_000_000n,
+  /** Nobody outside has checked its newest code, so no more than $200 goes into one. */
+  most: 2_000_000_000n,
+  /** What it's about at most. Zenex's own limit. */
+  biggest: 20_000_000_000n,
+  /** Of what it's about, for opening and again for closing. In ten-thousandths. */
+  takes: 7n,
+  /** It ends when this part of its size is left. In ten-thousandths. */
+  ends: 100n,
+  /** Seconds before it can be closed. */
+  locked: 30,
+  /** Blocks it may still wait once the approval for it can't land anymore. After that nobody fills it. */
+  waits: 12,
+  /** A stop waits for as long as the trade is there. */
+  forever: 4_294_967_295,
+} as const
 /** The signed prices Noether decides by. Anybody may bring it the newest one. */
 export const SIGNED_PRICES = 'https://api.noeracle.org'
 /** Fingerprints of both: what makes one, and the one that holds a trade. */

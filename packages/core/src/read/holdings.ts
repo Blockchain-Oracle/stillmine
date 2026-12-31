@@ -1,5 +1,12 @@
 /** What Home lists: each coin with what it's worth and how much of it can leave right now. */
-import { BLEND_DOLLAR, GIFT, type NetworkId, NOETHER_DOLLAR, type VaultId } from '../config/index.ts'
+import {
+  BLEND_DOLLAR,
+  GIFT,
+  type NetworkId,
+  NOETHER_DOLLAR,
+  type VaultId,
+  ZENEX_DOLLAR,
+} from '../config/index.ts'
 import type { Mine } from '../earn/check.ts'
 import type { Vault } from '../earn/vaults.ts'
 import { type Action, lends, takes } from '../flow/action.ts'
@@ -28,7 +35,11 @@ export interface Held extends Holding {
 }
 
 /** On Testnet two markets take only a dollar of their own. It has the same three letters as the one people know. */
-const THEIRS: Record<string, string> = { [NOETHER_DOLLAR]: 'Noether USDC', [BLEND_DOLLAR]: 'Blend USDC' }
+const THEIRS: Record<string, string> = {
+  [NOETHER_DOLLAR]: 'Noether USDC',
+  [ZENEX_DOLLAR]: 'Zenex USDC',
+  [BLEND_DOLLAR]: 'Blend USDC',
+}
 const NAMES: Record<string, string> = { native: 'Lumens', ...THEIRS }
 /** It got its place here on the way into a market, and none of it is left. Nobody came for it, so no list has it. */
 export const isLeftover = (h: Pick<Held, 'id' | 'units'>) => h.id in THEIRS && h.units === 0n

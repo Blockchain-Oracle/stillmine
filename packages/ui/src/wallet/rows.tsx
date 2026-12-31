@@ -135,6 +135,7 @@ export const TRADED: Record<Does, () => string | undefined> = {
   add: () => t`Money added`,
   set: () => t`Stop or profit changed`,
   close: () => ENDS.self,
+  undo: () => t`Taken back`,
   'by-itself': () => ENDS.self,
 }
 const TRADING: Record<Exclude<Does, 'by-itself'>, () => string> = {
@@ -142,6 +143,7 @@ const TRADING: Record<Exclude<Does, 'by-itself'>, () => string> = {
   add: () => t`Adding money`,
   set: () => t`Changing it`,
   close: () => t`Closing`,
+  undo: () => t`Taking it back`,
 }
 export const roundOf = (r: Row) => (r.round ? roundIn(r.round.name) : undefined)
 /** When it runs. With its day, unless that's today or stands over it. */
@@ -165,13 +167,15 @@ const earned = (does: Earn['does'], vault: Earn['vault']) =>
 export const named = (r: Row) =>
   r.does
     ? earned(r.does, r.vault)
-    : r.kind === 'coin-added' && r.coin
-      ? t`${r.coin.code} added`
-      : r.kind === 'coin-gone' && r.coin
-        ? t`${r.coin.code} removed`
-        : r.again
-          ? t`Locked again`
-          : SAYS[r.kind]
+    : r.trade?.does === 'undo'
+      ? SAYS.trade
+      : r.kind === 'coin-added' && r.coin
+        ? t`${r.coin.code} added`
+        : r.kind === 'coin-gone' && r.coin
+          ? t`${r.coin.code} removed`
+          : r.again
+            ? t`Locked again`
+            : SAYS[r.kind]
 
 const DAY = 86_400_000
 
@@ -253,7 +257,7 @@ function mine(
   const pool = w.kind === 'earn' ? w : undefined
   const bet = w.kind === 'bet' ? w : undefined
   const trade = w.kind === 'trade' ? w : undefined
-  const back = trade?.does === 'close'
+  const back = trade?.does === 'close' || trade?.does === 'undo'
   const sum =
     w.kind === 'give'
       ? itemName(w.item)
@@ -459,7 +463,11 @@ function past(
       )
     ) : r.trade ? (
       doneAt(
-        r.kind === 'trade-back' && which?.ended ? ENDS[which.ended.why] : TRADED[r.trade.does](),
+        r.kind === 'trade' && r.trade.does === 'close'
+          ? t`Told to close`
+          : r.kind === 'trade-back' && r.trade.does !== 'undo' && which?.ended
+            ? ENDS[which.ended.why]
+            : TRADED[r.trade.does](),
         when(r.at, now, under),
       )
     ) : (
