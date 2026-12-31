@@ -23,11 +23,15 @@ const asked = (): [string, string][] => [
   ],
   [
     t`What does it cost?`,
-    t`Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan, and Stellar’s deposit too. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve.`,
+    t`Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve.`,
   ],
   [
-    t`Can I lose money when I earn?`,
-    t`Yes. You lend through Blend, another app on Stellar. The rate moves every day, and if loans aren’t paid back you can lose some of it.`,
+    t`Can I lose money?`,
+    t`Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide.`,
+  ],
+  [
+    t`Can others see what I trade?`,
+    t`On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again.`,
   ],
   [
     t`Can I connect it to Stellar dApps?`,

@@ -63,6 +63,7 @@ export function Tale() {
 
         <div className="says" data-first>
           <h1>{unbroken(t`Keep your Stellar address.\nMake it quantum-safe.`)}</h1>
+          <p>{t`Then do everything with it: pay, swap, earn, borrow, call Bitcoin Up or Down, go long or short, and copy the people who win.`}</p>
           <div className="acts">
             <Start />
             <Extension />

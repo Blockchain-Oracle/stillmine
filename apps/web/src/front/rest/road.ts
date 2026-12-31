@@ -1,6 +1,6 @@
 /**
- * One line runs through three pages of the wallet, and one coin travels on it: somebody pays you, you swap it, you lend
- * it. It stays over the words, so it never crosses what they read.
+ * One line runs through six pages of the wallet, and one coin travels on it: somebody pays you, you swap it, you lend it,
+ * and then it does what each page does. It stays over the words, so it never crosses what they read.
  */
 import { clamp, drawn, glides, mix, type Point } from '@stillmine/ui/wires'
 import { follows, still, turned } from '../moves.ts'
@@ -14,6 +14,29 @@ const loop = (x0: number, x1: number, y: number, R: number) =>
     const round = smooth((u - 0.12) / 0.76) * Math.PI * 2
     return [mix(x0, x1, u) + r * Math.sin(round), y - r + r * Math.cos(round)]
   })
+
+/** Up stairs that get higher each time, as a long does with its times. From the right to the left. */
+function stairs(x0: number, x1: number, low: number, to: number) {
+  const [run, all] = [(x0 - x1) / 3, low - to]
+  let [d, x, y] = ['', x0, low]
+  for (const part of [0.2, 0.32, 0.48]) {
+    const [next, up] = [x - run, all * part]
+    const c = Math.min(26, up / 2, run / 2)
+    d += `L${next + c} ${y}Q${next} ${y} ${next} ${y - c}L${next} ${y - up + c}Q${next} ${y - up} ${next - c} ${y - up}`
+    ;[x, y] = [next, y - up]
+  }
+  return d
+}
+/** How a price goes: how far along, and how high, from 0 to 1. It ends higher than it began. */
+const PRICE = [
+  [0.13, 0.36],
+  [0.24, 0.2],
+  [0.4, 0.62],
+  [0.52, 0.42],
+  [0.64, 0.56],
+  [0.8, 0.12],
+  [1, 0.78],
+] as const
 
 interface Stop {
   from: number
@@ -82,6 +105,30 @@ export function rides(road: HTMLElement): () => void {
         const far = Math.max(before + 170, W - side - R - 10)
         d += `C${before} ${mix(top, y1, 0.75)} ${before + 34} ${y1} ${before + 130} ${y1}L${far} ${y1}`
         d += `C${far + R * 1.34} ${y1} ${far + R * 1.34} ${y2} ${far} ${y2}L${s.r - 50} ${y2}`
+      } else if (i === 3) {
+        // A long: out to the right and down, up the stairs until it's over the three, and into them from above.
+        const [low, to] = [words - 70, Math.max(top + 70, s.t - 96)]
+        const side = parseFloat(getComputedStyle(inside).paddingInlineEnd)
+        const [far, r, into] = [Math.max(before + 150, W - side - 60), 64, s.r - 130]
+        d += `C${before} ${mix(top, low, 0.24)} ${far} ${mix(top, low, 0.1)} ${far} ${mix(top, low, 0.56)}`
+        d += `L${far} ${low - r}Q${far} ${low} ${far - r} ${low}${stairs(far - r, s.r + 46, low, to)}`
+        d += `L${into + r} ${to}Q${into} ${to} ${into} ${to + r}L${into} ${s.t + 60}`
+      } else if (i === 4) {
+        // A round: it jumps about as a price does, and ends up.
+        const [x0, low, high] = [t.l + 40, words - 70, top + (words - top) * 0.2]
+        d += `C${before} ${mix(top, low, 0.3)} ${x0} ${mix(top, low, 0.2)} ${x0} ${mix(top, low, 0.6)}`
+        for (const [along, up] of PRICE) d += `L${mix(x0, s.l + 50, along)} ${mix(low, high, up)}`
+      } else if (i === 5) {
+        // Somebody's trade, and then the same one again.
+        const low = words - 62
+        const side = parseFloat(getComputedStyle(inside).paddingInlineEnd)
+        const [far, to] = [Math.max(before + 120, W - side - 40), s.r - 50]
+        const [half, R] = [(far - 70 + to) / 2, Math.min(84, (low - top) * 0.2, (far - to) * 0.14)]
+        d += `C${before} ${mix(top, low, 0.3)} ${far} ${mix(top, low, 0.12)} ${far} ${mix(top, low, 0.62)}`
+        d += `L${far} ${low - 70}Q${far} ${low} ${far - 70} ${low}`
+        const once = loop(0, far - 70 - half, low, R)
+        for (const from of [far - 70, half])
+          d += drawn(once.map(([x, y]): Point => [from - x, y])).replace('M', 'L')
       } else {
         // What's lent: it goes down, and comes up higher than the words.
         const [x0, low, to] = [t.l + 74, words - 76, s.t + (s.b - s.t) * 0.24]

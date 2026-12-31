@@ -1,8 +1,9 @@
 /**
  * Everything the front page shows, done for real on Testnet: an ordinary address with money on it has its old key
- * switched off, then is paid, pays, swaps, bridges, lends and borrows. What happened is written down beside the page,
- * with each transaction, so nothing there is made up. The wallet in that page's phone is this very address. Run it again
- * when Testnet has started over. `node prove/front.ts`
+ * switched off, then is paid, pays, swaps, bridges, lends and borrows, buys Bitcoin and Ether, goes long, puts dollars
+ * into the traders' pot and bets on a round. What happened is written down beside the page, with each transaction, so
+ * nothing there is made up. The wallet in that page's phone is this very address. Run it again when Testnet has started
+ * over. `node prove/front.ts`
  *
  * `node prove/front.ts teal <file>`: another real one, in that colour, for the page's pictures of all eight.
  */
@@ -13,12 +14,15 @@ import { inkOf, shapeOf } from '../../ui/src/wallet/shape.ts'
 import { feeTo } from '../src/across/circle.ts'
 import { coinContract, readAccount, send } from '../src/chain/index.ts'
 import { address, i128, list, struct, u32 } from '../src/chain/value.ts'
-import { LEND, USDC } from '../src/config/index.ts'
+import { LEND, NOETHER, type RoundCoin, STAND_INS, SWAP, USDC } from '../src/config/index.ts'
 import type { Action, What } from '../src/flow/index.ts'
 import { isRunning } from '../src/flow/index.ts'
 import { newWords } from '../src/keys/words.ts'
 import { fromUnits } from '../src/money.ts'
 import { readAccount as holds } from '../src/read/index.ts'
+import { closesAt, nextRound, type Side } from '../src/rounds/index.ts'
+import { pricesNow } from '../src/trade/price.ts'
+import { worstOf } from '../src/trade/sums.ts'
 import { device } from './device.ts'
 import { house } from './house.ts'
 import { fund, log, must, net, ONE, stellar } from './kit.ts'
@@ -62,7 +66,7 @@ await Promise.all([
   ]),
   does(ada, [Operation.changeTrust({ asset: asset(usd.id) })]),
 ])
-const HAS = '240'
+const HAS = '400'
 await does(bank, [
   Operation.pathPaymentStrictReceive({
     ...{ sendAsset: Asset.native(), sendMax: '5000', destination: owner },
@@ -147,6 +151,57 @@ const { hash: came } = await does(ada, [
 ])
 log('F', 'and somebody paid it', came)
 await pause(4_000)
+/** The market. Only our own address does this: the others are there for their colour. */
+if (!file) {
+  const paying = { way: { route: '', costs: '0', moves: SWAP.usual } }
+  const market = NOETHER.testnet
+  if (!market) throw new Error('No market for longs on Testnet')
+  const margin = { id: market.coin, code: 'USDC' }
+  const roomFor = async (coin: string) => {
+    await me.w.change({ kind: 'coin', coin })
+    must(`room for it (${JSON.stringify(me.w.get().change?.stopped ?? '')})`, !me.w.get().change?.stopped)
+    await me.w.seen().catch(() => {})
+    await pause(6_000)
+  }
+  for (const [i, code] of ['BTC', 'ETH'].entries()) {
+    const into = { id: STAND_INS[i] as string, code }
+    await roomFor(into.id)
+    await did({
+      ...{ kind: 'swap', coin: usd, into, amount: `${BigInt(60 - i * 20) * ONE}`, moves: 100 },
+      ...{ gets: '0', least: '0', route: '' },
+    })
+  }
+  await roomFor(margin.id)
+  const at = (await pricesNow()).BTC
+  if (!at) throw new Error('No price for Bitcoin')
+  await did({
+    ...{ kind: 'trade', by: 'noether', on: 'BTC', long: true, times: 2, does: 'open', coin: usd },
+    ...{
+      amount: `${55n * ONE}`,
+      puts: `${50n * ONE}`,
+      price: `${at}`,
+      worst: `${worstOf(at, true)}`,
+      ...paying,
+    },
+  } as What)
+  await did({
+    ...{ kind: 'earn', vault: 'pot', does: 'lend', coin: margin, amount: `${20n * ONE}` },
+    pays: { coin: usd, amount: `${22n * ONE}`, route: '', costs: '0', moves: SWAP.usual },
+  } as What)
+  const seconds = () => Date.now() / 1_000
+  const bets: [RoundCoin, Side][] = [
+    ['BTC', 'up'],
+    ['ETH', 'down'],
+    ['XLM', 'up'],
+  ]
+  if (closesAt(nextRound('BTC', 5, seconds())) - seconds() < 90)
+    await pause((closesAt(nextRound('BTC', 5, seconds())) - seconds() + 2) * 1_000)
+  for (const [on, side] of bets)
+    await did({
+      ...{ kind: 'bet', round: nextRound(on, 5, seconds()), side, puts: `${5n * ONE}` },
+      ...{ coin: usd, amount: `${5n * ONE}` },
+    } as What)
+}
 /** A backup, so what its own page says about that is true. The words are thrown away with everything else here. */
 await me.w.saveWords(newWords())
 

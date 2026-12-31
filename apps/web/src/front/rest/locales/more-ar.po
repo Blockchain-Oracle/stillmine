@@ -41,13 +41,21 @@ msgstr "الكلمات الاحتياطية"
 msgid "Before you start"
 msgstr "قبل أن تبدأ"
 
+#: apps/web/src/front/rest/road.tsx
+msgid "Bitcoin up or down, in five minutes."
+msgstr "Bitcoin صعودًا أم هبوطًا، في خمس دقائق."
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Can I connect it to Stellar dApps?"
 msgstr "هل يمكنني ربطها بتطبيقات Stellar اللامركزية؟"
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Can I lose money when I earn?"
-msgstr "هل يمكن أن أخسر مالًا عند الإقراض؟"
+msgid "Can I lose money?"
+msgstr "هل يمكن أن أخسر مالًا؟"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Can others see what I trade?"
+msgstr "هل يرى الآخرون صفقاتي؟"
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "Check it on Stellar"
@@ -99,6 +107,18 @@ msgstr "اربح مما تحتفظ به."
 msgid "Every address has its own colour and pattern"
 msgstr "لكل عنوان لونه ونقشه"
 
+#: apps/web/src/front/rest/rail.tsx
+msgid "Every coin up close"
+msgstr "كل عملة عن قرب"
+
+#: apps/web/src/front/rest/questions.tsx
+msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
+msgstr "رسوم الشبكة علينا: ندفع رسوم Stellar عن كل دفعة وتبديل ورهان وصفقة، وندفع وديعة Stellar أيضًا. إذا ربحت في «صعود أم هبوط» نأخذ 3% من الربح، وهذا كل ما نأخذه. وقد يأخذ من تبدّل أو تُقرض أو تتداول معه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "Go long or short, up to 10×."
+msgstr "شراء أو بيع، حتى 10×."
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "Going after people, our servers or anybody else’s wallet"
 msgstr "استهداف الأشخاص أو خوادمنا أو محفظة أي شخص آخر"
@@ -127,12 +147,20 @@ msgid "How you win"
 msgstr "كيف تفوز"
 
 #: apps/web/src/front/rest/road.tsx
-msgid "In the browser, 100 USDC lent and 60 USDC borrowed. In the extension, 50 USDC about to be lent. On the phone, what it has earned."
-msgstr "في المتصفح، 100 USDC مُقرضة و60 USDC مقترضة. في الإضافة، 50 USDC على وشك الإقراض. على الهاتف، ما ربحته."
+msgid "In the browser, the next round on Bitcoin and what a bet of $5 would pay. On the phone, a round that’s running. In the extension, one that was won."
+msgstr "في المتصفح، الجولة القادمة على Bitcoin وما يدفعه رهان بقيمة 5 دولارات. على الهاتف، جولة جارية. في الإضافة، جولة رابحة."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "In the browser, what your dollars could bring in a year, one place beside the other. In the extension, $100 about to be put in at Blend. On the phone, Blend’s own page."
+msgstr "في المتصفح، ما قد تجلبه دولاراتك في سنة، مكانًا بجانب آخر. في الإضافة، 100 دولار على وشك أن توضع في Blend. على الهاتف، صفحة Blend."
 
 #: apps/web/src/front/rest/road.tsx
 msgid "In the extension, a swap of 500 XLM to USDC, ready to slide. In the browser, the same swap being written. On the phone, the finished one."
 msgstr "في الإضافة، مبادلة 500 XLM إلى USDC جاهزة للسحب. في المتصفح، المبادلة نفسها أثناء كتابتها. على الهاتف، المبادلة بعد اكتمالها."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "In the extension, a trade of nilo’s about to be copied with $10. In the browser, what people on Stellar bought and sold in the last hour. On the phone, the page of somebody who shows their trades."
+msgstr "في الإضافة، صفقة لـ nilo على وشك أن تُنسخ بعشرة دولارات. في المتصفح، ما اشتراه الناس وباعوه على Stellar في الساعة الأخيرة. على الهاتف، صفحة شخص يعرض صفقاته."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Is Stillmine on Mainnet?"
@@ -184,8 +212,8 @@ msgid "Not allowed"
 msgstr "غير مسموح"
 
 #: apps/web/src/front/rest/questions.tsx
-msgid "Nothing goes to us, and gas is on us: we pay Stellar’s network fee for every payment, swap and loan, and Stellar’s deposit too. Whoever you swap, lend or move money with may take a fee of their own. You see what you get before you approve."
-msgstr "لا شيء يذهب إلينا، ورسوم الغاز علينا: ندفع رسوم شبكة Stellar عن كل دفعة ومبادلة وقرض، ووديعة Stellar أيضًا. قد يأخذ من تبادل أو تقرض أو تنقل المال عن طريقه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
+msgid "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
+msgstr "ليس بالاحتفاظ به ولا بالدفع منه. عندما تكسب عائدًا فأنت تُقرض عبر آخرين على Stellar، مثل Blend، وإن لم تُسدَّد القروض فقد تخسر جزءًا منه. الرهان الخاطئ يضيع. وصفقة الشراء أو البيع قد تخسر ما وضعته فيها، لا أكثر أبدًا. تقول لك الصفحة ذلك قبل أن تسحب."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "Nothing. We don’t open the wallet until it’s over"
@@ -196,12 +224,20 @@ msgid "On an ordinary Stellar address, this key moves the money. It’s the one 
 msgstr "على عنوان Stellar عادي، هذا المفتاح ينقل المال. وهو ما سيبحث عنه حاسوب كمّي. على عنواننا هو موقوف، ويقوم بالعمل مفتاح آمن كمّيًا."
 
 #: apps/web/src/front/rest/questions.tsx
+msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
+msgstr "على Stellar مدفوعات الجميع علنية، بعناوينهم ودون أسماء. وفي Stillmine لا تكون لك صفحة يتابعها الآخرون وينسخون منها إلا إذا فعّلتها، ومفتاح واحد يخفيها من جديد."
+
+#: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar, your address is your public key, and a big enough quantum computer could work out your old key from it. None can today. Stillmine switches that key off, and a new one made for this takes over. Stellar’s own network isn’t quantum-safe yet. Your backup words and your unlocked phone still open your wallet, so look after both."
 msgstr "على Stellar، عنوانك هو مفتاحك العام، ويمكن لحاسوب كمّي كبير بما يكفي أن يستنتج منه مفتاحك القديم. لا يقدر على ذلك أي حاسوب اليوم. توقف Stillmine ذلك المفتاح، ويحل محله مفتاح جديد صُنع لهذا الغرض. شبكة Stellar نفسها ليست آمنة كمّيًا بعد. كلماتك الاحتياطية وهاتفك المفتوح ما زالا يفتحان محفظتك، فاعتنِ بهما."
 
 #: apps/web/src/front/rest/road.tsx
 msgid "On the phone, a code to get paid with. In the browser, 20 USDC about to be paid to Ada. In the extension, its receipt."
 msgstr "على الهاتف، رمز لاستلام المال. في المتصفح، 20 USDC على وشك أن تُدفع إلى Ada. في الإضافة، إيصالها."
+
+#: apps/web/src/front/rest/road.tsx
+msgid "On the phone, a long on Bitcoin that’s open, with what it’s worth now. In the browser, the same one beside its graph. In the extension, one about to be opened."
+msgstr "على الهاتف، صفقة شراء مفتوحة على Bitcoin بقيمتها الآن. في المتصفح، الصفقة نفسها بجانب رسمها البياني. في الإضافة، صفقة على وشك أن تُفتح."
 
 #: apps/web/src/front/rest/places.tsx
 msgid "On the web, in Chrome and on your phone."
@@ -219,10 +255,6 @@ msgstr "ادفع لأي شخص، واستلم المال."
 msgid "People"
 msgstr "الأشخاص"
 
-#: apps/web/src/front/rest/rail.tsx
-msgid "Prices"
-msgstr "الأسعار"
-
 #: apps/web/src/front/rest/end.tsx
 msgid "Privacy"
 msgstr "الخصوصية"
@@ -235,6 +267,10 @@ msgstr "الإيصالات"
 #: apps/web/src/front/rest/dare.tsx
 msgid "sec"
 msgstr "ثانية"
+
+#: apps/web/src/front/rest/road.tsx
+msgid "See what others trade, and copy it."
+msgstr "شاهد صفقات الآخرين، وانسخها."
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
@@ -308,6 +344,10 @@ msgstr "ماذا يحدث لمحفظتي الحالية؟"
 msgid "What if Stillmine closes?"
 msgstr "ماذا لو أغلقت Stillmine؟"
 
+#: apps/web/src/front/rest/rail.tsx
+msgid "What moved today"
+msgstr "ما تحرّك اليوم"
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "What we do"
 msgstr "ماذا نفعل"
@@ -335,10 +375,6 @@ msgstr "هل ستطلبون كلماتي السرية؟"
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
 msgstr "نعم. اربطها عبر WalletConnect، أو دعها تجد إضافتنا في Chrome. ترى ما يطلبه التطبيق قبل أن توافق. يُفتح عنوانك لنحو عشر دقائق ثم يُغلق من تلقاء نفسه. في تلك الدقائق يكون آمنًا مثل أي عنوان عادي."
-
-#: apps/web/src/front/rest/questions.tsx
-msgid "Yes. You lend through Blend, another app on Stellar. The rate moves every day, and if loans aren’t paid back you can lose some of it."
-msgstr "نعم. تُقرض عبر Blend، وهو تطبيق آخر على Stellar. يتغير السعر كل يوم، وإذا لم تُسدَّد القروض فقد تخسر جزءًا منها."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your address and your money stay where they are. Your old wallet can still look, but it can’t pay any more. Stellar holds a small deposit at every address, and that’s on us. Your old key never works again, even if you leave."

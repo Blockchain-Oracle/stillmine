@@ -940,6 +940,14 @@
     bottom: auto;
     translate: 0 -50%;
   }
+  h1 + p {
+    max-width: 34em;
+    margin-top: 22px;
+    font-size: clamp(18px, 1.45vw, 24px);
+    font-weight: 540;
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
   .acts {
     display: flex;
     flex-wrap: wrap;
@@ -1020,7 +1028,7 @@
   h2 {
     width: min(680px, 37vw);
   }
-  &:nth-of-type(2) .pan-in {
+  &:nth-of-type(even) .pan-in {
     flex-direction: row-reverse;
   }
 }
@@ -1886,7 +1894,7 @@
     inset-inline: auto 0;
   }
   .pan-in,
-  .pan:nth-of-type(2) .pan-in {
+  .pan:nth-of-type(even) .pan-in {
     flex-direction: column;
     gap: 74px;
     align-items: stretch;

@@ -156,6 +156,10 @@ msgstr "Os $500 não saíram do lugar"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "A versão mais nova, para o simulador da Apple"
 
+#: apps/web/src/front/tale.tsx
+msgid "Then do everything with it: pay, swap, earn, borrow, call Bitcoin Up or Down, go long or short, and copy the people who win."
+msgstr "E depois faça de tudo com ele: pague, troque, renda, pegue emprestado, aposte se o Bitcoin Sobe ou Desce, vá long ou short e copie quem ganha."
+
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Site"
