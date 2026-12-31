@@ -289,7 +289,8 @@ for (const row of list.rows) {
     if (main && whole) {
       if (by !== (row.by ?? 'someone')) wrong.push(`the file says it was ${row.by}`)
       if (t.at !== row.at) wrong.push(`it was at ${t.at}`)
-      if (JSON.stringify(found) !== JSON.stringify(row.moved ?? {})) wrong.push(`it moved ${JSON.stringify(found)}`)
+      if (JSON.stringify(found) !== JSON.stringify(row.moved ?? {}))
+        wrong.push(`it moved ${JSON.stringify(found)}`)
     }
     if (!wrong.length) right++
     seen.push(...(t.approvals ?? []))
