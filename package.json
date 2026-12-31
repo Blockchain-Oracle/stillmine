@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",
   "engines": {
-    "node": ">=24.5"
+    "node": ">=24.8"
   },
   "scripts": {
     "start": "pnpm --parallel --filter @stillmine/api --filter @stillmine/web dev",

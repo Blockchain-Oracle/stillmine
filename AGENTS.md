@@ -43,7 +43,33 @@ All optional. They go in `apps/api/.env`; [`apps/api/.env.example`](apps/api/.en
 | The contracts | `cd contracts && stellar contract build && cargo test -p tests`. Needs Rust and [Stellar's tool](https://developers.stellar.org/docs/tools/cli) |
 | The money rules, with real Testnet transactions | in `packages/core`: `pnpm prove T1`, `pnpm prove:crash`, `pnpm prove:change`, `pnpm prove:earn` |
 
-The contracts' addresses are in [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts), and the transactions with who signed each one in [`proof/testnet.json`](proof/testnet.json).
+The contracts' addresses are [below](#what-it-does-and-where), and the transactions with who signed each one in [`proof/testnet.json`](proof/testnet.json).
+
+## What it does, and where
+
+| What a person can do | The screens | What's behind it |
+|---|---|---|
+| Go long or short on 14 coins, up to 10×, with stops | [`wallet/perps`](packages/ui/src/wallet/perps) | [`core/src/trade`](packages/core/src/trade), [`api/src/trades`](apps/api/src/trades), and for Mainnet [`contracts/margin`](contracts/margin/src/lib.rs) |
+| Bet on where a price goes, in five minutes to a day | [`wallet/rounds`](packages/ui/src/wallet/rounds) | [`contracts/rounds`](contracts/rounds/src/lib.rs), [`core/src/rounds`](packages/core/src/rounds), [`api/src/rounds`](apps/api/src/rounds) |
+| See what people trade, and copy a trade | [`wallet/social`](packages/ui/src/wallet/social) | [`core/src/market/results.ts`](packages/core/src/market/results.ts), [`core/src/social`](packages/core/src/social), [`api/src/people`](apps/api/src/people) |
+| Make the address quantum-safe, and keep it | [`wallet/gate`](packages/ui/src/wallet/gate), [`wallet/protection`](packages/ui/src/wallet/protection) | [`contracts/guard`](contracts/guard/src/lib.rs), [`contracts/factory`](contracts/factory/src/lib.rs), [`core/src/change`](packages/core/src/change) |
+| Look at a coin, buy it, sell it, be told at a price | [`wallet/market`](packages/ui/src/wallet/market), [`wallet/explore`](packages/ui/src/wallet/explore) | [`core/src/market`](packages/core/src/market), [`core/src/alerts`](packages/core/src/alerts), [`api/src/market`](apps/api/src/market) |
+| Pay, get paid, send with a link, tap two phones | [`wallet/send`](packages/ui/src/wallet/send), [`wallet/paid`](packages/ui/src/wallet/paid), [`wallet/touch`](packages/ui/src/wallet/touch) | [`core/src/send`](packages/core/src/send), [`core/src/flow`](packages/core/src/flow) |
+| Swap, earn, borrow | [`wallet/swap`](packages/ui/src/wallet/swap), [`wallet/earn`](packages/ui/src/wallet/earn) | [`core/src/swap`](packages/core/src/swap), [`core/src/earn`](packages/core/src/earn) |
+| Bring USDC from eight networks, and send it back | [`wallet/across`](packages/ui/src/wallet/across) | [`core/src/across`](packages/core/src/across), [`api/src/across.ts`](apps/api/src/across.ts) |
+| Use other Stellar sites | [`wallet/sites`](packages/ui/src/wallet/sites) | [`core/src/sites`](packages/core/src/sites) |
+| Pay no gas | | [`api/src/carry`](apps/api/src/carry), [`api/src/settings.ts`](apps/api/src/settings.ts) |
+
+Every feature with its transaction on Stellar: [README](README.md#every-feature-with-its-transaction).
+
+**Our contracts on Testnet.** All in one file, with everybody else's that we use: [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts).
+
+| | |
+|---|---|
+| The factory, which makes one guard for each wallet | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
+| Up or Down | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |
+| One small contract per person, for a long or short on Lumens. For Mainnet, where Noether isn't open yet | No fixed address: `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
+| One address that did all of it, 65 transactions | [`GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) |
 
 ## Working on the phone app
 

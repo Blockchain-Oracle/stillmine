@@ -17,26 +17,43 @@ description: Earn when a price rises, or when it falls, with up to ten times you
 
 ## Open one
 
-1. Press **Long** or **Short** on a coin’s page under **Perps**. The first time, five short pages with a graph you can move show how it works.
-2. Say how many dollars, from $10, and how many times. The page shows **where it would end**, and the most you can lose.
+1. Press **Long** or **Short** on a coin’s page under **Perps**. The first time, five short pages let you practise with the coin’s real price and $10 that isn’t there. **How long and short work** opens them again.
+2. Say how many dollars, from $10, and how many times. The page shows **where it would end**, the most you can lose, and what opening costs. You can also pull the line where it ends on the graph, and it picks how many times for you.
 3. Slide. If the price moves more than 1% while you approve, nothing happens.
+
+## Would you have survived?
+
+For 2, 3, 5 and 10 times, the page says how often the coin really moved that far: “In 120 days Bitcoin fell 9% in a single day twice.” Touch a day to see how far it went.
+
+## What it costs
+
+| | |
+|---|---|
+| Opening | 0.05% of the whole size. $100 at five times is $500, so 25 cents |
+| Closing | Nothing |
+| Holding it | Longs and shorts pay each other a little every hour. The page says who pays whom, and how much in a day |
+| Gas | On us |
 
 ## Keep a loss small
 
 - **Stop loss** ends the trade when the price goes against you as far as you allow.
 - **Take profit** ends it when it has earned what you wanted.
-- **A stop that follows** moves along while the price goes your way, and stays put when it doesn’t.
+- **A stop that follows** moves along while the price goes your way, and stays put when it doesn’t. You choose how far behind, from 0.1% to 50%.
 
 Each is a tag on the graph. Pull it to a price, or type it. They go off by themselves, also while your phone is off, and the money comes home to your address.
 
-You can also **put in more**, which moves the end further away, or close a part of it.
+You can also **put in more**, which moves the end further away, or close a quarter or half of it.
+
+**If you have no stop, we warn you twice:** halfway to the end, and in the last quarter. The message comes also while the wallet is closed, and says at which price it ends.
 
 ## Who’s on the other side
 
 [Noether](https://noether.exchange), an exchange that runs in Stellar contracts. It runs on Testnet today. Its keepers watch the price and end a trade at your stop. Your wallet’s contract holds the trade and can only send the money to your own address.
 
-For Mainnet we also wrote [a contract of our own](/check/contracts#a-long-or-short-of-your-own): a long or short on Lumens that needs no exchange’s pot. It borrows from Blend, and only your trade is in it.
+For Mainnet we also wrote [a contract of our own](/check/contracts#a-long-or-short-of-your-own): a long or short on Lumens that needs no exchange’s pot. It borrows from Blend, and only your trade is in it. It’s proven with real transactions on Testnet, and opens in the wallet with Mainnet.
 
 ## See how it went
 
-**Trades** on Home has what’s open and what’s finished, from your address’s own history on Stellar. When a trade ends, a slip says what you put in, what came back and why it ended.
+**Trades** on Home has what’s open and what’s finished, from your address’s own history on Stellar. When a trade ends, a slip says what you put in, what came back and why it ended. One that won can be shared as a picture.
+
+In a hurry? Press search and type it: **long btc 5x 20**.
