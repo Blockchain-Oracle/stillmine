@@ -736,6 +736,9 @@
 
 /* ---- Words, each in its own numbered place ---- */
 .wd-all {
+  position: relative;
+}
+.wd-all ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -753,6 +756,20 @@
   height: 38px;
   border-radius: 13px;
 }
+/* Over the place of the word that's typed now, `placeOf` in words.tsx. Its number stays in sight. */
+.wd-all input {
+  position: absolute;
+  width: 33.333%;
+  height: 44px;
+  padding: 0 8px 0 33px;
+  font-size: 16px;
+  font-weight: 510;
+  background: none;
+  outline: 0;
+}
+.wd-all[data-many] input {
+  height: 38px;
+}
 .wd-all i {
   flex: none;
   min-width: 15px;
@@ -761,7 +778,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-soft);
 }
-.wd-all :is(input, button) {
+.wd-all button {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -770,8 +787,6 @@
   text-align: start;
   background: none;
   outline: 0;
-}
-.wd-all button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

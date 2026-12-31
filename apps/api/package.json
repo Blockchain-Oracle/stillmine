@@ -9,7 +9,7 @@
     "start": "node dist/index.js",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",
-    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=60 --test-coverage-branches=76 --test-coverage-functions=42 --test \"src/**/*.test.ts\""
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=62 --test-coverage-branches=77 --test-coverage-functions=45 --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@expo-google-fonts/geist": "0.4.2",

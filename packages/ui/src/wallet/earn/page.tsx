@@ -31,7 +31,6 @@ import {
 import { Face } from '../face.tsx'
 import { keeps, Top, useKept, useOpen, useReadTo, useWhileHere, useWide } from '../frame.tsx'
 import { usePinning } from '../market/aim.ts'
-import { useMoves } from '../over-time.ts'
 import { approving } from '../pay/explain.ts'
 import { brief, codeOf, Logo, Unread } from '../pieces.tsx'
 import { Wrong } from '../pieces-more.tsx'
@@ -43,6 +42,7 @@ import { Earned } from './earned.tsx'
 import { Facts } from './facts.tsx'
 import { useRewards } from './loan.ts'
 import { Loaned } from './loaned.tsx'
+import { useYear } from './my-year.ts'
 import { namesOf } from './names.ts'
 import { ELSEWHERE, inThere, NOTHING, type Place, usePlaces } from './places.ts'
 import { fixEarn, whyEarn } from './says.ts'
@@ -51,7 +51,6 @@ import { Two } from './trays.tsx'
 import { useTrays } from './trays-open.tsx'
 import { Sum } from './turning.tsx'
 import { WayLogo } from './way-logo.tsx'
-import { yearOf } from './year.ts'
 import '../swap/swap.css'
 import '../market/page.css'
 import '../market/trade.css'
@@ -162,13 +161,7 @@ export function EarnPage({ top }: { top: ReactNode }) {
   const add = () => open('/add')
 
   /* ---- The year ---- */
-  const moves = useMoves(home)
-  const minute = Math.floor(now / 60_000) * 60_000
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `theirs` is a new list each time, and says the same
-  const year = useMemo(
-    () => (guard && theirs.length ? yearOf(theirs, moves.data, guard, minute) : undefined),
-    [guard, places, moves.data, minute],
-  )
+  const year = useYear(theirs, now)
   const read = (b.pool?.at ?? 0) * 1_000
 
   /* ---- Earn's half ---- */

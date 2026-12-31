@@ -146,6 +146,27 @@ test('whoever has a link can’t put its sender’s name on another payment', ()
   assert.equal(from(taken[0] as Operation, ADA)?.who, BAYO)
 })
 
+test('a payment with a memo is from whoever paid it, not from the address it passed through', () => {
+  // Without a minute to go back in, it isn't a link: it's how our wallet writes a memo.
+  const story = read([sent(0), ...taken], LINKED) as Story
+  assert.equal(story.link, undefined)
+  const words = { memo: 'Dinner on Friday', memo_type: 'text', fee_charged: '300', fee_account: 'CARRIER' }
+  const [first] = taken as [Operation]
+  const pays = { ...first, transaction: words }
+  const from = (o: Operation, s: Story = story) =>
+    rowsFrom([o], ADA, { stories: new Map(), links: new Map([[LINKED, s]]), merged: new Map() })[0]
+  assert.deepEqual(toAsk([pays], ADA).links, [LINKED])
+  assert.deepEqual(
+    [from(pays)?.kind, from(pays)?.who, from(pays)?.memo?.value, from(pays)?.link],
+    ['received', BAYO, 'Dinner on Friday', undefined],
+  )
+  // Another payment from there, or one its owner never filled it for, keeps the name Stellar gives it.
+  assert.equal(from({ ...pays, transaction_hash: 'later' })?.who, LINKED)
+  assert.equal(from(pays, { ...story, to: 'MAL' })?.who, LINKED)
+  // Somebody who pays their own fee is who they say, so nobody is asked.
+  assert.deepEqual(toAsk([{ ...pays, transaction: { ...words, fee_account: LINKED } }], ADA).links, [])
+})
+
 test('a speck from a stranger isn’t the money leaving', () => {
   const speck = op('speck', 'payment', { ...coin, from: 'THIEF', to: LINKED, amount: '0.0000001' })
   assert.equal(read([sent(), speck], LINKED)?.end, 'open')

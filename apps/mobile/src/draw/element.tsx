@@ -1108,6 +1108,9 @@ export function Scrolling({
       get tall() {
         return box()?.clientHeight ?? 0
       },
+      get end() {
+        return box()?.getBoundingClientRect().bottom ?? 0
+      },
       // As it's laid out. What still rises into its place while it appears would make it longer than it is.
       get long() {
         const all = view.current?.getInnerViewRef() as unknown as HTMLElement | null | undefined

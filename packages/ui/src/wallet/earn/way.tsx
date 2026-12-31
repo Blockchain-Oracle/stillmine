@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { NETWORKS } from '@stillmine/core/config'
 import { type Lies, WAYS, type WayId } from '@stillmine/core/earn/ways'
 import { day, ltr, percent } from '@stillmine/core/say'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Redirect } from 'wouter'
 import { useAround } from '../../data.tsx'
 import { Clock, Down, Seal, Up } from '../../icons/bold.tsx'
@@ -11,20 +11,19 @@ import { Coins, People, Warning } from '../../icons/bold-earn.tsx'
 import type { Icon } from '../../icons/few.tsx'
 import { Button } from '../../parts.tsx'
 import { Back } from '../back.tsx'
-import { useHide, useHome, useMoney, useSaved, useStranger } from '../bindings.tsx'
+import { useHide, useMoney, useSaved, useStranger } from '../bindings.tsx'
 import { Title, Top, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
 import { Note } from '../note.tsx'
-import { useMoves } from '../over-time.ts'
 import { Unread } from '../pieces.tsx'
 import { StrangerFoot } from '../stranger.tsx'
 import { useBorrowing } from './borrowing.ts'
 import { Go } from './facts.tsx'
+import { useYear } from './my-year.ts'
 import { namesOf } from './names.ts'
 import { Days, Hill, Tank, Weeks } from './pictures.tsx'
 import { type Place, usePlaces } from './places.ts'
 import { useTrays } from './trays-open.tsx'
 import { WayLogo } from './way-logo.tsx'
-import { yearOf } from './year.ts'
 import '../swap/swap.css'
 import '../market/page.css'
 import '../market/trade.css'
@@ -46,7 +45,7 @@ export function WayPage({ id, top }: { id: string; top?: ReactNode }) {
 }
 
 function One({ id, top }: { id: WayId; top: ReactNode }) {
-  const { network, guard } = useSaved()
+  const { network } = useSaved()
   const { online, now } = useAround()
   const { money, price } = useMoney()
   const hide = useHide()
@@ -56,17 +55,11 @@ function One({ id, top }: { id: WayId; top: ReactNode }) {
   const open = useOpen()
   const wide = useWide()
   const stranger = useStranger()
-  const { data: home } = useHome()
   const { places, known, busy, again } = usePlaces()
   const b = useBorrowing()
   const p = places[id]
   const names = namesOf(id, network)
-  const moves = useMoves(home)
-  const minute = Math.floor(now / 60_000) * 60_000
-  const year = useMemo(
-    () => (guard && p.units > 0n ? yearOf([p], moves.data, guard, minute) : undefined),
-    [p, moves.data, guard, minute],
-  )
+  const year = useYear(p.units > 0n ? [p] : [], now)
   const works = (p.how === 'pool' || p.how === 'vault') && (p.rate ?? 0) > 0.001
   const trays = useTrays({
     page,

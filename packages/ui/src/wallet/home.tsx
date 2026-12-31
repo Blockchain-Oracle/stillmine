@@ -101,9 +101,9 @@ export function HomePage({
   const starts = empty && !wiped && !visits
   const failed = !now && (q.isError || !online)
   const loading = !now && !failed
-  const { every, there, mine, total, above, waits, whole, rides } = useBalance(now, failed)
+  const { every, there, mine, total, above, waits, whole, rides, between } = useBalance(now, failed)
   const riding = useRiding(now, rides)
-  const past = useOverTime({ home: now, every, there: whole ? there : undefined, riding, span })
+  const past = useOverTime({ home: now, every, there: whole ? there : undefined, riding, between, span })
 
   const needs = useNeeds(now, first)
   const { ask, due, unsure } = needs

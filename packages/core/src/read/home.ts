@@ -3,7 +3,7 @@
  * If our server is down, the wallet runs the same code itself.
  */
 import { HISTORY, LEND, MARKET, type Network, USDC, VAULTS } from '../config/index.ts'
-import { behindLink, mergedAmount, story } from './helpers.ts'
+import { behindLinks, mergedAmount, story } from './helpers.ts'
 import { type Account, get, ReadError, readAccount } from './index.ts'
 import type { KnownAddress } from './known.ts'
 import { type Price, readPrices } from './price.ts'
@@ -96,15 +96,7 @@ async function asked(network: Network, all: Operation[], me: string, signal?: Ab
   const merged = await Promise.all(
     others.map(async (o) => [o.id, await mergedAmount(network, o.id, signal)] as const),
   )
-  // Only for who it's from. The money is right without it, and strangers can write what these are found by.
-  const taken = await Promise.all(
-    links.map(async (a) => [a, await behindLink(network, a, signal).catch(() => undefined)] as const),
-  )
-  return {
-    stories,
-    links: new Map(taken.flatMap(([a, s]) => (s && s.by !== me ? [[a, s] as const] : []))),
-    merged: new Map(merged),
-  }
+  return { stories, links: await behindLinks(network, links, me, signal), merged: new Map(merged) }
 }
 
 /**

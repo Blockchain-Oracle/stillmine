@@ -9,12 +9,14 @@ import {
   View,
   type ViewStyle,
 } from 'react-native'
+import { Bar } from './bar.tsx'
 import { choose } from './choose.tsx'
 import { isThere, makeDom } from './dom.ts'
 import { event, Form, give, handle, inTurn, Label } from './hand.ts'
 import { BIGGER, dotted, Extra, flat, lettersOf, Placed, useNode } from './node.tsx'
 import { Here, Room, typing } from './page.tsx'
 import { isPresent } from './present.ts'
+import { sheet } from './sheet.ts'
 import { draw, isAtEnd, type Props } from './style.ts'
 
 type Told = (e: object) => void
@@ -25,6 +27,10 @@ export function Field({ tag, props }: { tag: string; props: Props }) {
   return <Typed tag={tag} props={props} />
 }
 
+/** The room it keeps under it. */
+const UNDER = 24
+/** How tall a line is beside its letters. */
+const LINE = 1.3
 const PLACEHOLDER: ReadonlySet<string> = new Set(['placeholder'])
 function Typed({ tag, props }: { tag: string; props: Props }) {
   const node = useNode(tag, props, [])
@@ -97,12 +103,22 @@ function Typed({ tag, props }: { tag: string; props: Props }) {
     }
     say(next)
   }
+  // A phone brings a field into sight as it's pressed. One that goes to another place while it's typed in stayed behind
+  // the button at the bottom.
+  const { tall = 0 } = use(Bar) ?? {}
+  const seen = () => {
+    if (!box.current?.isFocused()) return
+    const page = sheet.around(node)
+    const behind = page && box.current.getBoundingClientRect().bottom + UNDER - (page.end - tall)
+    if (behind && behind > 0) page.scrollBy(behind)
+  }
   const says = (props['aria-label'] as string) ?? label?.says
   // While it's empty, an iPhone reads the grey words in it too. The same words would be said twice.
   const named = Platform.OS === 'ios' && !value && says === props.placeholder ? undefined : says
   const field = (
     <TextInput
       ref={box}
+      onLayout={seen}
       value={hidden && many ? dotted(value) : value}
       onChangeText={type}
       onSelectionChange={(e) => {
@@ -154,8 +170,9 @@ function Typed({ tag, props }: { tag: string; props: Props }) {
         lettersOf(d.letters),
         // Unlike words, a field isn't turned around by the phone.
         d.letters.way === 'rtl' && { textAlign: isAtEnd(d.letters) ? 'left' : 'right' },
-        // The phone puts a field's words in the middle of its line by itself.
-        !many && { lineHeight: undefined },
+        // The phone puts a field's words in the middle of its line by itself. Android sometimes measures what's typed as
+        // nothing at all, and a field that isn't tall any more loses its keyboard: so it's never less than one line.
+        !many && { lineHeight: undefined, minHeight: Math.ceil(d.letters.size * LINE) },
         { padding: 0, paddingTop: 0, paddingBottom: 0, flexShrink: 1 },
         d.box as TextStyle,
         { overflow: 'visible' },

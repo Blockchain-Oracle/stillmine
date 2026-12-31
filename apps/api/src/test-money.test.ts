@@ -43,3 +43,57 @@ test('what pays for everybody’s wallets is never given away', async () => {
   const last = answers.at(-1)
   assert.equal(last && !last.ok && last.reason.code, 'busy')
 })
+
+test('an invalid destination never receives any of our Testnet money', async () => {
+  const { ours, left } = holding(100_000n)
+  const money = new TestMoney(ours as never, { network: 'testnet', opens: { each: 20, all: 2_000 } })
+  assert.deepEqual(await money.give('not an address', ['invalid destination']), {
+    ok: false,
+    reason: { code: 'not-allowed' },
+  })
+  assert.equal(left(), 100_000n)
+})
+
+test('the same address cannot receive a second gift while the first is on its way', async () => {
+  const { ours } = holding(100_000n)
+  let finish: (done: boolean) => void = () => undefined
+  const decision = new Promise<boolean>((done) => {
+    finish = done
+  })
+  let sends = 0
+  ours.fromMain = async () => {
+    sends++
+    return decision
+  }
+  const money = new TestMoney(ours as never, { network: 'testnet', opens: { each: 20, all: 2_000 } })
+  const to = someone()
+  const first = money.give(to, ['one concurrent gift'])
+  assert.deepEqual(await money.give(to, ['another visitor']), { ok: false, reason: { code: 'limit' } })
+  assert.equal(sends, 1)
+  finish(true)
+  assert.deepEqual(await first, { ok: true })
+})
+
+test('an unsuccessful gift can be tried again without waiting a day', async (c) => {
+  const { ours, left } = holding(100_000n)
+  const fromMain = c.mock.method(ours, 'fromMain', async () => false)
+  const money = new TestMoney(ours as never, { network: 'testnet', opens: { each: 20, all: 2_000 } })
+  const to = someone()
+  assert.deepEqual(await money.give(to, ['retry a gift']), { ok: false, reason: { code: 'busy' } })
+  fromMain.mock.restore()
+  assert.deepEqual(await money.give(to, ['retry a gift']), { ok: true })
+  assert.equal(left(), 90_000n)
+})
+
+test('an address gets another gift only after the full day has passed', async (c) => {
+  c.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 })
+  const { ours, left } = holding(100_000n)
+  const money = new TestMoney(ours as never, { network: 'testnet', opens: { each: 20, all: 2_000 } })
+  const to = someone()
+  assert.deepEqual(await money.give(to, ['daily gift']), { ok: true })
+  c.mock.timers.tick(86_400_000 - 1)
+  assert.deepEqual(await money.give(to, ['daily gift']), { ok: false, reason: { code: 'limit' } })
+  c.mock.timers.tick(1)
+  assert.deepEqual(await money.give(to, ['daily gift']), { ok: true })
+  assert.equal(left(), 80_000n)
+})

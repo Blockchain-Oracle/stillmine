@@ -32,6 +32,8 @@ export function useRides() {
   ]
   return {
     ...{ rounds: rounds.data, open, price, bets, trades: worth, usd: bets + worth },
+    /** The block each was read at. */
+    read: { bet: rounds.data?.block, trade: trades.data?.block },
     many: open.length + (rounds.data?.rounds.length ?? 0),
     missing: noRounds || noTrades,
     waits: (noRounds && rounds.isLoading) || (noTrades && trades.isLoading),

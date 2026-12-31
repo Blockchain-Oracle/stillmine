@@ -5,6 +5,8 @@ export interface Sheet {
   readonly top: number
   readonly tall: number
   readonly long: number
+  /** Where its lower edge is, down from the top of the screen. */
+  readonly end: number
   /** What stays at the bottom has taken its room. Before that, more of the page seems to be in sight than is. */
   readonly settled: boolean
   scrollTo(top: number): void

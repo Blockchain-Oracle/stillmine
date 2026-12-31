@@ -50,7 +50,7 @@ const COINS = 6
 
 export function Live({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens }) {
   const [is, setIs] = useKept<Sifted>('sift', {})
-  const { list, at, late, failed, again } = useLive()
+  const { list, at, late, renews, failed, again } = useLive()
   const [held, setHeld] = useState<string>()
   /** The newest one they've let into the list. */
   const [top, setTop] = useState<string>()
@@ -95,7 +95,7 @@ export function Live({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens 
           ? t`bought ${usd(it.usd)} of ${coinOf(thing(it.coin))}, ${agoOf(it.at, at)}`
           : t`sold ${usd(it.usd)} of ${coinOf(thing(it.coin))}, ${agoOf(it.at, at)}`,
       }
-    : !hour
+    : !hour || renews
       ? { title: t`The last hour on Stellar`, text: t`Getting everybody’s trades` }
       : late
         ? { title: t`${bought} bought, ${sold} sold`, text: t`No connection. This was at ${clock}` }

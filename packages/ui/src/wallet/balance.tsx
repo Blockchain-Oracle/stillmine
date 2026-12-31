@@ -5,12 +5,21 @@ import { TIME } from '@stillmine/core/config'
 import type { Arrival } from '@stillmine/core/read/arrivals'
 import { holdings, pooled, unpriced } from '@stillmine/core/read/holdings'
 import type { Home } from '@stillmine/core/read/home'
-import { mineOf } from '@stillmine/core/read/mine'
+import { isBetween, mineOf } from '@stillmine/core/read/mine'
 import { ltr } from '@stillmine/core/say'
 import { useOnline } from '../data.tsx'
 import { Seal } from '../icons/bold.tsx'
 import { ArrowDown, type Icon, Key } from '../icons.tsx'
-import { useCalled, useHide, useHome, useMoney, usePool, useWaited, useWallet } from './bindings.tsx'
+import {
+  useCalled,
+  useHide,
+  useHome,
+  useMoney,
+  usePool,
+  useSteady,
+  useWaited,
+  useWallet,
+} from './bindings.tsx'
 import { Coins, Cross } from './drawn.tsx'
 import { useUnsure } from './need.tsx'
 import { brief, fromWhom } from './pieces.tsx'
@@ -19,7 +28,7 @@ import { Money } from './scene.tsx'
 
 /** `failed`: nothing is known, and nothing answers. */
 export function useBalance(home: Home | undefined, failed: boolean) {
-  const { actions, prefs } = useWallet()
+  const { actions, prefs, network } = useWallet()
   const { money } = useMoney()
   const hide = useHide()
   const pool = usePool()
@@ -36,10 +45,12 @@ export function useBalance(home: Home | undefined, failed: boolean) {
   /** Everything of theirs, less what they owe. Until all of it was asked for there's no number, or it would jump. */
   const waits = (noPool && pool.isLoading) || rides.waits
   const mine = every && !waits ? mineOf(every, there, rides.usd) : undefined
-  const total = mine?.total
+  const theirs = actions.filter((a) => a.owner === home?.address && a.network === network)
+  const between = isBetween(theirs, { home: home?.block, earn: pool.data?.block, ...rides.read })
+  const total = useSteady(mine?.total, between)
   const none = every ? unpriced(every) : 0
   return {
-    ...{ every, mine, total, waits, rides },
+    ...{ every, mine, total, waits, rides, between },
     there,
     /** Nothing is missing from it, so its past can be worked out. */
     whole: !missing,
