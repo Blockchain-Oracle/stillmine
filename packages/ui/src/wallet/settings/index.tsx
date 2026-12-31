@@ -5,7 +5,7 @@
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { ABOUT, wants } from '@stillmine/core/alerts'
-import { DOCS } from '@stillmine/core/config'
+import { DOCS, X } from '@stillmine/core/config'
 import { LANGUAGES } from '@stillmine/core/say'
 import type { SiteNow } from '@stillmine/core/wallet'
 import { short } from '@stillmine/core/words'
@@ -419,6 +419,7 @@ const End = ({ at }: { at: React.Ref<HTMLElement> }) => (
           [DOCS, t`Docs`],
           [CODE, t`Source code`],
           [`${CODE}/issues/new`, t`Tell us something`],
+          [X, 'X @Chain_Oracle'],
           ['/credits.txt', t`What it’s made with`],
         ] as const
       ).map(([href, name]) => (

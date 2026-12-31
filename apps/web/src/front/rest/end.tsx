@@ -1,6 +1,6 @@
 /** The end of the page: our two lines close like a lock, and where else to go. */
 import { t } from '@lingui/core/macro'
-import { DOCS, SOURCE } from '@stillmine/core/config/links'
+import { DOCS, SOURCE, X } from '@stillmine/core/config/links'
 import { clamp, drawn, glides, mix, OTHER, type Point, placed, RING } from '@stillmine/ui/wires'
 import { useEffect, useRef } from 'react'
 import { Link } from 'wouter'
@@ -26,6 +26,9 @@ export const End = () => (
       <a href={`${DOCS}/use/extension`}>{t`Chrome extension`}</a>
       <Link href="/try">{t`Look around first`}</Link>
       <a href={SOURCE}>{t`Source code`}</a>
+      <a href={X} target="_blank" rel="me noreferrer">
+        X @Chain_Oracle
+      </a>
       <a href={`${DOCS}/check/privacy`}>{t`Privacy`}</a>
       <a href="/credits.txt">{t`Credits`}</a>
     </footer>

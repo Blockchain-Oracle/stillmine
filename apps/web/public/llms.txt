@@ -33,3 +33,4 @@ It runs on Stellar's Testnet, and Mainnet is next.
 - [The docs, page by page](https://docs.stillmine.xyz/llms.txt)
 - [All of the docs in one file](https://docs.stillmine.xyz/llms-full.txt)
 - [The code](https://github.com/Blockchain-Oracle/stillmine)
+- [On X, @Chain_Oracle](https://x.com/Chain_Oracle)

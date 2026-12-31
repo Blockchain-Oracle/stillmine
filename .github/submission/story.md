@@ -190,3 +190,5 @@ It also has five of the event’s own ideas inside, from all four levels: a mark
 - **Copy a trader:** everything they do, within a sum you set ahead. **More to bet on:** gold, stocks and currencies, over a week or a month.
 
 Every payment in the life above really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
+
+On X: [@Chain_Oracle](https://x.com/Chain_Oracle)
