@@ -126,10 +126,6 @@ msgstr "Les 500 $ n’ont pas bougé"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "La dernière version, pour le simulateur d’Apple"
 
-#: apps/web/src/front/opening.tsx
-msgid "Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe."
-msgstr "Tradez des perps jusqu’à 10×, pariez sur le prix du Bitcoin dans cinq minutes, et copiez un trade qui vous plaît. Le tout sur l’adresse Stellar que vous avez déjà, désormais résistante au quantique."
-
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Site web"

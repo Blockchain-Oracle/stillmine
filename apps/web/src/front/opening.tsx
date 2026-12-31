@@ -18,12 +18,11 @@ export const Opening = () => (
   >
     <div className="says" data-first>
       <h1>{unbroken(t`Do what your Stellar wallet can’t.`)}</h1>
-      <p>{t`Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe.`}</p>
+      <p>{t`Gas is on us. Always.`}</p>
       <div className="acts">
         <Start />
         <Extension />
       </div>
-      <small>{t`Gas is on us. Always.`}</small>
     </div>
   </Tale>
 )

@@ -431,10 +431,6 @@ msgstr "Alamat dan uang Anda tetap di tempatnya. Dompet lama Anda masih bisa mel
 msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "Uang Anda tetap di alamat Anda sendiri, tetapi Anda tidak bisa lagi membayar dari sini. Dengan 24 kata cadangan dan kode publik kami, Anda bisa memindahkan alamat itu ke kunci biasa tanpa kami. Kami sudah mencobanya dengan server kami mati. Tanpa kata-kata itu Anda tidak bisa, jadi simpanlah."
 
-#: apps/web/src/front/rest/key.tsx
-msgid "Your old key is switched off, and a new one takes over. Everybody pays you where they always did."
-msgstr "Kunci lama Anda dimatikan, dan yang baru mengambil alih. Semua orang tetap membayar Anda di alamat yang sama."
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"
 msgstr "Mata uang Anda sendiri"

@@ -51,7 +51,6 @@ export function Key() {
 
       <div className="says" data-first>
         <h2>{unbroken(t`Keep your Stellar address.\nMake it quantum-safe.`)}</h2>
-        <p>{t`Your old key is switched off, and a new one takes over. Everybody pays you where they always did.`}</p>
       </div>
       <div className="says">
         <h2>{t`Every wallet has a secret key.`}</h2>

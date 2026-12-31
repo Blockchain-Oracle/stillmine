@@ -4,11 +4,14 @@
   align-self: stretch;
 }
 /* ---- The words, and which one it is ---- */
+/* All in the same place, and the row is as tall as the longest. A phone can't do that with a grid. */
 .said {
-  display: grid;
+  display: flex;
 }
 .said > div {
-  grid-area: 1 / 1;
+  flex: none;
+  width: 100%;
+  margin-inline-end: -100%;
   visibility: hidden;
   opacity: 0;
   transition:

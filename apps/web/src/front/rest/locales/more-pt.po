@@ -431,10 +431,6 @@ msgstr "Seu endereço e seu dinheiro ficam onde estão. Sua carteira antiga aind
 msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "Seu dinheiro continua no seu próprio endereço, mas você não poderia mais pagar por aqui. Com suas 24 palavras de backup e nosso código público, dá para passar o endereço para uma chave comum sem a gente. Testamos com o nosso servidor desligado. Sem essas palavras não dá, então guarde-as."
 
-#: apps/web/src/front/rest/key.tsx
-msgid "Your old key is switched off, and a new one takes over. Everybody pays you where they always did."
-msgstr "Sua chave antiga é desligada, e uma nova assume. Todos pagam você onde sempre pagaram."
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"
 msgstr "A sua própria moeda"

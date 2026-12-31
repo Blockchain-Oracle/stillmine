@@ -126,10 +126,6 @@ msgstr "$500 itu tak pernah berpindah"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "Versi terbaru, untuk Simulator Apple"
 
-#: apps/web/src/front/opening.tsx
-msgid "Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe."
-msgstr "Trading perp hingga 10×, taruhan di mana Bitcoin lima menit lagi, dan salin transaksi yang Anda suka. Semuanya di alamat Stellar yang sudah Anda punya, kini tahan kuantum."
-
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Situs web"

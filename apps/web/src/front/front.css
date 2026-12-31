@@ -940,25 +940,34 @@
     bottom: auto;
     translate: 0 -50%;
   }
+  /* Few words, so they're large. What they mean is in the devices beside them. */
+  h1 {
+    font-size: clamp(44px, min(7.1vw, 13.4vh), 116px);
+    line-height: 0.96;
+
+    /* They take more words to say it. */
+    &:lang(es),
+    &:lang(pt),
+    &:lang(fr),
+    &:lang(id),
+    &:lang(ar) {
+      font-size: clamp(40px, min(5.7vw, 10.4vh), 96px);
+    }
+    &:lang(ar) {
+      line-height: 1.2;
+    }
+  }
   &[data-first] > p {
-    max-width: 34em;
-    margin-top: 22px;
-    font-size: clamp(18px, 1.45vw, 24px);
-    font-weight: 540;
-    line-height: 1.38;
-    text-wrap: pretty;
+    margin-top: 0.9em;
+    font-size: clamp(20px, 1.9vw, 32px);
+    font-weight: 600;
+    line-height: 1.2;
   }
   .acts {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 34px;
-  }
-  small {
-    display: block;
-    margin-top: 18px;
-    font-size: 17px;
-    font-weight: 560;
   }
   .fr-away {
     margin-top: 6px;
@@ -1860,6 +1869,10 @@
       top: 82px;
       translate: none;
     }
+    /* Its first line would go under the lamp. */
+    h1:lang(fr) {
+      max-width: 8.2em;
+    }
     .acts {
       gap: 8px 14px;
       align-items: center;
@@ -1873,10 +1886,6 @@
     /* A Chrome extension can't go on a phone. */
     .fr-btn[data-quiet] {
       display: none;
-    }
-    small {
-      margin-top: 12px;
-      font-size: 15px;
     }
     .fr-away {
       font-size: min(17px, 4.4vw);
