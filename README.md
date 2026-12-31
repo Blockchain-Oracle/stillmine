@@ -1,23 +1,34 @@
 <p align="center">
-  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: keep your Stellar address, make it quantum-safe" width="100%"></a>
+  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: do what your Stellar wallet can’t. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. Gas is on us" width="100%"></a>
 </p>
 
 <h1 align="center">Stillmine</h1>
 
 <p align="center">
-  <b>Keep your Stellar address. Make it quantum-safe.</b><br>
-  The old key is switched off, a quantum-safe one takes over, and everybody pays you where they always did.<br>
-  Then do everything with it: pay, swap, earn, borrow, call Bitcoin Up or Down, go long or short,<br>
-  and copy the people who win. With your face or finger. Gas is on us.
+  <b>Do what your Stellar wallet can’t.</b><br>
+  Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like.<br>
+  All on the Stellar address you already have, now quantum-safe.<br>
+  <b>Gas is on us. Always.</b>
 </p>
 
 <p align="center">
   <b><a href="https://stillmine.xyz/app">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#quick-start">Quick start</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a></b>
 </p>
 
-**Everybody who has your address can keep paying you there.** Every invoice, saved contact and printed code still works. What changes is who can spend from it: the address’s ordinary key goes to weight 0, and from then on a small contract, your guard, moves the money, only after Stellar itself has checked an ML-DSA-65 signature.
+**Stellar wallets send, swap and earn.** To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
 
-**Watch one address do it,** on 31 December 2026:
+**What we found in no other Stellar wallet:**
+
+| | | On Stellar | In the code |
+|---|---|---|---|
+| **Long or short, up to 10×** | 14 coins, with a stop loss, a take profit, a stop that follows the price, and the price where it ends in sight from the start | [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed again](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) | [`trade/noether.ts`](packages/core/src/trade/noether.ts) |
+| **Bet on where a price goes** | Bitcoin, Ether, Solana, XRP or Lumens, up or down, in five minutes to a day. Everybody’s dollars go into one contract that nobody owns | [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [the contract pays whoever was right](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721) | [`contracts/rounds`](contracts/rounds/src/lib.rs) |
+| **See what people trade, and copy it** | What’s bought and sold right now, what each person really won and lost, and one slide to copy one trade | Every result is [worked out from Stellar’s public record](#where-a-traders-results-come-from), so nobody can invent one | [`market/results.ts`](packages/core/src/market/results.ts), [`social/copy.tsx`](packages/ui/src/wallet/social/copy.tsx) |
+| **Quantum-safe, on the address you already have** | Your old key is switched off and an ML-DSA-65 key takes over. Everybody pays you where they always did | [The old key switches itself off](https://stellar.expert/explorer/testnet/tx/194574dcb3dbb1df0febb1c03b299aaa9a622f1d029b3db1c56246ffefec5815), [the new one pays](https://stellar.expert/explorer/testnet/tx/3bf48d6da746810570ab70bfbfe7d9e64c00bc44c05e216c8ca6cf8bead8a2d7) | [`contracts/guard`](contracts/guard/src/lib.rs) |
+
+<sub>Looked up on 31 December 2026, on the wallets’ own pages. Other quantum-safe wallets exist on Stellar, and they give you a new address.</sub>
+
+**Watch one address change its key and carry on,** on 31 December 2026:
 
 | UTC | |
 |---|---|
@@ -26,20 +37,18 @@
 | 10:29:17 | [The same address pays 20 USDC with its quantum-safe key](https://stellar.expert/explorer/testnet/tx/3bf48d6da746810570ab70bfbfe7d9e64c00bc44c05e216c8ca6cf8bead8a2d7) |
 | 10:29:42 | [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/bddbb0157f66e39463c8375b5a7fead290bcc98b6acd46e9dd7a79411e53b1a9) |
 
-**Same address, 40 seconds, money both ways.** A few minutes later the same address [bought Bitcoin](https://stellar.expert/explorer/testnet/tx/d64cf221e067e6b93301738ce45748cf9d6b4b801d1115b6b88e728100c3bd6a), [bet on where it goes next](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [went long](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194) and [lent dollars](https://stellar.expert/explorer/testnet/tx/5117f93e2425694c67bba583372b9b3e9567310fc77b9187001c07a427625f99). All 35 steps are [below, each with its transaction](#every-feature-with-its-transaction).
+**Same address, 40 seconds, money both ways.** What changed is who can spend from it: the ordinary key went to weight 0, and from then on a small contract, your guard, moves the money, only after it has checked an ML-DSA-65 signature. A few minutes later the same address [bought Bitcoin](https://stellar.expert/explorer/testnet/tx/d64cf221e067e6b93301738ce45748cf9d6b4b801d1115b6b88e728100c3bd6a), [bet on where it goes next](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [went long](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194) and [lent dollars](https://stellar.expert/explorer/testnet/tx/5117f93e2425694c67bba583372b9b3e9567310fc77b9187001c07a427625f99). All 35 steps are [below, each with its transaction](#every-feature-with-its-transaction).
 
-**Around that is a whole wallet, so nobody needs a second app:**
+**And everything you’re used to, so nobody needs a second app:**
 
 | | |
 |---|---|
 | **Pay** | A person, a name, a link, an exchange, or a phone held against yours. Free for whoever pays |
 | **The market** | Every coin on Stellar with its real price, its graph, who holds it and who made it. Buy or sell on the same page |
-| **Up or Down** | Will Bitcoin be higher when the five-minute round ends? Everybody’s dollars go into one contract that nobody owns, and whoever was right is paid by it, with nothing to press |
-| **Long or short** | 14 coins, up to ten times, with a stop loss, a take profit, and the price where it ends in sight from the start |
+| **Swap** | One coin for another on Aquarius. If less arrives than you agreed to, everything comes back |
 | **Earn and borrow** | Every place to earn beside the others: what a year brings, and who can change its rules. Or borrow dollars against XLM without selling it |
-| **Social** | What people trade right now, what they really won and lost, and **one slide to copy a trade**. Every result is worked out from Stellar’s public record, so nobody can invent one |
 | **From anywhere** | Connect MetaMask, Rabby, Phantom or another wallet, and bring USDC in from eight other networks. Send it back out the same way |
-| **Stellar dApps** | Connect them, see what each request really does, and sign with the same address |
+| **Stellar dApps and collectibles** | Connect to sites, see what each request really does, and sign with the same address. Your pieces are there too |
 
 Your face or finger approves each step, and **gas is on us:** Stellar charges a fee for every payment, swap and trade, and our server pays it. It’s one wallet on the web, in Chrome, on iPhone and on Android, and it speaks six languages: English, Spanish, Portuguese, French, Indonesian and Arabic.
 
@@ -89,8 +98,8 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 
 | | |
 |---|---|
-| **Who it’s for** | Anyone who’s paid at a Stellar address they don’t want to give up, and anyone who needs their first one |
-| **What’s new** | ML-DSA on a normal `G…` address. Since Protocol 30, Stellar checks ML-DSA for contract accounts. For normal ones it’s [planned for early 2027](https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update). The guard joins the two now, in 354 lines: [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) |
+| **Who it’s for** | Anyone with a Stellar wallet who wants to do more in it than send, swap and earn, without giving up the address people pay. And anyone who needs their first one |
+| **What’s new** | Perps, bets on a price and copying a trade, inside a Stellar wallet. And ML-DSA on a normal `G…` address. Since Protocol 30, Stellar checks ML-DSA for contract accounts. For normal ones it’s [planned for early 2027](https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update). The guard joins the two now, in 354 lines: [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **And a market Stellar didn’t have** | Up or Down: a round of 5 minutes to a day on Bitcoin, Ether, Solana, XRP or Lumens, in a contract without an owner. Reflector’s public price decides, betting closes before the first price that counts, and a price that’s late or jumps gives everybody their money back: [`contracts/rounds/src/lib.rs`](contracts/rounds/src/lib.rs) |
 | **See it on Stellar** | [`GDQT…XK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) lived a whole life in 23 minutes: [35 steps with their transactions](#every-feature-with-its-transaction). Its ordinary key counts for **0** |
 | **Prove all of it** | `node proof/all.mjs` from a clone: the transactions, the tests, the contracts and a new address, in [one command](#quick-start) |
@@ -106,7 +115,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 
 | | |
 |---|---|
-| **See it** | [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Check it yourself](#check-it-yourself) · [Tap to pay](#tap-to-pay) · [Trade with it](#trade-with-it) · [Every feature, with its transaction](#every-feature-with-its-transaction) · [Look round without signing up](#look-round-without-signing-up) |
+| **See it** | [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Check it yourself](#check-it-yourself) · [Trade with it](#trade-with-it) · [Tap to pay](#tap-to-pay) · [Every feature, with its transaction](#every-feature-with-its-transaction) · [Look round without signing up](#look-round-without-signing-up) |
 | **Why it’s here** | [The problem](#the-problem) · [What there is today](#what-there-is-today) · [After Stellar’s own comes](#and-after-stellars-own-comes) · [The idea](#the-idea) · [Who it’s for](#who-its-for) |
 | **How it works** | [A payment, block by block](#a-payment-block-by-block) · [What one approval says](#what-one-approval-says) · [Paying an exchange](#paying-an-exchange) · [Sending with a link](#sending-with-a-link) · [The switch, step by step](#the-switch-step-by-step) · [Your key](#your-key) · [Renewals](#renewals) · [Changing a locked address](#changing-a-locked-address) · [A round, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [A stop that holds while you sleep](#a-stop-that-holds-while-you-sleep) · [Where a trader’s results come from](#where-a-traders-results-come-from) · [What it uses on Stellar](#what-it-uses-on-stellar) |
 | **The contracts** | [What a guard does](#what-a-guard-does) · [What it remembers](#what-it-remembers) · [Every refusal](#every-refusal) · [The factory](#the-factory) · [Up or Down’s contract](#up-or-downs-contract) · [A long or short in a contract of your own](#a-long-or-short-in-a-contract-of-your-own) |
@@ -156,7 +165,7 @@ GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P
 ✓ with one bit changed     0 of 27 are
 ✓ on Arc                   2 of 2 succeeded there too
 ✓ the fees                 2.1401225 XLM for all 65. Our server paid for 60 of them
-✓ linked elsewhere         52 of 52 more that our pages point to succeeded too
+✓ linked elsewhere         8 of 8 more that our pages point to succeeded too
 ✓ ordinary keys            0 of the 1 it takes to pay
 ✓ its guard                CAWJGWH7M7ET5DCQQJ2ADNDRWSNT67JJRFHEU3CQKVXYG3SARE64MUXX, and it belongs to this address
 ✓ the guard runs           cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0
@@ -191,11 +200,15 @@ It also adds up what moved and whose coins they were, what it cost and who paid,
 
 ## The problem
 
-On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
+**Stellar can do more than its wallets let you.** You can go long on Bitcoin on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside. On Stellar a wallet sends, swaps, earns, and opens other people’s sites.
+
+**And the address itself won’t be safe forever.** On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
 
 Stellar can check quantum-safe signatures already, [for contract accounts](https://developers.stellar.org/docs/build/quantum-readiness). That’s a new kind of address, starting with `C`. To use one you move everything you have, tell everybody who pays you, and find out who can’t send to it. For the normal `G…` address that people and exchanges use, Stellar’s own answer is planned for the first quarter of 2027.
 
 So somebody who’s been paid at one address for years has two choices today: give up the address, or wait.
+
+[**Trade with it**](#trade-with-it) is our answer to the first half, and [**the idea**](#the-idea) to the second.
 
 ### What there is today
 
@@ -223,6 +236,54 @@ Then somebody still needs a wallet that uses it. The guard is the smallest part 
 
 An address in Stillmine can take a new kind of key the way it takes every change today, through one of its ways in. So nobody has to move twice.
 
+## Trade with it
+
+Going long, betting on a price, and copying a trade: here it’s all behind one bar and one plus, from the same quantum-safe address. Every approval says exactly what it does, and nobody has to leave for another site.
+
+<table>
+  <tr>
+    <td width="25%"><img src="apps/docs/public/shots/explore.webp" alt="Explore: what moves now, coins, real assets, rounds, perps, places to earn and sites"></td>
+    <td width="25%"><img src="apps/docs/public/shots/round.webp" alt="A round of Up or Down on Bitcoin while it runs, with the price to beat and the time that’s left"></td>
+    <td width="25%"><img src="apps/docs/public/shots/long.webp" alt="An open long on Bitcoin, with its stop, its profit and the price where it would end"></td>
+    <td width="25%"><img src="apps/docs/public/shots/person.webp" alt="Somebody’s page in Social: each finished trade as a thread, up when it won and down when it lost"></td>
+  </tr>
+</table>
+
+### The market
+
+**Every coin has a page, whether you own it or not.** A line that folds into candles from a minute to a week, who holds it, its last trades, who made it and whether they could freeze it. Buy and Sell are on the same page, with one slide, under a graph that stays in sight. A copy that only borrows a famous name says so and leads to the real one.
+
+- **Tell me at a price.** Drag a line on the graph, and a message comes when the coin gets there, on the website, in Chrome and on the phone, also while they’re closed.
+- **On the phone’s home screen:** a widget with one coin or your watchlist, on iPhone and Android. It never knows an address.
+- **A shared coin says its price in the chat,** with a picture of its day.
+- **On Testnet you can buy Bitcoin, Ether and euros at what they cost on Mainnet.** Nobody sells them there at a real price, so four pools of ours do, and our server puts their price right every minute. Their pages say that they stand in for the real coin.
+
+### Up or Down
+
+**Will Bitcoin be higher when the round ends?** Or Ether, Solana, XRP or Lumens. A round takes five minutes, fifteen, an hour, four hours or a day. Everybody’s dollars for one round go into one pot. Whoever was right gets theirs back and shares what the others put in. From one dollar, paid with whatever coin you have.
+
+- **No company decides who won.** [Reflector’s](https://reflector.network) public price does, inside a contract that has no owner and can’t be changed.
+- **Nobody has to ask for their money.** The contract sends it to your address, on Testnet 32 to 43 seconds after the end. Anybody may press that, and it can only go where the bet said.
+- **There’s always somebody to play against on Testnet:** an account of ours puts the same on both sides of every round, so it can’t want either one to win. The page says so.
+- **We keep 3% of what’s won,** never of what’s put in. That’s the only place in Stillmine where we take anything.
+
+[How a round runs, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [Its contract](#up-or-downs-contract)
+
+### Long or short
+
+**14 coins, up to ten times,** at Noether, an exchange that lives in Stellar contracts: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin. You say how many dollars and how many times, and before you slide the page shows the most you can lose and the price where it would end.
+
+- **The stop and the profit are tags on the graph.** Pull them. They go off by themselves, a stop can follow the price, and the money comes home to your address.
+- **And one of our own, for Mainnet.** Noether hasn’t opened there yet. So we wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), with a loan from Blend.
+
+### Social, and copying one trade
+
+**Look at what people did before you do anything yourself.** Live shows what’s bought and sold on Stellar right now. The leaderboard and everybody’s page show what they won and lost, trade by trade. Each finished trade hangs as a thread: up when it went well, down when it didn’t.
+
+- **Nobody can invent a result.** Each one is worked out from Stellar’s public record, and [the rules against cheating](#where-a-traders-results-come-from) are in the open.
+- **Copy it with one slide.** It shows what the trade costs now beside what they paid, and never pays more than the limit it names. When the one you copied sells, their trade says **You still have yours**, and you can sell from there.
+- **Your page is off until you say so,** with your quantum-safe key. One switch hides it again. What you have, who you pay and who you follow are never on it.
+
 ## The idea
 
 **Keep the address. Change what may spend from it.**
@@ -236,7 +297,7 @@ An address in Stillmine can take a new kind of key the way it takes every change
 
 1. **You connect the wallet you have.** Its secret words stay in it. Our website has no field where anybody could type them.
 2. **You approve a few steps there.** The address lets its guard move its coins, then sets its own key’s weight to 0. In that same transaction it agrees to four renewals and two ways in for later changes, because afterwards it can’t sign any more.
-3. **From then on your face or finger pays.** Your device makes an ML-DSA-65 key from your passkey’s secret, signs exactly one approval, and wipes the key. Stellar checks that signature inside the guard.
+3. **From then on your face or finger pays.** Your device makes an ML-DSA-65 key from your passkey’s secret, signs exactly one approval, and wipes the key. The guard checks that signature on Stellar.
 4. **Your old wallet can still look, and can’t pay.** Stellar’s public record shows a 0 beside the old key.
 
 Somebody without a wallet skips the first two: two touches, about 20 seconds, and the wallet starts out like this.
@@ -287,54 +348,6 @@ They don’t have to know what ML-DSA is. The wallet says “your old key is off
 | Android | iPhone | The code on the screen |
 
 [The payment in this recording, on Stellar](https://stellar.expert/explorer/testnet/tx/db57ac271649bd9cfc955ee3bedcbe44e7f06a8f8b086846609b73214f67abfa) · Code: [`TapService.kt`](apps/mobile/modules/tap/android/src/main/java/xyz/stillmine/tap/TapService.kt), [`TapModule.swift`](apps/mobile/modules/tap/ios/TapModule.swift), [`Near.swift`](apps/mobile/modules/tap/ios/Near.swift), [`touch/`](packages/ui/src/wallet/touch)
-
-## Trade with it
-
-A wallet that only holds coins sends people somewhere else as soon as they want to do something. Here it’s all behind one bar and one plus, from the same quantum-safe address, and every approval says exactly what it does.
-
-<table>
-  <tr>
-    <td width="25%"><img src="apps/docs/public/shots/explore.webp" alt="Explore: what moves now, coins, real assets, rounds, perps, places to earn and sites"></td>
-    <td width="25%"><img src="apps/docs/public/shots/round.webp" alt="A round of Up or Down on Bitcoin while it runs, with the price to beat and the time that’s left"></td>
-    <td width="25%"><img src="apps/docs/public/shots/long.webp" alt="An open long on Bitcoin, with its stop, its profit and the price where it would end"></td>
-    <td width="25%"><img src="apps/docs/public/shots/person.webp" alt="Somebody’s page in Social: each finished trade as a thread, up when it won and down when it lost"></td>
-  </tr>
-</table>
-
-### The market
-
-**Every coin has a page, whether you own it or not.** A line that folds into candles from a minute to a week, who holds it, its last trades, who made it and whether they could freeze it. Buy and Sell are on the same page, with one slide, under a graph that stays in sight. A copy that only borrows a famous name says so and leads to the real one.
-
-- **Tell me at a price.** Drag a line on the graph, and a message comes when the coin gets there, on the website, in Chrome and on the phone, also while they’re closed.
-- **On the phone’s home screen:** a widget with one coin or your watchlist, on iPhone and Android. It never knows an address.
-- **A shared coin says its price in the chat,** with a picture of its day.
-- **On Testnet you can buy Bitcoin, Ether and euros at what they cost on Mainnet.** Nobody sells them there at a real price, so four pools of ours do, and our server puts their price right every minute. Their pages say that they stand in for the real coin.
-
-### Up or Down
-
-**Will Bitcoin be higher when the round ends?** Or Ether, Solana, XRP or Lumens. A round takes five minutes, fifteen, an hour, four hours or a day. Everybody’s dollars for one round go into one pot. Whoever was right gets theirs back and shares what the others put in. From one dollar, paid with whatever coin you have.
-
-- **No company decides who won.** [Reflector’s](https://reflector.network) public price does, inside a contract that has no owner and can’t be changed.
-- **Nobody has to ask for their money.** The contract sends it to your address, on Testnet 32 to 43 seconds after the end. Anybody may press that, and it can only go where the bet said.
-- **There’s always somebody to play against on Testnet:** an account of ours puts the same on both sides of every round, so it can’t want either one to win. The page says so.
-- **We keep 3% of what’s won,** never of what’s put in. That’s the only place in Stillmine where we take anything.
-
-[How a round runs, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [Its contract](#up-or-downs-contract)
-
-### Long or short
-
-**14 coins, up to ten times,** at Noether, an exchange that lives in Stellar contracts: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin. You say how many dollars and how many times, and before you slide the page shows the most you can lose and the price where it would end.
-
-- **The stop and the profit are tags on the graph.** Pull them. They go off by themselves, a stop can follow the price, and the money comes home to your address.
-- **And one of our own, for Mainnet.** Noether hasn’t opened there yet. So we wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), with a loan from Blend.
-
-### Social, and copying one trade
-
-**Look at what people did before you do anything yourself.** Live shows what’s bought and sold on Stellar right now. The leaderboard and everybody’s page show what they won and lost, trade by trade. Each finished trade hangs as a thread: up when it went well, down when it didn’t.
-
-- **Nobody can invent a result.** Each one is worked out from Stellar’s public record, and [the rules against cheating](#where-a-traders-results-come-from) are in the open.
-- **Copy it with one slide.** It shows what the trade costs now beside what they paid, and never pays more than the limit it names. When the one you copied sells, their trade says **You still have yours**, and you can sell from there.
-- **Your page is off until you say so,** with your quantum-safe key. One switch hides it again. What you have, who you pay and who you follow are never on it.
 
 ## Every feature, with its transaction
 
@@ -708,7 +721,7 @@ Nobody types in how well they did. One function works it out from the address’
 
 | Piece | What it does here | Where |
 |---|---|---|
-| **ML-DSA in contracts** ([CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md), Protocol 30) | `ml_dsa_65_verify`: Stellar itself checks the quantum-safe signature | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) |
+| **ML-DSA in contracts** ([CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md), Protocol 30) | `ml_dsa_65_verify`: the guard checks the quantum-safe signature with the check that’s built into Stellar | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **Approvals that name their signer** ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md), Protocol 27) | An approval for one guard can’t be used on another | [`chain/approval.ts`](packages/core/src/chain/approval.ts) |
 | **Custom accounts** (`__check_auth`) | The guard decides which approvals count | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **Weights and transactions agreed ahead** | The old key goes to 0. Renewals and later changes are approved in advance | [`chain/change.ts`](packages/core/src/chain/change.ts) |
@@ -1140,7 +1153,7 @@ No ads, no counting of visits. [All of it, company by company](https://docs.stil
 | **A person** | What they won, how often, how long they hold, what’s open and what’s finished. Somebody who doesn’t use Stillmine has a page with their last swaps | [`social/person.tsx`](packages/ui/src/wallet/social/person.tsx) |
 | **The leaderboard** | Over 7 or 30 days, by what was really won. It opens once ten people are on it, and says so until then | [`social/board.tsx`](packages/ui/src/wallet/social/board.tsx), [`people/did.ts`](apps/api/src/people/did.ts) |
 | **Copying a trade** | A coin, a long or a short. What it costs now beside what they paid, your own amount, one slide | [`social/copy.tsx`](packages/ui/src/wallet/social/copy.tsx) |
-| **Following** | Stays on your device. Nobody sees whom you follow | [`social/following.tsx`](packages/ui/src/wallet/social/following.tsx) |
+| **Following** | Your list stays on your device. The person sees how many follow them, never who | [`social/following.tsx`](packages/ui/src/wallet/social/following.tsx) |
 | **Your own page** | Off until you show it, with a name or without. Before you slide it says what people would see and what they never would | [`social/me.tsx`](packages/ui/src/wallet/social/me.tsx) |
 
 </details>
@@ -1342,8 +1355,8 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | The event’s words | How Stillmine meets them | Check it |
 |---|---|---|
 | **Working product** (30): “Does it build, run and do what your README says?” | One command starts it, one command checks it from a fresh clone, and every feature has its transaction | [Quick start](#quick-start), [the 35 steps on Stellar](#every-feature-with-its-transaction) |
-| **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | ML-DSA on a normal `G…` address, which keeps its number. A round on a price that no company decides and that pays by itself. A stop that nobody can push into going off. And a leaderboard that can’t be lied to, because every result comes from Stellar’s record | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs), [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs), [`market/results.ts`](packages/core/src/market/results.ts) |
-| **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody who’s paid at a Stellar address. They keep the one every customer has, and change who can spend from it without changing a single invoice. And there’s a reason to open it every day: the market, a round, what others did, what their dollars bring. It’s a whole wallet, so they need no second app | [Trade with it](#trade-with-it), [Everything Stillmine does](#everything-stillmine-does) |
+| **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | Perps, bets on a price and copying a trade inside a Stellar wallet, where we found no other that has them. ML-DSA on a normal `G…` address, which keeps its number. A round on a price that no company decides and that pays by itself. A stop that nobody can push into going off. And a leaderboard that can’t be lied to, because every result comes from Stellar’s record | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs), [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs), [`market/results.ts`](packages/core/src/market/results.ts) |
+| **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody with a Stellar wallet. There’s a reason to open this one every day: a round, a long or a short, what others did, what their dollars bring. And whoever is paid at a Stellar address keeps the one every customer has, and changes who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app | [Trade with it](#trade-with-it), [Everything Stillmine does](#everything-stillmine-does) |
 | **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 1015 tests and 79 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
 | “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Five contracts of ours, and every action a transaction | [Proof](#proof) |
 | “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
@@ -1648,7 +1661,7 @@ New code from the first line, in this repository, with every step in [the histor
 
 **And when it arrives?** Your address can take a new kind of key the way it takes every change today: through one of its ways in. The address doesn’t move, and nobody who pays you notices.
 
-**Can you take my money?** No. The only function that moves it wants a signature from your key, and Stellar checks that. We don’t have the key, there’s no admin, and we can’t change your guard’s code.
+**Can you take my money?** No. The only function that moves it wants a signature from your key, and the contract checks that. We don’t have the key, there’s no admin, and we can’t change your guard’s code.
 
 **Can the old key ever come back?** No. Only your quantum-safe key can change who signs for the address, and Stillmine never gives the old one its weight back, not even when you leave. Nothing in Stillmine closes the address either.
 

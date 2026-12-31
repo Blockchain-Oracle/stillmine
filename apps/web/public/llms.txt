@@ -1,17 +1,19 @@
 # Stillmine
 
-> Keep your Stellar address. Make it quantum-safe. The old key is switched off and a quantum-safe one takes over, with a whole wallet around it: pay, get paid, tap, swap, bridge, earn, borrow, bet on a price, go long or short, and copy a trade.
+> Do what your Stellar wallet can't. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us.
 
-The address's ordinary key goes to weight 0. From then on a contract moves the money, and only after it has checked an ML-DSA-65 signature. The address stays the same.
+Four things we found in no other Stellar wallet (looked up on 31 December 2026, on their own pages): long or short up to 10 times, bets on a price, seeing what people trade and copying one trade, and a quantum-safe key on the address a person already has. Pay, get paid, tap, swap, bridge, earn and borrow are there too.
+
+To make an address quantum-safe, its ordinary key goes to weight 0. From then on a contract moves the money, and only after it has checked an ML-DSA-65 signature. The address stays the same.
 
 It's one wallet on the web, in Chrome, on iPhone and on Android, in English, Spanish, Portuguese, French, Indonesian and Arabic. Your face or finger approves each payment, and gas is on us: Stellar charges a fee for every payment, swap, bet and trade, and our server pays it.
 
+- **Long or short:** 14 coins, up to 10 times, at Noether, with a stop loss and a take profit. The most you can lose is what you put in.
+- **Up or Down:** say where Bitcoin, Ether, Solana, XRP or Lumens will be in 5 minutes, 15 minutes, 1 hour, 4 hours or a day. Everybody's money goes in one pot, whoever was right shares it, and the contract pays it out by itself. We keep 3% of a win.
+- **Social:** what people on Stellar trade right now, a leaderboard, and a page for each person who wants one, with results worked out from Stellar's public record. Copy one trade at today's price, with the most it may cost.
 - **Pay:** a person, a name, an exchange with its memo, a link for somebody without a wallet, or a phone held against yours.
 - **Swap, earn and borrow:** on Aquarius and Blend v2.1, with one approval each. The page shows what each way to earn would bring in a year, side by side.
-- **Up or Down:** say where Bitcoin, Ether, Solana, XRP or Lumens will be in 5 minutes, 15 minutes, 1 hour, 4 hours or a day. Everybody's money goes in one pot, whoever was right shares it, and the contract pays it out by itself. We keep 3% of a win.
-- **Long or short:** 14 coins, up to 10 times, at Noether, with a stop loss and a take profit. The most you can lose is what you put in.
 - **Explore:** what moved today, and a page for each coin with its graph, its holders and how safe it is.
-- **Social:** what people on Stellar trade right now, a leaderboard, and a page for each person who wants one, with results worked out from Stellar's public record. Copy one trade at today's price, with the most it may cost.
 - **Bridge:** connect MetaMask, Rabby, Phantom or another wallet and bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana. Or send it out to them. Through Circle.
 - **Connect:** Stellar dApps, by WalletConnect or through the Chrome extension.
 - **Keep:** coins, collectibles, people, receipts, and a second device or 24 backup words of their own.

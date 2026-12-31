@@ -21,9 +21,25 @@ msgstr "14 hari. Satu huruf padam setiap enam jam"
 msgid "500 USDC, in one Stillmine wallet on Stellar"
 msgstr "500 USDC, di satu dompet Stillmine di Stellar"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "A real address"
+msgstr "Alamat sungguhan"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "A real address. Its old key is off right now."
+msgstr "Alamat sungguhan. Kunci lamanya sudah mati."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "An example key"
+msgstr "Contoh kunci"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "And everything else you’d expect."
 msgstr "Dan semua yang Anda harapkan."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "And you keep your address."
+msgstr "Dan alamat Anda tetap sama."
 
 #: apps/web/src/front/rest/tap.tsx
 msgid "Android with Android over NFC, iPhone with iPhone."
@@ -111,6 +127,10 @@ msgstr "Setiap alamat punya warna dan polanya sendiri"
 msgid "Every coin up close"
 msgstr "Setiap koin dari dekat"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Every wallet has a secret key."
+msgstr "Setiap dompet punya kunci rahasia."
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "Gas kami yang tanggung: kami membayar biaya jaringan Stellar untuk setiap pembayaran, penukaran, taruhan, dan transaksi, juga deposit Stellar. Jika Anda menang di Naik atau Turun, kami mengambil 3% dari kemenangan, dan hanya itu yang kami ambil. Pihak tempat Anda menukar, meminjamkan, atau bertransaksi bisa mengenakan biaya sendiri. Anda melihat yang Anda terima sebelum menyetujui."
@@ -169,6 +189,12 @@ msgstr "Apakah Stillmine sudah ada di Mainnet?"
 #: apps/web/src/front/rest/dare.tsx
 msgid "Its address and its secret key"
 msgstr "Alamat dan kunci rahasianya"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "Keep your Stellar address.\n"
+"Make it quantum-safe."
+msgstr "Pertahankan alamat Stellar Anda.\n"
+"Buat tahan kuantum."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Look around first"
@@ -243,6 +269,10 @@ msgstr "Di ponsel, long Bitcoin yang terbuka, dengan nilainya sekarang. Di brows
 msgid "On the web, in Chrome and on your phone."
 msgstr "Di web, di Chrome, dan di ponsel Anda."
 
+#: apps/web/src/front/rest/key.tsx
+msgid "One day, a quantum computer could work it out."
+msgstr "Suatu hari, komputer kuantum bisa menebaknya."
+
 #: apps/web/src/front/rest/tap.tsx
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Satu ponsel meminta 3 XLM, yang lain membayar dengan geseran, dan keduanya menampilkan uangnya sudah sampai."
@@ -296,6 +326,11 @@ msgstr "Kode sumber"
 msgid "Stellar dApps"
 msgstr "dApp Stellar"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Stellar’s plan for 2027, working today"
+msgstr "Rencana Stellar untuk 2027, berjalan hari ini"
+
+#: apps/web/src/front/rest/key.tsx
 #: apps/web/src/front/rest/places.tsx
 msgid "Stillmine in a browser, as a Chrome extension and on a phone"
 msgstr "Stillmine di browser, sebagai ekstensi Chrome, dan di ponsel"
@@ -360,6 +395,10 @@ msgstr "Yang bisa Anda lakukan"
 msgid "What you get"
 msgstr "Yang Anda dapat"
 
+#: apps/web/src/front/rest/road.tsx
+msgid "What your Stellar wallet can’t do"
+msgstr "Yang tidak bisa dilakukan dompet Stellar Anda"
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "What’s in it"
 msgstr "Isinya"
@@ -368,9 +407,17 @@ msgstr "Isinya"
 msgid "Why can you publish it?"
 msgstr "Mengapa kunci itu bisa dipublikasikan?"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Why the key opens nothing"
+msgstr "Mengapa kunci itu tidak membuka apa pun"
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Will you ask for my secret words?"
 msgstr "Apakah Anda akan meminta kata rahasia saya?"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "With Stillmine, it opens nothing."
+msgstr "Dengan Stillmine, kunci itu tak membuka apa pun."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
@@ -383,6 +430,10 @@ msgstr "Alamat dan uang Anda tetap di tempatnya. Dompet lama Anda masih bisa mel
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "Uang Anda tetap di alamat Anda sendiri, tetapi Anda tidak bisa lagi membayar dari sini. Dengan 24 kata cadangan dan kode publik kami, Anda bisa memindahkan alamat itu ke kunci biasa tanpa kami. Kami sudah mencobanya dengan server kami mati. Tanpa kata-kata itu Anda tidak bisa, jadi simpanlah."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "Your old key is switched off, and a new one takes over. Everybody pays you where they always did."
+msgstr "Kunci lama Anda dimatikan, dan yang baru mengambil alih. Semua orang tetap membayar Anda di alamat yang sama."
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"

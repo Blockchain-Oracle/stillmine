@@ -52,7 +52,6 @@
   width: 62%;
   height: 62%;
 }
-/* COIN in lines.ts is half of this. */
 .told-thing[data-is="usdc"] {
   --wide: 0.36;
 }

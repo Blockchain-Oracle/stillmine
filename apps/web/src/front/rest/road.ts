@@ -1,6 +1,6 @@
 /**
- * One line runs through six pages of the wallet, and one coin travels on it: somebody pays you, you swap it, you lend it,
- * and then it does what each page does. It stays over the words, so it never crosses what they read.
+ * One line runs through pages of the wallet, and one coin travels on it and does what each page does. It stays over the
+ * words, so it never crosses what they read.
  */
 import { clamp, drawn, glides, mix, type Point } from '@stillmine/ui/wires'
 import { follows, still, turned } from '../moves.ts'
@@ -38,6 +38,8 @@ const PRICE = [
   [1, 0.78],
 ] as const
 
+export type Way = 'pay' | 'swap' | 'earn' | 'long' | 'round' | 'copy'
+
 interface Stop {
   from: number
   /** Where it's in the device, and where it leaves this page. */
@@ -54,9 +56,11 @@ export function rides(road: HTMLElement): () => void {
   const [all, gone] = [$<SVGPathElement>('.way-all'), $<SVGPathElement>('.way-gone')]
   const colours = [...road.querySelectorAll('stop')]
   const pans = [...road.querySelectorAll<HTMLElement>('.pan')].map((pan) => ({
+    way: pan.dataset.way as Way,
     ...{ pan, inside: $('.pan-in', pan), trio: $('.trio', pan), says: $('h2', pan) },
     front: $('.trio > [data-front]', pan),
   }))
+  const swaps = pans.findIndex((p) => p.way === 'swap')
   let stops: Stop[] = []
   let whole = 1
 
@@ -78,7 +82,7 @@ export function rides(road: HTMLElement): () => void {
     }
     let [d, before] = ['', 0]
     stops = []
-    pans.forEach(({ pan, inside, trio, says, front }, i) => {
+    pans.forEach(({ way, pan, inside, trio, says, front }, i) => {
       const [{ t: top, b: end }, s, f, t] = [box(pan), box(trio), box(front), box(says)]
       const [high, words, under] = [end - top, t.t, t.b]
       // It goes in behind the three, and comes out under the one in front.
@@ -86,18 +90,22 @@ export function rides(road: HTMLElement): () => void {
       const start = d ? long(d) : 0
       colours[i * 2]?.setAttribute('offset', String(top / H))
       colours[i * 2 + 1]?.setAttribute('offset', String(end / H))
+      if (W >= 900 && !d && way !== 'pay') {
+        before = t.l + 70
+        d = `M${before} ${top - 40}L${before} ${top}`
+      }
       if (W < 900) {
         // Out at the side before the words begin, and back in under them.
         d += d
           ? `C${before} ${top + 74} ${W + 34} ${top + 8} ${W + 34} ${words + 10}L${W + 34} ${under - 34}`
           : `M${W + 30} ${top - 40}L${W + 30} ${under - 30}`
         d += `C${W + 34} ${under + 64} ${mid} ${s.t - 96} ${mid} ${s.t + 40}`
-      } else if (i === 0) {
+      } else if (way === 'pay') {
         const [x0, low] = [t.l + 70, words - 56]
         const R = Math.min(118, (low - top) * 0.27)
         d = `M${x0} ${top - 40}L${x0} ${low - 150}C${x0} ${low - 40} ${x0 + 30} ${low} ${x0 + 130} ${low}`
         d += drawn(loop(x0 + 130, s.l + 50, low, R)).replace('M', 'L')
-      } else if (i === 1) {
+      } else if (way === 'swap') {
         // Out to the right over the words, round, and back into the extension.
         const [y1, y2] = [top + (words - top) * 0.26, words - 76]
         const R = (y2 - y1) / 2
@@ -105,7 +113,7 @@ export function rides(road: HTMLElement): () => void {
         const far = Math.max(before + 170, W - side - R - 10)
         d += `C${before} ${mix(top, y1, 0.75)} ${before + 34} ${y1} ${before + 130} ${y1}L${far} ${y1}`
         d += `C${far + R * 1.34} ${y1} ${far + R * 1.34} ${y2} ${far} ${y2}L${s.r - 50} ${y2}`
-      } else if (i === 3) {
+      } else if (way === 'long') {
         // A long: out to the right and down, up the stairs until it's over the three, and into them from above.
         const [low, to] = [words - 70, Math.max(top + 70, s.t - 96)]
         const side = parseFloat(getComputedStyle(inside).paddingInlineEnd)
@@ -113,12 +121,12 @@ export function rides(road: HTMLElement): () => void {
         d += `C${before} ${mix(top, low, 0.24)} ${far} ${mix(top, low, 0.1)} ${far} ${mix(top, low, 0.56)}`
         d += `L${far} ${low - r}Q${far} ${low} ${far - r} ${low}${stairs(far - r, s.r + 46, low, to)}`
         d += `L${into + r} ${to}Q${into} ${to} ${into} ${to + r}L${into} ${s.t + 60}`
-      } else if (i === 4) {
+      } else if (way === 'round') {
         // A round: it jumps about as a price does, and ends up.
         const [x0, low, high] = [t.l + 40, words - 70, top + (words - top) * 0.2]
         d += `C${before} ${mix(top, low, 0.3)} ${x0} ${mix(top, low, 0.2)} ${x0} ${mix(top, low, 0.6)}`
         for (const [along, up] of PRICE) d += `L${mix(x0, s.l + 50, along)} ${mix(low, high, up)}`
-      } else if (i === 5) {
+      } else if (way === 'copy') {
         // Somebody's trade, and then the same one again.
         const low = words - 62
         const side = parseFloat(getComputedStyle(inside).paddingInlineEnd)
@@ -174,8 +182,8 @@ export function rides(road: HTMLElement): () => void {
     const x = turned() ? road.clientWidth - at.x : at.x
     gone.style.strokeDashoffset = `${whole - far}`
     coin.style.transform = `translate(${x}px, ${at.y}px) translate(-50%, -50%) rotate(${(far * 0.55).toFixed(1)}deg)`
-    // It goes into the swap as lumens and comes out as dollars.
-    coin.dataset.is = far > (stops[1]?.into ?? 0) - 4 ? 'usdc' : 'xlm'
+    // It goes into the swap as lumens and comes out as dollars. Where nothing is swapped, it's dollars all along.
+    coin.dataset.is = swaps < 0 || far > (stops[swaps]?.into ?? 0) - 4 ? 'usdc' : 'xlm'
   }
   return follows({ fits, moves }, [road, ...pans.map((p) => p.says)])
 }

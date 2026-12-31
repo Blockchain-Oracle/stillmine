@@ -19,22 +19,6 @@ msgstr "14 يومًا مع مفتاحنا السري، والـ500$ لم تتح�
 msgid "A code that opens Stillmine on your phone"
 msgstr "رمز يفتح Stillmine على هاتفك"
 
-#: apps/web/src/front/tale.tsx
-msgid "A real address"
-msgstr "عنوان حقيقي"
-
-#: apps/web/src/front/tale.tsx
-msgid "A real address. Its old key is off right now."
-msgstr "عنوان حقيقي. مفتاحه القديم موقوف الآن."
-
-#: apps/web/src/front/tale.tsx
-msgid "An example key"
-msgstr "مفتاح للمثال"
-
-#: apps/web/src/front/tale.tsx
-msgid "And you keep your address."
-msgstr "ويبقى عنوانك لك."
-
 #: apps/web/src/front/panes.tsx
 msgid "Chrome extension"
 msgstr "إضافة Chrome"
@@ -47,6 +31,10 @@ msgstr "تعذّر تحميل تلك اللغة."
 msgid "Dark"
 msgstr "داكن"
 
+#: apps/web/src/front/opening.tsx
+msgid "Do what your Stellar wallet can’t."
+msgstr "افعل ما لا تستطيعه محفظتك على Stellar."
+
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -56,11 +44,7 @@ msgstr "الدليل"
 msgid "Download the app"
 msgstr "نزّل التطبيق"
 
-#: apps/web/src/front/tale.tsx
-msgid "Every wallet has a secret key."
-msgstr "لكل محفظة مفتاح سري."
-
-#: apps/web/src/front/tale.tsx
+#: apps/web/src/front/opening.tsx
 msgid "Gas is on us. Always."
 msgstr "رسوم الغاز علينا. دائمًا."
 
@@ -85,15 +69,13 @@ msgstr "هذا مفتاحنا السري. انقل الـ500$ واحتفظ به�
 msgid "How it works, step by step"
 msgstr "كيف تعمل، خطوة بخطوة"
 
+#: apps/web/src/front/opening.tsx
+msgid "In the browser, a five-minute round on Bitcoin. On the phone, a long on Bitcoin that’s open. In the extension, a trade about to be copied."
+msgstr "في المتصفح، جولة من خمس دقائق على Bitcoin. على الهاتف، صفقة شراء مفتوحة على Bitcoin. في الإضافة، صفقة على وشك أن تُنسخ."
+
 #: apps/web/src/front/panes.tsx
 msgid "Install it from a file, in three steps"
 msgstr "ثبّتها من ملف، في ثلاث خطوات"
-
-#: apps/web/src/front/tale.tsx
-msgid "Keep your Stellar address.\n"
-"Make it quantum-safe."
-msgstr "احتفظ بعنوانك على Stellar.\n"
-"واجعله آمنًا كمّيًا."
 
 #: apps/web/src/front/head.tsx
 msgid "Language"
@@ -111,10 +93,6 @@ msgstr "لا شيء لتثبيته"
 #: apps/web/src/front/head.tsx
 msgid "on"
 msgstr "على"
-
-#: apps/web/src/front/tale.tsx
-msgid "One day, a quantum computer could work it out."
-msgstr "يومًا ما، قد يستنتجه حاسوب كمّي."
 
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
@@ -140,14 +118,6 @@ msgstr "قريبًا: 500$ إن استطعت نقلها"
 msgid "Soon: our secret key, and $500 behind it"
 msgstr "قريبًا: مفتاحنا السري، وخلفه 500$"
 
-#: apps/web/src/front/tale.tsx
-msgid "Stellar’s plan for 2027, working today"
-msgstr "خطة Stellar لعام 2027، تعمل اليوم"
-
-#: apps/web/src/front/tale.tsx
-msgid "Stillmine in a browser, as a Chrome extension and on a phone"
-msgstr "Stillmine في متصفح، وكإضافة Chrome، وعلى هاتف"
-
 #: apps/web/src/front/strip.tsx
 msgid "The $500 never moved"
 msgstr "الـ500$ لم تتحرك"
@@ -156,18 +126,10 @@ msgstr "الـ500$ لم تتحرك"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "أحدث نسخة، لمحاكي Apple"
 
-#: apps/web/src/front/tale.tsx
-msgid "Then do everything with it: pay, swap, earn, borrow, call Bitcoin Up or Down, go long or short, and copy the people who win."
-msgstr "ثم افعل به كل شيء: ادفع وبدّل واربح واقترض، وراهن على صعود Bitcoin أم هبوطه، وافتح صفقة شراء أو بيع، وانسخ صفقات الرابحين."
+#: apps/web/src/front/opening.tsx
+msgid "Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe."
+msgstr "تداول العقود الدائمة حتى 10×، وراهن على سعر Bitcoin بعد خمس دقائق، وانسخ صفقة تعجبك. كل ذلك على عنوانك الحالي على Stellar، وقد صار آمنًا كمّيًا."
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "الموقع"
-
-#: apps/web/src/front/tale.tsx
-msgid "Why the key opens nothing"
-msgstr "لماذا لا يفتح المفتاح شيئًا"
-
-#: apps/web/src/front/tale.tsx
-msgid "With Stillmine, it opens nothing."
-msgstr "مع Stillmine، لا يفتح شيئًا."

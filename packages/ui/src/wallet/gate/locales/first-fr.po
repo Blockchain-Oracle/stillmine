@@ -322,6 +322,10 @@ msgstr "De secours, ou d’un ancien portefeuille"
 msgid "Before you switch"
 msgstr "Avant de changer"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Bitcoin up or down, in five minutes"
+msgstr "Bitcoin en hausse ou en baisse, en cinq minutes"
+
 #: packages/ui/src/wallet/device.ts
 msgid "Browser"
 msgstr "Navigateur"
@@ -430,6 +434,10 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Copy a trade"
+msgstr "Copier un trade"
+
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "Copy address"
 msgstr ""
@@ -500,6 +508,12 @@ msgstr "Vous n’avez pas autorisé ceci ? Déplacez-le maintenant."
 msgid "Disconnect"
 msgstr "Déconnecter"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Do what your\n"
+"Stellar wallet can’t."
+msgstr "Faites ce que votre portefeuille\n"
+"Stellar ne peut pas faire."
+
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Does any device still have your passkey? That opens your wallet without them."
 msgstr "Un de vos appareils a encore votre clé d’accès ? Elle ouvre votre portefeuille sans les mots."
@@ -518,14 +532,6 @@ msgstr "Terminé"
 msgid "Down {0}"
 msgstr ""
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Earn"
-msgstr "Gagner"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Earn on what you keep"
-msgstr "Gagnez sur ce que vous gardez"
-
 #: packages/ui/src/wallet/gate/asking.tsx
 msgid "End an old permission"
 msgstr "Mettre fin à une ancienne autorisation"
@@ -537,6 +543,10 @@ msgstr "Fin des anciennes autorisations"
 #: packages/core/src/words/more.ts
 msgid "Enter an amount"
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Everything else"
+msgstr "Tout le reste"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Everything else stays"
@@ -575,6 +585,10 @@ msgstr "De {0}"
 msgid "From my other device"
 msgstr "Depuis mon autre appareil"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Gas is on us. Always."
+msgstr "Le gas est pour nous. Toujours."
+
 #: packages/ui/src/wallet/gate/bring.tsx
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "Get the extension"
@@ -584,6 +598,10 @@ msgstr "Obtenir l’extension"
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Go back"
 msgstr "Retour"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Go long or short, up to 10×"
+msgstr "Long ou short, jusqu’à 10×"
 
 #. placeholder {0}: nameOf(seen)
 #: packages/ui/src/wallet/gate/index.tsx
@@ -622,6 +640,10 @@ msgstr ""
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "If you have more addresses, it may still open those."
 msgstr "Si vous avez d’autres adresses, elle peut encore les ouvrir."
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "If you’re right, the contract pays you by itself."
+msgstr "Si vous avez raison, le contrat vous paie tout seul."
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Isn’t moved"
@@ -670,10 +692,6 @@ msgstr "C’est déjà ici"
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "It’s on my other device"
 msgstr "Il est sur mon autre appareil"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "It’s quantum-safe, and our contract on Stellar checks it every time."
-msgstr "Elle résiste au quantique, et notre contrat sur Stellar la vérifie à chaque fois."
 
 #: packages/core/src/words/more.ts
 msgid "Its old key is off, but what took over isn’t what you agreed to. If your passkey opens it, move your money out."
@@ -726,6 +744,10 @@ msgstr ""
 msgid "Loading your coins"
 msgstr "Chargement de vos jetons"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Long or short"
+msgstr "Long ou short"
+
 #: packages/ui/src/wallet/gate/connect.tsx
 #: packages/ui/src/wallet/gate/index.tsx
 #: packages/ui/src/wallet/gate/join.tsx
@@ -769,6 +791,10 @@ msgstr "Protéger du quantique"
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "Make my wallet"
 msgstr "Créer mon portefeuille"
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Make one in about 20 seconds, or keep the address you have."
+msgstr "Créez-en un en 20 secondes environ, ou gardez l’adresse que vous avez."
 
 #: packages/ui/src/wallet/gate/elsewhere.tsx
 msgid "Make your wallet or open it, in a full tab. Then it shows up here."
@@ -921,6 +947,10 @@ msgstr "Anciennes autorisations"
 msgid "Old words still work"
 msgstr "Les anciens mots marchent encore"
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "On 14 coins. You see the most you can lose before you slide."
+msgstr "Sur 14 devises. Vous voyez le plus que vous pouvez perdre avant de glisser."
+
 #: packages/ui/src/wallet/gate/have.tsx
 msgid "On our website, next to its extension"
 msgstr "Sur notre site, à côté de son extension"
@@ -986,29 +1016,17 @@ msgstr "Ouvrez cette page dans le navigateur où se trouve le vôtre."
 msgid "Open your wallet here"
 msgstr "Ouvrez votre portefeuille ici"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Or bring dollars over from Ethereum, Base or Solana."
-msgstr "Ou faites venir des dollars depuis Ethereum, Base ou Solana."
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Or get a new one in about 20 seconds, with your face or finger."
-msgstr "Ou créez-en une en 20 secondes environ, avec votre visage ou votre doigt."
-
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Paste"
 msgstr "Coller"
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Pay"
-msgstr "Payer"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Pay anyone, and get paid"
-msgstr "Payez n’importe qui, et soyez payé"
-
 #: packages/core/src/words/more.ts
 msgid "Pay back your loan first"
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Pay, swap, earn and borrow too"
+msgstr "Payez, échangez, gagnez et empruntez aussi"
 
 #: packages/core/src/words/more.ts
 msgid "People have reported this address for fraud."
@@ -1095,6 +1113,10 @@ msgstr ""
 #: packages/ui/src/wallet/pieces-more.tsx
 msgid "See the rest"
 msgstr ""
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "See what others trade, and copy it"
+msgstr "Voyez ce que les autres tradent, et copiez-le"
 
 #: packages/ui/src/wallet/gate/index.tsx
 msgid "See what you were sent"
@@ -1218,14 +1240,6 @@ msgstr ""
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Stuck there while you’re here"
 msgstr "Bloqué là-bas tant que vous êtes ici"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Swap"
-msgstr "Échanger"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Swap one coin for another"
-msgstr "Échangez une monnaie contre une autre"
 
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Switch the old key off. It may warn you about this one"
@@ -1481,6 +1495,10 @@ msgstr "Déverrouillez pour le prendre"
 msgid "Up {0}"
 msgstr ""
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Up or Down"
+msgstr "Hausse ou Baisse"
+
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "USDC, ready from the start"
 msgstr "USDC, prêt dès le début"
@@ -1581,10 +1599,6 @@ msgstr "Qui peut prendre vos jetons aujourd’hui"
 msgid "Whoever makes {0} can freeze it or take it back, before and after this."
 msgstr "Le créateur de {0} peut le geler ou le reprendre, avant et après ceci."
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "With an address, a code or just a link."
-msgstr "Avec une adresse, un code ou un simple lien."
-
 #. placeholder {0}: at + 1
 #. placeholder {0}: i + 1
 #: packages/ui/src/wallet/gate/words.tsx
@@ -1615,13 +1629,13 @@ msgstr "Vous n’avez pas encore de portefeuille ici"
 msgid "You don’t have that much {coin}."
 msgstr ""
 
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "You lend it through Blend. Rates change, and you can lose money."
-msgstr "Vous le prêtez via Blend. Les taux varient, et vous pouvez perdre de l’argent."
-
 #: packages/ui/src/wallet/connect.tsx
 msgid "You said no in {name}. Nothing has changed."
 msgstr "Vous avez dit non dans {name}. Rien n’a changé."
+
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "You see what it costs now beside what they paid."
+msgstr "Vous voyez le prix d’aujourd’hui à côté de ce qu’ils ont payé."
 
 #: packages/core/src/words/more.ts
 msgid "You stopped it here"
@@ -1700,6 +1714,10 @@ msgstr "Votre ancienne clé est déjà désactivée. Continuez pour finir."
 msgid "Your old key is off for good. Only you can move this money."
 msgstr "Votre ancienne clé est désactivée pour toujours. Vous seul pouvez déplacer cet argent."
 
+#: packages/ui/src/wallet/gate/welcome.tsx
+msgid "Your old key is switched off, and your face or finger takes over."
+msgstr "Votre ancienne clé est désactivée, et votre visage ou votre doigt prend le relais."
+
 #: packages/core/src/words/more.ts
 msgid "Your old key may be off already. Your money is safe either way."
 msgstr ""
@@ -1731,10 +1749,6 @@ msgstr ""
 #: packages/ui/src/wallet/gate/switch.tsx
 msgid "Your old words stop working"
 msgstr "Vos anciens mots ne marchent plus"
-
-#: packages/ui/src/wallet/gate/welcome.tsx
-msgid "Your passkey moves your money"
-msgstr "Votre clé d’accès déplace votre argent"
 
 #: packages/ui/src/wallet/gate/words.tsx
 msgid "Your secret key"

@@ -1,7 +1,7 @@
 {
   "name": "stillmine",
   "private": true,
-  "description": "Keep your Stellar address. Make it quantum-safe. Then pay, tap, swap, bridge, lend and borrow with it.",
+  "description": "Do what your Stellar wallet can’t. Perps up to 10×, bets on Bitcoin and trades to copy, on the Stellar address you already have, now quantum-safe.",
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",

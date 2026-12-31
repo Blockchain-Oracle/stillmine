@@ -940,7 +940,7 @@
     bottom: auto;
     translate: 0 -50%;
   }
-  h1 + p {
+  &[data-first] > p {
     max-width: 34em;
     margin-top: 22px;
     font-size: clamp(18px, 1.45vw, 24px);
@@ -1028,7 +1028,7 @@
   h2 {
     width: min(680px, 37vw);
   }
-  &:nth-of-type(even) .pan-in {
+  &[data-back] .pan-in {
     flex-direction: row-reverse;
   }
 }
@@ -1894,7 +1894,7 @@
     inset-inline: auto 0;
   }
   .pan-in,
-  .pan:nth-of-type(even) .pan-in {
+  .pan[data-back] .pan-in {
     flex-direction: column;
     gap: 74px;
     align-items: stretch;

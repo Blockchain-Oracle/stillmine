@@ -21,9 +21,25 @@ msgstr "14 días. Se apaga una letra cada seis horas"
 msgid "500 USDC, in one Stillmine wallet on Stellar"
 msgstr "500 USDC, en una billetera Stillmine en Stellar"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "A real address"
+msgstr "Una dirección real"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "A real address. Its old key is off right now."
+msgstr "Una dirección real. Su clave antigua ya está apagada."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "An example key"
+msgstr "Una clave de ejemplo"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "And everything else you’d expect."
 msgstr "Y todo lo demás que esperas."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "And you keep your address."
+msgstr "Y conservas tu dirección."
 
 #: apps/web/src/front/rest/tap.tsx
 msgid "Android with Android over NFC, iPhone with iPhone."
@@ -111,6 +127,10 @@ msgstr "Cada dirección tiene su propio color y dibujo"
 msgid "Every coin up close"
 msgstr "Cada moneda de cerca"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Every wallet has a secret key."
+msgstr "Toda billetera tiene una clave secreta."
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "El gas lo pagamos nosotros: la comisión de red de Stellar en cada pago, canje, apuesta y operación, y también el depósito de Stellar. Si ganas en Sube o Baja, nos quedamos con el 3% de la ganancia, y eso es todo lo que cobramos. Aquellos con quienes canjeas, prestas u operas pueden cobrar su propia comisión. Ves lo que recibes antes de aprobar."
@@ -169,6 +189,12 @@ msgstr "¿Stillmine está en Mainnet?"
 #: apps/web/src/front/rest/dare.tsx
 msgid "Its address and its secret key"
 msgstr "Su dirección y su clave secreta"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "Keep your Stellar address.\n"
+"Make it quantum-safe."
+msgstr "Conserva tu dirección de Stellar.\n"
+"Hazla a prueba de cuántica."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Look around first"
@@ -243,6 +269,10 @@ msgstr "En el teléfono, un long de Bitcoin abierto, con lo que vale ahora. En e
 msgid "On the web, in Chrome and on your phone."
 msgstr "En la web, en Chrome y en tu teléfono."
 
+#: apps/web/src/front/rest/key.tsx
+msgid "One day, a quantum computer could work it out."
+msgstr "Un día, una computadora cuántica podría deducirla."
+
 #: apps/web/src/front/rest/tap.tsx
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Un teléfono pide 3 XLM, el otro paga deslizando, y ambos dicen que llegó."
@@ -296,6 +326,11 @@ msgstr "Código fuente"
 msgid "Stellar dApps"
 msgstr "dApps de Stellar"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Stellar’s plan for 2027, working today"
+msgstr "El plan de Stellar para 2027, funcionando hoy"
+
+#: apps/web/src/front/rest/key.tsx
 #: apps/web/src/front/rest/places.tsx
 msgid "Stillmine in a browser, as a Chrome extension and on a phone"
 msgstr "Stillmine en un navegador, como extensión de Chrome y en un teléfono"
@@ -360,6 +395,10 @@ msgstr "Lo que puedes hacer"
 msgid "What you get"
 msgstr "Qué recibes"
 
+#: apps/web/src/front/rest/road.tsx
+msgid "What your Stellar wallet can’t do"
+msgstr "Lo que tu billetera de Stellar no puede hacer"
+
 #: apps/web/src/front/rest/dare.tsx
 msgid "What’s in it"
 msgstr "Qué contiene"
@@ -368,9 +407,17 @@ msgstr "Qué contiene"
 msgid "Why can you publish it?"
 msgstr "¿Por qué pueden publicarla?"
 
+#: apps/web/src/front/rest/key.tsx
+msgid "Why the key opens nothing"
+msgstr "Por qué la clave no abre nada"
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Will you ask for my secret words?"
 msgstr "¿Me pedirán mis palabras secretas?"
+
+#: apps/web/src/front/rest/key.tsx
+msgid "With Stillmine, it opens nothing."
+msgstr "Con Stillmine, no abre nada."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Yes. Connect them with WalletConnect, or let them find our Chrome extension. You see what a dApp asks for before you say yes. Your address opens for about ten minutes and closes by itself. In those minutes it’s as safe as an ordinary address."
@@ -383,6 +430,10 @@ msgstr "Tu dirección y tu dinero se quedan donde están. Tu billetera anterior 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Your money stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "Tu dinero sigue en tu propia dirección, pero ya no podrías pagar desde aquí. Con tus 24 palabras de respaldo y nuestro código público puedes pasar la dirección a una clave común sin nosotros. Lo probamos con nuestro servidor apagado. Sin esas palabras no puedes, así que guárdalas."
+
+#: apps/web/src/front/rest/key.tsx
+msgid "Your old key is switched off, and a new one takes over. Everybody pays you where they always did."
+msgstr "Tu clave antigua se apaga y una nueva toma su lugar. Todos te pagan donde siempre."
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Your own currency"

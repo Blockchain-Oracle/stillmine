@@ -1,13 +1,13 @@
 /**
- * What somebody sees before they have a wallet with us. Every wallet hides its secret key, because whoever has it has the
- * money. Ours opens nothing, and that's what this page tells: with three devices, one key and the two lines of our mark.
+ * What somebody sees before they have a wallet with us: first what no other Stellar wallet has, then why the key of the
+ * address they keep opens nothing, and then everything they're used to.
  */
 import './front.css'
 import { InLanguage, withWords } from '@stillmine/ui'
 import { lazy, Suspense } from 'react'
 import { Head } from './head.tsx'
+import { Opening } from './opening.tsx'
 import { Strip } from './strip.tsx'
-import { Tale } from './tale.tsx'
 
 const Rest = lazy(
   withWords(
@@ -23,7 +23,7 @@ export default function Front() {
         <Strip />
         <Head />
         <main>
-          <Tale />
+          <Opening />
           <Suspense>
             <Rest />
           </Suspense>

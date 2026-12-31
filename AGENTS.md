@@ -1,6 +1,6 @@
 # Stillmine, for agents and anybody new to the code
 
-Stillmine is a Stellar wallet. It keeps the address a person already has and makes it quantum-safe: the address's old key is set to 0 on Stellar, and a contract moves its money only for a new ML-DSA-65 key. Around that is the everyday wallet: pay, get paid, swap, bridge, lend, borrow, collectibles, other Stellar sites. It runs as a website, a Chrome extension and an app for iPhone and Android. Everything here runs on Stellar's Testnet, with real transactions.
+Stillmine is a Stellar wallet with what we found in no other one: long or short up to 10×, bets on where Bitcoin is in five minutes, and copying a trade. It does all of it on the Stellar address a person already has, and makes that address quantum-safe: its old key is set to 0 on Stellar, and a contract moves its money only for a new ML-DSA-65 key. Around that is the everyday wallet: pay, get paid, swap, bridge, lend, borrow, collectibles, other Stellar sites. It runs as a website, a Chrome extension and an app for iPhone and Android. Everything here runs on Stellar's Testnet, with real transactions.
 
 The whole story, with every transaction, is in [README.md](README.md). The docs as one plain file: [docs.stillmine.xyz/llms-full.txt](https://docs.stillmine.xyz/llms-full.txt).
 

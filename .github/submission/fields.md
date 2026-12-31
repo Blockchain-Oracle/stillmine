@@ -8,7 +8,7 @@ Ready to paste into DoraHacks, in the order of its form, as its [own guide](http
 |---|---|
 | **Name** * | Stillmine |
 | **Logo** * | [`logo.png`](logo.png), 512 × 512 |
-| **Vision** * (“the problem which this project solves”) | On Stellar, your address is your public key, so a large quantum computer could spend your money. Stillmine keeps your address and gives it a quantum-safe key, inside a whole wallet: pay, trade, earn, and copy the people who win. |
+| **Vision** * (“the problem which this project solves”) | Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader you leave the wallet, and to be quantum-safe you leave your address. Stillmine does it all in one wallet, on the address you already have, and pays the gas. |
 | **Category** * | Crypto / Web3 |
 | **Is this an AI agent?** * | No |
 | **GitHub** | https://github.com/Blockchain-Oracle/stillmine |
@@ -38,8 +38,8 @@ If a question asks for it:
 
 | | |
 |---|---|
-| In one line | Keep your Stellar address. Make it quantum-safe. The old key is switched off, a new one takes over, and everybody pays you as before. Pay, tap, swap, earn, borrow, call Bitcoin Up or Down, go long or short, and copy a trade. Gas is on us. |
-| What’s new | ML-DSA on a normal `G…` address, today: a 354-line contract joins the check that came with Protocol 30 to the address people already have. And a market Stellar didn’t have: rounds on where a price goes, decided by Reflector in a contract without an owner. |
+| In one line | Do what your Stellar wallet can’t. Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. Gas is on us. |
+| What’s new | Perps, bets on a price and copying a trade inside a Stellar wallet. ML-DSA on a normal `G…` address, today: a 354-line contract joins the check that came with Protocol 30 to the address people already have. And a market Stellar didn’t have: rounds on where a price goes, decided by Reflector in a contract without an owner. |
 | Network | Stellar Testnet |
 | Factory contract | `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA` |
 | Up or Down’s contract | `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD` |

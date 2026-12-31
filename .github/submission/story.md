@@ -1,8 +1,19 @@
-**Keep your Stellar address. Make it quantum-safe.**
+**Do what your Stellar wallet can’t.**
 
-Everybody who has your address can keep paying you there. Every invoice, saved contact and printed code still works. What changes is who can spend from it: the address’s ordinary key goes to weight 0, and from then on a small contract, your guard, moves the money, only after Stellar itself has checked an ML-DSA-65 signature.
+Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe. **Gas is on us. Always.**
 
-**Watch one address do it,** on 31 December 2026:
+![Stillmine: do what your Stellar wallet can’t](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
+
+Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
+
+**What we found in no other Stellar wallet** (looked up on 31 December 2026, on their own pages):
+
+- **Long or short, up to 10×:** 14 coins, with a stop loss, a take profit, and the price where it ends in sight from the start. [$100 of Bitcoin with 20 USDC, on Stellar](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194).
+- **Bet on where a price goes:** will Bitcoin be higher when the five-minute round ends? Everybody’s dollars go into one contract that nobody owns. [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [it pays whoever was right by itself](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721).
+- **See what people trade, and copy it:** what’s bought and sold right now, what each person really won and lost, and one slide to copy one trade. Every result is worked out from Stellar’s public record, so nobody can invent one.
+- **Quantum-safe, on the address you already have:** your old key is switched off and an ML-DSA-65 key takes over. Other quantum-safe wallets give you a new address. Here everybody pays you where they always did.
+
+**Watch one address change its key and carry on,** on 31 December 2026:
 
 | UTC | |
 |---|---|
@@ -13,18 +24,9 @@ Everybody who has your address can keep paying you there. Every invoice, saved c
 
 **Same address, 40 seconds, money both ways.** A few minutes later the same address [bought Bitcoin](https://stellar.expert/explorer/testnet/tx/d64cf221e067e6b93301738ce45748cf9d6b4b801d1115b6b88e728100c3bd6a), [bet on where it goes next](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [went long](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194) and [lent dollars](https://stellar.expert/explorer/testnet/tx/5117f93e2425694c67bba583372b9b3e9567310fc77b9187001c07a427625f99).
 
-**Around that is a whole wallet, so nobody needs a second app:**
+**And everything you’re used to, so nobody needs a second app:** pay a person, a name, a link, an exchange, or a phone held against yours. Every coin on Stellar with its real price and its graph. Swap, earn and borrow. USDC in from eight other networks, and back out. Other Stellar sites, and collectibles.
 
-- **The market:** every coin on Stellar with its real price, its graph, who holds it and who made it. Buy or sell on the same page.
-- **Up or Down:** will Bitcoin be higher when the five-minute round ends? Everybody’s dollars go into one contract that nobody owns, and it pays whoever was right by itself.
-- **Long or short:** 14 coins, up to ten times, with a stop loss, a take profit, and the price where it ends in sight from the start.
-- **Social:** what people trade right now, what they really won and lost, and one slide to copy a trade. Every result is worked out from Stellar’s public record, so nobody can invent one.
-- **Earn and borrow:** every place to earn beside the others, with what a year brings and who can change its rules.
-- **Pay:** a person, a name, a link, an exchange, or a phone held against yours. And USDC in and out of eight other networks.
-
-With your face or finger, on the web, in Chrome, on iPhone and on Android. Gas is on us. It runs on Stellar’s Testnet, and Mainnet is next.
-
-![Stillmine: keep your Stellar address, make it quantum-safe](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
+With your face or finger, on the web, in Chrome, on iPhone and on Android. It runs on Stellar’s Testnet, and Mainnet is next.
 
 ## Check it yourself
 
@@ -50,7 +52,9 @@ Or one thing at a time:
 
 ## The problem
 
-On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
+**Stellar can do more than its wallets let you.** You can go long on Bitcoin on Stellar today, bet on a price, or look at what others trade. Each of those is a website of its own. So somebody with a Stellar wallet goes from site to site, connects to each one, approves a transaction that the wallet can’t always explain, keeps some XLM ready for the fees, and has to come back to every site to see how it went. On other networks the big wallets have most of this inside.
+
+**And the address itself won’t be safe forever.** On Stellar, your address **is** your public key. Everyone who has ever paid you has it, and so does everyone who reads the public record. A large enough quantum computer could work out the private key from it and spend your money. None exists today, but an address you use for ten years will still be public when one does.
 
 Stellar can check quantum-safe signatures already, for contract accounts. That’s a new kind of address, starting with `C`. To use one you move everything you have, tell everybody who pays you, and find out who can’t send to it. For the normal `G…` address that people and exchanges use, Stellar’s own answer is planned for the first quarter of 2027.
 
@@ -137,7 +141,7 @@ One address on 31 December 2026, ordinary first and then quantum-safe:
 
 ## What it uses on Stellar
 
-- **ML-DSA in contracts** (CAP-87, Protocol 30): Stellar itself checks the quantum-safe signature
+- **ML-DSA in contracts** (CAP-87, Protocol 30): the guard checks the quantum-safe signature with the check that’s built into Stellar
 - **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts with `__check_auth`
 - **Signer weights and transactions agreed ahead,** for the switch, renewals and a way out
 - **Reflector’s** public prices, which decide a round

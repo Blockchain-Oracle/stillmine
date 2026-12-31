@@ -19,22 +19,6 @@ msgstr "14 jours avec notre clé secrète, et les 500 $ n’ont pas bougé"
 msgid "A code that opens Stillmine on your phone"
 msgstr "Un code qui ouvre Stillmine sur votre téléphone"
 
-#: apps/web/src/front/tale.tsx
-msgid "A real address"
-msgstr "Une vraie adresse"
-
-#: apps/web/src/front/tale.tsx
-msgid "A real address. Its old key is off right now."
-msgstr "Une vraie adresse. Son ancienne clé est déjà désactivée."
-
-#: apps/web/src/front/tale.tsx
-msgid "An example key"
-msgstr "Une clé d’exemple"
-
-#: apps/web/src/front/tale.tsx
-msgid "And you keep your address."
-msgstr "Et vous gardez votre adresse."
-
 #: apps/web/src/front/panes.tsx
 msgid "Chrome extension"
 msgstr "Extension Chrome"
@@ -47,6 +31,10 @@ msgstr "Impossible de charger cette langue."
 msgid "Dark"
 msgstr "Sombre"
 
+#: apps/web/src/front/opening.tsx
+msgid "Do what your Stellar wallet can’t."
+msgstr "Faites ce que votre portefeuille Stellar ne peut pas faire."
+
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -56,11 +44,7 @@ msgstr "Docs"
 msgid "Download the app"
 msgstr "Télécharger l’app"
 
-#: apps/web/src/front/tale.tsx
-msgid "Every wallet has a secret key."
-msgstr "Tout portefeuille a une clé secrète."
-
-#: apps/web/src/front/tale.tsx
+#: apps/web/src/front/opening.tsx
 msgid "Gas is on us. Always."
 msgstr "Le gas est pour nous. Toujours."
 
@@ -85,15 +69,13 @@ msgstr "Voici notre clé secrète. Déplacez les 500 $ et gardez-les"
 msgid "How it works, step by step"
 msgstr "Comment ça marche, étape par étape"
 
+#: apps/web/src/front/opening.tsx
+msgid "In the browser, a five-minute round on Bitcoin. On the phone, a long on Bitcoin that’s open. In the extension, a trade about to be copied."
+msgstr "Dans le navigateur, une manche de cinq minutes sur le Bitcoin. Sur le téléphone, un long sur le Bitcoin ouvert. Dans l’extension, un trade sur le point d’être copié."
+
 #: apps/web/src/front/panes.tsx
 msgid "Install it from a file, in three steps"
 msgstr "Installez-la depuis un fichier, en trois étapes"
-
-#: apps/web/src/front/tale.tsx
-msgid "Keep your Stellar address.\n"
-"Make it quantum-safe."
-msgstr "Gardez votre adresse Stellar.\n"
-"Rendez-la résistante au quantique."
 
 #: apps/web/src/front/head.tsx
 msgid "Language"
@@ -111,10 +93,6 @@ msgstr "Rien à installer"
 #: apps/web/src/front/head.tsx
 msgid "on"
 msgstr "sur"
-
-#: apps/web/src/front/tale.tsx
-msgid "One day, a quantum computer could work it out."
-msgstr "Un jour, un ordinateur quantique pourrait la trouver."
 
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
@@ -140,14 +118,6 @@ msgstr "Bientôt : 500 $ si vous les déplacez"
 msgid "Soon: our secret key, and $500 behind it"
 msgstr "Bientôt : notre clé secrète, et 500 $ derrière"
 
-#: apps/web/src/front/tale.tsx
-msgid "Stellar’s plan for 2027, working today"
-msgstr "Le plan de Stellar pour 2027, dès aujourd’hui"
-
-#: apps/web/src/front/tale.tsx
-msgid "Stillmine in a browser, as a Chrome extension and on a phone"
-msgstr "Stillmine dans un navigateur, en extension Chrome et sur un téléphone"
-
 #: apps/web/src/front/strip.tsx
 msgid "The $500 never moved"
 msgstr "Les 500 $ n’ont pas bougé"
@@ -156,18 +126,10 @@ msgstr "Les 500 $ n’ont pas bougé"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "La dernière version, pour le simulateur d’Apple"
 
-#: apps/web/src/front/tale.tsx
-msgid "Then do everything with it: pay, swap, earn, borrow, call Bitcoin Up or Down, go long or short, and copy the people who win."
-msgstr "Puis faites tout avec elle : payez, échangez, gagnez, empruntez, pariez sur le Bitcoin en Hausse ou Baisse, prenez un long ou un short, et copiez ceux qui gagnent."
+#: apps/web/src/front/opening.tsx
+msgid "Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trade you like. All on the Stellar address you already have, now quantum-safe."
+msgstr "Tradez des perps jusqu’à 10×, pariez sur le prix du Bitcoin dans cinq minutes, et copiez un trade qui vous plaît. Le tout sur l’adresse Stellar que vous avez déjà, désormais résistante au quantique."
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Site web"
-
-#: apps/web/src/front/tale.tsx
-msgid "Why the key opens nothing"
-msgstr "Pourquoi la clé n’ouvre rien"
-
-#: apps/web/src/front/tale.tsx
-msgid "With Stillmine, it opens nothing."
-msgstr "Avec Stillmine, elle n’ouvre rien."

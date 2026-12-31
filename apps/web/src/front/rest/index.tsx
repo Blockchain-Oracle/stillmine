@@ -2,10 +2,11 @@
 import { useEffect } from 'react'
 import { Dare } from './dare.tsx'
 import { End } from './end.tsx'
+import { Key } from './key.tsx'
 import { Places } from './places.tsx'
 import { Questions } from './questions.tsx'
 import { Rail } from './rail.tsx'
-import { Road } from './road.tsx'
+import { Only, Usual } from './road.tsx'
 import { Tap } from './tap.tsx'
 
 export default function Rest() {
@@ -15,7 +16,9 @@ export default function Rest() {
   }, [])
   return (
     <>
-      <Road />
+      <Only />
+      <Key />
+      <Usual />
       <Tap />
       <Rail />
       <Places />

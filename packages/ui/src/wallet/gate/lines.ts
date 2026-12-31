@@ -1,6 +1,6 @@
 /**
- * The two lines of our mark tell what the wallet does. They're woven round your coin, they become the way a payment
- * goes, they cross for a swap, one rises for what's earned, and they close round the passkey. Everything here is only a
+ * The two lines of our mark tell what the wallet does. They're woven round your coin, they become the stairs of a long,
+ * the way a price goes, somebody's trade and yours, and they close round the passkey. Everything here is only a
  * question of how long a scene has been on, so any moment of it can be drawn by itself.
  *
  * It's drawn in a square of 300. All lines wind the same way, so one bends into the next like a wire.
@@ -65,28 +65,70 @@ const path = even((u) => {
   const round = smooth((u - 0.12) / 0.76) * Math.PI * 2
   return [mix(YOU, THEM, u) + r * Math.sin(round), LOW - r + r * Math.cos(round)]
 })
-/* ---- Two that change places: one goes over, the other under ---- */
-const [WIDE, HIGH] = [88, 88]
-const over = even((u) => [150 + WIDE * Math.cos(u * Math.PI), 150 - HIGH * Math.sin(u * Math.PI)])
-const under = even((u) => [150 - WIDE * Math.cos(u * Math.PI), 150 + HIGH * Math.sin(u * Math.PI)])
-/* ---- What's kept, and what it becomes ---- */
-const GROUND = 252
-const kept = (u: number): Point => [mix(8, 292, u), GROUND]
-const grows = even((u) => [mix(8, 292, u), GROUND - 112 * smooth((u - 0.1) / 0.74)])
-/** Where a round thing stands that rolls on it. */
-const onto = (u: number, far: number): Point => {
-  const [p, q] = [grows(u - 0.01), grows(u + 0.01)]
-  const long = Math.hypot(q[0] - p[0], q[1] - p[1])
-  const [x, y] = grows(u)
-  return [x + ((q[1] - p[1]) / long) * far, y - ((q[0] - p[0]) / long) * far]
+/** From one point to the next, with round corners. */
+function through(all: Point[], r: number) {
+  const toward = (from: Point, to: Point): Point => {
+    const part = r / Math.hypot(to[0] - from[0], to[1] - from[1])
+    return [mix(from[0], to[0], part), mix(from[1], to[1], part)]
+  }
+  const parts: [Point, Point, Point][] = []
+  let from = all[0] as Point
+  const straight = (to: Point) => parts.push([from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], to])
+  for (let i = 1; i < all.length - 1; i++) {
+    const [before, at, after] = all.slice(i - 1, i + 2) as [Point, Point, Point]
+    straight(toward(at, before))
+    from = toward(at, after)
+    parts.push([toward(at, before), at, from])
+  }
+  straight(all.at(-1) as Point)
+  return even((u) => {
+    const at = clamp(u) * parts.length
+    const [p, q, s] = parts[Math.min(parts.length - 1, Math.floor(at))] as [Point, Point, Point]
+    const t = at - Math.min(parts.length - 1, Math.floor(at))
+    const on = (k: 0 | 1) => (1 - t) ** 2 * p[k] + 2 * t * (1 - t) * q[k] + t * t * s[k]
+    return [on(0), on(1)]
+  })
 }
+/* ---- Stairs that get higher each time, as a long does with its times ---- */
+const stairs = through(
+  [
+    [10, 250],
+    [88, 250],
+    [88, 214],
+    [166, 214],
+    [166, 154],
+    [238, 154],
+    [238, 66],
+    [290, 66],
+  ],
+  17,
+)
+/* ---- How a price goes. It ends higher than it began ---- */
+const price = through(
+  [
+    [10, 176],
+    [48, 206],
+    [82, 226],
+    [128, 130],
+    [162, 168],
+    [194, 142],
+    [226, 222],
+    [290, 74],
+  ],
+  6,
+)
+/* ---- Somebody's trade, and then the same one again ---- */
+const twice = even((u) => {
+  const own = u < 0.5 ? u * 2 : u * 2 - 1
+  const r = 50 * smooth(own / 0.4) * smooth((1 - own) / 0.4)
+  const turn = smooth((own - 0.12) / 0.76) * Math.PI * 2
+  return [mix(YOU, THEM, u) + r * Math.sin(turn), LOW - r + r * Math.cos(turn)]
+})
 
 const still = (x: number, y: number, is = 1, turn = 0): Pose => ({ x, y, is, turn })
 export const DARK: Rgb = [23, 22, 15]
 const WHITE: Rgb = [255, 255, 255]
 const YELLOW: Rgb = [255, 216, 31]
-/** How wide the dollar coin is, half of it. The same number is in welcome.css. */
-const COIN = 54
 
 /** How long our icon lies still, and by when it's open. */
 export const [LIES, OPEN] = [260, 1480]
@@ -234,37 +276,64 @@ export const TALES = {
       }
     },
   },
-  swap: {
-    a: DARK,
-    b: WHITE,
-    rests: 2400,
-    at: (ms) => {
-      const gone = glides(ms, 1000, 2300)
-      return {
-        ...wire,
-        a: along(over),
-        b: along(under),
-        things: {
-          xlm: still(...over(1 - gone), 1.02 * lands(ms, 160)),
-          usdc: still(...under(1 - gone), 1.13 * lands(ms, 260)),
-        },
-      }
-    },
-  },
-  /** It rolls up the line that rises from what was put in, and there's more of it at the top. */
-  earn: {
+  /** The coin goes up the stairs, and is worth more on each. */
+  long: {
     a: YELLOW,
     b: WHITE,
     rests: 2700,
     at: (ms) => {
-      const gone = glides(ms, 650, 2500)
-      const u = mix(0.19, 0.82, gone)
-      const is = mix(0.78, 1.16, gone)
+      const gone = 0.9 * glides(ms, 500, 2500)
+      const [x, y] = stairs(gone)
       return {
         ...wire,
-        a: along(grows, mix(0.3, 1, gone)),
-        b: along(kept),
-        things: { usdc: still(...onto(u, COIN * is + WIRE / 2), is, gone * 360) },
+        a: along(stairs, gone),
+        b: along(stairs),
+        things: { usdc: still(x, y, mix(0.5, 1, gone) * lands(ms, 160), gone * 400) },
+      }
+    },
+  },
+  /** It follows the price, and is higher at the end. */
+  round: {
+    a: DARK,
+    b: WHITE,
+    rests: 2900,
+    at: (ms) => {
+      const all = glides(ms, 500, 2500)
+      const gone = 0.88 * all
+      const [x, y] = price(gone)
+      const is = 0.66 * lands(ms, 160) * (1 + 0.2 * knock(ms, 2480))
+      return {
+        ...wire,
+        a: along(price, gone),
+        b: along(price),
+        // It stands upright when it's there.
+        things: { usdc: still(x, y, is, all * 720) },
+      }
+    },
+  },
+  /** Somebody did it, and then you do. */
+  copy: {
+    a: YELLOW,
+    b: WHITE,
+    rests: 3200,
+    at: (ms) => {
+      const gone = (glides(ms, 500, 1400) + glides(ms, 1750, 2800)) / 2
+      const [x, y] = twice(gone)
+      const there = lands(ms, 2760, 480)
+      return {
+        ...wire,
+        a: along(twice, gone),
+        b: along(twice),
+        things: {
+          them: still(YOU, LOW, lands(ms, 160)),
+          you: still(THEM, LOW, lands(ms, 300) * (1 + 0.16 * knock(ms, 2820))),
+          usdc: still(
+            mix(x, THEM + 36, there),
+            mix(y, LOW - 38, there),
+            mix(clamp(gone / 0.09), 0.52, there),
+            gone * 720,
+          ),
+        },
       }
     },
   },
