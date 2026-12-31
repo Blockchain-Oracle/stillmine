@@ -2,10 +2,12 @@
 import { t } from '@lingui/core/macro'
 import type { WayId } from '@stillmine/core/earn/ways'
 import type { Earn } from '@stillmine/core/flow'
+import { ltr, percent } from '@stillmine/core/say'
 import { ON_ITS_WAY } from '@stillmine/core/words'
 import type { RefObject } from 'react'
 import { useOnline } from '../../data.tsx'
 import { Forth } from '../../icons/bold-more.tsx'
+import { useMoney } from '../bindings.tsx'
 import { End, useFirst } from '../market/after.tsx'
 import { codeOf, Logo } from '../pieces.tsx'
 
@@ -14,13 +16,21 @@ export interface Said {
   usd?: number
   /** What it brings or costs in a year, and where the loan ends then. */
   year?: number
-  ends?: number | undefined
+  ends?: string | undefined
   all?: boolean
   way?: WayId
   /** Lumens that moved. */
   xlm?: bigint
   /** Some lay behind the loan already. */
   more?: boolean
+}
+/** Where a loan ends. Testnet's pool keeps a price of its own, so there it's a fall: the graph beside it shows the real price. */
+export function useEnds({ same, price: now }: { same: boolean; price: number | undefined }) {
+  const { price } = useMoney()
+  return (at: number | undefined) => {
+    if (at === undefined) return '—'
+    return same || !now ? price(at) : t`${ltr(percent(Math.max(0, 1 - at / now), 0))} lower`
+  }
 }
 export type Task = 'in' | 'out' | 'borrow' | 'back' | 'more' | 'less'
 export interface TrayOf {

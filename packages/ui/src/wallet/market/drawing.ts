@@ -159,6 +159,8 @@ const LINE = { top: 62, foot: 116, end: 26 }
 const LOW = 240
 /** Over the candles, for the times below them, and for the row of studies under those. */
 const BARS = { top: 34, times: 26, studies: 40 }
+/** In a small window the candles come first: what's under them waits until this much is left for them. */
+const [CLOSE, LEAST] = [20, 56]
 /** Milliseconds: folding into candles, bending into another line, another length of candle. */
 export const [FOLDS, BENDS, SWAPS] = [640, 560, 460] as const
 /** Stepping back to let them choose a price, and room over and under everything then. */
@@ -447,7 +449,11 @@ export function makeGraph(stage: Stage) {
     }
     if (steps % 1) wake(60)
     dim = mix(dim, waits && now - waits > 260 ? 1 : 0, soft)
-    for (const s of ['vol', 'rsi', 'macd'] as const) tall[s] = mix(tall[s], studies.includes(s) ? 1 : 0, soft)
+    let spare = h - BARS.top - BARS.times - BARS.studies - 6 - LEAST
+    for (const s of ['vol', 'rsi', 'macd'] as const) {
+      if (studies.includes(s)) spare -= STRIPS[s] + 8
+      tall[s] = mix(tall[s], studies.includes(s) && spare >= 0 ? 1 : 0, soft)
+    }
     for (const s of ['ma', 'bol'] as const) lit[s] = mix(lit[s], studies.includes(s) ? 1 : 0, soft)
     if (!bars.length) return
     if (glide && !finger) {
@@ -491,6 +497,7 @@ export function makeGraph(stage: Stage) {
     const strips = (Object.keys(STRIPS) as Strip[]).reduce((s, n) => s + tall[n] * (STRIPS[n] + 8), 0)
     const [above, under] = h < LOW ? [26, 40] : [LINE.top, LINE.foot]
     const barsEnd = w - axis
+    const barsTop = h < LOW ? CLOSE : BARS.top
     const barsFoot = h - BARS.studies - BARS.times - strips - 6
     // To choose a price they need room over and under today's, so the graph steps back before the line is dragged. Then a
     // pixel is worth the same money all the way.
@@ -528,7 +535,7 @@ export function makeGraph(stage: Stage) {
       ...{ low: mix(base.low, there.low, E), high: mix(base.high, there.high, E) },
     }
     const M = Math.max(A, S)
-    const top = mix(mix(above, AIR, M), BARS.top, E)
+    const top = mix(mix(above, AIR, M), barsTop, E)
     const foot = mix(mix(h - under, h - AIR, M), barsFoot, E)
     const right = mix(w - LINE.end, barsEnd, E)
     const across = (at: number) => ((at - v.from) / (v.to - v.from)) * right
@@ -585,11 +592,23 @@ export function makeGraph(stage: Stage) {
       pen.globalAlpha = 1
     }
     const ladder = bars.length
-      ? pricesBetween(there.low, there.high, barsFoot - BARS.top)
+      ? pricesBetween(there.low, there.high, barsFoot - barsTop)
       : { list: [], step: 1 }
     hang(level, foot, bars.length && fold > 0.5 ? level((bars.at(-1) as Bar).close) : undefined, axis)
     if (fold < 1)
-      waves({ E, ys, at, stop, ladder, barsEnd, barsFoot, there, A, S: S ? `${S} ${v.low} ${v.high}` : '' })
+      waves({
+        E,
+        ys,
+        at,
+        stop,
+        ladder,
+        barsEnd,
+        barsTop,
+        barsFoot,
+        there,
+        A,
+        S: S ? `${S} ${v.low} ${v.high}` : '',
+      })
     else ladderOnly(ladder.list, level, barsEnd, foot, ms)
     if (held !== undefined) {
       pen.globalAlpha = 0.72
@@ -707,6 +726,7 @@ export function makeGraph(stage: Stage) {
     stop: number
     ladder: { list: number[] }
     barsEnd: number
+    barsTop: number
     barsFoot: number
     there: View
     A: number
@@ -724,7 +744,7 @@ export function makeGraph(stage: Stage) {
       mix(mix(o.at(x), o.at(x, one), clamp(deep / 0.16)), o.at(x, two), clamp((deep - 0.16) / 0.5))
     const down = [...o.ladder.list].reverse()
     const lies = (price: number) =>
-      BARS.top + ((o.there.high - price) / (o.there.high - o.there.low)) * (o.barsFoot - BARS.top)
+      o.barsTop + ((o.there.high - price) / (o.there.high - o.there.low)) * (o.barsFoot - o.barsTop)
     const right = mix(w, o.barsEnd, o.E)
     const every = coarse ? 7 : wide() ? 6 : 5
     const taken = new Set<number>()

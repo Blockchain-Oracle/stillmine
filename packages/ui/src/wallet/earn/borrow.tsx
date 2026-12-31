@@ -17,7 +17,7 @@ import { usdOf } from '../rounds/slips.ts'
 import { type Borrowing, COVER, coverAt, fallAt } from './borrowing.ts'
 import { useEarnNow } from './earn-now.ts'
 import { whyEarn } from './says.ts'
-import { Adding, type Task, type TrayOf, Two } from './trays.tsx'
+import { Adding, type Task, type TrayOf, Two, useEnds } from './trays.tsx'
 import '../market/trade.css'
 import '../perps/perps.css'
 
@@ -47,7 +47,8 @@ export function Borrow({
 }) {
   const { data: home } = useHome()
   const online = useOnline()
-  const { price, money } = useMoney()
+  const { money } = useMoney()
+  const written = useEnds(b)
   const whole = useWhole()
   const [, go] = useLocation()
   const cover = coverAt(step)
@@ -83,7 +84,13 @@ export function Borrow({
             }
           : undefined,
     },
-    (id) => onMade(id, { usd, ends, more: b.loan.down > 0n, ...(year !== undefined && { year }) }),
+    (id) =>
+      onMade(id, {
+        usd,
+        ends: ends === undefined ? undefined : written(ends),
+        more: b.loan.down > 0n,
+        ...(year !== undefined && { year }),
+      }),
   )
   holds.current = it.busy
   useEffect(() => onEnds(ends), [ends, onEnds])
@@ -149,8 +156,8 @@ export function Borrow({
       />
       <dl className="or-lines">
         <div>
-          <dt>{t`Ends if Lumens falls to`}</dt>
-          <dd>{ends === undefined ? '—' : price(ends)}</dd>
+          <dt>{b.same ? t`Ends if Lumens falls to` : t`Ends at`}</dt>
+          <dd>{written(ends)}</dd>
         </div>
         {low !== undefined && (
           <div>

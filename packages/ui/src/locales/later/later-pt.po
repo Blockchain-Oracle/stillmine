@@ -327,6 +327,8 @@ msgid "{0} lost"
 msgstr "{0} perdidos"
 
 #. placeholder {0}: farOf(far)
+#. placeholder {0}: ltr(percent(Math.max(0, 1 - at / now), 0))
+#: packages/ui/src/wallet/earn/trays.tsx
 #: packages/ui/src/wallet/perps/ends.tsx
 msgid "{0} lower"
 msgstr "{0} abaixo"
@@ -3410,6 +3412,8 @@ msgstr "Termina {0} abaixo"
 msgid "ends {far} away"
 msgstr "termina a {far}"
 
+#: packages/ui/src/wallet/earn/after.tsx
+#: packages/ui/src/wallet/earn/borrow.tsx
 #: packages/ui/src/wallet/earn/loaned.tsx
 #: packages/ui/src/wallet/earn/more.tsx
 #: packages/ui/src/wallet/earn/pay-back.tsx
@@ -8922,6 +8926,10 @@ msgstr "O dele está fechado"
 #: packages/ui/src/wallet/across/bringing.ts
 msgid "Then {name} asks once more. Keep this open."
 msgstr "Depois {name} pergunta mais uma vez. Deixe isto aberto."
+
+#: packages/ui/src/wallet/earn/loaned.tsx
+msgid "Then Blend sells some of yours to pay the loan."
+msgstr "Aí a Blend vende parte dos seus para pagar o empréstimo."
 
 #: packages/core/src/words/more.ts
 msgid "Then carry on."

@@ -23,6 +23,8 @@ const WAVES = MONTHS.map((m) =>
   }).join(''),
 )
 const STILL = 'M0 4H56'
+/** Cut off, as every amount of theirs is: the number over the ways says the same one. */
+const cents = (usd: number) => Math.floor(usd * 100 + 1e-6) / 100
 /** A way that brings a little still moves a little. */
 const LOWEST = 0.12
 
@@ -100,7 +102,7 @@ export function Columns({
                     ? ''
                     : '—'
                   : brings
-                    ? ltr(`+${whole(brings >= 100 ? Math.round(brings) : Math.round(brings * 100) / 100)}`)
+                    ? ltr(`+${whole(brings >= 100 ? Math.round(brings) : cents(brings))}`)
                     : whole(0)}
               </b>
             </span>

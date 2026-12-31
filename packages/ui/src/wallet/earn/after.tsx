@@ -48,7 +48,8 @@ export interface AfterOf {
 
 export function After({ a, what: w, said, owed, onAgain, onDone, onClose }: AfterOf) {
   const online = useOnline()
-  const { price, money } = useMoney()
+  const { money } = useMoney()
+  const { network } = useSaved()
   const hide = useHide()
   const now = useNow(500)
   useShows(a.id)
@@ -93,8 +94,8 @@ export function After({ a, what: w, said, owed, onAgain, onDone, onClose }: Afte
           {w.does === 'lend' && said.year !== undefined && said.year > 0 && (
             <Line name={t`In a year`}>{t`about ${ltr(`+${money(said.year)}`)}`}</Line>
           )}
-          {said.ends !== undefined && !said.all && (
-            <Line name={t`Ends if Lumens falls to`}>{price(said.ends)}</Line>
+          {!!said.ends && !said.all && (
+            <Line name={network === 'mainnet' ? t`Ends if Lumens falls to` : t`Ends at`}>{said.ends}</Line>
           )}
           {w.does === 'borrow' && !!w.down && (
             <Line name={t`Behind your loan`}>

@@ -19,7 +19,7 @@ import { usdOf } from '../rounds/slips.ts'
 import { ThingLogo } from '../thing.tsx'
 import type { Borrowing } from './borrowing.ts'
 import { coverAt, stepAt } from './borrowing.ts'
-import type { Task } from './trays.tsx'
+import { type Task, useEnds } from './trays.tsx'
 import { Sum, Turning } from './turning.tsx'
 import '../market/graph.css'
 
@@ -59,6 +59,7 @@ export function Loaned({
 }) {
   const online = useOnline()
   const { money, price, rate } = useMoney()
+  const written = useEnds(b)
   const whole = useWhole()
   const hide = useHide()
   const { loan } = b
@@ -108,13 +109,17 @@ export function Loaned({
       ) : near && fall !== undefined && b.ends !== undefined ? (
         <p>
           <b>{t`${ltr(percent(Math.max(0, fall)))} away from its end`}</b>
-          <small>{t`If Lumens falls to ${price(b.ends)}, Blend sells some of yours to pay the loan.`}</small>
+          <small>
+            {b.same
+              ? t`If Lumens falls to ${price(b.ends)}, Blend sells some of yours to pay the loan.`
+              : t`Then Blend sells some of yours to pay the loan.`}
+          </small>
         </p>
       ) : null}
       <div className="ea-tiles">
         <span>
           <small>{t`Ends at`}</small>
-          <b>{from === undefined ? '—' : price(from)}</b>
+          <b>{written(from)}</b>
         </span>
         <span>
           <small>{t`Can still fall`}</small>

@@ -5,13 +5,13 @@ import { ltr } from '@stillmine/core/say'
 import { useEffect } from 'react'
 import { useOne } from '../amount/one.ts'
 import { Amount } from '../amount/rows.tsx'
-import { useHide, useMoney } from '../bindings.tsx'
+import { useHide } from '../bindings.tsx'
 import { Top, Yes } from '../perps/foot.tsx'
 import { brief } from '../pieces.tsx'
 import type { Borrowing } from './borrowing.ts'
 import { useEarnNow } from './earn-now.ts'
 import { whyEarn } from './says.ts'
-import { type Task, Then, type TrayOf, Two } from './trays.tsx'
+import { type Task, Then, type TrayOf, Two, useEnds } from './trays.tsx'
 import '../market/trade.css'
 import '../perps/perps.css'
 
@@ -36,7 +36,7 @@ export function More({
   onEnds: (at: number | undefined) => void
   onTask: (to: Task) => void
 }) {
-  const { price } = useMoney()
+  const written = useEnds(b)
   const hide = useHide()
   const { loan } = b
   const free = back ? b.back : b.xlm
@@ -66,7 +66,7 @@ export function More({
             }
           : undefined,
     },
-    (id) => onMade(id, { ends, xlm: units, all }),
+    (id) => onMade(id, { ends: ends === undefined ? undefined : written(ends), xlm: units, all }),
   )
   holds.current = it.busy
   useEffect(() => onEnds(ends), [ends, onEnds])
@@ -117,7 +117,7 @@ export function More({
           then={down > 0n ? hide(many(down)) : t`Nothing`}
         />
         {b.ends !== undefined && ends !== undefined && (
-          <Then name={t`Ends at`} is={price(b.ends)} then={price(ends)} bad={back} />
+          <Then name={t`Ends at`} is={written(b.ends)} then={written(ends)} bad={back} />
         )}
       </dl>
       <Yes

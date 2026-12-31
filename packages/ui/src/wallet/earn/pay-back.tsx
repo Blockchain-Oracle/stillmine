@@ -15,7 +15,7 @@ import type { Borrowing } from './borrowing.ts'
 import { useEarnNow } from './earn-now.ts'
 import { nameIn } from './put-in.tsx'
 import { whyEarn } from './says.ts'
-import { paidWith, type Task, Then, type TrayOf, Two } from './trays.tsx'
+import { paidWith, type Task, Then, type TrayOf, Two, useEnds } from './trays.tsx'
 import '../market/trade.css'
 import '../perps/perps.css'
 
@@ -42,7 +42,8 @@ export function PayBack({
   onTask: (to: Task) => void
 }) {
   const { network } = useSaved()
-  const { price, money } = useMoney()
+  const { money } = useMoney()
+  const written = useEnds(b)
   const whole = useWhole()
   const hide = useHide()
   const { loan } = b
@@ -96,7 +97,13 @@ export function PayBack({
             }
           : undefined,
     },
-    (id) => onMade(id, { usd, all, ends, ...(all && { xlm: loan.down }) }),
+    (id) =>
+      onMade(id, {
+        usd,
+        all,
+        ends: ends === undefined ? undefined : written(ends),
+        ...(all && { xlm: loan.down }),
+      }),
   )
   holds.current = it.busy
   useEffect(() => onEnds(ends), [ends, onEnds])
@@ -154,7 +161,7 @@ export function PayBack({
                 </div>
               )
             ) : b.ends !== undefined && ends !== undefined ? (
-              <Then name={t`Ends at`} is={price(b.ends)} then={price(ends)} />
+              <Then name={t`Ends at`} is={written(b.ends)} then={written(ends)} />
             ) : null}
           </dl>
           <Yes
