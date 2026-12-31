@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Action, Swap } from '../flow/index.ts'
-import { activity, asFile, isTiny, joined } from './activity.ts'
+import { activity, asFile, type Item, isTiny, joined } from './activity.ts'
 import { choices, fits, type Look, monthOf, totals } from './find.ts'
 import type { Row } from './rows.ts'
 
@@ -23,6 +23,29 @@ test('today, yesterday, the days of the week, then months, with a year only when
     months.map((m) => m.name),
     ['Today', 'Yesterday', 'Monday', 'December', 'November', 'November 2025'],
   )
+})
+
+test('taking a coin is one line, and an address that stays open keeps every line', () => {
+  const at = (seconds: number, kind: Row['kind'], more: Partial<Row> = {}) =>
+    row(NOW - seconds * 1_000, { kind, id: `${seconds}`, hash: `${seconds}`, ...more })
+  const locked = at(10, 'protected', { again: true })
+  const steps = [at(20, 'coin-added'), at(22, 'deposit'), at(25, 'security')]
+  const before = at(60, 'received')
+  const kinds = (rows: Row[], how: Parameters<typeof activity>[2] = NOW) =>
+    activity([], rows, how).months.flatMap((m) =>
+      m.items.map((i) => (i.from === 'stellar' ? i.row.kind : '')),
+    )
+  assert.deepEqual(kinds([at(5, 'swapped'), locked, ...steps, before]), ['swapped', 'coin-added', 'received'])
+  // Stellar's deposit may have come before the address was opened.
+  assert.deepEqual(kinds([locked, steps[0] as Row, steps[2] as Row, at(26, 'deposit')]), ['coin-added'])
+  // Nobody locked it again, or it wasn't about a coin: that's news.
+  assert.deepEqual(kinds([...steps, before]), ['coin-added', 'deposit', 'security', 'received'])
+  assert.deepEqual(kinds([locked, steps[2] as Row]), ['protected', 'security'])
+  assert.deepEqual(kinds([locked, ...steps, at(28, 'security')]).length, 5)
+  assert.deepEqual(kinds([locked, at(900, 'coin-added'), at(901, 'security')]).length, 3)
+  // Whoever looks for security finds all of it.
+  const look = { now: NOW, only: (i: Item) => i.from === 'stellar' && i.row.kind !== 'swapped' }
+  assert.deepEqual(kinds([locked, ...steps], look), ['protected', 'coin-added', 'deposit', 'security'])
 })
 
 test('a crumb from a stranger is counted, not listed', () => {

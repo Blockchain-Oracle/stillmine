@@ -65,10 +65,35 @@ export interface Shown {
   locale?: string
 }
 
+/** From opening the address to locking it again. It takes twenty seconds, and is over by itself after a few minutes. */
+const OPENED = 300_000
+/**
+ * Taking a coin opens the address for a moment, and Stellar tells that in four lines: opened, a deposit, the coin, and
+ * locked again. To a person it's one thing, so the coin's line stands for all of it. `rows`: newest first. An address
+ * that was opened and not locked again keeps every line.
+ */
+export function folded(rows: readonly Row[]): Row[] {
+  const hidden = new Set<Row>()
+  rows.forEach((lock, n) => {
+    if (lock.kind !== 'protected' || !lock.again) return
+    const steps: Row[] = []
+    for (const r of rows.slice(n + 1)) {
+      if (lock.at - r.at > OPENED || !PARTS.includes(r.kind)) break
+      steps.push(r)
+    }
+    const opens = steps.filter((r) => r.kind === 'security').length
+    if (opens !== 1 || !steps.some((r) => COINS.includes(r.kind))) return
+    for (const r of [lock, ...steps.filter((r) => !COINS.includes(r.kind))]) hidden.add(r)
+  })
+  return rows.filter((r) => !hidden.has(r))
+}
+const COINS: readonly Row['kind'][] = ['coin-added', 'coin-gone']
+const PARTS: readonly Row['kind'][] = [...COINS, 'deposit', 'security']
+
 export function activity(actions: readonly Action[], rows: readonly Row[], how: number | Shown): Activity {
   const {
     now,
-    only = () => true,
+    only,
     prices,
     known,
     guard,
@@ -80,7 +105,8 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
   const mine = actions.filter((a) => !a.end?.hash || !told.has(a.end.hash))
   const ours = new Set(mine.flatMap((a) => a.mid?.hash ?? []))
   const back = oneTimeOf(actions)
-  const seen = rows.filter(
+  // Whoever looks for something finds every step.
+  const seen = (only ? rows : folded(rows)).filter(
     (r) =>
       !ours.has(r.hash) &&
       !(cameIn(r) && (back.has(r.who ?? '') || (guard && r.who === guard))) &&
@@ -95,7 +121,7 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
     ...mine.filter((a) => !isRunning(a)).map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a })),
     ...seen.filter((r) => strangers || !small?.has(r)).map((r) => item(r, small?.has(r))),
   ]
-    .filter(only)
+    .filter(only ?? (() => true))
     .sort((a, b) => b.at - a.at)
   const nameOf = days(now, locale)
   const months: Activity['months'] = []
@@ -108,9 +134,9 @@ export function activity(actions: readonly Action[], rows: readonly Row[], how: 
     now: mine
       .filter(isRunning)
       .map((a): Item => ({ from: 'here', id: a.id, at: a.at, action: a }))
-      .filter(only),
+      .filter(only ?? (() => true)),
     months,
-    tiny: [...(small ?? [])].filter((r) => only(item(r, true))).length,
+    tiny: [...(small ?? [])].filter((r) => !only || only(item(r, true))).length,
   }
 }
 
