@@ -15,6 +15,8 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.*', 'src/test/**', 'src/**/*.d.ts', 'src/locales/**'],
+      // Screens are mostly tried in the running app. This is where the tests stand, so that they never reach less.
+      thresholds: { lines: 17, branches: 11, functions: 13, statements: 16 },
     },
   },
 })

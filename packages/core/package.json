@@ -145,7 +145,7 @@
     "prove:thief": "node prove/thief.ts",
     "prove:life": "node prove/life.ts",
     "test": "node --test \"src/**/*.test.ts\"",
-    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=70 --test-coverage-branches=84 --test-coverage-functions=63 --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@lingui/core": "6.12.0",

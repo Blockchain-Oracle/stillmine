@@ -10,7 +10,7 @@
     "postinstall": "node look/read.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc && tsc -p look && node look/together.mjs",
-    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test \"src/**/*.test.ts\""
+    "coverage": "node --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=77 --test-coverage-branches=68 --test-coverage-functions=65 --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@expo-google-fonts/geist": "0.4.2",
