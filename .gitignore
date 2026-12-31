@@ -24,6 +24,8 @@ google-services.json
 GoogleService-Info.plist
 .source/
 next-env.d.ts
+# Next writes this one by itself. Ours is in the main folder.
+apps/docs/AGENTS.md
 apps/mobile/src/draw/*.gen.json
 contracts/target
 contracts/collection/target

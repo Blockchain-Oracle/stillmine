@@ -1,5 +1,12 @@
-# Two public keys that look like secrets. Everything else is still searched, and `pnpm secrets` runs on every push.
+# Public things that look like secrets. Everything else is still searched, and `pnpm secrets` runs on every push.
 # The fingerprint of an address's public keys, shown on the front page.
 414651e3169539494172e599f532ff99f2d7c465:apps/web/src/front/happened.json:generic-api-key:4
 # The extension's public key. Chrome works out its ID from it. The private one isn't in the repository.
 ccb8312451d3316c3f6b3aa905d8d26efc4b7f6c:apps/extension/wxt.config.ts:generic-api-key:9
+7f514abc70b211d771d67d75bb323e14b762a48f:apps/web/src/front/happened.json:generic-api-key:4
+35f2be1b7566f17c31965b92d089ca97aa3e2145:apps/web/src/front/happened.json:generic-api-key:4
+# A Stellar address, as Stellar's own record shows it.
+738d765e19d490a4f6efdab5674c1ebb7144f103:README.md:generic-api-key:46
+# The example that's printed in the standard for messages to a browser, RFC 8291.
+c52f9db41d5429d305394da1ff457432d71f9eca:apps/api/src/messages/web.test.ts:generic-api-key:9
+c52f9db41d5429d305394da1ff457432d71f9eca:apps/api/src/messages/web.test.ts:generic-api-key:10
