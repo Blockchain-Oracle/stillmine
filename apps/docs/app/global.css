@@ -117,6 +117,10 @@ body {
   overflow-wrap: anywhere;
   white-space: normal;
 }
+/* A file and its line stay in one piece: "guard/lib.r" and "s:259" is nobody's file. */
+.prose td a code {
+  white-space: nowrap;
+}
 .prose td:first-child code {
   white-space: nowrap;
 }

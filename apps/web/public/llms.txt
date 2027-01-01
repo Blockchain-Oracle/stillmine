@@ -27,6 +27,7 @@ It runs on Stellar's Mainnet and on its Testnet. Its contracts are on Mainnet si
 - [Quick start](https://github.com/Blockchain-Oracle/stillmine#quick-start): `node proof/all.mjs`, from a clone, checks every linked transaction, the tests, the contracts and a brand-new address with one command
 - [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` on Testnet and `node proof/check.mjs mainnet` on Mainnet ask Stellar about every transaction, verify each ML-DSA signature on your computer, and compare every amount, fee and payer
 - [Every feature, with its transaction](https://github.com/Blockchain-Oracle/stillmine#every-feature-with-its-transaction)
+- [Every tool on Stellar that it uses](https://github.com/Blockchain-Oracle/stillmine#how-stillmine-uses-stellar): Zenex, Blend, Aquarius, Reflector, Noether, Circle and Stellar itself, each with the line of code that calls it and its transaction
 - [What it protects, and how to stay safe](https://docs.stillmine.xyz/check/safe)
 
 ## Read more
