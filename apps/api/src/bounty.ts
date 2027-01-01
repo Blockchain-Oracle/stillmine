@@ -21,5 +21,6 @@ export function bountyFrom(set: string | undefined): Bounty | undefined {
   }
   console.error('BOUNTY can’t be read, or its key isn’t the address’s own. It stays closed.')
 }
+/** Before it opens, only when that is: the page counts down to it. */
 export const shown = (b: Bounty | undefined, now: number) =>
-  b && now >= b.opens ? b : { is: 'soon' as const }
+  b && now >= b.opens ? b : { is: 'soon' as const, ...(b && { opens: b.opens }) }

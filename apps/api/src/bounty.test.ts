@@ -10,7 +10,8 @@ const at = Date.parse(opens)
 
 test('nobody gets the bounty’s key or address a moment before it opens', () => {
   const b = bountyFrom(JSON.stringify({ opens, address, key }))
-  assert.deepEqual(shown(b, at - 1), { is: 'soon' })
+  // The day, and nothing else.
+  assert.deepEqual(shown(b, at - 1), { is: 'soon', opens: at })
   assert.deepEqual(shown(b, at), { opens: at, address, key })
 })
 test('a bounty whose key isn’t the address’s own never opens', () => {
