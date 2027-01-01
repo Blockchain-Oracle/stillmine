@@ -40,6 +40,13 @@ msgstr "Gelap"
 msgid "days"
 msgstr "hari"
 
+#. The page with our video
+#. The page with our video
+#: apps/web/src/front/head.tsx
+#: apps/web/src/front/panes.tsx
+msgid "Demo"
+msgstr "Demo"
+
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -142,6 +149,10 @@ msgstr "Versi terbaru, untuk Simulator Apple"
 #: apps/web/src/front/lost.tsx
 msgid "There’s nothing at this address"
 msgstr "Tidak ada apa-apa di alamat ini"
+
+#: apps/web/src/front/panes.tsx
+msgid "Watch it in one minute"
+msgstr "Tonton dalam satu menit"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"

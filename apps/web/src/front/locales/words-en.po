@@ -40,6 +40,13 @@ msgstr "Dark"
 msgid "days"
 msgstr "days"
 
+#. The page with our video
+#. The page with our video
+#: apps/web/src/front/head.tsx
+#: apps/web/src/front/panes.tsx
+msgid "Demo"
+msgstr "Demo"
+
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -142,6 +149,10 @@ msgstr "The newest build, for Apple’s Simulator"
 #: apps/web/src/front/lost.tsx
 msgid "There’s nothing at this address"
 msgstr "There’s nothing at this address"
+
+#: apps/web/src/front/panes.tsx
+msgid "Watch it in one minute"
+msgstr "Watch it in one minute"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"

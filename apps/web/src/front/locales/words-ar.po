@@ -40,6 +40,13 @@ msgstr "داكن"
 msgid "days"
 msgstr "أيام"
 
+#. The page with our video
+#. The page with our video
+#: apps/web/src/front/head.tsx
+#: apps/web/src/front/panes.tsx
+msgid "Demo"
+msgstr "العرض"
+
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
 msgid "Docs"
@@ -142,6 +149,10 @@ msgstr "أحدث نسخة، لمحاكي Apple"
 #: apps/web/src/front/lost.tsx
 msgid "There’s nothing at this address"
 msgstr "لا يوجد شيء في هذا العنوان"
+
+#: apps/web/src/front/panes.tsx
+msgid "Watch it in one minute"
+msgstr "شاهده في دقيقة واحدة"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"

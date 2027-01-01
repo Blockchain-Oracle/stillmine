@@ -1,6 +1,6 @@
 import { lingui } from '@lingui/vite-plugin'
 import { API, REACHES } from '@stillmine/core/config'
-import { WEB } from '@stillmine/core/config/links'
+import { VIDEO, WEB } from '@stillmine/core/config/links'
 import { REACHES_ACROSS } from '@stillmine/core/config/others'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -28,7 +28,7 @@ const policy = (): Plugin => ({
           "style-src 'self'",
           "font-src 'self'",
           `img-src 'self' data: blob: ${api}`,
-          `frame-src 'self' ${new URL(WEB).origin}`,
+          `frame-src 'self' ${new URL(WEB).origin} ${VIDEO.plays}`,
           "manifest-src 'self'",
           `connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES, ...REACHES_ACROSS].join(' ')}`,
           "base-uri 'none'",

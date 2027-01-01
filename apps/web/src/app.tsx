@@ -10,6 +10,8 @@ const front = (l: Language) => import(`./front/locales/words-${l}.po`)
 const Front = lazy(withWords(() => import('./front/index.tsx'), front))
 /** The $500 bounty, on a page of its own. Its header is our front page's, and so are that header's words. */
 const Bounty = lazy(withWords(() => import('./front/hack/index.tsx'), front))
+/** Our video, and what it shows to try. */
+const Demo = lazy(withWords(() => import('./front/demo.tsx'), front))
 /** For an address of ours with nothing at it. */
 const Nothing = lazy(withWords(() => import('./front/lost.tsx'), front))
 const Try = lazy(withWords(() => import('./pages/try.tsx')))
@@ -51,6 +53,7 @@ const Website = () => (
     <Route path="/try/*?" component={Try} />
     <Route path="/proof" component={Proof} />
     <Route path="/bounty" component={Bounty} />
+    <Route path="/demo" component={Demo} />
     {Own && <Route path="/dev/:name?" component={Own} />}
     {/* Our server has written the coin's own title and picture into this page's first lines, for whoever it was sent to. */}
     <Route path="/c/:coin">

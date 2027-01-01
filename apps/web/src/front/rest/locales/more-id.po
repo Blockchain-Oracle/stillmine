@@ -51,6 +51,7 @@ msgstr "Kata cadangan"
 msgid "Before you start"
 msgstr "Sebelum Anda mulai"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "Bitcoin up or down, in five minutes."
 msgstr "Bitcoin naik atau turun, dalam lima menit."
@@ -75,6 +76,10 @@ msgstr "Bisakah saya kehilangan uang?"
 msgid "Can others see what I trade?"
 msgstr "Bisakah orang lain melihat transaksi saya?"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Chapters"
+msgstr "Bab"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
 msgstr "Ekstensi Chrome"
@@ -87,9 +92,22 @@ msgstr "Koleksi"
 msgid "Connect MetaMask"
 msgstr "Hubungkan MetaMask"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Copy a trade"
+msgstr "Salin trade"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "Kredit"
+
+#. The page with our video
+#: apps/web/src/front/rest/demo.tsx
+msgid "Demo"
+msgstr "Demo"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Don’t trust the video. Check it on Stellar."
+msgstr "Jangan percaya videonya. Cek di Stellar."
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -103,6 +121,10 @@ msgstr "Setiap alamat punya warna dan polanya sendiri"
 msgid "Every coin up close"
 msgstr "Setiap koin dari dekat"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Every feature with its transaction"
+msgstr "Setiap fitur dengan transaksinya"
+
 #: apps/web/src/front/rest/key.tsx
 msgid "Every wallet has a secret key."
 msgstr "Setiap dompet punya kunci rahasia."
@@ -111,10 +133,15 @@ msgstr "Setiap dompet punya kunci rahasia."
 msgid "Everybody had its secret key for 14 days."
 msgstr "Semua orang punya kunci rahasianya selama 14 hari."
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Gas is on us"
+msgstr "Gas kami yang tanggung"
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "Gas kami yang tanggung: kami membayar biaya jaringan Stellar untuk setiap pembayaran, penukaran, taruhan, dan transaksi, juga deposit Stellar. Jika Anda menang di Naik atau Turun, kami mengambil 3% dari kemenangan, dan hanya itu yang kami ambil. Pihak tempat Anda menukar, meminjamkan, atau bertransaksi bisa mengenakan biaya sendiri. Anda melihat yang Anda terima sebelum menyetujui."
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "Go long or short, up to 10×."
 msgstr "Long atau short, hingga 10×."
@@ -249,10 +276,23 @@ msgstr "Bayar siapa saja, dan terima bayaran."
 msgid "People"
 msgstr "Orang"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Perps"
+msgstr "Perp"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Perps up to 10×"
+msgstr "Perp hingga 10×"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Prediction markets"
+msgstr "Pasar prediksi"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Privacy"
 msgstr "Privasi"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/tape.tsx
 msgid "Quantum-safe"
 msgstr "Tahan kuantum"
@@ -265,6 +305,7 @@ msgstr "Struk"
 msgid "See the bounty"
 msgstr "Lihat hadiahnya"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Lihat transaksi orang lain, dan salin."
@@ -308,6 +349,10 @@ msgstr "Rencana Stellar untuk 2027, berjalan hari ini"
 msgid "Stillmine in a browser, as a Chrome extension and on a phone"
 msgstr "Stillmine di browser, sebagai ekstensi Chrome, dan di ponsel"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Swap and borrow"
+msgstr "Tukar dan pinjam"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Swap one coin for another."
 msgstr "Tukar satu koin dengan yang lain."
@@ -320,6 +365,14 @@ msgstr "75 XLM ditukar dengan USDC"
 msgid "Tap two phones together to pay."
 msgstr "Tempelkan dua ponsel untuk membayar."
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "The everyday wallet"
+msgstr "Dompet sehari-hari"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Try it yourself."
+msgstr "Coba sendiri."
+
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
 msgstr "Coba milik kami, langsung"
@@ -331,6 +384,18 @@ msgstr "Ketik saja: “20 USDC ke Ada”"
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC dari jaringan lain"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Watch it in one minute."
+msgstr "Tonton dalam satu menit."
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Watch on YouTube"
+msgstr "Tonton di YouTube"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "We did all of this on Mainnet on 1 January 2027. Each line opens its transaction."
+msgstr "Semua ini kami lakukan di Mainnet pada 1 Januari 2027. Setiap baris membuka transaksinya."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "We even give you its secret key."
