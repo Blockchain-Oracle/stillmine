@@ -5,6 +5,7 @@ import { LANGUAGES, language } from '@stillmine/core/say'
 import { ChevronDown } from '@stillmine/ui/icons/few'
 import { SPOKEN } from '@stillmine/ui/logos/flags/spoken'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Link } from 'wouter'
 import { Chip, Stellar } from './marks.tsx'
 import { Start } from './start.tsx'
 import { type Tab, tab } from './tab.ts'
@@ -18,7 +19,8 @@ const Languages = lazy(async () => ({ default: (await panes()).Languages }))
 const Cord = lazy(() => import('./cord.tsx'))
 
 type Pane = 'get' | 'speaks'
-export function Head() {
+/** `home`: on a page that isn't the front page, its name leads there. */
+export function Head({ home }: { home?: boolean }) {
   const hd = useRef<HTMLElement>(null)
   const drawn = useRef<Tab>(null)
   const from = useRef<HTMLElement>(null)
@@ -60,10 +62,17 @@ export function Head() {
         <path />
       </svg>
       <div className="hd-row">
-        <a className="hd-name" href="#top" aria-label="Stillmine">
-          <Chip here />
-          <b>Stillmine</b>
-        </a>
+        {home ? (
+          <Link className="hd-name" href="/" aria-label="Stillmine">
+            <Chip here />
+            <b>Stillmine</b>
+          </Link>
+        ) : (
+          <a className="hd-name" href="#top" aria-label="Stillmine">
+            <Chip here />
+            <b>Stillmine</b>
+          </a>
+        )}
         <span className="hd-on">
           {t({ message: 'on', comment: 'Before Stellar’s logo and name: on Stellar' })} <Stellar /> Stellar
         </span>

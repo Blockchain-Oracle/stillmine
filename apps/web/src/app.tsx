@@ -1,15 +1,14 @@
+import type { Language } from '@stillmine/core/say'
 import { Adrift, Coming, Unbroken, withWords } from '@stillmine/ui'
 import { inkOf } from '@stillmine/ui/shape'
 import { type ComponentType, lazy, Suspense } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { address } from './front/happened.json'
 
-const Front = lazy(
-  withWords(
-    () => import('./front/index.tsx'),
-    (l) => import(`./front/locales/words-${l}.po`),
-  ),
-)
+const front = (l: Language) => import(`./front/locales/words-${l}.po`)
+const Front = lazy(withWords(() => import('./front/index.tsx'), front))
+/** The $500 bounty, on a page of its own. Its header is our front page's, and so are that header's words. */
+const Bounty = lazy(withWords(() => import('./front/hack/index.tsx'), front))
 const Try = lazy(withWords(() => import('./pages/try.tsx')))
 const Proof = lazy(withWords(() => import('./pages/proof.tsx')))
 /** Pages only for whoever works on the wallet, if this computer has any. Never in a built website. */
@@ -27,6 +26,7 @@ export const App = () => (
         <Route path="/app/*?" component={Wallet} />
         <Route path="/try/*?" component={Try} />
         <Route path="/proof" component={Proof} />
+        <Route path="/bounty" component={Bounty} />
         {Own && <Route path="/dev/:name?" component={Own} />}
         {/* Our server has written the coin's own title and picture into this page's first lines, for whoever it was sent to. */}
         <Route path="/c/:coin">

@@ -132,8 +132,9 @@
 
 /* ---- The strip: the bounty in one line ---- */
 .strip {
-  position: relative;
-  z-index: 3;
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   gap: 18px;
   align-items: center;
@@ -144,7 +145,22 @@
   font-weight: 560;
   color: #fff;
   background: #111110;
+  transition:
+    color 0.3s,
+    background 0.3s;
 
+  [data-theme="dark"] & {
+    background: #1e1e1c;
+  }
+  /* Over the black poster it turns round, as the tab under it does. */
+  &:has(+ .hd[data-ink="bounty"]) {
+    color: #17160f;
+    background: #ffd81f;
+
+    .strip-left {
+      color: inherit;
+    }
+  }
   > b {
     font-weight: 560;
   }

@@ -297,6 +297,10 @@ msgstr "يظهر عند البدء"
 msgid "seconds"
 msgstr "ثانية"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "See the bounty"
+msgstr "شاهد المكافأة"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "شاهد صفقات الآخرين، وانسخها."

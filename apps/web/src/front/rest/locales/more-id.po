@@ -297,6 +297,10 @@ msgstr "Saat dimulai"
 msgid "seconds"
 msgstr "detik"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "See the bounty"
+msgstr "Lihat hadiahnya"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Lihat transaksi orang lain, dan salin."

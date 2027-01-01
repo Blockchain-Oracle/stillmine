@@ -1002,7 +1002,7 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 
 ### The $500 bounty
 
-**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, and until then [the front page](https://stillmine.xyz/#bounty) shows the challenge length of 336 hours.
+**We’ll publish the disabled key of a wallet holding 500 USDC.** It opens on Mainnet, and until then [the bounty page](https://stillmine.xyz/bounty) shows the challenge length of 336 hours.
 
 | | |
 |---|---|

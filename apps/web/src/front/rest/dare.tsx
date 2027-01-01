@@ -7,9 +7,26 @@ import { useEffect, useRef, useState } from 'react'
 import { Away } from '../away.tsx'
 import { left, useBounty } from '../bounty.ts'
 
+/** The landing page has a preview. The key, balance, address and rules belong to /bounty. */
 export function Dare() {
+  return (
+    <section className="dare dare-preview" id="bounty" data-place="bounty" aria-labelledby="preview-title">
+      <a className="dare-in" href="/bounty">
+        <div className="dare-head">
+          <h2 id="preview-title">{t`The $500 bounty`}</h2>
+        </div>
+        <Clock />
+        <div className="dare-next">
+          <span>{t`500 USDC, in one Stillmine wallet on Stellar`}</span>
+          <span className="fr-btn" data-lit>{t`See the bounty`}</span>
+        </div>
+      </a>
+    </section>
+  )
+}
+
+function Clock() {
   const [it, now] = useBounty()
-  const rules = useRef<HTMLDialogElement>(null)
   const status = {
     soon: t`Opens soon`,
     open: t`Time left`,
@@ -20,6 +37,35 @@ export function Dare() {
   }[it.is]
   const units = [t`hours`, t`minutes`, t`seconds`]
   const clock = it.is === 'checking' || it.is === 'unavailable' ? ['––', '––', '––'] : left(it, now)
+  return (
+    <div className="dare-stage">
+      <p role="status">
+        {status}
+        {it.is === 'soon' && <span>{t`Challenge length`}</span>}
+      </p>
+      <div className="dare-clock" role="timer" dir="ltr">
+        {clock.map((value, i) => (
+          <span key={units[i]}>
+            <b>{value}</b>
+            <span dir="auto">{units[i]}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function Page() {
+  const [it] = useBounty()
+  const rules = useRef<HTMLDialogElement>(null)
+  const title = t`The $500 bounty`
+  useEffect(() => {
+    const previous = document.title
+    document.title = `${title} · Stillmine`
+    return () => {
+      document.title = previous
+    }
+  }, [title])
   const waiting = it.is === 'soon' ? <Lock size={20} /> : '—'
   const balance =
     it.usdc && it.xlm ? (
@@ -32,28 +78,15 @@ export function Dare() {
       '—'
     )
   return (
-    <section className="dare" id="bounty" data-place="bounty" aria-labelledby="bounty-title">
+    <main className="dare" data-place="bounty" aria-labelledby="bounty-title">
       <div className="dare-in">
         <div className="dare-head">
-          <h2 id="bounty-title">{t`The $500 bounty`}</h2>
+          <h1 id="bounty-title">{title}</h1>
           <button type="button" className="fr-btn" data-dim onClick={() => rules.current?.showModal()}>
             {t`The rules`}
           </button>
         </div>
-        <div className="dare-stage">
-          <p role="status">
-            {status}
-            {it.is === 'soon' && <span>{t`Challenge length`}</span>}
-          </p>
-          <div className="dare-clock" role="timer" dir="ltr">
-            {clock.map((value, i) => (
-              <span key={units[i]}>
-                <b>{value}</b>
-                <span dir="auto">{units[i]}</span>
-              </span>
-            ))}
-          </div>
-        </div>
+        <Clock />
         <div className="dare-wallet">
           <div className="dare-row">
             <div>
@@ -80,7 +113,7 @@ export function Dare() {
         </div>
       </div>
       <Rules at={rules} />
-    </section>
+    </main>
   )
 }
 

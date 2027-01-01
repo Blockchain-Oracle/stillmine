@@ -5,6 +5,7 @@
 import './front.css'
 import { InLanguage, withWords } from '@stillmine/ui'
 import { lazy, Suspense } from 'react'
+import { Redirect } from 'wouter'
 import { Head } from './head.tsx'
 import { Opening } from './opening.tsx'
 import { Strip } from './strip.tsx'
@@ -17,6 +18,8 @@ const Rest = lazy(
 )
 
 export default function Front() {
+  // Keep bookmarks to the original landing-page section working.
+  if (location.hash === '#bounty') return <Redirect to="/bounty" replace />
   return (
     <InLanguage>
       <div className="fr" id="top">

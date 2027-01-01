@@ -297,6 +297,10 @@ msgstr "Dès le lancement"
 msgid "seconds"
 msgstr "secondes"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "See the bounty"
+msgstr "Voir la prime"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Voyez ce que les autres tradent, et copiez-le."

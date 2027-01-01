@@ -1,6 +1,6 @@
 /**
  * The header: a tab that hangs from the top edge, drawn as one shape. It pulls up into the edge while they read, comes
- * back down when they go up, and stretches into Get Stillmine when they press it.
+ * back down when they go up, and stretches into Get Stillmine when they press it. The banner over it goes and comes with it.
  */
 import { clamp, mix } from '@stillmine/ui/wires'
 import { follows, still } from './moves.ts'
@@ -49,6 +49,9 @@ export function tab(hd: HTMLElement, asks: (back?: boolean) => void): Tab {
   const [here, open, tall] = [spring(380, 30), spring(330, 29), spring(330, 29)]
   let [W, w0, h0, w1, edge, was, asked, then, openedAt] = [0, 0, 0, 0, 0, scrollY, 0, 0, 0]
   let isOpen = false
+  // The banner is there from the first picture. It only moves with the tab once that has come down.
+  let down = false
+  const under = () => edge * (down ? clamp(still() ? here.to : here.at) : 1)
   const all = new AbortController()
   const on = { signal: all.signal }
 
@@ -63,7 +66,11 @@ export function tab(hd: HTMLElement, asks: (back?: boolean) => void): Tab {
     const h = Math.max(0, full * at)
     const runs = (here.v * full + open.v * (h1 - h0)) * 0.006
     const sag = calm ? 0 : Math.max(-9, Math.min(9, runs))
-    hd.style.transform = `translate(${(W - w) / 2}px, ${Math.max(0, edge - scrollY)}px)`
+    if (at >= 1) down = true
+    const top = under()
+    if (strip) strip.style.transform = `translateY(${top - edge}px)`
+    // Pulled down past the top, the page takes the banner with it, and the tab follows.
+    hd.style.transform = `translate(${(W - w) / 2}px, ${top + Math.max(0, -scrollY)}px)`
     hd.style.visibility = 'visible'
     const round = mix(small ? 24 : 28, small ? 30 : 38, clamp(o))
     path.setAttribute('d', shape(w, h, small ? 14 : 24, round, sag))
@@ -96,6 +103,7 @@ export function tab(hd: HTMLElement, asks: (back?: boolean) => void): Tab {
   const shows = (is: boolean) => {
     if (here.to === +is) return
     here.to = +is
+    if (!is) down = true
     // What hangs from it goes up with it.
     hd.toggleAttribute('data-away', !is)
     goes()
@@ -103,7 +111,7 @@ export function tab(hd: HTMLElement, asks: (back?: boolean) => void): Tab {
 
   /** The place behind the tab decides its colours. */
   function paints() {
-    const y = Math.max(0, edge - scrollY) + h0 / 2
+    const y = edge + h0 / 2
     for (const p of document.querySelectorAll<HTMLElement>('[data-place]')) {
       const { top, bottom } = p.getBoundingClientRect()
       if (top > y || bottom <= y) continue
@@ -145,7 +153,7 @@ export function tab(hd: HTMLElement, asks: (back?: boolean) => void): Tab {
   addEventListener('keydown', (e) => e.key === 'Escape' && isOpen && asks(true), on)
   addEventListener('pointerdown', (e) => isOpen && !hd.contains(e.target as Node) && asks(), on)
   // It stays reachable while it's away: the Tab key brings it back down.
-  hd.addEventListener('focusin', () => shows(true), on)
+  for (const it of [hd, strip]) it?.addEventListener('focusin', () => shows(true), on)
   hd.addEventListener(
     'focusout',
     (e) => isOpen && e.relatedTarget && !hd.contains(e.relatedTarget as Node) && asks(),
