@@ -8,6 +8,7 @@ import { WALLET } from '@stillmine/core/config/links'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
 import { COIN_LINK } from '@stillmine/core/market'
 import { STEPS, type Step } from '@stillmine/core/market/facts'
+import { readAccount } from '@stillmine/core/read'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
 import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
@@ -17,7 +18,7 @@ import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { routePath } from 'hono/route'
-import { bountyFrom, shown } from './bounty.ts'
+import { bountyOf } from './bounty.ts'
 import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
@@ -574,10 +575,13 @@ app.get('/known/:two', (c) => {
   c.header('Cache-Control', minutes(360))
   return c.json(list)
 })
-const bounty = bountyFrom(process.env.BOUNTY)
-app.get('/bounty', (c) => {
+const bounty = bountyOf(process.env.BOUNTY, async (address) => {
+  const { opened, oldKey } = await readAccount(NETWORKS.mainnet, address, AbortSignal.timeout(8000))
+  return opened && !oldKey
+})
+app.get('/bounty', async (c) => {
   c.header('Cache-Control', 'no-store')
-  return c.json(shown(bounty, Date.now()))
+  return c.json(await bounty(Date.now()))
 })
 app.get('/coins', (c) => {
   c.header('Cache-Control', minutes(60))
