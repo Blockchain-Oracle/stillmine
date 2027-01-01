@@ -74,8 +74,8 @@ const Bring = lazy(withWords(() => import('./gate/bring.tsx'), firstWords))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = withWords(() => import('./pay/index.tsx'), laterWords)
 const Pay = later(() => paying().then((m) => m.default))
-const Over = later(() => paying().then((m) => m.Over))
-const Arriving = later(() => paying().then((m) => m.Arriving))
+const Over = later(() => paying().then((m) => m.Over), true)
+const Arriving = later(() => paying().then((m) => m.Arriving), true)
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
 const RoundPage = later(withWords(() => import('./rounds/page.tsx').then((m) => m.RoundPage), laterWords))
@@ -83,12 +83,15 @@ const PerpPage = later(withWords(() => import('./perps/page.tsx').then((m) => m.
 const EarnPage = later(withWords(() => import('./earn/page.tsx').then((m) => m.EarnPage), laterWords))
 const WayPage = later(withWords(() => import('./earn/way.tsx').then((m) => m.WayPage), laterWords))
 /** The rounds they're in, wherever they are in the app. */
-const Watches = later(() => around().then((m) => m.Watches))
+const Watches = later(() => around().then((m) => m.Watches), true)
 const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
 const Social = later(withWords(() => import('./social/index.tsx').then((m) => m.Social), laterWords))
 /** What's said while the app is open, and what's heard about it while it's closed. */
-const Ringing = later(withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords))
-const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard))
+const Ringing = later(
+  withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords),
+  true,
+)
+const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard), true)
 const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))

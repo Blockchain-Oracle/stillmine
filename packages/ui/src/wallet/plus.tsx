@@ -25,7 +25,7 @@ import { type Start, useStarts } from './starts.ts'
 
 /** A round they're in. Its code comes once Home stands. */
 export const around = withWords(() => import('./rounds/around.tsx'), laterWords)
-const PlusRing = later(() => around().then((m) => m.PlusRing))
+const PlusRing = later(() => around().then((m) => m.PlusRing), true)
 const RunRows = later(() => around().then((m) => m.RunRows))
 
 /** This long a press is a hold. */
