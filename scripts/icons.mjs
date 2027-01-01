@@ -14,7 +14,9 @@ const FINE = 4
 /** `ring`: how much of it the ring fills. `corner` rounds it here, as a part of its side. Phones round their own. */
 function icon(file, { size, ring, corner = 0, on = true }) {
   const [side, wide] = [Math.min(size * FINE, 2048), Math.round(Math.min(size * FINE, 2048) * ring)]
-  const ground = `roundrectangle 0,0 ${side - 1},${side - 1} ${side * corner},${side * corner}`
+  // A round rectangle whose corners are 0 isn't drawn at all, and the iPhone puts white where there's nothing.
+  const [shape, bend] = corner ? ['roundrectangle', ` ${side * corner},${side * corner}`] : ['rectangle', '']
+  const ground = `${shape} 0,0 ${side - 1},${side - 1}${bend}`
   execFileSync('magick', [
     ...['-size', `${side}x${side}`, 'xc:none'],
     ...(on ? ['-fill', inks.yellow.face.disc, '-draw', ground] : []),
@@ -32,6 +34,8 @@ function icon(file, { size, ring, corner = 0, on = true }) {
       at(file),
     ],
   ])
+  const whole = execFileSync('magick', [at(file), '-format', '%[opaque]', 'info:']).toString()
+  if (on && !corner && whole !== 'True') throw new Error(`${file} has holes in its ground`)
 }
 
 const CORNER = 0.266
