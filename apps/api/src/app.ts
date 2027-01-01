@@ -6,6 +6,7 @@ import type { PairedCode } from '@stillmine/core/change'
 import { API, NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { WALLET } from '@stillmine/core/config/links'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
+import { protectedNow } from '@stillmine/core/make'
 import { COIN_LINK } from '@stillmine/core/market'
 import { STEPS, type Step } from '@stillmine/core/market/facts'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
@@ -17,7 +18,7 @@ import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { routePath } from 'hono/route'
-import { bountyFrom, shown } from './bounty.ts'
+import { bountyOf } from './bounty.ts'
 import { MOST_MIDDLE, safeIn } from './carry/allowed.ts'
 import { reportOf } from './carry/jobs.ts'
 import { leftovers } from './carry/leftover.ts'
@@ -574,10 +575,13 @@ app.get('/known/:two', (c) => {
   c.header('Cache-Control', minutes(360))
   return c.json(list)
 })
-const bounty = bountyFrom(process.env.BOUNTY)
-app.get('/bounty', (c) => {
+const bounty = bountyOf(process.env.BOUNTY, async (address, guard) => {
+  const on = served.get('mainnet')
+  return !!on && protectedNow(on.stellar, address, guard)
+})
+app.get('/bounty', async (c) => {
   c.header('Cache-Control', 'no-store')
-  return c.json(shown(bounty, Date.now()))
+  return c.json(await bounty(Date.now()))
 })
 app.get('/coins', (c) => {
   c.header('Cache-Control', minutes(60))
