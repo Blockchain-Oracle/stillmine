@@ -48,6 +48,29 @@ const APART = [
   { fileName: 'messages.js', type: 'text/javascript', source: messagesProgram },
   { fileName: 'moved.html', type: 'text/html', source: movedPage },
 ]
+/** What the wallet's first page is made of, so `moving.ts` can fetch it before it may start. */
+const FIRST = /\/(pages\/wallet|wallet\/gate\/index)\.tsx$/
+const ahead = (): Plugin => ({
+  name: 'stillmine-ahead',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_, { bundle = {} }) {
+      const files = new Set<string>()
+      const add = (file: string) => {
+        const chunk = bundle[file]
+        if (chunk?.type !== 'chunk' || chunk.isEntry || files.has(file)) return
+        files.add(file)
+        for (const f of chunk.imports) add(f)
+      }
+      for (const [file, chunk] of Object.entries(bundle))
+        if (chunk.type === 'chunk' && FIRST.test(chunk.facadeModuleId ?? '')) add(file)
+      if (!files.size) throw new Error('The wallet’s first page wasn’t found in the build')
+      const content = [...files].map((f) => `/${f}`).join(' ')
+      return [{ tag: 'meta', attrs: { name: 'stillmine-ahead', content }, injectTo: 'head' }]
+    },
+  },
+})
 const apart = (): Plugin => ({
   name: 'stillmine-apart',
   configureServer: (s) => {
@@ -63,7 +86,7 @@ const apart = (): Plugin => ({
 })
 
 export default defineConfig({
-  plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), policy(), apart()],
+  plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), policy(), apart(), ahead()],
   define: {
     'import.meta.env.VITE_API': JSON.stringify(api),
     // Ten lines of the proof, and not all of it.

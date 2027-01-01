@@ -166,6 +166,12 @@ msgstr "{0} added"
 msgid "{0} are in your wallet again"
 msgstr "{0} are in your wallet again"
 
+#. placeholder {0}: sum({ ...over.what, amount: whatLands(over.what) })
+#. placeholder {1}: placeName(over.what.there)
+#: packages/ui/src/wallet/ended.tsx
+msgid "{0} arrived on {1}"
+msgstr "{0} arrived on {1}"
+
 #. placeholder {0}: farOf(awayFrom(o.ends, now.units))
 #: packages/ui/src/wallet/perps/card.tsx
 msgid "{0} away"
@@ -186,6 +192,11 @@ msgstr "{0} bought"
 #: packages/ui/src/wallet/market/overview.tsx
 msgid "{0} brings about {1}"
 msgstr "{0} brings about {1}"
+
+#. placeholder {0}: sum(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "{0} came back. They didn’t take it."
+msgstr "{0} came back. They didn’t take it."
 
 #. placeholder {0}: theirs.name
 #: packages/ui/src/wallet/send/who.tsx
@@ -215,6 +226,11 @@ msgstr "{0} days"
 #: packages/ui/src/wallet/send/who.tsx
 msgid "{0} didn’t answer."
 msgstr "{0} didn’t answer."
+
+#. placeholder {0}: calledOf(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "{0} didn’t go through"
+msgstr "{0} didn’t go through"
 
 #. placeholder {0}: NAME[w.by]
 #: packages/ui/src/wallet/perps/after.tsx
@@ -274,6 +290,11 @@ msgstr "{0} h ago"
 #: packages/ui/src/wallet/perps/fills.ts
 msgid "{0} has it. A few seconds more"
 msgstr "{0} has it. A few seconds more"
+
+#. placeholder {0}: calledOf(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "{0} hasn’t gone yet"
+msgstr "{0} hasn’t gone yet"
 
 #. placeholder {0}: NAME.zenex
 #: packages/ui/src/wallet/perps/fills.ts
@@ -7572,6 +7593,10 @@ msgstr "See what’s next"
 msgid "See what’s open"
 msgstr "See what’s open"
 
+#: packages/ui/src/wallet/ended.tsx
+msgid "See why"
+msgstr "See why"
+
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "See your activity"
 msgstr "See your activity"
@@ -7696,6 +7721,11 @@ msgstr "Sending stops that day. Our own renewal didn’t get through."
 #: packages/ui/src/wallet/send/link.tsx
 msgid "Sent"
 msgstr "Sent"
+
+#. placeholder {0}: sum(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "Sent {0}"
+msgstr "Sent {0}"
 
 #: packages/ui/src/wallet/send/opening.tsx
 msgid "Sent by"
@@ -8378,6 +8408,11 @@ msgstr "Swap, lend or vote there, and approve it here."
 #: packages/ui/src/wallet/swap/going.tsx
 msgid "Swapped"
 msgstr "Swapped"
+
+#. placeholder {0}: sum(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "Swapped {0}"
+msgstr "Swapped {0}"
 
 #: packages/ui/src/wallet/finding.tsx
 #: packages/ui/src/wallet/social/person.tsx
@@ -11199,6 +11234,11 @@ msgstr "Your bank"
 msgid "Your bet goes on. We’ll tell you"
 msgstr "Your bet goes on. We’ll tell you"
 
+#. placeholder {0}: ROUND.coins[over.what.round.coin].name
+#: packages/ui/src/wallet/ended.tsx
+msgid "Your bet on {0} is in"
+msgstr "Your bet on {0} is in"
+
 #: packages/ui/src/wallet/settings/index.tsx
 msgid "Your browser asks"
 msgstr "Your browser asks"
@@ -11230,6 +11270,11 @@ msgstr "Your last long"
 #: packages/ui/src/wallet/perps/page.tsx
 msgid "Your last short"
 msgstr "Your last short"
+
+#. placeholder {0}: sum(over.what)
+#: packages/ui/src/wallet/ended.tsx
+msgid "Your link for {0} is ready"
+msgstr "Your link for {0} is ready"
 
 #: packages/ui/src/wallet/earn/after.tsx
 msgid "Your loan is paid: {much}"

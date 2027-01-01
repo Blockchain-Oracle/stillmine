@@ -1,6 +1,6 @@
 /** The very first moment, before the wallet's own code is here, and what's there when it never came. */
 import { WALLET } from '@stillmine/core/config/links'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import ring from './logos/ring.webp'
 import { line } from './wallet/name.tsx'
 import { INKS } from './wallet/shape.ts'
@@ -43,28 +43,21 @@ export function Closed() {
   return <img className="sc-closed" src={ring} alt="" style={{ animationDelay: late }} />
 }
 
-/** One page that waits often hands over to another, a moment later. Until then the ring carries on. */
-let turnsUntil = 0
-const HANDS_OVER = 500
+/** One page that waits often hands over to another. Within this long after it came up, the ring is there at once. */
+const AGAIN = 3_000
+let came = -AGAIN
 /** Our ring, turning on white paper while a page is on its way. Most are here before it shows. */
 export function Turns() {
-  const [carries] = useState(() => performance.now() < turnsUntil)
-  const [drawn, setDrawn] = useState(carries)
-  useEffect(() => {
-    if (carries) turnsUntil = Number.POSITIVE_INFINITY
-    return () => {
-      if (turnsUntil > performance.now()) turnsUntil = performance.now() + HANDS_OVER
-    }
-  }, [carries])
+  const [on, setOn] = useState(() => performance.now() - came < AGAIN)
   return (
     <img
       className="sc-turns"
       src={ring}
       alt=""
-      data-on={drawn || undefined}
-      onLoad={() => setDrawn(true)}
+      data-on={on || undefined}
+      onLoad={() => setOn(true)}
       onTransitionStart={() => {
-        turnsUntil = Number.POSITIVE_INFINITY
+        came = performance.now()
       }}
     />
   )

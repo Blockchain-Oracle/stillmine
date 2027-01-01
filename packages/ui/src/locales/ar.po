@@ -26,31 +26,15 @@ msgstr "{0} سنويًا على USDC"
 msgid "{0} added"
 msgstr "أُضيفت {0}"
 
-#. placeholder {0}: sum({ ...over.what, amount: whatLands(over.what) })
-#. placeholder {1}: placeName(over.what.there)
-#: packages/ui/src/wallet/app.tsx
-msgid "{0} arrived on {1}"
-msgstr "وصل {0} على {1}"
-
 #. placeholder {0}: siteName(s.who)
 #: packages/ui/src/wallet/sites/visit.tsx
 msgid "{0} asks for something"
 msgstr "{0} يطلب شيئًا"
 
-#. placeholder {0}: sum(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "{0} came back. They didn’t take it."
-msgstr "عاد {0}. لم يقبلوه."
-
 #. placeholder {0}: codeOf(coin)
 #: packages/ui/src/wallet/protection/says.ts
 msgid "{0} can’t be sent yet"
 msgstr "لا يمكن إرسال {0} بعد"
-
-#. placeholder {0}: calledOf(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "{0} didn’t go through"
-msgstr "لم يكتمل: {0}"
 
 #. placeholder {0}: called(paidTo(stuck.what))
 #. placeholder {1}: sum(stuck.what)
@@ -69,11 +53,6 @@ msgstr "{0} من {1}"
 #: packages/ui/src/wallet/beside.tsx
 msgid "{0} from {name}"
 msgstr "{0} من {name}"
-
-#. placeholder {0}: calledOf(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "{0} hasn’t gone yet"
-msgstr "لم ينطلق بعد: {0}"
 
 #. placeholder {0}: of.length
 #: packages/ui/src/wallet/mine.tsx
@@ -1173,10 +1152,6 @@ msgstr "اطلع على ما يريده"
 msgid "See what you can do"
 msgstr "انظر ما يمكنك فعله"
 
-#: packages/ui/src/wallet/app.tsx
-msgid "See why"
-msgstr "انظر السبب"
-
 #: packages/core/src/words/index.ts
 msgid "Sell it or send it first. Then it can be removed."
 msgstr "بِعها أو أرسلها أولاً، ثم يمكن إزالتها."
@@ -1224,11 +1199,6 @@ msgstr "يتوقف الإرسال قريبًا"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Sent"
 msgstr "أُرسل"
-
-#. placeholder {0}: sum(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "Sent {0}"
-msgstr "أُرسل {0}"
 
 #: packages/ui/src/wallet/perps/words.ts
 msgid "Short"
@@ -1356,11 +1326,6 @@ msgstr "مبادلة"
 #: packages/ui/src/wallet/rows.tsx
 msgid "Swapped"
 msgstr "تمت المبادلة"
-
-#. placeholder {0}: sum(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "Swapped {0}"
-msgstr "تمت مبادلة {0}"
 
 #. placeholder {0}: of(m.gave.coin, m.gave.amount)
 #. placeholder {1}: of(m.coin, m.amount)
@@ -1850,11 +1815,6 @@ msgstr "غادر عنوانك"
 msgid "Your balance over time"
 msgstr "رصيدك عبر الوقت"
 
-#. placeholder {0}: ROUND.coins[over.what.round.coin].name
-#: packages/ui/src/wallet/app.tsx
-msgid "Your bet on {0} is in"
-msgstr "وُضع رهانك على {0}"
-
 #: packages/core/src/words/index.ts
 msgid "Your coins are ready"
 msgstr "عملاتك جاهزة"
@@ -1866,11 +1826,6 @@ msgstr "يظهر أول مال لك هنا لحظة وصوله."
 #: packages/core/src/words/index.ts
 msgid "Your last one is still on its way"
 msgstr "طلبك الأخير ما زال قيد التنفيذ"
-
-#. placeholder {0}: sum(over.what)
-#: packages/ui/src/wallet/app.tsx
-msgid "Your link for {0} is ready"
-msgstr "رابطك بقيمة {0} جاهز"
 
 #. placeholder {0}: NAME.zenex
 #: packages/ui/src/wallet/perps/words.ts
