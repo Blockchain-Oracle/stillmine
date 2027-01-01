@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://stillmine.xyz/app">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#quick-start">Quick start</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a> · <a href="https://x.com/StillmineWallet">X</a></b>
+  <b><a href="https://wallet.stillmine.xyz">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#quick-start">Quick start</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a> · <a href="https://x.com/StillmineWallet">X</a></b>
 </p>
 
 **Stellar wallets send, swap and earn.** To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
@@ -572,7 +572,7 @@ One address’s whole life on 31 December 2026: ordinary first, then quantum-saf
 
 ## Look round without signing up
 
-[**stillmine.xyz/try**](https://stillmine.xyz/try) opens a wallet of ours, a real one with real Testnet transactions. It’s the live wallet, and not a film of it: open every page, type a payment, get a price for a swap. Only our passkey can spend. [**Make my wallet**](https://stillmine.xyz/app) gives you your own in about 20 seconds, with free coins.
+[**stillmine.xyz/try**](https://stillmine.xyz/try) opens a wallet of ours, a real one with real Testnet transactions. It’s the live wallet, and not a film of it: open every page, type a payment, get a price for a swap. Only our passkey can spend. [**Make my wallet**](https://wallet.stillmine.xyz) gives you your own in about 20 seconds, with free coins.
 
 Android, iPhone simulator and Chrome: [the newest build of each](https://github.com/Blockchain-Oracle/stillmine/releases/latest), made by GitHub from this code whenever it changes.
 
@@ -1529,7 +1529,7 @@ Measured on Testnet between 24 and 31 December 2026. Stellar closes a block abou
 | The first request of another site, for which the address opens | about 20 s, then 2 to 3 s each |
 | Leaving with the backup words, without our server | 45 s for the first part |
 
-**The build fails when it gets heavier than this,** compressed: the wallet 201 kB, the front page 80 kB, the extension’s window 200 kB. [`scripts/size.mjs`](scripts/size.mjs)
+**The build fails when it gets heavier than this,** compressed: the wallet 203 kB, the front page 80 kB, the extension’s window 200 kB. [`scripts/size.mjs`](scripts/size.mjs)
 
 ### Limits
 
