@@ -221,10 +221,6 @@
 .ac-none p {
   color: var(--color-soft);
 }
-.ac-none .wl-broken {
-  display: grid;
-  justify-items: center;
-}
 .ac-none button {
   width: auto;
   min-width: 180px;

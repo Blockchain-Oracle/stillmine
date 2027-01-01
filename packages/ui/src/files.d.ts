@@ -12,3 +12,7 @@ declare module '*.po' {
   export const messages: Messages
 }
 declare module '*.css'
+declare module '*.webp' {
+  const url: string
+  export default url
+}

@@ -1,4 +1,6 @@
 /** The pictures shared links have in a chat. A coin's: its logo, what it costs and when that was, and its day with threads under it. */
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import type { Thing } from '@stillmine/core/market'
 import { curve, pointsOf, wavesUnder } from '@stillmine/core/market/waves'
 
@@ -13,16 +15,8 @@ export const [INK, SOFT, UP, DOWN] = ['#111110', '#6d6c66', '#097941', '#c92a2f'
 export const plain = (text: string) =>
   text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\p{Cc}/gu, ' ')
 
-/** Our mark: two lines round the same middle. */
-const lines = [-0.24, 0.24].map((by) =>
-  curve(
-    Array.from({ length: 97 }, (_, i): [number, number] => {
-      const a = (i * Math.PI) / 48
-      const r = 19.4 * (1 + by * Math.cos(4 * a))
-      return [32 + r * Math.cos(a), 32 + r * Math.sin(a)]
-    }),
-  ),
-)
+/** Our mark. It lies beside this file, and beside the server once everything is packed. */
+const ring = readFileSync(fileURLToPath(new URL('./ring.png', import.meta.url))).toString('base64')
 /** Twice as many points between them, so on a picture this wide the threads hang close under the line. */
 export const between = (points: readonly [number, number][]) =>
   points.flatMap((a, i): [number, number][] => {
@@ -43,7 +37,7 @@ export const framed = ({ name, logo, inside }: { name: string; logo: Buffer | un
 <clipPath id="round"><circle cx="${SIDE + 36}" cy="100" r="36"/></clipPath>
 ${logo ? `<image x="${SIDE}" y="64" width="72" height="72" clip-path="url(#round)" xlink:href="data:image/png;base64,${logo.toString('base64')}"/>` : ''}
 ${text(SIDE + (logo ? 92 : 0), 114, 40, plain(name), 'letter-spacing="-1"')}
-<svg x="${WIDE - SIDE - 192}" y="78" width="44" height="44" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#ffd81f"/><path d="${lines.join('')}" fill="none" stroke="#1f1607" stroke-width="4.6"/></svg>
+<image x="${WIDE - SIDE - 198}" y="75" width="50" height="50" xlink:href="data:image/png;base64,${ring}"/>
 ${text(WIDE - SIDE, 111, 32, 'Stillmine', 'text-anchor="end" letter-spacing="-0.6"')}
 ${inside}
 </svg>`

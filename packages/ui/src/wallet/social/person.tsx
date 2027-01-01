@@ -4,9 +4,8 @@ import type { Trade } from '@stillmine/core/market/results'
 import { type Lately, PERSON_LINK, type Person } from '@stillmine/core/social'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useOnline } from '../../data.tsx'
-import { EyeOff } from '../../icons/bold.tsx'
+import { EyeOff, People } from '../../icons/bold.tsx'
 import { Dots, Share } from '../../icons/bold-coin.tsx'
-import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, useSaved } from '../bindings.tsx'
 import { Face } from '../face.tsx'
 import { useOpen } from '../frame.tsx'
@@ -15,6 +14,7 @@ import { handOn } from '../market/more.tsx'
 import { note } from '../note.tsx'
 import { Sheet } from '../sheet.tsx'
 import { ThingLogo, useThingPage } from '../thing.tsx'
+import { isLost, Undone } from '../undone.tsx'
 import { type Its, useFollows, useLive, usePerson, useStranger, useThing } from './asks.ts'
 import { FollowButton } from './following.tsx'
 import { Stand, type StandOf } from './stand.tsx'
@@ -155,7 +155,8 @@ export const linkTo = (who: string, id?: string) =>
   `${site}${PERSON_LINK}${who}${id ? `/${encodeURIComponent(id)}` : ''}`
 
 export function OnePerson({ who, onOpen, ...p }: StandOf & { who: string; onOpen: Opens }) {
-  const { data, isError, refetch } = usePerson(who)
+  const person = usePerson(who)
+  const { data, refetch } = person
   const { owner } = useSaved()
   const { has } = useFollows()
   const at = useNow(30_000) / 1_000
@@ -173,7 +174,8 @@ export function OnePerson({ who, onOpen, ...p }: StandOf & { who: string; onOpen
   )
   const year = theirs.data?.since && new Date(theirs.data.since * 1_000).getFullYear()
   const under = is ? fansOf(is.fans) : !gone ? '' : year ? t`On Stellar since ${`${year}`}` : t`On Stellar`
-  const failed = gone ? theirs.isError && !theirs.data : isError && !data
+  const asked = gone ? theirs : person
+  const failed = isLost(asked, online)
   const back = p.pane?.onBack ?? (p.pane ? () => undefined : p.onBack)
   return (
     <Stand {...p} past={past} tools={who !== owner && <Menu {...{ who, name }} onGone={back} />}>
@@ -186,16 +188,13 @@ export function OnePerson({ who, onOpen, ...p }: StandOf & { who: string; onOpen
           <Trades of={is} {...{ at, onOpen }} />
         </>
       ) : failed || (!online && !theirs.data) ? (
-        <None
-          title={online ? t`Stellar didn’t answer` : t`No connection`}
-          text={
-            online
-              ? t`Nothing is wrong with this address.`
-              : t`Their trades come from Stellar’s public record.`
-          }
-        >
-          <Button quiet onClick={() => void (gone ? theirs.refetch() : refetch())}>{t`Try again`}</Button>
-        </None>
+        <Undone
+          title={t`Stellar didn’t answer`}
+          text={t`Nothing is wrong with this address.`}
+          icon={People}
+          busy={asked.isFetching}
+          again={() => void (gone ? theirs.refetch() : refetch())}
+        />
       ) : theirs.data ? (
         <Public list={theirs.data.list} known={has(who)} {...{ who, at, onOpen }} />
       ) : (

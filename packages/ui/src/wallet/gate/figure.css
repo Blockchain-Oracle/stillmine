@@ -18,20 +18,12 @@
 }
 .fg > svg path {
   fill: none;
-  stroke-linecap: round;
   stroke-linejoin: round;
-}
-/* On a white page they're ink and the wallet's own colour. On the colour the page says what they are. */
-.fg-one {
-  stroke: var(--line-one, var(--color-ink));
-}
-.fg-two {
-  stroke: var(--line-two, var(--accent));
 }
 /* Where they'll be. */
 .fg-track {
   stroke: var(--line-none, var(--color-hair));
-  stroke-width: 19;
+  stroke-width: 31;
 }
 .fg-middle {
   position: absolute;

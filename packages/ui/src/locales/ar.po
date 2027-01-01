@@ -452,8 +452,8 @@ msgid "Collecting"
 msgstr "جارٍ التحصيل"
 
 #: packages/ui/src/wallet/thing.tsx
-msgid "Couldn’t load prices."
-msgstr "تعذّر تحميل الأسعار."
+msgid "Couldn’t load prices"
+msgstr "تعذّر تحميل الأسعار"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load the line."
@@ -688,7 +688,7 @@ msgstr "ينقصه القليل من XLM"
 msgid "It renews by itself from here."
 msgstr "من هنا يتجدد تلقائيًا."
 
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "It shows by itself when you’re back online."
 msgstr "يظهر وحده حين يعود اتصالك."
 
@@ -1648,6 +1648,7 @@ msgstr "مجمّع تداول"
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -1753,10 +1754,6 @@ msgstr "لا ننشئ إلا عددًا محدودًا يوميًا. لم يضع
 msgid "We didn’t get an answer in time. Nothing is lost."
 msgstr "لم يصل الرد في الوقت المناسب. لم يضع شيء."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "We just couldn’t read it."
-msgstr "لم نستطع قراءته فقط."
-
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "أرسلنا كل ما نستطيع اليوم"
@@ -1801,7 +1798,7 @@ msgstr "اشتريت {name}"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "You’re offline"
 msgstr "لا اتصال لديك"
 
@@ -1812,10 +1809,6 @@ msgstr "لا اتصال لديك."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "لا اتصال لديك. يتابع بدونك. يمكنك إغلاق هذه."
-
-#: packages/ui/src/wallet/thing.tsx
-msgid "You’re offline. Prices come when you’re back."
-msgstr "لا اتصال لديك. ستظهر الأسعار عند عودته."
 
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
@@ -1885,13 +1878,16 @@ msgid "Your money is back from {0}"
 msgstr "عاد مالك من {0}"
 
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
 msgstr "أموالك بخير."
 
 #: packages/ui/src/wallet/not-here.tsx
 msgid "Your money is fine. It works again once you’re online."
 msgstr "أموالك بخير. سيعمل مجددًا عند اتصالك بالإنترنت."
+
+#: packages/ui/src/wallet/undone.tsx
+msgid "Your money is fine. We keep trying."
+msgstr "أموالك بخير. نواصل المحاولة."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."

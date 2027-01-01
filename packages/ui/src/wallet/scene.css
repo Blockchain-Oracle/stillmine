@@ -149,7 +149,7 @@
   font-weight: 620;
   letter-spacing: -0.02em;
 }
-.sc-name > svg {
+.sc-name > img {
   flex: none;
   width: 32px;
   height: 32px;
@@ -825,17 +825,14 @@ button.sc-chip:hover {
 }
 .sc-closed {
   --fig: min(80cqw, 37cqh, 360px);
-  /* What's in its picture is a third of what the first page draws in. */
-  --wide: calc(var(--fig) * 0.363);
+  /* As large as the first page draws it when it begins, and turned as it is there. */
+  --wide: calc(var(--fig) * 0.3115);
   position: absolute;
   top: calc(50% - 159px - var(--wide) / 2);
   left: calc(50% - var(--wide) / 2);
   width: var(--wide);
   height: var(--wide);
-  fill: none;
-  stroke: var(--field-ink);
-  stroke-linejoin: round;
-  stroke-width: 4.6px;
+  rotate: -12deg;
   animation: sc-mark 0.3s backwards;
 }
 @media (max-height: 760px) {
@@ -1853,13 +1850,22 @@ button.sc-need:enabled:hover {
 }
 .nh path {
   fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 3.2;
+  stroke: var(--tube);
+  stroke-width: 5.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  --tube: var(--color-ink);
+}
+.nh path[data-layer="edge"] {
+  stroke: color-mix(in srgb, var(--tube), #000 32%);
+  stroke-width: 6.4;
+}
+.nh path[data-layer="shine"] {
+  stroke: color-mix(in srgb, var(--tube), #fff 30%);
+  stroke-width: 1.3;
 }
 .nh path[data-loose] {
-  stroke: var(--field, #ffd81f);
+  --tube: var(--field, #ffd81f);
   stroke-dasharray: 80 20;
   stroke-dashoffset: -4;
   transform: translate(3px, 3px) rotate(7deg);

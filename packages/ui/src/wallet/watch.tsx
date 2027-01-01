@@ -7,6 +7,7 @@ import { Onward } from '../icons/bold-market.tsx'
 import { useMarket, useStars } from './bindings.tsx'
 import { useOpen } from './frame.tsx'
 import { NoPrices, ThingRow, ThingsWait, useThingPage } from './thing.tsx'
+import { isLost } from './undone.tsx'
 
 /** This many stand on Home. The rest is a press away. */
 const SHOWN = 5
@@ -31,7 +32,8 @@ export const Part = ({ name, all, onAll }: { name: string; all?: string; onAll?:
 export const From = () => <p className="wl-from">{t`You’re on Testnet. Prices are from Mainnet.`}</p>
 
 export function Watchlist() {
-  const { data, isError } = useMarket()
+  const market = useMarket()
+  const { data } = market
   const online = useOnline()
   const [stars, press] = useStars()
   /** What was here when they came. It stays until they leave, so a star pressed by mistake can be pressed again. */
@@ -67,7 +69,7 @@ export function Watchlist() {
             </>
           )}
         </>
-      ) : isError || !online ? (
+      ) : isLost(market, online) ? (
         <NoPrices />
       ) : (
         <ThingsWait many={SHOWN} label={t`Loading prices`} />

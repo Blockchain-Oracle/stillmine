@@ -3129,6 +3129,10 @@ msgstr "تعذّر تحميل الأسعار الأقدم."
 msgid "Couldn’t load that language."
 msgstr "تعذّر تحميل تلك اللغة."
 
+#: packages/ui/src/wallet/social/live.tsx
+msgid "Couldn’t load the live trades"
+msgstr "تعذّر تحميل الصفقات المباشرة"
+
 #: packages/ui/src/wallet/activity.tsx
 msgid "Couldn’t load the newest ones."
 msgstr "تعذّر تحميل الأحدث."
@@ -3222,10 +3226,6 @@ msgstr "تعذّر الوصول إلى Stellar. حاول مجددًا."
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "Couldn’t read the earlier rounds"
 msgstr "تعذرت قراءة الجولات السابقة"
-
-#: packages/ui/src/wallet/social/live.tsx
-msgid "Couldn’t read the last hour"
-msgstr "تعذّرت قراءة الساعة الأخيرة"
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Couldn’t read the rest of the coins."
@@ -5817,12 +5817,9 @@ msgstr "لا مقتنيات بعد"
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
-#: packages/ui/src/wallet/social/board.tsx
 #: packages/ui/src/wallet/social/copy.tsx
-#: packages/ui/src/wallet/social/following.tsx
 #: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 msgid "No connection"
 msgstr "لا اتصال"
 
@@ -6254,11 +6251,6 @@ msgstr "لا شيء هناك. المال المرسل إليه سيضيع."
 #: packages/ui/src/wallet/social/person.tsx
 msgid "Nothing is wrong with this address."
 msgstr "لا مشكلة في هذا العنوان."
-
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
-msgid "Nothing is wrong with your money."
-msgstr "لا مشكلة في أموالك."
 
 #. placeholder {0}: clockAt(closesAt(next))
 #: packages/ui/src/wallet/rounds/bet-after.tsx
@@ -9033,10 +9025,6 @@ msgstr "يستعيدون مالهم مع حصة من مال الجانب الآ�
 msgid "Their swaps, one after another. Bought hangs above, sold below"
 msgstr "مبادلاتهم واحدة تلو الأخرى. الشراء فوق والبيع تحت"
 
-#: packages/ui/src/wallet/social/person.tsx
-msgid "Their trades come from Stellar’s public record."
-msgstr "صفقاتهم من سجل Stellar العام."
-
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Theirs is an Android phone"
 msgstr "هاتفه Android"
@@ -9725,7 +9713,6 @@ msgstr "سندات الخزانة"
 msgid "Try a smaller amount, or receive some first."
 msgstr "جرّب مبلغًا أقل، أو استلم بعضها أولًا."
 
-#: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/find.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/adding/index.tsx
@@ -9747,17 +9734,12 @@ msgstr "جرّب مبلغًا أقل، أو استلم بعضها أولًا."
 #: packages/ui/src/wallet/send/who.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 #: packages/ui/src/wallet/sites/going.tsx
-#: packages/ui/src/wallet/social/board.tsx
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -11086,7 +11068,6 @@ msgstr "اشتريت {size}"
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "You’re offline"
 msgstr "لا اتصال لديك"
 
@@ -11303,10 +11284,6 @@ msgstr "لم تتحرك أموالك."
 #: packages/ui/src/wallet/send/going.tsx
 msgid "Your money hasn’t moved. We’ll know in two minutes."
 msgstr "لم تتحرك أموالك. سنعرف خلال دقيقتين."
-
-#: packages/ui/src/wallet/activity.tsx
-msgid "Your money is fine. This is only the list."
-msgstr "أموالك بخير. هذه القائمة فقط."
 
 #: packages/core/src/words/more.ts
 msgid "Your money is safe, and {name} still opens it."

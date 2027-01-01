@@ -6,13 +6,13 @@ import { holdings } from '@stillmine/core/read/holdings'
 import { realCoin } from '@stillmine/core/read/price'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, useState } from 'react'
-import { useOnline } from '../data.tsx'
-import { Star, Starred } from '../icons/bold-market.tsx'
+import { Star, Starred, Trend } from '../icons/bold-market.tsx'
 import xlm from '../logos/xlm.svg'
 import { useAroundWallet, useHome, useMoney, useSaved, useWallet } from './bindings.tsx'
 import { onlyPerp, perpAt } from './perps/at.ts'
-import { Again, Letter, Logo, Moved } from './pieces.tsx'
+import { Letter, Logo, Moved } from './pieces.tsx'
 import { nameOf } from './thing-names.ts'
+import { Undone } from './undone.tsx'
 
 /** Which of their coins it is, when they hold it: Circle's Testnet euro is the euro too. */
 export function useTheirs() {
@@ -76,19 +76,18 @@ export function ThingLogo({
 }
 
 const MARKET = { queryKey: ['market'], exact: true }
-/** In place of what the list would say, while there's no list. Offline it comes by itself, so there's nothing to press. */
+/** In place of what the list would say, while there's no list. */
 export function NoPrices() {
   // It only looks on. Whatever watches a list that didn't come asks for it again the moment it appears.
   const cache = useQueryClient()
   const isFetching = useIsFetching(MARKET) > 0
-  const online = useOnline()
-  return online ? (
-    <Again
+  return (
+    <Undone
+      title={t`Couldn’t load prices`}
+      icon={Trend}
       busy={isFetching}
-      onClick={() => void cache.refetchQueries(MARKET)}
-    >{t`Couldn’t load prices.`}</Again>
-  ) : (
-    <p className="wl-from" role="status">{t`You’re offline. Prices come when you’re back.`}</p>
+      again={() => void cache.refetchQueries(MARKET)}
+    />
   )
 }
 

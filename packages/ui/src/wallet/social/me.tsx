@@ -5,12 +5,11 @@ import { short } from '@stillmine/core/words'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useOnline } from '../../data.tsx'
-import { Eye, EyeOff, Tick } from '../../icons/bold.tsx'
+import { Eye, EyeOff, Swap, Tick } from '../../icons/bold.tsx'
 import { Share } from '../../icons/bold-coin.tsx'
 import { Coins, People } from '../../icons/bold-earn.tsx'
 import { Onward, Trend } from '../../icons/bold-market.tsx'
 import { Pencil } from '../../icons/bold-more.tsx'
-import { Button } from '../../parts.tsx'
 import { useAroundWallet, useNow, usePaused, useSaved } from '../bindings.tsx'
 import { Face } from '../face.tsx'
 import { useOpen, useWhileHere } from '../frame.tsx'
@@ -18,11 +17,12 @@ import { handOn } from '../market/more.tsx'
 import { note } from '../note.tsx'
 import { approving } from '../pay/explain.ts'
 import { Slide } from '../swap/slide.tsx'
+import { isLost, Undone } from '../undone.tsx'
 import { useOwn } from './asks.ts'
 import { fansOf, linkTo, Trades } from './person.tsx'
 import { Stand, type StandOf } from './stand.tsx'
 import { Month } from './threads.tsx'
-import { calledOf, Ghosts, None, type Opens } from './words.tsx'
+import { calledOf, Ghosts, type Opens } from './words.tsx'
 
 /** Nothing is asked while they're still typing. In milliseconds. */
 const PAUSE = 300
@@ -63,7 +63,8 @@ function useWhy(typed: string, was: string) {
 export function MyPage({ onOpen, onBoard, ...p }: StandOf & { onOpen: Opens; onBoard: () => void }) {
   const { wallet } = useAroundWallet()
   const { network, owner } = useSaved()
-  const { data, isError, refetch } = useOwn()
+  const own = useOwn()
+  const { data, isFetching, refetch } = own
   const cache = useQueryClient()
   const online = useOnline()
   const here = useWhileHere()
@@ -258,13 +259,13 @@ export function MyPage({ onOpen, onBoard, ...p }: StandOf & { onOpen: Opens; onB
         ) : (
           <Begins {...{ onBoard }} onGo={open} />
         )
-      ) : isError || !online ? (
-        <None
-          title={online ? t`Couldn’t read your trades` : t`No connection`}
-          text={t`Nothing is wrong with your money.`}
-        >
-          <Button quiet onClick={() => void refetch()}>{t`Try again`}</Button>
-        </None>
+      ) : isLost(own, online) ? (
+        <Undone
+          title={t`Couldn’t read your trades`}
+          icon={Swap}
+          busy={isFetching}
+          again={() => void refetch()}
+        />
       ) : (
         <>
           <div className="so-month" />

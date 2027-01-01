@@ -4,17 +4,18 @@ import { sumsOf } from '@stillmine/core/market/results'
 import { BOARD_DAYS, type BoardDays, OPENS_WITH, type Place } from '@stillmine/core/social'
 import { useMemo, useState } from 'react'
 import { useOnline } from '../../data.tsx'
+import { People } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
-import { Button } from '../../parts.tsx'
 import { useHide, useNow, useSaved } from '../bindings.tsx'
 import { Subs } from '../explore/words.tsx'
 import { Face } from '../face.tsx'
 import { useKept } from '../frame.tsx'
+import { isLost, Undone } from '../undone.tsx'
 import { useBoard, useOwn } from './asks.ts'
 import { fansOf } from './person.tsx'
 import { type Kind, Sift, type Sifted } from './sift.tsx'
 import { Tiny } from './threads.tsx'
-import { calledOf, Ghosts, None, type Opens, Part, type Stands, toneOf, useCents } from './words.tsx'
+import { calledOf, Ghosts, type Opens, Part, type Stands, toneOf, useCents } from './words.tsx'
 
 const DAY = 86_400
 /** With fewer than this a kind goes on with everybody else. */
@@ -24,7 +25,8 @@ export function Board({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens
   const [days, setDays] = useKept<BoardDays>('days', 30)
   const [is, setIs] = useKept<Sifted>('sift', {})
   const online = useOnline()
-  const { data, places, isError, refetch } = useBoard(days)
+  const asked = useBoard(days)
+  const { data, places, isFetching, refetch } = asked
   const { owner } = useSaved()
   const [all, setAll] = useState(false)
   const { kind = 'all' } = is
@@ -55,10 +57,13 @@ export function Board({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens
       </header>
       {data && <OwnRow {...{ days, places: data.places }} onOpen={() => onOpen({ k: 'me' })} />}
       {!fits ? (
-        isError || !online ? (
-          <None title={t`Couldn’t get the leaderboard`} text={online ? '' : t`No connection`}>
-            <Button quiet onClick={() => void refetch()}>{t`Try again`}</Button>
-          </None>
+        isLost(asked, online) ? (
+          <Undone
+            title={t`Couldn’t get the leaderboard`}
+            icon={People}
+            busy={isFetching}
+            again={() => void refetch()}
+          />
         ) : (
           <Ghosts many={8} label={t`Getting the leaderboard`} />
         )

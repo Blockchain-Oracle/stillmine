@@ -9,6 +9,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useOnline } from '../../data.tsx'
 import { useAroundWallet, useMarket, useNow, useSaved, useWallet } from '../bindings.tsx'
+import { isLost } from '../undone.tsx'
 
 const [SECOND, MINUTE] = [1_000, 60_000]
 /** How often each is worth asking again. */
@@ -40,7 +41,10 @@ export function useLive() {
   const renews = online && late && q.isFetching && !q.failureCount
   const at = data ? data.at + (late ? 0 : Math.max(0, since) / SECOND) : now / SECOND
   const list = useMemo(() => data?.list.filter((s) => !unseen.has(s.who)), [data, unseen])
-  return { ...{ list, at, late, renews, failed: q.isError && !data }, again: () => void q.refetch() }
+  return {
+    ...{ list, at, late, renews, failed: isLost(q, online), busy: q.isFetching },
+    again: () => void q.refetch(),
+  }
 }
 /** Somebody's last swaps from the public record. */
 export function useStranger(address: string, wanted = true) {

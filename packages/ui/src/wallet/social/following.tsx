@@ -3,15 +3,16 @@ import { t } from '@lingui/core/macro'
 import type { Did, Lately, Place } from '@stillmine/core/social'
 import { useMemo } from 'react'
 import { useOnline } from '../../data.tsx'
-import { Plus } from '../../icons/bold.tsx'
+import { People, Plus } from '../../icons/bold.tsx'
 import { useMarket, useNow, useSaved } from '../bindings.tsx'
 import { Face } from '../face.tsx'
 import { useKept } from '../frame.tsx'
 import { nameOf } from '../thing-names.ts'
+import { isLost, Undone } from '../undone.tsx'
 import { useBoard, useFollows, useLately, useLive, useOwn, useThing, whenOf } from './asks.ts'
 import { Sift, type Sifted } from './sift.tsx'
 import { Tiny } from './threads.tsx'
-import { calledOf, coinOf, DidRow, Ghosts, None, type Opens, Part, type Stands, SwapRow } from './words.tsx'
+import { calledOf, coinOf, DidRow, Ghosts, type Opens, Part, type Stands, SwapRow } from './words.tsx'
 
 const [SUGGESTS, ROWS] = [5, 40]
 /** Whoever holds this long or longer holds for days. In seconds. */
@@ -43,7 +44,8 @@ export function Following({
   onBoard: () => void
 }) {
   const { all, has } = useFollows()
-  const { list, isError } = useLately()
+  const lately = useLately()
+  const { list, isFetching, refetch } = lately
   const { list: swaps, at } = useLive()
   const online = useOnline()
   const clock = useNow(30_000) / 1_000
@@ -94,8 +96,13 @@ export function Following({
       </div>
       <Part title={t`What they did`} also={<Sift {...{ is }} onIs={setIs} />}>
         {!list && !swaps ? (
-          isError || !online ? (
-            <None title={online ? t`Couldn’t get what they did` : t`No connection`} />
+          isLost(lately, online) ? (
+            <Undone
+              title={t`Couldn’t get what they did`}
+              icon={People}
+              busy={isFetching}
+              again={() => void refetch()}
+            />
           ) : (
             <Ghosts many={6} label={t`Getting what they did`} />
           )

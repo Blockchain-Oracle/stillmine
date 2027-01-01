@@ -8,9 +8,10 @@
 import {
   along,
   clamp,
-  drawn,
+  DARK,
   even,
   glides,
+  ICON,
   knock,
   type Line,
   lands,
@@ -19,10 +20,30 @@ import {
   POINTS,
   type Point,
   placed,
+  type Rgb,
   RING,
+  WHITE,
 } from './wires.ts'
 
-export { clamp, drawn, glides, knock, type Line, lands, OTHER, type Point, placed, RING } from './wires.ts'
+export {
+  clamp,
+  DARK,
+  drawn,
+  drawnOver,
+  glides,
+  ICON,
+  knock,
+  type Line,
+  lands,
+  OTHER,
+  type Point,
+  placed,
+  type Rgb,
+  RING,
+  shades,
+  tube,
+  WHITE,
+} from './wires.ts'
 export type ThingId = 'xlm' | 'usdc' | 'you' | 'them' | 'glad' | 'pass' | 'key'
 /** Where something stands, how large it is, and how far it's turned. */
 export interface Pose {
@@ -42,8 +63,6 @@ export interface Moment {
   /** What isn't named isn't there. */
   things: Partial<Record<ThingId, Pose>>
 }
-/** Red, green and blue. */
-export type Rgb = readonly [number, number, number]
 export interface Tale {
   a: Rgb
   b: Rgb
@@ -54,8 +73,7 @@ export interface Tale {
 
 /** How large it is in the icon a phone shows first, and how large it stands here. */
 export const [SMALL, LARGE] = [33, 112]
-const ICON = 4.6 / 19.4
-export const [THICK, WIRE] = [19, 16]
+export const [THICK, WIRE] = [31, 19]
 
 /* ---- The way a payment goes ---- */
 const [YOU, THEM, LOW] = [42, 258, 212]
@@ -126,8 +144,6 @@ const twice = even((u) => {
 })
 
 const still = (x: number, y: number, is = 1, turn = 0): Pose => ({ x, y, is, turn })
-export const DARK: Rgb = [23, 22, 15]
-const WHITE: Rgb = [255, 255, 255]
 const YELLOW: Rgb = [255, 216, 31]
 
 /** How long our icon lies still, and by when it's open. */
@@ -487,23 +503,3 @@ export const blend = (from: Rgb, to: Rgb, part: number): Rgb => [
   mix(from[1], to[1], part),
   mix(from[2], to[2], part),
 ]
-
-/** The parts of the second line that go over the first: every other time they meet, for as far as it's there. */
-export function drawnOver(
-  { b, woven: radius, tight, thick }: Pick<Moment, 'b' | 'woven' | 'tight' | 'thick'>,
-  much = 1,
-): string {
-  if (!radius || tight < 0.02) return ''
-  const last = POINTS - 1
-  const far = (i: number) => Math.hypot((b[i] as Point)[0] - 150, (b[i] as Point)[1] - 150) - radius
-  const [p, q] = [b[0] as Point, b[1] as Point]
-  const reach = Math.round((thick * 1.15 * tight) / Math.max(0.1, Math.hypot(q[0] - p[0], q[1] - p[1])))
-  let [d, met] = ['', 0]
-  for (let i = 0; i < last; i++) {
-    // They meet where it's as far from the middle as the ring is large.
-    if (far(i) < 0 === far(i + 1) < 0 || met++ % 2 || i + reach > much * last) continue
-    // Both ends of the ring are the same place.
-    d += drawn(Array.from({ length: reach * 2 + 1 }, (_, k) => b[(i - reach + k + last) % last] as Point))
-  }
-  return d
-}

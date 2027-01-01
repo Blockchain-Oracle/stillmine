@@ -452,8 +452,8 @@ msgid "Collecting"
 msgstr "Sedang mengambil"
 
 #: packages/ui/src/wallet/thing.tsx
-msgid "Couldn’t load prices."
-msgstr "Harga tak bisa dimuat."
+msgid "Couldn’t load prices"
+msgstr "Harga tidak bisa dimuat"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load the line."
@@ -688,7 +688,7 @@ msgstr "Perlu sedikit XLM lagi"
 msgid "It renews by itself from here."
 msgstr "Mulai sekarang diperbarui otomatis."
 
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "It shows by itself when you’re back online."
 msgstr "Muncul sendiri saat Anda kembali online."
 
@@ -1648,6 +1648,7 @@ msgstr "Pool perdagangan"
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "Try again"
 msgstr "Coba lagi"
 
@@ -1753,10 +1754,6 @@ msgstr "Kami hanya bisa membuat beberapa per hari. Tak ada yang hilang."
 msgid "We didn’t get an answer in time. Nothing is lost."
 msgstr "Jawabannya tidak datang tepat waktu. Tak ada yang hilang."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "We just couldn’t read it."
-msgstr "Kami hanya tak bisa membacanya."
-
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "Batas kiriman kami hari ini tercapai"
@@ -1801,7 +1798,7 @@ msgstr "Anda long {name}"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "You’re offline"
 msgstr "Anda offline"
 
@@ -1812,10 +1809,6 @@ msgstr "Anda offline."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "Anda offline. Ini tetap berjalan. Boleh ditutup."
-
-#: packages/ui/src/wallet/thing.tsx
-msgid "You’re offline. Prices come when you’re back."
-msgstr "Anda offline. Harga muncul saat Anda kembali."
 
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
@@ -1885,13 +1878,16 @@ msgid "Your money is back from {0}"
 msgstr "Uang Anda kembali dari {0}"
 
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
 msgstr "Uang Anda baik-baik saja."
 
 #: packages/ui/src/wallet/not-here.tsx
 msgid "Your money is fine. It works again once you’re online."
 msgstr "Uang Anda aman. Ini akan berfungsi lagi saat Anda online."
+
+#: packages/ui/src/wallet/undone.tsx
+msgid "Your money is fine. We keep trying."
+msgstr "Uang Anda baik-baik saja. Kami terus mencoba."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."
