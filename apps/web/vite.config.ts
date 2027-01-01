@@ -1,10 +1,13 @@
 import { lingui } from '@lingui/vite-plugin'
 import { API, REACHES } from '@stillmine/core/config'
+import { WEB } from '@stillmine/core/config/links'
 import { REACHES_ACROSS } from '@stillmine/core/config/others'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { tape } from '../../proof/tape.ts'
 import { messagesProgram } from '../../scripts/messages.ts'
+import { movedPage } from '../../scripts/moved.ts'
 import { outsidePage } from '../../scripts/outside.ts'
 
 const api = process.env.VITE_API ?? API
@@ -25,7 +28,7 @@ const policy = (): Plugin => ({
           "style-src 'self'",
           "font-src 'self'",
           `img-src 'self' data: blob: ${api}`,
-          "frame-src 'self'",
+          `frame-src 'self' ${new URL(WEB).origin}`,
           "manifest-src 'self'",
           `connect-src 'self' ${[api, api.replace(/^http/, 'ws'), ...REACHES, ...REACHES_ACROSS].join(' ')}`,
           "base-uri 'none'",
@@ -36,10 +39,14 @@ const policy = (): Plugin => ({
   ],
 })
 
-/** Two files that stand on their own: one reaches places nobody listed and holds nothing, the other says our messages. */
+/**
+ * Files that stand on their own: one reaches places nobody listed and holds nothing, one says our messages, and one hands
+ * the wallet what a browser kept for it at our old address.
+ */
 const APART = [
   { fileName: 'outside.html', type: 'text/html', source: outsidePage },
   { fileName: 'messages.js', type: 'text/javascript', source: messagesProgram },
+  { fileName: 'moved.html', type: 'text/html', source: movedPage },
 ]
 const apart = (): Plugin => ({
   name: 'stillmine-apart',
@@ -57,7 +64,11 @@ const apart = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), policy(), apart()],
-  define: { 'import.meta.env.VITE_API': JSON.stringify(api) },
+  define: {
+    'import.meta.env.VITE_API': JSON.stringify(api),
+    // Ten lines of the proof, and not all of it.
+    'import.meta.env.VITE_TAPE': JSON.stringify(tape),
+  },
   resolve: { dedupe: ['react', 'react-dom', '@tanstack/react-query'] },
   // Six flags and more: files of their own, so whoever never opens the list doesn't fetch them with the page.
   build: { assetsInlineLimit: (file) => (/\/(flags|front\/logos)\//.test(file) ? false : undefined) },

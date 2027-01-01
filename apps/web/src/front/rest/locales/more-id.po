@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: id\n"
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "$1 on Bitcoin going up"
+msgstr "$1 bahwa Bitcoin naik"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "5 min"
+msgstr "5 menit"
+
 #: apps/web/src/front/rest/key.tsx
 msgid "A real address"
 msgstr "Alamat sungguhan"
@@ -46,6 +54,14 @@ msgstr "Sebelum Anda mulai"
 #: apps/web/src/front/rest/road.tsx
 msgid "Bitcoin up or down, in five minutes."
 msgstr "Bitcoin naik atau turun, dalam lima menit."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Bitcoin went down, and that bet won"
+msgstr "Bitcoin turun dan taruhan itu menang"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Borrowed 1 USDC"
+msgstr "Meminjam 1 USDC"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Can I connect it to Stellar dApps?"
@@ -139,6 +155,14 @@ msgid "Keep your Stellar address.\n"
 msgstr "Pertahankan alamat Stellar Anda.\n"
 "Buat tahan kuantum."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Lent 0.5 USDC"
+msgstr "0,5 USDC dipinjamkan"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Long $10 of Lumens with $1"
+msgstr "Long Lumens $10 dengan $1"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Look around first"
 msgstr "Lihat-lihat dulu"
@@ -155,9 +179,17 @@ msgstr "Fitur dompet lainnya"
 msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
 msgstr "Tidak pernah di situs web, dan di situs ini tidak ada tempat mengetiknya. Jika halaman yang mirip milik kami memintanya, itu bukan kami."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "New key"
+msgstr "Kunci baru"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Next"
 msgstr "Berikutnya"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "No address"
+msgstr "Tanpa alamat"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "No lost memos"
@@ -172,6 +204,10 @@ msgstr "Tak ada yang\n"
 #: apps/web/src/front/rest/questions.tsx
 msgid "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
 msgstr "Tidak karena menyimpannya atau membayar dengannya. Saat mendapat hasil, Anda meminjamkan lewat pihak lain di Stellar, seperti Blend, dan jika pinjaman tak dibayar kembali sebagian bisa hilang. Taruhan yang salah akan hilang. Long atau short bisa kehilangan yang Anda masukkan, tak pernah lebih. Halamannya mengatakannya sebelum Anda menggeser."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Old key switched off"
+msgstr "Kunci lama dimatikan"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
@@ -201,6 +237,10 @@ msgstr "Suatu hari, komputer kuantum bisa menebaknya."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Satu ponsel meminta 3 XLM, yang lain membayar dengan geseran, dan keduanya menampilkan uangnya sudah sampai."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Paid 1.05 USDC"
+msgstr "Membayar 1,05 USDC"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "Bayar siapa saja, dan terima bayaran."
@@ -213,6 +253,10 @@ msgstr "Orang"
 msgid "Privacy"
 msgstr "Privasi"
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Quantum-safe"
+msgstr "Tahan kuantum"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "Struk"
@@ -224,6 +268,14 @@ msgstr "Lihat hadiahnya"
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Lihat transaksi orang lain, dan salin."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Sent 1 XLM with a link"
+msgstr "1 XLM dikirim lewat tautan"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Short $20 of Lumens with $10"
+msgstr "Short Lumens $20 dengan $10"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
@@ -259,6 +311,10 @@ msgstr "Stillmine di browser, sebagai ekstensi Chrome, dan di ponsel"
 #: apps/web/src/front/rest/road.tsx
 msgid "Swap one coin for another."
 msgstr "Tukar satu koin dengan yang lain."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Swapped 75 XLM for USDC"
+msgstr "75 XLM ditukar dengan USDC"
 
 #: apps/web/src/front/rest/tap.tsx
 msgid "Tap two phones together to pay."

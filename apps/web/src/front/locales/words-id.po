@@ -12,8 +12,8 @@ msgid "{d} days"
 msgstr "{d} hari"
 
 #: apps/web/src/front/strip.tsx
-msgid "A {money} bounty is on"
-msgstr "Ada hadiah {money}"
+msgid "{money} bounty"
+msgstr "Hadiah {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "A {money} bounty is on: hack our wallet and keep the money"
@@ -62,6 +62,10 @@ msgstr "Dapatkan Stillmine"
 msgid "Get the extension"
 msgstr "Dapatkan ekstensinya"
 
+#: apps/web/src/front/lost.tsx
+msgid "Go to the start"
+msgstr "Ke halaman awal"
+
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
 msgid "hours"
@@ -82,6 +86,10 @@ msgstr "Pasang dari file, dalam tiga langkah"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "Bahasa"
+
+#: apps/web/src/front/strip.tsx
+msgid "Live on <0>Stellar </0>Mainnet"
+msgstr "Sudah jalan di <0>Stellar </0>Mainnet"
 
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
@@ -105,6 +113,7 @@ msgstr "Tak perlu memasang apa pun"
 msgid "on"
 msgstr "di"
 
+#: apps/web/src/front/lost.tsx
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Buka dompet"
@@ -119,16 +128,8 @@ msgid "seconds"
 msgstr "detik"
 
 #: apps/web/src/front/strip.tsx
-msgid "See it"
-msgstr "Lihat"
-
-#: apps/web/src/front/strip.tsx
 msgid "Somebody took the {money}"
 msgstr "Seseorang mengambil {money}"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: a {money} bounty"
-msgstr "Segera: hadiah {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "Soon: hack our wallet and keep the {money}"
@@ -138,10 +139,14 @@ msgstr "Segera: retas dompet kami dan ambil {money}"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "Versi terbaru, untuk Simulator Apple"
 
-#: apps/web/src/front/strip.tsx
-msgid "Try it"
-msgstr "Coba"
+#: apps/web/src/front/lost.tsx
+msgid "There’s nothing at this address"
+msgstr "Tidak ada apa-apa di alamat ini"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Situs web"
+
+#: apps/web/src/front/lost.tsx
+msgid "Your wallet and your money are where you left them."
+msgstr "Dompet dan uang Anda masih di tempatnya."

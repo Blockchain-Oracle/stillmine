@@ -393,6 +393,9 @@ importers:
       '@stillmine/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@stillmine/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       '@stillmine/ui':
         specifier: workspace:*
         version: link:../../packages/ui

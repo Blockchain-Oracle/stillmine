@@ -8,12 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "size": "node ../../scripts/size.mjs dist index.html 201 wallet,en && node ../../scripts/size.mjs dist index.html 80 front,words-en"
+    "size": "node ../../scripts/size.mjs dist index.html 203 wallet,en && node ../../scripts/size.mjs dist index.html 80 front,words-en"
   },
   "dependencies": {
     "@lingui/core": "6.12.0",
     "@lingui/react": "6.12.0",
     "@stillmine/core": "workspace:*",
+    "@stillmine/tokens": "workspace:*",
     "@stillmine/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",

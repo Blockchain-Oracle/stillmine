@@ -144,7 +144,10 @@ export function tells(tale: HTMLElement): () => void {
       const hero = says[0] as HTMLElement
       const others = Math.max(0, ...says.slice(1, 4).map((el) => el.offsetHeight))
       // All of it can be seen before they scroll, with the strip still there.
-      const [top, floor] = [hero.offsetTop + hero.offsetHeight, H - 46]
+      const [top, floor] = [
+        hero.offsetTop + hero.offsetHeight,
+        H - (document.querySelector<HTMLElement>('.strip')?.offsetHeight ?? 0),
+      ]
       const w = Math.min(W - 2 * reach - 12, 600, Math.max(190, (floor - top - 2 * reach - 26) / GROUP))
       const spare = Math.max(0, floor - top - 2 * reach - w * GROUP - 16)
       first = { x: (W - w) / 2, y: top + 8 + reach + spare * 0.5, w }

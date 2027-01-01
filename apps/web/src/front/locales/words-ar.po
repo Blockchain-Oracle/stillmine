@@ -12,8 +12,8 @@ msgid "{d} days"
 msgstr "{d} يوم"
 
 #: apps/web/src/front/strip.tsx
-msgid "A {money} bounty is on"
-msgstr "هناك مكافأة {money}"
+msgid "{money} bounty"
+msgstr "مكافأة {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "A {money} bounty is on: hack our wallet and keep the money"
@@ -62,6 +62,10 @@ msgstr "احصل على Stillmine"
 msgid "Get the extension"
 msgstr "احصل على الإضافة"
 
+#: apps/web/src/front/lost.tsx
+msgid "Go to the start"
+msgstr "إلى الصفحة الرئيسية"
+
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
 msgid "hours"
@@ -82,6 +86,10 @@ msgstr "ثبّتها من ملف، في ثلاث خطوات"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "اللغة"
+
+#: apps/web/src/front/strip.tsx
+msgid "Live on <0>Stellar </0>Mainnet"
+msgstr "يعمل الآن على <0>Stellar </0>Mainnet"
 
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
@@ -105,6 +113,7 @@ msgstr "لا شيء لتثبيته"
 msgid "on"
 msgstr "على"
 
+#: apps/web/src/front/lost.tsx
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "افتح المحفظة"
@@ -119,16 +128,8 @@ msgid "seconds"
 msgstr "ثوانٍ"
 
 #: apps/web/src/front/strip.tsx
-msgid "See it"
-msgstr "شاهد"
-
-#: apps/web/src/front/strip.tsx
 msgid "Somebody took the {money}"
 msgstr "أخذ شخص ما مبلغ {money}"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: a {money} bounty"
-msgstr "قريبًا: مكافأة {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "Soon: hack our wallet and keep the {money}"
@@ -138,10 +139,14 @@ msgstr "قريبًا: اخترق محفظتنا واحتفظ بمبلغ {money}"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "أحدث نسخة، لمحاكي Apple"
 
-#: apps/web/src/front/strip.tsx
-msgid "Try it"
-msgstr "جرّب"
+#: apps/web/src/front/lost.tsx
+msgid "There’s nothing at this address"
+msgstr "لا يوجد شيء في هذا العنوان"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "الموقع"
+
+#: apps/web/src/front/lost.tsx
+msgid "Your wallet and your money are where you left them."
+msgstr "محفظتك وأموالك حيث تركتها."
