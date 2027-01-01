@@ -21,13 +21,9 @@ const own = import.meta.env.DEV
   ? import.meta.glob<{ default: ComponentType }>('./pages/states.tsx')['./pages/states.tsx']
   : undefined
 const Own = own && lazy(withWords(own))
-/** At its own address, what this browser kept for it at the old one comes first. Then the page begins again with that. */
 const Wallet = lazy(
   withWords(async () => {
-    if (isWallet && !isBrought() && (await (await import('@stillmine/ui/brought')).brings())) {
-      location.reload()
-      await new Promise(() => undefined)
-    }
+    if (isWallet && !isBrought()) await (await import('./moving.ts')).moving()
     return import('./pages/wallet.tsx')
   }),
 )

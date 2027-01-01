@@ -1,17 +1,11 @@
 /** The whole wallet. The website, the popup, the side panel and the tab all show this. */
-import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
-import { ROUND } from '@stillmine/core/config'
-import { type Action, isRunning, needsLastLook, type What, whatLands } from '@stillmine/core/flow'
+import { type Action, isRunning, type What } from '@stillmine/core/flow'
 import type { Home } from '@stillmine/core/read/home'
 import { walletId } from '@stillmine/core/wallet'
-import { placeName } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
-import { Coming } from '../coming.tsx'
-import { AlertCircle, CheckCircle } from '../icons.tsx'
+import { Coming, Turns } from '../coming.tsx'
 import { InLanguage, laterWords, withWords } from '../language.tsx'
-import ring from '../logos/ring.webp'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import { Bar } from './bar.tsx'
@@ -28,9 +22,8 @@ import {
   WalletProvider,
   WithPictures,
 } from './bindings.tsx'
-import { DID } from './earn/words.ts'
 import { asksToFind, First } from './first.tsx'
-import { Frame, isShown, Toast, Top, useFollow, useOpen, useWide } from './frame.tsx'
+import { Frame, isShown, Top, useFollow, useOpen, useWide } from './frame.tsx'
 import { firstWords } from './gate/words.ts'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
@@ -39,8 +32,6 @@ import { approves, plain, useAsked, useLink } from './link.ts'
 import { Wall } from './mine.tsx'
 import { useOver } from './network.tsx'
 import { NotHere } from './not-here.tsx'
-import { didOf, titleOf } from './perps/words.ts'
-import { sum } from './pieces.tsx'
 import { around } from './plus.tsx'
 import { Opening } from './scene.tsx'
 import { useWaitingTitle } from './sites/visit.tsx'
@@ -78,6 +69,7 @@ const Over = later(() => paying().then((m) => m.Over), true)
 const Arriving = later(() => paying().then((m) => m.Arriving), true)
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
+const Ended = later(withWords(() => import('./ended.tsx').then((m) => m.Ended), laterWords))
 const RoundPage = later(withWords(() => import('./rounds/page.tsx').then((m) => m.RoundPage), laterWords))
 const PerpPage = later(withWords(() => import('./perps/page.tsx').then((m) => m.PerpPage), laterWords))
 const EarnPage = later(withWords(() => import('./earn/page.tsx').then((m) => m.EarnPage), laterWords))
@@ -99,6 +91,7 @@ const AHEAD = [
   Pay,
   Over,
   Arriving,
+  Ended,
   ActivityPage,
   Wall,
   Explore,
@@ -267,30 +260,19 @@ function Makes() {
 const APART = new Set<What['kind']>(['swap', 'out', 'bet', 'trade', 'earn'])
 /** What opens over a tab leaves the tab under it as it was. */
 const tab = (at: string) => (at.startsWith('/swap/') ? '/swap' : at)
-/** A trade is known by its name, and everything else by how much it is. */
-const calledOf = (w: What) => (w.kind === 'trade' ? titleOf(w) : sum(w))
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
-/** Most pages are here sooner than this, and a mark would only be a flash. */
-const SLOW = 400
 /**
  * The page is on its way: empty paper, and on a place whose wallet it is. A big number would only jump away again. Our
  * ring turns on it when it takes longer.
  */
-function Paper({ top }: { top?: ReactNode }) {
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const id = setTimeout(() => setSlow(true), SLOW)
-    return () => clearTimeout(id)
-  }, [])
-  return (
-    <main className="sc sw" aria-busy>
-      {top && <Top>{top}</Top>}
-      {slow && <img className="sw-turns" src={ring} alt="" />}
-    </main>
-  )
-}
+const Paper = ({ top }: { top?: ReactNode }) => (
+  <main className="sc sw" aria-busy>
+    {top && <Top>{top}</Top>}
+    <Turns />
+  </main>
+)
 const soon = (page: ReactNode) => <Suspense fallback={<Paper />}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
@@ -472,35 +454,13 @@ function Open({ isNew }: { isNew: boolean }) {
         </Suspense>
       )}
       {over && (
-        <Toast onOpen={() => [setEnded(undefined), follow(over.id)]} onClose={() => setEnded(undefined)}>
-          {over.state === 'done' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
-          <span>
-            {over.state === 'done'
-              ? over.back
-                ? t`${sum(over.what)} came back. They didn’t take it.`
-                : over.job.link
-                  ? t`Your link for ${sum(over.what)} is ready`
-                  : over.what.kind === 'swap'
-                    ? t`Swapped ${sum(over.what)}`
-                    : over.what.kind === 'earn'
-                      ? `${DID[over.what.does]}: ${sum(over.what)}`
-                      : over.what.kind === 'out'
-                        ? t`${sum({ ...over.what, amount: whatLands(over.what) })} arrived on ${placeName(over.what.there)}`
-                        : over.what.kind === 'bet'
-                          ? t`Your bet on ${ROUND.coins[over.what.round.coin].name} is in`
-                          : over.what.kind === 'trade'
-                            ? didOf(over.what)
-                            : t`Sent ${sum(over.what)}`
-              : needsLastLook(over)
-                ? t`${calledOf(over.what)} hasn’t gone yet`
-                : t`${calledOf(over.what)} didn’t go through`}
-            {over.state !== 'done' && (
-              <small>
-                <Trans>See why</Trans>
-              </small>
-            )}
-          </span>
-        </Toast>
+        <Suspense>
+          <Ended
+            over={over}
+            onOpen={() => [setEnded(undefined), follow(over.id)]}
+            onClose={() => setEnded(undefined)}
+          />
+        </Suspense>
       )}
     </>
   )

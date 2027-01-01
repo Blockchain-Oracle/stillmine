@@ -43,9 +43,34 @@ export function Closed() {
   return <img className="sc-closed" src={ring} alt="" style={{ animationDelay: late }} />
 }
 
+/** One page that waits often hands over to another. Within this long after it came up, the ring is there at once. */
+const AGAIN = 3_000
+let came = -AGAIN
+/** Our ring, turning on white paper while a page is on its way. Most are here before it shows. */
+export function Turns() {
+  const [on, setOn] = useState(() => performance.now() - came < AGAIN)
+  return (
+    <img
+      className="sc-turns"
+      src={ring}
+      alt=""
+      data-on={on || undefined}
+      onLoad={() => setOn(true)}
+      onTransitionStart={() => {
+        came = performance.now()
+      }}
+    />
+  )
+}
+
 /** `ink`: whose colour it is, when that's known without looking. `null`: there's no wallet yet. */
 export function Coming({ ink = keptInk() }: { ink?: Ink | null | undefined }) {
-  if (ink) return <main className="sc-coming" data-ink={ink} data-plain={isInside() || undefined} aria-busy />
+  if (ink)
+    return (
+      <main className="sc-coming" data-ink={ink} data-plain={isInside() || undefined} aria-busy>
+        {isInside() && <Turns />}
+      </main>
+    )
   return (
     <main className="sc-coming" data-ink="yellow" aria-busy>
       <Closed />
