@@ -5,6 +5,7 @@ export const SITE = 'https://docs.stillmine.xyz'
 export const APP = 'https://stillmine.xyz/app'
 export const REPO = 'https://github.com/Blockchain-Oracle/stillmine'
 export const X = 'https://x.com/StillmineWallet'
+export const BOUNTY = 'https://stillmine.xyz/bounty'
 export const SAYS =
   'No other Stellar wallet does this: perps up to 10×, bets on Bitcoin and trades to copy, on the address you already have. How each part works, how the old key is switched off, and how to leave without us.'
 
