@@ -11,6 +11,7 @@ import { Redirect, Route, Switch, useLocation } from 'wouter'
 import { Coming } from '../coming.tsx'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage, laterWords, withWords } from '../language.tsx'
+import ring from '../logos/ring.webp'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import { Bar } from './bar.tsx'
@@ -33,7 +34,7 @@ import { Frame, isShown, Toast, Top, useFollow, useOpen, useWide } from './frame
 import { firstWords } from './gate/words.ts'
 import { HomePage } from './home.tsx'
 import { beforeFirst } from './landing.ts'
-import { later } from './later.tsx'
+import { drawn, later } from './later.tsx'
 import { approves, plain, useAsked, useLink } from './link.ts'
 import { Wall } from './mine.tsx'
 import { useOver } from './network.tsx'
@@ -73,8 +74,8 @@ const Bring = lazy(withWords(() => import('./gate/bring.tsx'), firstWords))
 // These start with a press on Home. Asked for as soon as it's drawn, so they're there before anyone presses.
 const paying = withWords(() => import('./pay/index.tsx'), laterWords)
 const Pay = later(() => paying().then((m) => m.default))
-const Over = later(() => paying().then((m) => m.Over))
-const Arriving = later(() => paying().then((m) => m.Arriving))
+const Over = later(() => paying().then((m) => m.Over), true)
+const Arriving = later(() => paying().then((m) => m.Arriving), true)
 const ActivityPage = later(withWords(() => import('./activity.tsx').then((m) => m.ActivityPage), laterWords))
 const Pages = later(withWords(() => import('./pages.tsx').then((m) => m.default), laterWords))
 const RoundPage = later(withWords(() => import('./rounds/page.tsx').then((m) => m.RoundPage), laterWords))
@@ -82,12 +83,15 @@ const PerpPage = later(withWords(() => import('./perps/page.tsx').then((m) => m.
 const EarnPage = later(withWords(() => import('./earn/page.tsx').then((m) => m.EarnPage), laterWords))
 const WayPage = later(withWords(() => import('./earn/way.tsx').then((m) => m.WayPage), laterWords))
 /** The rounds they're in, wherever they are in the app. */
-const Watches = later(() => around().then((m) => m.Watches))
+const Watches = later(() => around().then((m) => m.Watches), true)
 const Explore = later(withWords(() => import('./explore/index.tsx').then((m) => m.Explore), laterWords))
 const Social = later(withWords(() => import('./social/index.tsx').then((m) => m.Social), laterWords))
 /** What's said while the app is open, and what's heard about it while it's closed. */
-const Ringing = later(withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords))
-const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard))
+const Ringing = later(
+  withWords(() => import('./messages/ringing.tsx').then((m) => m.Ringing), laterWords),
+  true,
+)
+const Heard = later(() => import('./messages/index.tsx').then((m) => m.Heard), true)
 const crossing = withWords(() => import('./across/index.tsx'), laterWords)
 const Across = later(() => crossing().then((m) => m.default))
 const Wallets = later(withWords(() => import('./wallets.tsx').then((m) => m.default), laterWords))
@@ -268,12 +272,25 @@ const calledOf = (w: What) => (w.kind === 'trade' ? titleOf(w) : sum(w))
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
-/** The page is on its way: empty paper, and on a place whose wallet it is. A big number would only jump away again. */
-const Paper = ({ top }: { top?: ReactNode }) => (
-  <main className="sc sw" aria-busy>
-    {top && <Top>{top}</Top>}
-  </main>
-)
+/** Most pages are here sooner than this, and a mark would only be a flash. */
+const SLOW = 400
+/**
+ * The page is on its way: empty paper, and on a place whose wallet it is. A big number would only jump away again. Our
+ * ring turns on it when it takes longer.
+ */
+function Paper({ top }: { top?: ReactNode }) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), SLOW)
+    return () => clearTimeout(id)
+  }, [])
+  return (
+    <main className="sc sw" aria-busy>
+      {top && <Top>{top}</Top>}
+      {slow && <img className="sw-turns" src={ring} alt="" />}
+    </main>
+  )
+}
 const soon = (page: ReactNode) => <Suspense fallback={<Paper />}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000
@@ -295,7 +312,9 @@ function Open({ isNew }: { isNew: boolean }) {
 
   const follow = useFollow()
   useEffect(() => {
-    for (const page of AHEAD) page.load().catch(() => undefined)
+    void drawn().then(() => {
+      for (const page of AHEAD) page.load().catch(() => undefined)
+    })
   }, [])
   // What this browser saw leave another network is told to our server again, if it has lost it.
   useEffect(() => void crossing().then((m) => m.remind(server)), [server])
