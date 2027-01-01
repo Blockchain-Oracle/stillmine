@@ -452,8 +452,8 @@ msgid "Collecting"
 msgstr "Encaissement en cours"
 
 #: packages/ui/src/wallet/thing.tsx
-msgid "Couldn’t load prices."
-msgstr "Impossible de charger les prix."
+msgid "Couldn’t load prices"
+msgstr "Impossible de charger les prix"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load the line."
@@ -688,7 +688,7 @@ msgstr "Il manque un peu de XLM"
 msgid "It renews by itself from here."
 msgstr "Désormais, elle se renouvelle toute seule."
 
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "It shows by itself when you’re back online."
 msgstr "Cela s’affiche tout seul à votre retour en ligne."
 
@@ -1648,6 +1648,7 @@ msgstr "Pool d’échange"
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -1753,10 +1754,6 @@ msgstr "Nous ne pouvons en créer que quelques-uns par jour. Rien n’est perdu.
 msgid "We didn’t get an answer in time. Nothing is lost."
 msgstr "La réponse n’est pas venue à temps. Rien n’est perdu."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "We just couldn’t read it."
-msgstr "Nous n’avons juste pas pu le lire."
-
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "Nous avons tout envoyé pour aujourd’hui"
@@ -1801,7 +1798,7 @@ msgstr "Vous êtes long sur {name}"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "You’re offline"
 msgstr "Hors ligne"
 
@@ -1812,10 +1809,6 @@ msgstr "Hors ligne."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "Hors ligne. Ça continue sans vous. Vous pouvez fermer."
-
-#: packages/ui/src/wallet/thing.tsx
-msgid "You’re offline. Prices come when you’re back."
-msgstr "Hors ligne. Les prix arrivent à votre retour."
 
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
@@ -1885,13 +1878,16 @@ msgid "Your money is back from {0}"
 msgstr "Votre argent est revenu de {0}"
 
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
 msgstr "Votre argent va bien."
 
 #: packages/ui/src/wallet/not-here.tsx
 msgid "Your money is fine. It works again once you’re online."
 msgstr "Votre argent va bien. Ça remarchera dès que vous serez en ligne."
+
+#: packages/ui/src/wallet/undone.tsx
+msgid "Your money is fine. We keep trying."
+msgstr "Votre argent va bien. Nous réessayons."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."

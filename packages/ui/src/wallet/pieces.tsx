@@ -1,7 +1,6 @@
 /** Small parts the wallet's screens share. */
 
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { BLEND_DOLLAR, NOETHER_DOLLAR, USDC, ZENEX_DOLLAR } from '@stillmine/core/config'
 import type { Item, What } from '@stillmine/core/flow'
 import { DECIMALS, fromUnits, showUnits } from '@stillmine/core/money'
@@ -11,14 +10,14 @@ import { locale, ltr, percent } from '@stillmine/core/say'
 import { placeName } from '@stillmine/core/words'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'wouter'
-import { Down, Grown } from '../icons/bold.tsx'
+import { Down, Grown, House } from '../icons/bold.tsx'
 import type { Icon } from '../icons.tsx'
 import usdc from '../logos/usdc.svg'
 import xlm from '../logos/xlm.svg'
-import { Button } from '../parts.tsx'
 import { type Called, useHide, useMoney, usePicture, useSaved, useWallet } from './bindings.tsx'
 import { DID } from './earn/words.ts'
 import { initial, Minted } from './face.tsx'
+import { Undone } from './undone.tsx'
 
 /** Circle's, and the one the pool hands out on Testnet in its place. */
 const DOLLARS: string[] = [...Object.values(USDC), BLEND_DOLLAR, NOETHER_DOLLAR, ZENEX_DOLLAR]
@@ -238,25 +237,18 @@ export const Unread = ({
   const { prefs } = useWallet()
   const own = online && !!prefs.servers?.[network]
   return (
-    <div className="wl-broken">
-      <h2>{own ? t`Your server isn’t answering` : online ? t`Couldn’t reach Stellar` : t`You’re offline`}</h2>
-      <p>
-        <span>
-          <Trans>Your money is fine.</Trans>
-        </span>{' '}
-        <span>{online ? t`We just couldn’t read it.` : t`It shows by itself when you’re back online.`}</span>
-      </p>
-      {online && (
-        <Button className="mt-4 !h-12 !w-auto" busy={busy} onClick={onAgain}>
-          {t`Try again`}
-        </Button>
-      )}
+    <Undone
+      title={own ? t`Your server isn’t answering` : t`Couldn’t reach Stellar`}
+      icon={House}
+      busy={busy}
+      again={onAgain}
+    >
       {own && (
         <Link href="/settings/network" className="wl-extra">
           {t`Go back to ours`}
         </Link>
       )}
-    </div>
+    </Undone>
   )
 }
 

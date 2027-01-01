@@ -41,6 +41,7 @@ import { useSlide } from '../slide.ts'
 import { writeSwap } from '../swap/draft.ts'
 import { NoPrices, ThingLogo } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
+import { isLost } from '../undone.tsx'
 import { useAiming } from './aim.ts'
 import { useMayAlert } from './alert.tsx'
 import { useFacts } from './asks.ts'
@@ -505,8 +506,7 @@ function Waits({ top }: { top: ReactNode }) {
   const online = useOnline()
   const back = useBack('/explore')
   const wide = useWide()
-  const { isError } = useMarket()
-  const comes = online && !isError
+  const comes = !isLost(useMarket(), online)
   return (
     <main className="sc cp" aria-busy={comes}>
       {wide && <Top>{top}</Top>}

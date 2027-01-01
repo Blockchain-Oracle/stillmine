@@ -12,14 +12,14 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Up } from '../../icons/bold.tsx'
+import { Swap, Up } from '../../icons/bold.tsx'
 import { Onward } from '../../icons/bold-market.tsx'
-import { Button } from '../../parts.tsx'
 import { useWhole } from '../amount/rows.tsx'
 import { Face } from '../face.tsx'
 import { useKept, useWide } from '../frame.tsx'
 import { weaves } from '../market/tint.ts'
 import { ThingLogo } from '../thing.tsx'
+import { Undone } from '../undone.tsx'
 import { useLive, useThing } from './asks.ts'
 import { HOUR, type Hour, hangHour, type Place, threadTo } from './hang.ts'
 import { Sift, type Sifted } from './sift.tsx'
@@ -28,7 +28,6 @@ import {
   calledOf,
   coinOf,
   Ghosts,
-  None,
   type Opens,
   Part,
   type Stands,
@@ -50,7 +49,7 @@ const COINS = 6
 
 export function Live({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens }) {
   const [is, setIs] = useKept<Sifted>('sift', {})
-  const { list, at, late, renews, failed, again } = useLive()
+  const { list, at, late, renews, failed, busy, again } = useLive()
   const [held, setHeld] = useState<string>()
   /** The newest one they've let into the list. */
   const [top, setTop] = useState<string>()
@@ -75,12 +74,7 @@ export function Live({ now, onOpen }: { now?: Stands | undefined; onOpen: Opens 
   const { usd } = useCents()
   const whole = useWhole()
 
-  if (failed)
-    return (
-      <None title={t`Couldn’t read the last hour`} text={t`Nothing is wrong with your money.`}>
-        <Button quiet onClick={again}>{t`Try again`}</Button>
-      </None>
-    )
+  if (failed) return <Undone title={t`Couldn’t load the live trades`} icon={Swap} {...{ busy, again }} />
   const hour = fits?.filter((s) => s.at > at - HOUR)
   const it = hour?.find((s) => s.id === held)
   const last = fits?.[0]

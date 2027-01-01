@@ -9,13 +9,14 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useOnline } from '../data.tsx'
 import { Caret, Plus } from '../icons/bold.tsx'
-import { Button } from '../parts.tsx'
+import { Picture as Pic } from '../icons/bold-more.tsx'
 import { useSaved } from './bindings.tsx'
 import { useKept, useOpen } from './frame.tsx'
 import { Picture } from './item-picture.tsx'
 import { itemPath, markOf, useSorted } from './items.ts'
 import { itemName } from './pieces.tsx'
 import { travels } from './travel.ts'
+import { Undone } from './undone.tsx'
 import './wall.css'
 
 /** Up to this many, they see all of them at a glance and there's nothing to pick from. */
@@ -34,15 +35,13 @@ export function Wall() {
   const adds = () => open('/items/find')
   if (!data)
     return isError || !online ? (
-      <div className="wl-broken">
-        <h2>{online ? t`Couldn’t load your collectibles` : t`You’re offline`}</h2>
-        <p>{t`They’re still yours. This is only the list.`}</p>
-        {online && (
-          <Button className="mt-4 !h-12 !w-auto" busy={isFetching} onClick={() => void refetch()}>
-            {t`Try again`}
-          </Button>
-        )}
-      </div>
+      <Undone
+        title={t`Couldn’t load your collectibles`}
+        text={t`They’re still yours. This is only the list.`}
+        icon={Pic}
+        busy={isFetching}
+        again={() => void refetch()}
+      />
     ) : (
       <ul className="wa" role="status" aria-label={t`Loading your collectibles`}>
         {['a', 'b'].map((k) => (

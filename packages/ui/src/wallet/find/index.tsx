@@ -48,6 +48,7 @@ import { type Place, placesOn } from '../sites/places.ts'
 import { Coin } from '../swap/note.tsx'
 import { NoPrices, ThingLogo, ThingsWait, useThingPage } from '../thing.tsx'
 import { nameOf } from '../thing-names.ts'
+import { isLost } from '../undone.tsx'
 import { Part } from '../watch.tsx'
 import { type Answer, KINDS, type Kind, roundsOf, useAnswers, useKnowing } from './answers.tsx'
 import { isSecret } from './said.ts'
@@ -555,7 +556,7 @@ function Nothing({
   const real = most.filter((it) => !isCoinKind(it.kind))
   const pays = paying(things)
   const perps = hasTrades(network) ? perpsOf(things).map(({ it }) => it) : []
-  const waiting = !things.length && !market.isError
+  const waiting = !things.length && !isLost(market, online)
   const lists: { is: Kind; all: Thing[]; few: Thing[] }[] = [
     { is: 'coins', all: coins, few: coins.slice(0, EACH) },
     // One of each sort says better what's in there than the three largest.
@@ -578,7 +579,7 @@ function Nothing({
       <PriceRow key={it.id} of={it} by="volume" onOpen={onOpen} />
     )
   const picked = lists.find(({ is }) => is === kind)
-  const couldnt = !things.length && (market.isError || !online) && <NoPrices />
+  const couldnt = !things.length && isLost(market, online) && <NoPrices />
   if (picked)
     return couldnt || waiting ? (
       couldnt || <ThingsWait many={8} label={t`Loading prices`} />

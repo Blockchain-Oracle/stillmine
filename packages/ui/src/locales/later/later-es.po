@@ -3129,6 +3129,10 @@ msgstr "No se pudieron cargar precios anteriores."
 msgid "Couldn’t load that language."
 msgstr "No se pudo cargar ese idioma."
 
+#: packages/ui/src/wallet/social/live.tsx
+msgid "Couldn’t load the live trades"
+msgstr "No pudimos cargar las operaciones en vivo"
+
 #: packages/ui/src/wallet/activity.tsx
 msgid "Couldn’t load the newest ones."
 msgstr "No se pudieron cargar los más recientes."
@@ -3222,10 +3226,6 @@ msgstr "Sin conexión con Stellar. Inténtalo de nuevo."
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "Couldn’t read the earlier rounds"
 msgstr "No se pudieron leer las rondas anteriores"
-
-#: packages/ui/src/wallet/social/live.tsx
-msgid "Couldn’t read the last hour"
-msgstr "No se pudo leer la última hora"
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Couldn’t read the rest of the coins."
@@ -5817,12 +5817,9 @@ msgstr "Aún no hay coleccionables"
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
-#: packages/ui/src/wallet/social/board.tsx
 #: packages/ui/src/wallet/social/copy.tsx
-#: packages/ui/src/wallet/social/following.tsx
 #: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 msgid "No connection"
 msgstr "Sin conexión"
 
@@ -6254,11 +6251,6 @@ msgstr "Ahí no hay nada. El dinero enviado se perdería."
 #: packages/ui/src/wallet/social/person.tsx
 msgid "Nothing is wrong with this address."
 msgstr "Esta dirección está bien."
-
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
-msgid "Nothing is wrong with your money."
-msgstr "Tu dinero está bien."
 
 #. placeholder {0}: clockAt(closesAt(next))
 #: packages/ui/src/wallet/rounds/bet-after.tsx
@@ -9033,10 +9025,6 @@ msgstr "Recuperan su dinero y reciben una parte del otro lado. Nos quedamos con 
 msgid "Their swaps, one after another. Bought hangs above, sold below"
 msgstr "Sus cambios, uno tras otro. Las compras arriba, las ventas abajo"
 
-#: packages/ui/src/wallet/social/person.tsx
-msgid "Their trades come from Stellar’s public record."
-msgstr "Sus operaciones vienen del registro público de Stellar."
-
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Theirs is an Android phone"
 msgstr "El suyo es Android"
@@ -9725,7 +9713,6 @@ msgstr "Tesoro"
 msgid "Try a smaller amount, or receive some first."
 msgstr "Prueba con menos, o recibe algo primero."
 
-#: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/find.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/adding/index.tsx
@@ -9747,17 +9734,12 @@ msgstr "Prueba con menos, o recibe algo primero."
 #: packages/ui/src/wallet/send/who.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 #: packages/ui/src/wallet/sites/going.tsx
-#: packages/ui/src/wallet/social/board.tsx
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "Try again"
 msgstr "Reintentar"
 
@@ -11086,7 +11068,6 @@ msgstr "Estás long en {size}"
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "You’re offline"
 msgstr "Sin conexión"
 
@@ -11303,10 +11284,6 @@ msgstr "Tu dinero no se ha movido."
 #: packages/ui/src/wallet/send/going.tsx
 msgid "Your money hasn’t moved. We’ll know in two minutes."
 msgstr "Tu dinero no se ha movido. Lo sabremos en dos minutos."
-
-#: packages/ui/src/wallet/activity.tsx
-msgid "Your money is fine. This is only the list."
-msgstr "Tu dinero está bien. Esto es solo la lista."
 
 #: packages/core/src/words/more.ts
 msgid "Your money is safe, and {name} still opens it."

@@ -452,8 +452,8 @@ msgid "Collecting"
 msgstr "Collecting"
 
 #: packages/ui/src/wallet/thing.tsx
-msgid "Couldn’t load prices."
-msgstr "Couldn’t load prices."
+msgid "Couldn’t load prices"
+msgstr "Couldn’t load prices"
 
 #: packages/ui/src/wallet/home.tsx
 msgid "Couldn’t load the line."
@@ -688,7 +688,7 @@ msgstr "It needs a little more XLM"
 msgid "It renews by itself from here."
 msgstr "It renews by itself from here."
 
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "It shows by itself when you’re back online."
 msgstr "It shows by itself when you’re back online."
 
@@ -1648,6 +1648,7 @@ msgstr "Trading pool"
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
 #: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -1753,10 +1754,6 @@ msgstr "We can only make so many a day. Nothing is lost."
 msgid "We didn’t get an answer in time. Nothing is lost."
 msgstr "We didn’t get an answer in time. Nothing is lost."
 
-#: packages/ui/src/wallet/pieces.tsx
-msgid "We just couldn’t read it."
-msgstr "We just couldn’t read it."
-
 #: packages/core/src/words/index.ts
 msgid "We’ve sent all we can today"
 msgstr "We’ve sent all we can today"
@@ -1801,7 +1798,7 @@ msgstr "You’re long on {name}"
 #: packages/core/src/read/view.ts
 #: packages/ui/src/wallet/need.tsx
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
+#: packages/ui/src/wallet/undone.tsx
 msgid "You’re offline"
 msgstr "You’re offline"
 
@@ -1812,10 +1809,6 @@ msgstr "You’re offline."
 #: packages/core/src/words/index.ts
 msgid "You’re offline. It carries on without you. You can close this."
 msgstr "You’re offline. It carries on without you. You can close this."
-
-#: packages/ui/src/wallet/thing.tsx
-msgid "You’re offline. Prices come when you’re back."
-msgstr "You’re offline. Prices come when you’re back."
 
 #: packages/ui/src/wallet/watch.tsx
 msgid "You’re on Testnet. Prices are from Mainnet."
@@ -1885,13 +1878,16 @@ msgid "Your money is back from {0}"
 msgstr "Your money is back from {0}"
 
 #: packages/ui/src/wallet/not-here.tsx
-#: packages/ui/src/wallet/pieces.tsx
 msgid "Your money is fine."
 msgstr "Your money is fine."
 
 #: packages/ui/src/wallet/not-here.tsx
 msgid "Your money is fine. It works again once you’re online."
 msgstr "Your money is fine. It works again once you’re online."
+
+#: packages/ui/src/wallet/undone.tsx
+msgid "Your money is fine. We keep trying."
+msgstr "Your money is fine. We keep trying."
 
 #: packages/ui/src/wallet/need.tsx
 msgid "Your money is safe."

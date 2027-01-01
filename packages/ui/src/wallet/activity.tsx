@@ -6,6 +6,7 @@ import { memo, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, use
 import { useLocation } from 'wouter'
 import { useHistoryState } from 'wouter/use-browser-location'
 import { useMinute, useOnline } from '../data.tsx'
+import { Clock } from '../icons/bold.tsx'
 import { Button } from '../parts.tsx'
 import { TestMoney } from './add.tsx'
 import { Began } from './began.tsx'
@@ -22,6 +23,7 @@ import { Rows } from './rows.tsx'
 import { useView } from './send/view.ts'
 import { Sheet } from './sheet.tsx'
 import { Spam } from './spam.tsx'
+import { Undone } from './undone.tsx'
 import './swap/swap.css'
 import './activity.css'
 
@@ -149,17 +151,14 @@ export function ActivityPage({ top }: { top: ReactNode }) {
             </div>
           )}
         </div>
-        {unread && (
-          <div className="ac-none">
-            <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />
-          </div>
-        )}
+        {unread && <Unread online={online} busy={q.isFetching} onAgain={() => q.refetch()} />}
         {q.data && !pages && !reading && (
-          <div className="ac-none">
-            <h2>{t`Couldn’t load your activity`}</h2>
-            <p>{t`Your money is fine. This is only the list.`}</p>
-            <Button busy={q.isFetching} onClick={() => q.refetch()}>{t`Try again`}</Button>
-          </div>
+          <Undone
+            title={t`Couldn’t load your activity`}
+            icon={Clock}
+            busy={q.isFetching}
+            again={() => void q.refetch()}
+          />
         )}
         {never && (
           <div className="ac-none ac-first">

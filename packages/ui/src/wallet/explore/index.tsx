@@ -19,6 +19,7 @@ import { RoundList } from '../rounds/offers.tsx'
 import { Bringing } from '../sites/bringing.tsx'
 import { ahead } from '../sites/drawer.tsx'
 import { NoPrices, ThingsWait, useThingPage } from '../thing.tsx'
+import { isLost } from '../undone.tsx'
 import { From } from '../watch.tsx'
 import { CoinsList, EarnList, PerpsList, RealList } from './lists.tsx'
 import { Now } from './now.tsx'
@@ -133,7 +134,8 @@ function View({
   wide: boolean
   onKind: (k: Kind) => void
 }) {
-  const { data, isError } = useMarket()
+  const market = useMarket()
+  const { data } = market
   const online = useOnline()
   const { place, network } = useSaved()
   const open = useOpen()
@@ -167,7 +169,7 @@ function View({
           <SitesList />
         ) : kind === 'rounds' ? (
           <RoundList />
-        ) : !things && (isError || !online) ? (
+        ) : !things && isLost(market, online) ? (
           <NoPrices />
         ) : kind === 'now' ? (
           <Now market={data} onEarn={() => onKind('earn')} onRounds={() => onKind('rounds')} {...list} />

@@ -46,6 +46,7 @@ import { Sheet, type Shown } from '../sheet.tsx'
 import { StrangerFoot } from '../stranger.tsx'
 import { NoPrices, ThingLogo } from '../thing.tsx'
 import { intoPlus } from '../travel.ts'
+import { isLost } from '../undone.tsx'
 import { AddTray, type ChangeOf, type Said } from './add.tsx'
 import { After } from './after.tsx'
 import { perpAt } from './at.ts'
@@ -101,13 +102,14 @@ export function PerpPage({ on, top }: { on: string; top?: ReactNode }) {
 }
 
 function One({ on, top }: { on: TradeCoin; top: ReactNode }) {
-  const { data: market, isError } = useMarket()
+  const asked = useMarket()
+  const { data: market } = asked
   const online = useOnline()
   const back = useBack('/explore')
   const wide = useWide()
   const it = thingOf(market?.things ?? [], thingIdOf(on))
   if (it) return <Its {...{ on, it, top, wide }} />
-  const comes = online && !isError
+  const comes = !isLost(asked, online)
   return (
     <main className="sc cp lv" aria-busy={comes}>
       {wide && <Top>{top}</Top>}

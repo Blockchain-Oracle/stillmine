@@ -3129,6 +3129,10 @@ msgstr "Couldn’t load older prices."
 msgid "Couldn’t load that language."
 msgstr "Couldn’t load that language."
 
+#: packages/ui/src/wallet/social/live.tsx
+msgid "Couldn’t load the live trades"
+msgstr "Couldn’t load the live trades"
+
 #: packages/ui/src/wallet/activity.tsx
 msgid "Couldn’t load the newest ones."
 msgstr "Couldn’t load the newest ones."
@@ -3222,10 +3226,6 @@ msgstr "Couldn’t reach Stellar. Try again."
 #: packages/ui/src/wallet/rounds/yours.tsx
 msgid "Couldn’t read the earlier rounds"
 msgstr "Couldn’t read the earlier rounds"
-
-#: packages/ui/src/wallet/social/live.tsx
-msgid "Couldn’t read the last hour"
-msgstr "Couldn’t read the last hour"
 
 #: packages/ui/src/wallet/swap/picker.tsx
 msgid "Couldn’t read the rest of the coins."
@@ -5817,12 +5817,9 @@ msgstr "No collectibles yet"
 #: packages/ui/src/wallet/market/trade.tsx
 #: packages/ui/src/wallet/perps/foot.tsx
 #: packages/ui/src/wallet/rounds/bet.tsx
-#: packages/ui/src/wallet/social/board.tsx
 #: packages/ui/src/wallet/social/copy.tsx
-#: packages/ui/src/wallet/social/following.tsx
 #: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 msgid "No connection"
 msgstr "No connection"
 
@@ -6254,11 +6251,6 @@ msgstr "Nothing is there. Money sent to it would be lost."
 #: packages/ui/src/wallet/social/person.tsx
 msgid "Nothing is wrong with this address."
 msgstr "Nothing is wrong with this address."
-
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
-msgid "Nothing is wrong with your money."
-msgstr "Nothing is wrong with your money."
 
 #. placeholder {0}: clockAt(closesAt(next))
 #: packages/ui/src/wallet/rounds/bet-after.tsx
@@ -9033,10 +9025,6 @@ msgstr "Their own money back, and a share of the other side’s. We keep 3% of t
 msgid "Their swaps, one after another. Bought hangs above, sold below"
 msgstr "Their swaps, one after another. Bought hangs above, sold below"
 
-#: packages/ui/src/wallet/social/person.tsx
-msgid "Their trades come from Stellar’s public record."
-msgstr "Their trades come from Stellar’s public record."
-
 #: packages/ui/src/wallet/touch/index.tsx
 msgid "Theirs is an Android phone"
 msgstr "Theirs is an Android phone"
@@ -9725,7 +9713,6 @@ msgstr "Treasuries"
 msgid "Try a smaller amount, or receive some first."
 msgstr "Try a smaller amount, or receive some first."
 
-#: packages/ui/src/wallet/activity.tsx
 #: packages/ui/src/wallet/adding/find.tsx
 #: packages/ui/src/wallet/adding/going.tsx
 #: packages/ui/src/wallet/adding/index.tsx
@@ -9747,17 +9734,12 @@ msgstr "Try a smaller amount, or receive some first."
 #: packages/ui/src/wallet/send/who.tsx
 #: packages/ui/src/wallet/sites/asking.tsx
 #: packages/ui/src/wallet/sites/going.tsx
-#: packages/ui/src/wallet/social/board.tsx
-#: packages/ui/src/wallet/social/live.tsx
-#: packages/ui/src/wallet/social/me.tsx
 #: packages/ui/src/wallet/social/one.tsx
-#: packages/ui/src/wallet/social/person.tsx
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/going.tsx
 #: packages/ui/src/wallet/swap/picker.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -11086,7 +11068,6 @@ msgstr "You’re long {size}"
 #: packages/ui/src/wallet/swap/card.tsx
 #: packages/ui/src/wallet/swap/review.tsx
 #: packages/ui/src/wallet/touch/paying.tsx
-#: packages/ui/src/wallet/wall.tsx
 msgid "You’re offline"
 msgstr "You’re offline"
 
@@ -11303,10 +11284,6 @@ msgstr "Your money hasn’t moved."
 #: packages/ui/src/wallet/send/going.tsx
 msgid "Your money hasn’t moved. We’ll know in two minutes."
 msgstr "Your money hasn’t moved. We’ll know in two minutes."
-
-#: packages/ui/src/wallet/activity.tsx
-msgid "Your money is fine. This is only the list."
-msgstr "Your money is fine. This is only the list."
 
 #: packages/core/src/words/more.ts
 msgid "Your money is safe, and {name} still opens it."
