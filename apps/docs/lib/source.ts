@@ -2,7 +2,7 @@ import { docs } from 'collections/server'
 import { type InferPageType, loader } from 'fumadocs-core/source'
 
 export const SITE = 'https://docs.stillmine.xyz'
-export const APP = 'https://stillmine.xyz/app'
+export const APP = 'https://wallet.stillmine.xyz'
 export const REPO = 'https://github.com/Blockchain-Oracle/stillmine'
 export const X = 'https://x.com/StillmineWallet'
 export const BOUNTY = 'https://stillmine.xyz/bounty'

@@ -7,7 +7,7 @@ export const shared: BaseLayoutProps = {
     title: (
       <>
         {/* biome-ignore lint/performance/noImgElement: a 600-byte drawing needs no image service */}
-        <img src="/mark.svg" alt="" width={24} height={24} />
+        <img src="/mark.png" alt="" width={24} height={24} />
         <span className="whitespace-nowrap font-semibold text-[16px]">Stillmine docs</span>
       </>
     ),

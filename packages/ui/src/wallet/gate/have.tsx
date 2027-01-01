@@ -12,7 +12,7 @@ import { ButtonLink, Spinner } from '../../parts.tsx'
 import { useAroundWallet, useNetwork } from '../bindings.tsx'
 import { TheirLogo } from '../connect.tsx'
 import { inHand } from '../device.ts'
-import { site } from '../link.ts'
+import { home } from '../link.ts'
 import { Wrong } from '../pieces-more.tsx'
 import { Sheet, type Shown } from '../sheet.tsx'
 import { Connect, usePhoneApps } from './connect.tsx'
@@ -112,7 +112,7 @@ export function Have({
             name={t`Connect my wallet`}
             says={web ? t`We only see its address` : t`On our website, next to its extension`}
             disabled={!!busy || !!never}
-            {...(web ? { onClick: () => go('/connect') } : { href: `${site}/app/connect` })}
+            {...(web ? { onClick: () => go('/connect') } : { href: `${home}/connect` })}
           />
           <Way
             mark={<FaceId size={22} />}

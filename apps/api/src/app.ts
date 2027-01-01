@@ -4,6 +4,7 @@ import type { Announced } from '@stillmine/core/across/coming'
 import { accountOf, isAddress, isContract } from '@stillmine/core/address'
 import type { PairedCode } from '@stillmine/core/change'
 import { API, NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
+import { WALLET } from '@stillmine/core/config/links'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
 import { COIN_LINK } from '@stillmine/core/market'
 import { STEPS, type Step } from '@stillmine/core/market/facts'
@@ -76,7 +77,8 @@ import { keepTraded, traded } from './trading.ts'
 
 /** The website and the extension. A phone app sends no origin, so it isn't affected. */
 const LOCAL = 'http://localhost:5180,chrome-extension://nbkeldmmoioljpbelimaohigkcebomcb'
-const ORIGINS = (process.env.ORIGINS ?? LOCAL).split(',')
+/** The wallet's own address is always one of them, so nobody can forget it in a setting. */
+const ORIGINS = [...(process.env.ORIGINS ?? LOCAL).split(','), WALLET]
 
 const pairs = new Pairs()
 export const app = new Hono()

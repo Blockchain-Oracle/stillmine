@@ -34,7 +34,7 @@ import { useEveryone } from '../everyone.tsx'
 import { Face } from '../face.tsx'
 import { Flag } from '../flag.tsx'
 import { Top, useBack, useOpen, useReadTo, useWide } from '../frame.tsx'
-import { onWeb, site } from '../link.ts'
+import { home, onWeb } from '../link.ts'
 import { addressOf, Whole } from '../pieces-more.tsx'
 import { trouble } from '../protection/says.ts'
 import { Bar, Head } from '../send/bar.tsx'
@@ -378,7 +378,7 @@ function Choices() {
               end={links ? t`Your browser asks` : undefined}
               onPress={() => {
                 // The browser asks them itself. What's in the link stays after the #, so no server hears it.
-                navigator.registerProtocolHandler('web+stellar', `${site}/app#%s`)
+                navigator.registerProtocolHandler('web+stellar', `${home}/#%s`)
                 setLinks(true)
               }}
             />

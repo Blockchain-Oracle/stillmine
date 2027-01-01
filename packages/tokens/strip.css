@@ -1,0 +1,240 @@
+/*
+ * The strip at the top of our front page and of the docs: live on Stellar, what one address did there running past, and
+ * the bounty. Each page says how tall it is (`--strip`) and may give it other colours.
+ */
+.strip {
+  /* Both ends are cut at one slant. */
+  --cut: 24px;
+  --live: #fdda24;
+  --light: rgb(255 255 255 / 0.75);
+  --band: #111110;
+  --on: #fff;
+  --soft: #98978f;
+  --fill: #30302c;
+  --end: #2b2b27;
+  --end-on: #ffd81f;
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  height: var(--strip);
+  overflow: hidden;
+  background: var(--band);
+  color: var(--on);
+  font-size: 15px;
+  font-weight: 540;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    color 0.3s,
+    background 0.3s;
+}
+.strip a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.strip i {
+  font-style: normal;
+}
+.strip b {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 640;
+}
+.strip-live,
+.strip-prize {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font-weight: 680;
+}
+.strip-live {
+  gap: 11px;
+  margin-inline-end: calc(-1 * var(--cut));
+  padding-inline: 24px calc(var(--cut) + 18px);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  background: var(--live);
+  color: #111110;
+  font-size: 16px;
+  letter-spacing: -0.012em;
+}
+.strip-live > span {
+  white-space: pre;
+}
+.strip-live svg {
+  flex: none;
+  width: 29px;
+  fill: currentColor;
+}
+/* A light goes over it every five seconds, which is how often Stellar closes a ledger. */
+.strip-live::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70px;
+  background: linear-gradient(90deg, transparent, var(--light), transparent);
+  content: "";
+  transform: translateX(-120px) skewX(-25deg);
+  animation: strip-light 5s ease-in-out infinite;
+}
+@keyframes strip-light {
+  0%,
+  70% {
+    transform: translateX(-120px) skewX(-25deg);
+  }
+  100% {
+    transform: translateX(440px) skewX(-25deg);
+  }
+}
+.strip-tape {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.strip-tape > div {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: strip-runs 75s linear infinite;
+}
+.strip-tape:hover > div,
+.strip-tape:focus-within > div {
+  animation-play-state: paused;
+}
+/* Where people read from the right, it runs the other way. */
+@keyframes strip-runs {
+  to {
+    transform: translateX(calc(-50% * var(--way, 1)));
+  }
+}
+.strip-tape ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip-tape a {
+  gap: 9px;
+  padding-inline: 22px;
+}
+.strip-tape a:hover {
+  background: var(--end);
+}
+.strip-tape time {
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.strip-tape img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+}
+/* Stellar's own coin is a black drawing with nothing behind it. */
+.strip-tape img[data-bare] {
+  padding: 2px;
+}
+.strip-prize {
+  gap: 9px;
+  margin-inline-start: calc(-1 * var(--cut));
+  padding-inline: calc(var(--cut) + 16px) 24px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--end);
+  color: var(--end-on);
+}
+.strip-prize b {
+  background: #45443d;
+}
+.strip-prize svg {
+  flex: none;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.25s;
+  scale: var(--way, 1) 1;
+}
+.strip-prize:hover svg {
+  translate: calc(3px * var(--way, 1)) 0;
+}
+[dir="rtl"] .strip-live {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%);
+}
+[dir="rtl"] .strip-prize {
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 100%, 0 100%);
+}
+/* On a phone the tape has a line of its own. */
+@media (width < 700px) {
+  .strip {
+    --cut: 20px;
+    display: grid;
+    grid-template: 46px 34px / 1fr auto;
+    font-size: 14px;
+  }
+  .strip-live {
+    gap: 8px;
+    min-width: 0;
+    padding-inline: 16px 0;
+    font-size: 15px;
+  }
+  .strip-live svg {
+    width: 25px;
+  }
+  .strip-prize {
+    gap: 6px;
+    padding-inline: calc(var(--cut) + 10px) 14px;
+  }
+  .strip-prize svg {
+    width: 16px;
+  }
+  .strip-prize b {
+    display: none;
+  }
+  .strip-tape {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .strip-tape a {
+    gap: 7px;
+    padding-inline: 14px;
+  }
+  .strip-tape img {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (width < 365px) {
+  .strip-live {
+    gap: 6px;
+    padding-inline-start: 12px;
+    font-size: 13px;
+  }
+  .strip-prize {
+    padding-inline: calc(var(--cut) + 6px) 10px;
+    font-size: 13px;
+  }
+  .strip-prize svg {
+    display: none;
+  }
+}
+/* Standing still, a finger or a wheel moves it. */
+@media (prefers-reduced-motion: reduce) {
+  .strip-live::after {
+    display: none;
+  }
+  .strip-tape {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .strip-tape > div {
+    animation: none;
+  }
+  .strip-tape ul + ul {
+    display: none;
+  }
+}

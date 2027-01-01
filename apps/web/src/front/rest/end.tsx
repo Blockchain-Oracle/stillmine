@@ -19,7 +19,7 @@ export const End = () => (
     </div>
     <footer>
       <a className="last-name" href="#top">
-        <img src="/mark.svg" alt="" width={28} height={28} />
+        <img src="/mark.png" alt="" width={28} height={28} />
         <b>Stillmine</b>
       </a>
       <a href={DOCS}>{t`How it works`}</a>

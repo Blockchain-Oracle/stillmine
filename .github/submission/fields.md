@@ -52,7 +52,7 @@ If a question asks for it:
 | On Testnet: the same, and 65 transactions | https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P |
 | How to run it | `git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm install && pnpm start` |
 | How to check it | `node proof/all.mjs`, with no account and no key |
-| The wallet | https://stillmine.xyz/app |
+| The wallet | https://wallet.stillmine.xyz |
 | Look round ours, without signing up | https://stillmine.xyz/try |
 | Android, iPhone simulator, Chrome | https://github.com/Blockchain-Oracle/stillmine/releases/latest |
 | Docs, and all of them as one text file | https://docs.stillmine.xyz · https://docs.stillmine.xyz/llms-full.txt |

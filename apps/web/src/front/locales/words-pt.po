@@ -12,8 +12,8 @@ msgid "{d} days"
 msgstr "{d} dias"
 
 #: apps/web/src/front/strip.tsx
-msgid "A {money} bounty is on"
-msgstr "Tem uma recompensa de {money}"
+msgid "{money} bounty"
+msgstr "Recompensa: {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "A {money} bounty is on: hack our wallet and keep the money"
@@ -62,6 +62,10 @@ msgstr "Baixar a Stillmine"
 msgid "Get the extension"
 msgstr "Obter a extensão"
 
+#: apps/web/src/front/lost.tsx
+msgid "Go to the start"
+msgstr "Ir para o início"
+
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
 msgid "hours"
@@ -82,6 +86,10 @@ msgstr "Instale por um arquivo, em três passos"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "Idioma"
+
+#: apps/web/src/front/strip.tsx
+msgid "Live on <0>Stellar </0>Mainnet"
+msgstr "Ao vivo na <0>Stellar </0>Mainnet"
 
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
@@ -105,6 +113,7 @@ msgstr "Nada para instalar"
 msgid "on"
 msgstr "na"
 
+#: apps/web/src/front/lost.tsx
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Abrir carteira"
@@ -119,16 +128,8 @@ msgid "seconds"
 msgstr "segundos"
 
 #: apps/web/src/front/strip.tsx
-msgid "See it"
-msgstr "Ver"
-
-#: apps/web/src/front/strip.tsx
 msgid "Somebody took the {money}"
 msgstr "Alguém levou os {money}"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: a {money} bounty"
-msgstr "Em breve: recompensa de {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "Soon: hack our wallet and keep the {money}"
@@ -138,10 +139,14 @@ msgstr "Em breve: hackeie nossa carteira e fique com os {money}"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "A versão mais nova, para o simulador da Apple"
 
-#: apps/web/src/front/strip.tsx
-msgid "Try it"
-msgstr "Tente"
+#: apps/web/src/front/lost.tsx
+msgid "There’s nothing at this address"
+msgstr "Não há nada neste endereço"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Site"
+
+#: apps/web/src/front/lost.tsx
+msgid "Your wallet and your money are where you left them."
+msgstr "Sua carteira e seu dinheiro estão onde você os deixou."

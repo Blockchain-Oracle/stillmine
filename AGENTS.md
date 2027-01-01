@@ -17,7 +17,7 @@ pnpm start
 
 Then open `http://localhost:5180/app` in a browser with passkeys and press **Make my wallet**. In the new wallet, **Add money** and then **Get** puts 10,000 free Testnet XLM in it, and with those every feature can be tried: a bet or a swap can be paid in XLM. To drive it from a program, give the browser a virtual authenticator that supports PRF.
 
-Without running anything: the website is [stillmine.xyz](https://stillmine.xyz), and every app is under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
+Without running anything: the website is [stillmine.xyz](https://stillmine.xyz), the wallet is [wallet.stillmine.xyz](https://wallet.stillmine.xyz), and every app is under [Releases](https://github.com/Blockchain-Oracle/stillmine/releases/latest).
 
 ### Environment variables
 

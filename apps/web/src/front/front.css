@@ -1,4 +1,5 @@
 /* The front page. Everything in it stands inside `.fr`, so none of it can reach the wallet. */
+@import "@stillmine/tokens/strip.css";
 
 @property --c {
   syntax: "<color>";
@@ -21,6 +22,7 @@
   --rim: var(--dark);
   --grey: #e4e4df;
   --way: 1;
+  --strip: 46px;
   --m: max(48px, min(calc((100vw - 1280px) / 2), 10vw), calc((100vw - 1800px) / 2));
   --big: clamp(42px, 5.5vw, 100px);
   --springs: cubic-bezier(0.2, 1.4, 0.4, 1);
@@ -130,67 +132,52 @@
   }
 }
 
-/* ---- The strip: there's a bounty, and it leads to its page ---- */
-.strip {
-  position: sticky;
+/* ---- The strip (strip.css). Here it's over a yellow page, and our black tab hangs from it ---- */
+.fr .strip {
+  --live: #fff;
+  --light: rgb(255 216 31 / 0.7);
   z-index: 4;
-  top: 0;
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  justify-content: space-between;
-  height: 46px;
-  padding-inline: var(--m);
-  font-size: 15px;
-  font-weight: 560;
-  color: #fff;
-  background: #111110;
-  transition:
-    color 0.3s,
-    background 0.3s;
 
   [data-theme="dark"] & {
-    background: #1e1e1c;
+    --band: #1e1e1c;
   }
   /* Over the black poster it turns round, as the tab under it does. */
   &:has(+ .hd[data-ink="bounty"]) {
-    color: #17160f;
-    background: #ffd81f;
-
-    .strip-left {
-      color: inherit;
-    }
+    --band: #ffd81f;
+    --on: #17160f;
+    --soft: #5f5410;
+    --fill: #f0c800;
+    --end: #17160f;
   }
-  > b {
-    font-weight: 560;
-    white-space: nowrap;
-
+  .strip-prize {
     span + span {
       display: none;
     }
+    time {
+      font-variant-numeric: tabular-nums;
+    }
   }
 }
-.strip-left {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: #ffd81f;
-
-  svg {
-    width: 17px;
-    margin-inline-start: -8px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    scale: var(--way) 1;
-    transition: translate 0.25s var(--springs);
+@media (width < 1360px) {
+  .fr .strip .strip-prize {
+    span:has(+ span) {
+      display: none;
+    }
+    span + span {
+      display: revert;
+    }
   }
-  .strip:hover & svg {
-    translate: calc(3px * var(--way)) 0;
+}
+@media (width < 700px) {
+  .fr {
+    --strip: 80px;
+  }
+  .fr .strip-prize time {
+    display: none;
+  }
+  /* Its logo stands right before it. English has room for both. */
+  .strip-live:not(:lang(en)) i {
+    display: none;
   }
 }
 
@@ -1710,19 +1697,6 @@
       display: revert;
     }
   }
-  .strip {
-    gap: 12px;
-    padding-inline: 16px;
-    font-size: 13.5px;
-
-    > b span {
-      display: none;
-
-      + span {
-        display: inline;
-      }
-    }
-  }
   .hd-on {
     display: none;
   }
@@ -1977,11 +1951,6 @@
   }
 }
 @media (max-width: 359px) {
-  .strip {
-    gap: 8px;
-    padding-inline: 12px;
-    font-size: 12px;
-  }
   .hd-row .fr-btn {
     padding-inline: 11px;
   }

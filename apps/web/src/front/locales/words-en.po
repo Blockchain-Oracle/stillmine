@@ -12,8 +12,8 @@ msgid "{d} days"
 msgstr "{d} days"
 
 #: apps/web/src/front/strip.tsx
-msgid "A {money} bounty is on"
-msgstr "A {money} bounty is on"
+msgid "{money} bounty"
+msgstr "{money} bounty"
 
 #: apps/web/src/front/strip.tsx
 msgid "A {money} bounty is on: hack our wallet and keep the money"
@@ -62,6 +62,10 @@ msgstr "Get Stillmine"
 msgid "Get the extension"
 msgstr "Get the extension"
 
+#: apps/web/src/front/lost.tsx
+msgid "Go to the start"
+msgstr "Go to the start"
+
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
 msgid "hours"
@@ -82,6 +86,10 @@ msgstr "Install it from a file, in three steps"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "Language"
+
+#: apps/web/src/front/strip.tsx
+msgid "Live on <0>Stellar </0>Mainnet"
+msgstr "Live on <0>Stellar </0>Mainnet"
 
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
@@ -105,6 +113,7 @@ msgstr "Nothing to install"
 msgid "on"
 msgstr "on"
 
+#: apps/web/src/front/lost.tsx
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Open wallet"
@@ -119,16 +128,8 @@ msgid "seconds"
 msgstr "seconds"
 
 #: apps/web/src/front/strip.tsx
-msgid "See it"
-msgstr "See it"
-
-#: apps/web/src/front/strip.tsx
 msgid "Somebody took the {money}"
 msgstr "Somebody took the {money}"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: a {money} bounty"
-msgstr "Soon: a {money} bounty"
 
 #: apps/web/src/front/strip.tsx
 msgid "Soon: hack our wallet and keep the {money}"
@@ -138,10 +139,14 @@ msgstr "Soon: hack our wallet and keep the {money}"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "The newest build, for Apple’s Simulator"
 
-#: apps/web/src/front/strip.tsx
-msgid "Try it"
-msgstr "Try it"
+#: apps/web/src/front/lost.tsx
+msgid "There’s nothing at this address"
+msgstr "There’s nothing at this address"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Website"
+
+#: apps/web/src/front/lost.tsx
+msgid "Your wallet and your money are where you left them."
+msgstr "Your wallet and your money are where you left them."

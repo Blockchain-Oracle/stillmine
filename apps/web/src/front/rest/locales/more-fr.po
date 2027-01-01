@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: fr\n"
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "$1 on Bitcoin going up"
+msgstr "1 $ sur la hausse du Bitcoin"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "5 min"
+msgstr "5 min"
+
 #: apps/web/src/front/rest/key.tsx
 msgid "A real address"
 msgstr "Une vraie adresse"
@@ -46,6 +54,14 @@ msgstr "Avant de commencer"
 #: apps/web/src/front/rest/road.tsx
 msgid "Bitcoin up or down, in five minutes."
 msgstr "Bitcoin en hausse ou en baisse, en cinq minutes."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Bitcoin went down, and that bet won"
+msgstr "Le Bitcoin a baissé et ce pari a gagné"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Borrowed 1 USDC"
+msgstr "1 USDC emprunté"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Can I connect it to Stellar dApps?"
@@ -139,6 +155,14 @@ msgid "Keep your Stellar address.\n"
 msgstr "Gardez votre adresse Stellar.\n"
 "Rendez-la résistante au quantique."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Lent 0.5 USDC"
+msgstr "0,5 USDC prêtés"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Long $10 of Lumens with $1"
+msgstr "Long de 10 $ de Lumens avec 1 $"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Look around first"
 msgstr "Regarder d’abord"
@@ -155,9 +179,17 @@ msgstr "Le reste du portefeuille"
 msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
 msgstr "Jamais sur un site web, et celui-ci n’a aucun endroit où les écrire. Si une page qui ressemble à la nôtre les demande, ce n’est pas nous."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "New key"
+msgstr "Nouvelle clé"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Next"
 msgstr "Suivant"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "No address"
+msgstr "Sans adresse"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "No lost memos"
@@ -172,6 +204,10 @@ msgstr "Personne\n"
 #: apps/web/src/front/rest/questions.tsx
 msgid "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
 msgstr "Pas en le gardant ni en payant avec. Quand vous gagnez des intérêts, vous prêtez par l’intermédiaire d’autres sur Stellar, comme Blend, et si les prêts ne sont pas remboursés, vous pouvez en perdre une partie. Un pari perdu est perdu. Un long ou un short peut perdre ce que vous y avez mis, jamais plus. La page le dit avant que vous glissiez."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Old key switched off"
+msgstr "Ancienne clé désactivée"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
@@ -201,6 +237,10 @@ msgstr "Un jour, un ordinateur quantique pourrait la trouver."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Un téléphone demande 3 XLM, l’autre paie en glissant, et les deux disent que c’est arrivé."
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Paid 1.05 USDC"
+msgstr "1,05 USDC payés"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "Payez qui vous voulez, et soyez payé."
@@ -213,6 +253,10 @@ msgstr "Contacts"
 msgid "Privacy"
 msgstr "Confidentialité"
 
+#: apps/web/src/front/rest/tape.tsx
+msgid "Quantum-safe"
+msgstr "Résistant au quantique"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "Reçus"
@@ -224,6 +268,14 @@ msgstr "Voir la prime"
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Voyez ce que les autres tradent, et copiez-le."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Sent 1 XLM with a link"
+msgstr "1 XLM envoyé avec un lien"
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Short $20 of Lumens with $10"
+msgstr "Short de 20 $ de Lumens avec 10 $"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
@@ -259,6 +311,10 @@ msgstr "Stillmine dans un navigateur, en extension Chrome et sur un téléphone"
 #: apps/web/src/front/rest/road.tsx
 msgid "Swap one coin for another."
 msgstr "Échangez une devise contre une autre."
+
+#: apps/web/src/front/rest/tape.tsx
+msgid "Swapped 75 XLM for USDC"
+msgstr "75 XLM échangés contre des USDC"
 
 #: apps/web/src/front/rest/tap.tsx
 msgid "Tap two phones together to pay."

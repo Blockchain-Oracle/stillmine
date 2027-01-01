@@ -1,7 +1,7 @@
 /** Tells a Stellar site that Stillmine is here (SEP-60), and takes its five questions (SEP-43). It runs as part of the page. */
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { version } from '../package.json'
-import mark from '../src/mark.svg?raw'
+import mark from '../src/mark.webp?inline'
 import { type Answer, type Answered, type Call, no, type Options } from '../src/sites/talk.ts'
 
 export default defineContentScript({
@@ -41,7 +41,7 @@ export default defineContentScript({
     const info = Object.freeze({
       uuid: crypto.randomUUID(),
       name: 'Stillmine',
-      icon: `data:image/svg+xml,${encodeURIComponent(mark)}`,
+      icon: mark,
       rdns: 'xyz.stillmine',
       version,
     })

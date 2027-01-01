@@ -45,7 +45,7 @@ Or one thing at a time:
 | `node proof/check.mjs GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`, from a clone | The address’s own key `counts for 0`, and so does every ordinary one. Then put your own wallet’s address there |
 | `node proof/check.mjs`, from a clone | Who approved each of 65 transactions, worked out from Stellar’s own bytes on your computer. Every ML-DSA-65 signature is real, and none is once a bit is changed. What moved, every fee and who paid it are compared too. It ends with `Everything holds.` |
 | `node proof/all.mjs 5` | A brand-new address pays with its new key, and Stellar turns its ordinary one down |
-| [Open the wallet](https://stillmine.xyz/app), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
+| [Open the wallet](https://wallet.stillmine.xyz), press **Make my wallet**, take the free coins, pay someone | Your own wallet, quantum-safe from the start. **Safety**, **The old Stellar key**, **See for yourself** opens Stellar’s own record |
 
 - Factory on Mainnet: [CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY](https://stellar.expert/explorer/public/contract/CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY), on Testnet: `CCF73X7FHMR3YBKN2C6NDPYHP5IQ526AWZC633UFN3ZQA7ZR3DV2RSDA`
 - Every guard’s code, SHA-256: `cca990510529bd7d6860adefcb7b89f8c77e5a1ec889670405a87d9e6df43de0`

@@ -4,5 +4,6 @@
  */
 import { saysMessages } from '../packages/ui/src/wallet/messages/program.ts'
 
-const site = { page: '/app', pages: ['/app'], icon: '/touch.png' }
-export const messagesProgram = `(${saysMessages.toString()})(${JSON.stringify(site)})\n`
+/** Where the wallet is on this address: all of it, or what's under /app. */
+const at = `new URL(registration.scope).pathname.replace(/\\/$/, '')`
+export const messagesProgram = `(${saysMessages.toString()})({ page: ${at}, pages: [${at}], icon: '/touch.png' })\n`

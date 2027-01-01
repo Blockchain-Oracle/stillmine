@@ -132,6 +132,26 @@ jobs:
           curl -fsSi http://localhost:9000/app | grep -i "frame-ancestors 'none'"
           curl -fsSi http://localhost:9000/.well-known/apple-app-site-association | grep -i "content-type: application/json"
           curl -fsS -o it.zip http://localhost:9000/stillmine-extension.zip && unzip -tq it.zip
+      - name: The wallet has an address of its own, older links lead there, and nothing else is a page
+        if: matrix.name == 'web'
+        run: |
+          is() {
+            got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: $1" "http://localhost:9000$2")
+            echo "$1$2: $got"
+            test "$got" = "$3"
+          }
+          is stillmine.xyz / "200 "
+          is stillmine.xyz /bounty "200 "
+          is stillmine.xyz /c/XLM "200 "
+          is stillmine.xyz /app "302 https://wallet.stillmine.xyz/"
+          is stillmine.xyz "/app/coin/XLM?a=1" "302 https://wallet.stillmine.xyz/coin/XLM?a=1"
+          is wallet.stillmine.xyz / "200 "
+          is wallet.stillmine.xyz /coin/XLM "200 "
+          is wallet.stillmine.xyz /app/send "302 https://wallet.stillmine.xyz/send"
+          is wallet.stillmine.xyz /c/XLM "302 https://stillmine.xyz/c/XLM"
+          is stillmine.xyz /nothing-here "404 "
+          is stillmine.xyz /llms.txt "200 "
+          curl -fsSi -H "Host: stillmine.xyz" http://localhost:9000/moved.html | grep -i "frame-ancestors https://wallet.stillmine.xyz"
       - name: The docs serve their pages, the whole text, and a page for what isn't there
         if: matrix.name == 'docs'
         run: |

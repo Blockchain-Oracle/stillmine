@@ -12,8 +12,8 @@ msgid "{d} days"
 msgstr "{d} días"
 
 #: apps/web/src/front/strip.tsx
-msgid "A {money} bounty is on"
-msgstr "Hay una recompensa de {money}"
+msgid "{money} bounty"
+msgstr "Recompensa: {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "A {money} bounty is on: hack our wallet and keep the money"
@@ -62,6 +62,10 @@ msgstr "Obtener Stillmine"
 msgid "Get the extension"
 msgstr "Obtener la extensión"
 
+#: apps/web/src/front/lost.tsx
+msgid "Go to the start"
+msgstr "Ir al inicio"
+
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
 msgid "hours"
@@ -82,6 +86,10 @@ msgstr "Instálala desde un archivo, en tres pasos"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "Idioma"
+
+#: apps/web/src/front/strip.tsx
+msgid "Live on <0>Stellar </0>Mainnet"
+msgstr "En vivo en <0>Stellar </0>Mainnet"
 
 #. Under the number in a countdown
 #: apps/web/src/front/clock.tsx
@@ -105,6 +113,7 @@ msgstr "Nada que instalar"
 msgid "on"
 msgstr "en"
 
+#: apps/web/src/front/lost.tsx
 #: apps/web/src/front/start.tsx
 msgid "Open wallet"
 msgstr "Abrir billetera"
@@ -119,16 +128,8 @@ msgid "seconds"
 msgstr "segundos"
 
 #: apps/web/src/front/strip.tsx
-msgid "See it"
-msgstr "Ver"
-
-#: apps/web/src/front/strip.tsx
 msgid "Somebody took the {money}"
 msgstr "Alguien se llevó los {money}"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: a {money} bounty"
-msgstr "Pronto: recompensa de {money}"
 
 #: apps/web/src/front/strip.tsx
 msgid "Soon: hack our wallet and keep the {money}"
@@ -138,10 +139,14 @@ msgstr "Pronto: hackea nuestra billetera y quédate con los {money}"
 msgid "The newest build, for Apple’s Simulator"
 msgstr "La versión más nueva, para el simulador de Apple"
 
-#: apps/web/src/front/strip.tsx
-msgid "Try it"
-msgstr "Inténtalo"
+#: apps/web/src/front/lost.tsx
+msgid "There’s nothing at this address"
+msgstr "No hay nada en esta dirección"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
 msgstr "Sitio web"
+
+#: apps/web/src/front/lost.tsx
+msgid "Your wallet and your money are where you left them."
+msgstr "Tu billetera y tu dinero están donde los dejaste."

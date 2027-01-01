@@ -29,6 +29,7 @@
     "./sight": "./src/wallet/sight.ts",
     "./extension": "./src/extension/index.tsx",
     "./keep": "./src/wallet/keep.ts",
+    "./brought": "./src/wallet/brought.ts",
     "./proof": "./src/proof.tsx",
     "./check": "./src/check.tsx",
     "./unbroken": "./src/unbroken.ts"

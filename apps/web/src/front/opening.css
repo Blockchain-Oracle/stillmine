@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: 46% 54%;
   align-items: center;
-  min-height: calc(100svh - 46px);
+  min-height: calc(100svh - var(--strip));
   padding: 90px var(--m) 20px;
   color: #121210;
   background: radial-gradient(ellipse at 76% 50%, #fff3, transparent 65%), var(--field);

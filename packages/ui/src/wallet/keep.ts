@@ -3,9 +3,9 @@ import type { Action, Store } from '@stillmine/core/flow'
 import { isRunning, needsLastLook } from '@stillmine/core/flow'
 import type { Keep, Kept } from '@stillmine/core/wallet'
 import { createStore, del, get, set, update, values } from 'idb-keyval'
+import { KEPT_IN } from './kept-in.ts'
 
-const wallet = createStore('stillmine-wallet', 'kept')
-const actions = createStore('stillmine-actions', 'actions')
+const [wallet, actions] = [createStore(...KEPT_IN[0]), createStore(...KEPT_IN[1])]
 
 export const browserKeep: Keep = {
   read: () => get<Kept>('wallet', wallet),

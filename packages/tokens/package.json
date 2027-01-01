@@ -8,6 +8,8 @@
     "./inks": "./inks.ts",
     "./page": "./page.ts",
     "./web.css": "./web.css",
+    "./strip.css": "./strip.css",
+    "./lost.css": "./lost.css",
     "./native.css": "./native.css"
   },
   "scripts": {

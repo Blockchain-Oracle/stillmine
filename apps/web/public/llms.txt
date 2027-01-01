@@ -6,7 +6,7 @@ Four things we found in no other Stellar wallet (looked up on 31 December 2026, 
 
 To make an address quantum-safe, its ordinary key goes to weight 0. From then on a contract moves the money, and only after it has checked an ML-DSA-65 signature. The address stays the same.
 
-It's one wallet on the web, in Chrome, on iPhone and on Android, in English, Spanish, Portuguese, French, Indonesian and Arabic. Your face or finger approves each payment, and gas is on us: Stellar charges a fee for every payment, swap, bet and trade, and our server pays it.
+It's one wallet on the web, at [wallet.stillmine.xyz](https://wallet.stillmine.xyz), in Chrome, on iPhone and on Android, in English, Spanish, Portuguese, French, Indonesian and Arabic. Your face or finger approves each payment, and gas is on us: Stellar charges a fee for every payment, swap, bet and trade, and our server pays it.
 
 - **Long or short on Mainnet:** Lumens (XLM), 1 to 10 times, from $1, at [Zenex](https://zenex.trade), a market of its own on Stellar. Put in $1, take 10 times, and it counts as $10 of Lumens. Lumens goes up 5%, you close it, and you have about $1.47. The wallet opens it, adds money, closes all or a part, and sets a stop loss and a take profit. Zenex holds the money while the trade is open, and it comes home to the same address.
 - **Long or short on Testnet:** 14 coins, up to 10 times, from $10, at Noether, with a stop loss and a take profit. The day Noether opens on Mainnet, the wallet turns them on there too. On both networks the most you can lose is what you put in.

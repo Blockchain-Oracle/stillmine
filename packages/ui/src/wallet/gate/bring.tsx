@@ -16,7 +16,7 @@ import { ChevronRight, Lock } from '../../icons.tsx'
 import { Button, ButtonLink } from '../../parts.tsx'
 import { useAroundWallet, useNetwork } from '../bindings.tsx'
 import { Face } from '../face.tsx'
-import { site } from '../link.ts'
+import { home } from '../link.ts'
 import { usePasskey } from '../outside.tsx'
 import { brief } from '../pieces.tsx'
 import { offline, TextButton } from '../pieces-more.tsx'
@@ -201,7 +201,7 @@ function Typed({ onBack, onCreate }: Props) {
           </Button>
           {/* Another wallet can sign for it, and then nobody types a thing. Only a website can ask it. */}
           {!backup && (
-            <a href={`${site}/app/connect`} target="_blank" rel="noreferrer" className="wl-text">
+            <a href={`${home}/connect`} target="_blank" rel="noreferrer" className="wl-text">
               {t`Connect my wallet instead`}
             </a>
           )}

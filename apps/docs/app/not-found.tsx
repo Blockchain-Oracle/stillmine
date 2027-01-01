@@ -1,21 +1,27 @@
 import { HomeLayout } from 'fumadocs-ui/layouts/home'
 import Link from 'next/link'
 import { shared } from '@/lib/layout'
+import { APP } from '@/lib/source'
 
+/** The same page as on our website: a 404 whose zero is our mark. */
 export default function NotFound() {
   return (
     <HomeLayout {...shared}>
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 px-5 py-24 text-center">
-        <h1 className="font-semibold text-[40px] tracking-[-0.03em]">There’s no page here</h1>
-        <p className="text-fd-muted-foreground">
-          It may have moved. Your wallet and your money aren’t affected.
-        </p>
-        <Link
-          href="/"
-          className="mt-3 rounded-full bg-fd-primary px-6 py-3 font-semibold text-fd-primary-foreground"
-        >
-          All pages
-        </Link>
+      <main className="lost">
+        <div className="lost-number" aria-hidden="true">
+          4
+          <i>
+            {/* biome-ignore lint/performance/noImgElement: the docs are plain files, with no image service */}
+            <img src="/knot.webp" alt="" width={720} height={720} />
+          </i>
+          4
+        </div>
+        <h1>There’s nothing at this address</h1>
+        <p>Your wallet and your money are where you left them.</p>
+        <div className="lost-ways">
+          <Link href="/">All pages</Link>
+          <a href={APP}>Open wallet</a>
+        </div>
       </main>
     </HomeLayout>
   )

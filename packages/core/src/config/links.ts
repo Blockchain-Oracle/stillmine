@@ -1,6 +1,11 @@
 /** Where our own things are. On their own, so a page that only links to them doesn't load the wallet's settings. */
 
-/** The wallet on the web. Where a link to let a new device in leads, from the extension and the phone too. */
+/** The wallet on the web, at an address of its own. */
+export const WALLET = 'https://wallet.stillmine.xyz'
+/**
+ * What links for somebody else begin with: to let a new device in, to pay, to be paid. Our phone app opens these itself,
+ * and our website sends everybody else on to the wallet.
+ */
 export const WEB = 'https://stillmine.xyz/app'
 export const DOCS = 'https://docs.stillmine.xyz'
 /** All of it, for whoever wants to read it or run it without us. */
