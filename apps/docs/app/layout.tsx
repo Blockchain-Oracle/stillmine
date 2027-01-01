@@ -14,7 +14,10 @@ export const metadata: Metadata = {
     template: '%s · Stillmine docs',
   },
   description: SAYS,
-  icons: [{ url: '/favicon.ico', sizes: '48x48' }, '/mark.svg'],
+  icons: [
+    { url: '/favicon.ico', sizes: '48x48' },
+    { url: '/mark.png', sizes: '192x192' },
+  ],
   openGraph: { siteName: 'Stillmine docs', type: 'website', images: '/card.jpg' },
   twitter: { card: 'summary_large_image', images: '/card.jpg' },
 }

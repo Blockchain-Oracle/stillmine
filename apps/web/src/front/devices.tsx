@@ -17,7 +17,7 @@ const Screen = ({ of, before, now }: Shows) => (
   </>
 )
 
-const Mark = () => <img src="/mark.svg" alt="" />
+const Mark = () => <img src="/mark.png" alt="" />
 export const Browser = (p: Shows) => (
   <div className="t-win" data-front={p.front}>
     <div className="t-top">

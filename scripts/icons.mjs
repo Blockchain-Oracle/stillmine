@@ -1,43 +1,55 @@
 /**
- * Every icon, from one drawing: two of the lines every wallet's face is woven from, thick enough for a browser's tab.
- * Needs rsvg-convert (`brew install librsvg`). Run it when the mark or its colours change.
+ * Every icon, from one picture: the ring of our front page, one black line and one white, woven into each other.
+ * Needs ImageMagick (`brew install imagemagick`). Run it when the ring or its ground changes.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 const at = (f) => new URL(`../${f}`, import.meta.url).pathname
-const { both, inks } = JSON.parse(readFileSync(at('packages/tokens/tokens.json'), 'utf8'))
-const ground = inks.yellow.face.disc
+const { inks } = JSON.parse(readFileSync(at('packages/tokens/tokens.json'), 'utf8'))
+const RING = at('apps/web/src/front/pics/knot.webp')
+/** Drawn larger and made small once, so its edges stay clean. */
+const FINE = 4
 
-const [WAVES, DEEP, RADIUS, STEPS] = [4, 0.24, 19.4, 240]
-/** Each line waves in and out, and one is out where the other is in. */
-const line = (turn) =>
-  `${Array.from({ length: STEPS }, (_, i) => {
-    const a = (i / STEPS) * Math.PI * 2
-    const r = RADIUS * (1 + DEEP * Math.cos(WAVES * a + turn))
-    return `${i ? 'L' : 'M'}${(32 + r * Math.cos(a)).toFixed(2)} ${(32 + r * Math.sin(a)).toFixed(2)}`
-  }).join('')}Z`
-const knot = (ink) =>
-  `<path d="${line(0)}${line(Math.PI)}" fill="none" stroke="${ink}" stroke-width="4.6" stroke-linejoin="round"/>`
-/** `corner` rounds it here. Phones round their own. */
-const mark = ({ corner = 17, on = true, box = '0 0 64 64', ink = both.money } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${on ? `<rect width="64" height="64" rx="${corner}" fill="${ground}"/>` : ''}${knot(ink)}</svg>\n`
-
-const dir = mkdtempSync(join(tmpdir(), 'icons-'))
-const png = (svg, size, file) => {
-  const from = join(dir, 'one.svg')
-  writeFileSync(from, svg)
-  execFileSync('rsvg-convert', ['-w', size, '-h', size, from, '-o', at(file)])
+/** `ring`: how much of it the ring fills. `corner` rounds it here, as a part of its side. Phones round their own. */
+function icon(file, { size, ring, corner = 0, on = true }) {
+  const [side, wide] = [Math.min(size * FINE, 2048), Math.round(Math.min(size * FINE, 2048) * ring)]
+  const ground = `roundrectangle 0,0 ${side - 1},${side - 1} ${side * corner},${side * corner}`
+  execFileSync('magick', [
+    ...['-size', `${side}x${side}`, 'xc:none'],
+    ...(on ? ['-fill', inks.yellow.face.disc, '-draw', ground] : []),
+    ...['(', RING, '-resize', `${wide}x${wide}`, ')', '-gravity', 'center', '-composite'],
+    ...[
+      '-filter',
+      'Lanczos',
+      '-resize',
+      `${size}x${size}`,
+      '-strip',
+      '-depth',
+      '8',
+      '-define',
+      'png:color-type=6',
+      at(file),
+    ],
+  ])
 }
 
-for (const app of ['web', 'docs']) writeFileSync(at(`apps/${app}/public/mark.svg`), mark())
-for (const size of [16, 32, 48, 128]) png(mark(), size, `apps/extension/public/icon/${size}.png`)
-png(mark({ corner: 0 }), 180, 'apps/web/public/touch.png')
-png(mark({ corner: 0 }), 1024, 'apps/mobile/assets/icon.png')
+const CORNER = 0.266
+/** The smaller it is, the more of it is ring. */
+const small = (size) => ({ size, corner: CORNER, ring: size < 40 ? 1.02 : size < 100 ? 0.95 : 0.9 })
+for (const app of ['web', 'docs']) {
+  icon(`apps/${app}/public/mark.png`, small(192))
+  const sizes = [16, 32, 48]
+  for (const size of sizes) icon(`apps/${app}/public/${size}.png`, small(size))
+  const all = sizes.map((size) => at(`apps/${app}/public/${size}.png`))
+  execFileSync('magick', [...all, at(`apps/${app}/public/favicon.ico`)])
+  execFileSync('rm', all)
+}
+for (const size of [16, 32, 48, 128]) icon(`apps/extension/public/icon/${size}.png`, small(size))
+icon('apps/extension/src/mark.webp', { ...small(96) })
+icon('apps/web/public/touch.png', { size: 180, ring: 0.86 })
+icon('apps/mobile/assets/icon.png', { size: 1024, ring: 0.84 })
 // The whole screen is its ground while the phone's app starts.
-png(mark({ on: false, ink: inks.yellow.light['field-ink'] }), 1024, 'apps/mobile/assets/splash.png')
-// Android cuts its own shape and keeps only the middle two thirds, so the mark is drawn smaller there.
-png(mark({ on: false, box: '-16 -16 96 96' }), 1024, 'apps/mobile/assets/adaptive.png')
-rmSync(dir, { recursive: true })
+icon('apps/mobile/assets/splash.png', { size: 1024, ring: 1, on: false })
+// Android cuts its own shape and keeps only the middle two thirds, so the ring is drawn smaller there.
+icon('apps/mobile/assets/adaptive.png', { size: 1024, ring: 0.59, on: false })
