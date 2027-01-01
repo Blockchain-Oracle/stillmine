@@ -164,12 +164,24 @@ One address on 31 December 2026, ordinary first and then quantum-safe:
 
 ## What it uses on Stellar
 
-- **ML-DSA in contracts** (CAP-87, Protocol 30): the guard checks the quantum-safe signature with the check that’s built into Stellar
-- **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts with `__check_auth`
-- **Signer weights and transactions agreed ahead,** for the switch, renewals and a way out
-- **Reflector’s** public prices, which decide a round
-- **Blend v2.1** to lend and borrow, **Aquarius** to swap and to buy, **Zenex** on Mainnet and **Noether** on Testnet for long and short, **Circle’s CCTP** for dollars from eight other networks
+Everything you press ends in a call on Stellar. Each tool with the line of code that calls it, and its transaction on Mainnet:
+
+![Five real screens, and what each one calls on Stellar: Zenex, Reflector, Aquarius, Blend and the guard](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/tools-light.webp)
+
+- **ML-DSA in contracts** (CAP-87, Protocol 30) checks every approval: [guard/lib.rs:259](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L259). [1.05 USDC, approved with the new key](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61)
+- **Zenex** for a long or short on Lumens, up to 10×: [zenex.ts:48](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/trade/zenex.ts#L48). [$10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), [filled](https://stellar.expert/explorer/public/tx/98ecb6a2b7f51532d5a8338ea279b51b6ec735c87d4021b44553420eee8e807d), [closed](https://stellar.expert/explorer/public/tx/12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc), [paid back](https://stellar.expert/explorer/public/tx/5748b29ff31ef3ec6bd9f4b63460f27a427dc2a950f032f97f1f5d7a97602736)
+- **Blend v2.1** to lend and borrow: [earn/index.ts:95](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L95). [Lent](https://stellar.expert/explorer/public/tx/74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269), [borrowed](https://stellar.expert/explorer/public/tx/17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33). And its loan behind a long or short in a contract of your own: [blend.rs:259](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/margin/src/blend.rs#L259). [$20 short with $10](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6)
+- **Aquarius** to swap, buy and sell: [swap/index.ts:145](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/swap/index.ts#L145). [75 XLM for USDC](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119), [EURC for 0.4 USDC](https://stellar.expert/explorer/public/tx/593dccbc9f50cf8665f8107a0eee377585fcf825624affebc4eeaabeb81390da)
+- **Reflector,** whose public price decides a round: [rounds/lib.rs:308](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/rounds/src/lib.rs#L308). [The bet](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171), [the contract pays](https://stellar.expert/explorer/public/tx/72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124)
+- **Key weights and transactions agreed ahead,** for the switch, renewals and a way out: [change.ts:68](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/change.ts#L68-L72). [The switch](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537)
+- **Fee-bump transactions,** so gas is on us: [send.ts:169](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/send.ts#L169)
+- **Noether** for a long or short on 14 coins, on Testnet: [noether.ts:70](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/trade/noether.ts#L70). [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194)
+- **Circle’s CCTP** for dollars from eight other networks and back: [across/index.ts:137](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L137), [across/index.ts:55](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L55). On Testnet: [to Arc](https://stellar.expert/explorer/testnet/tx/1235c998a5d80f0e63f5efbba2763996ad83bffe072801e205fa66baf0dad1f3), [home from Arc](https://stellar.expert/explorer/testnet/tx/3ad4f5d20b81f9750d891d7f4c81d7b5bf3b84ea50d2c3faf1ac27cd72e510c0)
+- **Etherfuse’s** treasury bills and **Gami’s** vaults, beside Blend in Earn: [ways.ts:48](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/ways.ts#L48)
+- **Approvals that name their signer** (CAP-71, Protocol 27), and custom accounts: [guard/lib.rs:242](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L242)
 - **SEP-60 and SEP-43,** so a Stellar site can find the extension and ask it for a payment, and the **Stellar Wallets Kit** to bring an address over from Varial and others
+
+[Every tool, with every line and every transaction](https://github.com/Blockchain-Oracle/stillmine#how-stillmine-uses-stellar)
 
 ![Who does what: your device signs, our server pays the fee, and the guard on Stellar decides](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/system-light.png)
 

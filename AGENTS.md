@@ -64,6 +64,8 @@ The contracts' addresses are [below](#what-it-does-and-where), and the transacti
 
 Every feature with its transaction on Stellar: [README](README.md#every-feature-with-its-transaction).
 
+**Every tool on Stellar that it calls** (Zenex, Blend, Aquarius, Reflector, Noether, Circle's CCTP, Etherfuse, Gami, ML-DSA in contracts), with the line of code that calls it and its transaction: [README](README.md#how-stillmine-uses-stellar).
+
 **Our contracts.** All in one file, with everybody else's that we use: [`packages/core/src/config/index.ts`](packages/core/src/config/index.ts).
 
 | | |

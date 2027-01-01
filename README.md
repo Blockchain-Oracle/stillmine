@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine. No other Stellar wallet does this." width="100%"></a>
+  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: no other Stellar wallet does this. Quantum-safe. Gas is on us. Always." width="100%"></a>
 </p>
 
 <h1 align="center">Stillmine</h1>
@@ -104,6 +104,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Who it’s for** | Anyone with a Stellar wallet who wants to do more in it than send, swap and earn, without giving up the address people pay. And anyone who needs their first one |
 | **What’s new** | Perps, bets on a price and copying a trade, inside a Stellar wallet. And ML-DSA on a normal `G…` address. Since Protocol 30, Stellar checks ML-DSA for contract accounts. For normal ones it’s [planned for early 2027](https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update). The guard joins the two now, in 354 lines: [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **And a market Stellar didn’t have** | Up or Down: a round of 5 minutes to a day on Bitcoin, Ether, Solana, XRP or Lumens, in a contract without an owner. Reflector’s public price decides, betting closes before the first price that counts, and a price that’s late or jumps gives everybody their money back: [`contracts/rounds/src/lib.rs`](contracts/rounds/src/lib.rs) |
+| **Uses on Stellar** | Zenex, Blend, Aquarius, Reflector, Noether, Circle’s CCTP, Etherfuse, Gami and ML-DSA in contracts. [Each with the line that calls it, and its transaction](#how-stillmine-uses-stellar) |
 | **See it on Stellar** | [`GDQT…XK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) lived a whole life in 23 minutes: [35 steps with their transactions](#every-feature-with-its-transaction). Its ordinary key counts for **0**. On Mainnet [`GDO5…HRBM`](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM) did the same: [42 transactions](#on-mainnet) |
 | **Prove all of it** | `node proof/all.mjs` from a clone: the transactions, the tests, the contracts and a new address, in [one command](#quick-start) |
 | **Gas** | On us. Stellar’s own record names our account as the payer of 60 of the 65 transactions below: [see for yourself](#what-it-costs) |
@@ -119,8 +120,8 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | | |
 |---|---|
 | **See it** | [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Check it yourself](#check-it-yourself) · [Trade with it](#trade-with-it) · [Widgets](#on-your-home-screen) · [Tap to pay](#tap-to-pay) · [**Every screen**](#every-screen) · [Every feature, with its transaction](#every-feature-with-its-transaction) · [Look round without signing up](#look-round-without-signing-up) |
-| **Why it’s here** | [The problem](#the-problem) · [What there is today](#what-there-is-today) · [After Stellar’s own comes](#and-after-stellars-own-comes) · [**How we’re different**](#how-were-different) · [The idea](#the-idea) · [Who it’s for](#who-its-for) |
-| **How it works** | [A payment, block by block](#a-payment-block-by-block) · [What one approval says](#what-one-approval-says) · [Paying an exchange](#paying-an-exchange) · [Sending with a link](#sending-with-a-link) · [The switch, step by step](#the-switch-step-by-step) · [Your key](#your-key) · [Renewals](#renewals) · [Changing a locked address](#changing-a-locked-address) · [A round, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [A stop that holds while you sleep](#a-stop-that-holds-while-you-sleep) · [Where a trader’s results come from](#where-a-traders-results-come-from) · [What it uses on Stellar](#what-it-uses-on-stellar) |
+| **Why it’s here** | [The problem](#the-problem) · [What there is today](#what-there-is-today) · [After Stellar’s own comes](#and-after-stellars-own-comes) · [**How we’re different**](#how-were-different) · [**How Stillmine uses Stellar**](#how-stillmine-uses-stellar) · [The idea](#the-idea) · [Who it’s for](#who-its-for) |
+| **How it works** | [A payment, block by block](#a-payment-block-by-block) · [What one approval says](#what-one-approval-says) · [Paying an exchange](#paying-an-exchange) · [Sending with a link](#sending-with-a-link) · [The switch, step by step](#the-switch-step-by-step) · [Your key](#your-key) · [Renewals](#renewals) · [Changing a locked address](#changing-a-locked-address) · [A round, minute by minute](#a-round-of-up-or-down-minute-by-minute) · [A stop that holds while you sleep](#a-stop-that-holds-while-you-sleep) · [Where a trader’s results come from](#where-a-traders-results-come-from) |
 | **The contracts** | [What a guard does](#what-a-guard-does) · [What it remembers](#what-it-remembers) · [Every refusal](#every-refusal) · [The factory](#the-factory) · [Up or Down’s contract](#up-or-downs-contract) · [A long or short in a contract of your own](#a-long-or-short-in-a-contract-of-your-own) |
 | **Why it’s safe** | [What was tried against it](#what-was-tried-against-it) · [The $500 bounty](#the-500-bounty) · [An action never lies about how it went](#an-action-never-lies-about-how-it-went) · [When two things happen at once](#when-two-things-happen-at-once) · [What our server may do](#what-our-server-may-do) · [If we disappear](#if-we-disappear) · [What anyone learns about you](#what-anyone-learns-about-you) |
 | **Everything it does** | [Starting, paying, money, the market, Up or Down, long or short, swap, earn and borrow, Social, other networks, other sites, safety, where it runs](#everything-stillmine-does) · [One set of screens on four surfaces](#one-set-of-screens-on-four-surfaces) |
@@ -265,6 +266,84 @@ Every Stellar wallet sends, and most of them swap. This is what we found in none
 | **It works without us** | If we disappear, you leave with your backup words, and anybody can pay out every round | [`tools/leave.ts`](packages/core/tools/leave.ts), [`tools/settle.ts`](apps/api/tools/settle.ts) |
 | **You type it the way you’d say it** | “20 to Ada”, “100 xlm in usdc”, in six languages, and it’s ready to approve | [`read/sentence.ts`](packages/core/src/read/sentence.ts) |
 
+## How Stillmine uses Stellar
+
+**Everything you press here ends in a call on Stellar:** to a contract like Zenex, Blend, Aquarius, Reflector, Noether or Circle’s bridge, to one of our own, or to Stellar itself. Five screens, and what each one calls:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/tools-dark.webp">
+    <img src=".github/assets/tools-light.webp" alt="Five real screens of Stillmine, and under each what it calls on Stellar. Long or short: Zenex, create_order, and Noether, open_with_price. Up or Down: Reflector, price, and our contract, bet. Swap: Aquarius, swap_chained, and your guard, run. Earn: Blend, submit, and Gami, deposit. Safety: your guard, ml_dsa_65_verify, and Stellar itself, setOptions." width="100%">
+  </picture>
+</p>
+
+### Every tool, and the line that calls it
+
+| When you… | What does it on Stellar | The line that calls it | On Stellar’s Mainnet |
+|---|---|---|---|
+| **Approve anything** | **ML-DSA in contracts** ([CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md), Protocol 30). Your guard checks the quantum-safe signature with `ml_dsa_65_verify`, which is built into Stellar | [`guard/lib.rs:259`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L259) | [1.05 USDC, approved with the new key](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61) |
+| **Pay** | **XLM, USDC and every other coin on Stellar,** by `transfer_from` (SEP-41). Your guard takes the coins from your address and sends them on, in one step | [`guard/lib.rs:120`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L120) | [52.7 XLM](https://stellar.expert/explorer/public/tx/72b9c0cd655a14abe4269b0912ba1853f775ebebcc3e9a1ae920c17b4e251e05), [1.05 USDC](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61), [from a second device](https://stellar.expert/explorer/public/tx/269e548a12cc3cdf716f330ff754a787043073aa6c389f8085e7f7e599748f9b) |
+| **Go long or short, up to 10×** | **Zenex,** for Lumens, from $1: `create_order`. It’s filled at the market’s next price | [`zenex.ts:48`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/trade/zenex.ts#L48) | [$10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), [filled](https://stellar.expert/explorer/public/tx/98ecb6a2b7f51532d5a8338ea279b51b6ec735c87d4021b44553420eee8e807d), [closed](https://stellar.expert/explorer/public/tx/12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc), [paid back](https://stellar.expert/explorer/public/tx/5748b29ff31ef3ec6bd9f4b63460f27a427dc2a950f032f97f1f5d7a97602736) |
+| **Go long or short in a contract of your own** | A loan from **Blend v2.1,** with `flash_loan`, and a swap on **Aquarius** in the same step. **Reflector’s** `lastprice` says when your stop goes off | [`blend.rs:259`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/margin/src/blend.rs#L259), [`blend.rs:63`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/margin/src/blend.rs#L63) | [$20 short with $10](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6), [closed](https://stellar.expert/explorer/public/tx/a01957a88c1cd349a6f721d425dd28b9d4275c229c46575393e576ddde3cb3cc) |
+| **Go long or short on 14 coins** | **Noether,** on Testnet: `open_with_price`. Bitcoin, Ether, Solana and eleven more | [`noether.ts:70`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/trade/noether.ts#L70) | On Testnet: [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) |
+| **Bet on where a price goes** | **Reflector:** `price`, for the first and the last moment of a round. Our contract asks it, decides and pays. No company does | [`rounds/lib.rs:308`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/rounds/src/lib.rs#L308) | [The bet](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171), [the other side](https://stellar.expert/explorer/public/tx/eabfd54004d8593d5418e231d52f5e59b2a9e5bbd02a36499a146a9917e27795), [the contract pays](https://stellar.expert/explorer/public/tx/72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124) |
+| **Swap, buy or sell** | **Aquarius:** `swap_chained`. And `swap_chained_strict_receive` when you need an exact amount, like a bet in USDC that you pay in XLM | [`swap/index.ts:145`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/swap/index.ts#L145), [`swap/index.ts:149`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/swap/index.ts#L149) | [75 XLM for USDC](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119), [and back](https://stellar.expert/explorer/public/tx/370fbcbaddbec81b6759c3ada81a4d6184877da2c812e709c9a8a15cf5592e21), [EURC for 0.4 USDC](https://stellar.expert/explorer/public/tx/593dccbc9f50cf8665f8107a0eee377585fcf825624affebc4eeaabeb81390da) |
+| **Lend and borrow** | **Blend v2.1:** `submit` puts in, takes out, borrows and pays back. `claim` collects your BLND | [`earn/index.ts:95`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L95), [`earn/index.ts:79`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L79) | [Lent](https://stellar.expert/explorer/public/tx/74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269), [taken out](https://stellar.expert/explorer/public/tx/1ec51bd4571f6875ad087f6efe2a491f4818ebd2f84bb37184358b675613246f), [borrowed](https://stellar.expert/explorer/public/tx/17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33), [paid back](https://stellar.expert/explorer/public/tx/c2f145d77dce8d0c10943dff737736fc884118584874e39bf925c78dc636ea84) |
+| **Keep treasury bills, or use a vault** | **Etherfuse’s** bills of the US, Brazil and Mexico are coins, so you buy them through Aquarius. **Gami’s** vaults for USDC and XLM take a `deposit` and give it back with `redeem` | [`ways.ts:54`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/ways.ts#L54), [`earn/index.ts:112`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L112), [`earn/index.ts:128`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L128) | [US bills](https://stellar.expert/explorer/public/asset/USTRY-GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC), [Gami’s USDC vault](https://stellar.expert/explorer/public/contract/CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY) |
+| **Take the other side of the traders** | **Noether’s** pot, on Testnet, with `deposit`: it pays the traders who win and keeps what the others lose. On Mainnet, **Zenex’s** pot stands beside the others in Earn with what it brings | [`earn/index.ts:111`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L111) | On Testnet: [12 USDC into the pot](https://stellar.expert/explorer/testnet/tx/3a617b0f6cc37ffbb8f58e133a3174a3d396fc163663a31390cbb70c5c5678f0) |
+| **Bring dollars over, or send them out** | **Circle’s CCTP:** `deposit_for_burn_with_hook` sends USDC out, `mint_and_forward` brings it in. Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana | [`across/index.ts:55`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L55), [`across/index.ts:137`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L137) | On Testnet: [12 USDC to Arc](https://stellar.expert/explorer/testnet/tx/1235c998a5d80f0e63f5efbba2763996ad83bffe072801e205fa66baf0dad1f3), [5 USDC home](https://stellar.expert/explorer/testnet/tx/3ad4f5d20b81f9750d891d7f4c81d7b5bf3b84ea50d2c3faf1ac27cd72e510c0) |
+| **Pay no gas** | **Fee-bump transactions:** our account pays Stellar’s fee for a transaction that you approved, and can’t change a thing in it | [`send.ts:169`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/send.ts#L169) | [Ours is the fee account](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119) |
+| **Switch your old key off** | **The weight of a key** goes to 0, with `setOptions`. And **transactions agreed ahead** (`preAuthTx`) renew it and can undo it, without the old key | [`change.ts:68`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/change.ts#L68-L72), [`change.ts:65`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/change.ts#L65) | [The switch](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537), [a new wallet](https://stellar.expert/explorer/public/tx/7c34036ef03fc0b34a70e028d62697e00316b8e8caaef6828e7c29c0d5a860cf) |
+| **Send money with a link** | **A Stellar account that lives for a week.** Whoever has the link takes the money, and `accountMerge` closes the account behind them | [`link.ts:118`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/link.ts#L118) | [Set aside](https://stellar.expert/explorer/public/tx/5814f2fc547a69561b02a49f1aebe1914a58f003a1eafc0fa0b2b190265dd5b8), [taken](https://stellar.expert/explorer/public/tx/e3f6469b22b944a5d6b1af74c3feb90be52857e23e21511b90c852bc6f00a233) |
+| **Use another Stellar site** | **A key for one visit,** put in with `setOptions` and taken out again by a transaction that was signed before the address opened | [`change.ts:63`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/change.ts#L63) | [Opened](https://stellar.expert/explorer/public/tx/7143e9ae13592078a481666d2b537056432dd5259f4243a15aea4557dc4bd277), [paid there](https://stellar.expert/explorer/public/tx/961f668f5b213c9b4408deebb3baabcf5eb918fb336406d54c4dc0ff02ed76a8), [closed](https://stellar.expert/explorer/public/tx/89faebc6c32a28f1b3328ccd3765ee997e215f25d3e6bd2f319ffe35c31a14ca) |
+| **Add a device or backup words** | **Contracts that make contracts:** our factory makes one guard for each wallet and writes down each key that joins it, so a passkey or 24 words alone find the wallet again | [`factory/lib.rs:43`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/factory/src/lib.rs#L43) | [24 words](https://stellar.expert/explorer/public/tx/bca822601738bd92914fe99e4ef448fe4a417c08541518bd315b7c87e77c88e7), [a laptop joins](https://stellar.expert/explorer/public/tx/2318f6206fd421f03ff6528925d798fa02c8ae09b97b108a1f73b08d8748dd0a), [and is shut out](https://stellar.expert/explorer/public/tx/02f543c6d611a0d5bae5e08e108f1a628ce0b3b4d3648fbc1cf19ed869869610) |
+| **Look at a price, or at what others did** | **Stellar’s own record:** trades on its exchange (`trade_aggregations`), what every contract says it did (`getEvents`), and the files of its history, for who holds a coin | [`price.ts:61`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/read/price.ts#L61), [`main.ts:187`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/apps/api/src/market/main.ts#L187), [`state.ts:9`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/apps/api/src/market/state.ts#L9) | Read from Mainnet, all day |
+
+<sub>The links lead to the code as it was at [`ec2dcf5`](https://github.com/Blockchain-Oracle/stillmine/tree/ec2dcf5), so the lines stay where they are. Every contract’s address is in one file, [`config/index.ts`](packages/core/src/config/index.ts). All 42 transactions of this one address on Mainnet: [On Mainnet](#on-mainnet).</sub>
+
+### One approval, any tool
+
+Your guard doesn’t know Zenex from Blend. Your approval names the contract, the function and the amounts, and the guard checks your quantum-safe signature over exactly that. Then it takes the coins from your address, calls the tool, and hands back everything that came out. If less comes out than you agreed to, all of it is undone: [`guard/lib.rs:119`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L119-L137)
+
+```rust
+for c in coins.iter().filter(|c| c.take != 0) {
+    TokenClient::new(&env, &c.coin).transfer_from(&me, &owner, &me, &c.take);
+}
+for call in calls.iter() {
+    let _: Val = env.invoke_contract(&call.contract, &call.function, call.args);
+}
+let mut left = Vec::new(&env);
+for (c, before) in coins.iter().zip(before.iter()) {
+    let coin = TokenClient::new(&env, &c.coin);
+    let all = coin.balance(&me);
+    if all - before < c.least {
+        return Err(Refusal::TooLittle);
+    }
+    if all > 0 {
+        coin.transfer(&me, &owner, &all);
+    }
+    left.push_back(all - before);
+}
+Done { number }.publish(&env);
+```
+
+That’s why a new tool on Stellar needs no new contract here, and why no tool ever gets to hold your key.
+
+### What it follows, and what it’s built with
+
+| Piece | What it does here | The line |
+|---|---|---|
+| **Custom accounts** (`__check_auth`) | The guard itself decides which approvals count. Stellar asks it every time | [`guard/lib.rs:242`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L242) |
+| **Approvals that name their signer** ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md), Protocol 27) | An approval for one guard can’t be used on another | [`approval.ts:50`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/approval.ts#L50) |
+| **Allowances** ([SEP-41](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md)) | A normal address lets its guard move its coins, for one guard only, and takes that back when it leaves | [`guard/lib.rs:288`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L288) |
+| **Passkeys** (WebAuthn PRF) | A face or finger unlocks the secret that the key is made from. The key itself never leaves the device | [`web.ts:26`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/keys/web.ts#L26), [`keys/derive.ts`](packages/core/src/keys/derive.ts) |
+| **Stellar’s SDKs** | `@stellar/stellar-sdk` 17.5 in the wallet and the server, `soroban-sdk` 30 in the contracts | [`pnpm-workspace.yaml:58`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/pnpm-workspace.yaml#L58), [`Cargo.toml:13`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/Cargo.toml#L13) |
+| **SEP-60 and SEP-43** | A site that follows SEP-60 finds the extension by itself, and asks it the usual things | [`page.content.ts:1`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/apps/extension/entrypoints/page.content.ts#L1) |
+| **WalletConnect** | Wallets on a phone, and Stellar dApps | [`line.ts:15`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/apps/api/src/phone/line.ts#L15), [`api/src/sites`](apps/api/src/sites) |
+| **Stellar Wallets Kit** | Brings an address over from Varial, Rabet, Hana, Klever, OneKey or Bitget | [`theirs.ts:14`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/ui/src/wallet/theirs.ts#L14) |
+| **SEP-2, 7 and 29** | Names like `ada*site`, payment links that any Stellar wallet reads, and exchanges that need a memo | [`names.ts:66`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/people/names.ts#L66), [`links.ts:40`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/people/links.ts#L40), [`read/index.ts:120`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/read/index.ts#L120) |
+| **SEP-5** | The words of a Stellar wallet you already have, in the extension and the phone app | [`keys.ts:7`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/bring/keys.ts#L7) |
+| **OpenZeppelin’s Stellar contracts** | The test collectibles | [`collection/lib.rs:30`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/collection/src/lib.rs#L30) |
 
 ## Trade with it
 
@@ -792,30 +871,6 @@ Nobody types in how well they did. One function works it out from the address’
 
 **A page is a sentence, signed with ML-DSA-65.** “People may see this page, under this name”, for a purpose of its own, `stillmine/say/v1`, so that signature can never move money. Our server looks up in your guard on Stellar whether that key is yours: [`social/say.ts`](packages/core/src/social/say.ts).
 
-### What it uses on Stellar
-
-| Piece | What it does here | Where |
-|---|---|---|
-| **ML-DSA in contracts** ([CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md), Protocol 30) | `ml_dsa_65_verify`: the guard checks the quantum-safe signature with the check that’s built into Stellar | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) |
-| **Approvals that name their signer** ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md), Protocol 27) | An approval for one guard can’t be used on another | [`chain/approval.ts`](packages/core/src/chain/approval.ts) |
-| **Custom accounts** (`__check_auth`) | The guard decides which approvals count | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) |
-| **Weights and transactions agreed ahead** | The old key goes to 0. Renewals and later changes are approved in advance | [`chain/change.ts`](packages/core/src/chain/change.ts) |
-| **Allowances** (SEP-41) | A normal address lets its guard move its coins | [`guard/src/lib.rs`](contracts/guard/src/lib.rs) (`allow`) |
-| **Passkeys** (WebAuthn PRF) | A face or finger unlocks the secret that the key is made from | [`keys/derive.ts`](packages/core/src/keys/derive.ts) |
-| **Blend v2.1** | Lend, borrow, collect BLND. And the loan behind a long or short on Lumens in a contract of your own | [`core/src/earn`](packages/core/src/earn), [`margin/src/blend.rs`](contracts/margin/src/blend.rs) |
-| **Aquarius** | Swaps, buying and selling, and paying for anything with the coin you have | [`core/src/swap`](packages/core/src/swap) |
-| **Reflector** | Its public price decides a round of Up or Down, and when a stop on Lumens goes off | [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs) (`price`) |
-| **Zenex,** on Mainnet | Long and short on Lumens, up to ten times, from $1. And the pot on the traders’ other side, beside the others in Earn | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
-| **Noether,** on Testnet | Long and short on 14 coins, and the pot on the traders’ other side | [`trade/noether.ts`](packages/core/src/trade/noether.ts), [`earn/vaults.ts`](packages/core/src/earn/vaults.ts) |
-| **Etherfuse and Gami,** on Mainnet | US, Brazilian and Mexican treasury bills, and vaults for dollars and XLM, beside the others in Earn | [`earn/ways.ts`](packages/core/src/earn/ways.ts) |
-| **Stellar’s own record** | Everybody’s results, holders counted from all of Stellar’s files once a week, and the last trades of a coin | [`market/results.ts`](packages/core/src/market/results.ts), [`market/holders.ts`](apps/api/src/market/holders.ts) |
-| **Circle’s CCTP** | Dollars to and from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana | [`core/src/across`](packages/core/src/across) |
-| **SEP-60 and SEP-43** | A site that follows SEP-60 finds the extension by itself, and asks it the usual things | [`page.content.ts`](apps/extension/entrypoints/page.content.ts) |
-| **Stellar Wallets Kit** | Brings an address over from Varial, Rabet, Hana, Klever, OneKey or Bitget | [`theirs.ts`](packages/ui/src/wallet/theirs.ts) |
-| **WalletConnect** | Wallets on a phone, and Stellar dApps | [`api/src/phone`](apps/api/src/phone), [`api/src/sites`](apps/api/src/sites) |
-| **OpenZeppelin’s Stellar contracts** | The test collectibles | [`contracts/collection`](contracts/collection) |
-| **SEP-2, 7, 29** | Names like `ada*site`, payment links, and exchanges that need a memo | [`people/names.ts`](packages/core/src/people/names.ts), [`people/links.ts`](packages/core/src/people/links.ts), [`read/index.ts`](packages/core/src/read/index.ts) |
-
 ## The contracts
 
 **Two of them keep every wallet:** a guard for each one, and the factory that makes them. The guard’s rules are 354 lines, the factory 94, and the types and messages they use 183: 631 lines of Rust, comments and all.
@@ -1002,18 +1057,18 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 
 ### The $500 bounty
 
-**We’ll publish the disabled key of a wallet holding 500 USDC.** It opens on Mainnet, and until then [the bounty page](https://stillmine.xyz/bounty) shows the 14-day challenge length.
+**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, and until then [the front page](https://stillmine.xyz/#bounty) says “Soon”.
 
 | | |
 |---|---|
 | **What’s in it** | 500 USDC, in one Stillmine wallet on Stellar |
 | **What you get** | Its address and its secret key |
 | **How you win** | Move the USDC out. It’s yours, and you don’t have to ask |
-| **How long** | 14 days. The countdown starts when the bounty opens |
+| **How long** | 14 days. One letter of the key goes out every six hours |
 | **What we do** | Nothing. We don’t open the wallet until it’s over |
 | **Not allowed** | Going after people, our servers or anybody else’s wallet |
 
-It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/hack/page.tsx`](apps/web/src/front/hack/page.tsx).
+It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/rest/dare.tsx`](apps/web/src/front/rest/dare.tsx).
 
 ### An action never lies about how it went
 
@@ -1510,18 +1565,18 @@ All of them have a name and one place: [`core/src/config`](packages/core/src/con
 | **Innovation** (25): “Is this new for Stellar, or a real twist on a known idea?” | Perps, bets on a price and copying a trade inside a Stellar wallet, where we found no other that has them. ML-DSA on a normal `G…` address, which keeps its number. A round on a price that no company decides and that pays by itself. A stop that nobody can push into going off. And a leaderboard that can’t be lied to, because every result comes from Stellar’s record | [`guard/src/lib.rs`](contracts/guard/src/lib.rs), [`rounds/src/lib.rs`](contracts/rounds/src/lib.rs), [`pockets/src/lib.rs`](contracts/pockets/src/lib.rs), [`market/results.ts`](packages/core/src/market/results.ts) |
 | **Market fit** (25): “Who is it for, and would they actually use it?” | Everybody with a Stellar wallet. There’s a reason to open this one every day: a round, a long or a short, what others did, what their dollars bring. And whoever is paid at a Stellar address keeps the one every customer has, and changes who can spend from it without changing a single invoice. It’s a whole wallet, so they need no second app | [Trade with it](#trade-with-it), [Everything Stillmine does](#everything-stillmine-does) |
 | **Code quality** (20): “Would another developer trust it and build on it?” | A guard small enough to read in one sitting, one core under four surfaces, 1117 tests and 80 more on the contracts, and the same checks on every push | [Code map](#code-map), [`ci.yml`](.github/workflows/ci.yml) |
-| “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Five contracts of ours, on [Mainnet](#on-mainnet) and Testnet, and every action a transaction | [Proof](#proof) |
-| “If something is unfinished or mocked, say so.” | Every payment here really moved on Testnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
+| “Something that runs on Stellar… Include your contract IDs or a few transaction hashes” | Five contracts of ours, on [Mainnet](#on-mainnet) and Testnet, and every action a transaction. And eight tools of other people on Stellar, each with the line that calls it | [How Stillmine uses Stellar](#how-stillmine-uses-stellar), [Proof](#proof) |
+| “If something is unfinished or mocked, say so.” | Every payment here really moved, on Testnet and on Mainnet. [What a program pressed and what a hand did](#how-each-part-was-tried) is one table | [How each part was tried](#how-each-part-was-tried), [what’s next](#whats-next) |
 
 Five of [the event’s own ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) are inside, at least one from each of its four levels:
 
-| The event’s idea | In Stillmine |
-|---|---|
-| Wild: “**A market Stellar doesn’t have yet.** A prediction market, an options venue or a collateral-backed stablecoin, with proper oracle guards.” | Up or Down, a prediction market on five prices. Its guards are in the contract: no bets while the price is late or jumping, and betting closes before the first second that counts |
-| Spicy: “**Quantum-safe account.** A smart account that verifies ML-DSA signatures, new in Protocol 30.” | The guard. And the account it protects is the ordinary one people already have |
-| Medium: “**Yield router.** Move a balance between vaults and lending pools (DeFindex, Blend, Spectra) based on live rates, with clear risk labels.” | Earn puts a lending pool, vaults and treasury bills beside each other with their live rates. Each one says who runs it, who can change its rules alone, and what can be lost. The person picks, and one approval puts the money in with whatever coin they have |
-| Mild: “**Deposit from any chain.** Add a Circle CCTP flow to an app so a user can arrive with USDC from another chain and land on Stellar in one step.” | Bridge: connect MetaMask or another wallet, bring USDC in from eight networks, and send it back out |
-| Mild: “**No seed phrase, no fees.** Passkey sign-up with a smart account and sponsored transactions, wired into an app people already use.” | Make my wallet: a face or finger, about 20 seconds, no words, and gas is on us |
+| The event’s idea | In Stillmine | In the code |
+|---|---|---|
+| Wild: “**A market Stellar doesn’t have yet.** A prediction market, an options venue or a collateral-backed stablecoin, with proper oracle guards.” | Up or Down, a prediction market on five prices. Its guards are in the contract: no bets while the price is late or jumping, and betting closes before the first second that counts | No bets while the price jumps: [`rounds/lib.rs:67`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/rounds/src/lib.rs#L67). The price: [`rounds/lib.rs:308`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/rounds/src/lib.rs#L308) |
+| Spicy: “**Quantum-safe account.** A smart account that verifies ML-DSA signatures, new in Protocol 30.” | The guard. And the account it protects is the ordinary one people already have | [`guard/lib.rs:242`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L242), [`guard/lib.rs:259`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/contracts/guard/src/lib.rs#L259) |
+| Medium: “**Yield router.** Move a balance between vaults and lending pools (DeFindex, Blend, Spectra) based on live rates, with clear risk labels.” | Earn puts a lending pool, vaults and treasury bills beside each other with their live rates. Each one says who runs it, who can change its rules alone, and what can be lost. The person picks, and one approval puts the money in with whatever coin they have | The places: [`ways.ts:48`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/ways.ts#L48). Blend: [`earn/index.ts:95`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L95). The vaults: [`earn/index.ts:112`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/earn/index.ts#L112) |
+| Mild: “**Deposit from any chain.** Add a Circle CCTP flow to an app so a user can arrive with USDC from another chain and land on Stellar in one step.” | Bridge: connect MetaMask or another wallet, bring USDC in from eight networks, and send it back out | In: [`across/index.ts:137`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L137). Out: [`across/index.ts:55`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/across/index.ts#L55) |
+| Mild: “**No seed phrase, no fees.** Passkey sign-up with a smart account and sponsored transactions, wired into an app people already use.” | Make my wallet: a face or finger, about 20 seconds, no words, and gas is on us | The passkey: [`web.ts:26`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/keys/web.ts#L26). The fee: [`send.ts:169`](https://github.com/Blockchain-Oracle/stillmine/blob/ec2dcf5/packages/core/src/chain/send.ts#L169) |
 
 ## Proof
 
