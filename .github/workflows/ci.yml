@@ -142,6 +142,7 @@ jobs:
           }
           is stillmine.xyz / "200 "
           is stillmine.xyz /bounty "200 "
+          is stillmine.xyz /demo "200 "
           is stillmine.xyz /c/XLM "200 "
           is stillmine.xyz /app "302 https://wallet.stillmine.xyz/"
           is stillmine.xyz "/app/coin/XLM?a=1" "302 https://wallet.stillmine.xyz/coin/XLM?a=1"

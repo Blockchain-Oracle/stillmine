@@ -92,6 +92,9 @@ export function Head({ home }: { home?: boolean }) {
             </span>
             <ChevronDown size={18} />
           </button>
+          <Link className="hd-word wide" href="/demo">
+            {t({ message: 'Demo', comment: 'The page with our video' })}
+          </Link>
           <a className="hd-word wide" href={DOCS}>{t`Docs`}</a>
           <button
             type="button"

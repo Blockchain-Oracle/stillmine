@@ -26,7 +26,7 @@
 	# What somebody shared stands on the website. One that was typed with the wallet's address still gets there.
 	@shared {
 		host wallet.stillmine.xyz
-		path /c/* /r/* /p/* /bounty /proof /try /try/*
+		path /c/* /r/* /p/* /bounty /demo /proof /try /try/*
 	}
 	redir @shared https://stillmine.xyz{uri} 302
 
@@ -39,9 +39,6 @@
 		Permissions-Policy "publickey-credentials-get=(self), publickey-credentials-create=(self), camera=(self), microphone=(), geolocation=()"
 		-Server
 	}
-
-	# The video. It plays at YouTube: nothing of theirs runs on a page of ours.
-	redir /demo https://youtu.be/7dgOCnrXOuU 302
 
 	# Apple and Google read these to let our phone app use the same passkeys. They follow no redirects.
 	handle /.well-known/* {
@@ -105,7 +102,7 @@
 	}
 
 	# Every page is this one file. On the wallet's address that's all of them, and on the website these.
-	@page path / /app /app/* /try /try/* /proof /bounty /c/* /r/* /p/* /look
+	@page path / /app /app/* /try /try/* /proof /bounty /demo /c/* /r/* /p/* /look
 	handle @page {
 		header Cache-Control "no-cache"
 		rewrite * /index.html

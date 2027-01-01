@@ -12,6 +12,11 @@ export const DOCS = 'https://docs.stillmine.xyz'
 export const SOURCE = 'https://github.com/Blockchain-Oracle/stillmine'
 /** Where we post what's new. */
 export const X = 'https://x.com/StillmineWallet'
+/** Our one-minute video: where YouTube shows it, and its player for a page of ours, the only thing we let into a frame. */
+export const VIDEO = {
+  page: 'https://youtu.be/7dgOCnrXOuU',
+  plays: 'https://www.youtube-nocookie.com/embed/7dgOCnrXOuU',
+}
 /** The newest of every app, made from that by GitHub. The link to a file never changes. */
 export const RELEASES = `${SOURCE}/releases/latest`
 export const ANDROID = `${RELEASES}/download/stillmine.apk`

@@ -20,7 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/7dgOCnrXOuU"><img src=".github/assets/video.webp" alt="Watch Stillmine in one minute: perps up to 10×, prediction markets and copying a trade, in one Stellar wallet" width="720"></a>
+  <a href="https://stillmine.xyz/demo"><img src=".github/assets/video.webp" alt="Watch Stillmine in one minute: perps up to 10×, prediction markets and copying a trade, in one Stellar wallet" width="720"></a><br>
+  <a href="https://stillmine.xyz/demo">Demo</a> · <a href="https://youtu.be/7dgOCnrXOuU">YouTube</a>
 </p>
 
 **Stellar wallets send, swap and earn.** To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.

@@ -7,6 +7,7 @@ import { Check } from '@stillmine/ui/icons/few'
 import { SPOKEN } from '@stillmine/ui/logos/flags/spoken'
 import { opensFrom } from '@stillmine/ui/opens'
 import { type MouseEvent, type ReactNode, useState } from 'react'
+import { Link } from 'wouter'
 import { wallet } from '../at.ts'
 import type { Shown } from './head.tsx'
 import chrome from './logos/chrome.svg'
@@ -21,6 +22,12 @@ const Globe = () => (
 const Book = () => (
   <svg className="gl" data-line viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14" />
+  </svg>
+)
+const Film = () => (
+  <svg className="gl" data-line viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2.8" y="4.8" width="18.4" height="14.4" rx="3.6" />
+    <path d="M10 9v6l5-3z" />
   </svg>
 )
 interface Place {
@@ -74,6 +81,15 @@ export function Get(p: { at: Shown; setAt: (at: Shown) => void; done: () => void
             </a>
           </li>
         ))}
+        <li className="thin">
+          <Link href="/demo" onClick={p.done}>
+            <Film />
+            <span>
+              <b>{t({ message: 'Demo', comment: 'The page with our video' })}</b>
+              <small>{t`Watch it in one minute`}</small>
+            </span>
+          </Link>
+        </li>
         <li className="thin">
           <a href={DOCS} onClick={p.done}>
             <Book />

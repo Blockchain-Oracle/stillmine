@@ -51,6 +51,7 @@ msgstr "الكلمات الاحتياطية"
 msgid "Before you start"
 msgstr "قبل أن تبدأ"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "Bitcoin up or down, in five minutes."
 msgstr "Bitcoin صعودًا أم هبوطًا، في خمس دقائق."
@@ -75,6 +76,10 @@ msgstr "هل يمكن أن أخسر مالًا؟"
 msgid "Can others see what I trade?"
 msgstr "هل يرى الآخرون صفقاتي؟"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Chapters"
+msgstr "الفصول"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
 msgstr "إضافة Chrome"
@@ -87,9 +92,22 @@ msgstr "المقتنيات"
 msgid "Connect MetaMask"
 msgstr "اربط MetaMask"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Copy a trade"
+msgstr "انسخ صفقة"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "شكر وتقدير"
+
+#. The page with our video
+#: apps/web/src/front/rest/demo.tsx
+msgid "Demo"
+msgstr "العرض"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Don’t trust the video. Check it on Stellar."
+msgstr "لا تثق بالفيديو. تحقّق على Stellar."
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -103,6 +121,10 @@ msgstr "لكل عنوان لونه ونقشه"
 msgid "Every coin up close"
 msgstr "كل عملة عن قرب"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Every feature with its transaction"
+msgstr "كل ميزة مع معاملتها"
+
 #: apps/web/src/front/rest/key.tsx
 msgid "Every wallet has a secret key."
 msgstr "لكل محفظة مفتاح سري."
@@ -111,10 +133,15 @@ msgstr "لكل محفظة مفتاح سري."
 msgid "Everybody had its secret key for 14 days."
 msgstr "كان مفتاحها السري مع الجميع لمدة 14 يومًا."
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Gas is on us"
+msgstr "رسوم الغاز علينا"
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "رسوم الشبكة علينا: ندفع رسوم Stellar عن كل دفعة وتبديل ورهان وصفقة، وندفع وديعة Stellar أيضًا. إذا ربحت في «صعود أم هبوط» نأخذ 3% من الربح، وهذا كل ما نأخذه. وقد يأخذ من تبدّل أو تُقرض أو تتداول معه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "Go long or short, up to 10×."
 msgstr "شراء أو بيع، حتى 10×."
@@ -249,10 +276,23 @@ msgstr "ادفع لأي شخص، واستلم المال."
 msgid "People"
 msgstr "الأشخاص"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Perps"
+msgstr "عقود دائمة"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Perps up to 10×"
+msgstr "عقود دائمة حتى 10×"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Prediction markets"
+msgstr "أسواق التوقعات"
+
 #: apps/web/src/front/rest/end.tsx
 msgid "Privacy"
 msgstr "الخصوصية"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/tape.tsx
 msgid "Quantum-safe"
 msgstr "آمنة كمّيًا"
@@ -265,6 +305,7 @@ msgstr "الإيصالات"
 msgid "See the bounty"
 msgstr "شاهد المكافأة"
 
+#: apps/web/src/front/rest/demo.tsx
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "شاهد صفقات الآخرين، وانسخها."
@@ -308,6 +349,10 @@ msgstr "خطة Stellar لعام 2027، تعمل اليوم"
 msgid "Stillmine in a browser, as a Chrome extension and on a phone"
 msgstr "Stillmine في متصفح، وكإضافة Chrome، وعلى هاتف"
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "Swap and borrow"
+msgstr "مبادلة واقتراض"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Swap one coin for another."
 msgstr "بدّل عملة بأخرى."
@@ -320,6 +365,14 @@ msgstr "بُدّل 75 XLM مقابل USDC"
 msgid "Tap two phones together to pay."
 msgstr "قرّب هاتفين للدفع."
 
+#: apps/web/src/front/rest/demo.tsx
+msgid "The everyday wallet"
+msgstr "محفظة كل يوم"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Try it yourself."
+msgstr "جرّبها بنفسك."
+
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
 msgstr "جرّب محفظتنا، إنها تعمل الآن"
@@ -331,6 +384,18 @@ msgstr "اكتبها: «20 USDC إلى Ada»"
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC من شبكات أخرى"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Watch it in one minute."
+msgstr "شاهده في دقيقة واحدة."
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "Watch on YouTube"
+msgstr "شاهد على YouTube"
+
+#: apps/web/src/front/rest/demo.tsx
+msgid "We did all of this on Mainnet on 1 January 2027. Each line opens its transaction."
+msgstr "فعلنا كل هذا على Mainnet في 1 يناير 2027. كل سطر يفتح معاملته."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "We even give you its secret key."
