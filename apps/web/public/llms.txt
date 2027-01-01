@@ -29,6 +29,7 @@ It runs on Stellar's Mainnet and on its Testnet. Its contracts are on Mainnet si
 - [Every feature, with its transaction](https://github.com/Blockchain-Oracle/stillmine#every-feature-with-its-transaction)
 - [Every tool on Stellar that it uses](https://github.com/Blockchain-Oracle/stillmine#how-stillmine-uses-stellar): Zenex, Blend, Aquarius, Reflector, Noether, Circle and Stellar itself, each with the line of code that calls it and its transaction
 - [What it protects, and how to stay safe](https://docs.stillmine.xyz/check/safe)
+- [The $500 bounty](https://docs.stillmine.xyz/check/bounty): we'll publish a wallet's secret key, with 500 USDC behind it on Mainnet. Whoever moves the money keeps it. It opens at [stillmine.xyz/bounty](https://stillmine.xyz/bounty)
 
 ## Read more
 
