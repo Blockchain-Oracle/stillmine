@@ -13,15 +13,8 @@
   max-width: max(760px, calc((100svh - var(--strip) - 262px) * 16 / 9 + 300px));
   margin-inline: auto;
 }
-.dm-line {
-  display: flex;
-  gap: 24px;
-  align-items: center;
-  justify-content: space-between;
-
-  h1 {
-    font-size: clamp(38px, 4.4vw, 72px);
-  }
+.dm h1 {
+  font-size: clamp(38px, 4.4vw, 72px);
 }
 .dm-film {
   display: grid;
@@ -70,6 +63,7 @@
   background: var(--dark);
   border-radius: 28px;
 
+  img,
   iframe {
     position: absolute;
     inset: 0;
@@ -212,9 +206,6 @@
   }
 }
 @media (width < 900px) {
-  .dm-line .fr-btn {
-    display: none;
-  }
   .dm {
     padding: 104px var(--m) 48px;
   }

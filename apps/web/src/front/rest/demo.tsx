@@ -12,11 +12,11 @@ import { Away } from '../away.tsx'
 import { Pic, type Pics } from '../pic.tsx'
 import copy from '../pics/copy-phone.webp'
 import copyDark from '../pics/copy-phone-dark.webp'
+import still from '../pics/film.webp'
 import long from '../pics/long-phone.webp'
 import longDark from '../pics/long-phone-dark.webp'
 import round from '../pics/round-phone.webp'
 import roundDark from '../pics/round-phone-dark.webp'
-import { Start } from '../start.tsx'
 import { End } from './end.tsx'
 import { type Ran, useTape } from './tape.tsx'
 
@@ -34,10 +34,7 @@ export default function Demo() {
     <main>
       <section className="dm" data-place="yellow" data-ink="yellow">
         <div className="dm-in">
-          <div className="dm-line">
-            <h1>{title}</h1>
-            <Start />
-          </div>
+          <h1>{title}</h1>
           <Film title={title} />
         </div>
       </section>
@@ -63,6 +60,8 @@ function Film({ title }: { title: string }) {
   return (
     <div className="dm-film">
       <div className="dm-play">
+        {/* The player shows this same picture once it has come. */}
+        <img src={still} alt="" />
         <iframe
           key={at ?? 'top'}
           src={`${VIDEO.plays}?rel=0${at === undefined ? '' : `&start=${at}&autoplay=1`}`}
