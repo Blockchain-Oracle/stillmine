@@ -33,6 +33,7 @@ It runs on Stellar's Mainnet and on its Testnet. Its contracts are on Mainnet si
 
 ## Read more
 
+- [The video, one minute](https://youtu.be/7dgOCnrXOuU)
 - [The docs, page by page](https://docs.stillmine.xyz/llms.txt)
 - [All of the docs in one file](https://docs.stillmine.xyz/llms-full.txt)
 - [The code](https://github.com/Blockchain-Oracle/stillmine)

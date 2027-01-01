@@ -4,6 +4,8 @@ Trade perps up to 10×, bet on where Bitcoin is in five minutes, and copy a trad
 
 ![Stillmine: no other Stellar wallet does this](https://raw.githubusercontent.com/Blockchain-Oracle/stillmine/main/.github/assets/banner.jpg)
 
+**[Watch it in one minute](https://youtu.be/7dgOCnrXOuU)**
+
 Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
 
 **What we found in no other Stellar wallet** (looked up on 31 December 2026, on their own pages):
