@@ -204,7 +204,8 @@ async function read(hash) {
   const envelope = Buffer.from(t.envelope_xdr, 'base64')
   const signatures = (t.inner_transaction ?? t).signatures
   const outer = t.fee_bump_transaction?.signatures.length ?? 0
-  const say = operations[0].parameters?.[1]?.value
+  const [, second] = operations[0].parameters ?? []
+  const say = second?.type === 'Sym' ? second.value : undefined
   return {
     ...{ hash, operations, signatures, at: t.created_at, block: t.ledger, good: t.successful },
     ...{ source: t.source_account, approvals: quantumSafe(envelope), effects: changed._embedded.records },

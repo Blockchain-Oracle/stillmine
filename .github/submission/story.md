@@ -8,7 +8,7 @@ Stellar wallets send, swap and earn. To go long, bet on a price or follow a trad
 
 **What we found in no other Stellar wallet** (looked up on 31 December 2026, on their own pages):
 
-- **Long or short, up to 10×:** on Mainnet on Lumens, from $1. On Testnet on 14 coins. With a stop loss, a take profit, and the price where it ends in sight from the start. [$100 of Bitcoin with 20 USDC, on Stellar’s Testnet](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194).
+- **Long or short, up to 10×:** on Mainnet on Lumens, from $1. On Testnet on 14 coins. With a stop loss, a take profit, and the price where it ends in sight from the start. [$10 of Lumens with $1, on Mainnet](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), and [$100 of Bitcoin with 20 USDC, on Testnet](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194).
 - **Bet on where a price goes:** will Bitcoin be higher when the five-minute round ends? Everybody’s dollars go into one contract that nobody owns. [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [it pays whoever was right by itself](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721).
 - **See what people trade, and copy it:** what’s bought and sold right now, what each person really won and lost, and one slide to copy one trade. Every result is worked out from Stellar’s public record, so nobody can invent one.
 - **Quantum-safe, on the address you already have:** your old key is switched off and an ML-DSA-65 key takes over. Other quantum-safe wallets give you a new address. Here everybody pays you where they always did.
@@ -23,6 +23,8 @@ Stellar wallets send, swap and earn. To go long, bet on a price or follow a trad
 | 10:29:42 | [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/bddbb0157f66e39463c8375b5a7fead290bcc98b6acd46e9dd7a79411e53b1a9) |
 
 **Same address, 40 seconds, money both ways.** A few minutes later the same address [bought Bitcoin](https://stellar.expert/explorer/testnet/tx/d64cf221e067e6b93301738ce45748cf9d6b4b801d1115b6b88e728100c3bd6a), [bet on where it goes next](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [went long](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194) and [lent dollars](https://stellar.expert/explorer/testnet/tx/5117f93e2425694c67bba583372b9b3e9567310fc77b9187001c07a427625f99).
+
+**And all of it on Mainnet.** On 1 January 2027 another address [switched its old key off](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537), [went long on $10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), [short on $20 with $10 and a loan](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6), [lent](https://stellar.expert/explorer/public/tx/74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269), [borrowed](https://stellar.expert/explorer/public/tx/17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33), [swapped](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119), [paid](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61) and [bet on Bitcoin](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171). [Every one of its 42 transactions](https://github.com/Blockchain-Oracle/stillmine#on-mainnet), and who said yes to it.
 
 **And everything you’re used to, so nobody needs a second app:** pay a person, a name, a link, an exchange, or a phone held against yours. Every coin on Stellar with its real price and its graph. Swap, earn and borrow. USDC in from eight other networks, and back out. Other Stellar sites, and collectibles.
 
@@ -50,6 +52,7 @@ Or one thing at a time:
 - Up or Down on Mainnet: [`CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI`](https://stellar.expert/explorer/public/contract/CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI), on Testnet: `CC5Y5C6M4HQGSVEAQI4CFQTJIPK3NBBYAH6LM3FD74POR6LNCGO3GSLD`, SHA-256 `c16d3751e3f7389bbb70fe39a388cab1017901761b4caa13e6788d7595ef881e`
 - What makes a long or short on Lumens in a contract of your own, on Mainnet: [`CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`](https://stellar.expert/explorer/public/contract/CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA)
 - [Every Mainnet transaction](https://github.com/Blockchain-Oracle/stillmine#on-mainnet) that put them there
+- **One address that did all of it on Mainnet:** [`GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM`](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM), 42 transactions: the switch, a long at ten times, a short with a loan, payments, a bet, lending. `node proof/check.mjs mainnet` checks each of them. [Each one, with who signed it](https://github.com/Blockchain-Oracle/stillmine#on-mainnet)
 - The address that lived the life below: `GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`
 
 ## The problem
@@ -191,6 +194,6 @@ It also has five of the event’s own ideas inside, from all four levels: a mark
 - **Bitcoin and other coins from more networks,** straight to your Stellar address.
 - **Copy a trader:** everything they do, within a sum you set ahead. **More to bet on:** gold, stocks and currencies, over a week or a month.
 
-Every payment in the life above really moved on Testnet. In the life above a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
+Every payment in the two lives above really moved, one on Mainnet and one on Testnet. In both a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
 
 On X: [@Chain_Oracle](https://x.com/Chain_Oracle)

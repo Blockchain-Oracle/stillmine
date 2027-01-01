@@ -20,12 +20,12 @@ It's one wallet on the web, in Chrome, on iPhone and on Android, in English, Spa
 - **Keep:** coins, collectibles, people, receipts, and a second device or 24 backup words of their own.
 - **Leave:** one command takes your address out again, without us.
 
-It runs on Stellar's Mainnet and on its Testnet. Its contracts are on Mainnet since 31 December 2026, and the website and the server work there. A new wallet starts on Testnet, where coins are free, and one switch in it opens Mainnet.
+It runs on Stellar's Mainnet and on its Testnet. Its contracts are on Mainnet since 31 December 2026, and the website and the server work there. On 1 January 2027 [one address did all of it there](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM): switched its old key off, went [long on $10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5) and [closed it](https://stellar.expert/explorer/public/tx/12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc), went [short with a loan from Blend](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6), lent, borrowed, swapped, paid and [bet on Bitcoin](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171). A new wallet starts on Testnet, where coins are free, and one switch in it opens Mainnet.
 
 ## Check it
 
 - [Quick start](https://github.com/Blockchain-Oracle/stillmine#quick-start): `node proof/all.mjs`, from a clone, checks every linked transaction, the tests, the contracts and a brand-new address with one command
-- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` asks Stellar about every transaction, verifies each ML-DSA signature on your computer, and compares every amount, fee and payer
+- [Check it yourself](https://github.com/Blockchain-Oracle/stillmine#check-it-yourself): `node proof/check.mjs` on Testnet and `node proof/check.mjs mainnet` on Mainnet ask Stellar about every transaction, verify each ML-DSA signature on your computer, and compare every amount, fee and payer
 - [Every feature, with its transaction](https://github.com/Blockchain-Oracle/stillmine#every-feature-with-its-transaction)
 - [What it protects, and how to stay safe](https://docs.stillmine.xyz/check/safe)
 

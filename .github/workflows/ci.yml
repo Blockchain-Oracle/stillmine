@@ -94,7 +94,7 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test -p tests
 
-  # Everything the README says about one address, asked of Stellar again: who approved each transaction, what it moved,
+  # Everything the README says about one address on each network, asked of Stellar again: who approved each transaction, what it moved,
   # and which code its guard and the factory run.
   record:
     runs-on: ubuntu-latest
@@ -105,6 +105,7 @@ jobs:
         with:
           node-version: 24
       - run: node proof/check.mjs
+      - run: node proof/check.mjs mainnet
 
   # What runs on our server: each one is made the way the server makes it, started, and asked something.
   images:

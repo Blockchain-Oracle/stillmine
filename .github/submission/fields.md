@@ -46,7 +46,10 @@ If a question asks for it:
 | What makes a long or short on Lumens in a contract of your own | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA` |
 | Long or short, up to 10× | On Mainnet on Lumens, from $1, at Zenex, `CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB`. On Testnet on 14 coins, at Noether, `CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN` |
 | The transactions that put them on Mainnet | https://github.com/Blockchain-Oracle/stillmine#on-mainnet |
-| An address with its old key off, and 65 transactions that anybody can check | https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P |
+| On Mainnet: an address with its old key off, and 42 transactions that anybody can check | https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM |
+| A long at ten times with $1, on Mainnet | https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5 |
+| A short with a loan from Blend, in our own contract, on Mainnet | https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6 |
+| On Testnet: the same, and 65 transactions | https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P |
 | How to run it | `git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && pnpm install && pnpm start` |
 | How to check it | `node proof/all.mjs`, with no account and no key |
 | The wallet | https://stillmine.xyz/app |

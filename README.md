@@ -21,10 +21,10 @@
 
 | | | On Stellar | In the code |
 |---|---|---|---|
-| **Long or short, up to 10×** | On Mainnet on Lumens, from $1. On Testnet on 14 coins, also with a stop that follows the price. Always with a stop loss, a take profit, and the price where it ends in sight from the start | On Testnet: [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed again](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`trade/noether.ts`](packages/core/src/trade/noether.ts) |
-| **Bet on where a price goes** | Bitcoin, Ether, Solana, XRP or Lumens, up or down, in five minutes to a day. Everybody’s dollars go into one contract that nobody owns | [5 USDC on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), and [the contract pays whoever was right](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721) | [`contracts/rounds`](contracts/rounds/src/lib.rs) |
+| **Long or short, up to 10×** | On Mainnet on Lumens, from $1. On Testnet on 14 coins, also with a stop that follows the price. Always with a stop loss, a take profit, and the price where it ends in sight from the start | On Mainnet: [$10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), [filled](https://stellar.expert/explorer/public/tx/98ecb6a2b7f51532d5a8338ea279b51b6ec735c87d4021b44553420eee8e807d), [closed](https://stellar.expert/explorer/public/tx/12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc), [and the money back](https://stellar.expert/explorer/public/tx/5748b29ff31ef3ec6bd9f4b63460f27a427dc2a950f032f97f1f5d7a97602736). On Testnet: [$100 of Bitcoin with 20 USDC](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194), [closed again](https://stellar.expert/explorer/testnet/tx/c6b0af488e1861d4a76c2681147170616d7ef062df61e19ca06af5edf743e9d1) | [`trade/zenex.ts`](packages/core/src/trade/zenex.ts), [`trade/noether.ts`](packages/core/src/trade/noether.ts) |
+| **Bet on where a price goes** | Bitcoin, Ether, Solana, XRP or Lumens, up or down, in five minutes to a day. Everybody’s dollars go into one contract that nobody owns | On Mainnet: [1 USDC on up](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171), [1 on down](https://stellar.expert/explorer/public/tx/eabfd54004d8593d5418e231d52f5e59b2a9e5bbd02a36499a146a9917e27795), and [the contract pays whoever was right](https://stellar.expert/explorer/public/tx/72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124). On Testnet: [5 on up](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [5 on down](https://stellar.expert/explorer/testnet/tx/92fd6676003bf8a8a391085ac6404a89537e24e9600fa730a111df131b710fa8), [paid](https://stellar.expert/explorer/testnet/tx/2d3eef4b7bd69c55493e691531c7aba2a0edac511d20752356cd0e1e0edc5721) | [`contracts/rounds`](contracts/rounds/src/lib.rs) |
 | **See what people trade, and copy it** | What’s bought and sold right now, what each person really won and lost, and one slide to copy one trade | Every result is [worked out from Stellar’s public record](#where-a-traders-results-come-from), so nobody can invent one | [`market/results.ts`](packages/core/src/market/results.ts), [`social/copy.tsx`](packages/ui/src/wallet/social/copy.tsx) |
-| **Quantum-safe, on the address you already have** | Your old key is switched off and an ML-DSA-65 key takes over. Everybody pays you where they always did | [The old key switches itself off](https://stellar.expert/explorer/testnet/tx/194574dcb3dbb1df0febb1c03b299aaa9a622f1d029b3db1c56246ffefec5815), [the new one pays](https://stellar.expert/explorer/testnet/tx/3bf48d6da746810570ab70bfbfe7d9e64c00bc44c05e216c8ca6cf8bead8a2d7) | [`contracts/guard`](contracts/guard/src/lib.rs) |
+| **Quantum-safe, on the address you already have** | Your old key is switched off and an ML-DSA-65 key takes over. Everybody pays you where they always did | On Mainnet: [the old key switches itself off](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537), [the new one pays](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61). On Testnet: [off](https://stellar.expert/explorer/testnet/tx/194574dcb3dbb1df0febb1c03b299aaa9a622f1d029b3db1c56246ffefec5815), [and it pays](https://stellar.expert/explorer/testnet/tx/3bf48d6da746810570ab70bfbfe7d9e64c00bc44c05e216c8ca6cf8bead8a2d7) | [`contracts/guard`](contracts/guard/src/lib.rs) |
 
 <sub>Looked up on 31 December 2026, on the wallets’ own pages. Other quantum-safe wallets exist on Stellar, and they give you a new address.</sub>
 
@@ -38,6 +38,8 @@
 | 10:29:42 | [Somebody pays it 35 USDC, at the address they always had](https://stellar.expert/explorer/testnet/tx/bddbb0157f66e39463c8375b5a7fead290bcc98b6acd46e9dd7a79411e53b1a9) |
 
 **Same address, 40 seconds, money both ways.** What changed is who can spend from it: the ordinary key went to weight 0, and from then on a small contract, your guard, moves the money, only after it has checked an ML-DSA-65 signature. A few minutes later the same address [bought Bitcoin](https://stellar.expert/explorer/testnet/tx/d64cf221e067e6b93301738ce45748cf9d6b4b801d1115b6b88e728100c3bd6a), [bet on where it goes next](https://stellar.expert/explorer/testnet/tx/197dec8b59a88d0259b50cf9b2fb435347d256a12d544b316b2c382ec16f757d), [went long](https://stellar.expert/explorer/testnet/tx/1b39d2a2c6b83bbd83241f22267a3ea4f7dad410b6350055653ded0565a06194) and [lent dollars](https://stellar.expert/explorer/testnet/tx/5117f93e2425694c67bba583372b9b3e9567310fc77b9187001c07a427625f99). All 35 steps are [below, each with its transaction](#every-feature-with-its-transaction).
+
+**And all of it on Mainnet.** On 1 January 2027 another address [switched its old key off](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537), [went long on $10 of Lumens with $1](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5), [short on $20 with $10 and a loan](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6), [lent](https://stellar.expert/explorer/public/tx/74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269), [borrowed](https://stellar.expert/explorer/public/tx/17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33), [swapped](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119), [paid](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61), [sent a link](https://stellar.expert/explorer/public/tx/5814f2fc547a69561b02a49f1aebe1914a58f003a1eafc0fa0b2b190265dd5b8) and [bet on Bitcoin](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171). [Every one of its 42 transactions](#on-mainnet), and who said yes to it.
 
 **And everything you’re used to, so nobody needs a second app:**
 
@@ -74,13 +76,14 @@ git clone https://github.com/Blockchain-Oracle/stillmine && cd stillmine && node
 
 ```text
 ✓ 2  the libraries    4s  exactly the ones in the lockfile
-✓ 1  the record       5s  65 of 65 transactions as the README says, 27 of 27 signatures real
-✓ 3  the tests       33s  1117 passed, 0 failed
-✓ 4  the contracts   40s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 80 tests passed
-✓ 5  a new address   46s  its new key paid, and its ordinary key got tx_bad_auth
-   https://stellar.expert/explorer/testnet/tx/b4727c494fbdbb0fda32c48c2dde62946ad9ad131b94df9732e08167e39d6769
+✓ 1  the record       5s  65 of 65 on Testnet as the README says, 27 of 27 signatures real
+   51 of 51 on Mainnet as the README says, 22 of 22 signatures real
+✓ 3  the tests       27s  1117 passed, 0 failed
+✓ 5  a new address   38s  its new key paid, and its ordinary key got tx_bad_auth
+   https://stellar.expert/explorer/testnet/tx/58a2b6347bed5e7a50da5f04494d86d4d443fe3a53e754018b90b9e925a17691
+✓ 4  the contracts   39s  the same code as on Stellar (guard cca99051…, factory a23d3572…, rounds c16d3751…, margin 0a33f50b…, pockets db0fe0a4…), and 80 tests passed
 
-Everything holds. 1.4 minutes.
+Everything holds. 1.2 minutes.
 ```
 
 | | What it proves | Alone |
@@ -101,7 +104,7 @@ It ends with exit code 0 when everything holds, 1 when something doesn’t, and 
 | **Who it’s for** | Anyone with a Stellar wallet who wants to do more in it than send, swap and earn, without giving up the address people pay. And anyone who needs their first one |
 | **What’s new** | Perps, bets on a price and copying a trade, inside a Stellar wallet. And ML-DSA on a normal `G…` address. Since Protocol 30, Stellar checks ML-DSA for contract accounts. For normal ones it’s [planned for early 2027](https://stellar.org/blog/foundation-news/stellars-quantum-preparedness-update). The guard joins the two now, in 354 lines: [`contracts/guard/src/lib.rs`](contracts/guard/src/lib.rs) |
 | **And a market Stellar didn’t have** | Up or Down: a round of 5 minutes to a day on Bitcoin, Ether, Solana, XRP or Lumens, in a contract without an owner. Reflector’s public price decides, betting closes before the first price that counts, and a price that’s late or jumps gives everybody their money back: [`contracts/rounds/src/lib.rs`](contracts/rounds/src/lib.rs) |
-| **See it on Stellar** | [`GDQT…XK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) lived a whole life in 23 minutes: [35 steps with their transactions](#every-feature-with-its-transaction). Its ordinary key counts for **0** |
+| **See it on Stellar** | [`GDQT…XK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) lived a whole life in 23 minutes: [35 steps with their transactions](#every-feature-with-its-transaction). Its ordinary key counts for **0**. On Mainnet [`GDO5…HRBM`](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM) did the same: [42 transactions](#on-mainnet) |
 | **Prove all of it** | `node proof/all.mjs` from a clone: the transactions, the tests, the contracts and a new address, in [one command](#quick-start) |
 | **Gas** | On us. Stellar’s own record names our account as the payer of 60 of the 65 transactions below: [see for yourself](#what-it-costs) |
 | **Connects to** | Stellar dApps, by WalletConnect or through the extension. And MetaMask, Rabby, Phantom and other wallets, to bring USDC in from Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana |
@@ -313,7 +316,7 @@ Going long, betting on a price, and copying a trade: here it’s all behind one 
 **Will Bitcoin be higher when the round ends?** Or Ether, Solana, XRP or Lumens. A round takes five minutes, fifteen, an hour, four hours or a day. Everybody’s dollars for one round go into one pot. Whoever was right gets theirs back and shares what the others put in. From one dollar, paid in USDC or in XLM.
 
 - **No company decides who won.** [Reflector’s](https://reflector.network) public price does, inside a contract that has no owner and can’t be changed.
-- **Nobody has to ask for their money.** The contract sends it to your address, on Testnet 32 to 43 seconds after the end. Anybody may press that, and it can only go where the bet said.
+- **Nobody has to ask for their money.** The contract sends it to your address, on Testnet 32 to 43 seconds after the end, and after [the first round on Mainnet](https://stellar.expert/explorer/public/tx/72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124) in 34. Anybody may press that, and it can only go where the bet said.
 - **There’s always somebody to play against on Testnet:** as soon as somebody opens a round, an account of ours puts $55 on each side of it. The same on both, so it can’t want either one to win. The page says so.
 - **We keep 3% of what’s won,** never of what’s put in. That’s the only place in Stillmine where we take anything.
 
@@ -321,7 +324,7 @@ Going long, betting on a price, and copying a trade: here it’s all behind one 
 
 ### Long or short
 
-**On Mainnet: Lumens, up to ten times, from $1,** at [Zenex](https://zenex.trade), a market of its own on Stellar. Put in $1, take 10 times, and it counts as $10 of Lumens. Lumens goes up 5%, you close it, and after everything Zenex takes you have about $1.47. At ten times Zenex ends the trade when the price goes about 9% the wrong way, and you never lose more than you put in.
+**On Mainnet: Lumens, up to ten times, from $1,** at [Zenex](https://zenex.trade), a market of its own on Stellar. Put in $1, take 10 times, and it counts as $10 of Lumens, [like this one](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5). Lumens goes up 5%, you close it, and after everything Zenex takes you have about $1.47. At ten times Zenex ends the trade when the price goes about 9% the wrong way, and you never lose more than you put in.
 
 **On Testnet: 14 coins, up to ten times,** at Noether, an exchange that lives in Stellar contracts: Bitcoin, Ether, Lumens, Solana, XRP, Cardano, BNB, Tron, Hyperliquid, Dogecoin, Zcash, Chainlink, Bitcoin Cash and Litecoin. The day Noether opens on Mainnet, the wallet turns them on there too.
 
@@ -330,7 +333,7 @@ You say how many dollars and how many times, and before you slide the page shows
 - **The stop and the profit are tags on the graph.** Pull them. They go off by themselves, and the money comes home to your address. At Noether and in a contract of your own, a stop can also follow the price.
 - **One wallet does all of it, on the address you have.** It opens the trade, adds money, closes all or a part, and sets a stop loss and a take profit. Your quantum-safe key says yes to each, the contract checks that key, and we pay the gas.
 - **Zenex holds the money while your trade there is open.** Your order lands on Stellar, and Zenex fills it about 4 to 5 seconds later. If the price has moved further than you agreed to, Zenex opens nothing, and one slide brings your money back.
-- **And one of our own, for Lumens on Mainnet.** We wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), one or two times, from $10, with a loan from Blend. When Zenex takes no new trades, the wallet opens this one. On Testnet every long and short is Noether’s.
+- **And one of our own, for Lumens on Mainnet.** We wrote a long or short on Lumens that needs nobody’s exchange: [one person’s trade in one person’s contract](#a-long-or-short-in-a-contract-of-your-own), one or two times, from $10, with a loan from Blend. On Mainnet it has [opened](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6) and [closed](https://stellar.expert/explorer/public/tx/a01957a88c1cd349a6f721d425dd28b9d4275c229c46575393e576ddde3cb3cc) a short. When Zenex takes no new trades, the wallet opens this one. On Testnet every long and short is Noether’s.
 
 ### Social, and copying one trade
 
@@ -423,7 +426,7 @@ One wallet on a computer, on a phone and in Chrome. Every picture was taken in t
 
 ## Every feature, with its transaction
 
-One address’s whole life on 31 December 2026: ordinary first, then quantum-safe, with what a person does in the wallet done once each. A second wallet, made on the way, takes the money from a link, bets against the first one, receives the collectible and leaves at the end. ([Tap to pay](#tap-to-pay) takes two phones, so its transaction is above.) `pnpm prove:life` in `packages/core` does all of it again with a new address, in about 23 minutes: [`prove/life.ts`](packages/core/prove/life.ts).
+One address’s whole life on 31 December 2026: ordinary first, then quantum-safe, with what a person does in the wallet done once each. A second wallet, made on the way, takes the money from a link, bets against the first one, receives the collectible and leaves at the end. ([Tap to pay](#tap-to-pay) takes two phones, so its transaction is above.) `pnpm prove:life` in `packages/core` does all of it again with a new address, in about 23 minutes: [`prove/life.ts`](packages/core/prove/life.ts). The same on Mainnet, with XLM and USDC that somebody paid for, is [under Proof](#on-mainnet).
 
 | | What happened | What moved | Who said yes | Fee, XLM | UTC | On Stellar |
 |---|---|---|---|---|---|---|
@@ -918,7 +921,7 @@ It’s for Lumens on Mainnet, one or two times, from $10. For more times there�
 - **Its money has one way out:** your address. That holds for whoever presses.
 - **Nobody can change it.** [`pockets`](contracts/pockets/src/lib.rs) makes them and has no admin. A better one would come from a new contract beside it, and yours closes where it was opened.
 
-Proven with real transactions on Testnet by `pnpm prove:pocket`. The code: [`margin/src/lib.rs`](contracts/margin/src/lib.rs), and Blend’s sums in [`margin/src/blend.rs`](contracts/margin/src/blend.rs).
+On Mainnet: [$20 short on Lumens with $10](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6), and [closed again](https://stellar.expert/explorer/public/tx/a01957a88c1cd349a6f721d425dd28b9d4275c229c46575393e576ddde3cb3cc). `pnpm prove:pocket` tries every part of it with real transactions on Testnet. The code: [`margin/src/lib.rs`](contracts/margin/src/lib.rs), and Blend’s sums in [`margin/src/blend.rs`](contracts/margin/src/blend.rs).
 
 [Where they are on Mainnet and Testnet, and how to compare the code](#proof).
 
@@ -1411,6 +1414,22 @@ On Mainnet, storing something new costs more than on Testnet. So one of the cont
 | A round ended, and twenty people paid | 0.054 |
 | A long or short in a contract of your own: opened, given a stop, closed by it | 0.190 to 0.334, 0.011, 0.015 |
 
+**And what it really cost there.** On 1 January 2027 [one address did all of it on Mainnet](#on-mainnet). Our account paid 4.42 XLM of gas for all of it, two new wallets among it:
+
+| Step | XLM that Stellar charged |
+|---|---|
+| Making a wallet, once | [0.057](https://stellar.expert/explorer/public/tx/be7d08689de95825138710f3a6770688d6a97eb6a338e69e1bfbfce338a29396) and [0.638](https://stellar.expert/explorer/public/tx/9f7af6dbd1a07796cd690b8b52b06c0d35ae7671caf4eb6f34d58795ba0a741a) |
+| A payment | 0.003 |
+| A swap | 0.006 |
+| Money set aside for a link | 0.003 |
+| A long at ten times, opened and closed | 0.218 and 0.079 |
+| A short with a loan, in a contract made for it, opened and closed | 0.380 and 0.089 |
+| A bet, the first one in a round and the second | 0.218 and 0.084 |
+| Lending, and taking it back out | 0.047 and 0.004 |
+| Borrowing, and paying it back | 0.140 and 0.004 |
+| Room for another coin, the first change to a wallet | [0.304](https://stellar.expert/explorer/public/tx/3e91db5e050f4509c986249341b362b29895f418e26c269c32ad9934101cea10) and 0.038 |
+| Backup words | 0.670 |
+
 Our server pays at most 2 XLM for one step, and 0.2 more for each coin that gets a permission in it.
 
 **The number you see is the number you can use.** Stellar holds a deposit at every address, half an XLM for each thing the address keeps. We put it down, so it’s never counted in your balance:
@@ -1535,6 +1554,50 @@ It’s the same code as on Testnet, byte for byte. Fetch it from Mainnet and tak
 ```bash
 stellar contract fetch --id CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY --out-file factory.wasm \
   --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015" && shasum -a 256 factory.wasm
+```
+
+**One address did all of it on Mainnet:** [`GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM`](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM), in 42 transactions. It began with an ordinary key and swapped with it. Then it switched, and since then its new key says yes to everything: a payment, a link, a trade with leverage, a bet, a loan. It’s our own wallet’s code, through the same server as everybody’s. “What moved” is Stellar’s own number.
+
+| | What happened on Mainnet | What moved | Who said yes | Fee, XLM | UTC | On Stellar |
+|---|---|---|---|---|---|---|
+| **Before** | Its ordinary key adds USDC and swaps 22 XLM for it | +2.3309915 USDC, −22 XLM | Ordinary key | 0.0000274 | 00:27:59 | [`beb88707`](https://stellar.expert/explorer/public/tx/beb88707199195b062ecd7989b5190356dd30267bbf35795c70cd59bc06bd6ec) |
+| **The switch** | The ordinary key sets its own weight to 0. The address stays the same | +5.5001 XLM | Ordinary key | 0.0001137 | 00:28:24 | [`d9b0b278`](https://stellar.expert/explorer/public/tx/d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537) and 2 more: [1](https://stellar.expert/explorer/public/tx/2f3b5b46e31cd423aa592ce53247087c9099657eb849c36ce28158be286139d0) [2](https://stellar.expert/explorer/public/tx/66d2c27016d3f5b3765cc9176fc2dac335be6a9d625dd49c0956cd5a270b8aea) |
+| **Long or short** | $10 of Lumens with $1 of its own, ten times long at Zenex | −1.01 USDC | ML-DSA-65 | 0.2180368 | 00:28:34 | [`f67c80a3`](https://stellar.expert/explorer/public/tx/f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5) |
+|  | Zenex fills it at $0.1060 |  | Somebody else | 0.0035095 | 00:28:39 | [`98ecb6a2`](https://stellar.expert/explorer/public/tx/98ecb6a2b7f51532d5a8338ea279b51b6ec735c87d4021b44553420eee8e807d) |
+|  | Closed again, all of it | −0.01 USDC | ML-DSA-65 | 0.0788989 | 00:29:24 | [`12318808`](https://stellar.expert/explorer/public/tx/12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc) |
+|  | Zenex pays $0.99 of the dollar back, at $0.1061 |  | Somebody else | 0.0038345 | 00:29:29 | [`5748b29f`](https://stellar.expert/explorer/public/tx/5748b29ff31ef3ec6bd9f4b63460f27a427dc2a950f032f97f1f5d7a97602736) |
+| **Lend** | 0.5 USDC into Blend v2.1 | −0.5 USDC | ML-DSA-65 | 0.0474748 | 00:29:44 | [`74c76b5a`](https://stellar.expert/explorer/public/tx/74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269) |
+|  | All of it back out | +0.4999999 USDC | ML-DSA-65 | 0.0038015 | 00:29:59 | [`1ec51bd4`](https://stellar.expert/explorer/public/tx/1ec51bd4571f6875ad087f6efe2a491f4818ebd2f84bb37184358b675613246f) |
+| **Borrow** | 1 USDC, with 66 XLM put down in the same approval | −66 XLM, +1 USDC | ML-DSA-65 | 0.1396760 | 00:30:14 | [`17b70156`](https://stellar.expert/explorer/public/tx/17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33) |
+|  | All of it paid back | −1.0000001 USDC | ML-DSA-65 | 0.0044607 | 00:30:29 | [`c2f145d7`](https://stellar.expert/explorer/public/tx/c2f145d77dce8d0c10943dff737736fc884118584874e39bf925c78dc636ea84) |
+|  | And the XLM taken back | +65.9999999 XLM | ML-DSA-65 | 0.0041021 | 00:30:44 | [`5be3ab66`](https://stellar.expert/explorer/public/tx/5be3ab66489d2c04ddcd74fe34b6f337af34112584df50eb76f9f88899b0dd92) |
+| **Swap** | 75 XLM for USDC on Aquarius, or everything back | −75 XLM, +7.9532251 USDC | ML-DSA-65 | 0.0058736 | 00:31:04 | [`8b797878`](https://stellar.expert/explorer/public/tx/8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119) |
+| **Long or short** | $20 short on Lumens with $10, two times, with a loan from Blend | −10 USDC | ML-DSA-65 | 0.3801704 | 00:31:19 | [`9dd2e4c5`](https://stellar.expert/explorer/public/tx/9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6) |
+|  | Closed again, and what it was worth is back | +9.9599816 USDC | ML-DSA-65 | 0.0889245 | 00:31:39 | [`a01957a8`](https://stellar.expert/explorer/public/tx/a01957a88c1cd349a6f721d425dd28b9d4275c229c46575393e576ddde3cb3cc) |
+| **Swap** | 7.56 USDC back into XLM | −7.56 USDC, +71.2082371 XLM | ML-DSA-65 | 0.0074935 | 00:31:54 | [`370fbcba`](https://stellar.expert/explorer/public/tx/370fbcbaddbec81b6759c3ada81a4d6184877da2c812e709c9a8a15cf5592e21) |
+| **Pay** | 52.7 XLM go back to where they came from | −52.7 XLM | ML-DSA-65 | 0.0031726 | 00:32:09 | [`72b9c0cd`](https://stellar.expert/explorer/public/tx/72b9c0cd655a14abe4269b0912ba1853f775ebebcc3e9a1ae920c17b4e251e05) |
+| **Make my wallet** | A new wallet from one passkey. The transaction that finishes it switches its ordinary key off |  | Ordinary key | 0.0000900 | 00:32:34 | [`7c34036e`](https://stellar.expert/explorer/public/tx/7c34036ef03fc0b34a70e028d62697e00316b8e8caaef6828e7c29c0d5a860cf) |
+| **Pay** | The same address pays 1.05 USDC with its new key | −1.05 USDC | ML-DSA-65 | 0.0031852 | 00:32:44 | [`017307bc`](https://stellar.expert/explorer/public/tx/017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61) |
+| **Send with a link** | 1 XLM set aside for whoever has the link, back home in 7 days if nobody comes | −2.153574 XLM | ML-DSA-65 | 0.0033427 | 00:32:54 | [`5814f2fc`](https://stellar.expert/explorer/public/tx/5814f2fc547a69561b02a49f1aebe1914a58f003a1eafc0fa0b2b190265dd5b8) |
+|  | The new wallet takes it | +1 XLM | Whoever has the link | 0.0000200 | 00:33:04 | [`e3f6469b`](https://stellar.expert/explorer/public/tx/e3f6469b22b944a5d6b1af74c3feb90be52857e23e21511b90c852bc6f00a233) |
+| **Up or Down** | 1 USDC on Bitcoin being higher when the five-minute round ends | −1 USDC | ML-DSA-65 | 0.0838199 | 00:33:14 | [`d99f1a64`](https://stellar.expert/explorer/public/tx/d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171) |
+|  | The other wallet puts 1 USDC on lower | −1 USDC | ML-DSA-65 | 0.2175341 | 00:33:14 | [`eabfd540`](https://stellar.expert/explorer/public/tx/eabfd54004d8593d5418e231d52f5e59b2a9e5bbd02a36499a146a9917e27795) |
+| **Add a coin** | Room for EURC, while the ordinary key stays off | +0.5 XLM | One-time key | 0.0375186 | 00:33:39 | [`3587ed48`](https://stellar.expert/explorer/public/tx/3587ed480ef6214abde15635a282a06515f4c32bb1f3932b7f5a05fa07c55d42) and 4 more: [1](https://stellar.expert/explorer/public/tx/976c4b3c57313e4a0e0b0972b21d6e5fe34bf3d78e79ad2a3d1a9ae373de1bd8) [2](https://stellar.expert/explorer/public/tx/2a36ae7592f4609070a479243166902d057a242804d6cd74e21f9be333c063ee) [3](https://stellar.expert/explorer/public/tx/4f8f63a10c42959399a625e700458adbfc790b37724f628322740ef0a804daa8) [4](https://stellar.expert/explorer/public/tx/39e356f867f5a8f9f6517058ca681c2a5c2f40a13e3ad3b96328bfa8565acb20) |
+| **Buy a coin** | EURC for 0.4 USDC | −0.4 USDC, +0.380366 EURC | ML-DSA-65 | 0.0434494 | 00:34:04 | [`593dccbc`](https://stellar.expert/explorer/public/tx/593dccbc9f50cf8665f8107a0eee377585fcf825624affebc4eeaabeb81390da) |
+| **Up or Down** | Bitcoin was lower, so the other wallet gets paid. Nobody had to ask | +1.97 USDC | Nobody has to | 0.0021636 | 00:45:34 | [`72a1da8d`](https://stellar.expert/explorer/public/tx/72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124) |
+| **Other Stellar sites** | The address opens for one visit, and lets in a key made for it |  | One-time key | 0.0000400 | 00:46:09 | [`7143e9ae`](https://stellar.expert/explorer/public/tx/7143e9ae13592078a481666d2b537056432dd5259f4243a15aea4557dc4bd277) and 1 more: [1](https://stellar.expert/explorer/public/tx/8413f0de49512299baa78618fde6b55e35aeec94f03e9bae5f2b405314ad5763) |
+|  | A payment that a site asks for, signed with that key | −0.5 XLM | One-time key | 0.0000100 | 00:46:24 | [`961f668f`](https://stellar.expert/explorer/public/tx/961f668f5b213c9b4408deebb3baabcf5eb918fb336406d54c4dc0ff02ed76a8) |
+|  | The address closes again. This was signed before it opened |  | One-time key | 0.0001700 | 00:56:34 | [`89faebc6`](https://stellar.expert/explorer/public/tx/89faebc6c32a28f1b3328ccd3765ee997e215f25d3e6bd2f319ffe35c31a14ca) |
+| **Backup words** | 24 words become a second key of their own |  | ML-DSA-65 | 0.6696460 | 00:56:49 | [`bca82260`](https://stellar.expert/explorer/public/tx/bca822601738bd92914fe99e4ef448fe4a417c08541518bd315b7c87e77c88e7) |
+| **Another device** | A laptop joins with its own key, by a link that works once |  | ML-DSA-65 | 0.6697512 | 00:57:09 | [`2318f620`](https://stellar.expert/explorer/public/tx/2318f6206fd421f03ff6528925d798fa02c8ae09b97b108a1f73b08d8748dd0a) |
+|  | The laptop pays, with its own key | −0.5 XLM | ML-DSA-65 | 0.0031902 | 00:57:29 | [`269e548a`](https://stellar.expert/explorer/public/tx/269e548a12cc3cdf716f330ff754a787043073aa6c389f8085e7f7e599748f9b) |
+| **Shut out a device** | The laptop is lost, so its key goes |  | ML-DSA-65 | 0.0041569 | 00:57:44 | [`02f543c6`](https://stellar.expert/explorer/public/tx/02f543c6d611a0d5bae5e08e108f1a628ce0b3b4d3648fbc1cf19ed869869610) and 2 more: [1](https://stellar.expert/explorer/public/tx/1f5cc7d8b40ed059e5cce743d631b4c5c70e1264c266dce6f7b67f23750a8034) [2](https://stellar.expert/explorer/public/tx/5cc0020a2794b67bb7cbcc204736948087c8088a9415344e7f524e5d64ac3572) |
+| **Pay** | 19.5 XLM that are left go back to where they came from | −19.5 XLM | ML-DSA-65 | 0.0031727 | 00:58:19 | [`b78a0067`](https://stellar.expert/explorer/public/tx/b78a0067f8850197fb1ae01e59971ca6b55c118b3a142f180697eef92b9fc9ec) |
+
+Check every one of them yourself, with nothing to install. It takes each quantum-safe signature apart and checks it:
+
+```bash
+node proof/check.mjs mainnet
 ```
 
 ### On Testnet
@@ -1829,7 +1892,7 @@ New code from the first line, in this repository, with every step in [the histor
 | **28 December** | The rest of the design. Tap to pay. Blend v2.1. GitHub makes all the apps, and compares the contracts with the ones on Stellar. One address lives its whole life on Testnet, and a program checks it |
 | **29 and 30 December** | A new look, from the first screen on: one bar, one plus, white and near-black. The market with every coin’s real price, its page with candles, holders, trades and safety, search over all of it, a message at a price, widgets and shared coins. Up or Down, contract and screens. The guard learns to send home what a stop brought |
 | **31 December** | All five contracts [on Mainnet](#on-mainnet). Long or short on 14 coins, and a contract of its own for Lumens. Every place to earn, and borrowing. Social with the leaderboard and copying a trade. All of it on the website, iPhone and Android, paid for with real Testnet transactions |
-| **1 January 2027** | Lumens on Mainnet up to ten times, from $1, at Zenex: open, add, close a part, a stop, a profit, and taking back what wasn’t filled |
+| **1 January 2027** | Lumens on Mainnet up to ten times, from $1, at Zenex: open, add, close a part, a stop, a profit, and taking back what wasn’t filled. And one address does all of it [on Mainnet](#on-mainnet): 42 transactions |
 
 ## What’s next
 
@@ -1874,7 +1937,7 @@ New code from the first line, in this repository, with every step in [the histor
 
 **Does everybody see what I trade?** Only when you turn your page on, and your key has to sign for that. Your address is public on Stellar with or without us. We don’t put a name to it.
 
-**How can you pay for everybody?** On Mainnet a payment costs us about 0.002 XLM, so a thousand of them cost 2. Making a wallet is the real cost, about 0.8 XLM, once. That’s why [each kind of action has its own budget](#what-our-server-may-do).
+**How can you pay for everybody?** On Mainnet a payment costs us about 0.003 XLM, so a thousand of them cost 3. Making a wallet is the real cost, about 0.7 XLM, once. That’s why [each kind of action has its own budget](#what-our-server-may-do).
 
 **Which networks do dollars come from?** Ethereum, Base, Arbitrum, Polygon, Optimism, Avalanche, Arc and Solana, and they go back out to all of them.
 
