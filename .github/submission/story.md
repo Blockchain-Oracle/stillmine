@@ -196,4 +196,4 @@ It also has five of the event’s own ideas inside, from all four levels: a mark
 
 Every payment in the two lives above really moved, one on Mainnet and one on Testnet. In both a program presses the buttons, and the README has a table of what was also tried by hand. The code for every claim is linked in the [README](https://github.com/Blockchain-Oracle/stillmine#readme).
 
-On X: [@Chain_Oracle](https://x.com/Chain_Oracle)
+On X: [@StillmineWallet](https://x.com/StillmineWallet)

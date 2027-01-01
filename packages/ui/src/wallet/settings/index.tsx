@@ -419,7 +419,7 @@ const End = ({ at }: { at: React.Ref<HTMLElement> }) => (
           [DOCS, t`Docs`],
           [CODE, t`Source code`],
           [`${CODE}/issues/new`, t`Tell us something`],
-          [X, 'X @Chain_Oracle'],
+          [X, 'X @StillmineWallet'],
           ['/credits.txt', t`What it’s made with`],
         ] as const
       ).map(([href, name]) => (

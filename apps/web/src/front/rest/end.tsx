@@ -27,7 +27,7 @@ export const End = () => (
       <Link href="/try">{t`Look around first`}</Link>
       <a href={SOURCE}>{t`Source code`}</a>
       <a href={X} target="_blank" rel="me noreferrer">
-        X @Chain_Oracle
+        X @StillmineWallet
       </a>
       <a href={`${DOCS}/check/privacy`}>{t`Privacy`}</a>
       <a href="/credits.txt">{t`Credits`}</a>

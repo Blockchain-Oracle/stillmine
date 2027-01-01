@@ -14,7 +14,7 @@ Ready to paste into DoraHacks, in the order of its form, as its [own guide](http
 | **GitHub** | https://github.com/Blockchain-Oracle/stillmine |
 | **Website** | https://stillmine.xyz |
 | **Demo video** | The YouTube link. It plays inside the page |
-| **Social links** * (one to three) | https://x.com/Chain_Oracle |
+| **Social links** * (one to three) | https://x.com/StillmineWallet |
 
 ## 2. Details *
 
