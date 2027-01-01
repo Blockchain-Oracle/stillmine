@@ -112,7 +112,7 @@ export const ICON = 0.4
  * Light falls on a wire from the upper left. From its edge to where it shines: how wide that is, how far it's moved to
  * the light, both as a part of the wire, and how much of its shade (below 0) or of white is in its colour there.
  */
-const LIGHT = [
+const STEPS: [wide: number, up: number, more: number][] = [
   [1, 0, -0.44],
   [0.91, 0.03, -0.25],
   [0.8, 0.06, -0.1],
@@ -120,7 +120,15 @@ const LIGHT = [
   [0.36, 0.16, 0.09],
   [0.2, 0.185, 0.2],
   [0.08, 0.2, 0.38],
-] as const
+]
+/** On a wide screen the ring is so large that each step would be seen as a stripe, so there it goes in thirds. */
+const FINE = globalThis.matchMedia?.('(min-width: 860px)').matches ? 3 : 1
+const LIGHT = STEPS.flatMap((from, n) =>
+  Array.from({ length: STEPS[n + 1] ? FINE : 1 }, (_, k) => {
+    const to = STEPS[n + 1] ?? from
+    return from.map((x, i) => mix(x, to[i] as number, k / FINE)) as typeof from
+  }),
+)
 export const LAYERS = LIGHT.length
 /** Yellow turns to gold in the shade. With black it would look dirty. Every other colour we have just gets darker. */
 export const GOLD: Rgb = [150, 72, 0]
