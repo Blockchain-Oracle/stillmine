@@ -52,8 +52,8 @@ for (const app of ['web', 'docs']) {
 for (const size of [16, 32, 48, 128]) icon(`apps/extension/public/icon/${size}.png`, small(size))
 // Beside our name, on every surface. Only the ring, as it stands on every colour we have.
 icon('packages/ui/src/logos/ring.webp', { size: 256, ring: 1, on: false })
-// On the pictures that links to a coin have in a chat.
-icon('apps/api/src/links/ring.png', { size: 112, ring: 1, on: false })
+// On the pictures that links to a coin have in a chat. They're white, where half of the ring would be lost.
+icon('apps/api/src/links/ring.png', small(112))
 icon('apps/extension/src/mark.webp', { ...small(96) })
 icon('apps/web/public/touch.png', { size: 180, ring: 0.86 })
 icon('apps/mobile/assets/icon.png', { size: 1024, ring: 0.84 })
