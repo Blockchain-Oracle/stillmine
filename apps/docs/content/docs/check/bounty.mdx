@@ -1,0 +1,32 @@
+---
+title: The $500 bounty
+description: We’ll publish a wallet’s secret key, with 500 USDC behind it. Move the money, and it’s yours.
+---
+
+On an ordinary Stellar address, whoever has the secret key has the money. In Stillmine that key is switched off, and we’ll show it with our own money: 500 USDC on Mainnet, in one Stillmine wallet, with its address and its secret key for everybody to see.
+
+**It opens soon.** The address and its secret key go up on [stillmine.xyz/bounty](https://stillmine.xyz/bounty) the moment it does.
+
+## The rules
+
+| | |
+|---|---|
+| What’s in it | 500 USDC, in one Stillmine wallet on Stellar’s Mainnet |
+| What you get | Its address and its secret key |
+| How you win | Move the USDC out. It’s yours, and you don’t have to ask |
+| How long | 14 days |
+| What we do | Nothing. We don’t open the wallet until it’s over |
+| Not allowed | Going after people, our servers or anybody else’s wallet |
+| Look out | Never send anything to that address. Nobody from us will ask you to |
+
+## Why we can publish the key
+
+The key counts for 0 on Stellar. A contract, the wallet’s guard, moves the money, and only after it has checked a signature from a new, quantum-safe key. That one we keep.
+
+You can check both yourself when it opens: the address’s page on Stellar’s public record shows the 500 USDC, and the old key with a weight of 0.
+
+## Where to start
+
+- [How the old key is switched off](/how/old-key)
+- [What a guard does, and what it refuses](/check/contracts)
+- [The guard’s code](https://github.com/Blockchain-Oracle/stillmine/blob/main/contracts/guard/src/lib.rs)

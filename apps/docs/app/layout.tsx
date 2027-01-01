@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { Large } from '@/components/large'
 import Search from '@/components/search'
+import { Strip } from '@/components/strip'
 import { SAYS, SITE } from '@/lib/source'
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           search={{ SearchDialog: Search }}
           theme={{ attribute: ['class', 'data-theme'], defaultTheme: 'light', hotKey: false }}
         >
+          <Strip />
           {children}
           <Large />
         </RootProvider>

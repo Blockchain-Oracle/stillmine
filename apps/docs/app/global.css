@@ -4,7 +4,7 @@
 @import "@fontsource-variable/geist/index.css";
 @import "@stillmine/tokens/web.css";
 
-/* The wallet's own paper and ink. Its yellow means "only the owner can move this money", so here it's only inside pictures of the wallet. */
+/* The wallet's own paper and ink. Its yellow means "only the owner can move this money", so here it's only inside pictures of the wallet, and on the bounty in the strip. */
 :root,
 .dark {
   --color-fd-background: var(--color-page);
@@ -111,6 +111,233 @@ body {
   font-size: 14.5px;
   font-weight: 600;
   white-space: nowrap;
+}
+/* ---- The strip over every page: live on Stellar, what was done there running past, and the bounty ---- */
+:root {
+  --strip: 52px;
+  --fd-banner-height: var(--strip);
+  /* Both ends are cut at one slant, across the way the lines in Stellar's logo run. */
+  --cut: 24px;
+}
+#nd-notebook-layout {
+  min-height: calc(100dvh - var(--strip));
+}
+.strip {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  height: var(--strip);
+  overflow: hidden;
+  background: #111110;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.strip a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.strip-live,
+.strip-prize {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font-weight: 680;
+}
+.strip-live {
+  gap: 11px;
+  margin-inline-end: calc(-1 * var(--cut));
+  padding-inline: 24px calc(var(--cut) + 18px);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  background: #fdda24;
+  color: #111110;
+  font-size: 16px;
+  letter-spacing: -0.012em;
+}
+.strip-live svg {
+  width: 29px;
+  fill: currentColor;
+}
+/* A light goes over it every five seconds, which is how often Stellar closes a ledger. */
+.strip-live::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+  content: "";
+  transform: translateX(-120px) skewX(-25deg);
+  animation: ledger 5s ease-in-out infinite;
+}
+@keyframes ledger {
+  0%,
+  70% {
+    transform: translateX(-120px) skewX(-25deg);
+  }
+  100% {
+    transform: translateX(340px) skewX(-25deg);
+  }
+}
+.strip-tape {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.strip-tape > div {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: tape 75s linear infinite;
+}
+.strip-tape:hover > div,
+.strip-tape:focus-within > div {
+  animation-play-state: paused;
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.strip-tape ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip-tape a {
+  gap: 9px;
+  padding-inline: 22px;
+}
+.strip-tape a:hover {
+  background: #272724;
+}
+.strip-tape time {
+  color: #98978f;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.strip-tape img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+}
+/* Stellar's own coin is a black drawing with nothing behind it. */
+.strip-tape img[src$="xlm.svg"] {
+  padding: 2px;
+}
+.strip b {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #30302c;
+  font-size: 13px;
+  font-weight: 640;
+}
+.strip-prize {
+  gap: 9px;
+  margin-inline-start: calc(-1 * var(--cut));
+  padding-inline: calc(var(--cut) + 16px) 24px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+  background: #2b2b27;
+  color: #ffd81f;
+}
+.strip-prize:hover {
+  background: #3a3a34;
+}
+.strip-prize svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.strip-prize i {
+  font-style: normal;
+}
+.strip-prize b {
+  background: #45443d;
+}
+@media (width < 1180px) {
+  .strip-prize i {
+    display: none;
+  }
+}
+/* On a phone the tape has a line of its own, and all of it leaves with the page, so there's room to read. */
+@media (width < 700px) {
+  :root {
+    --strip: 80px;
+    --fd-banner-height: 0px;
+    --cut: 20px;
+  }
+  .strip {
+    position: relative;
+    display: grid;
+    grid-template: 46px 34px / 1fr auto;
+    font-size: 14px;
+  }
+  .strip-live {
+    gap: 8px;
+    padding-inline: 16px 0;
+    font-size: 15px;
+  }
+  .strip-live svg {
+    width: 25px;
+  }
+  .strip-prize {
+    gap: 6px;
+    padding-inline: calc(var(--cut) + 10px) 14px;
+  }
+  .strip-prize svg {
+    width: 16px;
+  }
+  .strip-prize b {
+    display: none;
+  }
+  .strip-tape {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .strip-tape a {
+    gap: 7px;
+    padding-inline: 14px;
+  }
+  .strip-tape img {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (width < 365px) {
+  .strip-live {
+    gap: 6px;
+    padding-inline-start: 12px;
+    font-size: 13px;
+  }
+  .strip-prize {
+    padding-inline: calc(var(--cut) + 6px) 10px;
+    font-size: 13px;
+  }
+  .strip-prize svg {
+    display: none;
+  }
+}
+/* Standing still, a finger or a wheel moves it. */
+@media (prefers-reduced-motion: reduce) {
+  .strip-live::after {
+    display: none;
+  }
+  .strip-tape {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .strip-tape > div {
+    animation: none;
+  }
+  .strip-tape ul + ul {
+    display: none;
+  }
 }
 /* A long address breaks anywhere instead of pushing the page sideways. */
 .prose :is(td, li, p) code {
@@ -468,7 +695,7 @@ button.shot:active {
     display: grid;
     grid-template: 1.1fr 1fr 1fr auto auto / 1fr 1fr;
     gap: 10px;
-    height: clamp(470px, 100svh - 82px, 740px);
+    height: clamp(470px, 100svh - 82px - var(--strip), 740px);
     letter-spacing: -0.01em;
   }
   .phone > a {
