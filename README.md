@@ -12,6 +12,10 @@
 </p>
 
 <p align="center">
+  <a href="#on-mainnet"><img src=".github/assets/stellar.svg" alt="" width="18" height="18" align="top"></a> <b><a href="#on-mainnet">Live on Stellar Mainnet</a></b> · <b><a href="https://stillmine.xyz/bounty">$500 bounty: hack our wallet, keep the money</a></b>
+</p>
+
+<p align="center">
   <b><a href="https://stillmine.xyz/app">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#quick-start">Quick start</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a> · <a href="https://x.com/StillmineWallet">X</a></b>
 </p>
 
@@ -1057,18 +1061,19 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 
 ### The $500 bounty
 
-**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, and until then [the front page](https://stillmine.xyz/#bounty) says “Soon”.
+**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, at [stillmine.xyz/bounty](https://stillmine.xyz/bounty), and until then the page says “Soon”.
 
 | | |
 |---|---|
 | **What’s in it** | 500 USDC, in one Stillmine wallet on Stellar |
 | **What you get** | Its address and its secret key |
 | **How you win** | Move the USDC out. It’s yours, and you don’t have to ask |
-| **How long** | 14 days. One letter of the key goes out every six hours |
+| **How long** | 14 days |
 | **What we do** | Nothing. We don’t open the wallet until it’s over |
 | **Not allowed** | Going after people, our servers or anybody else’s wallet |
+| **Look out** | Never send anything to that address. Nobody from us will ask you to |
 
-It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/rest/dare.tsx`](apps/web/src/front/rest/dare.tsx).
+It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/hack/page.tsx`](apps/web/src/front/hack/page.tsx). [The same in the docs](https://docs.stillmine.xyz/check/bounty).
 
 ### An action never lies about how it went
 
