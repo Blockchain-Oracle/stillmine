@@ -859,27 +859,30 @@ button.sc-chip:hover {
   }
 }
 /* A page that takes longer. The ring looks the same after a quarter, so it turns by one, rests, and turns again. */
-.sw-turns {
-  flex: none;
+.sc-turns {
+  position: absolute;
+  top: calc(50% - 52px);
+  left: calc(50% - 32px);
   width: 64px;
   height: 64px;
   padding: 9px;
-  margin: auto;
   border-radius: 50%;
   background: var(--field, #ffd81f);
-  translate: 0 -45px;
-  animation:
-    sc-mark 0.3s,
-    sw-turns 1.3s var(--ease-press) infinite;
+  opacity: 0;
 }
-@keyframes sw-turns {
+.sc-turns[data-on] {
+  opacity: 1;
+  transition: opacity 0.3s 0.4s;
+  animation: sc-turns 1.3s var(--ease-press) infinite;
+}
+@keyframes sc-turns {
   70%,
   to {
     rotate: 90deg;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sw-turns {
+  .sc-turns[data-on] {
     animation: none;
   }
 }

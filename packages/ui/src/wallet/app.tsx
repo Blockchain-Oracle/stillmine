@@ -8,10 +8,9 @@ import { walletId } from '@stillmine/core/wallet'
 import { placeName } from '@stillmine/core/words'
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { Redirect, Route, Switch, useLocation } from 'wouter'
-import { Coming } from '../coming.tsx'
+import { Coming, Turns } from '../coming.tsx'
 import { AlertCircle, CheckCircle } from '../icons.tsx'
 import { InLanguage, laterWords, withWords } from '../language.tsx'
-import ring from '../logos/ring.webp'
 import { Unbroken } from '../unbroken.tsx'
 import { canFind, leave, opensOver, pageUnder } from './above.ts'
 import { Bar } from './bar.tsx'
@@ -272,25 +271,16 @@ const calledOf = (w: What) => (w.kind === 'trade' ? titleOf(w) : sum(w))
 /** The code and the request turn into whoever paid, so nothing else has to say it. */
 const TELLS = /^\/(receive(\/ask\/link)?|add(\/exchange)?)$/
 /** A page that comes with its own code. The money is there already, and stays where it is. */
-/** Most pages are here sooner than this, and a mark would only be a flash. */
-const SLOW = 400
 /**
  * The page is on its way: empty paper, and on a place whose wallet it is. A big number would only jump away again. Our
  * ring turns on it when it takes longer.
  */
-function Paper({ top }: { top?: ReactNode }) {
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const id = setTimeout(() => setSlow(true), SLOW)
-    return () => clearTimeout(id)
-  }, [])
-  return (
-    <main className="sc sw" aria-busy>
-      {top && <Top>{top}</Top>}
-      {slow && <img className="sw-turns" src={ring} alt="" />}
-    </main>
-  )
-}
+const Paper = ({ top }: { top?: ReactNode }) => (
+  <main className="sc sw" aria-busy>
+    {top && <Top>{top}</Top>}
+    <Turns />
+  </main>
+)
 const soon = (page: ReactNode) => <Suspense fallback={<Paper />}>{page}</Suspense>
 /** Good news goes away by itself. Bad news stays until it's closed. */
 const GOOD = 5_000

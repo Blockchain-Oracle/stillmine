@@ -1,6 +1,6 @@
 /** The very first moment, before the wallet's own code is here, and what's there when it never came. */
 import { WALLET } from '@stillmine/core/config/links'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import ring from './logos/ring.webp'
 import { line } from './wallet/name.tsx'
 import { INKS } from './wallet/shape.ts'
@@ -43,9 +43,41 @@ export function Closed() {
   return <img className="sc-closed" src={ring} alt="" style={{ animationDelay: late }} />
 }
 
+/** One page that waits often hands over to another, a moment later. Until then the ring carries on. */
+let turnsUntil = 0
+const HANDS_OVER = 500
+/** Our ring, turning on white paper while a page is on its way. Most are here before it shows. */
+export function Turns() {
+  const [carries] = useState(() => performance.now() < turnsUntil)
+  const [drawn, setDrawn] = useState(carries)
+  useEffect(() => {
+    if (carries) turnsUntil = Number.POSITIVE_INFINITY
+    return () => {
+      if (turnsUntil > performance.now()) turnsUntil = performance.now() + HANDS_OVER
+    }
+  }, [carries])
+  return (
+    <img
+      className="sc-turns"
+      src={ring}
+      alt=""
+      data-on={drawn || undefined}
+      onLoad={() => setDrawn(true)}
+      onTransitionStart={() => {
+        turnsUntil = Number.POSITIVE_INFINITY
+      }}
+    />
+  )
+}
+
 /** `ink`: whose colour it is, when that's known without looking. `null`: there's no wallet yet. */
 export function Coming({ ink = keptInk() }: { ink?: Ink | null | undefined }) {
-  if (ink) return <main className="sc-coming" data-ink={ink} data-plain={isInside() || undefined} aria-busy />
+  if (ink)
+    return (
+      <main className="sc-coming" data-ink={ink} data-plain={isInside() || undefined} aria-busy>
+        {isInside() && <Turns />}
+      </main>
+    )
   return (
     <main className="sc-coming" data-ink="yellow" aria-busy>
       <Closed />
