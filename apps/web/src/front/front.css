@@ -278,12 +278,6 @@
   rect {
     fill: var(--c);
   }
-  path {
-    fill: none;
-    stroke: var(--c-on);
-    stroke-width: 4.6;
-    stroke-linejoin: round;
-  }
 }
 .hd-on {
   display: flex;

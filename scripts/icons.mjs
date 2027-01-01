@@ -46,10 +46,15 @@ for (const app of ['web', 'docs']) {
   execFileSync('rm', all)
 }
 for (const size of [16, 32, 48, 128]) icon(`apps/extension/public/icon/${size}.png`, small(size))
+// Beside our name, on every surface. Only the ring, as it stands on every colour we have.
+icon('packages/ui/src/logos/ring.webp', { size: 256, ring: 1, on: false })
+// On the pictures that links to a coin have in a chat.
+icon('apps/api/src/links/ring.png', { size: 112, ring: 1, on: false })
 icon('apps/extension/src/mark.webp', { ...small(96) })
 icon('apps/web/public/touch.png', { size: 180, ring: 0.86 })
 icon('apps/mobile/assets/icon.png', { size: 1024, ring: 0.84 })
 // The whole screen is its ground while the phone's app starts.
-icon('apps/mobile/assets/splash.png', { size: 1024, ring: 1, on: false })
+// Its ring is as wide as the one `src/opening.tsx` goes on with.
+icon('apps/mobile/assets/splash.png', { size: 1024, ring: 0.78, on: false })
 // Android cuts its own shape and keeps only the middle two thirds, so the ring is drawn smaller there.
 icon('apps/mobile/assets/adaptive.png', { size: 1024, ring: 0.59, on: false })

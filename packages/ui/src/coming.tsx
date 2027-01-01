@@ -1,6 +1,7 @@
 /** The very first moment, before the wallet's own code is here, and what's there when it never came. */
 import { WALLET } from '@stillmine/core/config/links'
 import { type ReactNode, useState } from 'react'
+import ring from './logos/ring.webp'
 import { line } from './wallet/name.tsx'
 import { INKS } from './wallet/shape.ts'
 
@@ -39,11 +40,7 @@ const SOON = 200
  */
 export function Closed() {
   const [late] = useState(() => `${Math.round(BEGAN + SOON - performance.now())}ms`)
-  return (
-    <svg className="sc-closed" viewBox="0 0 64 64" aria-hidden="true" style={{ animationDelay: late }}>
-      <path d={line(-0.24) + line(0.24)} />
-    </svg>
-  )
+  return <img className="sc-closed" src={ring} alt="" style={{ animationDelay: late }} />
 }
 
 /** `ink`: whose colour it is, when that's known without looking. `null`: there's no wallet yet. */
@@ -56,6 +53,8 @@ export function Coming({ ink = keptInk() }: { ink?: Ink | null | undefined }) {
   )
 }
 
+/** From its edge to where it shines. The wallet's own rings have more of these, and more code. */
+const ROUND = ['edge', 'body', 'shine']
 /** Our mark with one of its lines come loose, over whatever they can do about it. */
 export const Adrift = ({
   title,
@@ -68,8 +67,12 @@ export const Adrift = ({
 }) => (
   <div className="nh">
     <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d={line(0.24)} />
-      <path d={line(-0.24)} pathLength={100} data-loose />
+      {ROUND.map((layer) => (
+        <path key={layer} d={line(0.24)} data-layer={layer} />
+      ))}
+      {ROUND.map((layer) => (
+        <path key={layer} d={line(-0.24)} pathLength={100} data-layer={layer} data-loose />
+      ))}
     </svg>
     {typeof title === 'string' ? <h1>{title}</h1> : title}
     {says && <p>{says}</p>}
