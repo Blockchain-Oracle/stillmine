@@ -7,11 +7,12 @@ const its = Keypair.random()
 const [address, key] = [its.publicKey(), its.secret()]
 const opens = '2027-02-01T12:00:00.000Z'
 const at = Date.parse(opens)
-const set = JSON.stringify({ opens, address, key })
-const off = async () => true
+const guard = 'its guard'
+const set = JSON.stringify({ opens, address, guard, key })
+const yes = async (a: string, g: string) => a === address && g === guard
 
 test('nobody gets the bounty’s key or address a moment before it opens', async () => {
-  const b = bountyOf(set, off)
+  const b = bountyOf(set, yes)
   // The day, and nothing else.
   assert.deepEqual(await b(at - 1), { is: 'soon', opens: at })
   assert.deepEqual(await b(at), { opens: at, address, key })
@@ -25,14 +26,18 @@ test('a key that can still move the money never goes out', async () => {
     if (++reads < 2) throw new Error('busy')
     return true
   })
-  assert.deepEqual(await b(at + 1), closed)
-  assert.deepEqual(await b(at + 2), { opens: at, address, key })
-  // It's off for good, so nobody asks again.
-  await b(at + 3)
+  assert.deepEqual(await b(at), closed)
+  // However many look, Stellar is asked once in five seconds.
+  assert.deepEqual(await b(at + 4999), closed)
+  assert.equal(reads, 1)
+  assert.deepEqual(await b(at + 5000), { opens: at, address, key })
+  // It's locked for good, so nobody asks again.
+  await b(at + 60_000)
   assert.equal(reads, 2)
 })
 test('a bounty whose key isn’t the address’s own never opens', async () => {
-  const wrong = { opens, address: Keypair.random().publicKey(), key }
-  for (const no of [undefined, '', '{', JSON.stringify(wrong), JSON.stringify({ address, key })])
-    assert.deepEqual(await bountyOf(no, off)(at + 1), { is: 'soon' })
+  const wrong = { opens, address: Keypair.random().publicKey(), guard, key }
+  const some = [{ address, guard, key }, { opens, address, key }, wrong]
+  for (const no of [undefined, '', '{', ...some.map((x) => JSON.stringify(x))])
+    assert.deepEqual(await bountyOf(no, async () => true)(at + 1), { is: 'soon' })
 })

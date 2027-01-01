@@ -6,9 +6,9 @@ import type { PairedCode } from '@stillmine/core/change'
 import { API, NETWORKS, type NetworkId, TIME } from '@stillmine/core/config'
 import { WALLET } from '@stillmine/core/config/links'
 import type { ByLink, Job, Onward, Way } from '@stillmine/core/flow'
+import { protectedNow } from '@stillmine/core/make'
 import { COIN_LINK } from '@stillmine/core/market'
 import { STEPS, type Step } from '@stillmine/core/market/facts'
-import { readAccount } from '@stillmine/core/read'
 import { type History, type Home, readHistory, readHome, readMoney } from '@stillmine/core/read/home'
 import { readMoves } from '@stillmine/core/read/moves'
 import { readWorth, realCoin, remembered, SPANS, type Span } from '@stillmine/core/read/price'
@@ -575,9 +575,9 @@ app.get('/known/:two', (c) => {
   c.header('Cache-Control', minutes(360))
   return c.json(list)
 })
-const bounty = bountyOf(process.env.BOUNTY, async (address) => {
-  const { opened, oldKey } = await readAccount(NETWORKS.mainnet, address, AbortSignal.timeout(8000))
-  return opened && !oldKey
+const bounty = bountyOf(process.env.BOUNTY, async (address, guard) => {
+  const on = served.get('mainnet')
+  return !!on && protectedNow(on.stellar, address, guard)
 })
 app.get('/bounty', async (c) => {
   c.header('Cache-Control', 'no-store')
