@@ -19,6 +19,10 @@
   <b><a href="https://wallet.stillmine.xyz">Open the wallet</a> · <a href="https://github.com/Blockchain-Oracle/stillmine/releases/latest">Android, iPhone, Chrome</a> · <a href="https://docs.stillmine.xyz">Docs</a> · <a href="#quick-start">Quick start</a> · <a href="#check-it-yourself">Check it yourself</a> · <a href="#every-feature-with-its-transaction">Every feature</a> · <a href="https://x.com/StillmineWallet">X</a></b>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/7dgOCnrXOuU"><img src=".github/assets/video.webp" alt="Watch Stillmine in one minute: perps up to 10×, prediction markets and copying a trade, in one Stellar wallet" width="720"></a>
+</p>
+
 **Stellar wallets send, swap and earn.** To go long, bet on a price or follow a trader, you leave the wallet for a website. And to be safe from a quantum computer, you leave your address. With Stillmine you leave neither.
 
 **What we found in no other Stellar wallet:**

@@ -40,6 +40,9 @@
 		-Server
 	}
 
+	# The video. It plays at YouTube: nothing of theirs runs on a page of ours.
+	redir /demo https://youtu.be/7dgOCnrXOuU 302
+
 	# Apple and Google read these to let our phone app use the same passkeys. They follow no redirects.
 	handle /.well-known/* {
 		header Content-Type application/json
