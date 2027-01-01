@@ -7,7 +7,7 @@ Ready to paste into DoraHacks, in the order of its form, as its [own guide](http
 | Field | What goes in |
 |---|---|
 | **Name** * | Stillmine |
-| **Logo** * | [`logo.png`](logo.png), 512 × 512 |
+| **Logo** * | [`logo.png`](logo.png), 800 × 800 |
 | **Vision** * (“the problem which this project solves”) | Stellar wallets send, swap and earn. To go long, bet on a price or follow a trader you leave the wallet, and to be quantum-safe you leave your address. Stillmine does it all in one wallet, on the address you already have, and pays the gas. |
 | **Category** * | Crypto / Web3 |
 | **Is this an AI agent?** * | No |
