@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine: no other Stellar wallet does this. Quantum-safe. Gas is on us. Always." width="100%"></a>
+  <a href="https://stillmine.xyz"><img src=".github/assets/banner.jpg" alt="Stillmine. No other Stellar wallet does this." width="100%"></a>
 </p>
 
 <h1 align="center">Stillmine</h1>
@@ -1002,14 +1002,14 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 
 ### The $500 bounty
 
-**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, and until then [the front page](https://stillmine.xyz/#bounty) says “Soon”.
+**We’ll publish a wallet’s secret key, with 500 USDC behind it.** It opens on Mainnet, and until then [the front page](https://stillmine.xyz/#bounty) shows the challenge length of 336 hours.
 
 | | |
 |---|---|
 | **What’s in it** | 500 USDC, in one Stillmine wallet on Stellar |
 | **What you get** | Its address and its secret key |
 | **How you win** | Move the USDC out. It’s yours, and you don’t have to ask |
-| **How long** | 14 days. One letter of the key goes out every six hours |
+| **How long** | 14 days. The countdown starts when the bounty opens |
 | **What we do** | Nothing. We don’t open the wallet until it’s over |
 | **Not allowed** | Going after people, our servers or anybody else’s wallet |
 

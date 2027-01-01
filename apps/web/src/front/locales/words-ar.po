@@ -7,14 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar\n"
 
-#: apps/web/src/front/strip.tsx
-msgid "{d} days"
-msgstr "{d} يوم"
-
-#: apps/web/src/front/strip.tsx
-msgid "14 days with our secret key, and the $500 never moved"
-msgstr "14 يومًا مع مفتاحنا السري، والـ500$ لم تتحرك"
-
 #: apps/web/src/front/held.tsx
 msgid "A code that opens Stillmine on your phone"
 msgstr "رمز يفتح Stillmine على هاتفك"
@@ -53,10 +45,6 @@ msgstr "احصل على Stillmine"
 msgid "Get the extension"
 msgstr "احصل على الإضافة"
 
-#: apps/web/src/front/strip.tsx
-msgid "Here’s our secret key. Move the $500 and keep it"
-msgstr "هذا مفتاحنا السري. انقل الـ500$ واحتفظ بها"
-
 #: apps/web/src/front/panes.tsx
 msgid "How it works, step by step"
 msgstr "كيف تعمل، خطوة بخطوة"
@@ -72,10 +60,6 @@ msgstr "ثبّتها من ملف، في ثلاث خطوات"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "اللغة"
-
-#: apps/web/src/front/strip.tsx
-msgid "Move our $500 and keep it"
-msgstr "انقل الـ500$ واحتفظ بها"
 
 #: apps/web/src/front/opening.tsx
 msgid "No other Stellar wallet does this."
@@ -103,24 +87,24 @@ msgid "See how"
 msgstr "كيف"
 
 #: apps/web/src/front/strip.tsx
-msgid "Somebody moved the $500"
-msgstr "نقل شخص ما الـ500$"
+msgid "The $500 bounty"
+msgstr "مكافأة 500 دولار"
 
 #: apps/web/src/front/strip.tsx
-msgid "Somebody moved the $500. Here’s what we know"
-msgstr "نقل شخص ما الـ500$. هذا ما نعرفه"
+msgid "The $500 bounty is live"
+msgstr "مكافأة 500 دولار متاحة الآن"
 
 #: apps/web/src/front/strip.tsx
-msgid "Soon: $500 if you can move it"
-msgstr "قريبًا: 500$ إن استطعت نقلها"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: our secret key, and $500 behind it"
-msgstr "قريبًا: مفتاحنا السري، وخلفه 500$"
+msgid "The $500 bounty opens soon"
+msgstr "قريبًا مكافأة 500 دولار"
 
 #: apps/web/src/front/strip.tsx
 msgid "The $500 never moved"
 msgstr "الـ500$ لم تتحرك"
+
+#: apps/web/src/front/strip.tsx
+msgid "The bounty balance changed"
+msgstr "تغيّر رصيد المكافأة"
 
 #: apps/web/src/front/panes.tsx
 msgid "The newest build, for Apple’s Simulator"

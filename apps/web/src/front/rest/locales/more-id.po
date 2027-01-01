@@ -8,14 +8,12 @@ msgstr ""
 "Language: id\n"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "14 days with our key.\n"
-"The $500 never moved."
-msgstr "14 hari dengan kunci kami.\n"
-"$500 itu tak pernah berpindah."
+msgid "14 days"
+msgstr "14 hari"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "14 days. A letter goes out every six hours"
-msgstr "14 hari. Satu huruf padam setiap enam jam"
+msgid "14 days are up. The $500 stayed put."
+msgstr "14 hari berlalu. $500 tetap di dompet."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "500 USDC, in one Stillmine wallet on Stellar"
@@ -74,8 +72,16 @@ msgid "Can others see what I trade?"
 msgstr "Bisakah orang lain melihat transaksi saya?"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Check it on Stellar"
-msgstr "Periksa di Stellar"
+msgid "Can’t check the bounty right now."
+msgstr "Hadiah belum bisa diperiksa."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Challenge length"
+msgstr "Durasi tantangan"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Checking the bounty…"
+msgstr "Memeriksa hadiah…"
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
@@ -98,22 +104,20 @@ msgid "Copied"
 msgstr "Disalin"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Copy the key"
-msgstr "Salin kuncinya"
+msgid "Copy"
+msgstr "Salin"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Copy {label}"
+msgstr "Salin {label}"
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "Kredit"
 
-#. Before the number of a day: Day 1
 #: apps/web/src/front/rest/dare.tsx
-msgid "Day"
-msgstr "Hari"
-
-#. Under the number in a countdown
-#: apps/web/src/front/rest/dare.tsx
-msgid "days"
-msgstr "hari"
+msgid "Disabled key"
+msgstr "Kunci nonaktif"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -143,13 +147,6 @@ msgstr "Long atau short, hingga 10×."
 msgid "Going after people, our servers or anybody else’s wallet"
 msgstr "Menyerang orang, server kami, atau dompet orang lain"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Here’s our secret key.\n"
-"Take the $500."
-msgstr "Ini kunci rahasia kami.\n"
-"Ambil $500-nya."
-
-#. Under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
 msgid "hours"
 msgstr "jam"
@@ -187,8 +184,8 @@ msgid "Is Stillmine on Mainnet?"
 msgstr "Apakah Stillmine sudah ada di Mainnet?"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Its address and its secret key"
-msgstr "Alamat dan kunci rahasianya"
+msgid "Its address and its disabled key"
+msgstr "Alamat dompet dan kunci yang dinonaktifkan"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Keep your Stellar address.\n"
@@ -200,10 +197,9 @@ msgstr "Pertahankan alamat Stellar Anda.\n"
 msgid "Look around first"
 msgstr "Lihat-lihat dulu"
 
-#. Short for minutes, under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
-msgid "min"
-msgstr "mnt"
+msgid "minutes"
+msgstr "menit"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Money by link"
@@ -241,10 +237,6 @@ msgstr "Tidak karena menyimpannya atau membayar dengannya. Saat mendapat hasil, 
 msgid "Nothing. We don’t open the wallet until it’s over"
 msgstr "Tidak ada. Kami tidak membuka dompet itu sampai selesai"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "On an ordinary Stellar address, this key moves the money. It’s the one a quantum computer would look for. On ours it’s switched off, and a quantum-safe key does the work."
-msgstr "Di alamat Stellar biasa, kunci ini memindahkan uang. Kunci inilah yang akan dicari komputer kuantum. Di alamat kami kunci ini mati, dan kunci tahan kuantum yang bekerja."
-
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
 msgstr "Di Stellar pembayaran semua orang bersifat publik, dengan alamat dan tanpa nama. Di Stillmine Anda punya halaman yang bisa diikuti dan disalin orang lain hanya jika Anda mengaktifkannya, dan satu tombol menyembunyikannya lagi."
@@ -273,6 +265,10 @@ msgstr "Suatu hari, komputer kuantum bisa menebaknya."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Satu ponsel meminta 3 XLM, yang lain membayar dengan geseran, dan keduanya menampilkan uangnya sudah sampai."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Opens soon"
+msgstr "Segera dibuka"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "Bayar siapa saja, dan terima bayaran."
@@ -285,42 +281,49 @@ msgstr "Orang"
 msgid "Privacy"
 msgstr "Privasi"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Prize"
+msgstr "Hadiah"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "Struk"
 
-#. Short for seconds, under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
-msgid "sec"
-msgstr "dtk"
+msgid "Revealed at launch"
+msgstr "Saat dimulai"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "seconds"
+msgstr "detik"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Lihat transaksi orang lain, dan salin."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Select to copy"
+msgstr "Pilih untuk menyalin"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
 msgstr "Enam bahasa"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Somebody moved it.\n"
-"The $500 is theirs."
-msgstr "Seseorang memindahkannya.\n"
-"$500 itu miliknya."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Soon: our secret key,\n"
-"and $500 behind it."
-msgstr "Segera: kunci rahasia kami,\n"
-"dan $500 di baliknya."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Source code"
 msgstr "Kode sumber"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Stellar address"
+msgstr "Alamat Stellar"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Stellar dApps"
 msgstr "dApp Stellar"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Stellar Mainnet"
+msgstr "Mainnet Stellar"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Stellar’s plan for 2027, working today"
@@ -340,8 +343,28 @@ msgid "Tap two phones together to pay."
 msgstr "Tempelkan dua ponsel untuk membayar."
 
 #: apps/web/src/front/rest/dare.tsx
+msgid "The $500 bounty"
+msgstr "Hadiah $500"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The bounty balance changed"
+msgstr "Saldo hadiah berubah"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The key and address appear here when the bounty opens."
+msgstr "Kunci dan alamat akan muncul di sini saat tantangan dimulai."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The old key has zero signing weight. The contract checks a new quantum-safe key for this same address."
+msgstr "Bobot tanda tangan kunci lama adalah nol. Untuk alamat yang sama, kontrak memverifikasi kunci baru yang tahan terhadap serangan kuantum."
+
+#: apps/web/src/front/rest/dare.tsx
 msgid "The rules"
 msgstr "Aturannya"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Time left"
+msgstr "Sisa waktu"
 
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
@@ -351,13 +374,21 @@ msgstr "Coba milik kami, langsung"
 msgid "Type it: “20 USDC to Ada”"
 msgstr "Ketik saja: “20 USDC ke Ada”"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Unavailable"
+msgstr "Tidak tersedia"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC dari jaringan lain"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "We’re finding out how, and we’ll write it down here."
-msgstr "Kami sedang mencari tahu caranya, dan akan menuliskannya di sini."
+msgid "View on Stellar Expert"
+msgstr "Lihat di Stellar Expert"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Wallet balance"
+msgstr "Saldo dompet"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "What does it cost?"

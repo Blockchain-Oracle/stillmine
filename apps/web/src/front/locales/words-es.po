@@ -7,14 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
-#: apps/web/src/front/strip.tsx
-msgid "{d} days"
-msgstr "{d} días"
-
-#: apps/web/src/front/strip.tsx
-msgid "14 days with our secret key, and the $500 never moved"
-msgstr "14 días con nuestra clave secreta, y los $500 no se movieron"
-
 #: apps/web/src/front/held.tsx
 msgid "A code that opens Stillmine on your phone"
 msgstr "Un código que abre Stillmine en tu teléfono"
@@ -53,10 +45,6 @@ msgstr "Obtener Stillmine"
 msgid "Get the extension"
 msgstr "Obtener la extensión"
 
-#: apps/web/src/front/strip.tsx
-msgid "Here’s our secret key. Move the $500 and keep it"
-msgstr "Aquí está nuestra clave secreta. Mueve los $500 y quédatelos"
-
 #: apps/web/src/front/panes.tsx
 msgid "How it works, step by step"
 msgstr "Cómo funciona, paso a paso"
@@ -72,10 +60,6 @@ msgstr "Instálala desde un archivo, en tres pasos"
 #: apps/web/src/front/head.tsx
 msgid "Language"
 msgstr "Idioma"
-
-#: apps/web/src/front/strip.tsx
-msgid "Move our $500 and keep it"
-msgstr "Mueve nuestros $500 y quédatelos"
 
 #: apps/web/src/front/opening.tsx
 msgid "No other Stellar wallet does this."
@@ -103,24 +87,24 @@ msgid "See how"
 msgstr "Ver cómo"
 
 #: apps/web/src/front/strip.tsx
-msgid "Somebody moved the $500"
-msgstr "Alguien movió los $500"
+msgid "The $500 bounty"
+msgstr "Premio de $500"
 
 #: apps/web/src/front/strip.tsx
-msgid "Somebody moved the $500. Here’s what we know"
-msgstr "Alguien movió los $500. Esto es lo que sabemos"
+msgid "The $500 bounty is live"
+msgstr "$500 en juego"
 
 #: apps/web/src/front/strip.tsx
-msgid "Soon: $500 if you can move it"
-msgstr "Pronto: $500 si logras moverlos"
-
-#: apps/web/src/front/strip.tsx
-msgid "Soon: our secret key, and $500 behind it"
-msgstr "Pronto: nuestra clave secreta, y $500 detrás"
+msgid "The $500 bounty opens soon"
+msgstr "Pronto, $500 en juego"
 
 #: apps/web/src/front/strip.tsx
 msgid "The $500 never moved"
 msgstr "Los $500 no se movieron"
+
+#: apps/web/src/front/strip.tsx
+msgid "The bounty balance changed"
+msgstr "Cambió el saldo del premio"
 
 #: apps/web/src/front/panes.tsx
 msgid "The newest build, for Apple’s Simulator"

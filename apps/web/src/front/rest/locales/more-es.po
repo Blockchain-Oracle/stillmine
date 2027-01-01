@@ -8,14 +8,12 @@ msgstr ""
 "Language: es\n"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "14 days with our key.\n"
-"The $500 never moved."
-msgstr "14 días con nuestra clave.\n"
-"Los $500 no se movieron."
+msgid "14 days"
+msgstr "14 días"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "14 days. A letter goes out every six hours"
-msgstr "14 días. Se apaga una letra cada seis horas"
+msgid "14 days are up. The $500 stayed put."
+msgstr "Pasaron 14 días. Los $500 no se movieron."
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "500 USDC, in one Stillmine wallet on Stellar"
@@ -74,8 +72,16 @@ msgid "Can others see what I trade?"
 msgstr "¿Pueden otros ver mis operaciones?"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Check it on Stellar"
-msgstr "Compruébalo en Stellar"
+msgid "Can’t check the bounty right now."
+msgstr "No se puede verificar el premio ahora."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Challenge length"
+msgstr "Duración del reto"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Checking the bounty…"
+msgstr "Verificando el premio…"
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
@@ -98,22 +104,20 @@ msgid "Copied"
 msgstr "Copiada"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Copy the key"
-msgstr "Copiar la clave"
+msgid "Copy"
+msgstr "Copiar"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Copy {label}"
+msgstr "Copiar «{label}»"
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "Créditos"
 
-#. Before the number of a day: Day 1
 #: apps/web/src/front/rest/dare.tsx
-msgid "Day"
-msgstr "Día"
-
-#. Under the number in a countdown
-#: apps/web/src/front/rest/dare.tsx
-msgid "days"
-msgstr "días"
+msgid "Disabled key"
+msgstr "Clave desactivada"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -143,13 +147,6 @@ msgstr "Ve long o short, hasta 10×."
 msgid "Going after people, our servers or anybody else’s wallet"
 msgstr "Ir contra personas, nuestros servidores o la billetera de otros"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Here’s our secret key.\n"
-"Take the $500."
-msgstr "Aquí está nuestra clave secreta.\n"
-"Llévate los $500."
-
-#. Under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
 msgid "hours"
 msgstr "horas"
@@ -187,8 +184,8 @@ msgid "Is Stillmine on Mainnet?"
 msgstr "¿Stillmine está en Mainnet?"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Its address and its secret key"
-msgstr "Su dirección y su clave secreta"
+msgid "Its address and its disabled key"
+msgstr "Su dirección y su clave desactivada"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Keep your Stellar address.\n"
@@ -200,10 +197,9 @@ msgstr "Conserva tu dirección de Stellar.\n"
 msgid "Look around first"
 msgstr "Mirar primero"
 
-#. Short for minutes, under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
-msgid "min"
-msgstr "min"
+msgid "minutes"
+msgstr "minutos"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Money by link"
@@ -241,10 +237,6 @@ msgstr "No por guardarlo ni por pagar con él. Cuando ganas intereses, prestas a
 msgid "Nothing. We don’t open the wallet until it’s over"
 msgstr "Nada. No abrimos la billetera hasta que termine"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "On an ordinary Stellar address, this key moves the money. It’s the one a quantum computer would look for. On ours it’s switched off, and a quantum-safe key does the work."
-msgstr "En una dirección normal de Stellar, esta clave mueve el dinero. Es la que buscaría una computadora cuántica. En la nuestra está apagada, y el trabajo lo hace una clave a prueba de cuántica."
-
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
 msgstr "En Stellar los pagos de todos son públicos, con su dirección y sin nombre. En Stillmine solo tienes una página que otros puedan seguir y copiar si la activas, y un interruptor la oculta de nuevo."
@@ -273,6 +265,10 @@ msgstr "Un día, una computadora cuántica podría deducirla."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "Un teléfono pide 3 XLM, el otro paga deslizando, y ambos dicen que llegó."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Opens soon"
+msgstr "Empieza pronto"
+
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "Paga a cualquiera, y cobra."
@@ -285,42 +281,49 @@ msgstr "Personas"
 msgid "Privacy"
 msgstr "Privacidad"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Prize"
+msgstr "Premio"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "Recibos"
 
-#. Short for seconds, under the number in a countdown
 #: apps/web/src/front/rest/dare.tsx
-msgid "sec"
-msgstr "s"
+msgid "Revealed at launch"
+msgstr "Al inicio"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "seconds"
+msgstr "segundos"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "See what others trade, and copy it."
 msgstr "Mira qué operan otros, y cópialo."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Select to copy"
+msgstr "Selecciona para copiar"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
 msgstr "Seis idiomas"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Somebody moved it.\n"
-"The $500 is theirs."
-msgstr "Alguien los movió.\n"
-"Los $500 son suyos."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Soon: our secret key,\n"
-"and $500 behind it."
-msgstr "Pronto: nuestra clave secreta,\n"
-"y $500 detrás."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Source code"
 msgstr "Código fuente"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Stellar address"
+msgstr "Dirección Stellar"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "Stellar dApps"
 msgstr "dApps de Stellar"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Stellar Mainnet"
+msgstr "Red principal de Stellar"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Stellar’s plan for 2027, working today"
@@ -340,8 +343,28 @@ msgid "Tap two phones together to pay."
 msgstr "Junta dos teléfonos para pagar."
 
 #: apps/web/src/front/rest/dare.tsx
+msgid "The $500 bounty"
+msgstr "Premio de $500"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The bounty balance changed"
+msgstr "Cambió el saldo del premio"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The key and address appear here when the bounty opens."
+msgstr "La clave y la dirección aparecerán aquí al empezar el reto."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "The old key has zero signing weight. The contract checks a new quantum-safe key for this same address."
+msgstr "La clave anterior tiene un peso de firma de cero. Para esa misma dirección, el contrato verifica una nueva clave resistente a ataques cuánticos."
+
+#: apps/web/src/front/rest/dare.tsx
 msgid "The rules"
 msgstr "Las reglas"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Time left"
+msgstr "Tiempo restante"
 
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
@@ -351,13 +374,21 @@ msgstr "Prueba la nuestra, está en vivo"
 msgid "Type it: “20 USDC to Ada”"
 msgstr "Escríbelo: «20 USDC a Ada»"
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Unavailable"
+msgstr "No disponible"
+
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC desde otras redes"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "We’re finding out how, and we’ll write it down here."
-msgstr "Estamos averiguando cómo, y lo contaremos aquí."
+msgid "View on Stellar Expert"
+msgstr "Ver en Stellar Expert"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Wallet balance"
+msgstr "Saldo de la billetera"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "What does it cost?"
