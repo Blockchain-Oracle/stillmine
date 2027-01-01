@@ -44,7 +44,7 @@ All optional. They go in `apps/api/.env`; [`apps/api/.env.example`](apps/api/.en
 | The contracts | `cd contracts && stellar contract build && cargo test -p tests`. Needs Rust and [Stellar's tool](https://developers.stellar.org/docs/tools/cli) |
 | The money rules, with real Testnet transactions | in `packages/core`: `pnpm prove T1`, `pnpm prove:crash`, `pnpm prove:change`, `pnpm prove:earn` |
 
-The contracts' addresses are [below](#what-it-does-and-where), and the transactions with who signed each one in [`proof/testnet.json`](proof/testnet.json).
+The contracts' addresses are [below](#what-it-does-and-where), and the transactions with who signed each one in [`proof/mainnet.json`](proof/mainnet.json) and [`proof/testnet.json`](proof/testnet.json). `node proof/check.mjs mainnet` checks the ones on Mainnet alone.
 
 ## What it does, and where
 
@@ -73,6 +73,7 @@ Every feature with its transaction on Stellar: [README](README.md#every-feature-
 | What makes one small contract per person, for a long or short on Lumens, 1 or 2 times, with a loan from Blend. Used on Mainnet when Zenex takes no new trades | Mainnet `CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA`<br>On Testnet `pnpm prove:pocket` in `packages/core` makes a new one and tries it |
 | Not ours: Zenex's market, for a long or short on Lumens, 1 to 10 times, from $1. It holds the money while a trade is open. Used on Mainnet | Mainnet `CCFAGINF6GMNNPIHXDIUM6KOSDMTKIU5J67O5Y75MGOJAYVOVHYUP5ZB`<br>Testnet `CDNT4MLYK7FDJJIPMAWZQZ2IM2OOTSP7UVCO6WFLX6MMSXC3MGEWT5F4`, for trying it |
 | Not ours: Noether's market, for a long or short on 14 coins. Used on Testnet. On Mainnet the wallet turns it on by itself the day it opens | Mainnet `CBC2XPFPI2DI7CVGRHDLVIHENIPFJJOGSUPAHLWZ43UTHK5TFJVIHJTC`<br>Testnet `CBHHWFAYLB3SXJCE232DC6WNSK74IBEOROAGCI2AFBA2H5NQOH2KYKNN` |
+| One address that did all of it on Mainnet, a long at ten times among it, 42 transactions | [`GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM`](https://stellar.expert/explorer/public/account/GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM) |
 | One address that did all of it on Testnet, 65 transactions | [`GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P`](https://stellar.expert/explorer/testnet/account/GDQTTVCZX24SFBPKQ6NLNWEQBWTIPGHOKRM2WPB3BVBLUZBQ3F5SXK6P) |
 
 ## Working on the phone app
@@ -105,7 +106,7 @@ It opens a page at once, presses a button by its name, waits for words, and take
 | `apps/web`, `apps/extension`, `apps/mobile` | The three surfaces |
 | `apps/api/` | Our server. It pays the fees and reads for everybody. It can't move anybody's money |
 | `apps/docs/` | docs.stillmine.xyz |
-| `proof/` | One address's life on Testnet, and the program that checks it |
+| `proof/` | One address's life on Mainnet and another's on Testnet, and the program that checks both |
 
 Networks, coins, limits and times are named constants in `packages/core/src/config/`. A change in `packages/ui/src/wallet` reaches all three surfaces; the few parts a phone draws differently are in `apps/mobile/src/instead/wallet`.
 
