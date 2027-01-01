@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Hack our wallet.</0> <1>Keep the <2/></1>"
+msgstr "<0>Hack our wallet.</0> <1>Keep the <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Nobody</0> <1>took the <2/></1>"
+msgstr "<0>Nobody</0> <1>took the <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Somebody</0> <1>took the <2/></1>"
+msgstr "<0>Somebody</0> <1>took the <2/></1>"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "14 days"
+msgstr "14 days"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "500 USDC, in one Stillmine wallet on Stellar {network}"
+msgstr "500 USDC, in one Stillmine wallet on Stellar {network}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "And the address it belongs to"
+msgstr "And the address it belongs to"
+
+#. Before the number of Stellar’s newest block
+#: apps/web/src/front/hack/page.tsx
+msgid "Block"
+msgstr "Block"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Checked on this device: the key belongs to this address"
+msgstr "Checked on this device: the key belongs to this address"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Close"
+msgstr "Close"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy"
+msgstr "Copy"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the address"
+msgstr "Copy the address"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the key"
+msgstr "Copy the key"
+
+#. placeholder {0}: moment(end)
+#: apps/web/src/front/hack/page.tsx
+msgid "Ends {0}"
+msgstr "Ends {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Everybody had its secret key for 14 days. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "Everybody had its secret key for 14 days. On an ordinary Stellar wallet, that’s all you’d need."
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Going after people, our servers or anybody else’s wallet"
+msgstr "Going after people, our servers or anybody else’s wallet"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How can I check?"
+msgstr "How can I check?"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How long"
+msgstr "How long"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How you win"
+msgstr "How you win"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "In it right now"
+msgstr "In it right now"
+
+#. placeholder {0}: moment(it.went)
+#: apps/web/src/front/hack/page.tsx
+msgid "It left {0}"
+msgstr "It left {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key"
+msgstr "Its secret key"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key goes here"
+msgstr "Its secret key goes here"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Look out"
+msgstr "Look out"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Move the USDC out. It’s yours, and you don’t have to ask"
+msgstr "Move the USDC out. It’s yours, and you don’t have to ask"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Never send anything to this address. Nobody from us will ask you to"
+msgstr "Never send anything to this address. Nobody from us will ask you to"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Not allowed"
+msgstr "Not allowed"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Nothing. We don’t open the wallet until it’s over"
+msgstr "Nothing. We don’t open the wallet until it’s over"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "On an ordinary Stellar address, the secret key moves all the money. On this one it’s switched off. A contract moves the money, and only for a new, quantum-safe key."
+msgstr "On an ordinary Stellar address, the secret key moves all the money. On this one it’s switched off. A contract moves the money, and only for a new, quantum-safe key."
+
+#. placeholder {0}: moment(it.opens)
+#: apps/web/src/front/hack/page.tsx
+msgid "Opens {0}"
+msgstr "Opens {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "See it on Stellar"
+msgstr "See it on Stellar"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Soon"
+msgstr "Soon"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar {name}, live"
+msgstr "Stellar {name}, live"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar can’t be reached right now"
+msgstr "Stellar can’t be reached right now"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Testnet coins are worth nothing"
+msgstr "Testnet coins are worth nothing"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The $500 bounty"
+msgstr "The $500 bounty"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The 14 days are over"
+msgstr "The 14 days are over"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The address it belongs to"
+msgstr "The address it belongs to"
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "The rules"
+msgstr "The rules"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "We even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ll even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "We’ll even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "We’re finding out how, and we’ll write it down here."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ve taken it back since"
+msgstr "We’ve taken it back since"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What we do"
+msgstr "What we do"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "What will be in it"
+msgstr "What will be in it"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What’s in it"
+msgstr "What’s in it"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "When the bounty opens, follow the address link to see the USDC balance and check that the old key has a weight of zero on Stellar."
+msgstr "When the bounty opens, follow the address link to see the USDC balance and check that the old key has a weight of zero on Stellar."
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Why can you publish the key?"
+msgstr "Why can you publish the key?"

@@ -1,0 +1,96 @@
+/* A clock as wide as what it stands in. `--clock-high` is the most of the screen's height it may take, as a font size. */
+.clock {
+  container-type: inline-size;
+
+  > div {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    font-size: min(17.4cqw, var(--clock-high, 25svh));
+    font-weight: 640;
+    line-height: 0.8;
+  }
+  /* The two dots between. */
+  > div > i {
+    display: grid;
+    gap: 0.2em;
+    align-content: center;
+    height: 0.8em;
+
+    &::before,
+    &::after {
+      width: 0.1em;
+      height: 0.1em;
+      content: "";
+      background: currentColor;
+      border-radius: 50%;
+      opacity: 0.32;
+    }
+  }
+  em {
+    margin-top: clamp(8px, 1.5svh, 14px);
+    font-size: clamp(14px, 1.25vw, 18px);
+    font-style: normal;
+    font-weight: 520;
+    line-height: 1.2;
+    color: var(--clock-quiet, inherit);
+  }
+  &[data-still] :is(.rolling, i) {
+    opacity: 0.3;
+  }
+  .rolls {
+    width: 0.65em;
+    height: 0.8em;
+  }
+}
+.clock-part {
+  display: grid;
+  justify-items: center;
+}
+.rolling {
+  display: inline-flex;
+
+  i {
+    font-style: normal;
+  }
+}
+/* Cut above and below, where the digits roll, and never at its sides. */
+.rolls {
+  position: relative;
+  display: block;
+  width: 0.62em;
+  height: 1.25em;
+  overflow: visible clip;
+
+  b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-weight: inherit;
+  }
+  [data-goes] {
+    animation: clock-goes 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  [data-comes] {
+    animation: clock-comes 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes clock-goes {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes clock-comes {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rolls [data-goes] {
+    display: none;
+  }
+  .rolls [data-comes] {
+    animation: none;
+  }
+}

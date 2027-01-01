@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ar\n"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Hack our wallet.</0> <1>Keep the <2/></1>"
+msgstr "<0>اخترق محفظتنا.</0> <1>واحتفظ بـ <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Nobody</0> <1>took the <2/></1>"
+msgstr "<0>لم يأخذ أحد</0> <1>مبلغ <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Somebody</0> <1>took the <2/></1>"
+msgstr "<0>أخذ شخص ما</0> <1>مبلغ <2/></1>"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "14 days"
+msgstr "14 يومًا"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "500 USDC, in one Stillmine wallet on Stellar {network}"
+msgstr "500 USDC في محفظة Stillmine واحدة على Stellar {network}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "And the address it belongs to"
+msgstr "والعنوان الذي يخصه"
+
+#. Before the number of Stellar’s newest block
+#: apps/web/src/front/hack/page.tsx
+msgid "Block"
+msgstr "الكتلة"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Checked on this device: the key belongs to this address"
+msgstr "تم التحقق على هذا الجهاز: المفتاح يخص هذا العنوان"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Close"
+msgstr "إغلاق"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copied"
+msgstr "تم النسخ"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy"
+msgstr "نسخ"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the address"
+msgstr "نسخ العنوان"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the key"
+msgstr "نسخ المفتاح"
+
+#. placeholder {0}: moment(end)
+#: apps/web/src/front/hack/page.tsx
+msgid "Ends {0}"
+msgstr "تنتهي في {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Everybody had its secret key for 14 days. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "كان مفتاحها السري مع الجميع لمدة 14 يومًا. في محفظة Stellar عادية، هذا كل ما تحتاجه."
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Going after people, our servers or anybody else’s wallet"
+msgstr "استهداف الأشخاص أو خوادمنا أو محفظة أي شخص آخر"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How can I check?"
+msgstr "كيف أتحقق من ذلك؟"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How long"
+msgstr "المدة"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How you win"
+msgstr "كيف تفوز"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "In it right now"
+msgstr "بداخلها الآن"
+
+#. placeholder {0}: moment(it.went)
+#: apps/web/src/front/hack/page.tsx
+msgid "It left {0}"
+msgstr "خرج المال في {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key"
+msgstr "مفتاحها السري"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key goes here"
+msgstr "سيظهر مفتاحها السري هنا"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Look out"
+msgstr "انتبه"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Move the USDC out. It’s yours, and you don’t have to ask"
+msgstr "انقل الـUSDC إلى الخارج. تصبح لك، ولا حاجة إلى إذن"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Never send anything to this address. Nobody from us will ask you to"
+msgstr "لا ترسل أي شيء إلى هذا العنوان أبدًا. لن يطلب منك أحد منا ذلك"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Not allowed"
+msgstr "غير مسموح"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Nothing. We don’t open the wallet until it’s over"
+msgstr "لا شيء. لا نفتح المحفظة حتى ينتهي الوقت"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "On an ordinary Stellar address, the secret key moves all the money. On this one it’s switched off. A contract moves the money, and only for a new, quantum-safe key."
+msgstr "على عنوان Stellar عادي، المفتاح السري ينقل كل المال. على هذا العنوان هو موقوف. عقد ينقل المال، وفقط لمفتاح جديد آمن كمّيًا."
+
+#. placeholder {0}: moment(it.opens)
+#: apps/web/src/front/hack/page.tsx
+msgid "Opens {0}"
+msgstr "تبدأ في {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "See it on Stellar"
+msgstr "شاهده على Stellar"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Soon"
+msgstr "قريبًا"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar {name}, live"
+msgstr "Stellar {name} مباشرة"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar can’t be reached right now"
+msgstr "يتعذر الوصول إلى Stellar الآن"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Testnet coins are worth nothing"
+msgstr "عملات Testnet لا قيمة لها"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The $500 bounty"
+msgstr "مكافأة $500"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The 14 days are over"
+msgstr "انتهت الأيام الـ14"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The address it belongs to"
+msgstr "العنوان الذي يخصه"
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "The rules"
+msgstr "القواعد"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "نعطيك حتى مفتاحها السري. في محفظة Stellar عادية، هذا كل ما تحتاجه."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ll even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "سنعطيك حتى مفتاحها السري. في محفظة Stellar عادية، هذا كل ما تحتاجه."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "نبحث عن الطريقة، وسنكتبها هنا."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ve taken it back since"
+msgstr "استعدناه بعد ذلك"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What we do"
+msgstr "ماذا نفعل"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "What will be in it"
+msgstr "ما سيكون بداخلها"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What’s in it"
+msgstr "ما بداخلها"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "When the bounty opens, follow the address link to see the USDC balance and check that the old key has a weight of zero on Stellar."
+msgstr "عند بدء التحدي، افتح رابط العنوان للاطّلاع على رصيد USDC والتأكد من أن وزن المفتاح القديم على Stellar يساوي صفرًا."
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Why can you publish the key?"
+msgstr "لماذا يمكننا نشر المفتاح؟"

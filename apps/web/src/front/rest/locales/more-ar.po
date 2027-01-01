@@ -7,18 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar\n"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "14 days"
-msgstr "14 يومًا"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "14 days are up. The $500 stayed put."
-msgstr "انتهت مهلة 14 يومًا. لم تتحرك الـ500 دولار."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "500 USDC, in one Stillmine wallet on Stellar"
-msgstr "500 USDC في محفظة Stillmine واحدة على Stellar"
-
 #: apps/web/src/front/rest/key.tsx
 msgid "A real address"
 msgstr "عنوان حقيقي"
@@ -71,25 +59,9 @@ msgstr "هل يمكن أن أخسر مالًا؟"
 msgid "Can others see what I trade?"
 msgstr "هل يرى الآخرون صفقاتي؟"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Can’t check the bounty right now."
-msgstr "تعذّر التحقق من المكافأة الآن."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Challenge length"
-msgstr "مدة التحدي"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Checking the bounty…"
-msgstr "جارٍ التحقق من المكافأة…"
-
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
 msgstr "إضافة Chrome"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Close"
-msgstr "إغلاق"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Collectibles"
@@ -99,25 +71,9 @@ msgstr "المقتنيات"
 msgid "Connect MetaMask"
 msgstr "اربط MetaMask"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copied"
-msgstr "تم النسخ"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copy"
-msgstr "نسخ"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copy {label}"
-msgstr "نسخ {label}"
-
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "شكر وتقدير"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Disabled key"
-msgstr "المفتاح المعطّل"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -135,6 +91,10 @@ msgstr "كل عملة عن قرب"
 msgid "Every wallet has a secret key."
 msgstr "لكل محفظة مفتاح سري."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Everybody had its secret key for 14 days."
+msgstr "كان مفتاحها السري مع الجميع لمدة 14 يومًا."
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "رسوم الشبكة علينا: ندفع رسوم Stellar عن كل دفعة وتبديل ورهان وصفقة، وندفع وديعة Stellar أيضًا. إذا ربحت في «صعود أم هبوط» نأخذ 3% من الربح، وهذا كل ما نأخذه. وقد يأخذ من تبدّل أو تُقرض أو تتداول معه رسومًا خاصة به. ترى ما ستحصل عليه قبل أن توافق."
@@ -144,24 +104,14 @@ msgid "Go long or short, up to 10×."
 msgstr "شراء أو بيع، حتى 10×."
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Going after people, our servers or anybody else’s wallet"
-msgstr "استهداف الأشخاص أو خوادمنا أو محفظة أي شخص آخر"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "hours"
-msgstr "ساعة"
+msgid "Hack our wallet.\n"
+"Keep the {money}."
+msgstr "اخترق محفظتنا.\n"
+"واحتفظ بمبلغ {money}."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "How it works"
 msgstr "كيف تعمل"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "How long"
-msgstr "المدة"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "How you win"
-msgstr "كيف تفوز"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "In the browser, the next round on Bitcoin and what a bet of $5 would pay. On the phone, a round that’s running. In the extension, one that was won."
@@ -183,10 +133,6 @@ msgstr "في الإضافة، صفقة لـ nilo على وشك أن تُنسخ �
 msgid "Is Stillmine on Mainnet?"
 msgstr "هل Stillmine على Mainnet؟"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Its address and its disabled key"
-msgstr "عنوان المحفظة ومفتاحها المعطّل"
-
 #: apps/web/src/front/rest/key.tsx
 msgid "Keep your Stellar address.\n"
 "Make it quantum-safe."
@@ -197,10 +143,6 @@ msgstr "احتفظ بعنوانك على Stellar.\n"
 msgid "Look around first"
 msgstr "ألقِ نظرة أولًا"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "minutes"
-msgstr "دقيقة"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Money by link"
 msgstr "المال عبر رابط"
@@ -208,10 +150,6 @@ msgstr "المال عبر رابط"
 #: apps/web/src/front/rest/rail.tsx
 msgid "More of the wallet"
 msgstr "المزيد من المحفظة"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Move the USDC out. It’s yours, and you don’t have to ask"
-msgstr "انقل الـUSDC إلى الخارج. تصبح لك، ولا حاجة إلى إذن"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
@@ -226,16 +164,14 @@ msgid "No lost memos"
 msgstr "لا مذكرات منسية"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Not allowed"
-msgstr "غير مسموح"
+msgid "Nobody\n"
+"took the {money}."
+msgstr "لم يأخذ أحد\n"
+"مبلغ {money}."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
 msgstr "ليس بالاحتفاظ به ولا بالدفع منه. عندما تكسب عائدًا فأنت تُقرض عبر آخرين على Stellar، مثل Blend، وإن لم تُسدَّد القروض فقد تخسر جزءًا منه. الرهان الخاطئ يضيع. وصفقة الشراء أو البيع قد تخسر ما وضعته فيها، لا أكثر أبدًا. تقول لك الصفحة ذلك قبل أن تسحب."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Nothing. We don’t open the wallet until it’s over"
-msgstr "لا شيء. لا نفتح المحفظة حتى ينتهي الوقت"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
@@ -265,10 +201,6 @@ msgstr "يومًا ما، قد يستنتجه حاسوب كمّي."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "يطلب هاتف 3 XLM، ويدفع الآخر بسحبة، ويقول كلاهما إنها وصلت."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Opens soon"
-msgstr "يبدأ قريبًا"
-
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "ادفع لأي شخص، واستلم المال."
@@ -281,21 +213,9 @@ msgstr "الأشخاص"
 msgid "Privacy"
 msgstr "الخصوصية"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Prize"
-msgstr "الجائزة"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "الإيصالات"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Revealed at launch"
-msgstr "يظهر عند البدء"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "seconds"
-msgstr "ثانية"
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "See the bounty"
@@ -305,29 +225,27 @@ msgstr "شاهد المكافأة"
 msgid "See what others trade, and copy it."
 msgstr "شاهد صفقات الآخرين، وانسخها."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Select to copy"
-msgstr "حدّد للنسخ"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
 msgstr "ست لغات"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Somebody\n"
+"took the {money}."
+msgstr "أخذ شخص ما\n"
+"مبلغ {money}."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Soon we’ll even give you its secret key."
+msgstr "قريبًا سنعطيك حتى مفتاحها السري."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Source code"
 msgstr "الشيفرة المصدرية"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Stellar address"
-msgstr "عنوان Stellar"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Stellar dApps"
 msgstr "تطبيقات Stellar اللامركزية"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Stellar Mainnet"
-msgstr "شبكة Stellar الرئيسية"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Stellar’s plan for 2027, working today"
@@ -346,30 +264,6 @@ msgstr "بدّل عملة بأخرى."
 msgid "Tap two phones together to pay."
 msgstr "قرّب هاتفين للدفع."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "The $500 bounty"
-msgstr "مكافأة 500 دولار"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The bounty balance changed"
-msgstr "تغيّر رصيد المكافأة"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The key and address appear here when the bounty opens."
-msgstr "سيظهر المفتاح والعنوان هنا عند بدء التحدي."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The old key has zero signing weight. The contract checks a new quantum-safe key for this same address."
-msgstr "وزن توقيع المفتاح القديم صفر. يتحقق العقد من مفتاح جديد مقاوم للهجمات الكمّية للعنوان نفسه."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The rules"
-msgstr "القواعد"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Time left"
-msgstr "الوقت المتبقي"
-
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
 msgstr "جرّب محفظتنا، إنها تعمل الآن"
@@ -378,21 +272,17 @@ msgstr "جرّب محفظتنا، إنها تعمل الآن"
 msgid "Type it: “20 USDC to Ada”"
 msgstr "اكتبها: «20 USDC إلى Ada»"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Unavailable"
-msgstr "غير متاح"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC من شبكات أخرى"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "View on Stellar Expert"
-msgstr "عرض على Stellar Expert"
+msgid "We even give you its secret key."
+msgstr "نعطيك حتى مفتاحها السري."
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Wallet balance"
-msgstr "رصيد المحفظة"
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "نبحث عن الطريقة، وسنكتبها هنا."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "What does it cost?"
@@ -418,29 +308,13 @@ msgstr "ما تحرّك اليوم"
 msgid "What no other Stellar wallet does"
 msgstr "ما لا تفعله أي محفظة أخرى على Stellar"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "What we do"
-msgstr "ماذا نفعل"
-
 #: apps/web/src/front/rest/road.tsx
 msgid "What you can do"
 msgstr "ما يمكنك فعله"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "What you get"
-msgstr "ماذا تحصل عليه"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "What’s in it"
-msgstr "ما بداخلها"
-
 #: apps/web/src/front/rest/questions.tsx
 msgid "What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "يبقى ما في محفظتك في عنوانك أنت، لكن لن يمكنك الدفع من هنا بعد ذلك. بكلماتك الاحتياطية الـ24 وشفرتنا المفتوحة يمكنك نقل العنوان إلى مفتاح عادي من دوننا. جرّبنا ذلك وخادمنا متوقف. من دون تلك الكلمات لا يمكنك ذلك، فاحفظها."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Why can you publish it?"
-msgstr "لماذا يمكنكم نشره؟"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Why the key opens nothing"

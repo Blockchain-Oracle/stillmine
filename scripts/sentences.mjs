@@ -89,14 +89,15 @@ export const [firstFiles, laterFiles, gateFiles] = [now, later, gate].map(named)
 async function check() {
   const { default: ts } = await import('typescript')
   const web = join(ROOT, 'apps/web/src')
-  const [front, rest] = [join(web, 'front'), join(web, 'front/rest')]
+  const [front, rest, hack] = [join(web, 'front'), join(web, 'front/rest'), join(web, 'front/hack')]
   const inside = (dir) => (f) => f.startsWith(`${dir}/`)
   const says = {
     wallets: (f) => first.has(f),
     laterWords: (f) => later.includes(f),
     firstWords: (f) => gate.includes(f),
-    front: (f) => inside(front)(f) && !inside(rest)(f),
+    front: (f) => inside(front)(f) && !inside(rest)(f) && !inside(hack)(f),
     rest: inside(rest),
+    hack: inside(hack),
   }
   /** The words' name, or where a page's own are kept. */
   const wordsOf = (arg) => {
@@ -105,9 +106,11 @@ async function check() {
       ? name
       : /rest\/locales|\.\/locales\/more/.test(name)
         ? 'rest'
-        : /locales\/words/.test(name)
-          ? 'front'
-          : name
+        : /locales\/bounty/.test(name)
+          ? 'hack'
+          : /locales\/words/.test(name)
+            ? 'front'
+            : name
   }
   const speaks = (code) => /from '@lingui\/(core|react)\/macro'/.test(code)
   /** What a file loads by itself, and with which words. */

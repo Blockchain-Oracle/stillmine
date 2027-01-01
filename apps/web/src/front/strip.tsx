@@ -1,23 +1,38 @@
-/** The banner returns with the header and leads to the dedicated bounty page. */
+/** The banner over our front page: there's a bounty, and where it is. */
 import { t } from '@lingui/core/macro'
-import { left, useBounty } from './bounty.ts'
+import { Link } from 'wouter'
+import { left, prize, two, useBounty, useNow } from './bounty.ts'
 
 export function Strip() {
-  const [it, now] = useBounty()
-  const title = {
-    checking: t`The $500 bounty`,
-    unavailable: t`The $500 bounty`,
-    soon: t`The $500 bounty opens soon`,
-    open: t`The $500 bounty is live`,
-    held: t`The $500 never moved`,
-    moved: t`The bounty balance changed`,
+  const it = useBounty()
+  const [d, h, m, s] = left(it, useNow(it))
+  const money = prize(it)
+  // What it says where there's room, and on a phone.
+  const [says, short = says] = {
+    soon: [t`Soon: hack our wallet and keep the ${money}`, t`Soon: a ${money} bounty`],
+    open: [t`A ${money} bounty is on: hack our wallet and keep the money`, t`A ${money} bounty is on`],
+    held: [t`Nobody took the ${money}`],
+    moved: [t`Somebody took the ${money}`],
   }[it.is]
+  // Only once there's a day to count to.
+  const counts = it.is === 'open' || (it.is === 'soon' && !!it.opens)
   return (
-    <a className="strip" href="/bounty">
-      <b>{title}</b>
+    <Link className="strip" href="/bounty">
+      <b>
+        <span>{says}</span>
+        <span>{short}</span>
+      </b>
       <span className="strip-left">
-        {it.is === 'open' ? <span dir="ltr">{left(it, now).join(':')}</span> : t`See how`}
+        {counts && (
+          <span dir="ltr">
+            {t`${d} days`} {two(h)}:{two(m)}:{two(s)}
+          </span>
+        )}
+        <span className={counts ? 'wide' : undefined}>{it.is === 'open' ? t`Try it` : t`See it`}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
       </span>
-    </a>
+    </Link>
   )
 }

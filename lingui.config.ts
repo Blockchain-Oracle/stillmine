@@ -25,7 +25,12 @@ export default defineConfig({
     {
       path: '<rootDir>/apps/web/src/front/locales/words-{locale}',
       include: ['<rootDir>/apps/web/src/front'],
-      exclude: ['**/front/rest/**'],
+      exclude: ['**/front/rest/**', '**/front/hack/**'],
+    },
+    // The bounty's page has its own, and nobody else downloads them.
+    {
+      path: '<rootDir>/apps/web/src/front/hack/locales/bounty-{locale}',
+      include: ['<rootDir>/apps/web/src/front/hack'],
     },
     // And its first screen doesn't wait for what's said further down.
     {

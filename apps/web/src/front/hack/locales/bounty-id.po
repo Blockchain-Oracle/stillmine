@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-31 22:55+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: id\n"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Hack our wallet.</0> <1>Keep the <2/></1>"
+msgstr "<0>Retas dompet kami.</0> <1>Ambil <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Nobody</0> <1>took the <2/></1>"
+msgstr "<0>Tak ada yang</0> <1>mengambil <2/></1>"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "<0>Somebody</0> <1>took the <2/></1>"
+msgstr "<0>Seseorang</0> <1>mengambil <2/></1>"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "14 days"
+msgstr "14 hari"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "500 USDC, in one Stillmine wallet on Stellar {network}"
+msgstr "500 USDC, di satu dompet Stillmine di Stellar {network}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "And the address it belongs to"
+msgstr "Dan alamat pemilik kunci itu"
+
+#. Before the number of Stellar’s newest block
+#: apps/web/src/front/hack/page.tsx
+msgid "Block"
+msgstr "Blok"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Checked on this device: the key belongs to this address"
+msgstr "Sudah dicek di perangkat ini: kunci ini milik alamat ini"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Close"
+msgstr "Tutup"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copied"
+msgstr "Disalin"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy"
+msgstr "Salin"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the address"
+msgstr "Salin alamatnya"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Copy the key"
+msgstr "Salin kuncinya"
+
+#. placeholder {0}: moment(end)
+#: apps/web/src/front/hack/page.tsx
+msgid "Ends {0}"
+msgstr "Berakhir {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Everybody had its secret key for 14 days. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "Semua orang punya kunci rahasianya selama 14 hari. Di dompet Stellar biasa, itu saja sudah cukup."
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Going after people, our servers or anybody else’s wallet"
+msgstr "Menyerang orang, server kami, atau dompet orang lain"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How can I check?"
+msgstr "Bagaimana cara memeriksanya?"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How long"
+msgstr "Berapa lama"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "How you win"
+msgstr "Cara menang"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "In it right now"
+msgstr "Isinya saat ini"
+
+#. placeholder {0}: moment(it.went)
+#: apps/web/src/front/hack/page.tsx
+msgid "It left {0}"
+msgstr "Keluar {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key"
+msgstr "Kunci rahasianya"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Its secret key goes here"
+msgstr "Kunci rahasianya nanti di sini"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Look out"
+msgstr "Hati-hati"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Move the USDC out. It’s yours, and you don’t have to ask"
+msgstr "Pindahkan USDC-nya keluar. Itu milik Anda, tak perlu izin"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Never send anything to this address. Nobody from us will ask you to"
+msgstr "Jangan pernah mengirim apa pun ke alamat ini. Tak ada dari kami yang akan memintanya"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Not allowed"
+msgstr "Tidak boleh"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Nothing. We don’t open the wallet until it’s over"
+msgstr "Tidak ada. Kami tidak membuka dompet itu sampai selesai"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "On an ordinary Stellar address, the secret key moves all the money. On this one it’s switched off. A contract moves the money, and only for a new, quantum-safe key."
+msgstr "Di alamat Stellar biasa, kunci rahasia memindahkan semua uang. Di alamat ini kunci itu mati. Sebuah kontrak yang memindahkan uang, dan hanya untuk kunci baru yang tahan kuantum."
+
+#. placeholder {0}: moment(it.opens)
+#: apps/web/src/front/hack/page.tsx
+msgid "Opens {0}"
+msgstr "Dibuka {0}"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "See it on Stellar"
+msgstr "Lihat di Stellar"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Soon"
+msgstr "Segera"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar {name}, live"
+msgstr "Stellar {name}, langsung"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Stellar can’t be reached right now"
+msgstr "Stellar tidak bisa dihubungi saat ini"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "Testnet coins are worth nothing"
+msgstr "Koin Testnet tidak bernilai apa-apa"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The $500 bounty"
+msgstr "Hadiah $500"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The 14 days are over"
+msgstr "14 hari sudah berakhir"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "The address it belongs to"
+msgstr "Alamat pemilik kunci ini"
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "The rules"
+msgstr "Aturannya"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "Kami bahkan memberi Anda kunci rahasianya. Di dompet Stellar biasa, itu saja sudah cukup."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ll even give you its secret key. On an ordinary Stellar wallet, that’s all you’d need."
+msgstr "Kami bahkan akan memberi Anda kunci rahasianya. Di dompet Stellar biasa, itu saja sudah cukup."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "Kami sedang mencari tahu caranya, dan akan menuliskannya di sini."
+
+#: apps/web/src/front/hack/page.tsx
+msgid "We’ve taken it back since"
+msgstr "Sudah kami ambil kembali"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What we do"
+msgstr "Yang kami lakukan"
+
+#: apps/web/src/front/hack/page.tsx
+msgid "What will be in it"
+msgstr "Isinya nanti"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "What’s in it"
+msgstr "Isinya"
+
+#: apps/web/src/front/hack/sheets.tsx
+msgid "When the bounty opens, follow the address link to see the USDC balance and check that the old key has a weight of zero on Stellar."
+msgstr "Saat tantangan dimulai, buka tautan alamat untuk melihat saldo USDC dan memastikan bobot kunci lama di Stellar adalah nol."
+
+#: apps/web/src/front/hack/page.tsx
+#: apps/web/src/front/hack/sheets.tsx
+msgid "Why can you publish the key?"
+msgstr "Kenapa kuncinya dipublikasikan?"

@@ -130,15 +130,15 @@
   }
 }
 
-/* ---- The strip: the bounty in one line ---- */
+/* ---- The strip: there's a bounty, and it leads to its page ---- */
 .strip {
   position: sticky;
-  top: 0;
   z-index: 4;
+  top: 0;
   display: flex;
-  gap: 18px;
+  gap: 28px;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   height: 46px;
   padding-inline: var(--m);
   font-size: 15px;
@@ -163,15 +163,35 @@
   }
   > b {
     font-weight: 560;
+    white-space: nowrap;
+
+    span + span {
+      display: none;
+    }
   }
 }
 .strip-left {
   display: flex;
-  gap: 6px;
+  gap: 14px;
   align-items: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: #ffd81f;
+
+  svg {
+    width: 17px;
+    margin-inline-start: -8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    scale: var(--way) 1;
+    transition: translate 0.25s var(--springs);
+  }
+  .strip:hover & svg {
+    translate: calc(3px * var(--way)) 0;
+  }
 }
 
 /* ---- The header: one shape that hangs from the top edge, drawn in tab.ts. `--c` is the colour of the page behind it ---- */
@@ -1452,6 +1472,58 @@
   text-underline-offset: 4px;
 }
 
+/* ---- The bounty ---- */
+.dare {
+  background: var(--color-page);
+}
+.poster {
+  --lit: #ffd81f;
+  --ring: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: clamp(48px, 8vh, 88px) var(--m) clamp(40px, 6vh, 64px);
+  color: #fff;
+  background: #111110;
+  transform-origin: 50% 30%;
+
+  [data-theme="dark"] & {
+    background: #1a1a18;
+  }
+}
+.poster h2 {
+  white-space: pre-line;
+}
+.poster .clock {
+  --clock-high: 27vh;
+  --clock-quiet: #a9a8a0;
+  margin-block: clamp(30px, 5vh, 60px);
+  color: var(--lit);
+}
+.po-end {
+  display: flex;
+  gap: 24px 40px;
+  align-items: center;
+  justify-content: space-between;
+
+  p {
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.35;
+    color: #d5d4cd;
+  }
+}
+
+/* While its own page comes, that page is already in its colour. */
+.hack-soon {
+  min-height: 100svh;
+  background: #ffd81f;
+
+  [data-theme="dark"] & {
+    background: #0f0f0e;
+  }
+}
+
 /* A sheet, as in the wallet. A press beside it closes it, so what's in it has the padding. */
 .sheet {
   width: min(480px, calc(100vw - 24px));
@@ -1642,6 +1714,14 @@
     gap: 12px;
     padding-inline: 16px;
     font-size: 13.5px;
+
+    > b span {
+      display: none;
+
+      + span {
+        display: inline;
+      }
+    }
   }
   .hd-on {
     display: none;
@@ -1843,6 +1923,14 @@
       width: 48px;
       height: 48px;
     }
+  }
+  .poster {
+    min-height: 0;
+    padding: 64px var(--m) 84px;
+  }
+  .po-end {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .qs {
     grid-template-columns: 1fr;

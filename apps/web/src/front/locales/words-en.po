@@ -7,6 +7,18 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: apps/web/src/front/strip.tsx
+msgid "{d} days"
+msgstr "{d} days"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on"
+msgstr "A {money} bounty is on"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on: hack our wallet and keep the money"
+msgstr "A {money} bounty is on: hack our wallet and keep the money"
+
 #: apps/web/src/front/held.tsx
 msgid "A code that opens Stillmine on your phone"
 msgstr "A code that opens Stillmine on your phone"
@@ -22,6 +34,11 @@ msgstr "Couldn’t load that language."
 #: apps/web/src/front/cord.tsx
 msgid "Dark"
 msgstr "Dark"
+
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "days"
+msgstr "days"
 
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
@@ -45,6 +62,11 @@ msgstr "Get Stillmine"
 msgid "Get the extension"
 msgstr "Get the extension"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "hours"
+msgstr "hours"
+
 #: apps/web/src/front/panes.tsx
 msgid "How it works, step by step"
 msgstr "How it works, step by step"
@@ -61,9 +83,18 @@ msgstr "Install it from a file, in three steps"
 msgid "Language"
 msgstr "Language"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "minutes"
+msgstr "minutes"
+
 #: apps/web/src/front/opening.tsx
 msgid "No other Stellar wallet does this."
 msgstr "No other Stellar wallet does this."
+
+#: apps/web/src/front/strip.tsx
+msgid "Nobody took the {money}"
+msgstr "Nobody took the {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
@@ -82,33 +113,34 @@ msgstr "Open wallet"
 msgid "Quantum-safe. Gas is on us. Always."
 msgstr "Quantum-safe. Gas is on us. Always."
 
-#: apps/web/src/front/strip.tsx
-msgid "See how"
-msgstr "See how"
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "seconds"
+msgstr "seconds"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty"
-msgstr "The $500 bounty"
+msgid "See it"
+msgstr "See it"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty is live"
-msgstr "The $500 bounty is live"
+msgid "Somebody took the {money}"
+msgstr "Somebody took the {money}"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty opens soon"
-msgstr "The $500 bounty opens soon"
+msgid "Soon: a {money} bounty"
+msgstr "Soon: a {money} bounty"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 never moved"
-msgstr "The $500 never moved"
-
-#: apps/web/src/front/strip.tsx
-msgid "The bounty balance changed"
-msgstr "The bounty balance changed"
+msgid "Soon: hack our wallet and keep the {money}"
+msgstr "Soon: hack our wallet and keep the {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "The newest build, for Apple’s Simulator"
 msgstr "The newest build, for Apple’s Simulator"
+
+#: apps/web/src/front/strip.tsx
+msgid "Try it"
+msgstr "Try it"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"

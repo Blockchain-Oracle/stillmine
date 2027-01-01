@@ -1,0 +1,706 @@
+/* The bounty's own page: one screen. Everything in it stands inside `.hk`. */
+.hk {
+  --ink: #17160f;
+  --quiet: #5c4f0e;
+  --one: #17160f;
+  --two: #fff;
+  --card: #fff;
+  --card-ink: #111110;
+  --card-soft: #6d6c66;
+  --card-fill: #f2f2f0;
+  --card-one: #17160f;
+  --card-two: #ffd81f;
+  --clock-quiet: var(--quiet);
+  --clock-high: 23svh;
+  --m: max(52px, calc((100vw - 1380px) / 2));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.4svh, 30px);
+  justify-content: space-between;
+  min-height: 100svh;
+  padding: clamp(84px, 11svh, 116px) var(--m) clamp(10px, 1.8svh, 20px);
+  color: var(--ink);
+  background: #ffd81f;
+
+  [data-theme="dark"] & {
+    --ink: #ffd81f;
+    --quiet: #a9a8a0;
+    --one: #ffd81f;
+    --card: #1d1d1b;
+    --card-ink: #f2f1ee;
+    --card-soft: #9b9992;
+    --card-fill: #2b2b28;
+    --card-one: #ffd81f;
+    --card-two: #fff;
+    background: #0f0f0e;
+  }
+}
+
+/* ---- What it is, and the money ---- */
+.hk-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 32px;
+  align-items: end;
+  container-type: inline-size;
+
+  > * {
+    --head: min(7.7cqw, 12svh, 124px);
+
+    &:lang(es),
+    &:lang(pt),
+    &:lang(fr) {
+      --head: min(6.4cqw, 11svh, 104px);
+    }
+  }
+  h1 {
+    font-size: var(--head);
+    line-height: 1.1;
+    text-wrap: wrap;
+    white-space: nowrap;
+
+    [data-theme="dark"] & {
+      color: #fff;
+    }
+    > span {
+      display: block;
+    }
+  }
+}
+/* The headline's amount is the balance, and our two lines are tied round it. */
+.hk-money {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.11em 0.26em;
+  margin-inline: 0.1em 0.06em;
+  font-weight: 640;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+
+  /* The rolling digits have no line to stand on. This gives them the headline's. */
+  &::before {
+    content: "\200b";
+  }
+  [data-theme="dark"] & {
+    color: #ffd81f;
+  }
+  .rolls {
+    width: 0.6em;
+    height: 0.92em;
+  }
+  small {
+    align-self: end;
+    margin-inline-start: 0.2em;
+    font-size: 0.5em;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  [data-is="moved"] & {
+    color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+}
+/* It stands on the line that runs from the money. */
+.hk-worth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: end;
+  max-width: 330px;
+  padding-bottom: calc(var(--head) * 0.55 + 20px);
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 580;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  /* 500 USDC ≈ so many XLM, in that order in every language. */
+  [dir="rtl"] & {
+    direction: ltr;
+    justify-content: start;
+
+    .hk-held {
+      justify-content: start;
+    }
+  }
+  > span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  > [dir="ltr"]:nth-child(3) {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s;
+
+    &[data-here] {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+  img,
+  .hk-xlm {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+  i {
+    font-style: normal;
+  }
+}
+.hk-held {
+  flex: 0 0 100%;
+  justify-content: end;
+  font-weight: 520;
+  color: var(--quiet);
+}
+.hk-xlm {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #111110;
+
+  .stellar {
+    width: 13px;
+  }
+}
+.hk-intro {
+  padding-top: clamp(10px, 1.7svh, 18px);
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 520;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.hk-when {
+  justify-self: end;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 520;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+/* ---- The key and its address ---- */
+.hk-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(80px, 8.4vw, 124px);
+  padding: clamp(16px, 2.6svh, 26px) 28px;
+  color: var(--card-ink);
+  background: var(--card);
+  border-radius: 32px;
+}
+.hk-row {
+  display: grid;
+  grid-template-columns: 52px auto minmax(0, 1fr) auto;
+  gap: 5px 0;
+  align-items: center;
+
+  .fr & h2 {
+    grid-area: 1 / 2;
+    margin-inline-start: 18px;
+    font-size: 16px;
+    font-weight: 520;
+    line-height: 1.25;
+    letter-spacing: 0;
+    white-space: normal;
+    color: var(--card-soft);
+  }
+  .fr-away {
+    position: relative;
+    grid-area: 1 / 3;
+    justify-self: start;
+    padding-block: 0;
+    margin-inline-start: 14px;
+    font-size: 16px;
+    line-height: 1.25;
+    white-space: nowrap;
+
+    /* As large as a finger. */
+    &::before {
+      position: absolute;
+      inset: -12px -6px;
+      content: "";
+    }
+  }
+}
+.hk-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-area: 1 / 1 / 3;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #ffd81f;
+  background: #17160f;
+  border-radius: 50%;
+
+  svg {
+    width: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &[data-face] {
+    color: #17160f;
+    background: #ffd81f;
+
+    svg {
+      width: 100%;
+      stroke-width: 1.5;
+    }
+  }
+  [data-theme="dark"] &:not([data-face]) {
+    color: #17160f;
+    background: #ffd81f;
+  }
+}
+.hk-code {
+  display: grid;
+  grid-area: 2 / 2 / 3 / 4;
+  grid-template-columns: repeat(5, max-content);
+  gap: 0 0.5em;
+  margin-inline-start: 18px;
+  font-size: clamp(16px, min(1.38vw, 2.6svh), 21px);
+  font-weight: 580;
+  line-height: 1.32;
+  letter-spacing: 0.015em;
+
+  /* It's written from the left there too. */
+  [dir="rtl"] & {
+    justify-content: end;
+    margin-inline: 0 18px;
+  }
+}
+.hk-copy {
+  display: grid;
+  grid-area: 1 / 4 / 3;
+  height: 46px;
+  padding-inline: 20px;
+  font-size: 16px;
+
+  > span {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s;
+  }
+  > span:last-child,
+  &[data-done] > span:first-child {
+    opacity: 0;
+  }
+  &[data-done] > span:last-child {
+    opacity: 1;
+  }
+  &[data-quiet] {
+    padding-inline: 20px;
+    color: var(--card-ink);
+    background: var(--card-fill);
+  }
+  [data-theme="dark"] &:not([data-quiet]) {
+    color: #17160f;
+    background: #ffd81f;
+  }
+}
+
+/* ---- One line through all of it ---- */
+.hk-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--one);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-other] {
+    stroke: var(--two);
+  }
+  [data-part="key"] {
+    --one: var(--card-one);
+    --two: var(--card-two);
+
+    path {
+      stroke-width: 4.5;
+    }
+  }
+}
+.hk-tick {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  color: #ffd81f;
+  background: #17160f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--card);
+  animation: hk-lands 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+
+  svg {
+    stroke-width: 3;
+  }
+  [data-theme="dark"] & {
+    color: #17160f;
+    background: #ffd81f;
+  }
+}
+@keyframes hk-lands {
+  from {
+    scale: 0;
+  }
+}
+
+/* ---- Stellar this moment, and what's one press away ---- */
+.hk-foot {
+  display: flex;
+  gap: 0 40px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16.5px;
+  font-weight: 540;
+}
+.hk-now {
+  display: flex;
+  gap: 4px 24px;
+  align-items: center;
+  color: var(--quiet);
+  white-space: nowrap;
+
+  > span {
+    display: flex;
+    gap: 0.35em;
+    align-items: center;
+  }
+}
+.hk-more {
+  display: flex;
+  gap: 4px 28px;
+  align-items: center;
+
+  button {
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+}
+
+/* Keep the card and the rules in view under a laptop's browser bars. */
+@media (min-width: 900px) and (max-height: 650px) {
+  .hk {
+    --clock-high: 21svh;
+    gap: 6px;
+    padding-block: 78px 2px;
+  }
+  .hk .hk-line > * {
+    --head: min(7.7cqw, 10.5svh);
+    &:lang(es),
+    &:lang(pt),
+    &:lang(fr) {
+      --head: min(5.8cqw, 10.5svh);
+    }
+  }
+  .hk-line h1 > span + span {
+    margin-top: 6px;
+  }
+  .hk-intro {
+    grid-area: 2 / 1 / 3 / -1;
+    padding-block-start: 10px;
+    padding-inline-end: 180px;
+    font-size: 16px;
+  }
+  .hk[data-is="soon"] .hk-intro {
+    padding-inline-end: 14%;
+  }
+  .hk-when {
+    grid-area: 2 / 2;
+  }
+  .hk-card {
+    padding-block: 9px;
+  }
+  .hk-foot {
+    font-size: 15px;
+  }
+  .fr:has(.hk) .cord {
+    inset-inline-end: 24%;
+  }
+}
+
+/* ---- Narrower: the address stands under its key ---- */
+@media (max-width: 1099px) {
+  .hk {
+    --m: 40px;
+  }
+  .hk-card {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .hk-code {
+    grid-template-columns: repeat(7, max-content);
+    font-size: clamp(15px, 2.1vw, 21px);
+  }
+  .fr:has(.hk) .cord {
+    display: none;
+  }
+  .hk-worth {
+    max-width: 230px;
+  }
+  .hk-foot {
+    flex-direction: column;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) and (max-height: 850px) {
+  .hk {
+    --clock-high: 18svh;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .hk-card {
+    gap: 14px;
+    padding-block: 8px;
+  }
+  .hk-code {
+    font-size: 16px;
+  }
+  .hk-foot {
+    flex-flow: row wrap;
+    gap: 0 16px;
+    justify-content: space-around;
+    font-size: 14px;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hk-worth {
+    grid-column: 1 / -1;
+    justify-content: start;
+    max-width: none;
+    padding: 16px 0 0;
+  }
+  .hk-held {
+    flex: none;
+  }
+}
+/* ---- A phone ---- */
+@media (max-width: 599px) {
+  .hk {
+    --m: 18px;
+    --clock-high: 14svh;
+    gap: clamp(7px, 1.6svh, 22px);
+    padding: 70px var(--m) 2px;
+  }
+  /* It would hang over the headline. */
+  .fr:has(.hk) .cord {
+    display: none;
+  }
+  .hk-line {
+    display: block;
+    text-align: center;
+
+    h1 {
+      font-size: 8.3cqw;
+      line-height: 1.08;
+      white-space: normal;
+
+      > span {
+        display: inline;
+      }
+    }
+  }
+  .hk-money {
+    display: flex;
+    justify-content: center;
+    padding: 0.13em 0;
+    margin: 0.1em 0 0;
+    font-size: min(23cqw, 13.4svh);
+  }
+  .fr .hk-worth {
+    justify-content: center;
+    max-width: none;
+    padding: 9px 0 0;
+    font-size: 16px;
+
+    img,
+    .hk-xlm {
+      width: 18px;
+      height: 18px;
+    }
+    .stellar {
+      width: 11px;
+    }
+  }
+  .hk-worth > .hk-held,
+  .hk-when {
+    display: none;
+  }
+  .hk-intro {
+    padding-top: clamp(5px, 1.2svh, 12px);
+    font-size: 16px;
+    line-height: 1.28;
+    text-wrap: balance;
+  }
+  /* The cable goes down beside it. */
+  .hk .clock {
+    margin-inline-end: 3px;
+  }
+  .hk-card {
+    gap: 9px;
+    padding: 11px 14px 13px;
+    border-radius: 26px;
+  }
+  .hk-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 3px 0;
+
+    .fr & h2 {
+      margin-inline-start: 11px;
+    }
+    .fr-away {
+      grid-area: 2 / 2 / 3 / 4;
+      justify-self: end;
+      margin: 0;
+      font-size: 15px;
+    }
+  }
+  .hk-mark {
+    grid-area: 1 / 1;
+    width: 36px;
+    height: 36px;
+
+    svg {
+      width: 18px;
+    }
+  }
+  .hk-code {
+    grid-area: 2 / 2 / 3 / 4;
+    grid-template-columns: repeat(5, max-content);
+    justify-content: space-between;
+    margin-inline-start: 11px;
+    font-size: min(4.05vw, 18px);
+  }
+  .hk-copy {
+    grid-area: 1 / 3;
+    height: 38px;
+    padding-inline: 17px;
+
+    &[data-quiet] {
+      padding-inline: 17px;
+    }
+  }
+  /* The address is there in short. Its button copies all of it. */
+  .hk-mark[data-face] ~ .hk-code {
+    display: flex;
+    gap: 0.35em;
+    justify-content: flex-start;
+
+    span:not(:first-child, :last-child) {
+      display: none;
+    }
+    span:first-child::after {
+      margin-inline-start: 0.35em;
+      content: "…";
+    }
+  }
+  [dir="rtl"] .hk-row .hk-code {
+    justify-content: flex-end;
+    margin-inline: 0 11px;
+  }
+  .hk-lines path {
+    stroke-width: 5;
+  }
+  .hk-tick {
+    width: 20px;
+    height: 20px;
+    margin: -10px;
+  }
+  .hk-foot {
+    font-size: 14px;
+  }
+  .hk-now {
+    gap: 2px 14px;
+    justify-content: center;
+
+    > span:first-child:not(:last-child) {
+      display: none;
+    }
+  }
+  .hk-more {
+    gap: 18px;
+    font-size: 15px;
+    white-space: nowrap;
+
+    &:lang(es),
+    &:lang(pt),
+    &:lang(id) {
+      gap: 14px;
+      font-size: 14px;
+    }
+    button {
+      min-height: 40px;
+    }
+  }
+}
+@media (max-width: 374px) {
+  .hk {
+    gap: 6px;
+  }
+  .hk-money {
+    font-size: min(23cqw, 12.6svh);
+  }
+  .fr .hk-row h2 {
+    font-size: 14.5px;
+  }
+  .hk-copy,
+  .hk-copy[data-quiet] {
+    padding-inline: 13px;
+  }
+  .hk-row .fr-away {
+    grid-area: 3 / 2 / 4 / 4;
+    justify-self: start;
+    margin-inline-start: 11px;
+  }
+}
+/* Longer words, on one line all the same. */
+@media (max-width: 599px) and (max-height: 779px) {
+  .hk-line h1 {
+    &:lang(es),
+    &:lang(pt),
+    &:lang(fr) {
+      font-size: 6cqw;
+    }
+    &:lang(es) {
+      font-size: 5.6cqw;
+    }
+    .hk-money {
+      font-size: min(23cqw, 13.4svh);
+    }
+  }
+}
+/* Taller than a phone under its browser's bar: the headline takes the room. */
+@media (max-width: 599px) and (min-height: 780px) {
+  .hk-line h1 {
+    font-size: 12.6cqw;
+
+    > span:first-child {
+      display: block;
+    }
+  }
+  .hk-money {
+    font-size: 23cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hk-tick {
+    animation: none;
+  }
+}

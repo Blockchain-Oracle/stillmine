@@ -7,18 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "14 days"
-msgstr "14 days"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "14 days are up. The $500 stayed put."
-msgstr "14 days are up. The $500 stayed put."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "500 USDC, in one Stillmine wallet on Stellar"
-msgstr "500 USDC, in one Stillmine wallet on Stellar"
-
 #: apps/web/src/front/rest/key.tsx
 msgid "A real address"
 msgstr "A real address"
@@ -71,25 +59,9 @@ msgstr "Can I lose money?"
 msgid "Can others see what I trade?"
 msgstr "Can others see what I trade?"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Can’t check the bounty right now."
-msgstr "Can’t check the bounty right now."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Challenge length"
-msgstr "Challenge length"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Checking the bounty…"
-msgstr "Checking the bounty…"
-
 #: apps/web/src/front/rest/end.tsx
 msgid "Chrome extension"
 msgstr "Chrome extension"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Close"
-msgstr "Close"
 
 #: apps/web/src/front/rest/rail.tsx
 msgid "Collectibles"
@@ -99,25 +71,9 @@ msgstr "Collectibles"
 msgid "Connect MetaMask"
 msgstr "Connect MetaMask"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copied"
-msgstr "Copied"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copy"
-msgstr "Copy"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Copy {label}"
-msgstr "Copy {label}"
-
 #: apps/web/src/front/rest/end.tsx
 msgid "Credits"
 msgstr "Credits"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Disabled key"
-msgstr "Disabled key"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "Earn on what you keep."
@@ -135,6 +91,10 @@ msgstr "Every coin up close"
 msgid "Every wallet has a secret key."
 msgstr "Every wallet has a secret key."
 
+#: apps/web/src/front/rest/dare.tsx
+msgid "Everybody had its secret key for 14 days."
+msgstr "Everybody had its secret key for 14 days."
+
 #: apps/web/src/front/rest/questions.tsx
 msgid "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
 msgstr "Gas is on us: we pay Stellar’s network fee for every payment, swap, bet and trade, and Stellar’s deposit too. If you win in Up or Down, we keep 3% of the win, and that’s all we take. Whoever you swap, lend or trade with may take a fee of their own. You see what you get before you approve."
@@ -144,24 +104,14 @@ msgid "Go long or short, up to 10×."
 msgstr "Go long or short, up to 10×."
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Going after people, our servers or anybody else’s wallet"
-msgstr "Going after people, our servers or anybody else’s wallet"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "hours"
-msgstr "hours"
+msgid "Hack our wallet.\n"
+"Keep the {money}."
+msgstr "Hack our wallet.\n"
+"Keep the {money}."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "How it works"
 msgstr "How it works"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "How long"
-msgstr "How long"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "How you win"
-msgstr "How you win"
 
 #: apps/web/src/front/rest/road.tsx
 msgid "In the browser, the next round on Bitcoin and what a bet of $5 would pay. On the phone, a round that’s running. In the extension, one that was won."
@@ -183,10 +133,6 @@ msgstr "In the extension, a trade of nilo’s about to be copied with $10. In th
 msgid "Is Stillmine on Mainnet?"
 msgstr "Is Stillmine on Mainnet?"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Its address and its disabled key"
-msgstr "Its address and its disabled key"
-
 #: apps/web/src/front/rest/key.tsx
 msgid "Keep your Stellar address.\n"
 "Make it quantum-safe."
@@ -197,10 +143,6 @@ msgstr "Keep your Stellar address.\n"
 msgid "Look around first"
 msgstr "Look around first"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "minutes"
-msgstr "minutes"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Money by link"
 msgstr "Money by link"
@@ -208,10 +150,6 @@ msgstr "Money by link"
 #: apps/web/src/front/rest/rail.tsx
 msgid "More of the wallet"
 msgstr "More of the wallet"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Move the USDC out. It’s yours, and you don’t have to ask"
-msgstr "Move the USDC out. It’s yours, and you don’t have to ask"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Never on a website, and this one has nowhere to type them. If a page that looks like ours asks, it isn’t us."
@@ -226,16 +164,14 @@ msgid "No lost memos"
 msgstr "No lost memos"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Not allowed"
-msgstr "Not allowed"
+msgid "Nobody\n"
+"took the {money}."
+msgstr "Nobody\n"
+"took the {money}."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
 msgstr "Not by keeping it or paying with it. When you earn, you lend through others on Stellar, such as Blend, and if loans aren’t paid back you can lose some of it. A bet that’s wrong is gone. A long or short can lose what you put in, never more. The page says so before you slide."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Nothing. We don’t open the wallet until it’s over"
-msgstr "Nothing. We don’t open the wallet until it’s over"
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "On Stellar everybody’s payments are public, with their address and without a name. In Stillmine you have a page others can follow and copy only if you turn it on, and one switch hides it again."
@@ -265,10 +201,6 @@ msgstr "One day, a quantum computer could work it out."
 msgid "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 msgstr "One phone asks for 3 XLM, the other pays with a slide, and both say it arrived."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Opens soon"
-msgstr "Opens soon"
-
 #: apps/web/src/front/rest/road.tsx
 msgid "Pay anyone, and get paid."
 msgstr "Pay anyone, and get paid."
@@ -281,21 +213,9 @@ msgstr "People"
 msgid "Privacy"
 msgstr "Privacy"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Prize"
-msgstr "Prize"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Receipts"
 msgstr "Receipts"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Revealed at launch"
-msgstr "Revealed at launch"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "seconds"
-msgstr "seconds"
 
 #: apps/web/src/front/rest/dare.tsx
 msgid "See the bounty"
@@ -305,29 +225,27 @@ msgstr "See the bounty"
 msgid "See what others trade, and copy it."
 msgstr "See what others trade, and copy it."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Select to copy"
-msgstr "Select to copy"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Six languages"
 msgstr "Six languages"
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Somebody\n"
+"took the {money}."
+msgstr "Somebody\n"
+"took the {money}."
+
+#: apps/web/src/front/rest/dare.tsx
+msgid "Soon we’ll even give you its secret key."
+msgstr "Soon we’ll even give you its secret key."
 
 #: apps/web/src/front/rest/end.tsx
 msgid "Source code"
 msgstr "Source code"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Stellar address"
-msgstr "Stellar address"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "Stellar dApps"
 msgstr "Stellar dApps"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Stellar Mainnet"
-msgstr "Stellar Mainnet"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Stellar’s plan for 2027, working today"
@@ -346,30 +264,6 @@ msgstr "Swap one coin for another."
 msgid "Tap two phones together to pay."
 msgstr "Tap two phones together to pay."
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "The $500 bounty"
-msgstr "The $500 bounty"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The bounty balance changed"
-msgstr "The bounty balance changed"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The key and address appear here when the bounty opens."
-msgstr "The key and address appear here when the bounty opens."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The old key has zero signing weight. The contract checks a new quantum-safe key for this same address."
-msgstr "The old key has zero signing weight. The contract checks a new quantum-safe key for this same address."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "The rules"
-msgstr "The rules"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Time left"
-msgstr "Time left"
-
 #: apps/web/src/front/rest/places.tsx
 msgid "Try ours, it’s live"
 msgstr "Try ours, it’s live"
@@ -378,21 +272,17 @@ msgstr "Try ours, it’s live"
 msgid "Type it: “20 USDC to Ada”"
 msgstr "Type it: “20 USDC to Ada”"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "Unavailable"
-msgstr "Unavailable"
-
 #: apps/web/src/front/rest/rail.tsx
 msgid "USDC from other chains"
 msgstr "USDC from other chains"
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "View on Stellar Expert"
-msgstr "View on Stellar Expert"
+msgid "We even give you its secret key."
+msgstr "We even give you its secret key."
 
 #: apps/web/src/front/rest/dare.tsx
-msgid "Wallet balance"
-msgstr "Wallet balance"
+msgid "We’re finding out how, and we’ll write it down here."
+msgstr "We’re finding out how, and we’ll write it down here."
 
 #: apps/web/src/front/rest/questions.tsx
 msgid "What does it cost?"
@@ -418,29 +308,13 @@ msgstr "What moved today"
 msgid "What no other Stellar wallet does"
 msgstr "What no other Stellar wallet does"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "What we do"
-msgstr "What we do"
-
 #: apps/web/src/front/rest/road.tsx
 msgid "What you can do"
 msgstr "What you can do"
 
-#: apps/web/src/front/rest/dare.tsx
-msgid "What you get"
-msgstr "What you get"
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "What’s in it"
-msgstr "What’s in it"
-
 #: apps/web/src/front/rest/questions.tsx
 msgid "What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
 msgstr "What’s in your wallet stays at your own address, but you couldn’t pay from here any more. With your 24 backup words and our public code, you can move the address to an ordinary key without us. We’ve tried it with our server gone. Without those words you can’t, so save them."
-
-#: apps/web/src/front/rest/dare.tsx
-msgid "Why can you publish it?"
-msgstr "Why can you publish it?"
 
 #: apps/web/src/front/rest/key.tsx
 msgid "Why the key opens nothing"

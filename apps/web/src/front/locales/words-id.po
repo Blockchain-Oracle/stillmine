@@ -7,6 +7,18 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: id\n"
 
+#: apps/web/src/front/strip.tsx
+msgid "{d} days"
+msgstr "{d} hari"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on"
+msgstr "Ada hadiah {money}"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on: hack our wallet and keep the money"
+msgstr "Ada hadiah {money}: retas dompet kami dan ambil uangnya"
+
 #: apps/web/src/front/held.tsx
 msgid "A code that opens Stillmine on your phone"
 msgstr "Kode yang membuka Stillmine di ponsel Anda"
@@ -22,6 +34,11 @@ msgstr "Gagal memuat bahasa itu."
 #: apps/web/src/front/cord.tsx
 msgid "Dark"
 msgstr "Gelap"
+
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "days"
+msgstr "hari"
 
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
@@ -45,6 +62,11 @@ msgstr "Dapatkan Stillmine"
 msgid "Get the extension"
 msgstr "Dapatkan ekstensinya"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "hours"
+msgstr "jam"
+
 #: apps/web/src/front/panes.tsx
 msgid "How it works, step by step"
 msgstr "Cara kerjanya, langkah demi langkah"
@@ -61,9 +83,18 @@ msgstr "Pasang dari file, dalam tiga langkah"
 msgid "Language"
 msgstr "Bahasa"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "minutes"
+msgstr "menit"
+
 #: apps/web/src/front/opening.tsx
 msgid "No other Stellar wallet does this."
 msgstr "Dompet Stellar lain tidak bisa begini."
+
+#: apps/web/src/front/strip.tsx
+msgid "Nobody took the {money}"
+msgstr "Tak ada yang mengambil {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
@@ -82,33 +113,34 @@ msgstr "Buka dompet"
 msgid "Quantum-safe. Gas is on us. Always."
 msgstr "Tahan kuantum. Gas kami yang tanggung. Selalu."
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "seconds"
+msgstr "detik"
+
 #: apps/web/src/front/strip.tsx
-msgid "See how"
+msgid "See it"
 msgstr "Lihat"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty"
-msgstr "Hadiah $500"
+msgid "Somebody took the {money}"
+msgstr "Seseorang mengambil {money}"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty is live"
-msgstr "Tantangan $500 dibuka"
+msgid "Soon: a {money} bounty"
+msgstr "Segera: hadiah {money}"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty opens soon"
-msgstr "Segera hadir, hadiah $500"
-
-#: apps/web/src/front/strip.tsx
-msgid "The $500 never moved"
-msgstr "$500 itu tak pernah berpindah"
-
-#: apps/web/src/front/strip.tsx
-msgid "The bounty balance changed"
-msgstr "Saldo hadiah berubah"
+msgid "Soon: hack our wallet and keep the {money}"
+msgstr "Segera: retas dompet kami dan ambil {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "The newest build, for Apple’s Simulator"
 msgstr "Versi terbaru, untuk Simulator Apple"
+
+#: apps/web/src/front/strip.tsx
+msgid "Try it"
+msgstr "Coba"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"

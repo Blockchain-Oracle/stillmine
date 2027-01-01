@@ -1002,7 +1002,7 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 
 ### The $500 bounty
 
-**We’ll publish the disabled key of a wallet holding 500 USDC.** It opens on Mainnet, and until then [the bounty page](https://stillmine.xyz/bounty) shows the challenge length of 336 hours.
+**We’ll publish the disabled key of a wallet holding 500 USDC.** It opens on Mainnet, and until then [the bounty page](https://stillmine.xyz/bounty) shows the 14-day challenge length.
 
 | | |
 |---|---|
@@ -1013,7 +1013,7 @@ And on Stellar itself, with real transactions: `pnpm prove:thief` tries what a s
 | **What we do** | Nothing. We don’t open the wallet until it’s over |
 | **Not allowed** | Going after people, our servers or anybody else’s wallet |
 
-It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/rest/dare.tsx`](apps/web/src/front/rest/dare.tsx).
+It’s the shortest way to say what the guard is for: the key that opens every other Stellar account opens nothing here. The key and even the address stay on the server until that minute, and are nowhere in the code: [`api/src/bounty.ts`](apps/api/src/bounty.ts), [`front/hack/page.tsx`](apps/web/src/front/hack/page.tsx).
 
 ### An action never lies about how it went
 

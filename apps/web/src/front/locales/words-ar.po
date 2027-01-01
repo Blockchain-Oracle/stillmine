@@ -7,6 +7,18 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar\n"
 
+#: apps/web/src/front/strip.tsx
+msgid "{d} days"
+msgstr "{d} يوم"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on"
+msgstr "هناك مكافأة {money}"
+
+#: apps/web/src/front/strip.tsx
+msgid "A {money} bounty is on: hack our wallet and keep the money"
+msgstr "هناك مكافأة {money}: اخترق محفظتنا واحتفظ بالمال"
+
 #: apps/web/src/front/held.tsx
 msgid "A code that opens Stillmine on your phone"
 msgstr "رمز يفتح Stillmine على هاتفك"
@@ -22,6 +34,11 @@ msgstr "تعذّر تحميل تلك اللغة."
 #: apps/web/src/front/cord.tsx
 msgid "Dark"
 msgstr "داكن"
+
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "days"
+msgstr "أيام"
 
 #: apps/web/src/front/head.tsx
 #: apps/web/src/front/panes.tsx
@@ -45,6 +62,11 @@ msgstr "احصل على Stillmine"
 msgid "Get the extension"
 msgstr "احصل على الإضافة"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "hours"
+msgstr "ساعات"
+
 #: apps/web/src/front/panes.tsx
 msgid "How it works, step by step"
 msgstr "كيف تعمل، خطوة بخطوة"
@@ -61,9 +83,18 @@ msgstr "ثبّتها من ملف، في ثلاث خطوات"
 msgid "Language"
 msgstr "اللغة"
 
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "minutes"
+msgstr "دقائق"
+
 #: apps/web/src/front/opening.tsx
 msgid "No other Stellar wallet does this."
 msgstr "لا محفظة أخرى على Stellar تفعل هذا."
+
+#: apps/web/src/front/strip.tsx
+msgid "Nobody took the {money}"
+msgstr "لم يأخذ أحد مبلغ {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "Nothing to install"
@@ -82,33 +113,34 @@ msgstr "افتح المحفظة"
 msgid "Quantum-safe. Gas is on us. Always."
 msgstr "آمنة كمّيًا. رسوم الغاز علينا. دائمًا."
 
-#: apps/web/src/front/strip.tsx
-msgid "See how"
-msgstr "كيف"
+#. Under the number in a countdown
+#: apps/web/src/front/clock.tsx
+msgid "seconds"
+msgstr "ثوانٍ"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty"
-msgstr "مكافأة 500 دولار"
+msgid "See it"
+msgstr "شاهد"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty is live"
-msgstr "مكافأة 500 دولار متاحة الآن"
+msgid "Somebody took the {money}"
+msgstr "أخذ شخص ما مبلغ {money}"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 bounty opens soon"
-msgstr "قريبًا مكافأة 500 دولار"
+msgid "Soon: a {money} bounty"
+msgstr "قريبًا: مكافأة {money}"
 
 #: apps/web/src/front/strip.tsx
-msgid "The $500 never moved"
-msgstr "الـ500$ لم تتحرك"
-
-#: apps/web/src/front/strip.tsx
-msgid "The bounty balance changed"
-msgstr "تغيّر رصيد المكافأة"
+msgid "Soon: hack our wallet and keep the {money}"
+msgstr "قريبًا: اخترق محفظتنا واحتفظ بمبلغ {money}"
 
 #: apps/web/src/front/panes.tsx
 msgid "The newest build, for Apple’s Simulator"
 msgstr "أحدث نسخة، لمحاكي Apple"
+
+#: apps/web/src/front/strip.tsx
+msgid "Try it"
+msgstr "جرّب"
 
 #: apps/web/src/front/panes.tsx
 msgid "Website"
