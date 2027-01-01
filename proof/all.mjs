@@ -3,7 +3,8 @@
  *
  *     node proof/all.mjs
  *
- *   1  the record      asks Stellar about every transaction of one address, and checks each signature on this computer
+ *   1  the record      asks Stellar about every transaction of one address on Testnet and one on Mainnet, and checks each
+ *                      signature on this computer
  *   2  the libraries   installs exactly what the lockfile names
  *   3  the tests       of the wallet, the server, the extension and the phone app
  *   4  the contracts   builds them, holds them against the code that runs on Stellar, and runs their own tests
@@ -55,10 +56,18 @@ const PARTS = {
   1: {
     name: 'the record',
     async prove() {
-      const ran = await run('node', ['proof/check.mjs'])
-      const [right, all] = ran.out.match(/transactions\s+(\d+) of (\d+)/)?.slice(1) ?? []
-      const signed = ran.out.match(/quantum-safe signatures\s+(\d+ of \d+)/)?.[1]
-      return { ...ran, says: `${right} of ${all} transactions as the README says, ${signed} signatures real` }
+      // Both networks at once. Mainnet's only says something when it holds too.
+      const both = await Promise.all([[], ['mainnet']].map((on) => run('node', ['proof/check.mjs', ...on])))
+      const says = both.map(({ out }, i) => {
+        const [right, all] = out.match(/transactions\s+(\d+) of (\d+)/)?.slice(1) ?? []
+        const signed = out.match(/quantum-safe signatures\s+(\d+ of \d+)/)?.[1]
+        return `${right} of ${all} on ${['Testnet', 'Mainnet'][i]} as the README says, ${signed} signatures real`
+      })
+      return {
+        out: both.map((b) => b.out).join('\n'),
+        good: both.every((b) => b.good),
+        says: says.join('\n   '),
+      }
     },
   },
   2: {

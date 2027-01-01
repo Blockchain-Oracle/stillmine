@@ -1,6 +1,7 @@
 {
   "network": "mainnet",
   "horizon": "https://horizon.stellar.org",
+  "rpc": "https://soroban-rpc.mainnet.stellar.gateway.fm",
   "factory": "CAYQXIBW4P3VNMSCCKWJMV35NS2AITQQAQAYOOI5BI6G6JL7EQMB4EZY",
   "rounds": "CCHY7BQ5W3JDISEHHSOZ3OJ6KQNTORN265KIBPPOTFBQRYM7SVTD5ECI",
   "pockets": "CDT4377HP4E7CVZHLS5AP7XA65MBLW6IMC3WDG74WUSKNR4FNSZ7AXBA",
@@ -10,63 +11,460 @@
       "what": "The guard’s code",
       "hash": "214ea49d91db422a76b7106b0fd32dbb14bbeb07884153fd53d7f8f26cc2e6f7",
       "at": "2026-12-31T20:49:02Z",
-      "fee": "23.9224413"
+      "fee": "23.9224413",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "The factory’s code",
       "hash": "bba42b9bf08d51928ec74e041cb3c303ca9ac43d0bf6c175fe3de61e0f9f6523",
       "at": "2026-12-31T20:49:07Z",
-      "fee": "4.7954789"
+      "fee": "4.7954789",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "Up or Down’s code",
       "hash": "e2199f3d4cd6658d0e8686ac2055989c99e6591fd6d8d1c82d48857c52be566f",
       "at": "2026-12-31T20:49:12Z",
-      "fee": "27.1492186"
+      "fee": "27.1492186",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "The code of a pocket, one person’s long or short on Lumens",
       "hash": "1cd6195abf29f8ddff1870be4e5a8e2a7c63d1dd33daac3a75887f4febb6b40e",
       "at": "2026-12-31T20:49:17Z",
-      "fee": "48.4848266"
+      "fee": "48.4848266",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "The code of what makes pockets",
       "hash": "4a0b1182a4e1f143d74d579d70574817f21018361e085c950f5210db5effc22d",
       "at": "2026-12-31T20:49:22Z",
-      "fee": "14.7157450"
+      "fee": "14.7157450",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "The factory is made",
       "hash": "73a58d42585346abf75869186fab3f82ad094c1fe1ec40de3498f47a870dc73a",
       "at": "2026-12-31T20:49:27Z",
-      "fee": "0.0291645"
+      "fee": "0.0291645",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "Up or Down is made",
       "hash": "7a9864438971bb4a712a8b7223d67a330dc464d9a788d4ced6a6001d5d07334a",
       "at": "2026-12-31T20:49:32Z",
-      "fee": "0.0646045"
+      "fee": "0.0646045",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "What makes pockets is made",
       "hash": "d3eb991d63e3d801d9c9d693bb76dc4dd647ecc1347a4306f62fa58ee47843ac",
       "at": "2026-12-31T20:49:37Z",
-      "fee": "0.1251772"
+      "fee": "0.1251772",
+      "moved": {}
     },
     {
       "feature": "Our contracts",
       "what": "The account that pays rounds out is opened",
       "hash": "84a89d5fdf5d13b028014fef0f1ad059573719d11b190aeef86e2d49499e8004",
       "at": "2026-12-31T20:49:42Z",
-      "fee": "0.0000100"
+      "fee": "0.0000100",
+      "moved": {}
+    },
+    {
+      "feature": "Before",
+      "what": "Its ordinary key adds USDC and swaps 22 XLM for it",
+      "by": "ordinary",
+      "hash": "beb88707199195b062ecd7989b5190356dd30267bbf35795c70cd59bc06bd6ec",
+      "at": "2027-01-01T00:27:59Z",
+      "fee": "0.0000274",
+      "moved": {
+        "USDC": "+2.3309915",
+        "XLM": "−22"
+      }
+    },
+    {
+      "feature": "The switch",
+      "what": "The ordinary key sets its own weight to 0. The address stays the same",
+      "by": "ordinary",
+      "hash": "d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537",
+      "at": "2027-01-01T00:28:24Z",
+      "fee": "0.00008",
+      "steps": [
+        "2f3b5b46e31cd423aa592ce53247087c9099657eb849c36ce28158be286139d0",
+        "d9b0b278f91079b58627c9f2979860782570b129e5a5838330dd439a37d77537",
+        "66d2c27016d3f5b3765cc9176fc2dac335be6a9d625dd49c0956cd5a270b8aea"
+      ],
+      "moved": {
+        "XLM": "+5.5001"
+      }
+    },
+    {
+      "feature": "Long or short",
+      "what": "$10 of Lumens with $1 of its own, ten times long at Zenex",
+      "by": "ml-dsa-65",
+      "hash": "f67c80a3851d0c50a9ecd0715570443221cc8157e2e38781d2d265bd92280ba5",
+      "at": "2027-01-01T00:28:34Z",
+      "fee": "0.2180368",
+      "moved": {
+        "USDC": "−1.01"
+      }
+    },
+    {
+      "feature": "Long or short",
+      "what": "Zenex fills it at $0.1060",
+      "by": "someone",
+      "hash": "98ecb6a2b7f51532d5a8338ea279b51b6ec735c87d4021b44553420eee8e807d",
+      "at": "2027-01-01T00:28:39Z",
+      "fee": "0.0035095",
+      "moved": {}
+    },
+    {
+      "feature": "Long or short",
+      "what": "Closed again, all of it",
+      "by": "ml-dsa-65",
+      "hash": "12318808dbe97131966711f4ea43d3958ac75da58bba4433144e95c7adf72cfc",
+      "at": "2027-01-01T00:29:24Z",
+      "fee": "0.0788989",
+      "moved": {
+        "USDC": "−0.01"
+      }
+    },
+    {
+      "feature": "Long or short",
+      "what": "Zenex pays $0.99 of the dollar back, at $0.1061",
+      "by": "someone",
+      "hash": "5748b29ff31ef3ec6bd9f4b63460f27a427dc2a950f032f97f1f5d7a97602736",
+      "at": "2027-01-01T00:29:29Z",
+      "fee": "0.0038345",
+      "moved": {}
+    },
+    {
+      "feature": "Lend",
+      "what": "0.5 USDC into Blend v2.1",
+      "by": "ml-dsa-65",
+      "hash": "74c76b5a5e960dbe818439561dd0c82d1253a1062be29966b53efe1547297269",
+      "at": "2027-01-01T00:29:44Z",
+      "fee": "0.0474748",
+      "moved": {
+        "USDC": "−0.5"
+      }
+    },
+    {
+      "feature": "Lend",
+      "what": "All of it back out",
+      "by": "ml-dsa-65",
+      "hash": "1ec51bd4571f6875ad087f6efe2a491f4818ebd2f84bb37184358b675613246f",
+      "at": "2027-01-01T00:29:59Z",
+      "fee": "0.0038015",
+      "moved": {
+        "USDC": "+0.4999999"
+      }
+    },
+    {
+      "feature": "Borrow",
+      "what": "1 USDC, with 66 XLM put down in the same approval",
+      "by": "ml-dsa-65",
+      "hash": "17b70156e042f90642e41812637cb2ff22b78a2593a81ff397b382f542d51f33",
+      "at": "2027-01-01T00:30:14Z",
+      "fee": "0.139676",
+      "moved": {
+        "XLM": "−66",
+        "USDC": "+1"
+      }
+    },
+    {
+      "feature": "Borrow",
+      "what": "All of it paid back",
+      "by": "ml-dsa-65",
+      "hash": "c2f145d77dce8d0c10943dff737736fc884118584874e39bf925c78dc636ea84",
+      "at": "2027-01-01T00:30:29Z",
+      "fee": "0.0044607",
+      "moved": {
+        "USDC": "−1.0000001"
+      }
+    },
+    {
+      "feature": "Borrow",
+      "what": "And the XLM taken back",
+      "by": "ml-dsa-65",
+      "hash": "5be3ab66489d2c04ddcd74fe34b6f337af34112584df50eb76f9f88899b0dd92",
+      "at": "2027-01-01T00:30:44Z",
+      "fee": "0.0041021",
+      "moved": {
+        "XLM": "+65.9999999"
+      }
+    },
+    {
+      "feature": "Swap",
+      "what": "75 XLM for USDC on Aquarius, or everything back",
+      "by": "ml-dsa-65",
+      "hash": "8b7978782e41b57b686ad2e12bca2e4664c29fa63fcff9c61afb2b0476c75119",
+      "at": "2027-01-01T00:31:04Z",
+      "fee": "0.0058736",
+      "moved": {
+        "XLM": "−75",
+        "USDC": "+7.9532251"
+      }
+    },
+    {
+      "feature": "Long or short",
+      "what": "$20 short on Lumens with $10, two times, with a loan from Blend",
+      "by": "ml-dsa-65",
+      "hash": "9dd2e4c50da7900aa3c7b219bc1a5ec047222e80dd9c11e08886497384b16ea6",
+      "at": "2027-01-01T00:31:19Z",
+      "fee": "0.3801704",
+      "moved": {
+        "USDC": "−10"
+      }
+    },
+    {
+      "feature": "Long or short",
+      "what": "Closed again, and what it was worth is back",
+      "by": "ml-dsa-65",
+      "hash": "a01957a88c1cd349a6f721d425dd28b9d4275c229c46575393e576ddde3cb3cc",
+      "at": "2027-01-01T00:31:39Z",
+      "fee": "0.0889245",
+      "moved": {
+        "USDC": "+9.9599816"
+      }
+    },
+    {
+      "feature": "Swap",
+      "what": "7.56 USDC back into XLM",
+      "by": "ml-dsa-65",
+      "hash": "370fbcbaddbec81b6759c3ada81a4d6184877da2c812e709c9a8a15cf5592e21",
+      "at": "2027-01-01T00:31:54Z",
+      "fee": "0.0074935",
+      "moved": {
+        "USDC": "−7.56",
+        "XLM": "+71.2082371"
+      }
+    },
+    {
+      "feature": "Pay",
+      "what": "52.7 XLM go back to where they came from",
+      "by": "ml-dsa-65",
+      "hash": "72b9c0cd655a14abe4269b0912ba1853f775ebebcc3e9a1ae920c17b4e251e05",
+      "at": "2027-01-01T00:32:09Z",
+      "fee": "0.0031726",
+      "moved": {
+        "XLM": "−52.7"
+      }
+    },
+    {
+      "feature": "Make my wallet",
+      "what": "A new wallet from one passkey. The transaction that finishes it switches its ordinary key off",
+      "by": "ordinary",
+      "hash": "7c34036ef03fc0b34a70e028d62697e00316b8e8caaef6828e7c29c0d5a860cf",
+      "at": "2027-01-01T00:32:34Z",
+      "fee": "0.00009",
+      "of": "GCEVQ3HV5DWDGSPRZ6EU2V3RCJMUJ3Q34QAYJ726DLNFSZJZZ5IF5OPY",
+      "moved": {}
+    },
+    {
+      "feature": "Pay",
+      "what": "The same address pays 1.05 USDC with its new key",
+      "by": "ml-dsa-65",
+      "hash": "017307bc7312adf4fa3a926097630c993da6bfa42ce407051dcca27202ac0a61",
+      "at": "2027-01-01T00:32:44Z",
+      "fee": "0.0031852",
+      "moved": {
+        "USDC": "−1.05"
+      }
+    },
+    {
+      "feature": "Send with a link",
+      "what": "1 XLM set aside for whoever has the link, back home in 7 days if nobody comes",
+      "by": "ml-dsa-65",
+      "hash": "5814f2fc547a69561b02a49f1aebe1914a58f003a1eafc0fa0b2b190265dd5b8",
+      "at": "2027-01-01T00:32:54Z",
+      "fee": "0.0033427",
+      "moved": {
+        "XLM": "−2.153574"
+      }
+    },
+    {
+      "feature": "Send with a link",
+      "what": "The new wallet takes it",
+      "by": "someone",
+      "hash": "e3f6469b22b944a5d6b1af74c3feb90be52857e23e21511b90c852bc6f00a233",
+      "at": "2027-01-01T00:33:04Z",
+      "fee": "0.00002",
+      "of": "GCEVQ3HV5DWDGSPRZ6EU2V3RCJMUJ3Q34QAYJ726DLNFSZJZZ5IF5OPY",
+      "moved": {
+        "XLM": "+1"
+      }
+    },
+    {
+      "feature": "Up or Down",
+      "what": "1 USDC on Bitcoin being higher when the five-minute round ends",
+      "by": "ml-dsa-65",
+      "hash": "d99f1a644f98683cdf39f237b2e9c4cacd86a034210ef1231cae46550e6d4171",
+      "at": "2027-01-01T00:33:14Z",
+      "fee": "0.0838199",
+      "moved": {
+        "USDC": "−1"
+      }
+    },
+    {
+      "feature": "Up or Down",
+      "what": "The other wallet puts 1 USDC on lower",
+      "by": "ml-dsa-65",
+      "hash": "eabfd54004d8593d5418e231d52f5e59b2a9e5bbd02a36499a146a9917e27795",
+      "at": "2027-01-01T00:33:14Z",
+      "fee": "0.2175341",
+      "of": "GCEVQ3HV5DWDGSPRZ6EU2V3RCJMUJ3Q34QAYJ726DLNFSZJZZ5IF5OPY",
+      "moved": {
+        "USDC": "−1"
+      }
+    },
+    {
+      "feature": "Add a coin",
+      "what": "Room for EURC, while the ordinary key stays off",
+      "by": "one-time",
+      "hash": "3587ed480ef6214abde15635a282a06515f4c32bb1f3932b7f5a05fa07c55d42",
+      "at": "2027-01-01T00:33:39Z",
+      "fee": "0.00002",
+      "steps": [
+        "976c4b3c57313e4a0e0b0972b21d6e5fe34bf3d78e79ad2a3d1a9ae373de1bd8",
+        "2a36ae7592f4609070a479243166902d057a242804d6cd74e21f9be333c063ee",
+        "3587ed480ef6214abde15635a282a06515f4c32bb1f3932b7f5a05fa07c55d42",
+        "4f8f63a10c42959399a625e700458adbfc790b37724f628322740ef0a804daa8",
+        "39e356f867f5a8f9f6517058ca681c2a5c2f40a13e3ad3b96328bfa8565acb20"
+      ],
+      "moved": {
+        "XLM": "+0.5"
+      }
+    },
+    {
+      "feature": "Buy a coin",
+      "what": "EURC for 0.4 USDC",
+      "by": "ml-dsa-65",
+      "hash": "593dccbc9f50cf8665f8107a0eee377585fcf825624affebc4eeaabeb81390da",
+      "at": "2027-01-01T00:34:04Z",
+      "fee": "0.0434494",
+      "moved": {
+        "USDC": "−0.4",
+        "EURC": "+0.380366"
+      }
+    },
+    {
+      "feature": "Up or Down",
+      "what": "Bitcoin was lower, so the other wallet gets paid. Nobody had to ask",
+      "by": "someone",
+      "hash": "72a1da8dbbaa62c403cf2ffe5649a8093c69ecc00420280e5e75fa678fb4a124",
+      "at": "2027-01-01T00:45:34Z",
+      "fee": "0.0021636",
+      "of": "GCEVQ3HV5DWDGSPRZ6EU2V3RCJMUJ3Q34QAYJ726DLNFSZJZZ5IF5OPY",
+      "moved": {
+        "USDC": "+1.97"
+      }
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "The address opens for one visit, and lets in a key made for it",
+      "by": "one-time",
+      "hash": "7143e9ae13592078a481666d2b537056432dd5259f4243a15aea4557dc4bd277",
+      "at": "2027-01-01T00:46:09Z",
+      "fee": "0.00002",
+      "steps": [
+        "8413f0de49512299baa78618fde6b55e35aeec94f03e9bae5f2b405314ad5763",
+        "7143e9ae13592078a481666d2b537056432dd5259f4243a15aea4557dc4bd277"
+      ],
+      "moved": {}
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "A payment that a site asks for, signed with that key",
+      "by": "one-time",
+      "hash": "961f668f5b213c9b4408deebb3baabcf5eb918fb336406d54c4dc0ff02ed76a8",
+      "at": "2027-01-01T00:46:24Z",
+      "fee": "0.00001",
+      "moved": {
+        "XLM": "−0.5"
+      }
+    },
+    {
+      "feature": "Other Stellar sites",
+      "what": "The address closes again. This was signed before it opened",
+      "by": "one-time",
+      "hash": "89faebc6c32a28f1b3328ccd3765ee997e215f25d3e6bd2f319ffe35c31a14ca",
+      "at": "2027-01-01T00:56:34Z",
+      "fee": "0.00017",
+      "moved": {}
+    },
+    {
+      "feature": "Backup words",
+      "what": "24 words become a second key of their own",
+      "by": "ml-dsa-65",
+      "hash": "bca822601738bd92914fe99e4ef448fe4a417c08541518bd315b7c87e77c88e7",
+      "at": "2027-01-01T00:56:49Z",
+      "fee": "0.669646",
+      "moved": {}
+    },
+    {
+      "feature": "Another device",
+      "what": "A laptop joins with its own key, by a link that works once",
+      "by": "ml-dsa-65",
+      "hash": "2318f6206fd421f03ff6528925d798fa02c8ae09b97b108a1f73b08d8748dd0a",
+      "at": "2027-01-01T00:57:09Z",
+      "fee": "0.6697512",
+      "moved": {}
+    },
+    {
+      "feature": "Another device",
+      "what": "The laptop pays, with its own key",
+      "by": "ml-dsa-65",
+      "hash": "269e548a12cc3cdf716f330ff754a787043073aa6c389f8085e7f7e599748f9b",
+      "at": "2027-01-01T00:57:29Z",
+      "fee": "0.0031902",
+      "moved": {
+        "XLM": "−0.5"
+      }
+    },
+    {
+      "feature": "Shut out a device",
+      "what": "The laptop is lost, so its key goes",
+      "by": "ml-dsa-65",
+      "hash": "02f543c6d611a0d5bae5e08e108f1a628ce0b3b4d3648fbc1cf19ed869869610",
+      "at": "2027-01-01T00:57:44Z",
+      "fee": "0.0039669",
+      "steps": [
+        "02f543c6d611a0d5bae5e08e108f1a628ce0b3b4d3648fbc1cf19ed869869610",
+        "1f5cc7d8b40ed059e5cce743d631b4c5c70e1264c266dce6f7b67f23750a8034",
+        "5cc0020a2794b67bb7cbcc204736948087c8088a9415344e7f524e5d64ac3572"
+      ],
+      "moved": {}
+    },
+    {
+      "feature": "Pay",
+      "what": "19.5 XLM that are left go back to where they came from",
+      "by": "ml-dsa-65",
+      "hash": "b78a0067f8850197fb1ae01e59971ca6b55c118b3a142f180697eef92b9fc9ec",
+      "at": "2027-01-01T00:58:19Z",
+      "fee": "0.0031727",
+      "moved": {
+        "XLM": "−19.5"
+      }
     }
-  ]
+  ],
+  "address": "GDO56W2MBKZAD2LHZ4YLTHKYLPE76DT3QIZWGT2AUGXD4LK4PQ6CHRBM",
+  "guard": "CANXYJI62TKB6VNXFBUO3JFXIMO37SN3ZHCWMXLD56WSF2S3TKXVN2PE",
+  "other": {
+    "address": "GCEVQ3HV5DWDGSPRZ6EU2V3RCJMUJ3Q34QAYJ726DLNFSZJZZ5IF5OPY",
+    "guard": "CCZXT6H5P7WRBVNXBXYDBYKRX7PDLLLG2MUG6QCKISK6S4N5J3QL4THI"
+  },
+  "fees": {
+    "by": "GBJLJZUGDDQ6EBTMLQR3EXVERBDNQCM2LGNOLFJYYY2I7JQDDW2NLX7M",
+    "transactions": 44,
+    "all": "122.0174976"
+  }
 }
