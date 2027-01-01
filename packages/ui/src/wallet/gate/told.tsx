@@ -20,11 +20,11 @@ import {
   type TaleId,
   type ThingId,
 } from './lines.ts'
+import { put, type Wire, Wired } from './wire.tsx'
 import './told.css'
 
 /** How long one picture takes to become the next. */
 const BENDS = 760
-const said = ([r, g, b]: Rgb) => `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`
 
 /** Somebody, before their money's there and after. */
 const Somebody = ({ glad }: { glad?: boolean }) => (
@@ -70,7 +70,7 @@ export function Told({
   /** Who and what it's really about, in place of anybody and the dollar. */
   things?: Partial<Record<ThingId, ReactNode>>
 }) {
-  const lines = useRef<(SVGPathElement | null)[]>([])
+  const lines = useRef<[Wire, Wire, Wire]>([[], [], []])
   const things = useRef<Partial<Record<ThingId, HTMLSpanElement | null>>>({})
   /** What was drawn last, so another scene can begin in the middle of one. */
   const last = useRef<Drawn>(undefined)
@@ -88,20 +88,12 @@ export function Told({
       // The mark opens once. When they're back at it, it's open.
       const is = tale.at(now === 'hello' && !first ? tale.rests : ms)
       const at = was ? between(was.is, is, part) : is
-      // It's one colour in our icon, and the second line gets its own as it opens.
-      const [a, b] = was
-        ? [blend(was.a, tale.a, part), blend(was.b, tale.b, part)]
-        : [tale.a, first ? blend(tale.a, tale.b, glides(ms, 420, 1100)) : tale.b]
+      const [a, b] = was ? [blend(was.a, tale.a, part), blend(was.b, tale.b, part)] : [tale.a, tale.b]
       last.current = { is: at, a, b }
       const [one, two, over] = lines.current
-      const put = (el: SVGPathElement | null | undefined, d: string, colour: Rgb) => {
-        el?.setAttribute('d', d)
-        el?.setAttribute('stroke', said(colour))
-        el?.setAttribute('stroke-width', at.thick.toFixed(2))
-      }
-      put(two, drawn(at.b), b)
-      put(one, drawn(at.a), a)
-      put(over, drawnOver(at), b)
+      put(two, drawn(at.b), at.thick, b)
+      put(one, drawn(at.a), at.thick, a)
+      put(over, (layer) => drawnOver(at, 1, layer), at.thick, b)
       for (const [id] of THINGS) {
         const pose = at.things[id]
         const el = things.current[id]
@@ -129,15 +121,9 @@ export function Told({
   return (
     <div className="told" data-low={low || undefined} aria-hidden="true">
       <svg viewBox="-30 -30 360 360" aria-hidden="true">
-        {[1, 0, 2].map((i) => (
-          <path
-            key={i}
-            ref={(el) => {
-              lines.current[i] = el
-            }}
-            strokeLinecap={i === 2 ? 'butt' : 'round'}
-          />
-        ))}
+        <Wired to={lines.current[1]} end="round" />
+        <Wired to={lines.current[0]} end="round" />
+        <Wired to={lines.current[2]} end="butt" />
       </svg>
       {THINGS.map(([id, what]) => (
         <span

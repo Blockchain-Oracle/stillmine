@@ -77,3 +77,70 @@ export function drawn(line: Line, much = 1): string {
   return `${d}${said([mix(p[0], q[0], to % 1), mix(p[1], q[1], to % 1)], 1)}`
 }
 const said = ([x, y]: Point, i: number) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+
+/** The parts of the second line that go over the first: every other time they meet, for as far as it's there. */
+export function drawnOver(
+  { b, woven: radius, tight, thick }: { b: Line; woven: number; tight: number; thick: number },
+  much = 1,
+  /** Which of its layers. Each goes on a little further than the one under it, so where it ends is never seen. */
+  layer = 0,
+): string {
+  if (!radius || tight < 0.02) return ''
+  const last = POINTS - 1
+  const far = (i: number) => Math.hypot((b[i] as Point)[0] - 150, (b[i] as Point)[1] - 150) - radius
+  const [p, q] = [b[0] as Point, b[1] as Point]
+  const step = Math.max(0.1, Math.hypot(q[0] - p[0], q[1] - p[1]))
+  const reach = Math.round((thick * (1 + 0.12 * layer) * tight) / step)
+  let [d, met] = ['', 0]
+  for (let i = 0; i < last; i++) {
+    // They meet where it's as far from the middle as the ring is large.
+    if (far(i) < 0 === far(i + 1) < 0 || met++ % 2 || i + reach > much * last) continue
+    // Both ends of the ring are the same place.
+    d += drawn(Array.from({ length: reach * 2 + 1 }, (_, k) => b[(i - reach + k + last) % last] as Point))
+  }
+  return d
+}
+
+/* ---- Round, as in our icon ---- */
+/** Red, green and blue. */
+export type Rgb = readonly [number, number, number]
+export const DARK: Rgb = [23, 22, 15]
+export const WHITE: Rgb = [255, 255, 255]
+/** How thick a line is in our icon, as a part of how large its ring is. */
+export const ICON = 0.4
+/**
+ * Light falls on a wire from the upper left. From its edge to where it shines: how wide that is, how far it's moved to
+ * the light, both as a part of the wire, and how much of its shade (below 0) or of white is in its colour there.
+ */
+const LIGHT = [
+  [1, 0, -0.44],
+  [0.91, 0.03, -0.25],
+  [0.8, 0.06, -0.1],
+  [0.66, 0.095, 0],
+  [0.36, 0.16, 0.09],
+  [0.2, 0.185, 0.2],
+  [0.08, 0.2, 0.38],
+] as const
+export const LAYERS = LIGHT.length
+/** Yellow turns to gold in the shade. With black it would look dirty. Every other colour we have just gets darker. */
+export const GOLD: Rgb = [150, 72, 0]
+const shade = (colour: Rgb): Rgb => {
+  const yellow = clamp((colour[0] - colour[2]) / 224)
+  return [GOLD[0] * yellow, GOLD[1] * yellow, GOLD[2] * yellow]
+}
+/** One line as a round wire: what's drawn over each other, from the back to the front. */
+export const tube = (thick: number, colour: Rgb) =>
+  LIGHT.map(([wide, up, more]) => ({
+    stroke: `rgb(${colour.map((c, i) => Math.round(mix(c, more < 0 ? (shade(colour)[i] as number) : 255, Math.abs(more)))).join(', ')})`,
+    strokeWidth: (thick * wide).toFixed(2),
+    transform: `translate(${(-0.6 * up * thick).toFixed(2)} ${(-up * thick).toFixed(2)})`,
+    /** White can't shine any more than it does. */
+    isSeen: more <= 0 || Math.min(...colour) < 250,
+  }))
+/** The same layers of a colour that the page says, and of its shade. */
+export const shades = (colour: string, dark: string) =>
+  LIGHT.map(([, , more]) =>
+    more
+      ? `color-mix(in srgb, ${colour}, ${more < 0 ? dark : '#fff'} ${Math.round(Math.abs(more) * 100)}%)`
+      : colour,
+  )

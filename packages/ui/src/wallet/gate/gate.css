@@ -12,6 +12,9 @@
   --line-two: var(--field);
   --line-none: var(--color-press);
 }
+.gt[data-plain][data-ink="yellow"] {
+  --line-two-shade: #964800;
+}
 .gt:not([data-plain]) {
   /* Everything that stands on the colour is told so by the same names, so a button or a list is right on it by itself. */
   --color-page: var(--field);
@@ -29,6 +32,7 @@
   /* The two lines, and where they aren't yet. */
   --line-one: var(--field-ink);
   --line-two: #ffd81f;
+  --line-two-shade: #964800;
   --line-none: color-mix(in oklab, var(--field-ink) 13%, var(--field));
   /* What stands on it is white by day and by night, as the coins are. */
   --color-plate: #ffffff;
@@ -36,6 +40,7 @@
 }
 .gt:not([data-plain]):is([data-ink="yellow"], [data-ink="sky"], [data-ink="apricot"]) {
   --line-two: #ffffff;
+  --line-two-shade: #000000;
 }
 /* It stays while the words on it are read down. */
 .gt-paint {
@@ -535,6 +540,7 @@
   /* The drawer is white, and the page's own colours aren't for it. */
   --line-one: var(--color-ink);
   --line-two: #ffd81f;
+  --line-two-shade: #964800;
   --line-none: transparent;
 }
 .hv-meets > :is(img, .wl-logo) {

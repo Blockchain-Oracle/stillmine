@@ -16,9 +16,11 @@ import {
   OTHER,
   placed,
   RING,
+  shades,
   TALES,
   THICK,
 } from './lines.ts'
+import { put, type Wire, Wired } from './wire.tsx'
 import './figure.css'
 
 /** How near to the next step its lines may come before that step is really done. */
@@ -60,9 +62,16 @@ interface Props {
   children?: ReactNode
 }
 
+/** On a white page they're ink and the wallet's own colour. On the colour the page says what they are. */
+const [ONE, TWO] = [
+  shades('var(--line-one, var(--color-ink))', '#000'),
+  shades('var(--line-two, var(--accent))', 'var(--line-two-shade, #000)'),
+]
+
 export const Figure = memo(function Figure(props: Props) {
   const { of, badge, children, unfolds } = props
-  const lines = useRef<(SVGPathElement | null)[]>([])
+  /** The second line, the first, and where the second goes over it. */
+  const lines = useRef<[Wire, Wire, Wire]>([[], [], []])
   const track = useRef<SVGPathElement>(null)
   const heart = useRef<HTMLSpanElement>(null)
   const wants = useRef(props)
@@ -83,10 +92,7 @@ export const Figure = memo(function Figure(props: Props) {
     }
     const now = is.current
     if (now.what !== what) [now.what, now.since] = [what, start]
-    const put = (i: number, d: string, thick = THICK) => {
-      lines.current[i]?.setAttribute('d', d)
-      lines.current[i]?.setAttribute('stroke-width', thick.toFixed(1))
-    }
+    const [two, one, over] = lines.current
     const middle = (much: number) =>
       heart.current?.style.setProperty('transform', `scale(${Math.max(0.001, much).toFixed(3)})`)
     let last = start
@@ -97,9 +103,9 @@ export const Figure = memo(function Figure(props: Props) {
       const { doing, lit, closes, turns, reads } = wants.current
       if (unfolds && !calm && ms < TALES.hello.rests) {
         const { a, b, thick, things, ...how } = TALES.hello.at(ms)
-        put(0, drawn(b), thick)
-        put(1, drawn(a), thick)
-        put(2, drawnOver({ b, thick, ...how }), thick)
+        put(two, drawn(b), thick)
+        put(one, drawn(a), thick)
+        put(over, (layer) => drawnOver({ b, thick, ...how }, 1, layer), thick)
         middle(things.xlm?.is ?? 1)
         track.current?.setAttribute('opacity', '0')
         now.much = 1
@@ -116,9 +122,9 @@ export const Figure = memo(function Figure(props: Props) {
           { length: Math.round(all * SEES) },
           (_, i) => ring[(Math.round(from * all) + i) % all] ?? [0, 0],
         )
-        put(0, '')
-        put(1, drawn(some as typeof ring))
-        put(2, '')
+        put(two, '', THICK)
+        put(one, drawn(some as typeof ring), THICK)
+        put(over, '', THICK)
         return !calm
       }
       const done = doing ? doing.at / doing.of : lit ? 1 : 0
@@ -139,9 +145,9 @@ export const Figure = memo(function Figure(props: Props) {
       const radius = LARGE - 9 * shut
       const [a, b] = [placed(RING, radius, turn), placed(OTHER, radius, turn)]
       const [first, second] = [clamp(now.much * 2), clamp(now.much * 2 - 1)]
-      put(0, drawn(b, second))
-      put(1, drawn(a, first))
-      put(2, drawnOver({ b, woven: radius, tight: 1, thick: THICK }, second))
+      put(two, drawn(b, second), THICK)
+      put(one, drawn(a, first), THICK)
+      put(over, (layer) => drawnOver({ b, woven: radius, tight: 1, thick: THICK }, second, layer), THICK)
       return (
         !calm &&
         (now.much !== nearly ||
@@ -164,16 +170,9 @@ export const Figure = memo(function Figure(props: Props) {
     <span className="fg" aria-hidden="true">
       <svg viewBox="-30 -30 360 360" aria-hidden="true">
         <path ref={track} className="fg-track" d={TRACK} />
-        {['two', 'one', 'two'].map((colour, i) => (
-          <path
-            // biome-ignore lint/suspicious/noArrayIndexKey: they never change places
-            key={i}
-            className={`fg-${colour}`}
-            ref={(el) => {
-              lines.current[i] = el
-            }}
-          />
-        ))}
+        <Wired to={lines.current[0]} end="round" strokes={TWO} />
+        <Wired to={lines.current[1]} end="round" strokes={ONE} />
+        <Wired to={lines.current[2]} end="butt" strokes={TWO} />
       </svg>
       <span className="fg-middle">
         <span ref={heart} className="fg-heart" data-is={of ? 'face' : children ? 'thing' : 'coin'}>
