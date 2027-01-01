@@ -10,19 +10,25 @@
 	# One address only: a passkey belongs to the site it was made on.
 	@www host www.stillmine.xyz
 	redir @www https://stillmine.xyz{uri} permanent
-	# The wallet's short address leads to where it lives. A passkey and what a browser keeps belong to stillmine.xyz.
-	@inside {
-		host wallet.stillmine.xyz
-		path /app /app/*
+	# The wallet has an address of its own, and every older link to it leads there. What stands behind a "#" in one comes
+	# along: a browser keeps that for itself and never sends it here. Passkeys belong to stillmine.xyz and all under it.
+	@app {
+		host stillmine.xyz wallet.stillmine.xyz
+		path_regexp app ^/app(/.*)?$
 	}
-	redir @inside https://stillmine.xyz{uri} 302
-	@home {
-		host wallet.stillmine.xyz
-		path /
+	handle @app {
+		route {
+			uri strip_prefix /app
+			redir https://wallet.stillmine.xyz{uri} 302
+		}
 	}
-	redir @home https://stillmine.xyz/app 302
-	@short host wallet.stillmine.xyz
-	redir @short https://stillmine.xyz/app{uri} 302
+	@wallet host wallet.stillmine.xyz
+	# What somebody shared stands on the website. One that was typed with the wallet's address still gets there.
+	@shared {
+		host wallet.stillmine.xyz
+		path /c/* /r/* /p/* /bounty /proof /try /try/*
+	}
+	redir @shared https://stillmine.xyz{uri} 302
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -49,12 +55,14 @@
 	}
 
 	# Only this website, on its own page, may ask for the wallet's passkey. Never inside someone else's page.
-	@wallet not path /outside.html /try /try/*
-	header @wallet Content-Security-Policy "frame-ancestors 'none'"
+	@alone not path /outside.html /moved.html /try /try/*
+	header @alone Content-Security-Policy "frame-ancestors 'none'"
 	# Talks to places nobody listed, for the wallet, and holds nothing itself. Nobody else may use it.
 	header /outside.html Content-Security-Policy "frame-ancestors 'self'"
 	# The wallet anybody may look into, in the phone on our front page. It holds nothing and has no passkey.
 	header /try* Content-Security-Policy "frame-ancestors 'self'"
+	# What a browser kept for the wallet before it moved. Only the wallet may ask for it.
+	header /moved.html Content-Security-Policy "frame-ancestors https://wallet.stillmine.xyz"
 
 	# A link to a coin or to a round. Whoever opens it gets this website, as every other page. A chat that wants a title and a picture for
 	# it doesn't run a website, so our server tells it. A browser says that it is one, in a header no page can change, and is
@@ -93,9 +101,31 @@
 		respond "ok"
 	}
 
-	handle {
+	# Every page is this one file. On the wallet's address that's all of them, and on the website these.
+	@page path / /app /app/* /try /try/* /proof /bounty /c/* /r/* /p/* /look
+	handle @page {
+		header Cache-Control "no-cache"
+		rewrite * /index.html
+		file_server
+	}
+	handle @wallet {
 		header Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
+	}
+	handle {
+		header Cache-Control "no-cache"
+		file_server
+	}
+	# For anything else there's a page that says so, and so does the answer.
+	handle_errors 404 {
+		@lost not path /assets/* /.well-known/*
+		handle @lost {
+			header Cache-Control "no-cache"
+			rewrite * /index.html
+			file_server {
+				status 404
+			}
+		}
 	}
 }

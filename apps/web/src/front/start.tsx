@@ -2,24 +2,28 @@
 import { t } from '@lingui/core/macro'
 import { DOCS } from '@stillmine/core/config/links'
 import type { MouseEvent, ReactNode } from 'react'
-import { Link, useLocation } from 'wouter'
+import { preconnect } from 'react-dom'
+import { useLocation } from 'wouter'
+import { isElsewhere, wallet } from '../at.ts'
 import chrome from './logos/chrome.svg'
 import { still } from './moves.ts'
 
-const wallet = () => import('../pages/wallet.tsx')
+const page = () => import('../pages/wallet.tsx')
 const over = () => import('./over.ts')
-/** Fetched as soon as somebody reaches for it, so it's there when they press. */
-export const ready = () => void Promise.all([wallet(), over()]).catch(() => undefined)
+/** Fetched as soon as somebody reaches for it, so it's there when they press. At another address, the way there is open. */
+export const ready = () =>
+  isElsewhere ? preconnect(wallet) : void Promise.all([page(), over()]).catch(() => undefined)
 
 export function useStart() {
   const [, go] = useLocation()
   return async (e: MouseEvent) => {
+    if (isElsewhere) return
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || still() || !document.startViewTransition) return
     e.preventDefault()
-    const open = () => go('/app')
+    const open = () => go(wallet)
     try {
       const { goesOver } = await over()
-      await goesOver(wallet(), open)
+      await goesOver(page(), open)
     } catch {
       open()
     }
@@ -29,8 +33,8 @@ export function useStart() {
 export function Start({ small, children }: { small?: boolean; children?: ReactNode }) {
   const start = useStart()
   return (
-    <Link
-      href="/app"
+    <a
+      href={wallet}
       className="fr-btn"
       data-small={small}
       onClick={start}
@@ -38,7 +42,7 @@ export function Start({ small, children }: { small?: boolean; children?: ReactNo
       onFocus={ready}
     >
       {children ?? t`Open wallet`}
-    </Link>
+    </a>
   )
 }
 

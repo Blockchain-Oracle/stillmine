@@ -7,6 +7,7 @@ import { Check } from '@stillmine/ui/icons/few'
 import { SPOKEN } from '@stillmine/ui/logos/flags/spoken'
 import { opensFrom } from '@stillmine/ui/opens'
 import { type MouseEvent, type ReactNode, useState } from 'react'
+import { wallet } from '../at.ts'
 import type { Shown } from './head.tsx'
 import chrome from './logos/chrome.svg'
 import { useStart } from './start.tsx'
@@ -33,7 +34,7 @@ interface Place {
 export function Get(p: { at: Shown; setAt: (at: Shown) => void; done: () => void; children: ReactNode }) {
   const start = useStart()
   const places: Place[] = [
-    { ...{ id: 'web', logo: <Globe />, name: t`Website` }, says: t`Nothing to install`, to: '/app' },
+    { ...{ id: 'web', logo: <Globe />, name: t`Website` }, says: t`Nothing to install`, to: wallet },
     {
       ...{ id: 'chrome', logo: <img className="gl" src={chrome} alt="" />, name: t`Chrome extension` },
       ...{ says: t`Install it from a file, in three steps`, to: `${DOCS}/use/extension` },

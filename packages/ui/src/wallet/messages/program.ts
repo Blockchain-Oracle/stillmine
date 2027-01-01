@@ -11,7 +11,7 @@ export interface Said {
   shows: NotificationOptions
 }
 
-/** `page`: what's opened when nothing is. `pages`: all that can say something themselves. `icon`: ours. */
+/** `page`: what's opened when nothing is, and nothing at all when the wallet is the whole site. `pages`: all that can say something themselves. `icon`: ours. */
 export function saysMessages({ page, pages, icon }: { page: string; pages: string[]; icon: string }) {
   interface Page {
     url: string
@@ -60,7 +60,7 @@ export function saysMessages({ page, pages, icon }: { page: string; pages: strin
     const pressed = async () => {
       const [there] = await open([page])
       if (!there)
-        return its.clients.openWindow(`${page}#message=${encodeURIComponent(JSON.stringify(n.data))}`)
+        return its.clients.openWindow(`${page || '/'}#message=${encodeURIComponent(JSON.stringify(n.data))}`)
       there.postMessage({ stillmine: 'pressed', title: n.title, shows: { data: n.data } })
       return there.focus()
     }

@@ -22,7 +22,7 @@ import { useAroundWallet, useCamera, useHome, useSaved } from '../bindings.tsx'
 import { AppRow, MoreRow, Scan, Stuck } from '../connect.tsx'
 import { inHand } from '../device.ts'
 import { later } from '../later.tsx'
-import { site } from '../link.ts'
+import { home } from '../link.ts'
 import { Waiting } from '../pieces.tsx'
 import { CopyButton, copied, TextButton, Wrong } from '../pieces-more.tsx'
 import { Address, Foot } from './deal.tsx'
@@ -89,7 +89,7 @@ export function Wallets({
           )}
           {/* An extension can't ask another one. Our website can. */}
           {extension && (
-            <a href={`${site}/app/swap`} target="_blank" rel="noreferrer" className="wl-text">
+            <a href={`${home}/swap`} target="_blank" rel="noreferrer" className="wl-text">
               {t`My wallet is in this browser`}
             </a>
           )}

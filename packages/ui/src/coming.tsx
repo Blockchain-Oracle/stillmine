@@ -1,4 +1,5 @@
 /** The very first moment, before the wallet's own code is here, and what's there when it never came. */
+import { WALLET } from '@stillmine/core/config/links'
 import { type ReactNode, useState } from 'react'
 import { line } from './wallet/name.tsx'
 import { INKS } from './wallet/shape.ts'
@@ -24,7 +25,9 @@ const keptInk = () => {
   }
 }
 /** Home and the lock are filled with their colour. Every other page of an open wallet is white, or black in the dark. */
-const isInside = () => /^\/(app|try)\/./.test(location.pathname) || /^#\/./.test(location.hash)
+const isInside = () =>
+  (location.origin === WALLET ? /^\/./ : /^\/(app|try)\/./).test(location.pathname) ||
+  /^#\/./.test(location.hash)
 
 const BEGAN = performance.now()
 /** A mark that's gone again within this long would only be a flash. */

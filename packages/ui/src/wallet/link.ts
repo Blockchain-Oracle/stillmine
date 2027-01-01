@@ -3,7 +3,7 @@
  * One asks for money: that's no secret, and it's why somebody came, so it's kept until they've answered it. One brings
  * money: whoever has it has the money, so it's kept only until that's in a wallet, and never longer than a day.
  */
-import { WEB } from '@stillmine/core/config'
+import { WALLET, WEB } from '@stillmine/core/config/links'
 import { type Link, readLink } from '@stillmine/core/people/links'
 import type { Held } from '@stillmine/core/send/link'
 import { useSyncExternalStore } from 'react'
@@ -11,7 +11,11 @@ import { useSyncExternalStore } from 'react'
 const START = '#add='
 /** The extension's pages have no website of their own to link to. */
 export const onWeb = typeof window !== 'undefined' && window.location.protocol.startsWith('http')
-export const site = onWeb ? window.location.origin : new URL(WEB).origin
+const here = onWeb ? window.location.origin : WALLET
+/** Where a link for somebody else stands: on our website, which our phone app knows too. */
+export const site = here === WALLET ? new URL(WEB).origin : here
+/** The wallet's own pages on the web. On somebody's own computer they stand beside the website's. */
+export const home = here === WALLET ? WALLET : `${here}/app`
 export const linkFor = (pairing: string) => `${site}/app${START}${pairing}`
 
 /** `later`: it waits on Home as one row, and doesn't come up by itself. */
